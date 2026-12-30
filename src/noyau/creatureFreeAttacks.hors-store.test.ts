@@ -35,8 +35,8 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     enemies.slice(1).forEach((e) => (e.dead = true));
     const E = enemies[0];
     H.pos = { x: 10, y: 10 }; H.size = 'moyenne';
@@ -79,7 +79,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.advantage).toBeLessThan(2);
   });
 
-  it('cible Surprise, Morsure RATÉE : raté sans effet, aucun Avantage ne bouge hors du coût et de la Surprise (LDB 16 l.135 ; LDB 14 l.204 ; arbitrage A6 2026-10-13)', () => {
+  it('cible Surprise, Morsure RATÉE : raté sans effet, aucun Avantage ne bouge hors du coût et de la Surprise (LDB 16 l.135 ; LDB 14 l.202 ; arbitrage A6 2026-10-13)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     E.size = 'moyenne';
@@ -91,7 +91,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     expect(b.combatants.find((c) => c.id === E.id)!.advantage, '3 − 1 (coût) + 1 (Surprise), et rien d’autre').toBe(3);
   });
 
-  it('cible Surprise, Morsure qui retire des Blessures : la cible perd TOUT son Avantage (LDB 14 l.219)', () => {
+  it('cible Surprise, Morsure qui retire des Blessures : la cible perd TOUT son Avantage (LDB 14 l.217)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     E.size = 'moyenne';
@@ -206,7 +206,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
       .toEqual([{ sorte: 'zone', zone: { libelle: 'Fumée' }, issue: 'dissipee' }]);
   });
 
-  it('C9d : le Souffle de fumée dit la pose de sa zone, BE Rounds, Lignes de vue bloquées (LDB 85 l.329)', () => {
+  it('C9d : le Souffle de fumée dit la pose de sa zone, nommée par son Type et sourcée à sa manœuvre, BE Rounds, Lignes de vue bloquées (LDB 85 l.329)', () => {
     const livre = livreDe(catalogueDuBanc(SANS_DEROUTE));
     const FUMEE = { id: 'fumee-de-la-fixture-6926', type: 'breath-types', label: 'Fumée (fixture)', source: { book: 'livre-de-base', page: 341 }, fumee: true, rendu: { id: idDeFixture('rendu', 'rendu-de-la-fixture-6926') } } satisfies NonNullable<LivreDeTest['breath-types.json']>[number];
     banc = ouvrirLeBanc({ catalogue: catalogueDeTest({ ...livre, 'breath-types.json': [...(livre['breath-types.json'] ?? []), FUMEE] }) });
@@ -215,8 +215,9 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.traits = [{ id: 'souffle', value: 0, arg: FUMEE.id }]; poserLElan(E, 2); E.characteristics['capacite-de-tir'] = 85; E.characteristics.endurance = 40;
     const l0 = banc.getState().battle!.log.length;
     aiCreatureFreeAttacks(banc.getState, E);
+    expect(banc.getState().battle!.zones!.map(({ source, label }) => ({ source, label }))).toEqual([{ source: { kind: 'manoeuvre', id: 'souffle' }, label: FUMEE.label }]);
     expect(banc.getState().battle!.log.slice(l0).map((e) => e.entree).filter((e) => e.sorte === 'zone'))
-      .toEqual([{ sorte: 'zone', zone: { libelle: 'Fumée' }, issue: 'posee', duree: { rounds: 4 }, bloqueLaVue: true }]);
+      .toEqual([{ sorte: 'zone', zone: { entite: { kind: 'manoeuvre', id: 'souffle' }, libelle: FUMEE.label }, issue: 'posee', duree: { rounds: 4 }, bloqueLaVue: true }]);
   });
 
   it('Regard pétrifiant, joué par l’IA par le geste du joueur : dépense tout l’Avantage, marge ≥ 6 DR → cible Pétrifiée', () => {
@@ -269,7 +270,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const hLive = st.battle!.combatants.find((c) => c.id === H.id)!;
     const eLive = st.battle!.combatants.find((c) => c.id === E.id)!;
     expect(hLive.conditions.some((c) => c.id === 'empetre')).toBe(true);
-    expect(areGrappling(eLive, hLive)).toBe(true); // `grapple:true` : la touche établit la PRISE (LDB 14 l.159 — l'IA la travaille ensuite, LOT B)
+    expect(areGrappling(eLive, hLive)).toBe(true); // `grapple:true` : la touche établit la PRISE (LDB 14 l.157 — l'IA la travaille ensuite, LOT B)
     expect(eLive.wounds.current).toBeGreaterThan(10); // drainé (Vampirique)
   });
 
@@ -288,7 +289,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     expect(st.battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(0); // tous les Avantages dépensés
   });
 
-  it('Hurlement de la Bête indomptable : aucune défense, chaque cible gagne 3 Assourdi (Middenheim 04 l.22)', () => {
+  it('Hurlement de la Bête indomptable : aucune défense, chaque cible gagne 3 Assourdi (Middenheim 38 l.22)', () => {
     setCadence('auto');
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
@@ -399,7 +400,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.traits = [{ id: 'morsure', value: 14 }]; poserLElan(E, 5); E.important = true;
     E.characteristics['capacite-de-combat'] = 30; E.wounds = blessuresDeBase(40, 40, E);
     projeterLesEtats(H, []); H.aiControlled = true; // l'IA défend le héros, comme en rencontre jouée
-    const T = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
+    const T = banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis' && c.id !== E.id)!;
     T.dead = false; T.pos = { x: 30, y: 30 }; // un allié debout : la mise hors de combat de E ne clôt pas le combat
     imposerLesD100(95, 11, 54, 95, 99, 99, 99, 99, 99, 99);
     const suspendu = aiCreatureFreeAttacks(banc.getState, E);

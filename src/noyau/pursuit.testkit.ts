@@ -13,7 +13,7 @@ import type { EtatDeFamille, MancheClose } from './sequenceContract';
 
 /** La fiche d'un adversaire que la course héberge. */
 export const adversaireDeCourse = (id: string, label: string, movement = 4, agilite = 40): Combatant =>
-  combattantDeTest({ id, label, kind: 'ennemi', movement, characteristics: { agilite } });
+  combattantDeTest({ id, label, camp: 'ennemis', movement, characteristics: { agilite } });
 
 export function poursuiteEnCours(s: Pick<Jeu, 'party'>, { role = 'fleeing', foes, ...p }: Partial<PursuitPayload> & { role?: RoleDansLaPoursuite; foes: { label: string; movement?: number }[] }): EtatDeFamille<'pursuit'> {
   const groupe: CoureurDePoursuite[] = s.party.map(({ id }) => ({ id }));
@@ -48,9 +48,9 @@ export const fichesDe = (p: Pick<PursuitPayload, 'fiches'>, camp: readonly Coure
 
 /** Les règles optionnelles que lit la poursuite terrestre : un livre de test dont la suite la joue les déclare. */
 export const REGLES_DE_LA_POURSUITE: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [
-  { type: 'reglesOptionnelles', id: 'poursuite-complexe', label: 'Poursuite complexe', ref: 'AA 10 l.306-421', group: 'Voyage', kind: 'flag', default: false },
-  { type: 'reglesOptionnelles', id: 'poursuite-esquive-moi-ca', label: 'Esquive-moi ça !', ref: 'LDB 15 l.117', group: 'Voyage', kind: 'flag', default: false },
-  { type: 'reglesOptionnelles', id: 'poursuite-epreuves-du-terrain', label: 'Prendre en compte l’environnement', ref: 'LDB 15 l.119', group: 'Voyage', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'poursuite-complexe', label: 'Poursuite complexe', citation: 'AA 83 l.3-48, AA 83 l.50-112', group: 'Voyage', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'poursuite-esquive-moi-ca', label: 'Esquive-moi ça !', citation: 'LDB 15 l.115', group: 'Voyage', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'poursuite-epreuves-du-terrain', label: 'Prendre en compte l’environnement', citation: 'LDB 15 l.117', group: 'Voyage', kind: 'flag', default: false },
 ];
 
 const source = { book: 'livre-de-base', page: 166 };

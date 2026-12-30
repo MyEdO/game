@@ -1,8 +1,8 @@
 /**
  * LE CONTRE-SORT EN ÉTAPES DE LA SÉQUENCE (#6586 L6) : chaque candidat tenu par un humain déclare à son tour (contrer
  * seul, s'unir, passer), les autres sont déclarés d'office, puis la bande des jeteurs se lance contre le Test
- * d'Incantation figé et son applier écrit l'issue sur l'incantation. LDB 46 l.156, l.162 ; LDB 12 l.153-166, l.189,
- * l.198 ; LDB 16 l.13 ; ADE II 2 l.768 ; fiche `user-doctrine-declaration-avant-jets`.
+ * d'Incantation figé et son applier écrit l'issue sur l'incantation. LDB 46 l.159, l.165 ; LDB 12 l.153-166, l.189,
+ * l.198 ; LDB 16 l.13 ; ADE II 13 l.15 ; fiche `user-doctrine-declaration-avant-jets`.
  */
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -53,7 +53,7 @@ poserLesSorts(SORT);
 /** Les Talents et les Traits que lit le Contre-sort, déclarés par la suite : le Talent d'Arcanes dont la spécialisation est
  *  le Domaine (`combat.castingKind`, `arcaneDomainOf`), le Talent lié à Langue (Magick) (`test.matches`,
  *  `niveauxAuDR`, LDB 10 l.19), le Trait qui porte la Caractéristique d'incantation (`capabilities.castingChar`,
- *  `castingCharKey`, ADE II 2 l.768) et le Trait de lanceur (`capabilities.spellcaster`, `knowsCastingSkill`, LDB 85 l.205-207). Composé à l'ouverture du banc, après la pose des Sorts de la suite. */
+ *  `castingCharKey`, ADE II 13 l.15) et le Trait de lanceur (`capabilities.spellcaster`, `knowsCastingSkill`, LDB 85 l.205-207). Composé à l'ouverture du banc, après la pose des Sorts de la suite. */
 const ARCANES = 'magie-des-arcanes-de-test';
 const TALENT_LIE = 'talent-lie-a-la-langue-magick-de-test';
 const INCANTATION_PAR_L_ENDURANCE = 'incantation-par-l-endurance-de-test';
@@ -84,9 +84,9 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeLaSuite() }); });
 const g = (): JeuDuNoyau => banc.getState();
 
 /** Un lanceur de Langue (Magick) : `intelligence` + `avances`, du Domaine `domaine` s'il en a un. */
-function lanceur(id: string, kind: 'heros' | 'ennemi', intelligence: number, avances: number, domaine?: string, talents: Combatant['talents'] = []): Combatant {
+function lanceur(id: string, camp: 'groupe' | 'ennemis', intelligence: number, avances: number, domaine?: string, talents: Combatant['talents'] = []): Combatant {
   return combattantDeTest({
-    id, label: id, kind, characteristics: { intelligence, 'force-mentale': 40 },
+    id, label: id, camp, characteristics: { intelligence, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: avances }],
     talents: [...(domaine ? [{ talentId: ARCANES, spec: domaine, times: 1 }] : []), ...talents],
   });
@@ -98,7 +98,7 @@ function incantationFigee(combattants: Combatant[], lanceurId: string, cibleId: 
   const ids = combattants.map((c) => c.id);
   const battle = { combatants: combattants, order: ids, baseOrder: ids, turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
-  banc.setState({ party: combattants.filter((c) => c.kind === 'heros'), battle, mode: 'battle', scene: testScene(), pendingCascade: null, });
+  banc.setState({ party: combattants.filter((c) => c.camp === 'groupe'), battle, mode: 'battle', scene: testScene(), pendingCascade: null, });
   ouvrirLIncantation(g, banc.setState, combattants.find((c) => c.id === lanceurId)!, { casterId: lanceurId, targetId: cibleId, spellId: SORT.id, missile: false, result: null });
   reglerLIncantation(banc.setState, { result: { cast: true, roll: jet.roll, target: jet.target, sl: drFixe(jet.sl), isCritical: false, isFumble: false } });
 }
@@ -123,12 +123,12 @@ const bandeDuContreSort = (): CascadeStep => g().pendingCascade!.participants.fi
 
 describe('#6586 — Contre-sort en étapes : le cas canonique', () => {
   const ouvrir = (ilyanwe: Combatant, jet: { roll: number; target: number; sl: number }) => {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), ilyanwe, lanceur('berta', 'heros', 20, 0)], 'chamane', 'berta', jet);
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), ilyanwe, lanceur('berta', 'groupe', 20, 0)], 'chamane', 'berta', jet);
     contrer(['ilyanwe']);
   };
 
   it('Ilyanwe déclare d’abord, seule et sans partenaire pour s’unir, avant tout jet', () => {
-    ouvrir(lanceur('ilyanwe', 'heros', 60, 60), { roll: 50, target: 50, sl: 0 });
+    ouvrir(lanceur('ilyanwe', 'groupe', 60, 60), { roll: 50, target: 50, sl: 0 });
     const decl = courante();
     expect(decl).toMatchObject({ kind: 'declaration-de-contre-sort', actorId: 'ilyanwe', defaultChoice: 'solo', annulable: {}, meta: { contreSort: [{ id: 'ilyanwe' }] } });
     expect(decl.options!.map((o) => [o.key, o.label, o.refus ?? null])).toEqual([
@@ -141,7 +141,7 @@ describe('#6586 — Contre-sort en étapes : le cas canonique', () => {
   });
 
   it('« Contrer seul » qui l’emporte : la bande d’une rangée contre le Test figé, puis le Sort est dissipé', () => {
-    ouvrir(lanceur('ilyanwe', 'heros', 60, 60), { roll: 50, target: 50, sl: 0 });
+    ouvrir(lanceur('ilyanwe', 'groupe', 60, 60), { roll: 50, target: 50, sl: 0 });
     declarer('solo');
     const bande = courante();
     expect(bande).toMatchObject({ kind: 'contre-sort', actorId: 'ilyanwe', aggregate: 'none', meta: { opposed: { aT: castTestOf(incantationEnCours(g())!.result!), attackerId: 'chamane' } } });
@@ -157,7 +157,7 @@ describe('#6586 — Contre-sort en étapes : le cas canonique', () => {
   });
 
   it('« Contrer seul » qui échoue : l’incantation prend le DR du Test opposé', () => {
-    ouvrir(lanceur('ilyanwe', 'heros', 10, 1), { roll: 10, target: 60, sl: 5 });
+    ouvrir(lanceur('ilyanwe', 'groupe', 10, 1), { roll: 10, target: 60, sl: 5 });
     declarer('solo');
     seedBattleRng(3);
     g().jetLancer('cascadeEnBande', 'ilyanwe');
@@ -172,7 +172,7 @@ describe('#6586 — Contre-sort en étapes : le cas canonique', () => {
 
 describe('#6586 — Contre-sort en étapes : s’unir', () => {
   it('deux lanceurs du même Domaine s’unissent : une rangée, celle du meneur, avec le Soutien de l’autre', () => {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('w2', 'heros', 40, 10, 'feu')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('w1', 'groupe', 50, 20, 'feu'), lanceur('w2', 'groupe', 40, 10, 'feu')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
     contrer(['w1', 'w2']);
     expect(courante().options!.find((o) => o.key === 'soutenu')!.refus, 'un partenaire du même Domaine').toBeUndefined();
     declarer('soutenu');
@@ -185,7 +185,7 @@ describe('#6586 — Contre-sort en étapes : s’unir', () => {
   });
 
   it('sans lanceur du même Domaine, « S’unir » naît refusé', () => {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('w3', 'heros', 40, 10, 'mort')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('w1', 'groupe', 50, 20, 'feu'), lanceur('w3', 'groupe', 40, 10, 'mort')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
     contrer(['w1', 'w3']);
     expect(courante().options!.find((o) => o.key === 'soutenu')!.refus).toEqual({ motif: 'sansPartenaire' });
   });
@@ -194,30 +194,30 @@ describe('#6586 — Contre-sort en étapes : s’unir', () => {
 describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
   /** La rangée de `id` dans la bande, une fois les `choix` déclarés dans l'ordre des candidats. */
   function rangeeDe(combattants: Combatant[], choix: string[], id: string): BatchParticipant {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), ...combattants], 'chamane', combattants[0].id, { roll: 50, target: 50, sl: 0 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), ...combattants], 'chamane', combattants[0].id, { roll: 50, target: 50, sl: 0 });
     contrer(combattants.map((c) => c.id));
     for (const c of choix) declarer(c);
     return bandeDuContreSort().participants!.find((p) => p.id === id)!;
   }
   const valeur = (id: string): number => castingValue(combattant(id), incantationArcane(), g().catalogue);
 
-  it('la Caractéristique d’incantation d’un Trait fait la rangée : Langue (Magick) sur l’Endurance (ADE II 2 l.768)', () => {
+  it('la Caractéristique d’incantation d’un Trait fait la rangée : Langue (Magick) sur l’Endurance (ADE II 13 l.15)', () => {
     const ogre = combattantDeTest({
-      id: 'ogre', label: 'ogre', kind: 'heros', characteristics: { intelligence: 20, endurance: 70, 'force-mentale': 40 },
+      id: 'ogre', label: 'ogre', camp: 'groupe', characteristics: { intelligence: 20, endurance: 70, 'force-mentale': 40 },
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }], traits: [{ id: INCANTATION_PAR_L_ENDURANCE }],
     });
-    const rangee = rangeeDe([ogre, lanceur('berta', 'heros', 20, 0)], ['solo', 'passer'], 'ogre');
+    const rangee = rangeeDe([ogre, lanceur('berta', 'groupe', 20, 0)], ['solo', 'passer'], 'ogre');
     expect([rangee.base, rangee.target], 'Endurance 70 et 10 Augmentations, à Difficulté Intermédiaire').toEqual([80, 80]);
   });
 
-  it('le meneur des unis jette à sa valeur + 10 par aidant (LDB 12 l.189 ; LDB 46 l.162)', () => {
-    const rangee = rangeeDe([lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('w2', 'heros', 40, 10, 'feu')], ['soutenu', 'soutenu'], 'w1');
+  it('le meneur des unis jette à sa valeur + 10 par aidant (LDB 12 l.189 ; LDB 46 l.165)', () => {
+    const rangee = rangeeDe([lanceur('w1', 'groupe', 50, 20, 'feu'), lanceur('w2', 'groupe', 40, 10, 'feu')], ['soutenu', 'soutenu'], 'w1');
     expect(rangee.target).toBe(valeur('w1') + 10);
   });
 
   it('le Soutien du meneur tient sur la Résilience puis sur le dé fixé (LDB 12 l.189 ; LDB 17 l.68)', () => {
     onTestFinished(resetDesFixes);
-    rangeeDe([lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('w2', 'heros', 40, 10, 'feu')], ['soutenu', 'soutenu'], 'w1');
+    rangeeDe([lanceur('w1', 'groupe', 50, 20, 'feu'), lanceur('w2', 'groupe', 40, 10, 'feu')], ['soutenu', 'soutenu'], 'w1');
     const attendu = valeur('w1') + 10;
     combattant('w1').resilience = 1;
     setDesFixes(true);
@@ -232,27 +232,27 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
 
   it('le Soutien plafonne au Bonus de Caractéristique du meneur : l’uni le plus faible ne mène pas, deux aidants donnent +20 (LDB 12 l.189, l.198)', () => {
     const rangees = (): string[] => bandeDuContreSort().participants!.map((p) => p.id);
-    const rangee = rangeeDe([lanceur('w1', 'heros', 12, 20, 'feu'), lanceur('w2', 'heros', 40, 10, 'feu'), lanceur('w3', 'heros', 40, 15, 'feu')], ['soutenu', 'soutenu', 'soutenu'], 'w3');
+    const rangee = rangeeDe([lanceur('w1', 'groupe', 12, 20, 'feu'), lanceur('w2', 'groupe', 40, 10, 'feu'), lanceur('w3', 'groupe', 40, 15, 'feu')], ['soutenu', 'soutenu', 'soutenu'], 'w3');
     expect(rangees(), 'le plus fort des unis mène').toEqual(['w3']);
     expect(rangee.target).toBe(valeur('w3') + 20);
   });
 
-  it('le meneur des unis est classé sur la Caractéristique d’incantation de son Trait : Endurance plutôt qu’Intelligence (ADE II 2 l.768 ; LDB 12 l.189)', () => {
+  it('le meneur des unis est classé sur la Caractéristique d’incantation de son Trait : Endurance plutôt qu’Intelligence (ADE II 13 l.15 ; LDB 12 l.189)', () => {
     const ogre = combattantDeTest({
-      id: 'ogre', label: 'ogre', kind: 'heros', characteristics: { intelligence: 20, endurance: 70, 'force-mentale': 40 },
+      id: 'ogre', label: 'ogre', camp: 'groupe', characteristics: { intelligence: 20, endurance: 70, 'force-mentale': 40 },
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }], traits: [{ id: INCANTATION_PAR_L_ENDURANCE }],
       talents: [{ talentId: ARCANES, spec: 'feu', times: 1 }],
     });
-    const rangee = rangeeDe([lanceur('w1', 'heros', 50, 20, 'feu'), ogre], ['soutenu', 'soutenu'], 'ogre');
+    const rangee = rangeeDe([lanceur('w1', 'groupe', 50, 20, 'feu'), ogre], ['soutenu', 'soutenu'], 'ogre');
     expect(bandeDuContreSort().participants!.map((p) => p.id), 'Endurance 70 + 10 l’emporte sur Intelligence 50 + 20').toEqual(['ogre']);
     expect(rangee.target).toBe(valeur('ogre') + 10);
   });
 
-  it('un porteur du seul Trait Lanceur de Sorts mène les unis de son Domaine, sur sa seule Intelligence (LDB 85 l.205-207 ; LDB 12 l.189 ; LDB 46 l.162)', () => {
+  it('un porteur du seul Trait Lanceur de Sorts mène les unis de son Domaine, sur sa seule Intelligence (LDB 85 l.205-207 ; LDB 12 l.189 ; LDB 46 l.165)', () => {
     // https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717
-    const sorciere = combattantDeTest({ id: 'sorciere', label: 'sorciere', kind: 'heros', characteristics: { intelligence: 70, 'force-mentale': 40 },
+    const sorciere = combattantDeTest({ id: 'sorciere', label: 'sorciere', camp: 'groupe', characteristics: { intelligence: 70, 'force-mentale': 40 },
       traits: [{ id: LANCEUR_DE_SORTS }], talents: [{ talentId: ARCANES, spec: 'feu', times: 1 }] });
-    const rangee = rangeeDe([sorciere, lanceur('w2', 'heros', 40, 10, 'feu')], ['soutenu', 'soutenu'], 'sorciere');
+    const rangee = rangeeDe([sorciere, lanceur('w2', 'groupe', 40, 10, 'feu')], ['soutenu', 'soutenu'], 'sorciere');
     expect(bandeDuContreSort().participants!.map((p) => p.id)).toEqual(['sorciere']);
     expect([rangee.base, rangee.target], 'Intelligence 70, soutenue par w2').toEqual([70, 80]);
   });
@@ -260,9 +260,9 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
   it('un contre-lanceur Exténué jette à la valeur saine plus la pénalité d’État (LDB 16 l.13)', () => {
     const cible = (conditions: Combatant['conditions']): number => {
       banc = ouvrirLeBanc({ catalogue: catalogueDeLaSuite() });
-      const ilyanwe = lanceur('ilyanwe', 'heros', 60, 20);
+      const ilyanwe = lanceur('ilyanwe', 'groupe', 60, 20);
       projeterLesEtats(ilyanwe, conditions);
-      return rangeeDe([ilyanwe, lanceur('berta', 'heros', 20, 0)], ['solo', 'passer'], 'ilyanwe').target!;
+      return rangeeDe([ilyanwe, lanceur('berta', 'groupe', 20, 0)], ['solo', 'passer'], 'ilyanwe').target!;
     };
     const saine = cible([]);
     const extenuee = cible([{ id: COND.extenue, value: 2 }]);
@@ -271,9 +271,9 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
     expect(extenuee).toBe(saine + etats);
   });
 
-  it('la porte du groupe et le jet lisent la même valeur, passif de Langue et Avantage compris (LDB 18 l.200-202 ; LDB 46 l.125)', () => {
-    const w1 = lanceur('w1', 'heros', 60, 20, 'feu');
-    const w2 = lanceur('w2', 'heros', 45, 20, 'feu');
+  it('la porte du groupe et le jet lisent la même valeur, passif de Langue et Avantage compris (LDB 18 l.198-200 ; LDB 46 l.128)', () => {
+    const w1 = lanceur('w1', 'groupe', 60, 20, 'feu');
+    const w2 = lanceur('w2', 'groupe', 45, 20, 'feu');
     const w1Sain = castingValue(w1, incantationArcane(), g().catalogue);
     w1.activeEffects = [{ label: 'Mâchoire de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, passive: [{ op: 'skillMod', skill: { id: 'langue' }, mod: -40 }] }] as never;
     poserLElan(w2, 1);
@@ -287,7 +287,7 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
 
 describe('#6586 — Contre-sort en étapes : la déclaration en coop', () => {
   it('déclarer est le geste du siège qui tient le candidat : un autre siège est refusé', () => {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('w3', 'heros', 40, 10, 'mort')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('w1', 'groupe', 50, 20, 'feu'), lanceur('w3', 'groupe', 40, 10, 'mort')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
     contrer(['w1', 'w3']);
     banc.setState({ net: { ...g().net, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { w1: 1, w3: 2 }, slots: [0, 1, 2, 0] } as Jeu['net'] });
     const decl = courante();
@@ -298,7 +298,7 @@ describe('#6586 — Contre-sort en étapes : la déclaration en coop', () => {
 
 describe('#6586 — Contre-sort en étapes : les témoins', () => {
   it('ennemis sans siège : déclarés d’office (le plus fort contre seul), aucune déclaration, sa rangée née roulée contre le jet figé', () => {
-    incantationFigee([lanceur('h', 'heros', 40, 10), lanceur('e1', 'ennemi', 50, 30), lanceur('e2', 'ennemi', 20, 1)], 'h', 'e1', { roll: 1, target: 99, sl: 9 });
+    incantationFigee([lanceur('h', 'groupe', 40, 10), lanceur('e1', 'ennemis', 50, 30), lanceur('e2', 'ennemis', 20, 1)], 'h', 'e1', { roll: 1, target: 99, sl: 9 });
     seedBattleRng(5);
     contrer(['e1', 'e2']);
     const bande = courante();
@@ -315,7 +315,7 @@ describe('#6586 — Contre-sort en étapes : les témoins', () => {
   });
 
   it('le témoin d’une bande opposée poussée par `pushBand` se roule contre le jet figé de la bande', () => {
-    incantationFigee([lanceur('h', 'heros', 40, 10), lanceur('e1', 'ennemi', 50, 30)], 'h', 'e1', { roll: 40, target: 50, sl: 1 });
+    incantationFigee([lanceur('h', 'groupe', 40, 10), lanceur('e1', 'ennemis', 50, 30)], 'h', 'e1', { roll: 40, target: 50, sl: 1 });
     const meta = { opposed: { aT: evaluateTest(1, cibleDuTest(100), 100), attackerName: fixtureText('Adversaire') } };
     const rangee: Omit<BatchParticipant, 'interactive'> = { id: 'e1', teste: TESTE_DE_TEST, difficulty: 'intermediaire', base: 50, target: 50, result: null };
     seedBattleRng(9);
@@ -332,7 +332,7 @@ describe('#6586 — Contre-sort en étapes : « Annuler » est « Passer »', ()
   /** Deux héros de Domaines différents déclarent ; le premier passe par `geste`, le second passe. */
   function chaine(geste: () => void) {
     banc = ouvrirLeBanc({ catalogue: catalogueDeLaSuite() });
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('w3', 'heros', 40, 10, 'mort')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('w1', 'groupe', 50, 20, 'feu'), lanceur('w3', 'groupe', 40, 10, 'mort')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
     contrer(['w1', 'w3']);
     geste();
     const seconde = courante();
@@ -361,7 +361,7 @@ describe('#6586 — Contre-sort en étapes : « Annuler » est « Passer »', ()
     /** w1 contre seul, puis w3 décline par `geste` : la séquence sans les choix posés, l'issue et les essais. */
     const fin = (geste: () => void) => {
       banc = ouvrirLeBanc({ catalogue: catalogueDeLaSuite() });
-      incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('w3', 'heros', 40, 10, 'mort')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
+      incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('w1', 'groupe', 50, 20, 'feu'), lanceur('w3', 'groupe', 40, 10, 'mort')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
       contrer(['w1', 'w3']);
       declarer('solo');
       expect(courante(), 'prémisse : la dernière déclaration tient le curseur').toMatchObject({ kind: 'declaration-de-contre-sort', actorId: 'w3' });
@@ -383,7 +383,7 @@ describe('#6586 — Contre-sort en étapes : « Annuler » est « Passer »', ()
 describe('#6586 — Contre-sort en étapes : DR de Dissipation', () => {
   it('la rangée prend les DR de Dissipation d’un jet réussi, qui ne jouent que sur une réussite', () => {
     const talents = [{ talentId: TALENT_LIE, times: 1 }];
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('ilyanwe', 'heros', 60, 20, undefined, talents), lanceur('berta', 'heros', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('ilyanwe', 'groupe', 60, 20, undefined, talents), lanceur('berta', 'groupe', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
     contrer(['ilyanwe']);
     declarer('solo');
     const bonus = castTestDRModsSurReussite(combattant('ilyanwe'), 'dissipation', { env: {} }, g().catalogue);
@@ -401,10 +401,10 @@ describe('#6586 — Contre-sort en étapes : trois voies du jet, un DR (#948)', 
   /** Ilyanwe, un Talent lié à Langue (Magick) ×1 et un plastron de 2 PA, contre seule l'incantation figée à DR 0 :
    *  sa rangée après la voie `voie`. */
   function rangeeApres(voie: (id: string) => void): { sl?: number; roll?: number; target: number } {
-    const ilyanwe = lanceur('ilyanwe', 'heros', 40, 21, undefined, [{ talentId: TALENT_LIE, times: 1 }]);
+    const ilyanwe = lanceur('ilyanwe', 'groupe', 40, 21, undefined, [{ talentId: TALENT_LIE, times: 1 }]);
     ilyanwe.items = [{ uid: 'plastron', kind: 'armor', label: fixtureText('Plastron'), equipped: true, pa: 2, locs: ['corps'], qualities: [], enc: 0 }];
     ilyanwe.resilience = 1;
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), ilyanwe, lanceur('berta', 'heros', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), ilyanwe, lanceur('berta', 'groupe', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
     contrer(['ilyanwe']);
     declarer('solo');
     voie('ilyanwe');
@@ -413,11 +413,11 @@ describe('#6586 — Contre-sort en étapes : trois voies du jet, un DR (#948)', 
     return { ...('sl' in r ? { sl: r.sl, roll: r.roll } : {}), target: rangee.target! };
   }
 
-  it('un objet porté ajoute ses DR au jet du Contre-sort (ADE II 04 l.479)', () => {
+  it('un objet porté ajoute ses DR au jet du Contre-sort (ADE II 21 l.477)', () => {
     const drDuTalisman = (porte: boolean): number => {
-      const ilyanwe = lanceur('ilyanwe', 'heros', 40, 21);
+      const ilyanwe = lanceur('ilyanwe', 'groupe', 40, 21);
       ilyanwe.items = [{ ...itemFromTrappingById(TALISMAN, idsDeTest, undefined, undefined, g().catalogue)!, equipped: porte }];
-      incantationFigee([lanceur('chamane', 'ennemi', 30, 10), ilyanwe], 'chamane', 'ilyanwe', { roll: 50, target: 50, sl: 0 });
+      incantationFigee([lanceur('chamane', 'ennemis', 30, 10), ilyanwe], 'chamane', 'ilyanwe', { roll: 50, target: 50, sl: 0 });
       contrer(['ilyanwe']);
       declarer('solo');
       lesDesA(1, DE, () => g().jetLancer('cascadeEnBande', 'ilyanwe'));
@@ -428,7 +428,7 @@ describe('#6586 — Contre-sort en étapes : trois voies du jet, un DR (#948)', 
     expect(drDuTalisman(true)).toBe(nu + 3);
   });
 
-  it('dé naturel, dé saisi et Résilience portent les DR de Dissipation, sans l’armure (LDB 10 l.19 ; LDB 46 l.150, l.156 ; LDB 17 l.68)', () => {
+  it('dé naturel, dé saisi et Résilience portent les DR de Dissipation, sans l’armure (LDB 10 l.19 ; LDB 46 l.153, l.159 ; LDB 17 l.68)', () => {
     onTestFinished(resetDesFixes);
     const naturel = rangeeApres((id) => lesDesA(1, DE, () => g().jetLancer('cascadeEnBande', id)));
     setDesFixes(true);
@@ -446,7 +446,7 @@ describe('#6586 — Contre-sort en étapes : trois voies du jet, un DR (#948)', 
 describe('#6586 — Contre-sort en étapes : le dé de la rangée visée, le départage à DR égal', () => {
   it('le dé choisi par la Résilience va à la rangée visée, l’autre reste intacte, et l’emporte d’au moins +1 DR sur le jet figé (LDB 17 l.68)', () => {
     onTestFinished(resetDesFixes);
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('a', 'heros', 40, 20), lanceur('b', 'heros', 40, 20)], 'chamane', 'a', { roll: 5, target: 90, sl: 8 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('a', 'groupe', 40, 20), lanceur('b', 'groupe', 40, 20)], 'chamane', 'a', { roll: 5, target: 90, sl: 8 });
     combattant('b').resilience = 2;
     contrer(['a', 'b']);
     declarer('solo');
@@ -468,7 +468,7 @@ describe('#6586 — Contre-sort en étapes : le dé de la rangée visée, le dé
 
   /** Le jet figé du chamane, valeur nue 60, DR 1 ; Ilyanwe de valeur nue `nue` jette `de` à DR 1 aussi. */
   function aDREgal(nue: number, de: number): void {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('ilyanwe', 'heros', 30, nue - 30), lanceur('berta', 'heros', 20, 0)], 'chamane', 'berta', { roll: 13, target: 25, sl: 1 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('ilyanwe', 'groupe', 30, nue - 30), lanceur('berta', 'groupe', 20, 0)], 'chamane', 'berta', { roll: 13, target: 25, sl: 1 });
     reglerLIncantation(banc.setState, (pc) => ({ result: { ...pc.result!, base: 60 } }));
     contrer(['ilyanwe']);
     declarer('solo');
@@ -492,7 +492,7 @@ describe('#6586 — Contre-sort en étapes : le dé de la rangée visée, le dé
   it('à DR égal, le Soutien n’entre pas dans la valeur nue du meneur : le lanceur plus compétent garde son Sort (LDB 12 l.160, l.189)', () => {
     onTestFinished(resetDesFixes);
     setDesFixes(true);
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 30, 25, 'feu'), lanceur('w2', 'heros', 30, 10, 'feu')], 'chamane', 'w1', { roll: 13, target: 25, sl: 1 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('w1', 'groupe', 30, 25, 'feu'), lanceur('w2', 'groupe', 30, 10, 'feu')], 'chamane', 'w1', { roll: 13, target: 25, sl: 1 });
     reglerLIncantation(banc.setState, (pc) => ({ result: { ...pc.result!, base: 60 } }));
     contrer(['w1', 'w2']);
     declarer('soutenu');
@@ -509,7 +509,7 @@ describe('#6586 — Contre-sort en étapes : le dé de la rangée visée, le dé
 
 describe('#6586 — Contre-sort en étapes : cadence et sauvegarde', () => {
   it('Auto-combat : la déclaration prend son défaut, « Contrer seul », et la bande suit', () => {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('ilyanwe', 'heros', 60, 60), lanceur('berta', 'heros', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('ilyanwe', 'groupe', 60, 60), lanceur('berta', 'groupe', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
     setCadence('auto');
     try {
       contrer(['ilyanwe']);
@@ -523,7 +523,7 @@ describe('#6586 — Contre-sort en étapes : cadence et sauvegarde', () => {
   });
 
   it('la séquence sérialisée en pleine chaîne garde les déclarations faites', () => {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('w2', 'heros', 40, 10, 'feu')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('w1', 'groupe', 50, 20, 'feu'), lanceur('w2', 'groupe', 40, 10, 'feu')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
     contrer(['w1', 'w2']);
     declarer('soutenu');
     banc.setState({ pendingCascade: JSON.parse(JSON.stringify(g().pendingCascade)) });
@@ -536,11 +536,11 @@ describe('#6586 — Contre-sort en étapes : cadence et sauvegarde', () => {
 describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » de l’hôte)', () => {
   /** Le héros `h` incante sur `e1`, les ennemis `e1` et `e2` (Langue (Magick), sans siège) au contact. */
   const herosContreTemoins = (jet = { roll: 1, target: 99, sl: 9 }) =>
-    incantationFigee([lanceur('h', 'heros', 40, 10), lanceur('e1', 'ennemi', 50, 30), lanceur('e2', 'ennemi', 20, 1)], 'h', 'e1', jet);
+    incantationFigee([lanceur('h', 'groupe', 40, 10), lanceur('e1', 'ennemis', 50, 30), lanceur('e2', 'ennemis', 20, 1)], 'h', 'e1', jet);
   const etapes = (): string[] => g().pendingCascade!.participants.map((st) => `${st.kind}${st.committed ? '[C]' : ''}`);
   /** Le Sort du chamane sur Berta, Ilyanwe à portée : la candidate tenue. */
   const chamaneSurBerta = (ilyanwe: Combatant, jet: { roll: number; target: number; sl: number }) => {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), ilyanwe, lanceur('berta', 'heros', 20, 0)], 'chamane', 'berta', jet);
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), ilyanwe, lanceur('berta', 'groupe', 20, 0)], 'chamane', 'berta', jet);
     combattant('chamane').pos = { x: 0, y: 0 };
     combattant('ilyanwe').pos = { x: 1, y: 1 };
     combattant('berta').pos = { x: 1, y: 0 };
@@ -564,7 +564,7 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
   });
 
   it('candidate héroïne tenue : sa déclaration précède la bande, puis l’hôte qui reprend ; dissipé, rien ne s’applique', () => {
-    chamaneSurBerta(lanceur('ilyanwe', 'heros', 60, 60), { roll: 50, target: 50, sl: 0 });
+    chamaneSurBerta(lanceur('ilyanwe', 'groupe', 60, 60), { roll: 50, target: 50, sl: 0 });
     g().jetValider('cascade');
     expect(etapes()).toEqual(['declaration-de-contre-sort', 'incantation']);
     declarer('solo');
@@ -580,7 +580,7 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
   });
 
   it('Contre-sort raté : l’hôte qui reprend applique le DR du Test opposé', () => {
-    chamaneSurBerta(lanceur('ilyanwe', 'heros', 10, 1), { roll: 10, target: 60, sl: 5 });
+    chamaneSurBerta(lanceur('ilyanwe', 'groupe', 10, 1), { roll: 10, target: 60, sl: 5 });
     g().jetValider('cascade');
     declarer('solo');
     seedBattleRng(3);
@@ -594,17 +594,17 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
   });
 
   it('sans candidat : aucune cession, l’hôte seul applique', () => {
-    incantationFigee([lanceur('h', 'heros', 40, 10), lanceur('e1', 'ennemi', 50, 30)], 'h', 'e1', { roll: 1, target: 99, sl: 9 });
+    incantationFigee([lanceur('h', 'groupe', 40, 10), lanceur('e1', 'ennemis', 50, 30)], 'h', 'e1', { roll: 1, target: 99, sl: 9 });
     combattant('e1').dispelledThisRound = true;
     expect(contreSortAttendu(g(), incantationEnCours(g())!)).toEqual([]);
     g().jetValider('cascade');
     expect(incantationEnCours(g()), 'appliqué au premier « Valider »').toBeNull();
   });
 
-  it('un Lanceur de Sorts sans Langue (Magick) est candidat, déclaré d’office, sa rangée sur sa seule Intelligence (LDB 85 l.205-207 ; LDB 46 l.156)', () => {
+  it('un Lanceur de Sorts sans Langue (Magick) est candidat, déclaré d’office, sa rangée sur sa seule Intelligence (LDB 85 l.205-207 ; LDB 46 l.159)', () => {
     // https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717
-    const sorcier = combattantDeTest({ id: 'e1', label: 'e1', kind: 'ennemi', characteristics: { intelligence: 50, 'force-mentale': 40 }, traits: [{ id: LANCEUR_DE_SORTS }] });
-    incantationFigee([lanceur('h', 'heros', 40, 10), sorcier], 'h', 'e1', { roll: 1, target: 99, sl: 9 });
+    const sorcier = combattantDeTest({ id: 'e1', label: 'e1', camp: 'ennemis', characteristics: { intelligence: 50, 'force-mentale': 40 }, traits: [{ id: LANCEUR_DE_SORTS }] });
+    incantationFigee([lanceur('h', 'groupe', 40, 10), sorcier], 'h', 'e1', { roll: 1, target: 99, sl: 9 });
     expect(contreSortAttendu(g(), incantationEnCours(g())!).map((c) => c.id)).toEqual(['e1']);
     seedBattleRng(5);
     g().jetValider('cascade');
@@ -612,9 +612,9 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
     expect(courante().participants!.map((p) => [p.id, p.base])).toEqual([['e1', 50]]);
   });
 
-  it('une héroïne au seul Trait Lanceur de Sorts déclare par son siège, puis jette sur sa seule Intelligence (LDB 85 l.205-207 ; LDB 46 l.156)', () => {
+  it('une héroïne au seul Trait Lanceur de Sorts déclare par son siège, puis jette sur sa seule Intelligence (LDB 85 l.205-207 ; LDB 46 l.159)', () => {
     // https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717
-    chamaneSurBerta(combattantDeTest({ id: 'ilyanwe', label: 'ilyanwe', kind: 'heros', characteristics: { intelligence: 60, 'force-mentale': 40 }, traits: [{ id: LANCEUR_DE_SORTS }] }), { roll: 50, target: 50, sl: 0 });
+    chamaneSurBerta(combattantDeTest({ id: 'ilyanwe', label: 'ilyanwe', camp: 'groupe', characteristics: { intelligence: 60, 'force-mentale': 40 }, traits: [{ id: LANCEUR_DE_SORTS }] }), { roll: 50, target: 50, sl: 0 });
     g().jetValider('cascade');
     expect(courante()).toMatchObject({ kind: 'declaration-de-contre-sort', actorId: 'ilyanwe' });
     declarer('solo');
@@ -622,9 +622,9 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
   });
 
   it('un Lanceur de Sorts Inconscient n’est pas candidat (LDB 16 l.113)', () => {
-    const sorcier = combattantDeTest({ id: 'e1', label: 'e1', kind: 'ennemi', characteristics: { intelligence: 50, 'force-mentale': 40 }, traits: [{ id: LANCEUR_DE_SORTS }],
+    const sorcier = combattantDeTest({ id: 'e1', label: 'e1', camp: 'ennemis', characteristics: { intelligence: 50, 'force-mentale': 40 }, traits: [{ id: LANCEUR_DE_SORTS }],
       conditions: [{ id: COND.inconscient, value: 1 }] });
-    incantationFigee([lanceur('h', 'heros', 40, 10), sorcier], 'h', 'e1', { roll: 1, target: 99, sl: 9 });
+    incantationFigee([lanceur('h', 'groupe', 40, 10), sorcier], 'h', 'e1', { roll: 1, target: 99, sl: 9 });
     expect(contreSortAttendu(g(), incantationEnCours(g())!)).toEqual([]);
   });
 
@@ -662,7 +662,7 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
   });
 
   it('avant « Valider », le jet du lanceur reste caché à la candidate ; après la cession, la bande prend le relais', () => {
-    chamaneSurBerta(lanceur('ilyanwe', 'heros', 60, 60), { roll: 50, target: 50, sl: 0 });
+    chamaneSurBerta(lanceur('ilyanwe', 'groupe', 60, 60), { roll: 50, target: 50, sl: 0 });
     const revele = () => jetFigeRevele(g(), JET_FIGE.incantation(incantationEnCours(g())!, contreSortAttendu(g(), incantationEnCours(g())!)));
     expect(revele(), 'la candidate n’a pas déclaré').toBe(false);
     g().jetValider('cascade');
@@ -670,7 +670,7 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
   });
 
   it('une sauvegarde en pleine chaîne rend le jet figé et la séquence', () => {
-    chamaneSurBerta(lanceur('ilyanwe', 'heros', 60, 60), { roll: 50, target: 50, sl: 0 });
+    chamaneSurBerta(lanceur('ilyanwe', 'groupe', 60, 60), { roll: 50, target: 50, sl: 0 });
     g().jetValider('cascade');
     expect(courante().kind, 'prémisse : en pleine chaîne').toBe('declaration-de-contre-sort');
     const save = JSON.parse(JSON.stringify(snapshotSave(g(), '2026-12-10T00:00:00Z')));
@@ -682,7 +682,7 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
 
 describe('#6586 — une option refusée ne se choisit pas', () => {
   it('« S’unir » refusé : le choix est refusé et dit, rien n’est posé', () => {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('w3', 'heros', 40, 10, 'mort')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('w1', 'groupe', 50, 20, 'feu'), lanceur('w3', 'groupe', 40, 10, 'mort')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
     contrer(['w1', 'w3']);
     const refus = courante().options!.find((o) => o.key === 'soutenu')!.refus;
     expect(refus, 'prémisse : « S’unir » naît refusé').toEqual({ motif: 'sansPartenaire' });
@@ -699,7 +699,7 @@ describe('#6586 — lanceur conduit par l’IA : la chaîne passe par le pilote 
     const ids = combattants.map((c) => c.id);
     const battle = { combatants: combattants, order: ids, baseOrder: ids, turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
-    banc.setState({ party: combattants.filter((c) => c.kind === 'heros'), battle, mode: 'battle', scene: testScene(), pendingCascade: null, });
+    banc.setState({ party: combattants.filter((c) => c.camp === 'groupe'), battle, mode: 'battle', scene: testScene(), pendingCascade: null, });
   }
   const pose = (c: Combatant, ou: keyof typeof POS, extra: Partial<Combatant> = {}): Combatant => Object.assign(c, { pos: POS[ou] }, extra);
   /** Les étapes que la séquence a montrées, relevées à chaque écriture du slot. */
@@ -711,7 +711,7 @@ describe('#6586 — lanceur conduit par l’IA : la chaîne passe par le pilote 
   const lancerLeSort = (lanceurId: string, cibleId: string) => castSpell(g, banc.setState, combattant(lanceurId), combattant(cibleId), SORT.id, null);
 
   it('a — lanceur ennemi, candidate tenue : déclaration puis rangée à l’humaine, l’hôte qui reprend est le moment partagé, puis le tour reprend', () => {
-    tourDe([pose(lanceur('e1', 'ennemi', 50, 20), 'lanceur'), pose(lanceur('berta', 'heros', 60, 60), 'berta'), pose(lanceur('cible', 'heros', 20, 0), 'cible'), pose(lanceur('h', 'heros', 20, 0), 'h')]);
+    tourDe([pose(lanceur('e1', 'ennemis', 50, 20), 'lanceur'), pose(lanceur('berta', 'groupe', 60, 60), 'berta'), pose(lanceur('cible', 'groupe', 20, 0), 'cible'), pose(lanceur('h', 'groupe', 20, 0), 'h')]);
     seedBattleRng(4);
     lancerLeSort('e1', 'cible');
     expect(courante(), 'prémisse : l’incantation de l’IA est jetée, son « Valider » est à la table').toMatchObject({ kind: 'incantation', actorId: 'e1', groupOwner: true });
@@ -732,7 +732,7 @@ describe('#6586 — lanceur conduit par l’IA : la chaîne passe par le pilote 
   });
 
   it('a — lanceur héros conduit par l’IA, candidat tenu par le siège MJ : sa déclaration et sa rangée attendent, l’hôte qui reprend se joue d’office', () => {
-    tourDe([pose(lanceur('lanceur', 'heros', 50, 20), 'lanceur', { aiControlled: true }), pose(lanceur('e1', 'ennemi', 60, 60), 'e1'), pose(lanceur('cible', 'ennemi', 20, 0), 'cible')]);
+    tourDe([pose(lanceur('lanceur', 'groupe', 50, 20), 'lanceur', { aiControlled: true }), pose(lanceur('e1', 'ennemis', 60, 60), 'e1'), pose(lanceur('cible', 'ennemis', 20, 0), 'cible')]);
     banc.setState({ net: { ...g().net, gmSeat: 0 } });
     seedBattleRng(4);
     lancerLeSort('lanceur', 'cible');
@@ -750,7 +750,7 @@ describe('#6586 — lanceur conduit par l’IA : la chaîne passe par le pilote 
   });
 
   it('b — lanceur héros conduit par l’IA, seuls candidats sans siège : toute la chaîne se joue d’office et le tour reprend', () => {
-    tourDe([pose(lanceur('lanceur', 'heros', 50, 20), 'lanceur', { aiControlled: true }), pose(lanceur('h', 'heros', 20, 0), 'h'), pose(lanceur('e1', 'ennemi', 60, 60), 'e1'), pose(lanceur('cible', 'ennemi', 20, 0), 'cible')]);
+    tourDe([pose(lanceur('lanceur', 'groupe', 50, 20), 'lanceur', { aiControlled: true }), pose(lanceur('h', 'groupe', 20, 0), 'h'), pose(lanceur('e1', 'ennemis', 60, 60), 'e1'), pose(lanceur('cible', 'ennemis', 20, 0), 'cible')]);
     const vu = releve();
     seedBattleRng(4);
     try { lancerLeSort('lanceur', 'cible'); } finally { vu.stop(); }
@@ -764,7 +764,7 @@ describe('#6586 — lanceur conduit par l’IA : la chaîne passe par le pilote 
   });
 
   it('c — Auto-combat : la candidate prend « Contrer seul », sa rangée naît témoin, la chaîne va au bout', () => {
-    tourDe([pose(lanceur('e1', 'ennemi', 50, 20), 'lanceur'), pose(lanceur('berta', 'heros', 60, 60), 'berta'), pose(lanceur('cible', 'heros', 20, 0), 'cible')]);
+    tourDe([pose(lanceur('e1', 'ennemis', 50, 20), 'lanceur'), pose(lanceur('berta', 'groupe', 60, 60), 'berta'), pose(lanceur('cible', 'groupe', 20, 0), 'cible')]);
     setCadence('auto');
     const choix: (string | undefined)[] = [];
     const rangees: [string, boolean | undefined][] = [];
@@ -797,7 +797,7 @@ describe('#6586 — Contre-sort en étapes : plusieurs jeteurs', () => {
   const reussie = (id: string): boolean => { const r = bandeDuContreSort().participants!.find((p) => p.id === id)!.result!; return 'success' in r && r.success; };
 
   it('deux « Contrer seul » jettent chacun leur rangée et engagent leur essai ; un succès quelconque dissipe', () => {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('faible', 'heros', 10, 1), lanceur('fort', 'heros', 60, 60)], 'chamane', 'faible', { roll: 50, target: 50, sl: 0 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('faible', 'groupe', 10, 1), lanceur('fort', 'groupe', 60, 60)], 'chamane', 'faible', { roll: 50, target: 50, sl: 0 });
     contrer(['faible', 'fort']);
     declarer('solo');
     declarer('solo');
@@ -813,7 +813,7 @@ describe('#6586 — Contre-sort en étapes : plusieurs jeteurs', () => {
   });
 
   it('la bande ne se clôt pas tant qu’un jeteur n’a pas jeté (#3324)', () => {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('a', 'heros', 10, 1), lanceur('b', 'heros', 12, 1)], 'chamane', 'a', { roll: 10, target: 60, sl: 5 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('a', 'groupe', 10, 1), lanceur('b', 'groupe', 12, 1)], 'chamane', 'a', { roll: 10, target: 60, sl: 5 });
     contrer(['a', 'b']);
     declarer('solo');
     declarer('solo');
@@ -827,7 +827,7 @@ describe('#6586 — Contre-sort en étapes : plusieurs jeteurs', () => {
   });
 
   it('échec collectif : l’incantation prend le DR du meilleur Test opposé', () => {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('a', 'heros', 10, 1), lanceur('b', 'heros', 12, 1)], 'chamane', 'a', { roll: 10, target: 60, sl: 5 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('a', 'groupe', 10, 1), lanceur('b', 'groupe', 12, 1)], 'chamane', 'a', { roll: 10, target: 60, sl: 5 });
     contrer(['a', 'b']);
     declarer('solo');
     declarer('solo');
@@ -845,7 +845,7 @@ describe('#6586 — Contre-sort en étapes : plusieurs jeteurs', () => {
   });
 
   it('deux unis et un seul : la rangée du meneur des unis et celle du seul', () => {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('w2', 'heros', 40, 10, 'feu'), lanceur('w3', 'heros', 30, 10, 'mort')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('w1', 'groupe', 50, 20, 'feu'), lanceur('w2', 'groupe', 40, 10, 'feu'), lanceur('w3', 'groupe', 30, 10, 'mort')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
     contrer(['w1', 'w2', 'w3']);
     declarer('soutenu');
     declarer('soutenu');
@@ -855,21 +855,21 @@ describe('#6586 — Contre-sort en étapes : plusieurs jeteurs', () => {
   });
 
   it('un candidat du même Domaine qui lui est hostile n’est pas un partenaire : « S’unir » naît refusé', () => {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10, 'mort'), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('e1', 'ennemi', 40, 10, 'feu')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10, 'mort'), lanceur('w1', 'groupe', 50, 20, 'feu'), lanceur('e1', 'ennemis', 40, 10, 'feu')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
     contrer(['w1', 'e1']);
     expect(courante().options!.find((o) => o.key === 'soutenu')!.refus).toEqual({ motif: 'sansPartenaire' });
   });
 
   it('au-delà du Bonus de Caractéristique du meneur, l’uni de trop est refusé avec le motif du Test de groupe (LDB 12 l.198)', () => {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 19, 60, 'feu'), lanceur('w2', 'heros', 40, 10, 'feu'), lanceur('w3', 'heros', 30, 10, 'feu')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('w1', 'groupe', 19, 60, 'feu'), lanceur('w2', 'groupe', 40, 10, 'feu'), lanceur('w3', 'groupe', 30, 10, 'feu')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
     contrer(['w1', 'w2', 'w3']);
     declarer('soutenu');
     declarer('soutenu');
     expect(courante().options!.find((o) => o.key === 'soutenu')!.refus).toEqual({ motif: 'tropDAidants', jeteur: nomDe(combattant('w1')), n: 1 });
   });
 
-  it('le meneur des unis est celui que le jet classe le plus fort, Avantage compris (LDB 46 l.125)', () => {
-    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('w2', 'heros', 40, 20, 'feu')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
+  it('le meneur des unis est celui que le jet classe le plus fort, Avantage compris (LDB 46 l.128)', () => {
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('w1', 'groupe', 50, 20, 'feu'), lanceur('w2', 'groupe', 40, 20, 'feu')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
     expect(castingValue(combattant('w2'), incantationArcane(), g().catalogue), 'prémisse : sans l’Avantage, w1 est le plus fort').toBeLessThan(castingValue(combattant('w1'), incantationArcane(), g().catalogue));
     poserLElan(combattant('w2'), 3);
     contrer(['w1', 'w2']);

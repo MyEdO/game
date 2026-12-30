@@ -5,7 +5,7 @@
  * d'effets (`jouerLaRangee`, `noyau/rangeesDeTable.ts`) : le schéma n'ouvre aux ops du monde que les conteneurs que ces deux chemins
  * jouent (régime `opsDuMonde`, `data/schemas/grammaire/mecanique/`). Celles de la tenue, du déplacement et du trajet
  * terrestre en cours (`GESTES_DU_TRAJET`) se jouent sans référent.
- * MDG 15 l.244-246, l.251, l.254, l.257, l.261 ; LDB 22 ; LDB 75 l.11
+ * MDG 79 l.164-166, l.171, l.174, l.177, l.181 ; LDB 22 ; LDB 75 l.11
  */
 import { renseignerSurLaCible } from './cibleDesignee';
 import { preterUnTalent } from './pretDeTalent';
@@ -39,7 +39,9 @@ import {
   estOpDePiste,
   estOpDeLAlliePerdu,
   estOpDeLevee,
+  estOpDeJaugeDeCampagne,
   estOpDeRangeeDeTable,
+  estOpDeRumeur,
   type NomDOpDuTrajet,
   type OpDeLEntreprise,
   type OpDesLieux,
@@ -60,7 +62,7 @@ import {
 import { betesDuHeros, betesEnSelle } from '../engine/mountTravel';
 import { profilDeLaBete } from '../engine/possession';
 import type { CodexTarget } from '../engine/ruleRefs';
-import { weatherRef } from '../engine/travelStages';
+import { refDuDegre } from '../engine/ciel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { effectiveSize } from '../engine/size';
 import { lieuFragile, risquerLeLieu } from './integrite';
@@ -103,7 +105,7 @@ import {
   applyLeafOps,
 } from './effets/ops';
 import { refusDeLOpDesAmbitions } from './effets/objectifs';
-import { jetDuPorteurSeul } from './effets/testEtendu';
+import { ouvrirLeTestDeChacun } from './effets/testEtendu';
 import { priestCult } from '../engine/magic';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import {
@@ -149,6 +151,7 @@ import { parseRefKey, refKey } from '../engine/careerSlots';
 import { statusMeets } from '../engine/social';
 import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
+import { jouerLaJaugeDeCampagne } from './jaugesDeCampagne';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import {
   crediterLesPx,
@@ -156,7 +159,8 @@ import {
   ouvrirLePassage,
   perdreUnAllie,
 } from './partyFlow';
-import { leveeAuPlafond, membreParId, referentAuGroupe } from './compagnies';
+import { compagnieDeLaPlace, compagnieParId, leveeAuPlafond, membreParId, placeDuHeros, referentAuGroupe } from './compagnies';
+import { entendreUneRumeur } from './rumeursFlow';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 import { t } from '../i18n';
 import { gaterLesVivres, ouvrirLActiviteSupplementaire, ouvrirLeTestDExposition } from './travelPostes';
@@ -170,9 +174,11 @@ import {
   retarderLeTrajetDuTour,
 } from './voyageursDuTrajet';
 import { seNoyer } from './noyade';
-import { subirLePeril } from './riverVoyageFlow';
+import { perdreDesHeures, subirLePeril } from './riverVoyageFlow';
 import { aCoule } from './voyageEnMer/coque';
-import { prendreLeRetardDesEtapes, prendreUnJourDeRetard, tomberDansLEmbuscade } from './travelFlow';
+import { prendreDuRetard, prendreLeRetardDesEtapes, tomberDansLEmbuscade } from './travelFlow';
+import { entreeDeLaBande } from './bandeDeRencontre';
+import { faireSurvenirLaBande } from './bandeEnScene';
 import { garanti } from '../lib/garanti';
 import { touchActors } from './combatOrParty';
 import { lancerLesAssaillants } from './tourDeCampagne/assaillants';
@@ -182,7 +188,7 @@ import { lancerLesAssaillants } from './tourDeCampagne/assaillants';
 export const exigeUnReferent = (o: GameOp): boolean => !(estOpDeLaTenue(o) || estOpDeDeplacement(o) || estOpDuTrajet(o));
 
 /** Le trajet TERRESTRE en cours de `s`, celui dont chaque Étape tire sa Météo (`buildTravelDayCascade`, `noyau/travelFlow.ts`) ;
- *  `null` sans trajet, en mer, au fleuve ou en vol. EDOC 08 l.50 */
+ *  `null` sans trajet, en mer, au fleuve ou en vol. EDOC 052 l.5 */
 const trajetTerrestre = (s: Jeu) => (s.travelPlan && !s.travelPlan.sea && !s.travelPlan.river && !s.travelPlan.air ? s.travelPlan : null);
 
 /** Le trajet terrestre en cours des voyageurs du héros `porteurId`, du groupe sans porteur. */
@@ -190,6 +196,9 @@ function trajetDuPorteur(s: Jeu, porteurId: string | undefined): TrajetDEtape | 
   const voyageurs = porteurId === undefined ? 'groupe' : voyageursDuHeros(s, porteurId);
   return voyageurs === 'groupe' ? trajetTerrestre(s) : trajetDEtape(s, voyageurs);
 }
+
+/** La journée de route ou de fleuve du groupe se joue-t-elle ? */
+const journeeDuGroupe = (s: Jeu): boolean => !!(trajetTerrestre(s)?.land ?? s.travelPlan?.river?.day);
 
 /** La compagnie du héros `porteurId` en marche au tour de campagne ; `undefined` sans trajet du tour. */
 function compagnieEnMarche(s: Jeu, porteurId: string | undefined): IdDeCompagnie | undefined {
@@ -228,10 +237,10 @@ const beteEnFuite = (s: Jeu, porteurId: string | undefined): (Possession & { nat
 };
 
 /** Ce qui fait fuir la bête de l'op `o` : le temps de l'Étape du porteur (`auTrait`), sinon la rangée de Rencontre du
- *  jour (`rangeeDeRencontreDuJour`). EDOC 08 l.233 ; Lustria 83 l.56 */
+ *  jour (`rangeeDeRencontreDuJour`). EDOC 054 l.54 ; Lustria 83 l.56 */
 const causeDeLaFuite = (s: Jeu & CatalogueDeLaPartie, o: Extract<GameOp, { op: 'montureEnFuite' }>, porteurId: string | undefined): CodexTarget =>
   (o.auTrait
-    ? weatherRef(garanti(trajetDuPorteur(s, porteurId)?.stage, o.op, 'Étape en cours').weather)
+    ? refDuDegre('temps', garanti(trajetDuPorteur(s, porteurId)?.stage, o.op, 'Étape en cours').weather)
     : garanti(rangeeDeRencontreDuJour(s), o.op, 'rangée de Rencontre du jour'));
 
 /** Écrit la bête en fuite `montureEnFuite` du trajet des voyageurs du héros `heroId`, ou l'efface. */
@@ -244,8 +253,8 @@ const trajetDeLaBete = (s: Jeu, o: Extract<GameOp, { op: 'montureEnFuite' }>, po
 /** Le premier voyageur que vise la liste de `ctx`, dont les voyageurs sont ceux de l'op `o`. */
 const voyageurVise = (ctx: ContexteDuMonde, o: GameOp): string => garanti(ctx.heros()[0], o.op, 'voyageur du trajet');
 
-/** Les ops du trajet en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 08 l.27, l.195, l.227, l.230,
- *  l.233 ; LDB 51 l.215 ; Lustria 83 l.119 ; SYL 09 l.137-139 */
+/** Les ops du trajet en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 050 l.9, EDOC 054 l.16, l.48, l.51,
+ *  EDOC 054 l.54 ; LDB 51 l.215 ; Lustria 83 l.119 ; SYL 09 l.137-139 */
 const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   meteoDuProchainJet: {
     refus: (s) => (trajetTerrestre(s) ? null : { motif: 'horsDuTrajet' }),
@@ -272,7 +281,7 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     jouer: (get, set) => ouvrirLActiviteSupplementaire(get, set),
   },
   embuscadeDeRoute: {
-    refus: (s, o, porteurId) => (trajetTerrestre(s)?.land || (o.bande && compagnieEnMarche(s, porteurId)) ? null : { motif: 'horsDeLaJournee' }),
+    refus: (s, o, porteurId) => (journeeDuGroupe(s) || (o.bande && (compagnieEnMarche(s, porteurId) || (s.scene && entreeDeLaBande(s.scene, s.partyPos)))) ? null : { motif: 'horsDeLaJournee' }),
     jouer: (get, set, o, ctx) => {
       const referent = () => garanti(ctx.referent(o), o.op, 'référent de la bande');
       const bande = o.bande?.map(({ id, count, gabarits }) => ({ profil: id, effectif: Math.round(resolveFormula(count, referent())), ...(gabarits && { gabarits: structuredClone(gabarits) }) })); // #2097
@@ -281,8 +290,12 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
         lancerLesAssaillants(set, compagnie, garanti(bande, o.op, 'bande des assaillants'));
         return [];
       }
+      if (!journeeDuGroupe(get())) {
+        faireSurvenirLaBande(get, set, garanti(bande, o.op, 'bande de la scène'), o.surpris);
+        return [];
+      }
       const { worldMap, travelPlan } = get();
-      const plan = garanti(travelPlan, 'embuscadeDeRoute', 'trajet terrestre');
+      const plan = garanti(travelPlan, 'embuscadeDeRoute', 'trajet du groupe');
       const route = garanti(worldMap?.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
       return tomberDansLEmbuscade(get, set, route, o.surpris, bande && { bande });
     },
@@ -316,10 +329,10 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     jouer: (get, set, o) => subirLePeril(get, set, o.peril.id),
   },
   jourDeRetard: {
-    refus: (s, _o, porteurId) => (trajetTerrestre(s)?.land || compagnieEnMarche(s, porteurId) ? null : { motif: 'horsDeLaJournee' }),
-    jouer: (get, set, _o, ctx) => {
+    refus: (s, o, porteurId) => (journeeDuGroupe(s) || (o.heures === undefined && compagnieEnMarche(s, porteurId)) ? null : { motif: 'horsDeLaJournee' }),
+    jouer: (get, set, o, ctx) => {
       const compagnie = compagnieEnMarche(get(), ctx.heros()[0]);
-      if (compagnie === undefined) return prendreUnJourDeRetard(get, set);
+      if (compagnie === undefined) return get().travelPlan!.river ? perdreDesHeures(get, set, o.heures) : prendreDuRetard(get, set, o.heures);
       retarderLeTrajetDuTour(set, compagnie);
       return [entreeDeJalon({ flux: 'voyage', moment: 'retard' })];
     },
@@ -358,14 +371,9 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     },
   },
   testEtenduDeChacun: {
-    refus: (s, _o, porteurId) => (trajetDuPorteur(s, porteurId) ? null : { motif: 'horsDuTrajet' }),
+    refus: (s) => (s.battle ? { motif: 'batailleEnCours' } : null),
     jouer: (get, _set, o, ctx) => {
-      for (const id of ctx.heros()) {
-        const heros = membreParId(get(), id);
-        if (!heros || heros.dead) continue;
-        const { label, drCible, stake, difficulty, skill, characteristic, maladresse } = structuredClone(o);
-        get().ouvrirLeTestEtendu({ jet: jetDuPorteurSeul(heros, { skill, characteristic, difficulty }, catalogueDu(get())), label, drCible, stake, maladresse });
-      }
+      ouvrirLeTestDeChacun(get, o, ctx.heros());
       return [];
     },
   },
@@ -430,7 +438,7 @@ export interface ContexteDuMonde {
   activite?: PorteurDuFlow['activite'];
   bete?: string;
   objet?: ObjetEnJeu;
-  /** Les ops de la liste ont leur objet en jeu (`OpsCtx.objet`) : `applyOps` y répare. VDM 05 l.488 */
+  /** Les ops de la liste ont leur objet en jeu (`OpsCtx.objet`) : `applyOps` y répare. VDM 33 l.256 */
   surObjet?: boolean;
   ouvrage?: PorteurDuFlow['ouvrage'];
   des?: ReadonlyMap<string, number>;
@@ -493,14 +501,23 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     if (lieu !== undefined) cloturer(get, set, undefined, [{ verbe: 'leverDesCompagnies', faction: o.faction.id, nombre: o.count + slBonus(ctx, o.countParDR), entour: lieu }]);
     return [];
   }
+  if (estOpDeJaugeDeCampagne(o)) return jouerLaJaugeDeCampagne(get, set, o, ctx.cotisation?.compagnie ?? get().compagnieDuGroupe, (f) => resolveFormula(f, ref), sourceDuLot({ label: ctx.label }));
   if (estOpDesContacts(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, jouerLOpDesContacts(get, set, o, id, ctx)));
   if (estOpDePretDeTalent(o)) return ctx.heros().flatMap((id) => preterUnTalent(get, set, o, id, ctx));
   if (estOpDeRenseignement(o)) return ctx.heros().flatMap((id) => renseignerSurLaCible(get(), o, id));
   if (estOpDeLExpert(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, { ...ctx, heros: () => [id] }, connaitreUnExpert(get, set, o, id, ctx)));
   if (estOpDesAmbitions(o)) return jouerLOpDesAmbitions(get, set, o, ctx.heros());
+  if (estOpDeRumeur(o)) {
+    return ctx.heros().flatMap((id) => {
+      const auteur = garanti(membreParId(get(), id), id, 'héros visé');
+      const porteur = compagnieDeLaPlace(get(), garanti(placeDuHeros(get(), id), id, 'place du héros visé'));
+      return entendreUneRumeur(get, set, { auteur, porteur }, compagnieParId(get(), porteur)?.position?.lieu);
+    });
+  }
   if (estOpDeRangeeDeTable(o)) {
-    const rangee = findTableEntry(findEffectTableById(o.table.id, catalogueDu(get())).entries, o.value);
-    return jouerLaRangee(get, set, rangee, ctx.heros().flatMap((id) => membreParId(get(), id) ?? []), 'chaqueHeros');
+    const table = findEffectTableById(o.table.id, catalogueDu(get()));
+    const heros = ctx.heros().flatMap((id) => membreParId(get(), id) ?? []);
+    return jouerLaRangee(get, set, findTableEntry(table.entries, o.value), heros, table.nature === 'rencontre' && heros.length ? { referent: heros[0].id } : 'chaqueHeros');
   }
   if (!estOpDeLaBourseDuGroupe(o)) return [];
   const montant = Math.round(resolveFormula(o.montant.brass, ref));
@@ -767,7 +784,7 @@ export function appliquerLeChoixDeLEntreprise(get: Get, set: Set, step: Pick<Cas
   const standing = Number(step.meta?.standing);
   const jusqua = step.meta?.jusqua === 'aventure' || step.meta?.jusqua === 'durable' ? step.meta.jusqua : 'cloture';
   ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (x) => entrepriseAvecReleve(x, { source: chosen, standing, jusqua })));
-  return entree({ nature: 'statutDeSource', source: dataLabel(sources.find((x) => x.id === chosen)?.label, chosen), standing });
+  return entree({ nature: 'statutDeSource', source: dataLabel(garanti(sources.find((x) => x.id === chosen), chosen, 'source de Statut').label), standing });
 }
 
 /** L'Entreprise de l'établissement `ref` rachetée : le double de son coût de référence (`coutDeReference`) crédité à ses
@@ -805,7 +822,7 @@ function cederLaDette(get: Get, set: Set, ref: RefDeLieu, sorte: string, ancien:
 }
 
 /** Le modificateur `mod` du prochain jet de Météo du trajet terrestre en cours (`TravelPlan.prochaineMeteo`), servi à la
- *  Météo de l'Étape suivante. EDOC 08 l.230 */
+ *  Météo de l'Étape suivante. EDOC 054 l.51 */
 function poserLaMeteoDuProchainJet(get: Get, set: Set, mod: number): [] {
   set({ travelPlan: { ...garanti(trajetTerrestre(get()), 'meteoDuProchainJet', 'trajet terrestre'), prochaineMeteo: { mod } } });
   return [];
@@ -859,7 +876,7 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieu
   }
 }
 
-/** La valeur en jeu de chaque trait du lieu qu'une table ajoute à son dé (`modDuLieu`). DSLF 084 l.13-22 ; LDB 23 l.118 */
+/** La valeur en jeu de chaque trait du lieu qu'une table ajoute à son dé (`modDuLieu`). DSLF 084 l.13-22 ; LDB 23 l.116 */
 const TRAITS_DU_LIEU: Record<NonNullable<ReturnType<typeof findEffectTableById>['modDuLieu']>, (place: MapPlace, s: Jeu & CatalogueDeLaPartie) => number | undefined> = {
   presenceDuGuet,
   taille: (place, s) => tailleDuLieu(place, conditionCtxDe(s)),
@@ -904,12 +921,12 @@ function tirageAuLieu(get: Get, tableId: string, heroId: string, des: ContexteDu
   return second === undefined ? demande(cleDeDe(0, 'relance')) : tire(second);
 }
 
-/** La table des experts d'un lieu. LDB 23 l.118-122 ; CRB 048 l.88-94 */
+/** La table des experts d'un lieu. LDB 23 l.116-120 ; CRB 048 l.88-94 */
 const TABLE_DES_EXPERTS = 'experts' satisfies IdsParEspace['tables.json'];
 
 /** Le héros `heroId` connaît l'expert de l'op `o`, à la place du précédent : sa `personne`, nommée aux dés tombés
  *  (`expertNomme`), ou, sans elle, celui de la rangée tirée sur `TABLE_DES_EXPERTS` ; beau parleur sous `trompeur`.
- *  Rend les entrées du journal, ou le dé qui manque. LDB 23 l.118-126 ; CRB 048 l.88-90 ; LSS 41 l.85 ; #7589 */
+ *  Rend les entrées du journal, ou le dé qui manque. LDB 23 l.116-124 ; CRB 048 l.88-90 ; LSS 41 l.85 ; #7589 */
 function connaitreUnExpert(get: Get, set: Set, o: Extract<GameOp, { op: 'expertTrouve' }>, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] | DemandeDe {
   const hero = membreParId(get(), heroId);
   if (!hero || hero.dead) return [];
@@ -931,9 +948,15 @@ function connaitreUnExpert(get: Get, set: Set, o: Extract<GameOp, { op: 'expertT
 /** UN tirage sur la table de l'op (son dé à la porte, son total au trait du lieu, `auTraitDuLieu`, clé `cleDeDe(0, 'tirage')`), puis les ops de la rangée tirée sur
  *  chaque porteur de la compagnie du héros visé (`on: 'porteurs'`) et sa conséquence pour elle (`PorteurDeLaRangee.referent`), ou la rangée entière jouée pour ce héros
  *  (`jouerLaRangee`) sous la cible `heros`, sans table sur celle de ses Événements (`tableDuHeros`), pour un autre participant vivant de l'interlude sous `autreHeros`, tiré au dé
- *  (clé `cleDeDe(0, 'autreHeros')`) quand ils sont plusieurs, rien quand il est seul. Lustria 87 l.51 ; ADE3 18 l.31 ;
+ *  (clé `cleDeDe(0, 'autreHeros')`) quand ils sont plusieurs, rien quand il est seul ; sous `chance`, un d100 (clé `cleDeDe(0, 'chance')`) en décide d'abord. Lustria 87 l.51 ; ADE3 18 l.31 ;
  *  DSLF 060 l.27 ; MyEdO/game#7127 */
 function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirageCommun' }>, ctx: ContexteDuMonde): EntreeDuJournal[] {
+  if (o.chance !== undefined) {
+    const cle = cleDeDe(0, 'chance');
+    const de = ctx.des?.get(cle);
+    if (de === undefined) return lignesOuDe(get, set, o, ctx, { cle, spec: { n: 1, sides: 100 }, libelle: t('op.parChance.de', { chance: o.chance }) });
+    if (de > o.chance) return [];
+  }
   const vise = garanti(ctx.heros()[0], o.op, 'héros visé');
   const autres = get().party.filter((h) => h.id !== vise && !h.dead && get().interlude?.perHero[h.id]);
   const cleDuHeros = cleDeDe(0, 'autreHeros');

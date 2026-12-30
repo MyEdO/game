@@ -1,0 +1,14 @@
+*Pages PDF 94*
+
+### <span id="page-93-0" data-folio="92"></span>**LES BOULES**
+
+Généralement pratiqué dans la cour d'une taverne ou d'une brasserie, le jeu de boules consiste à lancer ou à faire rouler des balles lestées en direction d'une autre balle ou d'un bâton cible. Ce sport est si populaire que certaines tavernes ont aménagé des pelouses spécialement réservées à ce jeu. Bien que commun dans tout l'Empire, on le pratique tout particulièrement dans le Stirland, en Averland, ainsi que dans le Mootland.
+
+**Jeu :** chaque joueur dispose de trois boules. À votre tour, effectuez un Test de **Projectile (Lancer) Intermédiaire (+0)**, et notez, pour chacune de vos boules, le nombre de DR obtenus ; Le DR maximal est de 6 DR (votre boule est en contact avec la balle ou le bâton cible) ; un échec signifie que votre boule est hors-jeu. Si vous obtenez le même nombre de DR (ou supérieur) que la boule d'un adversaire, vous pouvez réduire le nombre de DR de cette boule de –1 par DR que vous dépensez pour l'écarter, jusqu'à un minimum de 0 (auquel cas la boule adverse est complètement dégagée). Une fois que tous les joueurs ont lancé leurs trois boules, le joueur à qui appartient la boule qui a le plus de DR gagne ; en cas d'égalité, la partie se solde par un match nul. Si vous jouez pour des points, chacune de vos boules qui obtient plus de DR que la boule adverse avec le plus de DR vous permet de marquer un point. Normalement, la personne (ou l'équipe) qui a le plus de points après trois manches remporte la partie.
+
+#### CARTES À JOUER DU VIEUX MONDE
+
+La composition des jeux de cartes varie d'un endroit à l'autre du Vieux Monde. Bien que la plupart comprennent quatre enseignes et une suite d'atouts, leur structure n'est que rarement cohérente. Par exemple, le *Tarock* du Reikland, l'un des jeux les plus populaires de l'Empire, comporte 82 cartes, réparties en quatre enseignes (coupes, griffes, marteaux et feuilles), et une suite d'atouts. Une enseigne compte dix cartes à points (de l'as au 10) et cinq figures : Chevalier, Baronne, Comte, Duchesse et Prince. La suite d'atouts compte 22 cartes numérotées de 0 à 21 ; les cartes 1 à 20 sont chacune associées à l'un des 20 signes du zodiaque impérial, la carte 22 représente Sigmar, et la carte 0, Ranald.
+
+Comparez ce jeu au *Trionki* de Wissen, lequel compte 42 cartes, et que l'on ne trouve pratiquement qu'à Nuln et dans ses environs immédiats. Il présente lui aussi quatre enseignes (griffons, cœurs, hiboux et épées), mais ne comporte que cinq cartes à points, numérotées de 6 à 10, et trois figures : Chevalier, Baronne et Comtesse. La suite d'atouts ne compte que huit cartes numérotées, portant chacune un nom : 1 : Söll, 2 : Dyrath, 3 : Sigmar, 4 : Shallya, 5 : Morr, 6 : Taal, 7 : Verena, 8 : Ulric. Ce jeu contient également « les Jumeaux », deux cartes sans valeur, l'une montrant Ranald sous les traits d'un homme, l'autre montrant Ranald sous les traits d'une femme.
+

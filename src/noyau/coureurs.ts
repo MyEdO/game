@@ -18,7 +18,7 @@ import { campOf } from '../engine/relations';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import type { TestDesigne } from '../engine/skills';
 import { vehicleTravel } from '../engine/travel';
-import type { Combatant, Difficulty, LigneDeDR } from '../engine/types';
+import type { Combatant, ContexteDeTest, Difficulty, LigneDeDR } from '../engine/types';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
@@ -104,7 +104,7 @@ function mouvementDuVehicule(s: JeuLu, h: Combatant, skill: string): number | un
 }
 
 /** La Compétence dont `h` court : celle de sa monture en selle, celle d'une course à pied pour qui n'est pas du véhicule que
- *  mène le groupe, sinon `skill`. LDB 15 l.92 ; CRB 032 l.81 ; AA 10 l.328 */
+ *  mène le groupe, sinon `skill`. LDB 15 l.92 ; CRB 032 l.81 ; AA 83 l.25 */
 export function mouvementPar(s: JeuLu, h: Combatant, skill: string): string {
   if (monture(s, h, skill)) return competenceDe(s, 'en-selle');
   return skill === competenceDe(s, 'a-l-attelage') && campOf(h) !== 'groupe' ? competenceDe(s, 'a-pied') : skill;
@@ -124,12 +124,15 @@ export const drDePoursuite = (s: JeuLu, h: Combatant, role: RoleDansLaPoursuite,
 
 /** Le Mouvement de `h` dans la course : celui de sa monture en selle ou de l'attelage qu'il mène, sinon le sien, plus ce que ses
  *  Talents apportent.
- *  LDB 14 l.179 ; LDB 15 l.104-108 ; CRB 032 l.81 */
+ *  LDB 14 l.177 ; LDB 15 l.104-108 ; CRB 032 l.81 */
 export const mouvementDeCourse = (s: JeuLu, h: Combatant, role: RoleDansLaPoursuite, skill: string): number =>
   (mouvementDuVehicule(s, h, skill) ?? effectiveMovement(monture(s, h, skill) ?? h, catalogueDu(s))) + apportsDe(s, h, role, skill).mouvement;
 
 /** `h` dans la course : la mêlée qu'il a quittée ne l'empêche pas d'y tenter ses Tests. LDB 15 l.88 */
 export const alaCourse = (h: Combatant): Combatant => ({ ...h, outOfRencontre: false });
+
+/** Le contexte des Tests de qui tient le rôle dans la poursuite. LDB 15 l.86-94 */
+export const CONTEXTE_DE_LA_COURSE = { fleeing: 'fuite', pursuing: 'poursuite' } as const satisfies Record<RoleDansLaPoursuite, ContexteDeTest>;
 
 /** La rangée du Test de Mouvement de `h`, au choix parmi `voies`, sinon de sa Compétence de Mouvement, ses Talents comptés au
  *  DR, avec ce que la manche y ajoute (`enPlus`). Le coureur qu'un siège tient (`jetSurfaced`) la joue ; tout autre, et chacun en cadence automatique, naît avec son
@@ -139,7 +142,7 @@ export function rangeeDeCourse(s: JeuLu, h: Combatant, role: RoleDansLaPoursuite
 ): BatchParticipant {
   const cat = catalogueDu(s);
   const surLeDR = [...drDePoursuite(s, h, role, skill), ...enPlus];
-  const row = garanti(rangeeDuPorteur({ actor: alaCourse(h), voies: voies.map((test) => ({ test })), ligne: { surLeDR: () => surLeDR } }, difficulty, cat), h.id, 'rangée du coureur');
+  const row = garanti(rangeeDuPorteur({ actor: alaCourse(h), voies: voies.map((test) => ({ test })), ligne: { surLeDR: () => surLeDR, contexte: CONTEXTE_DE_LA_COURSE[role] } }, difficulty, cat), h.id, 'rangée du coureur');
   if (!cadenceAuto() && jetSurfaced(s, h)) return row;
   return { ...row, interactive: false, result: row.result ?? rangeeJetee(row, undefined, cat) };
 }

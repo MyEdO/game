@@ -1,4 +1,4 @@
-/** La magie du lieu : celle de la scène où se tient le groupe, aucune ailleurs. VDM 14 l.7-24 ; EER 084 l.7 ; LDB 23 l.5 */
+/** La magie du lieu : celle de la scène où se tient le groupe, aucune ailleurs. VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7 ; LDB 23 l.5 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

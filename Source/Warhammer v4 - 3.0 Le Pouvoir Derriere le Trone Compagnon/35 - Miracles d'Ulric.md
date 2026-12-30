@@ -38,9 +38,7 @@ La fureur glacée d'Ulric gèle le corps et le sang de votre ennemi. Un adversai
 
 **Durée :** (Bonus de Sociabilité) heures
 
-Ulric refroidit votre corps et du givre se forme à la surface de votre peau. Vous êtes immunisé contre le froid, quelle qu'en
-
-soit l'origine.
+Ulric refroidit votre corps et du givre se forme à la surface de votre peau. Vous êtes immunisé contre le froid, quelle qu'en soit l'origine.
 
 # **Hurlement de la bataille**
 
@@ -66,6 +64,4 @@ Vos mots durs et votre prière rugissante vous confèrent la sauvagerie d'Ulric,
 
 **Durée :** Instantanée
 
-Ulric lance une terrible tempête d'éclats de glace pour punir vos ennemis. Toute personne touchée subit +5 Dégâts et doit réussir un Test de **Force Mentale Intermédiaire (+0)** ou
-
-gagner l'État *Assommé*.
+Ulric lance une terrible tempête d'éclats de glace pour punir vos ennemis. Toute personne touchée subit +5 Dégâts et doit réussir un Test de **Force Mentale Intermédiaire (+0)** ou gagner l'État *Assommé*.

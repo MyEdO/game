@@ -1,6 +1,6 @@
 /**
  * #7465 — ce que le familier créé apprend, et n'apprend pas : les Compétences et les Talents que son espèce s'interdit, par
- * chaque voie d'apprentissage, et les Sorts que son maître lui enseigne. VDM 13 l.284, l.290, l.440, l.532 ; VDM 02 l.788
+ * chaque voie d'apprentissage, et les Sorts que son maître lui enseigne. VDM 82 l.104, l.110, VDM 83 l.81, l.173 ; VDM 13 l.24
  */
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -34,7 +34,7 @@ const UID = 'pos-cree';
 const CAT = catalogueDuBanc();
 const [COMBAT, SORTS, POUVOIR] = ['familier-de-combat', 'familier-de-sorts', 'familier-de-pouvoir'];
 const NIVEAUX = [1, 2, 3, 4];
-/** Le Domaine du maître, dont le familier est créé. VDM 13 l.386 */
+/** Le Domaine du maître, dont le familier est créé. VDM 83 l.27 */
 const FEU = { domaine: 'feu' };
 const ARCANES: TalentInstance = { talentId: 'magie-des-arcanes', spec: FEU.domaine, times: 1 };
 
@@ -138,7 +138,7 @@ describe('le refus en carrière dit que l’espèce ne l’apprend jamais', () =
     expect(j.g().refus?.raison).toMatchObject({ motif: 'designateRefused', raison: { motif: 'interditALEspece' } });
   });
 
-  it('un ajout à la carrière n’en ouvre aucun : Marque de Tzeentch et Talent Sorcier (MDG 07 l.252 ; LDB 10 l.891)', () => {
+  it('un ajout à la carrière n’en ouvre aucun : Marque de Tzeentch et Talent Sorcier (MDG 34 l.58 ; LDB 10 l.887)', () => {
     const j = banc(POUVOIR);
     const marque = { ...j.bete(), traits: [...j.bete().traits!, { id: 'marque-de-tzeentch' }], talents: [...j.bete().talents, { talentId: 'sorcier', times: 1 }] };
     const vue = buildAdvancementView(j.g(), marque);
@@ -169,7 +169,7 @@ it('ni l’espèce d’un héros ni celle d’un familier animal ne s’interdit
 const MINEURS = ['flechette', 'choc'];
 const DU_FEU = ['cauteriser', 'couronne-de-flammes', 'mur-de-feu'];
 
-describe('les Sorts que le maître enseigne au familier de sorts (VDM 13 l.284)', () => {
+describe('les Sorts que le maître enseigne au familier de sorts (VDM 82 l.104)', () => {
   const [autreDomaine, commun] = [
     collectionDuCatalogue('spells', CAT).find((s) => s.domain?.id === 'cieux' && !s.isRitual)!.id,
     collectionDuCatalogue('spells', CAT).find((s) => s.famille === 'arcane' && s.commun && !s.isRitual)!.id,
@@ -217,7 +217,7 @@ describe('les Sorts que le maître enseigne au familier de sorts (VDM 13 l.284)'
     expect(j.offres().map((o) => [o.id, o.refus])).toEqual([['choc', null]]);
   });
 
-  it('les sorts mineurs inclus au Talent restent gratuits, dans la même borne (LDB 10 l.715)', () => {
+  it('les sorts mineurs inclus au Talent restent gratuits, dans la même borne (LDB 10 l.711)', () => {
     const j = banc(SORTS, { duMaitre: 4, enseignes, xp: 0 });
     expect(j.offres().map((o) => [o.cout, o.refus])).toEqual([[0, null], [0, null]]);
     for (const id of MINEURS) j.g().acheterLeSort(UID, id);
@@ -233,7 +233,7 @@ describe('les Sorts que le maître enseigne au familier de sorts (VDM 13 l.284)'
     expect(banc(SORTS, { duMaitre: 1, enseignes: MINEURS, acquis: [ARCANES] }).offres().map((o) => o.id)).not.toContain(rituel.id);
   });
 
-  it('la Magie du Chaos n’apprend aucun sort au familier de pouvoir (l.290)', () => {
+  it('la Magie du Chaos n’apprend aucun sort au familier de pouvoir (VDM 82 l.110)', () => {
     const [chaos, sort] = [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }, 'trahison-de-tzeentch'];
     expect(banc(SORTS, { enseignes: [sort], acquis: [chaos] }).offres().map((o) => o.id), 'témoin').toEqual([sort]);
     const j = banc(POUVOIR, { duMaitre: 4, enseignes: [sort], acquis: [chaos] });
@@ -242,7 +242,7 @@ describe('les Sorts que le maître enseigne au familier de sorts (VDM 13 l.284)'
     expect(j.g().refus?.raison).toMatchObject({ motif: 'sortInapprenable' });
   });
 
-  it.each([POUVOIR, COMBAT])('« %s » n’apprend aucun sort de son maître (l.290, l.440, l.532)', (fiche) => {
+  it.each([POUVOIR, COMBAT])('« %s » n’apprend aucun sort de son maître (VDM 82 l.110, VDM 83 l.81, VDM 83 l.173)', (fiche) => {
     for (const careerLevel of NIVEAUX) {
       const j = banc(fiche, { careerLevel, duMaitre: 4, enseignes });
       expect(j.offres()).toEqual([]);
@@ -267,7 +267,7 @@ it('le familier de sorts lance en combat, à son tour, le sort qu’il a acheté
   g().lancerLeCombat('enc-mutants');
   g().fenetreValider('debutDuRound');
   const battle = g().battle!;
-  const cible = battle.combatants.find((c) => c.kind === 'ennemi')!;
+  const cible = battle.combatants.find((c) => c.camp === 'ennemis')!;
   inBattleId(battle, UID)!.pos = { x: 10, y: 10 };
   cible.pos = { x: 12, y: 10 };
   b.setState({ battle: { ...battle, turn: battle.order.indexOf(UID) } });

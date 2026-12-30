@@ -31,7 +31,7 @@ const CAT = catalogueDuBanc();
 
 /**
  * Passes de Round de la psychologie de combat, héros (rangée surfacée) ET IA (jet sans pilote), par le
- * même collecteur. LDB 21 l.9, l.19, l.25, l.39, l.48 ; LDB 10 l.1051 ; LDB 85 l.51 ; #3045
+ * même collecteur. LDB 21 l.9, l.19, l.25, l.39, l.48 ; LDB 10 l.1047 ; LDB 85 l.51 ; #3045
  *
  * `fin(n)` pose l'état du franchissement (`advanceTurn` a déjà incrémenté le Round) puis ouvre la passe
  * de fin, qui concerne le Round `n`.
@@ -61,8 +61,8 @@ function setup(heros = 1, ennemis = 1, groups?: string[]) {
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
-  const H = b.combatants.filter((c) => c.kind === 'heros');
-  const E = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.filter((c) => c.camp === 'groupe');
+  const E = b.combatants.filter((c) => c.camp === 'ennemis');
   E.slice(ennemis).forEach((e) => (e.dead = true));
   const vivants = [...H, ...E.slice(0, ennemis)];
   vivants.forEach((c, i) => { c.pos = { x: 10 + (i % 2), y: 10 + Math.floor(i / 2) }; c.size = 'moyenne'; c.causesPeur = undefined; c.causesTerreur = undefined; c.psychState = []; c.psychTraits = []; });
@@ -101,7 +101,7 @@ describe('Peur : pèse dès le début du Round de rencontre, Test étendu en fin
     expect(bandes().map((s) => [s.psychologieDeCombat!.kind, s.psychologieDeCombat!.round])).toEqual([['peur', 1]]);
   });
 
-  it('Sans Peur : le Test allégé se joue à la rencontre et vaut pour ce Round, héros et IA (LDB 10 l.1051 ; #3045)', () => {
+  it('Sans Peur : le Test allégé se joue à la rencontre et vaut pour ce Round, héros et IA (LDB 10 l.1047 ; #3045)', () => {
     const { H: [h], E: [e] } = setup();
     lu(h).causesPeur = 3;
     lu(e).causesPeur = 3;
@@ -247,7 +247,7 @@ describe('Étiquette de scène : le lieu porte le Groupe, source en vue partout 
     return h;
   };
 
-  it('Effrayé (Feu) : Peur neuve au début du Round 1, Test étendu à sa fin, la Peur 0 prend fin (LDB 21 l.25 ; EDOC 12 l.234)', () => {
+  it('Effrayé (Feu) : Peur neuve au début du Round 1, Test étendu à sa fin, la Peur 0 prend fin (LDB 21 l.25 ; EDOC 084 l.183)', () => {
     const h = etiquetee('feu');
     lu(h).psychTraits = effraye('feu');
     debut(1);
@@ -280,7 +280,7 @@ describe('Étiquette de scène : le lieu porte le Groupe, source en vue partout 
     expect(psy(h, 'haine').map((p) => p.active)).toEqual([false]);
   });
 
-  it('Sans Peur (Feu) : la Peur de l’étiquette se teste à la rencontre, Accessible (LDB 10 l.1051)', () => {
+  it('Sans Peur (Feu) : la Peur de l’étiquette se teste à la rencontre, Accessible (LDB 10 l.1047)', () => {
     const h = etiquetee('feu');
     lu(h).psychTraits = effraye('feu');
     lu(h).talents = [...(lu(h).talents ?? []), { talentId: 'sans-peur', spec: 'feu', times: 1 }];

@@ -2,7 +2,7 @@
  * Un symptôme octroyé sans maladie, joué par le noyau : ses effets déclenchés comptent parmi les sources du porteur, sa fin
  * (`aLaFin`) se joue quand l'horloge le retire, l'échec de son Test quotidien s'applique au nom de l'objet qui l'octroie,
  * il se voit à la fiche et à la marque ; un dormeur réveillé par une attaque émet `onReveilDuDormeur`. CRB 040 l.7 ;
- * CRB 039 l.195-197 ; MSRC 04 l.258 ; #7294
+ * CRB 039 l.195-197 ; MSRC 10 l.157 ; #7294
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
@@ -51,7 +51,7 @@ let banc: Banc;
 const heros = (): Combatant => banc.getState().party.find((c) => c.id === 'h')!;
 beforeEach(() => {
   banc = ouvrirLeBanc({ catalogue: cat });
-  banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros', label: 'Héros' })], gameTime: 0 });
+  banc.setState({ party: [combattantDeTest({ id: 'h', camp: 'groupe', label: 'Héros' })], gameTime: 0 });
 });
 const octroyer = (minutes: number) => {
   applyOps(heros(), [{ op: 'grantSymptom', symptom: { id: POX.id }, durationMinutes: minutes } as GameOp],
@@ -106,7 +106,7 @@ describe('le symptôme octroyé dans le noyau', () => {
         participants: [{ difficulty: 'accessible', teste: TESTE_DE_TEST, id: 'h', interactive: true, label: 'Résistance', base: 30, target: 30,
           meta: { source: POISON, symptom: POX.id, opsEchec: [{ op: 'condition', id: { id: 'sonne' } }] },
           result: { roll: 99, target: 30, sl: drFixe(-6), success: verdictFixe(false) } }] },
-    ], { title: 'Entretien', purpose: 'night' }) });
+    ], { title: fixtureText('Entretien'), purpose: 'night' }) });
     banc.getState().jetValider('cascade');
     expect(heros().conditions.map((e) => e.id)).toContain('sonne');
     expect(entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'sonne' ? [e.source?.entite] : []))).toContainEqual(POISON);
@@ -115,12 +115,12 @@ describe('le symptôme octroyé dans le noyau', () => {
 
 describe('réveil forcé d’un dormeur', () => {
   it('l’attaque qui réveille émet `onReveilDuDormeur` : son Test raté pose trois Exténués', () => {
-    banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros', label: 'Héros', conditions: [{ id: 'inconscient', value: 1, untilTime: 240 }] })] });
+    banc.setState({ party: [combattantDeTest({ id: 'h', camp: 'groupe', label: 'Héros', conditions: [{ id: 'inconscient', value: 1, untilTime: 240 }] })] });
     const h = heros();
     applyOps(h, [{ op: 'effetsDeclenches', effects: [{ trigger: 'onReveilDuDormeur', on: 'soi', flow: {
       kind: 'test', test: { characteristic: 'endurance', skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: rien, echec: etat('extenue', 3),
     } }] } as GameOp], { auteurId: null, idNeuf: idsDeTest, now: 0, defaultUntilTime: 240, source: POISON, label: 'Poison de fixture', catalogue: cat });
-    const brute = combattantDeTest({ id: 'a', kind: 'ennemi', label: 'Brute' });
+    const brute = combattantDeTest({ id: 'a', camp: 'ennemis', label: 'Brute' });
     const issue = hitModifiers().find((m) => m.id === 'wake-sleeper')!.toucher({
       attacker: brute, target: h, weapon: undefined, attaque: 'melee', differe: false,
       res: { hit: true, autoKill: true } as unknown as AttackResult, etat: banc.getState(),

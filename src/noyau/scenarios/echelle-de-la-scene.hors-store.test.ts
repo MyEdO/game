@@ -23,7 +23,7 @@ import { PROJECTILE_DE_ZONE, poserLesSorts } from '../sortDeTest.testkit';
 import { voileDuLieu } from '../meteoDuLieu';
 
 /**
- * #4127 : les mesures du combat lisent l'échelle de la scène (`sceneMetresPerTile`). LDB 15 l.12 ; LDB 46 l.156 ; LDB 62 l.163.
+ * #4127 : les mesures du combat lisent l'échelle de la scène (`sceneMetresPerTile`). LDB 15 l.12 ; LDB 46 l.159 ; LDB 62 l.161.
  * Scène de fixture du jeu, relief peint par la fabrique de l'éditeur (`paintHeight`), échelle déclarée par la scène.
  */
 poserLesSorts(PROJECTILE_DE_ZONE);
@@ -33,7 +33,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** La scène de fixture, une marche de 3 m peinte en (11,10), à `metresPerTile` m par case. */
 const sceneA = (metresPerTile: number): Scene => ({ ...paintHeight(testScene(), { x: 11, y: 10 }, 3, 1), metresPerTile });
-const duel = (scene: Scene, tiers?: 'heros' | 'ennemi') =>
+const duel = (scene: Scene, tiers?: 'groupe' | 'ennemis') =>
   ouvrirLeDuel(banc, { scene, party: groupeVitrineDeScenario(idsDeTest) }, 'enc-mutants', tiers);
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 50, qualities: [] };
@@ -83,7 +83,7 @@ describe('#4127 — une scène à 10 m par case', () => {
   });
 
   it('Dissipation : un contre-lanceur à FM mètres, au plancher en cases, est éligible ; une case au-delà, non', () => {
-    const { H, E, T, poser } = duel(sceneA(10), 'heros');
+    const { H, E, T, poser } = duel(sceneA(10), 'groupe');
     E.characteristics['force-mentale'] = 35;
     E.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 }];
     const portee = Math.floor(effectiveChar(E, 'force-mentale') / 10);

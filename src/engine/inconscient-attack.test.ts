@@ -14,7 +14,7 @@ const mk = (_over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'c',
     name: 'C',
-    kind: 'ennemi',
+    camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12),
     advantage: elanFixe(0),
@@ -76,7 +76,7 @@ describe('Attaque contre un Inconscient (LDB 16 l.113)', () => {
     expect(tirer(inconscient(), bow, 100).issue?.genre).toBe('horsDePortee');
   });
 
-  it('distance : le Tir de zone y ajoute son Indice aux Dégâts, à toute portée (AA 08 l.91)', () => {
+  it('distance : le Tir de zone y ajoute son Indice aux Dégâts, à toute portée (AA 49 l.15)', () => {
     const zone: Weapon = { ...bow, qualities: [{ id: 'tir-de-zone', value: 2 }] };
     const ajout = (cible: Combatant, distanceTiles: number) =>
       armeALaBandeDuTir(zone, { distanceTiles, rangeM: 60, metresPerTile: 2, ignorees: new Set(), tireur: mk(), cible }, catalogueDuProcessus()).degatsDeBande;

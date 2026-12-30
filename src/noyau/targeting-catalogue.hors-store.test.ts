@@ -30,7 +30,7 @@ function livre(lettre: 'A' | 'B' | 'C'): Catalogue {
     'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
     'reglesOptionnelles.json': [...REGLES_DU_COMBAT, {
       id: 'combat-croisee-melee-difficulte', type: 'reglesOptionnelles', label: 'Couvert du témoin',
-      ref: 'LDB 14 l.86', group: 'Combat', kind: 'mode', default: 'tresDifficile', options: ['intermediaire', 'tresDifficile'],
+      citation: 'LDB 14 l.86', group: 'Combat', kind: 'mode', default: 'tresDifficile', options: ['intermediaire', 'tresDifficile'],
     }],
     'etats.json': [
       ...ETATS_DU_COMBAT,
@@ -62,8 +62,8 @@ function combat(banc: Banc, actif: Combatant, allie: Combatant, action: BattleSt
 
 it('la Pulsion privée ouvre le réticule et l’aperçu du premier clic sur cet allié', () => {
   const banc = ouvrirLeBanc({ catalogue: C });
-  const actif = combattantDeTest({ id: 'actif', kind: 'heros', pos: { x: 2, y: 2 }, weapons: [ARME] });
-  const allie = combattantDeTest({ id: 'allie', kind: 'heros', pos: { x: 3, y: 2 } });
+  const actif = combattantDeTest({ id: 'actif', camp: 'groupe', pos: { x: 2, y: 2 }, weapons: [ARME] });
+  const allie = combattantDeTest({ id: 'allie', camp: 'groupe', pos: { x: 3, y: 2 } });
   const pose = opPsy.pose(PULSION, { active: true, cible: ciblePsy.individu(allie.id) });
   applyOps(actif, [pose], { auteurId: null, idNeuf: idsDeTest, catalogue: A });
 
@@ -85,8 +85,8 @@ it('la Pulsion privée ouvre le réticule et l’aperçu du premier clic sur cet
 
 it('le réticule et la sélection Tab ouvrent le Soin suivant la Guérison de la partie', () => {
   const banc = ouvrirLeBanc({ catalogue: C });
-  const actif = combattantDeTest({ id: 'actif', kind: 'heros', pos: { x: 2, y: 2 } });
-  const allie = blesseDeTest(5, { id: 'allie', kind: 'heros', pos: { x: 3, y: 2 } });
+  const actif = combattantDeTest({ id: 'actif', camp: 'groupe', pos: { x: 2, y: 2 } });
+  const allie = blesseDeTest(5, { id: 'allie', camp: 'groupe', pos: { x: 3, y: 2 } });
   combat(banc, actif, allie, 'soins');
 
   const mesures = [A, B, A].map((catalogue) => {
@@ -101,10 +101,10 @@ it('le réticule et la sélection Tab ouvrent le Soin suivant la Guérison de la
 
 it('le réticule et la sélection Tab ne proposent que l’Hémorragie que la partie permet de retirer', () => {
   const banc = ouvrirLeBanc({ catalogue: C });
-  const actif = combattantDeTest({ id: 'actif', kind: 'heros', pos: { x: 2, y: 2 },
+  const actif = combattantDeTest({ id: 'actif', camp: 'groupe', pos: { x: 2, y: 2 },
     skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 1 }],
   });
-  const allie = combattantDeTest({ id: 'allie', kind: 'heros', pos: { x: 3, y: 2 } });
+  const allie = combattantDeTest({ id: 'allie', camp: 'groupe', pos: { x: 3, y: 2 } });
   poserLEtat(allie, 'hemorragique', 1, A, { auteur: null });
   combat(banc, actif, allie, 'soins');
   const mesures = [A, B, A].map((catalogue) => {

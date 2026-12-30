@@ -12,7 +12,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isMerScene } from '../monde/scene';
-import { insertByInitiative } from '../mount';
+import { insertByInitiative } from '../combatSetup';
 import { estMeneeParSonPilote } from '../airVoyageFlow';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { jouerLesFinsDEffet } from './triggeredTest';
@@ -51,7 +51,7 @@ export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'teleportes' | 's
 }
 
 /** L'ordre d'un Round tiré de l'ordre `base` : qui agit en dernier (Maladresse Oups! 21-40, arme Lente) rejeté en fin.
- *  LDB 62 l.331. */
+ *  LDB 62 l.329. */
 export function ordreDuRound(base: string[], combatants: Combatant[], cat: Catalogue): string[] {
   const lastIds = combatants.filter((c) => c.actLastNextRound || strikesLast(c, cat)).map((c) => c.id);
   return [...base.filter((id) => !lastIds.includes(id)), ...base.filter((id) => lastIds.includes(id))];
@@ -97,22 +97,22 @@ export function sortirDeLOrdre(get: Get, set: SetFn, battle: BattleState, ids: R
 }
 
 /** `id` entre dans l'ordre du Round de `battle` à son rang d'Initiative (`insertByInitiative`), le pointeur gardé sur l'actif ;
- *  sans effet s'il y est déjà. LDB 14 l.182 ; AA 09 l.116 */
-export function rentrerDansLOrdre(battle: BattleState, id: string): void {
+ *  sans effet s'il y est déjà. LDB 14 l.180 ; AA 69 l.11 */
+export function rentrerDansLOrdre(battle: BattleState, id: string, cat: Catalogue): void {
   if (battle.order.includes(id)) return;
   const actif = battle.order[battle.turn];
   const base = battle.baseOrder ?? battle.order;
-  battle.order = insertByInitiative(battle.order, battle.combatants, id);
-  battle.baseOrder = insertByInitiative(base, battle.combatants, id);
+  battle.order = insertByInitiative(battle.order, battle.combatants, id, cat);
+  battle.baseOrder = insertByInitiative(base, battle.combatants, id, cat);
   if (actif !== undefined) Object.assign(battle, pointeurDeplace(battle, actif, battle.order.indexOf(actif)));
 }
 
-/** L'effet `e` donne-t-il une Action jouée hors du tour, celle d'un mourant si `avantDeMourir` ? VDM 04 l.349 ; VDM 09 l.500 */
+/** L'effet `e` donne-t-il une Action jouée hors du tour, celle d'un mourant si `avantDeMourir` ? VDM 27 l.98 ; VDM 57 l.264 */
 export const donneUneActionImmediate = (avantDeMourir: boolean) => (e: ActiveEffect): boolean =>
   !!e.passive?.some((o) => o.op === 'actionSupplementaire' && !!o.immediate && !!o.avantDeMourir === avantDeMourir);
 
 /** La mort de `c` attend-elle l'Action qu'un effet lui offre avant elle : il entre dans la file (`BattleState.actionsImmediates`)
- *  avec la cause et l'auteur de cette mort, et l'Inconscient ne l'en prive pas. Hors combat, il meurt. VDM 09 l.500 */
+ *  avec la cause et l'auteur de cette mort, et l'Inconscient ne l'en prive pas. Hors combat, il meurt. VDM 57 l.264 */
 export function retarderLaMort(battle: BattleState | null, c: Combatant, cat: Catalogue): boolean {
   if (!battle || battle.over || !inBattleId(battle, c.id)) return false;
   const attente = battle.actionsImmediates?.file ?? [];
@@ -130,14 +130,14 @@ export function retarderLaMort(battle: BattleState | null, c: Combatant, cat: Ca
 }
 
 /** Chaque aéronef de la bataille, l'actif excepté, sort de l'ordre du Round quand un pilote apte le mène
- *  (`estMeneeParSonPilote`), y rentre quand il n'en reste aucun. Rend `true` si l'ordre a changé. DPG 29 l.52 ; LDB 14 l.182 */
+ *  (`estMeneeParSonPilote`), y rentre quand il n'en reste aucun. Rend `true` si l'ordre a changé. DPG 29 l.52 ; LDB 14 l.180 */
 export function accorderLOrdreDesAppareils(get: Get, set: SetFn): boolean {
   const { battle, scene, catalogue: cat } = get();
   if (!battle?.order.length) return false;
   const avant = battle.order;
   for (const c of battle.combatants) {
     if (c.id === battle.order[battle.turn] || !estUnAeronef(c.creatureId, cat) || isOutOfAction(c, cat)) continue;
-    if (!estMeneeParSonPilote(battle.combatants, c, isMerScene(scene), cat)) rentrerDansLOrdre(battle, c.id);
+    if (!estMeneeParSonPilote(battle.combatants, c, isMerScene(scene), cat)) rentrerDansLOrdre(battle, c.id, cat);
     else if (battle.order.includes(c.id)) sortirDeLOrdre(get, set, battle, new Set([c.id]));
   }
   return battle.order !== avant;

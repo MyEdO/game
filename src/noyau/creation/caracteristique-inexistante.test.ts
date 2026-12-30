@@ -1,13 +1,16 @@
 /**
  * Une Caractéristique qu'une espèce n'a pas (`null` à sa base, forme du profil de créature) : 0 sans jet ni Point sous les
  * trois méthodes, aucune Augmentation de carrière, aucun signe astral ni dépense de PX ; un total négatif ramené à 0 sous
- * sa règle. LDB 77 l.109 ; ADE II 03 l.38 ; CRB 014 l.5, l.15, l.17 ; CRB 102 l.19 (MyEdO/game#5216)
+ * sa règle. LDB 77 l.107 ; ADE II 18 l.11 ; CRB 014 l.5, l.15, l.17 ; CRB 102 l.19 (MyEdO/game#5216)
  */
 import { describe, it, expect } from 'vitest';
 import { composerLeJeu } from '../../hote/catalogue';
 import { CARACTERISTIQUES_DU_LIVRE, ESPECE_DU_LIVRE, livreDUneEspece } from '../../hote/catalogue.testkit';
 import { CHAR_KEYS, type CharKey } from '../../engine/types';
 import { buyCharAdvance, coutDeLAugmentation } from '../../engine/advancement';
+import { effectiveChar } from '../../engine/characteristics';
+import { heroDeFiche } from '../../engine/heroDeFiche';
+import { tableTotale } from '../../lib/tableTotale';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import type { RegleOptionnelleId } from '../../engine/policy';
 import {
@@ -72,7 +75,28 @@ describe('aucune Augmentation ne la monte', () => {
   });
 });
 
-describe('aucun signe astral ne la modifie (ADE II 03 l.38)', () => {
+describe('ni Talent, ni fiche importée ne la font exister (MyEdO/game#5912)', () => {
+  it('un Talent à `charMod` sur elle la laisse à 0', () => {
+    const tireur = collectionDuCatalogue('talents', cat).find((x) => x.passive?.some((o) => o.op === 'charMod' && o.characteristic === CT));
+    if (!tireur) throw new Error('aucun Talent n’augmente la CT');
+    const hero = buildHero(brouillonAuxJets(brouillon(), 'presentation', cat), idsDeTest, undefined, cat);
+    hero.talents = [...hero.talents, { talentId: tireur.id, times: 1 }];
+    expect(effectiveChar(hero, CT, cat)).toBe(0);
+  });
+
+  it('une fiche qui lui donne une valeur ou des Augmentations est refusée', () => {
+    const fiche = (initiale: number, avances: number) => ({
+      speciesId: ESPECE_DU_LIVRE, parcours: { carrieres: { [brouillon().careerId!]: 1 } }, id: 'fiche', label: 'Fiche', initiales: { ...tableTotale(CHAR_KEYS, () => 30), [CT]: initiale },
+      charAdvances: avances ? { [CT]: avances } : {}, skills: [], talents: [], trappings: [], spells: [], fate: 2, resilience: 2, xp: 0,
+    });
+    const importer = (f: object) => () => heroDeFiche(f as never, idsDeTest, cat);
+    expect(importer(fiche(30, 0))).toThrow();
+    expect(importer(fiche(0, 5))).toThrow();
+    expect(importer(fiche(0, 0))().characteristics[CT]).toBe(0);
+  });
+});
+
+describe('aucun signe astral ne la modifie (ADE II 18 l.11)', () => {
   it('sous la création 4e, le `charMod` d’un signe sur elle la laisse à 0 au héros comme à l’aperçu', () => {
     const regles = { 'creation-signes-astraux': true } as const;
     const signe = collectionDuCatalogue('stars', composerLeJeu({ regles })).find((s) => s.ops?.some((op) => op.op === 'charMod'));

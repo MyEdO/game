@@ -98,6 +98,8 @@ describe('aides de création', () => {
     if (aide.sorte === 'modele') choisir(racine, 'niveauDAide', String(niveau));
     presser(racine, 'appliquerAide');
   }
+  /** La Caractéristique imprimée `depart`, montée de `mod` ; « – » le reste. LDB 77 l.107 */
+  const plus = (depart: number | null | undefined, mod: number) => (typeof depart === 'number' ? depart + mod : depart);
   /** La page sur le profil `arme`. */
   function surLeProfil(): HTMLElement {
     const racine = page();
@@ -116,7 +118,7 @@ describe('aides de création', () => {
     const ent = ecrite(racine);
     const depart = copie(arme.id);
     const sb = ent.statblock!;
-    for (const k of Object.keys(depart.char) as CharKey[]) expect(sb.char[k], k).toBe(depart.char[k]! + (aide.caracteristiques.includes(k) ? 10 : 0));
+    for (const k of Object.keys(depart.char) as CharKey[]) expect(sb.char[k], k).toBe(plus(depart.char[k], aide.caracteristiques.includes(k) ? 10 : 0));
     const avant = avances(depart);
     const apres = avances(sb);
     for (const c of aide.competences) expect(apres[`${c.id}|${c.spec ?? ''}`], c.id).toBe(Math.max(avant[`${c.id}|${c.spec ?? ''}`] ?? 0, 10));
@@ -139,7 +141,7 @@ describe('aides de création', () => {
     const ent = ecrite(racine);
     const depart = copie(arme.id);
     const sb = ent.statblock!;
-    for (const k of Object.keys(depart.char) as CharKey[]) expect(sb.char[k], k).toBe(depart.char[k]! + ((aide.profil as Partial<Record<string, number>>)[k] ?? 0));
+    for (const k of Object.keys(depart.char) as CharKey[]) expect(sb.char[k], k).toBe(plus(depart.char[k], (aide.profil as Partial<Record<string, number>>)[k] ?? 0));
     expect(ent.creature).toEqual({ id: arme.id });
     expect(avances(sb)).toEqual(avances(depart));
     const indice = (x: Statbloc, id: string) => x.traits?.find((t) => t.id === id && t.arg === undefined)?.value as number | undefined;

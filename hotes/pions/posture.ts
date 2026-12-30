@@ -74,13 +74,15 @@ export function deFace({ ecart, libre }: { ecart: number; libre: number }, s: Sq
 const tournee = (tourne: number, largeur: number): Deformation => (x, y) => [x + tourne * (1 - borne(x / largeur, -1, 1) ** 2), y];
 
 const n = (v: number) => +v.toFixed(2);
-const ARGUMENTS: Readonly<Record<string, number>> = { M: 2, L: 2, H: 1, V: 1, C: 6, Q: 4, A: 7, Z: 0 };
+const ARGUMENTS: Readonly<Record<string, number>> = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
+/** La courbe entière que chaque commande de courbe abrège, `S` et `T` ayant pour premier point de contrôle le reflet du dernier. */
+const COURBES: Readonly<Record<string, 'C' | 'Q'>> = { C: 'C', S: 'C', Q: 'Q', T: 'Q' };
 
 /** Le tracé `d` passé par `f`, en absolu ; un segment droit de plus de 3 unités devient la courbe qui passe par
  *  l'image de son milieu. */
 function traceDeforme(d: string, f: Deformation): string {
   const jetons = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? [];
-  let s = '', x = 0, y = 0, x0 = 0, y0 = 0, i = 0, commande = '';
+  let s = '', x = 0, y = 0, x0 = 0, y0 = 0, i = 0, commande = '', controle: { de: 'C' | 'Q'; x: number; y: number } | null = null;
   const image = (px: number, py: number) => { const [a, b] = f(px, py); return `${n(a)},${n(b)}`; };
   const ligne = (px: number, py: number) => {
     if (Math.hypot(px - x, py - y) > 3) {
@@ -94,6 +96,8 @@ function traceDeforme(d: string, f: Deformation): string {
     const C = commande.toUpperCase(), relatif = commande !== C, v = jetons.slice(i, i + ARGUMENTS[C]).map(Number);
     i += ARGUMENTS[C];
     const [ox, oy] = relatif ? [x, y] : [0, 0];
+    const avant: typeof controle = controle;
+    controle = null;
     if (C === 'Z') { if (Math.hypot(x0 - x, y0 - y) > 3) ligne(x0, y0); s += 'Z'; [x, y] = [x0, y0]; }
     else if (C === 'M') { [x, y] = [x0, y0] = [v[0] + ox, v[1] + oy]; s += `M${image(x, y)}`; commande = relatif ? 'l' : 'L'; }
     else if (C === 'L') ligne(v[0] + ox, v[1] + oy);
@@ -101,8 +105,10 @@ function traceDeforme(d: string, f: Deformation): string {
     else if (C === 'V') ligne(x, v[0] + oy);
     else if (C === 'A') { [x, y] = [v[5] + ox, v[6] + oy]; s += `A${v.slice(0, 5).join(' ')} ${image(x, y)}`; }
     else {
-      const points = v.map((w, k) => w + (k % 2 ? oy : ox));
-      s += C + points.flatMap((w, k) => (k % 2 ? [] : [image(w, points[k + 1])])).join(' ');
+      const courbe = COURBES[C], points = v.map((w, k) => w + (k % 2 ? oy : ox));
+      if (courbe !== C) points.unshift(...(avant?.de === courbe ? [2 * x - avant.x, 2 * y - avant.y] : [x, y]));
+      s += courbe + points.flatMap((w, k) => (k % 2 ? [] : [image(w, points[k + 1])])).join(' ');
+      controle = { de: courbe, x: points[points.length - 4], y: points[points.length - 3] };
       [x, y] = points.slice(-2);
     }
   }

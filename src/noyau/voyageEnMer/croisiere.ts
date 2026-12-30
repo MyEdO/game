@@ -1,5 +1,5 @@
 import { chargeDuNavireDeCampagne } from '../carriers';
-import { propulsionEnJeu } from '../shipCrew';
+import { propulsionEnJeu, type EtatDuVent } from '../shipCrew';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -22,14 +22,14 @@ import { voyageShip } from './coque';
 
 /** M de CROISIÈRE du navire sur la voie `voie` (sans elle, la première du navire) : M de sa propulsion + `navalMoveMod` de
  *  ses Traits et Améliorations, après avarie. Socle du M du jour (`effectiveSeaM`), de la traversée rapide, des jours
- *  restants et de l'estimation de la carte du monde (#3059). MDG 12 l.72-77, l.293 ; MDG 13 l.17-19, l.708-716, l.749-754. PUR. */
+ *  restants et de l'estimation de la carte du monde (#3059). MDG 54 l.71-76, MDG 56 l.97 ; MDG 60 l.7-9, MDG 70 l.58-66, l.97-102. PUR. */
 export function mDeCroisiere({ vehicleId, upgrades, criticals, conditions = [] }: NavireEnRoute, voie?: string, cat: Catalogue = catalogueDuProcessus()): number {
   const { m, avarie } = garanti(propulsionAvarieeDuNavire(vehicleId, upgrades, voie ?? premiereVoie(vehicleId, cat), { critEntriesSuffered: criticals, conditions }, undefined, cat), vehicleId, 'propulsion du navire');
   return mApresAvarie(m + navalMoveMod(navalTraitsDe(vehicleId, upgrades, criticals, cat), cat), avarie);
 }
 
-/** Refus d'appareiller du navire sous sa `charge`, sur la voie `voie` (`null` : en état) : aucun Mouvement de croisière (MDG 15 l.57-70), barre brisée (MDG 13 l.725), ou
- *  cale chargée au-delà du plafond dur (MDG 12 l.72-77). Source unique du départ en mer (`buildSeaPlan`)
+/** Refus d'appareiller du navire sous sa `charge`, sur la voie `voie` (`null` : en état) : aucun Mouvement de croisière (MDG 78 l.56-69), barre brisée (MDG 70 l.74), ou
+ *  cale chargée au-delà du plafond dur (MDG 54 l.71-76). Source unique du départ en mer (`buildSeaPlan`)
  *  et de l'écran de la carte du monde (#3059). PUR. */
 export function refusDAppareiller(navire: NavireEnRoute, charge: number, voie?: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (mDeCroisiere(navire, voie, cat) <= 0) return { motif: 'immobile' };
@@ -47,7 +47,7 @@ export function blessuresDeCoqueARestaurer(vessel: Pick<CorpsDuNavire, 'wounds' 
 }
 
 /** Refus d'un départ en mer sur la voie `voie` (`null` : le navire de campagne appareille) — les cas où `buildSeaPlan` rend
- *  `null`, une avarie dite par ce qui empêche de la réparer (`refusDesReparations`, MDG 13 l.690). Lu par `refusDeDepart` (`travelFlow`) et par l'estimation de la carte du monde (#3059). */
+ *  `null`, une avarie dite par ce qui empêche de la réparer (`refusDesReparations`, MDG 70 l.41). Lu par `refusDeDepart` (`travelFlow`) et par l'estimation de la carte du monde (#3059). */
 export function refusDuDepartEnMer(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, voie?: string): RaisonDuRefus | null {
   const ship = voyageShip(get, voie);
   const cat = catalogueDu(get());
@@ -57,6 +57,6 @@ export function refusDuDepartEnMer(get: Get<Jeu & Partial<CatalogueDeLaPartie>>,
 }
 
 /** Le nom de l'avarie qui immobilise la coque `hull`, aucune propulsion ne la mouvant ; `null` : elle avance.
- *  MDG 13 l.713-716, l.749-754 */
-export const avarieImmobilisante = (get: () => Pick<Jeu, 'travelPlan' | 'vessel'> & CatalogueDeLaPartie, hull: Combatant): string | null =>
+ *  MDG 70 l.63-66, l.97-102 */
+export const avarieImmobilisante = (get: () => Pick<Jeu, 'vessel'> & EtatDuVent, hull: Combatant): string | null =>
   propulsionEnJeu(get, hull).avarie.arret;

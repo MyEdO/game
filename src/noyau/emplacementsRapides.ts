@@ -21,6 +21,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { nomDuSort } from '../engine/grimoire';
+import { modeleSu } from '../engine/items/connaissance';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
 type ActionDef = EntreeDuDataset<'actions'>;
@@ -49,8 +50,11 @@ interface Modele {
   possede: boolean;
 }
 
-/** L'objet du porteur `heros` que l'offre `o` désigne, au catalogue. */
-const trappingDeLOffre = (o: Offre, heros: Combatant): string | undefined => heros.items?.find((i) => i.uid === o.args.itemUid)?.trappingId;
+/** L'objet du porteur `heros` que l'offre `o` désigne, au catalogue, si le groupe l'y reconnaît (`modeleSu`). */
+function trappingDeLOffre(o: Offre, heros: Combatant): string | undefined {
+  const it = heros.items?.find((i) => i.uid === o.args.itemUid);
+  return it && modeleSu(it);
+}
 
 const MANOEUVRE: Modele = { prefixe: CLE_DE_MANOEUVRE, libelle: (id, _resolveTrapping, cat) => entreeDe('maneuvers', id, cat)?.label, deLOffre: (o) => o.args.maneuverId, possede: false };
 const MODELE_DE_SORT: Modele = { prefixe: CLE_DE_SORT, libelle: (id, _resolveTrapping, cat, heros) => entreeDe('spells', id, cat) && nomDuSort(heros, id, cat), sort: (id) => id, deLOffre: (o) => o.args.spellId, possede: true };
@@ -110,15 +114,15 @@ const refusDeLOffre = (o: Offre): RaisonDuRefus | null => (o.gate.ok ? null : ga
 
 /** Ce que le joueur peut ranger dans un emplacement de `heros`, une fois chacun : en combat, chaque modèle ou action que
  *  l'actif offre, ouvert ou fermé à cet instant (`refus`) ; hors combat, ce que `heros` possède (`entreesPossedees`) et
- *  les actions de la barre qui s'offrent à tous, sans refus. `id` : la clé de son entrée (`cleEntree`). MyEdO/game#7779 */
-export interface Garniture { id: string; entree: EntreeBarre; def: ActionDef; label: string; refus: RaisonDuRefus | null }
+ *  les actions de la barre qui s'offrent à tous, sans refus. `id` : la clé de son entrée (`cleEntree`) ; `sort` : celui qu'il lance. MyEdO/game#7779 */
+export interface Garniture { id: string; entree: EntreeBarre; def: ActionDef; label: string; sort: string | null; refus: RaisonDuRefus | null }
 export function garnituresDe(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant): Garniture[] {
-  if (etat.battle) return [...offresRangees(etat, heros)].map(([id, { entree, offre }]) => ({ id, entree, def: offre.def, label: nomDeLEntree(etat, heros, offre.def, entree, offre), refus: refusDeLOffre(offre) }));
+  if (etat.battle) return [...offresRangees(etat, heros)].map(([id, { entree, offre }]) => ({ id, entree, def: offre.def, label: nomDeLEntree(etat, heros, offre.def, entree, offre), sort: sortDeLEntree(offre.def, entree), refus: refusDeLOffre(offre) }));
   const cat = catalogueDu(etat);
   const communes = collectionDuCatalogue('actions', cat).filter((a) => a.surface === 'action' && !a.candidates).map((a): EntreeBarre => ({ actionId: a.id, cle: a.id }));
   return [...entreesPossedees(heros, objetDuNarratif(etat.campaignNarratif, cat)), ...communes].map((entree) => {
     const def = garanti(offreDeId(entree.actionId, cat), entree.actionId, 'action qui se range');
-    return { id: cleEntree(entree), entree, def, label: nomDeLEntree(etat, heros, def, entree, undefined), refus: null };
+    return { id: cleEntree(entree), entree, def, label: nomDeLEntree(etat, heros, def, entree, undefined), sort: sortDeLEntree(def, entree), refus: null };
   });
 }
 
@@ -132,6 +136,12 @@ function nomDeLEntree(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant
   const cat = catalogueDu(etat);
   const m = modeleDeLAction(def);
   return m?.libelle(e.cle.slice(m.prefixe.length), objetDuNarratif(etat.campaignNarratif, cat), cat, heros) ?? o?.candidat ?? def.label;
+}
+
+/** Le sort que lance l'entrée `e` de l'action `def` ; `null` : un objet ou une action. */
+function sortDeLEntree(def: ActionDef, e: EntreeBarre): string | null {
+  const m = modeleDeLAction(def);
+  return m?.sort?.(e.cle.slice(m.prefixe.length)) ?? null;
 }
 
 /** Les emplacements rapides de `heros`, actif du combat ou hors combat (`aSaBarre`), rang par rang : `null` pour une case
@@ -152,7 +162,7 @@ export function emplacementsRapides(etat: Jeu & Partial<CatalogueDeLaPartie>, he
     return {
       entree: e,
       label: nomDeLEntree(etat, heros, action, e, o),
-      sort: m?.sort?.(e.cle.slice(m.prefixe.length)) ?? null,
+      sort: sortDeLEntree(action, e),
       icon: action.icon,
       geste: o?.geste ?? null,
       refus: ouverte ? null : o ? refusDeLOffre(o) : m?.possede ? { motif: 'plusEnMain' } : { motif: 'offreAbsente', action: { id: action.id } },

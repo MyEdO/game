@@ -9,7 +9,7 @@ import type { Catalogue } from './catalogue';
 export type CritDoc = EntreeVivante<Catalogue[typeof critiquesDef.file][number]>;
 export type JeuDeCritique = CritDoc['jeu'];
 export type CritTableKey = CritDoc['localisation'];
-/** LDB 18 l.53, l.62 ; AA 07 l.40, l.79. */
+/** LDB 18 l.53, l.62 ; AA 45 l.19, AA 46 l.13. */
 export type CritEntry = CritDoc['entries'][number];
 export type CritEscalation = z.output<typeof critiquesDef.critEscalationSchema>;
 
@@ -31,7 +31,7 @@ export function critiqueDoc(jeu: JeuDeCritique, key: CritTableKey, cat: Catalogu
   return docs[indiceDeCritique(jeu, key, docs)];
 }
 
-/** LDB 18 l.53 ; AA 07 l.32. */
+/** LDB 18 l.53 ; AA 45 l.11. */
 export function critiqueDie(jeu: JeuDeCritique, key: CritTableKey, cat: Catalogue): DeDeTable {
   const { id } = critiqueDoc(jeu, key, cat);
   return deDeTirageDe<typeof critiquesDef>(cat['criticals.json'] ?? [], id);

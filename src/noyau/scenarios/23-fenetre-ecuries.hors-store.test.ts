@@ -22,8 +22,8 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * « La fenêtre sur les écuries » : la croisée d'étage (EDO 01 l.229-231) et la porte secrète du bureau
- * (EDO 08 l.404) se lisent sur la Scène PRODUITE par `buildScene`, par les coutures du moteur.
+ * « La fenêtre sur les écuries » : la croisée d'étage (EDO 09 l.151-153) et la porte secrète du bureau
+ * (EDO 58 l.241) se lisent sur la Scène PRODUITE par `buildScene`, par les coutures du moteur.
  */
 describe('Scénario « La fenêtre sur les écuries »', () => {
   const scene = scenario.construire(idsDeTest, CAT).scene;
@@ -35,8 +35,8 @@ describe('Scénario « La fenêtre sur les écuries »', () => {
     expect(validateScene([scene]).filter((w) => w.level === 'error')).toEqual([]);
   });
 
-  it('la cachette, close par la seule porte secrète, est atteignable pour l’auteur (EDO 08 l.404)', () => {
-    const inatteignables = (sc: typeof scene) => validateScene([sc]).filter((w) => w.message.includes('inatteignable à pied')).map((w) => w.message);
+  it('la cachette, close par la seule porte secrète, est atteignable pour l’auteur (EDO 58 l.241)', () => {
+    const inatteignables = (sc: typeof scene) => validateScene([sc]).filter((w) => w.message.includes('inatteignable, à pied')).map((w) => w.message);
     expect(inatteignables(scene)).toEqual([]);
     // Opposé : la même arête en mur nu, la cachette est réellement close — signalée.
     const muree = { ...scene, walls: scene.walls!.map((w) => (w === porte() ? { x: w.x, y: w.y, side: w.side, z: w.z } : w)) };
@@ -108,7 +108,7 @@ describe('Scénario « La fenêtre sur les écuries » — formation de début d
     banc.getState().lancerLaScene(scene);
     banc.setState({ partyPos });
     banc.getState().lancerLeCombat('enc-homme-de-main');
-    return banc.getState().battle!.combatants.filter((c) => c.kind === 'heros' && !c.mountable).map((c) => c.pos!);
+    return banc.getState().battle!.combatants.filter((c) => c.camp === 'groupe' && !c.mountable).map((c) => c.pos!);
   }
 
   for (const depart of [{ x: 7, y: 6, z: 1 }, { x: 6, y: 2, z: 1 }]) {
@@ -145,7 +145,7 @@ describe('Scénario « La fenêtre sur les écuries » — l’homme de main se 
       while (g().pendingCascade) avanceEtapeCascade(g);
       const b = g().battle!;
       const actif = b.combatants.find((c) => c.id === b.order[b.turn]);
-      if (actif?.kind === 'heros') g().terminerLeTour();
+      if (actif?.camp === 'groupe') g().terminerLeTour();
       banc.avancer(1000);
       expect(homme().pos!.z, `tour ${i} : l’homme de main a quitté l’étage`).toBe(1);
     }

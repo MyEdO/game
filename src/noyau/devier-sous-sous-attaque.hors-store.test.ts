@@ -31,15 +31,15 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * Un porteur TENU est consulté quand le Critique naît d'une sous-attaque (LDB 63 l.30) ; LDB 16 l.139.
- * Producteur témoin : la bordée (MDG 14 l.128). Le marin d'un Critique de
- * coque à l'Équipage (MDG 13 l.582) suspend et reprend son seul coup.
+ * Producteur témoin : la bordée (MDG 73 l.73). Le marin d'un Critique de
+ * coque à l'Équipage (MDG 68 l.20) suspend et reprend son seul coup.
  */
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const SANS_PA = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 const PA3 = { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 };
-const mk = (kind: Combatant['kind'], id: string, p: Partial<Combatant> = {}): Combatant =>
+const mk = (camp: Combatant['camp'], id: string, p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, name: id, label: id, kind, important: true, characteristics: { ...CHARS },
+    id, name: id, label: id, camp, important: true, characteristics: { ...CHARS },
     wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [],
     engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [], fate: 0, activeEffects: [], liveTraits: [],
     armour: { ...SANS_PA }, ...p,
@@ -55,7 +55,7 @@ function poser(combatants: Combatant[], gmSeat?: number): void {
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
   banc.setState({
-    battle, mode: 'battle', scene: emptyScene('scene-test', 20, 20), party: combatants.filter((c) => c.kind === 'heros'), facing: {}, vessel: null,
+    battle, mode: 'battle', scene: emptyScene('scene-test', 20, 20), party: combatants.filter((c) => c.camp === 'groupe'), facing: {}, vessel: null,
     journal: [], pendingCascade: null, suspendedCascades: [], pendingFateSave: null,
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat },
   } as never);
@@ -64,7 +64,7 @@ const enJeu = (id: string): Combatant => banc.getState().battle!.combatants.find
 const etapes = () => (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'deviation');
 const choix = (cle: 'devier' | 'subir') => () => cle;
 
-// ── Bordée (MDG 14 l.128) ────────────────────────────────────────────────────────────────────────
+// ── Bordée (MDG 73 l.73) ────────────────────────────────────────────────────────────────────────
 const canon: Weapon = { uid: 'canon', label: 'Canon', type: 'distance', damage: { plusBF: false, flat: 8 }, qualities: [] } as unknown as Weapon;
 const jetDeBordee = (roll: number, sl: number): JetDePiece => ({ piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll, success: verdictFixe(true), sl: drFixe(sl) });
 /** Double réussi : Coup Critique (LDB 13 l.183). */
@@ -74,10 +74,10 @@ const totalPA = (c: Combatant): number => Object.values(c.armour).reduce((n, pa)
 /** Une bordée sur `cible` : un tir par jet. */
 const bordee = (cible: Combatant, tirs: JetDePiece[], gmSeat?: number): boolean => {
   seedBattleRng(424242);
-  poser([mk('heros', 'tireur', { pos: { x: 5, y: 0 } }), cible], gmSeat);
+  poser([mk('groupe', 'tireur', { pos: { x: 5, y: 0 } }), cible], gmSeat);
   return jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: cible.id, actedAvant: false, tirs: tirs.map((jet) => ({ tireurId: 'tireur', weapon: canon, issue: { success: jet.success, sl: jet.sl }, de: jet.roll })) });
 };
-const brute = (p: Partial<Combatant> = {}): Combatant => mk('ennemi', 'brute', { armour: { ...PA3 }, ...p });
+const brute = (p: Partial<Combatant> = {}): Combatant => mk('ennemis', 'brute', { armour: { ...PA3 }, ...p });
 const LIEU: HitLocation = 'brasD';
 /** PB de la brute après une bordée drainée par `cle`, chaque nouvelle Localisation tirée sur `LIEU`. */
 const pbApres = (tirs: JetDePiece[], cle: 'devier' | 'subir'): number => {
@@ -99,7 +99,7 @@ describe('Bordée sur un porteur tenu : la fenêtre de Déviation s’ouvre (LDB
   it('Dévier : PA −1, aucun Critique, Blessures recomptées, et le tir 2 part une fois', () => {
     const tir2 = 20 - pbApres([coupSimple()], 'subir');
     expect(tir2).toBeGreaterThan(0);
-    const coup = toucheAuJetPose(mk('heros', 'tireur'), brute(), canon, coupCritique(), 4, { deFace: false });
+    const coup = toucheAuJetPose(mk('groupe', 'tireur'), brute(), canon, coupCritique(), 4, { deFace: false });
     expect(coup.woundsLost, '8 + DR 4 − BE 4 − PA 3').toBe(5);
     const recompte = coup.woundsLost! + 1;
     const devie = pbApres([coupCritique(), coupSimple()], 'devier');
@@ -139,7 +139,7 @@ describe('Bordée sur un porteur tenu : la fenêtre de Déviation s’ouvre (LDB
   });
 
   it('héros tenu NON déviable : étape de sévérité sans voies, puis la suite joue une fois', () => {
-    const cible = (): Combatant => mk('heros', 'h1', { pos: { x: 1, y: 0 } });
+    const cible = (): Combatant => mk('groupe', 'h1', { pos: { x: 1, y: 0 } });
     expect(bordee(cible(), [coupSimple()])).toBe(false);
     const tir2 = 20 - enJeu('h1').wounds.current;
     expect(bordee(cible(), [coupCritique()])).toBe(true);
@@ -156,19 +156,19 @@ describe('Bordée sur un porteur tenu : la fenêtre de Déviation s’ouvre (LDB
   });
 });
 
-// ── Marin d'un Critique de coque à l'Équipage (MDG 13 l.582) ────────────────────────────────────
+// ── Marin d'un Critique de coque à l'Équipage (MDG 68 l.20) ────────────────────────────────────
 const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 /** CC réussi, DR 2, 44 en double : Coup Critique (LDB 13). */
 const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 44, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const };
-const marinHeros = (pb = 20): Combatant => mk('heros', 'marin', { pos: { x: 6, y: 5 }, armour: { ...PA3 }, items: [piece()], wounds: blessuresDeBase(20, pb) });
+const marinHeros = (pb = 20): Combatant => mk('groupe', 'marin', { pos: { x: 6, y: 5 }, armour: { ...PA3 }, items: [piece()], wounds: blessuresDeBase(20, pb) });
 const contre = (att: Combatant, marin: Combatant): AttackResult => toucheAuJetPose(att, structuredClone(marin), hache, jet, 2, { deFace: false }, false);
 
-/** La Localisation du Critique de `nav` tombe sur l'Équipage (d100 5, MDG 13 l.574), sous le coup `coup` de `auteur`. */
+/** La Localisation du Critique de `nav` tombe sur l'Équipage (d100 5, MDG 68 l.13), sous le coup `coup` de `auteur`. */
 const critiqueALEquipage = (auteur: Combatant, nav: Combatant, weapon: string, coup: CoupDeTouche): void =>
-  subirLesCritiques(banc, { coqueId: nav.id, auteurId: auteur.id, file: ['aTirer'], coup: { ctx: { attackerId: auteur.id, attackerKind: auteur.kind, weapon, coup }, lieu: 'corps', origine: 'coup-critique' } }, { localisation: 5 });
+  subirLesCritiques(banc, { coqueId: nav.id, auteurId: auteur.id, file: ['aTirer'], coup: { ctx: { attackerId: auteur.id, attackerKind: auteur.camp, weapon, coup }, lieu: 'corps', origine: 'coup-critique' } }, { localisation: 5 });
 /** Le Critique de coque à l'Équipage, porté par un coup de hache sur le navire du marin. */
 function critiqueDEquipage(marin: Combatant): { att: Combatant; nav: Combatant } {
-  const att = mk('ennemi', 'att', { pos: { x: 8, y: 5 } });
+  const att = mk('ennemis', 'att', { pos: { x: 8, y: 5 } });
   const nav = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 }, sourceDeLaGraine);
   nav.crewIds = [marin.id];
   poser([att, nav, marin]);
@@ -178,7 +178,7 @@ function critiqueDEquipage(marin: Combatant): { att: Combatant; nav: Combatant }
   return { att, nav };
 }
 
-describe('Marin tenu d’un Critique d’Équipage : sa fenêtre suspend son seul coup (LDB 63 l.30 ; MDG 13 l.582)', () => {
+describe('Marin tenu d’un Critique d’Équipage : sa fenêtre suspend son seul coup (LDB 63 l.30 ; MDG 68 l.20)', () => {
   it('Dévier : PA −1, aucun Critique, Blessures recomptées ; la coque ne prend rien de plus', () => {
     const marin = marinHeros();
     const { att } = critiqueDEquipage(marin);
@@ -227,14 +227,14 @@ describe('Marin tenu d’un Critique d’Équipage : sa fenêtre suspend son seu
   });
 });
 
-// ── Projectile Coup Critique sur la coque : la Localisation du marin (LDB 18 l.53, l.55 ; MDG 13 l.582) ──
+// ── Projectile Coup Critique sur la coque : la Localisation du marin (LDB 18 l.53, l.55 ; MDG 68 l.20) ──
 const LIEUX: readonly HitLocation[] = LOCALISATIONS_DE_COUP;
 /** Une pièce par Localisation : la Déviation n'entame que celle du lieu du Critique (LDB 63 l.30). */
 const piecesParLieu = (): ItemInstance[] =>
   LIEUX.map((l) => ({ uid: `pa-${l}`, name: 'Maille', kind: 'armor', equipped: true, pa: 3, locs: [l], qualities: [] } as unknown as ItemInstance));
 /** Le Critique de coque à l'Équipage, porté par un Projectile magique Coup Critique (LDB 46 l.30) sur la coque. */
 function critiqueDEquipageAuProjectile(marin: Combatant): { lieuDeTouche: HitLocation | undefined } {
-  const mage = mk('ennemi', 'mage', { pos: { x: 8, y: 5 } });
+  const mage = mk('ennemis', 'mage', { pos: { x: 8, y: 5 } });
   const nav = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 }, sourceDeLaGraine);
   nav.crewIds = [marin.id];
   poser([mage, nav, marin]);
@@ -245,9 +245,9 @@ function critiqueDEquipageAuProjectile(marin: Combatant): { lieuDeTouche: HitLoc
   return { lieuDeTouche: mres.location };
 }
 
-describe('Projectile Coup Critique redirigé sur le marin : sa nouvelle Localisation, tirée une fois, relue au recompte (LDB 18 l.53, l.55 ; MDG 13 l.582)', () => {
+describe('Projectile Coup Critique redirigé sur le marin : sa nouvelle Localisation, tirée une fois, relue au recompte (LDB 18 l.53, l.55 ; MDG 68 l.20)', () => {
   it('la nouvelle Localisation se tire contre le marin, et Dévier entame la pièce de CE lieu', () => {
-    const { lieuDeTouche } = critiqueDEquipageAuProjectile(mk('heros', 'marin', { pos: { x: 6, y: 5 }, items: piecesParLieu(), armour: { ...PA3 } }));
+    const { lieuDeTouche } = critiqueDEquipageAuProjectile(mk('groupe', 'marin', { pos: { x: 6, y: 5 }, items: piecesParLieu(), armour: { ...PA3 } }));
     expect(lieuDeTouche, 'la touche sur la coque porte un autre lieu que le tirage').toBe('brasG');
     tirerLesLocalisations(banc.getState, deDeLaLocalisation('jambeD'));
     expect(etapes().map((s) => s.label), 'la fenêtre du marin nomme le lieu tiré').toEqual(['Blessure critique (Jambe droite)']);

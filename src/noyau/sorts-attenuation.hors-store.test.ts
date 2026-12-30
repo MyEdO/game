@@ -1,6 +1,6 @@
 /**
  * L'ATTÉNUATION QUE POSE UN SORT, jouée : coup, chute, Souffle, Projectile et op `wounds` lisent les mêmes effets actifs.
- * LDB 48 l.254-262, l.428-435 ; LDB 85 l.134, l.174, l.278 ; VDM 04 l.487-495 ; VDM 06 l.309-315, l.474-487 ; CRB 071 l.147-153
+ * LDB 48 l.252-260, l.426-433 ; LDB 85 l.134, l.174, l.278 ; VDM 27 l.234-242 ; VDM 39 l.68-74, l.233-244 ; CRB 071 l.147-153
  */
 import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
@@ -31,18 +31,18 @@ import type { Combatant, Weapon } from '../engine/types';
 type Coeur = '4e' | '5e';
 const PV = 60;
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
-const pion = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(PV), ...plus,
+const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(PV), ...plus,
   characteristics: { 'force-mentale': 40, intelligence: 40, force: 30, endurance: 30, initiative: 40, ...plus.characteristics },
 } as Partial<Combatant>);
 
 /** Un mage au contact d'un ennemi, un troisième au loin, en combat. */
-function ouvrir(coeur: Coeur = '4e', mage: Partial<Combatant> = {}, ennemi: Partial<Combatant> = {}, autres: Combatant[] = [pion('loin', 'ennemi', 29)]): Banc {
+function ouvrir(coeur: Coeur = '4e', mage: Partial<Combatant> = {}, ennemi: Partial<Combatant> = {}, autres: Combatant[] = [pion('loin', 'ennemis', 29)]): Banc {
   const banc = ouvrirLeBanc({ catalogue: coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc(SANS_DEROUTE), ...(coeur === '5e' ? { jeu: JEU_DE_TEST_5E } : {}), desFixes: true });
-  const tous = [pion('mage', 'heros', 5, mage), pion('e', 'ennemi', 6, ennemi), ...autres];
+  const tous = [pion('mage', 'groupe', 5, mage), pion('e', 'ennemis', 6, ennemi), ...autres];
   const order = tous.map((c) => c.id);
   banc.setState({
-    mode: 'battle', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1 }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 }, party: tous.filter((c) => c.kind === 'heros'),
+    mode: 'battle', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1 }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 }, party: tous.filter((c) => c.camp === 'groupe'),
     battle: { ...etatDeTourNeuf(), combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null },
   });
   return banc;
@@ -78,7 +78,7 @@ const chute = (b: Banc, metres = 4): number =>
   subir(b, [{ op: 'fall', hauteur: { metres } }], { des: new Map([[cleDeDe(0, 'degats'), 5]]), onTestImpose: () => {} });
 const feu = (plus: Partial<Extract<GameOp, { op: 'wounds' }>> = {}): GameOp => ({ op: 'wounds', amount: 8, ignoreTB: true, ignoreAP: true, typeDeDegats: { id: 'feu' }, ...plus });
 
-describe('Chute de feuilles (VDM 06 l.315)', () => {
+describe('Chute de feuilles (VDM 39 l.74)', () => {
   it('3 Dégâts de moins d’une arme contondante, aucun d’une épée', () => {
     expect([ouvrir(), lancer(ouvrir(), 'chute-de-feuilles')].map((b) => [coup(b, GOURDIN), coup(b, EPEE)])).toEqual([[7, 7], [4, 7]]);
   });
@@ -96,7 +96,7 @@ describe('Chute de feuilles (VDM 06 l.315)', () => {
   });
 });
 
-describe('Manteau miroitant (VDM 04 l.495)', () => {
+describe('Manteau miroitant (VDM 27 l.242)', () => {
   const vetu = (coeur: Coeur = '4e', ennemi: Partial<Combatant> = {}) => lancer(ouvrir(coeur, {}, ennemi), 'manteau-miroitant');
   it.each(['4e', '5e'] as const)('un coup n’inflige que son DR, en Blessures, au cœur %s', (coeur) => {
     expect(coup(vetu(coeur), EPEE, { dr: 4 })).toBe(4);
@@ -112,7 +112,7 @@ describe('Manteau miroitant (VDM 04 l.495)', () => {
   });
 });
 
-describe('Transformation en arbre (VDM 06 l.484)', () => {
+describe('Transformation en arbre (VDM 39 l.243)', () => {
   it('la hache et le feu blessent, l’épée et la chute non', () => {
     const arbre = () => lancer(ouvrir(), 'transformation-en-arbre');
     expect(coup(arbre(), HACHE)).toBeGreaterThan(0);
@@ -148,7 +148,7 @@ describe('Éthéré (LDB 85 l.134, l.331)', () => {
   });
 });
 
-describe("L'Égide d'Aqshy (LDB 48 l.262 ; CRB 071 l.153)", () => {
+describe("L'Égide d'Aqshy (LDB 48 l.260 ; CRB 071 l.153)", () => {
   const vetu = (coeur: Coeur = '4e', mage: Partial<Combatant> = {}) => lancer(ouvrir(coeur, mage), 'l-egide-d-aqshy');
   const perte = (b: Banc, joue: () => void): number => { const avant = lu(b).wounds.current; joue(); return avant - lu(b).wounds.current; };
   const deFeu = (b: Banc, de: number) => perte(b, () => lancer(b, 'flechette', { par: 'e', dr: 4, de }));
@@ -174,7 +174,7 @@ describe("L'Égide d'Aqshy (LDB 48 l.262 ; CRB 071 l.153)", () => {
   });
 });
 
-describe("Écaille d'acier (LDB 48 l.434)", () => {
+describe("Écaille d'acier (LDB 48 l.432)", () => {
   const seuil = (b: Banc) => lu(b).traits?.find((t) => t.id === 'protection')?.value;
   it('la Protection gagne 1 à chaque coup ignoré, jusqu’à 3+', () => {
     const b = lancer(ouvrir(), 'ecaille-d-acier');
@@ -184,7 +184,7 @@ describe("Écaille d'acier (LDB 48 l.434)", () => {
   });
 });
 
-describe('Capuche vengeresse (VDM 11 l.288)', () => {
+describe('Capuche vengeresse (VDM 69 l.50)', () => {
   // Bonus de Force Mentale 4 ; au Calme 40, le dé 12 donne 3 DR, le dé 99 un échec.
   const vetu = (autres?: Combatant[], ennemi: Partial<Combatant> = {}) => lancer(ouvrir('4e', {}, ennemi, autres), 'capuche-vengeresse');
   /** Joue le coup `w` au Test `de` ; rend les Blessures perdues de chacun, et les Tests de Calme joués. */
@@ -209,8 +209,8 @@ describe('Capuche vengeresse (VDM 11 l.288)', () => {
     lancer(b, 'capuche-vengeresse', { par: 'e', sur: 'e' });
     expect(jouer(b, arme({ damage: { plusBF: false, flat: 2 } } as Partial<Weapon>), 12)).toEqual({ tests: 1, perdues: { mage: 0, e: 3, loin: 0 } });
   });
-  it('le coup renvoyé qui abattrait un héros lui ouvre sa sauvegarde du Destin (VDM 11 l.288)', () => {
-    const b = vetu([pion('voisin', 'heros', 7, { fate: 1, wounds: { ...blessuresDeBase(PV), current: 1 }, species: 'humains-reiklander' }), pion('loin', 'ennemi', 20)], { pos: { x: 25, y: 5 } });
+  it('le coup renvoyé qui abattrait un héros lui ouvre sa sauvegarde du Destin (VDM 69 l.50)', () => {
+    const b = vetu([pion('voisin', 'groupe', 7, { fate: 1, wounds: { ...blessuresDeBase(PV), current: 1 }, species: 'humains-reiklander' }), pion('loin', 'ennemis', 20)], { pos: { x: 25, y: 5 } });
     jouer(b, arme({ type: 'distance', damage: { plusBF: false, flat: 2 } } as Partial<Weapon>), 12);
     expect(lu(b, 'voisin').wounds.current).toBe(0);
   });
@@ -224,8 +224,8 @@ describe('Capuche vengeresse (VDM 11 l.288)', () => {
   it('un tir part sur un corps à 2 m ou moins ; personne, il est perdu', () => {
     const tir = arme({ type: 'distance', damage: { plusBF: false, flat: 2 } } as Partial<Weapon>);
     const loin = { pos: { x: 25, y: 5 } };
-    expect(jouer(vetu([pion('voisin', 'ennemi', 7), pion('loin', 'ennemi', 8)], loin), tir, 12)).toEqual({ tests: 1, perdues: { mage: 0, e: 0, voisin: 3, loin: 0 } });
-    expect(jouer(vetu([pion('voisin', 'ennemi', 7), pion('loin', 'ennemi', 4)], loin), tir, 12), 'le dé désigne le corps').toEqual({ tests: 1, perdues: { mage: 0, e: 0, voisin: 3, loin: 0 } });
-    expect(jouer(vetu([pion('loin', 'ennemi', 8)], loin), tir, 12)).toEqual({ tests: 1, perdues: { mage: 0, e: 0, loin: 0 } });
+    expect(jouer(vetu([pion('voisin', 'ennemis', 7), pion('loin', 'ennemis', 8)], loin), tir, 12)).toEqual({ tests: 1, perdues: { mage: 0, e: 0, voisin: 3, loin: 0 } });
+    expect(jouer(vetu([pion('voisin', 'ennemis', 7), pion('loin', 'ennemis', 4)], loin), tir, 12), 'le dé désigne le corps').toEqual({ tests: 1, perdues: { mage: 0, e: 0, voisin: 3, loin: 0 } });
+    expect(jouer(vetu([pion('loin', 'ennemis', 8)], loin), tir, 12)).toEqual({ tests: 1, perdues: { mage: 0, e: 0, loin: 0 } });
   });
 });

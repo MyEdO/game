@@ -14,7 +14,7 @@ import type { Combatant, SkillInstance } from './types';
  * (résolution d'un id, `testValue` par spec, round-trip libellé→id, écran de référence) et n'est PAS
  * proposée d'office par le créateur/l'avancement (`LDB 09 l.40`).
  *
- * Étalon nominatif : `savoir/local` — `MCLB 02 l.1321`, employée par 94 statblocs de `creatures.json`,
+ * Étalon nominatif : `savoir/local` — `MCLB 20 l.107`, employée par 94 statblocs de `creatures.json`,
  * par aucune ligne de carrière/espèce (mesure du 2026-08-23, cf. la migration du même jour).
  */
 const HORS_POOL = { skillId: 'savoir', specId: 'local', label: 'Local' };

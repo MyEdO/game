@@ -1,4 +1,4 @@
-/** Égorgeuse, Maille silencieuse, Massue brise-tibias. ADE II 04 l.137-147 */
+/** Égorgeuse, Maille silencieuse, Massue brise-tibias. ADE II 21 l.137-147 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { bypassedAP } from '../engine/armourBypass';
@@ -19,7 +19,7 @@ const objet = (id: string, ...qualites: QualityInstance[]): ItemInstance => {
 /** Les pénalités de Discrétion et de Perception des armures portées. */
 const penalites = (...ids: string[]) => penalitesEnVigueur({ items: ids.map((id) => objet(id)) }, cat).map((p) => [p.competence.id, p.value]);
 
-describe('Égorgeuse (ADE II 04 l.139)', () => {
+describe('Égorgeuse (ADE II 21 l.139)', () => {
   const perdus = (...pieces: ItemInstance[]) => {
     const c = combattantDeTest({ items: pieces });
     const pa = wornArmourPoints(pieces, undefined, cat).corps;
@@ -40,7 +40,7 @@ describe('Égorgeuse (ADE II 04 l.139)', () => {
   });
 });
 
-describe('Maille silencieuse (ADE II 04 l.143)', () => {
+describe('Maille silencieuse (ADE II 21 l.143)', () => {
   const SILENCIEUSE = ['chausses-de-maille-silencieuse', 'cotte-de-maille-silencieuse', 'coiffe-de-maille-silencieuse'];
   it('lève la pénalité de Discrétion de la maille, pas celle de Perception de la coiffe', () => {
     expect(penalites('chausses-de-mailles', 'cotte-de-mailles', 'coiffe-de-mailles')).toEqual(expect.arrayContaining([['discretion', -10], ['perception', -10]]));
@@ -56,7 +56,7 @@ describe('Maille silencieuse (ADE II 04 l.143)', () => {
   });
 });
 
-it('Massue brise-tibias : +20 au Tableau des Critiques sur les jambes seules (ADE II 04 l.147)', () => {
+it('Massue brise-tibias : +20 au Tableau des Critiques sur les jambes seules (ADE II 21 l.147)', () => {
   const massue = objet('massue-brise-tibias');
   expect((['jambeG', 'jambeD', 'corps', 'brasD', 'tete'] as const).map((lieu) => severiteDesCritiquesDe(massue, lieu, cat))).toEqual([20, 20, 0, 0, 0]);
   const { damage, reach, subType, enc } = objet('arme-simple');

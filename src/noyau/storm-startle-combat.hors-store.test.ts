@@ -11,13 +11,13 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * #341 — Éclairs de la pluie diluvienne (EDOC 8 l.82). À l'OUVERTURE d'un combat pendant un jour de
+ * #341 — Éclairs de la pluie diluvienne (EDOC 052 l.35). À l'OUVERTURE d'un combat pendant un jour de
  * voyage sous pluie diluvienne (`weather.json` `lightningNervous`), chaque monture au Trait Nerveux est
  * effrayée UNE fois — +3 Brisé. La cause est un BRUIT FORT (tonnerre → `startleCause:'noise'`), donc une
  * monture Dressée (Guerre) est exemptée par la donnée du Trait Nerveux (aucune branche par-nom).
  */
 const mkMount = (id: string, traits: { id: string }[]): Combatant => combattantDeTest({
-  id, label: id, kind: 'ennemi', characteristics: { 'capacite-de-combat': 30, endurance: 40 }, skills: [], talents: [],
+  id, label: id, camp: 'ennemis', characteristics: { 'capacite-de-combat': 30, endurance: 40 }, skills: [], talents: [],
   traits, conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), pos: { x: 0, y: 0 },
 });

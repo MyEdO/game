@@ -25,7 +25,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 /**
- * Assommante (LDB 62 l.235) en nœud Flow `test` OPPOSÉ (Lot 4c) : « Si vous touchez la Tête avec une
+ * Assommante (LDB 62 l.233) en nœud Flow `test` OPPOSÉ (Lot 4c) : « Si vous touchez la Tête avec une
  * arme Assommante, tentez un Test opposé Force/Résistance contre la cible frappée. Si vous remportez le
  * Test, votre adversaire gagne Sonné. » L'attaquant (porteur de l'arme) oppose sa FORCE (FIGÉE) à la
  * RÉSISTANCE de la victime ; l'issue vient de `resolveOpposed` (PAS d'un test simple plié) — l'attaquant
@@ -47,8 +47,8 @@ describe('Assommante — nœud Flow test OPPOSÉ (Force figée vs Résistance, r
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     const wielder = enemies[0]; // le porteur de l'arme Assommante (attaquant)
     const prey = enemies[1];    // une victime ENNEMIE (cas b)
     enemies.slice(2).forEach((e) => (e.dead = true));
@@ -109,7 +109,7 @@ describe('Assommante — nœud Flow test OPPOSÉ (Force figée vs Résistance, r
     // Deux étages d'égalité, tous deux nécessaires : même CIBLE effective → même DR sur un dé identique ;
     // mêmes valeurs NUES (`skillBaseValue`) → le départage à DR égal (LDB 12 l.160) ne tranche pas non
     // plus. `resolveOpposed` conclut 'egalite' → STATU QUO (l.160, arbitrage `opposedBranchSuccess`) : ici
-    // « vous » (LDB 62 l.235 : « Si vous remportez le Test, votre adversaire gagne un État *Sonné*. »)
+    // « vous » (LDB 62 l.233 : « Si vous remportez le Test, votre adversaire gagne un État *Sonné*. »)
     // est l'ATTAQUANT, pas le jeteur — rien ne se passe se lit donc « la victime RÉSISTE ».
     const { H, wielder } = setup();
     wielder.characteristics.force = 50;
@@ -183,7 +183,7 @@ describe('Assommante — nœud Flow test OPPOSÉ (Force figée vs Résistance, r
 });
 
 describe('Assommante à la Tête d’un héros : le coup attend le Test de l’Atout (#4011)', () => {
-  it('la gratuite `onHit` du coup (Assaut féroce, LDB 10 l.78) attend la clôture du Test : LDB 62 l.235', () => {
+  it('la gratuite `onHit` du coup (Assaut féroce, LDB 10 l.78) attend la clôture du Test : LDB 62 l.233', () => {
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     const g = banc.getState;
     E.weapons = [armeDeTest('marteau-a-bec-de-corbin')];

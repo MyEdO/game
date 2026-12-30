@@ -1,5 +1,5 @@
 /** Les runes naines du passage, de la serrure, du faux, de l'assaut, de la pièce cachée, du regard et des morts, sous chacun
- *  des deux cœurs. DPG 34 l.185-195, l.251-255, l.297-313, l.321-325, l.421-425 ; VDM 04 l.434 ; MyEdO/game#7464 */
+ *  des deux cœurs. DPG 34 l.185-195, l.251-255, l.297-313, l.321-325, l.421-425 ; VDM 27 l.183 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { SpellData } from '../data';
@@ -47,7 +47,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
   const grave = (rune: string, n = 1, equipped = true): ItemInstance =>
     ({ ...itemFromTrappingById('relique', idsDeTest)!, uid: `relique-${rune}`, equipped, qualities: Array.from({ length: n }, () => ({ id: rune })) });
   const corps = (id: string, x: number, reste: Partial<Combatant> = {}): Combatant => {
-    const c = combattantDeTest({ id, kind: 'heros', pos: { x, y: 1 }, groups: ['nain'], movement: 4, wounds: blessuresDeBase(30),
+    const c = combattantDeTest({ id, camp: 'groupe', pos: { x, y: 1 }, groups: ['nain'], movement: 4, wounds: blessuresDeBase(30),
       characteristics: { 'capacite-de-tir': 60, 'capacite-de-combat': 40, dexterite: 40, 'force-mentale': 40, intelligence: 40, endurance: 30 },
       skills: [{ id: 'crochetage', characteristic: 'dexterite', advances: 10 }, { id: 'evaluation', characteristic: 'intelligence', advances: 10 }] as Combatant['skills'], ...reste });
     recomputeLoadout(c, cat);
@@ -56,7 +56,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
   const banc = (combatants: Combatant[], scene: Partial<Scene> = {}): Banc => {
     const b = ouvrirLeBanc({ catalogue: cat, graine: 7 });
     const order = combatants.map((c) => c.id);
-    b.setState({ mode: 'battle', gameTime: JOUR, scene: { ...emptyScene('forge', 40, 3), ambiance: 'jour', ...scene } as Scene, party: combatants.filter((c) => c.kind === 'heros'), journal: [], pendingCascade: null, suspendedCascades: [],
+    b.setState({ mode: 'battle', gameTime: JOUR, scene: { ...emptyScene('forge', 40, 3), ambiance: 'jour', ...scene } as Scene, party: combatants.filter((c) => c.camp === 'groupe'), journal: [], pendingCascade: null, suspendedCascades: [],
       battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState });
     poserBattleRng(deDeLaPartie(deFixe(5)));
     return b;
@@ -87,7 +87,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
 
   it('Verrouillage : dans l’aura nul ne crochette ; à deux runes, les sorts d’ouverture échouent aussi, les autres non (l.301)', () => {
     const cas = (n: number, x: number) => {
-      const c = lu(banc([corps('porteur', 0, { items: n ? [grave(VERROU, n)] : [] }), corps('voleur', x, { kind: 'ennemi' })]), 'voleur');
+      const c = lu(banc([corps('porteur', 0, { items: n ? [grave(VERROU, n)] : [] }), corps('voleur', x, { camp: 'ennemis' })]), 'voleur');
       return [peutTenter(c, { skill: { id: 'crochetage' } }, cat), peutTenter(c, { skill: { id: 'evaluation' } }, cat), ...['serrure-ouverte', 'invitation', 'choc'].map((s) => castBlockedBy(c, 'langue', cat, s) !== null)];
     };
     expect([cas(0, 2), cas(1, 2), cas(2, 2), cas(2, 9)]).toEqual([[true, true, false, false, false], [false, true, false, false, false], [false, true, true, true, false], [true, true, false, false, false]]);
@@ -123,8 +123,8 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     });
     /** Le porteur de `n` runes ouvre deux fois son tour face au Jumeau maléfique d'un ennemi à la case `x`, un mur entre eux si `mur` : le voit-il pour un
      *  adversaire, et les Sorts que le journal lui dit. */
-    const devantLIllusion = (n: number, { mur = false, kind = 'heros' as Combatant['kind'] } = {}) => {
-      const b = banc([corps('h', 0, { kind, items: n ? [grave(VERITE, n)] : [] }), corps('faux', 4, { kind: kind === 'heros' ? 'ennemi' : 'heros' })], mur ? { walls: [0, 1, 2].map((y) => ({ x: 2, y, side: 'E' })) } : {});
+    const devantLIllusion = (n: number, { mur = false, camp = 'groupe' as Combatant['camp'] } = {}) => {
+      const b = banc([corps('h', 0, { camp, items: n ? [grave(VERITE, n)] : [] }), corps('faux', 4, { camp: camp === 'groupe' ? 'ennemis' : 'groupe' })], mur ? { walls: [0, 1, 2].map((y) => ({ x: 2, y, side: 'E' })) } : {});
       applyCast(b.getState, b.setState, PASSE, lu(b, 'faux'), [lu(b, 'faux')], entreeDe('spells', 'jumeau-malefique', cat) as unknown as SpellData, { ...REUSSIE, niRequired: 10 }, false);
       const vu = apercoit(lu(b, 'h'), lu(b, 'faux'), cat, 'adversaire');
       for (let i = 0; i < 2; i++) ouvrirLesReperages(b.getState, b.setState, lu(b, 'h'));
@@ -135,13 +135,13 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     });
     it('à trois runes, il apprend une fois, à son seul siège, le Sort de l’illusion qu’il a sous les yeux ; derrière un mur ou dans l’autre camp, rien', () => {
       const dit = [['h', 'Combattant de test', ['jumeau-malefique']]];
-      expect([devantLIllusion(2)[1], devantLIllusion(3)[1], devantLIllusion(3, { mur: true })[1], devantLIllusion(3, { kind: 'ennemi' })[1]]).toEqual([[], dit, [], []]);
+      expect([devantLIllusion(2)[1], devantLIllusion(3)[1], devantLIllusion(3, { mur: true })[1], devantLIllusion(3, { camp: 'ennemis' })[1]]).toEqual([[], dit, [], []]);
     });
   });
 
   it('Lenteur : qui Charge un allié de l’aura perd 4 m de Course par rune, jamais sous sa Marche (l.325)', () => {
     const cas = (n: number) => {
-      const b = banc([corps('e', 0, { kind: 'ennemi' }), corps('h', 9, { items: n ? [grave(LENTEUR, n)] : [] }), corps('voisin', 10)]);
+      const b = banc([corps('e', 0, { camp: 'ennemis' }), corps('h', 9, { items: n ? [grave(LENTEUR, n)] : [] }), corps('voisin', 10)]);
       const { battle } = b.getState();
       const portee = (id: string) => budgetDeCharge(battle!, lu(b, 'e'), lu(b, id), 2, cat);
       return [portee('h'), portee('voisin'), budgetDeCharge(battle!, lu(b, 'e'), null, 2, cat), attackPlan(b.getState, lu(b, 'e'), lu(b, 'h')).kind];
@@ -153,9 +153,9 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     const cas = (...runes: string[]) => {
       const poste = hydratePoste({ engin: { id: 'baliste' }, crewIds: ['servant'] }, idsDeTest('it'));
       poste.item.qualities = [...(poste.item.qualities ?? []), ...runes.map((id) => ({ id }))];
-      const piece = corps('piece', 8, { kind: 'ennemi', inert: true, postes: [poste] });
+      const piece = corps('piece', 8, { camp: 'ennemis', inert: true, postes: [poste] });
       const epee = { ...itemFromTrappingById('epee', idsDeTest)!, equipped: true };
-      const combatants = [corps('h', 0, { items: [epee] }), piece, corps('servant', 9, { kind: 'ennemi' })];
+      const combatants = [corps('h', 0, { items: [epee] }), piece, corps('servant', 9, { camp: 'ennemis' })];
       applyShipPostes(combatants);
       const b = banc(combatants);
       const vu = (id: string) => [castTargetSightBlocked(b.getState, lu(b, 'h'), lu(b, id)), combattantEnVue(b.getState(), lu(b, id)), firedAttackBlock(b.getState, lu(b, 'h'), lu(b, id))?.motif === 'ligneDeVueMasquee'];
@@ -169,7 +169,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     expect([cas(), cas(CACHE)]).toEqual([[CLAIR, CLAIR, CLAIR], [MASQUE, CLAIR, CLAIR]]);
   });
 
-  it('Vision lointaine : 1,5, 2 puis 4 milles au jour, rien de plus la nuit (MDG 06 l.265 ; l.195)', () => {
+  it('Vision lointaine : 1,5, 2 puis 4 milles au jour, rien de plus la nuit (MDG 29 l.134 ; l.66)', () => {
     const rayon = (n: number, heure: number) => spectateurDe({ ...emptyScene('lande', 40, 3), metresPerTile: 2 }, heure, [corps('h', 0, { items: n ? [grave(LOIN, n)] : [] })], { x: 0, y: 0 }, cat).radiusTiles;
     expect([1, 2, 3].map((n) => rayon(n, JOUR))).toEqual([1200, 1600, 3200]);
     expect([rayon(3, 0), rayon(0, JOUR)]).toEqual([rayon(0, 0), 40]);
@@ -178,7 +178,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
   describe('Châtiment (l.313)', () => {
     const flammes = (c: Combatant) => stacks(c, COND.enFlammes, cat);
     const lance = (n: number, sort: string, res = REUSSIE, x = 2) => {
-      const b = banc([corps('porteur', 0, { items: n ? [grave(CHATIMENT, n)] : [] }), corps('mage', x, { kind: 'ennemi' })]);
+      const b = banc([corps('porteur', 0, { items: n ? [grave(CHATIMENT, n)] : [] }), corps('mage', x, { camp: 'ennemis' })]);
       applyCast(b.getState, b.setState, PASSE, lu(b, 'mage'), [lu(b, 'mage')], entreeDe('spells', sort, cat) as unknown as SpellData, { ...res, niRequired: 6 }, false);
       return flammes(lu(b, 'mage'));
     };
@@ -199,13 +199,13 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     });
   });
 
-  it('le cristal gravé de la Rune de Lumière éclaire comme une lanterne (ADE I 05 l.349)', () => {
+  it('le cristal gravé de la Rune de Lumière éclaire comme une lanterne (ADE I 30 l.59)', () => {
     const eclaire = (id: string) => combatantLights(corps('h', 0, { items: [{ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, equipped: true }] }), 2).map((l) => [l.radiusTiles, l.tone]);
     expect([eclaire('cristal-de-lumiere'), eclaire('relique')]).toEqual([[[coeur === '5e' ? 5 : 10, expect.anything()]], []]);
     expect(eclaire('cristal-de-lumiere')).toEqual(eclaire('lanterne'));
   });
 
-  it('Lever le voile : le lanceur voit à travers la brume le temps du Sort (VDM 04 l.434)', () => {
+  it('Lever le voile : le lanceur voit à travers la brume le temps du Sort (VDM 27 l.183)', () => {
     const c = corps('mage', 0);
     const flow = entreeDe('spells', 'lever-le-voile', cat)!.effects as unknown as { effet: { ops: GameOp[] } };
     applyOps(c, flow.effet.ops, { catalogue: cat, auteurId: 'mage', idNeuf: idsDeTest, rng: deDeLaPartie(deFixe(5)), label: 'Lever le voile', durationRounds: 4 } as never);

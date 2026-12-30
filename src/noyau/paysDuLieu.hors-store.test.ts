@@ -1,6 +1,6 @@
 /**
  * UN PAYS QUI SOUFFRE (MyEdO/game#7713) : la guerre appauvrit un lieu et la paix le relève ; ses habitants se réfugient ailleurs, puis rentrent ; ses soldats
- * sans maître se font brigands. MSRC 13 l.52-60 ; EERC 100 l.73 ; EERC 107 l.13-27 ; AA 02 l.103
+ * sans maître se font brigands. MSRC 40 l.51-59 ; EERC 100 l.73 ; EERC 107 l.13-27 ; AA 09 l.11
  */
 import { describe, expect, it } from 'vitest';
 import type { PartieAuGroupe } from '../hote/partie';

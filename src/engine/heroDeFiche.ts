@@ -33,6 +33,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { porteurDeLEspece } from './trappingChoices';
 import { priseDeLOption, reposerLesOptions, sujetDesOptions, type PriseDOption, type ReferenceDOption } from './optionsDeCreation';
 import { cleDeProgression, especeDuModele } from './modeleDeProgression';
+import { sansCaracteristique } from './caracteristiqueInexistante';
 
 /** Une fiche de héros imprimée, en ids. */
 export interface FicheDeHeros {
@@ -110,6 +111,7 @@ export const especeDeLaFiche = (fiche: Pick<FicheDeHeros, 'speciesId'>, cat: Cat
 
 const FAUTE_DE_LA_PRISE = {
   interditALEspece: 'ficheTalentInterditALEspece',
+  horsDuCulte: 'ficheTalentInterditALEspece',
   talentMax: 'ficheTalentAuDelaDuMaxi',
   incompatible: 'ficheTalentIncompatible',
 } as const satisfies Record<NonNullable<ReturnType<typeof refusDeLaPrise>>['motif'], FauteDeDonnee['motif']>;
@@ -135,12 +137,14 @@ function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: 
     }
   }
 
-  // Les Initiales imprimées comptent déjà les `charMod` des Talents (EDOC 16 l.491) : retirés AVANT l'acquisition, dont le
+  const absente = CHAR_KEYS.find((k) => (fiche.initiales[k] || fiche.charAdvances[k]) && sansCaracteristique({ species: fiche.speciesId }, k, cat));
+  if (absente) return { refus: { motif: 'ficheCaracteristiqueInexistante', ref: absente } }; // LDB 77 l.107
+  // Les Initiales imprimées comptent déjà les `charMod` des Talents (EDOC 145 l.449) : retirés AVANT l'acquisition, dont le
   // Maxi (LDB 10 l.17) les relit par `caracDeProfil`.
   const characteristics = { ...fiche.initiales };
   for (const k of CHAR_KEYS) characteristics[k] += fiche.charAdvances[k] ?? 0;
   const { caracteristiques: apports } = apportsDesTalents(fiche.talents.map((t) => ({ talentId: t.id, times: t.times })), cat);
-  for (const k of CHAR_KEYS) characteristics[k] -= apports[k] ?? 0;
+  for (const k of CHAR_KEYS) if (!sansCaracteristique({ species: fiche.speciesId }, k, cat)) characteristics[k] -= apports[k] ?? 0;
   const porteur: PorteurDeTalents = { characteristics, species: fiche.speciesId, talents: [] };
   const charModEnTete = [...fiche.talents].sort((a, b) => Number(talentCharBonusById(b.id, cat) !== null) - Number(talentCharBonusById(a.id, cat) !== null));
   const rang = (id: string, spec?: string): number => fiche.talents.findIndex((t) => refKey(t.id, t.spec) === refKey(id, spec));
@@ -162,7 +166,7 @@ export function refusDeLaFiche(fiche: FicheJugee, cat: Catalogue = catalogueDuPr
 
 /** Le héros de la fiche imprimée `fiche`, sans aucun tirage ; `idNeuf` forge les uids de ses objets. Les
  *  Caractéristiques stockées sont les Initiales sans les `charMod` des Talents (`apportsDesTalents`), Augmentations
- *  comprises (LDB 05 l.463) ; lève sur la faute de `refusDeLaFiche`. */
+ *  comprises (LDB 06 l.147) ; lève sur la faute de `refusDeLaFiche`. */
 export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const acquis = acquisDeLaFiche(fiche, cat);
   if ('refus' in acquis) throw new Error(`Fiche « ${fiche.id} » : ${texteDeLaFaute(acquis.refus)}`);

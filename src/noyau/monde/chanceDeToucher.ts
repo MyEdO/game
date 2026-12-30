@@ -8,6 +8,7 @@ import { sommeDesModificateursDR, type Combatant, type LigneDeSource, type Weapo
 import { forceDuPorteur } from '../../engine/characteristics';
 import {
   attackTestOf,
+  jetDAttaque,
   circonstancesDe,
   combatValue,
   attackModifiers,
@@ -29,7 +30,7 @@ import {
 } from '../../engine/combat';
 import { porteeDeTir } from '../../engine/items/munitions';
 import { loadRegister } from '../../engine/weaponLoad';
-import { estATirer, incidentAChaqueTir, incidentDeTir, testMaladroit, touchesDeLExplosion, type Maladresse } from '../../engine/oups';
+import { drDeLExplosion, estATirer, incidentAChaqueTir, incidentDeTir, testMaladroit, touchesDeLExplosion, type Maladresse } from '../../engine/oups';
 import { tablesDIncidentDeTir } from '../../data/schemas/catalogue/oups';
 import { brasDeLaMain } from '../../engine/localisations';
 import { hasActiveFlag } from '../../engine/activeFlags';
@@ -62,7 +63,7 @@ import { mesureDesFiches } from '../../engine/fichesFigees';
 
 /** DR moyen prudent injecté dans l'espérance d'une touche (l'espérance d'un DR ≥ 0 sur une réussite). */
 export const AVG_DR = 1;
-/** Le dé moyen des unités du jet de toucher. LDB 62 l.244, l.266 */
+/** Le dé moyen des unités du jet de toucher. LDB 62 l.242, l.264 */
 const UNITES_MOYENNES = 4.5;
 
 /** `mesurer`, une fois pour la fiche `c` tant qu'elle est figée (`surFichesFigees`), sous ce que `lu` nomme. */
@@ -84,7 +85,7 @@ export function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: 
   const targetVal = finite(val + combineMods(m.mods, cat), NaN);
   if (!Number.isFinite(targetVal)) return null;
   const cible = [...m.sources, ...(opts.effort ? [opts.effort] : [])].reduce(avecSource, cibleDuJetDeCombat(targetVal, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR)));
-  return { cible, modulation: modulationDeLaFiche(attacker, { teste: attackTestOf(attacker, weapon, opts.kind, { cat }) }, cible, cat, { monture: opts.monture }), dOffice: opts.kind === 'melee' && toucheeDOffice(target, opts.emplacement, cat) };
+  return { cible, modulation: modulationDeLaFiche(attacker, { ...jetDAttaque(attacker, weapon, opts.kind, cat), attaque: { mode: opts.kind, contre: target.id, ...(opts.location ? { visee: opts.location } : {}) } }, cible, cat, { monture: opts.monture }), dOffice: opts.kind === 'melee' && toucheeDOffice(target, opts.emplacement, cat) };
 }
 
 export const chancesDeToucher = ({ cible, modulation, dOffice }: NonNullable<ReturnType<typeof attaqueAttendue>>, cat: Catalogue): number =>
@@ -115,7 +116,7 @@ type PartDuDe = { issue: TestResult; part: number };
 const memoDesIssues = memoParIdentite((_cat: Catalogue) => new Map<string, readonly PartDuDe[]>());
 
 /** Les issues distinctes, DR et verdict, d'un jet contre `cible` modulé par `modulation`, et leur part des cent dés ; de deux
- *  jets, le meilleur. CRB 024 l.50-54 ; VDM 07 l.422 */
+ *  jets, le meilleur. CRB 024 l.50-54 ; VDM 45 l.187 */
 function issuesDuDe(cible: Cible, modulation: ModulationDuJet, cat: Catalogue): readonly PartDuDe[] {
   const memo = memoDesIssues(cat);
   const cle = JSON.stringify([cible, modulation]);
@@ -151,7 +152,7 @@ function defensesAttendues(cible: Combatant, weapon: Weapon, cat: Catalogue): { 
     if (!Number.isFinite(valeur)) return [];
     const duTest = (mode === 'parade' ? cibleDuJetDeCombat : cibleDuTest)(valeur, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR));
     const visee = avecDR(m.sources.reduce(avecSource, duTest), vsDefenseDRAdjust(weapon, cat) + (mode === 'parade' ? parryDRAdjust(parante, weapon, cat) : 0));
-    const modulation = modulationDeLaFiche(cible, { teste: mode === 'parade' ? attackTestOf(cible, parante, 'melee', { enOpposition: true, cat }) : { skill: ESQUIVE }, enDefense: true }, visee, cat);
+    const modulation = modulationDeLaFiche(cible, { teste: mode === 'parade' ? attackTestOf(cible, parante, 'melee', { enOpposition: true, cat }) : { skill: ESQUIVE }, enDefense: true, ...(parante ? { arme: parante } : {}) }, visee, cat);
     return modulation ? [{ base, issues: issuesDeLArme(issuesDuDe(visee, modulation, cat), parante, cat) }] : [];
   });
 }
@@ -191,7 +192,7 @@ function safeWounds(weapon: Weapon, target: Combatant, totalDamage: number, atta
 function explosionsDe(m: Maladresse, chargee: number, cat: Catalogue): readonly { dr: number; touches: number; part: number }[] {
   if (!estATirer(m)) return m.explosion ? [{ dr: m.explosion.dr, touches: touchesDeLExplosion(m, chargee), part: 1 }] : [];
   const table = m.tableau === 'oups' ? undefined : tablesDIncidentDeTir(cat).get(m.tableau);
-  return (table?.entries ?? []).flatMap(({ explosion, min, max }) => (explosion ? [{ dr: explosion.dr, touches: 1, part: (max - min + 1) / table!.die.sides }] : []));
+  return (table?.entries ?? []).flatMap(({ explosion, min, max }) => (explosion ? [{ dr: drDeLExplosion(explosion, m.jetDuTest), touches: 1, part: (max - min + 1) / table!.die.sides }] : []));
 }
 
 /** Les Blessures que le tir de `weapon` coûte en moyenne à son tireur, par l'explosion de ses Incidents de Tir (`incidentDeTir`) ;

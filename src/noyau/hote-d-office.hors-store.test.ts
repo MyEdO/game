@@ -97,7 +97,7 @@ describe('Étape hôte hors bataille : tenue, elle parque ; non tenue, ses verbe
     expect(banc.getState().pendingCascade).toBeNull();
     const rounds = banc.getState().journal.flatMap((e) => (e.sorte === 'etendu' ? [{ test: e.test, objet: e.objet, cible: e.cible, echoue: e.echoue }] : []));
     const round = { test: 'scene', objet: 'Enfoncer la porte', cible: 100, echoue: undefined };
-    expect(rounds, 'chaque Round dit son cumul, le dernier sa rupture (LDB 12 l.174 ; MDG 15 l.273-285)').toEqual([round, round, { ...round, echoue: true }]);
+    expect(rounds, 'chaque Round dit son cumul, le dernier sa rupture (LDB 12 l.174 ; MDG 80 l.11-23)').toEqual([round, round, { ...round, echoue: true }]);
   });
 
   for (const m of MEMBRES) {
@@ -106,7 +106,7 @@ describe('Étape hôte hors bataille : tenue, elle parque ; non tenue, ses verbe
       const c = m.porteur(true);
       banc.setState({ party: [autre, c] });
       startCascade(banc.getState, banc.setState, {
-        title: 'Autre', purpose: 'upkeep',
+        title: fixtureText('Autre'), purpose: 'upkeep',
         steps: [{ id: 'autre-1', kind: cleDeFixture('note'), actorId: autre.id, options: [{ key: 'a', label: fixtureText('A') }, { key: 'b', label: fixtureText('B') }] }],
       });
       m.ouvrir(c);
@@ -127,7 +127,7 @@ describe('Étape hôte en bataille : le héros IA qui incante (#3892)', () => {
     c.spells = [findSpellById('flechette')!.id]; c.pos = { x: 5, y: 5 }; poserLElan(c, 0);
     const ennemi = (id: string, x: number): Combatant => {
       const e = spawnEnemy({ ref: 'humain' }, id, { x, y: 5 }, sourceDeLaGraine);
-      e.kind = 'ennemi'; e.skills = []; e.spells = []; e.talents = []; e.wounds = blessuresDeBase(30, 30, e);
+      e.camp = 'ennemis'; e.skills = []; e.spells = []; e.talents = []; e.wounds = blessuresDeBase(30, 30, e);
       return e;
     };
     const battle = {

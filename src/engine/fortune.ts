@@ -1,4 +1,4 @@
-import { fortuneMax, valeurDeLaReserve, varierLaReserve } from './talentEffects';
+import { fortuneMax, valeurDeLaReserve, varierLaReserve, varierLIndice } from './talentEffects';
 import { chanceInterdite } from './skills';
 import { effetsAgissants } from './suspension';
 import { hasActiveFlag } from './activeFlags';
@@ -11,7 +11,7 @@ import type { CauseDuDeces, Combatant, EffectSource } from './types';
 import { passifsDesObjetsPortes } from './passifsDObjet';
 import { valeurSansTirage } from './formule';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
-import { campOf } from './relations';
+import { campOf, estUnHeros } from './relations';
 import {
   applyZeroWounds,
   basculerHorsDeCombat,
@@ -39,7 +39,7 @@ function chanceDesObjets(c: Combatant, cat: Catalogue): Map<string, number> {
  *  (`ItemInstance.chanceDonnee`), et les reprend quand il l'ôte, plancher 0. Écrit EN PLACE ; vrai s'il a changé.
  *  DPG 34 l.207 */
 export function synchroniserLaChanceDesObjets(c: Combatant, cat: Catalogue): boolean {
-  if (c.kind !== 'heros' || c.fate == null) return false;
+  if (!estUnHeros(c) || c.fate == null) return false;
   const portes = chanceDesObjets(c, cat);
   const prets = c.chancePretee ?? {};
   const mis = [...portes].filter(([uid]) => prets[uid] === undefined);
@@ -60,20 +60,20 @@ export function synchroniserLaChanceDesObjets(c: Combatant, cat: Catalogue): boo
 
 /**
  * COUTURE UNIQUE de « début de séance de jeu » : la Chance de `h` regagnée jusqu'à `fortuneMax` (LDB 17 l.41 ;
- * Chanceux, LDB 10 l.160), celle de ses objets portés comprise, et ses usages par séance remis (`usagesDeSeance`,
- * LDB 10 l.1016-1020 ; CRB 021 l.514 ; `ItemInstance.chanceDonnee`, DPG 34 l.207). PUR : rend la copie et le fait de la variation RÉELLE, `null` pour un héros sans Destin ou déjà au maximum ; un non-héros rendu tel
+ * Chanceux, LDB 10 l.158), celle de ses objets portés comprise, et ses usages par séance remis (`usagesDeSeance`,
+ * LDB 10 l.1012-1016 ; CRB 021 l.514 ; `ItemInstance.chanceDonnee`, DPG 34 l.207). PUR : rend la copie et le fait de la variation RÉELLE, `null` pour un héros sans Destin ou déjà au maximum ; un non-héros rendu tel
  * quel. SOURCE UNIQUE de l'Effet de scène `restoreFortune` (effets/), que l'action
  * `restaurerLaFortune()` (LDB 17 l.47) et la fin de séance (`terminerLaSeance`, paieDesAmbitions) jouent.
  *  Un regain plafonné (`ActiveEffect.regainDeFortune` au `prochainRegain`) ne rend que son plafond et s'y consomme. CRB 065 l.67
  */
 export function restoreFortune(h: Combatant, cat: Catalogue = catalogueDuProcessus()): { heros: Combatant; fait: FaitDeReserve | null } {
-  const portes = h.kind === 'heros' ? chanceDesObjets(h, cat) : new Map<string, number>();
+  const portes = estUnHeros(h) ? chanceDesObjets(h, cat) : new Map<string, number>();
   const heros: Combatant = {
     ...h, usagesDeSeance: undefined,
     ...(h.items?.some((it) => it.chanceDonnee) || portes.size
       ? { items: h.items?.map((it) => ({ ...it, chanceDonnee: portes.has(it.uid) || undefined })), chancePretee: portes.size ? Object.fromEntries(portes) : undefined } : {}),
   };
-  if (h.kind !== 'heros' || h.fate == null) return { heros, fait: null };
+  if (!estUnHeros(h) || h.fate == null) return { heros, fait: null };
   const manque = fortuneMax(h, cat) - (h.fortune ?? 0);
   const plafonds = manque <= 0 ? [] : effetsAgissants(h).flatMap((e) => (e.regainDeFortune?.jusqua === 'prochainRegain' ? [e.regainDeFortune.plafond] : []));
   if (plafonds.length) heros.activeEffects = h.activeEffects!.filter((e) => e.regainDeFortune?.jusqua !== 'prochainRegain');
@@ -121,7 +121,7 @@ export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string
 const DECAPITATION = 'decapitation';
 
 /** `c` a-t-il été tué depuis `minutes` au plus à la minute `now`, sans être décapité ? Une mort que rien n'a encore
- *  notifiée est de l'instant. VDM 06 l.270 */
+ *  notifiée est de l'instant. VDM 39 l.29 */
 export function peutEtreRanime(c: Combatant, minutes: number, now: number | undefined): boolean {
   if (!c.dead || !c.deces || c.critEntriesSuffered?.includes(DECAPITATION)) return false;
   return c.deces.a === undefined ? !c.mortNotifiee : now !== undefined && now - c.deces.a <= minutes;
@@ -131,7 +131,7 @@ export function peutEtreRanime(c: Combatant, minutes: number, now: number | unde
 export const minutesDuCorpsPerdu = (c: Pick<Combatant, 'corpsPerdu'>, now: number): number =>
   (c.corpsPerdu ? Math.max(0, (c.corpsPerdu.jusqua ?? Infinity) - now) : 0);
 
-/** Défait ce que `constaterDeces` a constaté : `c` rentre dans la rencontre, ses États gardés, et sa prochaine mort se notifiera. VDM 09 l.500 */
+/** Défait ce que `constaterDeces` a constaté : `c` rentre dans la rencontre, ses États gardés, et sa prochaine mort se notifiera. VDM 57 l.264 */
 export function defaireLeDeces(c: Combatant): void {
   c.dead = false;
   for (const cle of ['deces', 'mortNotifiee', 'slainNotified', 'zeroNotifie', 'roundsAvantMortParCritiques', 'suffocationCountdown'] as const) delete c[cle];
@@ -147,7 +147,7 @@ export function releverDesMorts(c: Combatant, a: Applique, cat: Catalogue = cata
 /** L'auteur que la cause d'une mort nomme : l'assaillant d'un coup. #5347 */
 export const auteurDeLaCause = (cause: CauseDuDeces): string | null => (cause.genre === 'coup' ? cause.assaillantId ?? null : null);
 
-/** Le sort lancé qui tue, d'après la cause de la mort ; `undefined` si aucun. VDM 10 l.517 ; LDB 48 l.341 */
+/** Le sort lancé qui tue, d'après la cause de la mort ; `undefined` si aucun. VDM 63 l.267 ; LDB 48 l.339 */
 export const sortDeLaCause = (cause: CauseDuDeces | undefined): EffectSource | undefined =>
   ((cause?.genre === 'coup' || cause?.genre === 'effet' || cause?.genre === 'bannissement') && cause.source?.lancer ? cause.source : undefined);
 
@@ -160,13 +160,13 @@ export function survivreParLeDestin(
   c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(), survie?: NonNullable<Combatant['mortEnSuspens']>['survie'],
 ): boolean {
   if (c.dead) return false;
-  const sacrifice = varierLaReserve(c, 'fate', -1);
-  if (!sacrifice) return false;
+  const sacrifice = varierLIndice(c, 'fate', -1, cat);
+  if (!sacrifice.length) return false;
   delete c.mortEnSuspens;
   delete c.roundsAvantMortParCritiques;
   delete c.suffocationCountdown;
   delete c.thirst?.joursAvantMort;
-  a.push(entreeDeFait(c, sacrifice));
+  a.push(...sacrifice.map((fait) => entreeDeFait(c, fait)));
   if (cause.genre === 'maladie' && cause.maladieId) retarderParLeDestin(c, cause.maladieId, cat);
   if (survie) {
     const rendu = survie.value - caracDeProfil(c, survie.characteristic, cat);
@@ -199,7 +199,7 @@ export function fateSaveOrDie(
     a.push(entreeDeFait(c, { genre: 'mortSuspendue', cible: c.id, camp: campOf(c), cause: cause.genre, valeur: 0 }, entite && { entite }));
     return true;
   }
-  if (!c.dead && c.kind === 'heros' && (c.fate ?? 0) > 0) {
+  if (!c.dead && c.camp === 'groupe' && (c.fate ?? 0) > 0) {
     basculerHorsDeCombat(c, auteur, () => { c.mortEnSuspens ??= { cause, auteur, ...(survie ? { survie } : {}) }; }, cat);
     return true;
   }

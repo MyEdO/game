@@ -62,6 +62,7 @@ import { nombreDInscrits, propulsionEnJeu } from './shipCrew';
 import { cloreLeTrajetPerdu } from './shipwreck';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
+import { maladiesAuDepart } from './voyageursDuTrajet';
 import { avancerLeTrajet, type TravelPlan, type TravelRecapDay } from './travelFlow';
 import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee, type VoyageCadence } from './voyageCadence';
 import type { MapRoute } from './worldMap';
@@ -186,7 +187,7 @@ function feuxDuVol(s: EtatDuVol, vol: CompteDuVol, carburant: PropulsionDuNavire
 }
 
 /** Les propulsions du navire de campagne que n'arrête ni avarie ni soute vide à `vol`, chacune à ses minutes de marche.
- *  EER 014 l.43-45 ; MDG 13 l.749-754. PUR. */
+ *  EER 014 l.43-45 ; MDG 70 l.97-102. PUR. */
 function propulsionsPretes(s: EtatDuVol, vol: CompteDuVol, facteur = 1): PropulsionPrete[] {
   const { vessel } = s;
   if (!vessel) return [];
@@ -258,7 +259,7 @@ export function buildAirPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu, t
   if (!devis) return null;
   const { windForces, windDirections } = navigationFluviale(etat.catalogue);
   return {
-    routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: devis.heures, km: route.km, kmDone: 0, interrupted: false,
+    routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: devis.heures, km: route.km, kmDone: 0, interrupted: false, diseasesAtStart: maladiesAuDepart(etat, 'groupe'),
     orders: { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence },
     vehicle: devis.coque,
     air: { windForce: windForces.entries[0].id, windDir: windDirections.entries[0].id, altitude: 0, minutesDeMarche: 0 },
@@ -345,7 +346,7 @@ function rangeesDeRevue(cat: Catalogue) {
 }
 
 /** Les tables du vent, keyées par leur genre d'étape : sa force et sa direction au départ, puis ce qu'une revue y change et
- *  dans quel sens ; aucune sur un catalogue sans vents. EER 014 l.13 ; MSRC 07 l.21-33 */
+ *  dans quel sens ; aucune sur un catalogue sans vents. EER 014 l.13 ; MSRC 28 l.5-17 */
 const tablesDuVent = memoParIdentite((cat: Catalogue) => {
   const fleuve = cat['river-navigation.json'];
   if (!fleuve) return new Map<string, TableStepDef>();
@@ -403,7 +404,7 @@ const choixDuGuetteur = (get: Get): BuiltCascadeStep => garanti(choiceStep({
 }), 'volTempeteAvant', 'choix du guetteur');
 
 const direLeVent = (get: Get): Applique =>
-  [entreeDeDonnee({ category: 'airNavigation', id: 'airNavigation' }, { nature: 'ventDuFleuve', force: leVol(get).windForce, direction: leVol(get).windDir })];
+  [entreeDeDonnee({ category: 'airNavigation', id: 'air-navigation' }, { nature: 'ventDuFleuve', force: leVol(get).windForce, direction: leVol(get).windDir })];
 
 // ── Le jour, tranche à tranche ───────────────────────────────────────────────────────────────────
 
@@ -849,7 +850,7 @@ export function appareilAuxCommandes(battle: Pick<BattleState, 'combatants'>, ac
 }
 
 /** `c` est-il un aéronef qu'un pilote apte mène de son propre tour (`appareilAuxCommandes`) : il n'en a pas à lui. En mer,
- *  où l'équipage n'a pas de tour (`isPassengerInBattle`), il garde le sien. DPG 29 l.52 ; LDB 14 l.182 */
+ *  où l'équipage n'a pas de tour (`isPassengerInBattle`), il garde le sien. DPG 29 l.52 ; LDB 14 l.180 */
 export const estMeneeParSonPilote = (combatants: Combatant[], c: Combatant, merScale: boolean, cat: Catalogue): boolean =>
   !merScale && appareilAuxCommandes({ combatants }, c, cat)?.coque === c;
 

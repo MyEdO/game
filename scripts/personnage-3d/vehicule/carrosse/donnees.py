@@ -1,4 +1,4 @@
-"""Données du carrosse (#7949), en mètres : un GLB pour la coque `carrosse` de `src/data/vehicles.json`. EDOC 07 l.186, l.202 : jusqu'à
+"""Données du carrosse (#7949), en mètres : un GLB pour la coque `carrosse` de `src/data/vehicles.json`. EDOC 044 l.5, l.21 : jusqu'à
 six passagers, un plateau à bagages à l'arrière, des ornements héraldiques sur le toit, un conducteur, deux valets de pied
 debout sur des marches de part et d'autre des bagages. Aucune illustration au corpus : proportions d'adaptation.
 Repère de `gestes.py` : (x, front, haut), le timon vers +front ; l'emprise est recentrée, z = 0 reste le sol. Hors du GLB : l'attelage

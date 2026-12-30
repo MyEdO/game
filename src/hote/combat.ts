@@ -11,6 +11,7 @@ import {
   arena,
   avecLaLisiere,
   avecRencontres,
+  campOf,
   effetsDeLAppel,
   EVT,
   isOutOfAction,
@@ -23,10 +24,12 @@ import {
   type Catalogue,
   type Combatant,
   type EntreeDuCoup,
+  type Jeu,
   type LigneDuJournal,
   type ResultatDeLAppel,
   type Scene,
   type EnnemiSansPosition,
+  type IssuesDesCamps,
   type MarqueDEtat,
 } from '../noyau/index';
 import { memoByDeps } from '../lib/memoParIdentite';
@@ -44,8 +47,8 @@ import { choisirSansJoueur, rencontreParReprise, type EcouteDeLaRencontre, type 
 
 /** Un coup tel que le noyau l'annonce au rendu (`EVT.ANIM_ATTACK`, `ChargeDAttaque`) : `sort`, l'id du sort lancé ;
  *  `coup`, l'entrée d'un coup d'arme appliqué (`ChargeDAttaque.coup`), dont les incidents disent ce qui a porté le coup sur sa
- *  cible (tir dévié…). */
-export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; sort?: string; coup?: EntreeDuCoup }
+ *  cible (tir dévié…) ; `allie` : les deux se battent dans le même bloc (`campOf`). */
+export interface Coup { de: string; vers: string; allie: boolean; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; sort?: string; coup?: EntreeDuCoup }
 /** Un État qu'un combattant gagne pendant le pas (la `marqueGagnee` d'un État, de la partie). */
 export interface EtatGagne { porteur: string; etat: string }
 /** Un pas de l'écran de combat : le plateau projeté, par id de chacun de ses combattants les
@@ -59,6 +62,8 @@ export interface Pas extends Pick<ZonesDeLEcran, 'combat.tour' | 'combat.ordre' 
 }
 export interface IssueDuCombat {
   issue: IssueDeRencontre['issue'];
+  /** L'issue de chaque camp (`RencontreClose.issues`), `null` en impasse. */
+  issues: IssuesDesCamps | null;
   /** Le bilan de la bataille (`bilanDeLIssue`), à son dernier relevé. MyEdO/game#5215 */
   bilan: string[];
   pas: Pas[];
@@ -96,8 +101,9 @@ function faitsDuResultat(r: ResultatDeLAppel): FaitDuCombat[] {
 
 /** Le coup d'une `ChargeDAttaque` : une arme touche (`AttackResult.hit`) ; un sort à projectile touche
  *  (`MissileResult.hit`) ; un autre sort porte s'il est lancé et non dissipé (`CastResult.cast`). */
-function coupDe(a: ChargeDAttaque): Coup {
-  const base = { de: a.from, vers: a.to, genre: a.kind };
+function coupDe(a: ChargeDAttaque, battle: Jeu['battle']): Coup {
+  const [de, vers] = [a.from, a.to].map((id) => battle?.combatants.find((c) => c.id === id));
+  const base = { de: a.from, vers: a.to, genre: a.kind, allie: !!de && !!vers && campOf(de) === campOf(vers) };
   if (a.kind === 'spell') {
     const r = a.result;
     const touche = a.projectile ? !!a.result.hit : r.cast && !r.dispelled;
@@ -133,13 +139,13 @@ const ECART = 10;
 const ligne = (n: number, largeur: number, y: number) => (i: number) => ({ x: 1 + Math.round((i + 0.5) * (largeur - 2) / n - 0.5), y });
 
 /** L'arène d'un combat des `camps`, à leur mesure, et sa rencontre (`RENCONTRE_DE_L_ARENE`). Chaque camp des
- *  adversaires tient sa ligne, à sa propre largeur : les ennemis (sans `side` ou `side: 'ennemi'`) au nord, tournés vers
- *  le sud ; les alliés (`side: 'allie'`) devant la tête du groupe, tournés vers le nord ; un `facing` d'auteur prime. Le
+ *  adversaires tient sa ligne, à sa propre largeur : les ennemis (sans `camp` ou `camp: 'ennemis'`) au nord, tournés vers
+ *  le sud ; les alliés (`camp: 'groupe'`) devant la tête du groupe, tournés vers le nord ; un `facing` d'auteur prime. Le
  *  noyau oriente les rangs du groupe face à l'adversaire (`formationDeCombat`) ou garde sa file en l'absence de rang.
  *  Une `lisiere` entoure l'arène de son décor
  *  extérieur (`avecLaLisiere`), semé à son entrée en jeu (`sceneEnJeu`). MyEdO/game#5786 MyEdO/game#6441 MyEdO/game#6459 */
 export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoire, lisiere }: CampsDuCombat): Scene {
-  const allie = (a: Adversaire) => a.side === 'allie';
+  const allie = (a: Adversaire) => a.camp === 'groupe';
   const allies = adversaires.filter(allie).length;
   const ennemis = adversaires.length - allies;
   const largeur = Math.max(6, Math.max(effectif, ennemis, allies) * 2);
@@ -188,7 +194,7 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
     for (const e of res.evenements) {
       if (e.type === 'marqueGagnee' && e.marque.kind === 'etat' && !e.perte) etats.push({ porteur: e.porteur, etat: e.marque.id });
       if (e.type !== 'emis' || e.evt !== EVT.ANIM_ATTACK) continue;
-      coups.push(coupDe(e.payload as ChargeDAttaque));
+      coups.push(coupDe(e.payload as ChargeDAttaque, o.partie.etat().battle));
     }
     const e = o.partie.etat();
     const b = e.battle;
@@ -245,7 +251,7 @@ export function releveDuCombat(o: PartieAuGroupe): {
   function issue(r: IssueDeRencontre): IssueDuCombat {
     const etat = structuredClone(combattants);
     const journal = faits.flatMap(({ ligne }) => (ligne.de === 'journal' ? [ligne] : []));
-    if (r.issue === 'impasse') return { issue: r.issue, bilan, pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: etat, journal, faits };
+    if (r.issue === 'impasse') return { issue: r.issue, issues: null, bilan, pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: etat, journal, faits };
     return { ...r, bilan, pas, combattants: etat, journal, faits };
   }
   return {
@@ -300,8 +306,8 @@ export const offreDePasser = (): Choix => choix('deroule', t('ecran.combat.passe
 /** Ce qu'un camp a perdu sur N combats : ses combattants engagés, créatures invoquées à part, ceux mis hors de combat vivants
  *  (`isOutOfAction`), ses morts, ceux qui ont fui. */
 export interface PertesDuCamp { engages: number; horsDeCombat: number; morts: number; fuites: number }
-/** Le bilan de N combats : leurs issues comptées, la fuite du groupe en défaite, et par camp (`Combatant.kind`) ses pertes, sommées sur les combats. */
-export interface BilanDesCombats { combats: number; victoires: number; defaites: number; impasses: number; parCamp: Partial<Record<Combatant['kind'], PertesDuCamp>> }
+/** Le bilan de N combats : leurs issues comptées, la fuite du groupe en défaite, et par camp (`Combatant.camp`) ses pertes, sommées sur les combats. */
+export interface BilanDesCombats { combats: number; victoires: number; defaites: number; impasses: number; parCamp: Partial<Record<Combatant['camp'], PertesDuCamp>> }
 
 /** Le bilan des combats `issues`, chaque combattant lu à son dernier relevé (`IssueDuCombat.combattants`) sous le
  *  catalogue `cat`. MyEdO/game#6546 */
@@ -312,7 +318,7 @@ export function bilanDesCombats(issues: readonly Pick<IssueDuCombat, 'issue' | '
     bilan[compte[issue.issue]] += 1;
     for (const c of issue.combattants) {
       if (c.summon) continue;
-      const camp = (bilan.parCamp[c.kind] ??= { engages: 0, horsDeCombat: 0, morts: 0, fuites: 0 });
+      const camp = (bilan.parCamp[c.camp] ??= { engages: 0, horsDeCombat: 0, morts: 0, fuites: 0 });
       camp.engages += 1;
       if (c.dead) camp.morts += 1;
       else if (c.exitReason === 'fuite') camp.fuites += 1;

@@ -27,7 +27,7 @@ import { sourceDeLaGraine } from '../../noyau/rollSeam';
 
 function mk(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'c', label: 'C', kind: 'ennemi',
+    id: 'c', label: 'C', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -79,7 +79,7 @@ describe('dispatch — parsing et prédicats (LDB 85)', () => {
     expect(mutationsAtSpawn([{ id: 'mutation' }, { id: 'corruption-mentale' }])).toEqual([{ kind: 'physique', mutationId: undefined }, { kind: 'mentale', mutationId: undefined }]);
     // Mutation EXPLICITE (tell figé en donnée) : l'arg est l'id de la mutation.
     expect(mutationsAtSpawn([{ id: 'mutation', arg: 'cornes-asymetriques' }])).toEqual([{ kind: 'physique', mutationId: 'cornes-asymetriques' }]);
-    // Indice = NOMBRE d'instances ; l'arg fixe la première, les autres se tirent (ZI 04 l.118).
+    // Indice = NOMBRE d'instances ; l'arg fixe la première, les autres se tirent (ZI 18 l.33).
     expect(mutationsAtSpawn([{ id: 'corruption-mentale', value: 3, arg: 'totalement-desequilibre' }, { id: 'mutation', value: 2 }])).toEqual([
       { kind: 'mentale', mutationId: 'totalement-desequilibre' }, { kind: 'mentale' }, { kind: 'mentale' }, { kind: 'physique' }, { kind: 'physique' },
     ]);

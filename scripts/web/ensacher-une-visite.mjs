@@ -9,7 +9,7 @@
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { availableParallelism } from 'node:os'
+import { availableParallelism, tmpdir } from 'node:os'
 import { extname, join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import { gunzipSync } from 'node:zlib'
@@ -30,7 +30,7 @@ const estPlie = (chemin) => chemin.includes('/releve/') && chemin.endsWith('.bin
 const estImage = (chemin) => ['.jpg', '.png', '.webp'].includes(extname(chemin))
 const empreinte = (octets) => createHash('sha256').update(octets).digest('hex')
 
-const CACHE = new URL('../../node_modules/.cache/visite-ensachee/', import.meta.url).pathname
+const CACHE = join(tmpdir(), 'visite-ensachee')
 /** Le pas d'une normale, et les pas de la plus grande dimension d'une forme : un huitième de millimètre sur un mètre. */
 const PAS_D_UNE_NORMALE = 1 / 128, PAS_D_UNE_FORME = 8192
 /** `glb`, ses places et ses normales arrondies à leur pas, en puissances de deux : leurs décimales tues se compriment. */

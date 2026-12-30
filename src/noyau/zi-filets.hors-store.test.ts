@@ -15,11 +15,11 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
  * Filets (Le Zoo Impérial p.29, issue #84) : « Si un gobelin réussit une attaque avec son filet, sa
  * cible gagne un État Empêtré. Pour s'en débarrasser, elle doit effectuer un Test de Force Intermédiaire
  * (+0) et obtenir un nombre de DR égal à l'Indice du filet » — Test NON opposé à SEUIL (`escapeThreshold`),
- * ≠ l'Immobilisante générique (LDB 62 l.258, Test OPPOSÉ contre la Force de l'attaquant).
+ * ≠ l'Immobilisante générique (LDB 62 l.256, Test OPPOSÉ contre la Force de l'attaquant).
  */
 
 const foe = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, kind: 'ennemi', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(10), advantage: elanFixe(0),
+  (blessuresSurLeProfil({ id, name: id, camp: 'ennemis', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(10), advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     armour: {} as never, conditions: [], traits: [], talents: [], skills: [], weapons: [] as Weapon[], ...over })) as unknown as Combatant;
 
@@ -74,7 +74,7 @@ describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération
     expect(r.requireSL).toBe(3);
   });
 
-  it('un 2ᵉ coup de filet ajoute un État Empêtré, sous le même seuil d’évasion (ZI 02 l.176 ; LDB 16 l.11)', () => {
+  it('un 2ᵉ coup de filet ajoute un État Empêtré, sous le même seuil d’évasion (ZI 13 l.51 ; LDB 16 l.11)', () => {
     const atk = foe('gobelin');
     const tgt = foe('cible', { conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { escapeThreshold: 3 } }] }] });
     const get = mountBattle([atk, tgt]);
@@ -82,7 +82,7 @@ describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération
     expect([empetreOf(tgt)?.value, empetreOf(tgt)?.pionsLies?.[0].entrave?.escapeThreshold]).toEqual([2, 3]);
   });
 
-  it('« si la cible ne parvient pas à se dépêtrer, elle gagne un État Empêtré supplémentaire » (ZI 2 l.176) : la qualité pose entangleOnFail', () => {
+  it('« si la cible ne parvient pas à se dépêtrer, elle gagne un État Empêtré supplémentaire » (ZI 13 l.51) : la qualité pose entangleOnFail', () => {
     const atk = foe('gobelin');
     const tgt = foe('cible');
     const get = mountBattle([atk, tgt]);
@@ -102,7 +102,7 @@ describe('Filets BARBELÉS (Zoo Impérial p.29) — Dégâts ignorant l’armure
   });
 });
 
-describe('Déroutante (ADE II 4, atout d\'arme magique) — État Surpris à la touche', () => {
+describe('Déroutante (ADE II 21, atout d\'arme magique) — État Surpris à la touche', () => {
   it('à la touche : la cible gagne l\'État Surpris', () => {
     const atk = foe('porteur');
     const tgt = foe('cible');
@@ -114,7 +114,7 @@ describe('Déroutante (ADE II 4, atout d\'arme magique) — État Surpris à la 
   });
 });
 
-describe('Non-régression — Immobilisante GÉNÉRIQUE (LDB 62 l.258, fouet/lasso) et Constricteur (trait)', () => {
+describe('Non-régression — Immobilisante GÉNÉRIQUE (LDB 62 l.256, fouet/lasso) et Constricteur (trait)', () => {
   it('Immobilisante générique : escapeStrength = Force DU PORTEUR (charOf F), pas figée', () => {
     const atk = foe('archer', { characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 47, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } });
     const tgt = foe('cible');

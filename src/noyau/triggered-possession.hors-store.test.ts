@@ -56,8 +56,8 @@ function setupCoop(opts: { gmSeat?: number; vivants?: number } = {}): { H: Comba
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
   enemies.slice(opts.vivants ?? 1).forEach((e) => (e.dead = true));
   const vivants = enemies.slice(0, opts.vivants ?? 1);
   H.pos = { x: 10, y: 10 };
@@ -185,7 +185,7 @@ describe('#1262 lot 3 — un Test déclenché HORS fin de Round ne se roule pas 
 });
 
 describe('#1262 lot 3 — un « Vous pouvez… » ne se tranche pas chez l’hôte', () => {
-  it('Frappe réactive (LDB 10 l.496-500) : le CHOIX de l’invité existe, et son Avantage est intact', () => {
+  it('Frappe réactive (LDB 10 l.494-498) : le CHOIX de l’invité existe, et son Avantage est intact', () => {
     const { H, E } = setupCoop();
     H.talents = [...(H.talents ?? []), { talentId: 'frappe-reactive', times: 1 }];
     poserLElan(H, 3); // payable : l'heuristique inline aurait dit OUI et débité

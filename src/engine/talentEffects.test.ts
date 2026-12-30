@@ -38,7 +38,7 @@ const hero = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'h',
     name: 'H',
-    kind: 'heros',
+    camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(13),
     advantage: elanFixe(0),
@@ -79,7 +79,7 @@ describe('« +5 à votre Caractéristique de départ » (LDB 10 — ne compte pa
 });
 
 describe('attributs dérivés des talents', () => {
-  it('+BE Points de Blessure par acquisition, qui suivent le BE (LDB 10 l.384)', () => {
+  it('+BE Points de Blessure par acquisition, qui suivent le BE (LDB 10 l.382)', () => {
     const h = hero({ talents: [{ talentId: 'blessures-par-be', times: 1 }] });
     expect(blessuresPosees(h, undefined, undefined, cat).max).toBe(3 + 2 * 3 + 3 + 3); // BF+2BE+BFM + talent
     h.talents[0].times = 2;

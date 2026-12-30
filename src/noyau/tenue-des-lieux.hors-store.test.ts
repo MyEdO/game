@@ -60,7 +60,7 @@ const refusDe = (...ops: GameOp[]) => refusDOuvrirLeFlow(g(), { kind: 'effet', e
 
 beforeEach(() => {
   banc = ouvrirLeBanc({ catalogue: bibliothequeAvecLesFactions() });
-  const h = combattantDeTest({ id: 'h-1', label: 'H', kind: 'heros' });
+  const h = combattantDeTest({ id: 'h-1', label: 'H', camp: 'groupe' });
   banc.setState({
     screen: 'campaign', battle: null, mode: 'exploration', party: [h], partyPos: { x: 0, y: 0 },
     flags: {}, etats: { elu: 'h-1' }, journal: [], pendingCascade: null,

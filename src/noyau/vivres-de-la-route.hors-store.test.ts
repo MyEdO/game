@@ -1,6 +1,6 @@
 /**
  * Les postes que donne une route selon les vivres de ses marcheurs (`postesDeLaRoute`) et ce qu'en dit la vue des rôles
- * (`marcheursEnVue`). LDB 09 l.562-564 ; LDB 18 l.338 ; LDB 51 l.195 ; Lustria 88 l.68 ; MyEdO/game#7616
+ * (`marcheursEnVue`). LDB 09 l.560-562 ; LDB 18 l.336 ; LDB 51 l.195 ; Lustria 88 l.68 ; MyEdO/game#7616
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -33,7 +33,7 @@ const carte = (inns: boolean): WorldMap => ({
 /** Un guetteur aux vivres de `jours` jours. */
 function heros(id: string, jours = 0, over: Partial<Combatant> = {}): Combatant {
   const h = blessuresSurLeProfil({
-    id, label: id, kind: 'heros',
+    id, label: id, camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 60, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], talents: [], skills: [{ id: 'perception', advances: 20 }],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], movement: 4, ...over,

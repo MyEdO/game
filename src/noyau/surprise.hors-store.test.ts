@@ -22,7 +22,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 const scene = () => emptyScene('s', 10, 10);
 const C = (over: Partial<Combatant>): Combatant =>
-  combattantDeTest({ id: 'x', kind: 'heros', label: 'X', conditions: [], skills: [], characteristics: {}, wounds: blessuresDeBase(10), items: [], movement: 4, advantage: elanFixe(0), ...over });
+  combattantDeTest({ id: 'x', camp: 'groupe', label: 'X', conditions: [], skills: [], characteristics: {}, wounds: blessuresDeBase(10), items: [], movement: 4, advantage: elanFixe(0), ...over });
 
 describe('Surprise — établissement & comportement (LDB 13 l.52-81 / 16 l.130-136)', () => {
   it('applySurprise : le camp embusqué qui perd le Test opposé Perception vs Discrétion → Surpris', () => {
@@ -30,8 +30,8 @@ describe('Surprise — établissement & comportement (LDB 13 l.52-81 / 16 l.130-
     seedBattleRng(1);
     const LOW = { 'capacite-de-combat': 5, 'capacite-de-tir': 5, force: 5, endurance: 5, initiative: 5, agilite: 5, dexterite: 5, intelligence: 5, 'force-mentale': 5, sociabilite: 5 } as never;
     const HIGH = { 'capacite-de-combat': 90, 'capacite-de-tir': 90, force: 90, endurance: 90, initiative: 90, agilite: 90, dexterite: 90, intelligence: 90, 'force-mentale': 90, sociabilite: 90 } as never;
-    const hero = C({ id: 'h', kind: 'heros', characteristics: LOW }); // Perception faible
-    const enemy = C({ id: 'e', kind: 'ennemi', characteristics: HIGH }); // Discrétion forte (embusqueur)
+    const hero = C({ id: 'h', camp: 'groupe', characteristics: LOW }); // Perception faible
+    const enemy = C({ id: 'e', camp: 'ennemis', characteristics: HIGH }); // Discrétion forte (embusqueur)
     banc.setState({ battle: { combatants: [hero, enemy], order: ['h', 'e'], turn: -1, round: 1, log: [], over: null } as never, pendingLogQueue: [] });
     applySurprise(banc.getState, banc.setState, 'groupe'); // les héros sont pris en embuscade
     const h = banc.getState().battle!.combatants.find((c) => c.id === 'h')!;
@@ -46,8 +46,8 @@ describe('Surprise — établissement & comportement (LDB 13 l.52-81 / 16 l.130-
   });
 
   it('IA : un ennemi Surpris passe la main (ni Mouvement ni Action)', () => {
-    const e = C({ id: 'e', kind: 'ennemi', conditions: [{ id: 'surpris', value: 1 }], pos: { x: 5, y: 5 }, weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }] as never });
-    const h = C({ id: 'h', kind: 'heros', pos: { x: 6, y: 5 } });
+    const e = C({ id: 'e', camp: 'ennemis', conditions: [{ id: 'surpris', value: 1 }], pos: { x: 5, y: 5 }, weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }] as never });
+    const h = C({ id: 'h', camp: 'groupe', pos: { x: 6, y: 5 } });
     expect(chooseEnemyAction({ enemy: e, heroes: [h], scene: scene(), env: { blocked: new Set() }, movement: 4 } as never).kind).toBe('fin');
   });
 
@@ -56,7 +56,7 @@ describe('Surprise — établissement & comportement (LDB 13 l.52-81 / 16 l.130-
   // dispatcher DIRECT ; elle n'arme aucun mode (`battle.action`, #1411 P0-B lot 3), c'est
   // la pastille de l'État qui porte le retrait.
   it('un héros Surpris ne peut QUE puiser dans sa Détermination — et elle retire l’État (LDB 13 l.71)', () => {
-    const hero = C({ id: 'h', kind: 'heros', conditions: [{ id: 'surpris', value: 1 }], pos: { x: 5, y: 5 }, weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }] as never, resolve: 1 });
+    const hero = C({ id: 'h', camp: 'groupe', conditions: [{ id: 'surpris', value: 1 }], pos: { x: 5, y: 5 }, weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }] as never, resolve: 1 });
     banc.setState({ battle: { combatants: [hero], order: ['h'], turn: 0, action: null, movementUsed: 0, acted: false, reachable: new Map(), over: false, round: 1, log: [] } as never, scene: scene() });
     expect(computeMoveReach(banc.getState).size).toBe(0); // Mouvement bloqué (effectiveMovement = 0)
     banc.getState().armerLeMode('incantation');
@@ -69,7 +69,7 @@ describe('Surprise — établissement & comportement (LDB 13 l.52-81 / 16 l.130-
   it('trois guetteurs tenus : une seule Discrétion, figée pour toute la bande, et une issue par guetteur (LDB 13 l.77)', () => {
     const PERCEPTION = { initiative: 40, agilite: 40 } as never;
     const guetteurs = ['h1', 'h2', 'h3'].map((id) => C({ id, characteristics: PERCEPTION }));
-    const embusqueurs = [C({ id: 'e1', kind: 'ennemi', characteristics: PERCEPTION }), C({ id: 'e2', kind: 'ennemi', characteristics: PERCEPTION })];
+    const embusqueurs = [C({ id: 'e1', camp: 'ennemis', characteristics: PERCEPTION }), C({ id: 'e2', camp: 'ennemis', characteristics: PERCEPTION })];
     banc.setState({
       battle: { combatants: [...guetteurs, ...embusqueurs], order: ['h1', 'h2', 'h3', 'e1', 'e2'], turn: -1, round: 1, log: [], over: null } as never,
       pendingLogQueue: [], pendingCascade: null,

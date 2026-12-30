@@ -50,7 +50,7 @@ poserLeDataset('regles', (livre) => [...livre, {
   faveurDuPacte: { onlyGroups: ['humain'], skills: ['calme'], dr: 3, align: 'nurgle', effet: 'souille', effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: effet('target', { op: 'corruptionExposure', niveau: 'mineure', nature: 'physique', align: 'nurgle' }) }] },
 } as never]);
 poserLeDataset('reglesOptionnelles', (livre) => [...livre, {
-  id: INVOCATION, type: 'reglesOptionnelles', label: 'Invocation de fixture', ref: 'LDB', source, group: 'Psychologie', kind: 'flag', default: false,
+  id: INVOCATION, type: 'reglesOptionnelles', label: 'Invocation de fixture', citation: 'LDB', source, group: 'Psychologie', kind: 'flag', default: false,
   effects: [{ trigger: 'onCombatStart', on: 'soi', flow: effet('target', { op: 'grantPsychTrait', psychType: { id: 'prejuge' }, groupeAdverse: true, remplacant: { id: 'animosite' } }) }],
 } as never]);
 

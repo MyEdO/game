@@ -26,7 +26,7 @@ const DIT_DE_L_APPUI: Readonly<Record<FauteDAppui['faute'], (support: string) =>
 
 const cases = (tuiles: readonly { x: number; y: number }[]): string => tuiles.map((t) => `(${t.x},${t.y})`).join(' ');
 
-/** Une Cible psy désigne un personnage de sa scène. EDOC 11 l.646 ; #3045 */
+/** Une Cible psy désigne un personnage de sa scène. EDOC 078 l.31 ; #3045 */
 export function validerLesCibles({ p, s, refs, signaler }: SceneValidee): void {
   const absents = (de: Parameters<typeof individusNommes>[0]) => individusNommes(de, p.cat).filter((id) => !refs.entityIds.has(id));
   for (const e of s.entities) for (const id of absents(e))
@@ -86,7 +86,7 @@ export function validerLesReperes({ p, s, signaler }: SceneValidee): void {
   for (const defaut of seatAssignmentDefects(s, p.cat)) signaler('error', 'entity', defaut.at, defaut.message);
 }
 
-/** Le départ du groupe se tient sur un sol praticable, et chaque pièce écrite se rejoint à pied depuis lui (`noyau/mapQC`). */
+/** Le départ du groupe se tient sur un sol praticable, et chaque pièce écrite se rejoint depuis lui (`noyau/mapQC`). */
 export function validerLeDepart({ p, s, vue, echelleDuPas, signaler }: SceneValidee): void {
   const depart = startOf(s), entite = s.entities.find((e) => e.kind === 'heroStart');
   // Hors de la zone jouable, l'erreur de pose (`aUnRoleEnJeu`) est le seul défaut du départ.
@@ -97,5 +97,5 @@ export function validerLeDepart({ p, s, vue, echelleDuPas, signaler }: SceneVali
   // Les pièces des ponts d'un navire viennent de son plan, qui les relie par ses échelles (`vehicles.json › amenagement`).
   const ecrites = new Set((s.effectZones ?? []).map((zone) => zone.id));
   for (const zone of unreachableDescriptiveZones(vue, depart, p.cat))
-    if (ecrites.has(zone.id)) signaler('warn', 'scene', zone.id, `Pièce « ${zone.label ?? zone.id} » inatteignable à pied depuis le départ du groupe (${depart.x},${depart.y}, étage ${depart.z ?? 0}) — perce une porte, ou relie-la par un escalier ou une rampe.`);
+    if (ecrites.has(zone.id)) signaler('warn', 'scene', zone.id, `Pièce « ${zone.label ?? zone.id} » inatteignable, à pied comme en grimpant, depuis le départ du groupe (${depart.x},${depart.y}, étage ${depart.z ?? 0}) — perce une porte, ou relie-la par un escalier, une rampe ou une échelle.`);
 }

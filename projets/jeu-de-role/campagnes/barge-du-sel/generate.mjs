@@ -23,7 +23,7 @@ import { effetDArgentDuGroupe, emptyNarratif } from '../../../../src/noyau/index
  *  Rejouable à volonté dans un même process — garde `projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`. */
 export function build() {
 /** Poste d'artillerie ARMÉ (#241) : le `poste()` doté de son coffre (`coffre`, chaque munition du catalogue par son id, sa
- *  quantité) et de sa munition choisie, la première. MDG 12 l.412-426 */
+ *  quantité) et de sa munition choisie, la première. MDG 57 l.45-59 */
 function armedPoste(trappingId, side, coffre) {
   return { ...poste(trappingId, side), munitions: coffre, selectedAmmo: { id: Object.keys(coffre)[0] } };
 }
@@ -48,7 +48,7 @@ function seaRows(w, h, footprints) {
   return rows;
 }
 
-/** Compétences NAVALES d'un marin représentant (MDG 14 l.39) — barreur (Voile) / canonnier (Poudre noire) : de
+/** Compétences NAVALES d'un marin représentant (MDG 72 l.34) — barreur (Voile) / canonnier (Poudre noire) : de
  *  quoi que la coque MANŒUVRE et FASSE FEU à la couche Mer. Témoin cohérent avec `loup-et-saumure`. */
 const HELM_SKILLS = [{ id: 'voile', value: 55 }, { id: 'ramer', value: 45 }];
 const GUN_SKILLS = [{ id: 'projectiles', spec: 'poudre-noire', value: 55 }];
@@ -153,10 +153,10 @@ scenes.push(scene({
   id: 'barge-du-sel-embuscade',
   label: 'Voile noire à mi-route — une cogue pirate attaque',
   desc: "Une cogue pirate coupe la route de la Louve grise en pleine mer.",
-  visibilite: { id: 'brouillard' },
+  meteo: { visibilite: { id: 'brouillard' } },
   base: 'eau',
   legend: { '=': 'planches' },
-  // COUCHE MER (10 m/case, MDG 13 l.361 : 1 point de Distance = 10 m → 1 case). Duel de coques NAVIRE-UNITÉ, témoin
+  // COUCHE MER (10 m/case, MDG 65 l.11 : 1 point de Distance = 10 m → 1 case). Duel de coques NAVIRE-UNITÉ, témoin
   // du modèle : l'IA de coque (`runShipAI`) manœuvre la cogue pirate pour aligner sa bordée puis fait feu ; le
   // joueur joue le tour de la Louve grise. Coques ouvertes à ~150 m (15 cases) → l'approche se JOUE. Cf. loup-et-saumure.
   metresPerTile: 10,
@@ -170,7 +170,7 @@ scenes.push(scene({
     marine('louve-helm', 3, 6, 'Timonier de la Louve grise', HELM_SKILLS, 'marin'),
     marine('louve-gun', 3, 8, 'Canonnier de la Louve grise', GUN_SKILLS, 'artilleur-de-navire'),
     // Trait naval du catalogue (`naval-traits.json`, kind:'trait') posé en amélioration d'INSTANCE sur la
-    // coque pirate — « Renforcé » (MDG 12 l.179), thématiquement une coque de pirates
+    // coque pirate — « Renforcé » (MDG 55 l.71), thématiquement une coque de pirates
     // renforcée pour l'abordage. Passagers : les pirates + le chef, + un barreur/canonnier compétents.
     hull('cogue-pirate', 'cogue', 18, 7, 'O', 'La cogue pirate', ['pirate-1', 'pirate-2', 'chef-pirate-1', 'cogue-helm', 'cogue-gun'],
       [armedPoste('canon-moyen', 'tribord', { 'boulet-et-poudre': 12 }),
@@ -194,13 +194,13 @@ scenes.push(scene({
       // son pavillon avant le naufrage complet.
       victoryCondition: { type: 'woundsThreshold', targetId: { id: 'cogue-pirate' }, atOrBelowPercent: 40 },
       members: [
-        { entityId: { id: 'louve-grise' }, side: 'allie', navireDeCampagne: true },
-        { entityId: { id: 'cogue-pirate' }, side: 'ennemi' },
-        { entityId: { id: 'pirate-1' }, side: 'ennemi' },
-        { entityId: { id: 'pirate-2' }, side: 'ennemi' },
-        { entityId: { id: 'chef-pirate-1' }, side: 'ennemi' },
-        { entityId: { id: 'cogue-helm' }, side: 'ennemi' },
-        { entityId: { id: 'cogue-gun' }, side: 'ennemi' },
+        { entityId: { id: 'louve-grise' }, camp: 'groupe', navireDeCampagne: true },
+        { entityId: { id: 'cogue-pirate' }, camp: 'ennemis' },
+        { entityId: { id: 'pirate-1' }, camp: 'ennemis' },
+        { entityId: { id: 'pirate-2' }, camp: 'ennemis' },
+        { entityId: { id: 'chef-pirate-1' }, camp: 'ennemis' },
+        { entityId: { id: 'cogue-helm' }, camp: 'ennemis' },
+        { entityId: { id: 'cogue-gun' }, camp: 'ennemis' },
       ],
       onVictory: flowOf([
         { type: 'setFlag', flag: 'sel-embuscade-vaincue' },

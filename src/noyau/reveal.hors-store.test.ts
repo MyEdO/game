@@ -34,7 +34,7 @@ describe('révélation → étape d’affichage de cascade', () => {
   beforeEach(() => banc.setState({ pendingCascade: null, suspendedCascades: [], battle: null }));
 
   it('hors combat sans séquence en vol : la révélation OUVRE une séquence d’affichage, titrée par elle', () => {
-    pushReveal(banc.getState, banc.setState, { kind: 'round', title: 'Entretien quotidien', lines: [entreeDeNarration(fixtureText('x'))] });
+    pushReveal(banc.getState, banc.setState, { kind: 'round', title: fixtureText('Entretien quotidien'), lines: [entreeDeNarration(fixtureText('x'))] });
     const c = banc.getState().pendingCascade!;
     expect(c.purpose).toBe('affichage');
     expect(c.title).toBe('Entretien quotidien');
@@ -47,16 +47,16 @@ describe('révélation → étape d’affichage de cascade', () => {
   });
 
   it('les révélations s’EMPILENT dans l’ordre d’arrivée (le mono est le cas N=1 d’une séquence)', () => {
-    pushReveal(banc.getState, banc.setState, { kind: 'round', title: 'A', lines: [entreeDeNarration(fixtureText('a'))] });
-    pushReveal(banc.getState, banc.setState, { kind: 'effet', title: 'B', lines: [entreeDeNarration(fixtureText('b'))] });
+    pushReveal(banc.getState, banc.setState, { kind: 'round', title: fixtureText('A'), lines: [entreeDeNarration(fixtureText('a'))] });
+    pushReveal(banc.getState, banc.setState, { kind: 'effet', title: fixtureText('B'), lines: [entreeDeNarration(fixtureText('b'))] });
     const c = banc.getState().pendingCascade!;
     expect(c.participants.map((s) => s.reveal?.title)).toEqual(['A', 'B']);
     expect(c.participants.map((s) => s.id)).toEqual(['cons-round-0', 'cons-effet-1']); // ids uniques dans la séquence
   });
 
   it('`jetValider@cascade` dépile étape par étape et ferme la séquence à la dernière', () => {
-    pushReveal(banc.getState, banc.setState, { kind: 'round', title: 'A', lines: [] });
-    pushReveal(banc.getState, banc.setState, { kind: 'round', title: 'B', lines: [] });
+    pushReveal(banc.getState, banc.setState, { kind: 'round', title: fixtureText('A'), lines: [] });
+    pushReveal(banc.getState, banc.setState, { kind: 'round', title: fixtureText('B'), lines: [] });
     banc.getState().jetValider('cascade');
     expect(banc.getState().pendingCascade!.cursor).toBe(1);
     banc.getState().jetValider('cascade');
@@ -65,7 +65,7 @@ describe('révélation → étape d’affichage de cascade', () => {
 
   it('une étape d’affichage EN VOL traverse la sauvegarde, et la séquence restaurée se dénoue', () => {
     banc.setState({ party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 })] });
-    const reveal = { kind: 'mutation', title: 'Mutation — Écailles', dice: 42, lines: [entreeDeNarration(fixtureText('a')), entreeDeNarration(fixtureText('b'))], subjectId: banc.getState().party[0].id } satisfies RevealEntry;
+    const reveal = { kind: 'mutation', title: fixtureText('Mutation — Écailles'), dice: 42, lines: [entreeDeNarration(fixtureText('a')), entreeDeNarration(fixtureText('b'))], subjectId: banc.getState().party[0].id } satisfies RevealEntry;
     pushReveal(banc.getState, banc.setState, reveal);
     const texte = sauverLeBanc(banc);
     banc.setState({ pendingCascade: null });
@@ -79,9 +79,9 @@ describe('révélation → étape d’affichage de cascade', () => {
 
   it('une séquence EN VOL accueille la révélation (append), au lieu d’être parquée', () => {
     banc.setState({
-      pendingCascade: cascadeDeTest([{ id: 'x', kind: cleDeFixture('affichage-test') }], { title: 'Nuit', purpose: 'night' }),
+      pendingCascade: cascadeDeTest([{ id: 'x', kind: cleDeFixture('affichage-test') }], { title: fixtureText('Nuit'), purpose: 'night' }),
     });
-    pushReveal(banc.getState, banc.setState, { kind: 'mutation', title: 'Mutation — X', lines: [] });
+    pushReveal(banc.getState, banc.setState, { kind: 'mutation', title: fixtureText('Mutation — X'), lines: [] });
     const c = banc.getState().pendingCascade!;
     expect(c.purpose).toBe('night'); // la révélation rejoint l'hôte…
     expect(c.participants).toHaveLength(2);
@@ -89,7 +89,7 @@ describe('révélation → étape d’affichage de cascade', () => {
   });
 
   it('le SITE d’émission peut nommer sa séquence (entretien quotidien → purpose `upkeep`)', () => {
-    pushReveal(banc.getState, banc.setState, { kind: 'round', title: 'Entretien quotidien', lines: [] }, { purpose: 'upkeep' });
+    pushReveal(banc.getState, banc.setState, { kind: 'round', title: fixtureText('Entretien quotidien'), lines: [] }, { purpose: 'upkeep' });
     expect(banc.getState().pendingCascade!.purpose).toBe('upkeep');
   });
 });
@@ -171,7 +171,7 @@ describe('carte d’entrée de zone — préséance et durée de vie', () => {
     registerScene(suite);
     banc.setState({ party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 })], pendingCascade: null, suspendedCascades: [], battle: null });
     banc.getState().lancerLaScene(crypteCombat);
-    pushReveal(banc.getState, banc.setState, { kind: 'effet', title: 'Conséquence B', lines: [entreeDeNarration(fixtureText('b'))] }); // rejoint la séquence d'affichage EN VOL, derrière la carte
+    pushReveal(banc.getState, banc.setState, { kind: 'effet', title: fixtureText('Conséquence B'), lines: [entreeDeNarration(fixtureText('b'))] }); // rejoint la séquence d'affichage EN VOL, derrière la carte
     expect(banc.getState().pendingCascade!.participants).toHaveLength(2);
     banc.getState().jetValider('cascade'); // la carte est acquittée : le curseur pointe « Conséquence B »
     expect(banc.getState().pendingCascade!.cursor).toBe(1);
@@ -192,7 +192,7 @@ describe('carte d’entrée de zone — préséance et durée de vie', () => {
     // …et sous elle, un jour de voyage parqué plus tôt, curseur au milieu de ses étapes.
     banc.setState({
       suspendedCascades: [
-        cascadeDeTest([{ id: 'j1', kind: 'equipage-progression' }, { id: 'j2', kind: 'equipage-orientation' }, { id: 'j3', kind: 'equipage-entretien' }], { title: 'Jour 2', purpose: 'travelDay', cursor: 1 }),
+        cascadeDeTest([{ id: 'j1', kind: 'equipage-progression' }, { id: 'j2', kind: 'equipage-orientation' }, { id: 'j3', kind: 'equipage-entretien' }], { title: fixtureText('Jour 2'), purpose: 'travelDay', cursor: 1 }),
         ...banc.getState().suspendedCascades,
       ],
     });
@@ -210,7 +210,7 @@ describe('carte d’entrée de zone — préséance et durée de vie', () => {
  * `'table'` — un tirage à faire, sans enjeu, qu'aucune porte n'a montée. Ce couple test + directive en est la mesure.
  */
 describe('#1262 V2 L6 — `revealToStep` ne produit jamais un tirage À FAIRE', () => {
-  const ENTRY: RevealEntry = { kind: 'incantationImparfaite', title: 'Colère des dieux', lines: [entreeDeNarration(fixtureText('ligne 77'))], subjectId: 'H1' };
+  const ENTRY: RevealEntry = { kind: 'incantationImparfaite', title: fixtureText('Colère des dieux'), lines: [entreeDeNarration(fixtureText('ligne 77'))], subjectId: 'H1' };
 
   it('table RÉSOLUE : l’étape reste un AFFICHAGE, dé et ligne portés par la rangée', () => {
     const step = revealToStep(ENTRY, 0, {

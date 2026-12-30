@@ -22,7 +22,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
 const hero = (p: Partial<Combatant>): Combatant =>
-  combattantDeTest({ id: 'h', label: 'H', kind: 'heros', fate: 3, fortune: 0, ...p });
+  combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', fate: 3, fortune: 0, ...p });
 
 describe('Effet restoreFortune — Chance regagnée en début de session (LDB 17 l.41)', () => {
   beforeEach(() => { banc.setState({ battle: null, mode: 'exploration' }); });
@@ -49,7 +49,7 @@ describe('Effet restoreFortune — Chance regagnée en début de session (LDB 17
   });
 
   it('n’affecte pas un combattant sans Destin (ennemi)', () => {
-    const enemy = hero({ id: 'e', kind: 'ennemi', fate: undefined, fortune: 0 });
+    const enemy = hero({ id: 'e', camp: 'ennemis', fate: undefined, fortune: 0 });
     banc.setState({ party: [enemy] });
     applyEffects(banc.getState, banc.setState, [{ type: 'restoreFortune' }]);
     expect(banc.getState().party[0].fortune).toBe(0); // inchangé
@@ -60,7 +60,7 @@ describe('engine/fortune.restoreFortune — helper PUR partagé (LDB 17 l.41)', 
   it('ramène la Chance d’un héros à son Destin, rend un non-héros tel quel', () => {
     const a = hero({ id: 'a', fate: 3, fortune: 0 });
     const b = hero({ id: 'b', fate: 2, fortune: 1 });
-    const enemy = hero({ id: 'e', kind: 'ennemi', fate: undefined, fortune: 0 });
+    const enemy = hero({ id: 'e', camp: 'ennemis', fate: undefined, fortune: 0 });
     expect(restoreFortune(a, cat).heros.fortune).toBe(3);
     expect(restoreFortune(b, cat).heros.fortune).toBe(2);
     expect(restoreFortune(enemy, cat)).toEqual({ heros: enemy, fait: null }); // pas de Destin → inchangé
@@ -68,7 +68,7 @@ describe('engine/fortune.restoreFortune — helper PUR partagé (LDB 17 l.41)', 
 
   // Le plafond de Chance n'est PAS l'Indice de Destin nu : « Votre maximum de Points de Chance est à
   // présent égal à votre nombre actuel de Points de Destin, plus le nombre de fois que vous avez pris
-  // Chanceux. » (LDB 10 l.160). La restauration de séance vise donc `fortuneMax`, jamais `fate`.
+  // Chanceux. » (LDB 10 l.158). La restauration de séance vise donc `fortuneMax`, jamais `fate`.
   it('restaure au plafond RÉEL : Destin 2 + Chanceux ×2 → 4 (fortuneMax), et Destin nu → fate', () => {
     const chanceux = hero({ id: 'c', fate: 2, fortune: 0, talents: [{ talentId: talent, times: 2 }] });
     const nu = hero({ id: 'n', fate: 2, fortune: 0 });

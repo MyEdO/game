@@ -3,7 +3,7 @@
  * contexte, `conditionCtxDe`), que les cartes portées par son effectif ouvrent, lecture des sacs ; ses routes connues
  * (`routesConnues`) sont la seule porte de l'IA, du départ du groupe et de la vue ; les tirages d'un lieu (rumeur de
  * marché, autre port) ne tirent que dans le brouillard ; une carte née en route porte le jour de sa naissance, relu
- * après sauvegarde. EDOC 08 l.161, l.163 ; MSRC 13 l.180 ; MDG 15 l.257.
+ * après sauvegarde. EDOC 053 l.35, l.37 ; MSRC 40 l.176 ; MDG 79 l.177.
  *
  * Cartes CONSTRUITES ; la carte de fixture (`LIVRE_DE_LA_CARTE`) posée au catalogue du banc ; factions de fixture
  * (`factionsDeTest.testkit.ts`) posées par la bibliothèque de l'hôte pour l'IA.
@@ -74,9 +74,9 @@ const carteDe = (banc: Banc, route: string, jour = 0): ItemInstance =>
 function monter(): Banc {
   const fond = ouvrirLeBanc().getState().catalogue;
   const cat = catalogueDeTest({ ...bibliothequeDe(fond), 'trappings.json': [...fond['trappings.json'], LIVRE_DE_LA_CARTE.carte] });
-  const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [combattantDeTest({ id: 'h1', label: 'H1', kind: 'heros' })] } });
+  const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [combattantDeTest({ id: 'h1', label: 'H1', camp: 'groupe' })] } });
   banc.setState((s) => {
-    const avecRivale = [...s.compagnies, { id: RIVALE, label: 'Rivale', reserve: [{ heros: combattantDeTest({ id: 'r1', label: 'R1', kind: 'heros' }), lieu: null }], position: { lieu: ICI } }];
+    const avecRivale = [...s.compagnies, { id: RIVALE, label: 'Rivale', reserve: [{ heros: combattantDeTest({ id: 'r1', label: 'R1', camp: 'groupe' }), lieu: null }], position: { lieu: ICI } }];
     return { worldMap: CARTE, flags: { [CONNAIT_CONNU]: true }, ...avecLaPosition({ ...s, compagnies: avecRivale }, { lieu: ICI }) };
   });
   return banc;

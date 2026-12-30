@@ -27,7 +27,7 @@ const ALLOUES = [[0, 0], [1, 0], [2, 1], [4, 2], [5, 2]] as const;
 /** Le DR du Test (9) et celui d'Incantation (7) restent là : seule l'allocation compte. */
 const ctx = (drDOption: number | undefined, plus: Partial<OpsCtx> = {}): OpsCtx =>
   ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(9), drDIncantation: 7, ...(drDOption === undefined ? {} : { drDOption }), ...plus });
-const porteur = (p: Partial<Combatant> = {}) => combattantDeTest({ id: 'c', label: 'C', kind: 'ennemi', pos: { x: 0, y: 0 }, ...p });
+const porteur = (p: Partial<Combatant> = {}) => combattantDeTest({ id: 'c', label: 'C', camp: 'ennemis', pos: { x: 0, y: 0 }, ...p });
 const jouer = (op: GameOp, drDOption: number, p: Partial<Combatant> = {}, plus: Partial<OpsCtx> = {}): Combatant => {
   const c = porteur(p);
   applyOps(c, [op], ctx(drDOption, plus));
@@ -83,7 +83,7 @@ describe('Option du Sort — chaque canal lit les DR alloués', () => {
     expect(c.activeEffects?.[0].castWard).toEqual({ radiusM: 4 + 4 * crans, mod: -20 });
   });
 
-  it.each([[0, 'intermediaire'], [2, 'complexe'], [3, 'complexe'], [4, 'difficile']])('slThreshold d’un difficultyBy : %i DR, %s (LDB 47 l.390)', (dr, difficulte) => {
+  it.each([[0, 'intermediaire'], [2, 'complexe'], [3, 'complexe'], [4, 'difficile']])('slThreshold d’un difficultyBy : %i DR, %s (LDB 47 l.388)', (dr, difficulte) => {
     const palier = (value: number, difficulty: string) => ({ when: { kind: 'slThreshold', op: '>=', value, de: 'option' }, difficulty });
     const test = { characteristic: 'dexterite', difficulty: 'intermediaire', difficultyBy: [palier(4, 'difficile'), palier(2, 'complexe')] } as FlowTest;
     const c = porteur();
@@ -142,7 +142,7 @@ describe('Une seule clause d’option par Sort (LDB 47 l.17)', () => {
     expect(lire(tireEtSoigne, {}, sous(2))).toEqual([]);
     expect(lire(tireEtSoigne, {}, sous(3))).toEqual([expect.stringContaining('une seule clause d’option')]);
   });
-  it('admet le palier du premier cran autour de son échelle, refuse tout autre à côté d’elle (VDM 04 l.316)', () => {
+  it('admet le palier du premier cran autour de son échelle, refuse tout autre à côté d’elle (VDM 27 l.65)', () => {
     const autour = (value: number, every: number) => ({ ...palier(value), alors: effet([echelle(every, 'option')]) });
     expect(lire(autour(1, 1))).toEqual([]);
     expect(cransDOption({ effects: autour(2, 2) as unknown as OvercastSpell['effects'] }, 5, cat)).toEqual([2, 4]);
@@ -157,8 +157,8 @@ describe('Une seule clause d’option par Sort (LDB 47 l.17)', () => {
   it('des Dégâts par DR exigent un Projectile et l’option', () => {
     const vide = { kind: 'sequence', etapes: [] };
     const damageParDR = { every: 2, amount: 2, de: 'option' };
-    expect(lire(vide, { missile: true, damageParDR })).toEqual([]);
+    expect(lire(vide, { missile: true, damage: 0, damageParDR })).toEqual([]);
     expect(lire(vide, { damageParDR })).toEqual([expect.stringContaining('Projectile magique')]);
-    expect(lire(vide, { missile: true, damageParDR: { every: 2, amount: 2 } })).toEqual([expect.stringContaining('Projectile magique')]);
+    expect(lire(vide, { missile: true, damage: 0, damageParDR: { every: 2, amount: 2 } })).toEqual([expect.stringContaining('Projectile magique')]);
   });
 });

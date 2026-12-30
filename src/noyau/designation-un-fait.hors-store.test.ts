@@ -1,7 +1,7 @@
 /**
  * La désignation, un fait (#4574, #6952) : sur le flux réel, l'option d'un emplacement de carrière au choix et le Sort
  * d'un composant lié se disent EXACTEMENT par le fait `designation`, à la place de leur ligne ; la personne désignée,
- * par `trait-acquis-un-fait.hors-store.test.ts` (C8f). LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.113
+ * par `trait-acquis-un-fait.hors-store.test.ts` (C8f). LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.116
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -40,7 +40,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 
 /** Le héros du banc, de la carrière du banc au Niveau 1. */
-const heros = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'h1', label: 'Hardi', kind: 'heros', career: CARRIERE, careerLevel: 1, ...over });
+const heros = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'h1', label: 'Hardi', camp: 'groupe', career: CARRIERE, careerLevel: 1, ...over });
 
 describe('l’emplacement de carrière au choix désigné (LDB 09 l.34-44 ; CRB 045 l.25)', () => {
   const niveaux = () => levelsForCareer(CARRIERE, CATALOGUE);
@@ -65,7 +65,7 @@ describe('l’emplacement de carrière au choix désigné (LDB 09 l.34-44 ; CRB 
   });
 });
 
-describe('le composant à lier lié à un Sort (LDB 46 l.113)', () => {
+describe('le composant à lier lié à un Sort (LDB 46 l.116)', () => {
   /** MUTATION : `sort` omis du fait (`designerLObjet`, `partyFlow.ts`) — rouge. */
   it('C11 — `designerLObjet(uid, S)` : `[E(designation composant)]`', () => {
     const objet = itemFromTrappingById(COMPOSANT, idsDeTest, undefined, undefined, CATALOGUE)!;

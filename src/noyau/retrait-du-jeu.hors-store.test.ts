@@ -1,6 +1,6 @@
 /**
  * LE RETRAIT DU JEU qu'un Sort inflige : l'absent n'est ni visé ni compté vaincu, et revient à sa place au terme dit, par la dissipation,
- * l'incantation suivante ou la mort du lanceur. Sorts de fixture. VDM 06 l.403-405 ; VDM 07 l.260 ; VDM 09 l.382-390
+ * l'incantation suivante ou la mort du lanceur. Sorts de fixture. VDM 39 l.162-164 ; VDM 45 l.25 ; VDM 57 l.146-154
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
@@ -49,8 +49,8 @@ const CAT = catalogueAvec({ 'spells.json': [DEUX_ROUNDS, FIN_DU_TOUR, HEURES, AR
 let banc: Banc;
 const g = () => banc.getState();
 const lu = (id: string): Combatant => garanti(g().battle!.combatants.find((c) => c.id === id), id, 'combattant');
-const pion = (id: string, kind: 'heros' | 'ennemi', x: number, y: number): Combatant =>
-  combattantDeTest({ id, label: id, kind, pos: { x, y }, movement: 4, fate: 0, wounds: blessuresDeBase(20) });
+const pion = (id: string, camp: 'groupe' | 'ennemis', x: number, y: number): Combatant =>
+  combattantDeTest({ id, label: id, camp, pos: { x, y }, movement: 4, fate: 0, wounds: blessuresDeBase(20) });
 const lancer = (qui: string, s: SpellData, ...cibles: string[]): void => {
   const res: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false };
   applyCast(g, banc.setState, PASSE, lu(qui), cibles.map(lu), s, res, false, undefined, {});
@@ -61,13 +61,13 @@ const presences = (id: string): string[] =>
 
 beforeEach(() => {
   banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'manuel', desFixes: true });
-  poser(banc, [pion('mage', 'heros', 1, 1), pion('ami', 'heros', 2, 1), pion('brute', 'ennemi', 6, 1)], 'mage');
+  poser(banc, [pion('mage', 'groupe', 1, 1), pion('ami', 'groupe', 2, 1), pion('brute', 'ennemis', 6, 1)], 'mage');
 });
 
 describe('l’absent', () => {
   it('n’est plus ni engagé, ni visé, ni abattu, et garde ses Blessures', () => {
     lu('mage').engagedWith = ['brute']; lu('brute').engagedWith = ['mage'];
-    poser(banc, [pion('mage', 'heros', 1, 1), pion('ami', 'heros', 2, 1), pion('brute', 'ennemi', 6, 1)], 'brute');
+    poser(banc, [pion('mage', 'groupe', 1, 1), pion('ami', 'groupe', 2, 1), pion('brute', 'ennemis', 6, 1)], 'brute');
     lu('ami').engagedWith = ['brute']; lu('brute').engagedWith = ['ami'];
     lancer('brute', DEUX_ROUNDS, 'ami');
     checkBattleOver(g, banc.setState);
@@ -86,7 +86,7 @@ describe('l’absent', () => {
   });
 });
 
-describe('le combat attend qui revient en Rounds (VDM 09 l.384-390)', () => {
+describe('le combat attend qui revient en Rounds (VDM 57 l.148-154)', () => {
   it('seul adversaire absent deux Rounds : le combat dure, il revient à sa case et dans l’ordre du tour, puis subit le retour', () => {
     const ordre = [...g().battle!.order];
     lancer('mage', DEUX_ROUNDS, 'brute');
@@ -117,9 +117,9 @@ describe('le combat attend qui revient en Rounds (VDM 09 l.384-390)', () => {
   });
 });
 
-describe('jusqu’à l’incantation suivante (VDM 07 l.260)', () => {
+describe('jusqu’à l’incantation suivante (VDM 45 l.25)', () => {
   it('le même lanceur relance le Sort : le premier retiré revient sans rien subir', () => {
-    poser(banc, [pion('mage', 'heros', 1, 1), pion('un', 'ennemi', 6, 1), pion('deux', 'ennemi', 8, 1)], 'mage');
+    poser(banc, [pion('mage', 'groupe', 1, 1), pion('un', 'ennemis', 6, 1), pion('deux', 'ennemis', 8, 1)], 'mage');
     lancer('mage', ARCHE, 'un');
     for (let i = 0; i < 2; i++) passerLeRound();
     expect(absentDuMonde(lu('un'))).toBe(true);
@@ -128,7 +128,7 @@ describe('jusqu’à l’incantation suivante (VDM 07 l.260)', () => {
   });
 
   it('le lanceur meurt : le retiré revient, Sonné et À Terre', () => {
-    poser(banc, [pion('mage', 'heros', 1, 1), pion('ami', 'heros', 2, 1), pion('un', 'ennemi', 6, 1), pion('deux', 'ennemi', 8, 1)], 'mage');
+    poser(banc, [pion('mage', 'groupe', 1, 1), pion('ami', 'groupe', 2, 1), pion('un', 'ennemis', 6, 1), pion('deux', 'ennemis', 8, 1)], 'mage');
     lancer('mage', ARCHE, 'un');
     lu('mage').dead = true;
     checkBattleOver(g, banc.setState);
@@ -136,7 +136,7 @@ describe('jusqu’à l’incantation suivante (VDM 07 l.260)', () => {
   });
 
   it('un autre lanceur du même Sort n’y change rien', () => {
-    poser(banc, [pion('mage', 'heros', 1, 1), pion('ami', 'heros', 2, 1), pion('un', 'ennemi', 6, 1), pion('deux', 'ennemi', 8, 1), pion('trois', 'ennemi', 8, 4)], 'mage');
+    poser(banc, [pion('mage', 'groupe', 1, 1), pion('ami', 'groupe', 2, 1), pion('un', 'ennemis', 6, 1), pion('deux', 'ennemis', 8, 1), pion('trois', 'ennemis', 8, 4)], 'mage');
     lancer('mage', ARCHE, 'un');
     lancer('ami', ARCHE, 'deux');
     expect(absentDuMonde(lu('un'))).toBe(true);
@@ -146,7 +146,7 @@ describe('jusqu’à l’incantation suivante (VDM 07 l.260)', () => {
   });
 });
 
-describe('la sortie du Labyrinthe de Cristal (VDM 09 l.382-390)', () => {
+describe('la sortie du Labyrinthe de Cristal (VDM 57 l.146-154)', () => {
   const detenus = () => g().detenus.map((d) => [d.heros.id, d.terme]);
   /** Le tour de la proie s'achève, et son d10 de sortie tombe à `d10`. */
   const sortir = (d10: number): void => lesDesA(d10, 50, () => { passerLeRound(); draineCascade(g, 20); });
@@ -177,7 +177,7 @@ describe('la sortie du Labyrinthe de Cristal (VDM 09 l.382-390)', () => {
   it('10 : elle est perdue', () => {
     lancer('mage', LABYRINTHE, 'brute');
     sortir(10);
-    expect([g().battle!.over, isOutOfAction(lu('brute'), CAT), lu('brute').activeEffects?.filter((e) => e.retireDuJeu) ?? []]).toEqual(['victoire', true, []]);
+    expect([g().battle!.over?.groupe, isOutOfAction(lu('brute'), CAT), lu('brute').activeEffects?.filter((e) => e.retireDuJeu) ?? []]).toEqual(['victoire', true, []]);
   });
 
   it('7 à 9 : perdue 1d10 heures, l’Exposition ne vient qu’à son retour', () => {
@@ -209,10 +209,10 @@ describe('la sortie du Labyrinthe de Cristal (VDM 09 l.382-390)', () => {
   });
 });
 
-describe('hors de la rencontre (VDM 06 l.405 ; VDM 09 l.389)', () => {
+describe('hors de la rencontre (VDM 39 l.164 ; VDM 57 l.153)', () => {
   const retenus = () => g().detenus.map((d) => [d.heros.id, 'horsDuMonde' in d, d.terme]);
   const enCampagne = (): void => banc.setState({ party: ['mage', 'ami'].map((id) => structuredClone(lu(id)) as Combatant), scene: emptyScene('scene-du-retrait', 12, 12) } as never);
-  const finirLeCombat = (issue: 'victoire' | 'fuite'): void => { expect(g().battle!.over).toBe(issue); banc.actions.fenetreFermer(issue); };
+  const finirLeCombat = (issue: 'victoire' | 'fuite'): void => { expect(g().battle!.over?.groupe).toBe(issue); banc.actions.fenetreFermer(issue); };
 
   it('le héros absent pour des heures le reste après la victoire, et revient au groupe à son terme, où le retour se joue', () => {
     enCampagne();

@@ -1,7 +1,7 @@
 /**
  * Le Test que chaque héros fait (`chacun`) n'est exprimable que dans un Flow que `runFlow` joue (famille
  * `REGIMES_DE_SCENE`) ; toute autre famille le refuse au parse. Sous lui, aucune feuille ne vise « les participants » : il en a
- * N. EDOC 08 l.227
+ * N. EDOC 054 l.48
  */
 import { describe, expect, it } from 'vitest';
 import { flowDeConsommableSchema } from './mecanique/usages';

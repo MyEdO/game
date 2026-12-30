@@ -1,7 +1,7 @@
 /**
  * Pénalités de port d'armure : celles de chaque pièce ÉQUIPÉE (`penalitesDePort`) et celles de son type d'armure
  * (`weaponGroups`), modulées par l'artisanat de la pièce (capacité `penalitesDePort` de ses Atouts et Défauts) ; un
- * pourcentage se lit en DR sous un cœur à l'échelle des DR. LDB 63 l.12, l.92 ; LDB 60 l.22, l.58 ; CRB 087 l.15, l.79,
+ * pourcentage se lit en DR sous un cœur à l'échelle des DR. LDB 63 l.12, l.90 ; LDB 60 l.22, l.58 ; CRB 087 l.15, l.79,
  * l.85 ; CRB 084 l.27, l.51 ; CRB 116 l.19
  */
 import { Combatant } from './types';
@@ -37,7 +37,7 @@ function sousLArtisanat(value: number, unite: PenaliteEnVigueur['unite'], modula
 }
 
 /** Les pénalités du type d'armure de `piece` (`weaponGroups`), sauf pour une armure d'une pièce, qui dit les siennes
- *  entières. LDB 63 l.92, l.102-103 ; CRB 087 l.85, l.94-95 */
+ *  entières. LDB 63 l.90, l.100-101 ; CRB 087 l.85, l.94-95 */
 function penalitesDuType(piece: GabaritDObjet, cat: Catalogue): readonly PenaliteDePort[] {
   if (piece.trappingId && entreeDe('trappings', piece.trappingId, cat)?.remplace) return [];
   return (piece.subType && entreeDe('weaponGroups', piece.subType, cat)?.penalitesDePort) || [];
@@ -53,7 +53,7 @@ function penalitesDeLaPiece(piece: GabaritDObjet, cat: Catalogue): readonly Pena
 
 /** Les pénalités de port en vigueur des armures ÉQUIPÉES de `c`, sous le cœur de `cat` : celles de chaque pièce, et une
  *  fois celles de chaque type porté, au plus lourd de ses pièces ; l'artisanat de la pièce les module. SOURCE UNIQUE : le
- *  collecteur passif et l'affichage des pièces. LDB 63 l.12, l.92 ; ADE3 23 l.16 ; CRB 087 l.15, l.85 ; CRB 116 l.19 */
+ *  collecteur passif et l'affichage des pièces. LDB 63 l.12, l.90 ; ADE3 23 l.16 ; CRB 087 l.15, l.85 ; CRB 116 l.19 */
 export function penalitesEnVigueur(c: PorteurDePieces, cat: Catalogue = catalogueDuProcessus()): PenaliteEnVigueur[] {
   const enDR = POLITIQUES_DU_COEUR[coeurDeLaPartie(cat)].echelle === 'dr';
   const out: PenaliteEnVigueur[] = [];
@@ -66,7 +66,7 @@ export function penalitesEnVigueur(c: PorteurDePieces, cat: Catalogue = catalogu
     const modulations = caps.flatMap((c) => c.penalitesDePort ?? []);
     const levees = new Set<string>(caps.flatMap((c) => c.penalitesDePortLevees ?? []));
     const enVigueur = (penalites: readonly PenaliteDePort[]): PenaliteEnVigueur[] => penalites.flatMap((p) => {
-      if (levees.has(p.skill.id)) return []; // ADE II 04 l.143
+      if (levees.has(p.skill.id)) return []; // ADE II 21 l.143
       const unite = p.dr !== undefined || enDR ? 'dr' : 'pourcent';
       const value = sousLArtisanat(p.dr ?? (enDR ? drDuPourcentage(p.value!) : p.value!), unite, modulations);
       // La pièce portée nomme la ligne du jet ; une pièce sans fiche se nomme par son libellé.
@@ -90,7 +90,7 @@ export function qualityWearMods(c: PorteurDePieces, cat: Catalogue = catalogueDu
   });
 }
 
-/** `c` porte-t-il une pièce qui n'est pas faite pour sa Taille ? ADE II 02 l.750 */
+/** `c` porte-t-il une pièce qui n'est pas faite pour sa Taille ? ADE II 12 l.108 */
 export const porteHorsDeSaTaille = (c: Pick<Combatant, 'items' | 'size'>, cat: Catalogue = catalogueDuProcessus()): boolean =>
   (c.items ?? []).some((i) => i.equipped && !i.inside && isWearable(i, cat) && !possessionASaTaille(i.sizeFor, c.size));
 
@@ -108,7 +108,7 @@ function testsDesOutilsHorsDeSaTaille(c: Pick<Combatant, 'items' | 'size' | 'wea
 
 /** La pénalité de qui utilise des possessions hors de sa Taille, dans l'unité de sa rangée en vigueur : à tous les Tests,
  *  une seule quel que soit le nombre de pièces, quand il en porte une ; sinon aux Tests que servent les outils qu'il
- *  tient ainsi. ADE II 02 l.750 */
+ *  tient ainsi. ADE II 12 l.108 */
 export function horsDeSaTailleMods(c: Pick<Combatant, 'items' | 'size' | 'weapons'>, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const tests = porteHorsDeSaTaille(c, cat) ? [{}] : testsDesOutilsHorsDeSaTaille(c, cat);
   const ligne = tests.length ? ligneDeRegle('possession-pas-a-sa-taille', 'possession-pas-a-sa-taille', undefined, cat) : null;

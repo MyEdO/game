@@ -1,26 +1,32 @@
 /** La fondation d'une bande de Malepierre hors de toute scène (`ouvrirLaPartieJoueur`) : sans chef, aucune recrue ; ses
  *  chefs prêts ; ses recrues jusqu'à l'effectif de sa faction ; son chef renvoyé, elle se refonde. MyEdO/game#5215 */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { francTireur } from '../../../src/engine/gages';
 import {
   bourseDeLaCompagnie,
   candidatsOfferts,
+  chefDeBande,
   compagnieParId,
   entreeDe,
   ficheDuCombattant,
   formatMoney,
+  lieutenantsDe,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   fromBrass,
   toBrass,
   type Combatant,
 } from '../../../src/noyau';
+import { metierDe } from '../../../src/data/schemas/catalogue/libelles';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import type { Bouton, Entite, Jeu } from '../../../src/hote/elements';
 import { ficheEnBref } from '../../../src/hote/fiche';
 import { zonesDeLaPartie } from '../../../src/hote/groupe';
 import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
+import { bataillesEnFond, repondreEnFond } from '../../../src/hote/bataillesEnFond';
 import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
+import { bataillesAuLoin, type BatailleAuLoin } from '../../../src/hote/tour';
+import { jusquAuBout } from '../../../src/lib/jusquAuBout';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { t } from '../../../src/i18n';
 import { OUVERTURE } from '../contenu';
@@ -68,7 +74,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(new Set(factions.map((f) => f.blason!.embleme)).size, 'chacune son emblème').toBe(8);
   });
 
-  it('un candidat qui part avec son avance n’entre pas au groupe, l’écran le dit et l’offre continue (AA 09 l.465)', () => {
+  it('un candidat qui part avec son avance n’entre pas au groupe, l’écran le dit et l’offre continue (AA 74 l.201)', () => {
     for (let graine = 1; graine <= 40; graine++) {
       const { joueur, etat, jouer, chef } = fonder('clan-eshin', graine);
       chef();
@@ -104,10 +110,20 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(noms.some((n) => / (nain|halfling|elfe)$/.test(n)), 'la race dite quand ce n’est pas celle de la faction').toBe(true);
   });
 
+  it('les Sœurs de Sigmar : la Matriarche, première de leurs chefs prêts, ne se recrute pas ; l’Augure se recrute une fois', () => {
+    const { joueur, etat, chef } = fonder('soeurs-de-sigmar');
+    chef();
+    expect(etat().party.map((h) => metierDe(h, etat().catalogue))).toEqual(['Matriarche']);
+    const recrues = joueur.fondation()['fondation.recrues'];
+    const augure = recrues.filter((r) => /Augure/.test(r.nom!));
+    expect([recrues.filter((r) => /Matriarche/.test(r.nom!)).length, augure.length]).toEqual([0, 1]);
+    expect((augure[0]!.elements.find((e) => e.id === 'reste') as { texte: string }).texte).toMatch(/1/);
+  });
+
   it('sans chef, l’offre des recrues se refuse et ne lève personne', () => {
     const { joueur, etat } = fonder('bande-de-mordheim');
     const { compagnies } = etat();
-    const { etablissement, offre } = OUVERTURE.recrues;
+    const { etablissement, offre } = OUVERTURE.recrues!;
     expect(() => jouerLeJeu(joueur.o, { type: NOM_DE_VERBE.prendreLOffre, args: [etablissement, offre] }, null)).toThrow(t('refus.groupeVide'));
     expect(candidatsOfferts(etat())).toEqual([]);
     expect(etat().compagnies).toEqual(compagnies);
@@ -122,6 +138,32 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
       if (jouer(libre.engagement) !== null) partis++;
     }
   };
+
+  it.each([1, 2])('dès sa faction choisie, le fond annonce les batailles que jouera sa première semaine, quoi qu’elle engage (MyEdO/game#7989 ; graine %i)', async (graine) => {
+    const annoncees: BatailleAuLoin[] = [];
+    const fond = bataillesEnFond(() => ({
+      demander: async (demande) => {
+        if ('devancer' in demande) return repondreEnFond(partie, structuredClone(demande));
+        annoncees.push(demande.bataille);
+        return { rapport: annoncees.length } as never;
+      },
+      couper: () => {},
+    }), 1);
+    const f = fonder('bande-de-mordheim', graine);
+    fond.devancer(partie.sauver(f.joueur.o, '2026-12-30T00:00:00.000Z'));
+    f.chef();
+    engagerTout(f);
+    f.joueur.commencer(() => {});
+    f.joueur.ouvrirLeLieu(null);
+    f.joueur.tenirLesAutres(null);
+    jusquAuBout(f.joueur.tourSuivant(null));
+    f.joueur.sansJoueur(null);
+    const vraies = bataillesAuLoin(f.etat());
+    expect(vraies.length, 'prémisse : des batailles la première semaine').toBeGreaterThan(0);
+    await vi.waitFor(() => expect(annoncees).toHaveLength(vraies.length));
+    const rapports = await Promise.all(vraies.map((b) => fond.rapportDe(b)));
+    expect([...rapports].sort(), 'chacune déjà jouée').toEqual(vraies.map((_, i) => i + 1));
+  });
 
   it('chaque recrue dit ce qu’elle demande d’abord, puis sa semaine, à sa carte ; engagée, la bourse de la bande perd ce qu’elle demandait (MyEdO/game#7875)', () => {
     const { joueur, etat, jouer, chef } = fonder('bande-de-mordheim');
@@ -182,7 +224,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     const { etat, chef } = fonder('clan-eshin');
     chef();
     const prix = new Map(candidatsOfferts(etat()).map((c) => [placeDuHeros(etat(), c.id)!.heros.creatureId as string, toBrass(c.prime!)]));
-    const rangs = ['rat-geant', 'jeune-skaven', 'skaven', 'coureur-nocturne', 'coureur-d-egouts', 'rat-ogre'];
+    const rangs = ['rat-geant', 'jeune-skaven', 'skaven', 'coureur-nocturne', 'vermine-de-choc', 'sorcier-eshin', 'coureur-d-egouts', 'rat-ogre'];
     expect(new Set(prix.keys())).toEqual(new Set(rangs));
     const croissant = rangs.map((id) => prix.get(id)!);
     expect(croissant).toEqual([...new Set(croissant)].sort((a, b) => a - b));
@@ -205,15 +247,16 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect([etat().creation !== null, joueur.refusDuJeu(renvoi)]).toEqual([true, t('ecran.groupe.refus.creationEnCours')]);
   });
 
-  it('le chef renvoyé, trois autres s’offrent ; engagé, le suivant mène la bande et reçoit sa richesse (#5202)', () => {
+  it('le chef renvoyé, trois autres s’offrent ; engagé, le suivant mène la bande et reçoit sa richesse ; sa première recrue est son lieutenant, à gages (#5202)', () => {
     const { joueur, etat, jouer, chef } = fonder('bande-de-mordheim');
     chef();
     const [premier] = etat().party;
     jouer({ type: NOM_DE_VERBE.renvoyerLeHeros, args: [premier!.id] });
     expect([etat().party, prets(joueur).length]).toEqual([[], 3]);
     chef();
-    for (let i = 0; i < 3; i++) jouer(candidatsOfferts(etat()).find((c) => c.refus === null)!.engagement);
-    const [second, , , recrue] = etat().party;
-    expect([second!.patron, recrue!.patron, !!recrue!.gages]).toEqual([undefined, second!.id, true]);
+    // Un candidat peut partir avec son avance (AA 74 l.201).
+    while (etat().party.length < 2) jouer(candidatsOfferts(etat()).find((c) => c.refus === null)!.engagement);
+    const [second, recrue] = etat().party;
+    expect([chefDeBande(etat(), etat().compagnieDuGroupe)?.id, lieutenantsDe(etat(), etat().compagnieDuGroupe).map((h) => h.id), !!recrue!.gages]).toEqual([second!.id, [recrue!.id], true]);
   });
 });

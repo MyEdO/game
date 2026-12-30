@@ -30,7 +30,7 @@ import type { ManeuverDef } from '../data';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'c', label: 'C', kind: 'ennemi',
+  id: 'c', label: 'C', camp: 'ennemis',
   characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 25, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 },
   wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
@@ -90,7 +90,7 @@ describe('manœuvres = donnée éditable (GameOp)', () => {
   });
 });
 
-/** LDB 85 l.320-329 ; EDOC 13 l.237 ; MDG 16 l.226 ; LDB 16 l.70 */
+/** LDB 85 l.320-329 ; EDOC 100 l.12 ; MDG 88 l.56 ; LDB 16 l.70 */
 describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type', () => {
   const TYPES: EntreeVivante<BreathTypeData>[] = [
     { id: 'perce-fixture', type: 'breath-types', label: 'Perce', bypass: 'all', etat: idDeFixture('etat', 'empoisonne'), rendu: { id: idDeFixture('rendu', 'souffle') } },

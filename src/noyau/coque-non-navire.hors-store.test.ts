@@ -1,5 +1,5 @@
 /**
- * Une coque routière n'est pas un navire (EDOC 07 l.334, MDG 13 l.654).
+ * Une coque routière n'est pas un navire (EDOC 047 l.25, MDG 70 l.5).
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -34,7 +34,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { fearSourceFor, sourceCombattant } from '../engine/psychology';
 import { avecLesCapsDuGeste } from './orientation';
 
-/** Une coque qui n'est PAS un navire (`profilNavalDe` : pas de facette `ship`) — EDOC 07 l.334, MDG 13 l.654. */
+/** Une coque qui n'est PAS un navire (`profilNavalDe` : pas de facette `ship`) — EDOC 047 l.25, MDG 70 l.5. */
 const diligence = (id = 'dil', pos = { x: 7, y: 5 }): Combatant => spawnEnemy({ vehicule: 'diligence' }, id, pos, sourceDeLaGraine);
 const cogue = (id = 'nav', pos = { x: 5, y: 5 }): Combatant => spawnEnemy({ vehicule: 'cogue' }, id, pos, sourceDeLaGraine);
 
@@ -47,7 +47,7 @@ const poser = (combatants: Combatant[], over: Record<string, unknown> = {}): voi
   } as never);
 };
 
-describe('coque routière (EDOC 07 l.334) : ni Critique, ni collision, ni IA de navire', () => {
+describe('coque routière (EDOC 047 l.25) : ni Critique, ni collision, ni IA de navire', () => {
   beforeEach(() => {
     banc = ouvrirLeBanc();
     banc.getState().ensemencerLeTirage(7);
@@ -87,7 +87,7 @@ describe('coque routière (EDOC 07 l.334) : ni Critique, ni collision, ni IA de 
 
   it("une diligence ENNEMIE à son tour face à un navire de héros ne joue pas l'IA de navire et ne lève pas", () => {
     const nav = cogue('nav', { x: 3, y: 5 });
-    nav.kind = 'heros';
+    nav.camp = 'groupe';
     const dil = diligence('dil', { x: 10, y: 5 });
     poser([nav, dil], { facing: { nav: 'E', dil: 'W' } });
     banc.setState({ battle: { ...banc.getState().battle!, turn: 1 } });
@@ -108,7 +108,7 @@ describe('coque routière au combat : la scène porte son corps, que seule la co
     banc.getState().lancerLaScene(cour);
     banc.getState().lancerLeCombat('enc', undefined, { noSurprise: true });
     const s = banc.getState();
-    return { dil: s.battle!.combatants.find((c) => c.id === 'dil')!, heros: s.battle!.combatants.find((c) => c.kind === 'heros')! };
+    return { dil: s.battle!.combatants.find((c) => c.id === 'dil')!, heros: s.battle!.combatants.find((c) => c.camp === 'groupe')! };
   };
   it('une avance déplace la diligence et son entité, ses cases tenues par la scène seule, celles qu’elle quitte rendues', () => {
     const { dil, heros } = auCombat();
@@ -232,7 +232,7 @@ describe('le groupe ne voit une coque terrestre que là où il la voit (#4471)',
   });
 });
 
-describe('une bataille née d’un trajet : ses coques sont sur sa voie (MSRC 07 l.48-58 ; MDG 13 l.569-580)', () => {
+describe('une bataille née d’un trajet : ses coques sont sur sa voie (MSRC 29 l.7-17 ; MDG 68 l.7-18)', () => {
   /** La table de coque du véhicule `id`, membre d'une rencontre lancée pendant un trajet sur `voie`, ou hors trajet. */
   const tableEnBataille = (id: string, voie?: string) => {
     banc = ouvrirLeBanc();

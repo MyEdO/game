@@ -63,7 +63,7 @@ function setup(endurance: number) {
   const b = banc.getState().battle!;
   const lanceur = b.combatants.find((c) => c.label === 'W')!;
   const heros = b.combatants.find((c) => c.label === 'H')!;
-  const ennemis = b.combatants.filter((c) => c.kind === 'ennemi');
+  const ennemis = b.combatants.filter((c) => c.camp === 'ennemis');
   ennemis.slice(1).forEach((e) => (e.dead = true));
   const ennemi = ennemis[0];
   lanceur.pos = { x: 10, y: 10 }; heros.pos = { x: 11, y: 10 }; ennemi.pos = { x: 12, y: 10 };
@@ -115,7 +115,7 @@ describe('DR d’Incantation dans la branche d’un Test de cible (LRCC 23 l.235
     expect(stacks(vivant(heros.id), 'sonne')).toBe(Math.max(0, m));
   });
 
-  it('INLINE : l’échelle sans `de` ignore le DR d’Incantation (Test raté : aucun État, LDB 48 l.363)', () => {
+  it('INLINE : l’échelle sans `de` ignore le DR d’Incantation (Test raté : aucun État, LDB 48 l.361)', () => {
     seedBattleRng(2);
     const { lanceur, ennemi } = setup(5);
     jouer(lanceur, ennemi, ECHELLE_DE_LA_CIBLE, 6);

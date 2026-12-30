@@ -11,10 +11,10 @@ const TAILLE: Readonly<Record<string, string>> = { stone: 'pierreNaine', fieldst
 /** Ce que chaque pierre garde de sa teinte, rouge, vert et bleu, dans le granit des nains. */
 const GRANIT: Readonly<Record<string, readonly [number, number, number]>> = { ashlar: [0.5, 0.54, 0.6], pierreNaine: [0.56, 0.59, 0.64] };
 const enGranit = (f: FaceDeBati): FaceDeBati => (GRANIT[f.mat] ? { ...f, ...teinteFiltree(f.lin, [...GRANIT[f.mat]]) } : f);
-/** Les `pieces` de `scene`, celles des maisons naines dans leur pierre. */
-export function enPierreNaine(pieces: readonly PieceDeBati[], scene: Pick<Scene, 'emprises'>): readonly PieceDeBati[] {
+/** Met dans sa pierre une pièce d'une maison naine de `scene`, et rend les autres telles quelles. */
+export function enPierreNaine(scene: Pick<Scene, 'emprises'>): (piece: PieceDeBati) => PieceDeBati {
   const naines = new Set(scene.emprises?.flatMap(({ id, batisseur: b }) => (b?.type === 'maisonMarchande' && b.genre === 'dawi' ? [id] : [])));
-  return naines.size ? pieces.map((p) => (naines.has(p.emprise) ? { ...p, faces: p.faces.map((f) => enGranit(TAILLE[f.mat] ? { ...f, mat: TAILLE[f.mat] } : f)) } : p)) : pieces;
+  return (p) => (naines.has(p.emprise) ? { ...p, faces: p.faces.map((f) => enGranit(TAILLE[f.mat] ? { ...f, mat: TAILLE[f.mat] } : f)) } : p);
 }
 
 const FRISE = { hauteurM: 0.44, sousLEgoutM: 0.12, saillieM: 0.07, pasM: 0.56, losangeM: 0.24, reliefM: 0.04, brinM: 0.036 } as const;

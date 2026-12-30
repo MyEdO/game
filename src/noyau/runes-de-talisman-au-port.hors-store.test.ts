@@ -1,5 +1,6 @@
 /** Les runes naines jouées par les gestes du port, de la séance, de l'interlude, du regard et de l'exposition, sous chacun
- *  des deux cœurs. DPG 34 l.49-53, l.179-183, l.203-207, l.239-243, l.303-307 ; MDG 06 l.261 ; MyEdO/game#7464 */
+ *  des deux cœurs. DPG 34 l.49-53, l.179-183, l.203-207, l.239-243, l.303-307 ; MDG 29 l.130 ; MyEdO/game#7464 */
+import type { Id } from '../data/schemas/grammaire/ref';
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
@@ -31,7 +32,7 @@ const fois = (n: number, q: QualityInstance): QualityInstance[] => Array.from({ 
 describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
   const cat = catalogueAvec({}, { regles: {}, coeur });
   const nain = (items: ItemInstance[], reste: Partial<Combatant> = {}): Combatant => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros', groups: ['nain'], characteristics: { endurance: 40, 'capacite-de-tir': 60 }, wounds: blessuresDeBase(20), items, ...reste });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe', groups: ['nain'], characteristics: { endurance: 40, 'capacite-de-tir': 60 }, wounds: blessuresDeBase(20), items, ...reste });
     recomputeLoadout(c, cat);
     return c;
   };
@@ -149,24 +150,24 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     const cibles = (n: number) => {
       const relique = objet('r', fois(n, { id: 'rune-de-purification' }), 'relique');
       const banc = enJeu([nain([relique], FAIBLE), nain([], { id: 'n', ...FAIBLE }), nain([], { id: 'humain', groups: ['humain'], ...FAIBLE })]);
-      return etapesDExpositionHydrique(banc.getState().party, { mode: 'ingestion' }, 'expositionHydrique', cat).map((e) => e.target!);
+      return etapesDExpositionHydrique(banc.getState, banc.getState().party, { mode: 'ingestion' }, 'expositionHydrique')[0].participants!.map((r) => r.target!);
     };
     const nus = cibles(0);
     expect([1, 2, 3].map((n) => cibles(n).map((v, i) => v - nus[i]))).toEqual([[20, 20, 0], [40, 40, 0], [60, 60, 0]]);
   });
 
-  describe('Clairvoyance (DPG 34 l.183 ; MDG 06 l.261)', () => {
+  describe('Clairvoyance (DPG 34 l.183 ; MDG 29 l.130)', () => {
     const CLAIR = { id: 'rune-de-clairvoyance' };
     const VAPEUR: BattleZone = { label: 'Vapeur' as never, tiles: [{ x: 3, y: 0 }], duration: { scale: 'rounds', left: 9 }, blocksLoS: true, vapeur: true };
     const MAGIQUE: BattleZone = { ...VAPEUR, source: { kind: 'sort', id: 'voile-de-tenebres' } };
     const MUR: BattleZone = { ...MAGIQUE, vapeur: undefined, source: { kind: 'sort', id: 'edifice-erige' } };
-    const auCombat = (n: number, zone: BattleZone, visibilite?: string) => {
+    const auCombat = (n: number, zone: BattleZone, visibilite?: Id<'visibilite'>) => {
       const h = nain([objet('arc', [], 'arc'), objet('t', fois(n, CLAIR))], { pos: { x: 0, y: 0 }, loadouts: [{ id: 'main', main: 'arc' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
-      const e = nain([], { id: 'e', kind: 'ennemi', groups: ['humain'], pos: { x: 6, y: 0 } });
+      const e = nain([], { id: 'e', camp: 'ennemis', groups: ['humain'], pos: { x: 6, y: 0 } });
       const banc = enJeu([h]);
       const order = ['h', 'e'];
       banc.setState({
-        mode: 'battle', scene: { ...emptyScene('forge', 20, 4), ...(visibilite ? { visibilite: { id: visibilite } } : {}) },
+        mode: 'battle', scene: { ...emptyScene('forge', 20, 4), ...(visibilite ? { meteo: { visibilite: { id: visibilite } } } : {}) },
         battle: { combatants: [h, e], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, zones: [zone, { ...VAPEUR, tiles: [{ x: 3, y: 3 }] }] } as unknown as BattleState,
       });
       poserBattleRng(deDeLaPartie(deFixe(50)));

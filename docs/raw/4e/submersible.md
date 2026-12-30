@@ -78,15 +78,15 @@
 
 ## Cloche de plongée
 
-**Sources RAW :** `MDG 04 l.142` · `MDG 04 l.146-148` (table) · `MDG 04 l.150`
+**Sources RAW :** `MDG 21 l.31` · `MDG 21 l.35-37` (table) · `MDG 21 l.39`
 
 ### Règle
 
 #### La cloche de plongée
 
-**Où respirer.** L'air vient de tonneaux lestés ; un robinet en règle le débit et la pression. Une trappe donne sur l'eau. (MDG 04 l.142)
+**Où respirer.** L'air vient de tonneaux lestés ; un robinet en règle le débit et la pression. Une trappe donne sur l'eau. (MDG 21 l.31)
 
-**Elle finit par casser.** Pour chaque heure d'utilisation, Test de Métier (Ingénierie) à (+0). Un échec sur un double casse quelque chose. Après autant de casses que l'Indice de son Trait *Expérimental*, elle ne marche plus. (MDG 04 l.150)
+**Elle finit par casser.** Pour chaque heure d'utilisation, Test de Métier (Ingénierie) à (+0). Un échec sur un double casse quelque chose. Après autant de casses que l'Indice de son Trait *Expérimental*, elle ne marche plus. (MDG 21 l.39)
 
 ### Preuves
 
@@ -95,7 +95,7 @@
 - *Expérimental* : chaque heure d'utilisation, Test de **Métier (Ingénierie) Intermédiaire (+0)** ; un échec sur un double casse quelque chose ;
   autant de casses que l'Indice, et la cloche cesse de fonctionner (l.150).
 
-> **Verbatim** (`MDG 04 l.150`) : « En cas d'échec, pour chaque double obtenu, quelque chose se casse. »
+> **Verbatim** (`MDG 21 l.39`) : « En cas d'échec, pour chaque double obtenu, quelque chose se casse. »
 
 **Implémente :** [État calculé](../implemente.generated.md#4esubmersiblecloche-de-plongee)
 

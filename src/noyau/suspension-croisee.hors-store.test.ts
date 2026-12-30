@@ -22,7 +22,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Se SUSPENDRE d'abord à la croisée (EDO 01 l.231) : `WallSeg.suspendu` = hauteur de chute de qui se
+ * Se SUSPENDRE d'abord à la croisée (EDO 09 l.153) : `WallSeg.suspendu` = hauteur de chute de qui se
  * suspend, offerte par `planFranchissement` seulement sous la hauteur réelle ; axe HAUTEUR de chaque
  * rangée (`suspendre`), indépendant du Test (LDB 15 l.82) ; coûts en combat : l'allège de la croisée
  * (`WallSeg.allege`, LDB 15 l.55) et la hauteur descendue en se suspendant (maison `fenetre-suspension`, LDB 15 l.55,
@@ -186,8 +186,8 @@ describe('combat : l’allège et la hauteur descendue en se suspendant se paien
     g().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = g().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    b.combatants.filter((c) => c.camp === 'ennemis').forEach((e) => (e.dead = true));
     H.engagedWith = [];
     placeCombatant(H, sc, chambre);
     banc.setState({ scene: sc, battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed, acted: false, movedPreAction: false, reachable: new Map(), preview: null } });

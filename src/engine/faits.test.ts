@@ -22,7 +22,7 @@ import { desDuTest, deFixe } from './dice.testkit';
 
 function heros(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'h', label: 'Cobaye', kind: 'heros',
+    id: 'h', label: 'Cobaye', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 35 },
     wounds: blessuresDeBase(20, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 },
@@ -35,8 +35,9 @@ const EPEE = { label: 'Épée', type: 'melee', damage: { flat: 4, plusBF: true }
 const appliquer = (ops: GameOp[], c = heros(), x: Partial<OpsCtx> = {}, rng = desDuTest): Applique => opsAuxDes(c, ops, ctx(x), rng);
 const sur = { cible: 'h', camp: 'groupe' } as const;
 
-/** `source` : ce qui applique le lot (`sourceDuLot`) que la ligne nomme, argument de rendu jamais porté par le fait. */
-interface Cas { nom: string; jouer: () => Applique; faits: FaitApplique[]; source?: { libelle: string } }
+/** `source` : ce qui applique le lot (`sourceDuLot`) que la ligne nomme, argument de rendu jamais porté par le fait ; `sorti` : l'État
+ *  dont la sortie joue le dernier fait, que sa ligne nomme. */
+interface Cas { nom: string; jouer: () => Applique; faits: FaitApplique[]; source?: { libelle: string }; sorti?: string }
 
 const CORPUS: Cas[] = [
   { nom: 'Blessures d’un coup d’arme', jouer: () => appliquer([{ op: 'wounds', amount: 12, weaponHit: true }], heros(), { weapon: EPEE, location: 'corps' }),
@@ -55,13 +56,13 @@ const CORPUS: Cas[] = [
     faits: [{ genre: 'blessures', ...sur, valeur: 10 }] },
   { nom: 'soin du lanceur', jouer: () => appliquer([{ op: 'healCaster', amount: 3 }], heros({ id: 't', label: 'Cible' }), { caster: heros() }),
     faits: [{ genre: 'blessures', ...sur, valeur: 3 }] },
-  { nom: 'vol de vie', jouer: () => appliquer([{ op: 'lifeSteal', num: 1, den: 2 }], heros({ id: 'v', label: 'Victime', kind: 'ennemi' }), { caster: heros(), woundsDealt: 6 }),
+  { nom: 'vol de vie', jouer: () => appliquer([{ op: 'lifeSteal', num: 1, den: 2 }], heros({ id: 'v', label: 'Victime', camp: 'ennemis' }), { caster: heros(), woundsDealt: 6 }),
     faits: [{ genre: 'blessures', ...sur, valeur: 3, vol: true }] },
   { nom: 'soin qui lève un verrou', jouer: () => {
     const c = heros();
     poserLEtat(c, COND.hemorragique, 1, catalogueDuProcessus(), { auteur: null, pose: { ...{ unlockBy: 'medicalAid' } } });
     return appliquer([{ op: 'heal', amount: 1 }], c);
-  }, faits: [{ genre: 'blessures', ...sur, valeur: 1 }, { genre: 'etat', ...sur, id: COND.hemorragique, valeur: -1, verrouLeve: true }, { genre: 'etat', ...sur, id: COND.extenue, valeur: 1 }] },
+  }, faits: [{ genre: 'blessures', ...sur, valeur: 1 }, { genre: 'etat', ...sur, id: COND.hemorragique, valeur: -1, verrouLeve: true }, { genre: 'etat', ...sur, id: COND.extenue, valeur: 1 }], sorti: COND.hemorragique },
   { nom: 'gain d’Avantage', jouer: () => appliquer([{ op: 'gainAdvantage', amount: 2 }]),
     faits: [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: 2, total: 2 }] },
   { nom: 'gain d’un Avantage', jouer: () => appliquer([{ op: 'gainAdvantage', amount: 1 }]),
@@ -104,7 +105,7 @@ const CORPUS: Cas[] = [
     c.activeEffects = [{ label: 'Forme', effectId: 'forme', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'condition', id: { id: COND.sonne }, value: 1 }] }];
     syncDerivedConditions(c);
     return appliquer([{ op: 'endTransform', tag: 'forme' }], c);
-  }, faits: [{ genre: 'effet', ...sur, op: { op: 'endTransform', tag: 'forme' }, valeur: 1 }, { genre: 'etat', ...sur, id: COND.sonne, valeur: -1, porte: {} }, { genre: 'etat', ...sur, id: COND.extenue, valeur: 1 }] },
+  }, faits: [{ genre: 'effet', ...sur, op: { op: 'endTransform', tag: 'forme' }, valeur: 1 }, { genre: 'etat', ...sur, id: COND.sonne, valeur: -1, porte: {} }, { genre: 'etat', ...sur, id: COND.extenue, valeur: 1 }], sorti: COND.sonne },
   { nom: 'tout l’État retiré', jouer: () => { const c = heros(); poserLEtat(c, COND.extenue, 3, catalogueDuProcessus()); return appliquer([{ op: 'removeCondition', id: { id: COND.extenue }, all: true }], c); },
     faits: [{ genre: 'etat', ...sur, id: COND.extenue, valeur: -3, tous: true }] },
   { nom: 'pions d’État retirés', jouer: () => { const c = heros(); poserLEtat(c, COND.extenue, 3, catalogueDuProcessus()); return appliquer([{ op: 'removeCondition', id: { id: COND.extenue }, value: 2 }], c); },
@@ -189,10 +190,10 @@ describe('applyOps rend ses faits en entrées', () => {
     expect(c.items).toEqual([]);
   });
 
-  it('chaque fait est une entrée nommée par sa cible, avec le libellé de son lot', () => {
+  it('chaque fait est une entrée nommée par sa cible, avec le libellé de son lot, ou l’État sorti qui le laisse', () => {
     for (const cas of CORPUS) {
       const faits = cas.jouer().filter((e) => e.sorte === 'fait');
-      expect(faits.map((e) => [e.nom, e.source]), cas.nom).toEqual(faits.map(() => ['Cobaye', cas.source]));
+      expect(faits.map((e) => [e.nom, e.source]), cas.nom).toEqual(faits.map((_, i) => ['Cobaye', cas.sorti && i === faits.length - 1 ? { entite: { kind: 'etat', id: cas.sorti } } : cas.source]));
     }
   });
 
@@ -202,10 +203,10 @@ describe('applyOps rend ses faits en entrées', () => {
   });
 
   it('le camp de la cible est figé dans le fait', () => {
-    const hostile = faitsDe(appliquer([{ op: 'wounds', amount: 3 }], heros({ id: 'e', kind: 'ennemi' })));
-    const neutre = faitsDe(appliquer([{ op: 'wounds', amount: 3 }], heros({ id: 'p', kind: 'pnj' })));
+    const hostile = faitsDe(appliquer([{ op: 'wounds', amount: 3 }], heros({ id: 'e', camp: 'ennemis' })));
+    const neutre = faitsDe(appliquer([{ op: 'wounds', amount: 3 }], heros({ id: 'p', camp: 'neutre' })));
     expect([...hostile, ...neutre]).toEqual([
-      { genre: 'blessures', cible: 'e', camp: 'hostile', valeur: -3, mitigation: 'sans' },
+      { genre: 'blessures', cible: 'e', camp: 'ennemis', valeur: -3, mitigation: 'sans' },
       { genre: 'blessures', cible: 'p', camp: 'neutre', valeur: -3, mitigation: 'sans' },
     ]);
   });

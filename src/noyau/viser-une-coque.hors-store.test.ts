@@ -1,6 +1,6 @@
 /**
  * VISER L'EMPLACEMENT D'UNE COQUE par la surface du noyau (`./index`) : la fenêtre d'attaque l'offre, le jet en porte le
- * malus, le Critique s'ouvre là. EDOC 07 l.314, l.332-347 ; MDG 13 l.569-582 ; LDB 14 l.73 ; #7491
+ * malus, le Critique s'ouvre là. EDOC 047 l.5, l.23-38 ; MDG 68 l.7-20 ; LDB 14 l.73 ; #7491
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { creerPartie, etatInitialDuJeu, fenetreDAttaque, type EntreesDeLaPartie, type Partie } from './index';
@@ -97,7 +97,7 @@ function face(vehicule: string, role: typeof SOLDAT | typeof CHASSEUR, cat = CAT
   const garde = ouverture.etat();
   ouverture.fermer();
   const battle = garde.battle!;
-  const heros = battle.combatants.find((c) => c.kind === 'heros')!;
+  const heros = battle.combatants.find((c) => c.camp === 'groupe')!;
   heros.pos = depuis;
   if (aZero) battle.combatants.find((c) => c.id === COQUE)!.wounds.current = 0;
   poserLAltitude(battle.combatants, battle.combatants.find((c) => c.id === COQUE)!, altitude);
@@ -136,7 +136,7 @@ describe('la coque offre ses emplacements à la visée', () => {
     const libre = cible();
     viser('essieu');
     expect(fenetreDAttaque(etat())!.localisation!.choisie).toBe('essieu');
-    expect(cible(), 'EDOC 07 l.314 : −20').toBe(libre - 20);
+    expect(cible(), 'EDOC 047 l.5 : −20').toBe(libre - 20);
     viser(null);
     expect(cible()).toBe(libre);
   });
@@ -216,7 +216,7 @@ describe('le Critique d’un coup visé s’ouvre à l’emplacement', () => {
 describe('un aéronef encaisse comme un personnage et garde son cap (DPG 28 l.23)', () => {
   it.each([SOLDAT, CHASSEUR])('le %s le blesse ; lui seul se tourne', (role) => {
     face('dirigeable-moyen', role);
-    const heros = garanti(etat().battle!.combatants.find((c) => c.kind === 'heros'), role, 'héros').id;
+    const heros = garanti(etat().battle!.combatants.find((c) => c.camp === 'groupe'), role, 'héros').id;
     expect(etat().facing[COQUE], 'sans cap écrit : le nord').toBe('N');
     declarer();
     partie!.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(etat())] });
@@ -297,7 +297,7 @@ describe('où porte chaque coup sur un aéronef : le dé d’attaque inversé, a
     expect(critiquesDits().map((c) => c.localisation)).toEqual(['ballon']);
   });
 
-  it('une épave de bateau tire encore son d100 (MDG 13 l.569)', () => {
+  it('une épave de bateau tire encore son d100 (MDG 68 l.7)', () => {
     face('barque-fluviale', SOLDAT, CAT, { aZero: true });
     declarer();
     expect(frapper(50, 12)[0]).toBe('localisationDeNavire');
@@ -305,15 +305,15 @@ describe('où porte chaque coup sur un aéronef : le dé d’attaque inversé, a
   });
 });
 
-describe('les véhicules du livre (EDOC 07 l.190-249, l.332-347)', () => {
+describe('les véhicules du livre (EDOC 044 l.9-68, EDOC 047 l.23-38)', () => {
   const lieux = (id: string) => lieuxVisables(vehicleCombatant(garanti(entreeDe('vehicles', id, CAT), id, 'véhicule'), id, undefined, CAT)!, CAT).map((l) => l.emplacement);
   it('chaque véhicule routier offre les emplacements de sa table ; un navire tait son équipage', () => {
     for (const id of ['diligence', 'chariot-leger', 'chariot-moyen', 'chariot-lourd']) expect(lieux(id), id).toEqual(['harnachement', 'roues', 'chargement']);
     for (const id of ['charrette', 'charrette-a-bras']) expect(lieux(id), id).toEqual(['harnachement', 'roues', 'chargement']);
-    expect(lieux('chaise'), 'EDOC 07 l.332 : ni roues ni harnachement').toEqual(['chargement']);
+    expect(lieux('chaise'), 'EDOC 047 l.23 : ni roues ni harnachement').toEqual(['chargement']);
     expect(lieux('cogue')).not.toContain('equipage');
     expect(lieux('cogue')).toContain('greement');
-    expect(lieux('cogue'), 'MDG 13 l.569 : une cogue n’a pas d’avirons').not.toContain('avirons');
+    expect(lieux('cogue'), 'MDG 68 l.7 : une cogue n’a pas d’avirons').not.toContain('avirons');
   });
 
   it('un aéronef offre l’union des trois côtés, sans doublon, dans l’ordre de sa table ; sans enveloppe, aucun ballon (EER 014 l.53-58)', () => {
@@ -332,7 +332,7 @@ describe('les véhicules du livre (EDOC 07 l.190-249, l.332-347)', () => {
     expect(faitsDe(entrees()).filter((f) => OCCUPANTS.includes(f.cible))).toEqual([]);
   });
 
-  it.each([['diligence', 'chargement', 1], ['charrette', 'roues', 10]] as [string, string, number][])('%s, %s : la bête qui la tire n’est pas un occupant (EDOC 07 l.343, l.347)', (vehicule, lieu, de) => {
+  it.each([['diligence', 'chargement', 1], ['charrette', 'roues', 10]] as [string, string, number][])('%s, %s : la bête qui la tire n’est pas un occupant (EDOC 047 l.34, l.38)', (vehicule, lieu, de) => {
     face(vehicule, SOLDAT);
     declarer();
     viser(lieu);

@@ -1,4 +1,4 @@
-/** CRB 042 l.53-55 ; AA 07 l.5 ; #6164 */
+/** CRB 042 l.53-55 ; AA 42 l.5 ; #6164 */
 import { describe, expect, it } from 'vitest';
 import { composer } from '../../data/schemas/catalogue/catalogue';
 import { livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -49,13 +49,13 @@ function duel(pb: number, choix: { aa?: boolean; deux?: boolean; ennemi?: boolea
   const { getState, setState } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
   const saigne = () => [{ id: 'hemorragique', value: 2, sourceId: 'source' }];
   const h = blesseDeTest(pb, {
-    id: 'h', kind: 'heros', pos: { x: 2, y: 2 }, fate: 1, conditions: choix.ennemi ? [] : saigne(),
+    id: 'h', camp: 'groupe', pos: { x: 2, y: 2 }, fate: 1, conditions: choix.ennemi ? [] : saigne(),
   });
   if (choix.inconscient) projeterLesEtats(h, [...h.conditions, { id: 'inconscient', value: 1 }, ...(choix.autrePerte ? [{ id: 'autre-perte', value: 1 }] : [])]);
-  const autre = combattantDeTest({ id: 'autre', kind: 'heros', pos: { x: 4, y: 3 } });
+  const autre = combattantDeTest({ id: 'autre', camp: 'groupe', pos: { x: 4, y: 3 } });
   if (choix.deux) { autre.wounds.current = 0; projeterLesEtats(autre, saigne()); }
   const e = blesseDeTest(choix.ennemi ? pb : 10, {
-    id: 'e', kind: 'ennemi', pos: { x: 7, y: 7 }, porteurDeFiche: FICHE_DE_TEST, conditions: choix.ennemi ? saigne() : [],
+    id: 'e', camp: 'ennemis', pos: { x: 7, y: 7 }, porteurDeFiche: FICHE_DE_TEST, conditions: choix.ennemi ? saigne() : [],
   });
   const order = [e.id, h.id, autre.id];
   setState({
@@ -120,7 +120,7 @@ describe('Résister au saignement (CRB 042 l.53-55)', () => {
     expect([actif('h').wounds.current, bataille().round, tests().length]).toEqual([1, 2, 0]);
   });
 
-  it.each([{ aa: false }, { aa: true }])('Inconscient à PB positifs, Aux Armes $aa : la fin du Round prend la perte de chacun de ses États (AA 07 l.5)', ({ aa }) => {
+  it.each([{ aa: false }, { aa: true }])('Inconscient à PB positifs, Aux Armes $aa : la fin du Round prend la perte de chacun de ses États (AA 42 l.5)', ({ aa }) => {
     const { avancer, actif, tests, getState } = duel(4, { aa, inconscient: true, autrePerte: true });
     deDeCombat(30);
     avancer();

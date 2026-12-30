@@ -1,6 +1,6 @@
 /**
  * La pièce magique au comptoir : ce qu'une échoppe fait de magique, ce que sa commande engage avant de se payer, puis les Activités que son
- * commanditaire lui doit et sa remise. MyEdO/game#7875 ; ADE II 04 l.79-115 ; CRB 048 l.121-123
+ * commanditaire lui doit et sa remise. MyEdO/game#7875 ; ADE II 21 l.79-115 ; CRB 048 l.121-123
  */
 import { describe, expect, it } from 'vitest';
 import { bourseBrass, withBourseMoney } from '../engine/bourse';
@@ -15,7 +15,7 @@ import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { ouvragesALEchoppe, pieceEnVue } from './pieceAuComptoir';
 
 const PLAIES = 'de-plaies-atroces', OR = 240;
-const membre = (id: string, or: number) => withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros', items: [], loadouts: [{ id: 'mains' }] }), fromBrass(or * OR), idsDeTest);
+const membre = (id: string, or: number) => withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe', items: [], loadouts: [{ id: 'mains' }] }), fromBrass(or * OR), idsDeTest);
 
 function echoppe({ or = 20000, commande = true, archetype = 'armurier' } = {}): Banc {
   const banc = ouvrirLeBanc({ graine: 11, desFixes: false, catalogue: catalogueDuJeu5e({ 'commande-au-comptoir': commande }) });

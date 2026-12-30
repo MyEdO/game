@@ -2,9 +2,9 @@
  * Le Round d'un Test étendu au journal (#6921, lots L1 à L3 de #4574) : la recharge, la Peur, la passe de soin, la
  * dissipation, la Focalisation, l'ouvrage, le Test de scène, l'évasion du tourbillon, l'Extermination, le
  * dégagement, le bilan de carte et l'ouvrage d'un Critique de navire disent leur cumul, leur achèvement ou leur rupture par l'entrée
- * `etendu`, à la place de la ligne qu'elle remplace. LDB 12 l.174 ; CRB 076 l.111-113 ; LDB 62 l.335 ;
- * LDB 21 l.25 ; LDB 10 l.184 ; CRB 038 l.142, l.192 ; LDB 46 l.128-136, l.160 ; VDM 02 l.145 ; LDB 23 l.78, l.102 ;
- * MDG 15 l.273-285 ; MDG 13 l.489, l.526, l.531-535, l.716 ; MDG 14 l.100 ; EDOC 08 l.161
+ * `etendu`, à la place de la ligne qu'elle remplace. LDB 12 l.174 ; CRB 076 l.111-113 ; LDB 62 l.333 ;
+ * LDB 21 l.25 ; LDB 10 l.182 ; CRB 038 l.142, l.192 ; LDB 46 l.131-139, l.163 ; VDM 10 l.145 ; LDB 23 l.76, l.100 ;
+ * MDG 80 l.11-23 ; MDG 67 l.27, l.69, l.74-78, MDG 70 l.66 ; MDG 73 l.45 ; EDOC 053 l.35
  */
 import { imposerAuSoin, lancerLeSoin, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
@@ -42,7 +42,7 @@ import { applierDe } from './cascade';
 import { navireVise } from './navireOps';
 import { buildStageSteps } from './travelPostes';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE } from '../engine/profilsDeVoyageDeTest.testkit';
 import { documentDeCritiques } from '../engine/shipCritical.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
@@ -70,9 +70,9 @@ function combatContreUnEnnemi(cat: Catalogue): { heros: Combatant; ennemi: Comba
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
-  const [ennemi, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const [ennemi, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
   autres.forEach((e) => (e.dead = true));
-  return { heros: b.combatants.find((c) => c.kind === 'heros')!, ennemi };
+  return { heros: b.combatants.find((c) => c.camp === 'groupe')!, ennemi };
 }
 
 /** Les entrées `etendu` de `entrees`. */
@@ -124,9 +124,9 @@ describe('C1-d — chaque Round de la Peur qui tient dit son cumul, celui qui la
   });
 });
 
-describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opération sans redire (LDB 10 l.184 ; CRB 076 l.113)', () => {
+describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opération sans redire (LDB 10 l.182 ; CRB 076 l.113)', () => {
   const soignant = (): Combatant => combattantDeTest({
-    kind: 'heros', id: 'doc', label: 'Doc', characteristics: { intelligence: 40 },
+    camp: 'groupe', id: 'doc', label: 'Doc', characteristics: { intelligence: 40 },
     skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }],
   });
   /** Ouvre l'infirmerie de `doc` sur `patient` sous `cat`. */
@@ -145,14 +145,14 @@ describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opér
   }
 
   it('cœur 4e, passe à −2 DR, cible 7 : l’entrée de la passe, sans le DR que la rangée montre', () => {
-    const patient = combattantDeTest({ kind: 'heros', id: 'p', label: 'Patient', wounds: blessuresDeBase(24), conditions: [{ id: COND.hemorragique, value: 1, unlockBy: 'surgery' }] });
+    const patient = combattantDeTest({ camp: 'groupe', id: 'p', label: 'Patient', wounds: blessuresDeBase(24), conditions: [{ id: COND.hemorragique, value: 1, unlockBy: 'surgery' }] });
     infirmerie(catalogue({ regles: {} }), patient);
     passe('chirurgie', (c) => c + 20);
     expect(etendus(g().journal)).toEqual([{ sorte: 'etendu', test: 'chirurgie', porteur: 'Doc', objet: 'Patient', cumul: 0, cible: 7 }]);
   });
 
   it('cœur 5e, rééducation au cumul 0, passe ratée : la passe dit la rupture, l’opération se ferme sans `interruption`', () => {
-    const patient = combattantDeTest({ kind: 'heros', id: 'p', label: 'Patient', wounds: blessuresDeBase(24), traumas: [{ uid: 'epaule', location: 'brasD', label: 'Épaule de test', drCible: 6 }] });
+    const patient = combattantDeTest({ camp: 'groupe', id: 'p', label: 'Patient', wounds: blessuresDeBase(24), traumas: [{ uid: 'epaule', location: 'brasD', label: 'Épaule de test', drCible: 6 }] });
     infirmerie(catalogue({ regles: {}, coeur: '5e' }), patient);
     passe('reeducation', () => 98);
     expect(etendus(g().journal)).toEqual([{ sorte: 'etendu', test: 'reeducation', porteur: 'Doc', objet: 'Patient', cumul: 0, cible: 6, echoue: true, deFixe: true }]);
@@ -171,7 +171,7 @@ function franchirUnRound(): void {
   banc.setState({ pendingCascade: null, pendingRoundStart: null });
 }
 
-describe('C1-f — la dissipation dit son cumul vers le NI, son achèvement avant les fins d’effet, sa rupture (LDB 46 l.160)', () => {
+describe('C1-f — la dissipation dit son cumul vers le NI, son achèvement avant les fins d’effet, sa rupture (LDB 46 l.163)', () => {
   const EXTENUE: Flow = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: COND.extenue } }] } };
   /** Un héros qui dissipe le Sort de fixture de NI 3 qu'un ennemi a posé sur lui-même, sous `cat`. */
   function dissipation(cat: Catalogue) {
@@ -205,7 +205,7 @@ describe('C1-f — la dissipation dit son cumul vers le NI, son achèvement avan
 
   it('C4f : la Dissipation atteinte dit la fin de l’effet de chaque porteur, avant son atteinte (#6926)', () => {
     const { sort, round } = dissipation(catalogue({ regles: {} }));
-    const [heros, ennemi] = ['heros', 'ennemi'].map((kind) => g().battle!.combatants.find((c) => c.kind === kind)!);
+    const [heros, ennemi] = ['groupe', 'ennemis'].map((kind) => g().battle!.combatants.find((c) => c.camp === kind)!);
     applyOps(heros, [{ op: 'charMod', characteristic: 'agilite', mod: 5 }], { auteurId: null, label: sort.label, idNeuf: idsDeTest, defaultDurationRounds: 9, sourceSpell: sort });
     const [ordre1, ordre2] = g().battle!.combatants.filter((c) => c === heros || c === ennemi);
     round(2);
@@ -221,7 +221,7 @@ describe('C1-f — la dissipation dit son cumul vers le NI, son achèvement avan
   });
 });
 
-describe('C1-g, C1-j — la Focalisation dit son cumul, et son critique par son issue (LDB 46 l.128-136 ; VDM 02 l.145)', () => {
+describe('C1-g, C1-j — la Focalisation dit son cumul, et son critique par son issue (LDB 46 l.131-139 ; VDM 10 l.145)', () => {
   const DOME = {
     id: 'dome-de-la-fixture-6921', type: 'spells', label: 'Dôme', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null,
     cn: 7, range: 'Vous', target: 'Vous', duration: '1 Round', desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 },
@@ -305,7 +305,7 @@ function roundDActivite(dr: number): EntreeDuJournal[] {
   return g().journal.slice(j0).map(({ deFixe: _pose, ...e }) => e as EntreeDuJournal);
 }
 
-describe('C2-a — l’ouvrage dit son cumul, sa remise par son seul fait, sa rupture (LDB 23 l.78, l.102 ; CRB 076 l.113)', () => {
+describe('C2-a — l’ouvrage dit son cumul, sa remise par son seul fait, sa rupture (LDB 23 l.76, l.100 ; CRB 076 l.113)', () => {
   /** L'ouvrage de fixture, au livre du cœur qui l'offre (`offertASonEdition`). */
   const ouvrageDuLivre = (book: string) => ({
     id: 'ouvrage-de-la-fixture-6921', type: 'trappings', label: 'Ouvrage de test', accord: 'masculin', categorie: 'trapping', subType: null,
@@ -335,10 +335,10 @@ describe('C2-a — l’ouvrage dit son cumul, sa remise par son seul fait, sa ru
   });
 });
 
-describe('C2-c — le Test de scène dit chaque Round, puis son atteint ou sa rupture avant son issue (LDB 12 l.174 ; MDG 15 l.273-285)', () => {
+describe('C2-c — le Test de scène dit chaque Round, puis son atteint ou sa rupture avant son issue (LDB 12 l.174 ; MDG 80 l.11-23)', () => {
   it('`tentativesMax` 2, cible 6, Rounds à DR 3 puis DR 2 : le cumul, la rupture, puis la moitié de la mise rendue à son payeur', () => {
     banc = ouvrirLeBanc();
-    const h = combattantDeTest({ kind: 'heros', id: 'brawn', label: 'Brawn', characteristics: { force: 40 } });
+    const h = combattantDeTest({ camp: 'groupe', id: 'brawn', label: 'Brawn', characteristics: { force: 40 } });
     banc.setState({ party: [h], battle: null, journal: [] });
     g().ouvrirLeTestEtendu({
       jet: jetSeul(h.id, 50), label: 'Forcer', drCible: 6, tentativesMax: 2,
@@ -354,7 +354,7 @@ describe('C2-c — le Test de scène dit chaque Round, puis son atteint ou sa ru
 });
 
 /** Les périls de fixture du Livre de test, au patron de `src/engine/seaPerils.test.ts` : le Remous de test, Évasion à 10 DR
- *  sans DR de Manœuvre, et les Débris de test. MDG 13 l.489, l.512-535 */
+ *  sans DR de Manœuvre, et les Débris de test. MDG 67 l.27, l.55-78 */
 const SOURCE_MDG = { book: 'mer-des-griffes', page: 1 } as const;
 const TOURBILLON = {
   id: 'tourbillon-de-test', label: 'Remous de test', m: 3, zoneRadiusM: 12, zoneSpiralM: 21, manDR: 0, ic: 9,
@@ -365,7 +365,7 @@ const DEBRIS = {
   entanglePenalties: [{ minSize: 'moyenne', maxSize: 'grande', manDR: -1, mMod: 0 }],
 } as const;
 
-/** Le type de Test d'équipage de fixture de l'Extermination, à `1d1+3` heures par Test (MDG 14 l.100). */
+/** Le type de Test d'équipage de fixture de l'Extermination, à `1d1+3` heures par Test (MDG 73 l.45). */
 const EXTERMINATION_DE_TEST = 'extermination-de-test';
 
 /** Un banc en mer sous `coeur`, les périls et le type d'Extermination de fixture posés au catalogue, la coque du trajet et la mer `sea`. */
@@ -392,7 +392,7 @@ function appliquer(kind: string, dr: number, cible?: number, meta?: CascadeStepM
 /** Ce qu'applique l'étape `kind` de Test d'équipage vers `cible`, jetée à `dr` DR. */
 const manche = (kind: string, dr: number, cible?: number, meta?: CascadeStepMeta): EntreeDuJournal[] => appliquer(kind, dr, cible, meta)?.applique ?? [];
 
-describe('C3-a — chaque manche d’évasion dit son cumul avant ses Dégâts, sans plancher (LDB 12 l.174 ; MDG 13 l.526, l.531-535)', () => {
+describe('C3-a — chaque manche d’évasion dit son cumul avant ses Dégâts, sans plancher (LDB 12 l.174 ; MDG 67 l.69, l.74-78)', () => {
   const crise = (progress: number) => ({ crisis: { kind: 'tourbillon', whirlpoolId: TOURBILLON.id, need: 10, progress, label: TOURBILLON.label } });
   const evasion = { sorte: 'etendu', test: 'evasion', objet: TOURBILLON.label, cible: 10 } as const;
   const blessures = expect.objectContaining({ sorte: 'fait', fait: expect.objectContaining({ genre: 'blessures' }) });
@@ -416,7 +416,7 @@ describe('C3-a — chaque manche d’évasion dit son cumul avant ses Dégâts, 
   });
 });
 
-describe('C3-b — chaque Round d’Extermination dit son cumul ou sa rupture (MDG 14 l.100 ; CRB 076 l.113)', () => {
+describe('C3-b — chaque Round d’Extermination dit son cumul ou sa rupture (MDG 73 l.45 ; CRB 076 l.113)', () => {
   const extermination = { sorte: 'etendu', test: 'extermination', objet: 'Rats de test', cible: 10 } as const;
   /** Un navire infesté, la purge entamée à `progres`. */
   const infeste = (progres: number, coeur?: '5e') => {
@@ -442,7 +442,7 @@ describe('C3-b — chaque Round d’Extermination dit son cumul ou sa rupture (M
   });
 });
 
-describe('C3-c — le dégagement dit son cumul et sa rupture, son achèvement par le seul fait de l’État levé (MDG 13 l.489)', () => {
+describe('C3-c — le dégagement dit son cumul et sa rupture, son achèvement par le seul fait de l’État levé (MDG 67 l.27)', () => {
   const degagement = { sorte: 'etendu', test: 'degagement', objet: garanti(entreeDe('etats', 'empetre-navire', catalogueDuBanc()), 'empetre-navire', 'État').label, cible: 6 } as const;
   const coque = () => g().travelPlan!.vehicle!;
   /** La coque empêtrée dans les Débris de test, le dégagement entamé à `cumul`. */
@@ -470,15 +470,15 @@ describe('C3-c — le dégagement dit son cumul et sa rupture, son achèvement p
   });
 });
 
-describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand un fait le dit (EDOC 08 l.161 ; LDB 12 l.174)', () => {
+describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand un fait le dit (EDOC 053 l.35 ; LDB 12 l.174)', () => {
   const CARTES = 'cartes-de-la-fixture-6921';
   const activite = { sorte: 'etendu', test: 'activite', objet: 'Cartes de test', cible: 4 } as const;
-  /** Deux cartographes postés à l'Activité de fixture, qui déclare `acheve` ou non, sur un trajet de deux Étapes. */
+  /** Deux cartographes postés à l'Activité de fixture, qui déclare `acheve` ou non, sur un trajet de deux Étapes, chacun à son Test. CRB 076 l.115 */
   function cartographes(acheve: boolean): void {
     banc = ouvrirLeBanc();
-    const fond = g().catalogue;
+    const fond = catalogueDuJeu5e();
     banc.recomposer(catalogueDeTest({
-      ...bibliothequeDe(fond),
+      ...livreDe(fond),
       'trappings.json': [...fond['trappings.json'], LIVRE_DE_LA_CARTE.carte],
       'activities.json': [...fond['activities.json'], {
         id: CARTES, type: 'activities', label: 'Cartes de test', icon: 'navigation/campagne', contexts: ['voyage'], source: LIVRE_DE_LA_CARTE.carte.source,
@@ -487,7 +487,7 @@ describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand u
       }],
       'profils-de-voyage.json': fond['profils-de-voyage.json'].map((p) => ({ ...p, activites: undefined })),
     }));
-    const cartographe = (id: string) => combattantDeTest({ id, label: id, kind: 'heros', skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
+    const cartographe = (id: string) => combattantDeTest({ id, label: id, camp: 'groupe', skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
     banc.setState({
       party: [cartographe('h'), cartographe('o')],
       worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,
@@ -519,7 +519,7 @@ describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand u
   });
 });
 
-describe('C3-e — chaque Round de l’ouvrage d’un Critique de navire dit son cumul, son achèvement, sa rupture (MDG 13 l.690)', () => {
+describe('C3-e — chaque Round de l’ouvrage d’un Critique de navire dit son cumul, son achèvement, sa rupture (MDG 70 l.41)', () => {
   const MAT = 'mat-de-la-fixture-6921';
   const ouvrage = { sorte: 'etendu', test: 'reparation', objet: 'Mât de test', cible: 80 } as const;
   /** Un banc sous `coeur`, son navire au mât de fixture brisé (une voile improvisée à 80 DR), l'ouvrage à `dr0` DR ; rend l'étape de
@@ -534,7 +534,7 @@ describe('C3-e — chaque Round de l’ouvrage d’un Critique de navire dit son
       'critiques-de-coque.json': [...critiques.filter((d) => d.id !== 'navire-greement'), { ...documentDeCritiques('navire', 'greement', []), entries: [mat] }],
     } as never, base.composition);
     banc = ouvrirLeBanc({ catalogue: cat });
-    const h = combattantDeTest({ id: 'mousse', label: 'Mousse', kind: 'heros' });
+    const h = combattantDeTest({ id: 'mousse', label: 'Mousse', camp: 'groupe' });
     banc.setState({ party: [h], vessel: { uid: 'navire', vehicleId: 'cogue', label: 'La Mouette de test', jauges: moralDeTest(), criticals: [MAT], reparationsEnCours: { [MAT]: { dr: dr0 } } } as never });
     return {
       id: 'ouvrage', kind: 'reparationDeCritique', label: fixtureText('ouvrage'), actorId: h.id, extendedDrTarget: 80,

@@ -40,8 +40,8 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     H.pos = { x: 10, y: 10 };
     E.pos = { x: 11, y: 10 }; // adjacent → l'attaque supplémentaire est à portée
     return { H, E };
@@ -58,7 +58,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     expect(h.freeAttacksThisRound?.['assaut-feroce']).toBe(1); // le talent a tiré son attaque supplémentaire, 1× ce Round
   });
 
-  // Mode « Avantage de groupe » (AA 11 l.11-13, l.30-38) : une invocation alliée naît projetée sur la
+  // Mode « Avantage de groupe » (AA 84 l.11-13, l.29-37) : une invocation alliée naît projetée sur la
   // réserve de son camp, et sa porte lit le solde que `campSpend` débite.
   it('Assaut féroce (mode groupe) : une invocation alliée paie sur la réserve du camp', () => {
     setRule('combat-aa-avantage-groupe', true);
@@ -67,7 +67,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     campGain(banc.getState, H, 2, 'contenu');
     applySummon(banc.getState, banc.setState, H, { creature: { id: 'loup' }, count: 1 }, {});
     const loup = () => banc.getState().battle!.combatants.find((c) => c.summon)!;
-    expect(loup().kind).toBe('heros');
+    expect(loup().camp).toBe('groupe');
     expect(loup().advantage).toBe(2);
     loup().talents = [...(loup().talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
     loup().pos = { x: 11, y: 11 };
@@ -85,7 +85,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     expect(h.freeAttacksThisRound?.['assaut-feroce']).toBeUndefined();
   });
 
-  // Frappe réactive (LDB 10 l.496-500) = CHOIX opt-in (« vous POUVEZ ») + Test d'Initiative. Pour un HÉROS
+  // Frappe réactive (LDB 10 l.494-498) = CHOIX opt-in (« vous POUVEZ ») + Test d'Initiative. Pour un HÉROS
   // en cadence MANUELLE, ces deux jets sont CADENCE-AWARE : ils s'ouvrent en étapes de cascade influençables
   // (modale de choix puis Test d'Init), pas en silence — c'est le principe « aucun jet de héros muet ».
   function driveChoice(key: string) {

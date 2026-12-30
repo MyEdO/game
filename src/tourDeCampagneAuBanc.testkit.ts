@@ -63,7 +63,7 @@ export const COCHE = idDeFixtureSousCatalogue('vehicle', 'coche-de-fixture', und
 
 export const CARROSSE = idDeFixtureSousCatalogue('vehicle', 'carrosse-de-fixture', undefined, VIDE);
 
-/** La bête de selle de la fixture et son profil de monture (EDOC 07 l.17-96), M 7. */
+/** La bête de selle de la fixture et son profil de monture (EDOC 041 l.13-92), M 7. */
 export const DESTRIER = idDeFixtureSousCatalogue('creature', 'destrier-de-fixture', undefined, VIDE);
 
 const SOURCE_DE_FIXTURE = { book: 'livre-de-base', page: 306 } as const;

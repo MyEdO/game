@@ -1,11 +1,11 @@
 """Données du Strohmann Markt et de Thulmannplatz, à Ubersreik (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives
 de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 04 l.156-158, les Écuries d'Hocheim (`bat-flanc`, `ratelier-et-mangeoire`, `porte-selles`, `brouette-a-fumier`,
-`chaise-d-hocheim`) ; l.379, les piloris de la place (`estrade-des-piloris`)."""
+D'après BIU 12 l.112-114, les Écuries d'Hocheim (`bat-flanc`, `ratelier-et-mangeoire`, `porte-selles`, `brouette-a-fumier`,
+`chaise-d-hocheim`) ; BIU 15 l.5, les piloris de la place (`estrade-des-piloris`)."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 04 l.156-158 et l.379",)
+REFERENCES = ("BIU 12 l.112-114, BIU 15 l.5",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

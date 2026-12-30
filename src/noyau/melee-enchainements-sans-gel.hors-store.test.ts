@@ -1,7 +1,7 @@
 /**
  * Mêlée de héros manuels, Deux armes, balayage, Frénésie (#1765) : 25 combats par siège, sans siège MJ et
  * sous siège MJ, pilotés par les portes que la carte et les fenêtres offrent. Aucun combat ne gèle.
- * LDB 10 l.767-773, LDB 85 l.362, LDB 21 l.33.
+ * LDB 10 l.763-769, LDB 85 l.362, LDB 21 l.33.
  */
 import { campOf } from '../engine/relations';
 import { elanFixe } from '../engine/elan.testkit';
@@ -20,14 +20,15 @@ import type { Combatant, Weapon, Main } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { attackModesFor } from '../engine/combatFeatures/dispatch';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const chars = { 'capacite-de-combat': 60, 'capacite-de-tir': 50, force: 40, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const arme = (uid: string, hand: Main): Weapon => ({ uid, name: uid, label: uid, type: 'melee', damage: { plusBF: true, flat: 2, bare: true }, qualities: [], hand, hands: 1 } as unknown as Weapon);
-const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, w: Weapon[]): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [], traumas: [], items: [],
+const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, w: Weapon[]): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [], traumas: [], items: [],
      weapons: w, advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(12), resilience: 0, fortune: 0, fate: 1,
      species: 'humains-reiklander', bodyShape: 'humanoide',
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
@@ -41,11 +42,11 @@ const adj = (a: Combatant, b: Combatant): boolean => chebyshev(a.pos!, b.pos!) <
 const vivant = (x: Combatant): boolean => x.wounds.current > 0 && !(x as { dead?: boolean }).dead;
 
 function monte(gmSeat: number | undefined): void {
-  const h1 = mk('h1', 'heros', { x: 1, y: 1 }, [arme('m1', 'main'), arme('o1', 'secondaire')]);
-  const h2 = mk('h2', 'heros', { x: 1, y: 2 }, [arme('m2', 'main')]); h2.size = 'grande';
+  const h1 = mk('h1', 'groupe', { x: 1, y: 1 }, [arme('m1', 'main'), arme('o1', 'secondaire')]);
+  const h2 = mk('h2', 'groupe', { x: 1, y: 2 }, [arme('m2', 'main')]); h2.size = 'grande';
   (h2 as unknown as { psychState: unknown[] }).psychState = [{ type: 'frenesie' }];
-  const e1 = mk('e1', 'ennemi', { x: 2, y: 1 }, [arme('g1', 'main')]); const e2 = mk('e2', 'ennemi', { x: 2, y: 2 }, [arme('g2', 'main')]);
-  const e3 = mk('e3', 'ennemi', { x: 0, y: 2 }, [arme('g3', 'main'), arme('g3o', 'secondaire')]);
+  const e1 = mk('e1', 'ennemis', { x: 2, y: 1 }, [arme('g1', 'main')]); const e2 = mk('e2', 'ennemis', { x: 2, y: 2 }, [arme('g2', 'main')]);
+  const e3 = mk('e3', 'ennemis', { x: 0, y: 2 }, [arme('g3', 'main'), arme('g3o', 'secondaire')]);
   const order = ['h1', 'e1', 'h2', 'e2', 'e3'];
   const battle = { combatants: [h1, h2, e1, e2, e3], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
@@ -85,11 +86,11 @@ function deroule(): { issue: string; ouverts?: string[]; doubleMain: string[] } 
       continue;
     }
     if (c) { avanceEtapeCascade(g, undefined, undefined, releverLaDoubleMain); banc.avancer(50); continue; }
-    if (actif && (actif.kind === 'heros' || s.net.gmSeat != null) && !ouverts().length && s.battle.turn >= 0) {
+    if (actif && (actif.camp === 'groupe' || s.net.gmSeat != null) && !ouverts().length && s.battle.turn >= 0) {
       const t = !s.battle.acted && s.battle.combatants.find((x) => campOf(x) !== campOf(actif) && vivant(x) && adj(actif, x));
       if (t) {
         const paire = attackModesFor(actif).includes('dual-wield') ? { dualMode: true, weaponUid: actif.weapons[0].uid } : {};
-        openAttackCascade(g, banc.setState, { attackerId: actif.id, targetId: t.id, location: null, result: null, ...paire }, 'Attaque', 'action/attaquer');
+        openAttackCascade(g, banc.setState, { attackerId: actif.id, targetId: t.id, location: null, result: null, ...paire }, fixtureText('Attaque'), 'action/attaquer');
         continue;
       }
       g().terminerLeTour(); banc.avancer(100); continue;

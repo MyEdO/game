@@ -85,7 +85,7 @@ describe('page de l’Atelier des villes', () => {
     ton.dispatchEvent(new Event('change'));
     document.querySelector<HTMLButtonElement>('[data-voir]')!.click();
     const apercu = ouverture.mock.calls[0][6]!.ville;
-    expect(apercu.ville.secteurs[0].decors[0].light).toEqual({ tone: 'flamme-argentee' });
+    expect(apercu.ville.secteurs[0].decors[0].light).toEqual({ tone: { id: 'flamme-argentee' } });
     const partie = apercu.ouvrir();
     try {
       const { scene, catalogue } = partie.etat();

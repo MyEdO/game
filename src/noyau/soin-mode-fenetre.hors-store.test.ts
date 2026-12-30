@@ -3,7 +3,7 @@
  * réglage `cascade.acte` refuse un acte exactement là où la fenêtre le dit refusé, de la même raison
  * (`refusDuModeDuSoin`). Contrat sans écart à l'arbre de départ (le refus du réglage et le filtre du sélecteur
  * jugeaient déjà par `raisonDeModeDeSoinEnCombat` puis `refusDuTestDeSoin`) ; la fenêtre ne portait pas l'acte.
- * LDB 09 l.255-261 ; LDB 74 l.41 ; LDB 62 l.250 ; LDB 18 l.222.
+ * LDB 09 l.255-261 ; LDB 74 l.41 ; LDB 62 l.248 ; LDB 18 l.220.
  */
 import { lancerLeSoin, poserLIssue, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -29,7 +29,7 @@ const g = () => banc.getState();
 const bandages = () => ({ ...garanti(itemFromTrappingById('bandages', idsDeTest), 'bandages', 'Bandages'), uid: 'b1' });
 function cb(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
-    id: 'h1', label: 'Doc', kind: 'heros',
+    id: 'h1', label: 'Doc', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4, engagedWith: [], items: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -39,7 +39,7 @@ function cb(p: Partial<Combatant>): Combatant {
 
 function enCombat(soigneur: Combatant, patient: Combatant): void {
   // Un adversaire éloigné garde le combat ouvert après la validation du soin.
-  const combatants = [soigneur, patient, cb({ id: 'gob', kind: 'ennemi', pos: { x: 9, y: 9 } })];
+  const combatants = [soigneur, patient, cb({ id: 'gob', camp: 'ennemis', pos: { x: 9, y: 9 } })];
   const order = combatants.map((c) => c.id);
   banc.setState({
     mode: 'battle', party: [soigneur, patient],

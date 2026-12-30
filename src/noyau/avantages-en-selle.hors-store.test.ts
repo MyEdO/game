@@ -1,4 +1,4 @@
-/** L'Avantage de la monture et de son cavalier, sous les deux cœurs et sous l'Avantage de groupe. AA 09 l.56-59 */
+/** L'Avantage de la monture et de son cavalier, sous les deux cœurs et sous l'Avantage de groupe. AA 67 l.41-44 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -28,7 +28,7 @@ const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }
 const CENTRE = { x: 8, y: 8 };
 const GUERRE = { id: 'dresse-guerre' };
 
-describe.each(COEURS)('L’Avantage en selle, au cœur %s (AA 09 l.56-59)', (coeur, catalogue) => {
+describe.each(COEURS)('L’Avantage en selle, au cœur %s (AA 67 l.41-44)', (coeur, catalogue) => {
   let banc: Banc;
   let cat: Catalogue;
   let cavalier: Combatant;
@@ -46,7 +46,7 @@ describe.each(COEURS)('L’Avantage en selle, au cœur %s (AA 09 l.56-59)', (coe
     cavalier.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     cavalier.skills = [...cavalier.skills.filter((s) => s.id !== 'chevaucher'), { id: 'chevaucher', spec, advances: augmentations }] as never;
     monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', CENTRE, sourceDeLaGraine, undefined, cat);
-    monture.kind = cavalier.kind;
+    monture.camp = cavalier.camp;
     monture.traits = [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }, ...(guerre ? [GUERRE] : [])];
     ennemi = spawnEnemy({ ref: 'humain' }, 'ennemi', { x: CENTRE.x + 2, y: CENTRE.y }, sourceDeLaGraine, undefined, cat);
     const combatants = [cavalier, monture, ennemi];
@@ -73,7 +73,7 @@ describe.each(COEURS)('L’Avantage en selle, au cœur %s (AA 09 l.56-59)', (coe
     seedBattleRng(8);
   });
 
-  describe('la monture sans Dressé (Guerre) (l.57)', () => {
+  describe('la monture sans Dressé (Guerre) (AA 67 l.42)', () => {
     it('ne gagne ni ne dépense d’Avantage, et son cavalier garde le sien', () => {
       selle({ guerre: false });
       gagnerLElan(cavalier, 1, 'contenu', cat);
@@ -101,7 +101,7 @@ describe.each(COEURS)('L’Avantage en selle, au cœur %s (AA 09 l.56-59)', (coe
     });
   });
 
-  describe('la monture de guerre et un cavalier qui sait la monter (l.59)', () => {
+  describe('la monture de guerre et un cavalier qui sait la monter (AA 67 l.44)', () => {
     it.each([['le cavalier', () => cavalier], ['la monture', () => monture]] as const)('le gain de l’un est à la réserve des deux : %s', (_n, qui) => {
       selle();
       gagnerLElan(qui(), 1, 'contenu', cat);
@@ -165,7 +165,7 @@ describe.each(COEURS)('L’Avantage en selle, au cœur %s (AA 09 l.56-59)', (coe
   it.each([
     ['sans Augmentation en Chevaucher', { augmentations: 0 }],
     ['à l’Augmentation d’une autre monture', { spec: 'demigriffon' }],
-  ] as const)('%s, chacun garde sa réserve et la perd entière (l.59)', (_n, opts) => {
+  ] as const)('%s, chacun garde sa réserve et la perd entière (AA 67 l.44)', (_n, opts) => {
     selle(opts);
     poserLElan(cavalier, plafond());
     gagnerLElan(monture, 1, 'contenu', cat);
@@ -175,7 +175,7 @@ describe.each(COEURS)('L’Avantage en selle, au cœur %s (AA 09 l.56-59)', (coe
   });
 
   if (coeur === '4e') {
-    it('la fin du Round ne retire qu’1 à la réserve, et rien quand l’un des deux a gagné (LDB 14 l.219)', () => {
+    it('la fin du Round ne retire qu’1 à la réserve, et rien quand l’un des deux a gagné (LDB 14 l.217)', () => {
       selle();
       poserLElan(cavalier, 5);
       resolveRoundBoundary(banc.getState, banc.setState);
@@ -186,7 +186,7 @@ describe.each(COEURS)('L’Avantage en selle, au cœur %s (AA 09 l.56-59)', (coe
       expect(monture.gainedAdvThisRound).toBe(false);
     });
 
-    it('le Surnombre ne retire qu’1 à la réserve (LDB 14 l.110)', () => {
+    it('le Surnombre ne retire qu’1 à la réserve (LDB 14 l.108)', () => {
       selle();
       const second = { ...structuredClone(ennemi), id: 'second' };
       banc.getState().battle!.combatants.push(second);
@@ -197,16 +197,16 @@ describe.each(COEURS)('L’Avantage en selle, au cœur %s (AA 09 l.56-59)', (coe
       expect(elans()).toEqual([4, 4]);
     });
 
-    it('sous l’Avantage de groupe, la monture sans Dressé (Guerre) ne lit ni ne dépense la réserve du camp (AA 11 l.11-13)', () => {
+    it('sous l’Avantage de groupe, la monture sans Dressé (Guerre) ne lit ni ne dépense la réserve du camp (AA 84 l.11-13)', () => {
       reglerLaPartie('combat-aa-avantage-groupe', true);
       cat = banc.getState().catalogue;
       expect(groupAdvantage(cat)).toBe(true);
       selle({ guerre: false });
       const battle = banc.getState().battle!;
-      battle.advantagePools = { allies: 0, adversaires: 0 };
+      battle.advantagePools = { groupe: 0, ennemis: 0 };
       campGain(banc.getState, cavalier, 3, 'contenu');
       campGain(banc.getState, monture, 1, 'contenu');
-      expect(battle.advantagePools.allies).toBe(3);
+      expect(battle.advantagePools?.groupe).toBe(3);
       expect(elans()).toEqual([3, 0]);
       expect(spendableAdvantage(battle, monture)).toBe(0);
       dismount(battle, banc.getState().scene as never, cavalier, []);

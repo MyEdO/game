@@ -43,7 +43,7 @@ function espionneEffets(c: Combatant, effets: unknown[]): { lectures: number } {
 
 function mk(opts: { id?: string; current?: number; conditions?: Combatant['conditions']; fate?: number; advantage?: number; endurance?: number } = {}): Combatant {
   return combattantDeTest({
-    id: opts.id ?? 'h1', label: opts.id ?? 'Héroïne', kind: 'heros',
+    id: opts.id ?? 'h1', label: opts.id ?? 'Héroïne', camp: 'groupe',
     characteristics: opts.endurance === undefined ? undefined : { endurance: opts.endurance },
     wounds: blessuresDeBase(10, opts.current ?? 10),
     advantage: elanFixe(opts.advantage ?? 0),
@@ -274,7 +274,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     expect(porteur(banc, c).wounds.current).toBe(10);
   });
 
-  it('un effet en attente de prolongation reçoit son offre au premier Round écoulé, qui attend la réponse (LDB 47 l.311)', () => {
+  it('un effet en attente de prolongation reçoit son offre au premier Round écoulé, qui attend la réponse (LDB 47 l.309)', () => {
     const gele = { label: 'Bénédiction', bonus: 10, characteristic: 'capacite-de-combat', duration: { scale: 'rounds', left: 0 }, sourceSpellId: 'benediction-de-fixture', awaitingExtension: true } as const;
     const c = mk({ current: 8 });
     c.activeEffects = [{ ...gele }];
@@ -424,7 +424,7 @@ describe.each([
     expect(stacks(r.party[0], 'inconscient')).toBe(1);
   });
 
-  it('Hémorragique à 0 Blessure : rien n’est sauté, les dés tombent aux mêmes Rounds (LDB 16 l.105 ; AA 07 l.5-7 ; CRB 042 l.53-55)', () => {
+  it('Hémorragique à 0 Blessure : rien n’est sauté, les dés tombent aux mêmes Rounds (LDB 16 l.105 ; AA 42 l.5-7 ; CRB 042 l.53-55)', () => {
     const r = oracle(() => ({ party: [mk({ current: 0, endurance: 30, fate: 3, conditions: [{ id: 'hemorragique', value: 1 }] }), mk({ id: 'debout' })] }), 10, (e) => (e.kind === 'agonie' ? 98 : 10));
     expect(jets(r).length + r.etapes.length).toBeGreaterThan(1);
   });
@@ -444,7 +444,7 @@ describe.each([
     expect(r.party[0].dead).toBe(true);
   });
 
-  it.runIf(regime !== 'aa')('une durée en Rounds échoit dans la fenêtre (LDB 47 l.311)', () => {
+  it.runIf(regime !== 'aa')('une durée en Rounds échoit dans la fenêtre (LDB 47 l.309)', () => {
     const r = oracle(() => ({ party: [avec(aZero(), (c) => { c.activeEffects = [effetEnRounds(6)]; })] }), 20);
     expect(r.party[0].activeEffects).toEqual([]);
   });
@@ -464,7 +464,7 @@ describe.each([
   });
 
   it.runIf(regime !== 'aa')('un PNJ gardé à 0 Blessure, hébergé puis libéré (#5350)', () => {
-    const pnj = combattantDeTest({ id: 'pnj', label: 'PNJ', kind: 'pnj', characteristics: { endurance: 30 }, wounds: blessuresDeBase(10, 0) });
+    const pnj = combattantDeTest({ id: 'pnj', label: 'PNJ', camp: 'neutre', characteristics: { endurance: 30 }, wounds: blessuresDeBase(10, 0) });
     const r = oracle(() => ({ party: [], gardees: [structuredClone(pnj)] }), 20);
     expect(r.pnjsHeberges).toEqual([]);
     expect(r.fichesDesPnj.map((g) => g.fiche.roundsAtZero)).toEqual([regime === 'crb' ? undefined : 20]);

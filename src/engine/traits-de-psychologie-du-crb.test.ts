@@ -3,7 +3,7 @@
  * chaque entrée déclare sa forme de base sourcée au LDB, que le cœur 4e joue, et sa variante `{ when: { coeur: '5e' } }`
  * sourcée au CRB, que le cœur 5e joue.
  * CRB 115 l.7, l.19, l.62, l.70, l.104 ; CRB 021 l.59, l.258, l.274, l.290, l.624 ; LDB 85 l.13, l.51, l.122, l.142 ;
- * LDB 10 l.1051 ; #1816
+ * LDB 10 l.1047 ; #1816
  */
 import { describe, expect, it } from 'vitest';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -96,8 +96,8 @@ const CRB = sous('5e');
 const LDB = sous('4e');
 
 const porteur = (over: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
-  combattantDeTest({ id: 'porteur', kind: 'heros', wounds: blessuresDeBase(20), ...over });
-const ennemi = (groupe: string) => sourceCombattant(combattantDeTest({ id: groupe, kind: 'ennemi', wounds: blessuresDeBase(10), groups: [groupe] }));
+  combattantDeTest({ id: 'porteur', camp: 'groupe', wounds: blessuresDeBase(20), ...over });
+const ennemi = (groupe: string) => sourceCombattant(combattantDeTest({ id: groupe, camp: 'ennemis', wounds: blessuresDeBase(10), groups: [groupe] }));
 
 describe('Fear (Rating) (CRB 115 l.104 ; lecture A30 de #6165)', () => {
   it('sans Indice, la créature cause la Peur 1 au 5e ; au 4e, aucune (LDB 85 l.264)', () => {
@@ -155,12 +155,12 @@ describe('Fearless (Enemy) (CRB 021 l.258 ; lecture A43 de #6165)', () => {
     ]).toEqual([true, false, false, true]);
     expect(sansPeurVs(brave('skaven'), ennemi('skaven'), CRB)).toBe(false);
   });
-  it('l’ennemi peut être un individu : lui seul, aux deux cœurs (AA 06 l.495)', () => {
-    const contre = (id: string) => sourceCombattant(combattantDeTest({ id, kind: 'ennemi', wounds: blessuresDeBase(10), groups: ['skaven'] }));
+  it('l’ennemi peut être un individu : lui seul, aux deux cœurs (AA 40 l.33)', () => {
+    const contre = (id: string) => sourceCombattant(combattantDeTest({ id, camp: 'ennemis', wounds: blessuresDeBase(10), groups: ['skaven'] }));
     const lui = brave(ciblePsy.individu('chef'));
     expect(['chef', 'autre'].map((id) => [psychImmuneToFrom(lui, contre(id), 'peur', CRB), sansPeurVs(lui, contre(id), LDB)])).toEqual([[true, true], [false, false]]);
   });
-  it('témoin 4e : aucune immunité, le Test allégé (LDB 10 l.1051)', () => {
+  it('témoin 4e : aucune immunité, le Test allégé (LDB 10 l.1047)', () => {
     expect([psychImmuneToFrom(brave('skaven'), ennemi('skaven'), 'peur', LDB), sansPeurVs(brave('skaven'), ennemi('skaven'), LDB)]).toEqual([false, true]);
   });
 });

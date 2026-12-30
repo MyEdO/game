@@ -9,11 +9,11 @@ import { effectTableDie, findEffectTableById } from './effectTables';
 /** Une rangée d'une table de Cibles : le Groupe tiré à sa fourchette (`rangee.id`). */
 type TableRow = { id: string; min: number; max: number };
 
-/** EDOC 12 l.170 */
+/** EDOC 084 l.119 */
 export const obsessionsDie = (cat: Catalogue): DeDeTable =>
   deDeTirageDe<typeof obsessions>(garanti(cat['obsessions.json'], 'obsessions', 'table de Cibles'));
 
-/** Les rangées, chacune un Groupe, et le dé de chaque table de Cibles que `cat` porte. EDOC 12 l.170 ; ADE II 04 l.118-133 */
+/** Les rangées, chacune un Groupe, et le dé de chaque table de Cibles que `cat` porte. EDOC 084 l.119 ; ADE II 21 l.118-133 */
 export const TABLES_DE_CIBLES: Readonly<Record<TableDeCibles, (cat: Catalogue) => { rows: readonly TableRow[]; die: DeDeTable } | undefined>> = {
   obsessions: (cat) => (cat['obsessions.json'] ? { rows: collectionDuCatalogue('obsessions', cat), die: obsessionsDie(cat) } : undefined),
   'creature-aleatoire': (cat) => (entreeDe('effectTables', 'creature-aleatoire', cat) ? {
@@ -27,5 +27,5 @@ const tableDeCibles = (table: TableDeCibles, cat: Catalogue) => garanti(TABLES_D
 /** Le dé de la table de Cibles `table`. */
 export const deDeCible = (table: TableDeCibles, cat: Catalogue): DeDeTable => tableDeCibles(table, cat).die;
 
-/** La Cible que la face `roll` désigne sur la table `table`. EDOC 12 l.217, l.234 ; ADE II 04 l.118-133 */
+/** La Cible que la face `roll` désigne sur la table `table`. EDOC 084 l.166, l.183 ; ADE II 21 l.118-133 */
 export const cibleTiree = (table: TableDeCibles, roll: number, cat: Catalogue): string => findTableEntry(tableDeCibles(table, cat).rows, roll).id;

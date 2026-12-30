@@ -363,8 +363,9 @@ describe('les fiches qu’un personnage nomme se lisent sous le catalogue de la 
 
   it('la fiche de héros offre la copie du prétiré du seul catalogue de la session, écrite seule : le corps et ce qu’elle exclut se retirent (#5704)', () => {
     const PRETIRE = 'pretire-de-la-suite';
+    const ficheDuPretire = { ...FICHE_DE_HEROS_DE_TEST, trappings: [{ id: 'dague' as const }] };
     const pretire: NonNullable<LivreDeTest['pregens.json']>[number] = {
-      ...FICHE_DE_HEROS_DE_TEST, id: PRETIRE, type: 'pregens', label: PRETIRE, desc: 'Prétiré de la suite.', source: { book: 'LDB', page: 1 },
+      ...ficheDuPretire, id: PRETIRE, type: 'pregens', label: PRETIRE, desc: 'Prétiré de la suite.', source: { book: 'LDB', page: 1 },
       xp: 0, motivation: { id: 'curieux' }, age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
     };
     const cat = catalogueAvec({ 'creatures.json': [fiche(FICHE)], 'pregens.json': [pretire] });
@@ -372,7 +373,7 @@ describe('les fiches qu’un personnage nomme se lisent sous le catalogue de la 
     const copie = choixDuChamp('entite', entite(s), ['heros'], cadreDeLaSession(s))!.find((c) => c.libelle === t('ecran.editeur.profil.copie', { fiche: PRETIRE }))!;
     expect(copie.refus).toBeNull();
     const ecrite = entite(editer(s, valeur('f', ['heros'], copie.valeur)));
-    expect(ecrite).toEqual({ id: 'f', kind: 'personnage', pos: posee.pos, heros: FICHE_DE_HEROS_DE_TEST, combat: { hiddenUntilCombat: true } });
+    expect(ecrite).toEqual({ id: 'f', kind: 'personnage', pos: posee.pos, heros: ficheDuPretire, combat: { hiddenUntilCombat: true } });
   });
 
   it('la fiche de héros écrite sur le seul champ de combat qu’elle exclut retire le combat vidé (#5704)', () => {
@@ -514,7 +515,7 @@ describe('le renommage d’une entrée du narratif se juge sous le catalogue de 
   });
 });
 
-describe('les Caractéristiques aléatoires d’un individu nommé sont sans objet à l’inspecteur (LDB 77 l.85, MyEdO/game#5883)', () => {
+describe('les Caractéristiques aléatoires d’un individu nommé sont sans objet à l’inspecteur (LDB 77 l.83, MyEdO/game#5883)', () => {
   const NOMME = 'nomme-de-la-suite';
   const ANONYME = 'anonyme-de-la-suite';
   const CAT_NOMME = catalogueAvec({ 'creatures.json': [{ ...fiche(NOMME), named: true }, fiche(ANONYME)] });
@@ -549,7 +550,7 @@ describe('la variante de la fiche de héros se choisit parmi celles que son esp�
   const cle = (pose: object) => cleDuTrait(pose)!;
   const [ordinaire, taille, mutation] = [{ id: ORDINAIRE }, { id: TAILLE, arg: TAILLE_DU_TALENT }, { id: MUTATION }].map(cle);
 
-  it('absente, elle offre EXACTEMENT chaque variante offerte, celle d’un Trait de mutation à chaque mutation feuille de son Tableau (sous-table dépliée, EDOC 12 l.70), et l’écrit', () => {
+  it('absente, elle offre EXACTEMENT chaque variante offerte, celle d’un Trait de mutation à chaque mutation feuille de son Tableau (sous-table dépliée, EDOC 084 l.19), et l’écrit', () => {
     const s = sous(VARIANTES);
     const offertes = choix(s);
     expect(offertes.map((c) => [c.valeur, c.refus])).toEqual([

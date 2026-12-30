@@ -1,7 +1,7 @@
 import type { TextesDe } from './domaines';
 
 export const objets = {
-  // La ligne d'un prix marchandé (fait `prix`, `redigerLEntree`, `hote/journal.ts`). LDB 59 l.43 ; MSRC 13 l.127 ; MDG 15 l.334.
+  // La ligne d'un prix marchandé (fait `prix`, `redigerLEntree`, `hote/journal.ts`). LDB 59 l.43 ; MSRC 40 l.124 ; MDG 81 l.29.
   'prix.achat': '{name} marchande le prix d’achat : {variation} %.',
   'prix.vente': '{name} marchande le prix de vente : {variation} %.',
   'prix.achatConclu': '{name} marchande le prix d’achat : {vers} au lieu de {de} ({variation} %).',
@@ -12,6 +12,8 @@ export const objets = {
   'ouvrage.option.materiaux': 'matériaux {prix}',
   'ouvrage.option.activites': '{n} Activités',
   'ouvrage.gravure': '{objet}, {rune}',
+  'objet.mainsNues': 'Mains nues',
+  'objet.paireDArmes': '{main} + {secondaire}',
   'objet.recolte': '{objet}, état : {etat}',
   'objet.entame': '{objet} ({reste} doses sur {doses})',
   'objet.ebauche': '{objet}, à achever',
@@ -37,7 +39,7 @@ export const objets = {
   'mf.rechercheActive': 'Recherche active',
   'mf.fourchetteDEstimation': '{min} – {max}',
   'mf.ecartDeTaille': 'Version à la Taille de son destinataire : {label}',
-  // La ligne d'une qualité jugée (entrée `qualiteJugee`, `redigerLEntree`, `hote/journal.ts`). MSRC 13 l.95.
+  // La ligne d'une qualité jugée (entrée `qualiteJugee`, `redigerLEntree`, `hote/journal.ts`). MSRC 40 l.93.
   'lm.evaluationDuVin': '{name} — Évaluation du {offre} : qualité jugée « {qualite} ».',
   'lm.evaluer': 'Évaluer {offre}',
   'lm.rumeurCommerciale': 'Rumeur commerciale',
@@ -60,6 +62,7 @@ export const objets = {
   'lm.de.prix': 'Prix de base — {cargaison}',
   'lm.sourceTransfert': 'Transfert de cargaison',
   'mf.achat': 'Achat',
+  'mf.achatDuJour': 'Achat du jour au-dessus du Statut',
   'mf.inspection': 'Le marchand inspecte l’objet',
   'bourse.partage': 'Partage du gain',
   'bourse.source.present': 'Un présent',

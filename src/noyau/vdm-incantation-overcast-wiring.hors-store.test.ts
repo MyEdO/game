@@ -1,5 +1,5 @@
 /**
- * Câblage RÉEL de « Puissance totale » révisée (`VDM 02 l.55`, option `magie-vdm-incantation`)
+ * Câblage RÉEL de « Puissance totale » révisée (`VDM 10 l.55`, option `magie-vdm-incantation`)
  * jusqu'au budget de Surincantation : le DR de l'Incantation Critique augmente du chiffre des
  * DIZAINES du lancer, et cette DR sert à allouer les pas. Passe par la VRAIE action de modale
  * (réglages `incantation.effetCritique` et `incantation.surincantationDuree`) — aucun budget recalculé à la main dans le test.
@@ -22,7 +22,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const RULE = 'magie-vdm-incantation';
 
 /** Incantation CRITIQUE (double 44 réussi) à DR 8 = le NI d'Allure démoniaque, figé au jet (`niRequired`).
- *  `LDB 47 l.17` ; `VDM 02 l.55`, `l.196`. */
+ *  `LDB 47 l.17` ; `VDM 10 l.55`, `l.196`. */
 const critRes: CastResult = { cast: true, roll: 44, target: 90, sl: drFixe(8), isCritical: true, isFumble: false, niRequired: 8 };
 
 function openCast() {
@@ -51,7 +51,7 @@ describe('Câblage — « Puissance totale » VDM : +dizaines au DR, donc des pa
     expect(incantationEnCours(banc.getState())!.overcast ?? { duration: 0 }).toMatchObject({ duration: 0 });
   });
 
-  it('option ON : le lancer 44 porte le DR à 12 → 4 DR dépensables sur la Durée (`VDM 02 l.196`)', () => {
+  it('option ON : le lancer 44 porte le DR à 12 → 4 DR dépensables sur la Durée (`VDM 10 l.196`)', () => {
     reglerLaPartie(RULE, true);
     openCast();
     banc.getState().jetRegler('cascade', 'surincantationDuree', 5, idDeLIncantation(banc.getState())); // refusé : surplus épuisé

@@ -30,7 +30,7 @@ function autresPersonnes(f: Formula, cat: Catalogue): string {
 // GameOp
 // ---------------------------------------------------------------------------
 
-/** Libellé JOUEUR du volet matériau d'`armourPierce.bypass` (LDB 62 l.270) — `undefined`/nombre = pas de volet matériau. */
+/** Libellé JOUEUR du volet matériau d'`armourPierce.bypass` (LDB 62 l.268) — `undefined`/nombre = pas de volet matériau. */
 const armourBypassCatLabel = (b: ArmourBypass | undefined): string | undefined =>
   typeof b === 'object' ? t('codex.op.perceArmure.pa', { n: b.nonMetal }) : typeof b === 'string' ? libelleDeValeur(armourBypassCategorieSchema, b) : undefined;
 
@@ -70,14 +70,14 @@ export const MOTS_DES_PASSIFS = {
   ventsSurLesSorts: (o) => t('codex.op.ventsSurLesSorts', { n: o.radiusM }),
   blessuresContreDR: (o) => t('codex.op.blessuresContreDR', { n: o.plafond }),
   castingNumberMod: (o, cat) => t('codex.op.modificateurDeNiveauDIncantation', { mod: humanizeNiMod(o.modificateur, cat) }),
-  // LDB 10 l.1026 ; LDB 85 l.302 ; CRB 115 l.174 ; CRB 021 l.394
+  // LDB 10 l.1022 ; LDB 85 l.302 ; CRB 115 l.174 ; CRB 021 l.394
   incomingSpellDRMod: (o, cat) => {
     if (o.auTest === 'chacune') return t('codex.op.modificateurDeDRDeSortSubi.cumul', { quantite: humanizeFormula(o.amount, cat) });
     if (o.auTest === 'nuisible') return t('codex.op.modificateurDeDRDeSortSubi.auTestNuisible', { quantite: humanizeFormula(o.amount, cat) });
     const effet = typeof o.amount === 'number' && o.amount < 0
       ? t(o.auTest ? 'codex.op.modificateurDeDRDeSortSubi.auTest' : 'codex.op.modificateurDeDRDeSortSubi.reduit', { n: -o.amount })
       : t('codex.op.modificateurDeDRDeSortSubi', { quantite: deFormule(o.amount, cat) });
-    const sorts = [...(o.domains ?? []).map((id) => refLabel('domaines', { id }, undefined, cat)), ...(o.familles ?? []).map((f) => libelleDeValeur(castingKindSchema, f))];
+    const sorts = [...(o.domains ?? []).map((id) => refLabel('domains', { id }, undefined, cat)), ...(o.familles ?? []).map((f) => libelleDeValeur(castingKindSchema, f))];
     return sorts.length ? t('codex.op.modificateurDeDRDeSortSubi.contre', { effet, sorts: sorts.join(', ') }) : effet;
   },
   attackKeyword: () => t('codex.op.motCleDAttaque'),
@@ -89,6 +89,7 @@ export const MOTS_DES_PASSIFS = {
   esquiveInterdite: () => t('codex.op.esquiveInterdite'),
   statutDouble: () => t('codex.op.statutDouble'),
   decalageDeMeteo: (o) => t('codex.op.decalageDeMeteo', { mod: avecSigne(o.mod) }),
+  decalageDeSite: (o) => t('codex.op.decalageDeSite', { mod: avecSigne(o.mod) }),
   determinationAuTestEtendu: () => t('codex.op.determinationAuTestEtendu'),
   disponibilite: (o) => t('codex.op.disponibilite', { mod: avecSigne(o.mod) }),
   statutAuxTests: (o, cat) => t('codex.op.statutAuxTests', { echelons: o.echelons, s: plural(o.echelons, '', 's'), competences: o.skills.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') }),
@@ -105,6 +106,7 @@ export const MOTS_DES_PASSIFS = {
   weaponRollMod: (o, cat) => {
     if (o.inversion) return t(`codex.op.inversion.${o.phase === 'critique' || o.phase === 'attaque' ? o.phase : 'parade'}`, { envers: enversLisible(o.envers, cat) });
     if (o.reussiteANul) return t('codex.op.modificateurDeJetDArme.reussiteANul');
+    if (o.phase === 'rechargement' && o.flatMod) return t('codex.op.modificateurDeJetDArme.rechargement', { mod: avecSigne(o.flatMod) });
     if (o.phase === 'paradeAdverse' && o.flatMod) return t('codex.op.modificateurDeJetDArme.paradeAdverse', { mod: avecSigne(o.flatMod) });
     if (o.phase !== 'toutTest') return `${t('codex.op.modificateurDeJetDArme')}${enversLisible(o.envers, cat)}`;
     return t('codex.op.modificateurDeJetDArme.toutTest', { mod: montantAffiche({ dr: o.drMod ?? 0 }), presence: o.presence ? t(o.presence.seul ? 'codex.op.modificateurDeJetDArme.sansPresence' : 'codex.op.modificateurDeJetDArme.presence', { hors: o.presence.hors.map((id) => refLabel('groups', { id }, undefined, cat)).join(', ') }) : '' });

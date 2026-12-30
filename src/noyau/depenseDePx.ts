@@ -22,7 +22,8 @@ import {
   refKey,
   talentMaxReached,
 } from '../engine/careerSlots';
-import { domaineOuvertAuxGroupes, groupesDe } from '../engine/groups';
+import { carriereDeLaFaction } from '../engine/factions';
+import { domaineOuvertAuxGroupes, factionDe, groupesDe } from '../engine/groups';
 import {
   eligibleTalent,
   spellCost,
@@ -73,7 +74,7 @@ function refusDeCompetenceHorsCarriere(hero: Combatant, competence: RefDesignee,
 }
 
 /** Refus d'acquérir le Talent (id, spec) propre au Talent : prise fermée (`refusDeLaPrise`), puis Domaine
- *  arcanique réservé à d'autres Groupes (`domaineOuvertAuxGroupes`, TT 11 l.25-57) ou refusé (`arcaneDomainGate`, LDB 46 l.177), après l'accès réservé du Talent (`when`), dont chaque Condition manquante est nommée (HEPG 35 l.37). Verdict UNIQUE d'`acheterLeTalent` et de la vue
+ *  arcanique réservé à d'autres Groupes (`domaineOuvertAuxGroupes`, TT 11 l.25-57) ou refusé (`arcaneDomainGate`, LDB 46 l.180), après l'accès réservé du Talent (`when`), dont chaque Condition manquante est nommée (HEPG 35 l.37). Verdict UNIQUE d'`acheterLeTalent` et de la vue
  *  d'avancement ; le combat et les PX se refusent à part (`refusDepensePx`). */
 export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const quoi = { talent: { id: talentId, spec } };
@@ -98,16 +99,16 @@ export function refusDePx(hero: Combatant, cost: number): RaisonDuRefus | null {
 /** Les Talents dont `hero` peut se défaire (`rachat`), à leur prix, la Colère des dieux qu'ils attirent (`colereAuRachat`) et
  *  le refus de ses PX. CRB 021 l.35, l.81, l.171, l.350, l.470, l.746 */
 export const talentsAQuitter = (hero: Combatant, cat: Catalogue): { talent: { id: string; spec?: string }; cout: number; colere?: true; refus: RaisonDuRefus | null }[] =>
-  (hero.kind === 'heros' ? hero.talents : []).flatMap(({ talentId, spec }) => {
+  (hero.camp === 'groupe' ? hero.talents : []).flatMap(({ talentId, spec }) => {
     const { rachat: cout, colereAuRachat: colere } = entreeDe('talents', talentId, cat) ?? {};
     return cout === undefined ? [] : [{ talent: { id: talentId, ...(spec === undefined ? {} : { spec }) }, cout, ...(colere ? { colere } : {}), refus: refusDePx(hero, cout) }];
   });
 
 /** Le prochain rang que le héros peut racheter. Le talent peut déjà avoir entièrement
- * levé la pénalité. LDB 10 l.50 ; LDB 18 l.263 ; CRB 021 l.25 ; CRB 038 l.260+280 */
+ * levé la pénalité. LDB 10 l.50 ; LDB 18 l.261 ; CRB 021 l.25 ; CRB 038 l.260+280 */
 export function entrainementDeLaMain(heros: Combatant, cat: Catalogue) {
   const perte = perteDeLaMainPrincipale(heros, cat);
-  if (!perte || heros.kind !== 'heros' || perte.reeducationMainSecondaire === 4 || !penaliteDeMainSecondaire(heros, cat)) return null;
+  if (!perte || heros.camp !== 'groupe' || perte.reeducationMainSecondaire === 4 || !penaliteDeMainSecondaire(heros, cat)) return null;
   const cout = 100;
   const rang = ([1, 2, 3, 4] as const)[perte.reeducationMainSecondaire ?? 0];
   return { perte, rang, cout, refus: refusDePx(heros, cout) };
@@ -137,7 +138,7 @@ export function sortDeLaCle(cle: string, cat: Catalogue): { sp: EntreeDuDataset<
 }
 
 /** Le prix d'apprendre `sp` (`spellCost`, `full`) et le prix de CET achat (`cout`) sous la remise `discountXp`
- *  (ACE 12 l.55) ; `null` : le sort est déjà connu, inapprenable ou ignoré du `maitre`. */
+ *  (ACE 93 l.55) ; `null` : le sort est déjà connu, inapprenable ou ignoré du `maitre`. */
 export function prixDuSort(hero: Combatant, sp: EntreeDuDataset<'spells'>, opts: { discountXp?: number } & ApprentissageDuSort, cat: Catalogue = catalogueDuProcessus()): { full: number; cout: number } | null {
   const full = spellCost(hero, sp, cat, opts);
   if (full == null) return null;
@@ -167,11 +168,17 @@ export function refusDAchatDuSort(hero: Combatant, cle: string, opts: { discount
 }
 
 /** La Carrière `careerId` est-elle fermée à l'Espèce de `hero` (`carriereOuverteA`), ou, sans Espèce (une recrue de fiche),
- *  absente des carrières offertes à tous (`careersForSpecies`) ? LDB 05 l.275, l.310 ; CRB 048 l.72 */
+ *  absente des carrières offertes à tous (`careersForSpecies`) ou réservée à d'autres races que la sienne (`CareerData.races`) ? LDB 05 l.275, l.310 ; CRB 048 l.72 */
 function especeFermee(hero: Combatant, careerId: string, cat: Catalogue): boolean {
   const carriere = entreeDe('careers', careerId, cat);
   const espece = entreeDe('species', hero.species, cat);
-  return carriere !== undefined && !(espece ? carriereOuverteA(carriere, espece, cat) : careersForSpecies(undefined, true, cat).some((c) => c.id === careerId));
+  return carriere !== undefined && !(espece ? carriereOuverteA(carriere, espece, cat) : careersForSpecies(undefined, true, cat).some((c) => c.id === careerId) && (hero.species === undefined || (carriere.races?.some((race) => race === hero.species) ?? true)));
+}
+
+/** La Carrière `careerId` est-elle réservée à d'autres factions que celle de `hero` (`factionDe`, `carriereDeLaFaction`) ? MyEdO/game#5215 */
+function factionFermee(hero: Combatant, careerId: string, cat: Catalogue): boolean {
+  const carriere = entreeDe('careers', careerId, cat);
+  return carriere !== undefined && !carriereDeLaFaction(carriere, factionDe(hero));
 }
 
 /** Le Niveau `niveau` est-il réservé (`races`) à d'autres peuples que celui de `hero` ? #7492 */
@@ -202,6 +209,7 @@ export function contexteDeChangement(hero: Combatant, newCareer: string, newLeve
     niveauFerme: cible !== undefined && niveauFerme(hero, cible, cat),
     gmJump: regleDeProgression(hero, 'progression-saut-de-niveau', cat),
     especeFermee: especeFermee(hero, newCareer, cat),
+    factionFermee: factionFermee(hero, newCareer, cat),
   };
 }
 

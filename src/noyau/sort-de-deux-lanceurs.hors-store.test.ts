@@ -1,4 +1,4 @@
-/** Un Sort que deux lanceurs unissent au même Round, chacun à son Domaine et à son NI. VDM 15 l.404-418 */
+/** Un Sort que deux lanceurs unissent au même Round, chacun à son Domaine et à son NI. VDM 98 l.35-45, VDM 99 l.3-5 */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { castingNumberOf } from '../engine/magic';
@@ -10,7 +10,7 @@ import { effectiveSpellOf } from './combat/surincantation';
 import { cat, finDuRound, lancer, loin, lu, ouvrir, pion } from './sortsJoues.testkit';
 
 const SORT = 'peau-d-ecorce-et-d-os';
-const magister = (id: string, domaine: string, fm: number, x: number): Combatant => pion(id, 'heros', x, {
+const magister = (id: string, domaine: string, fm: number, x: number): Combatant => pion(id, 'groupe', x, {
   spells: [SORT], talents: [{ talentId: 'magie-des-arcanes', times: 1, spec: domaine }] as never,
   characteristics: { 'force-mentale': fm, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 } as never,
 });
@@ -20,7 +20,7 @@ const endurance = (b: Banc, id: string) => effectiveChar(lu(b, id), 'endurance',
 const refus = (b: Banc, de: string, sur: string) => refusDuLancer(b.getState(), lu(b, de), lu(b, sur), entreeDe('spells', SORT, cat(b))!)?.motif;
 const ni = (b: Banc, id: string) => castingNumberOf(effectiveSpellOf({ spellId: SORT }, lu(b, id), cat(b))!, { }, [], lu(b, id), cat(b));
 
-describe('Peau d’écorce et d’os (VDM 15 l.404-418)', () => {
+describe('Peau d’écorce et d’os (VDM 98 l.35-45, VDM 99 l.3-5)', () => {
   it('chaque lanceur l’incante au NI de son Vent', () => {
     const b = banc();
     expect([ni(b, 'vie'), ni(b, 'bete')]).toEqual([1, 3]);

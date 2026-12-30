@@ -30,7 +30,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * PORTEUR d'un geste d'arête (#700, #2190) : UNE réponse pour `franchirLArete`, quelle que soit la capacité
- * de l'arête (`noyau/gesteDArete.ts`) — Engagé : LDB 15 l.43-49 ; cavalier : LDB 14 l.179 (#2205) ;
+ * de l'arête (`noyau/gesteDArete.ts`) — Engagé : LDB 15 l.43-49 ; cavalier : LDB 14 l.177 (#2205) ;
  * `from` falsifié (#2190). Chaque refus est NOMMÉ par `refuserGeste` (`noyau/refusVisible.ts`) : la bannière
  * `refus` en combat, le journal hors combat.
  */
@@ -88,8 +88,8 @@ function combat(scene: Scene, pos: Pt, tour: { movementUsed?: number; acted?: bo
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const foes = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const foes = b.combatants.filter((c) => c.camp === 'ennemis');
   foes.forEach((e) => (e.dead = true));
   H.engagedWith = [];
   placeCombatant(H, scene, pos);
@@ -220,7 +220,7 @@ describe('#3611 — toute destination hostile se refuse, dite, sans lever ni dé
   });
 });
 
-describe('couple monté (LDB 14 l.179 ; CRB 032 l.53 ; #2205) : refus NOMMÉ qui désigne « Descendre »', () => {
+describe('couple monté (LDB 14 l.177 ; CRB 032 l.53 ; #2205) : refus NOMMÉ qui désigne « Descendre »', () => {
   for (const c of CAS) {
     it(`${c.geste} : cavalier actif → piedATerreRequis`, () => {
       const { H, foe } = combat(c.scene(), c.de);
@@ -349,7 +349,7 @@ describe('refus du PRÉFIXE (`mobileDuTour`), dits par le geste', () => {
   const c = CAS[2];
   it('combat terminé → combatTermine', () => {
     const { H } = combat(c.scene(), c.de);
-    banc.setState({ battle: { ...g().battle!, over: 'victoire' } });
+    banc.setState({ battle: { ...g().battle!, over: { groupe: 'victoire' } } });
     c.agir(c.vers);
     expect(aAgi(H.id, c.de)).toBe(false);
     dit({ motif: 'combatTermine' });
@@ -423,7 +423,7 @@ describe('Test d’Escalade (LDB 15 l.57) : celui du GRIMPEUR', () => {
     const b = g().battle!;
     const cH = b.combatants.find((x) => x.id === H.id)!;
     const cS = b.combatants.find((x) => x.id === S.id)!;
-    const foes = b.combatants.filter((x) => x.kind === 'ennemi');
+    const foes = b.combatants.filter((x) => x.camp === 'ennemis');
     foes.forEach((e) => { e.dead = true; e.engagedWith = []; });
     cH.engagedWith = []; cS.engagedWith = [];
     const scene = falaise({ kind: 'surface' });

@@ -1,7 +1,7 @@
 /**
  * COLÉRIQUE, de bout en bout sans store (#1463 β2) : le palier se paie sur le surplus au-delà du NI, la personne se désigne,
  * l'amitié ouvre le Test de Calme Accessible, la durée suit le palier et l'horloge retire le Trait.
- * VDM 10 l.323-331. Décideur non surfacé et lecture d'« amis » : #3045.
+ * VDM 63 l.75-83. Décideur non surfacé et lecture d'« amis » : #3045.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -75,7 +75,7 @@ const accordes = (c: Combatant) => ({
   echeances: (c.activeEffects ?? []).filter((e) => e.grantedPsychTrait).map((e) => (e.duration.scale === 'clock' ? e.duration.until : null)),
 });
 
-describe('Colérique hors combat — le lanceur du groupe tranche tout (VDM 10 l.323-329)', () => {
+describe('Colérique hors combat — le lanceur du groupe tranche tout (VDM 63 l.75-81)', () => {
   function auCamp() {
     const [w, s, p] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat', 'pretre');
     w.spells = [...(w.spells ?? []), SOURCE.id];
@@ -141,7 +141,7 @@ describe('Colérique hors combat — le lanceur du groupe tranche tout (VDM 10 l
     expect(accordes(heros(s.id)).traits.map((t) => t.type)).toEqual(['animosite']);
   });
 
-  it('l’échéance d’horloge retire le Trait (VDM 10 l.331)', () => {
+  it('l’échéance d’horloge retire le Trait (VDM 63 l.83)', () => {
     const { banc, w, s, p, heros } = auCamp();
     reussirEtJouer(banc, 2, { personne: p.label, calme: 100 });
     banc.getState().avancerLHorloge(bfm(w) * HEURE - 1);
@@ -161,7 +161,7 @@ describe('Colérique en combat', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const [e0, e1, e2] = b.combatants.filter((c) => c.kind === 'ennemi');
+    const [e0, e1, e2] = b.combatants.filter((c) => c.camp === 'ennemis');
     const de = (id: string) => b.combatants.find((c) => c.id === id)!;
     de(a.id).pos = { x: 5, y: 15 };
     de(s.id).pos = { x: 5, y: 11 };
@@ -203,7 +203,7 @@ describe('Colérique en combat', () => {
     banc.abandonner();
     const b = banc.getState().battle!;
     const S = b.combatants.find((c) => c.id === s.id)!;
-    const e0 = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const e0 = b.combatants.find((c) => c.camp === 'ennemis')!;
     S.pos = { x: 5, y: 11 };
     e0.pos = { x: 6, y: 11 };
     e0.skills.push({ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 } as never);

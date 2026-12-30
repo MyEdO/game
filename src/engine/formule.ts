@@ -32,13 +32,13 @@ export type DrsDuCtx = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'drDOption'> & 
 export type LectureDeCarac = (k: CharKey) => number;
 
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
- *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
+ *  ses Blessures maximales (`blessuresMax`) et restantes (`blessuresRestantes`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
  *  récompense (`bareme`), sa Corruption (`corruption`), ses mutations (`mutations`), ses doses du jour (`dosesDuJour`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`), son Mouvement (`mouvement`),
  *  ses crans de Taille sous une autre (`cransSousLaTaille`), le niveau de ses Talents (`niveauDuTalent`), son Standing (`standing`), ses pions d'un État (`condition`), pour un véhicule sa réserve (`reserve`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
  *  la valeur de sa cargaison (`valeurCargaison`), ou, au groupe aussi, celle de ses seuls lots illicites ; pour une op, les Dégâts du coup
  *  qui la cause (`degatsDuCoup`). `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
-  carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
+  carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; blessuresRestantes?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
   bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: (lots: true | 'illicite') => number; corruption?: () => number; mutations?: () => number; dosesDuJour?: (objet: string) => number; paPortes?: () => number; paDuBouclier?: () => number; mouvement?: () => number;
   cransSousLaTaille?: (taille: SizeCategory) => number; niveauDuTalent?: (id: string) => number; standing?: () => number; condition?: (etat: string) => number;
   degatsDuCoup?: () => number; reserve?: (quoi: 'score' | 'marge') => number;
@@ -56,6 +56,7 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
   carac: (k) => effectiveChar(ref, k, cat),
   bonusDe: (k) => bonusDe(ref, k, undefined, cat),
   blessuresMax: () => ref.wounds.max,
+  blessuresRestantes: () => ref.wounds.current,
   misHorsDeCombat: (victime) => nombreDeMisHorsDeCombat([ref], victime),
   bareme: (t) => pxDuBareme(ref, t),
   corruption: () => ref.corruption ?? 0,
@@ -107,6 +108,7 @@ export function evaluer<J>(
   if ('woundsDealt' in f) return woundsDealt ?? 0;
   if ('degatsDuCoup' in f) return ref.degatsDuCoup?.() ?? 0;
   if ('blessuresMax' in f) return ref.blessuresMax?.() ?? 0;
+  if ('blessuresRestantes' in f) return ref.blessuresRestantes?.() ?? 0;
   if ('misHorsDeCombat' in f) return ref.misHorsDeCombat?.(f.victime) ?? 0;
   if ('tailleDuNavire' in f) return ref.tailleDuNavire?.() ?? 0;
   if ('valeurCargaison' in f) return ref.valeurCargaison?.(f.valeurCargaison) ?? 0;
@@ -221,7 +223,7 @@ export function valeurNonLiee(t: TermeLie): never {
 }
 
 /** Le nombre `v`, ses Points de Péché déjà liés au lancer (`lierLePeche`, `engine/miscast.ts`) ; non liés, anomalie de portée.
- *  MDG 10 l.284 */
+ *  MDG 50 l.55 */
 export function nombreLie(v: number | z.output<typeof sinPointsSchema>): number {
   if (typeof v === 'number') return v;
   throw new Error('MyEdO/game#6255 — Points de Péché évalués hors du lancer qui les lie (lierLePeche).');
@@ -242,10 +244,15 @@ function acteurNonLie(): never {
   throw new Error(`MyEdO/game#6498 — terme lu sur un acteur évalué dans une quantité sans acteur (formuleSansActeurSchema).`);
 }
 
-/** Valeur d'une quantité sans acteur (`formuleSansActeurSchema`) : aucun RNG, aucun référent ; un terme qui en lit un lève
- *  (`acteurNonLie`). MyEdO/game#6498 */
-export function valeurSansActeur(f: FormuleSansTirage, cat: Catalogue = catalogueDuProcessus()): number {
-  return valeurSansTirage(f, { carac: acteurNonLie, bonusDe: acteurNonLie }, cat);
+/** Un terme de jet évalué hors de tout Test : anomalie de grammaire, jamais un 0 muet. MyEdO/game#5460 */
+function jetNonLie(): never {
+  throw new Error(`MyEdO/game#5460 — terme de jet évalué dans une quantité sans acteur ni Test.`);
+}
+
+/** Valeur d'une quantité sans acteur : aucun RNG, aucun référent ; un terme qui lit un acteur (`acteurNonLie`) ou un jet
+ *  (`jetNonLie`) lève. MyEdO/game#6498 */
+export function valeurSansActeur(f: Formula, cat: Catalogue = catalogueDuProcessus()): number {
+  return evaluer<TermeDeJet>(f, { carac: acteurNonLie, bonusDe: acteurNonLie }, jetNonLie, undefined, undefined, undefined, undefined, cat);
 }
 
 /** Valeur d'un prix lié (`FormuleLiee`) contre son référent : aucun RNG ; une valeur liée encore là n'a pas été tirée,
@@ -267,10 +274,10 @@ export function slBonus(drs: DrsDuCtx, p?: PerSL): number {
   const magnitude = p.enCasDEchec ? Math.max(0, -sl) : Math.max(0, sl);
   const compte = p.apresLePremier ? Math.max(0, magnitude - 1) : magnitude; // CRB 024 l.26-27 ; CRB 042 l.105
   const ajout = Math.floor(compte / Math.max(1, p.every)) * p.amount;
-  return p.max === undefined ? ajout : Math.min(p.max, ajout); // VDM 08 l.374 ; VDM 10 l.397
+  return p.max === undefined ? ajout : Math.min(p.max, ajout); // VDM 51 l.136 ; VDM 63 l.149
 }
 
-/** La quantité que `q` ajoute au DR qu'elle lit dans `drs`, sa formule lue contre `ref` ; 0 sans elle. LDB 47 l.17, l.479, l.519 ; VDM 06 l.427 */
+/** La quantité que `q` ajoute au DR qu'elle lit dans `drs`, sa formule lue contre `ref` ; 0 sans elle. LDB 47 l.17, l.477, l.513 ; VDM 39 l.186 */
 export function quantiteParDR(q: FormuleParDR | undefined, drs: DrsDuCtx, ref: Combatant | Referent, cat: Catalogue = catalogueDuProcessus()): number {
   return q ? slBonus(drs, { every: q.every, amount: 1, de: q.de }) * Math.max(0, valeurSansTirage(q.formule, ref, cat)) : 0;
 }

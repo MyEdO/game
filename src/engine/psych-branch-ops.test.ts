@@ -27,12 +27,12 @@ const cat = catalogueDeTest({
   'reglesOptionnelles.json': [
     ...livre['reglesOptionnelles.json'],
     { type: 'reglesOptionnelles', id: 'test-etendu-dr-minimum', label: 'Minimum de DR du test',
-      ref: 'LDB 12 l.185', group: 'Tests', kind: 'flag', default: false, coeur: '4e' },
+      citation: 'LDB 12 l.185', group: 'Tests', kind: 'flag', default: false, coeur: '4e' },
   ],
 });
 
 const hero = (psychState: PsychAffliction[] = []): Combatant => (blessuresSurLeProfil({
-  id: 'h1', name: 'h1', label: 'Anselme', kind: 'heros',
+  id: 'h1', name: 'h1', label: 'Anselme', camp: 'groupe',
   characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30,
     agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30, perception: 30 },
   conditions: [], traumas: [], engagedWith: [], skills: [], talents: [], items: [], weapons: [],
@@ -141,7 +141,7 @@ describe('#1189 — UPSERT : un second Test contre la MÊME source ne dédouble 
 const transitions = (c: Combatant, ops: Parameters<typeof applyOps>[1], sl = 0) =>
   faitsDe(applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(sl) })).flatMap((f) => (f.genre === 'psychologie' && 'id' in f ? [[f.id, f.valeur]] : []));
 
-describe('le fait `psychologie` dit une TRANSITION de l’affliction, jamais une pose (LDB 21 l.9, l.19, l.25, l.56 ; LDB 10 l.1051)', () => {
+describe('le fait `psychologie` dit une TRANSITION de l’affliction, jamais une pose (LDB 21 l.9, l.19, l.25, l.56 ; LDB 10 l.1047)', () => {
   const PEUR: PsychAffliction = { type: 'peur', sourceId: 's', indice: 3, calmeDR: 0 };
   const peur = (prevDR: number, r: { success: boolean; sl: number }, sansPeur = false) => {
     const pas = pasDePeur(prevDR, { ...r, isDouble: false }, 3, sansPeur, cat);

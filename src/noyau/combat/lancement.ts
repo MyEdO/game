@@ -30,6 +30,7 @@ import { enfilerAuJournal, revealPurpose } from '../effets/journal';
 import { payerLaCharge } from '../consumableFlow';
 import { varierLaReserve } from '../../engine/talentEffects';
 import { journaliser } from '../combatLog';
+import { detruireLesHordes } from './vortex';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { finDEffet, removeActiveEffects } from '../../engine/conditions';
 import { distanceDeCombat } from '../monde/lineOfSight';
@@ -49,6 +50,7 @@ import {
   poseDuSort,
   refusSurLaCase,
   visesDeLaPose,
+  detruireLesHordesVoisines,
   voisinsDeLaZone,
   zonesDuLancer,
 } from './incantation';
@@ -72,7 +74,7 @@ import { distanceEntre } from '../../engine/grid';
 import { castSightBlocked } from './deplacement';
 import type { CoupRetenu } from '../pendings/gels';
 import { jouerFlowEntier } from '../effets/marche';
-import { spellIsOffensive } from '../../engine/polariteDesOps';
+import { spellIsOffensive, sortDansSaZone } from '../../engine/polariteDesOps';
 import { testAvantLHostilite } from '../../engine/ops/contexte';
 import { etapeDeProtection } from './protection';
 import { zonesDuSort } from './zoneDuSort';
@@ -108,7 +110,7 @@ export function lancerLAttaque(get: Get, set: SetFn, jeter: Jeteur): void {
   const target = porteurParId(get(), pa.targetId);
   if (!attacker || !target) return;
   // « Des deux armes » tient aussi l'arme de la main secondaire ; la principale est éprouvée à la déclaration
-  // (`openAttackCascade`). AA 07 l.117 ; LDB 10 l.767-773
+  // (`openAttackCascade`). AA 46 l.49 ; LDB 10 l.763-769
   const seconde = pa.dualMode && !pa.secondeMainEprouvee ? paireDeLaDoubleFrappe(get, attacker)?.secondaire : undefined;
   if (seconde?.uid && attackHandGate(attacker, seconde.uid)) return testerLaMain(get, set, attacker, 'secondaire', { mode: 'deuxArmes' });
   // L'arme réglée dans la fenêtre change ceux que le coup atteint. LDB 40 l.29-31
@@ -116,10 +118,10 @@ export function lancerLAttaque(get: Get, set: SetFn, jeter: Jeteur): void {
   if (!passe) return;
   const weapon = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue);
   surprendreParLInvisible(get, attacker, target);
-  applyIncomingAdvantage(get, attacker, target, weapon); // LDB 14 l.204 ; LDB 16 l.125, avant le jet
+  applyIncomingAdvantage(get, attacker, target, weapon); // LDB 14 l.202 ; LDB 16 l.125, avant le jet
   const prix = pa.tourbillon ? tourbillonOffert(get()) : undefined;
   const octroi = pa.manoeuvre ? manoeuvreOfferte(get()) : undefined;
-  if (weapon.manoeuvre?.acquisAdversesSuspendus) target.activeEffects = sansSesAcquis(target, weapon.manoeuvre).activeEffects; // AA 12 l.30
+  if (weapon.manoeuvre?.acquisAdversesSuspendus) target.activeEffects = sansSesAcquis(target, weapon.manoeuvre).activeEffects; // AA 85 l.30
   const jet = jeterLAttaqueEnAttente(get, pa, attacker, target, weapon, jeter);
   if (!jet) {
     target.activeEffects = avecSesAcquis(target).activeEffects;
@@ -132,7 +134,7 @@ export function lancerLAttaque(get: Get, set: SetFn, jeter: Jeteur): void {
   // DPG 21 l.203
   const depense = prix === undefined ? null : varierLaReserve(attacker, 'fortune', -prix);
   if (depense) journaliser(get, set, [entreeDeFait(attacker, depense)], 'information', { actorId: attacker.id });
-  // AA 12 l.9, l.28
+  // AA 85 l.9, l.28
   if (octroi) {
     const sortie: Applique = [];
     const usees = removeActiveEffects(attacker, (e) => e === octroi.effet, sortie, get().catalogue);
@@ -169,7 +171,7 @@ export function commitPlacedZone(get: Get, set: SetFn, pt: Pt): void {
 }
 
 /** POSE de la zone d'un SORT (après le jet et la Surincantation) : gates portée (LDB 47) + Ligne
- *  de Vue vers le point (LDB 46 l.121) et de la case (`refusSurLaCase`), puis applique le MÊME jet à tous les combattants du
+ *  de Vue vers le point (LDB 46 l.124) et de la case (`refusSurLaCase`), puis applique le MÊME jet à tous les combattants du
  *  rayon FINAL (`resoudreLeSortDeZone`), zone vide comprise. Un occupant qui exige un Test avant un acte hostile
  *  (`testAvantLHostilite`) le fait jeter avant ; manqué, il n'est pas visé. TOS 28 l.13, l.190 */
 export function castCommitZone(get: Get, set: SetFn, pt: PoseDeZone['centre']): void {
@@ -218,6 +220,7 @@ export function castCommitZone(get: Get, set: SetFn, pt: PoseDeZone['centre']): 
   const pose = { centre: { ...centre }, cases, forme };
   poser({ center: { ...centre } });
   if (!apresSaPose && !zonesDuSort(spell, caster, get().catalogue).length) bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre }, tiles: cases, sort: spell.id, ...domaineDe(spell) });
+  if (spellIsOffensive(sortDansSaZone(spell), get().catalogue)) journaliser(get, set, detruireLesHordes(get, set, cases), 'sort');
   resoudreLeSortDeZone(get, set, passe, pc, caster, spell, res, apresSaPose ? [] : vises, pose);
 }
 
@@ -280,7 +283,7 @@ export function resoudreLeSortDeZone(
 /** Lancer GARANTI de l'Effet d'auteur `castSpell` `mode:'forcerLaReussite'` (#98) et du Sort qu'une Imparfaite détourne
  *  (`pousserLeSortAuHasard`) : aucun jet, DR = NI, sur `target` et, en combat, sur les autres occupants de sa ZdE. Un Projectile
  *  magique les touche (`appliquerTouchePourCible`), un autre Sort se joue par `jouerLeSortLance`, puis l'incantation
- *  garantie se dit. Les dés dus par le Sort tombent d'abord (`pousserLeDeDuSort`), qui reprennent le lancer. LDB 46 l.101 */
+ *  garantie se dit. Les dés dus par le Sort tombent d'abord (`pousserLeDeDuSort`), qui reprennent le lancer. LDB 46 l.104 */
 export function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Combatant, spellId: string, des?: SortJoue['desDuSort']): EntreeDuJournal[] {
   const spell = resolveSpell(spellId, get().catalogue);
   if (!spell) return [];
@@ -295,13 +298,14 @@ export function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, tar
     return [];
   }
   const sl = ni ?? 0;
-  const voisins = voisinsDeLaZone(get, caster, joue, centreDirectDeLaZone(get, joue, caster, target) ?? target.pos, [target], 0);
-  return [...(toucheSansJet(joue)
+  const centre = centreDirectDeLaZone(get, joue, caster, target) ?? target.pos;
+  const voisins = voisinsDeLaZone(get, caster, joue, centre, [target], 0);
+  return [...(joue.voisins ? detruireLesHordesVoisines(get, set, caster, joue, centre, 0) : []), ...(toucheSansJet(joue)
     ? toucherDuSortGaranti(get, set, caster, [...hebergerLesCibles(get, set, [target, ...voisins])], joue, sl)
     : jouerLeSortLance(get, set, caster, target, spell, sl, des, voisins)), entreeDIncantation(caster, spell, { genre: 'lance', dr: sl, garanti: true })];
 }
 
-/** Touche `cibles` du Projectile magique `spell` lancé sans jet au DR `sl`, à une seule Localisation (`desDuSort.localisation`). LDB 46 l.101 */
+/** Touche `cibles` du Projectile magique `spell` lancé sans jet au DR `sl`, à une seule Localisation (`desDuSort.localisation`). LDB 46 l.104 */
 function toucherDuSortGaranti(get: Get, set: SetFn, caster: Combatant, cibles: readonly Combatant[], spell: SortJoue, sl: number): EntreeDuJournal[] {
   const cat = get().catalogue;
   const roll = spell.localisation ? 0 : garanti(spell.desDuSort?.localisation, spell.id, 'dé de Localisation du Projectile garanti');

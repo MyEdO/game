@@ -11,6 +11,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, type Compagnie, type Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { poserLeGroupe } from './marcheDuGroupe';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import {
@@ -593,7 +594,7 @@ const marchandeursDe = (s: Jeu, id: IdentiteDeLaPrise): Combatant[] =>
   membresDeLaCotisation(s, id.compagnie === undefined ? undefined : { compagnie: id.compagnie });
 
 /** L'étape de Marchandage dans le sens `sens`, sur la prise et l'opposition de `meta`, que le marchandeur `porteur` a
- *  choisie ; annulée, rien n'est acheté, et la vente se conclut au prix écrit (`etapeDeConclusion`). MDG 15 l.384 */
+ *  choisie ; annulée, rien n'est acheté, et la vente se conclut au prix écrit (`etapeDeConclusion`). MDG 81 l.78 */
 function marchandageDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, sens: SensDuPrix, meta: CascadeStepMeta, porteur: Combatant): BuiltCascadeStep {
   const cat = catalogueDu(s);
   const genre = GENRE_DU_MARCHANDAGE[sens];
@@ -601,7 +602,7 @@ function marchandageDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, sens: SensDu
   const issue = sansMarchander(porteur);
   const decision = decisionDeLaPrise(s, id, sens, issue);
   const annulable = sens === 'achat' ? {} : { remplacement: [etapeDeConclusion(s, OFFRE_VENTE_CHOIX, { ...id }, issue, garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit'))] };
-  return etapeDeMarchandage(s, marchandeursDe(s, id), genre, priseDuService(s, id).libelle, combatStakeRef(genre, undefined, cat), meta, annulable, cat);
+  return etapeDeMarchandage(s, marchandeursDe(s, id), genre, dataLabel(priseDuService(s, id).libelle), combatStakeRef(genre, undefined, cat), meta, annulable, cat);
 }
 
 // Le prix écrit de l’offre de l’établissement, avant le jet de Marchandage.
@@ -634,7 +635,7 @@ const marchandeurDeLaPrise = (s: EtatDeLEtal, id: IdentiteDeLaPrise): Combatant 
   marchandeurDuGroupe(marchandeursDe(s, id), s.catalogue);
 
 /** Les dés du marchand de l'offre `id`, puis le choix du marchandeur, qui marchande ou prend au prix écrit (`etapeDAchat` à
- *  l'achat, `etapeDeConclusion` à la vente). MDG 15 l.334, l.336, l.384 ; LDB 59 l.43 */
+ *  l'achat, `etapeDeConclusion` à la vente). MDG 81 l.29, l.31, l.78 ; LDB 59 l.43 */
 function genererLOffreDuLieu(s: EtatDeLEtal, { etablissement, offre, compagnie }: IdentiteDeLaPrise, tirer: TirerAuLot): RenduDuLot {
   const id: IdentiteDeLaPrise = { etablissement, offre, ...(compagnie === undefined ? {} : { compagnie }) };
   const sens = garanti(priseDuService(s, id).offre.negoce, offre, 'offre qui se marchande');
@@ -651,7 +652,7 @@ function ouvrirLeNegoceDeLaPrise(get: Get, set: Set, id: IdentiteDeLaPrise, sens
   const plein = garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit');
   ouvrirLeChoixDeNegoce(get, set, sens === 'achat'
     ? etapeDAchat(OFFRE_ACHAT_CHOIX, marchandeur, { ...id, ...opposition }, plein)
-    : etapeDeConclusion(get(), OFFRE_VENTE_CHOIX, { ...id }, issue, plein, opposition), prise.libelle);
+    : etapeDeConclusion(get(), OFFRE_VENTE_CHOIX, { ...id }, issue, plein, opposition), dataLabel(prise.libelle));
 }
 
 /** Rouvre l'écran du lieu où se tient le groupe, hors trajet ; prend l'offre d'un établissement du lieu
@@ -677,7 +678,7 @@ const appliqueDuChoix = (get: Get, set: Set, step: CascadeStep, sens: SensDuPrix
   (meta) => marchandageDeLOffre(get(), sens, meta, porteurDuChoix(get(), step)));
 
 /** L'application de l'étape de Marchandage jetée `step` dans le sens `sens` : la prise conclue à son issue, sauf le
- *  marché refusé (`step.chosen`). MDG 15 l.384 */
+ *  marché refusé (`step.chosen`). MDG 81 l.78 */
 const appliqueDuMarchandage = (get: Get, set: Set, step: CascadeStep, sens: SensDuPrix) =>
   (estJete(step.result) && step.chosen === 'conclure' ? { applique: conclureAuNegoce(get, set, identiteDuMeta(step.meta), sens, issueDeLOffre(get(), step, sens)) } : {});
 
@@ -747,6 +748,8 @@ export function sortiesDuLieu(get: Get, set: Set) {
       const logis = c && campDe(get(), c) === ici.id ? logisDuCamp(get(), c)?.scene : undefined;
       if (logis) return get().quitterLaScene(logis.id);
       get().quitterLaScene(ici.scene.id, ici.entry, ici.entry === undefined ? entreeAuLieu(get(), ici.scene.id) : undefined);
+      // Le groupe qui arrive se pose dans la scène du lieu et joue les déclencheurs de sa case, comme au départ de la partie.
+      poserLeGroupe(get, set, get().partyPos);
     },
   } satisfies Partial<SortiesDeFenetre>;
 }

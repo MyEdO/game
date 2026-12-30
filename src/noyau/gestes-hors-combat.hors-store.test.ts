@@ -179,7 +179,7 @@ describe('buildAdvancementView — chaque rangée achetable est le geste de son 
 });
 
 describe('simulerAchatsDeProgression', () => {
-  it('rejoue la désignation d’Artiste, la remise sur Art et les achats suivants jusqu’au premier refus. AA 02 l.397-401 ; LDB 10 l.70', () => {
+  it('rejoue la désignation d’Artiste, la remise sur Art et les achats suivants jusqu’au premier refus. AA 10 l.290-294 ; LDB 10 l.70', () => {
     avecGroupe([heros('cartographe', { xp: 130, talents: [], skills: [], charAdvances: {}, careerSlotChoices: {} })], (partie) => {
       const etat = partie.etat();
       const initial = etat.party[0];
@@ -238,7 +238,7 @@ describe('simulerAchatsDeProgression', () => {
     });
   });
 
-  it('offre et achète Chant inconnu quand Oreille absolue l’ajoute à la carrière. LDB 10 l.891', () => {
+  it('offre et achète Chant inconnu quand Oreille absolue l’ajoute à la carrière. LDB 10 l.887', () => {
     avecGroupe([heros('soldat', { talents: [{ talentId: 'oreille-absolue', times: 1 }], skills: [], xp: 10 })], (partie) => {
       const etat = partie.etat();
       const initial = etat.party[0];
@@ -255,11 +255,12 @@ describe('simulerAchatsDeProgression', () => {
 });
 
 describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
-  /** Un sorcier à Magie mineure, BFM 2, deux sorts mineurs déjà connus : le suivant coûte 50 PX (LDB 10 l.719). */
+  /** Un sorcier à Magie mineure, deux sorts offerts à la prise, deux sorts mineurs déjà connus : le suivant coûte 50 PX (LDB 10 l.711-715). */
   const sorcier = (xp: number): Combatant => {
     const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' } });
     w.spells = ['flechette', 'choc'];
     w.characteristics['force-mentale'] = 25;
+    w.talents = w.talents.map((x) => (x.talentId === 'magie-mineure' ? { ...x, sortsOfferts: 2 } : x));
     return { ...w, xp };
   };
 
@@ -282,7 +283,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
     });
   });
 
-  it('Magie du Chaos au Maxi : la prise payée hors de son Domaine épuise le Talent, et le sort suivant est refusé comme le verbe le refuse (LDB 10 l.705-709)', () => {
+  it('Magie du Chaos au Maxi : la prise payée hors de son Domaine épuise le Talent, et le sort suivant est refusé comme le verbe le refuse (LDB 10 l.701-705)', () => {
     const domaine = chaosSpellsOf('nurgle');
     const w = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707 }), spells: [], xp: 1000 };
     w.talents = [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
@@ -302,7 +303,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
   });
 });
 
-describe('un Rituel par la Magie du Chaos (VDM 02 l.381-383)', () => {
+describe('un Rituel par la Magie du Chaos (VDM 12 l.23-25)', () => {
   it('ne coûte que ses PX : ni prise du Talent, ni Corruption, le Talent au Maxi, et la prise gratuite reste due', () => {
     const w = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707 }), spells: [], xp: 1000, corruption: 0 };
     w.talents = [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
@@ -427,7 +428,7 @@ describe('un héros hors d’état d’agir n’accomplit aucun geste hors comba
       expect(refusDuVerbe(partie, 'focaliserLeSort', 'p', ARCANE)).toEqual(motif);
       expect(refusDuVerbe(partie, 'quitterLaFocalisation', 'p')).toEqual(motif);
       expect(refusDuVerbe(partie, 'dissiperLeSort', 'p', ARCANE, 'c')).toEqual(motif);
-      expect(refusDuVerbe(partie, 'jouerALaTaverne', 'p', { gameId: 'dominos', opponent: { kind: 'heros', id: 'c' } })).toMatchObject({ motif: 'nonTentable', qui: nomDe(partie.etat().party[0]) });
+      expect(refusDuVerbe(partie, 'jouerALaTaverne', 'p', { gameId: 'dominos', opponent: { nature: 'heros', id: 'c' } })).toMatchObject({ motif: 'nonTentable', qui: nomDe(partie.etat().party[0]) });
       expect(gestes.donner!.refus, 'sa potion se prend encore dans son sac').toBeNull();
       jouer(partie, gestes.donner!.choix[0].geste);
       expect(partie.etat().party[1].items!.map((x) => x.uid)).toContain('potion');

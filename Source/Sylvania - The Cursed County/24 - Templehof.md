@@ -76,9 +76,7 @@ The rooms off the main hall are currently being used for the personal needs of t
 
 ### **Crypts**
 
-The crypts below the temple form a sprawling network of passageways, many of which connect directly to family tombs in the Garden of Morr to allow for discreet grave-tending. Stone grotesques of ravens perch between banks of coffins, and unlit braziers stand at regular intervals throughout the halls. In ages past, the crypts contained lodgings for the priests and caretakers of the temple, allowing them easy access to the graves. Some of the Morrites were raised as corpses by the foul magic seeping up
-
-### <span id="page-44-0" data-folio="45"></span>from the earth, but Walburg and her fellows put down the few zombies they found shambling about and have now set about the work of restoring the crypts to proper order.
+The crypts below the temple form a sprawling network of passageways, many of which connect directly to family tombs in the Garden of Morr to allow for discreet grave-tending. Stone grotesques of ravens perch between banks of coffins, and unlit braziers stand at regular intervals throughout the halls. In ages past, the crypts contained lodgings for the priests and caretakers of the temple, allowing them easy access to the graves. Some of the Morrites were raised as corpses by the foul magic seeping up <span id="page-44-0" data-folio="45"></span>from the earth, but Walburg and her fellows put down the few zombies they found shambling about and have now set about the work of restoring the crypts to proper order.
 
 ### **TENDING THE GARDEN**
 

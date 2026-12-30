@@ -1,9 +1,9 @@
 /**
  * LE PNJ DE CARRIÈRE (#773) : un profil de base, celui du Bestiaire ou son tirage, porté au Niveau atteint d'une ou
- * plusieurs carrières. EDO 11 l.17-21 ; arbitrages R1-R4 au ticket #773 (2026-11-08). L'auteur choisit les Talents,
+ * plusieurs carrières. EDO 79 l.13-17 ; arbitrages R1-R4 au ticket #773 (2026-11-08). L'auteur choisit les Talents,
  * les Compétences des emplacements à choix et les dotations à choix ; ce qu'il laisse se tire sur les flux de
- * l'id du porteur (`SourceDeDes`). Une Compétence ou un Talent qu'un Talent ajoute aux carrières (LDB 10 l.70, l.467, l.745, l.891)
- * est de carrière dès le Niveau où ce Talent est pris : arbitrage du 2026-11-08 au ticket #773. Son argent : EDO 11 l.42-46.
+ * l'id du porteur (`SourceDeDes`). Une Compétence ou un Talent qu'un Talent ajoute aux carrières (LDB 10 l.70, l.465, l.741, l.887)
+ * est de carrière dès le Niveau où ce Talent est pris : arbitrage du 2026-11-08 au ticket #773. Son argent : EDO 79 l.36-40.
  */
 import type { Combatant } from './types';
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
@@ -45,6 +45,7 @@ import { totalDuDe, type FluxDeDes, type SourceDeDes } from './dice';
 import { actorStatus } from './social';
 import { bourseOf, doterLePorteur, ensureBourseInstance } from './bourse';
 import { toBrass } from './money';
+import { caracteristiqueInexistante } from './caracteristiqueInexistante';
 import { statusIncome } from './activities';
 import type { FauteDeDonnee } from './fauteDeDonnee';
 import { nomAuDeDeLaDotation, refLabel, trappingRefLabel } from '../data/schemas/catalogue/libelles';
@@ -76,7 +77,7 @@ export function carriereActuelle(p: ParcoursDeCarriere): { id: string; niveau: n
 
 /** Les Talents de chaque Niveau atteint du parcours `p`, carrière par carrière dans son ordre. `offerts` (`refKey`) :
  *  ceux des emplacements du Niveau (`talentSlots`), et ceux qu'ajoute un Talent choisi à un Niveau antérieur
- *  (`talentsAjoutesPar`, LDB 10 l.467) ; `niveau` : son rang. `choisis` : les Talents choisis de la carrière dont c'est le premier Niveau
+ *  (`talentsAjoutesPar`, LDB 10 l.465) ; `niveau` : son rang. `choisis` : les Talents choisis de la carrière dont c'est le premier Niveau
  *  qui les offre ; `refuses`, ceux qu'aucun n'offre. */
 export function talentsDuParcours(p: ParcoursDeCarriere, cat: Catalogue = catalogueDuProcessus()): { niveaux: Record<string, { niveau: number; offerts: string[]; choisis: RefDesignee[] }[]>; refuses: { carriere: string; ref: RefDesignee }[] } {
   const ajoutes: string[] = [];
@@ -193,12 +194,12 @@ export function parcoursRetouche(p: ParcoursDeCarriere, porteur: PorteurDArme, c
 }
 
 
-/** Le PNJ `c`, profil de base en main, porté au parcours `p` (EDO 11 l.19) : pour chaque Niveau atteint de chaque
- *  carrière, +5 à chaque Caractéristique (gardé à `charAdvances`) et Compétence disponible (R1, R2), celles que la carrière prolonge comprises, au moins un Talent du Niveau ; puis la
+/** Le PNJ `c`, profil de base en main, porté au parcours `p` (EDO 79 l.15) : pour chaque Niveau atteint de chaque
+ *  carrière, +5 à chaque Caractéristique qu'il a (`caracteristiqueInexistante` ; gardé à `charAdvances`) et Compétence disponible (R1, R2), celles que la carrière prolonge comprises, au moins un Talent du Niveau ; puis la
  *  carrière actuelle et son Niveau (Statut, LDB 08 l.9), les dotations de ses Niveaux atteints ajoutées à ce qu'il porte (R3,
  *  R4, `doterLePorteur`), et ses Blessures recalées sur le profil (`blessuresReconciliees`). Rien de ce que
- *  s'interdit l'espèce de naissance de sa fiche (`interditALEspece`, VDM 13 l.440, l.532 ; VDM 02 l.788), aucune Compétence
- *  incompatible avec ce qu'il tient déjà (`incompatibiliteDe`, VDM 03 l.522). Les choix que
+ *  s'interdit l'espèce de naissance de sa fiche (`interditALEspece`, VDM 83 l.81, l.173 ; VDM 13 l.24), aucune Compétence
+ *  incompatible avec ce qu'il tient déjà (`incompatibiliteDe`, VDM 19 l.59). Les choix que
  *  l'auteur laisse se tirent sur les flux `carriere:<id>:…` de `des`. Mute `c`. */
 export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): void {
   const carrieres = Object.entries(p.carrieres);
@@ -209,6 +210,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
     const levels = levelsForCareer(id, cat);
     for (const { niveau: n } of levels.filter((l) => l.niveau <= niveau)) {
       for (const k of new Set(availableChars(levels, n))) {
+        if (caracteristiqueInexistante(c, k, cat)) continue;
         c.characteristics[k] += 5;
         c.charAdvances = { ...c.charAdvances, [k]: (c.charAdvances?.[k] ?? 0) + 5 };
       }
@@ -287,7 +289,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
 }
 
 /** L'argent du PNJ `c` dont la Bourse est vide, aucune dotation d'argent ne l'ayant remplie : la somme de son Statut
- *  (`statusIncome`), tirée sur le flux `argent:<id>` de `des`, dans sa Bourse. EDO 11 l.42-46, LDB 08 l.114-118.
+ *  (`statusIncome`), tirée sur le flux `argent:<id>` de `des`, dans sa Bourse. EDO 79 l.36-40, LDB 08 l.114-118.
  *  Mute `c`. */
 export function argentDuPnj(c: Combatant, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): void {
   if (toBrass(bourseOf(c)) > 0) return;

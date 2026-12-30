@@ -2,7 +2,7 @@ import { touchActors } from '../combatOrParty';
 import { porteurParId } from '../monde/combatants';
 import { entreeDeFait } from '../../engine/faits';
 import { garanti } from '../../lib/garanti';
-import { ciblesDeDressage } from '../dressageDInterlude';
+import { ciblesDeDressage } from '../dressage';
 import { ouvrirLEvasion } from '../evasionFlow';
 import { payerLAmende } from '../justiceFlow';
 import { chantierDe, depenserDesActivites, ecrireLOuvrage, regionOuSeTientLeGroupe } from '../opsDIntermede';
@@ -46,7 +46,7 @@ export function faitsDeLaPratique(heros: Combatant, c: CompositionDActivite, cat
 }
 
 /** Pratique l'Activité `c` que compose le héros `heroId`, que le choix `pratiquer` a jugée (`refusDeLaComposition`) :
- *  la dépense seule d'une Activité prise en commun qui en attend d'autres (`attendusEnCommun`), engage ou poursuit un ouvrage (`pratiquerLOuvrage`), suit l'Entraînement, accomplit le Rituel (VDM 02 l.777), sinon ouvre l'Activité sur ses cibles.
+ *  la dépense seule d'une Activité prise en commun qui en attend d'autres (`attendusEnCommun`), engage ou poursuit un ouvrage (`pratiquerLOuvrage`), suit l'Entraînement, accomplit le Rituel (VDM 13 l.13), sinon ouvre l'Activité sur ses cibles.
  *  LDB 23 l.5 */
 export function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite): void {
   const def = activiteALaPeriode(get(), heroId, garanti(activityById(c.activite, get().catalogue), c.activite, 'Activité composée'));
@@ -60,7 +60,7 @@ export function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDAct
   if (!franchirLaPorte(get, set, heros, faitsDeLaPratique(heros, c, get().catalogue), { verbe: 'fenetreChoisir', args: ['interlude', 'pratiquer', true, heroId] })) return;
   if (def.flow) {
     // L'entrée d'offre se prend par le cœur de l'offre, qui paie le prix de la composition, portée par le héros qui la
-    // pratique ; puis elle se décompte de son budget. LDB 23 l.5, l.197 ; `docs/plans/2026-12-01-lieu-unique.md` § 7.4
+    // pratique ; puis elle se décompte de son budget. LDB 23 l.5, l.195 ; `docs/plans/2026-12-01-lieu-unique.md` § 7.4
     const cat = get().catalogue;
     const ici = lieuDuGroupe(get());
     const taille = ici && tailleDuLieu(ici, conditionCtxDe(get()));
@@ -135,7 +135,7 @@ export function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDAct
 
 /** Engage ou poursuit l'ouvrage de `def` que compose `c` (`chantierVise`) : un objet du catalogue ou une rune s'engage avant ses Tests, sans
  *  en jeter ; un travail à DR fixe se commence avec le premier ; un artefact se travaille à deux Tests (`ouvrirLaSeance`), et une
- *  invention planifiée se construit d'abord. LDB 23 l.76, l.102 ; CRB 048 l.169 ; ADE II 04 l.98 ; LSS 42 l.17, l.50 */
+ *  invention planifiée se construit d'abord. LDB 23 l.74, l.100 ; CRB 048 l.169 ; ADE II 21 l.98 ; LSS 42 l.17, l.50 */
 function pratiquerLOuvrage(get: Get, set: Set, h: Combatant, def: ActivityDef, c: CompositionDActivite): void {
   const source = { entite: { kind: 'activite', id: def.id } } as const;
   const chantier = chantierVise(get(), h, def, c.cibles);
@@ -150,7 +150,7 @@ function pratiquerLOuvrage(get: Get, set: Set, h: Combatant, def: ActivityDef, c
   openCatalogActivity(get, set, h.id, def, { ...c.cibles, chantier: uid });
 }
 
-/** Le héros `pid` abandonne son ouvrage `uid` : ses matériaux sont perdus. LDB 23 l.102 */
+/** Le héros `pid` abandonne son ouvrage `uid` : ses matériaux sont perdus. LDB 23 l.100 */
 export function abandonnerLOuvrage(get: Get, set: Set, pid: string, uid: string): void {
   const { proprietaire: h, ouvrage } = chantierDe(get, { heroId: pid, uid });
   ecrireLOuvrage(h, uid, undefined);

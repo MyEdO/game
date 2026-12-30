@@ -22,7 +22,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** LDB 17 l.68 ; LDB 18 l.53 ; #1595 c.6226467544. */
 const mk = (): Combatant =>
   (blessuresSurLeProfil({
-    id: 'T', name: 'Cible', kind: 'ennemi',
+    id: 'T', name: 'Cible', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], traumas: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -72,14 +72,14 @@ describe("réglage attack.localisationDuCritique — « Je ne faillirai pas ! »
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     H.pos = { x: 10, y: 10 };
     H.resilience = 1;
     E.pos = { x: 11, y: 10 };
     E.wounds = blessuresDeBase(30, current, E);
     E.armour = { tete: autresPA, brasG: paBrasG, brasD: autresPA, corps: autresPA, jambeG: autresPA, jambeD: autresPA };
-    E.talents = chanceux ? [{ talentId: 'chanceux', times: 1 }] as never : []; // AA 07 l.67
+    E.talents = chanceux ? [{ talentId: 'chanceux', times: 1 }] as never : []; // AA 45 l.45
     banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, movedPreAction: false, acted: false } });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     seedBattleRng(3);
@@ -110,7 +110,7 @@ describe("réglage attack.localisationDuCritique — « Je ne faillirai pas ! »
     const coup = (pa: number) => {
       attaqueRatee(2, pa, 9);
       forcer(32);
-      const E = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi')!;
+      const E = banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis')!;
       const res = attaqueEnCours(banc.getState())!.result!;
       expect(res.location, 'le jet inversé, 23, est le Bras gauche').toBe('brasG');
       banc.getState().jetRegler('cascade', 'localisationDuCritique', 'jambeG', idDeLAttaque(banc.getState()));
@@ -122,7 +122,7 @@ describe("réglage attack.localisationDuCritique — « Je ne faillirai pas ! »
     const nu = coup(0);
     expect(nu.res.woundsLost!, 'le coup suffit à passer à 0').toBeGreaterThanOrEqual(2);
     expect(nu.cible.wounds.current, 'la cible est tombée à 0').toBe(0);
-    expect(nu.cible.criticalWounds, 'une seule Blessure critique (AA 07 l.42)').toBe(1);
+    expect(nu.cible.criticalWounds, 'une seule Blessure critique (AA 45 l.21)').toBe(1);
     expect(nu.critiques).toHaveLength(1);
     expect(nu.critiques[0].localisation, 'le Critique tombe au Bras gauche').toBe('brasG');
     const arme = coup(3);
@@ -135,7 +135,7 @@ describe("réglage attack.localisationDuCritique — « Je ne faillirai pas ! »
     expect(attaqueEnCours(banc.getState())!.result!.critLocation).toBeUndefined();
   });
 
-  it('cible sous Mort subite, double forcé : aucun choix (LDB 18 l.44 ; AA 07 l.65 ; #1595 c.6219992594)', () => {
+  it('cible sous Mort subite, double forcé : aucun choix (LDB 18 l.44 ; AA 45 l.43 ; #1595 c.6219992594)', () => {
     attaqueRatee(20, 0, 0, false);
     banc.getState().jetForcerLaReussite('cascade', idDeLAttaque(banc.getState()));
     banc.getState().jetImposerLeResultat('cascade', 11, idDeLAttaque(banc.getState()));

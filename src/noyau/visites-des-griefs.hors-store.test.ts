@@ -1,5 +1,5 @@
 /** Le grief d'un peuple contre qui porte son œuvre : sa visite à l'ouverture de l'interlude, l'objet rendu ou gardé, et
- *  l'attitude des siens. ADE II 04 l.160, l.361, l.363 ; MyEdO/game#738 */
+ *  l'attitude des siens. ADE II 21 l.160, l.359, l.361 ; MyEdO/game#738 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -93,8 +93,8 @@ describe('les visites que valent les objets portés', () => {
 
 describe('les nains tiennent le porteur pour un voleur', () => {
   it('à l’ouverture du combat, un nain qui le voit prend un Préjugé envers lui, un humain non', () => {
-    const h = combattantDeTest({ id: 'h', label: 'Porteur', kind: 'heros', pos: { x: 1, y: 1 }, items: [RUNES], wounds: blessuresDeBase(10) });
-    const e = (id: string, groupe: string): Combatant => combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x: 3, y: id === 'nain' ? 1 : 2 }, wounds: blessuresDeBase(10), groups: [groupe] } as never);
+    const h = combattantDeTest({ id: 'h', label: 'Porteur', camp: 'groupe', pos: { x: 1, y: 1 }, items: [RUNES], wounds: blessuresDeBase(10) });
+    const e = (id: string, groupe: string): Combatant => combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x: 3, y: id === 'nain' ? 1 : 2 }, wounds: blessuresDeBase(10), groups: [groupe] } as never);
     const banc = ouvrirLeBanc({ catalogue: cat });
     const combatants = [h, e('nain', 'nain'), e('humain', 'humain')];
     const ids = combatants.map((c) => c.id);

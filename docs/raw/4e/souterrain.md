@@ -13,6 +13,7 @@
 - [État des galeries](#état-des-galeries)
 - [Activités sous terre](#activités-sous-terre)
 - [Rencontres sous terre](#rencontres-sous-terre)
+- [Galeries tenues par les skavens : rencontres, bluff et fuite (PDTC, LRC)](#galeries-tenues-par-les-skavens--rencontres-bluff-et-fuite-pdtc-lrc)
 - [Combattre à l'étroit](#combattre-à-létroit)
 - [Voir sous terre](#voir-sous-terre)
 - [Porter la seule lumière](#porter-la-seule-lumière)
@@ -291,6 +292,37 @@ Chaque Personnage tente une Activité par Étape. Un Test d'Activité raté donn
 
 ---
 
+## Galeries tenues par les skavens : rencontres, bluff et fuite (PDTC, LRC)
+
+**Sources RAW :** `PDTC 63 l.51-58` · `LRC 093 l.17-37` · `LRC 093 l.41-61`
+
+Deux lieux de *L'Ennemi Intérieur* : les égouts de Middenheim et Karak Skygg. Les rangées des deux tables sont au
+catalogue (`src/data/tables.json`).
+
+- **Égouts de Middenheim** : une rencontre par tranche de 10 minutes, au taux du livre, puis 1d10 sur la table.
+
+> « Comme toutes les galeries sous la cave ont été investies par les skavens et leurs fidèles, il y a 80 % de chance de rencontrer quelqu'un par plage de 10 minutes passées ici. À chaque fois que c'est le cas, lancez 1d10 et consultez le tableau ci-dessous, ou choisissez le résultat que vous préférez. » — `PDTC 63 l.51`
+
+- **Karak Skygg** : 1d100 sur la table. Tant qu'aucune alarme n'est donnée, tous les Tests pour passer inaperçu ont la même Difficulté.
+
+> « Le groupe peut avoir à faire des Tests de **Discrétion** ou de **Divertissement (Interprétation)** de temps à autre, mais du moment qu'aucune alarme n'a été donnée, tous les Tests pour éviter d'être remarqué ou apaiser les soupçons sont de niveau **Accessible (+20)**. » — `LRC 093 l.21`
+
+- **Bluffer** : Charme opposé au Calme ou à la Force Mentale des ennemis rencontrés.
+
+> « Ces Tests de **Charme** seront opposés au **Calme** ou à la **Force Mentale** des ennemis rencontrés (disponibles dans les profils correspondants). » — `LRC 093 l.49`
+
+- **Combattre** : un renfort peut survenir à chaque Round, tiré sur la même table.
+
+> « Pour chaque Round de combat, il y a 15 % de chance que d'autres skavens leur tombent dessus par hasard. Lancez un dé selon le tableau ci-avant pour voir ce qui arrive à ce moment-là. » — `LRC 093 l.55`
+
+- **Fuir** : un Test étendu pour chacun.
+
+> « Pour réussir leur fuite, chacun des Personnages doit faire un Test étendu de **Discrétion Accessible (+20)** et obtenir un total d'au moins 5 DR. Le *Chapitre 5* du **Pouvoir derrière le Trône** comprend des règles détaillées pour les poursuites et les filatures dans les rues bondées de Middenheim pendant la semaine du Carnaval ; vous pouvez les utiliser pour ajouter de la précision au processus de poursuite : chaque Round sans mouvement impose une pénalité cumulative de –10 au Test du Round suivant. » — `LRC 093 l.61`
+
+**Implémente :** [État calculé](../implemente.generated.md#4esouterraingaleries-tenues-par-les-skavens-rencontres-bluff-et-fuite-pdtc-lrc)
+
+---
+
 ## Combattre à l'étroit
 
 **Sources RAW :** `LSS 38 l.7-31`
@@ -354,7 +386,7 @@ Chaque Personnage tente une Activité par Étape. Un Test d'Activité raté donn
 
 ## Voir sous terre
 
-**Sources RAW :** `LSS 38 l.37-70` · `LDB 14 l.75-85` · `EDOC 08`
+**Sources RAW :** `LSS 38 l.37-70` · `LDB 14 l.75-85` · `EDOC 048-054`
 
 ### Règle
 

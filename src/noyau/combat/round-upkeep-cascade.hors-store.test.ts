@@ -36,10 +36,10 @@ const recuperation = (id: string, skill: 'calme' | 'resistance', label: string):
 });
 const catalogue = catalogueDeTest({
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
-    type: 'reglesOptionnelles', id: 'combat-se-fatiguer', label: 'Se fatiguer', ref: 'LDB 16 l.97',
+    type: 'reglesOptionnelles', id: 'combat-se-fatiguer', label: 'Se fatiguer', citation: 'LDB 16 l.97',
     group: 'Combat', kind: 'flag', default: false,
   }, {
-    type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-189',
+    type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', citation: 'LDB 46 l.182-192',
     group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'],
   }],
   'skills.json': [
@@ -81,8 +81,8 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); });
 
 describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () => {
   function setup() {
-    const H = combattantDeTest({ id: 'h', label: 'Héros', kind: 'heros', pos: { x: 10, y: 10 } });
-    const E = combattantDeTest({ id: 'e', label: 'Ennemi', kind: 'ennemi', pos: { x: 20, y: 14 } });
+    const H = combattantDeTest({ id: 'h', label: 'Héros', camp: 'groupe', pos: { x: 10, y: 10 } });
+    const E = combattantDeTest({ id: 'e', label: 'Ennemi', camp: 'ennemis', pos: { x: 20, y: 14 } });
     const order = [H.id, E.id];
     const battle: BattleState = {
       combatants: [H, E], order, baseOrder: order, turn: 0, round: 1,
@@ -261,12 +261,12 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     banc.setState({ battle: { ...battle, turn: battle.order.indexOf(E.id) } });
     // Fragment 1 : la séquence de fin de Round, telle que l'ouvre `openRoundEndCascade` (combat/passageDuTour).
     startCascade(banc.getState, banc.setState, {
-      title: 'Fin de Round', icon: 'temps/heure', purpose: 'combat', roundBoundary: true,
+      title: fixtureText('Fin de Round'), icon: 'temps/heure', purpose: 'combat', roundBoundary: true,
       steps: [{ id: 'fear', kind: cleDeFixture('note'), actorId: H.id, outcome: [{ entree: entreeDeNarration(fixtureText('Peur de fin de Round')) }]}],
     });
     // Fragment 2 : la défense de manœuvre de zone de la créature, appendue à la séquence en vol.
     startCascade(banc.getState, banc.setState, {
-      title: 'Manœuvre', purpose: 'combat',
+      title: fixtureText('Manœuvre'), purpose: 'combat',
       steps: [{ id: 'zone-def', kind: cleDeFixture('note'), actorId: H.id, outcome: [{ entree: entreeDeNarration(fixtureText('Défense de zone')) }]}],
     });
     const merged = banc.getState().pendingCascade!;

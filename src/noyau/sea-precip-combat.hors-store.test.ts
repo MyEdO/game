@@ -1,10 +1,10 @@
+import { refDuDegre } from '../engine/ciel';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { previewAttack } from './combat/apercu';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { RULE_REF } from '../engine/ruleRefs';
 import { lignesDe } from '../engine/modLine.testkit';
 import type { Combatant, ModLine, Weapon } from '../engine/types';
 import type { TravelPlan } from './travelFlow';
@@ -14,7 +14,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 
-/** MDG 13 l.185-200 · LDB 62 l.180 */
+/** MDG 63 l.26-41 · LDB 62 l.178 */
 const PISTOLET = { label: 'Pistolet', type: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [] } as unknown as Weapon;
 const ARC = { label: 'Arc', type: 'distance', subType: 'arc', damage: { plusBF: true, flat: 3 }, range: 50, qualities: [] } as unknown as Weapon;
 
@@ -26,10 +26,10 @@ const seaPlan = (): TravelPlan => ({
   },
 } as unknown as TravelPlan);
 
-const meteo = (mods: ModLine[]): number[] => lignesDe(mods, RULE_REF['meteo-maritime']).map((m) => m.value);
+const meteo = (mods: ModLine[]): number[] => lignesDe(mods, refDuDegre('precipitations', 'tres-abondantes')).map((m) => m.value);
 const meteoApercu = (H: Combatant, E: Combatant): number[] => { const p = previewAttack(banc.getState, H, E); return meteo([...p.mods, ...(p.difficultyParts ?? [])]); };
 
-describe('Précipitations Très abondantes au combat ouvert pendant un voyage en mer (MDG 13 l.185)', () => {
+describe('Précipitations Très abondantes au combat ouvert pendant un voyage en mer (MDG 63 l.26)', () => {
   beforeEach(() => { banc.setState({ battle: null, travelPlan: null }); });
 
   function ouvreLeCombat(): { H: Combatant; E: Combatant } {
@@ -41,9 +41,9 @@ describe('Précipitations Très abondantes au combat ouvert pendant un voyage en
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
-    b.combatants.filter((c) => c.kind === 'ennemi' && c !== E).forEach((c) => { c.dead = true; });
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
+    b.combatants.filter((c) => c.camp === 'ennemis' && c !== E).forEach((c) => { c.dead = true; });
     H.pos = { x: 5, y: 5 };
     E.pos = { x: 5, y: 8 };
     return { H, E };
@@ -58,7 +58,7 @@ describe('Précipitations Très abondantes au combat ouvert pendant un voyage en
     ouvreLeCombat();
     const vivants = banc.getState().battle!.combatants;
     expect(vivants.length).toBeGreaterThan(1);
-    expect(vivants.map((c) => c.envPrecipitation)).toEqual(vivants.map(() => 'tres-abondantes'));
+    expect(vivants.map((c) => c.ciel?.precipitations)).toEqual(vivants.map(() => 'tres-abondantes'));
   });
 
   it('arme à poudre, tireur qui a la spé Poudre noire : −30', () => {
@@ -67,7 +67,7 @@ describe('Précipitations Très abondantes au combat ouvert pendant un voyage en
     expect(meteoApercu(H, E)).toEqual([-30]);
   });
 
-  it('arme à poudre, tireur SANS la spé (LDB 62 l.180) : −10, la spé du Groupe n’est pas testée', () => {
+  it('arme à poudre, tireur SANS la spé (LDB 62 l.178) : −10, la spé du Groupe n’est pas testée', () => {
     const { H, E } = ouvreLeCombat();
     tireur(H, PISTOLET, 'arc');
     expect(meteoApercu(H, E)).toEqual([-10]);

@@ -1,6 +1,6 @@
 /**
  * Kit de TEST des Tests d'équipage du combat : la manœuvre (`combat/manoeuvreDuNavire.ts`) et la bordée
- * (`combat/bordee.ts`) en cours, et la rangée d'un rôle tenu (`bandeDEquipage.ts`). MDG 14 l.13, l.128
+ * (`combat/bordee.ts`) en cours, et la rangée d'un rôle tenu (`bandeDEquipage.ts`). MDG 72 l.9, MDG 73 l.73
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -31,7 +31,7 @@ export const manoeuvreEnCours = enCours('manoeuvreDuNavire');
 export const bordeeEnCours = enCours('tirDeBatterie');
 
 /** La bordée que l'IA de `ship` lâche sur `targetId`, le Test de ses servants joué à sa fenêtre quand un humain en tient un ;
- *  rend ce qu'en dit l'IA (`tirerLaBordeeDeLIA`). MDG 14 l.128 */
+ *  rend ce qu'en dit l'IA (`tirerLaBordeeDeLIA`). MDG 73 l.73 */
 export function bordeeDeLIA({ getState, setState }: Banc, ship: Combatant, targetId: string): boolean {
   const lachee = tirerLaBordeeDeLIA(getState, setState, ship, ship, targetId);
   if (bordeeEnCours(getState())) avanceEtapeCascade(getState);
@@ -42,17 +42,17 @@ export function bordeeDeLIA({ getState, setState }: Banc, ship: Combatant, targe
 export const rangeeDe = (etape: CascadeStep | undefined, id: string): BatchParticipant =>
   garanti(etape?.participants?.find((r) => r.id === id), id, 'rangée du Test d’équipage');
 
-/** Le DR total des rangées jetées de `etape`. MDG 14 l.13-19 */
+/** Le DR total des rangées jetées de `etape`. MDG 72 l.9-15 */
 export const totalDEquipage = (etape: CascadeStep, cat: Catalogue = catalogueDuProcessus()): number => aggregateBatchStep(etape, cat).sl;
 
 /** Une cogue sans Critique ni équipage. */
-const COGUE = combattantDeTest({ id: 'cogue', label: 'Cogue', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'cogue' });
+const COGUE = combattantDeTest({ id: 'cogue', label: 'Cogue', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'cogue' });
 
 /** La rangée du rôle `roleId` que tient `marin` à la manœuvre de `coque` ; `cumul` : il est engagé dans un autre Test d'équipage
- *  du Round. MDG 14 l.13, l.53 */
+ *  du Round. MDG 72 l.9, l.48 */
 export function rangeeDuRole(get: Get, marin: Combatant, roleId: string, { cumul = false, coque = COGUE }: { cumul?: boolean; coque?: Combatant } = {}): BatchParticipant {
   const { rows: [rangee] } = rangeesDEquipage(get, coque, {
-    type: 'manoeuvre', titulaires: [{ crew: marin, roleId }], aBord: [marin], avaries: coque, pont: ({ envPrecipitation }) => envPrecipitation, difficulte: () => difficulteDuRole(cumul),
+    type: 'manoeuvre', titulaires: [{ crew: marin, roleId }], aBord: [marin], avaries: coque, ciel: ({ ciel }) => ciel, difficulte: () => difficulteDuRole(cumul),
   });
   return { ...rangee, interactive: true };
 }

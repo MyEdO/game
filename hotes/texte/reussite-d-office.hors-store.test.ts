@@ -1,6 +1,6 @@
 /**
  * Une réussite sans que le dé compte le dit au journal, à la fenêtre et à l'hôte texte ; un dé compté ou une réussite
- * achetée ne le dit pas. LDB 85 l.142 ; LDB 10 l.1020 ; CRB 021 l.514 ; LDB 17 l.68
+ * achetée ne le dit pas. LDB 85 l.142 ; LDB 10 l.1016 ; CRB 021 l.514 ; LDB 17 l.68
  */
 import { sourceDeLaGraine } from '../../src/noyau/rollSeam';
 import { describe, expect, it } from 'vitest';
@@ -42,8 +42,8 @@ const CATALOGUES = tableTotale(COEURS, (coeur) => composerLeJeu({ coeur, regles:
 const D_OFFICE = "réussite d'office";
 
 const RESISTANT = [{ talentId: 'resistance', spec: 'maladie', times: 1 }, { talentId: 'resistance', spec: 'corruption', times: 1 }];
-const fiche = (id: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id, kind: 'heros', ...over });
-const zombie = (coeur: Coeur): Combatant => ({ ...spawnEnemy({ ref: 'zombie' }, 'z', undefined, sourceDeLaGraine, {}, CATALOGUES[coeur]), kind: 'pnj' });
+const fiche = (id: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id, camp: 'groupe', ...over });
+const zombie = (coeur: Coeur): Combatant => ({ ...spawnEnemy({ ref: 'zombie' }, 'z', undefined, sourceDeLaGraine, {}, CATALOGUES[coeur]), camp: 'neutre' });
 
 const rangee = (id: string, over: Partial<BatchParticipant> = {}): BatchParticipant =>
   ({ difficulty: 'intermediaire', teste: { characteristic: 'force-mentale' }, id, interactive: true, base: 50, target: 50, result: null, ...over });
@@ -54,7 +54,7 @@ function ouvrirLaBande(coeur: Coeur, fiches: Combatant[], rangees: BatchParticip
   banc.setState({ battle: null, party: fiches });
   avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-nue': spyApplier([], () => null) } });
   startCascade(banc.getState, banc.setState, {
-    title: 'Bande', purpose: 'test',
+    title: fixtureText('Bande'), purpose: 'test',
     steps: [{ id: 'bande', kind: 'bande-nue', label: 'Bande', aggregate: 'none', participants: rangees, result: null,
       ...(rangees.length > 1 ? { groupOwner: true } : { actorId: rangees[0]?.id }), ...over } as CascadeStep],
   });
@@ -76,9 +76,9 @@ describe('Un Fabriqué, 4e, dé 99', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUES['4e'] });
     ouvrirLeCombat(banc, testScene(), [heroDuDuel()], 'enc-mutants');
     const b = banc.getState().battle!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     const bete = spawnEnemy({ ref: 'bete-des-marais' }, E.id, { x: 18, y: 4 }, sourceDeLaGraine, {}, CATALOGUES['4e']);
-    banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? bete : c.kind === 'ennemi' ? { ...c, dead: true } : { ...c, pos: { x: 4, y: 14 } })) } });
+    banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? bete : c.camp === 'ennemis' ? { ...c, dead: true } : { ...c, pos: { x: 4, y: 14 } })) } });
     deDeCombat(99);
     franchirLeRound(banc, [E.id]);
     lancerLeRoundDu(banc);
@@ -121,7 +121,7 @@ describe('Résistance (Menace) prise par un joueur ou par l’IA', () => {
   const teste = { characteristic: 'endurance' } as const;
 
   it('5e : la rangée du joueur et celle de l’IA disent la même chose', () => {
-    const banc = ouvrirLaBande('5e', [fiche('h', { talents: RESISTANT }), fiche('p', { kind: 'pnj', talents: RESISTANT })],
+    const banc = ouvrirLaBande('5e', [fiche('h', { talents: RESISTANT }), fiche('p', { camp: 'neutre', talents: RESISTANT })],
       [rangee('h', { teste, menace: 'maladie' }), rangee('p', { teste, menace: 'maladie' })]);
     imposerLesD100(99);
     banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', 'h');
@@ -140,7 +140,7 @@ describe('Résistance (Menace) prise par un joueur ou par l’IA', () => {
 
   it('une opposition à un Sort le dit aussi', () => {
     const h = fiche('h', { talents: [{ talentId: 'resistance', spec: 'magie', times: 1 }] });
-    const e = fiche('e', { kind: 'ennemi' });
+    const e = fiche('e', { camp: 'ennemis' });
     const banc = ouvrirLeBanc({ catalogue: CATALOGUES['4e'] });
     banc.setState({
       party: [h], battle: { combatants: [h, e], order: ['h', 'e'], turn: 0, round: 1, log: [], over: null } as never,
@@ -162,7 +162,7 @@ describe('Résistance (Menace) prise par un joueur ou par l’IA', () => {
     expect([choisir((jeu) => jeu.jetForcerLaReussite('cascadeEnBande', corruptionDue(jeu)!.heroId)), choisir((jeu) => jeu.jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(jeu)!.heroId))]).toEqual([true, false]);
   });
 
-  it('une exposition à la Corruption le dit, et rien n’influe plus sur son issue décidée (LDB 10 l.1016-1020)', () => {
+  it('une exposition à la Corruption le dit, et rien n’influe plus sur son issue décidée (LDB 10 l.1012-1016)', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUES['4e'] });
     banc.setState({ party: [fiche('h', { talents: RESISTANT, fortune: 1 })] });
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'moderee', nature: 'physique', heroId: 'h' }]);

@@ -9,7 +9,8 @@ import { porterAuParcours } from '../../engine/pnjDeCarriere';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { refusDeLInterlude } from '../interlude/ouverture';
-import { enjeuDuTirage, evenementDuJet } from '../verdictsDInterlude/tirage';
+import { enjeuDuTirage } from '../rangeesDeTable';
+import { evenementDuJet } from '../verdictsDInterlude/tirage';
 import { voiesDeGain } from '../verdictsDInterlude/voiesDuTest';
 import { buildAdvancementView } from '../monde/advancement';
 import { equiperDuPlan, HORS_COMBAT, simulerUnPas } from '../monde/planDuNiveau';
@@ -49,9 +50,9 @@ const mainsNues: Objet = {
 
 const livre: LivreDeTest = {
   'reglesOptionnelles.json': [
-    { type: 'reglesOptionnelles', id: 'creation-5e', label: 'Création 5e', ref: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false },
-    { type: 'reglesOptionnelles', id: 'creation-signes-astraux', label: 'Signes astraux', ref: 'ADE II 03 l.36', group: 'Création', kind: 'flag', default: false },
-    { id: 'creation-plancher-des-caracteristiques', type: 'reglesOptionnelles', label: 'Plancher', ref: 'CRB 102 l.19', group: 'Création', kind: 'flag', default: true },
+    { type: 'reglesOptionnelles', id: 'creation-5e', label: 'Création 5e', citation: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'creation-signes-astraux', label: 'Signes astraux', citation: 'ADE II 18 l.9', group: 'Création', kind: 'flag', default: false },
+    { id: 'creation-plancher-des-caracteristiques', type: 'reglesOptionnelles', label: 'Plancher', citation: 'CRB 102 l.19', group: 'Création', kind: 'flag', default: true },
   ],
   'classes.json': [{
     id: CLASSE, type: 'classes', label: 'Classe de test', desc: 'Classe de test.',
@@ -78,7 +79,7 @@ it('compose la dotation de classe et celle du niveau suivant choisi dans le cata
 });
 
 it('coche seulement le niveau suivant du catalogue reçu quand le même héros reçoit le même objet', () => {
-  const heros = combattantDeTest({ kind: 'heros', career: CARRIERE, careerLevel: 1, progression: '5e' });
+  const heros = combattantDeTest({ camp: 'groupe', career: CARRIERE, careerLevel: 1, progression: '5e' });
   for (const [cat, cases] of [[a, 1], [b, 0], [a, 1]] as const) {
     const dote = remettreEtPorter(heros, [{ ref: { id: CUIRASSE } }], fabriqueLocale('dotation'), cat);
     expect(dote.items).toEqual([expect.objectContaining({ trappingId: CUIRASSE, equipped: true })]);
@@ -102,7 +103,7 @@ it('résout le conflit de port avec les qualités du catalogue qui remet les dot
   const sansRenfort = catalogueDeTest({ ...livre, 'trappings.json': [mainsNues, armure(MANTEAU, 1), cuirasse], 'qualities.json': [flexible] });
   const id = fabriqueLocale('dotation');
   const manteau = itemFromTrappingById(MANTEAU, id, undefined, undefined, avecRenfort)!;
-  const heros = combattantDeTest({ kind: 'heros', items: [{ ...manteau, equipped: true }] });
+  const heros = combattantDeTest({ camp: 'groupe', items: [{ ...manteau, equipped: true }] });
   for (const [cat, gardeLeManteau] of [[avecRenfort, false], [sansRenfort, true], [avecRenfort, false]] as const) {
     const dote = remettreEtPorter(heros, [{ ref: { id: CUIRASSE } }], id, cat);
     expect(dote.items?.map((objet) => [objet.trappingId, objet.equipped]))
@@ -120,7 +121,7 @@ it('remet et porte l’équipement d’un plan que seul le catalogue de la parti
       equipement: { 2: [{ id: CUIRASSE }] },
     }],
   });
-  const heros = combattantDeTest({ kind: 'heros', career: CARRIERE, careerLevel: 2, planDeCarriere: id });
+  const heros = combattantDeTest({ camp: 'groupe', career: CARRIERE, careerLevel: 2, planDeCarriere: id });
   for (const [cat, dote] of [[avecPlan, true], [b, false], [avecPlan, true]] as const) {
     const resultat = equiperDuPlan(heros, fabriqueLocale('plan'), cat);
     expect(resultat.remise).toEqual(dote ? [{ ref: { id: CUIRASSE } }] : []);
@@ -133,7 +134,7 @@ it('coche une possession acquise si elle figure au niveau suivant dans le catalo
   const source: LivreDeTest = { ...livre, ...LIVRE_DE_LA_BETE };
   const avecBete = catalogueDeTest({ ...source, 'careerLevels.json': [niveau(1, []), niveau(2, [{ id, type: 'creature' }])] });
   const sansCase = catalogueDeTest({ ...source, 'careerLevels.json': [niveau(1, [])] });
-  const heros = combattantDeTest({ id: 'membre', kind: 'heros', career: CARRIERE, careerLevel: 1, progression: '5e' });
+  const heros = combattantDeTest({ id: 'membre', camp: 'groupe', career: CARRIERE, careerLevel: 1, progression: '5e' });
   const banc = ouvrirLeBanc({ catalogue: avecBete, etat: { party: [heros] } });
   for (const [cat, cases] of [[avecBete, 1], [sansCase, 0], [avecBete, 1]] as const) {
     banc.recomposer(cat);
@@ -220,8 +221,8 @@ it('admet et bâtit un prétiré du seul catalogue transmis à l’engagement', 
 
 it('affiche, simule et débite la même augmentation sous le catalogue d’avancement transmis', () => {
   const regles: LivreDeTest['reglesOptionnelles.json'] = [
-    { type: 'reglesOptionnelles', id: 'progression-mentor', label: 'Mentor', ref: 'LDB 07 l.89', group: 'Progression', kind: 'flag', default: false },
-    { type: 'reglesOptionnelles', id: 'progression-saut-de-niveau', label: 'Saut de niveau', ref: 'LDB 07 l.140', group: 'Progression', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'progression-mentor', label: 'Mentor', citation: 'LDB 07 l.89', group: 'Progression', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'progression-saut-de-niveau', label: 'Saut de niveau', citation: 'LDB 07 l.140', group: 'Progression', kind: 'flag', default: false },
   ];
   const catalogueDAchat = (enCarriere: boolean, coutCarac: number) => catalogueDeTest({
     ...livre,
@@ -234,7 +235,7 @@ it('affiche, simule et débite la même augmentation sous le catalogue d’avanc
   });
   const a = catalogueDAchat(true, 17);
   const b = catalogueDAchat(false, 23);
-  const heros = combattantDeTest({ id: 'membre', kind: 'heros', career: CARRIERE, careerLevel: 1, xp: 100 });
+  const heros = combattantDeTest({ id: 'membre', camp: 'groupe', career: CARRIERE, careerLevel: 1, xp: 100 });
   const force = heros.characteristics.force;
   const banc = ouvrirLeBanc({ catalogue: a, etat: { party: [heros] } });
   for (const [cat, inCareer, cout] of [[a, true, 17], [b, false, 46], [a, true, 17]] as const) {
@@ -257,7 +258,7 @@ it('juge l’ouverture de l’interlude et lit sa rangée et sa compétence de g
   const catalogueDInterlude = (ouvert: boolean, rang: string) => catalogueDeTest({
     ...livre,
     'reglesOptionnelles.json': [
-      { type: 'reglesOptionnelles', id: 'interlude-actif', label: 'Interlude', ref: 'LDB 21 l.108', group: 'Activités', kind: 'flag', default: ouvert },
+      { type: 'reglesOptionnelles', id: 'interlude-actif', label: 'Interlude', citation: 'LDB 21 l.108', group: 'Activités', kind: 'flag', default: ouvert },
     ],
     'careerLevels.json': [
       ouvert ? { ...niveau(1, []), skills: [{ id: skill }], gain: { id: skill } } : niveau(1, []),
@@ -271,7 +272,7 @@ it('juge l’ouverture de l’interlude et lit sa rangée et sa compétence de g
   });
   const a = catalogueDInterlude(true, 'rang-a');
   const b = catalogueDInterlude(false, 'rang-b');
-  const heros = combattantDeTest({ id: 'membre', kind: 'heros', career: CARRIERE, careerLevel: 1 });
+  const heros = combattantDeTest({ id: 'membre', camp: 'groupe', career: CARRIERE, careerLevel: 1 });
   const banc = ouvrirLeBanc({ catalogue: a, etat: { party: [heros] } });
   for (const [cat, ouvert, rang] of [[a, true, 'rang-a'], [b, false, 'rang-b'], [a, true, 'rang-a']] as const) {
     banc.recomposer(cat);

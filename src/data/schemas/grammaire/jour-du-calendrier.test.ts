@@ -1,7 +1,7 @@
 /**
  * JOUR DU CALENDRIER (`jourDuCalendrierSchema`) — un seul nœud {mois, jour}, jugé au parse sous le catalogue : le mois
  * existe et le jour est l'un des siens. Aux deux portes : le Compendium (`enregistrerEntree`) et le fichier
- * (`validateDataset`). La météo doit aussi porter chaque saison de `saisonSchema`. EDO 12 l.32-47, l.66-180
+ * (`validateDataset`). La météo doit aussi porter chaque saison de `saisonSchema`. EDO 84 l.24-39, l.57-203
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../catalogue/catalogueDeTest.testkit';
@@ -9,10 +9,10 @@ import { enregistrerEntree } from '../../atelierDuCodex';
 import { validateDataset } from '../validate';
 import { MOIS_DE_FIXTURE, saisonsDuCalendrierDeFixture } from '../../../engine/profilsDeVoyageDeTest.testkit';
 
-const meteo = (saisons = saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }])) => ({
+const meteo = (saisons = saisonsDuCalendrierDeFixture([{ min: 1, max: null, temps: { id: 'beau' } }])) => ({
   id: 'weather', type: 'weather', label: 'Météo de fixture', saisons: saisons, physicalTestChars: [],
   conditions: [{ id: 'beau', label: 'Beau de fixture', icon: 'meteo/beau' }],
-  temperatures: [],
+  temperatures: [], precipitations: [], visibilites: [], vents: [],
 }) satisfies NonNullable<LivreDeTest['weather.json']>;
 /** Sous les douze mois de fixture de 30 jours, le jour 31 et le mois d'index 12 sont hors calendrier. */
 const cat = catalogueDeTest({ 'calendarMonths.json': MOIS_DE_FIXTURE, 'weather.json': meteo() });

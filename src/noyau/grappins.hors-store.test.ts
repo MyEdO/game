@@ -1,6 +1,6 @@
 /**
  * Les lignes de grappin (#6523) : deux barges du livre de test sur une rade, quatre rangées d'eau entre leurs ponts ; deux
- * lanceurs jettent chacun une corde (BE 3, B 8) sur le pont de la barge du groupe. MSRC 14 l.159-165 ; EDO 11 l.91-95
+ * lanceurs jettent chacun une corde (BE 3, B 8) sur le pont de la barge du groupe. MSRC 43 l.68-74 ; EDO 80 l.13-17
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -60,7 +60,7 @@ const rade = (autres: SceneEntity[] = [], deroute?: NonNullable<Scene['encounter
   }, CAT);
   s.encounters = [{
     id: 'enc',
-    members: [{ entityId: { id: 'p' } }, { entityId: { id: 'g' }, side: 'allie' }, { entityId: { id: 'l1' } }, { entityId: { id: 'l2' } }, ...autres.map((e) => ({ entityId: { id: e.id } }))],
+    members: [{ entityId: { id: 'p' } }, { entityId: { id: 'g' }, camp: 'groupe' }, { entityId: { id: 'l1' } }, { entityId: { id: 'l2' } }, ...autres.map((e) => ({ entityId: { id: e.id } }))],
     grappins: [{ coque: { id: 'p' }, target: { id: 'g' }, lanceurs: [{ id: 'l1' }, { id: 'l2' }], BE: 3, B: 8 }],
     ...(deroute ? { deroute } : {}),
   }];
@@ -79,7 +79,7 @@ beforeEach(() => {
 });
 
 const de = (id: string): Combatant => inBattleId(banc.getState().battle, id)!;
-const heros = (): Combatant => banc.getState().battle!.combatants.find((c) => c.kind === 'heros' && !c.creatureId)!;
+const heros = (): Combatant => banc.getState().battle!.combatants.find((c) => c.camp === 'groupe' && !c.creatureId)!;
 const ligneDeP = (): number => banc.getState().scene!.entities.find((e) => e.id === 'p')!.pos.y;
 const bord = (c: Combatant): string | undefined => provenanceDesNavires(banc.getState().scene!, CAT).cases.get(`${c.pos!.x},${c.pos!.y},${c.pos!.z ?? 0}`);
 
@@ -116,7 +116,7 @@ function rompre(id: string): void {
   expect(inBattleId(banc.getState().battle, id), `la corde ${id} est rompue`).toBeUndefined();
 }
 
-describe('les cordes à l’ouverture (MSRC 14 l.159)', () => {
+describe('les cordes à l’ouverture (MSRC 43 l.68)', () => {
   it('une corde par lanceur sur le pont de la barge visée, au bord face aux lanceurs, objet du camp neutre hors des bandes', () => {
     auCombat();
     const b = banc.getState().battle!;
@@ -126,7 +126,7 @@ describe('les cordes à l’ouverture (MSRC 14 l.159)', () => {
     expect(b.amarrages).toEqual([{ coque: 'p', cible: 'g', reunies: false, cordes: [{ corde: 'corde-l1', lanceur: 'l1' }, { corde: 'corde-l2', lanceur: 'l2' }] }]);
   });
 
-  it('un objet : sans tour, ni héros, ni Critique ; frappé, ni défense ni Localisation (EDO 11 l.91)', () => {
+  it('un objet : sans tour, ni héros, ni Critique ; frappé, ni défense ni Localisation (EDO 80 l.13)', () => {
     auCombat();
     const corde = de('corde-l1');
     expect([banc.getState().battle!.order.includes(corde.id), estUnHeros(corde), porteurDeCritique(corde)]).toEqual([false, false, 'inerte']);
@@ -138,7 +138,7 @@ describe('les cordes à l’ouverture (MSRC 14 l.159)', () => {
   it.each([
     ['une épée', EPEE],
     ['un gourdin trop léger pour l’entamer', GOURDIN],
-  ])('ses Blessures sont celles d’EDO 11 : le DR plus la moitié des Dégâts de l’arme, moins le BE, au plancher 0 (%s)', (_, arme) => {
+  ])('ses Blessures sont celles d’EDO 80 : le DR plus la moitié des Dégâts de l’arme, moins le BE, au plancher 0 (%s)', (_, arme) => {
     auCombat();
     heros().weapons = [...heros().weapons, arme];
     const vues: (number | undefined)[] = [];
@@ -150,10 +150,10 @@ describe('les cordes à l’ouverture (MSRC 14 l.159)', () => {
       if (!inBattleId(banc.getState().battle, 'corde-l1')) break;
     }
     expect(vues.length).toBeGreaterThan(0);
-    if (arme === GOURDIN) expect(vues, 'aucun minimum d’une Blessure (EDO 11 l.95)').toContain(0);
+    if (arme === GOURDIN) expect(vues, 'aucun minimum d’une Blessure (EDO 80 l.17)').toContain(0);
   });
 
-  it('en vue du groupe et ciblable par sa case ; le héros qui la coupe est sans couvert au tir (MSRC 14 l.161)', () => {
+  it('en vue du groupe et ciblable par sa case ; le héros qui la coupe est sans couvert au tir (MSRC 43 l.70)', () => {
     auCombat();
     const corde = de('corde-l1');
     const h = heros();
@@ -163,13 +163,13 @@ describe('les cordes à l’ouverture (MSRC 14 l.159)', () => {
     expect(combattantEnVue(banc.getState(), corde)).toBe(true);
     expect(validTargets(banc.getState).map((c) => c.id)).toContain('corde-l1');
     const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 3 }, qualities: [] } as unknown as Weapon;
-    const tireur = combattantDeTest({ id: 'tireur', kind: 'ennemi', pos: { x: 7, y: 2, z: PONT } });
+    const tireur = combattantDeTest({ id: 'tireur', camp: 'ennemis', pos: { x: 7, y: 2, z: PONT } });
     const get = (() => ({ ...banc.getState(), scene: sceneEnJeu(rade(), CAT), battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants, tireur] } })) as unknown as Get;
     expect(ligneDe(attackEnv(get, tireur, h, arc).env, refDeRegle('cible-sous-couverture'))).toBeUndefined();
   });
 });
 
-describe('le halage (MSRC 14 l.161)', () => {
+describe('le halage (MSRC 43 l.70)', () => {
   it('une rangée par Round, au contact à la fin du 4e, le bord des pirates emporté', () => {
     auCombat();
     const lignes: number[] = [];
@@ -194,7 +194,7 @@ describe('le halage (MSRC 14 l.161)', () => {
   });
 });
 
-describe('amarrées, les barges ne manœuvrent pas (MSRC 14 l.161)', () => {
+describe('amarrées, les barges ne manœuvrent pas (MSRC 43 l.70)', () => {
   it('le geste du barreur est refusé, et l’IA de la coque pirate ne la bouge pas, une corde tenant puis au Round 5 une fois réunies', () => {
     auCombat();
     const h = heros();
@@ -220,7 +220,7 @@ describe('amarrées, les barges ne manœuvrent pas (MSRC 14 l.161)', () => {
   });
 });
 
-describe('le lanceur tient sa ligne (MSRC 14 l.159)', () => {
+describe('le lanceur tient sa ligne (MSRC 43 l.68)', () => {
   it('sa corde entière, l’IA du lanceur passe son tour, son arc à portée ; sa corde rompue, il agit', () => {
     auCombat();
     banc.getState().fenetreValider('debutDuRound');
@@ -246,7 +246,7 @@ describe('le lanceur tient sa ligne (MSRC 14 l.159)', () => {
   });
 });
 
-describe('les cordes coupées (MSRC 14 l.161 ; EDO 11 l.95)', () => {
+describe('les cordes coupées (MSRC 43 l.70 ; EDO 80 l.17)', () => {
   it('rompue à 0 Blessure, retirée de la bataille, sans Test de déroute', () => {
     auCombat();
     const journal = capterLeJournal(banc);
@@ -261,7 +261,7 @@ describe('les cordes coupées (MSRC 14 l.161 ; EDO 11 l.95)', () => {
     rompre('corde-l1');
     rompre('corde-l2');
     const b = banc.getState().battle;
-    expect(b === null || b.over === 'victoire').toBe(true);
+    expect(b === null || b.over?.groupe === 'victoire').toBe(true);
   });
 
   it('toutes rompues une fois réunies : pas d’échappée', () => {
@@ -282,7 +282,7 @@ describe('pontsAuContact', () => {
   });
 });
 
-describe('la morale de l’attaque pirate (MSRC 14 l.163-165)', () => {
+describe('la morale de l’attaque pirate (MSRC 43 l.72-74)', () => {
   const MORALE = { premierTest: 0, difficulty: 'accessible', abordage: { difficulty: 'intermediaire', fuiteDesAbordeurs: 50 } } as const;
   const CAT_AA = catalogueAvec({ 'vehicles.json': [bargeDuLivreDeTest()] }, { ...CAT.composition, regles: { 'combat-aa-blessures': 'aa' } });
   const GRIFFES = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
@@ -292,7 +292,7 @@ describe('la morale de l’attaque pirate (MSRC 14 l.163-165)', () => {
     banc = ouvrirLeBanc({ catalogue: CAT_AA, cadence: 'manuel', desFixes: true });
   });
 
-  /** Une touche réelle de `par` qui ôte à `id` toutes ses Blessures : la Mort subite le met hors de combat (AA 07 l.65). */
+  /** Une touche réelle de `par` qui ôte à `id` toutes ses Blessures : la Mort subite le met hors de combat (AA 45 l.43). */
   function abattre(id: string, par = heros()): void {
     const cible = de(id);
     const n = cible.wounds.current;
@@ -312,12 +312,12 @@ describe('la morale de l’attaque pirate (MSRC 14 l.163-165)', () => {
   it('la morale de la rencontre est celle de ses adversaires : le groupe garde la règle optionnelle', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'vehicles.json': [bargeDuLivreDeTest()] }, { ...CAT.composition, regles: { 'deroute-seuil-premier-test': 100 } }), cadence: 'manuel', desFixes: true });
     auCombat([pirate('t1', 7, 2)], MORALE, 2);
-    const [chef, victime] = banc.getState().battle!.combatants.filter((c) => c.kind === 'heros' && !c.creatureId);
+    const [chef, victime] = banc.getState().battle!.combatants.filter((c) => c.camp === 'groupe' && !c.creatureId);
     chef.skills = [...chef.skills, { id: 'commandement', characteristic: 'sociabilite', advances: 10 }];
     abattre(victime.id, de('t1'));
     expect(deroutes().map((e) => e.meta?.bande), 'une perte du groupe sous la règle optionnelle à 100 %').toEqual([]);
     abattre('t1');
-    expect(deroutes().map((e) => [e.meta?.bande, e.difficulty])).toEqual([['hostile', 'accessible']]);
+    expect(deroutes().map((e) => [e.meta?.bande, e.difficulty])).toEqual([['ennemis', 'accessible']]);
   });
 
   it('au contact, à l’abordage : ses abordeurs relevés, un Test Intermédiaire, la fuite à plus de la moitié d’abordeurs tués', () => {
@@ -325,7 +325,7 @@ describe('la morale de l’attaque pirate (MSRC 14 l.163-165)', () => {
     for (let r = 0; r < 4; r++) finirLeRound();
     ['l1', 'l2', 't1'].forEach((id, i) => { de(id).pos = { x: 7 + i, y: 8, z: PONT }; });
     abattre('t1');
-    const bande = banc.getState().battle!.bandes!.hostile!;
+    const bande = banc.getState().battle!.bandes!.ennemis!;
     expect([bande.aLAbordage, [...(bande.abordeurs ?? [])].sort()]).toEqual([true, ['l1', 'l2', 't1']]);
     expect(difficulteDeLaDeroute()).toBe('intermediaire');
     abattre('l1');

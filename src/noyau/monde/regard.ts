@@ -32,6 +32,8 @@ interface Obstacle {
   morceaux: Morceau[];
   couvre: CoverClass;
   arrete: boolean;
+  /** Du bâti, dont `sansStructure` ne compte pas le couvert. */
+  structure?: true;
   /** Un décor, que ne compte pas celui qui s'y tient. */
   autourDe?: readonly Point[][];
 }
@@ -41,7 +43,7 @@ type Vise = Point & { h: number };
 export interface Silhouette extends Point { cotes: readonly number[]; rayonM?: number }
 /** Un corps posé (m du relevé). */
 interface CorpsVu extends Vise { rayonM: number }
-interface SurLeRegard { corps?: readonly CorpsVu[]; voiles?: readonly Voile[] }
+interface SurLeRegard { corps?: readonly CorpsVu[]; voiles?: readonly Voile[]; sansStructure?: boolean }
 export interface VueDUnPoint { blocked: boolean; cover: CoverClass }
 
 /** L'écart (m) à l'axe d'un mur jusqu'auquel une vitre est la sienne. */
@@ -102,7 +104,7 @@ export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes
   const { enReleve } = reperesDuReleve(scene), emprises = new Map(scene.emprises?.map((e) => [e.id, e]));
   const planchers = plans.flatMap((p) => p.planchers), auPlan = new Set(planchers.flatMap((c) => c.emprise ?? []));
   const obstacles: (readonly [ReturnType<typeof boiteDe>, Obstacle])[] = [];
-  const poser = (points: readonly Point[], morceaux: Morceau[], couvre: CoverClass = 'totale', arrete = true) => { obstacles.push([boiteDe(points), { morceaux, couvre, arrete }]); };
+  const poser = (points: readonly Point[], morceaux: Morceau[], couvre: CoverClass = 'totale', arrete = true) => { obstacles.push([boiteDe(points), { morceaux, couvre, arrete, structure: true }]); };
   const plein = (contour: readonly Point[], bas: number, haut: number, couvre?: CoverClass) => poser(contour, [prisme(contour, bas, haut)], couvre);
 
   for (const c of planchers) {
@@ -179,28 +181,30 @@ export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes
     return pres;
   }
 
-  /** Ce qui cache à `oeil` la silhouette `cible`, neuf points sur trois largeurs. LDB 13 l.114 ; LDB 14 l.72-86 */
-  return function regard(oeil: Vise, cible: Silhouette, ouverte: (porte: string) => boolean, { corps = [], voiles = [] }: SurLeRegard = {}): VueDUnPoint {
+  /** Ce qui cache à `oeil` la silhouette `cible`, neuf points sur trois largeurs ; `sansStructure`, le bâti arrête sans couvrir.
+   *  LDB 13 l.114 ; LDB 14 l.72-86 ; AA 76 l.15 */
+  return function regard(oeil: Vise, cible: Silhouette, ouverte: (porte: string) => boolean, { corps = [], voiles = [], sansStructure = false }: SurLeRegard = {}): VueDUnPoint {
     const rayon = cible.rayonM ?? RAYON_DE_L_OEIL_M, d = Math.hypot(cible.x - oeil.x, cible.y - oeil.y);
     const n = d ? { x: -(cible.y - oeil.y) * rayon / d, y: (cible.x - oeil.x) * rayon / d } : { x: 0, y: 0 };
     const points = cible.cotes.flatMap((h) => LARGEURS_VISEES.map((s): Vise => ({ x: cible.x + s * n.x, y: cible.y + s * n.y, h })));
     const arretes = points.map((p) => plancherEntre(oeil, p));
-    const caches = arretes.slice();
-    let pire = { points: arretes.filter(Boolean).length, couvre: 'totale' as CoverClass };
+    const caches = points.map((_, i) => arretes[i] && !sansStructure);
+    let pire = { points: caches.filter(Boolean).length, couvre: 'totale' as CoverClass };
     const sur: Obstacle[] = [
       ...corps.filter((c) => [oeil, cible].every((p) => Math.hypot(p.x - c.x, p.y - c.y) > c.rayonM)).map((c): Obstacle => ({ couvre: 'imparfaite', arrete: false, morceaux: [{ cordes: (a, b) => cordeDuDisque(c, c.rayonM, a, b), bas: c.h, haut: c.h + EYE_H }] })),
       ...voiles.map((voile): Obstacle => ({ couvre: 'totale', arrete: true, morceaux: [voile] })),
       ...autour(oeil, cible, rayon),
     ];
-    for (const { morceaux, couvre, arrete, autourDe } of sur) {
+    for (const { morceaux, couvre, arrete, autourDe, structure } of sur) {
       if (autourDe && (dansUn(oeil, autourDe) || dansUn(cible, autourDe))) continue;
       const debout = morceaux.filter((m) => !m.porte || !ouverte(m.porte));
       let siens = 0;
       points.forEach((p, i) => {
         if (!debout.some((m) => traverse(m, oeil, p))) return;
+        arretes[i] ||= arrete;
+        if (structure && sansStructure) return;
         siens++;
         caches[i] = true;
-        arretes[i] ||= arrete;
       });
       if (siens > pire.points) pire = { points: siens, couvre };
       else if (siens && siens === pire.points) pire.couvre = couvertLePlusProtecteur(pire.couvre, couvre);

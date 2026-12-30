@@ -39,11 +39,11 @@ const noter = (ent: Entretien, carnet: Carnet, h: Pick<Combatant, 'id'>, prix: n
   return true;
 };
 /** Le jour `jour` de `h` payé par sa compagnie (`cotisationDeLaCompagnie`), au coût d'un jour de son Statut tenu, daté de
- *  ce jour. LDB 57 l.36 ; LDB 66 ; MyEdO/game#7129 */
-export const payeParSaCompagnie = (ent: Entretien, h: Combatant, jour: number): boolean => {
+ *  ce jour ; `surLesSacs` : la table le tient, la bourse n'en paie rien. LDB 57 l.36 ; LDB 66 ; MyEdO/game#7129 ; MyEdO/game#5215 */
+export const payeParSaCompagnie = (ent: Entretien, h: Combatant, jour: number, surLesSacs = false): boolean => {
   const compagnie = garanti(ent.compagnieParHeros.get(h.id), h.id, 'compagnie du héros');
   const cout = coutDUnJour(h, ent.cat);
-  if (!noter(ent, ent.couverts, h, cout, compagnie, cotisationDeLaCompagnie(ent.get(), compagnie))) return false;
+  if (!surLesSacs && !noter(ent, ent.couverts, h, cout, compagnie, cotisationDeLaCompagnie(ent.get(), compagnie))) return false;
   dater(ent, h.id, jour, cout);
   h.gitePaye = jour;
   return true;
@@ -63,7 +63,7 @@ export const paieLaNote = (ent: Entretien, entree: ServicesDuMembre, lieu: Logem
   return false;
 };
 /** Ajoute `prix` sous au carnet `carnet` pour la bête de `place`, payés par son propriétaire logé, sinon par la compagnie de
- *  celui-ci (`cotisationDeLaCompagnie`) ; rend le succès. AA 09 l.167 ; LDB 66 l.14 */
+ *  celui-ci (`cotisationDeLaCompagnie`) ; rend le succès. AA 70 l.29 ; LDB 66 l.14 */
 export const noterPourLaBete = (ent: Entretien, carnet: Carnet, { possession: { ownerId: id }, maitreLoge }: PlaceDeLaBete, prix: number): boolean => {
   const compagnie = garanti(ent.compagnieParHeros.get(id), id, 'compagnie du propriétaire');
   return maitreLoge ? noter(ent, carnet, { id }, prix, id, { heros: id }) : noter(ent, carnet, { id }, prix, compagnie, cotisationDeLaCompagnie(ent.get(), compagnie));
@@ -113,7 +113,7 @@ export const debiterLesCarnets = (ent: Entretien): void => {
     const payeurs = Object.keys(debits);
     ent.lines.push(...faitsDuMouvement(ent.get(), debits, -1, sourceDuCouvert()).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
   }
-  // AA 09 l.167 ; LDB 66 l.14. La bourse d'un seul maître paie avant la cotisation où elle entre.
+  // AA 70 l.29 ; LDB 66 l.14. La bourse d'un seul maître paie avant la cotisation où elle entre.
   const frais = [['upkeep.pitanceDesBetes', ent.pitances], ['upkeep.ecurieDesBetes', ent.ecuries]] as const;
   const desBetes = frais.flatMap(([libelle, carnet]) => [...carnet].map(([cle, note]) => ({ libelle, cle, ...note, seul: typeof note.cotisation === 'object' && 'heros' in note.cotisation })));
   for (const { libelle, cle, cotisation, du, parts } of [...desBetes.filter((n) => n.seul), ...desBetes.filter((n) => !n.seul)]) {

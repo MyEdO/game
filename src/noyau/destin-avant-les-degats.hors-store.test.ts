@@ -56,7 +56,8 @@ describe('« How Did That Miss? » avant les Dégâts : CRB 025 l.25 ; CRB 076 l
     expect(elanDe(vivant(banc, E.id)), 'aucun Momentum gagné au titre de la touche').toBe(elan);
     const lignes = banc.getState().battle!.log.slice(l0).map((e) => e.entree);
     expect(lignes[0]).toMatchObject({ sorte: 'fait', fait: { genre: 'reserve', cible: H.id, champ: 'fate', valeur: -1 }, source: { libelle: t('journal.destin.eviter') } });
-    expect(lignes[1]).toMatchObject({ sorte: 'coup', issue: { genre: 'manque' } });
+    expect(lignes[1], 'la réserve de Chance d’un héros au modèle 4e suit son Destin (LDB 17 l.7)').toMatchObject({ sorte: 'fait', fait: { genre: 'reserve', cible: H.id, champ: 'fortune', valeur: -1 } });
+    expect(lignes[2]).toMatchObject({ sorte: 'coup', issue: { genre: 'manque' } });
     expect(banc.getState().pendingFateSave).toBeNull();
   });
 
@@ -129,7 +130,7 @@ describe('l’IA tranche « How Did That Miss? » sans siège : #6166', () => {
   }
 });
 
-describe('une touche sans prise n’empoigne pas : LDB 14 l.159 ; LDB 85 l.98 ; CRB 025 l.25', () => {
+describe('une touche sans prise n’empoigne pas : LDB 14 l.157 ; LDB 85 l.98 ; CRB 025 l.25', () => {
   const TOUCHE_SANS_PRISE = (sansPrise: AttackResult['sansPrise']): AttackResult => ({
     hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: null, defenderDefeated: false, woundsLost: 0, damage: 0, sansPrise,
     issue: MANQUE_DE_TEST,

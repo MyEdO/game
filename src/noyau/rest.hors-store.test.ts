@@ -41,14 +41,14 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const hero = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    id: 'h', label: 'H', kind: 'heros',
+    id: 'h', label: 'H', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
   }) as Combatant);
 
-/** Le Test de récupération d'un héros d'Endurance 40, difficulté Accessible (cible 60) : 30 y réussit de 3 DR, 95 le rate. LDB 18 l.296 */
+/** Le Test de récupération d'un héros d'Endurance 40, difficulté Accessible (cible 60) : 30 y réussit de 3 DR, 95 le rate. LDB 18 l.294 */
 const REUSSI = { sl: 3, success: true };
 const RATE = { sl: -3, success: false };
 /** Une nuit de `c`, son Test de récupération lu, `null` quand aucun n'est dû. */
@@ -60,7 +60,7 @@ const nuitDe = (c: Combatant) => {
   return { log: nuitDuDormeur(c, (test) => { tests.push(test.kind); }, { jour: 0 }), tests };
 };
 
-describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)', () => {
+describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 ; LDB 18 l.294)', () => {
   it('retire TOUS les États Exténué (cadence « nuit complète »)', () => {
     const c = hero({ conditions: [{ id: 'extenue', value: 2 }] });
     dormir(c, null);
@@ -74,19 +74,19 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l
     expect(c.wounds.current).toBe(4 + 11);
   });
 
-  // E 40 → BE 4. LDB 18 l.296
+  // E 40 → BE 4. LDB 18 l.294
   it.each([
     { jet: REUSSI, repos: false, gain: 7 },
     { jet: REUSSI, repos: true, gain: 11 },
     { jet: RATE, repos: false, gain: 0 },
     { jet: RATE, repos: true, gain: 4 },
-  ])('Test $jet.success, journée de repos $repos : $gain Blessures rendues (LDB 18 l.296)', ({ jet, repos, gain }) => {
+  ])('Test $jet.success, journée de repos $repos : $gain Blessures rendues (LDB 18 l.294)', ({ jet, repos, gain }) => {
     const c = hero({ wounds: blessuresDeBase(20, 4) });
     dormir(c, jet, repos);
     expect(c.wounds.current).toBe(4 + gain);
   });
 
-  /** LDB 16 l.7 ; LDB 18 l.15 ; LDB 20 l.188 */
+  /** LDB 16 l.7 ; LDB 18 l.15 ; LDB 20 l.182 */
   it.each([
     { malaisePoseLEtat: false, avantageDeGroupe: false, etats: [], avantage: 3 },
     { malaisePoseLEtat: true, avantageDeGroupe: false, etats: [{ id: 'extenue', value: 1 }], avantage: 0 },
@@ -109,7 +109,7 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l
       }],
     });
     const c = combattantDeTest({
-      kind: 'heros', characteristics: { endurance: 40 }, wounds: blessuresDeBase(12, 4), advantage: elanFixe(3),
+      camp: 'groupe', characteristics: { endurance: 40 }, wounds: blessuresDeBase(12, 4), advantage: elanFixe(3),
       diseases: [{
         id: 'mal-de-repos', phase: 'active', symptoms: [{ symptom: 'malaise' }],
         minutesLeft: MINUTES_PER_DAY, durationMinutes: MINUTES_PER_DAY,
@@ -123,7 +123,7 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l
     expect(c.advantage).toBe(avantage);
   });
 
-  it('trois nuits, deux journées de repos : le Test chaque nuit, le BE de repos deux fois (LDB 18 l.296)', () => {
+  it('trois nuits, deux journées de repos : le Test chaque nuit, le BE de repos deux fois (LDB 18 l.294)', () => {
     const c = hero({ wounds: blessuresDeBase(100, 0) });
     for (const repos of [false, true, true]) dormir(c, REUSSI, repos);
     expect(c.wounds.current).toBe(3 * 7 + 2 * 4);
@@ -160,7 +160,7 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l
     expect(hasCondition(c, 'extenue')).toBe(true);
   });
 
-  it('maladie : l’incubation se déclare à l’entretien quotidien et le malaise impose un Exténué « collant » (LDB 20 l.188)', () => {
+  it('maladie : l’incubation se déclare à l’entretien quotidien et le malaise impose un Exténué « collant » (LDB 20 l.182)', () => {
     // Infection Mineure : incubation 1 j, durée 5 j. E 40 → blessé Accessible (cible 60) réussi avec d100=10.
     const c = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: enJours(1), duration: enJours(5) })!] });
     vivreUnJour(c, auxDes(deFixe(10)), () => {}); // jour 1 (cascade #T3) → symptômes déclarés → +1 Exténué (malaise)
@@ -185,13 +185,13 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l
     expect(c.diseases![0].minutesLeft).toBe(6 * MINUTES_PER_DAY);
   });
 
-  it('munition Empaleuse logée bloque la récupération naturelle (LDB 62 l.250, plafonné SOURCE UNIQUE `applyHealWounds`)', () => {
+  it('munition Empaleuse logée bloque la récupération naturelle (LDB 62 l.248, plafonné SOURCE UNIQUE `applyHealWounds`)', () => {
     const c = hero({ wounds: blessuresDeBase(12, 8), conditions: [{ id: 'munition-logee', value: 1 }] }); // E 40 → BE 4
     dormir(c, REUSSI); // 7 SANS plafond → 15 (>max)
     expect(c.wounds.current).toBe(11); // plafonné à max(12) − 1 munition logée
   });
 
-  it('maladie : un symptôme « blessé » bloque la guérison d’1 PB (LDB 20 l.110)', () => {
+  it('maladie : un symptôme « blessé » bloque la guérison d’1 PB (LDB 20 l.106)', () => {
     const base = hero({ wounds: blessuresDeBase(20, 4) }); // E 40 → BE 4 ; sans maladie
     dormir(base, REUSSI);
     const sick = hero({ wounds: blessuresDeBase(20, 4), diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(5) })!] });
@@ -352,7 +352,7 @@ describe('sleepParty — le constat de nuit nomme son sujet par le nommeur (#401
   });
 });
 
-describe('la faim qu’un repas lève se dit par son fait (LDB 18 l.337-343)', () => {
+describe('la faim qu’un repas lève se dit par son fait (LDB 18 l.335-341)', () => {
   const affame = () => hero({ id: 'a', label: 'Affamé', hunger: { days: 2, tests: 1, failures: 0 } });
   const repu = () => hero({ id: 'b', label: 'Repu' });
   const faimLevee = (id: string) => {
@@ -368,7 +368,7 @@ describe('la faim qu’un repas lève se dit par son fait (LDB 18 l.337-343)', (
     expect(journal).toEqual([faimLevee('a')]);
   });
 
-  it('le repas de la scène de voyage nourrit un ogre entier : deux portions, dont la seconde ne sert qu’à lui (ADE II 02 l.748)', () => {
+  it('le repas de la scène de voyage nourrit un ogre entier : deux portions, dont la seconde ne sert qu’à lui (ADE II 12 l.106)', () => {
     const ogre = hero({ id: 'o', label: 'Ogre', traits: [{ id: 'ogre' }] });
     banc.setState({ party: [ogre, repu()], battle: null });
     const { scene } = scenarioDeVoyage.construire(idsDeTest, banc.getState().catalogue);

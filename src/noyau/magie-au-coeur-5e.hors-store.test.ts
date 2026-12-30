@@ -48,10 +48,10 @@ const langue = { id: 'langue', spec: 'magick', characteristic: 'intelligence', a
 const focalisation = (spec?: string) => ({ id: 'focalisation', ...(spec ? { spec } : {}), characteristic: 'force-mentale', advances: 20 });
 const arcanes = (spec: string) => ({ talentId: 'magie-des-arcanes', spec, times: 1 });
 const pion = (id: string, over: Fiche = {}): Combatant => combattantDeTest({
-  id, label: id, kind: 'ennemi', ...(over?.kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }), weapons: [MELEE], wounds: blessuresDeBase(60), pos: { x: 12, y: 10 },
+  id, label: id, camp: 'ennemis', ...(over?.camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), weapons: [MELEE], wounds: blessuresDeBase(60), pos: { x: 12, y: 10 },
   characteristics: { intelligence: 50, 'force-mentale': 40, endurance: 30, sociabilite: 40, initiative: 40 }, ...over,
 } as Fiche);
-const mage = (over: Fiche = {}): Combatant => pion('w', { kind: 'heros', pos: { x: 10, y: 10 }, skills: [langue], ...over } as Fiche);
+const mage = (over: Fiche = {}): Combatant => pion('w', { camp: 'groupe', pos: { x: 10, y: 10 }, skills: [langue], ...over } as Fiche);
 const RESISTANTS = { traits: [{ id: 'resistance-a-la-magie' }] } as never as Fiche;
 const TALENTUEUX = { talents: [{ talentId: 'resistance-a-la-magie', times: 1 }] } as never as Fiche;
 
@@ -61,7 +61,7 @@ function auCombat(...combatants: Combatant[]): Combatant[] {
     combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
-  banc.setState({ mode: 'battle', enSceneDepuis: 0, scene: emptyScene('magie', 40, 40), battle, party: combatants.filter((c) => c.kind === 'heros'), pendingCascade: null });
+  banc.setState({ mode: 'battle', enSceneDepuis: 0, scene: emptyScene('magie', 40, 40), battle, party: combatants.filter((c) => c.camp === 'groupe'), pendingCascade: null });
   return g().battle!.combatants;
 }
 const vivant = (id: string): Combatant => garanti(g().battle!.combatants.find((c) => c.id === id), id, 'combattant');
@@ -90,7 +90,7 @@ describe('la Résistance à la Magie au Test d’Incantation (CRB 115 l.174 ; CR
   });
 
   it('le Test la compte sur la cible désignée, et l’IA la prévoit sur l’occupant d’une Zone', () => {
-    const [w, r, o] = auCombat(mage({ kind: 'ennemi', spells: ['carreau', 'explosion'] } as Fiche), pion('r', { ...RESISTANTS, kind: 'heros' } as Fiche), pion('o', { kind: 'heros', pos: { x: 14, y: 10 } } as Fiche));
+    const [w, r, o] = auCombat(mage({ camp: 'ennemis', spells: ['carreau', 'explosion'] } as Fiche), pion('r', { ...RESISTANTS, camp: 'groupe' } as Fiche), pion('o', { camp: 'groupe', pos: { x: 14, y: 10 } } as Fiche));
     const jet = (c: Combatant) => jetNaturelDIncantation(g(), { missile: true }, w, c, sort('carreau'), g().catalogue).env.resistance?.reduce((n, l) => n + l.dr, 0);
     expect([jet(r), jet(o)]).toEqual([-3, undefined]);
     const vues = buildAiInput(w, banc.getState).spells;
@@ -130,7 +130,7 @@ describe('la Résistance à la Magie au Test d’Incantation (CRB 115 l.174 ; CR
     const devis = (dans: Catalogue) => coutDeLAugmentation(porteur, { kind: 'competence', competence: { id: 'focalisation' } }, true, 0, dans);
     expect(devis(cat)).toMatchObject({ ok: false, raison: { motif: 'incompatible', avec: { type: 'talent', id: 'resistance-a-la-magie' } } });
     expect(devis(catalogueDuBanc()), '4e').toMatchObject({ ok: true });
-    expect(talent(porteur, 'magie-mineure', catalogueDuBanc()), 'LDB 10 l.1026').toBe('incompatible');
+    expect(talent(porteur, 'magie-mineure', catalogueDuBanc()), 'LDB 10 l.1022').toBe('incompatible');
     expect([talent(porteur, 'beni'), talent(porteur, 'resistance-a-la-magie')]).toEqual(['incompatible', 'talentMax']);
     expect(talent(focalisateur, 'resistance-a-la-magie')).toBe('incompatible');
     expect(talent(pion('n'), 'resistance-a-la-magie')).toBeNull();
@@ -164,7 +164,7 @@ describe('le lieu où un Vent se rassemble (CRB 070 l.71, l.95-109)', () => {
   });
 });
 
-describe('l’ingrédient (LDB 48 l.794 ; CRB 072 l.9, l.81)', () => {
+describe('l’ingrédient (LDB 48 l.790 ; CRB 072 l.9, l.81)', () => {
   const composant = (sortLie: string) => objetDeTest('composant-d-incantation', { uid: 'comp', sortLie });
   it('la Magie naturelle ne se lance pas sans lui ; un PNJ en est tenu pour muni', () => {
     const [w] = auCombat(mage({ talents: [arcanes('magie-naturelle')], spells: ['nepenthes'] } as Fiche), pion('o'));
@@ -216,8 +216,8 @@ describe('le lanceur skaven et la malepierre (CRB 070 l.139)', () => {
 });
 
 describe('les Dieux Sombres (CRB 074 l.11, l.39, l.61)', () => {
-  const adepte = (dieu: string) => mage({ kind: 'ennemi', talents: [{ talentId: 'magie-du-chaos', spec: dieu, times: 1 }] } as Fiche);
-  const cible = () => pion('o', { kind: 'heros' } as Fiche);
+  const adepte = (dieu: string) => mage({ camp: 'ennemis', talents: [{ talentId: 'magie-du-chaos', spec: dieu, times: 1 }] } as Fiche);
+  const cible = () => pion('o', { camp: 'groupe' } as Fiche);
 
   it('Nurgle : un Sort à durée rend purulentes les Blessures de sa cible', () => {
     const [, o] = auCombat(adepte('nurgle'), cible());
@@ -282,7 +282,7 @@ describe('Cieux, Ombres et Mort (CRB 071 l.79, l.219, l.507)', () => {
     expect([drDe(vivant('w'), { skill: { id: 'discretion', spec: 'urbaine' } }), drDe(vivant('w'), { skill: { id: 'calme' } })]).toEqual([2, 0]);
   });
 
-  it('Ombres au cœur 4e : le voile vaut +20 en Discrétion (VDM 08 l.243)', () => {
+  it('Ombres au cœur 4e : le voile vaut +20 en Discrétion (VDM 51 l.5)', () => {
     banc.recomposer(catalogueDuBanc());
     auCombat(mage({ talents: [arcanes('ombres')] } as Fiche), pion('o'));
     lancer('bouclier-magique', [vivant('w')]);
@@ -301,7 +301,7 @@ describe('Cieux, Ombres et Mort (CRB 071 l.79, l.219, l.507)', () => {
 
 describe('Guérison à distance : la Portée payée 3 DR (CRB 072 l.148)', () => {
   it.each([{ options: undefined, soignees: 0 }, { options: ['spells:make-hale:portee'], soignees: 4 }])('option $options : $soignees Blessures rendues', ({ options, soignees }) => {
-    const [w, o] = auCombat(mage({ talents: [arcanes('sorcellerie')], spells: ['make-hale'] } as Fiche), pion('o', { kind: 'heros', wounds: { ...blessuresDeBase(60), current: 20 } } as Fiche));
+    const [w, o] = auCombat(mage({ talents: [arcanes('sorcellerie')], spells: ['make-hale'] } as Fiche), pion('o', { camp: 'groupe', wounds: { ...blessuresDeBase(60), current: 20 } } as Fiche));
     expect(refusDuLancer(g(), w, o, sort('make-hale'))).toBeNull();
     lancer('make-hale', [o], reussi(6), options as IncantationEnCours['optionsDeSurincantation']);
     expect(vivant('o').wounds.current - 20).toBe(soignees);
@@ -326,7 +326,7 @@ describe('l’offre suit l’édition et le Dieu (CRB 074)', () => {
   });
 });
 
-describe('la cueillette des composants (LDB 48 l.796 ; LDB 49 l.5 ; CRB 072 l.11, l.81)', () => {
+describe('la cueillette des composants (LDB 48 l.792 ; LDB 49 l.5 ; CRB 072 l.11, l.81)', () => {
   it.each([
     { coeur: '5e' as const, activite: 'cueillir-pour-la-magie-naturelle', spec: 'magie-naturelle', autre: 'sorcellerie', gain: 5 },
     { coeur: '5e' as const, activite: 'cueillir-pour-la-sorcellerie', spec: 'sorcellerie', autre: 'magie-naturelle', gain: 5 },
@@ -334,7 +334,7 @@ describe('la cueillette des composants (LDB 48 l.796 ; LDB 49 l.5 ; CRB 072 l.11
     { coeur: '4e' as const, activite: 'cueillir-pour-la-sorcellerie', spec: 'sorcellerie', autre: 'magie-naturelle', gain: 3 },
   ])('$coeur, $activite : 1 + DR composants, au seul praticien', ({ coeur, activite, spec, autre, gain }) => {
     if (coeur === '4e') banc.recomposer(catalogueDuBanc());
-    const heros = (talent: string) => combattantDeTest({ id: 'w', label: 'w', kind: 'heros', progression: coeur, talents: [arcanes(talent)], characteristics: { intelligence: 50 },
+    const heros = (talent: string) => combattantDeTest({ id: 'w', label: 'w', camp: 'groupe', progression: coeur, talents: [arcanes(talent)], characteristics: { intelligence: 50 },
       skills: [{ id: 'savoir', spec: 'folklore', characteristic: 'intelligence', advances: 10 }, { id: 'savoir', spec: 'herbes', characteristic: 'intelligence', advances: 10 },
         { id: 'survie-en-exterieur', characteristic: 'intelligence', advances: 10 }] } as Fiche);
     const ouvrir = (h: Combatant) => banc.setState({ party: [h], battle: null, pendingCascade: null, interlude: { semaines: 1, phase: 'activities', perHero: { w: { left: 3, granted: 3, revenueBrass: 0 } } } } as never);

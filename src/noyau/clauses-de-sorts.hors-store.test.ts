@@ -1,7 +1,7 @@
 /**
  * Les clauses de Sorts dont le moteur tenait déjà la conséquence : l'interruption d'une Focalisation (Perturber la Magie), le
  * membre considéré comme amputé le temps du Sort (Membre flétri).
- * VDM 02 l.316-326 ; VDM 09 l.413-415 ; LDB 18 l.251-277
+ * VDM 11 l.53-63 ; VDM 57 l.177-179 ; LDB 18 l.249-275
  */
 import { describe, expect, it } from 'vitest';
 import { echoirLesEffets, echuAHorloge } from '../engine/conditions';
@@ -16,9 +16,9 @@ import { spellActionValue } from './monde/aiSpellValue';
 import { auCombat, CAT, dits, IA, incanter, pose, repondre, sort, valider } from './optionsDeSurincantation.testkit';
 
 const FOCUS = { spell: 'carreau', dr: 3 };
-/** Perturber la Magie lancé avec succès sur `c`, un focaliseur du camp `kind` à la Force Mentale `fm`. */
-function perturber(kind: Combatant['kind'], fm: number, plus: Partial<Combatant> = { focus: FOCUS } as Partial<Combatant>) {
-  const combat = auCombat({ id: 'c', x: 3, kind, plus: { ...plus, characteristics: { 'force-mentale': fm } } as Partial<Combatant> });
+/** Perturber la Magie lancé avec succès sur `c`, un focaliseur du camp `camp` à la Force Mentale `fm`. */
+function perturber(camp: Combatant['camp'], fm: number, plus: Partial<Combatant> = { focus: FOCUS } as Partial<Combatant>) {
+  const combat = auCombat({ id: 'c', x: 3, camp, plus: { ...plus, characteristics: { 'force-mentale': fm } } as Partial<Combatant> });
   combat.qui('l').characteristics['force-mentale'] = 100 - fm;
   incanter(combat, 'perturber-la-magie', 'c');
   combat.banc.setState({ net: { ...combat.banc.getState().net, gmSeat: undefined } });
@@ -29,7 +29,7 @@ const imparfaite = ({ banc }: ReturnType<typeof perturber>) => /imparfaite/i.tes
 
 describe('Perturber la Magie', () => {
   it('le focaliseur adverse vaincu perd ses DR et subit une Incantation Imparfaite Mineure', () => {
-    const combat = perturber('ennemi', 1);
+    const combat = perturber('ennemis', 1);
     expect(combat.qui('c').focus, 'rien avant la décision du lanceur').toEqual(FOCUS);
     repondre(combat.banc, 'opposer');
     expect(combat.qui('c').focus).toBeUndefined();
@@ -37,14 +37,14 @@ describe('Perturber la Magie', () => {
   });
 
   it('le focaliseur adverse qui l’emporte garde tout', () => {
-    const combat = perturber('ennemi', 99);
+    const combat = perturber('ennemis', 99);
     repondre(combat.banc, 'opposer');
     expect(combat.qui('c').focus).toEqual(FOCUS);
     expect(imparfaite(combat)).toBe(false);
   });
 
   it.each([[1, 99, undefined], [99, 1, FOCUS]])('un héros focaliseur à %i de Force Mentale jette son Test : dé %i', (fm, de, reste) => {
-    const combat = perturber('heros', fm);
+    const combat = perturber('groupe', fm);
     repondre(combat.banc, 'opposer');
     expect(combat.qui('c').focus, 'son dé n’est pas tombé').toEqual(FOCUS);
     avanceEtapeCascade(combat.banc.getState, () => de);
@@ -53,19 +53,19 @@ describe('Perturber la Magie', () => {
   });
 
   it('le lanceur peut y renoncer', () => {
-    const combat = perturber('ennemi', 1);
+    const combat = perturber('ennemis', 1);
     repondre(combat.banc, 'renoncer');
     expect([combat.qui('c').focus, combat.banc.getState().pendingCascade]).toEqual([FOCUS, null]);
   });
 
   it.each<[string, Combatant['focus']]>([['ne focalise pas', undefined], ['a terminé', { ...FOCUS, roundsLeft: 1 }]])('sur une cible qui %s, ni choix ni Test : le Sort dit qu’il est sans objet', (_, focus) => {
-    const { banc, qui } = perturber('ennemi', 1, { focus } as Partial<Combatant>);
+    const { banc, qui } = perturber('ennemis', 1, { focus } as Partial<Combatant>);
     expect([qui('c').focus, banc.getState().pendingCascade]).toEqual([focus, null]);
     expect(dits(banc)).toContain('"raison":{"op":"interruptFocus"}');
   });
 
   it('le moteur ne le lance que sur un adversaire qui focalise', () => {
-    const valeur = (plus: Partial<Combatant>) => spellActionValue(IA(), sort('perturber-la-magie'), { kind: 'unit', subject: pose('c', 'heros', 1, plus) }, { landProb: 1, refEnemy: null, horizon: 3, catalogue: CAT });
+    const valeur = (plus: Partial<Combatant>) => spellActionValue(IA(), sort('perturber-la-magie'), { kind: 'unit', subject: pose('c', 'groupe', 1, plus) }, { landProb: 1, refEnemy: null, horizon: 3, catalogue: CAT });
     expect([valeur({}), valeur({ focus: FOCUS } as Partial<Combatant>) > 0]).toEqual([0, true]);
   });
 });
@@ -82,7 +82,7 @@ const mesure = (c: Combatant) => ({
   main: amputationCombatPenalty(c, arme('main')), secondaire: amputationCombatPenalty(c, arme('secondaire')), deuxMains: amputationCombatPenalty(c, arme('main', 2)),
   esquive: skillModSum(c, { id: 'esquive' }, undefined, CAT), mouvement: effectiveMovement(c),
 });
-const INDEMNE = mesure(pose('c', 'ennemi', 3));
+const INDEMNE = mesure(pose('c', 'ennemis', 3));
 const DEMI = { ...INDEMNE, esquive: -20, mouvement: Math.floor(INDEMNE.mouvement / 2) };
 
 describe('Membre flétri', () => {
@@ -108,7 +108,7 @@ describe('Membre flétri', () => {
     applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], localisation: loc, ...op } as GameOp], { idNeuf: idsDeTest, auteurId: null, catalogue: CAT, defaultUntilTime: minutes });
 
   it('deux lancers sur le même bras ne se cumulent pas, et le dernier échu rend le membre', () => {
-    const c = pose('c', 'ennemi', 1);
+    const c = pose('c', 'ennemis', 1);
     engourdir(c, 'brasG', 5);
     engourdir(c, 'brasG', 9);
     expect([mesure(c).secondaire, c.traumas?.length]).toEqual([-20, 1]);
@@ -119,7 +119,7 @@ describe('Membre flétri', () => {
   });
 
   it('un membre déjà perdu ne revient pas à la fin du Sort', () => {
-    const c = pose('c', 'ennemi', 1);
+    const c = pose('c', 'ennemis', 1);
     engourdir(c, 'brasG', 0, {});
     const perdu = structuredClone(c.traumas);
     engourdir(c, 'brasG', 5);
@@ -128,7 +128,7 @@ describe('Membre flétri', () => {
   });
 
   it('une jambe engourdie ne coûte aucune Caractéristique de base au Livre de base 5e', () => {
-    const c = pose('c', 'ennemi', 1);
+    const c = pose('c', 'ennemis', 1);
     const avant = structuredClone(c.characteristics);
     applyOps(c, [{ op: 'amputer', sequels: ['membre-inferieur-ampute'], localisation: 'jambeG', passagere: true }], { idNeuf: idsDeTest, auteurId: null, catalogue: CAT, critiqueId: 'k', defaultUntilTime: 5 });
     expect(c.traumas?.[0]).toMatchObject({ crb: true, atteinte: 'pied' });

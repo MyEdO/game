@@ -1,4 +1,4 @@
-/** Zéro Blessure exact, sans dépassement. LDB 18 l.15+46 ; AA 07 l.5+65-67 ; CRB 038 l.9+96-98 ; #6164 */
+/** Zéro Blessure exact, sans dépassement. LDB 18 l.15+46 ; AA 42 l.5, AA 45 l.43-45 ; CRB 038 l.9+96-98 ; #6164 */
 import { describe, expect, it } from 'vitest';
 import { composer, type Composition } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -24,9 +24,9 @@ function catalogue(coeur: '4e' | '5e', aa: boolean, regles: Composition['regles'
   });
 }
 
-const heros = () => blesseDeTest(3, { id: 'h', kind: 'heros', characteristics: { endurance: 30 } });
+const heros = () => blesseDeTest(3, { id: 'h', camp: 'groupe', characteristics: { endurance: 30 } });
 const adversaire = (profil: SurchargeDeCombattant = {}) =>
-  blesseDeTest(3, { id: 'e', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, ...profil });
+  blesseDeTest(3, { id: 'e', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, ...profil });
 
 describe.each([
   { coeur: '4e', aa: false, chute: true, saignement: true, figurantHorsCombat: false },
@@ -64,7 +64,7 @@ describe.each([
   });
 });
 
-it('la protection contre la Mort Subite suit le Talent accordé et son échéance (AA 07 l.67, CRB 038 l.98)', () => {
+it('la protection contre la Mort Subite suit le Talent accordé et son échéance (AA 45 l.45, CRB 038 l.98)', () => {
   const e = adversaire();
   const duration = { scale: 'rounds' as const, left: 1 };
   e.activeEffects = [{ label: 'Protection de test', bonus: 0, duration, grantedTalent: { talentId: 'protection' } }];

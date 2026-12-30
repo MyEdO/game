@@ -42,7 +42,7 @@ describe('evalCondition — algèbre close (flags/time/all/any/not)', () => {
 });
 
 /** Un groupe dont chaque membre ne dit que ce que la Condition jugée en lit. */
-const groupe = (...membres: object[]): Combatant[] => membres.map((m, i) => combattantDeTest({ id: `h${i}`, label: `h${i}`, kind: 'heros', ...m }));
+const groupe = (...membres: object[]): Combatant[] => membres.map((m, i) => combattantDeTest({ id: `h${i}`, label: `h${i}`, camp: 'groupe', ...m }));
 
 describe('evalCondition — état VIVANT du groupe (hasItem / money / partyDead)', () => {
   const base = { flags: {}, gameTime: 0 };
@@ -157,7 +157,7 @@ describe('evalCondition — Conditions PARTY-level (#711 : skill/career/species/
   });
 });
 
-// EDO 02 l.91 (le sosie : une RÉFÉRENCE à un héros) ; EDO 01 l.241 (l'issue de Phillipe : un ÉNUMÉRÉ).
+// EDO 16 l.17 (le sosie : une RÉFÉRENCE à un héros) ; EDO 09 l.163 (l'issue de Phillipe : un ÉNUMÉRÉ).
 describe('evalCondition — états de campagne (#2539 : Condition `etat`, sélecteur `who: {etat}`)', () => {
   const [sosie, autre] = groupe({ id: 'h-sosie', species: REIK, career: 'soldat', skills: [{ id: 'calme', advances: 5 }] }, { id: 'h-autre', species: 'nains', career: 'artisan' });
   const ctx = (etats: Record<string, string>, party: Combatant[] = [sosie, autre]) =>

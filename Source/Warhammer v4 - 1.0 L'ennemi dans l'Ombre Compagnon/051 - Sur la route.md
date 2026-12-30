@@ -1,0 +1,5 @@
+*Pages PDF 33*
+
+### <span id="page-32-0" data-folio="32"></span>**SUR LA ROUTE**
+
+Trouver de la nourriture et un abri est l'une des difficultés les plus triviales durant un voyage. Pour ceux qui en ont les moyens, ces deux besoins sont faciles à satisfaire sur les routes les plus fréquentées de l'Empire. Les auberges et les hostelleries disponibles fournissent le gîte et le couvert à ceux qui ont de l'argent. Sinon, les Personnages peuvent prévoir leurs propres provisions avant de partir. Vous trouverez les coûts des articles de voyage, de la nourriture et du logement dans le **Livre de Règles** (page 302). Les Personnages et leurs montures consomment 1 Encombrement en nourriture par jour, pour un coût de 2/-, mais cela peut être complété par les Personnages utilisant l'Activité Approvisionnement, expliquée ci-après. De plus, la nourriture mal ou trop longtemps conservée, peut se gâter, ce qui expose les Personnages au risque de contracter la *Courante galopante* (voir page 186 du **Livre de Règles**).

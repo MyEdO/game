@@ -9,7 +9,7 @@ export const jets = {
   'difficulty.complexe': 'Complexe',
   'difficulty.difficile': 'Difficile',
   'difficulty.tresDifficile': 'Très Difficile',
-  // Difficultés extrêmes de L'Ennemi dans l'Ombre (EDO App.2 l.156-165).
+  // Difficultés extrêmes de L'Ennemi dans l'Ombre (EDO 81 l.55-64).
   'difficulty.presqueImpossible': 'Presque Impossible',
   'difficulty.impossible': 'Impossible',
   // Une Difficulté de l'échelle avec son modificateur de valeur (4e) ou de DR (5e) (`libelleDeDifficulte`).
@@ -17,7 +17,7 @@ export const jets = {
   'difficulty.cranDR': '{nom} ({mod} DR)',
   'difficulty.montantDR': '{mod} DR',
   // Difficulté COMBINÉE : le modificateur que composent les circonstances quand il ne tombe sur aucun
-  // cran de l'échelle (LDB 14 l.91-96 en nomme la combinaison, pas ce résultat) — terme validé par
+  // cran de l'échelle (LDB 14 l.89-94 en nomme la combinaison, pas ce résultat) — terme validé par
   // l'utilisateur le 2026-08-10. Même typographie que les crans ci-dessus (moins Unicode U+2212).
   'difficulty.combinee': 'Combinée ({mod})',
   // Test COMBINÉ (LDB 12 l.202-208) : la seconde valeur que le MÊME dé tranche, rendue sous la ligne
@@ -39,7 +39,7 @@ export const jets = {
   'etendu.reeducation.atteint': '{porteur} achève la rééducation de {objet} ({cumul}/{cible}).',
   'etendu.reeducation.echoue': '{porteur} rate la passe sur {objet} : la rééducation est interrompue, le travail est à refaire.',
   'etendu.focalisation.avance': 'Focalisation : {cumul}/{cible} DR.',
-  'etendu.focalisation.atteint': '{porteur} a focalisé assez de magie pour lancer {objet} (NI 0).',
+  'etendu.focalisation.atteint': '{porteur} a focalisé assez de magie pour lancer {objet}.',
   'etendu.dissipation.avance': 'Dissipation de {objet} : cumul {cumul}/{cible} DR.',
   'etendu.dissipation.atteint': '{objet} est dissipé.',
   'etendu.dissipation.echoue': 'La Dissipation de {objet} échoue.',
@@ -251,6 +251,11 @@ export const jets = {
   'fenetre.repos': 'Repos',
   'fenetre.conseil': 'Conseil',
   'fenetre.soins': 'Soins',
+  'fenetre.sangFroid': 'Sang-froid',
+  'fenetre.choix': 'Choix',
+  'fenetre.tirRapide': 'Tir rapide',
+  'fenetre.pilonnage': 'Pilonnage',
+  'fenetre.consequences': 'Conséquences',
   'fenetre.cascade': 'Séquence',
   'fenetre.rechargement': 'Recharger',
   'fenetre.desamorcage': 'Désamorcer',
@@ -301,6 +306,7 @@ export const jets = {
   'jet.testEtendu': 'Test étendu',
   // L'unité d'un score sans unité déclarée : une séquence de Tests compte des DR (`uniteDeScore`).
   'jet.uniteDR': 'DR',
+  'jet.compteDR': '{n} DR',
   // Le palier Stupéfiant d'un Test tombé, à son verdict (LDB 12 l.104-114, l.127).
   'jet.succesStupefiant': 'Succès Stupéfiant',
   'jet.echecStupefiant': 'Échec Stupéfiant',
@@ -533,6 +539,8 @@ export const jets = {
   'opt.poursuite.nePasGener': 'Ne gêner personne',
   'opt.poursuite.avanceDuCoup': 'S’il quitte le combat, un Test dit son avance ; le coup y ajoute {dr} DR.',
   'opt.poursuite.avanceTestee': 'S’il quitte le combat, un Test dit son avance.',
+  'opt.course.resterAuPas': 'Rester au pas',
+  'opt.course.forcer': 'Rouler à pleine vitesse',
   'opt.course.negocier': 'Le négocier',
   'opt.course.contourner': 'Le contourner',
   'opt.course.contournerDetail': 'Le détour coûte le reste du Round.',
@@ -598,6 +606,24 @@ export const jets = {
   // CONSIGNE d'un mode de ciblage (`TargetingMode.consigne`) : ce que la carte attend du joueur,
   // dite à la suite du nom de la phase.
   'consigne.phase': '{phase} · {consigne}',
+  'consigne.phase.frappeMortelle': 'Frappe Mortelle',
+  'consigne.phase.designation': 'Adversaire à désigner',
+  'consigne.phase.deuxArmes': 'Des deux armes',
+  'consigne.phase.surincantation': 'Surincantation',
+  'consigne.phase.poseDeLaZone': 'Pose de la zone',
+  'consigne.phase.bordee': 'Bordée',
+  'consigne.phase.teleportation': 'Téléportation',
+  'consigne.titre.bordee': 'Bordée {bord}',
+  'consigne.titre.servir': 'Servir : {piece}',
+  'consigne.titre.renfort': 'Renfort : {piece}',
+  'consigne.titre.poussee': 'Pousser ({cout})',
+  'consigne.poste.chef': 'Chef de pièce',
+  'consigne.poste.renfort': 'Renfort d’équipe',
+  'consigne.titre.soin': 'Soigner',
+  'consigne.titre.dissipation': 'Dissiper',
+  'consigne.titre.designation': 'Désigner',
+  'consigne.titre.teleportation': 'Téléporter',
+  'consigne.titre.poseDeLaZone': 'Poser la zone',
   'consigne.frappeMortelle': 'Désignez un adversaire adjacent que vous n’avez pas encore frappé.',
   'consigne.designation': 'Choisissez l’adversaire à désigner.',
   'consigne.deuxArmes': 'Désignez un adversaire à portée de votre seconde arme.',

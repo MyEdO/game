@@ -10,7 +10,8 @@ import type { VoyageCadence } from './voyageCadence';
 import type { CounterDeclaration } from './pendings/incantation';
 import type { ActeDuCorps } from '../engine/healing';
 import type { EntrainementOption, GenreDeDepot, bankWithdrawOutcome } from '../engine/activities';
-import type { Combatant, EffectSourceKind, ItemKind, Main, Weapon } from '../engine/types';
+import type { IssueDuCamp } from '../engine/combat';
+import type { EffectSourceKind, ItemKind, Main, Weapon } from '../engine/types';
 import type { ReactionDeBouclier } from './pendings/test';
 import type { IssueDEmpoignade } from '../engine/grapple';
 import type { BattleState, NetState, ShootingStanceKey } from './etat';
@@ -58,17 +59,15 @@ import type { SpellAffinity } from '../engine/polariteDesOps';
 import type { PursuitPayload } from './pursuitFlow';
 import type { CourseEnPoints } from './poursuiteComplexe';
 import type { CourseDObstacles } from './poursuiteParObstacles';
-import type { EncounterDef } from './monde/scene';
 import type { CibleDEffetDeScene } from './effets/cibles';
 import type { Carrier } from './monde/carrier';
 import type { EnchainementDuCoup } from './pendings/coup';
 import type { SeatOccupant } from './monde/seating';
-import type { AdvantageCamp } from '../engine/advantagePool';
 import type { Tool } from './sceneEditLecture';
 import type { ActionDArchitecture, OutilDeLEditeur } from './edition/session';
 import type { ContexteDuPointeur } from './edition/pointeur';
 import type { CibleDAugmentation } from '../engine/advancement';
-import type { SequenceAbandon, SequenceBoard, SequenceCloseCtx, SequenceDef, SequenceRoundActors, SequenceState, SequenceVerdict } from './sequenceContract';
+import type { SequenceAbandon, SequenceCloseCtx, SequenceDef, SequenceRoundActors, SequenceState, SequenceVerdict } from './sequenceContract';
 import type { sequenceCumulsDeLaManche } from './sequenceCore';
 
 /** VERROU : tout verbe du noyau se nomme dans le lexique des verbes, toute machinerie dans le sien ; chaque domaine de
@@ -78,7 +77,7 @@ const verrousDuLexique: [
   VerrouDeLaMachinerie<keyof MachinerieDuNoyau>,
   Verrou<Mots<PasRelatif>, MotDuLexique>,
   Verrou<Mots<ChoixDesFenetres['destin']['issue']>, MotDuLexique>,
-  Verrou<Mots<TavernOpponent['kind']>, MotDuLexique>,
+  Verrou<Mots<TavernOpponent['nature']>, MotDuLexique>,
   Verrou<Mots<AxeDuChoix>, MotDuLexique>,
   Verrou<Mots<ModeDeMarche>, MotDuLexique>,
   Verrou<Mots<CharMode>, MotDuLexique>,
@@ -93,7 +92,7 @@ const verrousDuLexique: [
   Verrou<Mots<ShootingStanceKey>, MotDuLexique>,
   Verrou<Mots<ModeDeTouche>, MotDuLexique>,
   Verrou<Mots<BattleActionMode>, MotDuLexique>,
-  Verrou<Mots<NonNullable<BattleState['over']>>, MotDuLexique>,
+  Verrou<Mots<IssueDuCamp>, MotDuLexique>,
   Verrou<Mots<CleDeRegistre>, MotDuLexique>,
   Verrou<Mots<ClueState['statut']>, MotDuLexique>,
   Verrou<Mots<FlowKey>, MotDuLexique>,
@@ -138,17 +137,17 @@ const verrousDuLexique: [
   Verrou<Mots<ChargeDAttaque['defense']>, MotDuLexique>,
   Verrou<Mots<Weapon['type'] | TypeDAttaque | NonNullable<GroupeDArme['combat']>>, MotDuLexique>,
   Verrou<Mots<Exclude<ItemKind, 'armor' | 'ammo' | 'misc'> | Exclude<TrappingTypeId, 'ammunition' | 'armor' | 'trapping'> | Exclude<PorteeDAssaut, 'all'>>, MotDuLexique>, // #3977
-  Verrou<Mots<Combatant['kind'] | Camp | Relation | SpellAffinity>, MotDuLexique>,
-  Verrou<Mots<PursuitPayload['phase'] | CourseEnPoints['phase'] | CourseDObstacles['phase'] | NonNullable<EncounterDef['surprise']>>, MotDuLexique>,
-  Verrou<Mots<CibleDEffetDeScene | (typeof effectTargetSchema)['options'][number] | Carrier['kind'] | EnchainementDuCoup['mode'] | SeatOccupant['kind']>, MotDuLexique>, // #3977
-  Verrou<Mots<AdvantageCamp | NonNullable<NonNullable<TraitData['aura']>['affects']> | Extract<EffectTargeting, string> | Extract<EffectTargeting, { near: string }>['near']
+  Verrou<Mots<'camp' | Exclude<Camp, `camp-${number}`> | Relation | SpellAffinity>, MotDuLexique>,
+  Verrou<Mots<PursuitPayload['phase'] | CourseEnPoints['phase'] | CourseDObstacles['phase'] >, MotDuLexique>,
+  Verrou<Mots<CibleDEffetDeScene | (typeof effectTargetSchema)['options'][number] | Carrier['nature'] | EnchainementDuCoup['mode'] | SeatOccupant['kind']>, MotDuLexique>, // #3977
+  Verrou<Mots<NonNullable<NonNullable<TraitData['aura']>['affects']> | Extract<EffectTargeting, string> | Extract<EffectTargeting, { near: string }>['near']
     | Extract<EffectTargeting, { pick: string }>['pick'] | NonNullable<Extract<EffectTargeting, { pick: string }>['sizeAtMost']>>, MotDuLexique>, // #3977
   Verrou<Mots<NonNullable<ManeuverDef['modeDAvantage']> | ManeuverDef['ciblage']>, MotDuLexique>, // #3977
   Verrou<Mots<NonNullable<SkillData['combatSubstitute']>['role'] | NonNullable<SkillData['combatSubstitute']>['gate']>, MotDuLexique>, // #3977
   Verrou<Mots<Tool['mode'] | OutilDeLEditeur['mode'] | ActionDArchitecture | NonNullable<ContexteDuPointeur['architecture']>['action']>, MotDuLexique>, // #3977
   Verrou<Mots<EntrainementOption['kind'] | CibleDAugmentation['kind']>, MotDuLexique>, // #3977
   Verrou<Mots<keyof SequenceState | Exclude<ClesDeLUnion<SequenceVerdict<unknown>>, 'log'> | SequenceVerdict<unknown>['suite'] | keyof SequenceRoundActors
-    | Exclude<keyof SequenceCloseCtx<unknown>, 'get' | 'seq'> | keyof SequenceDef | Exclude<keyof SequenceBoard, 'title' | 'unit'> | Exclude<keyof SequenceAbandon, 'label' | 'title'>
+    | Exclude<keyof SequenceCloseCtx<unknown>, 'get' | 'seq'> | keyof SequenceDef | Exclude<keyof SequenceAbandon, 'label' | 'title'>
     | keyof ReturnType<typeof sequenceCumulsDeLaManche>>, MotDuLexique>, // #3977
 ] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
 void verrousDuLexique;

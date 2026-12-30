@@ -38,10 +38,10 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const hero = (over: Partial<Combatant>): Combatant =>
-  combattantDeTest({ id: 'h', kind: 'heros', label: 'H', pos: { x: 5, y: 5 }, conditions: [], characteristics: { 'force-mentale': 50 }, skills: [], wounds: blessuresDeBase(10),
+  combattantDeTest({ id: 'h', camp: 'groupe', label: 'H', pos: { x: 5, y: 5 }, conditions: [], characteristics: { 'force-mentale': 50 }, skills: [], wounds: blessuresDeBase(10),
      psychState: [{ type: 'peur', sourceId: 'e', indice: 2, calmeDR: 0 }], ...over });
 const mover = (over: Partial<Combatant>): Combatant =>
-  combattantDeTest({ id: 'e', kind: 'ennemi', label: 'Spectre', pos: { x: 6, y: 5 }, conditions: [], wounds: blessuresDeBase(10), ...over });
+  combattantDeTest({ id: 'e', camp: 'ennemis', label: 'Spectre', pos: { x: 6, y: 5 }, conditions: [], wounds: blessuresDeBase(10), ...over });
 
 /** Pose un combat minimal (héros craintifs + source de Peur), puis appelle le déclencheur. `fromPos` =
  *  la position de la source AVANT son déplacement (l'« approche » se mesure contre elle). */
@@ -234,8 +234,8 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const foes = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const foes = b.combatants.filter((c) => c.camp === 'ennemis');
     let i = 0;
     for (const e of foes) e.pos = { x: 20 + i++, y: 20 }; // libère le couloir y=10
     const E = foes[0];
@@ -327,7 +327,7 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
     expect(suites().slice(0, 3)).toEqual(['calme', 'brise', 'coup']);
   });
 
-  it('CHARGE d’une main ensanglantée → le Test précède son premier dé, et la Charge ne s’annule plus (AA 07 l.117)', () => {
+  it('CHARGE d’une main ensanglantée → le Test précède son premier dé, et la Charge ne s’annule plus (AA 46 l.49)', () => {
     const { H, E } = field();
     H.handGates = ['main'];
     poserLEtat(H, 'hemorragique', 2, banc.getState().catalogue, { auteur: null });
@@ -343,7 +343,7 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
     expect([H.pos, attaqueEnCours(banc.getState())?.fromCharge]).toEqual([arrivee, true]);
   });
 
-  it('CHARGE sur qui a Frappe réactive → son Test précède sa riposte (LDB 10 l.500)', () => {
+  it('CHARGE sur qui a Frappe réactive → son Test précède sa riposte (LDB 10 l.498)', () => {
     const { E } = field();
     E.talents = [{ talentId: 'frappe-reactive', times: 1 }];
     E.characteristics.initiative = 99;
@@ -476,7 +476,7 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
     expect(faitsDe(banc.getState().battle!.log.map((l) => l.entree))).toContainEqual(expect.objectContaining({ genre: 'etat', cible: E.id, id: COND.brise, valeur: 1 }));
   });
 
-  it('« cumuler l’Avantage » (LDB 09 l.305-308) scelle comme toute Action', () => {
+  it('« cumuler l’Avantage » (LDB 09 l.303-306) scelle comme toute Action', () => {
     const { H, E } = field();
     banc.getState().cliquerLaCase({ x: 8, y: 10 }, undefined, { confirm: true });
     banc.getState().gagnerLAvantage('intuition');

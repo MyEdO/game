@@ -8,7 +8,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 /**
  * Un poste d'artillerie monte une arme sur un servant via le chemin d'équipement NORMAL : l'`ItemInstance`
  * (base + qualités/enchants par instance) porte un `mountSide`, et `recomputeLoadout` le propage à l'arme
- * active dérivée (`Weapon.mountSide`) — lu ensuite par la validation d'arc de tir. (MDG 12-13)
+ * active dérivée (`Weapon.mountSide`) — lu ensuite par la validation d'arc de tir. (MDG 54-70)
  */
 const gunItem: ItemInstance = {
   uid: 'gun1', trappingId: 'pierrier', label: 'Pierrier', kind: 'distance',
@@ -19,7 +19,7 @@ const gunItem: ItemInstance = {
 
 const gunner = (): Combatant =>
   (blessuresSurLeProfil({
-    id: 'cap', name: 'Chef de pièce', kind: 'ennemi',
+    id: 'cap', name: 'Chef de pièce', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], talents: [], skills: [],
     armour: emptyArmour(), movement: 4, items: [{ ...gunItem }],
@@ -46,7 +46,7 @@ describe('recomputeLoadout — SERVIR un poste (mannedPoste) : canon dérivé, t
   it('le chef de pièce qui sert un poste reçoit le canon en arme active (côté du POSTE), pas dans ses items', () => {
     const c = gunner();
     c.items = []; // aucune arme en inventaire — le canon vient du poste, pas du sac
-    // Le CHEF est `crewIds[0]` (RAW AA 10 l.230 : « ils nomment l'un d'entre eux pour effectuer le Test ») — seul lui
+    // Le CHEF est `crewIds[0]` (RAW AA 79 l.5 : « ils nomment l'un d'entre eux pour effectuer le Test ») — seul lui
     // dérive l'arme de tir (les membres SUPPORT occupent la pièce sans la tirer).
     c.mannedPoste = { item: { ...gunItem, uid: 'cannon', mountSide: undefined }, side: 'babord', crewIds: ['cap'] };
     recomputeLoadout(c);

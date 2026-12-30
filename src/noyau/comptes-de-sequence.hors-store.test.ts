@@ -1,7 +1,7 @@
 /**
  * #4574, classe K : le compteur d'une manche de taverne part au journal en DONNÉE (`compte`), rédigé par l'hôte seul. Une
  * partie de fixture par forme de manche, ouverte par `jouerALaTaverne` et jouée par ses verbes ; l'effacement d'une
- * chouette est un geste du joueur. NADJ 16 l.88, l.94-111
+ * chouette est un geste du joueur. NADJ 61 l.7, NADJ 62 l.4-9, NADJ 63 l.3-7, NADJ 64 l.3-7
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -64,12 +64,12 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); seedBattleRng(1); });
 const get = () => banc.getState();
 const S0 = { id: 's0', nom: 'Siège zéro' } as const;
-const PROFIL: TavernOpponent = { kind: 'profil', id: 'humain' };
+const PROFIL: TavernOpponent = { nature: 'profil', id: 'humain' };
 
 /** `s0` seul héros (ou avec `s1`), à la table du jeu `gameId`, et la capture de ce que le journal reçoit ensuite. */
 function partie(gameId: string, opts: { opponent?: TavernOpponent; allyProfil?: 'humain'; avecS1?: boolean } = {}): EntreeDuJournal[] {
-  const s0 = combattantDeTest({ id: S0.id, label: S0.nom, kind: 'heros' });
-  const s1 = combattantDeTest({ id: 's1', label: 'Siège un', kind: 'heros' });
+  const s0 = combattantDeTest({ id: S0.id, label: S0.nom, camp: 'groupe' });
+  const s1 = combattantDeTest({ id: 's1', label: 'Siège un', camp: 'groupe' });
   banc.setState({ battle: null, party: opts.avecS1 ? [s0, s1] : [s0], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
   get().jouerALaTaverne(S0.id, { gameId, opponent: opts.opponent ?? PROFIL, ...(opts.allyProfil ? { allyProfil: opts.allyProfil } : {}) });
   return capterLesEntrees(banc);
@@ -123,7 +123,7 @@ function jouerLeTour(des: Readonly<Record<string, number>>): void {
   get().jetValider('cascade');
 }
 
-describe('le compteur d’une manche de taverne part en donnée (C11-C15b ; NADJ 16 l.88-111)', () => {
+describe('le compteur d’une manche de taverne part en donnée (C11-C15b ; NADJ 61 l.7-9, NADJ 62 l.3-9, NADJ 63 l.3-7, NADJ 64 l.3-7)', () => {
   it('C11 — le lancer qui touche dit la rangée du barème, ses points et le DR net', () => {
     const entrees = partie(TORCHON_DE_FIXTURE.id, { allyProfil: 'humain' });
     validerLaBande((r) => (r.id === S0.id ? reussi(21, 50, 3) : reussi(30, 30, 0)));
@@ -169,7 +169,7 @@ describe('le compteur d’une manche de taverne part en donnée (C11-C15b ; NADJ
   });
 
   it('C15b — le tour combiné raté dit la chouette tracée à −4 DR, puis la gorgée de qui a échoué', () => {
-    const entrees = partie('cerevis-fixture', { opponent: { kind: 'heros', id: 's1' }, avecS1: true });
+    const entrees = partie('cerevis-fixture', { opponent: { nature: 'heros', id: 's1' }, avecS1: true });
     jouerLeTour({ s0: 99, s1: 1 });
     expect(comptes(entrees)).toEqual([
       C({ flux: 'jeuDeTaverne', quoi: 'chouette', joueur: S0, dr: -4 }),
@@ -178,7 +178,7 @@ describe('le compteur d’une manche de taverne part en donnée (C11-C15b ; NADJ
   });
 
   it('C15a — effacer une chouette est le geste du seul joueur qui l’a choisi', () => {
-    partie('cerevis-fixture', { opponent: { kind: 'heros', id: 's1' }, avecS1: true });
+    partie('cerevis-fixture', { opponent: { nature: 'heros', id: 's1' }, avecS1: true });
     banc.setState({ sequence: { ...get().sequence!, cumuls: { joueur: 0, adversaire: 1 } } });
     jouerLeTour({ s0: 99, s1: 1 });
     expect(get().pendingCascade!.participants.map((s) => [s.kind, s.actorId])).toEqual([['taverneEffacement', 's0'], ['taverneEffacement', 's1']]);
@@ -217,7 +217,7 @@ function boire(jet: Jet): void {
   get().jetValider('cascade');
 }
 
-describe('la sanction du lanceur et le balayage partent en compte (#7082 ; NADJ 16 l.111)', () => {
+describe('la sanction du lanceur et le balayage partent en compte (#7082 ; NADJ 64 l.7)', () => {
   it('le lancer perdu qui n’est pas le dernier ne dit rien : la sanction s’ouvre', () => {
     const entrees = partie(TORCHON_DE_FIXTURE.id, { allyProfil: 'humain' });
     validerLaBande(manque);
@@ -242,8 +242,8 @@ describe('la sanction du lanceur et le balayage partent en compte (#7082 ; NADJ 
   });
 
   it('la sanction d’un héros sans siège laisse la trace de ses dés, danseur visé, lancer puis chope, son compte et son ivresse', () => {
-    const h1 = combattantDeTest({ id: 'h1', label: 'Hilda (fixture)', kind: 'heros', aiControlled: true, characteristics: { endurance: 40, agilite: 5 } });
-    const s0 = combattantDeTest({ id: S0.id, label: S0.nom, kind: 'heros' });
+    const h1 = combattantDeTest({ id: 'h1', label: 'Hilda (fixture)', camp: 'groupe', aiControlled: true, characteristics: { endurance: 40, agilite: 5 } });
+    const s0 = combattantDeTest({ id: S0.id, label: S0.nom, camp: 'groupe' });
     banc.setState({ battle: null, party: [s0, h1], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
     get().jouerALaTaverne(S0.id, { gameId: TORCHON_DE_FIXTURE.id, opponent: PROFIL, allyProfil: 'humain' });
     const rng = deDeLaPartie(deSelonLaPlage((min, max) => (max === 100 ? 71 : min)));

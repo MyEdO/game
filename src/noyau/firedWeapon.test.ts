@@ -7,9 +7,9 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 const W = (uid: string, name: string): Weapon =>
   ({ uid, label: name, type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], hand: uid === 'm' ? 'main' : 'secondaire', hands: 1 });
 const atk = (): Combatant =>
-  combattantDeTest({ id: 'a', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [W('m', 'Épée'), W('o', 'Dague')] });
+  combattantDeTest({ id: 'a', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [W('m', 'Épée'), W('o', 'Dague')] });
 const tgt = (): Combatant =>
-  ({ id: 't', name: 'T', kind: 'ennemi', pos: { x: 1, y: 0 }, size: 3 } as unknown as Combatant);
+  ({ id: 't', name: 'T', camp: 'ennemis', pos: { x: 1, y: 0 }, size: 3 } as unknown as Combatant);
 
 describe('firedWeapon : honore weaponUid', () => {
   it('sans weaponUid : auto-choix (1ʳᵉ mêlée au contact)', () => {
@@ -23,16 +23,16 @@ describe('firedWeapon : honore weaponUid', () => {
   });
 });
 
-describe('firedWeapon : sous-effectif d’une pièce SERVIE (poste, MDG 12) — bake selon les servants présents', () => {
+describe('firedWeapon : sous-effectif d’une pièce SERVIE (poste, MDG 54-58) — bake selon les servants présents', () => {
   const cannon = (): Weapon =>
     ({ uid: 'cannon', label: 'Canon', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 100,
       qualities: [{ id: 'arme-d-equipe', value: 3 }], reload: 3, hand: 'main', hands: 2 }) as Weapon;
   const chef = (crewIds: string[]): Combatant =>
-    combattantDeTest({ id: 'chef', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [cannon()],
+    combattantDeTest({ id: 'chef', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [cannon()],
       mannedPoste: { item: {}, side: 'tribord', crewIds } as unknown as Combatant['mannedPoste'] });
   const sailor = (id: string, alive = true): Combatant =>
-    ({ id, name: id, kind: 'pnj', dead: !alive, wounds: { current: alive ? 5 : 0, max: 5 } }) as unknown as Combatant;
-  const far = (): Combatant => ({ id: 't', name: 'T', kind: 'ennemi', pos: { x: 5, y: 0 }, size: 3 } as unknown as Combatant);
+    ({ id, name: id, camp: 'neutre', dead: !alive, wounds: { current: alive ? 5 : 0, max: 5 } }) as unknown as Combatant;
+  const far = (): Combatant => ({ id: 't', name: 'T', camp: 'ennemis', pos: { x: 5, y: 0 }, size: 3 } as unknown as Combatant);
   const hasQ = (w: Weapon, id: string) => w.qualities.some((q) => q.id === id);
 
   it('effectif COMPLET (3/3) → arme nette : Arme d’équipe retirée, aucun Défaut, recharge normale', () => {

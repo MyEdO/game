@@ -35,8 +35,8 @@ function setup(): { H: Combatant; E: Combatant } {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const [E, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
   autres.forEach((c, i) => { c.pos = { x: 20 + i, y: 20 }; c.dead = true; });
   H.pos = { x: 6, y: 10 };
   poserLElan(H, 0);
@@ -74,7 +74,7 @@ describe('l’allure d’un déplacement, nommée par le site qui résout son ac
     expect(deplacements.filter((d) => d.id === H.id).map((d) => d.allure)).toEqual(['charge']);
   });
 
-  it('le recul d’une arme Perturbante : `repousse`, de la case quittée à celle du recul (LDB 62 l.272-274)', () => {
+  it('le recul d’une arme Perturbante : `repousse`, de la case quittée à celle du recul (LDB 62 l.270-272)', () => {
     const { E } = setup();
     const depart = { ...E.pos! }, dest = { x: depart.x + 1, y: depart.y };
     poserLeRecul(banc.getState, banc.setState, E, { dest, chemin: [dest] }, 'repousse');

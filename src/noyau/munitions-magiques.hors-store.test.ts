@@ -1,5 +1,5 @@
 /** Les munitions magiques : la volée qui se divise en vol, et la munition retrouvée après un tir manqué.
- *  ADE II 04 l.278, l.287 ; MyEdO/game#739 */
+ *  ADE II 21 l.276, l.285 ; MyEdO/game#739 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -44,10 +44,10 @@ const RANGEES = 9;
 /** Le tireur `h` (ses flèches de qualités `ids`) vise `cible` ; `voisin` est au contact d'elle, `loin` à quatre cases. */
 function tirer(cat: Catalogue, ids: string[], res: AttackResult, { machine = false, sol, seule = false, d10 = 3, d100 = 12, tirImmobile = false }: { tirImmobile?: boolean;  machine?: boolean; sol?: string; seule?: boolean; d10?: number; d100?: number } = {}): Banc {
   const banc = ouvrirLeBanc({ catalogue: cat });
-  const h = combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 1, y: 1 }, items: [structuredClone(arc), fleches(...ids)], loadouts: [{ id: 'main', main: 'arc' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
+  const h = combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 1, y: 1 }, items: [structuredClone(arc), fleches(...ids)], loadouts: [{ id: 'main', main: 'arc' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
   recomputeLoadout(h, cat);
-  if (machine) h.kind = 'pnj';
-  const e = (id: string, x: number, y: number) => combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y }, wounds: blessuresDeBase(90) });
+  if (machine) h.camp = 'neutre';
+  const e = (id: string, x: number, y: number) => combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y }, wounds: blessuresDeBase(90) });
   const vide = emptyScene('s', RANGEES, RANGEES, cat);
   const scene: Scene = sol ? { ...vide, layers: vide.layers.map((l) => ({ ...l, tiles: l.tiles.map(() => sol) })) } as Scene : vide;
   const combatants = [h, e('cible', 4, 1), ...(seule ? [] : [e('voisin', 4, 2)]), e('loin', 8, 8)];
@@ -65,7 +65,7 @@ const de = (banc: Banc, id: string) => banc.getState().battle!.combatants.find((
 const tirs = (banc: Banc) => banc.getState().battle!.log.filter((l) => l.kind === 'tir').map((l) => l.targetId);
 const munitions = (banc: Banc) => de(banc, 'h').items!.find((i) => i.uid === 'fleches')?.qty;
 
-describe.each(COEURS)('la volée (ADE II 04 l.287), cœur %s', (nom, cat) => {
+describe.each(COEURS)('la volée (ADE II 21 l.285), cœur %s', (nom, cat) => {
   it('le dé dit le nombre des projectiles, le tir compris ; une seule munition part', () => {
     const banc = tirer(cat, ['volee-fx'], touche, { seule: true });
     expect(tirs(banc)).toEqual(['cible']);
@@ -137,7 +137,7 @@ describe.each(COEURS)('la volée (ADE II 04 l.287), cœur %s', (nom, cat) => {
   });
 });
 
-describe.each(COEURS)('la munition magique qui manque sa cible (ADE II 04 l.278), cœur %s', (_nom, cat) => {
+describe.each(COEURS)('la munition magique qui manque sa cible (ADE II 21 l.276), cœur %s', (_nom, cat) => {
   const seuil = (banc: Banc) => banc.getState().pendingCascade?.participants.find((e) => e.kind === 'recuperationDeMunition')?.target;
   const auSol = (banc: Banc) => (banc.getState().scene?.entities ?? []).filter((e) => e.pos.x === 4 && e.pos.y === 1).length;
 

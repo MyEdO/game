@@ -10,7 +10,7 @@ import { PORTEURS } from './porteursDePassifs.testkit';
 // Inventaire des porteurs et de leur branche de collecte : `trauma.ts › passiveMods`.
 
 /** F 38 (BF 3), E 35 (BE 3), FM 31 (BFM 3) : B = 12. */
-const heros = (): Combatant => combattantDeTest({ id: 'h', label: 'Héros', kind: 'heros', characteristics: { force: 38, endurance: 35, 'force-mentale': 31 } });
+const heros = (): Combatant => combattantDeTest({ id: 'h', label: 'Héros', camp: 'groupe', characteristics: { force: 38, endurance: 35, 'force-mentale': 31 } });
 
 afterEach(() => resetData());
 
@@ -25,7 +25,7 @@ describe('attrMod de Blessures passif — tout porteur compte au maximum des Ble
     expect(effectiveMaxWounds(d)).toBe(15);
   });
 
-  it.each(PORTEURS)('%s : un +BE suit le Bonus d’Endurance qui augmente (LDB 10 l.384)', (_, __, poser) => {
+  it.each(PORTEURS)('%s : un +BE suit le Bonus d’Endurance qui augmente (LDB 10 l.382)', (_, __, poser) => {
     const c = heros();
     poser(c, [{ op: 'attrMod', attr: 'wounds', mod: { bonusOf: 'endurance' } }]);
     c.characteristics.endurance = 45;

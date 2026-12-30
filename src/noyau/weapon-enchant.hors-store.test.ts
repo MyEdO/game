@@ -56,7 +56,7 @@ function installerLesFixtures(): void {
 }
 
 describe('Invocation et forme d’arme fixée à la naissance', () => {
-  /** LDB 42 l.139-147 ; AA 08 l.304/333 ; #4649 */
+  /** LDB 42 l.139-145 ; AA 57 l.36, AA 58 l.19 ; #4649 */
   it.each([
     ['pertuisane_lance', ['fauchard', 'pertuisane'], ['percutante', 'magique']],
     ['fauchard', ['pertuisane_lance'], []],
@@ -65,7 +65,7 @@ describe('Invocation et forme d’arme fixée à la naissance', () => {
     installerLesFixtures();
     const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true });
     const pretre = combattantDeTest({
-      kind: 'heros', talents: [{ talentId: TALENT_D_INVOCATION, times: 1 }],
+      camp: 'groupe', talents: [{ talentId: TALENT_D_INVOCATION, times: 1 }],
       skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }], spells: [MIRACLE.id],
       items: [], loadouts: [{ id: 'lo' }], activeLoadoutId: 'lo',
     });

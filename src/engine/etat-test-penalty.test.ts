@@ -19,7 +19,7 @@ function ajouter(c: Combatant, id: string, valeur = 1): void {
 }
 
 const mk = (): Combatant => (blessuresSurLeProfil({
-  id: 'x', name: 'X', kind: 'heros', characteristics: {}, skills: [], talents: [], traits: [],
+  id: 'x', name: 'X', camp: 'groupe', characteristics: {}, skills: [], talents: [], traits: [],
   conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],
   wounds: blessuresDeBase(10), advantage: elanFixe(0),
 })) as unknown as Combatant;
@@ -250,9 +250,9 @@ describe('composantes NOMMÉES de la pénalité de Test (combatTestPenaltyParts)
   });
 });
 
-describe('pools distincts, sommés entre eux (LDB 14 l.95)', () => {
+describe('pools distincts, sommés entre eux (LDB 14 l.93)', () => {
   const effet = (id: string, kind: 'sort' | 'objet', testMod: number) => ({ label: id, bonus: 0, duration: { scale: 'rounds', left: 3 }, source: { kind, id }, testMod });
-  it('testMod global de Sorts : la pire pénalité seule (LDB 46 l.119)', () => {
+  it('testMod global de Sorts : la pire pénalité seule (LDB 46 l.122)', () => {
     const c = mk(); c.activeEffects = [effet('s1', 'sort', -10), effet('s2', 'sort', -20)] as never;
     expect(combatTestPenalty(c, {}, cat)).toBe(-20);
     expect(testStatePenalty(c, { id: 'charme' }, {}, cat)).toBe(-20);

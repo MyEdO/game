@@ -9,14 +9,14 @@ import { partieDuScenario } from './partie.testkit';
 import { ouvrirLesOptions, cliquer, fermerLesOptions, GESTE_DU_RECIT, passer, piedAuChamp, reglerLaReglette } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
 import {
-  dureeDesEffets,
   fermerLeCombat,
-  gisant,
   ouvrirLeCombat,
   pionsDu,
   poserLePas,
   type CombatDuProjet,
 } from './ecranDeCombat';
+import { gisant } from './pionCouche';
+import { dureeDesEffets } from './tempsDesEffets';
 import { combatOuvert } from './combatALEcran';
 import { ECHELLE_DES_FIGURINES, ouvertureDuPlateau, poserALEchelle, TETE } from './plateau';
 import { TH, TW } from '../../src/geometry/iso';
@@ -106,7 +106,7 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
   it('le même pion change de figurine entre deux pas et garde sa jauge', () => {
     const racine = document.createElement('div');
     const pas = issue.pas[0];
-    const c = pionsDu(pas).find((q) => q.camp === 'heros' && q.portee)!;
+    const c = pionsDu(pas).find((q) => q.camp === 'groupe' && q.portee)!;
     const portee = c.portee!;
     const avecArme = (id: 'epee' | 'arc'): Pas => ({
       ...pas,
@@ -164,7 +164,7 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
   it('au dernier pas, tout le camp vaincu est tombé (mort ou Inconscient) et dessiné gisant, ou sorti de la rencontre et dessiné sorti', () => {
     const dernier = issue.pas[issue.pas.length - 1];
     poserLePas(conteneur, dernier);
-    const vaincus = dernier.plateau.filter((c) => (issue.issue === 'victoire' ? c.camp !== 'heros' : c.camp === 'heros'));
+    const vaincus = dernier.plateau.filter((c) => (issue.issue === 'victoire' ? c.camp !== 'groupe' : c.camp === 'groupe'));
     expect(vaincus.length).toBeGreaterThan(0);
     for (const c of vaincus) {
       const pion = conteneur.querySelector(`.pion[data-id="${c.id}"]`)!;
@@ -286,7 +286,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toileEnregistree().ctx as never);
     const visuel = Object.keys(MARQUES)[0] as NomDeMarque;
     const marque = { id: { kind: 'etat' as const, id: 'sonne' }, valeur: 1, perte: null, couleur: '#123456', visuel, famille: null, son: null, couche: false };
-    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'action-de-la-fixture-6549' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null } };
+    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'attaque' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null } };
     ecran = document.createElement('section');
     document.body.append(ecran);
     ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [{ ...pasAvec([geste]), marques: { ...base.marques, [b.id]: [marque] } }, pasAvec([])] }, suite: '', fin: () => {}, gloser: () => {} });
@@ -355,7 +355,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
 
   it('un pion gisant, héros comme ennemi, porte les marques de ses États sur sa tête couchée comme sa figure (`--gisant`)', () => {
     const marque = { id: { kind: 'etat' as const, id: 'sonne' }, valeur: 1, perte: null, couleur: '#123456', visuel: null, famille: null, son: null, couche: false };
-    const tombes = [pionsDu(base).find((c) => c.camp === 'heros')!, pionsDu(base).find((c) => c.camp !== 'heros')!];
+    const tombes = [pionsDu(base).find((c) => c.camp === 'groupe')!, pionsDu(base).find((c) => c.camp !== 'groupe')!];
     const marques = { ...base.marques, ...Object.fromEntries(tombes.map((c) => [c.id, [marque]])) };
     const couches = { ...pasAvec([]), marques, plateau: base.plateau.map((c) => (tombes.includes(c) ? { ...c, horsCombat: true, horsDAction: true, sorti: false } : c)) };
     ecran = document.createElement('section');
@@ -371,7 +371,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
       expect(pion(c.id).classList.contains('gisant'), c.id).toBe(true);
       const [tx, ty, angle] = (pion(c.id).style.getPropertyValue('--gisant').match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
       const a = (angle * Math.PI) / 180;
-      const [x, y] = teteDeLaFigurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
+      const [x, y] = teteDeLaFigurine(c, c.camp === 'groupe' ? 'groupe' : 'ennemis');
       const [dx, dy] = [x * Math.cos(a) - y * Math.sin(a) + tx - x, x * Math.sin(a) + y * Math.cos(a) + ty - y];
       const [l, t] = pile(c.id);
       expect(l - debout[i][0], `${c.camp} ${c.id}`).toBeCloseTo(dx, 3);
@@ -402,7 +402,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ouvrirLaFile();
     expect(issue.pas.length).toBeGreaterThan(2);
     const poses = new MutationObserver(() => {});
-    poses.observe(ecran.querySelector('.chrome-du-combat > .scene-fixe')!, { childList: true });
+    poses.observe(ecran.querySelector('.chrome-du-combat')!, { childList: true });
     expect(passer(ecran), '« Passer » au chrome').toBe(true);
     expect(poses.takeRecords().filter((m) => m.addedNodes.length)).toHaveLength(1);
     poses.disconnect();
@@ -435,7 +435,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const toile = toileEnregistree();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toile.ctx as never);
     const fureur = vi.spyOn(VISUELS, 'fureur');
-    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'action-de-la-fixture-5876' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null } };
+    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'charge' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null } };
     ouvrir([geste]);
     vi.advanceTimersByTime(400);
     const plateau = poserLePas(document.createElement('div'), base);
@@ -595,7 +595,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
   it.each<[string, () => Effet, string[]]>([
     ['une incantation', () => ({ quoi: 'incantation', de: a.id, vers: b.id, reussie: true, couleur: '#fff', depart: phase('depart'), arrivee: phase('arrivee'), flottants: [] }), ['depart', 'arrivee']],
     ['une zone', () => ({ quoi: 'zone', de: a.id, centre: { x: b.pos![0], y: b.pos![1], z: 0 }, cases: [], couleur: '#fff', depart: phase('depart'), trajet: null, nappe: phase('arrivee') }), ['depart', 'arrivee']],
-    ['un geste', () => ({ quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'action-5792' }, couleur: '#fff', rendu: phase('depart') }), ['depart']],
+    ['un geste', () => ({ quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'saut' }, couleur: '#fff', rendu: phase('depart') }), ['depart']],
     ['un déplacement', () => ({ quoi: 'deplacement', qui: a.id, cases: [], allure: null, trainee: { visuel: null, son: son('depart'), couleur: '#fff' }, emportePar: null }), ['depart']],
   ])('%s joue le son de chacune de ses phases', (_nom, effet, attendus) => {
     ouvrir([pasAvec([effet()]), pasAvec([]), pasAvec([])]);
@@ -618,7 +618,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
   });
 
   it('le son d’une marque joue en boucle tant qu’elle dure, et s’arrête quand son porteur la perd', () => {
-    const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
+    const marque = { id: { kind: 'etat' as const, id: 'en-flammes' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
     ouvrir([pasAvec([], { ...sansMarque, [b.id]: [marque] }), pasAvec([], { ...sansMarque, [b.id]: [marque] }), pasAvec([]), pasAvec([])]);
     expect([audio.lus.map((l) => l.loop), lus()]).toEqual([[true], [['crepitement.ogg', true]]]);
     vi.advanceTimersToNextTimer();
@@ -628,7 +628,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
   });
 
   it('« Passer » coupe ce qui joue et ne joue plus rien ; la fermeture coupe la boucle d’une marque de l’issue', () => {
-    const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
+    const marque = { id: { kind: 'etat' as const, id: 'en-flammes' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
     const enFeu = { ...sansMarque, [b.id]: [marque] };
     ouvrir([pasAvec([{ quoi: 'son', son: son('pas'), fois: 3, ecartS: 0.2 }], enFeu), pasAvec([], enFeu), pasAvec([], enFeu)]);
     vi.advanceTimersByTime(1);
@@ -645,7 +645,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
   });
   it('le volume d’un canal réglé dans les options du son (#6000) règle sa préférence, le gain des sons joués ensuite et de la boucle qui joue, et survit au rechargement depuis le stockage', () => {
     const stockage = stockageEnMemoire();
-    const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
+    const marque = { id: { kind: 'etat' as const, id: 'en-flammes' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
     const enFeu = { ...sansMarque, [b.id]: [marque] };
     ouvrir([pasAvec([], enFeu), pasAvec([{ quoi: 'son', son: son('pas'), fois: 1, ecartS: 0 }], enFeu), pasAvec([], enFeu)], stockage);
     const valeur = () => ecran.querySelector('.pause [data-id="preference/volume-effets"] .val')!.textContent;
@@ -677,7 +677,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
 
   it('la coupure de l’écran de combat (#6000) rend le gain nul, tait la boucle qui joue et persiste ; rétablie, la boucle reprend son gain', () => {
     const stockage = stockageEnMemoire();
-    const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
+    const marque = { id: { kind: 'etat' as const, id: 'en-flammes' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
     const enFeu = { ...sansMarque, [b.id]: [marque] };
     ouvrir([pasAvec([], enFeu), pasAvec([], enFeu)], stockage);
     expect(audio.lus.map((l) => [l.volume, l.joue])).toEqual([[0.5, true]]);

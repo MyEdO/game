@@ -7,10 +7,9 @@ import { enumNomme } from './enums';
 
 /**
  * Niveau de `Difficulty` (`src/engine/types.ts`) tel qu'il apparaît en DONNÉE — vu sur plusieurs
- * datasets naval-commerce (`sea-navigation.json`, `sea-cargo.json`, `land-cargo.json`,
- * `sea-weather.json`) qui portent tous des champs `difficulty`/`*Difficulty` typés `Difficulty` par
+ * datasets naval-commerce (`sea-navigation.json`, `sea-cargo.json`, `land-cargo.json`) qui portent tous des champs `difficulty`/`*Difficulty` typés `Difficulty` par
  * leurs consommateurs (`DATA as unknown as { ... difficulty: Difficulty ... }`). Les 10 valeurs du
- * type canon (LDB Tests + extrêmes EDO App.2) — pas seulement le sous-ensemble présent aujourd'hui —
+ * type canon (LDB Tests + extrêmes EDO 78-82) — pas seulement le sous-ensemble présent aujourd'hui —
  * car c'est le type que les consommateurs attendent, une future entrée peut légitimement en ajouter.
  */
 export const difficultySchema = enumNomme(DIFFICULTY_NAMES);
@@ -24,7 +23,7 @@ export const acteDeDeverrouillageSchema = enumNomme({ medicalAid: 'Aide Médical
 
 /**
  * Sous-ensemble de `difficultySchema` que la colonne « Pénalité de Couvert » d'une Structure peut porter
- * (`AA 10 l.28-51`) : les quatre échelons auxquels une classe de couvert répond (`CoverClass`,
+ * (`AA 76 l.19-42`) : les quatre échelons auxquels une classe de couvert répond (`CoverClass`,
  * `engine/cover.ts`). DÉRIVE du tuple canon `COUVERT_DIFFICULTES` (`src/engine/types.ts`) et des
  * noms canon `DIFFICULTY_NAMES` — il ne re-tape rien, et garde ses libellés (son propre `enumNomme`).
  */

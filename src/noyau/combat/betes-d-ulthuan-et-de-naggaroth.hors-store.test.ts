@@ -101,7 +101,7 @@ describe('l’aura de gel', () => {
     expect(dr()[1]).toEqual(Number(drSans) - 4);
     reluDans(g, E[0]).traits = [];
     reluDans(g, E[0]).items = [{ uid: 'peau', trappingId: 'peau-de-phoque', label: 'Peau de phoque', kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { drContreLeFroid: 1 } }] as never;
-    expect(dr()[1], 'le vêtement chaud compte. MDG 14 l.279').toEqual(Number(drSans) + 1);
+    expect(dr()[1], 'le vêtement chaud compte. MDG 76 l.45').toEqual(Number(drSans) + 1);
   });
 
   it('éprouve aussi son cavalier, que seule une protection magique en dispense', () => {
@@ -267,7 +267,7 @@ describe('la renaissance du phénix (SWC 06 l.85)', () => {
     expect(revenants()).toEqual([]);
     g().avancerLeTemps(TIME_COST.combatRound);
     const [revenu] = revenants();
-    expect([revenu.wounds.current, revenu.kind, revenu.traits!.some((t) => t.id === 'renaissance-du-phenix')]).toEqual([12, 'ennemi', true]);
+    expect([revenu.wounds.current, revenu.camp, revenu.traits!.some((t) => t.id === 'renaissance-du-phenix')]).toEqual([12, 'ennemis', true]);
     mourir(revenu, 3, 25);
     expect(g().battle!.reconstitutions).toHaveLength(1);
   });
@@ -279,7 +279,7 @@ describe('la renaissance du phénix (SWC 06 l.85)', () => {
     g().avancerLeTemps(6 * TIME_COST.combatRound);
     expect([revenants().length, checkBattleOver(banc.getState, banc.setState)]).toEqual([1, false]);
     mourir(revenants()[0], 3, 45);
-    expect([checkBattleOver(banc.getState, banc.setState), g().battle!.over]).toEqual([true, 'victoire']);
+    expect([checkBattleOver(banc.getState, banc.setState), g().battle!.over?.groupe]).toEqual([true, 'victoire']);
   });
 
   it('un brasier brûle à sa place jusque-là et met En flammes qui s’y tient', () => {
@@ -304,7 +304,7 @@ describe('la renaissance du phénix (SWC 06 l.85)', () => {
 
   it('la rencontre gagnée avant l’échéance, il renaît à sa clôture, à sa place d’origine', () => {
     phenix(2);
-    E[0].kind = 'heros';
+    E[0].camp = 'groupe';
     const [maitre] = H;
     banc.setState({ possessions: [{ uid: E[0].id, ownerId: maitre.id, nature: 'bete', ref: { id: 'phenix-de-flamme' }, location: { kind: 'avec-son-proprietaire' }, items: [] }] });
     mourir(E[0], 3, 25);
@@ -312,7 +312,7 @@ describe('la renaissance du phénix (SWC 06 l.85)', () => {
     mourir(E[1], 3, 95);
     lesDesA(5, 5, () => { checkBattleOver(banc.getState, banc.setState); draineCascade(banc.getState); });
     const [bete] = g().possessions;
-    expect([g().battle!.over, bete.uid, bete.nature === 'bete' && bete.blessures, 'destroyed' in bete]).toEqual(['victoire', E[0].id, 12, false]);
+    expect([g().battle!.over?.groupe, bete.uid, bete.nature === 'bete' && bete.blessures, 'destroyed' in bete]).toEqual(['victoire', E[0].id, 12, false]);
   });
 
   it('sa renaissance ne sort pas de la rencontre', () => {

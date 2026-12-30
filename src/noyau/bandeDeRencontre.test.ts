@@ -5,7 +5,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { groupsFor } from '../engine/groups';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
-import { candidatsDesMilieux, dangersDeLaRoute, placeDeLAdversaire, sceneAuxAdversaires } from './bandeDeRencontre';
+import { candidatsDesMilieux, dangersDeLaRoute, entreeDeLaBande, placeDeLAdversaire, sceneAuxAdversaires } from './bandeDeRencontre';
 import { emptyScene, type Scene } from './monde/scene';
 import { validateScene } from './validateScene';
 import type { MapRoute, WorldMap } from './worldMap';
@@ -52,6 +52,15 @@ describe('la scène aux adversaires', () => {
     expect(new Set(poses).size).toBe(5);
     expect(scene.encounters.map((e) => [e.id, e.members?.length])).toEqual([['rencontre', 3], ['seconde', 2]]);
     expect(plateau.entities.filter((e) => e.kind === 'personnage')).toEqual([]);
+  });
+});
+
+describe('l’entrée d’une bande (MyEdO/game#6595)', () => {
+  it('est la place attendue la plus proche ; une scène qui n’en attend aucune n’en a pas', () => {
+    const deux: Scene = { ...plateau, entryPoints: { ...plateau.entryPoints, porte: { x: 2, y: 2 } }, encounters: [...plateau.encounters, { id: 'a-la-porte', adversaire: { id: 'porte' } }] };
+    expect(entreeDeLaBande(deux, { x: 3, y: 4 })?.rencontre.id).toBe('a-la-porte');
+    expect(entreeDeLaBande(deux, { x: 15, y: 4 })?.rencontre.id).toBe('rencontre');
+    expect(entreeDeLaBande({ ...plateau, encounters: [] }, { x: 0, y: 0 })).toBeUndefined();
   });
 });
 

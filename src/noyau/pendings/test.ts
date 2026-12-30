@@ -63,23 +63,22 @@ export interface TestDeScene {
    *  `bandeTriggeredTest`, qui le tient au site. */
   subi?: Pick<OpsCtxGele, 'critiqueId' | 'regenerable' | 'origineDuCoup' | 'location' | 'franchissement'> & { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number; drDOption?: number };
   /** Action de COMBAT « cumuler l'Avantage » : sur RÉUSSITE, +1 Avantage au combattant `combatantId`, plafonné à `cap` ;
-   *  l'Action est consommée, réussi ou non. LDB 09 l.305-308 */
+   *  l'Action est consommée, réussi ou non. LDB 09 l.303-306 */
   combatAdvantage?: { combatantId: string; cap: number };
   escalade?: EscaladeEnAttente;
 }
-/** La réaction de Porte-bouclier, `AA 13 l.84`. */
+/** La réaction de Porte-bouclier, `AA 86 l.79`. */
 export type ReactionDeBouclier = 'degats' | 'repousser';
 
 /** Ce que le Marchandage négocie : les prix d'un marchand (achat ou vente, LDB 59 l.43), ou un billet de passage
- *  (EDO 01 l.142), avec le titre de son étape (`ouvrirMarchandage`), où son application fige l'issue. */
+ *  (EDO 09 l.67), avec le titre de son étape (`ouvrirMarchandage`), où son application fige l'issue ; `vendeur` : le preset de qui le vend. */
 export type ContrepartieDeMarchandage = { titre: PlayerText } & (
   | { kind: 'marchand'; mode: ModeDeMarche }
-  | { kind: 'billet'; routeId: string; vehicule: string; depuis: string }
+  | { kind: 'billet'; routeId: string; vehicule: string; depuis: string; vendeur?: string }
 );
 
 /** L'opposant d'un Marchandage, résolu à l'ouverture : son nom et sa valeur de Marchandage NUE (grandeur du départage,
- *  LDB 12 l.160), et sa fiche quand il est un personnage de la scène, dont les Psychologies pèsent sur son jet
- *  (`modificateursSociauxPsy`). LDB 21 l.19 */
+ *  LDB 12 l.160). */
 export interface OpposantDeMarchandage {
   label: PlayerText;
   valeur: number;

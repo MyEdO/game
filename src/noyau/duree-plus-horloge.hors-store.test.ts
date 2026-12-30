@@ -2,7 +2,7 @@
  * DURÉE D'HORLOGE « + » ET PROLONGATION HORS COMBAT : « lorsque le Sort doit prendre fin, vous pouvez effectuer un Test de
  * Force Mentale pour prolonger la Durée pour +1 Round ». Un effet d'horloge « + » échu est gelé par la purge d'horloge et
  * offert dans la fin de Round où il échoit, en combat comme dans les Rounds écoulés hors combat ; le porteur hors
- * d'action renonce. LDB 47 l.311 ; LRCC 23 l.107 ; LDB 16 l.113
+ * d'action renonce. LDB 47 l.309 ; LRCC 23 l.107 ; LDB 16 l.113
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -39,7 +39,7 @@ const souillure = (until: number): ActiveEffect => ({ label: 'Souillure', bonus:
 const temoin = (left: number): ActiveEffect => ({ label: 'Témoin', bonus: 5, characteristic: 'agilite', duration: { scale: 'rounds', left } });
 
 function heros(id: string, fm: number, effets: ActiveEffect[]): Combatant {
-  const c = combattantDeTest({ id, label: id, kind: 'heros', characteristics: { 'force-mentale': fm }, wounds: blessuresDeBase(10) });
+  const c = combattantDeTest({ id, label: id, camp: 'groupe', characteristics: { 'force-mentale': fm }, wounds: blessuresDeBase(10) });
   c.activeEffects = effets;
   return c;
 }
@@ -51,7 +51,7 @@ const etapeCourante = (banc: Banc): CascadeStep | undefined => {
 const effetsDe = (banc: Banc, id: string) => (banc.getState().party.find((c) => c.id === id)?.activeEffects ?? [])
   .map((e) => [e.label, e.duration.scale === 'rounds' ? e.duration.left : 'horloge', e.awaitingExtension ?? false]);
 
-describe('hors combat : l’offre tombe au Round de l’échéance (LDB 47 l.311 ; LRCC 23 l.107)', () => {
+describe('hors combat : l’offre tombe au Round de l’échéance (LDB 47 l.309 ; LRCC 23 l.107)', () => {
   function avance(fm = 50): { banc: Banc; t0: number } {
     const banc = ouvrirLeBanc({ graine: 1, desFixes: true });
     const t0 = banc.getState().gameTime;
@@ -169,8 +169,8 @@ describe('en combat : l’offre tombe dans la fin de Round où l’horloge écho
     banc.abandonner();
     const b = banc.getState().battle!;
     const until = banc.getState().gameTime + 1;
-    const h = b.combatants.find((c) => c.kind === 'heros')!;
-    const [fort, faible, inconscient] = b.combatants.filter((c) => c.kind === 'ennemi');
+    const h = b.combatants.find((c) => c.camp === 'groupe')!;
+    const [fort, faible, inconscient] = b.combatants.filter((c) => c.camp === 'ennemis');
     h.activeEffects = [souillure(until)];
     fort.characteristics['force-mentale'] = 90;
     faible.characteristics['force-mentale'] = 5;
@@ -186,7 +186,7 @@ describe('en combat : l’offre tombe dans la fin de Round où l’horloge écho
     lesDesA(5, 50, () => franchirLeTour(banc.getState, banc.setState));
     const choix = banc.getState().pendingCascade!.participants.filter((x) => x.kind === 'sortProlongeChoix');
     expect(choix.map((x) => x.actorId)).toEqual([h.id]);
-    const ennemis = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
+    const ennemis = banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis');
     expect(ennemis.map((e) => (e.activeEffects ?? []).map((x) => [x.duration.scale === 'rounds' ? x.duration.left : 'horloge', x.awaitingExtension ?? false])))
       .toEqual([[[1, false]], [], []]);
     expect([fort.id, faible.id]).toEqual(ennemis.slice(0, 2).map((e) => e.id));

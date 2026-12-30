@@ -1,7 +1,7 @@
 /**
  * Les Sorts dont la clause « pour chaque +N DR » donne une quantité, un palier ou un choix, joués par les verbes du jeu : la
  * fenêtre offre l'échelle ou l'option, le moteur choisit sans se tromper de cible.
- * LDB 47 l.17, l.192, l.471 ; LDB 42 l.13 ; VDM 09 l.415, l.472
+ * LDB 47 l.17, l.190, l.469 ; LDB 42 l.13 ; VDM 57 l.179, l.236
  */
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -31,7 +31,7 @@ describe('L’échelle fait la quantité', () => {
   it('Feu spirituel : 1 point de Corruption, un de plus tous les 2 DR', () => {
     const { effects } = sort('feu-spirituel') as unknown as { effects: { etapes: [{ echec: { effet: { ops: GameOp[] } } }] } };
     const gagnee = (drDOption: number) => {
-      const cible = combattantDeTest({ id: 'c', kind: 'heros' });
+      const cible = combattantDeTest({ id: 'c', camp: 'groupe' });
       applyOps(cible, effects.etapes[0].echec.effet.ops, { idNeuf: idsDeTest, caster: combattantDeTest({ id: 'l' }), auteurId: 'l', drDOption });
       return cible.corruption;
     };
@@ -70,9 +70,9 @@ describe('Le choix du lanceur', () => {
 
 describe('Le moteur', () => {
   it('Feu spirituel : l’échelle monte pour un héros', () => {
-    expect(plan('feu-spirituel', 'h1', [pose('h1', 'heros', 1), pose('allie', 'ennemi', 1)]).overcast?.option).toBe(4);
+    expect(plan('feu-spirituel', 'h1', [pose('h1', 'groupe', 1), pose('allie', 'ennemis', 1)]).overcast?.option).toBe(4);
   });
   it('Shyish à découvert, Pont : aucune option dont il ne tire rien', () => {
-    expect([compte(plan('shyish-a-decouvert', 'ia', [pose('h1', 'heros', 1)])), compte(plan('pont', 'h1', [pose('h1', 'heros', 1)]))]).toEqual([{}, {}]);
+    expect([compte(plan('shyish-a-decouvert', 'ia', [pose('h1', 'groupe', 1)])), compte(plan('pont', 'h1', [pose('h1', 'groupe', 1)]))]).toEqual([{}, {}]);
   });
 });

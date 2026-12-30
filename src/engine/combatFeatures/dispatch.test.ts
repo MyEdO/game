@@ -9,7 +9,7 @@ import type { Combatant, Weapon } from '../types';
 import { penaliteDeMainSecondaire } from '../combat';
 
 const mk = (talents: { name: string; times: number }[]): Combatant =>
-  ({ id: 'c', name: 'X', kind: 'heros', talents: talents.map((t) => ({ talentId: slugId(t.name), times: t.times })), skills: [] } as unknown as Combatant);
+  ({ id: 'c', name: 'X', camp: 'groupe', talents: talents.map((t) => ({ talentId: slugId(t.name), times: t.times })), skills: [] } as unknown as Combatant);
 
 const source = { book: 'livre-de-base', page: 145 } as const;
 const talent = { type: 'talents', max: 2, test: null, source } as const;
@@ -38,7 +38,7 @@ describe('offHandPenalty (registre de capacités)', () => {
 });
 
 describe('attackModesFor (registre de capacités)', () => {
-  it('héros avec Maniement de deux armes → contient "dual-wield" (LDB 10 l.767-773)', () => {
+  it('héros avec Maniement de deux armes → contient "dual-wield" (LDB 10 l.763-769)', () => {
     expect(attackModesFor(mk([{ name: 'Maniement de deux armes', times: 1 }]), catalogueDesTalents)).toContain('dual-wield');
   });
   it('sans le talent → vide', () => {
@@ -46,7 +46,7 @@ describe('attackModesFor (registre de capacités)', () => {
   });
 });
 
-describe('sourceDeLaCapacite : l’entité qui porte une capacité de combat, par clé (LDB 10 l.344, l.556)', () => {
+describe('sourceDeLaCapacite : l’entité qui porte une capacité de combat, par clé (LDB 10 l.342, l.554)', () => {
   it('chaque porteur rend son Talent pour sa seule capacité ; sans Talent, aucune entité', () => {
     const diction = mk([{ name: 'Diction instinctive', times: 1 }]);
     const harmonie = mk([{ name: 'Harmonisation aethyrique', times: 1 }]);

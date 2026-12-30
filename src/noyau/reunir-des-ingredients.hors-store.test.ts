@@ -3,7 +3,7 @@
  * (`specsSource`) ; la composition choisit la potion visée (`ouvrage`), son Test est modifié par la Difficulté des
  * ingrédients de la potion, et sa réussite donne l'objet spécialisé par la potion. Sous la règle maison
  * `ingredients-a-proximite`, seule une potion dont un milieu se trouve là où se tient le groupe est admise.
- * VDM 12 l.147, l.149, l.362 ; VDM 02 l.800
+ * VDM 75 l.40, l.42, l.255 ; VDM 13 l.36
  *
  * Activité, objets, potions, milieux, carte et herboriste DÉCLARÉS par la suite.
  */
@@ -72,7 +72,7 @@ const CARTE = carteEcrite({
 
 /** Le banc d'un interlude ouvert au Hameau, sous la règle `proximite`, et son herboriste, qui compose la Cueillette. */
 function cueillette(proximite: boolean): { banc: Banc; h: Combatant } {
-  const h = combattantDeTest({ id: 'herboriste', label: 'Herboriste', kind: 'heros', skills: [{ id: 'savoir', spec: 'herbes', characteristic: 'intelligence', advances: 10 }] });
+  const h = combattantDeTest({ id: 'herboriste', label: 'Herboriste', camp: 'groupe', skills: [{ id: 'savoir', spec: 'herbes', characteristic: 'intelligence', advances: 10 }] });
   const banc = ouvrirLeBanc({ catalogue: catalogue(proximite), etat: { party: [h], screen: 'interlude' } });
   banc.setState((s) => ({ worldMap: CARTE, ...avecLaPosition(s, { lieu: lieuDeTest('hameau') }) }));
   banc.actions.ouvrirLInterlude(1);
@@ -91,8 +91,8 @@ const recus = (banc: Banc, h: Combatant) => (banc.getState().party.find((x) => x
   .filter((it) => it.trappingId === INGREDIENTS || it.trappingId === CORDE)
   .map((it) => ({ objet: it.trappingId, spec: it.spec, nom: itemLabel(it, banc.getState().catalogue) }));
 
-describe('Réunir des ingrédients (VDM 12 l.362)', () => {
-  it('règle active : seule la potion dont un milieu se trouve là où se tient le groupe est admise ; sans milieu, refusée (VDM 02 l.800)', () => {
+describe('Réunir des ingrédients (VDM 75 l.255)', () => {
+  it('règle active : seule la potion dont un milieu se trouve là où se tient le groupe est admise ; sans milieu, refusée (VDM 13 l.36)', () => {
     const { banc, h } = cueillette(true);
     expect(potionsOffertes(banc, h)).toEqual([
       { potion: DES_BOIS, libelle: 'Potion des bois', admise: true },
@@ -111,7 +111,7 @@ describe('Réunir des ingrédients (VDM 12 l.362)', () => {
     expect(refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, h.id)).toEqual({ motif: 'specialisationDOuvrageAChoisir', source: 'Potion' });
   });
 
-  it('le Test porte la Difficulté des ingrédients ; sa réussite donne les ingrédients de la potion, et l’autre objet tel quel (VDM 12 l.149)', () => {
+  it('le Test porte la Difficulté des ingrédients ; sa réussite donne les ingrédients de la potion, et l’autre objet tel quel (VDM 75 l.42)', () => {
     const { banc, h } = cueillette(true);
     pratiquer(banc.getState, h.id, ACTIVITE, { ouvrage: DES_BOIS });
     expect(testOuvert(banc.getState())?.mods).toContainEqual(expect.objectContaining({ label: 'Potion des bois', value: -20 }));

@@ -52,10 +52,11 @@ export interface AdversaireDuCombat {
 }
 
 /** Les camps de compagnies d'une rencontre à `adversaire` (`lancerLeCombat`) : `groupe`, les compagnies du camp du groupe,
- *  absent quand ce camp est le groupe engagé (`party`) ; `adverses`, celles du camp adverse. MyEdO/game#5753 */
+ *  absent quand ce camp est le groupe engagé (`party`) ; `adverses`, celles de chaque camp adverse, au rang de son nom (`CAMPS_ADVERSES`).
+ *  MyEdO/game#5753 ; MyEdO/game#5210 */
 export interface CampsDeLaRencontre {
   groupe?: readonly AdversaireDuCombat[];
-  adverses: readonly AdversaireDuCombat[];
+  adverses: readonly (readonly AdversaireDuCombat[])[];
 }
 
 /** La compagnie d'id `id` de `s`. */
@@ -146,7 +147,7 @@ export const decalageDeMeteoDesVoyageurs = (s: EtatDesCompagnies, voyageurs: Voy
 type EtatDuDepart = EtatDesCompagnies & { readonly catalogue?: Catalogue; readonly reglageDuTour?: Jeu['reglageDuTour'] };
 
 /** Les vivants des `voyageurs` de `s` que leur Conscience professionnelle retient chez eux (`conscienceDe`, `sedentaire`) ;
- *  aucun quand personne d'autre ne part, ni sur une carte d'une seule région (`ReglageDuTour.trajets`). PUR. AA 09 l.461 */
+ *  aucun quand personne d'autre ne part, ni sur une carte d'une seule région (`ReglageDuTour.trajets`). PUR. AA 74 l.197 */
 export function sedentairesParmi(s: EtatDuDepart, voyageurs: VoyageursDuTrajet): Combatant[] {
   if (s.reglageDuTour?.trajets === 'locaux') return [];
   const vivants = effectifDesVoyageurs(s, voyageurs).filter((h) => !h.dead);
@@ -154,7 +155,7 @@ export function sedentairesParmi(s: EtatDuDepart, voyageurs: VoyageursDuTrajet):
   return restent.length < vivants.length ? restent : [];
 }
 
-/** `s` tel que les `voyageurs` y prennent la route : sans leurs sédentaires (`sedentairesParmi`). PUR. AA 09 l.461 */
+/** `s` tel que les `voyageurs` y prennent la route : sans leurs sédentaires (`sedentairesParmi`). PUR. AA 74 l.197 */
 export function enPartance<S extends EtatDuDepart>(s: S, voyageurs: VoyageursDuTrajet): S {
   const restent = new Set(sedentairesParmi(s, voyageurs).map((h) => h.id));
   if (!restent.size) return s;
@@ -192,7 +193,7 @@ export function leveeAuPlafond(s: Jeu, faction: Id<'faction'>): boolean {
 
 /** Les membres à refaire de la compagnie `id` : son effectif vivant (`effectifDeLaCompagnie`) hors de combat
  *  (`isOutOfAction`) que le repos refuse de soigner pour privation (`refusDeRecuperation`), sous le catalogue de `s`.
- *  Lu par le repli du tour de campagne. LDB 18 l.338 ; MyEdO/game#6112 */
+ *  Lu par le repli du tour de campagne. LDB 18 l.336 ; MyEdO/game#6112 */
 export const membresARefaire = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
   effectifDeLaCompagnie(s, id).filter((h) => !h.dead && isOutOfAction(h, catalogueDu(s)) && refusDeRecuperation(h, catalogueDu(s)) === 'prive');
 
@@ -216,7 +217,7 @@ export const reserveDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>
 export const positionDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): RefDeLieu | null =>
   compagnieParId(s, s.compagnieDuGroupe)?.position ?? null;
 
-/** Le navire de campagne est à quai (`vessel.escale`) à un lieu où le groupe n'est pas. MSRC 07 l.109-111 */
+/** Le navire de campagne est à quai (`vessel.escale`) à un lieu où le groupe n'est pas. MSRC 30 l.5-7 */
 export const navireAmarreAilleurs = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'> & { vessel?: Jeu['vessel'] }): boolean =>
   s.vessel?.escale !== undefined && s.vessel.escale !== positionDuGroupe(s)?.lieu;
 
@@ -288,7 +289,7 @@ export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>,
 /** Le patch où la compagnie `compagnie` garde la route `route` qu'elle vient de finir à la minute `fin`
  *  (`Compagnie.routesFinies`), et au tour ses heures à pied du jour, sans celles dont l'entretien a jugé le jour
  *  (`EtatDeJeu.lastUpkeepDay`) : l'écriture unique des routes finies, que passent l'arrivée du groupe et celle d'une
- *  compagnie du tour. LDB 10 l.864 */
+ *  compagnie du tour. LDB 10 l.860 */
 export const avecLaRouteFinie = (s: Pick<Jeu, 'compagnies' | 'lastUpkeepDay'>, compagnie: IdDeCompagnie, route: string, fin: number, heures?: number): Pick<Jeu, 'compagnies'> =>
   ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (c) => ({
     ...c, routesFinies: [...(c.routesFinies ?? []).filter(({ jour }) => jour >= s.lastUpkeepDay), { route, jour: dayIndex(fin - 1), ...(heures === undefined ? {} : { heures }) }],
@@ -341,7 +342,7 @@ export const lieuJoueAilleurs = (s: Pick<Jeu, 'compagnies'>, lieu: IdDeLieu | un
 export const refusDuLieuOccupe = (s: Pick<Jeu, 'compagnies'>, compagnie: IdDeCompagnie): RaisonDuRefus | null =>
   (lieuJoueAilleurs(s, compagnieParId(s, compagnie)?.position?.lieu, participantDeLaCompagnie(s, compagnie)) ? { motif: 'lieuOccupe' } : null);
 
-/** LDB 18 l.296 ; LDB 18 l.338-342 ; LDB 66 l.12-16 ; MyEdO/game#5585 */
+/** LDB 18 l.294 ; LDB 18 l.336-340 ; LDB 66 l.12-16 ; MyEdO/game#5585 */
 export function reserveSoumiseALEntretien(s: Pick<EtatObserve, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'travelPlan'>): MembreDeLaReserve[] {
   return [
     ...reserveDuGroupe(s),

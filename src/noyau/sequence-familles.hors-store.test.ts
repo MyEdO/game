@@ -53,7 +53,7 @@ describe('Famille (2) — table de score par plage de DR', () => {
 /* ── (6) PHASES ──────────────────────────────────────────────────────────────────────────────────*/
 
 describe('Famille (6) — phases (mi-temps)', () => {
-  /** Deux phases de trois manches (forme du Middenball, NADJ 16 l.119). */
+  /** Deux phases de trois manches (forme du Middenball, NADJ 65 l.9). */
   const params: SequenceParams = { phases: { count: 2, rounds: 3 } };
 
   it('le rang de manche se traduit en phase et en rang INTERNE à la phase', () => {
@@ -151,18 +151,18 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
       },
       chargeUtile: { lices: [], passes: [] },
     });
-    // NADJ 16 l.34, LDB 14 l.204-209 : `gainAdvantage` est ADDITIF — trois passes gagnées, trois Avantages.
+    // NADJ 57 l.7, LDB 14 l.202-207 : `gainAdvantage` est ADDITIF — trois passes gagnées, trois Avantages.
     expect(banc.getState().party[0].advantage).toBe(3);
   });
 
-  it('en combat sous « Avantage de groupe », le gain de manche passe par la réserve du camp (AA 11 l.11-13)', () => {
+  it('en combat sous « Avantage de groupe », le gain de manche passe par la réserve du camp (AA 84 l.11-13)', () => {
     setRule('combat-aa-avantage-groupe', true);
     const h = banc.getState().party[0];
-    const battle = { combatants: [h], advantagePools: { allies: 0, adversaires: 0 }, log: [] };
+    const battle = { combatants: [h], advantagePools: { groupe: 0, ennemis: 0 }, log: [] };
     const get = (() => ({ ...banc.getState(), battle, party: [h] })) as never;
     const seq = { definition: JOUTE, manche: 1, cumuls: {}, parametres: { rounds: { winner: [{ op: 'gainAdvantage', amount: 2 }] } }, chargeUtile: { lices: [], passes: [] } } as never;
     sequenceRoundOps(get, banc.setState, seq, 1, { vainqueurs: [h.id] });
-    expect(battle.advantagePools).toEqual({ allies: 2, adversaires: 0 });
+    expect(battle.advantagePools).toEqual({ groupe: 2, ennemis: 0 });
     expect(h.advantage, 'projection de la réserve').toBe(2);
   });
 
@@ -176,7 +176,7 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
     expect([h.loseNextAction, h.loseNextMovement]).toEqual([{ ...source, cause: 'perdue' }, source]);
   });
 
-  it('LDB 14 l.219 : sous une séquence qui admet l’Avantage, le perdant de la manche le perd tout', () => {
+  it('LDB 14 l.217 : sous une séquence qui admet l’Avantage, le perdant de la manche le perd tout', () => {
     const h = banc.getState().party[0];
     poserLElan(h, 2);
     const get = (() => ({ battle: null, party: [h] })) as never;
@@ -187,19 +187,19 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
     expect(h.advantage).toBe(0);
   });
 
-  it('sous « Avantage de groupe », la manche perdue ne touche pas la réserve du camp (AA 11 l.42-44)', () => {
+  it('sous « Avantage de groupe », la manche perdue ne touche pas la réserve du camp (AA 84 l.41-43)', () => {
     setRule('combat-aa-avantage-groupe', true);
     const h = banc.getState().party[0];
     poserLElan(h, 3);
-    const battle = { combatants: [h], advantagePools: { allies: 3, adversaires: 1 }, log: [] };
+    const battle = { combatants: [h], advantagePools: { groupe: 3, ennemis: 1 }, log: [] };
     const get = (() => ({ battle, party: [h] })) as never;
     const seq = { definition: JOUTE, manche: 1, cumuls: {}, parametres: { avantage: true }, chargeUtile: { lices: [], passes: [] } } as never;
     sequenceRoundOps(get, banc.setState, seq, 1, { perdants: [h.id], tous: [h.id] });
-    expect(battle.advantagePools).toEqual({ allies: 3, adversaires: 1 });
+    expect(battle.advantagePools).toEqual({ groupe: 3, ennemis: 1 });
     expect(h.advantage).toBe(3);
   });
 
-  it('LDB 14 l.219 : le participant qui ne gagne pas la manche sans la perdre perd 1 Avantage, plancher 0', () => {
+  it('LDB 14 l.217 : le participant qui ne gagne pas la manche sans la perdre perd 1 Avantage, plancher 0', () => {
     const h = banc.getState().party[0];
     poserLElan(h, 2);
     const get = (() => ({ battle: null, party: [h] })) as never;
@@ -240,7 +240,7 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
   });
 
   /**
-   * INVARIANT DE LA FAMILLE (NADJ 16 l.34, verbatim) : « Pour chaque Bonus d'Endurance **tours qui
+   * INVARIANT DE LA FAMILLE (NADJ 57 l.7, verbatim) : « Pour chaque Bonus d'Endurance **tours qui
    * passent sans que personne n'ait gagné**, vous gagnez + 1 État *Exténué* ». L'attrition est le prix
    * des manches qui PASSENT : la manche qui CONCLUT la séquence n'en est pas une, même si son rang
    * tombe pile sur l'intervalle. Tenu par le SOCLE — aucun client n'a à s'en souvenir.

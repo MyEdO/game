@@ -1,7 +1,7 @@
 /**
  * #1853 — une créature NÉE avec une mutation la porte comme celle qui l'a GAGNÉE en jeu : le spawn
  * attache chaque instance par `attachMutation` (`engine/corruption.ts`), une seule fois.
- * LDB 85 l.245 ; ZI 04 l.118 ; #1853.
+ * LDB 85 l.245 ; ZI 18 l.33 ; #1853.
  *
  * Garde de PROPRIÉTÉ (`spawnMutations.testkit.ts`) sur tout statbloc du commun qui porte un trait de mutation au
  * spawn : bestiaire (`creatures.json`), paquet de test, statblocs et presets des scénarios de test ; un projet la
@@ -30,7 +30,7 @@ const mutations = collectionDuCatalogue('mutations', cat);
 
 /** Op-kinds du `passive` d'une mutation, classés. Un op-kind NEUF non classé rougit la garde. */
 const OPS_ACQUISITION = ['grantTrait', 'grantPsychTrait', 'grantTalent'] as const; // (c), (d)
-const OPS_LECTURE_VIVE = ['charMod', 'moveMod', 'testMod', 'skillMod', 'localisationAbsente'] as const; // lus sur `c.mutations` : (b) borne l'application à une fois
+const OPS_LECTURE_VIVE = ['charMod', 'moveMod', 'testMod', 'skillMod', 'localisationAbsente', 'grantFreeAttack', 'restriction'] as const; // lus sur `c.mutations` : (b) borne l'application à une fois
 /** Hors garde, #1853 L2 : PA (`ap`, et son drapeau `noDeviation`) et armes naturelles en lecture vive. */
 const OPS_RESTE_L2 = ['ap', 'grantNaturalWeapon'] as const;
 /** Op-kinds des `effects` d'une mutation : joués par leur Trigger, jamais au spawn ; le re-ciblage par
@@ -77,7 +77,7 @@ describe('mutations au spawn — garde de propriété sur les statblocs livrés 
     expect([...kindsDEffet].filter((k) => !declenches.has(k)), 'op-kinds d’`effects` hors classement').toEqual([]);
   });
 
-  it('Choses du Bois Mort : Totalement déséquilibré + 2 lancers, Mutation 3 (ZI 04 l.118)', () => {
+  it('Choses du Bois Mort : Totalement déséquilibré + 2 lancers, Mutation 3 (ZI 18 l.33)', () => {
     const c = porteurs.find((p) => p.ou === 'creatures.json › choses-du-bois-mort')!.spawn();
     const mentales = (c.mutations ?? []).filter((m) => m.kind === 'mentale');
     expect(mentales.length).toBe(3);
@@ -94,7 +94,7 @@ describe('mutations au spawn — garde de propriété sur les statblocs livrés 
     expect(nuee.psychImmune).toBe(true);
   });
 
-  it('Crétin : Int 30 − 40, jusqu’à un minimum de 10 (EDO 11 l.190 ; arbitrage #1853 du 2026-10-04)', () => {
+  it('Crétin : Int 30 − 40, jusqu’à un minimum de 10 (EDO 82 l.21 ; arbitrage #1853 du 2026-10-04)', () => {
     const cretins = porteurs.filter((p) => p.traits.some((t) => t.id === 'mutation' && t.arg === 'cretin'));
     expect(cretins.some((p) => p.ou.startsWith('scénario embuscade'))).toBe(true);
     for (const p of cretins) expect(effectiveChar(p.spawn(), 'intelligence', cat), p.ou).toBe(10);

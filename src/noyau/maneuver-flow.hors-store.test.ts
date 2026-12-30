@@ -56,14 +56,14 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 1, agilite: 1, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 };
 function combattant(p: Partial<Combatant> & { id: string }): Combatant {
   return blessuresSurLeProfil({
-    label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
+    label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], fortune: 0, resilience: 0, ...p,
   }) as Combatant;
 }
 /** Le héros `h`, porteur du Trait `t`, à son tour, avec `avantage` ; l'ennemi `e` à deux cases. */
 function bataille(t: Trait, avantage: number): void {
   const h = combattant({ id: 'h', pos: { x: 2, y: 2 }, advantage: elanFixe(avantage), traits: [t] });
-  const e = combattant({ id: 'e', kind: 'ennemi', pos: { x: 4, y: 2 } });
+  const e = combattant({ id: 'e', camp: 'ennemis', pos: { x: 4, y: 2 } });
   banc.setState({
     mode: 'battle', party: [h], scene: emptyScene('manoeuvre'), pendingCascade: null,
     battle: { combatants: [h, e], order: ['h', 'e'], baseOrder: ['h', 'e'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
@@ -72,7 +72,7 @@ function bataille(t: Trait, avantage: number): void {
 /** Un second ennemi `id` sur `pos`. */
 function ennemi(id: string, pos: Pt): void {
   const b = banc.getState().battle!;
-  banc.setState({ battle: { ...b, combatants: [...b.combatants, combattant({ id, kind: 'ennemi', pos })], order: [...b.order, id], baseOrder: [...b.order, id] } });
+  banc.setState({ battle: { ...b, combatants: [...b.combatants, combattant({ id, camp: 'ennemis', pos })], order: [...b.order, id], baseOrder: [...b.order, id] } });
 }
 const activer = (m: Manoeuvre, cible = 'e') => { banc.getState().armerLAttaque(m.id); cliquerSurLeCombattant(banc.getState, cible); };
 /** `h` Exténué, son Avantage reposé à `avantage` : la pose d'un État le fait perdre (LDB 16 l.7). */
@@ -94,7 +94,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     expect([elanDe(vif('h')), banc.getState().battle!.acted]).toEqual([3, false]);
   });
 
-  it('une manœuvre au Corps à corps : le Test est de CC, CC 60 et l’Avantage que l’activation laisse → cible 70 (LDB 14 l.215)', () => {
+  it('une manœuvre au Corps à corps : le Test est de CC, CC 60 et l’Avantage que l’activation laisse → cible 70 (LDB 14 l.213)', () => {
     bataille(porte(ETREINTE), 3);
     vif('h').characteristics = { ...CARS, 'capacite-de-combat': 60, 'capacite-de-tir': 20 };
     vif('e').pos = { x: 3, y: 2 };
@@ -112,7 +112,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     }
   });
 
-  it('Vomi : le Test de l’attaquant est Facile (+40), CT 40 et l’Avantage que l’activation laisse → cible 90 (LDB 85 l.445 ; LDB 14 l.215)', () => {
+  it('Vomi : le Test de l’attaquant est Facile (+40), CT 40 et l’Avantage que l’activation laisse → cible 90 (LDB 85 l.445 ; LDB 14 l.213)', () => {
     bataille(porte(VOMI), 3);
     activer(VOMI);
     expect(etape('manoeuvre')).toMatchObject({ difficulty: 'facile', target: 90 });
@@ -187,7 +187,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     expect([elanDe(vif('h')), banc.getState().battle!.acted, vif('e').wounds.current]).toEqual([3, true, 9]);
   });
 
-  it('le Test de l’attaquant compte l’Avantage que la manœuvre laisse et les États, à l’écran et au dé (LDB 14 l.215 ; LDB 16 l.90)', () => {
+  it('le Test de l’attaquant compte l’Avantage que la manœuvre laisse et les États, à l’écran et au dé (LDB 14 l.213 ; LDB 16 l.90)', () => {
     bataille(porte(ETREINTE), 5);
     extenuer(5);
     vif('e').pos = { x: 3, y: 2 };

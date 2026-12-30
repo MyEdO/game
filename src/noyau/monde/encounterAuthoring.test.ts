@@ -46,11 +46,11 @@ describe('buildEncounter — authoring terse → entités + members canoniques',
 
   it('camp/monture préservés ; rides (index) → ridesEntityId (réf stable)', () => {
     const { encounter } = buildEncounter({ id: 'e', enemies: [
-      { creature: { id: 'cheval' }, pos: { x: 0, y: 0 }, mount: true, side: 'allie' },
+      { creature: { id: 'cheval' }, pos: { x: 0, y: 0 }, mount: true, camp: 'groupe' },
       { creature: { id: 'humain' }, pos: { x: 0, y: 0 }, rides: 0 },
     ] });
     const [cheval, bandit] = encounter.members!;
-    expect(cheval).toEqual({ entityId: { id: 'enemy-e-0' }, side: 'allie', mount: true });
+    expect(cheval).toEqual({ entityId: { id: 'enemy-e-0' }, camp: 'groupe', mount: true });
     expect(bandit).toEqual({ entityId: { id: 'enemy-e-1' }, ridesEntityId: { id: 'enemy-e-0' } });
   });
 
@@ -61,7 +61,7 @@ describe('buildEncounter — authoring terse → entités + members canoniques',
     expect(encounter.onVictory).toEqual(onV);
   });
 
-  it('maneuverability/threat/terrain (Avantage initial, AA 11 l.53-65) passent sur la rencontre — parité avec surprise', () => {
+  it('maneuverability/threat/terrain (Avantage initial, AA 84 l.51-63) passent sur la rencontre — parité avec surprise', () => {
     const { encounter } = buildEncounter({
       id: 'e',
       maneuverability: 'groupe',

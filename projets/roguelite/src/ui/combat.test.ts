@@ -15,19 +15,19 @@ function coupsSurUnAllie(issue: IssueDuCombat): Coup[] {
 }
 
 describe('l’écran de combat annonce un coup porté sur son propre camp', () => {
-  it('sous la 4e, un tir dévié dans la mêlée : l’écran de combat annonce la touche et la ligne du noyau, qui en dit la cause (LDB 14 l.116)', () => {
-    const issue = combattreEnAuto(groupe(31, '4e'), ['gobelin'], 1, composerLeJeu({ ...JEU_DU_ROGUELITE.composition, coeur: '4e' }));
+  it('sous la 4e, un tir dévié dans la mêlée : l’écran de combat annonce la touche et la ligne du noyau, qui en dit la cause (LDB 14 l.114)', () => {
+    const issue = combattreEnAuto(groupe(35, '4e'), ['gobelin'], 1, composerLeJeu({ ...JEU_DU_ROGUELITE.composition, coeur: '4e' }));
     const [coup] = coupsSurUnAllie(issue);
     expect(coup).toMatchObject({ genre: 'distance', touche: true });
     const victime = issue.pas.flatMap((x) => x.plateau).find((q) => q.id === coup.vers)!.nom;
     expect(coup.coup?.incidents, 'la cause du coup est un incident typé').toContainEqual({ genre: 'tirDevieDansLaMelee' });
-    expect(annonceDuCoupSurUnAllie(coup, true)?.ruban).toContain(t('cf.touchePerdueEnMelee', { name: victime }));
+    expect(annonceDuCoupSurUnAllie(coup)?.ruban).toContain(t('cf.touchePerdueEnMelee', { name: victime }));
   });
 
   it('deux gobelins qui se battent : l’écran de combat rend le coup tel que le noyau le journalise, sans cause que le noyau ne porte pas', () => {
     const issue = combattreEnAuto(groupe(), ['gobelin', 'gobelin'], 1, composerLeJeu(JEU_DU_ROGUELITE.composition));
     const coups = coupsSurUnAllie(issue);
     expect(coups.length).toBeGreaterThan(0);
-    for (const c of coups) expect(annonceDuCoupSurUnAllie(c, true)).toEqual({ flash: c.touche ? 'Touche un allié !' : null, ruban: redigerLEntree(c.coup!) });
+    for (const c of coups) expect(annonceDuCoupSurUnAllie(c)).toEqual({ flash: c.touche ? 'Touche un allié !' : null, ruban: redigerLEntree(c.coup!) });
   });
 });

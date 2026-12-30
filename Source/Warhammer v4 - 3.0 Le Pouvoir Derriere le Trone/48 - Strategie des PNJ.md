@@ -1,0 +1,17 @@
+*Pages PDF 103*
+
+## <span id="page-102-0" data-folio="100"></span>**STRATÉGIE DES PNJ**
+
+Évidemment, les actions des PNJ dépendront de leur niveau de préparation : étaient-ils prévenus de l'arrivée des aventuriers, ou bien en train de dormir ? S'ils ont déjà eu affaire aux Personnages, ils seront extrêmement vigilants. S'ils les ont entendus défoncer la porte pour entrer, ils seront avertis de leur présence. Ces PNJ sont assez courageux (mis à part Anton) : Brunhilde et Dagmar ne sont pas du genre à se rendre, et Hultz ne le fera que si on lui promet l'absolution totale. Selon toute vraisemblance, aucun d'eux n'arrivera à fuir, mais si Brunhilde voit une opportunité, elle tentera d'aller prévenir Wasmeier. Malheureusement, même si elle y parvient, Wasmeier ne sera pas chez lui la nuit de Festag : il a d'autres projets pour la soirée (voir *Apothéose à la Cour*).
+
+### **Faire avancer le scénario**
+
+Si les Personnages trouvent le repaire la nuit de Festag, les événements vont commencer à s'enchaîner plus vite. Ils devraient être capables de deviner l'auteur des lettres d'amour (s'ils les ont trouvées), et comprendre leur impact politique potentiel. Même s'ils ignoraient jusqu'ici qu'Ar-Ulric était victime de chantage, ils devraient deviner la raison de son silence sur la question des impôts. Malgré cela, c'est Reya qui apporte le plus de réponses. Quand elle est libérée et débâillonnée, elle se révèle courageuse et indépendante. Elle exige d'être ramenée à son oncle le seigneur des lois Ehrlich (*« Il saura quoi faire ! »*) ou toute autre personne en position d'autorité. Il est probable que les Personnages n'aient pas conscience de la pression exercée sur le seigneur Ehrlich, et la présence de Reya devrait les aider à le comprendre.
+
+#### **Annihilation prématurée**
+
+Si le groupe s'occupe des quatre pions avant la nuit de Festag, le déroulement des événements change légèrement. Reya Ehrlich n'est pas dans le repaire. À la place des lettres d'amour, le groupe trouve des bouts de parchemin partiellement brûlés dans le tas de cendres près de la volière. Tout ce qu'il reste de lisible, c'est un message codé qui, une fois déchiffré, indique un lieu dans l'Altquartier (vous pouvez choisir son emplacement exact) et une date (23h30, Festag). C'est là qu'un autre groupe de cultistes (ou de skavens, si le groupe n'en a pas encore rencontré) livreront Reya et les lettres d'amour à Klaglich. Après cela, le reste des événements se déroule comme décrit plus haut.
+
+Si Klaglich est tuée, Wasmeier ne s'en rendra compte que plus tard, en voyant qu'elle ne met plus ses ordres à exécution. Il commence à mener des recherches en mettant à contribution des cultistes moins importants. S'il découvre que le repaire a été attaqué, il ordonne à un deuxième groupe de s'occuper de la bonne réception de Reya et des lettres. Puisque le premier repaire a été découvert, les cultistes déposeront les preuves dans une autre maison en ruines. La rencontre peut s'avérer délicate, étant donné que les Personnages et les cultistes attendent tous la même livraison.
+
+Enfin, si Klaglich échappe à une attaque précoce, Wasmeier sera averti immédiatement. Puisqu'ils n'ont aucune raison de penser que les aventuriers sont au courant que l'échange se fera Festag au soir, il aura lieu comme prévu, mais ce sera Klaglich qui attendra les lettres et la fille, plutôt que d'autres cultistes. Après cela, elle placera les preuves décrites ci-dessous dans *Apothéose à la Cour*.

@@ -15,7 +15,7 @@ import { ouvrirLaChanson } from './chansonDeMarin';
 import { auditoireDuChant, chansonsConnues, chanteurDuNavire } from '../shipCrew';
 import { inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
-import { campOf, effectivelyHostile } from '../../engine/relations';
+import { campOf, effectivelyHostile, seCombattent } from '../../engine/relations';
 import { mannedPosteWeapon } from '../../engine/items/postes';
 import { porteeDeTir } from '../../engine/items/munitions';
 import { doitRemonter, piecesSousLEau, veutPlonger } from '../plongee';
@@ -33,6 +33,7 @@ import { capEnCombat } from '../planDeNavire';
 import { mostArmedSide } from '../monde/shipBattery';
 import { batteryBlock } from '../targetingModes';
 import {
+  coqueServie,
   casesDeLargage,
   casesSousLAppareil,
   distanceMaximaleEnVol,
@@ -63,7 +64,7 @@ import { secoursVoulu } from './equipage';
 import { piecesQuiTirent } from './meteo';
 import { changerDePiece } from './pieces';
 
-// ── IA DE COQUE (couche MER, navire-unité — MDG 13-14) ─────────────────────────────────────────────
+// ── IA DE COQUE (couche MER, navire-unité — MDG 59-77) ─────────────────────────────────────────────
 /** Le virage admis (`viragesAdmis`, crans signés d'octant) qui rapproche le plus le cap `from` de `to` par le plus
  *  court, le plus franc à égalité. PUR. */
 function shipTurnToward(admis: readonly number[], from: Dir8, to: Dir8): number {
@@ -73,7 +74,7 @@ function shipTurnToward(admis: readonly number[], from: Dir8, to: Dir8): number 
 }
 
 /** La part de ce qui reste de Blessures à `cible` qu'emporterait la bordée de `ship` sur elle : les Blessures espérées de chaque
- *  pièce qui porte (`batteryBlock`, `degatsDeLaFrappe`), son servant au tir ; 0 sans pièce à portée. MDG 14 l.39, l.128 */
+ *  pièce qui porte (`batteryBlock`, `degatsDeLaFrappe`), son servant au tir ; 0 sans pièce à portée. MDG 72 l.34, MDG 73 l.73 */
 function partDeLaBordee(get: Get, ship: Combatant, cible: Combatant): number {
   const { scene, catalogue: cat, campaignNarratif } = get();
   const battle = garanti(get().battle, ship.id, 'combat de la bordée');
@@ -101,7 +102,7 @@ export function bombesALarguer(get: Get, c: Combatant): Weapon[] {
   });
 }
 
-/** Les combattants que prend le souffle de la pièce `w` de `tireur` sur la case `pt`. LDB 62 l.254 */
+/** Les combattants que prend le souffle de la pièce `w` de `tireur` sur la case `pt`. LDB 62 l.252 */
 function prisSousLaBombe(get: Get, tireur: Combatant, w: Weapon, pt: Pt): Combatant[] {
   const { scene, battle, catalogue: cat, campaignNarratif } = get();
   return combatantsWithinRadius(scene, pt, 0, siegeBlastRadiusTiles(objetDuNarratif(campaignNarratif, cat), tireur, w, scene, cat), battle?.combatants ?? [], (c) => !isOutOfAction(c, cat));
@@ -110,11 +111,10 @@ function prisSousLaBombe(get: Get, tireur: Combatant, w: Weapon, pt: Pt): Combat
 /** La case de `cases` où la bombe de `tireur` prend le plus d'adversaires et personne d'autre, aucun que son dieu lui interdise
  *  (`ciblesInterdites`), la première à égalité, et leur nombre. DPG 27 l.115 ; LDB 40 l.25-31 */
 export function meilleurLargage(get: Get, tireur: Combatant, w: Weapon, cases: readonly Pt[]): { pt: Pt; pris: number } | undefined {
-  const adverse = campOf(tireur) === 'hostile' ? 'groupe' : 'hostile';
   const interdites = ciblesInterdites(get, tireur);
   const poses = cases.flatMap((pt) => {
     const pris = prisSousLaBombe(get, tireur, w, pt);
-    return pris.length && pris.every((c) => campOf(c) === adverse && !interdites.has(c.id)) ? [{ pt, pris: pris.length }] : [];
+    return pris.length && pris.every((c) => seCombattent(campOf(tireur), campOf(c)) && !interdites.has(c.id)) ? [{ pt, pris: pris.length }] : [];
   });
   return poses.length ? poses.reduce((a, b) => (b.pris > a.pris ? b : a)) : undefined;
 }
@@ -141,7 +141,7 @@ function passageAuDessus(get: Get, coque: Combatant, tireur: Combatant, w: Weapo
 }
 
 /** L'IA lâche au tour de `meneur` la bordée de `ship` sur `cibleId`, par la porte du joueur. Rend `false` quand elle ne part pas.
- *  MDG 14 l.128 */
+ *  MDG 73 l.73 */
 export function tirerLaBordeeDeLIA(get: Get, set: SetFn, ship: Combatant, meneur: Combatant, cibleId: string): boolean {
   let partie = false;
   jouerSousLePiloteIA(get, meneur, () => { partie = ouvrirLaBordee(get, set, ship.id, cibleId); });
@@ -153,7 +153,7 @@ export function tirerLaBordeeDeLIA(get: Get, set: SetFn, ship: Combatant, meneur
 type ArretDeLaCoque = 'bordee' | 'fenetre';
 
 /** L'équipage de `ship` sans tour propre sert ses pièces, une Action chacun : il désamorce les coups qui vont éclater, puis, sur une coque qui
- *  plonge, recharge ses pièces, celles qui tirent sous l'eau d'abord ; rend `true` quand une fenêtre l'arrête. DPG 30 l.107, l.167 ; MDG 14 l.37 */
+ *  plonge, recharge ses pièces, celles qui tirent sous l'eau d'abord ; rend `true` quand une fenêtre l'arrête. DPG 30 l.107, l.167 ; MDG 72 l.32 */
 function servirSesPieces(get: Get, ship: Combatant, cat: Catalogue): boolean {
   const essais = (ship.crewIds ?? []).length;
   for (let n = 0; n < essais && pieceADesamorcer(ship, get().battle!, undefined, cat); n++) {
@@ -187,11 +187,12 @@ export function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Comb
  *  à portée de ses pièces ou de son équipage, d'une case sans arme à distance, une pointe
  *  de vitesse quand sa cible est trop loin et qu'il vole assez haut (`perteSansDanger`) ; en plongée, elle remonte plutôt quand elle
  *  n'atteint personne ou que rester la perdrait (`doitRemonter`). Sa cible est de celles que le dieu
- *  d'aucun tireur ne lui interdit, tant qu'il en reste (`ciblesInterdites`, LDB 40 l.25-31). MDG 13 l.49-75 ; MDG 14 l.128 ; DPG 27 l.115 ; DPG 29 l.21, l.52-58 */
+ *  d'aucun tireur ne lui interdit, tant qu'il en reste (`ciblesInterdites`, LDB 40 l.25-31). MDG 61 l.13-39 ; MDG 73 l.73 ; DPG 27 l.115 ; DPG 29 l.21, l.52-58 */
 function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): ArretDeLaCoque | null {
   const battle = get().battle!;
   const scene = get().scene!;
-  // 0) Chaque État qui presse occupe un marin, engagé pour le Round (`crewActed`). MDG 13 l.586, l.670-674 ; MDG 14 l.53
+  if (!coqueServie(get(), ship)) return null; // MDG 62 l.9 ; MDG 73 l.73
+  // 0) Chaque État qui presse occupe un marin, engagé pour le Round (`crewActed`). MDG 68 l.24, MDG 70 l.21-25 ; MDG 72 l.48
   for (let s = secoursVoulu(get, ship), n = 0; s && n < ship.conditions.length; s = secoursVoulu(get, ship), n++) {
     const { marin, etat, coque } = s;
     jouerSousLePiloteIA(get, ship, (a) => a.seRemettre(marin, etat, coque));
@@ -199,14 +200,13 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
   }
   const cat = get().catalogue;
   if (servirSesPieces(get, ship, cat)) return 'fenetre';
-  const campAdverse = campOf(ship) === 'hostile' ? 'groupe' : 'hostile';
   const appareil = estUnAeronef(ship.creatureId, cat);
   if (appareil && !ship.altitude) {
     if (altitudeDuDecollage(ship, cat)) jouerSousLePiloteIA(get, meneur, (a) => a.decoller());
     return null;
   }
   const surTerre = appareil && !isMerScene(scene);
-  const adverses = battle.combatants.filter((c) => campOf(c) === campAdverse && !isOutOfAction(c, cat) && c.pos);
+  const adverses = battle.combatants.filter((c) => seCombattent(campOf(ship), campOf(c)) && !isOutOfAction(c, cat) && c.pos);
   const coques = adverses.filter((c) => isVehicle(c)), betes = adverses.filter((c) => tireLaCoque(c, cat) && estNavire(shipOfCrew(battle.combatants, c.id) ?? c, cat));
   const pieces = piecesQuiTirent(get, ship).filter((p) => !surTerre || isPosteManned(p, battle.combatants));
   // DPG 30 l.107, l.115
@@ -242,7 +242,7 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
   const distMetres = distanceDeCombat(scene, ship, target, cat) * mpt;
   entonnerLaChanson(get, set, ship);
   if (combatAdvanceBlocked(get())) return 'fenetre';
-  // Chaque chef de pièce sans tour propre recharge la sienne ; une fenêtre ouverte reprend le tour à sa clôture. MDG 14 l.37
+  // Chaque chef de pièce sans tour propre recharge la sienne ; une fenêtre ouverte reprend le tour à sa clôture. MDG 72 l.32
   const aRecharger = () => rechargeDuTour(objetDuNarratif(get().campaignNarratif, get().catalogue), ship, get().battle!, scene, undefined, get().catalogue);
   for (let recharge = aRecharger(), chef = ''; recharge && recharge.porteur.id !== chef; recharge = aRecharger()) {
     const { arme, porteur } = recharge;
@@ -250,11 +250,11 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
     jouerSousLePiloteIA(get, ship, (a) => a.rechargerLArme(arme.uid));
     if (combatAdvanceBlocked(get())) return 'fenetre';
   }
-  // 1) Le bord qui porte (cap courant) est-il armé ET la cible à portée de ses pièces, servies hors de l'échelle de la mer (MDG 14 l.39) ? → FEU.
+  // 1) Le bord qui porte (cap courant) est-il armé ET la cible à portée de ses pièces, servies hors de l'échelle de la mer (MDG 72 l.34) ? → FEU.
   const bord = [target, ...betes.filter((c) => c !== target && target.crewIds?.includes(c.id))];
   const visee = bord.length > 1 ? maxBy(bord, (c) => partDeLaBordee(get, ship, c))!.item : target;
   if (!largueur && pieces.length && tirerLaBordeeDeLIA(get, set, ship, meneur, visee.id)) return 'bordee';
-  if (estAmarree(battle, ship.id)) return null; // MSRC 14 l.161
+  if (estAmarree(battle, ship.id)) return null; // MSRC 43 l.70
   const porteeDeLEquipage = Math.max(equipage.length ? mpt : 0, ...equipage.flatMap((c) => c.weapons.filter((w) => w.type === 'distance' && !seLargue(w, cat)).map((w) => porteeDeTir(objetDuNarratif(get().campaignNarratif, cat), c, w, cat) ?? 0)));
   // 2) MANŒUVRE : aligner le bord le plus armé (si à portée) ou fermer la distance (hors portée).
   const primary = mostArmedSide(pieces);
@@ -268,7 +268,7 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
     return null;
   }
   const { net, gameTime } = get();
-  if (!actionGate(entreeDeManoeuvre(ship, cat), { active: meneur, battle, scene, netMode: net.mode, gameTime, catalogue: cat }).ok) return null;
+  if (!actionGate(entreeDeManoeuvre(ship, cat), { active: meneur, battle, scene, netMode: net.mode, gameTime, catalogue: cat, state: get() }).ok) return null;
   const ecart = passage ? passage.cases * mpt : distMetres - (largueur ? 0 : Math.max(portee, porteeDeLEquipage));
   const voulue = ecart > 0 ? porteeEnCases(ecart, mpt) * mpt : 0;
   if (!virage && !voulue) return null;
@@ -278,10 +278,10 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
 }
 
 /** Le chant du navire que conduit l'IA : la chanson connue qui vaut le plus à qui l'entend, si elle
- *  vaut quelque chose. MDG 09 l.32-40 */
+ *  vaut quelque chose. MDG 39 l.32-40 */
 function entonnerLaChanson(get: Get, set: SetFn, ship: Combatant): void {
   const { battle, scene, catalogue, net, gameTime } = get();
-  if (!battle || !actionGate('chanson-de-marin', { active: ship, battle, scene, netMode: net.mode, gameTime, catalogue }).ok) return;
+  if (!battle || !actionGate('chanson-de-marin', { active: ship, battle, scene, netMode: net.mode, gameTime, catalogue, state: get() }).ok) return;
   const chanteur = garanti(chanteurDuNavire(ship, battle, catalogue), ship.id, 'chanteur du navire');
   const { equipage, officiers } = auditoireDuChant(get, ship);
   const refEnemy = battle.combatants.find((c) => effectivelyHostile(ship, c) && !isVehicle(c) && !isOutOfAction(c, catalogue)) ?? null;

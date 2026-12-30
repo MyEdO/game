@@ -63,7 +63,7 @@ import { journaliser } from '../combatLog';
 import { tenuParUnHumain } from '../sieges';
 import { metaDesVoyageurs, voyageursDuHeros } from '../voyageursDuTrajet';
 import { t } from '../../i18n';
-import { campAdvantageHooks, creditOpposingAdvantage } from '../combat/advantagePool';
+import { campAdvantageHooks } from '../combat/advantagePool';
 import { placeDuHeros } from '../compagnies';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { MAIN_RENDUE } from './marche';
@@ -116,7 +116,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const immediates = rest.filter((o) => o.op !== 'delayed');
   const portes = c.activeEffects;
   if (immediates.length) lignes.push(...appliquerLesOps(get, set, c, immediates, ctx));
-  // LDB 46 l.160 ; RM 48 l.83
+  // LDB 46 l.163 ; RM 48 l.83
   if (portes && immediates.some((o) => o.op === 'leverLEffetDurable' || o.op === 'fermerLeGesteOffert')) lignes.push(...jouerLesFinsDEffet(get, set, c, portes.filter((e) => !c.activeEffects?.includes(e))));
   // La touche de la feuille se lit aux nœuds suivants du Flow, comme au marcheur pur (`runPureFlowLines`).
   base.woundsDealt = ctx.woundsDealt;
@@ -196,13 +196,13 @@ function inviteDuChoixDOp(o: OpAChoix, cat: Catalogue): Pick<Parameters<typeof c
 }
 
 /** Le crochet d'`applyOps` qui joue les ops de l'occupant des objets de la cible (`OpsCtx.onOccupant`), sous la Qualité qui les
- *  porte (`jouerLOccupant`). ADE II 04 l.179 */
+ *  porte (`jouerLOccupant`). ADE II 21 l.177 */
 export const crochetDeLOccupant = (get: Get, set: SetFn): Required<Pick<OpsCtx, 'onOccupant'>> => ({
   onOccupant: (op, cible, { source, now }) => (source?.kind === 'qualite' ? tablesPosees().jouerLOccupant(get, set, cible, op, source.id, now ?? get().gameTime) : []),
 });
 
 /** Le crochet d'`applyOps` qui ouvre à l'humain qui tient la cible le choix qu'une op lui laisse (`OpsCtx.onChoixDOp`).
- *  EDOC 13 l.245, l.276 ; LDB 85 l.207 ; ADE II 04 l.109, l.113, l.249 ; HEPG 42 l.35, l.79 ; LDB 40 l.80 */
+ *  EDOC 100 l.20, EDOC 103 l.15 ; LDB 85 l.207 ; ADE II 21 l.109, l.113, l.247 ; HEPG 42 l.35, l.79 ; LDB 40 l.80 */
 export function crochetDuChoixDOp(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDOp']> {
   return (cible, op, options, ctx) => {
     const decideur = choixDeLAuteur(op) ? ctx.caster ?? cible : cible;
@@ -217,12 +217,6 @@ export function crochetDuChoixDOp(get: Get, set: SetFn): NonNullable<OpsCtx['onC
     }), revealPurpose('sequence', false));
     return true;
   };
-}
-
-/** REFUS NOMMÉ d'un contexte que la reprise ne saurait pas rebâtir (#1508) : `onOpposingAdvantage` se rebâtit sur le
- *  porteur ; porté sans lui, il lève ICI plutôt que de s'appliquer plus tard AMPUTÉ. */
-function refuserSiNonRebatissable(ctx: OpsCtx): void {
-  if (ctx.onOpposingAdvantage && !ctx.caster) throw new Error('#1508 — `onOpposingAdvantage` porté sans porteur `caster` : la reprise ne saurait pas le rebâtir.');
 }
 
 /** Pousse l'étape à DÉ NU `spec` dans la séquence de `purpose` ; la séquence qu'elle ouvre hors combat et qu'aucun siège ne
@@ -264,7 +258,7 @@ export function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameO
     }), purpose));
     return;
   }
-  const deuxFois = demande.deuxJets !== undefined && lanceDeuxFois(cible, demande.deuxJets, get().catalogue); // MSRC 17 l.307
+  const deuxFois = demande.deuxJets !== undefined && lanceDeuxFois(cible, demande.deuxJets, get().catalogue); // MSRC 61 l.181
   if (demande.table) {
     const { enjeu, ...table } = demande.table;
     ouvrirAuSlotLibre(get, set, () => pushStep(set, (i) => {
@@ -357,7 +351,7 @@ export function donResolu(e: DonDePossession, total: number): DonDePossession | 
   }
   if (e.auHasard && e.parmi) {
     const { auHasard: _, parmi, ...don } = e;
-    return { ...don, ref: parmi[total - 1] };
+    return { ...don, possession: parmi[total - 1] };
   }
   const { jeune, ...don } = e;
   return typeof jeune === 'object' && total <= jeune.chance ? { ...don, jeune: true } : don;
@@ -379,7 +373,7 @@ function referentDeLaReprise(get: Get, reprise: ClotureALier): Combatant | Refer
  * chaque terme `{dice}` d'une définition est un dé de MONDE, sous la clé `cleDeDe(rang, nom)` ; la valeur est la formule
  * évaluée sur ces dés (`valeurAuxDes`) contre le référent de la reprise. Tous tombés (`des`) ou aucun demandé : la clôture
  * liée. Sinon le premier manquant s'ouvre (`pousserUnDeDuMonde`), libellé par `reprise.label`, porteur de `reprise`, et
- * `MAIN_RENDUE`. MDG 15 l.244-246
+ * `MAIN_RENDUE`. MDG 79 l.164-166
  */
 export function lierLaSuite<C extends ClotureALier>(get: Get, set: SetFn, reprise: C, des?: ReadonlyMap<string, number>, groupe?: string): C | typeof MAIN_RENDUE {
   let manque: DemandeDe | undefined;
@@ -444,12 +438,10 @@ export function desDeLaGrappe(step: CascadeStep, { steps, index }: { steps: Casc
 /** PORTE l'`OpsCtx` d'une feuille jusqu'à sa reprise (`OpsCtxPorte`) — pendant d'écriture de `ctxRepris`.
  *  Un contexte non rebâtissable lève ici (`refuserSiNonRebatissable`). */
 export function porterOpsCtx(ctx: OpsCtx): OpsCtxPorte {
-  refuserSiNonRebatissable(ctx);
   return {
     gele: gelerOpsCtx(ctx),
     ...(ctx.caster ? { casterId: ctx.caster.id } : {}),
     ...(ctx.victime ? { victimeId: ctx.victime.id } : {}),
-    ...(ctx.onOpposingAdvantage ? { creditAdverse: true as const } : {}),
     ...(ctx.hull ? { hullId: ctx.hull.id } : {}),
     ...(ctx.crew ? { crewIds: ctx.crew.map((m) => m.id) } : {}),
   };
@@ -460,7 +452,7 @@ export function porterOpsCtx(ctx: OpsCtx): OpsCtxPorte {
  * `personneChoisie`, clôture `reprendreFlowDeCombat`) — lecture UNIQUE de la partition totale d'`OpsCtx`
  * (`engine/ops`) : la part GELÉE revient verbatim, les Combattants sont retrouvés par ID, et ce qui ne se
  * sérialise pas se REBÂTIT par un chemin nommé (le catalogue de la partie, les hooks de Corruption et de gain
- * d'Avantage branchés sur l'état, `onOpposingAdvantage` sur le porteur, cf. `OPS_CTX_REBATIS`).
+ * d'Avantage branchés sur l'état, cf. `OPS_CTX_REBATIS`).
  * `des` est monté par l'applier depuis les étapes sœurs, jamais recopié.
  *
  * Rend `null` quand la COQUE déclarée a disparu entre le mint et la résolution (voyage clos, cascade
@@ -494,7 +486,6 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDuCiel(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDeLaConception(get, set), ...crochetDuBruit(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set),
     ...crochetDuTourPerdu(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
-    ...(porte.creditAdverse && caster ? { onOpposingAdvantage: (n: number) => creditOpposingAdvantage(get, caster, n) } : {}),
     ...(hull ? { hull } : {}),
     ...(caster ? { caster } : {}),
     ...(victime ? { victime } : {}),
@@ -539,7 +530,7 @@ export function ouvrirLesDegatsDeChute(get: Get, set: SetFn, cible: Combatant, m
 }
 
 /** OUVRE à la porte le dé de l'échéance due à chacune des séquelles que `cible` porte depuis le rang `depuis` (`Trauma.joursDus`).
- *  LDB 18 l.180, l.202 */
+ *  LDB 18 l.180, l.200 */
 export function ouvrirLesEcheances(get: Get, set: SetFn, cible: Combatant, depuis: number): void {
   for (const { uid, joursDus } of (cible.traumas ?? []).slice(depuis)) {
     if (joursDus) pousserLeDe(get, set, {

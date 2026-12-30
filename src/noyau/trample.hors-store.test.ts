@@ -35,9 +35,9 @@ const auTourDe = (id: string): void => {
   b.turn = b.order.indexOf(id);
 };
 
-const at = (kind: 'heros' | 'ennemi', id: string, x: number, y: number, over: Partial<Combatant> = {}): Combatant =>
+const at = (camp: 'groupe' | 'ennemis', id: string, x: number, y: number, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, name: id, kind,
+    id, name: id, camp,
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [],
     weapons: [{ name: 'Patte', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
@@ -47,10 +47,10 @@ const at = (kind: 'heros' | 'ennemi', id: string, x: number, y: number, over: Pa
 
 describe('cibleDEcartDeTaille — cible au contact plus petite d’au moins N catégories (pur)', () => {
   it('renvoie un adversaire adjacent PLUS PETIT et vivant ; pas un égal/lointain/mort', () => {
-    const big = at('ennemi', 'TROLL', 5, 5, { size: 'grande' });
-    const small = at('heros', 'H1', 5, 6, { size: 'moyenne' }); // adjacent, plus petit
-    const equal = at('heros', 'H2', 4, 5, { size: 'grande' }); // adjacent mais même Taille
-    const far = at('heros', 'H3', 5, 9, { size: 'petite' }); // plus petit mais loin
+    const big = at('ennemis', 'TROLL', 5, 5, { size: 'grande' });
+    const small = at('groupe', 'H1', 5, 6, { size: 'moyenne' }); // adjacent, plus petit
+    const equal = at('groupe', 'H2', 4, 5, { size: 'grande' }); // adjacent mais même Taille
+    const far = at('groupe', 'H3', 5, 9, { size: 'petite' }); // plus petit mais loin
     const battle = { combatants: [big, small, equal, far] } as unknown as BattleState;
     expect(cibleDEcartDeTaille(null, battle, big, 1)?.id).toBe('H1');
     expect(cibleDEcartDeTaille(null, battle, big, 1, 'H2')).toBeUndefined(); // ciblage explicite d'un égal → rien
@@ -75,8 +75,8 @@ describe('Piétinement en combat (store)', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     enemies.slice(1).forEach((e) => (e.dead = true));
     const E = enemies[0];
     H.pos = { x: 10, y: 10 };
@@ -143,7 +143,7 @@ describe('Piétinement en combat (store)', () => {
     expect(pa.result!.defenderDetail, 'Test opposé').toBeDefined();
   });
 
-  // LDB 13 l.123 ; LDB 14 l.219.
+  // LDB 13 l.123 ; LDB 14 l.217.
   it('Piétinement perdu (CC=1) : l’adversaire gagne +1 Avantage, le piétineur perd tout le sien', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
@@ -176,7 +176,7 @@ describe('Piétinement en combat (store)', () => {
   it('cible de même Taille au contact : le clic ne piétine pas (`freeAttackTargetOk`)', () => {
     const { H, E } = setup();
     const b = banc.getState().battle!;
-    const E2 = b.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
+    const E2 = b.combatants.find((c) => c.camp === 'ennemis' && c.id !== E.id)!;
     E2.dead = false;
     E2.pos = { x: 10, y: 11 };
     H.size = 'grande';
@@ -298,7 +298,7 @@ describe('Piétinement en combat (store)', () => {
     expect(suspended).toBe(false);
     const st = banc.getState();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBeLessThan(before);
-    // Coût de l'Action de Piétinement = 0 (freeTrample) ; +1 d'attaquer un Surpris et +1 du Test opposé remporté (LDB 14 l.204, l.208),
+    // Coût de l'Action de Piétinement = 0 (freeTrample) ; +1 d'attaquer un Surpris et +1 du Test opposé remporté (LDB 14 l.202, l.206),
     // rien du coût — sans Se cabrer, `enemy.advantage < 1` aurait sauté l'attaque (0 < 1).
     expect(st.battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(2);
     // Preuve du VRAI coût (LDB 85 l.314 : « pour une Action de Mouvement ») : le plein Mouvement est dépensé.
@@ -416,7 +416,7 @@ describe('Piétinement en combat (store)', () => {
     expect(pc.participants[pc.cursor]?.kind, 'la fenêtre de Blessure critique attend le héros').toBe('deviation');
     avanceEtapeCascade(banc.getState, undefined, (etape) => (etape.kind === 'deviation' ? 'devier' : undefined));
     banc.avancer(4000);
-    // Le héros, seul de sa bande, est à 0 Blessure : son Commandement la tient (MSRC 14 l.163).
+    // Le héros, seul de sa bande, est à 0 Blessure : son Commandement la tient (MSRC 43 l.72).
     expect(avanceEtapeCascade(banc.getState, () => 1), 'la déroute du héros seul').toBe('deroute');
     banc.avancer(4000);
     const st = banc.getState();

@@ -1,8 +1,8 @@
 /**
- * Taillade (XA), AA 08 l.87 : « Si vous infligez une Blessure Critique avec cette arme, la cible subit
+ * Taillade (XA), AA 49 l.11 : « Si vous infligez une Blessure Critique avec cette arme, la cible subit
  * un État Hémorragique en plus de tous les autres effets du Coup Critique. Vous pouvez dépenser X
  * Avantages pour que votre opposant subisse 1 État Hémorragique supplémentaire. » — X = l'Indice
- * imprimé à la colonne Atouts (l.136 « Cimeterre … Taillade (1A) », l.304 « Pertuisane/Fauchard …
+ * imprimé à la colonne Atouts (AA 51 l.28 « Cimeterre … Taillade (1A) », AA 57 l.36 « Pertuisane/Fauchard …
  * Taillade (2A) »), porté par la donnée (`trappings.json` → `{id:'taillade', value}`).
  *
  * Chaîne mesurée ICI, de bout en bout : catalogue → `weaponFromItem` → `effectSourcesOf` (branche
@@ -60,7 +60,7 @@ function porterUneTouche(attaquant: Combatant, victime: Combatant, weapon: Weapo
   });
 }
 
-describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 2ᵉ Hémorragique (AA 08 l.87)', () => {
+describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 2ᵉ Hémorragique (AA 49 l.11)', () => {
   beforeEach(() => {
     banc.getState().ensemencerLeTirage(7);
   });
@@ -73,8 +73,8 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     H.pos = { x: 10, y: 10 };
     E.pos = { x: 11, y: 10 };
     E.important = true; // LDB 18 l.44 : hors Mort subite
@@ -134,7 +134,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
     expect(cible(H.id)!.advantage).toBe(1);
   });
 
-  /** AA 08 l.190 : le sabre que le héros tient, à pied, avec la seule Spé de Corps à corps `spec`. */
+  /** AA 53 l.11 : le sabre que le héros tient, à pied, avec la seule Spé de Corps à corps `spec`. */
   function sabreAPied(H: Combatant, spec: string): Weapon {
     H.items = [{ ...itemFromTrappingById('sabre', idsDeTest)!, equipped: true }];
     H.loadouts = [];
@@ -255,7 +255,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
 });
 
 /**
- * Déstabilisante (AA 08 l.83) — coût LITTÉRAL de 2 Avantages sur le même nœud `choice` générique :
+ * Déstabilisante (AA 49 l.7) — coût LITTÉRAL de 2 Avantages sur le même nœud `choice` générique :
  * le passage de Taillade au template `$indice` ne doit rien changer au porteur à coût fixe.
  */
 describe('Déstabilisante — le choix à coût LITTÉRAL reste offert et libellé « (2 Av.) »', () => {
@@ -271,8 +271,8 @@ describe('Déstabilisante — le choix à coût LITTÉRAL reste offert et libell
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     poserLElan(H, 3);
     const arme = weaponFromItem(itemFromTrappingById('serpe-de-guerre', idsDeTest)!); // Défensive, Taille, Déstabilisante
     emitCombatEvent('onHit', {

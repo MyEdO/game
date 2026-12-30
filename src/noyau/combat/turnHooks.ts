@@ -23,7 +23,6 @@ import {
   sourceDeLEtat,
 } from '../../engine/conditions';
 import type { TestDesigne } from '../../engine/skills';
-import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
 import { combatGeomOf, crochetDuTourPerdu, mouvementDonne } from '../mount';
 import {
   corpsDe,
@@ -95,9 +94,6 @@ export function fireTurnStartTriggers(get: Get, set: SetFn, c: Combatant): void 
     c.corruptionContenue = nue === c.corruptionExposure ? undefined : contenants[0]?.difficulty ?? c.corruptionContenue;
   }
   fireTurnEdgeTriggers(get, set, c, 'onTurnStart');
-  // Mode « Avantage de groupe » : l'op `topUpAdvantage` (Redoutable) écrit sur la projection, la réserve du camp
-  // se relève d'elle. AA 11 l.30-38
-  reconcileAdvantageToPool(get, c);
 }
 
 /** Effets « fin de tour » authorés du combattant qui CESSE d'être actif — appelé par `advanceTurn` au passage au
@@ -114,7 +110,7 @@ export function fireTurnEndTriggers(get: Get, set: SetFn, c: Combatant | undefin
 
 /** Le tour de `id` finit, joué ou sauté : ce que consentaient, et les gestes que s'était fermés, lui et ceux dont c'est le
  *  tour faute d'en avoir un, l'équipage qu'il porte, ou quiconque n'a ni tour ni coque qui en ait un. LDB 40 l.25-31 ;
- *  LDB 41 l.76 ; MDG 14 l.37, l.53 */
+ *  LDB 41 l.76 ; MDG 72 l.32, l.48 */
 export function oublierLeTour(get: Get, set: SetFn, id: string): void {
   const { battle } = get();
   const duTour = (c: Combatant): boolean => {
@@ -127,7 +123,7 @@ export function oublierLeTour(get: Get, set: SetFn, id: string): void {
 
 /** Le Test d'Interruption (`checkFocusInterruption`) du focaliseur dont l'Action du Tour, lue à sa fin, a fait autre
  *  chose (`focalisationRompueParLeTour`), ou celui qui garde sa réserve (`reserveAGarder`) ; ses lignes en file différée
- *  versées au journal. VDM 02 l.139 ; CRB 070 l.59 */
+ *  versées au journal. VDM 10 l.139 ; CRB 070 l.59 */
 function rompreLaFocalisationEnFinDeTour(get: Get, set: SetFn, c: Combatant): void {
   const etat = get();
   const { battle } = etat;
@@ -159,15 +155,12 @@ function tombeSurDesCadavresRecents(etat: ReturnType<Get>, c: Combatant): boolea
 
 /** Point UNIQUE de déclenchement des effets de bord de tour (début/fin, cadavre rencontré) — kind agnostique, journalisé
  *  en `detail`, suivi des entrées que ses Flows ont mises en file différée (`drainPendingLog`), no-op hors d'action.
- *  Inerte tant qu'aucune donnée ne porte l'effet correspondant.
- *  `onTurnStart` seul fournit `onOpposingAdvantage` (Redoutable AA, `MDG 16 l.13`) : l'op `topUpAdvantage`
- *  du porteur y appelle `creditOpposingAdvantage`, self-gardée `groupAdvantage()`. */
+ *  Inerte tant qu'aucune donnée ne porte l'effet correspondant. */
 function fireTurnEdgeTriggers(get: Get, set: SetFn, c: Combatant | undefined, trigger: 'onTurnStart' | 'onCorpseFound' | 'onTurnEnd'): void {
   const etat = get();
   if (!c || isOutOfAction(c, catalogueDu(etat))) return;
   if (!etat.battle) return;
-  const onOpposingAdvantage = trigger === 'onTurnStart' ? (n: number) => creditOpposingAdvantage(get, c, n) : undefined;
-  const entrees = fireTriggers(get, c, trigger, { set, onOpposingAdvantage });
+  const entrees = fireTriggers(get, c, trigger, { set });
   const suite = drainPendingLog(get, set);
   const b = get().battle;
   if (b) b.log = prolonger(get(), b.log, [...entrees.map((entree) => ev('detail', entree, c.id)), ...suite]);
@@ -175,7 +168,7 @@ function fireTurnEdgeTriggers(get: Get, set: SetFn, c: Combatant | undefined, tr
 
 const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
 
-/** Résistance à zéro Blessure. AA 07 l.5 ; CRB 042 l.53 */
+/** Résistance à zéro Blessure. AA 42 l.5 ; CRB 042 l.53 */
 export function testDePerteDeSang(get: Get, c: Combatant, regime: 'aa' | 'crb'): BuiltCascadeStep | undefined {
   const catalogue = catalogueDu(get());
   if (c.wounds.current > 0 || !c.conditions.some((inst) => inst.id === COND.hemorragique && inst.value > 0)
@@ -190,7 +183,7 @@ export function testDePerteDeSang(get: Get, c: Combatant, regime: 'aa' | 'crb'):
   }, catalogue);
 }
 
-/** Le Test de perte de sang qui finit le tour de `c` ; vrai s'il attend son joueur. AA 07 l.5 */
+/** Le Test de perte de sang qui finit le tour de `c` ; vrai s'il attend son joueur. AA 42 l.5 */
 export function ouvrirLeTestDePerteDeSang(get: Get, set: SetFn, c: Combatant): boolean {
   const etape = get().battle ? testDePerteDeSang(get, c, 'aa') : undefined;
   return !!etape && jouerLaSequence(get, set, { title: t('step.perteDeSang'), icon: etape.icon, purpose: 'combat', steps: [etape], borne: 'turnBoundary' });
@@ -203,19 +196,19 @@ export function ouvrirLesTestsDuRound({ get, set, battle }: CombatHookCtx): void
   }
 }
 
-/** AA 07 l.5 ; CRB 042 l.53 */
+/** AA 42 l.5 ; CRB 042 l.53 */
 function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, a: Applique, catalogue: Catalogue): void {
   if (success) return;
   a.push(...poserInconscientDeSaignement(c, sourceDeLEtat(c, COND.hemorragique), catalogue));
 }
 
 // ============================================================================================
-// GATE D'ACTION (op `testDAgir` sans `contre`, LDB 71 l.35 ; VDM 08 l.328, l.344 ; TOS 28 l.89), joué au tour ouvert du porteur : une
+// GATE D'ACTION (op `testDAgir` sans `contre`, LDB 71 l.35 ; VDM 51 l.90, l.106 ; TOS 28 l.89), joué au tour ouvert du porteur : une
 // étape `testDAgir` par exigence, à ses voies au choix ; sur un échec, l'applier joue l'`echec` déclaré, ou INSÈRE l'étape de CHOIX
 // `choixDAgir`.
 // ============================================================================================
 
-/** L'étape de choix entre l'Action et le Mouvement du tour de `actorId`. LDB 71 l.35 ; LDB 09 l.481 ; CRB 028 l.222 */
+/** L'étape de choix entre l'Action et le Mouvement du tour de `actorId`. LDB 71 l.35 ; LDB 09 l.479 ; CRB 028 l.222 */
 const choixDAgir = (actorId: string) => ({
   id: `choixDAgir-${actorId}`, kind: 'choixDAgir', actorId, icon: 'objet/consommable',
   label: t('turn.choixDAgir'),
@@ -226,7 +219,7 @@ const choixDAgir = (actorId: string) => ({
   defaultChoice: 'action',
 } as const);
 
-/** Prend à `c`, dont le tour court, son Action ou son Mouvement. LDB 71 l.35 ; VDM 08 l.328, l.344 */
+/** Prend à `c`, dont le tour court, son Action ou son Mouvement. LDB 71 l.35 ; VDM 51 l.90, l.106 */
 function perdreAuTour(get: Get, set: SetFn, c: Combatant, what: 'action' | 'movement'): Applique {
   const battle = get().battle;
   if (!tientLeTour(battle, c.id)) return []; // plus son tour → sans objet
@@ -241,8 +234,8 @@ function subirLEchec(get: Get, c: Combatant, { ops, source }: EchecDuTestDAgir):
 }
 
 /** Joue les gates d'action du combattant dont le tour vient de s'ouvrir : UN Test par exigence distincte et par Round (LDB 71 l.35 ;
- *  VDM 08 l.328, l.344) ; un effet `mouvementOuAction` ouvre le choix sans Test, et l'emporte sur un gate dont l'échec
- *  l'ouvrirait (LDB 09 l.481 ; CRB 028 l.222). */
+ *  VDM 51 l.90, l.106) ; un effet `mouvementOuAction` ouvre le choix sans Test, et l'emporte sur un gate dont l'échec
+ *  l'ouvrirait (LDB 09 l.479 ; CRB 028 l.222). */
 export function resolveActGates(get: Get, set: SetFn, c: Combatant): void {
   const etat = get();
   const cat = catalogueDu(etat);
@@ -267,7 +260,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): void {
 
 // ============================================================================================
 // REPÉRAGE D'UN INAPERÇU : à l'ouverture de son tour, l'observateur joue un Test par adversaire inaperçu qu'une op `inapercu`,
-// une op `percer` ou le souvenir de son coup (`memoireDeLInvisible`) lui permet de repérer. VDM 12 l.554 ; LDB 48 l.625-637
+// une op `percer` ou le souvenir de son coup (`memoireDeLInvisible`) lui permet de repérer. VDM 75 l.447 ; LDB 48 l.623-635
 // ============================================================================================
 
 /** La tête de l'`effectId` du souvenir qu'une victime garde du coup de l'invisible `id` ; le Round du coup la suit. */
@@ -313,7 +306,7 @@ function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascade
   }, cat);
 }
 
-/** Le Test de `c` pour percer l'obscurité magique qu'a posée `lanceur`, au prix que dit son op `percer`. VDM 04 l.434 */
+/** Le Test de `c` pour percer l'obscurité magique qu'a posée `lanceur`, au prix que dit son op `percer`. VDM 27 l.183 */
 function etapeDesTenebres(get: Get, c: Combatant, lanceur: Combatant): BuiltCascadeStep | undefined {
   const etat = get(), cat = catalogueDu(etat), { skill, characteristic, difficulty, contre } = garanti(testDesTenebres(c, cat), c.id, 'Test des ténèbres');
   const teste = designeGaranti({ skill, characteristic }, c.id);
@@ -330,7 +323,7 @@ function etapeDesTenebres(get: Get, c: Combatant, lanceur: Combatant): BuiltCasc
 /** Dit au siège du héros `c` le Sort de chaque illusion qu'il perce et a sous les yeux, une fois (op `demasquerLeFaux`, `procede`). DPG 34 l.189 */
 function direLesProcedes(get: Get, set: SetFn, c: Combatant): void {
   const etat = get(), cat = catalogueDu(etat);
-  if (c.kind !== 'heros' || !opsDuPorteur(c, 'demasquerLeFaux', cat).some((o) => o.procede)) return;
+  if (c.camp !== 'groupe' || !opsDuPorteur(c, 'demasquerLeFaux', cat).some((o) => o.procede)) return;
   for (const cible of etat.battle?.combatants ?? []) {
     const percees = enVueDe(etat, c, cible) ? illusionsPercees(c, cible, cat) : [];
     const ids = [...new Set(percees.flatMap((e) => lancerDe(e)?.spellId ?? []))];
@@ -367,7 +360,7 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique: a };
     },
-    // EDOC 13 l.288 ; VDM 12 l.554
+    // EDOC 103 l.27 ; VDM 75 l.447
     reperage: (get, set, step, hero) => {
       const cible = inBattleId(get().battle, String(step.meta?.cibleId));
       if (!hero || !cible || !step.result) return;

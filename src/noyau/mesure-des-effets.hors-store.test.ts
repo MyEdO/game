@@ -44,15 +44,15 @@ const PROFIL = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, end
  *  catalogue compte en plus. */
 function face(coeur: Coeur, { over = {}, auteurEst = {}, armes = ['epee', 'veste-de-cuir'], auteurArme = ['epee', 'veste-de-cuir'], nuit = false, sorts = [] }: { sorts?: readonly SpellData[]; over?: SurchargeDeCombattant; auteurEst?: SurchargeDeCombattant; armes?: string[]; auteurArme?: string[]; nuit?: boolean } = {}) {
   const cat = sorts.length ? catalogueAvec({ 'spells.json': [...sorts] }, CATALOGUES[coeur].composition) : CATALOGUES[coeur];
-  const pion = (id: string, kind: 'heros' | 'ennemi', x: number, porte: string[], reste: SurchargeDeCombattant = {}): Combatant => {
-    const c = combattantDeTest({ id, label: id, kind, characteristics: PROFIL, wounds: blessuresDeBase(14, 9), pos: { x, y: 5 }, ...reste });
+  const pion = (id: string, camp: 'groupe' | 'ennemis', x: number, porte: string[], reste: SurchargeDeCombattant = {}): Combatant => {
+    const c = combattantDeTest({ id, label: id, camp, characteristics: PROFIL, wounds: blessuresDeBase(14, 9), pos: { x, y: 5 }, ...reste });
     c.items = porte.map((a) => ({ ...garanti(itemFromTrappingById(a, idsDeTest, undefined, undefined, cat), a, 'objet'), uid: `${a}-${id}`, equipped: true }));
     if (porte.length) { c.loadouts = [{ id: 'set', main: c.items[0].uid }]; c.activeLoadoutId = 'set'; }
     recomputeLoadout(c, cat);
     return c;
   };
-  const auteur = pion('auteur', 'ennemi', 5, auteurArme, auteurEst);
-  const adverse = pion('adverse', 'heros', 6, armes, over);
+  const auteur = pion('auteur', 'ennemis', 5, auteurArme, auteurEst);
+  const adverse = pion('adverse', 'groupe', 6, armes, over);
   const banc = ouvrirLeBanc({ catalogue: cat });
   const scene: Scene = { ...emptyScene('mesure', 12, 12), ...(nuit ? { ambientLight: 'tenebres' } : {}) } as Scene;
   poser(banc, [auteur, adverse], auteur.id);
@@ -539,7 +539,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
       for (const op of ['kill', 'reduceToZero', 'banish'] as const) expect(contre([{ op }]), `${op} à ${restantes}`).toBeGreaterThanOrEqual(Math.max(...arrets));
     }
     expect(opIsDamage({ op: 'kill' })).toBe(true);
-    // Achever les souffrances d'un des siens reste offert. LDB 48 l.546
+    // Achever les souffrances d'un des siens reste offert. LDB 48 l.544
     for (const id of ['mort-rapide', 'rites-funeraires']) expect(spellAffinity(garanti(entreeDe('spells', id, CATALOGUES[coeur]), id, 'sort'), CATALOGUES[coeur]), id).toBe('tout');
   });
 
@@ -628,13 +628,13 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   });
 
   /** La cogue d'un camp, ses pièces et ce qu'elle porte. */
-  const cogue = (cat: Catalogue, kind: 'heros' | 'ennemi', reste: Partial<Combatant> = {}): Combatant =>
-    ({ ...garanti(vehicleCombatant(garanti(entreeDe('vehicles', 'cogue', cat), 'cogue', 'véhicule'), `navire-${kind}`, 'maritime', cat), 'cogue', 'coque'), kind, pos: { x: 5, y: 5 }, ...reste });
+  const cogue = (cat: Catalogue, camp: 'groupe' | 'ennemis', reste: Partial<Combatant> = {}): Combatant =>
+    ({ ...garanti(vehicleCombatant(garanti(entreeDe('vehicles', 'cogue', cat), 'cogue', 'véhicule'), `navire-${camp}`, 'maritime', cat), 'cogue', 'coque'), camp, pos: { x: 5, y: 5 }, ...reste });
   /** Ce que valent pour l'auteur les `ops` posées sur la coque de son camp, sur celle d'en face, et sur l'adversaire à terre. */
   const enMer = (ops: GameOp[], reste: Partial<Combatant> = {}): { sienne: number; adverse: number; aTerre: number } => {
     const { auteur, cat, ctx } = face(coeur);
-    const sur = (kind: 'heros' | 'ennemi'): number => spellActionValue(auteur, sortDe(ops), { kind: 'unit', subject: cogue(cat, kind, reste) }, ctx());
-    return { sienne: sur('ennemi'), adverse: sur('heros'), aTerre: mal(coeur, ops) };
+    const sur = (camp: 'groupe' | 'ennemis'): number => spellActionValue(auteur, sortDe(ops), { kind: 'unit', subject: cogue(cat, camp, reste) }, ctx());
+    return { sienne: sur('ennemis'), adverse: sur('groupe'), aTerre: mal(coeur, ops) };
   };
   const PRISE_D_EAU = { conditions: [{ id: 'voie-d-eau', value: 2 }] };
   const DES_PIECES = { postes: [hydratePoste({ engin: { id: 'canon-petit' }, side: 'babord' }, 'piece', CATALOGUES[coeur])] };
@@ -660,7 +660,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
 
   it('un Sort qui ouvre un tourbillon vaut contre la coque qu’il prend, et davantage plus il est violent', () => {
     const { auteur, cat, ctx } = face(coeur);
-    const prise = (id: 'rotation-lente' | 'maelstrom'): number => spellActionValue(auteur, sortDansSaZone({ ...sortDe([]), effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', tourbillon: { id } }] } } }), { kind: 'area', covered: [cogue(cat, 'heros')] }, ctx());
+    const prise = (id: 'rotation-lente' | 'maelstrom'): number => spellActionValue(auteur, sortDansSaZone({ ...sortDe([]), effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', tourbillon: { id } }] } } }), { kind: 'area', covered: [cogue(cat, 'groupe')] }, ctx());
     expect(prise('rotation-lente')).toBeGreaterThan(0);
     expect(prise('maelstrom')).toBeGreaterThan(prise('rotation-lente'));
   });
@@ -806,7 +806,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   it('en mer, une aura posée sur la coque sert ceux qui la montent, et un critique infligé la dessert', () => {
     const { auteur, cat, ctx } = face(coeur);
     const aura = sortDe([{ op: 'aura', rangeM: 20, affects: 'allies', passive: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 20 }] } as GameOp]);
-    const sur = (crewIds: string[]): number => spellActionValue(auteur, aura, { kind: 'unit', subject: cogue(cat, 'ennemi', { crewIds }) }, ctx());
+    const sur = (crewIds: string[]): number => spellActionValue(auteur, aura, { kind: 'unit', subject: cogue(cat, 'ennemis', { crewIds }) }, ctx());
     expect(sur([auteur.id])).toBeGreaterThan(sur([]));
     const { adverse, sienne } = enMer([{ op: 'shipCritical', localisation: { id: 'greement' }, count: 1 } as GameOp]);
     expect([Math.sign(sienne), Math.sign(adverse)]).toEqual([-1, 1]);

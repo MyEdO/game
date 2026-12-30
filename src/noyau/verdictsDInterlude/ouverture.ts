@@ -13,7 +13,7 @@ import type { RaisonDuRefus } from '../../engine/journal';
 import { fromBrass } from '../../engine/money';
 import { RESOLVER_OWNER, activityById } from '../../engine/activities';
 import type { ActivityDef, ResolverOf } from '../../engine/activities';
-import { ciblesDeDressage } from '../dressageDInterlude';
+import { ciblesDeDressage } from '../dressage';
 import { conditionCtxDe, payeursDeLAmende, refusDuMontant } from '../bourseFlow';
 import { nomDe } from '../../engine/nom';
 import type { CiblesDActivite, CiblesChoisies } from './cibles';
@@ -28,7 +28,7 @@ import { retireUnTraitAuChoix } from './cibles';
 /** Le contexte du Test d'un travail sur une armure : la réparer, jamais l'ajuster. CRB 021 l.688 */
 export const contexteDuTravail = (travail: CiblesDActivite['armures'][number]): { contexte?: ContexteDeTest } => (travail.pour ? {} : { contexte: 'reparation' });
 
-/** Pourquoi `h` ne peut pas faire le travail `travail` sur une armure (`ciblesDActivite`) : son Métier, qu'il ne peut pas tenter, puis ses outils et son atelier. LDB 63 l.66 */
+/** Pourquoi `h` ne peut pas faire le travail `travail` sur une armure (`ciblesDActivite`) : son Métier, qu'il ne peut pas tenter, puis ses outils et son atelier. LDB 63 l.64 */
 export function refusDuTravail(s: EtatDInterlude, h: Combatant, travail: CiblesDActivite['armures'][number] | undefined): RaisonDuRefus | null {
   const reparation = travail && reparationParUnHeros(travail.item, catalogueDu(s), travail.pour);
   if (!reparation) return null;
@@ -89,7 +89,7 @@ export function testConfie(flow: FlowDeScene): Extract<FlowDeScene, { kind: 'tes
 }
 
 /** Ce qui empêche l'Effet `e` de se jouer quel que soit l'employeur : son Activité sans Flow, d'un Flow qui n'est pas un
- *  Test simple, à son propre prix, dont la composition demande un choix, ou dont la cible à désigner manque ou n'en est aucune des natures ; un `revers` qui porte un Test, ou qui suit un Test secret. LDB 23 l.118 ; MyEdO/game#7489 */
+ *  Test simple, à son propre prix, dont la composition demande un choix, ou dont la cible à désigner manque ou n'en est aucune des natures ; un `revers` qui porte un Test, ou qui suit un Test secret. LDB 23 l.116 ; MyEdO/game#7489 */
 export function fautesDeLActiviteConfiee({ activite, target: cible, revers }: Pick<ConfierUneActivite, 'activite' | 'target' | 'revers'>, cat: Catalogue): string[] {
   const def = activityById(activite.id, cat);
   const flow = def?.flow;

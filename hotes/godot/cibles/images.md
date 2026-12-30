@@ -59,7 +59,7 @@ Validées à titre provisoire le 2026-11-15, désavouées le 2026-11-19 (#4411) 
 
 Aucune cible écrite ne couvre ces écrans. Règles de design de l'utilisateur (même fiche) : un choix se met en scène
 dans son lieu avec ses PNJ ; un service vit sur la page des services de son lieu. Ce qui se joue vient des livres :
-EDOC 08 l.131-180, LDB 09 l.554, LDB 18 l.296, LDB 66 l.5-28, LDB 23, NADJ 16.
+EDOC 053 l.5-54, LDB 09 l.552, LDB 18 l.294, LDB 66 l.5-28, LDB 23, NADJ 54-69.
 
 | État | Intention | Choix à valider |
 |---|---|---|
@@ -76,9 +76,6 @@ Aucune cible écrite. Le contenu vient de `src/hote/accueil.ts`, `groupe.ts`, `s
 | État | Intention | Choix à valider |
 |---|---|---|
 | `accueil` | la compagnie face à Altdorf, jeu en plaques, outils en pastilles | « Continuer » en premier, qui charge la dernière sauvegarde ; sur-titre et sous-titre ajoutés |
-| `nouvelle-partie` | la salle d'une auberge-relais, le groupe attablé, les voyageurs à recruter, les campagnes en avis cloués | cinq voyageurs visibles à la fois ; espèce absente de l'étiquette |
-| `nouvelle-partie-roster` | état : « Mes personnages », Exporter et Supprimer sur le personnage pointé, « Modifier » au bandeau | verbe d'ouverture de la création sur un héros à modifier |
-| `nouvelle-partie-coop` | état : le siège de la « Place libre » | noms des sièges |
 | `sauvegardes` | quatre feuillets sur la table, l'automatique d'abord, chacun ce que la sauvegarde porte | état sans partie non dessiné |
 | `sauvegardes-combat` | état : « Sauvegarder » fermé en combat, raison au survol | aucun |
 | `menu-de-la-partie` | le jeu assombri, la colonne de l'accueil | geste « Reprendre » ; colonne à gauche |
@@ -139,7 +136,7 @@ recherche active, une table et son dé : liste complète des écrans au commenta
 Suite de `ecrites/voyage.md` (et de `ecrites/lieu.md` pour l'arrivée) ; la carte du monde reste celle de
 `exploration-et-recit`. Le combat naval prolonge l'écran de combat ; le dossier du navire, celui de la fiche du héros
 (le dossier du kit, `hotes/kit/dossier.ts`). Ce qui se joue vient
-des livres : LDB 51 l.191-221, MSRC 7, MDG 12 à 15.
+des livres : LDB 51 l.191-221, MSRC 26-32, MDG 12 à 15.
 
 | État | Intention | Choix à valider |
 |---|---|---|
@@ -169,7 +166,7 @@ des livres : LDB 51 l.191-221, MSRC 7, MDG 12 à 15.
 
 Aucune cible écrite : le contrat `combat.md` dit la bataille de masse hors de son périmètre. Vingt-quatre états dans le
 bandeau du jet de combat, douze sur les socles du voyage et de l'interlude. Ce qui se joue vient des livres : LDB 10, 12, 14, 15, 17, 19,
-46, 47, ADE II 08, MDG 13, 14 et 15.
+46, 47, ADE II 26-29, MDG 13, 14 et 15.
 
 | État | Intention | Choix à valider |
 |---|---|---|
@@ -211,7 +208,7 @@ bandeau du jet de combat, douze sur les socles du voyage et de l'interlude. Ce q
 ## Commerce (2026-11-17)
 
 Cible écrite suivie : `ecrites/lieu.md` (halle, port, Marchandage dans le bandeau de jet du combat), sous les règles
-de design du 2026-11-16. Ce qui se joue vient des livres : MSRC 13, MDG 15 l.320-435, LDB 59 l.43.
+de design du 2026-11-16. Ce qui se joue vient des livres : MSRC 40, MDG 81 l.15-128, LDB 59 l.43.
 
 | État | Intention | Choix à valider |
 |---|---|---|
@@ -224,7 +221,7 @@ de design du 2026-11-16. Ce qui se joue vient des livres : MSRC 13, MDG 15 l.320
 | `port-achat` | l'achat d'un lot : Encombrement réglé, lot partiel, parts des bourses | parts par bourse que le noyau ne prend pas ; +1 DR annoncé avant le jet |
 | `port-chantier` | le constructeur et ses Améliorations, trois voies : réparer, caréner, poser | une voie à la fois ; durée de pose et Métier du constructeur en valeurs maison |
 | `port-recrutement` | les neuf rôles, leur solde à la semaine, embaucher et débarquer | sept soldes en correspondance maison ; rien débité à l'embauche |
-| `port-recrutement-surcharge` | la même page, la cale au-delà de sa Contenance : recrues réduites, alerte du palier de surcharge | palier et libellé du moteur (MDG 12 l.70-79) |
+| `port-recrutement-surcharge` | la même page, la cale au-delà de sa Contenance : recrues réduites, alerte du palier de surcharge | palier et libellé du moteur (MDG 54 l.69-78) |
 | `port-avitaillement` | les vivres en réglettes, le devis, les parts des bourses | jours de vivres non montrés, sans lecteur |
 
 ## Hors partie et outils (2026-11-17)

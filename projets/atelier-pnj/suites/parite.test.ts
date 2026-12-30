@@ -121,8 +121,8 @@ describe('Identité', () => {
     const [garde] = gardes();
     expect(garde.entite.label).toBe(nom);
     expect(galerie(racine).find((b) => b.getAttribute('aria-current') === 'true')!.textContent).toContain(nom);
-    const r = rencontreComposee('Duel', [[garde.entite, 'allie'], [{ ...garde.entite, id: `${garde.entite.id}-adverse` }, 'ennemi']]);
-    const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, { allie: true, ennemi: false });
+    const r = rencontreComposee('Duel', [[garde.entite, 'groupe'], [{ ...garde.entite, id: `${garde.entite.id}-adverse` }, 'ennemis']]);
+    const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, { groupe: true, ennemis: false });
     try {
       expect(partie.partie.etat().battle!.combatants.map((c) => c.label)).toEqual([`${nom} 1`, `${nom} 2`]);
     } finally {
@@ -246,7 +246,7 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
     expect(ent.combat?.talents).toEqual([max > 1 ? { id, times: max } : { id }]);
   });
 
-  it('la mort que prédit un Talent de Destinée se saisit à son nom et s’imprime avec lui (LDB 10 l.315 ; MyEdO/game#1621)', () => {
+  it('la mort que prédit un Talent de Destinée se saisit à son nom et s’imprime avec lui (LDB 10 l.313 ; MyEdO/game#1621)', () => {
     const racine = page();
     choisir(racine, 'profil', profilDEspece);
     presser(racine, 'onglet', 'talents');
@@ -326,7 +326,7 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
     saisir(el, String(Number(el.value) + 5));
     const ent = ecrite(racine);
     expect(ent.combat?.charAdvances).toEqual({ [k]: 5 });
-    expect(ficheDuNoyau(ent).caracteristiques.find((x) => x.cle === k)!.valeur).toBe(avant + 5);
+    expect(ficheDuNoyau(ent).caracteristiques.find((x) => x.cle === k)!.valeur).toBe(avant! + 5);
   });
 });
 

@@ -8,10 +8,10 @@ import { enJours, auxDes, maladieAuxDes, tickDisease } from '../engine/maladie.t
  *
  * Ce que ce fichier tient, sur le CHEMIN RÉEL du joueur (`ouvrirLeRepos` → `fenetreValider('repos')`, les DEUX bâtisseurs
  * de la nuit, comme en jeu — jamais `deferredUpkeepSteps` appelé seul) :
- *  (i)   le Test de cycle du VER DE CARIE (MSRC 16 l.84 : « Test d'Endurance Accessible (+20) chaque
+ *  (i)   le Test de cycle du VER DE CARIE (MSRC 55 l.27 : « Test d'Endurance Accessible (+20) chaque
  *        jour ») est une ÉTAPE influençable dont la valeur est celle de la porte — Endurance NUE,
- *        États comptés (LDB 16 l.90) et passif du ver (MSRC 16 l.80) ;
- *  (ii)  le `dailyTest` de la PNEUMONIE (EDOC 08 l.104 : « Test de Résistance Intermédiaire (+0) »)
+ *        États comptés (LDB 16 l.90) et passif du ver (MSRC 55 l.23) ;
+ *  (ii)  le `dailyTest` de la PNEUMONIE (EDOC 052 l.57 : « Test de Résistance Intermédiaire (+0) »)
  *        teste la COMPÉTENCE Résistance, pas l'Endurance — la donnée le NOMME, la porte le calcule ;
  *  (iii) le sommeil MULTI-JOURS (`sleepParty` — clôture d'interlude, triche de recette) monte les MÊMES
  *        étapes et les résout d'office par les appliers, au lieu de rouler dans le moteur sans trace ;
@@ -49,7 +49,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const hero = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id: 'h1', label: 'Hilda', kind: 'heros',
+    id: 'h1', label: 'Hilda', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [{ id: 'resistance', advances: 12, characteristic: 'endurance' }], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -87,12 +87,12 @@ beforeEach(() => {
 });
 
 describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE', () => {
-  it('ver de carie (MSRC 16 l.84) : étape influençable, cible = `testValue` d’ENDURANCE, États comptés', () => {
+  it('ver de carie (MSRC 55 l.27) : étape influençable, cible = `testValue` d’ENDURANCE, États comptés', () => {
     // J+7 : la cadence du ver (`afterDays: 7`) démarre — le Test tombe alors chaque jour.
     const h = rendMalade('h1', 'vers-de-carie', 8);
     poserLEtat(h, 'extenue', 2, catalogueDuProcessus()); // LDB 16 l.90
     banc.setState((s) => ({ party: [...s.party] }));
-    // Valeurs du soir : LDB 18 l.296.
+    // Valeurs du soir : LDB 18 l.294.
     const nue = skillBaseValue(h, { characteristic: 'endurance' });
     const jetee = testValue(h, { characteristic: 'endurance' });
 
@@ -103,7 +103,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     const r = rangee(tick!, 'h1');
     // Le témoin qui rend le test PROBANT : sans pénalité, base et valeur jetée seraient égales. Deux
     // sources pèsent ici, et la porte les compte TOUTES DEUX : les 2 États Exténué (LDB 16 l.90) et
-    // le passif du ver lui-même (MSRC 16 l.80).
+    // le passif du ver lui-même (MSRC 55 l.23).
     expect(jetee, 'États + passif du ver doivent séparer la nue de la valeur jetée').toBe(nue - 30);
     expect(r.base, 'base = Endurance NUE (l’Endurance est ce que le nœud NOMME)').toBe(nue);
     expect(r.target, 'cible = valeur de la porte + Accessible (+20)')
@@ -114,7 +114,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     expect(r.target).not.toBe(clampTarget(cibleDuTest(40 + 12 + modificateurDeDifficulte('accessible', '4e'))).target);
   });
 
-  it('pneumonie (EDOC 08 l.104) : le `dailyTest` teste la COMPÉTENCE Résistance, valeur de la porte', () => {
+  it('pneumonie (EDOC 052 l.57) : le `dailyTest` teste la COMPÉTENCE Résistance, valeur de la porte', () => {
     const h = rendMalade('h1', 'pneumonie', 0);
 
     const steps = dort();
@@ -147,7 +147,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     banc.getState().jetValider('cascade');
 
     const fievre = banc.getState().party[0].diseases![0].symptoms.find((s) => s.symptom === 'fievre');
-    expect(fievre?.gravite, 'échec du Test quotidien → la Fièvre passe Grave (EDOC 08 l.104-108)').toBe('grave');
+    expect(fievre?.gravite, 'échec du Test quotidien → la Fièvre passe Grave (EDOC 052 l.57-61)').toBe('grave');
   });
 
   it('sommeil MULTI-JOURS : chaque Test quotidien ouvre sa fenêtre, à la cible de la porte', () => {
@@ -168,7 +168,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
       avanceEtapeCascade(banc.getState);
     }
     expect(banc.getState().party[0].diseases?.[0]?.activeDaysElapsed, 'trois journées de cycle traitées').toBe(3);
-    // L'état du héros évolue d'une nuit à l'autre (Malaise → Exténué, LDB 20 l.188 ; Faim, LDB 18 l.342) : seul le dernier
+    // L'état du héros évolue d'une nuit à l'autre (Malaise → Exténué, LDB 20 l.182 ; Faim, LDB 18 l.340) : seul le dernier
     // Test est monté dans l'état observé ici.
     expect(cibles).toHaveLength(3);
     expect(cibles[2]).toBe(clampTarget(cibleDuTest(testValue(banc.getState().party[0], { skill: { id: 'resistance' } }) + modificateurDeDifficulte('intermediaire', '4e'))).target);
@@ -220,7 +220,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
 
   it('B2 — le HARNAIS de test et la NUIT réelle appliquent la MÊME guérison (Exténué collant compris)', () => {
     // `applyDiseaseEnd` est le foyer unique : la fin de Durée retire la maladie ET réconcilie les États
-    // PORTÉS par les passifs de ses symptômes (`LDB 20 l.188`, l'Exténué du Malaise). Un kit qui n'en
+    // PORTÉS par les passifs de ses symptômes (`LDB 20 l.182`, l'Exténué du Malaise). Un kit qui n'en
     // ferait que la moitié mentirait sur ce que la nuit fait — c'est ce que ce test interdit, en
     // comparant les DEUX chemins sur la même fixture.
     const parLeKit = (() => {
@@ -256,6 +256,6 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     expect(parLeKit.maladies, 'la cure retire la maladie des deux côtés').toBe(0);
     expect(parLaNuit.maladies).toBe(0);
     expect(parLeKit.extenue, 'l’État porté par le passif est réconcilié des DEUX côtés — même foyer').toBe(parLaNuit.extenue);
-    expect(parLaNuit.extenue, 'la guérison retire l’Exténué du malaise (LDB 20 l.188)').toBe(0);
+    expect(parLaNuit.extenue, 'la guérison retire l’Exténué du malaise (LDB 20 l.182)').toBe(0);
   });
 });

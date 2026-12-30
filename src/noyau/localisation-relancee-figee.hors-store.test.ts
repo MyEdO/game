@@ -16,25 +16,26 @@ import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** La nouvelle Localisation se décide une fois par coup, choisie à la fenêtre ou tirée à l'application : LDB 18 l.53, l.55 ; LDB 17 l.68 ; LDB 23 l.209 ; AA 07 l.25, l.32 ; #1595. */
+/** La nouvelle Localisation se décide une fois par coup, choisie à la fenêtre ou tirée à l'application : LDB 18 l.53, l.55 ; LDB 17 l.68 ; LDB 23 l.207 ; AA 45 l.5, l.11 ; #1595. */
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
-const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [sword], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(200), fortune: 3,
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 
 /** Un ennemi à CC 95 frappe un héros à CC/Ag 5 ; `gmSeat` pose un siège MJ (attaquant piloté). */
 function duel(seed: number, gmSeat?: number) {
   seedBattleRng(seed);
-  const enemy = mk('e', 'ennemi', { x: 1, y: 0 });
+  const enemy = mk('e', 'ennemis', { x: 1, y: 0 });
   enemy.characteristics['capacite-de-combat'] = 95;
-  const hero = mk('h', 'heros', { x: 0, y: 0 });
+  const hero = mk('h', 'groupe', { x: 0, y: 0 });
   hero.characteristics['capacite-de-combat'] = 5; hero.characteristics.agilite = 5;
   const battle = {
     combatants: [enemy, hero], order: [enemy.id, hero.id], baseOrder: [enemy.id, hero.id],
@@ -63,14 +64,14 @@ describe('Localisation relancée — choix forcé puis +1 DR (T3)', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     H.pos = { x: 10, y: 10 };
     H.resilience = 1;
     H.fortune = 2;
     E.pos = { x: 11, y: 10 };
     E.wounds = blessuresDeBase(30, 0, E);
-    E.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 07 l.67
+    E.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 45 l.45
     banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, movedPreAction: false, acted: false } });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     seedBattleRng(3);
@@ -132,7 +133,7 @@ describe('Localisation relancée — défense pilotée, `openSurfacedDefense` (T
     for (let seed = 1; seed <= 300; seed++) {
       const { enemy, hero } = duel(seed, 0);
       const g = banc.getState;
-      openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+      openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
       lancerLAttaque(g());
       const ouverture = attaqueEnCours(g())?.result?.critLocation;
       g().jetValider('cascade');

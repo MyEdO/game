@@ -18,16 +18,16 @@ Pendant un Test opposé, il est possible de faire une Maladresse et de tout de m
 
 Les Maladresses sont l'inverse des Critiques ; tout Test de combat qui est un échec et dont le résultat du jet est un double est une Maladresse, ce qui signifie que quelque chose de très déplaisant vient de se produire. Dans certains cas, comme pour les Armes à Poudre noire, cela provoque un raté d'allumage, ou même une explosion – voir **Chapitre 11 : Guide de l'équipement** pour les règles propres aux armes – mais dans la plupart des cas, référez-vous au Tableau des Oups !
 
-|        | TABLEAU DES OUPS<br>!                                                                                                                                                                                                                                                                                                                                     |
+|        | TABLEAU DES OUPS !                                                                                                                                                                                                                                                                                                                                        |
 |--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Lancer | Résultat                                                                                                                                                                                                                                                                                                                                                  |
-| 01-20  | Vous vous blessez tout seul en attaquant (nous vous<br>suggérons d'interpréter cet incident pour son côté<br>amusant) – perdez une Blessure, sans tenir compte de<br>votre Bonus d'Endurance ou de vos PA.                                                                                                                                                |
-| 21-40  | Votre arme de Corps à corps s'ébrèche salement, ou<br>votre arme à distance ne fonctionne pas, voire est sur<br>le point de se briser – votre arme subit 1 Dégât. Le<br>prochain Round, vous agirez en dernier, sans tenir compte<br>de l'Ordre d'Initiative, ou de vos talents, ou de toute règle<br>spéciale alors que vous la réparez (voir page 156). |
-| 41-60  | Vous avez mal négocié votre manœuvre, ce qui vous<br>met en mauvaise posture, ou vous perdez la prise de<br>votre arme à distance. Au cours du prochain Round,<br>votre Action subira une pénalité de -10.                                                                                                                                                |
-| 61-70  | Vous trébuchez franchement et peinez à vous<br>redresser. Vous perdez votre prochain Mouvement.                                                                                                                                                                                                                                                           |
-| 71-80  | Vous ne tenez pas votre arme correctement, ou vous<br>laissez tomber vos munitions. Vous perdez votre<br>prochaine Action.                                                                                                                                                                                                                                |
-| 81-90  | Vous effectuez un mouvement trop ample, ou vous<br>trébuchez et vous vous tordez la cheville. Subissez le<br>traumatisme Déchirure musculaire (Mineur) (voir page<br>179). Ce dernier compte comme une Blessure critique.                                                                                                                                 |
-| 91-00  | Vous manquez complètement votre attaque et touchez<br>1 allié au hasard à distance en utilisant le chiffre des<br>unités de votre lancer de dés pour déterminer le DR.<br>Si personne n'est à distance, vous vous frappez tout<br>seul et obtenez l'État Sonné (voir page 167).                                                                           |
+| 01-20  | Vous vous blessez tout seul en attaquant (nous vous suggérons d'interpréter cet incident pour son côté amusant) – perdez une Blessure, sans tenir compte de votre Bonus d'Endurance ou de vos PA.                                                                                                                                                         |
+| 21-40  | Votre arme de Corps à corps s'ébrèche salement, ou votre arme à distance ne fonctionne pas, voire est sur le point de se briser – votre arme subit 1 Dégât. Le prochain Round, vous agirez en dernier, sans tenir compte de l'Ordre d'Initiative, ou de vos talents, ou de toute règle spéciale alors que vous la réparez (voir page 156).                |
+| 41-60  | Vous avez mal négocié votre manœuvre, ce qui vous met en mauvaise posture, ou vous perdez la prise de votre arme à distance. Au cours du prochain Round, votre Action subira une pénalité de -10.                                                                                                                                                         |
+| 61-70  | Vous trébuchez franchement et peinez à vous redresser. Vous perdez votre prochain Mouvement.                                                                                                                                                                                                                                                              |
+| 71-80  | Vous ne tenez pas votre arme correctement, ou vous laissez tomber vos munitions. Vous perdez votre prochaine Action.                                                                                                                                                                                                                                      |
+| 81-90  | Vous effectuez un mouvement trop ample, ou vous trébuchez et vous vous tordez la cheville. Subissez le traumatisme Déchirure musculaire (Mineur) (voir page 179). Ce dernier compte comme une Blessure critique.                                                                                                                                          |
+| 91-00  | Vous manquez complètement votre attaque et touchez 1 allié au hasard à distance en utilisant le chiffre des unités de votre lancer de dés pour déterminer le DR. Si personne n'est à distance, vous vous frappez tout seul et obtenez l'État Sonné (voir page 167).                                                                                       |
 
 #### INCIDENT DE TIR !
 
@@ -70,25 +70,23 @@ Les Tests de Combat peuvent être modifiés de la même façon que les autres Te
 | Complexe       | -10          | Tirer pendant un Round où vous utilisez aussi votre Mouvement.                                                                  |
 |                |              | Tirer sur une petite cible (Taille enfant).                                                                                     |
 |                |              | La cible est sous couverture imparfaite (derrière une haie, par exemple).                                                       |
-|                | -20          | Une attaque ou un tir qui cherche à atteindre une Localisation particulière. Sur un succès, vous<br>touchez à l'endroit désiré. |
+|                | -20          | Une attaque ou un tir qui cherche à atteindre une Localisation particulière. Sur un succès, vous touchez à l'endroit désiré.    |
 |                |              | Combat dans un espace clos avec une arme à l'Allonge Supérieure à Moyenne.                                                      |
 |                |              | La cible du tir est dissimulée par le brouillard, la brume ou l'obscurité.                                                      |
-| Difficile      |              | Attaquer sous la mousson, dans un ouragan, le blizzard ou toute autre condition climatique<br>extrême.                          |
+| Difficile      |              | Attaquer sous la mousson, dans un ouragan, le blizzard ou toute autre condition climatique extrême.                             |
 |                |              | Esquiver alors que vous êtes À Terre (voir page 168) ou sur une monture (voir p.163).                                           |
 |                |              | Attaquer avec votre main secondaire.                                                                                            |
 |                |              | Combat rapproché dans le noir.                                                                                                  |
 |                |              | Tirer sur une cible très petite (Taille chat).                                                                                  |
 |                |              | Cible protégée par une couverture moyenne (une barrière en bois, par exemple).                                                  |
-|                | -30          | Attaquer ou esquiver dans une haute épaisseur de neige, dans l'eau ou sur tout autre terrain<br>difficile.                      |
+|                | -30          | Attaquer ou esquiver dans une haute épaisseur de neige, dans l'eau ou sur tout autre terrain difficile.                         |
 |                |              | Tirer sur une cible minuscule (Taille souris).                                                                                  |
 | Très Difficile |              | Tirer à Distance Extrême, jusqu'à trois fois la portée de l'arme.                                                               |
 |                |              | Tirer dans l'obscurité.                                                                                                         |
 |                |              | Cible en couverture totale (derrière un mur de pierre, par exemple).                                                            |
 
 
-<span id="page-163-0" data-folio="162"></span>
-
-# COMBINER LES DIFFICULTÉS
+# <span id="page-163-0" data-folio="162"></span>COMBINER LES DIFFICULTÉS
 
 Il y aura des cas où de multiples facteurs vont rendre une action bien plus difficile que la normale. Il est plus difficile de tirer sur un adversaire lorsque vous vous trouvez dans une forêt lugubre et que votre adversaire est loin que de tirer sur ce même adversaire en plein jour et à découvert. Pour combiner les difficultés, suivez les recommandations suivantes :
 
@@ -121,17 +119,17 @@ La taille est un facteur important lorsqu'on tire sur une cible : il est bien pl
 
 | TAILLE      |                        |                                       |      |
 |-------------|------------------------|---------------------------------------|------|
-| Taille      | Hauteur ou<br>Longueur | Exemples                              | Mod. |
-| Minuscule   | Moins de<br>30cm       | Papillon, souris,<br>pigeon           | -30  |
-| Très Petite | Jusqu'à 60cm           | Chat, faucon, bébé<br>humain          | -20  |
-| Petite      | Jusqu'à 1.20m          | Rat géant, halfling,<br>enfant humain | -10  |
+| Taille      | Hauteur ou Longueur    | Exemples                              | Mod. |
+| Minuscule   | Moins de 30cm          | Papillon, souris, pigeon              | -30  |
+| Très Petite | Jusqu'à 60cm           | Chat, faucon, bébé humain             | -20  |
+| Petite      | Jusqu'à 1.20m          | Rat géant, halfling, enfant humain    | -10  |
 | Moyenne     | Jusqu'à 2.10m          | Nain, elfe, humain                    | 0    |
-| Grande      | Jusqu'à 3.65<br>m      | Cheval, ogre, troll                   | +20  |
-| Énorme      | Jusqu'à 6m             | Griffon, vouivre,<br>manticore        | +40  |
-| Monstrueuse | + de 6m                | Dragon, géant,<br>Prince démon        | +60  |
+| Grande      | Jusqu'à 3.65 m         | Cheval, ogre, troll                   | +20  |
+| Énorme      | Jusqu'à 6m             | Griffon, vouivre, manticore           | +40  |
+| Monstrueuse | + de 6m                | Dragon, géant, Prince démon           | +60  |
 
 
-# <span id="page-164-0" data-folio="163"></span>**Combat <sup>à</sup> deux armes**
+# <span id="page-164-0" data-folio="163"></span>**Combat à deux armes**
 
 Certains guerriers préfèrent se battre avec une arme dans chaque main – comme utiliser une épée et un brise-épée, ou une épée et un bouclier. Les règles suivantes s'appliquent lorsque vous combattez avec deux armes.
 

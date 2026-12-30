@@ -12,7 +12,7 @@ import { harvestDangerSchema, harvestRaritySchema } from '../../grammaire/valeur
 import { entityAppearanceSchema } from '../../grammaire/valeurs/apparence';
 import { maisonSchema } from '../../grammaire/valeurs/source';
 import { moneySchema, venteDeJeuneSchema, pitanceDeBeteSchema } from '../../grammaire/valeurs/monnaie';
-import { profilChiffreSchema } from '../../grammaire/valeurs/profil';
+import { profilChiffreSchema, valeurDeProfilSchema } from '../../grammaire/valeurs/profil';
 import {
   embaucheSchema,
   lireLaCapaciteDuTrait,
@@ -38,7 +38,7 @@ export const famille = 'entite';
 /** Un élément d'`optionals` (LDB 76, `OptionalEntry` en dérive, `src/engine/statEntry.ts`) : soit un
  *  `TraitPose` ordinaire, soit une NOTE composée irréductible à un trait (discriminée par `note`) :
  *  joker « tous les traits » (Mutant, LDB 83 l.91) ou variante « remplacer des Traits par un bonus »
- *  (Grand Loup ZI 1 l.251, Griffon ZI). La note porte son `label` source VERBATIM + les champs d'application. */
+ *  (Grand Loup ZI 08 l.33, Griffon ZI). La note porte son `label` source VERBATIM + les champs d'application. */
 const optionalWildcardSchema = nommerNoeud(nommerChamps(z.strictObject({
   note: z.literal('all-traits'),
   label: z.string(),
@@ -69,6 +69,17 @@ const sansTraitAussiFacultatif = ({ profil: e, chemin }: FormeDuProfil, ctx: z.R
       path: [...chemin, 'optionals', rang],
       message: `${String(e.id)} : le Trait ${cle} est rangé à la fois dans \`traits\` et dans \`optionals\` (LDB 76 l.44-45).`,
     });
+  });
+};
+
+/** Refuse deux valeurs d'une même Compétence désignée ; deux emplacements au choix sont deux Compétences. #6798 */
+const sansCompetenceEnDouble = ({ profil: e, chemin }: FormeDuProfil, ctx: z.RefinementCtx): void => {
+  const vues = new Set<string>();
+  ((e.skills ?? []) as readonly { id: string; spec?: string; choix?: unknown }[]).forEach(({ id, spec, choix }, rang) => {
+    if (choix) return;
+    const cle = JSON.stringify([id, spec]);
+    if (vues.has(cle)) ctx.addIssue({ code: 'custom', path: [...chemin, 'skills', rang], message: `${String(e.id)} : la Compétence « ${[id, spec].filter(Boolean).join(' · ')} » est écrite deux fois.` });
+    vues.add(cle);
   });
 };
 
@@ -119,7 +130,7 @@ const champs = {
     /** Entrée du bestiaire dont cette créature est une espèce ou une variante (`groupsFor`). */
     genre: ref('creature').optional(),
     /** src/data/index.ts */
-    char: profilChiffreSchema(z.number().nullable()),
+    char: profilChiffreSchema(valeurDeProfilSchema.nullable()),
     traits: listeSansCle(z.array(traitInstanceSchema)),
     optionals: listeSansCle(z.array(optionalEntrySchema)),
     skills: listeSansCle(z.array(competenceChiffreeAEmplacementSchema)),
@@ -127,10 +138,10 @@ const champs = {
     trappings: listeSansCle(z.array(possessionDeCreatureSchema)),
     spells: refs('spell'),
     /** Emplacements SECONDAIRES (#563) — le MÊME statbloc réimprimé par un autre livre (Bête des
-     *  marais : LDB 79 l.21, republiée verbatim par VDM 13 folio 179). L'ANCRE `source` reste seule
+     *  marais : LDB 79 l.21, republiée verbatim par VDM 81 folio 179). L'ANCRE `source` reste seule
      *  à porter la `desc` ; jamais une seconde entrée. */
     appearance: entityAppearanceSchema.optional(),
-    /** La ligne imprimée du livre (`danger`, `uses`), ou une rareté `maison`. ZI 13 l.317-383 ; MyEdO/game#738 */
+    /** La ligne imprimée du livre (`danger`, `uses`), ou une rareté `maison`. ZI 46 l.66-120 ; MyEdO/game#738 */
     harvest: nommerChamps(z.strictObject({
       rarity: harvestRaritySchema,
       danger: harvestDangerSchema.optional(),
@@ -151,9 +162,9 @@ const champs = {
     /** La raison pour laquelle la créature ne se récolte pas. MyEdO/game#738 */
     sansRecolte: maisonSchema.optional(),
     followsCharacterRules: z.boolean().optional(),
-    /** EDO 01 l.504 ; LDB 19. */
+    /** EDO 12 l.147 ; LDB 19. */
     corruption: z.number().int().min(0).optional(),
-    /** Facette ACHAT (montures, LDB 70 / EDOC 07). */
+    /** Facette ACHAT (montures, LDB 70 / EDOC 040-047). */
     purchase: nommerChamps(z.strictObject({
       price: moneySchema,
       availability: availabilitySchema.optional(),
@@ -161,15 +172,15 @@ const champs = {
       jeune: venteDeJeuneSchema.optional(),
       dresse: refs('trait').optional(),
     }), { price: { label: "prix" }, availability: { label: "disponibilité" }, jeune: { label: "vendue jeune" }, dresse: { label: "déjà dressée à la vente" } }).optional(),
-    /** Facette EMBAUCHE (mercenaires, MDG 14 l.293-302 ; francs-tireurs, MyEdO/game#5215). */
+    /** Facette EMBAUCHE (mercenaires, MDG 77 l.11-20 ; francs-tireurs, MyEdO/game#5215). */
     embauche: embaucheSchema.optional(),
-    /** AA 09 l.167 */
+    /** AA 70 l.29 */
     pitance: pitanceDeBeteSchema.optional(),
-    /** Le niveau de carrière dont ce profil d'homme en armes tient son Statut (`soldeDuJour`). ADE II 08 l.56 ; MyEdO/game#7672 */
+    /** Le niveau de carrière dont ce profil d'homme en armes tient son Statut (`soldeDuJour`). ADE II 27 l.42 ; MyEdO/game#7672 */
     carriere: ref('career', { niveau: nommerNoeud(z.number().int().min(1).max(4), { nom: 'niveau' }) }).optional(),
     /** LDB 85 l.112 */
     competenceDuCavalier: refOuSpec('skill').optional(),
-    /** AA 09 l.157 */
+    /** AA 70 l.21 */
     dompteurSeul: z.literal(true).optional(),
     specialisationDeDressage: specialisationDeDressageSchema.optional(),
     /** ADE3 68 l.5 */
@@ -219,7 +230,7 @@ const raffineLArmureDecrite = (lire: LecturesDuRaffinement) => {
 
 /** Les champs qu'une variante republie : le profil imprimé du CRB 104 à 112, le prix d'achat d'une monture au
  *  CRB 094 (#6981), le profil qu'un autre livre imprime. SWC 06 ; TOS 15 ; #7378 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'desc', 'descRef', 'char', 'traits', 'optionals', 'skills', 'talents', 'trappings', 'spells', 'purchase', 'alsoIn', 'char', 'traits', 'optionals', 'skills', 'talents', 'source', 'descRef'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'desc', 'descRef', 'titre', 'char', 'traits', 'optionals', 'skills', 'talents', 'trappings', 'spells', 'purchase', 'alsoIn'] as const;
 
 const doc = document(
   'creatures',
@@ -290,7 +301,7 @@ const doc = document(
       affinerAvecCatalogues(entree.refine((e): e is { appearance: { species: string } } => estObjet(e.appearance) && typeof e.appearance.species === 'string', {
         path: ['appearance', 'species'],
         error: (iss) => `${estObjet(iss.input) ? String(iss.input.id) : ''} : statbloc sans \`appearance.species\` — son espèce range son corps au plan de bestiaire (planDeBestiaire.json).`,
-      }).superRefine((e, ctx) => formesDuProfil(e).forEach((forme) => sansTraitAussiFacultatif(forme, ctx))).superRefine(provenancesExigees), (lire) => {
+      }).superRefine((e, ctx) => formesDuProfil(e).forEach((forme) => { sansTraitAussiFacultatif(forme, ctx); sansCompetenceEnDouble(forme, ctx); })).superRefine(provenancesExigees), (lire) => {
         const jugeLaRecolte = raffineLaRecolte(lire);
         const jugesDuProfil = [raffineLesIncompatibilites(lire), raffineLArmureDecrite(lire)];
         return (e, ctx) => {

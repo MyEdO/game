@@ -2,7 +2,7 @@
  * #3612 L2 — UN VERBE GÉNÉRAL PAR GESTE D'OBJET : `evaluerLObjet` évalue un objet porté comme une ligne d'un butin encore
  * en fenêtre (`butin`, `victoire`), et chaque refus se dit ; le dépeçage est le choix `victoire.depecer`, au siège du monde, parmi
  * les créatures que la victoire ouvre ; `approvisionnerLArme` refuse, et dit, une munition que le porteur de l'arme ne
- * porte pas, sans rien écrire. LDB 59 l.41, LDB 10 l.336, ZI 13.
+ * porte pas, sans rien écrire. LDB 59 l.41, LDB 10 l.334, ZI 41-50.
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -39,7 +39,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 function heros(id: string, p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id, label: id.toUpperCase(), kind: 'heros',
+    id, label: id.toUpperCase(), camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -54,7 +54,7 @@ const victoire = (over: Record<string, unknown> = {}) => ({ xp: 0, gold: { gold:
 
 describe('evaluerLObjet : un verbe pour l’objet porté et la ligne de butin en fenêtre', () => {
   it('une ligne du butin hors combat (`butin`)', () => {
-    banc.setState({ party: [heros('a')], pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } } as never);
+    banc.setState({ party: [heros('a')], pendingLoot: { title: fixtureText('Coffre'), gear: [ligne('L0')] } } as never);
     g().evaluerLObjet('L0');
     expect(etapeDEvaluation()?.meta?.aEvaluer).toBe('L0');
   });
@@ -74,19 +74,19 @@ describe('evaluerLObjet : un verbe pour l’objet porté et la ligne de butin en
 
 describe('evaluerLObjet : chaque refus est dit, aucune évaluation ne s’ouvre', () => {
   it('un uid qui ne désigne ni un objet porté ni une ligne en fenêtre', () => {
-    banc.setState({ party: [heros('a')], pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } } as never);
+    banc.setState({ party: [heros('a')], pendingLoot: { title: fixtureText('Coffre'), gear: [ligne('L0')] } } as never);
     g().evaluerLObjet('L9');
     expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'objetSansPorteur' }, undefined]);
   });
 
-  it('la Détection d’une ligne déjà tentée par le seul détecteur (LDB 10 l.336)', () => {
-    banc.setState({ party: [heros('a', DETECTEUR)], pendingLoot: { title: 'Coffre', gear: [ligne('L0', { detectTriedBy: ['a'] })] } } as never);
+  it('la Détection d’une ligne déjà tentée par le seul détecteur (LDB 10 l.334)', () => {
+    banc.setState({ party: [heros('a', DETECTEUR)], pendingLoot: { title: fixtureText('Coffre'), gear: [ligne('L0', { detectTriedBy: ['a'] })] } } as never);
     g().evaluerLObjet('L0', 'detection');
     expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'detectionDejaTentee', objet: 'Épée' }, undefined]);
   });
 
   it('l’Évaluation d’une ligne manquée ce jour, tant que court le délai maison (`marche-evaluation-delai-jours`)', () => {
-    banc.setState({ party: [heros('a')], pendingLoot: { title: 'Coffre', gear: [ligne('L0', { appraiseTriedDay: dayIndex(g().gameTime) })] } } as never);
+    banc.setState({ party: [heros('a')], pendingLoot: { title: fixtureText('Coffre'), gear: [ligne('L0', { appraiseTriedDay: dayIndex(g().gameTime) })] } } as never);
     g().evaluerLObjet('L0');
     expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'evaluationARetenter', objet: 'Épée', jours: 1 }, undefined]);
   });
@@ -123,7 +123,7 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
     banc.setState({
       gameTime: 3 * MINUTES_PER_DAY - 1,
       party: [heros('a', { items: porteur === 'inventaire' ? [objet] : [] })],
-      pendingLoot: porteur === 'butin' ? { title: 'Coffre', gear: [butin] } : null,
+      pendingLoot: porteur === 'butin' ? { title: fixtureText('Coffre'), gear: [butin] } : null,
       pendingVictory: porteur === 'victoire' ? { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [], gear: [butin], destinataires: {} } : null,
     });
     if (delai !== undefined) expect(reglerUneRegleMaison(null, {}, partieDuBanc(banc), regle, delai)).toEqual({ [regle]: delai });
@@ -167,7 +167,7 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
   });
 });
 
-describe('victory.depecer : le dépeçage est un choix de la victoire, au siège du monde (ZI 13)', () => {
+describe('victory.depecer : le dépeçage est un choix de la victoire, au siège du monde (ZI 41-50)', () => {
   const ecran = () => victoire({ defeated: [{ nom: fixtureText('Griffon'), count: 1, creatureId: 'griffon', enVue: true }, { nom: fixtureText('Humain'), count: 1, creatureId: 'humain', enVue: true }] });
 
   it('le siège du monde dépèce une créature que la victoire ouvre', () => {
@@ -197,7 +197,7 @@ describe('victory.depecer : le dépeçage est un choix de la victoire, au siège
   });
 });
 
-describe('victory.depecer : la récolte suit le DR du jet, et chaque candidat jette sa meilleure Compétence admise (ZI 13 l.314)', () => {
+describe('victory.depecer : la récolte suit le DR du jet, et chaque candidat jette sa meilleure Compétence admise (ZI 46 l.64)', () => {
   /** Dépèce `creatureId`, puis valide le jet ouvert à `roll` contre `target` : les pièces que reçoit la fenêtre du butin. */
   function recolter(creatureId: string, roll: number, target: number, h: Combatant = heros('a', { skills: [{ id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence', advances: 10 }] as never })) {
     banc.setState({ party: [h], pendingVictory: victoire({ defeated: [{ nom: fixtureText('X'), count: 1, creatureId, enVue: true }] }) } as never);
@@ -245,8 +245,8 @@ describe('coop à 3 sièges : évaluer une ligne en fenêtre à tout siège, dé
   const PAR_SIEGE = [0, 1, 2] as const;
 
   it.each([
-    ['une ligne du butin', () => enCoop({ pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } }), ['L0']],
-    ['sa Détection', () => enCoop({ party: [heros('a', DETECTEUR), heros('b'), heros('c')], pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } }), ['L0', 'detection']],
+    ['une ligne du butin', () => enCoop({ pendingLoot: { title: fixtureText('Coffre'), gear: [ligne('L0')] } }), ['L0']],
+    ['sa Détection', () => enCoop({ party: [heros('a', DETECTEUR), heros('b'), heros('c')], pendingLoot: { title: fixtureText('Coffre'), gear: [ligne('L0')] } }), ['L0', 'detection']],
     ['une ligne de la victoire', () => enCoop({ pendingVictory: victoire({ gear: [ligne('V0')] }) }), ['V0']],
   ] as const)('evaluerLObjet sur %s : la fenêtre est à tous, chaque siège ouvre l’Évaluation (#5287)', (_cas, poser, args) => {
     const issues = PAR_SIEGE.map((siege) => {
@@ -268,7 +268,7 @@ describe('coop à 3 sièges : évaluer une ligne en fenêtre à tout siège, dé
 
 describe('la fenêtre du butin : chaque ligne porte le refus du geste qu’elle offre, `evaluerLObjet(uid)` au mode par défaut', () => {
   it('une ligne que seule la Détection ouvrirait est refusée par l’Évaluation, avec sa raison', () => {
-    banc.setState({ party: [heros('a', { ...DETECTEUR, skills: [] })], pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } } as never);
+    banc.setState({ party: [heros('a', { ...DETECTEUR, skills: [] })], pendingLoot: { title: fixtureText('Coffre'), gear: [ligne('L0')] } } as never);
     expect(fenetreDuButin(g())?.evaluer?.options).toEqual([{ valeur: 'L0', libelle: 'Épée', refus: appraiseRefus(g().party) }]);
     expect(appraiseRefus(g().party), 'témoin : personne ne peut tenter l’Évaluation').not.toBeNull();
   });
@@ -283,7 +283,7 @@ describe('approvisionnerLArme : une munition que le porteur de l’arme ne porte
     ranged(H).ammoUid = 'am1';
     H.pos = { x: 0, y: 0 };
     const E: Combatant = JSON.parse(JSON.stringify(H));
-    Object.assign(E, { id: 'enemy-0', label: 'Cible', kind: 'ennemi', pos: { x: 4, y: 0 } });
+    Object.assign(E, { id: 'enemy-0', label: 'Cible', camp: 'ennemis', pos: { x: 4, y: 0 } });
     E.items = [{ uid: 'am-e', label: 'Carreau perçant', kind: 'ammo', qualities: [], enc: 0, equipped: false, subType: 'Arbalète', qty: 3 } as ItemInstance];
     const battle: BattleState = {
       combatants: [H, E], order: [H.id, E.id], turn: 0, round: 1, action: null, selectedSpellId: null,

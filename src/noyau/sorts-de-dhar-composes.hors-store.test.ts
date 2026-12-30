@@ -2,7 +2,7 @@
  * Les mécaniques que demandent les derniers Sorts de magie noire, jouées par des Sorts de fixture : les victimes prises autour de la
  * cible, le Test par pion, les portes jumelles, la frappe à la ronde, l'acquis perdu, le Trait psychologique au choix et projeté, le
  * ciel composé, le Test avant un acte hostile en zone et au Tir rapide, et le Sort ouvert chassé par sa seule Imparfaite.
- * TOS 28 ; EDOC 13 l.295, l.416 ; #7492
+ * TOS 28 ; EDOC 103 l.34, EDOC 104 l.25 ; #7492
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -29,6 +29,7 @@ import { poserLesSorts } from './sortDeTest.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { fixtureText } from '../i18n/fixtureText';
 
 const RIEN = enSequence();
 const CALME = { id: 'calme' };
@@ -61,7 +62,7 @@ const DU_CHAOS = sortEnCombat('du-chaos', RIEN, { famille: 'chaos', ...INSTANT }
 
 const SORTS = [DU_CHAOS, AUTOUR, ENTRAVE, MARCHE, PERTE_AU_TOUR, PORTES, POUSSE, SPASME, VIDE, HANTE, RAGE, CIEL, CHARME, NAPPE, OUVERT, DON];
 const ouvrir = (cible: SurchargeDeCombattant = {}, autres: Combatant[] = [], lanceur: SurchargeDeCombattant = {}) => ouvrirLeCombatDeSorts(SORTS, cible, autres, { lanceur });
-const temoin = (id: string, x: number, y = 6, champs: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y }, ...champs });
+const temoin = (id: string, x: number, y = 6, champs: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y }, ...champs });
 const a = (c: Combatant, etat: string) => c.conditions.some((x) => x.id === etat);
 const perdues = (c: Combatant) => c.wounds.max - c.wounds.current;
 
@@ -78,7 +79,7 @@ describe('Autour de la cible (TOS 28 l.180)', () => {
 describe('Le Tour qui s’ouvre (TOS 28 l.89, l.107)', () => {
   poserLesSorts(...SORTS);
   const commeSienne = (jouer: (banc: Banc) => void, s = ENTRAVE) => {
-    const { banc, acteur } = ouvrir({ kind: 'heros' }, [temoin('autre', 1, 1)]);
+    const { banc, acteur } = ouvrir({ camp: 'groupe' }, [temoin('autre', 1, 1)]);
     incanterEnCombat(banc, s);
     ouvrirLeTourSuivant(banc, 'lanceur', 'cible');
     jouer(banc);
@@ -132,7 +133,7 @@ describe('Les portes jumelles (TOS 28 l.27-33)', () => {
   const EPEE = { weapons: [{ uid: 'epee', label: 'Épée', type: 'melee' as const, damage: { flat: 6, plusBF: false }, qualities: [] }] };
   /** Les cases x du passant, au Mouvement `movement`, d'une porte ouverte en `porte` à sa proie. */
   const parcours = (depuis: number, proie: number, movement: number, porte = 14): number[] => {
-    const { banc, acteur } = ouvrir({ pos: { x: porte, y: 6 } }, [temoin('passant', depuis, 6, { movement, ...EPEE }), temoin('proie', proie, 6, { kind: 'heros' })], { kind: 'ennemi', pos: { x: 2, y: 6 } });
+    const { banc, acteur } = ouvrir({ pos: { x: porte, y: 6 } }, [temoin('passant', depuis, 6, { movement, ...EPEE }), temoin('proie', proie, 6, { camp: 'groupe' })], { camp: 'ennemis', pos: { x: 2, y: 6 } });
     banc.setState({ scene: { ...emptyScene('large', 40, 12), metresPerTile: 2 } });
     incanterEnCombat(banc, PORTES);
     const { battle } = banc.getState();
@@ -188,17 +189,17 @@ describe('La frappe à la ronde (TOS 28 l.73)', () => {
 describe('L’acquis perdu (TOS 28 l.115-117)', () => {
   poserLesSorts(...SORTS);
   it('la Compétence tombe à sa Caractéristique, le lanceur joueur pouvant l’acheter, un autre la recevant', () => {
-    const jouer = (kind: 'heros' | 'ennemi') => {
-      const { banc, acteur } = ouvrir({ kind: kind === 'heros' ? 'ennemi' : 'heros', skills: [{ id: 'escalade', characteristic: 'force', advances: 12 }] }, [], { kind });
+    const jouer = (camp: 'groupe' | 'ennemis') => {
+      const { banc, acteur } = ouvrir({ camp: camp === 'groupe' ? 'ennemis' : 'groupe', skills: [{ id: 'escalade', characteristic: 'force', advances: 12 }] }, [], { camp, ...(camp === 'ennemis' ? { porteurDeFiche: { ref: 'humain' } } : {}) });
       incanterEnCombat(banc, VIDE);
       const avances = (id: string) => acteur(id).skills.find((s) => s.id === 'escalade')?.advances ?? 0;
       return [avances('cible'), avances('lanceur'), (acteur('lanceur').activeEffects ?? []).flatMap((e) => e.passive ?? []).map((o) => o.op)];
     };
-    expect([jouer('heros'), jouer('ennemi')]).toEqual([[0, 0, ['grantCareerSkill']], [0, 12, []]]);
+    expect([jouer('groupe'), jouer('ennemis')]).toEqual([[0, 0, ['grantCareerSkill']], [0, 12, []]]);
   });
 });
 
-describe('Les Sorts du Chaos (EDOC 13 l.293-295)', () => {
+describe('Les Sorts du Chaos (EDOC 103 l.32-34)', () => {
   poserLesSorts(...SORTS);
   it('sous leur option, un double prend au lanceur une Augmentation de son choix', () => {
     const jouer = (option: boolean) => {
@@ -246,7 +247,7 @@ describe('Le ciel composé (TOS 28 l.164)', () => {
       vues.push(String(cle));
       return cle;
     } });
-    expect([vues, meteoDuLieu(banc.getState())]).toEqual([['neige', 'brouillard'], { temps: 'neige', subi: 'neige', visibilite: 'brouillard', visibiliteM: 45 }]);
+    expect([vues, meteoDuLieu(banc.getState())]).toEqual([['neige', 'brouillard'], { temps: 'neige', subi: { temps: 'neige' }, visibilite: 'brouillard', visibiliteM: 45 }]);
     const { compagnieDuGroupe, ...ailleurs } = banc.getState();
     expect([meteoDuLieu(banc.getState(), 'autre'), meteoDuLieu({ ...ailleurs, compagnieDuGroupe: 'autre' }, compagnieDuGroupe)]).toEqual([{}, expect.objectContaining({ temps: 'neige' })]);
     banc.getState().avancerLHorloge(121);
@@ -256,7 +257,7 @@ describe('Le ciel composé (TOS 28 l.164)', () => {
   it('une save qui le garde se relit ; un axe inconnu, ou absent du jour de mer gardé, la refuse', () => {
     const { banc } = ouvrir();
     const save = snapshotSave(banc.getState(), '2026-12-25T00:00:00Z');
-    const lue = (avant: object) => typeof lireSave(JSON.stringify({ ...save, data: { ...save.data, meteosDuCiel: [{ compagnie: 'c', label: 'x', jusqua: 9, temps: 'neige', avant }] } }), null, banc.getState().catalogue) !== 'string';
+    const lue = (avant: object) => typeof lireSave(JSON.stringify({ ...save, data: { ...save.data, meteosDuCiel: [{ compagnie: 'c', label: 'x', jusqua: 9, meteo: { temps: { id: 'neige' } }, avant }] } }), null, banc.getState().catalogue) !== 'string';
     const jour = { precipitations: 'legeres', temperature: 'froide', visibilite: 'brouillard', vent: 'brise-fraiche' };
     const { vent: _vent, ...sansVent } = jour;
     expect([lue(jour), lue({ ...jour, vent: 'inconnu' }), lue(sansVent), lue({ ...jour, lune: 'pleine' })]).toEqual([true, false, false, false]);
@@ -279,7 +280,7 @@ describe('Le Test avant un acte hostile (TOS 28 l.13)', () => {
     const jouer = (de: number) => {
       const { banc } = ouvrir({}, [], { weapons: [{ uid: 'arc', label: 'Arc', type: 'distance', damage: { flat: 4, plusBF: false }, range: 60, qualities: [] }] });
       incanterEnCombat(banc, CHARME);
-      openAttackCascade(banc.getState, banc.setState, { attackerId: 'lanceur', targetId: 'cible', location: null, result: null, interrupt: true, tirImmobile: true, weaponUid: 'arc' }, 'Tir rapide', 'action/tirer');
+      openAttackCascade(banc.getState, banc.setState, { attackerId: 'lanceur', targetId: 'cible', location: null, result: null, interrupt: true, tirImmobile: true, weaponUid: 'arc' }, fixtureText('Tir rapide'), 'action/tirer');
       const vue = avanceEtapeCascade(banc.getState, () => de);
       banc.jusquA((e) => !!attaqueEnCours(e), 5);
       return [vue, !!attaqueEnCours(banc.getState())];
@@ -288,7 +289,7 @@ describe('Le Test avant un acte hostile (TOS 28 l.13)', () => {
   });
 });
 
-describe('Le Sort ouvert chassé (EDOC 13 l.416)', () => {
+describe('Le Sort ouvert chassé (EDOC 104 l.25)', () => {
   poserLesSorts(...SORTS);
   it('par la seule Imparfaite du Sort reçu, qui efface celui qui l’ouvrait', () => {
     const jouer = (sort: string) => {

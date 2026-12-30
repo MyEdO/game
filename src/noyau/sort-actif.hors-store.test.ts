@@ -1,4 +1,4 @@
-/** Un Sort actif, lu une fois : son refus et sa dissipation. LDB 46 l.119, l.160 ; LDB 40 l.17 */
+/** Un Sort actif, lu une fois : son refus et sa dissipation. LDB 46 l.122, l.163 ; LDB 40 l.17 */
 import { describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -38,14 +38,14 @@ poserLeDataset('spells', (livre) => [
   }) as unknown as (typeof livre)[number]),
 ]);
 
-const mage = (id: string, kind: Combatant['kind'], x: number): Combatant => combattantDeTest({
-  id, label: id, kind, pos: { x, y: 10 }, characteristics: { intelligence: 60, 'force-mentale': 40, endurance: 30 },
+const mage = (id: string, camp: Combatant['camp'], x: number): Combatant => combattantDeTest({
+  id, label: id, camp, pos: { x, y: 10 }, characteristics: { intelligence: 60, 'force-mentale': 40, endurance: 30 },
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }],
   talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }], spells: SORTS,
 });
 
-function ouvrir(kind: Combatant['kind'] = 'heros', enCombat = true, coeur: '4e' | '5e' = '4e') {
-  const participants = [mage('a', kind, 5), mage('b', kind, 3), combattantDeTest({ id: 'cible', label: 'cible', kind: kind === 'heros' ? 'ennemi' : 'heros', pos: { x: 12, y: 21 } })];
+function ouvrir(camp: Combatant['camp'] = 'groupe', enCombat = true, coeur: '4e' | '5e' = '4e') {
+  const participants = [mage('a', camp, 5), mage('b', camp, 3), combattantDeTest({ id: 'cible', label: 'cible', camp: camp === 'groupe' ? 'ennemis' : 'groupe', pos: { x: 12, y: 21 } })];
   const order = participants.map((c) => c.id);
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true });
   const { catalogue } = banc.getState();
@@ -56,7 +56,7 @@ function ouvrir(kind: Combatant['kind'] = 'heros', enCombat = true, coeur: '4e' 
   } as BattleState;
   banc.setState({
     ...(enCombat ? { mode: 'battle' as const, battle } : { battle: null }),
-    scene: { ...emptyScene('sort-actif', 24, 24), metresPerTile: 2 } as Scene, party: participants.filter((c) => c.kind === 'heros'), net: { ...banc.getState().net, gmSeat: 0 },
+    scene: { ...emptyScene('sort-actif', 24, 24), metresPerTile: 2 } as Scene, party: participants.filter((c) => c.camp === 'groupe'), net: { ...banc.getState().net, gmSeat: 0 },
   });
   return banc;
 }
@@ -82,7 +82,7 @@ function dissiper(banc: Banc, sortId: string): void {
   avanceEtapeCascade(banc.getState, () => 11);
 }
 
-describe('un Sort actif ne se relance pas (LDB 46 l.119)', () => {
+describe('un Sort actif ne se relance pas (LDB 46 l.122)', () => {
   it.each([['zone', MUR], ['vortex', TORNADE], ['effet porté', ARMURE], ['invocation', FANTOMES]])('%s : refusé à son lanceur, au joueur comme à son offre, ouvert à l’autre', (_, id) => {
     const banc = ouvrir();
     expect(refus(banc, id)).toBeNull();
@@ -95,7 +95,7 @@ describe('un Sort actif ne se relance pas (LDB 46 l.119)', () => {
   });
 
   it.each([MUR, TORNADE, ARMURE, FANTOMES])('l’IA ne se le voit pas offrir, l’autre lanceur si : %s', (id) => {
-    const banc = ouvrir('ennemi');
+    const banc = ouvrir('ennemis');
     const offerts = (qui: string) => buildAiInput(lu(banc, qui), banc.getState).spells.map((s) => s.id);
     expect(offerts('a')).toContain(id);
     lancer(banc, id);
@@ -104,7 +104,7 @@ describe('un Sort actif ne se relance pas (LDB 46 l.119)', () => {
   });
 
   it('hors combat, l’effet porté par un allié refuse aussi', () => {
-    const banc = ouvrir('heros', false);
+    const banc = ouvrir('groupe', false);
     lancer(banc, ARMURE);
     expect(refus(banc, ARMURE)).toEqual(DEJA(ARMURE));
     banc.getState().incanterLeSort('a', ARMURE);
@@ -121,14 +121,14 @@ describe('un Sort actif ne se relance pas (LDB 46 l.119)', () => {
     expect(refus(banc, MUR)).toBeNull();
   });
 
-  it('un Sort Instantané a pris fin, ce qu’il laisse ne le refuse pas (LDB 46 l.119)', () => {
+  it('un Sort Instantané a pris fin, ce qu’il laisse ne le refuse pas (LDB 46 l.122)', () => {
     const banc = ouvrir();
     lancer(banc, ECLAIR);
     expect(lu(banc, 'a').activeEffects).toHaveLength(1);
     expect(refus(banc, ECLAIR)).toBeNull();
   });
 
-  it('le Sort dont le texte permet plusieurs exemplaires se relance (VDM 04)', () => {
+  it('le Sort dont le texte permet plusieurs exemplaires se relance (VDM 22-27)', () => {
     const banc = ouvrir();
     lancer(banc, EDIFICE);
     expect(banc.getState().battle?.zones).toHaveLength(1);
@@ -137,7 +137,7 @@ describe('un Sort actif ne se relance pas (LDB 46 l.119)', () => {
 
   it('la Prière suit la même règle (LDB 40 l.17), aux deux cœurs (CRB 065 l.17) ; le Sort, au seul cœur 4e', () => {
     for (const coeur of ['4e', '5e'] as const) {
-      const banc = ouvrir('heros', true, coeur);
+      const banc = ouvrir('groupe', true, coeur);
       lancer(banc, BENEDICTION);
       expect(refus(banc, BENEDICTION), coeur).toEqual(DEJA(BENEDICTION));
       expect(refus(banc, BENEDICTION, 'b'), coeur).toBeNull();
@@ -147,7 +147,7 @@ describe('un Sort actif ne se relance pas (LDB 46 l.119)', () => {
   });
 });
 
-describe('un Sort durable se dissipe, quoi qu’il tienne (LDB 46 l.160)', () => {
+describe('un Sort durable se dissipe, quoi qu’il tienne (LDB 46 l.163)', () => {
   const offres = (banc: Banc) => ACTION_CANDIDATES['sorts-dissipables']({ active: lu(banc, 'b'), battle: banc.getState().battle!, state: banc.getState() } as never);
 
   it.each([[MUR, 'a'], [TORNADE, 'a']])('une zone : offerte sur son lanceur, puis plus une case (%s)', (id, support) => {

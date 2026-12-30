@@ -94,17 +94,17 @@ test('les longs textes et les dessins de la donnée sortent du paquet, et se lis
   }
 })
 
-test('les solides d’un décor sortent du paquet, et se lisent à leur place (#7810)', async () => {
+for (const [quoi, donnee, sorti] of [['les solides d’un décor', 'src/data/props.json', 'center'], ['les longs textes du livre d’un projet', 'projets/malepierre/composition.json', 'Il a marchandé son âme']]) test(`${quoi} sortent du paquet, et se lisent à leur place (#7810)`, async () => {
   const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
   try {
-    const source = cheminDuDepot('src/data/props.json')
+    const source = cheminDuDepot(donnee)
     writeFileSync(join(racine, 'page.ts'), `export { default as donnee } from ${JSON.stringify(source)};\n`)
     writeFileSync(join(racine, 'facade.ts'), 'export const facade = true;\n')
     const sortie = join(racine, 'dist')
     await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Décors', theme: 'gestion' })
-    assert.ok(!readFileSync(join(sortie, 'noyau.js'), 'utf8').concat(readFileSync(join(sortie, 'jeu.js'), 'utf8')).includes('center'))
-    const { donnee } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
-    assert.deepEqual(donnee, JSON.parse(readFileSync(source, 'utf8')))
+    assert.ok(!readFileSync(join(sortie, 'noyau.js'), 'utf8').concat(readFileSync(join(sortie, 'jeu.js'), 'utf8')).includes(sorti))
+    const page = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
+    assert.deepEqual(page.donnee, JSON.parse(readFileSync(source, 'utf8')))
   } finally {
     rmSync(racine, { recursive: true, force: true })
   }
@@ -246,7 +246,7 @@ test('le fil de fond du bâti se charge sans aucune donnée de règles : chaque 
   assert.deepEqual(modules.filter((m) => (m.startsWith('src/data/') && m.endsWith('.json')) || m === 'src/data/catalogueDuProcessus.ts' || m === 'src/data/index.ts'), [])
 })
 
-test('le fil des dessins servis ne charge du noyau que leur lecture (#7374)', () => {
+test('le fil des dessins servis ne charge du noyau que leur lecture et leurs normales (#7374)', () => {
   const modules = [...clotureDImports(['hotes/immersion/filDesDessins.ts'], { racine: fileURLToPath(new URL('../..', import.meta.url)), typesEffaces: true })]
-  assert.deepEqual(modules.filter((m) => !m.startsWith('hotes/immersion/')), ['src/noyau/monde/bati/dessinsServis.ts'])
+  assert.deepEqual(modules.filter((m) => !m.startsWith('hotes/immersion/')), ['src/noyau/monde/bati/dessinsServis.ts', 'src/noyau/monde/bati/normalesDuLot.ts'])
 })

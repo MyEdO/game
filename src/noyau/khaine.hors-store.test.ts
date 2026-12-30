@@ -29,7 +29,7 @@ function prier(banc: Banc, priere: boolean, calme: boolean): void {
   banc.getState().prendreLOffre(CULTE, RITUEL);
   toutJouer(banc, ({ skill }) => (skill === 'priere' ? priere : calme));
 }
-const lui = (banc: Banc) => banc.getState().battle?.combatants.find((c) => c.kind === 'heros') ?? banc.getState().party[0];
+const lui = (banc: Banc) => banc.getState().battle?.combatants.find((c) => c.camp === 'groupe') ?? banc.getState().party[0];
 const enCombat = (banc: Banc) => ouvrirLeCombat(banc, testScene(), banc.getState().party, 'enc-mutants');
 
 describe('Le rituel de Khaine', () => {

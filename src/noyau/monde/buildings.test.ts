@@ -53,7 +53,7 @@ describe('bâtiment COMPOSÉ — cloisons d’arête (wallBetween) + terrain', (
 
 /**
  * INVARIANT COMBAT de la FENÊTRE — arbitrage #1712 (2026-09-08) : la vue passe (`areteOcculte`), le
- * couvert descend d'un cran (`couvertDArete`, `AA 10 l.122`, maison) ; passage et marchabilité restent
+ * couvert descend d'un cran (`couvertDArete`, `AA 77 l.30`, maison) ; passage et marchabilité restent
  * ceux d'un mur plein. La vue : `noyau/monde/vision.test.ts` (croisée #1712).
  */
 describe('INVARIANT COMBAT — la fenêtre n’ouvre pas le passage, coûte un cran de couvert', () => {
@@ -69,7 +69,7 @@ describe('INVARIANT COMBAT — la fenêtre n’ouvre pas le passage, coûte un c
     expect(isWalkable(w, 2, 2, undefined, undefined, CAT)).toBe(isWalkable(p, 2, 2, undefined, undefined, CAT));
   });
 
-  it('COUVERT : la croisée coûte un cran à la Structure qui la porte (AA 10 l.122)', () => {
+  it('COUVERT : la croisée coûte un cran à la Structure qui la porte (AA 77 l.30)', () => {
     const tireur = { x: 1, y: 1 };
     const cible = { x: 2, y: 2 };
     const couvert = (sc: Scene) => couvertDuTir(sc, lineOfSightCover(sc, tireur, cible, [], undefined, CAT).cover, { pos: tireur }, { pos: cible }, CAT);

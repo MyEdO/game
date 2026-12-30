@@ -1,7 +1,7 @@
 /**
  * L'Ivresse jouée par le noyau, sur un Tableau d'Ivresse de fixture : la rangée « Mouvement ou Action » ouvre le choix au
- * tour du porteur, sans Test (#6181, LDB 09 l.481 ; CRB 028 l.222) ; la rangée du réveil joue son Test à l'échéance de
- * l'ivresse (LDB 09 l.483 ; CRB 028 l.224) ; au cœur 5e, la gueule de bois du Carousing se joue deux heures après le
+ * tour du porteur, sans Test (#6181, LDB 09 l.479 ; CRB 028 l.222) ; la rangée du réveil joue son Test à l'échéance de
+ * l'ivresse (LDB 09 l.481 ; CRB 028 l.224) ; au cœur 5e, la gueule de bois du Carousing se joue deux heures après le
  * dernier verre (CRB 028 l.214) ; le bonus de Stinking Drunk ne vaut qu'au Test qui résiste à la Peur (CRB 028 l.220).
  */
 import { describe, it, expect, afterEach } from 'vitest';
@@ -70,12 +70,12 @@ const ivre = (c: Combatant, de: number, heures: number) => opsAuxDes(c, [{ op: '
 
 function buveur(endurance = 30): Combatant {
   return combattantDeTest({
-    id: 'h1', label: 'Buveur', kind: 'heros', conditions: [], activeEffects: [], advantage: elanFixe(0), wounds: blessuresDeBase(12),
+    id: 'h1', label: 'Buveur', camp: 'groupe', conditions: [], activeEffects: [], advantage: elanFixe(0), wounds: blessuresDeBase(12),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   });
 }
 
-describe('« Mouvement ou Action » : le choix au tour du porteur, sans Test (#6181 ; LDB 09 l.481 ; CRB 028 l.222)', () => {
+describe('« Mouvement ou Action » : le choix au tour du porteur, sans Test (#6181 ; LDB 09 l.479 ; CRB 028 l.222)', () => {
   it('le tour du porteur s’ouvre sur l’étape de choix, sans Test d’Action', () => {
     banc = ouvrirLeBanc({ catalogue: avecLeTableau(catalogueDuBanc(SANS_DEROUTE)) });
     seedBattleRng(7);
@@ -89,7 +89,7 @@ describe('« Mouvement ou Action » : le choix au tour du porteur, sans Test (#6
   });
 });
 
-describe('la rangée du réveil joue son Test à l’échéance de l’ivresse (LDB 09 l.483 ; CRB 028 l.224)', () => {
+describe('la rangée du réveil joue son Test à l’échéance de l’ivresse (LDB 09 l.481 ; CRB 028 l.224)', () => {
   it('Ivre une heure : rien avant, puis l’ivresse part et le Test raté pose l’Empoisonné', () => {
     banc = ouvrirLeBanc({ catalogue: avecLeTableau(catalogueDuBanc()) });
     const h = buveur();
@@ -155,7 +155,7 @@ describe('cœur 5e — la gueule de bois du Carousing (CRB 028 l.212-214)', () =
   });
 });
 
-describe('cœur 4e — la gueule de bois ne se retire pas avant son échéance (LDB 09 l.485)', () => {
+describe('cœur 4e — la gueule de bois ne se retire pas avant son échéance (LDB 09 l.483)', () => {
   const GUEULE_4E: GameOp = {
     op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: { minimum: 1, of: { sum: [5, { times: { of: { dr: true }, facteur: -1 } }] } },
     lockedUntil: { kind: 'not', of: { kind: 'always' } },

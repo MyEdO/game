@@ -27,7 +27,7 @@ const CAT = catalogueAvec({ 'talents.json': [
     { skill: { id: 'resistance' }, contexte: 'premierJourEnMer', donne: 'dispense' },
   ]),
 ] }, { regles: {}, coeur: '5e' });
-const porteur = (talentId: string) => combattantDeTest({ kind: 'heros', talents: [{ talentId, times: 1 }] });
+const porteur = (talentId: string) => combattantDeTest({ camp: 'groupe', talents: [{ talentId, times: 1 }] });
 const UNITES: LigneDeSource = { label: 'u', famille: 'jet', sens: 'unites', cause: 'talents/u' };
 const p5 = getTestPolicy(CAT);
 const cible = (valeur: number, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT): Cible => avecSource(cibleDuTest(valeur, difficulty, 0, p5), UNITES);

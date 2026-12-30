@@ -53,9 +53,7 @@ La très redoutée *Fièvre du rongeur* est transmise, comme son nom l'indique, 
 
 <span id="page-188-0" data-folio="187"></span>**Incubation :** 3d10+5 jours **Durée :** 3d10+10 jours
 
-**Symptômes :** blessé, convulsion, démangeaisons, fièvre,
-
-malaise, persistant (Accessible).
+**Symptômes :** blessé, convulsion, démangeaisons, fièvre, malaise, persistant (Accessible).
 
 # **Flux sanglant**
 
@@ -67,17 +65,15 @@ Le *Flux sanglant* est un problème récurrent au sein de l'Empire et d'une mani
 
 **Incubation :** 2d10 jours **Durée :** 1d10 jours
 
-**Symptômes :** fièvre, intoxication alimentaire (Grave), malaise,
-
-nausée, persistant (Intermédiaire).
+**Symptômes :** fièvre, intoxication alimentaire (Grave), malaise, nausée, persistant (Intermédiaire).
 
 ### **Infection du sang**
 
 Votre sang est infecté et votre cœur répand la maladie dans votre corps. Il est possible de vous soigner par l'intermédiaire de saignées, mais certains doktors préfèrent effectuer des incisions à un endroit très précis au niveau du cou pour expulser le sang contaminé et demandent au patient d'ingérer d'énormes quantités de sang sain pour remplacer celui qui a été perdu. Que le patient accepte ou non ce remède, si aucun traitement n'est appliqué, l'*Infection du sang* est mortelle et se conclura par une visite à la Guilde des Thanatopracteurs et du Culte de Morr.
 
-**Contraction :** c'est le développement d'une autre maladie, ou
+**Contraction :** c'est le développement d'une autre maladie, ou cela intervient après une Blessure critique.
 
-cela intervient après une Blessure critique. **Incubation :** instantanée
+**Incubation :** instantanée
 
 **Durée :** 1d10 jours
 
@@ -124,9 +120,7 @@ Tous les ans, la plupart des villes et des cités de l'Empire subissent une épi
 
 **Symptômes :** démangeaisons, toux et éternuements
 
-**Effets permanents :** vous ne pouvez pas l'attraper une seconde
-
-fois, si vous l'avez déjà contractée dans le passé.
+**Effets permanents :** vous ne pouvez pas l'attraper une seconde fois, si vous l'avez déjà contractée dans le passé.
 
 # **Symptômes**
 

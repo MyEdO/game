@@ -1,7 +1,7 @@
 /**
  * Frapper un véhicule au corps à corps, s'y défendre par les rênes, sauter à bord, le quitter en marche : joué par les
- * gestes du noyau sur les véhicules livrés et sur un second de fixture. EDOC 07 l.284, l.314, l.326-330 ; SWC 05 l.49 ;
- * AA 10 l.96 ; MDG 13 l.610 ; #7491
+ * gestes du noyau sur les véhicules livrés et sur un second de fixture. EDOC 044 l.103, EDOC 047 l.5, l.17-21 ; SWC 05 l.49 ;
+ * AA 77 l.5 ; MDG 68 l.47 ; #7491
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -80,8 +80,8 @@ describe('frapper un objet inanimé', () => {
   };
   /** L'attaque déclarée contre la cible, au contact ou à trois cases de l'archer. */
   function declarer(cible: string, { allure = 0, tir = false }: { allure?: number; tir?: boolean } = {}): void {
-    const h = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', pos: { x: tir ? 1 : 4, y: 5 }, weapons: [tir ? ARC : { ...MELEE, uid: 'epee', hand: 'main' }] });
-    poser(banc, [h, { ...CIBLES[cible](), kind: 'ennemi', pos: { x: 5, y: 5 }, ...(allure ? { conduite: { allure } } : {}) }], 'h');
+    const h = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', pos: { x: tir ? 1 : 4, y: 5 }, weapons: [tir ? ARC : { ...MELEE, uid: 'epee', hand: 'main' }] });
+    poser(banc, [h, { ...CIBLES[cible](), camp: 'ennemis', pos: { x: 5, y: 5 }, ...(allure ? { conduite: { allure } } : {}) }], 'h');
     cliquerSurLeCombattant(g, 'cible', { confirm: true });
   }
   const viser = () => g().jetRegler('cascade', 'localisation', garanti(lieuxVisables(lu('cible'), cat())[0].emplacement, 'cible', 'emplacement'), idDeLAttaque(g()));
@@ -153,7 +153,7 @@ function lancer({ siens = [], adverses = [homme('adversaire', 38, 22)], station 
   const h: Combatant = { ...heroDuDuel(), ...(station ? { station } : {}) };
   banc.setState({ party: [h] });
   const enScene = station ? siens.map((e) => (e.id === 'char' && 'crewIds' in e ? { ...e, crewIds: [...e.crewIds ?? [], h.id] } : e)) : siens;
-  const personnages = (l: SceneEntity[], allie: boolean) => l.map((e) => ({ entityId: { id: e.id }, ...(allie ? { side: 'allie' as const } : {}) }));
+  const personnages = (l: SceneEntity[], allie: boolean) => l.map((e) => ({ entityId: { id: e.id }, ...(allie ? { camp: 'groupe' as const } : {}) }));
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [...enScene, ...adverses],
     encounters: [{ id: 'e', members: [...personnages(siens, true), ...personnages(adverses, false)] }],

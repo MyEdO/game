@@ -62,11 +62,11 @@ import { couperLaTrace } from '../lib/couperLaTrace';
 import { garanti } from '../lib/garanti';
 import { factionsPresentes, tenantDe } from '../engine/factions';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { careerLabelFor, metierDe } from '../data/schemas/catalogue/libelles';
+import { metierDe, nomDuMetier } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { compagnieParId, effectifDeLaCompagnie, estDetention, videeParLaMort } from './compagnies';
 import { rangsDeLaBande, type RangDuMembre } from './lieutenants';
-import { effectifEnVue, montreSesMembres, regardDe } from './vueDesBandes';
+import { effectifEnVue, estVoilee, montreSesMembres, regardDe } from './vueDesBandes';
 
 /** Un mode de voyage par son id, son nom et son dessin (`travelModeIcon`). */
 export interface ModeEnVue { id: TravelMode; nom: string; icone: string }
@@ -221,11 +221,12 @@ export interface CompagnieDuPlan {
  *  sauf si l'un de ses bouts n'y est que posé au bord (hors de `carte.places`) par une autre route que la sienne (`routes`) ;
  *  à ce lieu quand les deux bouts de son trajet y tombent, sinon à sa position (celle du groupe pour la compagnie du
  *  groupe, `lieuDuGroupe`) ; celle d'un groupe sans héros, une compagnie cachée (`Compagnie.cachee`) et une autre que la
- *  mort a vidée (`videeParLaMort`) n'y sont pas ; ni celles que la compagnie du groupe n'a jamais vues, une perdue de vue à son dernier
- *  lieu connu (`regardDe`, `ReglageDuTour.vue`, MyEdO/game#7875). PUR. */
+ *  mort a vidée (`videeParLaMort`) n'y sont pas ; ni celles que la compagnie d'un groupe qui a des héros n'a jamais vues, une perdue de vue à son dernier
+ *  lieu connu (`regardDe`, `estVoilee`, MyEdO/game#7875). PUR. */
 export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan, routes, carte }: Pick<ReturnType<typeof planDuCadre>, 'auPlan' | 'routes' | 'carte'>): CompagnieDuPlan[] {
   const cat = catalogueDu(s);
-  const voilee = s.reglageDuTour?.vue ? compagnieParId(s, s.compagnieDuGroupe) : undefined;
+  const duGroupe = compagnieParId(s, s.compagnieDuGroupe);
+  const voilee = duGroupe && s.party.length && estVoilee(s, duGroupe) ? duGroupe : undefined;
   const regard = voilee && regardDe(s, voilee);
   const piste = (c: Compagnie): Pick<CompagnieDuPlan, 'piste'> => {
     const offre = gesteDePister(s, s.compagnieDuGroupe, c);
@@ -237,7 +238,7 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan
     const vu = regard?.(c);
     if (vu && !vu.vue) {
       const lieu = vu.souvenir && auPlan(vu.souvenir.lieu);
-      return lieu ? [{ id: c.id, nom: c.label, faction, membres: [], effectif: vu.souvenir!.effectif, ...(vu.souvenir!.composition && { composition: vu.souvenir!.composition.map((id) => entreeDe('creatures', id, cat)?.label ?? careerLabelFor({ career: id }, cat)) }), ou: { lieu }, vueLe: vu.souvenir!.minute, ...piste(c) }] : [];
+      return lieu ? [{ id: c.id, nom: c.label, faction, membres: [], effectif: vu.souvenir!.effectif, ...(vu.souvenir!.composition && { composition: vu.souvenir!.composition.map((id) => nomDuMetier(id, cat)) }), ou: { lieu }, vueLe: vu.souvenir!.minute, ...piste(c) }] : [];
     }
     if (c.cachee || (c.id === s.compagnieDuGroupe ? !s.party.length : videeParLaMort(s, c.id))) return [];
     const montree = !voilee || montreSesMembres(s, voilee, c);
@@ -257,7 +258,7 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan
   });
 }
 
-/** Le symbole de chaque Taille de lieu (`LIBELLES_DE_TAILLE`), MSRC 13 l.44-50. */
+/** Le symbole de chaque Taille de lieu (`LIBELLES_DE_TAILLE`), MSRC 40 l.43-49. */
 const MOTIF_DE_LA_TAILLE: Readonly<Record<number, IdDeMotifDe<'symbole'>>> = { 1: 'lieu/hameau', 2: 'lieu/village', 3: 'lieu/ville', 4: 'lieu/grande-ville' };
 
 /** Le symbole du lieu `p` de Taille `taille` : le sien (`MapPlace.motif`), sinon celui de sa Taille ; `undefined` sans
@@ -297,7 +298,7 @@ export interface TenueEnVue { tenant: TenantEnVue | null; presentes: { id: Id<'f
 export interface CarteEnVue { nom: string; plan: PlanMisEnPage; trajets: TrajetEnVue[]; reprendre: GesteDuNoyau | null }
 
 /** Les modes qu'un trajet offre : les siens, et en selle quand il se fait à pied et que tout le groupe est monté
- *  (EDOC 07 l.140), et chacun des `vehicules` du groupe sur cette même route (EDOC 07 l.229-249 ; #6875). */
+ *  (EDOC 043 l.5), et chacun des `vehicules` du groupe sur cette même route (EDOC 044 l.48-68 ; #6875). */
 export function modesDuTrajet(modes: readonly TravelMode[], groupeMonte: boolean, vehicules: readonly TravelMode[] = []): readonly TravelMode[] {
   return modes.includes('pied') ? [...new Set([...modes, ...(groupeMonte ? ['monture' as const] : []), ...vehicules])] : modes;
 }
@@ -308,7 +309,7 @@ function classesDuPassage(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute
   if (!offre || offre.couvert) return [];
   const noms = vehicleTravel(mode, catalogueDu(s))?.classes ?? [];
   return Object.keys(offre.tarif.price).map((id) => ({ id, prix: prixParPassager(offre.tarif, id, offre.issue) })).sort((a, b) => a.prix - b.prix).map(({ id, prix }) => ({
-    id, nom: noms.find((c) => c.id === id)?.label ?? id, prix: fromBrass(prix),
+    id, nom: garanti(noms.find((c) => c.id === id), id, 'classe de passage').label, prix: fromBrass(prix),
     geste: { verbe: 'partirEnVoyage', args: [route.id, mode, { classeId: id }] }, refus: refusDeDepart(s, route.id, mode, { classeId: id }),
   }));
 }

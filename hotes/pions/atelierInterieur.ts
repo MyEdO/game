@@ -450,7 +450,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
     const modele = meuble && catalogue['props.json'].find((p) => p.id === meuble.decor?.id)?.light;
     lumiere.hidden = !modele;
     if (modele) {
-      ton.value = meuble.light?.tone ?? '';
+      ton.value = meuble.light?.tone?.id ?? '';
       rayon.placeholder = `Modèle : ${modele.radiusM} m`;
       rayon.value = String(meuble.light?.radiusM ?? '');
     }
@@ -580,7 +580,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
     }
     const suite = { ...meuble };
     if (tone === undefined && radiusM === undefined) delete suite.light;
-    else suite.light = { ...(tone !== undefined && { tone }), ...(radiusM !== undefined && { radiusM }) };
+    else suite.light = { ...(tone !== undefined && { tone: { id: tone } }), ...(radiusM !== undefined && { radiusM }) };
     options.ecrireLesDecors(b, options.secteur(b).decors.map((d) => d === meuble ? suite : d));
   });
   ton.addEventListener('change', reglerLaLumiere);

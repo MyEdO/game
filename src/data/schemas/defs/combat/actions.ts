@@ -40,7 +40,7 @@ const surfaceSchema = z.enum([
 export const GATES_D_ACTION = [
   'toujours', 'hors-verrou-d-etat', 'peut-agir', 'peut-agir-hors-empoignade', 'action-libre', 'action-de-plus-offerte', 'action-a-acheter', 'avantage-de-groupe', 'avantage-suffisant', 'adversaire-au-contact', 'action-libre-hors-frenesie', 'action-libre-hors-frenesie-fantassin',
   'mouvement-intact', 'mouvement-restant-fantassin', 'deplacement-annulable', 'charge-possible', 'mouvement-restant', 'desengagement',
-  'course-possible', 'depense-offerte', 'determination-en-reserve', 'attaque-libre-frenesie', 'pietinement-gratuit', 'set-commutable', 'etat-porte', 'sans-l-etat',
+  'course-possible', 'depense-offerte', 'determination-en-reserve', 'pietinement-gratuit', 'set-commutable', 'etat-porte', 'sans-l-etat',
   'remede-atteignable', 'etat-recuperable-par-test', 'geste-offert-ouvert', 'secours-ouvert', 'sous-l-ivresse', 'avantage-sous-plafond', 'tir-immobile-armable', 'tir-dans-le-tas-armable',
   'battement-cible-eligible', 'distraire-cible-eligible', 'sort-focalisable', 'magie-du-tour-ouverte', 'incantation-libre-ouverte', 'mains-pour-le-grimoire', 'consommable-prenable', 'ramassable-par-l-actif', 'coop', 'equipage-suffisant', 'navire-action',
   'arme-a-recharger', 'piece-a-desamorcer', 'arme-qui-entrave', 'chanteur-disponible', 'pieces-au-navire', 'fantassin', 'pas-deja-en-joue', 'cible-a-viser', 'set-de-melee', 'tireur',
@@ -125,16 +125,16 @@ const champs = {
   coutAction: coutActionSchema,
   /** Ce que l'acte consomme quand l'acteur est monté ; absent = `coutAction`. CRB 036 l.239 */
   coutDuCavalier: coutActionSchema.optional(),
-  /** Ce que l'acte coûte à la réserve d'Avantage du camp. AA 11 l.32-38 */
+  /** Ce que l'acte coûte à la réserve d'Avantage du camp. AA 84 l.31-37 */
   coutEnAvantage: z.number().int().min(1).optional(),
-  /** Les États que l'acte gagné laisse infliger, un au choix, chacun avec l'un de ses `objets` en main. AA 11 l.35 */
+  /** Les États que l'acte gagné laisse infliger, un au choix, chacun avec l'un de ses `objets` en main. AA 84 l.34 */
   etatsAuChoix: z.array(etatAuChoixSchema).min(1).optional(),
   /** FOYER de la règle : l'entrée Codex qui la porte (jamais une phrase recomposée). */
   rule: foyerDeRegleSchema.optional(),
 
   /** Dette BLOQUANTE : l'action est déclarée mais aucun verbe ne la joue encore. */
   blocked: blocageDeLivraison.optional(),
-  /** L'action joue l'autre Test qui retire l'État de `rule` (`EtatData.recover.autrement`). EDOC 07 l.182 */
+  /** L'action joue l'autre Test qui retire l'État de `rule` (`EtatData.recover.autrement`). EDOC 043 l.47 */
   autrement: z.literal(true).optional(),
   /** SORTIE D'INTERLUDE ATTEIGNABLE À ÉCHAP (`surface: 'interlude'` uniquement) : `false` = son
    *  geste COMMET quelque chose (un renoncement, un placement) — la touche d'annulation ne

@@ -1,10 +1,11 @@
 /**
  * LES ÉCLAIREURS AU TOUR DE CAMPAGNE (`ReglageDuTour.eclaireurs`, MyEdO/game#7875) : une bande envoie un membre par tour à un lieu
  * qu'elle ne voit pas. Il est au loin (`Compagnie.eclaireur`) jusqu'à la clôture du tour, où ses Tests tombent à l'insu de tous et où son
- * rapport, vrai ou faux, s'écrit dans ce dont la bande se souvient (`noyau/vueDesBandes.ts`). ADE II 08 l.102
+ * rapport, vrai ou faux, s'écrit dans ce dont la bande se souvient (`noyau/vueDesBandes.ts`). ADE II 28 l.46
  */
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { idDuMetier } from '../data/schemas/catalogue/libelles';
 import type { ButDeCampagne, FaitDuTour, RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { testDeRegle } from '../engine/reglesChiffrees';
@@ -25,7 +26,7 @@ import { chefDeBande } from './lieutenants';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { direLeSort, leCaptif } from './prisonniers';
 import { deSansFenetre, tirerLeCombineEnSecret, type TestSecret } from './testSansFenetre';
-import { avecLeRapport, bandesRappeleesA, bandesTrouveesA, lieuxHorsDeVue } from './vueDesBandes';
+import { avecLeRapport, bandesRappeleesA, bandesTrouveesA, lieuxAEclairer, lieuxHorsDeVue } from './vueDesBandes';
 import { designeLeLieu } from './worldMap';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
@@ -41,7 +42,7 @@ function testDe(h: Combatant, cle: (typeof TESTS)[number], cat: Catalogue): Test
 }
 
 /** Celui de la compagnie `c` qui part en éclaireur, hors son chef : le membre debout dont la moins bonne des deux lectures du Test combiné est la meilleure, ses `chances`
- *  sur cent ; `undefined` : personne. PUR. ADE II 08 l.102 ; LDB 12 l.202-206 */
+ *  sur cent ; `undefined` : personne. PUR. ADE II 28 l.46 ; LDB 12 l.202-206 */
 export function meilleurEclaireur(s: EnJeu, c: Compagnie): { membre: Combatant; heros: string; chances: number } | undefined {
   const cat = catalogueDu(s), chef = chefDeBande(s, c.id)?.id;
   return membresDebout(s, c.id).filter((h) => h.id !== chef)
@@ -56,7 +57,8 @@ export function refusDEclairer(s: EnJeu, id: IdDeCompagnie, lieu: IdDeLieu): Rai
   const compagnie = dataLabel(c.label);
   if (c.eclaireur) return { motif: 'eclaireurEnRoute', compagnie };
   if (!meilleurEclaireur(s, c)) return { motif: 'eclaireurSeul', compagnie };
-  return lieuxHorsDeVue(s, c).includes(lieu) ? null : { motif: 'lieuEnVue', lieu: dataLabel(designeLeLieu(s.worldMap, lieu).nom) };
+  if (lieuxAEclairer(s, c).includes(lieu)) return null;
+  return lieuxHorsDeVue(s, c).includes(lieu) ? { motif: 'ordreNonOffert' } : { motif: 'lieuEnVue', lieu: dataLabel(designeLeLieu(s.worldMap, lieu).nom) };
 }
 
 /** Le meilleur éclaireur de la compagnie `id` part au lieu `lieu`, qu'aucun refus ne ferme (`refusDEclairer`). */
@@ -65,12 +67,12 @@ export function partirEnEclaireur(get: Get, set: SetFn, id: IdDeCompagnie, lieu:
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, eclaireur: { membre: membre.id, lieu } })) }));
 }
 
-/** Ce qu'un éclaireur reconnaît de chacun des `membres` : sa Carrière, sinon sa Créature. PUR. */
-const sortesDe = (membres: readonly Combatant[]): string[] => membres.flatMap((h) => h.career ?? h.creatureId ?? []);
+/** Ce qu'un éclaireur reconnaît de chacun des `membres` : son métier (`idDuMetier`). PUR. */
+const sortesDe = (membres: readonly Combatant[], cat: Catalogue): string[] => membres.flatMap((h) => idDuMetier(h, cat) ?? []);
 
 /** Ce que rapporte vraiment un éclaireur de la compagnie `x`. */
 const vraiRapport = (s: EnJeu, x: Compagnie, lieu: IdDeLieu): BandeVue =>
-  ({ lieu, minute: s.gameTime, effectif: hommesDebout(s, x.id), composition: sortesDe(membresDebout(s, x.id)) });
+  ({ lieu, minute: s.gameTime, effectif: hommesDebout(s, x.id), composition: sortesDe(membresDebout(s, x.id), catalogueDu(s)) });
 
 /** Ce qu'un éclaireur trompé rapporte de la compagnie `x`, crue de `vrai` hommes : un effectif faussé au dé, de moitié moins à moitié
  *  plus, jamais le vrai, et ses membres à la mesure. Valeur maison. */
@@ -80,7 +82,7 @@ function fauxRapport(s: EnJeu, x: Compagnie, lieu: IdDeLieu, vrai: number): Band
   const arrondi = Math.round((vrai * (10 + ecart)) / 10);
   const faux = Math.max(1, arrondi !== vrai ? arrondi : vrai + Math.sign(ecart));
   const effectif = faux === vrai ? vrai + 1 : faux;
-  const vraies = sortesDe(membresDebout(s, x.id));
+  const vraies = sortesDe(membresDebout(s, x.id), catalogueDu(s));
   const n = vraies.length ? Math.max(1, Math.round((vraies.length * effectif) / Math.max(1, hommesDebout(s, x.id)))) : 0;
   return { lieu, minute: s.gameTime, effectif, composition: Array.from({ length: n }, (_, i) => vraies[i % vraies.length]) };
 }
@@ -95,7 +97,7 @@ function preneurDEclaireur(s: EnJeu, c: Compagnie, lieu: IdDeLieu): Compagnie | 
 }
 
 /** L'éclaireur `h` de la compagnie `id` rentre du lieu `lieu` : son rapport, ou l'Échec Stupéfiant qui le fait prendre s'il ne sème pas ses
- *  poursuivants ; bredouille sans poursuivant. ADE II 08 l.102 ; LDB 18 l.46 */
+ *  poursuivants ; bredouille sans poursuivant. ADE II 28 l.46 ; LDB 18 l.46 */
 function rentrer(get: Get, set: SetFn, id: IdDeCompagnie, h: Combatant, lieu: IdDeLieu): void {
   const s: EnJeu = get();
   const cat = catalogueDu(s);

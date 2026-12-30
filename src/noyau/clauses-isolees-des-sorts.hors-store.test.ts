@@ -1,8 +1,8 @@
 /** Les clauses qu'un seul Sort porte, jouées au point que lit chaque règle : mutation tirée selon l'espèce, Détermination qui
  *  paie un choix, fuite sans riposte, aura des Engagés, Vision nocturne doublée, soin doublé, Talent ouvert à la Carrière,
  *  Caractéristiques copiées face à la cible, direction révélée.
- *  LDB 19 l.76-83 ; EDOC 13 l.430 ; AA 06 l.507 ; LDB 48 l.530 ; MSRC 17 l.149 ; VDM 02 l.290 ; LDB 42 l.86 ;
- *  DSLF 022 l.37 ; LDB 47 l.241-247 ; RM 48 l.315 */
+ *  LDB 19 l.76-83 ; EDOC 104 l.39 ; AA 40 l.45 ; LDB 48 l.528 ; MSRC 61 l.27 ; VDM 11 l.27 ; LDB 42 l.86 ;
+ *  DSLF 022 l.37 ; LDB 47 l.239-245 ; RM 48 l.315 */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { imposerLesD100 } from './battleRng.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -43,7 +43,7 @@ const poser = (c: Combatant, ...ops: GameOp[]) => applyOps(c, ops, { ...CONTEXTE
 describe('`rollMutation` selon l’espèce (LDB 19 l.76-83)', () => {
   /** Les tables jetées et la nature attachée, le dé de nature à `nature` et celui de la table à sa première rangée. */
   const tirer = (species: string | undefined, nature: number) => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros', species });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe', species });
     const des: number[] = [];
     opsAuxFaces(c, [{ op: 'rollMutation' }], CONTEXTE, (spec) => { des.push(spec.sides); return des.length === 1 ? nature : 1; });
     return [des[0], c.mutations?.[0]?.kind];
@@ -54,7 +54,7 @@ describe('`rollMutation` selon l’espèce (LDB 19 l.76-83)', () => {
   });
 
   it('la mutation vient de la table de cette nature', () => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros', species: 'nains' });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe', species: 'nains' });
     const nature = natureDeMutationDe('nains', CAT).entries.find((e) => e.id === 'physique')!.min;
     const premiere = mutationTableRows(mutationTableIdFor('physique', undefined, CAT), CAT)[0]!;
     opsAuxFaces(c, [{ op: 'rollMutation' }], CONTEXTE, () => (c.mutations?.length ? 1 : nature === 1 ? 1 : premiere.min));
@@ -67,7 +67,7 @@ describe('`rollMutation` selon l’espèce (LDB 19 l.76-83)', () => {
   });
 });
 
-describe('un choix payé d’un Point de Détermination (EDOC 13 l.430)', () => {
+describe('un choix payé d’un Point de Détermination (EDOC 104 l.39)', () => {
   const etat = (id: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id } }] } }) as Flow;
   const CHOIX = (par?: 'cible') => ({
     kind: 'choix', ...(par ? { par } : {}), invite: 'Résister',
@@ -120,7 +120,7 @@ describe('un choix payé d’un Point de Détermination (EDOC 13 l.430)', () => 
   });
 });
 
-describe('`fuiteSansRiposte` (AA 06 l.507)', () => {
+describe('`fuiteSansRiposte` (AA 40 l.45)', () => {
   it.each([[true, 0, 40], [false, 2, null]] as const)('sous l’effet %s : Avantage de l’adversaire %i', (sous, gagne, blessures) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
@@ -141,18 +141,18 @@ describe('`fuiteSansRiposte` (AA 06 l.507)', () => {
   });
 });
 
-describe('`aura` aux `engages` (LDB 48 l.530)', () => {
+describe('`aura` aux `engages` (LDB 48 l.528)', () => {
   it('ne touche que l’adversaire Engagé du porteur', () => {
     const banc = ouvrirLeBanc();
-    const a = (id: string, kind: 'heros' | 'ennemi', x: number, engagedWith: string[] = []) => combattantDeTest({ id, kind, pos: { x, y: 5 }, engagedWith });
-    const [p, engage, libre, allie] = [a('p', 'heros', 5, ['e', 'a']), a('e', 'ennemi', 6, ['p']), a('l', 'ennemi', 4), a('a', 'heros', 5, ['p'])];
+    const a = (id: string, camp: 'groupe' | 'ennemis', x: number, engagedWith: string[] = []) => combattantDeTest({ id, camp, pos: { x, y: 5 }, engagedWith });
+    const [p, engage, libre, allie] = [a('p', 'groupe', 5, ['e', 'a']), a('e', 'ennemis', 6, ['p']), a('l', 'ennemis', 4), a('a', 'groupe', 5, ['p'])];
     poser(p, { op: 'aura', rangeM: 10, affects: 'engages', passive: [{ op: 'testMod', amount: -10 }] });
     banc.setState({ scene: null, battle: { combatants: [p, engage, libre, allie], order: ['p', 'e', 'l', 'a'], turn: 0, round: 1, log: [], over: null } as never });
     expect(banc.getState().battle!.combatants.map((c) => c.passifsProjetes?.length ?? 0)).toEqual([0, 1, 0, 0]);
   });
 });
 
-describe('`visionNocturne` portée par un effet (MSRC 17 l.149)', () => {
+describe('`visionNocturne` portée par un effet (MSRC 61 l.27)', () => {
   const portee = (c: Combatant) => { const s = { ...emptyScene('nuit'), metresPerTile: 2 }; const v = spectateurDe(s, 0, [c], { x: 1, y: 1, z: 0 }, CAT); return [v.darkTiles, v.extensionTiles]; };
   const nyctalope = () => combattantDeTest({ talents: [{ talentId: 'vision-nocturne', times: 1 }] });
   it('le `facteur` double celle qu’il possède, et ne donne rien à qui n’en a pas', () => {
@@ -171,7 +171,7 @@ describe('`visionNocturne` portée par un effet (MSRC 17 l.149)', () => {
   });
 });
 
-describe('`gainMultiplie` sur le soin (VDM 02 l.290)', () => {
+describe('`gainMultiplie` sur le soin (VDM 11 l.27)', () => {
   const blesse = () => combattantDeTest({ wounds: blessuresDeBase(12, 2) });
   it('double le soin d’une op et le regain direct, au plus jusqu’au maximum, et ne touche pas une perte', () => {
     const c = blesse();
@@ -191,7 +191,7 @@ describe('`gainMultiplie` sur le soin (VDM 02 l.290)', () => {
 
 describe('`grantCareerTalent` par un Sort instantané (LDB 42 l.86)', () => {
   it('ouvre à demeure le Talent aux Carrières de la cible', () => {
-    const c = combattantDeTest({ kind: 'heros' });
+    const c = combattantDeTest({ camp: 'groupe' });
     applyOps(c, [{ op: 'grantCareerTalent', talent: { id: 'destinee' } }], { ...CONTEXTE, label: 'Miracle' });
     expect(careerTalentAdditions(c, CAT)).toEqual([{ id: 'destinee' }]);
     expect(c.activeEffects![0]!.duration).toEqual({ scale: 'permanent' });
@@ -200,9 +200,9 @@ describe('`grantCareerTalent` par un Sort instantané (LDB 42 l.86)', () => {
 
 describe('`copierCaracteristique.contre` (DSLF 022 l.37)', () => {
   const [moi, cible, tiers] = [
-    combattantDeTest({ id: 'moi', kind: 'heros', characteristics: { intelligence: 30, 'capacite-de-combat': 25 } as never }),
-    combattantDeTest({ id: 'cible', kind: 'ennemi', characteristics: { intelligence: 55, 'capacite-de-combat': 60 } as never }),
-    combattantDeTest({ id: 'tiers', kind: 'ennemi' }),
+    combattantDeTest({ id: 'moi', camp: 'groupe', characteristics: { intelligence: 30, 'capacite-de-combat': 25 } as never }),
+    combattantDeTest({ id: 'cible', camp: 'ennemis', characteristics: { intelligence: 55, 'capacite-de-combat': 60 } as never }),
+    combattantDeTest({ id: 'tiers', camp: 'ennemis' }),
   ];
   const face = (c: Combatant, characteristic: 'intelligence' | 'capacite-de-combat', adversaire: Combatant) => testValue(c, { characteristic, adversaire }, undefined, CAT);
   it('prend la valeur de la cible du Sort face à elle seule, le temps du Sort, sans toucher au profil', () => {
@@ -221,7 +221,7 @@ describe('`copierCaracteristique.contre` (DSLF 022 l.37)', () => {
   });
 });
 
-describe('`reveler` une direction (LDB 47 l.241-247 ; RM 48 l.315)', () => {
+describe('`reveler` une direction (LDB 47 l.239-245 ; RM 48 l.315)', () => {
   const dites = (scene: object, vers: 'nord' | 'cible', posDeLaCible?: { x: number; y: number }) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());

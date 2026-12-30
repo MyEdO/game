@@ -33,7 +33,7 @@ import { nomDuMembre, nomEnVue } from './visionDuGroupe';
 type Prophetie = { nature: 'convenue'; texte: string } | Extract<Destinee, { nature: 'table' }>;
 
 /** Le Talent qui a prédit la mort (`talent`), et la part des PX du défunt quand c'est elle qu'il laisse (`px`), sinon un
- *  Point de Destin. LDB 10 l.315 ; CRB 021 l.203 ; CRB 004 l.21 */
+ *  Point de Destin. LDB 10 l.313 ; CRB 021 l.203 ; CRB 004 l.21 */
 export interface DossierDeDestinee {
   nom: PlayerText;
   talent: { id: string };
@@ -63,7 +63,7 @@ function alliesDuDefunt(s: Jeu, defunt: Combatant, compagnie: ReturnType<typeof 
 
 /** Les personnages joueurs morts pour de bon, à leur copie en jeu : le mort d'une bataille de masse attend sa victoire. */
 export function defuntsDesJoueurs(s: Jeu): Combatant[] {
-  const combatDeMasseProvisoire = !!s.massBattle?.combatScene && s.battle?.over !== 'victoire';
+  const combatDeMasseProvisoire = !!s.massBattle?.combatScene && s.battle?.over?.groupe !== 'victoire';
   const enJeu = acteursEnJeu(s);
   return herosPlaces(s).flatMap((h) => {
     if (!estPersonnageJoueur(h) || (combatDeMasseProvisoire && inBattleId(s.battle, h.id))) return [];
@@ -76,7 +76,7 @@ export function defuntsDesJoueurs(s: Jeu): Combatant[] {
  *  le porte (`touchActors`). */
 export const ENTREES_DES_DOSSIERS = ['net', 'party', 'compagnies', 'detenus', 'battle', 'massBattle', 'possessions', 'serieSubie', 'sequence', 'pnjsHeberges', 'dossiersDeDestinee', 'catalogue'] as const satisfies readonly (keyof (Jeu & CatalogueDeLaPartie))[];
 
-/** Les dossiers des défunts neufs d'une compagnie que tient un siège (`estTenueParUnSiege`). LDB 10 l.315 ; CRB 021 l.203 ; CRB 004 l.21 */
+/** Les dossiers des défunts neufs d'une compagnie que tient un siège (`estTenueParUnSiege`). LDB 10 l.313 ; CRB 021 l.203 ; CRB 004 l.21 */
 export function nouveauxDossiersDeDestinee(s: Jeu & Partial<CatalogueDeLaPartie>): Record<string, DossierDeDestinee> {
   if (s.net.mode === 'invite') return {};
   const cat = catalogueDu(s);

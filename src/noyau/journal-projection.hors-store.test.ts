@@ -44,7 +44,7 @@ describe('partition anti-doublon — l’entrée de dé n’existe QUE sans fen�
   it('« Tout lancer » (modale ouverte sur le BILAN, chaque rangée montre son dé) : AUCUNE ligne de dé', () => {
     banc.getState().ensemencerLeTirage(3);
     const h = hero();
-    startCascade(banc.getState, banc.setState, { title: 'Nuit', purpose: 'test', steps: [step('s1', h.id)] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Nuit'), purpose: 'test', steps: [step('s1', h.id)] });
     banc.getState().jetLancer('cascade');
     expect(banc.getState().journal.filter((e) => e.sorte === 'jet')).toEqual([]);
   });

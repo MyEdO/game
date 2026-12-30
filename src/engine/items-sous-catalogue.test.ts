@@ -26,7 +26,7 @@ it('sélectionne parmi les possessions du héros celle qui a un prix dans le cat
   const a = catalogueAvecPrix(ids[0]);
   const b = catalogueAvecPrix(ids[1]);
   const items = ids.map((id) => itemFromTrappingById(id, idsDeTest, undefined, undefined, a)!);
-  const heros = combattantDeTest({ kind: 'heros', items });
+  const heros = combattantDeTest({ camp: 'groupe', items });
 
   for (const [cat, objet] of [[a, items[0]], [b, items[1]], [a, items[0]]] as const) {
     expect(objetLePlusPrecieux(heros, cat)).toBe(objet);
@@ -53,7 +53,7 @@ describe('la valeur qui classe l’objet le plus précieux (LDB 22 l.107)', () =
     'qualities.json': [QUALITE],
   });
   const objet = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!;
-  const plusPrecieux = (items: ReturnType<typeof objet>[]) => objetLePlusPrecieux(combattantDeTest({ kind: 'heros', items }), cat);
+  const plusPrecieux = (items: ReturnType<typeof objet>[]) => objetLePlusPrecieux(combattantDeTest({ camp: 'groupe', items }), cat);
 
   it('le prix d’instance compte : une possession sans prix de fiche, valuée à sa naissance, est retenue', () => {
     const bijou = { ...objet('possession-sans-prix-de-fixture'), valeurDeMarche: { gold: 2, silver: 0, brass: 0 } };
@@ -61,7 +61,7 @@ describe('la valeur qui classe l’objet le plus précieux (LDB 22 l.107)', () =
     expect(plusPrecieux([couronne, bijou])).toBe(bijou);
   });
 
-  it('une munition née de son paquet vaut le prix du lot, pas celui du lot par unité (LDB 62 l.115)', () => {
+  it('une munition née de son paquet vaut le prix du lot, pas celui du lot par unité (LDB 62 l.113)', () => {
     const paquet = objet('munition-par-douze-de-fixture');
     expect(paquet.qty).toBe(12);
     const couronne = objet('possession-a-une-couronne');
@@ -116,7 +116,7 @@ const ARME = 'arme-privee-a-profils';
 const ARMEMENT_AA = 'combat-aa-armement';
 const registre = catalogueDeTest({
   'reglesOptionnelles.json': [
-    { id: ARMEMENT_AA, type: 'reglesOptionnelles', label: 'Armement de test', group: 'Combat', kind: 'flag', default: false, ref: 'AA 08 l.63-77', source: SOURCE_REVISEE },
+    { id: ARMEMENT_AA, type: 'reglesOptionnelles', label: 'Armement de test', group: 'Combat', kind: 'flag', default: false, citation: 'AA 48 l.53-67', source: SOURCE_REVISEE },
   ],
   'qualities.json': ['imprimee-a', 'imprimee-b', 'revisee-a', 'revisee-b'].map<NonNullable<LivreDeTest['qualities.json']>[number]>((id) => ({
     id, type: 'qualities', label: id, polarite: 'atout', subType: 'arme', desc: 'Qualité de la fixture.', source: SOURCE,

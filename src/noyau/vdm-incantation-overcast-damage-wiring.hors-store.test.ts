@@ -1,5 +1,5 @@
 /**
- * Câblage RÉEL de l'axe Dégâts de la Surincantation révisée (`VDM 02 l.198`, option
+ * Câblage RÉEL de l'axe Dégâts de la Surincantation révisée (`VDM 10 l.198`, option
  * `magie-vdm-incantation`) jusqu'au CHEMIN DE PROD : Carreau (Projectile magique) lancé via le
  * noyau, DR alloués à l'axe Dégâts par le VRAI réglage de modale (`incantation.surincantationDegats`), appliqué
  * par la VRAIE `jetValider('incantation')` (→ `applyCast`) — aucun budget/damage recalculé à la main pour
@@ -39,7 +39,7 @@ function setup() {
   banc.getState().ensemencerLeTirage(7);
   const b = banc.getState().battle!;
   const heroC = b.combatants.find((c) => c.label === 'W')!;
-  const enemy = b.combatants.find((c) => c.kind === 'ennemi')!;
+  const enemy = b.combatants.find((c) => c.camp === 'ennemis')!;
   // Positions/mitigation FIXÉES : même PA/BE des deux côtés du test — seul l'axe Dégâts varie.
   heroC.pos = { x: 10, y: 10 };
   enemy.pos = { x: 12, y: 10 };
@@ -73,7 +73,7 @@ describe('Câblage — axe Dégâts de la Surincantation VDM, Carreau, chemin de
     expect(incantationEnCours(banc.getState())!.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 0, damage: 3, option: 0 });
     banc.getState().jetValider('cascade');
     const after2 = banc.getState().battle!.combatants.find((c) => c.id === enemy2.id)!.wounds.current;
-    // missileOvercastDamageBonus('arcane', 3) === 3 (palier 3 du Tableau, VDM 02 l.207-215).
+    // missileOvercastDamageBonus('arcane', 3) === 3 (palier 3 du Tableau, VDM 10 l.207-215).
     expect(before2 - after2).toBe(baseline + 3);
   });
 

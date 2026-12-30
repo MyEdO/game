@@ -17,7 +17,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 function setPendingTest(over: Partial<any> = {}) {
   banc.setState({
-    party: [combattantDeTest({ id: 'h1', label: 'Héros', kind: 'heros', resilience: 2 })],
+    party: [combattantDeTest({ id: 'h1', label: 'Héros', camp: 'groupe', resilience: 2 })],
     pendingCascade: cascadeDuTest({
       sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 40, difficulty: 'intermediaire',
       requireSL: 0, target: 40, roll: null, success: false, sl: 0,
@@ -44,7 +44,7 @@ describe('jetForcerLaReussite@test — Résilience AVANT le jet', () => {
     expect(testOuvert(banc.getState())!.sl).toBeGreaterThanOrEqual(3);
   });
 
-  it('APRÈS un Test échoué (RAW l.73 « vous choisissez le résultat ») : dé CHOISI 01 → DR max', () => {
+  it('APRÈS un Test échoué (RAW l.68 « vous choisissez le résultat ») : dé CHOISI 01 → DR max', () => {
     setPendingTest({ roll: 88, success: false, sl: -2 });
     banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
     const pt = testOuvert(banc.getState())!;
@@ -72,7 +72,7 @@ describe('jetForcerLaReussite@test — Résilience AVANT le jet', () => {
 describe('Résilience pré-jet — autres modales (synthèse de succès)', () => {
   it('soin : avant le jet → réussite garantie (01), 1 Résilience dépensée', () => {
     banc.setState({
-      party: [combattantDeTest({ id: 'h1', kind: 'heros', label: 'Soigneur', resilience: 1, wounds: blessuresDeBase(12, 4), skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }] })],
+      party: [combattantDeTest({ id: 'h1', camp: 'groupe', label: 'Soigneur', resilience: 1, wounds: blessuresDeBase(12, 4), skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }] })],
       battle: null, medic: { patientId: 'h1' },
     });
     forcerLeSoin(banc);

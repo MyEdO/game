@@ -60,6 +60,7 @@ describe('le gabarit du Compendium', () => {
   it('pose la barre, la liste et la fiche à leurs rects de la scène ; l’Index seulement ouvert, ou faute de catégorie consultée et de refus à dire', () => {
     const p = monter();
     expect((['barre-du-compendium', 'liste-du-compendium', 'fiche-du-compendium'] as const).map((r) => piece(p, r).dataset.rect)).toEqual(['16 8 1248 44', '16 60 300 644', '328 60 936 644']);
+    expect((['barre-du-compendium', 'liste-du-compendium', 'fiche-du-compendium'] as const).map((r) => piece(p, r).dataset.etire), 'une vue plus haute que la scène agrandit la liste et la fiche').toEqual([undefined, 'hauteur', 'hauteur']);
     expect(piece(p, 'index-du-compendium')).toBeNull();
     expect(piece(monter(ZONES, { index: true }), 'index-du-compendium').dataset.rect).toBe('16 60 1248 644');
     expect(piece(monter({ ...ZONES, 'compendium.liste': [], 'compendium.fiche': [], 'compendium.recherche': [] }), 'index-du-compendium')).not.toBeNull();

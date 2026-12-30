@@ -1,4 +1,4 @@
-/** La Charge de la Cavalerie de choc, sous les deux cœurs. AA 09 l.83-90 */
+/** La Charge de la Cavalerie de choc, sous les deux cœurs. AA 68 l.20-27 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { testScene } from '../../scenes/test-fixture';
@@ -47,7 +47,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
 
   /** Un cavalier à son tour en `DEPART`, un couloir de deux cases vers `cible`, et les corps `passage` posés dedans. */
   function charge({ choc = true, passage = [{ id: 'a', x: 7, y: 8 }], cible = { x: 11, y: 8 }, taille = 'moyenne', agi = [], destin = 0 }: {
-    choc?: boolean; passage?: { id: string; x: number; y: number; taille?: SizeCategory; kind?: Combatant['kind'] }[]; cible?: { x: number; y: number }; taille?: SizeCategory; agi?: string[]; destin?: number;
+    choc?: boolean; passage?: { id: string; x: number; y: number; taille?: SizeCategory; camp?: Combatant['camp'] }[]; cible?: { x: number; y: number }; taille?: SizeCategory; agi?: string[]; destin?: number;
   } = {}) {
     const cavalier = tousLesHerosDeScenario(idsDeTest)[0];
     cavalier.pos = { ...DEPART };
@@ -55,18 +55,18 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     cavalier.talents = [];
     cavalier.fate = destin;
     const monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', DEPART, sourceDeLaGraine, undefined, cat);
-    monture.kind = 'heros';
+    monture.camp = 'groupe';
     monture.traits = [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }, { id: 'dresse-guerre' }, ...(choc ? [{ id: 'dresse-cavalerie-de-choc' }] : [])];
-    const pieton = (id: string, p: { x: number; y: number }, size: SizeCategory, kind: Combatant['kind'] = 'ennemi') => {
+    const pieton = (id: string, p: { x: number; y: number }, size: SizeCategory, camp: Combatant['camp'] = 'ennemis') => {
       const c = spawnEnemy({ ref: 'humain' }, id, { x: p.x, y: p.y }, sourceDeLaGraine, undefined, cat);
-      c.kind = kind;
+      c.camp = camp;
       c.size = size;
       c.traits = [{ id: 'taille', arg: size }];
       c.weapons = [];
       c.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
       return c;
     };
-    const corps = passage.map((p) => pieton(p.id, p, p.taille ?? 'moyenne', p.kind));
+    const corps = passage.map((p) => pieton(p.id, p, p.taille ?? 'moyenne', p.camp));
     const visee = pieton('cible', cible, taille);
     const combatants = [cavalier, monture, ...corps, visee];
     const order = [...agi, cavalier.id, ...combatants.filter((c) => c !== cavalier && c !== monture && !agi.includes(c.id)).map((c) => c.id)];
@@ -120,7 +120,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     throw new Error('aucun Mouvement ne porte si loin');
   };
 
-  it('la créature qui rate son Esquive subit 4 + Bonus de Force de la monture, et la Charge frappe sa cible (l.86)', () => {
+  it('la créature qui rate son Esquive subit 4 + Bonus de Force de la monture, et la Charge frappe sa cible (AA 68 l.23)', () => {
     const id = charge();
     rate('a');
     const { frappe } = charger();
@@ -138,8 +138,8 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     const portes = (etapes: CascadeStep[]) => etapes.filter((e) => e.kind === 'infraction').length;
     if (qui === 'machine') {
       const { battle, party } = banc.getState();
-      for (const c of battle!.combatants) c.kind = c.kind === 'heros' ? 'ennemi' : 'heros';
-      banc.setState({ party: battle!.combatants.filter((c) => c.kind === 'heros' && !party.includes(c)) });
+      for (const c of battle!.combatants) c.camp = c.camp === 'groupe' ? 'ennemis' : 'groupe';
+      banc.setState({ party: battle!.combatants.filter((c) => c.camp === 'groupe' && !party.includes(c)) });
       expect(ouvrirLaChargeDeChoc(banc.getState, banc.setState, vif(id), vif('cible'), Array.from({ length: 6 }, (_, i) => ({ x: 4 + i, y: 8 })), {} as never)).toBe(true);
     } else cliquer();
     const etapes = jouer((e) => (e.kind === 'infraction' ? choix : e.kind === 'chargeDeChoc' ? 'renverser' : undefined));
@@ -192,7 +192,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     expect(banc.getState().battle!.movementUsed).toBeGreaterThan(0);
   });
 
-  it('l’Esquive ratée ralentit même quand l’armure absorbe tous les Dégâts (l.86-88)', () => {
+  it('l’Esquive ratée ralentit même quand l’armure absorbe tous les Dégâts (AA 68 l.23-25)', () => {
     const id = charge({ cible: { x: 20, y: 8 } });
     const portee = porter(id, 5);
     vif('cible').pos = { x: DEPART.x + portee + 2, y: 8 };
@@ -211,7 +211,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     expect(charger().frappe).toMatchObject({ targetId: 'cible' });
   });
 
-  it('arrêtée, elle se résout contre une créature à l’Allonge, au choix du joueur s’il y en a plusieurs (l.88)', () => {
+  it('arrêtée, elle se résout contre une créature à l’Allonge, au choix du joueur s’il y en a plusieurs (AA 68 l.25)', () => {
     const monter = (deux: boolean) => {
       const id = charge({ cible: { x: 20, y: 8 }, passage: [{ id: 'a', x: 7, y: 8 }, { id: 'b', x: 20, y: 9 }, ...(deux ? [{ id: 'c', x: 21, y: 9 }] : [])] });
       const portee = porter(id, 6);
@@ -242,7 +242,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
   it.each([
     ['la monture n’a pas le Trait', { choc: false }],
     ['personne n’est sur le passage', { passage: [] }],
-    ['la créature est un allié', { passage: [{ id: 'a', x: 7, y: 8, kind: 'heros' as const }] }],
+    ['la créature est un allié', { passage: [{ id: 'a', x: 7, y: 8, camp: 'groupe' as const }] }],
   ])('Charge ordinaire quand %s', (_n, o) => {
     charge(o);
     expect(charger().etapes).toEqual([]);
@@ -250,7 +250,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     expect(attaqueEnCours(banc.getState())).toBeTruthy();
   });
 
-  it('une créature de la Taille de la monture arrête sa progression (l.88)', () => {
+  it('une créature de la Taille de la monture arrête sa progression (AA 68 l.25)', () => {
     const id = charge({ passage: [{ id: 'a', x: 7, y: 8, taille: 'grande' }] });
     const plan = attackPlan(banc.getState, vif(id), vif('cible'));
     expect(plan.kind).toBe('bloque');
@@ -258,9 +258,9 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
   });
 
   it('l’IA qui mène un tel couple renverse et frappe au bout, puis son tour s’achève', () => {
-    const id = charge({ passage: [{ id: 'a', x: 7, y: 8, kind: 'heros' }] });
-    for (const c of [vif(id), vif('monture')]) c.kind = 'ennemi';
-    vif('cible').kind = 'heros';
+    const id = charge({ passage: [{ id: 'a', x: 7, y: 8, camp: 'groupe' }] });
+    for (const c of [vif(id), vif('monture')]) c.camp = 'ennemis';
+    vif('cible').camp = 'groupe';
     vif('a').aiControlled = true;
     vif('cible').aiControlled = true;
     rate('a');
@@ -277,7 +277,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     expect(JSON.stringify(banc.getState().battle!.log)).toContain('"sorte":"coup"');
   });
 
-  describe('la créature armée qui n’a pas agi peut frapper au lieu d’esquiver (l.90)', () => {
+  describe('la créature armée qui n’a pas agi peut frapper au lieu d’esquiver (AA 68 l.27)', () => {
     const armer = (id: string, cc: number) => { vif(id).weapons = [{ ...EPEE, uid: `epee-${id}` }]; vif(id).characteristics['capacite-de-combat'] = cc; };
     const attaques = (id: string) => vif(id).freeAttacksThisRound?.['cavalerie-de-choc'] ?? 0;
 
@@ -330,9 +330,9 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     });
 
     it('le joueur chargé choisit d’esquiver, de frapper la monture ou de frapper le cavalier', () => {
-      const id = charge({ passage: [{ id: 'a', x: 7, y: 8, kind: 'heros' }] });
-      for (const c of [vif(id), vif('monture')]) c.kind = 'ennemi';
-      vif('cible').kind = 'heros';
+      const id = charge({ passage: [{ id: 'a', x: 7, y: 8, camp: 'groupe' }] });
+      for (const c of [vif(id), vif('monture')]) c.camp = 'ennemis';
+      vif('cible').camp = 'groupe';
       armer('a', 60);
       const plan = attackPlan(banc.getState, vif(id), vif('cible'));
       if (plan.kind !== 'charge') throw new Error(plan.kind);

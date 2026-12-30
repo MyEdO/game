@@ -41,7 +41,7 @@ const cat = () => banc.getState().catalogue;
  * MUTATION de Corruption en étapes à TABLE (#942 L5) — les TROIS tirages de la dissolution
  * (LDB 19 l.73-83 : « effectuez un lancer de pourcentage et reportez-vous au tableau qui suit pour définir si
  * c'est votre corps ou votre esprit qui va renaître », puis le Tableau de Corruption, puis la
- * sous-table « Tête bestiale » EDOC 12) passent par le résolveur d'étape UNIQUE (`rollTableStep`) et
+ * sous-table « Tête bestiale » EDOC 084) passent par le résolveur d'étape UNIQUE (`rollTableStep`) et
  * se CHAÎNENT par insertion. Le lookup mécanique reste au moteur (`mutationKindFor` / `mutationAt`).
  *
  * Les étapes sont POUSSÉES INCONDITIONNELLEMENT (#1426) : ni l'option « Dés fixés » ni le siège
@@ -53,7 +53,7 @@ const cat = () => banc.getState().catalogue;
 const HUMAIN = 'humains-reiklander';
 
 function heroSolo(speciesId = HUMAIN): Combatant {
-  const h = combattantDeTest({ id: 'heros', kind: 'heros', species: speciesId, label: 'H' });
+  const h = combattantDeTest({ id: 'heros', camp: 'groupe', species: speciesId, label: 'H' });
   h.corruption = 6;
   banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [] });
   return banc.getState().party[0];
@@ -319,7 +319,7 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
   it('victime sans siège : la table propre au catalogue de la partie est tirée et appliquée d’office', () => {
     const hero = heroSolo();
     setDesFixes(true);
-    const npc = { ...structuredClone(hero), id: 'npc-1', kind: 'ennemi', followsCharacterRules: true } as Combatant;
+    const npc = { ...structuredClone(hero), id: 'npc-1', camp: 'ennemis', followsCharacterRules: true } as Combatant;
     npc.mutations = [];
     // Le PNJ est ATTEIGNABLE par `actorIn` (sinon la fenêtre se fermerait pour une simple cible
     // introuvable, pas pour la bonne raison) : sans siège MJ pris, il n'est contrôlé par personne.
@@ -352,18 +352,18 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
   });
 });
 
-describe('la mutation tombée se dit par son fait, la note lue à l’entrée (#7082)', () => {
-  const OEIL = { id: 'oeil-fixture', type: 'mutations', label: 'Œil (fixture)', kind: 'physique', desc: '', note: 'Note (fixture).' } as const;
+describe('la mutation tombée se dit par son fait, du même texte par la Corruption et par l’op (#7082, #6707)', () => {
+  const OEIL = { id: 'oeil-fixture', type: 'mutations', label: 'Œil (fixture)', kind: 'physique', desc: '' } as const;
   const catalogueDeLOeil = () => catalogueDeCorruption({
     'mutation-nature.json': [{ ...natureDeMutationDe(HUMAIN, catalogueDeCorruption()), entries: [{ id: 'physique', min: 1, max: 100 }] }],
     'mutationTables.json': [{ id: 'physique', type: 'mutationTables', label: 'Table (fixture)', die: { n: 1, sides: 100 }, entries: [{ id: OEIL.id as 'corpulent', min: 1, max: 100 }] }],
     'mutations.json': [OEIL as unknown as Omit<typeof OEIL, 'id'> & { id: 'corpulent' }],
   });
   const fait = (h: Combatant) => entreeDeFait(h, { genre: 'mutation', cible: h.id, camp: campOf(h), id: OEIL.id, valeur: 1 });
-  const TEXTE = 'Siège zéro mute : Œil (fixture). Note (fixture).';
+  const TEXTE = 'Siège zéro mute : Œil (fixture).';
 
   it('au dernier dé de la séquence de Corruption', () => {
-    const h = combattantDeTest({ id: 's0', kind: 'heros', species: HUMAIN, label: 'Siège zéro' });
+    const h = combattantDeTest({ id: 's0', camp: 'groupe', species: HUMAIN, label: 'Siège zéro' });
     h.corruption = 6;
     banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [], catalogue: catalogueDeLOeil() });
     const ambiant = catalogueBranche();
@@ -380,7 +380,7 @@ describe('la mutation tombée se dit par son fait, la note lue à l’entrée (#
   });
 
   it('par l’op `rollMutation`', () => {
-    const h = combattantDeTest({ id: 's0', kind: 'heros', species: HUMAIN, label: 'Siège zéro' });
+    const h = combattantDeTest({ id: 's0', camp: 'groupe', species: HUMAIN, label: 'Siège zéro' });
     const catalogue = catalogueDeLOeil();
     const ambiant = catalogueBranche();
     brancherLeCatalogue(() => catalogue);

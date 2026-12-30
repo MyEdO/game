@@ -1,4 +1,6 @@
 import { formatDice } from '../../../engine/dice';
+import { ARG_TEMPLATE } from '../../../engine/indiceDeLInstance';
+import { NARRATIVE_MARKERS } from '../../../engine/marqueursNarratifs';
 import { formuleDeMonnaie } from '../../../engine/money';
 import { nomDeLieu } from '../../../engine/nomDeLieu';
 import { RULE_REF, type CibleEnVue, type CodexTarget } from '../../../engine/ruleRefs';
@@ -8,7 +10,7 @@ import type { NomDeDonnee, PlayerText } from '../../../i18n/playerText';
 import { garanti } from '../../../lib/garanti';
 import { estObjet } from '../../../lib/objet.mjs';
 import { dataLabel } from '../dataLabel';
-import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
+import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE, type CategorieADataset } from '../_cles-de-dataset.generated';
 import { cleNichee, libelleDeLElement, lireCleDEspace, pasParId, suivreLeChemin } from '../grammaire/cle-d-espace';
 import type { Avancement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
@@ -19,7 +21,8 @@ import type { Sexe } from '../grammaire/valeurs/apparence';
 import type { SourceRef } from '../grammaire/valeurs/source';
 import type { SpecsSource } from '../grammaire/valeurs/sources';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
-import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
+import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, libelleDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
+import { carriereSousLEdition } from './carrieresAleatoires';
 import { findArcanePhenomenonById } from './arcanePhenomena';
 import { rangeeDeSite } from './sites';
 import { rangeesNommees } from './effectTables';
@@ -49,9 +52,9 @@ export function sourceRefLabel(ref: Pick<SourceRef, 'book' | 'page'>, cat: Catal
   return ref.page === undefined ? livre : t('ref.sourcePage', { livre, page: ref.page });
 }
 
-/** Libellé d’un Groupe d’appartenance et repli sur son id. */
+/** Libellé d’un Groupe d’appartenance, vide quand rien n'en nomme. */
 export function groupLabel(id: string | null | undefined, cat: Catalogue): PlayerText {
-  return dataLabel(id ? entreeDe('groups', id, cat)?.label : '', id ?? '');
+  return id ? libelleDe('groups', id, cat) : dataLabel('');
 }
 
 /** Libellés des Groupes que vise le Test. */
@@ -91,13 +94,39 @@ export function careerLabelFor(c: { career?: string } & PorteurDeSexe, cat: Cata
   return displayLabelForSex(sexeDuPorteur(c, cat), career.label, career.labelF);
 }
 
-/** Ce qu'est la personne `c` à côté de son nom : sa Carrière, sinon la créature du Bestiaire qu'elle est ; `null` quand son nom le dit
+type PorteurDePlan = { readonly career?: string; readonly planDeCarriere?: string };
+
+/** Le plan que désigne `c.planDeCarriere`, s'il vise sa carrière sous l'édition de la partie (`carriereSousLEdition`). #1816 */
+export function planDesigne(c: PorteurDePlan, cat: Catalogue): EntreeDuDataset<'plansDeCarriere'> | undefined {
+  const plan = entreeDe('plansDeCarriere', c.planDeCarriere, cat);
+  return plan && carriereSousLEdition(plan.carriere.id, cat) === c.career ? plan : undefined;
+}
+
+/** Le plan de `c` (`planDesigne`) s'il porte un titre (`titre`, `plans-de-carriere.json`). MyEdO/game#5215 */
+export const planTitre = (c: PorteurDePlan, cat: Catalogue): EntreeDuDataset<'plansDeCarriere'> | undefined => {
+  const plan = planDesigne(c, cat);
+  return plan?.titre ? plan : undefined;
+};
+
+/** Ce qu'est la personne `c` à côté de son nom : le titre de son plan (`planTitre`), sa Carrière, sinon la créature du Bestiaire qu'elle est ; `null` quand son nom le dit
  *  déjà, ou que rien ne le dit. MyEdO/game#7875 */
-export function metierDe(c: { readonly career?: string; readonly label: string } & PorteurDeSexe, cat: Catalogue): PlayerText | null {
+export function metierDe(c: { readonly career?: string; readonly planDeCarriere?: string; readonly label: string } & PorteurDeSexe, cat: Catalogue): PlayerText | null {
+  const titre = planTitre(c, cat)?.titre;
+  if (titre) return dataLabel(titre);
   if (c.career) return careerLabelFor(c, cat);
   const creature = entreeDe('creatures', c.creatureId, cat)?.label;
   return creature && creature !== c.label ? dataLabel(creature) : null;
 }
+
+/** L'id de ce métier (`metierDe`) : son plan titré, sa Carrière, sinon sa créature. */
+export const idDuMetier = (c: PorteurDePlan & { readonly creatureId?: string }, cat: Catalogue): string | undefined =>
+  planTitre(c, cat)?.id ?? c.career ?? c.creatureId;
+
+/** Le nom du métier d'id `id` (`idDuMetier`), quand la personne n'est pas là pour le dire (`metierDe`). */
+export const nomDuMetier = (id: string, cat: Catalogue): PlayerText => {
+  const nom = entreeDe('plansDeCarriere', id, cat)?.titre ?? entreeDe('creatures', id, cat)?.label;
+  return nom ? dataLabel(nom) : careerLabelFor({ career: id }, cat);
+};
 
 /** Le libellé d'authoring qui distingue deux entrées homonymes par le sigle de leur livre. */
 export function libelleDAuteur(entree: { readonly label: string; readonly source?: { readonly book: string } | undefined }, cat: Catalogue): PlayerText {
@@ -117,13 +146,13 @@ export function entryKey(e: Record<string, unknown>, cat: Catalogue): PlayerText
   const remplaces = Array.isArray(e.alternatifA) ? e.alternatifA.map((id: string) => entreeDe('careerLevels', id, cat)) : [];
   const places = [e, ...remplaces].flatMap((n) => {
     const carriere = estObjet(n?.carriere) ? n.carriere.id : undefined;
-    return typeof carriere === 'string' && typeof n?.niveau === 'number' ? [`${entreeDe('careers', carriere, cat)?.label ?? carriere} · N${n.niveau}`] : [];
+    return typeof carriere === 'string' && typeof n?.niveau === 'number' ? [`${libelleDe('careers', carriere, cat)} · N${n.niveau}`] : [];
   });
   if (places.length) return dataLabel([ouListe(places), e.label].join(' ').trim());
   return dataLabel(String(e.label ?? e.id ?? ''));
 }
 
-type SpecEntry = NonNullable<EntreeDuDataset<'skills'>['specs']>[number];
+export type SpecEntry = NonNullable<EntreeDuDataset<'skills'>['specs']>[number];
 
 export function specEntryLabel(e: SpecEntry): PlayerText {
   return dataLabel(libelleDeLElement(e, LIBELLE_AU_LABEL.champs), e.id);
@@ -172,7 +201,7 @@ const estSourceDeSpecs = (v: unknown): v is SpecsSource => typeof v === 'string'
  *  le registre qu'elle déclare (`specsSource`), sinon par ses `specs` inline ; sinon la spécialisation est la précision
  *  imprimée, rendue telle quelle. Celle d'un sort est le Domaine où il est retenu (HEPG 35 l.27). */
 export function specLabel(category: string, refId: string, specId: string, cat: Catalogue): PlayerText {
-  if (category === 'spells') return dataLabel(entreeDe('domains', specId, cat)?.label, specId);
+  if (category === 'spells') return libelleDe('domains', specId, cat);
   const def = entreeDeLaCategorie(category, refId, cat);
   if (estSourceDeSpecs(def?.specsSource)) return dataLabel(libelleDeSpecSource(def.specsSource, specId, cat));
   const inline = category === 'skills' || category === 'talents' ? entreeDe(category, refId, cat)?.specs : undefined;
@@ -190,10 +219,9 @@ function entreeDeLaCategorie(category: string, id: string, cat: Catalogue): Entr
 /** L’entrée nommable d’une catégorie Codex, lue par id sous `cat`. */
 export function entreeDuCodex(category: string, id: string, cat: Catalogue): { id: string; label: string } | undefined {
   switch (category) {
-    case 'qualitySubtypes': return entreeDe('qualitySubtypes', id, cat);
+    case 'etats': return entreeDe('etats', id, cat) ?? NARRATIVE_MARKERS.find((m) => m.id === id);
     case 'breathTypes': return entreeDe('breathTypes', id, cat);
     case 'damageTypes': return entreeDe('damageTypes', id, cat);
-    case 'qualityTypes': return entreeDe('qualityTypes', id, cat);
     case 'arcanePhenomena': return findArcanePhenomenonById(id, cat);
     case 'effectTableRows': {
       const rangee = rangeesNommees(cat).find((r) => r.rangee.id === id)?.rangee;
@@ -211,9 +239,24 @@ export function entreeDuCodex(category: string, id: string, cat: Catalogue): { i
   return entree && typeof entree.label === 'string' ? { id: entree.id, label: entree.label } : undefined;
 }
 
-/** Libellé d'une référence, avec sa spécialisation ou son choix. */
-export function refLabel(category: string, ref: RefASpecialisation, repli: string | undefined, cat: Catalogue): NomDeDonnee {
-  const base = dataLabel(entreeDuCodex(category, ref.id, cat)?.label, repli ?? ref.id);
+/** Les collections nommables hors des catégories à dataset (`entreeDuCodex`). */
+type CollectionNommable = 'breathTypes' | 'damageTypes' | 'arcanePhenomena' | 'effectTableRows' | 'rangeesDeSite' | 'rangeesDeCritiqueDeCoque' | 'issuesDIncidentDeTir' | 'imparfaiteRows';
+
+/** La catégorie qu'un appel écrit en littéral est nommable ; celle qu'il lit à l'exécution se juge à la lecture (`refLabel`). MyEdO/game#3065 */
+export type CategorieLue<C extends string> = string extends C ? C : CategorieADataset | CollectionNommable;
+
+/** Le nom d'un id absent du catalogue : un objet peut venir de la campagne (`objetDuNarratif`), rien d'autre ne le peut. */
+const repliDeLaCategorie = (category: string): string | undefined => (category === 'trappings' ? t('ref.objetDeCampagne') : undefined);
+
+/** Le nom de ce que l'argument de l'instance désigne (`ARG_TEMPLATE`), par catégorie. ADE II 21 l.118-133 */
+const CLE_DE_L_ARGUMENT: Readonly<Record<string, MsgKey>> = {
+  domains: 'codex.fiche.domaineDeLObjet', groups: 'codex.op.aura.groupeVise', maladies: 'ref.argument.maladie', symptoms: 'ref.argument.symptome',
+};
+
+/** Libellé d'une référence, avec sa spécialisation ou son choix ; `repli` nomme l'exemplaire dont la fiche peut manquer. Un id
+ *  inconnu sans `repli` lève, sauf d'un objet (`repliDeLaCategorie`). MyEdO/game#3065 */
+export function refLabel<C extends string>(category: C & CategorieLue<C>, ref: RefASpecialisation, repli: string | undefined, cat: Catalogue): NomDeDonnee {
+  const base = ref.id === ARG_TEMPLATE ? dataLabel(t(CLE_DE_L_ARGUMENT[category] ?? 'ref.argument')) : dataLabel(garanti(entreeDuCodex(category, ref.id, cat)?.label ?? repli ?? repliDeLaCategorie(category), ref.id, category));
   const precise = ref.choix != null ? choixLabel(category, ref.id, ref.choix, cat)
     : ref.spec ? t('ref.auChoix', { base, mot: specLabel(category, ref.id, ref.spec, cat) }) : null;
   // eslint-disable-next-line murs/marques -- #6853 : minteur de `NomDeDonnee` — le libellé d'une référence, sa spécialisation ou son choix compris.
@@ -254,7 +297,7 @@ export function ouListe(options: readonly string[]): PlayerText {
   return dataLabel(options.join(` ${t('ref.ou')} `));
 }
 
-/** LDB 62 l.33, l.66 ; AA 08 l.136, l.304 ; ADE II 04 l.118-133 */
+/** LDB 62 l.33, l.66 ; AA 51 l.28, AA 57 l.36 ; ADE II 21 l.118-133 */
 export function qualityRefLabel(q: QualityInstance, cat: Catalogue): PlayerText {
   if (q.tue) return t('ref.inconnue');
   const base = refLabel('qualities', { id: q.id, spec: q.arg }, undefined, cat);
@@ -269,8 +312,8 @@ export function qualityRefLabel(q: QualityInstance, cat: Catalogue): PlayerText 
 type VoieDeclaree = { readonly skill?: RefASpecialisation; readonly characteristic?: CharKey; readonly duTrajet?: true };
 /** Ce que déclare un Test : sa voie, son Test d'équipage, et ses voies au choix (`ou`). */
 export type TestDeclare = VoieDeclaree & { readonly crewTestType?: string; readonly ou?: readonly VoieDeclaree[] };
-/** Le libellé d'un Test : sa voie, puis ses voies au choix, liées par « ou ». LDB 14 l.155 ; LDB 46 l.24 ;
- *  MDG 15 l.138 ; EDOC 08 l.27 */
+/** Le libellé d'un Test : sa voie, puis ses voies au choix, liées par « ou ». LDB 14 l.153 ; LDB 46 l.24 ;
+ *  MDG 79 l.59 ; EDOC 050 l.9 */
 export function testSkillLabel(test: { readonly skill: RefASpecialisation } | { readonly characteristic: CharKey }, cat: Catalogue): PlayerText;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined {
@@ -316,14 +359,14 @@ const CLE_DE_QUALITE_AU_CHOIX = { qualite: 'ref.qualiteAuChoix', haute: 'ref.hau
 function libelleDeLaPossession(ref: DotationDePossession, cat: Catalogue): PlayerText {
   switch (ref.type) {
     case 'vehicle':
-      return dataLabel(entreeDe('vehicles', ref.id, cat)?.label, ref.id);
+      return libelleDe('vehicles', ref.id, cat);
     case 'creature':
-      return dataLabel(entreeDe('creatures', ref.id, cat)?.label, ref.id);
+      return libelleDe('creatures', ref.id, cat);
     case 'engin':
       return refLabel('siegeEngines', ref, undefined, cat);
   }
 }
-/** LDB 08 l.1130 */
+/** LDB 08 l.1154 */
 export function trappingRefLabel(ref: BrancheDeDotation | ObjetMagiqueOffert, cat: Catalogue): PlayerText {
   if ('pick' in ref) return libelleDuParmi(ref.pick, ref.of.map((option) => trappingRefLabel(option, cat)));
   if ('lot' in ref) {
@@ -332,14 +375,12 @@ export function trappingRefLabel(ref: BrancheDeDotation | ObjetMagiqueOffert, ca
   }
   if (estDotationDArgent(ref)) return dataLabel(libelleDeLaSomme(ref));
   const base = 'wildcard' in ref
-    ? ref.wildcard !== 'arme' ? t(ref.wildcard === 'armeMagique' ? 'ref.armeMagiqueAuChoix' : 'ref.objetMagiqueAuChoix') : (ref.groupe ? t('ref.armeDuGroupeAuChoix', { groupe: dataLabel(entreeDe('weaponGroups', ref.groupe.id, cat)?.label, ref.groupe.id) }) : t('ref.armeAuChoix'))
-    : 'texte' in ref
-      ? ref.texte
-      : estMention(ref)
-        ? ref.label
-        : !('type' in ref)
-          ? refLabel('trappings', ref, undefined, cat)
-          : libelleDeLaPossession(ref, cat);
+    ? ref.wildcard !== 'arme' ? t(ref.wildcard === 'armeMagique' ? 'ref.armeMagiqueAuChoix' : 'ref.objetMagiqueAuChoix') : (ref.groupe ? t('ref.armeDuGroupeAuChoix', { groupe: libelleDe('weaponGroups', ref.groupe.id, cat) }) : t('ref.armeAuChoix'))
+    : estMention(ref)
+      ? ref.label
+      : !('type' in ref)
+        ? refLabel('trappings', ref, undefined, cat)
+        : libelleDeLaPossession(ref, cat);
   const quantite: CountSpec | undefined = 'count' in ref ? ref.count : undefined;
   const count = quantite ? ('fixed' in quantite ? ` (${quantite.fixed})` : ` (${formatDice(quantite.roll)})`) : '';
   if ('qualityChoice' in ref && ref.qualityChoice) return t(CLE_DE_QUALITE_AU_CHOIX[ref.qualityChoice], { base: base + count });

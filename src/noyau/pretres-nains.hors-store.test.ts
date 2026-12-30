@@ -32,6 +32,7 @@ import { HORS_COMBAT } from './monde/planDuNiveau';
 import { emptyScene } from './monde/scene';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const cat = catalogueDuBanc();
 const [ORDINAIRE, MAITRESSE] = ['magie-des-runes', 'magie-des-runes-maitresses'];
@@ -42,7 +43,7 @@ const offertes = (h: Combatant, talent: string) => buildAdvancementView({ ...HOR
   .filter((k) => k.startsWith(`${talent}|`)).map((k) => k.slice(talent.length + 1)).sort();
 const duGenre = (talent: string, ...genres: string[]) =>
   genres.flatMap((g) => runesDuGenre(talent === ORDINAIRE ? 'runes' : 'runesMajeures', g as never, cat)).sort();
-/** Les runes du Talent `talent` qu'un tuteur enseigne à `h`, hors de sa Carrière. LDB 23 l.68 */
+/** Les runes du Talent `talent` qu'un tuteur enseigne à `h`, hors de sa Carrière. LDB 23 l.66 */
 const auTuteur = (h: Combatant, talent: string) => learnableTalents(h, cat).filter((o) => o.id === talent).map((o) => o.spec).sort();
 const toutes = (talent: string) => duGenre(talent, 'rune-d-arme', 'rune-d-armure', 'talisman-runique', 'rune-de-protection', 'rune-d-ingenierie');
 
@@ -130,14 +131,14 @@ describe('les objets gravés des dotations (DPG 20 l.275, l.413, l.476, l.514, l
         loadouts: [{ id: 'main', main: objetTenu('hache-naine'), secondaire: objetTenu('bouclier') }] as Combatant['loadouts'], activeLoadoutId: 'main',
       };
       recomputeLoadout(h, cat);
-      const e = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60) });
+      const e = combattantDeTest({ id: 'e', camp: 'ennemis', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60) });
       const banc = ouvrirLeBanc({ catalogue: cat });
       const order = [h.id, e.id];
       banc.setState({
         mode: 'battle', scene: { ...emptyScene('forge', 12, 4), metresPerTile: 1 }, party: [h], pendingCascade: null, suspendedCascades: [],
         battle: { combatants: [h, e], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
       });
-      openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, weaponUid: objetTenu(arme), location: 'corps', result: null }, 'Attaque', 'action/attaquer' as never);
+      openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, weaponUid: objetTenu(arme), location: 'corps', result: null }, fixtureText('Attaque'), 'action/attaquer' as never);
       poserBattleRng(deDeLaPartie(desEnSuite([12], { ensuite: 50 })));
       lancerLAttaque(banc.getState());
       const { damage } = attaqueEnCours(banc.getState())!.result!;

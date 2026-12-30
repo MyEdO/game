@@ -1,6 +1,6 @@
 /**
  * Un objet à recharge s'use, reste à son porteur et se refuse jusqu'à l'heure où son pouvoir revient ; un objet qui se
- * porte ne sert que porté. ADE II 04 l.465-468
+ * porte ne sert que porté. ADE II 21 l.463-466
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -32,7 +32,7 @@ const catalogue = catalogueDeTest({
 
 /** Un banc dont le héros, plein de poux, a l'objet `trappingId` (uid `objet`), porté ou non. */
 function avecLObjet(trappingId: string, equipped = false): Banc {
-  const h = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
+  const h = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe' });
   h.items = [{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, catalogue)!, uid: 'objet', equipped }];
   return ouvrirLeBanc({ catalogue, etat: { party: [h] } });
 }

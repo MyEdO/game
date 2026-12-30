@@ -2,7 +2,7 @@
  * #4208 ; #6986 — option « Armure, règles rapides » sur un catalogue de fixture : l'offre au joueur (`trappingsEnVente`,
  * `bandesDe`), les couches de port lues dans la donnée, la fonte des possessions (`armuresSousLesRegles`), l'Encombrement porté
  * et les dotations de carrière couvertes. Au cœur 4e chaque armure d'une pièce remplace son type et se superpose
- * (LDB 63 l.74, l.95-103) ; au cœur 5e chacune remplace les types des plus légères (CRB 087 l.89-95).
+ * (LDB 63 l.72, l.93-101) ; au cœur 5e chacune remplace les types des plus légères (CRB 087 l.89-95).
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
@@ -64,7 +64,7 @@ const bande = (id: string, type: Type, pa: number, remplace: Type[], qualites: A
 const CUIRS: Type[] = ['cuir-souple', 'cuir-bouilli'];
 const FLEXIBLE: Armure['qualities'] = [{ id: 'flexible' }];
 const livre: LivreDeTest = {
-  'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE, label: 'Armure, règles rapides', ref: 'LDB 63 l.95-103', group: 'Possessions', kind: 'flag', default: false }],
+  'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE, label: 'Armure, règles rapides', citation: 'LDB 63 l.93-101', group: 'Possessions', kind: 'flag', default: false }],
   'weaponGroups.json': [typeDArmure('cuir-souple', 0, { rangDePort: 'souple' }), typeDArmure('cuir-bouilli', 1), typeDArmure('mailles', 2), typeDArmure('plate', 3)],
   'qualities.json': [
     { id: 'flexible', type: 'qualities', label: 'Flexible', polarite: 'atout', subType: 'armure', source: LDB, capabilities: { layerable: true } },
@@ -124,7 +124,7 @@ describe('offre au joueur', () => {
     }
   });
 
-  it('au cœur 4e, chaque pièce n’a que l’armure d’une pièce de son type (LDB 63 l.97)', () => {
+  it('au cœur 4e, chaque pièce n’a que l’armure d’une pièce de son type (LDB 63 l.95)', () => {
     expect([CALOTTE, JAQUE, COTTE, PLASTRON, LEGERE].map((id) => idsDe(bandesDe(id, C4)))).toEqual([[LEGERE], [LEGERE], [MOYENNE], [LOURDE], [LEGERE]]);
   });
 
@@ -134,7 +134,7 @@ describe('offre au joueur', () => {
   });
 });
 
-describe('couches de port lues dans la donnée (LDB 63 l.60, l.74 ; CRB 087 l.26, l.83)', () => {
+describe('couches de port lues dans la donnée (LDB 63 l.58, l.72 ; CRB 087 l.26, l.83)', () => {
   const sansRegle = sous('4e', false);
 
   it('le cuir souple se porte sous toute armure, une pièce Flexible sous une rigide, deux rigides s’excluent', () => {
@@ -151,7 +151,7 @@ describe('couches de port lues dans la donnée (LDB 63 l.60, l.74 ; CRB 087 l.26
 });
 
 describe('armures d’une pièce portées ensemble', () => {
-  it('au cœur 4e, la légère et la moyenne se superposent sous la lourde, pas entre elles (LDB 63 l.74, l.101-103)', () => {
+  it('au cœur 4e, la légère et la moyenne se superposent sous la lourde, pas entre elles (LDB 63 l.72, l.99-101)', () => {
     expect(wornArmourPoints(porte(C4, LEGERE, LOURDE), undefined, C4)).toEqual(partout(4));
     expect(wornArmourPoints(porte(C4, MOYENNE, LOURDE), undefined, C4)).toEqual(partout(5));
     expect(enConflit(C4, LEGERE, MOYENNE)).toBe(true);
@@ -199,7 +199,7 @@ describe('fonte des possessions (`armuresSousLesRegles`)', () => {
     expect(armuresSousLesRegles(items, sous('5e', false))).toBe(items);
   });
 
-  it('au cœur 4e, plate, mailles et cuir font trois armures d’une pièce, la légère ôtée : 5 PA partout (LDB 63 l.97)', () => {
+  it('au cœur 4e, plate, mailles et cuir font trois armures d’une pièce, la légère ôtée : 5 PA partout (LDB 63 l.95)', () => {
     const items = armuresSousLesRegles(porte(C4, ...PLATE, ...MAILLES, ...CUIR), C4);
     expect(armures(items)).toEqual([[LOURDE, true], [MOYENNE, true], [LEGERE, false]]);
     expect(wornArmourPoints(items, undefined, C4)).toEqual(partout(5));
@@ -279,7 +279,7 @@ describe('dotations de carrière couvertes (CRB 018 l.25 ; #4208)', () => {
       'careerLevels.json': [niveau(1, []), niveau(2, [{ id: CALOTTE }, { id: COIFFE }, { id: PLASTRON }])],
     } as LivreDeTest);
     const [legere, moyenne, calotte] = porte(cat, LEGERE, MOYENNE, CALOTTE);
-    const heros = combattantDeTest({ kind: 'heros', career: CARRIERE, careerLevel: 1, progression: '5e', items: [legere, moyenne] });
+    const heros = combattantDeTest({ camp: 'groupe', career: CARRIERE, careerLevel: 1, progression: '5e', items: [legere, moyenne] });
     cocherLesDotationsRecues(heros, [calotte], cat);
     expect(heros.casesDeCarriere?.[CARRIERE]?.[1]?.dotations).toEqual([CALOTTE, COIFFE]);
   });

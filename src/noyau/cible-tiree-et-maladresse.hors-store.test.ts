@@ -31,7 +31,7 @@ const perte = (amount: number) => ({ kind: 'effet', effet: { type: 'ops', ops: [
 const blesse = (on: Ciblage): TriggeredEffect => ({ trigger: 'onMiscast', on, flow: perte(1) });
 
 const creature = (id: string, x: number, traits: string[] = []): Combatant => (blessuresSurLeProfil({
-  id, label: id, kind: 'ennemi', pos: { x, y: 0 }, porteurDeFiche: { ref: id }, traits: traits.map((t) => ({ id: t })),
+  id, label: id, camp: 'ennemis', pos: { x, y: 0 }, porteurDeFiche: { ref: id }, traits: traits.map((t) => ({ id: t })),
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], skills: [], talents: [], weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -154,8 +154,8 @@ describe('`parmi` et `auHasard`', () => {
   });
 
   it('`personnageJoueur` : un héros l’est, même passé à l’adversaire ; une créature alliée non', () => {
-    const heros = { ...joueur(1), id: 'heros', kind: 'ennemi' as const };
-    arene(creature('porteur', 0), [heros, { ...creature('allie', 2), kind: 'heros' as const }]);
+    const heros = { ...joueur(1), id: 'heros', camp: 'ennemis' as const };
+    arene(creature('porteur', 0), [heros, { ...creature('allie', 2), camp: 'groupe' as const }]);
     dejouer(auHasard({ parmi: NON_JOUEUR }), {});
     expect(blesses()).toEqual(['allie']);
   });
@@ -243,7 +243,7 @@ describe('`maladresse` dans la branche d’un Test de combat', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const [H, E] = (['heros', 'ennemi'] as const).map((kind) => b.combatants.find((c) => c.kind === kind)!);
+    const [H, E] = (['groupe', 'ennemis'] as const).map((kind) => b.combatants.find((c) => c.camp === kind)!);
     for (const c of [H, E]) {
       c.wounds = blessuresDeBase(200, 200, c);
       c.characteristics['force-mentale'] = 30;

@@ -19,7 +19,7 @@ import { opSansObjet } from './ops/sansObjet';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from './ops/contexte';
 import { brancherLeCatalogue, catalogueBranche } from './policy';
-import { liveMorphRef } from './polymorph';
+import { liveMorphRef } from './formeDEmprunt';
 import type { EffectSource } from './types';
 import { opsAuxDes } from './opsAuxDes.testkit';
 import { deFixe } from './dice.testkit';
@@ -47,7 +47,7 @@ const forme = (id: string, force: number): NonNullable<LivreDeTest['creatures.js
 function catalogue(variante: boolean, ambiant = false): Catalogue {
   return catalogueDeTest({
     'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
-      type: 'reglesOptionnelles', id: 'structure-soin-magique', label: 'Soin magique d’une Structure', ref: 'AA 10 l.134',
+      type: 'reglesOptionnelles', id: 'structure-soin-magique', label: 'Soin magique d’une Structure', citation: 'AA 77 l.41',
       group: 'Combat', kind: 'flag', default: false,
     }],
     ...AUX_ARMES_DE_TEST,

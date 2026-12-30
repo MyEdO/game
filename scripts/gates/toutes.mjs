@@ -460,7 +460,7 @@ export const ECRIT_LU = {
   'test:recette': {
     ecrit: [],
     lit: ['scripts/recette/', 'scripts/web/', 'scripts/qc/lib/pngDecode.mjs', 'scripts/qc/lib/pngEncode.mjs', 'package.json'],
-    raison: RETRAIT_WORKTREE_FERME + 'le profil de navigateur et les captures vivent hors de l’arbre (le banc capture sous os.tmpdir() et l’efface) ; LIT le dériveur de port qu’il éprouve ; le banc du constructeur de pages (#5547) bâtit et sort son mini-projet sous os.tmpdir()',
+    raison: RETRAIT_WORKTREE_FERME + 'le profil de navigateur et les captures vivent hors de l’arbre (le banc capture sous os.tmpdir() et l’efface) ; LIT le dériveur de port qu’il éprouve ; le banc du constructeur de pages (#5547) bâtit et sort son mini-projet sous os.tmpdir(), celui de la visite ensachée (#7949) la sienne aussi',
   },
   typecheck: {
     ecrit: [],
@@ -739,7 +739,8 @@ export const ECRIT_LU = {
       'Source/**/*.md':
         '`recouper-source.test.mjs` IMPORTE le re-coupeur des `.md` en service ; ses `writeFileSync` et ' +
         '`rmSync` vivent dans `main()`, sous sa porte `import.meta.main` (`main` de scripts/raw/recouper-source.mjs), ' +
-        'et le banc n’appelle que son cœur PUR sur un livre FORGÉ en mémoire ; `reparer-mobilier.test.mjs` ' +
+        'et le banc n’appelle que son cœur PUR sur un livre FORGÉ en mémoire, ou vide sous un mkdtempSync d’os.tmpdir(), ' +
+        'retiré par rmSync (#5377) ; `reparer-mobilier.test.mjs` ' +
         'IMPORTE la réparation du mobilier de page (#1739), dont l’unique `writeFileSync` vit dans `main()`, ' +
         'derrière sa porte `import.meta.main` ET `--apply` (`main` de scripts/raw/reparer-mobilier.mjs) — le banc n’appelle ' +
         'que ses fonctions PURES (`reparer`, `infidelite`, `motsDe`, `niveauDesFreres`, `niveauDeLegende`, ' +

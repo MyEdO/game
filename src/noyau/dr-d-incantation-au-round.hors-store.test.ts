@@ -1,6 +1,6 @@
 /**
  * Le DR d'Incantation suit l'effet porté (`ActiveEffect.drDIncantation`) et la zone (`BattleZone.drDIncantation`) jusqu'à
- * leur re-jeu de chaque Round. VDM 10 l.517, l.277 ; LDB 46 l.101 ; #6277
+ * leur re-jeu de chaque Round. VDM 63 l.267, l.29 ; LDB 46 l.104 ; #6277
  */
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';
@@ -46,11 +46,11 @@ const SORTS = [EFFET, EFFET_APRES_UN_TEST, ZONE, EFFET_A_NI_0, ZONE_A_NI_0];
 /** Un lanceur (Langue 85) et une cible à 6 m, en combat. */
 function ouvrirLeCombat(resistance: Partial<Combatant> = {}) {
   const lanceur = combattantDeTest({
-    id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 2, y: 4 }, characteristics: { intelligence: 50, 'force-mentale': 40 },
+    id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 2, y: 4 }, characteristics: { intelligence: 50, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }], spells: SORTS.map((s) => s.id),
   });
-  const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 5, y: 4 }, wounds: blessuresDeBase(200), ...resistance });
-  const voisin = combattantDeTest({ id: 'voisin', label: 'Voisin', kind: 'ennemi', pos: { x: 6, y: 4 }, wounds: blessuresDeBase(200) });
+  const cible = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', pos: { x: 5, y: 4 }, wounds: blessuresDeBase(200), ...resistance });
+  const voisin = combattantDeTest({ id: 'voisin', label: 'Voisin', camp: 'ennemis', pos: { x: 6, y: 4 }, wounds: blessuresDeBase(200) });
   const order = [lanceur.id, cible.id, voisin.id];
   const battle: BattleState = {
     combatants: [lanceur, cible, voisin], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
@@ -104,8 +104,8 @@ describe('Les Dégâts rejoués chaque Round ajoutent le DR d’Incantation', ()
 
   it.each([
     ['le Trait de l’ancre ne réduit que pour elle (LDB 85 l.302)', { traits: [{ id: 'resistance-a-la-magie', value: 2 }] }, DR - 2, DR],
-    // Son Contre-sort du Round déjà tenté. DPG 21 l.139 ; LDB 46 l.156
-    ['le plus haut Talent des occupants réduit pour tous (LDB 10 l.1026)', { talents: [{ talentId: 'resistance-a-la-magie', times: 1 }], dispelledThisRound: true }, DR - 2, DR - 2],
+    // Son Contre-sort du Round déjà tenté. DPG 21 l.139 ; LDB 46 l.159
+    ['le plus haut Talent des occupants réduit pour tous (LDB 10 l.1022)', { talents: [{ talentId: 'resistance-a-la-magie', times: 1 }], dispelledThisRound: true }, DR - 2, DR - 2],
   ])('zone ancrée sur un résistant : %s', (_nom, resistance, pourLAncre, pourLeVoisin) => {
     for (const [id, dr] of [['cible', pourLAncre], ['voisin', pourLeVoisin]] as const) {
       const banc = ouvrirLeCombat(resistance as Partial<Combatant>);

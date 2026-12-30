@@ -20,13 +20,13 @@ const fleau: Weapon = { label: 'Fléau', type: 'melee', subType: 'fleau', reach:
 const lance = armeDeTest('lance-de-cavalerie', { uid: 'la' });
 
 const mk = (p: Partial<Combatant>): Combatant => (blessuresSurLeProfil({
-  id: 'a', name: 'X', kind: 'heros', characteristics: CHARS,
+  id: 'a', name: 'X', camp: 'groupe', characteristics: CHARS,
   wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
   engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   ...p,
 }) as unknown as Combatant);
-const target = mk({ id: 't', kind: 'ennemi', pos: { x: 1, y: 0 } });
+const target = mk({ id: 't', camp: 'ennemis', pos: { x: 1, y: 0 } });
 const fingers = (loc: 'brasG' | 'brasD', count: number): Trauma => ({ uid: 't1', label: '', traumaId: 'doigt-ampute', location: loc, count });
 // Arme à 1 main tenue à DROITE par défaut (hand indéfini ≠ 'secondaire') → n'implique QUE brasD (weaponUsesHand, LDB 18).
 const weaponRight: Weapon = { label: 'Dague', type: 'melee', hands: 1, qualities: [], damage: { plusBF: true, flat: 3 } };
@@ -58,7 +58,7 @@ describe('firedWeapon — règles d’arme contextuelles repliées sur le profil
   });
 });
 
-describe('attackerFumbled/defenderFumbled — escalade de Maladresse par Doigts amputés (LDB 18 l.251, #144)', () => {
+describe('attackerFumbled/defenderFumbled — escalade de Maladresse par Doigts amputés (LDB 18 l.249, #144)', () => {
   it('N doigts perdus sur la main IMPLIQUÉE + jet raté (non-double) d’unité ≤ N → Maladresse', () => {
     const atk = mk({ traumas: [fingers('brasD', 2)] });
     const miss = { attackerDetail: { roll: 42, success: false } } as unknown as AttackResult; // unité 2 ≤ N=2, pas un double

@@ -1,5 +1,5 @@
 /**
- * Porte de l'IDENTITÉ d'un état `heros` (EDO 02 l.112-127, #686) : chaque contrôle refuse SA faute, au
+ * Porte de l'IDENTITÉ d'un état `heros` (EDO 16 l.37-52, #686) : chaque contrôle refuse SA faute, au
  * chemin de la valeur fautive, par la porte du narratif (`narratifSchema`).
  */
 import { describe, it, expect } from 'vitest';
@@ -8,8 +8,8 @@ import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
-const P27 = { book: 'ennemi-dans-l-ombre', page: 27, note: 'EDO 02 l.114-125' };
-const L127 = { book: 'ennemi-dans-l-ombre', page: 27, note: 'EDO 02 l.127' };
+const P27 = { book: 'ennemi-dans-l-ombre', page: 27, note: 'EDO 16 l.39-50' };
+const L127 = { book: 'ennemi-dans-l-ombre', page: 27, note: 'EDO 16 l.52' };
 
 type Identite = Record<string, unknown>;
 type Valeur = Record<string, unknown>;
@@ -25,7 +25,7 @@ const identite = (): Identite => ({
 });
 const narratif = (id: Identite): NarratifBlock => ({
   ...emptyNarratif(),
-  etats: [{ id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 02 l.91' }, forme: { kind: 'heros', identite: id } }],
+  etats: [{ id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 16 l.17' }, forme: { kind: 'membre', identite: id } }],
 } as NarratifBlock);
 
 /** Les fautes `chemin sous l'identité → message`. */

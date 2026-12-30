@@ -15,7 +15,16 @@ import { positionDuGroupe } from './compagnies';
 import { refusDOuvrirLaCarte } from './travelFlow';
 import { aretesUtilisables, caseOpposee, casesADenivele, GESTES_DEPLACANTS, type ContexteAretes } from './aretes';
 import { aretesOffertes, gesteDArete, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
-import { cheminMarchable, gesteDeLaPorte, marcheOuverte, moyensDeLaPorte, porteActionnable, portesDuMobile, refusDeLaPorte } from './marcheDuGroupe';
+import {
+  cheminMarchable,
+  gesteDeLaPorte,
+  marcheOuverte,
+  moyensDeLaPorte,
+  porteActionnable,
+  portesDuMobile,
+  refusDeLaPorte,
+  refusDesVolets,
+} from './marcheDuGroupe';
 import { offresDesHeros, offresDExploration } from './interactionsDExploration';
 import { garanti } from '../lib/garanti';
 import { estDebout, meneurDuMonde } from './monde/combatants';
@@ -31,7 +40,7 @@ import { nomDe } from '../engine/nom';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { PorteDuBati } from './monde/bati/portesDuBati';
-import type { PorteBatie, RoomPortal } from './monde/roomPortals';
+import type { PorteBatie, RoomPortal, VoletsAuContact } from './monde/roomPortals';
 import { MOYENS_D_OUVERTURE } from './monde/moyensDOuverture';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -49,6 +58,8 @@ export interface GesteDExploration {
   refus?: RaisonDuRefus;
   /** La porte du bâti qu'il actionne. */
   porte?: PorteDuBati;
+  /** L'arête de la grille qu'il franchit ou actionne au Tour : la case du mobile, et celle d'en face. */
+  arete?: { de: Pt; vers: Pt };
 }
 
 /** La marche du groupe jusqu'à `vers` (`cliquerLaCase`) par ses `chemins` et son nombre de pas, `null` la marche
@@ -78,13 +89,14 @@ function denivelesDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExplorati
   };
   const ctx = { scene: v.scene, visible: computeStateVisible(s), controleur: v.case, corps: v.mobile, activeZ: v.case.z ?? 0, catalogue: catalogueDu(s) };
   const offres = denivelesBordes(ctx).flatMap(({ arete, geste }): GesteDExploration[] => {
-    const arrivee = arete.capacite === 'escalade' ? escaladeDuPas(v.scene, v.case, caseOpposee(arete), cat)?.arrivee : undefined;
-    if (!arrivee) return aPied ? [{ libelle: arete.libelle, gestes: [geste] }] : [];
+    const enFace = caseOpposee(arete), bord = ctx.scene.deplacement === 'libre' ? {} : { arete: { de: v.case, vers: enFace } };
+    const arrivee = arete.capacite === 'escalade' ? escaladeDuPas(v.scene, v.case, enFace, cat)?.arrivee : undefined;
+    if (!arrivee) return aPied ? [{ libelle: arete.libelle, gestes: [geste], ...bord }] : [];
     if (escalade && !memeCase(arrivee, escalade.arrivee)) return [];
-    return [{ libelle: nommer(arete.libelle, arrivee, metresDEscalade(v.scene, v.case, arrivee) - (escalade?.gravis ?? 0)), gestes: [geste] }];
+    return [{ libelle: nommer(arete.libelle, arrivee, metresDEscalade(v.scene, v.case, arrivee) - (escalade?.gravis ?? 0)), gestes: [geste], ...bord }];
   });
   if (!escalade) return offres;
-  return [...offres, { libelle: nommer(t('arete.revenirSurSesPas'), escalade.arrivee, escalade.gravis), gestes: [{ verbe: 'franchirLArete', args: [v.case, 'escalade'] }] }];
+  return [...offres, { libelle: nommer(t('arete.revenirSurSesPas'), escalade.arrivee, escalade.gravis), gestes: [{ verbe: 'franchirLArete', args: [v.case, 'escalade'] }], arete: { de: v.case, vers: escalade.arrivee } }];
 }
 
 /** La porte tenue fermée `p` : un geste par moyen offert (`moyensDeLaPorte`), sinon la pousser, refusé. */
@@ -95,6 +107,12 @@ function gestesDuVerrou(s: Jeu & Partial<CatalogueDeLaPartie>, p: RoomPortal | P
     : [{ libelle: t('arete.porteVerrouillee'), gestes: [gesteDeLaPorte(p.id)], refus: { motif: 'porteVerrouillee' } }];
 }
 
+/** Le geste qui ouvre ou ferme les volets `p`, et ce qui l'empêche (`refusDesVolets`). MDG 56 l.168 */
+function gesteDesVolets(s: Jeu & Partial<CatalogueDeLaPartie>, { id, kind }: VoletsAuContact): GesteDExploration {
+  const refus = refusDesVolets(s);
+  return { libelle: t(kind === 'volets-clos' ? 'arete.ouvrirLesVolets' : 'arete.fermerLesVolets'), gestes: [gesteDeLaPorte(id)], ...(refus ? { refus } : {}) };
+}
+
 /** Les gestes d'arête du mobile du tour : ses dénivelés (`denivelesDuTour`), et les portes qu'il actionne
  *  (`portesDuMobile`, `refusDeLaPorte`) ; aucun hors combat. */
 export function gestesDuMobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExploration[] {
@@ -103,7 +121,8 @@ export function gestesDuMobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): Ges
   return [
     ...denivelesDuTour(s),
     ...portes.flatMap((p): GesteDExploration[] => {
-      const cote = 'edge' in p ? {} : { porte: p.porte };
+      if ('volets' in p) return [{ ...gesteDesVolets(s, p), arete: { de: p.from, vers: p.to } }];
+      const cote = 'edge' in p ? { arete: { de: p.from, vers: p.to } } : { porte: p.porte };
       return p.verrous ? gestesDuVerrou(s, p).map((g) => ({ ...g, ...cote }))
         : [{ libelle: t(p.kind === 'door-open' ? 'arete.porteOuverte' : 'arete.porteFermee'), gestes: [gesteDeLaPorte(p.id)], ...cote }];
     }),
@@ -150,13 +169,16 @@ export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): Geste
     const marche = geste.verbe === 'cliquerLaCase' ? marcheVers(s, chemins, geste.args[0]) : { gestes: [geste] };
     if (marche) out.push({ libelle: arete.libelle, gestes: marche.gestes });
   }
-  if (!s.dialogue && !porteFermee) for (const p of portesDuMobile(s)) if (!('edge' in p) && p.verrous) out.push(...gestesDuVerrou(s, p).map((g) => ({ ...g, porte: p.porte })));
+  if (!s.dialogue && !porteFermee) for (const p of portesDuMobile(s)) {
+    if ('volets' in p) out.push(gesteDesVolets(s, p));
+    else if (!('edge' in p) && p.verrous) out.push(...gestesDuVerrou(s, p).map((g) => ({ ...g, porte: p.porte })));
+  }
   for (const a of marcheOuverte(s) ? atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(scene, s.party, cat), cat) : []) {
     if (chemins.vers(a)?.length !== 2) continue;
     out.push({ libelle: t('exploration.saut', { x: a.x, y: a.y }), gestes: [{ verbe: 'cliquerLaCase', args: [a] }] });
   }
   for (const trig of scene.triggers) {
-    if (s.flags[marqueDuDeclencheur(trig.id)]) continue;
+    if ((trig.camp ?? 'groupe') !== 'groupe' || s.flags[marqueDuDeclencheur(trig.id)]) continue;
     const sortie = flowEffects(trig.flow).find(estTransition);
     if (!sortie) continue;
     const marche = marcheVers(s, chemins, { x: trig.rect.x, y: trig.rect.y, z: trig.rect.z ?? 0 });
@@ -174,7 +196,7 @@ export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): Geste
   out.push(...gestesSansScene(s));
   if (!gestesDeplacantsOuverts(s)) return out;
   const bordees = new Set(duGroupe.map((a) => `${a.cle}|${a.capacite}`));
-  const ailleurs: (GesteDExploration & { pas: number; arete: string })[] = [];
+  const ailleurs: (GesteDExploration & { pas: number; nom: string })[] = [];
   for (const { x, y } of casesADenivele(scene, z, cat)) {
     if (x === partyPos.x && y === partyPos.y) continue;
     for (const { arete, geste } of denivelesBordes({ scene, visible, controleur: { x, y, z }, activeZ: z, catalogue: cat })) {
@@ -182,10 +204,10 @@ export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): Geste
       if (bordees.has(cle)) continue;
       bordees.add(cle);
       const marche = marcheVers(s, chemins, arete.ancrage);
-      if (marche) ailleurs.push({ libelle: t('exploration.ailleurs', { geste: arete.libelle, x, y }), gestes: [...marche.gestes, geste], pas: marche.pas, arete: arete.libelle });
+      if (marche) ailleurs.push({ libelle: t('exploration.ailleurs', { geste: arete.libelle, x, y }), gestes: [...marche.gestes, geste], pas: marche.pas, nom: arete.libelle });
     }
   }
   const plusProches = new Map<string, GesteDExploration>();
-  for (const { libelle, gestes, arete } of ailleurs.sort((a, b) => a.pas - b.pas)) if (!plusProches.has(arete)) plusProches.set(arete, { libelle, gestes });
+  for (const { libelle, gestes, nom } of ailleurs.sort((a, b) => a.pas - b.pas)) if (!plusProches.has(nom)) plusProches.set(nom, { libelle, gestes });
   return [...out, ...plusProches.values()];
 }

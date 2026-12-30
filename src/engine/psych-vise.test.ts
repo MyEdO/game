@@ -15,7 +15,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreD
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 
 const mk = (id: string, o: SurchargeDeCombattant = {}) => combattantDeTest({
-  id, label: id, kind: 'ennemi', psychState: [], psychTraits: [], groups: [], ...o,
+  id, label: id, camp: 'ennemis', psychState: [], psychTraits: [], groups: [], ...o,
 });
 
 const source = { book: 'livre-de-base', page: 190 };
@@ -138,7 +138,7 @@ describe('les lecteurs : déclencher lit le perçu, s’appliquer lit l’appart
     expect(refreshDefendedPsych(self, [self], cat)).toBe(true);
   });
 
-  it('Sans Peur (Ennemi) face à l’ennemi RENCONTRÉ (LDB 10 l.1051) : un membre caché n’ouvre pas le Test allégé', () => {
+  it('Sans Peur (Ennemi) face à l’ennemi RENCONTRÉ (LDB 10 l.1047) : un membre caché n’ouvre pas le Test allégé', () => {
     const brave = mk('b', { talents: [{ talentId: talentBrave, spec: groupeDuTrait, times: 1 }] });
     expect(sansPeurVs(brave, sourceCombattant(porteur('p', false)), cat)).toBe(true);
     expect(sansPeurVs(brave, sourceCombattant(porteur('p', true)), cat)).toBe(false);

@@ -7,7 +7,6 @@ import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { parseMessage, PROTOCOL_VERSION, serializeMessage, type NetMessage } from '../../../src/hote/coop/protocol';
 import { relaisFactice } from '../../../src/hote/coop/relay.testkit';
-import { GRACE_MS } from '../../../src/hote/coop/salon';
 import { partieDeCampagne } from '../../../src/hote/partieDeCampagne';
 import { reglerUnePreference } from '../../../src/hote/preferences';
 import { t } from '../../../src/i18n';
@@ -155,7 +154,7 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
   tenirLesPages('manuel');
   beforeEach(unEcranParPage);
 
-  it('Anna contre Carl, Marc à la table : chacun joue ses tours sur son écran, ferme sa fin, et la semaine reprend', async () => {
+  it('Anna contre Carl, Marc à la table : Anna coupée, la bataille l’attend ; revenue d’une page neuve, elle la retrouve où elle en est ; confiée, l’ordinateur joue la sienne ; chacun ferme sa fin, et la semaine reprend', async () => {
     const sieges = [ANNA, CARL];
     const { relais, marc, anna, carl, membres } = await enBataille(sieges);
     const tous = [marc, anna, carl];
@@ -164,9 +163,7 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     expect(marc.sieges().map((s) => s[2]), 'la table dit qui se bat').toEqual([t('ecran.table.ordres'), t('ecran.table.seBat'), t('ecran.table.seBat')]);
     expect(marc.table()).toContain(t('ecran.table.seBattent', { noms: 'Anna et Carl' }));
 
-    await faireJouer(battus, () => battus.some((j) => j.toursFinis() < 1));
-    expect(relais.recu[MARC].some((texte) => parseMessage(texte)!.kind === 'intent')).toBe(true);
-
+    await faireJouer(battus, () => sieges.some((siege) => deLaBataille(relais, siege).length < 6));
     for (const siege of sieges) {
       const recus = deLaBataille(relais, siege);
       const [ouverture, ...vues] = recus;
@@ -177,29 +174,13 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     }
     for (const nom of membres[MARC]) expect(battus.some((j) => j.dit().includes(nom)), nom).toBe(false);
 
-    enAuto(marc);
-    await faireJouer(battus, () => battus.some((j) => j.seBat()), true);
-    await livrer(1_000);
-    expect(tous.map((j) => j.seBat())).toEqual([false, false, false]);
-    await semaineSuivante(relais, tous, sieges);
-    // Les deux bandes sont encore au même lieu : la semaine du second s'ouvre d'elle-même quand le premier a donné ses ordres.
-    const saSemaine = (j: Joueur): boolean => j.tous(AUX_ORDRES).length > 0;
-    await mener(tous, () => [anna, marc].every(saSemaine));
-    expect([saSemaine(carl), !!carl.geste(t('ecran.table.jouerMaSemaine')), carl.sieges()[CARL][2]]).toEqual([false, false, t('ecran.table.ensuite')]);
-    expect(carl.table()).toContain(t('ecran.table.ensuite.vous'));
-    // Chacun lit ce que sa fouille a donné, puis le premier donne ses ordres.
-    for (let n = 0; n < 30 && !saSemaine(carl); n++) {
-      if (saSemaine(anna)) await anna.ordonner();
-      else for (const j of battus) if (j.suite()) await j.pas();
-      await livrer(500);
-    }
-    expect(saSemaine(carl), carl.table()).toBe(true);
-  }, 600_000);
-
-  it('Anna coupée, la bataille attend et Carl le lit ; revenue d’une page neuve, elle la retrouve où elle en est ; confiée, l’ordinateur joue la sienne', async () => {
-    const { relais, marc, anna, carl } = await enBataille([ANNA, CARL]);
-    await faireJouer([anna, carl], () => deLaBataille(relais, ANNA).length < 6);
     const ou = (j: Joueur) => [j.combat()!.querySelector('#round')?.textContent, j.combat()!.querySelector('.pion.actif')?.getAttribute('data-id')];
+    const revenir = async () => {
+      anna.ouvrir();
+      await anna.repondre('salon');
+      await anna.rejoindre('resume');
+      await livrer(5_000);
+    };
     relais.couper(ANNA);
     await livrer(1_000);
     expect(carl.avis()).toBe(t('ecran.table.batailleAttend', { noms: 'Anna' }));
@@ -209,14 +190,11 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     await livrer(5_000);
     expect(ou(carl), 'l’ordinateur ne joue pas Anna').toEqual(fige);
 
-    anna.ouvrir();
-    await anna.repondre('salon');
-    await anna.rejoindre('resume');
-    await livrer(5_000);
+    await revenir();
     const roundDe = ([round]: ReturnType<typeof ou>) => round?.match(/^Round \d+/)?.[0];
     expect([anna.seBat(), roundDe(ou(anna)), carl.avis()]).toEqual([true, roundDe(fige), '']);
-    const avant = relais.recu[MARC].length;
-    await faireJouer([anna, carl], () => relais.recu[MARC].length < avant + 6);
+    await faireJouer(battus, () => battus.some((j) => j.toursFinis() < 1));
+    expect(relais.recu[MARC].some((texte) => parseMessage(texte)!.kind === 'intent')).toBe(true);
 
     relais.couper(ANNA);
     await livrer();
@@ -224,11 +202,26 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     const joues = deLaBataille(relais, CARL).length;
     await faireJouer([carl], () => deLaBataille(relais, CARL).length < joues + 6);
     expect(carl.avis()).toBe('');
-    relais.couper(CARL);
-    await livrer(GRACE_MS + 1_000);
-    expect(marc.seBat()).toBe(false);
-    // Plus personne ne s'y bat : l'ordinateur la finit, et la semaine reprend.
-    await mener([marc], () => marc.tous(AUX_ORDRES).length > 0);
+    await revenir();
+
+    enAuto(marc);
+    await faireJouer(battus, () => battus.some((j) => j.seBat()), true);
+    await livrer(1_000);
+    expect(tous.map((j) => j.seBat())).toEqual([false, false, false]);
+    await semaineSuivante(relais, tous, sieges);
+    // Les deux bandes sont encore au même lieu : la semaine du second s'ouvre d'elle-même quand le premier a donné ses ordres.
+    const saSemaine = (j: Joueur): boolean => j.tous(AUX_ORDRES).length > 0;
+    await mener(tous, () => saSemaine(marc) && battus.some(saSemaine));
+    const [premier, second] = saSemaine(anna) ? [anna, carl] : [carl, anna];
+    expect([saSemaine(second), !!second.geste(t('ecran.table.jouerMaSemaine')), second.sieges()[second.siege][2]]).toEqual([false, false, t('ecran.table.ensuite')]);
+    expect(second.table()).toContain(t('ecran.table.ensuite.vous'));
+    // Chacun lit ce que sa fouille a donné, puis le premier donne ses ordres.
+    for (let n = 0; n < 30 && !saSemaine(second); n++) {
+      if (saSemaine(premier)) await premier.ordonner();
+      else for (const j of battus) if (j.suite()) await j.pas();
+      await livrer(500);
+    }
+    expect(saSemaine(second), second.table()).toBe(true);
   }, 600_000);
 
   it('Marc confie la bande d’Anna depuis son écran de combat', async () => {

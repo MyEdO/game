@@ -4,6 +4,7 @@
  */
 import { competenceCouverte, specIsolee } from '../data/schemas/catalogue/ids';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import type { JetDeTest } from './tests';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import {
   Combatant,
@@ -30,7 +31,7 @@ import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type Entr
 import type { QuoiRefuse, RefusNonTentable } from './journal';
 import { itemCapability } from './capabilities';
 import { effectiveChar, bonusDe } from './characteristics';
-import { assistBonus, avecSource, type Cible } from './tests';
+import { assistBonus, avecSource, contexteDuJet, type Cible, type ContexteDuJet } from './tests';
 import {
   testStatePenalty,
   testStatePenaltyParts,
@@ -89,11 +90,12 @@ import {
   passifsPosesSur,
 } from './suspension';
 import { competencesTenues } from './competencesTenues';
+import { groupesPercus } from './groups';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
  *  règle ↔ compétence ↔ Caractéristique vit ENTIÈREMENT sur l'entrée de `skills.json`
  *  (`SkillData.altChar` : `gatedByRule` + `from` + `chars` par valeur de règle) — Métier comme Savoir
- *  (LDB 09 l.358), Intimidation (LDB 09 l.294). Une compétence de plus = une entrée de donnée, zéro
+ *  (LDB 09 l.356), Intimidation (LDB 09 l.294). Une compétence de plus = une entrée de donnée, zéro
  *  ligne ici. Renvoie la CharKey à utiliser (inchangée si aucune règle ne s'applique).
  *  (Une carac alternative PAR ENTITÉ est portée par la DONNÉE — `SkillInstance.characteristic`, lue par
  *  effectiveSkillCharKey en amont — ou, pour l'incantation, par un Trait (`castingChar`, `castingCharKey`).) */
@@ -149,7 +151,7 @@ export function reussiteDOfficeDe(c: Combatant, sujet: SujetDuJet, cat: Catalogu
 /** Le contexte où se juge la portée d'un État ou d'un effet sur le Test `sujet` de `c`, hors combat : lu par la valeur, ses
  *  composantes et ce que le combat en retire (`testStatePenalty`). LDB 16 l.13, l.105 ; DSLF 060 l.49 */
 export const contexteDesEtats = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue): EtatTestCtx =>
-  ({ ...porteeDuSujet(sujet), skill: sujet.skill, sense, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) });
+  ({ ...porteeDuSujet(sujet, cat), skill: sujet.skill, sense, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) });
 
 /** Le contexte où se jugent les modificateurs de la Caractéristique testée : celui des États, et si le Test est de déplacement. */
 const contexteDuNiveau = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue) =>
@@ -162,13 +164,13 @@ function niveauAuTest(c: Combatant, sujet: SujetDuJet & Pick<FlowTest, 'value'>,
 }
 
 /** Les passifs des Sorts de `c` que porte l'`adversaire` face à qui il teste : ceux que lit une op `contreLePorteur`.
- *  VDM 13 l.469-485 */
+ *  VDM 83 l.110-126 */
 const passifsDesSortsDe = (c: Combatant, adversaire: Combatant | undefined): PassiveMod[] =>
   effetsAgissants(adversaire ?? {}).filter((e) => e.spell?.casterId === c.id)
     .flatMap((e) => (e.passive ?? []).map((op): PassiveMod => ({ op, src: effectRef(e), label: e.label })));
 
 /** Les remplacements de Compétence ouverts à `c` : ceux de ses passifs, et ceux que son Sort lui ouvre face à
- *  l'`adversaire` qui le porte (`contreLePorteur`). VDM 13 l.469-485 ; HEPG 37 l.101 */
+ *  l'`adversaire` qui le porte (`contreLePorteur`). VDM 83 l.110-126 ; HEPG 37 l.101 */
 export function remplacementsOuverts(c: Combatant, adversaire: Combatant | undefined, cat: Catalogue) {
   const retenus = (passifs: readonly PassiveMod[], contreLePorteur: boolean) => passifs.flatMap((passif) =>
     (passif.op.op === 'competenceALaPlace' && !!passif.op.contreLePorteur === contreLePorteur ? [{ op: passif.op, passif }] : []));
@@ -177,7 +179,7 @@ export function remplacementsOuverts(c: Combatant, adversaire: Combatant | undef
 
 /** Ce que `c` emploie à la place de la Compétence, ou de la Caractéristique, du `sujet` (op passive `competenceALaPlace`), et
  *  le passif qui l'ouvre : la Caractéristique imposée, sinon la meilleure de ses Compétences, si elle vaut mieux ou si celle
- *  du Test lui manque. Le Test garde les modificateurs de sa propre Compétence (maison). SOURCE UNIQUE. VDM 13 l.469-485 ; LDB 48 l.353 ; HEPG 37 l.101 */
+ *  du Test lui manque. Le Test garde les modificateurs de sa propre Compétence (maison). SOURCE UNIQUE. VDM 83 l.110-126 ; LDB 48 l.351 ; HEPG 37 l.101 */
 export function competenceEmployee(c: Combatant, sujet: SujetContextualise, cat: Catalogue = catalogueDuProcessus()): { teste: TestDesigne; passif: PassiveMod } | undefined {
   const { skill, characteristic, psych, etat, adversaire } = sujet;
   const offertes = remplacementsOuverts(c, adversaire, cat).flatMap(({ op, passif }) => ((!op.skill || hasSkillAdvance(c, op.skill, cat))
@@ -229,13 +231,15 @@ export function testValue(
 }
 
 /** Le contexte où se juge la Condition d'un modificateur de Test : le testeur `c`, l'interlocuteur du Test (`vsGroups`,
- *  `vsStatus`) et le monde du Test. LDB 08 l.57-83 */
+ *  `vsStatus`, `autrePartie`), absent d'un Test qui n'en a aucun, et le monde du Test. LDB 08 l.57-83 */
 export function contexteDuTesteur(c: Combatant, sujet: Pick<EtatTestCtx, 'vsGroups' | 'vsStatus' | 'monde' | 'autrePartie' | 'activite'>, cat: Catalogue, statut?: ActorView['statut']): ConditionCtx {
   const vue = garanti(buildActorView(c, cat), c.id, 'vue du testeur');
   if (statut && vue.statut) vue.statut = statut;
+  const { autrePartie, vsGroups, vsStatus } = sujet;
   return {
     flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde, activiteDuTest: sujet.activite,
-    interlocuteur: { ...(sujet.autrePartie !== undefined ? { id: sujet.autrePartie } : {}), groups: sujet.vsGroups ?? [], statut: sujet.vsStatus, ...(statut ? { prete: statut } : {}) },
+    ...(autrePartie !== undefined || vsGroups || vsStatus
+      ? { interlocuteur: { ...(autrePartie !== undefined ? { id: autrePartie } : {}), groups: vsGroups ?? [], statut: vsStatus, ...(statut ? { prete: statut } : {}) } } : {}),
   };
 }
 
@@ -244,7 +248,7 @@ export function contexteDuTesteur(c: Combatant, sujet: Pick<EtatTestCtx, 'vsGrou
  *  Lustria 83 l.17 */
 function modificateursDeSituation(c: Combatant, sujet: SujetContextualise, cat: Catalogue): ModLine[] {
   if (!sujet.modificateurs?.length) return [];
-  const cc = contexteDuTesteur(c, { ...sujet, autrePartie: sujet.adversaire?.id ?? sujet.autrePartie }, cat);
+  const cc = contexteDuTesteur(c, porteeDuSujet(sujet, cat), cat);
   return sujet.modificateurs
     .filter((m) => m.when === undefined || evalCondition(m.when, cc, cat))
     .map((m) => ({ label: m.label, value: valeurSansTirage(m.mod, c, cat), famille: 'jet' as const, ref: regleDuModificateur(m.mod) }));
@@ -269,10 +273,17 @@ export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { c
 /** Ce que les États et les effets lisent d'un Test, hors de ce qui le teste : la maladie et le Trait auxquels il résiste,
  *  son contexte, le Domaine d'une incantation, la menace qu'il écarte, et l'`adversaire`, la fiche face à qui il se joue. LDB 16 l.13 ; LDB 09 l.126 ; HEPG 16 l.42 */
 type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'vsCulte' | 'psychGroups' | 'domaine' | 'menace' | 'vsStatus' | 'competenceAdverse' | 'monde' | 'etat' | 'autrePartie'> & { adversaire?: Combatant };
-export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie, adversaire, vsStatus, competenceAdverse, monde, etat }: PorteeDuSujet): EtatTestCtx =>
-  ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie: adversaire?.id ?? autrePartie, vsStatus, competenceAdverse, monde, etat });
+/** Les Groupes de qui fait face au Test : ceux qu'il déclare (`vsGroups`), sinon ceux que laisse voir la fiche de l'`adversaire`. MDG 34 l.56 */
+export const groupesEnFace = ({ vsGroups, adversaire }: Pick<PorteeDuSujet, 'vsGroups' | 'adversaire'>, cat: Catalogue): readonly string[] | undefined =>
+  vsGroups ?? (adversaire && groupesPercus(adversaire, cat));
+export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie, adversaire, vsStatus, competenceAdverse, monde, etat }: PorteeDuSujet, cat: Catalogue): EtatTestCtx =>
+  ({ disease, contexte, psych, vsGroups: groupesEnFace({ vsGroups, adversaire }, cat), vsCulte, psychGroups, domaine, menace, autrePartie: adversaire?.id ?? autrePartie, vsStatus, competenceAdverse, monde, etat });
 
-export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'value'>;
+/** Le contexte du jet de Test que déclare `sujet`, qui lui fait face compris : les Groupes et l'id de son `adversaire`. LDB 21 l.19 */
+export const contexteDuSujet = (sujet: ContexteDuJet & Pick<PorteeDuSujet, 'adversaire'>, cat: Catalogue): ContexteDuJet =>
+  contexteDuJet({ ...sujet, vsGroups: groupesEnFace(sujet, cat), autrePartie: sujet.adversaire?.id ?? sujet.autrePartie });
+
+export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'value'> & Pick<JetDeTest, 'arme'>;
 
 /** Le membre de `membres` à la plus faible, à la meilleure, ou à la plus proche de la moyenne des valeurs de Test au
  *  `sujet` (`testValue`), selon `sens`, le premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.91, l.273 */
@@ -382,9 +393,9 @@ export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catal
 /** Le personnage POSSÈDE-t-il la Compétence (Base = toujours ; Avancée = au moins une Augmentation) ?
  *  LDB 09 l.25, LDB 09 l.30. `spec` cible une spécialisation précise (sinon la première instance de l'id,
  *  comme `skillBaseValue`). Une Compétence `specsSoeursDeBase` dont le porteur a augmenté UNE
- *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571 ; une Spécialisation isolée (`specIsolee`) ne s'ouvre
+ *  Spécialisation est de Base dans toutes les autres : LDB 09 l.569 ; une Spécialisation isolée (`specIsolee`) ne s'ouvre
  *  que par ses propres Augmentations et n'ouvre aucune sœur : DPG 21 l.31-33. Une op `competenceDeBase` la rend de Base au
- *  porteur : Lustria 86 l.82 ; CRB 115 l.11, l.280. Une Spécialisation de `specsDeBase` est de Base pour tous : LDB 09 l.312. */
+ *  porteur : Lustria 86 l.82 ; CRB 115 l.11, l.280. Une Spécialisation de `specsDeBase` est de Base pour tous : LDB 09 l.310. */
 function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue, contexte?: ContexteDeTest, adversaire?: Combatant): boolean {
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
@@ -426,7 +437,7 @@ function auxVentsDesSorts(c: Combatant, op: CompetenceDeBase, cat: Catalogue): C
 
 /** Les Augmentations de `c` dans la Compétence `ref` : celles de la première instance qu'il porte, sinon les plus hautes que
  *  lui donne une op `competenceDeBase` ; aucune quand ses acquis sont suspendus. LDB 09 l.17 ; CRB 115 l.33, l.182 ;
- *  AA 12 l.30 */
+ *  AA 85 l.30 */
 export function augmentationsDe(c: Combatant, ref: RefDesignee, cat: Catalogue): number {
   if (acquisSuspendus(c)) return 0;
   const inst = competencesTenues(c).find((s) => competenceCouverte(ref, s, cat));
@@ -522,7 +533,7 @@ type TestFaceAuStatut = Pick<FlowTest, 'skill' | 'vsStatus' | 'vsGroups' | 'cont
  *  règle du Statut pour la Compétence du Test, sous la Réaction tirée, une pénalité que le testeur ignore ramenée à 0, et
  *  la source de qui l'introduit auprès d'un Échelon supérieur (`introduitAupres`) ; les plus favorables de celles de son
  *  Statut et de celles de ses identités `emprunts` (`identitesDEmprunt`).
- *  LDB 08 l.40-46, l.57-83 ; CRB 028 l.78-82 ; ADE3 17 l.33 ; LDB 10 l.570 ; CRB 021 l.672 */
+ *  LDB 08 l.40-46, l.57-83 ; CRB 028 l.78-82 ; ADE3 17 l.33 ; LDB 10 l.568 ; CRB 021 l.672 */
 export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut, cat: Catalogue, emprunts: readonly Status[] = []): ModificateursDuTest {
   const m: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   const vis = test.vsStatus;
@@ -530,13 +541,14 @@ export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut
   const competence = garanti(test.skill, 'vsStatus', 'Compétence du Test').id;
   const sien = (devant: readonly string[]) => statutPourLInterlocuteur(testeur, competence, vis, cat, devant);
   const introduit = introduitAupres(testeur, competence, cat);
+  const vsGroups = groupesEnFace(test, cat);
   const ignoree = hasActiveFlag(testeur, 'penalitesDeStatutIgnorees');
   const parStatut = [sien, ...emprunts.map((statut) => () => statut)].map((statut) => {
-    const cc: ConditionCtx = { ...contexteDuTesteur(testeur, { ...test, autrePartie: test.adversaire?.id }, cat, statut), roundDeCombat: test.roundDeCombat };
+    const cc: ConditionCtx = { ...contexteDuTesteur(testeur, { ...test, vsGroups, autrePartie: test.adversaire?.id }, cat, statut), roundDeCombat: test.roundDeCombat };
     const lue = premiereLigne(REGLE_DU_STATUT, (r) => viseLaCompetence(r.skills, test)
       && (!r.mendicite || test.contexte === 'mendicite') && (r.when === undefined || evalCondition(r.when, cc, cat)), cat);
     const ligne = test.reaction === 'opinions-extremes' ? sousUneOpinionExtreme(lue, test, cat) : lue;
-    const compare = statut(test.vsGroups ?? []);
+    const compare = statut(vsGroups ?? []);
     const nommee = ligne && { ...ligne, label: t('social.ligneDeStatut', { rangee: ligne.label, cote: coteDesStatuts(compare, vis) }) };
     const source = ecartDeStatuts('echelon', compare, vis) < 0 ? introduit : undefined;
     return { lignes: [...(nommee ? [source ? sansPenalite(nommee) : nommee] : []), ...(source ? [source] : [])] };
@@ -729,7 +741,7 @@ export function testValueSplit(
 
 /** Le Soutien de chacun de ceux dont l'aura soutient `meneur` sur `sujet` (op `assistance` de ses `passifsProjetes`), le plus fort
  *  de ses auras, celui de tout aidant sans `bonus` ; des seuls `employes` hors du jeu (`horsJeu`) au besoin. ADE3 71 l.11 ;
- *  VDM 13 l.493 ; ADE3 11 l.21 */
+ *  VDM 83 l.134 ; ADE3 11 l.21 */
 function assistances(meneur: Combatant, { skill }: SujetDuJet, employes = false): Map<string, number> {
   const out = new Map<string, number>();
   for (const { op, de, horsJeu } of passifsRecus(meneur)) {
@@ -753,7 +765,7 @@ export const assiste = (meneur: Combatant, aidant: Combatant, sujet: SujetDuJet)
 /** Les aidants qui peuvent soutenir `leader` sur `sujet`, dans l'ordre de `party`, sans plafond : chaque autre membre
  *  qui peut tenter (`peutTenter`), qui a son Augmentation là où `soutien` l'exige (`augmentationExigee`) ou qui l'assiste
  *  (`assiste`), qu'aucun passif ne condamne au Test (−100), et qu'`eligible` admet (la géométrie, côté état).
- *  LDB 12 l.195-196 ; LDB 18 l.259 ; CRB 024 l.146 */
+ *  LDB 12 l.195-196 ; LDB 18 l.257 ; CRB 024 l.146 */
 export function aidantsEligibles(
   party: readonly Combatant[],
   leader: Combatant,
@@ -772,7 +784,7 @@ export function aidantsEligibles(
 
 /** Le Soutien que les aidants `aidants` (ids, dans l'ordre du groupe) donnent à `leader` sur `sujet` : la source de la
  *  rangée `aide` de `soutien` quand elle est en vigueur, que tous donnent ensemble ; sinon le bonus des plus forts sous
- *  le plafond (`ids.length === count`), chacun le sien (`assistances`). LDB 12 l.198 ; CRB 024 l.144-146 ; VDM 13 l.493 */
+ *  le plafond (`ids.length === count`), chacun le sien (`assistances`). LDB 12 l.198 ; CRB 024 l.144-146 ; VDM 83 l.134 */
 export function soutienDe(leader: Combatant, sujet: SujetDuJet, aidants: readonly string[], cat: Catalogue = catalogueDuProcessus()): SupportDetail {
   const aide = ligneDeRegle('soutien', 'aide', undefined, cat);
   if (aide && !('sens' in aide)) throw new Error('Règle « soutien » : la rangée « aide » en vigueur n’est pas une source d’Avantage.');
@@ -803,10 +815,10 @@ export interface OptionsDuGroupe {
   /** Les aidants que la règle du Test tient pour formés, par id, comptés avant les autres : ni Augmentation, ni valeur, ni
    *  géométrie ne les écartent. Qui les fournit juge leur état (`betesDeChasse`). DSLF 126 l.61 */
   dresses?: readonly string[];
-  /** Le nombre d'aidants au plus, que la règle du Test borne en deçà du plafond du jeteur, à toute édition. MDG 12 l.464 */
+  /** Le nombre d'aidants au plus, que la règle du Test borne en deçà du plafond du jeteur, à toute édition. MDG 58 l.27 */
   aidantsMax?: number;
   /** Qui peut mener ou jeter seul le Test au lieu de qui possède sa Compétence (`possesses`), la mise hors d'action
-   *  restant exclue ; les aidants n'en dépendent pas (`aidantsEligibles`). LDB 46 l.156 ; LDB 85 l.205-207 */
+   *  restant exclue ; les aidants n'en dépendent pas (`aidantsEligibles`). LDB 46 l.159 ; LDB 85 l.205-207 */
   tenter?: (c: Combatant) => boolean;
   /** Ce qui décide les sources d'Avantage de chaque membre, que sa chance compte : le contexte du Test et ses Conditions
    *  (`sourcesDAvantage`), et les sources que sa ligne lui déclare. CRB 024 l.50-54 ; CRB 021 l.5 */

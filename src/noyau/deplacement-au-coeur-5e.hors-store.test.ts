@@ -52,8 +52,8 @@ const CATALOGUES: Record<Coeur, Catalogue> = { '4e': composer(LIVRE, { regles: {
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const ARC = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 100, qualities: [] } as unknown as Weapon;
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] } as unknown as Weapon;
-const C = (kind: 'heros' | 'ennemi', id: string, x: number, over: object = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, kind, ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4, characteristics: CHARS,
+const C = (camp: 'groupe' | 'ennemis', id: string, x: number, over: object = {}): Combatant => (blessuresSurLeProfil({
+  id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4, characteristics: CHARS,
   weapons: [EPEE], conditions: [], skills: [], talents: [], wounds: blessuresDeBase(20), advantage: elanFixe(0), engagedWith: [], psychState: [], ...over,
 }) as unknown as Combatant);
 const traits = (...ids: string[]) => ({ traits: ids.map((id) => ({ id })) });
@@ -84,10 +84,10 @@ function courir({ banc }: Champ, x: number): number | null {
 }
 /** Un cavalier `h` (M4) sur un cheval M8, un ennemi au loin. */
 function enSelle(coeur: Coeur, over: object = {}, monture: object = {}): Champ {
-  const h = C('heros', 'h', 5, over);
-  const cheval = C('heros', 'cheval', 5, { movement: 8, mountable: true, ...monture });
+  const h = C('groupe', 'h', 5, over);
+  const cheval = C('groupe', 'cheval', 5, { movement: 8, mountable: true, ...monture });
   mountUp(h, cheval, []);
-  return champ(coeur, [h, cheval, C('ennemi', 'e', 58)]);
+  return champ(coeur, [h, cheval, C('ennemis', 'e', 58)]);
 }
 
 describe('Le Mouvement du tour : Marche 2·M, ou Course 4·M sous `allure` (LDB 15 l.12 ; CRB 035 l.7-25)', () => {
@@ -95,7 +95,7 @@ describe('Le Mouvement du tour : Marche 2·M, ou Course 4·M sous `allure` (LDB 
     ['M4', {}, 8, 16], ['M4 à Foulée', traits(FOULEE), 8, 24], ['M4 à Bond', traits(BOND), 8, 16], ['M4 Rampant', traits(RAMPANT), 8, 8],
   ] as const)('%s', (_nom, over, m4e, m5e) => {
     for (const [coeur, metres] of [['4e', m4e], ['5e', m5e]] as const) {
-      const c = champ(coeur, [C('heros', 'h', 5, over)]);
+      const c = champ(coeur, [C('groupe', 'h', 5, over)]);
       expect(metresDuMouvement(c.b(), c.ici('h'), c.cat), coeur).toBe(metres);
       expect(mountMovement(c.b(), c.ici('h'), 2, c.cat), coeur).toBe(metres / 2);
     }
@@ -103,7 +103,7 @@ describe('Le Mouvement du tour : Marche 2·M, ou Course 4·M sous `allure` (LDB 
 
   it('À Terre : la moitié de la Marche aux deux cœurs', () => {
     for (const coeur of COEURS) {
-      const c = champ(coeur, [C('heros', 'h', 5)]);
+      const c = champ(coeur, [C('groupe', 'h', 5)]);
       poserLEtat(c.ici('h'), 'a-terre', 1, c.cat);
       expect(metresDuMouvement(c.b(), c.ici('h'), c.cat), coeur).toBe(4);
     }
@@ -118,7 +118,7 @@ describe('Le Mouvement du tour : Marche 2·M, ou Course 4·M sous `allure` (LDB 
 
   it('le geste suit l’aperçu : 7 cases se marchent au 5e, pas au 4e', () => {
     for (const [coeur, arrivee] of [['4e', 5], ['5e', 12]] as const) {
-      const c = champ(coeur, [C('heros', 'h', 5), C('ennemi', 'e', 58)]);
+      const c = champ(coeur, [C('groupe', 'h', 5), C('ennemis', 'e', 58)]);
       marcher(c, 12);
       expect(c.ici('h').pos!.x, coeur).toBe(arrivee);
     }
@@ -131,7 +131,7 @@ describe('La Course et la Fuite (LDB 15 l.41, l.68 ; CRB 035 l.37, l.55)', () =>
     ['Foulée', traits(FOULEE), 0, 16, 24], ['Bond', traits(BOND), 0, 20, 24],
   ] as const)('budget du Tour de Course, %s', (_nom, over, dr, c4e, c5e) => {
     for (const [coeur, cases] of [['4e', c4e], ['5e', c5e]] as const) {
-      const c = champ(coeur, [C('heros', 'h', 5, over)]);
+      const c = champ(coeur, [C('groupe', 'h', 5, over)]);
       expect(budgetDuTourDeCourse(c.b(), c.ici('h'), dr, 2, c.cat), coeur).toBe(cases);
     }
   });
@@ -140,14 +140,14 @@ describe('La Course et la Fuite (LDB 15 l.41, l.68 ; CRB 035 l.37, l.55)', () =>
     ['M4', {}, 16, 16], ['Foulée', traits(FOULEE), 24, 24], ['Bond', traits(BOND), 32, 16], ['Rampant', traits(RAMPANT), 16, 8],
   ] as const)('mètres de la Fuite, %s', (_nom, over, m4e, m5e) => {
     for (const [coeur, metres] of [['4e', m4e], ['5e', m5e]] as const) {
-      const c = champ(coeur, [C('heros', 'h', 5, over)]);
+      const c = champ(coeur, [C('groupe', 'h', 5, over)]);
       expect(metresDeFuite(c.b(), c.ici('h'), c.cat), coeur).toBe(metres);
     }
   });
 
   it('la zone de Fuite porte la distance de Fuite, Foulée comprise', () => {
     for (const coeur of COEURS) {
-      const c = champ(coeur, [C('heros', 'h', 5, { ...traits(FOULEE), engagedWith: ['e'] }), C('ennemi', 'e', 4, { engagedWith: ['h'] })]);
+      const c = champ(coeur, [C('groupe', 'h', 5, { ...traits(FOULEE), engagedWith: ['e'] }), C('ennemis', 'e', 4, { engagedWith: ['h'] })]);
       completeFlee(c.banc.getState, c.banc.setState as never, 'h', 'e', 0);
       expect(Math.max(...c.b().reachable.values()), coeur).toBe(12);
     }
@@ -155,7 +155,7 @@ describe('La Course et la Fuite (LDB 15 l.41, l.68 ; CRB 035 l.37, l.55)', () =>
 
   it('une fois quelques cases fuies, le reste du Mouvement du tour s’ouvre dans toute direction', () => {
     for (const [coeur, reste] of [['4e', 1], ['5e', 5]] as const) {
-      const c = champ(coeur, [C('heros', 'h', 15, { engagedWith: ['e'] }), C('ennemi', 'e', 14, { engagedWith: ['h'] })]);
+      const c = champ(coeur, [C('groupe', 'h', 15, { engagedWith: ['e'] }), C('ennemis', 'e', 14, { engagedWith: ['h'] })]);
       completeFlee(c.banc.getState, c.banc.setState as never, 'h', 'e', 0);
       marcher(c, 18);
       expect(c.ici('h').pos!.x, coeur).toBe(18);
@@ -213,7 +213,7 @@ describe('La Course montée (CRB 036 l.239 ; LDB 15 l.41)', () => {
 
   it.each([
     ['au 4e en selle', () => enSelle('4e')],
-    ['au 5e à pied', () => champ('5e', [C('heros', 'h', 5), C('ennemi', 'e', 58)])],
+    ['au 5e à pied', () => champ('5e', [C('groupe', 'h', 5), C('ennemis', 'e', 58)])],
   ] as const)('%s, la Course prend l’Action et ne verse rien', (_, ouvrir) => {
     const c = ouvrir();
     expect(courir(c, 15)).not.toBeNull();
@@ -236,7 +236,7 @@ describe('La Course montée (CRB 036 l.239 ; LDB 15 l.41)', () => {
 
 describe('Le tir en bougeant (LDB 14 l.70 ; CRB 036 l.161)', () => {
   const ligne = (c: Champ, id = 'h') => attackEnv(c.banc.getState as never, c.ici(id), c.ici('e'), ARC).env.find((l) => l.ref?.id === 'tir-en-mouvement');
-  const tireur = (coeur: Coeur) => champ(coeur, [C('heros', 'h', 5, { weapons: [ARC] }), C('ennemi', 'e', 30)]);
+  const tireur = (coeur: Coeur) => champ(coeur, [C('groupe', 'h', 5, { weapons: [ARC] }), C('ennemis', 'e', 30)]);
 
   it('Mouvement encore à faire : rien au 5e, le malus du héros mobile au 4e ; après lui, le malus aux deux cœurs', () => {
     for (const [coeur, avant, apres] of [['4e', { value: -10 }, { value: -10 }], ['5e', undefined, { dr: -1 }]] as const) {
@@ -257,17 +257,17 @@ describe('Le tir en bougeant (LDB 14 l.70 ; CRB 036 l.161)', () => {
   });
 
   it('la posture du tir immobile : sans objet au 5e, armable au 4e', () => {
-    expect(heldGroundStanceBlock(tireur('5e').b(), C('heros', 'h', 5, { weapons: [ARC] }), 2, ARC, CATALOGUES['5e'])).toEqual({ motif: 'stanceSansObjet' });
-    expect(heldGroundStanceBlock(tireur('4e').b(), C('heros', 'h', 5, { weapons: [ARC] }), 2, ARC, CATALOGUES['4e'])).toBeNull();
+    expect(heldGroundStanceBlock(tireur('5e').b(), C('groupe', 'h', 5, { weapons: [ARC] }), 2, ARC, CATALOGUES['5e'])).toEqual({ motif: 'stanceSansObjet' });
+    expect(heldGroundStanceBlock(tireur('4e').b(), C('groupe', 'h', 5, { weapons: [ARC] }), 2, ARC, CATALOGUES['4e'])).toBeNull();
   });
 
   it('pousser un engin est un déplacement d’avant le tir : -1 DR au 5e ; le Mouvement est clos par l’Action aux deux cœurs', () => {
     for (const coeur of COEURS) {
       const poste = hydratePoste({ engin: { id: 'belier-ade2' }, crewIds: ['h', 's1', 's2'] }, idsDeTest('it'));
       const c = champ(coeur, [
-        C('heros', 'h', 5, { mannedPoste: poste, weapons: [ARC] }),
-        combattantDeTest({ id: 'engin', label: 'Bélier', kind: 'ennemi', pos: { x: 5, y: 9 }, conditions: [], weapons: [], inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] }),
-        C('heros', 's1', 6), C('heros', 's2', 4), C('ennemi', 'e', 30),
+        C('groupe', 'h', 5, { mannedPoste: poste, weapons: [ARC] }),
+        combattantDeTest({ id: 'engin', label: 'Bélier', camp: 'ennemis', pos: { x: 5, y: 9 }, conditions: [], weapons: [], inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] }),
+        C('groupe', 's1', 6), C('groupe', 's2', 4), C('ennemis', 'e', 30),
       ]);
       c.banc.getState().pousserLEngin();
       const [cle] = [...c.b().reachable.keys()].filter((k) => k !== '5,10');
@@ -290,7 +290,7 @@ describe('L’escalade à la moitié de la Marche (LDB 15 l.55 ; CRB 032 l.13)',
     return s;
   }
   const grimper = (coeur: Coeur, metres: number): Champ => {
-    const c = champ(coeur, [C('heros', 'h', 2, { pos: { x: 2, y: 1 } })], echelle(metres));
+    const c = champ(coeur, [C('groupe', 'h', 2, { pos: { x: 2, y: 1 } })], echelle(metres));
     c.banc.getState().franchirLArete({ x: 2, y: 0 }, 'escalade');
     return c;
   };
@@ -310,7 +310,7 @@ describe('L’escalade à la moitié de la Marche (LDB 15 l.55 ; CRB 032 l.13)',
 describe('L’IA au 5e (CRB 035 l.41)', () => {
   /** Le tour de l'ennemi `e` face au héros à `ecart` cases : ses gestes au journal, et l'écart à la fin. */
   function tour(coeur: Coeur, ecart: number, over: object = {}) {
-    const c = champ(coeur, [C('ennemi', 'e', 5, over), C('heros', 'h', 5 + ecart, { aiControlled: true, ...(over && 'engagedWith' in over ? { engagedWith: ['e'] } : {}) })]);
+    const c = champ(coeur, [C('ennemis', 'e', 5, over), C('groupe', 'h', 5 + ecart, { aiControlled: true, ...(over && 'engagedWith' in over ? { engagedWith: ['e'] } : {}) })]);
     runEnemyAI(c.banc.getState as never, c.banc.setState as never, 'e');
     c.banc.jusquA((s) => s.battle!.turn !== 0);
     const de = c.b().log.filter((l) => l.actorId === 'e');
@@ -330,10 +330,10 @@ describe('L’IA au 5e (CRB 035 l.41)', () => {
 
   /** Le tour de l'ennemi `e`, monté sur un cheval M4 ou à pied, à 13 cases du héros : hors de la Charge, à portée de Course. */
   function approche(coeur: Coeur, monte: boolean, over: object = {}) {
-    const e = C('ennemi', 'e', 5, over);
-    const cheval = C('ennemi', 'cheval', monte ? 5 : 1, { movement: 4, mountable: true });
+    const e = C('ennemis', 'e', 5, over);
+    const cheval = C('ennemis', 'cheval', monte ? 5 : 1, { movement: 4, mountable: true });
     if (monte) mountUp(e, cheval, []);
-    const c = champ(coeur, [e, cheval, C('heros', 'h', 18, { aiControlled: true })]);
+    const c = champ(coeur, [e, cheval, C('groupe', 'h', 18, { aiControlled: true })]);
     runEnemyAI(c.banc.getState as never, c.banc.setState as never, 'e');
     c.banc.jusquA((s) => s.battle!.turn !== 0);
     const de = c.b().log.filter((l) => l.actorId === 'e');

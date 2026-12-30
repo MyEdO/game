@@ -235,7 +235,7 @@ function scenePorteDevant(derriere: string, hauteur: number): Scene {
 }
 
 /** Plain-pied 8×8 de plancher, une croisée franchissable ISOLÉE qui porte une hauteur de suspension
- *  (`WallSeg.suspendu`, EDO 01 l.231) : de plain-pied, on l'enjambe, aucun saut ne l'offre. */
+ *  (`WallSeg.suspendu`, EDO 09 l.153) : de plain-pied, on l'enjambe, aucun saut ne l'offre. */
 function sceneSuspensionHorsSaut(): Scene {
   const w = 8, h = 8;
   return makeScene(w, h, [{ z: 0, tiles: new Array(w * h).fill('plancher') }], [], [{ x: 5, y: 5, side: 'N', window: true, crossable: true, allege: 1, suspendu: 2 }]);
@@ -754,6 +754,16 @@ describe('MUR EN IMPASSE — une cloison qui ne rejoint rien ne ferme rien (fami
     const scene = grille(adossee);
     expect(impasses(scene)).toEqual([]);
     expect(scenePlanDefects(scene).filter((d) => d.family === 'mur-arrete-au-bord')).toHaveLength(2);
+  });
+
+  it('un mur qui meurt contre le flanc d’un étage n’est pas une impasse : l’à-pic arrête son bout, une marche non (MyEdO/game#5217)', () => {
+    const relief = (hauteur: number): Scene => {
+      const scene = grille([...close, ...refend(3)]);
+      const [couche] = scene.layers;
+      return { ...scene, layers: [{ ...couche, height: couche.tiles.map((_, i) => (i === 3 * scene.dimensions.w + 4 ? hauteur : 0)) }] };
+    };
+    expect(impasses(relief(4))).toEqual([]);
+    expect(impasses(relief(1))).toEqual(['3,3N']);
   });
 
   it('un refend qui meurt sur un quadrant que le pas ne FOULE PAS n’est pas une impasse — le vide comme l’eau, et quel que soit le quadrant', () => {

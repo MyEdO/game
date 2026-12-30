@@ -10,15 +10,15 @@ import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const gunner = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, label: id, kind: 'pnj', characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 }, conditions: [], wounds: blessuresDeBase(10), items: [], ...over })) as unknown as Combatant;
+  (blessuresSurLeProfil({ id, label: id, camp: 'neutre', characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 }, conditions: [], wounds: blessuresDeBase(10), items: [], ...over })) as unknown as Combatant;
 
 const poste = (crewIds: string[], flat = 14, qualities: { id: string; value?: number }[] = [], trappingId = 'canon-moyen'): ShipPoste =>
   ({ side: 'tribord', item: { uid: 'gun-' + crewIds.join('') + flat, trappingId, label: 'Canon', kind: 'distance', subType: 'armes-de-siege', damage: { flat, plusBF: false }, range: 75, qualities }, crewIds }) as unknown as ShipPoste;
 
-const ship = (): Combatant => ({ id: 'ship', label: 'Navire', kind: 'pnj', bodyShape: 'vehicule', conditions: [], weapons: [] }) as unknown as Combatant;
+const ship = (): Combatant => ({ id: 'ship', label: 'Navire', camp: 'neutre', bodyShape: 'vehicule', conditions: [], weapons: [] }) as unknown as Combatant;
 
 const hull = (E: number, armourCorps = 0, wounds = 90): Combatant =>
-  (blessuresSurLeProfil({ id: 'target', label: 'Coque', kind: 'ennemi', bodyShape: 'vehicule', characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: E, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 }, armour: { corps: armourCorps }, conditions: [], wounds: blessuresDeBase(90, wounds) })) as unknown as Combatant;
+  (blessuresSurLeProfil({ id: 'target', label: 'Coque', camp: 'ennemis', bodyShape: 'vehicule', characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: E, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 }, armour: { corps: armourCorps }, conditions: [], wounds: blessuresDeBase(90, wounds) })) as unknown as Combatant;
 
 const navire = (wounds: number, blindage = 0): Combatant => ({ ...hull(40, blindage, wounds), creatureId: 'cogue' }) as Combatant;
 
@@ -26,7 +26,7 @@ const navire = (wounds: number, blindage = 0): Combatant => ({ ...hull(40, blind
 const volee = (postes: ShipPoste[], cible: Combatant, dr: number, success: boolean, crew: Combatant[], roll: number) =>
   resolveVolley(ship(), postes, dr, success, crew, undefined, catalogueDuProcessus()).map((s) => ({ ...s, coup: toucheAuJetPose(s.tireur, cible, s.weapon, jetDePiece(s.issue, roll), s.issue.sl, { deFace: false }) }));
 
-describe('resolveVolley — la bordée RÉUTILISE le pipeline de tir (MDG 14 l.128)', () => {
+describe('resolveVolley — la bordée RÉUTILISE le pipeline de tir (MDG 73 l.73)', () => {
   const target = () => hull(40);
 
   it('pièce servie : Dégâts = arme + DR partagé − BE ; une pièce NON servie ne tire pas', () => {
@@ -36,7 +36,7 @@ describe('resolveVolley — la bordée RÉUTILISE le pipeline de tir (MDG 14 l.1
     expect(r[0].coup.woundsLost).toBe(13);
   });
 
-  it('« pour le meilleur et pour le pire » (l.128) : sur un Test RÉUSSI, un DR de 0 n’ajoute ni ne retire rien', () => {
+  it('« pour le meilleur et pour le pire » (MDG 73 l.73) : sur un Test RÉUSSI, un DR de 0 n’ajoute ni ne retire rien', () => {
     const r = volee([poste(['g1'])], target(), 0, true, [gunner('g1')], 34);
     expect(r[0].coup.damage).toBe(14);
     expect(r[0].coup.woundsLost).toBe(10);
@@ -49,7 +49,7 @@ describe('resolveVolley — la bordée RÉUTILISE le pipeline de tir (MDG 14 l.1
     expect(r[0].ammo?.label).toBe('Boulet');
   });
 
-  it('Perforante de la munition perce le Blindage de la Coque (MDG 12 l.234)', () => {
+  it('Perforante de la munition perce le Blindage de la Coque (MDG 56 l.39)', () => {
     const armored = () => navire(90, 4);
     const plain = volee([poste(['g1'], 14, [], 'baliste')], armored(), 3, true, [gunner('g1')], 34);
     const perf = gunner('g1', { items: [{ uid: 'p', trappingId: 'carreau-de-baliste', label: 'Carreau', kind: 'ammo', subType: 'munition-de-siege', damage: { flat: 0, plusBF: false }, qualities: [{ id: 'perforante' }], qty: 5 } as never] });
@@ -64,7 +64,7 @@ describe('resolveVolley — la bordée RÉUTILISE le pipeline de tir (MDG 14 l.1
     expect(short[0].coup.damage).toBe(full[0].coup.damage! - 1);
   });
 
-  it('coque à 0 Blessure → tout coup est un Critique (MDG 13 l.654)', () => {
+  it('coque à 0 Blessure → tout coup est un Critique (MDG 70 l.5)', () => {
     const cible = navire(0);
     const r = volee([poste(['g1'])], cible, 3, true, [gunner('g1')], 34);
     expect(r[0].coup.critical, '34 ≠ double : pas de Coup Critique').toBe(false);
@@ -78,8 +78,8 @@ describe('resolveVolley — la bordée RÉUTILISE le pipeline de tir (MDG 14 l.1
   });
 });
 
-/** MDG 14 l.13, l.128 ; LDB 62 l.288 ; MDG 13 l.654 */
-describe('resolveVolley — Test d’équipage RATÉ : la bordée manque en bloc (MDG 14 l.13)', () => {
+/** MDG 72 l.9, MDG 73 l.73 ; LDB 62 l.286 ; MDG 70 l.5 */
+describe('resolveVolley — Test d’équipage RATÉ : la bordée manque en bloc (MDG 72 l.9)', () => {
   const target = () => hull(40);
   const POINTUE = [{ id: 'pointue' }];
 
@@ -93,7 +93,7 @@ describe('resolveVolley — Test d’équipage RATÉ : la bordée manque en bloc
     expect(r[0].coup.hit).toBe(false);
   });
 
-  it('Pointue (+1 DR « à tout Test réussi », LDB 62 l.288) est MUETTE sur un Test raté', () => {
+  it('Pointue (+1 DR « à tout Test réussi », LDB 62 l.286) est MUETTE sur un Test raté', () => {
     const sans = volee([poste(['g1'])], target(), -1, false, [gunner('g1')], 34);
     const avec = volee([poste(['g1'], 14, POINTUE)], target(), -1, false, [gunner('g1')], 34);
     expect(avec[0].coup.damage).toBe(sans[0].coup.damage);
@@ -124,8 +124,8 @@ describe('resolveVolley — Test d’équipage RATÉ : la bordée manque en bloc
   });
 });
 
-/** MDG 14 l.13 */
-describe('crewTestSuccess — seuil de succès du Test d’équipage (MDG 14 l.13)', () => {
+/** MDG 72 l.9 */
+describe('crewTestSuccess — seuil de succès du Test d’équipage (MDG 72 l.9)', () => {
   afterEach(() => resetRule('equipage-zero-dr-succes'));
 
   it('par défaut : 1 DR ou plus = succès, 0 = échec', () => {
@@ -154,7 +154,7 @@ describe('crewTestSuccess — seuil de succès du Test d’équipage (MDG 14 l.1
 describe('resolveVolley — une CRÉATURE ciblée encaisse comme sous un tir ordinaire', () => {
   const PA = 2;
   const pirate = (): Combatant =>
-    (blessuresSurLeProfil({ ...gunner('pirate', { kind: 'ennemi' }), characteristics: { ...gunner('x').characteristics, endurance: 30 },
+    (blessuresSurLeProfil({ ...gunner('pirate', { camp: 'ennemis' }), characteristics: { ...gunner('x').characteristics, endurance: 30 },
       armour: { tete: PA, brasG: PA, brasD: PA, corps: PA, jambeG: PA, jambeD: PA }, wounds: blessuresDeBase(30) })) as Combatant;
   const PERCUTANTE = [{ id: 'percutante' }];
 

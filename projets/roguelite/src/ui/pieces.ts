@@ -143,7 +143,7 @@ export function etiquettesDeSequelles(c: Combatant) {
   })));
 }
 
-/** La phase d'une maladie, telle que la fiche la nomme. LDB 20 ; LDB 20 l.176 */
+/** La phase d'une maladie, telle que la fiche la nomme. LDB 20 ; LDB 20 l.170 */
 const PHASE_DE_MALADIE = { incubation: 'incubation', active: 'déclarée', sequelle: 'guérie' } as const;
 
 /** La Corruption face à son seuil, les mutations et les maladies en étiquettes, à la manière des séquelles : la maladie

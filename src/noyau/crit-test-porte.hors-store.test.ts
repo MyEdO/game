@@ -43,8 +43,8 @@ const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 40, force: 35, endu
 
 const POINGS = { label: 'Poings', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
 
-const mk = (id: string, kind: 'heros' | 'ennemi'): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+const mk = (id: string, camp: 'groupe' | 'ennemis'): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [], items: [], advantage: elanFixe(0), size: 'moyenne', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(18),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, bodyShape: 'humanoide',
      traumas: [], critEntriesSuffered: [] }) as unknown as Combatant);
@@ -71,15 +71,15 @@ const etapeTest = (): CascadeStep | undefined =>
 function subirCritique(hero: Combatant, loc: HitLocation, deSeverite: number): void {
   const crit = resolveCritique('ldb', hero, loc, { forcedRoll: deSeverite });
   applyCriticalToTarget(hero, loc, 0, [], banc.setState, {
-    prerolled: crit, ctx: { attackerId: 'e', attackerKind: 'ennemi' }, get: banc.getState,
+    prerolled: crit, ctx: { attackerId: 'e', attackerKind: 'ennemis' }, get: banc.getState,
   });
 }
 
 describe('#1657 B3-1 — le Test d’une Blessure critique naît comme une ÉTAPE, sur le porteur', () => {
   it('(i) héros TENU, « Nez cassé » (dé 66) : une étape de Test influençable est poussée, et son enjeu se résout', () => {
     seedBattleRng(1);
-    const hero = mk('h', 'heros');
-    combat(hero, mk('e', 'ennemi'));
+    const hero = mk('h', 'groupe');
+    combat(hero, mk('e', 'ennemis'));
     subirCritique(hero, 'tete', 66);
 
     const st = etapeTest();
@@ -100,8 +100,8 @@ describe('#1657 B3-1 — le Test d’une Blessure critique naît comme une ÉTAP
 
   it('(ii) la branche `fail` s’applique sur un résultat INJECTÉ dans l’étape (jamais tiré au moteur)', () => {
     seedBattleRng(1);
-    const hero = mk('h', 'heros');
-    combat(hero, mk('e', 'ennemi'));
+    const hero = mk('h', 'groupe');
+    combat(hero, mk('e', 'ennemis'));
     subirCritique(hero, 'tete', 66);
 
     const st = etapeTest()!;
@@ -134,7 +134,7 @@ describe('#1657 B3-1 — le Test d’une Blessure critique naît comme une ÉTAP
     const formes = new Set<string>();
     let avecNoeud = 0;
     for (let s = 1; s <= 30; s++) {
-      const crit = resolveCritique('ldb', mk('h', 'heros'), 'tete', { forcedRoll: 66 });
+      const crit = resolveCritique('ldb', mk('h', 'groupe'), 'tete', { forcedRoll: 66 });
       formes.add(JSON.stringify(crit.ops));
       if (crit.testFlow) avecNoeud++;
     }
@@ -144,8 +144,8 @@ describe('#1657 B3-1 — le Test d’une Blessure critique naît comme une ÉTAP
     // Et, sur le chemin RÉEL, l'étape est POUSSÉE quelle que soit la seed du combat.
     for (let s = 1; s <= 30; s++) {
       seedBattleRng(s);
-      const hero = mk('h', 'heros');
-      combat(hero, mk('e', 'ennemi'));
+      const hero = mk('h', 'groupe');
+      combat(hero, mk('e', 'ennemis'));
       subirCritique(hero, 'tete', 66);
       expect(etapeTest(), `seed ${s} : aucune étape de Test poussée`).toBeTruthy();
     }
@@ -156,8 +156,8 @@ describe('#1657 B3-1 — le Test d’une Blessure critique naît comme une ÉTAP
     // exemption : c'est le SOCLE qui choisit la surface (`surfaceOf`), et le jet reste dit — le
     // journal est la seule surface d'un porteur que personne ne tient, il PORTE donc les deux lignes.
     seedBattleRng(1);
-    const enemy = mk('e', 'ennemi');
-    combat(mk('h', 'heros'), enemy);
+    const enemy = mk('e', 'ennemis');
+    combat(mk('h', 'groupe'), enemy);
     subirCritique(enemy, 'tete', 66);
 
     expect(etapeTest(), 'un porteur sans siège ne reçoit pas de fenêtre : la voie inline tranche').toBeFalsy();
@@ -170,13 +170,13 @@ describe('#1657 B3-1 — le Test d’une Blessure critique naît comme une ÉTAP
 
   it('(iv) `critTrigger` — la Commotion cérébrale (LDB 18 l.74) pousse SON Test par la même porte', () => {
     seedBattleRng(1);
-    const hero = mk('h', 'heros');
+    const hero = mk('h', 'groupe');
     // Séquelle DÉJÀ armée par une Commotion antérieure + l'État Exténué qui la garde active.
-    const armee = resolveCritique('ldb', mk('h', 'heros'), 'tete', { forcedRoll: 78 })
+    const armee = resolveCritique('ldb', mk('h', 'groupe'), 'tete', { forcedRoll: 78 })
       .traumas.find((t) => t.critTrigger)!;
     (hero as unknown as { traumas: Trauma[] }).traumas = avecSequelles([], [armee]);
     projeterLesEtats(hero, [...hero.conditions, { id: 'extenue', value: 1 } as never]);
-    combat(hero, mk('e', 'ennemi'));
+    combat(hero, mk('e', 'ennemis'));
 
     // Un critique tête SUBSÉQUENT (dé 28 « Frappe à l'oreille » : la rangée n'a pas de nœud propre).
     subirCritique(hero, 'tete', 28);
@@ -216,13 +216,13 @@ const porteur = () => actorIn(banc.getState(), 'h')!;
 const orteilsPerdus = () => porteur().traumas?.filter((t) => t.traumaId === 'orteil-ampute') ?? [];
 const plaies = () => porteur().traumas?.filter((t) => t.needsSurgery) ?? [];
 
-// LDB 18 l.121/171/180/237-239.
+// LDB 18 l.121/171/180/235-237.
 describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre', () => {
   it.each(['en combat', 'hors combat'])('Doigt sectionné %s : la perte du côté touché précède l’unique Test de plaie', (milieu) => {
     seedBattleRng(1);
-    const hero = mk('h', 'heros');
+    const hero = mk('h', 'groupe');
     poserLEtat(hero, 'sonne', 2, catalogueDuProcessus());
-    if (milieu === 'en combat') combat(hero, mk('e', 'ennemi'));
+    if (milieu === 'en combat') combat(hero, mk('e', 'ennemis'));
     else banc.setState({ party: [hero], scene: testScene() });
     subirCritique(hero, 'brasG', 83);
 
@@ -244,8 +244,8 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
 
   it('Main mutilée : les deux Tests à −20 ont chacun leur rôle', () => {
     seedBattleRng(1);
-    const hero = mk('h', 'heros');
-    combat(hero, mk('e', 'ennemi'));
+    const hero = mk('h', 'groupe');
+    combat(hero, mk('e', 'ennemis'));
     subirCritique(hero, 'brasG', 95);
 
     const rangee = attendreLeTestDe('main-mutilee');
@@ -261,8 +261,8 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
 
   it('Main mutilée d’un ennemi sans siège : le journal nomme le Test de plaie et dit l’amputation en une ligne (#4911)', () => {
     seedBattleRng(1);
-    const enemy = mk('e', 'ennemi');
-    combat(mk('h', 'heros'), enemy);
+    const enemy = mk('e', 'ennemis');
+    combat(mk('h', 'groupe'), enemy);
     subirCritique(enemy, 'brasG', 95);
     expect(banc.getState().pendingLogQueue.map((l) => donneeDe(l.entree))).toEqual([
       { sorte: 'jet', camp: { nom: 'e', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'difficile' }, roll: 63, cible: 15, dr: -5 }, reussi: false },
@@ -275,8 +275,8 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
 
   it('Main mutilée d’un ennemi sans siège, par le coup : touche, Critique, ses conséquences en `detail`, la mise hors de combat dite par l’Inconscient au ton grave (#4911)', () => {
     seedBattleRng(1);
-    const hero = mk('h', 'heros');
-    const enemy = mk('e', 'ennemi');
+    const hero = mk('h', 'groupe');
+    const enemy = mk('e', 'ennemis');
     enemy.wounds.current = 2;
     enemy.important = true; // hors Mort subite : LDB 18 l.46
     combat(hero, enemy);
@@ -301,8 +301,8 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
 
   it('Coupure à l’orteil : le report survit à la save et une réussite écarte le Test de plaie', () => {
     seedBattleRng(1);
-    const hero = mk('h', 'heros');
-    combat(hero, mk('e', 'ennemi'));
+    const hero = mk('h', 'groupe');
+    combat(hero, mk('e', 'ennemis'));
     subirCritique(hero, 'jambeG', 48);
     expect(etapeTest()).toBeUndefined();
     expect(orteilsPerdus()).toEqual([]);
@@ -311,12 +311,12 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     draineEtapes(banc.getState);
     relireLaSauvegarde();
 
-    openCombatEndCascade(banc.getState, banc.setState, 'victoire');
+    openCombatEndCascade(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     const gate = attendreLeTestDe('coupure-a-l-orteil');
     expect(gate).toMatchObject({ actorId: 'h', rollLabel: 'Résistance', difficulty: 'intermediaire' });
     expect(resolveStake(gate.stake!).rule).toEqual({ category: 'criticalsJambe', id: 'coupure-a-l-orteil' });
     expect(porteur().traumas?.some((t) => t.pendingAmputation)).toBe(false);
-    expect(banc.getState().pendingCascade!.combatEndBoundary).toBe('victoire');
+    expect(banc.getState().pendingCascade!.combatEndBoundary?.groupe).toBe('victoire');
 
     avanceEtapeCascade(banc.getState, () => 7);
     expect(draineEtapes(banc.getState).filter((s) => s.kind === 'testDeclenche' && s.stake
@@ -328,11 +328,11 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
 
   it('Coupure à l’orteil : l’échec du Test reporté pose un orteil perdu avant la plaie', () => {
     seedBattleRng(1);
-    const hero = mk('h', 'heros');
-    combat(hero, mk('e', 'ennemi'));
+    const hero = mk('h', 'groupe');
+    combat(hero, mk('e', 'ennemis'));
     subirCritique(hero, 'jambeG', 48);
     draineEtapes(banc.getState);
-    openCombatEndCascade(banc.getState, banc.setState, 'victoire');
+    openCombatEndCascade(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
 
     attendreLeTestDe('coupure-a-l-orteil');
     avanceEtapeCascade(banc.getState, () => 93);
@@ -351,8 +351,8 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
 
   it('Pied écrasé : la réussite du premier +20 écarte la perte et laisse l’échéance de Chirurgie', () => {
     seedBattleRng(1);
-    const hero = mk('h', 'heros');
-    combat(hero, mk('e', 'ennemi'));
+    const hero = mk('h', 'groupe');
+    combat(hero, mk('e', 'ennemis'));
     subirCritique(hero, 'jambeG', 92);
 
     const gate = attendreLeTestDe('pied-ecrase');
@@ -372,9 +372,9 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     { jet: 84, dr: -3, unites: 4, horsCombat: true },
   ])('Pied écrasé : une perte de $unites au premier +20 (DR $dr) survit à la reprise et au succès de la plaie', ({ jet, dr, unites, horsCombat }) => {
     seedBattleRng(1);
-    const hero = mk('h', 'heros');
+    const hero = mk('h', 'groupe');
     if (horsCombat) banc.setState({ party: [hero], scene: testScene() });
-    else combat(hero, mk('e', 'ennemi'));
+    else combat(hero, mk('e', 'ennemis'));
     subirCritique(hero, 'jambeG', 92);
 
     const get = banc.getState;

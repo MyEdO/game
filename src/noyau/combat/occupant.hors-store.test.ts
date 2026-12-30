@@ -1,5 +1,5 @@
 /** L'occupant d'un objet : il tente chaque jour de prendre la main, puis essaie ses Sorts en combat depuis son porteur.
- *  ADE II 04 l.179 ; LDB 46 l.22-32 ; MyEdO/game#738 */
+ *  ADE II 21 l.177 ; LDB 46 l.22-32 ; MyEdO/game#738 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -37,7 +37,7 @@ const cat = catalogueAvec({ 'qualities.json': [lutin] }, { regles: SANS_DEROUTE 
 
 const objet = (qualite: string, uid = 'o', champs: Partial<ItemInstance> = {}): ItemInstance =>
   ({ ...itemFromTrappingById('dague', idsDeTest, undefined, undefined, cat)!, uid, qualities: [{ id: qualite }], ...champs });
-const heros = (items: ItemInstance[]): Combatant => combattantDeTest({ id: 'h', label: 'Porteur', kind: 'heros', pos: { x: 1, y: 1 }, items, wounds: blessuresDeBase(12) });
+const heros = (items: ItemInstance[]): Combatant => combattantDeTest({ id: 'h', label: 'Porteur', camp: 'groupe', pos: { x: 1, y: 1 }, items, wounds: blessuresDeBase(12) });
 const des = (...faces: number[]) => poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
 
 function enScene(h: Combatant): Banc {
@@ -63,7 +63,7 @@ function enCombat(qualite: string, emprise: ItemInstance['emprise'], adversaires
 ]): Banc {
   const h = heros([objet(qualite, 'o', { emprise })]);
   const banc = enScene(h);
-  const ennemis = adversaires.map((a) => combattantDeTest({ label: a.id!, kind: 'ennemi', ...a }));
+  const ennemis = adversaires.map((a) => combattantDeTest({ label: a.id!, camp: 'ennemis', ...a }));
   const ids = [h.id, ...ennemis.map((e) => e.id)];
   banc.setState({
     mode: 'battle', scene: testScene(),
@@ -176,9 +176,9 @@ describe('la main prise, il essaie un Sort par Round', () => {
   });
 });
 
-describe('libérer l’occupant (ADE II 04 l.179)', () => {
+describe('libérer l’occupant (ADE II 21 l.177)', () => {
   const liberer = (qualite: string, de: number) => {
-    const compagnon = combattantDeTest({ id: 'c', label: 'Compagnon', kind: 'heros' });
+    const compagnon = combattantDeTest({ id: 'c', label: 'Compagnon', camp: 'groupe' });
     const b = enScene(heros([objet(qualite, 'o', { emprise: { ...VIVANTE } })]));
     b.setState({ party: [...b.getState().party, compagnon] });
     des(de);

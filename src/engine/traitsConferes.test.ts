@@ -1,5 +1,5 @@
 /**
- * Un objet porté confère les Traits de sa fiche et de ses Qualités, et les reprend quand il se retire. ADE II 04 l.482 ;
+ * Un objet porté confère les Traits de sa fiche et de ses Qualités, et les reprend quand il se retire. ADE II 21 l.480 ;
  * Lustria 39 l.31
  */
 import { describe, expect, it } from 'vitest';
@@ -44,7 +44,7 @@ const cat = sousArmement(false);
 
 /** Un porteur des objets `ids`, tous portés, chacun d'uid son id. */
 function porteur(ids: string[], traits: TraitInstance[] = []): Combatant {
-  const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', traits });
+  const c = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', traits });
   c.items = ids.map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id, equipped: true }));
   recomputeLoadout(c, cat);
   return c;
@@ -89,7 +89,7 @@ describe('Traits conférés par un objet porté', () => {
   });
 
   it('une règle d’équipement qui bascule reprend puis rend le Trait de l’arme qui quitte la main', () => {
-    const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', skills: [{ id: 'corps-a-corps', spec: 'base', characteristic: 'capacite-de-combat', advances: 10 }] });
+    const c = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', skills: [{ id: 'corps-a-corps', spec: 'base', characteristic: 'capacite-de-combat', advances: 10 }] });
     c.items = ['batarde', 'lame'].map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, sousArmement(true))!, uid: id }));
     c.loadouts = [{ id: 'set', main: 'batarde', secondaire: 'lame' }];
     c.activeLoadoutId = 'set';

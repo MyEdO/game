@@ -1,6 +1,6 @@
 /**
  * La cloche de plongée, sans code qui la nomme : qui la met à l'eau, qui y descend, sa réserve qui se casse à l'heure, le bord qui
- * suffoque quand elle ne fonctionne plus, sa coque sous la pression, et le navire qui la porte en bataille. MDG 04 l.142-150 ; #7491
+ * suffoque quand elle ne fonctionne plus, sa coque sous la pression, et le navire qui la porte en bataille. MDG 21 l.31-39 ; #7491
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -113,7 +113,7 @@ describe('le navire la met à l’eau, le groupe y descend', () => {
   });
 });
 
-describe('Expérimental 5 : le Test de l’heure (MDG 04 l.150)', () => {
+describe('Expérimental 5 : le Test de l’heure (MDG 21 l.39)', () => {
   it('un double raté casse un cran, un simple échec et une réussite rien', () => {
     for (const [d100, attendu] of [[99, INDICE.base - 1], [98, INDICE.base], [1, INDICE.base]]) {
       appareiller();
@@ -192,7 +192,7 @@ describe('en bataille, au bout du câble', () => {
       { id: 'corsaire', kind: 'personnage', creature: { id: 'gobelin' }, pos: { x: 28, y: 28 } },
     ],
     encounters: [{ id: 'enc', members: [
-      { entityId: { id: 'navire' }, side: 'allie', navireDeCampagne: true }, { entityId: { id: 'cloche' }, side: 'allie' }, { entityId: { id: 'plongeur' }, side: 'allie' }, { entityId: { id: 'corsaire' }, side: 'ennemi' },
+      { entityId: { id: 'navire' }, camp: 'groupe', navireDeCampagne: true }, { entityId: { id: 'cloche' }, camp: 'groupe' }, { entityId: { id: 'plongeur' }, camp: 'groupe' }, { entityId: { id: 'corsaire' }, camp: 'ennemis' },
     ] }],
   });
   const lu = (id: string): Combatant => garanti(get().battle!.combatants.find((c) => c.id === id), id, 'combattant');

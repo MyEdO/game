@@ -154,7 +154,7 @@ describe('les chefs de poste (MyEdO/game#7672)', () => {
   });
 });
 
-describe('la solde des troupes (ADE II 08 l.55-56)', () => {
+describe('la solde des troupes (ADE II 27 l.41-42)', () => {
   it('le groupe paie ses hommes chaque jour au Statut de leur carrière, entiers ou à demi ; sans la règle, rien', () => {
     for (const [regles, demie, du] of [[COUT, false, ENTIER * 10], [COUT, true, ENTIER * 5], [{}, false, 0]] as const) {
       const o = partie({ [A]: garnison(20) }, { sous: deJours(1), regles, party: [riche(heros('meneur', 40, []), 100_000)] });
@@ -269,12 +269,12 @@ describe('des troupes qui s’aguerrissent (MyEdO/game#7709)', () => {
     expect(s.compagnies[0].reserve.map((m) => m.homme!.id)).toEqual([SERGENT, SOLDAT]);
   });
 
-  it('une garnison d’élite décimée puis relevée en recrues ne vaut plus qu’une troupe ordinaire (ADE II 08 l.41-42)', () => {
+  it('une garnison d’élite décimée puis relevée en recrues ne vaut plus qu’une troupe ordinaire (ADE II 27 l.27-28)', () => {
     const [vieille, relevee] = [[{ id: SOLDAT, count: 90 }, { id: SERGENT, count: 10 }], [{ id: SOLDAT, count: 54 }, { id: SERGENT, count: 6 }, { id: RECRUE, count: 40 }]].map(puissance);
     expect([vieille - relevee, relevee]).toEqual([30, puissance([{ id: RECRUE, count: 100 }])]);
   });
 
-  it('un poste forme ses recrues de semaine en semaine sous son chef, et s’arrête quand il n’en a plus ; sans chef, il n’en forme pas ; la milice non plus (LDB 08 l.1332)', () => {
+  it('un poste forme ses recrues de semaine en semaine sous son chef, et s’arrête quand il n’en a plus ; sans chef, il n’en forme pas ; la milice non plus (LDB 08 l.1364)', () => {
     const o = partie({ [A]: { ...recrues(10), milice: [{ id: RECRUE, count: 10 }] } }, { sous: deJours(8), regles: { 'entrainement-pct': 30 }, chefs: { [A]: KURT } });
     fermer(o, () => {
       const vus = [1, 2].map(() => { tour(o); return rang(o, A); });
@@ -296,7 +296,7 @@ describe('des troupes qui s’aguerrissent (MyEdO/game#7709)', () => {
   });
 });
 
-describe('le duel contre le chef adverse (ADE II 08 l.225)', () => {
+describe('le duel contre le chef adverse (ADE II 29 l.116)', () => {
   it.each([[OFFICIER, []], ['kazgar-rognisson' as typeof SOLDAT, ['rune-de-decoupe', 'rune-de-tranchant']]] as const)('le groupe y affronte le chef %s ; vaincu, il tombe avec la bataille, son poste est vacant, et il garde son arme, runes comprises', (chef, runes) => {
     let vu = false;
     for (let graine = 1; graine <= 80 && !vu; graine++) {
@@ -324,7 +324,7 @@ describe('le duel contre le chef adverse (ADE II 08 l.225)', () => {
             return { type: 'fenetreChoisir', args: ['batailleDeMasse', 'scene', 'duel'] } as never;
           },
         }, (e) => {
-          const adverses = e.battle?.combatants.filter((c) => c.kind === 'ennemi') ?? [];
+          const adverses = e.battle?.combatants.filter((c) => c.camp === 'ennemis') ?? [];
           if (e.battle) expect(adverses.map((c) => [c.creatureId, c.weapons[0]?.qualities?.map((q) => q.id).filter((q) => q.startsWith('rune-'))])).toEqual([[chef, runes]]);
           general ||= !!e.massBattle?.generalAbattu;
           return null;
@@ -342,7 +342,7 @@ describe('le duel contre le chef adverse (ADE II 08 l.225)', () => {
   });
 });
 
-describe('l’armée vaincue (ADE II 08 l.124)', () => {
+describe('l’armée vaincue (ADE II 29 l.15)', () => {
   it('qui tient au lieu de fuir y laisse tous ses hommes, dont le Destin seul sauve les membres', () => {
     const indemnes: Partial<Record<'fuir' | 'tenir', number>> = {};
     for (const choix of ['fuir', 'tenir'] as const) {

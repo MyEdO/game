@@ -8,7 +8,7 @@ import { propulsionsDuNavire } from './shipBuild';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
-/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
+/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 60 l.8-9). */
 const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
 
 /** Combattant d'équipage minimal : caractéristiques + compétences possédées (carac d'instance = Dex pour
@@ -17,10 +17,10 @@ const mk = (chars: Partial<Record<string, number>>, skills: { id: string; advanc
   (blessuresSurLeProfil({
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30, ...chars },
     skills: skills.map((s) => ({ ...s, characteristic: 'dexterite' }) as SkillInstance),
-    kind: 'heros', wounds: blessuresDeBase(10), conditions: [], talents: [],
+    camp: 'groupe', wounds: blessuresDeBase(10), conditions: [], talents: [],
   })) as unknown as Combatant;
 
-describe('Catalogue des rôles d’équipage + types de Test (MDG 14) — données verbatim', () => {
+describe('Catalogue des rôles d’équipage + types de Test (MDG 73) — données verbatim', () => {
   it('chaque rôle porte {id,label,skills≥1,desc}', () => {
     for (const r of crewRoles) {
       expect(r.id && r.label && r.desc).toBeTruthy();
@@ -35,32 +35,32 @@ describe('Catalogue des rôles d’équipage + types de Test (MDG 14) — donné
       expect(tt.roles).toContain(tt.essential.id);
       for (const roleId of tt.roles) expect(findCrewRoleById(roleId)).toBeDefined();
     }
-    // Tir de batterie → Artilleur essentiel (MDG 14).
+    // Tir de batterie → Artilleur essentiel (MDG 73).
     const batt = crewTestTypes.find((t) => t.id === 'batterie')!;
     expect(batt.essential.id).toBe('artilleur');
   });
 });
 
-describe('Barème d’embauche (MDG 14 l.293-302) — porté par le profil du bestiaire, #216', () => {
-  it('chaque rôle prend un profil du bestiaire, et ce profil porte son barème (MDG 14 l.297-302)', () => {
+describe('Barème d’embauche (MDG 77 l.11-20) — porté par le profil du bestiaire, #216', () => {
+  it('chaque rôle prend un profil du bestiaire, et ce profil porte son barème (MDG 77 l.15-20)', () => {
     expect(Object.fromEntries(crewRoles.map((r) => [r.id, r.profil.id]))).toEqual({
       capitaine: 'officier-mer-des-griffes', navigateur: 'officier-mer-des-griffes',
       timonier: 'marin', vigie: 'marin', chansonnier: 'marin',
       mousse: 'mousse', artilleur: 'mercenaire-experimente', cuisinier: 'nautonier-mer-des-griffes', chirurgien: 'medecin-de-bord',
     });
     for (const r of crewRoles) expect(soldeDuRole(r), r.id).toEqual(findCreatureById(r.profil.id)!.embauche);
-    // MDG 14 l.297-302 : une ligne par profil, colonnes NON multiples l'une de l'autre (verbatim).
+    // MDG 77 l.15-20 : une ligne par profil, colonnes NON multiples l'une de l'autre (verbatim).
     const bareme = (id: string) => findCreatureById(id)!.embauche;
     const ligne = (note: string, daily: [number, number], weekly: [number, number]) => ({
       daily: { gold: daily[0], silver: daily[1], brass: 0 }, weekly: { gold: weekly[0], silver: weekly[1], brass: 0 },
       source: { book: 'mer-des-griffes', page: 126, note },
     });
-    expect(bareme('mousse')).toEqual(ligne('MDG 14 l.297', [0, 3], [1, 4]));
-    expect(bareme('marin')).toEqual(ligne('MDG 14 l.298', [0, 9], [3, 12]));
-    expect(bareme('nautonier-mer-des-griffes')).toEqual(ligne('MDG 14 l.299', [0, 3], [1, 4]));
-    expect(bareme('officier-mer-des-griffes')).toEqual(ligne('MDG 14 l.300', [0, 15], [5, 0]));
-    expect(bareme('mercenaire-experimente')).toEqual(ligne('MDG 14 l.301', [0, 9], [3, 12]));
-    expect(bareme('medecin-de-bord')).toEqual(ligne('MDG 14 l.302', [0, 15], [5, 0]));
+    expect(bareme('mousse')).toEqual(ligne('MDG 77 l.15', [0, 3], [1, 4]));
+    expect(bareme('marin')).toEqual(ligne('MDG 77 l.16', [0, 9], [3, 12]));
+    expect(bareme('nautonier-mer-des-griffes')).toEqual(ligne('MDG 77 l.17', [0, 3], [1, 4]));
+    expect(bareme('officier-mer-des-griffes')).toEqual(ligne('MDG 77 l.18', [0, 15], [5, 0]));
+    expect(bareme('mercenaire-experimente')).toEqual(ligne('MDG 77 l.19', [0, 9], [3, 12]));
+    expect(bareme('medecin-de-bord')).toEqual(ligne('MDG 77 l.20', [0, 15], [5, 0]));
     // Le Mousse porte le nom de son profil ; les autres rôles portent leur correspondance au champ `maison`.
     for (const r of crewRoles) expect(!!r.maison, r.id).toBe(r.id !== 'mousse');
   });
@@ -86,7 +86,7 @@ describe('crewRoleValue — lit la VRAIE valeur de Compétence du membre (meille
   });
 });
 
-describe('crewRoleValue — la Compétence de propulsion du rôle porte la Spécialisation du navire (MDG 13 l.18-19)', () => {
+describe('crewRoleValue — la Compétence de propulsion du rôle porte la Spécialisation du navire (MDG 60 l.8-9)', () => {
   it('Timonier Voile (Drakkar) 30 / Voile (Cogue) 10 : la Cogue lit Voile (Cogue), le Knarr Voile (Drakkar)', () => {
     const timonier = mk({ dexterite: 40 }, [{ id: 'voile', advances: 30, spec: 'drakkar' }, { id: 'voile', advances: 10, spec: 'cogue' }]);
     const role = findCrewRoleById('timonier')!;
@@ -97,7 +97,7 @@ describe('crewRoleValue — la Compétence de propulsion du rôle porte la Spéc
 });
 
 describe('crewRoleValue — sens transmis au Test (Surdité, LDB 18 : « Tests de Perception basés sur l’ouïe » seulement)', () => {
-  it('sense "vue" (voir la lumière d’un phare, MDG 13 l.336) : la Surdité NE pénalise PAS la Vigie', () => {
+  it('sense "vue" (voir la lumière d’un phare, MDG 64 l.33) : la Surdité NE pénalise PAS la Vigie', () => {
     const deaf = { ...mk({ dexterite: 40 }, [{ id: 'perception', advances: 0 }]), traumas: [traumaById('surdite', 'tete')] } as Combatant;
     const vigie = findCrewRoleById('vigie')!;
     expect(crewRoleValue(deaf, vigie, NAVIGATION).value).toBe(20); // sans sens précisé : pénalité par défaut (conservateur)
@@ -106,7 +106,7 @@ describe('crewRoleValue — sens transmis au Test (Surdité, LDB 18 : « Tests d
   });
 });
 
-describe('undercrewPenalty — Manque de bras (MDG 14 l.55)', () => {
+describe('undercrewPenalty — Manque de bras (MDG 72 l.50)', () => {
   it('minimum atteint ou dépassé → aucune pénalité, petit équipage comme grand navire', () => {
     for (const grand of [false, true]) {
       expect(undercrewPenalty(8, 8, grand)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false });

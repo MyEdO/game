@@ -375,8 +375,8 @@ describe('session d’édition', () => {
     const pnjId = pnj.sel?.type === 'entity' ? pnj.sel.id : '';
     const table = jouer(pnj, { geste: 'outil', outil: { mode: 'entite', kind: 'prop', ref: 'table-ronde-4-tabourets' } }, { geste: 'appui', point: point(3, 3) });
     const tableId = table.sel?.type === 'entity' ? table.sel.id : '';
-    const allumee = jouer(table, { geste: 'entite', patch: { light: { radiusM: 6, tone: 'lanterne' } } });
-    expect(ent(allumee)?.light).toEqual({ radiusM: 6, tone: 'lanterne' });
+    const allumee = jouer(table, { geste: 'entite', patch: { light: { radiusM: 6, tone: { id: 'lanterne' } } } });
+    expect(ent(allumee)?.light).toEqual({ radiusM: 6, tone: { id: 'lanterne' } });
     expect(ent(jouer(allumee, { geste: 'entite', patch: { light: null } }))?.light).toBeUndefined();
     const ouverte = jouer(table, { geste: 'entite', patch: { assise: true } });
     expect(ent(ouverte)?.usable).toEqual({ ...ent(table)?.usable, assise: true });
@@ -423,9 +423,9 @@ describe('session d’édition', () => {
     const enrole = jouer(pose, { geste: 'membre', patch: { rencontre: null, enrole: true } });
     const enc = sceneEditee(enrole).encounters[0].id;
     expect(membre(enrole)).toEqual({ entityId: { id: id } });
-    const allie = jouer(enrole, { geste: 'membre', patch: { rencontre: enc, camp: 'allie' } }, { geste: 'membre', patch: { rencontre: enc, ia: true } });
-    expect(membre(allie)).toMatchObject({ side: 'allie', ai: true });
-    expect(membre(jouer(allie, { geste: 'membre', patch: { rencontre: enc, camp: 'ennemi' } })), 'un ennemi n’est pas piloté').toMatchObject({ side: undefined, ai: undefined });
+    const allie = jouer(enrole, { geste: 'membre', patch: { rencontre: enc, camp: 'groupe' } }, { geste: 'membre', patch: { rencontre: enc, ia: true } });
+    expect(membre(allie)).toMatchObject({ camp: 'groupe', ai: true });
+    expect(membre(jouer(allie, { geste: 'membre', patch: { rencontre: enc, camp: 'ennemis' } })), 'un ennemi n’est pas piloté').toMatchObject({ camp: undefined, ai: undefined });
     expect(membre(jouer(allie, { geste: 'membre', patch: { rencontre: enc, enrole: false } }))).toBeUndefined();
     expect(jouer(enrole, { geste: 'membre', patch: { rencontre: enc, enrole: true } }), 'déjà membre : aucun cran').toBe(enrole);
   });
@@ -589,7 +589,7 @@ describe('session d’édition', () => {
     const original = entiteDeLaSelection(sceneEditee(decor), decor.sel)!;
     const avant = jouer(decor, { geste: 'entite', patch: { objet: { ajouter: 'arme-simple' } } }, { geste: 'entite', patch: { objet: { porter: 'arme-simple' } } }, { geste: 'membre', patch: { rencontre: null, enrole: true } });
     const enc = sceneEditee(avant).encounters[0].id;
-    const allie = jouer(avant, { geste: 'membre', patch: { rencontre: enc, camp: 'allie' } });
+    const allie = jouer(avant, { geste: 'membre', patch: { rencontre: enc, camp: 'groupe' } });
     const troupe = jouer(allie, { geste: 'troupe', nombre: 5 });
     const scene = sceneEditee(troupe);
     const copies = scene.entities.filter((e) => !sceneEditee(allie).entities.some((a) => a.id === e.id));
@@ -598,7 +598,7 @@ describe('session d’édition', () => {
     expect(copies.every((c) => c.creature?.id === 'humain' && c.inventaire?.['arme-simple'] && c.combat?.randomChars)).toBe(true);
     const profils = [original, ...copies].map((c) => JSON.stringify(ficheDEntite(c, () => undefined, sourceDeLaGraine).characteristics));
     expect(new Set(profils).size, 'chaque copie tire son profil sur son id').toBe(6);
-    expect(scene.encounters[0].members?.filter((m) => copies.some((c) => c.id === m.entityId.id)).map((m) => m.side)).toEqual(Array(5).fill('allie'));
+    expect(scene.encounters[0].members?.filter((m) => copies.some((c) => c.id === m.entityId.id)).map((m) => m.camp)).toEqual(Array(5).fill('groupe'));
     expect(troupe.sel, 'l’original reste sélectionné').toEqual(allie.sel);
     expect(sceneEditee(jouer(troupe, { geste: 'annuler' })), 'une annulation défait la troupe entière').toBe(sceneEditee(allie));
     const serree = jouer(ouverte(), ...poser({ mode: 'entite', kind: 'personnage', ref: 'humain' }, 1, 1), { geste: 'troupe', nombre: 30 });
@@ -970,7 +970,7 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     expect(marchand(jouer(ecrit, valeur(id, ['merchant'])))).toBeUndefined();
   });
 
-  it('le jeu de taverne se choisit au catalogue des jeux, sa mise de départ en sous (NADJ 04 l.72), entière et jamais négative ; un jeu hors du catalogue ou une mise négative ou fractionnaire est refusé (#3606 M1d)', () => {
+  it('le jeu de taverne se choisit au catalogue des jeux, sa mise de départ en sous (NADJ 14 l.84), entière et jamais négative ; un jeu hors du catalogue ou une mise négative ou fractionnaire est refusé (#3606 M1d)', () => {
     const pose = poser('humain', 1);
     const id = idDe(pose);
     const [premier, second] = TAVERN_GAMES;
@@ -1658,8 +1658,8 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
         { id: 'coque-b', kind: 'personnage', vehicule: { id: fiche.id }, pos: { x: 12, y: 12 } },
       ],
       encounters: [{ id: 'enc-quai', members: [
-        { entityId: { id: 'coque-a' }, side: 'allie', navireDeCampagne: true },
-        { entityId: { id: 'coque-b' }, side: 'allie' },
+        { entityId: { id: 'coque-a' }, camp: 'groupe', navireDeCampagne: true },
+        { entityId: { id: 'coque-b' }, camp: 'groupe' },
       ] }],
     };
     const designes = (s: SessionDEdition) => sceneEditee(s).encounters[0].members!.filter((m) => m.navireDeCampagne).map((m) => m.entityId.id);
@@ -1709,7 +1709,7 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
       const avant = coqueChoisie();
       const pilotee = jouer(avant, { geste: 'membre', patch: { rencontre: 'enc-quai', ia: true } });
       expect(sceneEditee(pilotee).encounters[0].members![0]).toMatchObject({ ai: true, navireDeCampagne: true });
-      const hostile = jouer(avant, { geste: 'membre', patch: { rencontre: 'enc-quai', camp: 'ennemi' } });
+      const hostile = jouer(avant, { geste: 'membre', patch: { rencontre: 'enc-quai', camp: 'ennemis' } });
       expect(sceneEditee(hostile).encounters[0].members![0]).toEqual({ entityId: { id: 'coque-a' } });
       const remplacerLaCoque = {
         geste: 'valeur', porteur: { sorte: 'entite', id: 'coque-a' }, chemin: ['vehicule', 'id'], valeur: routier.id,
@@ -2033,12 +2033,12 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
       ['Lieu privé', { x: 50, y: 50 }], ['Lieu privé', { x: 80, y: 80 }],
     ]);
     const ports = choixDuChamp('lieu', lieux[0], ['port'], cadreDeLaSession(posee));
-    expect(ports?.map((choix) => choix.valeur)).toEqual([portNeuf(), expect.objectContaining({ ref: port.id, taille: 2 })]);
+    expect(ports?.map((choix) => choix.valeur)).toEqual([portNeuf(), expect.objectContaining({ navalPort: { id: port.id }, taille: 2 })]);
     const ecrite = jouer(posee, valeur('lieu', lieux[0].id, ['port'], ports?.[1].valeur));
     const texte = texteAEnregistrer(ecrite);
     expect(texte).toMatchObject({ ok: true });
     if (!texte.ok) throw new Error(texte.refus);
-    expect(JSON.parse(texte.valeur).worldMap.places[0].port).toEqual({ ref: port.id });
+    expect(JSON.parse(texte.valeur).worldMap.places[0].port).toEqual({ navalPort: { id: port.id } });
   });
 
   it('ouvrir la carte d’un projet qui en a une, puis revenir à la scène, navigue sans cran et remet la session à zéro', () => {
@@ -2087,8 +2087,8 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
     expect(refusDeLaValeur(s, valeur('lieu', 'x', ['services'], [{ id: 'auberge', kind: { id: 'auberge' } }])), 'une seule voie : l’outil dédié').toBe('nonOffert');
     expect(choixDuChamp('lieu', carte(s).places[0], ['entry'], cadreDeLaSession(s))?.map((c) => c.valeur)).toEqual(['porte', 'quai']);
     const ports = choixDuChamp('lieu', carte(s).places[0], ['port'], cadreDeLaSession(s));
-    expect([ports?.map((c) => c.valeur), choixDuChamp('lieu', carte(ecrit).places[0], ['port'], cadreDeLaSession(ecrit))]).toEqual([[portNeuf(), ...navalPorts.map((p) => resolvePortRef({ ref: p.id }))], undefined]);
-    const duCatalogue = resolvePortRef({ ref: navalPorts[0].id });
+    expect([ports?.map((c) => c.valeur), choixDuChamp('lieu', carte(ecrit).places[0], ['port'], cadreDeLaSession(ecrit))]).toEqual([[portNeuf(), ...navalPorts.map((p) => resolvePortRef({ navalPort: { id: p.id } }))], undefined]);
+    const duCatalogue = resolvePortRef({ navalPort: { id: navalPorts[0].id } });
     expect(carte(jouer(s, valeur('lieu', 'x', ['port'], duCatalogue))).places[0].port, 'un port du catalogue se pose avec son profil').toEqual(duCatalogue);
     expect(refusDeLaValeur(s, valeur('lieu', 'x', ['entry'], 'nulle-part'))).toBe('horsSorte');
     expect(jouer(s, { geste: 'nommer', nom: 'z' }), 'un lieu ne se renomme pas : aucun écrivain ne propage son identifiant').toBe(s);
@@ -2097,7 +2097,7 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
   });
 
   it('un lieu écrit sa taille, de 1 à 4, et l’écriture s’annule', () => {
-    // MSRC 13 l.44-50
+    // MSRC 40 l.43-49
     const s = jouer(ouvert(RELIEE), { geste: 'document', document: 'carte' }, { geste: 'selectionner', porteur: { sorte: 'lieu', id: 'x' } });
     const ecrit = jouer(s, valeur('lieu', 'x', ['taille'], 3));
     expect([carte(ecrit).places[0].taille, ecrit.historique.passe.length]).toEqual([3, s.historique.passe.length + 1]);
@@ -2115,7 +2115,7 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
   });
 
   it('un lieu écrit sa richesse, de 1 à 5, et l’écriture s’annule ; un marché la garde ; posée sous un port, la validation la refuse', () => {
-    // MSRC 13 l.52-60
+    // MSRC 40 l.51-59
     const s = jouer(ouvert(RELIEE), { geste: 'document', document: 'carte' }, { geste: 'selectionner', porteur: { sorte: 'lieu', id: 'x' } });
     const ecrit = jouer(s, valeur('lieu', 'x', ['richesse'], 5));
     expect([carte(ecrit).places[0].richesse, ecrit.historique.passe.length]).toEqual([5, s.historique.passe.length + 1]);
@@ -2544,7 +2544,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
       [{ id: 'affaire-1', titre: 'Nouvelle affaire' }],
       [{ id: 'indice-1', affaireId: 'affaire-1', kind: 'indice', titre: 'Nouvel indice', stades: [{ id: 'stade-1', prose: '' }] }],
       [{ id: 'document-1', titre: 'Nouveau document', prose: '' }],
-      [{ id: 'etat-1', label: 'Nouvel état', forme: { kind: 'heros' } }],
+      [{ id: 'etat-1', label: 'Nouvel état', forme: { kind: 'membre' } }],
     ]);
     expect(n.presetsPnj).toEqual([{ id: 'pnj-1', base: { id: [...creatures].sort((a, b) => a.label.localeCompare(b.label))[0].id } }]);
     expect(n.objets).toEqual([{ id: 'objet-1', type: 'trappings', label: 'Nouvel objet', accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null }]);
@@ -2639,8 +2639,8 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
 
   it('la forme d’un état change par son geste, à la forme neuve de l’éditeur web, sur un cran ; refusée tant qu’une référence le désigne ou qu’il porte une identité, dite', () => {
     const s = choisir(ouvert(), 'etats', 'humeur');
-    const heros = jouer(s, { geste: 'forme', kind: 'heros' });
-    expect([narratif(heros).etats[0].forme, heros.sel, heros.historique.passe.length]).toEqual([{ kind: 'heros' }, s.sel, s.historique.passe.length + 1]);
+    const heros = jouer(s, { geste: 'forme', kind: 'membre' });
+    expect([narratif(heros).etats[0].forme, heros.sel, heros.historique.passe.length]).toEqual([{ kind: 'membre' }, s.sel, s.historique.passe.length + 1]);
     expect(narratif(jouer(heros, { geste: 'forme', kind: 'enum' })).etats[0].forme).toEqual({ kind: 'enum', valeurs: [{ id: 'valeur-1', label: 'Valeur 1' }] });
     expect(jouer(s, { geste: 'forme', kind: 'enum' }), 'sa forme').toBe(s);
     const avecIdentite = jouer(heros, valeur('etats', 'humeur', ['forme', 'identite'], identiteNeuve()));
@@ -2648,11 +2648,11 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
     const pose: Scene = { ...RELAIS, triggers: [{ ...RELAIS.triggers[0], id: 't1', flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'poserEtat', etat: 'humeur', value: 'calme' } }] } }] } as Scene;
     const designe = choisir(jouer(ouvrirLEdition({ scenes: [pose], narratif: NARRATIF } as ProjetDEdition, { duDepot: false }), { geste: 'document', document: 'narratif' }), 'etats', 'humeur');
     expect(refusDeForme(projetEdite(designe), 'humeur', designe.catalogue)).toMatch(/^Encore désigné par : scène « Le relais »/);
-    expect(jouer(designe, { geste: 'forme', kind: 'heros' })).toBe(designe);
+    expect(jouer(designe, { geste: 'forme', kind: 'membre' })).toBe(designe);
   });
 
   it('l’identité d’un état héros : neuve, celle de l’éditeur web ; une ligne neuve par espèce et sexe libres, couverte ; un repère s’ajoute couvert, se renomme et se retire dans chaque ligne ; saisi ou dernier, il ne se retire pas, dit', () => {
-    const s = jouer(choisir(ouvert(), 'etats', 'humeur'), { geste: 'forme', kind: 'heros' });
+    const s = jouer(choisir(ouvert(), 'etats', 'humeur'), { geste: 'forme', kind: 'membre' });
     const etat = (x: SessionDEdition) => narratif(x).etats[0];
     const identite = (x: SessionDEdition) => (etat(x).forme as { identite: ReturnType<typeof identiteNeuve> }).identite;
     const ici = (...chemin: Segment[]) => ['forme', 'identite', ...chemin];
@@ -2679,7 +2679,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
   });
 
   it('une ligne de l’identité se retire seule, puis l’identité entière, chacune sur un cran ; l’état change alors de forme', () => {
-    const s = jouer(choisir(ouvert(), 'etats', 'humeur'), { geste: 'forme', kind: 'heros' });
+    const s = jouer(choisir(ouvert(), 'etats', 'humeur'), { geste: 'forme', kind: 'membre' });
     const ici = (...chemin: Segment[]) => ['forme', 'identite', ...chemin];
     const forme = (x: SessionDEdition) => narratif(x).etats[0].forme as { kind: string; identite?: ReturnType<typeof identiteNeuve> };
     const pose = jouer(s, valeur('etats', 'humeur', ici(), identiteNeuve()), valeur('etats', 'humeur', ici('lignes', 0), { race: 'humain', sex: 'M', valeurs: [] }), valeur('etats', 'humeur', ici('lignes', 1), { race: 'humain', sex: 'F', valeurs: [] }));
@@ -2687,7 +2687,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
     expect([forme(sansLigne).identite?.lignes, sansLigne.historique.passe.length]).toEqual([[{ race: 'humain', sex: 'F', valeurs: [{ repere: 'repere-1', value: '' }] }], pose.historique.passe.length + 1]);
     expect(refusDeLaValeur(sansLigne, valeur('etats', 'humeur', ici('lignes', 0, 'valeurs', 0, 'repere'), 'autre'))).toBe('nonOffert');
     const sansIdentite = jouer(sansLigne, valeur('etats', 'humeur', ici()));
-    expect([forme(sansIdentite), refusDeForme(projetEdite(sansIdentite), 'humeur', sansIdentite.catalogue)]).toEqual([{ kind: 'heros' }, undefined]);
+    expect([forme(sansIdentite), refusDeForme(projetEdite(sansIdentite), 'humeur', sansIdentite.catalogue)]).toEqual([{ kind: 'membre' }, undefined]);
     expect(forme(jouer(sansIdentite, { geste: 'forme', kind: 'enum' }))).toEqual({ kind: 'enum', valeurs: [{ id: 'valeur-1', label: 'Valeur 1' }] });
   });
 
@@ -2753,7 +2753,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
       ...emptyNarratif(),
       objets: [OBJET],
       presetsPnj: [{ id: 'pnj-de-sonde', base: { id: 'gobelin' }, appearance: { apparencesObjets: apparencesVers(OBJET.id) } }],
-      etats: [{ id: 'etat-1', label: 'Nouvel état', forme: { kind: 'heros' } }],
+      etats: [{ id: 'etat-1', label: 'Nouvel état', forme: { kind: 'membre' } }],
     },
     scenes: [{ ...emptyScene('relais', 4, 4), label: 'Le relais', entities: [
       { id: 'coffre', kind: 'prop', decor: { id: 'coffre' }, pos: { x: 1, y: 1 }, usable: { actions: [

@@ -3,7 +3,7 @@ import { trappings, type TrappingData } from './index';
 import type { DescRef } from './schemas/source/decoupe';
 
 /**
- * Objets maudits (VDM 12 l.788-924) — chacun porte un Bienfait, un Méfait et un Déclencheur.
+ * Objets maudits (VDM 78 l.15-139) — chacun porte un Bienfait, un Méfait et un Déclencheur.
  * Un objet dont SEUL le Bienfait est câblé est une donnée ACTIVEMENT fausse en faveur du joueur :
  * pire qu'un objet inerte, puisqu'il paraît correct. Ce fichier tient le CLIQUET : tant qu'un Méfait
  * n'est pas exprimable dans le vocabulaire (`GameOp`/`TriggeredEffect`), son Bienfait ne se pose pas.
@@ -42,14 +42,14 @@ describe('objets maudits — aucun Bienfait mécanique sans son Méfait', () => 
     expect(byId('fleau-d-attention-non-sollicitee').passive ?? []).toEqual([]);
   });
 
-  it('Bottes du remords soudain : le seul passif est un MALUS de Discrétion (VDM 12 l.808)', () => {
+  it('Bottes du remords soudain : le seul passif est un MALUS de Discrétion (VDM 78 l.35)', () => {
     const ops = byId('bottes-du-remords-soudain').passive ?? [];
     expect(ops).toHaveLength(1);
     expect(ops[0]).toMatchObject({ skill: { id: 'discretion' } });
     expect(ops.every((o) => 'mod' in o && typeof o.mod === 'number' && o.mod < 0)).toBe(true);
   });
 
-  it('Cotte de mailles de bravoure usurpée : 3 PA de mailles Bras+Corps, aucun Bienfait — Méfait (Test de Calme à chaque coup encaissé, difficulté dégressive, fuite, PA suspendus) non exprimable (VDM 12 l.813/817)', () => {
+  it('Cotte de mailles de bravoure usurpée : 3 PA de mailles Bras+Corps, aucun Bienfait — Méfait (Test de Calme à chaque coup encaissé, difficulté dégressive, fuite, PA suspendus) non exprimable (VDM 78 l.40/44)', () => {
     const cotte = byId('cotte-de-mailles-de-bravoure-usurpee');
     expect(cotte.pa).toBe(3);
     expect(cotte.passive ?? []).toEqual([]);
@@ -91,7 +91,7 @@ describe('armures — le PA annoncé dans la desc concorde avec le champ `pa` d�
 });
 
 describe('objets maudits — Méfaits exprimés', () => {
-  it('Dague voleuse de chance : −1 Point de Chance sur une frappe à +2 DR ou moins (VDM 12 l.831)', () => {
+  it('Dague voleuse de chance : −1 Point de Chance sur une frappe à +2 DR ou moins (VDM 78 l.56)', () => {
     const flat = JSON.stringify(byId('dague-voleuse-de-chance').onHitEffects);
     expect(flat).toContain('"op":"gainResource"');
     expect(flat).toContain('"resource":"fortune"');
@@ -99,7 +99,7 @@ describe('objets maudits — Méfaits exprimés', () => {
     expect(flat).toContain('"value":2');
   });
 
-  it('Déchireur de sociabilité : la Blessure ignore Endurance ET Armure, et le porteur subit aussi le Test d’Assourdi (VDM 12 l.837)', () => {
+  it('Déchireur de sociabilité : la Blessure ignore Endurance ET Armure, et le porteur subit aussi le Test d’Assourdi (VDM 78 l.62)', () => {
     const effects = byId('dechireur-de-sociabilite').onHitEffects ?? [];
     const wounds: Op[] = [];
     const walk = (n: unknown): void => {
@@ -121,7 +121,7 @@ describe('objets maudits — Méfaits exprimés', () => {
     expect(effects.filter((e) => JSON.stringify(e.flow).includes('assourdi'))).toHaveLength(1);
   });
 
-  it('Hache de fureur incessante : profil d’Arme simple (LDB 62 l.32/l.127), aucun Atout du Bienfait', () => {
+  it('Hache de fureur incessante : profil d’Arme simple (LDB 62 l.32/l.125), aucun Atout du Bienfait', () => {
     const hache = byId('hache-de-fureur-incessante');
     expect(hache.hands).toBeUndefined();
     expect(hache.subType?.id).toBe('base');
@@ -132,7 +132,7 @@ describe('objets maudits — Méfaits exprimés', () => {
   });
 });
 
-describe('pierres de pouvoir — desc VERBATIM et bonus non posé (VDM 12 l.727-745)', () => {
+describe('pierres de pouvoir — desc VERBATIM et bonus non posé (VDM 77 l.11-29)', () => {
   const PIERRES: [string, string, string][] = [
     ['saphir-veritable', 'Azyr', 'Céleste'],
     ['mortegemme', 'Shyish', 'Améthyste'],
@@ -162,7 +162,7 @@ describe('pierres de pouvoir — desc VERBATIM et bonus non posé (VDM 12 l.727-
       expect(p.alsoIn).toBeUndefined();
     });
 
-    it(`${id} : aucun \`consumable\` — le +3 DR ne vaut que pour « un Sort d'une couleur associée » (VDM 12 l.742)`, () => {
+    it(`${id} : aucun \`consumable\` — le +3 DR ne vaut que pour « un Sort d'une couleur associée » (VDM 77 l.26)`, () => {
       const p = byId(id);
       expect(p.consumable).toBeUndefined();
       expect(p.consumableDuration).toBeUndefined();

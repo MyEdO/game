@@ -1,6 +1,6 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
 import { META_PROSE, proseAdressable } from '../../grammaire/prose';
-/** ADE II 8. */
+/** ADE II 26-29. */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
@@ -82,7 +82,7 @@ const structureRowSchema = nommerChamps(z.strictObject({
   source: { label: 'source' },
 });
 
-/** Ce que fait un facteur environnemental de la bataille où il pèse. ADE II 08 l.311-322 */
+/** Ce que fait un facteur environnemental de la bataille où il pèse. ADE II 29 l.202-213 */
 const effetsDuFacteur = {
   occupants: z.array(occupantSchema).min(1).optional(),
   bande: bandeDeFacteurSchema.optional(),
@@ -122,7 +122,7 @@ const doc = document(
   'mass-battle',
   famille,
   {
-    /** ADE II 08 l.34 */
+    /** ADE II 27 l.20 */
     puissanceDeBase: z.number(),
     provenanceDeLaBase: provenanceDeValeurSchema,
     powerEstimate: listeCle(powerEstimateRowSchema, 'id'),
@@ -130,7 +130,7 @@ const doc = document(
     warMachines: refs('engin'),
     structures: listeCle(structureRowSchema, 'id'),
     travaux: listeCle(travailDeDefenseSchema, 'id', { espace: {} }),
-    /** ADE II 08 l.311 */
+    /** ADE II 29 l.202 */
     hazards: tableTiree(hazardRowSchema),
   },
   {

@@ -39,16 +39,16 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const NET0 = initialNet();
 const chars = { 'capacite-de-combat': 55, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
-const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, talents: { talentId: string }[] = []): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents,
+const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, talents: { talentId: string }[] = []): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents,
      weapons: [sword], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18), resolve: 2, fortune: 2,
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 
 /** Arène coop : `h2` (héros du siège 1, Battement en poche) engagé avec `e1`, et c'est SON tour. */
 function setup(net: Record<string, unknown> = {}) {
   seedBattleRng(7);
-  const hero = mk('h2', 'heros', { x: 0, y: 0 }, [{ talentId: 'battement' }]);
-  const enemy = mk('e1', 'ennemi', { x: 1, y: 0 });
+  const hero = mk('h2', 'groupe', { x: 0, y: 0 }, [{ talentId: 'battement' }]);
+  const enemy = mk('e1', 'ennemis', { x: 1, y: 0 });
   (hero as unknown as { engagedWith: string[] }).engagedWith = ['e1'];
   (enemy as unknown as { engagedWith: string[] }).engagedWith = ['h2'];
   const battle: BattleState = {
@@ -292,13 +292,13 @@ describe('#3311 — chaque verbe de jet, joué par un siège, suit la possession
 
   /** L'étape courante de la séquence. */
   const courante = () => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
-  /** Chute volontaire du groupe en exploration (LDB 15 l.82 ; EDO 01 l.231), `h1` à l'hôte, `h2` au siège 1 : falaise de
+  /** Chute volontaire du groupe en exploration (LDB 15 l.82 ; EDO 09 l.153), `h1` à l'hôte, `h2` au siège 1 : falaise de
    *  4 m de (2,0) à (2,1). `h1` déclare « tenter » ; la main est à la déclaration de `h2`. */
   function chuteAuxDeuxSieges(): void {
     setup();
     const falaise = emptyScene('scene-test', 4, 4);
     falaise.layers[0].height = Array.from({ length: 16 }, (_, i) => (i === 2 ? 4 : 0));
-    banc.setState({ battle: null, mode: 'exploration', party: [mk('h1', 'heros', { x: 2, y: 0 }), mk('h2', 'heros', { x: 2, y: 0 })], partyPos: { x: 2, y: 0 }, scene: falaise });
+    banc.setState({ battle: null, mode: 'exploration', party: [mk('h1', 'groupe', { x: 2, y: 0 }), mk('h2', 'groupe', { x: 2, y: 0 })], partyPos: { x: 2, y: 0 }, scene: falaise });
     banc.getState().franchirLArete({ x: 2, y: 1 }, 'chute');
     expect(courante(), 'prémisse : la déclaration de l’initiateur').toMatchObject({ kind: 'declaration-de-chute', actorId: 'h1' });
     expect(applyIntent(0, 'jetRegler', ['cascade', 'choix', 'tenter', courante().id])).toBe('appliquee');

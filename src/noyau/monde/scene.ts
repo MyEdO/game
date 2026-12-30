@@ -6,6 +6,7 @@
  *
  * Aucune scène n'est codée « en dur » : la campagne est de la donnée.
  */
+import type { CielEcrit } from '../../data/schemas/grammaire/valeurs/meteo';
 import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
 import type { IntegriteDuLieu } from '../../data/schemas/grammaire/integrite';
 import type { QualiteDeRepos, RoleAmbiant, EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs/enums';
@@ -65,6 +66,7 @@ export type EntityKind = z.infer<typeof entityKindSchema>;
 import type { CustomStatblock } from '../../engine/statblock';
 import { chebyshev, pasDuTrajet } from '../../engine/grid';
 import { idDeLaStructure } from '../../engine/structures';
+import { COVER_ORDER } from '../../engine/cover';
 import type { PorteDuBati } from './bati/portesDuBati';
 import type { SeatAssignments } from './seating';
 import type { BattleZone } from './zones';
@@ -93,7 +95,7 @@ export interface SceneEntity {
   facing?: Dir8;
   /** DÉCOR : les degrés horaires dont il tourne au-delà de `facing`, pour suivre un mur de biais ; absent = droit. */
   biaisDeg?: number;
-  /** DÉCOR : combien de fois la taille de son type il prend ; absent = 1. VDM 06 l.347 */
+  /** DÉCOR : combien de fois la taille de son type il prend ; absent = 1. VDM 39 l.106 */
   echelle?: number;
   /** DÉCOR : où son corps se tient dans le jeu libre de son empreinte (`Calage`, `ancreDuDecor`) ; absent = centré. */
   calage?: Calage;
@@ -121,7 +123,7 @@ export interface SceneEntity {
   altitude?: number;
   /** PERSONNAGE : PNJ important, recopié sur son combattant (`Combatant.important`). LDB 18 l.46 */
   important?: true;
-  /** PERSONNAGE : némésis du groupe, donc PNJ important, recopiée sur son combattant (`Combatant.nemesis`). LDB 14 l.207 */
+  /** PERSONNAGE : némésis du groupe, donc PNJ important, recopiée sur son combattant (`Combatant.nemesis`). LDB 14 l.205 */
   nemesis?: true;
   /** Profil personnalisé (sinon on utilise le corps). */
   statblock?: CustomStatblock;
@@ -136,18 +138,18 @@ export interface SceneEntity {
    *  et non depuis son corps ou `statblock` — frontière RÉFÉRENCE vs NARRATIF (le PNJ nommé vit dans le
    *  paquet de campagne, réfère la règle globale par id). Résolu par `resolvePresetCreature`. */
   presetId?: string;
-  /** Coque/navire : `id`s des entités d'ÉQUIPAGE exposées à bord (MDG 14) — posés sur le Combattant au spawn. */
+  /** Coque/navire : `id`s des entités d'ÉQUIPAGE exposées à bord (MDG 71-77) — posés sur le Combattant au spawn. */
   crewIds?: string[];
-  /** Coque/navire : pièces d'artillerie MONTÉES (postes AUTHORÉS par réf catalogue, MDG 12-13) —
+  /** Coque/navire : pièces d'artillerie MONTÉES (postes AUTHORÉS par réf catalogue, MDG 54-70) —
    *  HYDRATÉES au spawn (`hydratePoste`) sur le Combattant-coque, puis `applyShipPostes` sert chaque poste
    *  à son chef de pièce. La base n'est PAS matérialisée dans la scène (#222). */
   postes?: AuthoredShipPoste[];
-  /** Coque/navire : **Améliorations d'INSTANCE** (MDG 12, réfs par id ex. `{ id: 'blindage-fer' }`) —
+  /** Coque/navire : **Améliorations d'INSTANCE** (MDG 56, réfs par id ex. `{ id: 'blindage-fer' }`) —
    *  s'ajoutent aux Traits du TYPE et modifient ce navire-ci (PA de coque, M, couvert…). Posées au spawn. */
   upgrades?: NavalTraitRef[];
   dialogueId?: { id: string };
   /** Contrepartie d'un Test de Sociabilité que ce PNJ déclare, lue par les jetons de Mécénat, valeur maison
-   *  (ACE 12 l.60-62). */
+   *  (ACE 93 l.60-62). */
   amateur?: import('../../engine/types').Amateur;
   /** Apparence d'auteur (`EntityAppearance`). */
   appearance?: EntityAppearance;
@@ -157,7 +159,7 @@ export interface SceneEntity {
   /** Objets hors catalogue d'un personnage (`objetsLibresSchema`). MyEdO/game#5816 */
   objetsLibres?: ObjetsLibres;
   /** Parcours de carrière d'un personnage (`ParcoursDeCarriere`) : chaque carrière au Niveau atteint, la dernière
-   *  actuelle ; porté au spawn par `porterAuParcours`. EDO 11 l.17-21 */
+   *  actuelle ; porté au spawn par `porterAuParcours`. EDO 79 l.13-17 */
   carrieres?: ParcoursDeCarriere['carrieres'];
   talentsDeCarriere?: ParcoursDeCarriere['talentsDeCarriere'];
   competencesDeCarriere?: ParcoursDeCarriere['competencesDeCarriere'];
@@ -182,13 +184,13 @@ export interface SceneEntity {
    *  En son absence, `marketRule` (`noyau/merchantFlow`) lit la règle dans ce catalogue. */
   merchant?: z.input<typeof marchandDeSceneSchema>;
   /** JOUEUR de taverne (#1279 S4) : présent = ce personnage PROPOSE une partie, et il la joue de SA
-   *  fiche (`TavernOpponent` `kind:'pnj'` — ses Caractéristiques et ses Compétences avec avances,
+   *  fiche (`TavernOpponent` `nature: 'pnj'` — ses Caractéristiques et ses Compétences avec avances,
    *  jamais une valeur recopiée). RÔLE optionnel, au même titre que `dialogue`/`merchant`.
    *
-   *  Le patron est AUTHORÉ dans la source, pas inventé : `NADJ 04 l.72` — « Elle jouera une partie de
+   *  Le patron est AUTHORÉ dans la source, pas inventé : `NADJ 14 l.84` — « Elle jouera une partie de
    *  L'Impératrice écarlate avec quiconque lui propose, la mise de départ étant d'1 pistole par
    *  partie. » Un jeu, une mise de départ : c'est exactement ce que ces deux champs portent.
-   *  `EDO 01 l.202` en donne le second exemple (Phillipe Descartes, « quelle que soit la mise, mais
+   *  `EDO 09 l.125` en donne le second exemple (Phillipe Descartes, « quelle que soit la mise, mais
    *  considère comme une perte de temps de jouer pour moins de 2/- »).
    *
    *  `id` = id d'une entrée de `tavernGames.json`, résolu au parse (`ref('tavernGame')`). `stakeBrass` = mise de DÉPART en sous de
@@ -216,22 +218,22 @@ export interface SceneEntity {
     /** Sorts choisis par l'auteur (ids de spells.json), bornés par `refusDesSortsChoisis` et complétés au spawn
      *  (`sortsDuPnj`, `engine/sortsDuPnj.ts`) ; un profil qui imprime ses sorts n'en prend aucun. #3715 */
     spells?: string[];
-    /** Caractéristiques aléatoires au spawn. LDB 77 l.109 */
+    /** Caractéristiques aléatoires au spawn. LDB 77 l.107 */
     randomChars?: boolean;
     /** Graine du tirage de `randomChars`, qui le refait sans changer d'id ; absente, l'id seul. MyEdO/game#5815 */
     graineDuTirage?: number;
     /** Compétences d'AUTEUR ajoutées (réfs `SkillRefDesignee`) — fusionnées par-dessus celles du bestiaire au spawn.
-     *  Qualifie p.ex. un servant de pièce pour le Groupe de Projectiles APPROPRIÉ à son engin (AA 10 l.230). */
+     *  Qualifie p.ex. un servant de pièce pour le Groupe de Projectiles APPROPRIÉ à son engin (AA 79 l.5). */
     skills?: import('../../data').SkillRefDesignee[];
     /** Talents d'AUTEUR posés par-dessus ceux du profil au spawn, chacun à son rang (LDB 10 l.9). MyEdO/game#5815 */
     talents?: import('../../data/schemas/catalogue/refFormatLivre').TalentRef[];
-    /** Augmentations d'AUTEUR de Caractéristiques, ajoutées au profil au spawn (LDB 05 l.463). MyEdO/game#5815 */
+    /** Augmentations d'AUTEUR de Caractéristiques, ajoutées au profil au spawn (LDB 06 l.147). MyEdO/game#5815 */
     charAdvances?: Partial<Record<import('../../engine/types').CharKey, number>>;
     /** Gabarits de créature appliqués au profil au spawn, et leurs choix (`refusDesGabarits`). CRB 113 ; MyEdO/game#6005 */
     gabarits?: import('../../data/schemas/grammaire/gabaritDeCreature').GabaritApplique[];
     /** Ses emplacements rapides au début du combat, recopiés sur son combattant (`Combatant.barre`). MyEdO/game#7796 */
     barre?: import('../../engine/types').DispositionConsole;
-    /** Invisible en EXPLORATION (embuscade) : n'apparaît qu'au combat. `false`/absent = PNJ visible
+    /** Invisible en EXPLORATION (embuscade, coulisses) : n'apparaît qu'au combat, ou quand `moveEntity` la déplace. `false`/absent = PNJ visible
      *  qui devient hostile au déclenchement. */
     hiddenUntilCombat?: boolean;
   };
@@ -342,7 +344,7 @@ export function isDescriptiveZone(ez: SceneEffectZone): boolean {
 }
 
 /** Un sol changé en jeu : le terrain ou l'élévation (m, ajoutée à la hauteur nue) de `cases`. `zone` : il dure ce que dure la
- *  zone de cet id ; absente, il reste. `sur` : les seuls terrains que `terrain` remplace. VDM 04 l.262, l.329 ; VDM 07 l.402 ; Lustria 53 l.148 */
+ *  zone de cet id ; absente, il reste. `sur` : les seuls terrains que `terrain` remplace. VDM 27 l.11, l.78 ; VDM 45 l.167 ; Lustria 53 l.148 */
 export interface SolPose {
   cases: { x: number; y: number; z?: number }[];
   terrain?: Terrain;
@@ -351,7 +353,7 @@ export interface SolPose {
   zone?: string;
 }
 
-/** Un bâtiment changé de place en jeu : son corps d'architecture et son décalage en cases. VDM 08 l.403 */
+/** Un bâtiment changé de place en jeu : son corps d'architecture et son décalage en cases. VDM 51 l.165 */
 export interface BatimentDeplace { corps: string; dx: number; dy: number }
 
 /** RESTE MANUSCRIT : le SEAM diverge en OPTIONALITÉ. `sceneSchema` voit le document AVANT
@@ -366,8 +368,8 @@ export interface Scene {
   label: string;
   desc?: string;
   dimensions: { w: number; h: number };
-  /** Échelle métrique d'une CASE (m/case) — défaut 2 (`LDB 15 l.12`). Une Scène MER (combat naval, MDG 13)
-   *  vaut ~10 (1 pt de Distance = 10 m, `ch.13 l.362`) → le M des navires et les portées canon (50/75/150 m)
+  /** Échelle métrique d'une CASE (m/case) — défaut 2 (`LDB 15 l.12`). Une Scène MER (combat naval, MDG 59-70)
+   *  vaut ~10 (1 pt de Distance = 10 m, MDG 65 l.11) → le M des navires et les portées canon (50/75/150 m)
    *  tombent en nombres de cases jouables. Lue via `sceneMetresPerTile`.
    *  Elle décide de TOUT ce qui traduit entre mètres et cases : les bandes de portée (`rangeBandAt`,
    *  engine/combat.ts, #249) et l'avance des navires ; la géométrie des recettes de décor et l'ancre des
@@ -391,13 +393,11 @@ export interface Scene {
   /** Ses milieux, à la place de ceux de son lieu sur la carte (`milieuxDuPorteur`). CRB 115 l.292 */
   milieux?: Id<'milieu'>[];
   provenanceDesMilieux?: z.infer<typeof provenanceDeValeurSchema>;
-  /** Le temps qu'il y fait (EDOC 08 l.52-59), absent = non spécifié ; lu par `meteoDuLieu`. */
-  weather?: { id: Id<'weatherCondition'> };
-  /** Sa visibilité (MDG 13 l.226-242), absente = non spécifiée ; lue par `meteoDuLieu`. */
-  visibilite?: { id: string };
+  /** Son ciel, les seuls axes qu'elle dit ; lu par `meteoDuLieu`. EDOC 052 l.7-14 ; MDG 63 l.3-11 */
+  meteo?: CielEcrit;
   /** Son Intégrité (LSS 38 l.80-94), absente = rien n'y tombe ; lue par `lieuFragile`. */
   integrite?: IntegriteDuLieu;
-  /** Son état magique (VDM 14 l.7-24 ; EER 084 l.7), absent = aucun ; lu par `magieDuLieu`. */
+  /** Son état magique (VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7), absent = aucun ; lu par `magieDuLieu`. */
   magie?: MagicEnvironment;
   /** Niveau de lumière ambiante (brouillard de guerre) : `id` d'un `lightLevels` (jour/nuit/ténèbres…)
    *  ou `'auto'`/absent = suit l'horloge via `ambiance` (extérieur de nuit = sombre). Lu par `ambientScalar`. */
@@ -954,13 +954,13 @@ export function poserLesFeux<S extends Pick<Scene, 'flags'>>(scene: S, ids: read
 }
 
 /** Clé de flag de RÉVÉLATION d'une porte secrète (`scene.flags`) — présent & `true` = révélée.
- *  Absent = masquée (défaut authored de `WallSeg.secret`). `EDO 08 l.404`. */
+ *  Absent = masquée (défaut authored de `WallSeg.secret`). `EDO 58 l.241`. */
 export function secretKey(x: number, y: number, side: WallSide, z = 0): string {
   return `__secret_${x}_${y}_${side}_${z}`;
 }
 
 /** Clé de flag de TENTATIVE de découverte d'une porte secrète (`scene.flags`) — présent & `true` = le
- *  Test de Perception a été tenté, une seule fois par porte (#700). Absent = jamais tentée. `EDO 08 l.404`. */
+ *  Test de Perception a été tenté, une seule fois par porte (#700). Absent = jamais tentée. `EDO 58 l.241`. */
 export function secretTenteKey(x: number, y: number, side: WallSide, z = 0): string {
   return `__secret_tente_${x}_${y}_${side}_${z}`;
 }
@@ -978,7 +978,7 @@ export function porteAuteur(seg: WallSeg): boolean {
 }
 
 /** Porte SECRÈTE authorée — lecture du DOCUMENT : sa définition (`wallSecretSchema`), ou undefined.
- *  Seul lecteur de `WallSeg.secret`. `EDO 08 l.404`. */
+ *  Seul lecteur de `WallSeg.secret`. `EDO 58 l.241`. */
 export function secretAuteur(seg: WallSeg): WallSecret | undefined {
   return seg.secret;
 }
@@ -1102,10 +1102,15 @@ export function structureDownKey(x: number, y: number, side: WallSide, z = 0): s
   return `${PREFIXE_STRUCTURE_ABATTUE}${x}_${y}_${side}_${z}`;
 }
 
-/** Les fabriques des clés de flag d'une arête (`scene.flags`) : porte, porte secrète révélée et tentée, structure abattue,
- *  verrous défaits et leur essai. */
+/** Les crans de couvert qu'une Structure d'arête peut perdre : autant de clés de flag. AA 77 l.30, l.34 */
+const CRANS_DE_COUVERT = COVER_ORDER.length - 1;
+const couvertPerduKey = (x: number, y: number, side: WallSide, z: number, rang: number): string => `__struct_couvert_${x}_${y}_${side}_${z}_${rang}`;
+
+/** Les fabriques des clés de flag d'une arête (`scene.flags`) : porte, volets, porte secrète révélée et tentée, structure abattue,
+ *  crans de couvert perdus, verrous défaits et leur essai. */
 export const FABRIQUES_DE_CLE_D_ARETE: readonly ((x: number, y: number, side: WallSide, z?: number) => string)[] = [
-  doorKey, secretKey, secretTenteKey, structureDownKey,
+  doorKey, voletsKey, secretKey, secretTenteKey, structureDownKey,
+  ...Array.from({ length: CRANS_DE_COUVERT }, (_, rang) => (x: number, y: number, side: WallSide, z = 0) => couvertPerduKey(x, y, side, z, rang)),
   (x, y, side, z) => verrouTenteKey(verrousDeLArete({ x, y, side, z }).cle),
   ...Array.from({ length: VERROUS_AU_PLUS }, (_, rang) => (x: number, y: number, side: WallSide, z?: number) => verrouKey(verrousDeLArete({ x, y, side, z }).cle, rang)),
 ];
@@ -1114,6 +1119,17 @@ export const FABRIQUES_DE_CLE_D_ARETE: readonly ((x: number, y: number, side: Wa
  *  arête abattue ne bloque plus ni la vue ni le passage (la brèche est ouverte). */
 export function structureIsDown(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
   return scene.flags?.[structureDownKey(seg.x, seg.y, seg.side, seg.z ?? 0)] === true;
+}
+
+/** Les crans de couvert que la Structure de l'arête `a` a perdus. AA 77 l.30, l.34. PUR. */
+export const cransDeCouvertPerdus = ({ flags }: Pick<Scene, 'flags'>, { x, y, side, z = 0 }: Pick<WallSeg, 'x' | 'y' | 'side' | 'z'>): number =>
+  Array.from({ length: CRANS_DE_COUVERT }, (_, rang) => flags?.[couvertPerduKey(x, y, side, z, rang)]).filter(Boolean).length;
+
+/** La scène où la Structure de l'arête `a` a perdu un cran de couvert de plus, ou tous. AA 77 l.30, l.34. PUR (nouvelle Scène). */
+export function perdreDuCouvert<S extends Pick<Scene, 'flags'>>(scene: S, a: Pick<WallSeg, 'x' | 'y' | 'side' | 'z'>, combien: 'unCran' | 'tout'): S {
+  const { x, y, side, z = 0 } = a;
+  const perdus = combien === 'tout' ? CRANS_DE_COUVERT : Math.min(CRANS_DE_COUVERT, cransDeCouvertPerdus(scene, a) + 1);
+  return { ...scene, flags: { ...scene.flags, ...Object.fromEntries(Array.from({ length: perdus }, (_, rang) => [couvertPerduKey(x, y, side, z, rang), true])) } };
 }
 
 export type VictoryCondition = z.infer<typeof victoryConditionSchema>;
@@ -1171,13 +1187,13 @@ export const estUneEchelle = (seg: WallSeg): boolean => seg.climb?.kind === 'lad
 
 /** Une arête coupe-t-elle la LIGNE DE VUE ? Frère de `wallIsOpen`, et SEUL prédicat d'opacité d'arête :
  *  une arête OUVERTE (porte ouverte, structure abattue) laisse voir, et parmi celles qui TIENNENT, seules
- *  les Structures déclarées `occulte: false` (herse à barreaux, clôture d'enclos), la croisée sans
- *  `shuttered` (arbitrage #1712, 2026-09-08) et l'arête qui ne porte qu'une échelle (`estUneEchelle`), sans porte, croisée ni Structure, à ciel ouvert sur ses cases (`casesDeFace`, `plafondDe`)
+ *  les Structures déclarées `occulte: false` (herse à barreaux, clôture d'enclos), la croisée ouverte
+ *  (`croiseeOuverte`, arbitrage #1712, 2026-09-08) et l'arête qui ne porte qu'une échelle (`estUneEchelle`), sans porte, croisée ni Structure, à ciel ouvert sur ses cases (`casesDeFace`, `plafondDe`)
  *  — sous un plancher, l'échelle de trappe reste un mur (#4106), et la paroi (`climb.kind` `surface`) en est un —, dont la falaise se voit par le relief (`lineOfSight.ts`, `footprint.ts` ; #6523), laissent voir.
  *  L’opacité n’est PAS la franchissabilité : une arête non occultante reste infranchissable
  *  (`wallBetween` ne lit jamais ce prédicat — on voit à travers une herse, on ne la traverse pas). */
 export function areteOcculte(scene: Pick<Scene, 'flags'> & SceneDuVolume, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !wallIsOpen(scene, seg) && !croiseeOuverte(seg) && !(estUneEchelle(seg) && !porteAuteur(seg) && !seg.window && !seg.structure && casesDeFace(seg, 'les-deux').every((c) => plafondDe(scene, { ...c, z: seg.z ?? 0 }, cat) === Infinity)) && entreeDe('structures', seg.structure, cat)?.occulte !== false;
+  return !wallIsOpen(scene, seg) && !croiseeOuverte(scene, seg) && !(estUneEchelle(seg) && !porteAuteur(seg) && !seg.window && !seg.structure && casesDeFace(seg, 'les-deux').every((c) => plafondDe(scene, { ...c, z: seg.z ?? 0 }, cat) === Infinity)) && entreeDe('structures', seg.structure, cat)?.occulte !== false;
 }
 
 /** Une arête sépare-t-elle deux combattants pour le CORPS À CORPS ? Celle qui coupe la vue (`areteOcculte`), ou celle
@@ -1187,8 +1203,21 @@ export function areteSepareLeCoup(scene: Pick<Scene, 'flags'> & SceneDuVolume, s
   return areteOcculte(scene, seg, cat) || (!wallIsOpen(scene, seg) && entreeDe('structures', seg.structure, cat)?.arreteLeCoup === true);
 }
 
-/** Croisée sans `shuttered` (arbitrage #1712, 2026-09-08) ; aux volets clos, l'arête est son mur. */
-export const croiseeOuverte = (seg: WallSeg): boolean => !!seg.window && !seg.shuttered;
+/** Clé de flag des volets d'une arête (`scene.flags`) : `true`, ouverts ; absent, clos comme au départ. */
+function voletsKey(x: number, y: number, side: WallSide, z = 0): string {
+  return `__volets_${x}_${y}_${side}_${z}`;
+}
+
+/** L'arête `seg` a-t-elle des volets, clos au départ (`shuttered`), qu'un geste ouvre et ferme ? MDG 56 l.168 */
+export const aDesVolets = (seg: WallSeg): boolean => !!seg.window && !!seg.shuttered;
+
+/** Croisée sans volets, ou aux volets ouverts (arbitrage #1712, 2026-09-08) ; aux volets clos, l'arête est son mur. */
+export const croiseeOuverte = ({ flags }: Pick<Scene, 'flags'>, seg: WallSeg): boolean =>
+  !!seg.window && (!seg.shuttered || flags?.[voletsKey(seg.x, seg.y, seg.side, seg.z)] === true);
+
+/** Ouvre ou ferme les volets de l'arête `seg` (`aDesVolets`). PUR (nouvelle Scène). MDG 56 l.168 */
+export const basculerLesVolets = <S extends Pick<Scene, 'flags'>>(scene: S, seg: WallSeg): S =>
+  ({ ...scene, flags: { ...scene.flags, [voletsKey(seg.x, seg.y, seg.side, seg.z)]: !croiseeOuverte(scene, seg) } });
 
 /** Arête (case, side N/E/S/O) → forme CANONIQUE de stockage (case, N|E) : le `S` de (x,y) est le `N` de (x,y+1), le `O`
  *  de (x,y) le `E` de (x-1,y). */

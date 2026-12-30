@@ -8,9 +8,9 @@ import type { Weapon } from './types';
 
 /**
  * Builder UNIQUE des OBJETS INANIMÉS (`inanimateCombatant`) et ses trois saveurs :
- *  - STRUCTURE de siège (ADE II 8) — DESTRUCTIBLE, profil {E,B} ;
- *  - VÉHICULE-coque (MDG 12-13) — DESTRUCTIBLE, profil {E,B} (+ empreinte de navire) ;
- *  - ENGIN de siège INERTE (AA 10 l.136-195) — NON-DESTRUCTIBLE : 0 Blessure, immune via `woundsFromHit`.
+ *  - STRUCTURE de siège (ADE II 29) — DESTRUCTIBLE, profil {E,B} ;
+ *  - VÉHICULE-coque (MDG 54-70) — DESTRUCTIBLE, profil {E,B} (+ empreinte de navire) ;
+ *  - ENGIN de siège INERTE (AA 78 l.3-61) — NON-DESTRUCTIBLE : 0 Blessure, immune via `woundsFromHit`.
  */
 
 const mkWeapon = (over: Partial<Weapon> = {}): Weapon => ({
@@ -21,7 +21,7 @@ const mkWeapon = (over: Partial<Weapon> = {}): Weapon => ({
   ...over,
 });
 
-describe('structureCombatant (adaptateur destructible — ADE II 8)', () => {
+describe('structureCombatant (adaptateur destructible — ADE II 29)', () => {
   it('Porte : BE 2 → E 20, Blessures 8, Atout Résistant, forme structure', () => {
     const c = structureCombatant(findStructureById('porte')!);
     expect(c.bodyShape).toBe('structure');
@@ -31,7 +31,7 @@ describe('structureCombatant (adaptateur destructible — ADE II 8)', () => {
   });
 });
 
-describe('vehicleCombatant (adaptateur destructible — MDG 12-13)', () => {
+describe('vehicleCombatant (adaptateur destructible — MDG 54-70)', () => {
   it('Barge : coque {E,B} + empreinte de coque reportée', () => {
     const v = findVehicleById('barge-fluviale')!;
     const c = vehicleCombatant(v)!;
@@ -42,7 +42,7 @@ describe('vehicleCombatant (adaptateur destructible — MDG 12-13)', () => {
   });
 });
 
-describe('inanimateCombatant — engin de siège INERTE (AA 10 l.136-195)', () => {
+describe('inanimateCombatant — engin de siège INERTE (AA 78 l.3-61)', () => {
   it('aucun profil à PV : Blessures 0, E 0, immune à la Psychologie, immobile', () => {
     const c = inanimateCombatant({ id: 'e', label: 'Baliste', refId: 'baliste', bodyShape: 'engin', inert: true });
     expect(c.inert).toBe(true);

@@ -1,7 +1,7 @@
 /**
  * Le feu d'une coque, foyer par foyer : le coup qui l'allume, son dé de fin de Round, où il se répand, ce qu'il gâte, les
  * gestes qui l'éteignent, et sa fin après la bataille.
- * MDG 13 l.584-599 ; EER 014 l.68-79, l.95, l.99, l.105 ; #7421
+ * MDG 68 l.22-37 ; EER 014 l.68-79, l.95, l.99, l.105 ; #7421
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -73,7 +73,7 @@ function lancer(vehicleId: string, cargo: CampaignVessel['cargo'] = [], { heros 
   banc.setState({ party: heros });
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [60, 20], terrain: 'herbe', heroStart: { x: 30, y: 8 }, entities: [...entites, corps('adversaire', 50, 12)],
-    encounters: [{ id: 'e', members: [...entites.map((e) => ({ entityId: { id: e.id }, ...(duGroupe ? { side: 'allie' } : {}), ...(duGroupe && e.id === 'coque' ? { navireDeCampagne: true } : {}) })), { entityId: { id: 'adversaire' } }] }],
+    encounters: [{ id: 'e', members: [...entites.map((e) => ({ entityId: { id: e.id }, ...(duGroupe ? { camp: 'groupe' } : {}), ...(duGroupe && e.id === 'coque' ? { navireDeCampagne: true } : {}) })), { entityId: { id: 'adversaire' } }] }],
   } as never, cat()));
   banc.setState({ vessel, travelPlan: { vehicle } as never });
   g().lancerLeCombat('e');
@@ -101,7 +101,7 @@ const passerLeRound = (...des: number[]): string[] => {
   return jouerLeFeu(...des);
 };
 
-describe('le dé d’intensité (MDG 13 l.592-599)', () => {
+describe('le dé d’intensité (MDG 68 l.30-37)', () => {
   it.each([
     ['1, Mourant : −1d10', [1, 4], { greement: 2 }],
     ['1, Mourant : éteint', [1, 9], {}],
@@ -159,7 +159,7 @@ describe('le dirigeable (EER 014 l.68-105)', () => {
   });
 });
 
-describe('la cale (MDG 13 l.590 ; EER 014 l.68)', () => {
+describe('la cale (MDG 68 l.28 ; EER 014 l.68)', () => {
   it('un Critique met le feu à la cargaison ; un dé par État gâte ce qui ne résiste pas au feu', () => {
     lancer('cogue', LOTS(['metaux', 30], ['cereales', 30], ['laine-mer', 30]));
     subirLesCritiques(banc, { coqueId: 'coque', file: [{ id: 'cargaison' }] }, { critique: 3 });
@@ -200,7 +200,7 @@ describe('la bataille finie', () => {
     finir();
     expect(g().battle?.over ?? null).toBeNull();
     jouerLeFeu(2, 1, 3, 1, 8);
-    expect(g().battle?.over).toBe('victoire');
+    expect(g().battle?.over?.groupe).toBe('victoire');
     expect(g().vessel?.wounds?.current).toBe(avant - 5 - 5 - 2);
     expect(foyers(g().travelPlan!.vehicle!)).toEqual({});
   });
@@ -211,7 +211,7 @@ describe('la bataille finie', () => {
     coque().wounds.current = 7;
     finir();
     jouerLeFeu(5, 4, 5, 4);
-    expect([g().battle?.over, g().vessel?.wounds?.current, foyers()]).toEqual(['victoire', 0, {}]);
+    expect([g().battle?.over?.groupe, g().vessel?.wounds?.current, foyers()]).toEqual(['victoire', 0, {}]);
   });
 
   it('le marin descendu à terre : il s’éteint aussitôt', () => {
@@ -223,7 +223,7 @@ describe('la bataille finie', () => {
     emporterHorsDuBord(g().battle!, lu('m'), ctx);
     finir();
     draineCascade(banc.getState);
-    expect([g().battle?.over, g().vessel?.wounds?.current, foyers()]).toEqual(['victoire', avant, {}]);
+    expect([g().battle?.over?.groupe, g().vessel?.wounds?.current, foyers()]).toEqual(['victoire', avant, {}]);
   });
 
   it('la scène quittée en plein combat : la coque de trajet ne brûle pas', () => {
@@ -240,7 +240,7 @@ describe('la bataille finie', () => {
     expect(foyers()).toEqual({ cargaison: 3 });
     finir();
     jouerLeFeu(1, 9);
-    expect(g().battle?.over).toBe('victoire');
+    expect(g().battle?.over?.groupe).toBe('victoire');
     banc.setState({ battle: null, travelPlan: null });
     expect(stacks(voyageShip(banc.getState)!.hull, FEU)).toBe(0);
   });
@@ -279,7 +279,7 @@ function jouer(voies: string[], ...des: number[]): string[] {
   return genres;
 }
 
-describe('le coup qui enflamme (MDG 13 l.586 ; EER 014 l.68, l.95, l.99, l.105)', () => {
+describe('le coup qui enflamme (MDG 68 l.24 ; EER 014 l.68, l.95, l.99, l.105)', () => {
   /** Le coup de `qui` à l'arme enflammée sur la coque, son d100 à `jet` ; rend ses Blessures. */
   function frapper(jet: number, avant: () => void = () => {}): number {
     const h = lu(g().party[0].id);
@@ -447,7 +447,7 @@ describe('éteindre hors du Round de bataille : le même geste, avant que la coq
     lu('adversaire').dead = true;
     checkBattleOver(banc.getState, banc.setState);
     expect(jouer(['renoncer', `pont/${BIDON}`], 3, 5, 12)).toEqual(['choixDExtinction', 'evolutionDuFeu', 'choixDExtinction', 'extinctionDuFeu', 'deDExtinction']);
-    expect(g().battle?.over).toBe('victoire');
+    expect(g().battle?.over?.groupe).toBe('victoire');
     expect([g().vessel?.wounds?.current, g().vessel?.materielUse, g().travelPlan!.vehicle!.materielUse]).toEqual([avant - 12, { [BIDON]: 1 }, { [BIDON]: 1 }]);
     expect(foyers(g().travelPlan!.vehicle!)).toEqual({});
   });

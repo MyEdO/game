@@ -46,8 +46,8 @@ describe('Psychologie de combat héros — cascade de Round (Peur/Terreur)', () 
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const heroes = b.combatants.filter((c) => c.kind === 'heros');
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const heroes = b.combatants.filter((c) => c.camp === 'groupe');
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     const E = enemies[0];
     enemies.slice(1).forEach((e) => (e.dead = true)); // une seule source
     E.size = enemySize;
@@ -190,7 +190,7 @@ describe('Psychologie de combat héros — cascade de Round (Peur/Terreur)', () 
     expect(r.success).toBe(true); // binaire : le dé change le DR affiché, jamais l'issue
   });
 
-  it('Sans Peur (Ennemi, LDB 10 l.1051) : allègement PAR RANGÉE (Calme Accessible +20) ; réussite → Peur ignorée', () => {
+  it('Sans Peur (Ennemi, LDB 10 l.1047) : allègement PAR RANGÉE (Calme Accessible +20) ; réussite → Peur ignorée', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup('grande'); // source de Peur 1 (Taille)
     E.groups = ['ogre'];
@@ -210,7 +210,7 @@ describe('Psychologie de combat héros — cascade de Round (Peur/Terreur)', () 
     expect(peur.surmontee).toBe(true); // ignorée en un seul Test
   });
 
-  it('Sans Peur RATÉ face à une Peur 0 : surmontée par le Test étendu (LDB 10 l.1051 ; LDB 85 l.122)', () => {
+  it('Sans Peur RATÉ face à une Peur 0 : surmontée par le Test étendu (LDB 10 l.1047 ; LDB 85 l.122)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup('moyenne');
     E.groups = ['ogre'];
@@ -269,8 +269,8 @@ describe('Psychologie de combat — regroupement en BANDES', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const [A, B] = b.combatants.filter((c) => c.kind === 'heros');
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const [A, B] = b.combatants.filter((c) => c.camp === 'groupe');
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     const [E1, E2] = enemies;
     enemies.slice(2).forEach((e) => (e.dead = true));
     A.pos = { x: 10, y: 10 };
@@ -303,7 +303,7 @@ describe('Psychologie de combat — regroupement en BANDES', () => {
     banc.getState().jetValider('cascade');
     expect(banc.getState().pendingCascade).toBeNull();
     const psy = banc.getState().battle!.combatants
-      .filter((x) => x.kind === 'heros')
+      .filter((x) => x.camp === 'groupe')
       .map((h) => (h.psychState ?? []).filter((p) => p.type === 'animosite').length);
     expect(psy).toEqual([1, 1]); // chaque rangée a reçu SA conséquence
   });
@@ -442,7 +442,7 @@ describe('Psychologie de combat — regroupement en BANDES', () => {
 
   /**
    * SONDE B (juge) — une bande peut porter DEUX Difficultés : la clé est l'entrée de RÈGLE, pas le
-   * Test de chacun. Sans Peur (LDB 10 l.1051) allège la SEULE rangée de son porteur.
+   * Test de chacun. Sans Peur (LDB 10 l.1047) allège la SEULE rangée de son porteur.
    */
   it('DEUX difficultés dans UNE bande : le porteur de Sans Peur teste en Accessible, l’autre en Intermédiaire', () => {
     banc.getState().ensemencerLeTirage(3);

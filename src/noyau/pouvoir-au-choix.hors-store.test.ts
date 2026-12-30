@@ -1,6 +1,6 @@
 /**
  * Le pouvoir qu'un objet laisse choisir à son porteur : la branche retenue confère son Talent jusqu'à la fin du Tour, l'usage
- * se paie, et le choix s'ouvre en combat comme hors combat. ADE II 04 l.466, l.503
+ * se paie, et le choix s'ouvre en combat comme hors combat. ADE II 21 l.464, l.501
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -45,11 +45,11 @@ const catalogue = catalogueAvec({
 
 /** Un héros porteur de `trappingId`, en combat à son Tour ou au repos. */
 function monter(trappingId: string, enCombat: boolean): Banc {
-  const h = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', pos: { x: 1, y: 0 } });
+  const h = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', pos: { x: 1, y: 0 } });
   h.items = [{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, catalogue)!, uid: 'objet' }];
   const banc = ouvrirLeBanc({ catalogue, etat: { party: [h], gameTime: 720 } });
   if (!enCombat) return banc;
-  const ennemi = combattantDeTest({ id: 'e', label: 'Orque', kind: 'ennemi', pos: { x: 6, y: 0 } });
+  const ennemi = combattantDeTest({ id: 'e', label: 'Orque', camp: 'ennemis', pos: { x: 6, y: 0 } });
   const order = ['h', 'e'];
   banc.setState({ mode: 'battle', scene: emptyScene('scene-test'), battle: {
     combatants: [h, ennemi], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),

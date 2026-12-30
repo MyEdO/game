@@ -47,7 +47,7 @@ function launch(seed: number) {
 }
 
 const rangeM = (p: ShipPoste) => (typeof p.item.range === 'number' ? p.item.range : 0);
-/** Les boulets de `coque` sans l’Explosion qui prend de l’équipage exposé (MDG 13 l.582) : seul le coup sur la coque compte. */
+/** Les boulets de `coque` sans l’Explosion qui prend de l’équipage exposé (MDG 68 l.20) : seul le coup sur la coque compte. */
 const sansExplosion = (coque: Combatant): void => coque.postes!.forEach((p) => p.ammo?.forEach((m) => { m.qualities = m.qualities?.filter((q) => q.id !== 'a-explosion'); }));
 const ship = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
@@ -88,13 +88,13 @@ function shipAct(shipId: string, targetId: string): 'fire' | 'maneuver' {
   return 'maneuver';
 }
 
-describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-14)', () => {
+describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 59-77)', () => {
   beforeEach(() => launch(1767624623));
 
   it('scène MER : les COQUES ont un tour, l’équipage + les héros sont PASSAGERS (hors ordre)', () => {
     const b = banc.getState().battle!;
     expect(isMerScene(banc.getState().scene)).toBe(true);
-    // Seules les 2 coques sont dans l'ordre d'Initiative (navire-unité, MDG 14 l.39).
+    // Seules les 2 coques sont dans l'ordre d'Initiative (navire-unité, MDG 72 l.34).
     expect([...b.order].sort()).toEqual(['cogue-duel', 'grimm-duel']);
     // Les marins d'équipage sont hors ordre (passagers).
     for (const id of ['grimm-helm', 'grimm-gun', 'cogue-helm', 'cogue-gun']) expect(b.order).not.toContain(id);
@@ -105,7 +105,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     for (const h of heroesAboard) expect(b.order).not.toContain(h.id);
   });
 
-  it('APPROCHE : les coques s’ouvrent à ~150 m (portée LONGUE, MDG 12 l.403) — plusieurs Rounds avant contact', () => {
+  it('APPROCHE : les coques s’ouvrent à ~150 m (portée LONGUE, MDG 57 l.37) — plusieurs Rounds avant contact', () => {
     const mpt = sceneMetresPerTile(banc.getState().scene);
     const dist0 = chebyshev(ship('grimm-duel').pos!, ship('cogue-duel').pos!) * mpt;
     expect(dist0).toBeGreaterThanOrEqual(140); // ~150 m
@@ -135,11 +135,11 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     expect(banc.getState().battle!.over).toBeTruthy();
   });
 
-  it('la coque ennemie à mi-Blessures amène son pavillon : un retrait `reddition`, au kind detail (MDG 15 l.137, l.145 ; #215)', () => {
+  it('la coque ennemie à mi-Blessures amène son pavillon : un retrait `reddition`, au kind detail (MDG 79 l.58, l.66 ; #215)', () => {
     const cogue = ship('cogue-duel');
     cogue.wounds = { ...cogue.wounds, current: Math.floor(cogue.wounds.max / 2) };
     checkBattleOver(banc.getState, banc.setState);
-    expect(faitsDuJournal(banc.getState().battle!.log, 'presence')).toEqual([{ kind: 'detail', fait: { genre: 'presence', cible: 'cogue-duel', camp: 'hostile', raison: 'reddition', valeur: -1 } }]);
+    expect(faitsDuJournal(banc.getState().battle!.log, 'presence')).toEqual([{ kind: 'detail', fait: { genre: 'presence', cible: 'cogue-duel', camp: 'ennemis', raison: 'reddition', valeur: -1 } }]);
   });
 
   it('IA DE COQUE (runShipAI) : cogue alignée & à portée → BORDÉE décidée et résolue ; la coque joueur perd des Blessures ssi le Test d’équipage réussit', () => {
@@ -160,7 +160,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     expect(ship('grimm-duel').wounds.current < before).toBe(test.sorte === 'testDEquipage' && test.reussi);
   });
 
-  it('IA DE COQUE sans barreur apte : échec sans jet, refus nommé au journal, la coque avance de 2·M mètres à l’échelle de la scène sans virer, Man ignoré (LDB 09 l.30 ; MDG 12 l.52 ; MDG 13 l.49, l.68-75, l.119)', () => {
+  it('IA DE COQUE sans barreur apte : échec sans jet, refus nommé au journal, la coque avance de 2·M mètres à l’échelle de la scène sans virer, Man ignoré (LDB 09 l.30 ; MDG 54 l.51 ; MDG 61 l.13, l.32-39, MDG 62 l.9)', () => {
     const b = banc.getState().battle!;
     const cogue = ship('cogue-duel');
     const ko = new Set(cogue.crewIds ?? []);
@@ -179,7 +179,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
   });
 });
 
-// LDB 63 l.30 ; MDG 13 l.582 ; #1595
+// LDB 63 l.30 ; MDG 68 l.20 ; #1595
 describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne se rejouent pas', () => {
   /** Le dé d'une pièce : un double, donc un Coup Critique. LDB 13 l.183 */
   const DOUBLE = 11;
@@ -228,7 +228,7 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     expect(banc.getState().pendingRoundStart, 'la main a quitté la cogue : pause de début de Round').not.toBeNull();
   });
 
-  // MDG 14 l.37 ; #1852 ; #1595
+  // MDG 72 l.32 ; #1852 ; #1595
   it('un coup INTERMÉDIAIRE de la volée suspend : à la reprise, la cogue ne rejoue pas son tour', () => {
     launch(1767624618);
     const b = banc.getState().battle!;

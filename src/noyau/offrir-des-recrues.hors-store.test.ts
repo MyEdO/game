@@ -141,7 +141,7 @@ describe('l’Effet `offrirDesRecrues` (MyEdO/game#5215)', () => {
     offrir(o, 'creatures');
     expect(candidatsOfferts(o.partie.etat()).map((c) => [c.nom, c.espece, c.carriere])).toEqual([[expect.any(String), 'Gobelin', null], ['Zombie', 'Zombie', null]]);
     engager(o);
-    expect(effectifDeLaCompagnie(o.partie.etat(), groupe).map((h) => h.kind)).toEqual(['heros', 'heros']);
+    expect(effectifDeLaCompagnie(o.partie.etat(), groupe).map((h) => h.camp)).toEqual(['groupe', 'groupe']);
   });
 
   it('se refuse hors des lieux, sous un profil que le jeu ne déclare pas, et au lieu déjà servi ce tour-ci, même vidé ; un autre lieu sert les siennes', () => {

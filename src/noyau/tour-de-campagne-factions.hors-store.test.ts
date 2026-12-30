@@ -163,7 +163,7 @@ describe('l’assaut d’un lieu clos (MyEdO/game#7566)', () => {
     expect([visee(2), visee(3)]).toEqual([[false, false], [false, true]]);
   });
 
-  it('des ailes, des griffes de fouisseur ou l’état d’Éthéré lui valent une machine : ses murs n’arrêtent pas qui les passe. AA 10 l.98 ; MyEdO/game#6075', () => {
+  it('des ailes, des griffes de fouisseur ou l’état d’Éthéré lui valent une machine : ses murs n’arrêtent pas qui les passe. AA 77 l.7 ; MyEdO/game#6075', () => {
     const sage = auxButs({ conquerir: 1 }, 12);
     const profils = jeuAuxProfils({ sage: { ...sage, ordres: { ...sage.ordres!, rapportMin: 2 / 3 } } });
     const visee = (trait: string | null) => {
@@ -202,7 +202,7 @@ const carteDesVivres = (): WorldMap => {
   } as WorldMap;
 };
 
-/** Le membre affamé d'un jour. LDB 18 l.338 */
+/** Le membre affamé d'un jour. LDB 18 l.336 */
 const affame = (h: Combatant): Combatant => ({ ...h, hunger: { days: 1, tests: 0, failures: 0 } });
 
 /** La ligue des conquérants, `debout` et `tombe`, posée à `lieu` sur la carte `vivres` (la carte des vivres), rouverte,
@@ -482,7 +482,7 @@ describe('les levées (MyEdO/game#5959)', () => {
     const semaine = leveesAuxTours((J) => J, 100);
     expect(semaine.compagnies, 'un tour d’une semaine au rythme d’un jour : une levée par jour franchi').toBe(semaine.J);
     expect(semaine.faits, 'chacune son fait `levee`').toBe(semaine.J);
-    expect(leveesAuxTours(() => 1, 100).compagnies, 'autant que ses tours d’un jour').toBe(semaine.compagnies);
+    expect(leveesAuxTours(() => 1, 100).faits, 'autant que ses tours d’un jour').toBe(semaine.compagnies);
     expect(leveesAuxTours((J) => J, 3).compagnies, 'sous un plafond de 3 : trois, puis rien').toBe(3);
   });
 

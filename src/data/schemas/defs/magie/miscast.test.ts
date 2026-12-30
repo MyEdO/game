@@ -137,7 +137,7 @@ describe('miscast.json — gravité, remplacement et relance d’une table', () 
     expect(refus(modifie((t) => t.id === 'miscast-majeure' ? { ...t, entries: t.entries.map((r, i) => (i === 0 ? { ...(r as object), id } : r)) } : t))).toContain(`« ${id} » désigne plusieurs`);
   });
 
-  it('une rangée à table du Domaine sans relance est REFUSÉE (VDM 02 l.238)', () => {
+  it('une rangée à table du Domaine sans relance est REFUSÉE (VDM 10 l.239)', () => {
     expect(refus(modifie((t) => ({ ...t, entries: t.entries.map((r) => 'domainTable' in (r as object) ? { ...(r as object), relance: undefined } : r) })))).toContain('porte la relance');
   });
 });

@@ -1,5 +1,5 @@
 /**
- * Une réaction à Attaque gratuite n'est offerte qu'UNE fois par déclencheur (#3159, LDB 10 l.500) : le bus
+ * Une réaction à Attaque gratuite n'est offerte qu'UNE fois par déclencheur (#3159, LDB 10 l.498) : le bus
  * (`applyEffetDuTraits`) saute tout Flow `flowHasFreeAttack`, `resolveFreeAttacks` en est le seul
  * émetteur et lit la MÊME enveloppe d'effet (`ciblesDeLEffet`), avec l'arme de la touche.
  */
@@ -48,8 +48,8 @@ function setup() {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const E = b.combatants.find((c) => c.camp === 'ennemis')!;
   b.combatants = [H, E];
   H.pos = { x: 10, y: 10 };
   E.pos = { x: 11, y: 10 };

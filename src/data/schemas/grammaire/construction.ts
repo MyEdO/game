@@ -5,7 +5,6 @@
 import { z } from 'zod';
 import { posteDuLieuSchema } from './effectif';
 import { themesPesesSchema } from './gouvernement';
-import { structureDuDomaine } from './interne/domaine';
 import { facteurDuneJaugeDeLieuSchema } from './jauge';
 import { tailleDuLieuSchema } from './lieu';
 import { nommerChamps } from './meta';
@@ -13,15 +12,13 @@ import { ref, refs } from './ref';
 import { moneySchema } from './valeurs/monnaie';
 import { maisonSchema, sourceRefSchema } from './valeurs/source';
 
-const D_UNE_CONSTRUCTION = { raison: 'une forme de ce qu’un lieu bâtit : seules les sortes d’établissement (`lieux-services.json`) la composent', ticket: 6075 } as const;
-
 /** Les hommes que lève une construction, à pourvoir au poste. */
-const hommesLevesSchema = structureDuDomaine(nommerChamps(z.strictObject({ poste: posteDuLieuSchema, count: z.number().int().min(1) }), {
+const hommesLevesSchema = nommerChamps(z.strictObject({ poste: posteDuLieuSchema, count: z.number().int().min(1) }), {
   poste: { label: 'Poste' },
   count: { label: 'Hommes' },
-}), D_UNE_CONSTRUCTION);
+});
 
-export const constructionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const constructionSchema = nommerChamps(z.strictObject({
   price: moneySchema.optional(),
   jours: z.number().int().min(1),
   taille: tailleDuLieuSchema.optional(),
@@ -53,6 +50,6 @@ export const constructionSchema = structureDuDomaine(nommerChamps(z.strictObject
   hommes: { label: 'Hommes à pourvoir', hint: 'Une fois, le chantier fini' },
   source: { label: 'source' },
   maison: { label: 'arbitrage maison' },
-}), D_UNE_CONSTRUCTION);
+});
 
 export type Construction = z.output<typeof constructionSchema>;

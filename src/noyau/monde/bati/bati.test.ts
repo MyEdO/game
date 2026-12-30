@@ -206,7 +206,7 @@ describe('le dedans des façades', () => {
   });
   it('fonce la pierre d’une maison naine et garde la teinte de son bois', () => {
     const vive = [0.5, 0.5, 0.5], faces = ['stone', 'brick', 'oak'].map((mat) => ({ mat, lin: vive, pts: [], uv: [] }));
-    const peindre = (genre: Maison['genre']) => { const e = maison('salle', rectangle(10, 10, 20, 18)); return enPierreNaine([{ emprise: 'salle', cote: null, faces }] as never, { emprises: [{ ...e, batisseur: { ...(e.batisseur as Maison), genre } }] })[0].faces; };
+    const peindre = (genre: Maison['genre']) => { const e = maison('salle', rectangle(10, 10, 20, 18)); return enPierreNaine({ emprises: [{ ...e, batisseur: { ...(e.batisseur as Maison), genre } }] })({ emprise: 'salle', cote: null, faces } as never).faces; };
     const [pierre, brique, bois] = peindre('dawi').map(({ lin }) => Math.max(...lin));
     expect([pierre < 0.4, brique < 0.4, bois]).toEqual([true, true, 0.5]);
     expect(peindre('marchand')).toEqual(faces);

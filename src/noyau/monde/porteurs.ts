@@ -51,7 +51,7 @@ export function sourcesPsyEnVue(
   ];
 }
 
-/** #3045 Q4 ; EDOC 12 l.170-192 */
+/** #3045 Q4 ; EDOC 084 l.119-141 */
 export function etiquettesDesObjetsPortes(porteur: Combatant, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Extract<SourceEnVue, { genre: 'etiquette' }>[] {
   if (porteur.dead || porteur.outOfRencontre) return [];
   return (porteur.items ?? []).flatMap((objet) => {
@@ -72,7 +72,7 @@ interface SourcePsyAuCombat {
   pos: readonly Pt[];
 }
 
-/** #3045 Q4 ; LDB 21 l.27 ; VDM 08 l.374 */
+/** #3045 Q4 ; LDB 21 l.27 ; VDM 51 l.136 */
 export function sourcePsyAuCombat(battle: BattleState, id: string, cat: Catalogue = catalogueDuProcessus()): SourcePsyAuCombat {
   if (estIdDEtiquetteDObjet(id)) {
     for (const porteur of battle.combatants) {

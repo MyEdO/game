@@ -64,14 +64,14 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 - Les trois états montent le gabarit `parcours` du kit (`hotes/kit/parcours.ts`) sur les zones de l'hôte : les places
   de la page à `CREATION.chars`, le détail de la Caractéristique pressée à la page de son élément.
 - `creation-caracteristiques` : la méthode en trois plaques avec leur gain (`geste('methode', m)` : « Garder les
-  jets +50 PX », « Réassigner les jets +25 PX », « Répartir 100 points » ; LDB 05 l.337-341), « Relancer les dix
-  2d10 » (`relancerLesCaracteristiques`, sans PX), les cinq Augmentations de carrière (LDB 05 l.459) et les points
+  jets +50 PX », « Réassigner les jets +25 PX », « Répartir 100 points » ; LDB 06 l.21-25), « Relancer les dix
+  2d10 » (`relancerLesCaracteristiques`, sans PX), les cinq Augmentations de carrière (LDB 06 l.143) et les points
   de Destin et de Résilience en clous réglés par − et + (`geste('compteur', c, v)`) ; au centre le profil, le dé au-dessus
   de chaque valeur, et la page de la Caractéristique pressée. Vue : `src/noyau/creation/vueDeLaCreation.ts:364-408`.
 - État `reassigner` : sous la Caractéristique pressée, les dix jets en sceaux avec celle qui porte chacun ; en
   prendre un autre échange les deux (`geste('assigner', k, i)`, `vueDeLaCreation.ts:389`).
 - État `points` : chaque case porte ses points et son − / + ; « À répartir · 4 / 100 » ; « Suivant » fermé, la
-  raison du noyau au survol. De 4 à 18 points par Caractéristique (LDB 05 l.341).
+  raison du noyau au survol. De 4 à 18 points par Caractéristique (LDB 06 l.25).
 - À valider : la page n'avait pas de maquette (les étapes 1 et 2 sont jugées, la 3 manquait) ; la prose de la
   Caractéristique (verbatim LDB) n'est pas servie par la vue ; valeurs d'exemple (jets, Humains 2d10+20, Destin 2,
   Résilience 1, trois points à répartir). Le refus de « Suivant » est le texte du noyau (`refus.repartitionDesPoints`,
@@ -82,7 +82,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   Sorcier), la liste des signes, les tables au pied, la page du signe pressé au détail sous son fond (`fondDuHeros`,
   `sources/heros/heros.js`, par l'id de donnée). La figure se pose au rang de la page (0,4) : accord de Clément du
   2026-12-15 (https://github.com/MyEdO/game/issues/6916#issuecomment-7725470133).
-- Le dé d'abord (sceau, signe tiré, +25 PX si gardé : ADE II 03 l.36, `src/engine/creation.ts:53`), les vingt signes
+- Le dé d'abord (sceau, signe tiré, +25 PX si gardé : ADE II 18 l.9, `src/engine/creation.ts:53`), les vingt signes
   sur une colonne qui défile, chacun à sa plage au d100, la page du signe sous un ciel nocturne (`src/data/stars.json`).
 - L'Étoile du Sorcier est le vingtième signe ; ses quatre variantes (Sixième sens, Seconde vue, Magie mineure,
   Sorcier !) sont en pastilles au pied avec leur rang au d10, et un second sceau « Variante au d10 » reste vide tant
@@ -94,14 +94,14 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   Compétence, langues et spécialisations, rendu par le kit), les comptes des paliers au pied, les cartes au détail, lus
   de la page de chaque choix `palier/<i>` (`pageDeLaCompetence`, `src/hote/creation.ts`).
 - Les douze Compétences de la race, trois pastilles 0 / +3 / +5 chacune ; six cartes au centre ; « Répartition par
-  défaut » (3 à +5, 3 à +3 : LDB 05 l.484). Les cartes portent la Caractéristique de la présentation (Int 37,
+  défaut » (3 à +5, 3 à +3 : LDB 06 l.168). Les cartes portent la Caractéristique de la présentation (Int 37,
   Évaluation 42 à ce stade). « Suivant » fermé, sa raison en bulle au survol.
 
 ## creation-competences-de-carriere (6/10)
 - L'état monte le gabarit `parcours` du kit à `CREATION['skills.career']` : les compteurs au corps, ce qu'il reste et
   le plafond de la pressée au pied, sa page au détail (Test, spécialisations, texte de `skills.json`).
 - Huit lignes à dix clous et pastilles −/+, « À répartir » ; la Compétence pressée au centre avec ses
-  spécialisations (40 Augmentations, 10 au plus : LDB 05 l.535). L'Augmentation de race est une pastille de cire
+  spécialisations (40 Augmentations, 10 au plus : LDB 06 l.219). L'Augmentation de race est une pastille de cire
   devant les dix clous, hors des quarante et des dix ; les Tests sont ceux de la présentation (Évaluation 47,
   Perception 46).
 - À valider : « Suivant » refusé tant qu'il reste des points.
@@ -111,16 +111,16 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   les tirés (leur jet au dé de leur table, leur état, leur utilisation, leur relance) et le Talent de carrière aux
   rangées ; au détail, la page de l'option choisie (`pageDuTalent`, `src/hote/creation.ts` : Maxi `talentMaxLabel`,
   Tests et description de `talents.json`, le niveau de carrière) et le compteur des sorts qu'elle inclut.
-- Race et carrière sur une page ; les trois tirages en sceaux (LDB 05 l.514-531) ; le Talent de carrière parmi quatre
-  lignes (un seul : LDB 05 l.535), une grisée, sa raison en bulle au survol.
+- Race et carrière sur une page ; les trois tirages en sceaux (LDB 06 l.198-215) ; le Talent de carrière parmi quatre
+  lignes (un seul : LDB 06 l.219), une grisée, sa raison en bulle au survol.
 - État `doublon` (`creation-talents-doublon`) : le tirage 68 rend « Perspicace », déjà retenu « Au choix » ; la ligne
   dit « Maxi atteint : sans effet si gardé » et offre « Relancer Perspicace » (`relancerLeTalent(adresse)`,
-  `src/noyau/creation/vueDeLaCreation.ts:661` ; LDB 05 l.484, table l.505-531). Un Talent sous son Maxi dit
+  `src/noyau/creation/vueDeLaCreation.ts:661` ; LDB 06 l.168, table l.189-215). Un Talent sous son Maxi dit
   « Déjà possédé ». Le tirage d'exemple remplace « Chanceux ».
 - État `sorts-mineurs` (`creation-talents-sorts-mineurs`) : autre héros d'exemple, une Sorcière novice dont le Talent de
   carrière retenu est « Magie mineure » ; la page du centre liste les Sorts de Magie mineure en pastilles, « Magie
   mineure (3 sorts) » et son compte ; les trois retenus en laiton (`sortChoisi(id)`, `vueDeLaCreation.ts:960`),
-  les autres fermés, « Plus rien à répartir. » au survol. Quota = Bonus de Force Mentale (LDB 10 l.715 ; 3 est un
+  les autres fermés, « Plus rien à répartir. » au survol. Quota = Bonus de Force Mentale (LDB 10 l.711 ; 3 est un
   exemple). Prose : extrait verbatim du Talent (`src/data/talents.json`, `magie-mineure`).
 - À valider : pastille « Utilisation » ; l'état `doublon` garde la page du Talent de carrière au centre ; vingt-cinq
   Sorts du Livre de base montrés, la liste réelle est celle que sert le noyau (`idsDeLaSousListe('spell', 'mineure')`).
@@ -129,7 +129,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 - L'état monte le gabarit `parcours` du kit à `CREATION.trappings` : la bourse tombée (son dé, le Statut du niveau 1 et
   la formule de son gain, `pageDeLaBourse`, `src/hote/creation.ts`), le choix du niveau, chaque dotation en liste ; au
   détail, le bagage à ses vignettes (fonds de `heros.js`, `DessinsDeLHote.fond`) et l'objet pris.
-- La bourse au dé (1d10 × Standing : LDB 05 l.578), le seul choix réel en trois lignes, la dotation de Classe en
+- La bourse au dé (1d10 × Standing : LDB 06 l.262), le seul choix réel en trois lignes, la dotation de Classe en
   liste ; « Le bagage » en vignettes d'objets.
 - À valider : titre « Le bagage » ; pictogrammes d'objets neufs.
 
@@ -139,9 +139,9 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   détail, le héros, son espèce et son Niveau (`etatCivilDuBrouillon`), ses traits, ses lignes écrites, le paraphe
   (`SIGNATURE`, `hotes/kit/pieces.ts`). La Motivation porte sa rubrique : décision de Clément du 2026-12-15
   (https://github.com/MyEdO/game/issues/6916#issuecomment-7727720719).
-- Ce que les dés donnent (sexe, âge 15 + d10 : LDB 05 l.711, taille 145 + 5d10 : l.728, yeux, cheveux), le
+- Ce que les dés donnent (sexe, âge 15 + d10 : LDB 06 l.395, taille 145 + 5d10 : l.412, yeux, cheveux), le
   physique en un seul geste (plaque « Physique aux dés », `tirerLePhysique`, une étape par jet) ; le nom tiré
-  ou écrit (LDB 05 l.590) ; un feuillet signé où se choisit la Motivation (l.432) parmi celles des livres
+  ou écrit (LDB 06 l.274) ; un feuillet signé où se choisit la Motivation (l.116) parmi celles des livres
   (`src/data/motivations.json`), à la liste du kit (`listeAChoisir`).
 - À valider : la vue de l'hôte ne sert pas encore la saisie du nom (transition
   `withEtatCivil`, `brouillon.ts:808` ; #3009).
@@ -169,7 +169,7 @@ cartouche de la ligne pressée. Les gestes sont ceux de `src/noyau/gestesDeLObje
   Blessures, la bourse et les États, le profil en deux rangs de six cases. Les sections à droite, sur toute la largeur,
   leurs onglets se partageant la largeur au-delà de cinq. La figure en pied sort : l'équipement porté se lit dans une
   table, « Armure portée », une rangée par localisation (`HitLocation`), une colonne par couche (souple, flexible,
-  rigide ; LDB 63 l.60, l.74), la somme des Points d'Armure au bout, la cape à part ; une pièce pressée s'ouvre comme une
+  rigide ; LDB 63 l.58, l.72), la somme des Points d'Armure au bout, la cape à part ; une pièce pressée s'ouvre comme une
   ligne d'objet. À côté de la table, les panoplies l'une sous l'autre ; dessous, la liste qui défile (« Porté » pour ce
   qui n'est pas une armure, « En vrac et rangé », « Faveurs dues ») et, sous les panoplies, l'objet ouvert ; sans objet
   ouvert la liste prend la largeur, le vrac à côté de ce qui est porté. États `fiche-armure` (trois couches au Corps),
@@ -179,15 +179,15 @@ cartouche de la ligne pressée. Les gestes sont ceux de `src/noyau/gestesDeLObje
   (`creerLaPanoplie(membreId)`), une main pressée se garnit (`garnirLaPanoplie(membreId, loadoutId, slot, uid)`), la croix
   le supprime (`supprimerLaPanoplie(membreId, loadoutId)`), presser un set le prend (`prendreLaPanoplie`). Refus au
   survol : « Arme à deux mains — pas de seconde main. » (texte du noyau), « Dernière panoplie — un héros en garde
-  toujours une. » (`src/noyau/partyFlow.ts:264-309` ; LDB 14 l.138). Listes « Porté », « En vrac et rangé ».
+  toujours une. » (`src/noyau/partyFlow.ts:264-309` ; LDB 14 l.136). Listes « Porté », « En vrac et rangé ».
 - `fiche-possessions-composant` : un composant « À lier » ouvre les Sorts connus ; en presser un le lie
-  (`designerLObjet(uid, spellId)`, `partyFlow.ts:580-647` ; LDB 46 l.107-113).
+  (`designerLObjet(uid, spellId)`, `partyFlow.ts:580-647` ; LDB 46 l.110-116).
 - `fiche-possessions-prothese` (Berta) : la Fausse jambe et ses paliers d'entraînement avec leur prix en PX
   (`entrainerLaProthese(uid)`, `partyFlow.ts:718-745` ; LDB 73 l.19, l.23 ; paliers `src/data/trappings.json`,
   `prosthesisTraining`).
 - `fiche-possessions-faveur` (Berta) : « Faveurs dues » ; la Faveur pressée dit à qui et pour quoi, où en est son
   solde, et offre « Rompre la Faveur » (`rompreLaFaveur(heroId, favorId)`), sa conséquence dite au-dessus de la
-  plaque (LDB 23 l.141-151 ; `src/noyau/favorFlow.ts` ; règle maison `faveur-rumeur-se-repand`). Le solde se joue à
+  plaque (LDB 23 l.139-149 ; `src/noyau/favorFlow.ts` ; règle maison `faveur-rumeur-se-repand`). Le solde se joue à
   l'interlude (`solderLaFaveur`, `activitesDuHeros`, `src/noyau/interludeEnVue.ts`), pas sur la fiche.
 - À valider : « Panoplies » à l'écran comme au code (le noyau dit encore « set d’armes », `src/i18n/messages/fr/`
   `refus.loadoutLast`, que le refus de la maquette ne recopie plus) ; figure générique pour les deux héros ; noms,

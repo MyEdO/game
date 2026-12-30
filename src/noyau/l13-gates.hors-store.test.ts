@@ -36,7 +36,7 @@ describe('L13 — redirections', () => {
     const b = banc.getState().battle!;
     const hero = b.combatants.find((c) => c.label === 'H')!;
     const priest = b.combatants.find((c) => c.label === 'P')!;
-    const foes = b.combatants.filter((c) => c.kind === 'ennemi');
+    const foes = b.combatants.filter((c) => c.camp === 'ennemis');
     hero.pos = { x: 10, y: 10 };
     priest.pos = { x: 9, y: 10 };
     foes.forEach((f, i) => { f.pos = { x: 11 + i, y: 10 }; });
@@ -75,7 +75,7 @@ describe('L13 — redirections', () => {
     applyCast(banc.getState, banc.setState, PASSE, hero, [E1], findSpellById('attaques-en-chaine')!, res, true);
     const etapes = banc.getState().battle!.log.flatMap(({ entree: e }) => (e.sorte === 'etapeDuSort' ? [e.etape] : []));
     expect(E1.wounds.current).toBe(0);
-    expect(etapes[0], 'LDB 47 l.340').toEqual({ etape: 'rebond', sort: { id: 'attaques-en-chaine' }, cible: { id: E2.id, nom: nomDe(E2) } });
+    expect(etapes[0], 'LDB 47 l.338').toEqual({ etape: 'rebond', sort: { id: 'attaques-en-chaine' }, cible: { id: E2.id, nom: nomDe(E2) } });
     expect(E2.wounds.current).toBeLessThan(e2Before); // le rebond a frappé
   });
 });

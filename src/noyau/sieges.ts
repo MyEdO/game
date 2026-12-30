@@ -10,7 +10,7 @@ import { effetAgissant } from '../engine/suspension';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IdDeCompagnie } from './designations';
 import { estMembreHorsGroupe, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
-import { campDeNature, campOf } from '../engine/relations';
+import { adverseAuGroupe, campOf } from '../engine/relations';
 import {
   avecLaCompagnie,
   compagnieDeTenue,
@@ -448,7 +448,7 @@ export function conduitParLeSiegeDuMonde(s: TenueDesCombattants, combatantId: st
   if (!combatantId) return false;
   if (estAuMonde(combatantId) || compagnieParId(s, combatantId)) return true;
   const c = inBattleId(s.battle, combatantId);
-  return !!c && campDeNature(c) === 'hostile' && s.net.gmSeat != null && !bandeDuCombattant(s, c);
+  return !!c && adverseAuGroupe(c.camp) && s.net.gmSeat != null && !bandeDuCombattant(s, c);
 }
 
 /** Ce que lit la tenue d'un combattant par un siège (`siegeDe`). */
@@ -474,7 +474,7 @@ export function bandeTenue(s: TenueDesCombattants, c: Combatant): Compagnie | un
 export function bandeDuCombattant(s: Omit<TenueDesCombattants, 'tourDeCampagne'> & Partial<Pick<EtatObserve, 'tourDeCampagne'>>, c: Combatant): Compagnie | undefined {
   if (!s.tourDeCampagne) return undefined;
   const compagnie = compagnieDuCombattant(s, c);
-  return compagnie && tenantPresent(s, compagnie.id) && (compagnie.id !== s.compagnieDuGroupe || campDeNature(c) === 'hostile') ? compagnie : undefined;
+  return compagnie && tenantPresent(s, compagnie.id) && (compagnie.id !== s.compagnieDuGroupe || adverseAuGroupe(c.camp)) ? compagnie : undefined;
 }
 
 /** Le combattant `c` est-il de la bande d'un joueur qui n'est pas à la table (`tenantPresent`), aucun siège MJ ne menant
@@ -482,14 +482,14 @@ export function bandeDuCombattant(s: Omit<TenueDesCombattants, 'tourDeCampagne'>
 export function sansSonJoueur(s: TenueDesCombattants, c: Combatant): boolean {
   const compagnie = bandeTenue(s, c);
   if (!compagnie || tenantPresent(s, compagnie.id)) return false;
-  return campDeNature(c) === 'hostile' ? s.net.gmSeat == null : compagnie.id !== s.compagnieDuGroupe;
+  return adverseAuGroupe(c.camp) ? s.net.gmSeat == null : compagnie.id !== s.compagnieDuGroupe;
 }
 
 /** Le combattant `c` suit-il les choix qu'un joueur a en combat : il est du camp du groupe, ou de la bande d'un joueur présent
  *  (`bandeDuCombattant`). PUR. MyEdO/game#6358 */
 export const agitEnHeros = (s: TenueDesCombattants, c: Combatant): boolean => campOf(c) === 'groupe' || bandeDuCombattant(s, c) !== undefined;
 
-/** LE SIÈGE DONT LE JOUEUR MÈNE le combattant `c` et tient ses jets, quel que soit son camp de nature (`campDeNature`) ; `null` :
+/** LE SIÈGE DONT LE JOUEUR MÈNE le combattant `c` et tient ses jets, quel que soit son camp de nature (`Combatant.camp`) ; `null` :
  *  aucun, il est à l'IA. Celui de la bande
  *  d'un joueur présent (`bandeDuCombattant`) ; sinon le siège MJ (`gmSeat`) pour un hostile ; sinon le sien (`siegeDe`), hors
  *  d'un neutre, d'un allié `aiControlled`, d'une compagnie qu'aucun siège ne mène ou dont le joueur n'est pas là, et d'un membre
@@ -497,14 +497,14 @@ export const agitEnHeros = (s: TenueDesCombattants, c: Combatant): boolean => ca
  *  en action conduit (`ActiveEffect.allegeance`) est au siège de ce héros. PUR. MyEdO/game#6358 */
 export function siegeDuCombattant(s: TenueDesCombattants & Partial<CatalogueDeLaPartie>, c: Combatant): number | null {
   if (bandeDuCombattant(s, c)) return siegeDe(s, c.id);
-  const camp = campDeNature(c);
-  if (c.aiControlled || camp === 'neutre' || (camp === 'hostile' && s.net.gmSeat == null)) {
+  const camp = c.camp;
+  if (c.aiControlled || camp === 'neutre' || (adverseAuGroupe(camp) && s.net.gmSeat == null)) {
     const conducteur = conducteurDe(s, c);
     return conducteur ? siegeDuCombattant(s, conducteur) : null;
   }
   const compagnie = compagnieDuCombattant(s, c);
   if (compagnie?.pilotage || compagnie?.candidats) return null;
-  if (camp === 'hostile') return s.net.gmSeat!;
+  if (adverseAuGroupe(camp)) return s.net.gmSeat!;
   if (sansSonJoueur(s, c) || (estMembreHorsGroupe(s, c.id) && !estVueDUnSiege(s, compagnie!.id))) return null;
   return siegeDe(s, c.id);
 }
@@ -512,7 +512,7 @@ export function siegeDuCombattant(s: TenueDesCombattants & Partial<CatalogueDeLa
 /** Le héros en action qui conduit `c` en combat (`ActiveEffect.allegeance`), s'il y en a un. TT 11 l.136 */
 function conducteurDe(s: TenueDesCombattants & Partial<CatalogueDeLaPartie>, c: Combatant): Combatant | undefined {
   const conducteur = inBattleId(s.battle, effetAgissant(c, 'allegeance')?.allegeance?.conducteur);
-  return conducteur && conducteur.id !== c.id && campDeNature(conducteur) === 'groupe' && !isOutOfAction(conducteur, catalogueDu(s)) ? conducteur : undefined;
+  return conducteur && conducteur.id !== c.id && conducteur.camp === 'groupe' && !isOutOfAction(conducteur, catalogueDu(s)) ? conducteur : undefined;
 }
 
 /** Le siège qui possède ce combattant : une possession en jeu (`possessionEnJeu`) est au siège de son propriétaire
@@ -559,7 +559,7 @@ const estVueDUnSiege = (s: Pick<Jeu, 'net' | 'compagnies' | 'compagnieDuGroupe'>
  * SEAT-AGNOSTIQUE (≠ `pilotedByHuman`, qui décide de l'AFFORDANCE LOCALE) : le héros d'un AUTRE siège
  * surface aussi — c'est SON joueur qui roulera. Les gardes RAW restent au site appelant (Défense :
  * portée de mêlée, `rangedDefenseModes` — un tir sans mode de défense RAW reste NON OPPOSÉ,
- * LDB 13 l.125 ; Contre-sort : éligibilité `counterspellCandidates`, LDB 46 l.156).
+ * LDB 13 l.125 ; Contre-sort : éligibilité `counterspellCandidates`, LDB 46 l.159).
  * Qui le possède se lit à `siegeDuCombattant` : un membre hors du groupe roule en silence, sauf tenu par la compagnie du
  * groupe (un détaché, MyEdO/game#7015) ou par celle d'un participant présent (MyEdO/game#6356), adversaire compris.
  * Un combattant qu'aucun siège ne tient et qu'un héros en action conduit (`ActiveEffect.allegeance`) surface au siège de ce

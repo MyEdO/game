@@ -1,4 +1,5 @@
-/** L'exposition aux intempéries en mer. MDG 13 l.185-200 */
+/** L'exposition aux intempéries en mer. MDG 63 l.26-41 */
+import type { CielEcrit } from '../data/schemas/grammaire/valeurs/meteo';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -6,7 +7,6 @@ import { continueSeaDayAfterCascade, continuerLeTempsEnMer } from './voyageEnMer
 import { lotsDeCale } from '../engine/caleDeTest.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import type { MeteoImposee } from '../data/schemas/grammaire/valeurs/meteo';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
 import { stepPrecision } from './rollSeam';
 import { t } from '../i18n';
@@ -20,9 +20,9 @@ import { freshState, get, set, banc, stepCascade, mjAuSiege1, poserLeBancDeMer }
 poserLeBancDeMer();
 
 /**
- * #1104(b) — EXPOSITION du jour de mer (MDG 13 l.202-224) : chaque Test de la Période de travail est
+ * #1104(b) — EXPOSITION du jour de mer (MDG 63 l.43-65) : chaque Test de la Période de travail est
  * une ÉTAPE influençable (héros × Tests de la bande), toutes dans UNE cascade du jour — plus de
- * résolution synchrone dont le journal était la seule surface. Même applier que la nuit (`EXPOSURE_BAND_KINDS`). LDB 18 l.330
+ * résolution synchrone dont le journal était la seule surface. Même applier que la nuit (`EXPOSURE_BAND_KINDS`). LDB 18 l.328
  */
 describe('Exposition en mer — une étape influençable par Test, une cascade par jour (#1104b)', () => {
   beforeEach(freshState);
@@ -52,7 +52,7 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
       ...livreDe(b), 'stakes.json': b['stakes.json'].filter((st) => !(st.cascade === 'voyage' && st.id === 'voyage-exposition')),
     });
     const porteur = combattantDeTest({
-      id: get().party[0].id, kind: 'heros', characteristics: { endurance: 40 },
+      id: get().party[0].id, camp: 'groupe', characteristics: { endurance: 40 },
     });
     const ouvrir = (cat: typeof a) => {
       banc.abandonner();
@@ -110,12 +110,12 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
     expect(get().pendingRest).toBeTruthy(); // la journée reprend jusqu'à la halte
   });
 
-  /** La traversée de `r1` jour par jour sous un froid glacial imposé (MDG 15 l.152), jouée comme le joueur, haltes et
+  /** La traversée de `r1` jour par jour sous un froid glacial imposé (MDG 79 l.73), jouée comme le joueur, haltes et
    *  nuits à bord comprises, jusqu'au bout du `jours`-ième jour d'Exposition : chaque héros échoue la première vague du
    *  jour et tient les suivantes. Rend le nombre de jours d'Exposition joués. */
   function joursGlaciaux(jours: number): number {
     const t0 = get().gameTime;
-    const glace: MeteoImposee = { precipitations: { id: 'aucune' }, temperature: { id: 'glaciale' }, visibilite: { id: 'degage' }, vent: { id: 'vent-modere' } };
+    const glace: CielEcrit = { precipitations: { id: 'aucune' }, temperature: { id: 'glaciale' }, visibilite: { id: 'degage' }, vent: { id: 'vent-modere' } };
     set({ vessel: {
       ...get().vessel!, daysToEvent: 99, meteosImposees: [{ label: 'Glace de fixture', jusqua: t0 + 400 * MINUTES_PER_DAY, meteo: glace }],
       waterLitres: 100_000, provisions: lotsDeCale({ 'ration-nourriture-preservee': 10_000 }, t0),
@@ -136,14 +136,14 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
     return jour;
   }
 
-  it('deux jours glaciaux par la traversée, nuit à bord comprise, un échec chaque jour : le second est de rang 2 (LDB 18 l.334)', () => {
+  it('deux jours glaciaux par la traversée, nuit à bord comprise, un échec chaque jour : le second est de rang 2 (LDB 18 l.332)', () => {
     const id = get().party[0].id;
     expect(joursGlaciaux(2)).toBe(2);
     const froid = () => (get().party.find((h) => h.id === id)!.activeEffects ?? []).filter((e) => e.effectId === 'exposition-froid');
     expect(froid(), 'second échec : −10 aux autres Caractéristiques').toHaveLength(3 + 7);
   });
 
-  it('trois jours glaciaux, trois échecs : le troisième fait des Dégâts, jamais −20 (LDB 18 l.334)', () => {
+  it('trois jours glaciaux, trois échecs : le troisième fait des Dégâts, jamais −20 (LDB 18 l.332)', () => {
     const id = get().party[0].id;
     const heros = () => get().party.find((h) => h.id === id)!;
     const blessuresDeDepart = heros().wounds.current;
@@ -201,7 +201,7 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
 
 /**
  * #1104(b) — DISSIPATION des pénalités d'Exposition en mer : le Test fixe leur échéance, d'un bloc, à plus de
- * `exposition-dissipation-heures` heures ; le temps sans Test les dissipe. LDB 18 l.330, l.334
+ * `exposition-dissipation-heures` heures ; le temps sans Test les dissipe. LDB 18 l.328, l.332
  */
 describe('Exposition en mer — le Test fixe l’échéance des pénalités, le temps sans Test les dissipe (#1104b)', () => {
   beforeEach(freshState);

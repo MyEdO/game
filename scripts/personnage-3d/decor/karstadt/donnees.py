@@ -1,11 +1,11 @@
 """Données du manoir Karstadt (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe convexe des
 primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 05 l.48-66 : le vaste hall agrandi et ses fêtes, les mines et la banque, l'or et le noir d'Hellin Karstadt-Stampf ; et Aventures à Ubersreik II, ch. 16 : les tables sous leurs
+D'après BIU 16 l.50-58 : le vaste hall agrandi et ses fêtes, les mines et la banque, l'or et le noir d'Hellin Karstadt-Stampf ; et AU2 16 : les tables sous leurs
 nappes, l'autel caché du grenier, le labyrinthe et les étangs du parc."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 05 l.48-66", "Aventures à Ubersreik II, ch. 16", "Ubersreik Adventures II, p. 43")
+REFERENCES = ("BIU 16 l.50-58", "AU2 16", "Ubersreik Adventures II, p. 43")
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

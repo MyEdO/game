@@ -1,5 +1,5 @@
 /**
- * Le verdict d'offre de Battement (LDB 10 l.103) et de Distraire (LDB 10 l.364), sur la donnée réelle des deux Talents.
+ * Le verdict d'offre de Battement (LDB 10 l.103) et de Distraire (LDB 10 l.362), sur la donnée réelle des deux Talents.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -32,8 +32,8 @@ describe('Battement & Distraire — le verdict d’offre porte la condition de C
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     enemies.slice(1).forEach((e) => (e.dead = true));
     const E = enemies[0];
     H.pos = { x: 5, y: 10 };
@@ -56,7 +56,7 @@ describe('Battement & Distraire — le verdict d’offre porte la condition de C
   it('DISTRAIRE : un adversaire ACTIF ouvre la case, même masqué par une fumée ; plus aucun, elle est refusée AVEC sa raison', () => {
     const { H, E } = terrain();
     expect(actionGate('distraire', ctx(H)).ok, 'un adversaire actif ouvre le geste').toBe(true);
-    // Aucune Ligne de vue au prédicat (`distraireFoes`) — sources : `LDB 10 l.364` · `AA 13 l.51`.
+    // Aucune Ligne de vue au prédicat (`distraireFoes`) — sources : `LDB 10 l.362` · `AA 86 l.51`.
     const b = banc.getState().battle!;
     banc.setState({
       battle: { ...b, zones: [{ id: 'fumee', label: 'Fumée', tiles: [{ x: 8, y: 10 }], duration: { scale: 'permanent' }, blocksLoS: true }] } as typeof b,
@@ -67,7 +67,7 @@ describe('Battement & Distraire — le verdict d’offre porte la condition de C
     expect(etape?.meta?.opposed?.attackerId, 'le dispatcher ouvre bien sur cet adversaire').toBe(E.id);
     banc.getState().jetAnnuler('cascade');
     const b2 = banc.getState().battle!;
-    b2.combatants.filter((c) => c.kind === 'ennemi').forEach((c) => (c.dead = true));
+    b2.combatants.filter((c) => c.camp === 'ennemis').forEach((c) => (c.dead = true));
     banc.setState({ battle: { ...b2 } });
     const refus = actionGate('distraire', ctx(H));
     expect(refus.ok, 'plus aucun adversaire actif : le dispatcher n’aurait rien à traiter').toBe(false);

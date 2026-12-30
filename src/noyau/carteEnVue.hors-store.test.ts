@@ -92,7 +92,7 @@ describe('la longueur d’un trajet (`trajetsDepuis`) : une distance exacte et s
     expect(trajet(carte, 'r-grandroute', 'p-village').distance).toEqual({ valeur: route.km, unite: 'km' });
   });
 
-  it('en mer, en milles (MDG 13/15 l.57-78)', () => {
+  it('en mer, en milles (MDG 59-70/78-81 MDG 78 l.56-77)', () => {
     const carte = maritime.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.id === 'route-marienburg')!;
     expect(trajet(carte, 'route-marienburg', 'p-salzenmund').distance).toEqual({ valeur: route.km, unite: 'milles' });
@@ -109,7 +109,7 @@ describe('la reprise d’un voyage interrompu, à l’écran : refusée au sièg
     banc.setState({
       worldMap: carte, ...quitterLeLieu(banc.getState()), mode: 'exploration', battle: null,
       net: { ...initialNet(), mode: mySeat === 0 ? 'hote' : 'invite', mySeat, gmSeat: 1, seatNames: { 0: 'Hôte', 1: 'Meneuse' }, roomCode: 'ABCDEF' },
-      travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 1, interrupted: true },
+      travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 1, diseasesAtStart: [], interrupted: true },
     });
     banc.getState().ouvrirLaCarte();
     const s = banc.getState();
@@ -190,7 +190,7 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, le t
   it('un établissement nomme les détenus qu’il garde (MyEdO/game#7420)', () => {
     const { id } = carte().places.find((p) => p.id === BOURG)!.services![0];
     const nu = monde()!.lieux.find((l) => l.id === BOURG)!.etablissements[0];
-    const detenu = (nom: string): Detenu => ({ heros: combattantDeTest({ id: nom, label: nom, kind: 'heros' }), compagnie: 'bande', lieu: { lieu: BOURG, etablissement: id }, geole: 'poste', gravite: 'mineur', depuis: 0 });
+    const detenu = (nom: string): Detenu => ({ heros: combattantDeTest({ id: nom, label: nom, camp: 'groupe' }), compagnie: 'bande', lieu: { lieu: BOURG, etablissement: id }, geole: 'poste', gravite: 'mineur', depuis: 0 });
     expect(monde([detenu('Ulla'), detenu('Rolf')])?.lieux.find((l) => l.id === BOURG)?.etablissements[0]).toBe(`${nu} (en captivité : Ulla, Rolf)`);
   });
 });
@@ -200,7 +200,7 @@ describe('les compagnies sur le plan du monde (#5858) : chacune à son lieu, ou 
   const COL = lieuDeTest('col');
   /** Une femme de la carrière du Soldat : son nom s'accorde (#7525). */
   const SOLDATE = { career: 'soldat', appearance: { species: especeDApparence('humains'), sex: 'F' } } satisfies Partial<Combatant>;
-  const membre = (id: string, label: string, o: Partial<Combatant> = {}) => ({ heros: combattantDeTest({ id, label, kind: 'heros', ...o }), lieu: null });
+  const membre = (id: string, label: string, o: Partial<Combatant> = {}) => ({ heros: combattantDeTest({ id, label, camp: 'groupe', ...o }), lieu: null });
 
   /** Le plan d'une partie où la bande de la guilde se tient au col, la colonne marche du bourg au col depuis la minute 0
    *  pour arriver à la minute 240, la partie à la minute 60, et la compagnie sans membre se tient au bourg. */
@@ -222,7 +222,7 @@ describe('les compagnies sur le plan du monde (#5858) : chacune à son lieu, ou 
       ],
       tourDeCampagne: {
         numero: 1, debut: 0, graine: 0, ordres: {}, rencontres: [],
-        trajets: { colonne: { route: 'r-col', mode: 'pied', depuis: { lieu: BOURG }, vers: { lieu: COL }, depart: 0, heures: 4, H: 6, arrivee: 240, aConfronterDepuis: 0, tranchesJugees: 0, faitDuDepart: 0 } },
+        trajets: { colonne: { route: 'r-col', mode: 'pied', depuis: { lieu: BOURG }, vers: { lieu: COL }, depart: 0, heures: 4, H: 6, arrivee: 240, aConfronterDepuis: 0, tranchesJugees: 0, diseasesAtStart: [], faitDuDepart: 0 } },
       },
     });
     return mondeEnVue(banc.getState())!;
@@ -271,7 +271,7 @@ describe('l’emblème d’un lieu et de la faction d’une compagnie sur le pla
   });
 });
 
-describe('le symbole d’un lieu (`motifDuLieu`) : le sien, sinon celui de sa Taille (MSRC 13 l.44-50)', () => {
+describe('le symbole d’un lieu (`motifDuLieu`) : le sien, sinon celui de sa Taille (MSRC 40 l.43-49)', () => {
   it('chaque Taille donne son symbole', () => {
     expect([1, 2, 3, 4].map((taille) => motifDuLieu({}, taille))).toEqual(['lieu/hameau', 'lieu/village', 'lieu/ville', 'lieu/grande-ville']);
   });

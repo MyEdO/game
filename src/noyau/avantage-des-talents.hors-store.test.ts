@@ -48,7 +48,7 @@ const ESCALADE = { skill: { id: 'escalade' as const } };
 const AU_TEST = 'talents/au-test';
 
 const porteur = (id = 'au-test', over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
-  id: 'h', label: 'H', kind: 'heros', weapons: [MELEE], talents: [{ talentId: id, times: 1 }], characteristics: { force: 43, sociabilite: 43 }, ...over,
+  id: 'h', label: 'H', camp: 'groupe', weapons: [MELEE], talents: [{ talentId: id, times: 1 }], characteristics: { force: 43, sociabilite: 43 }, ...over,
 });
 const causes = (sources: readonly LigneDeSource[] | undefined): string[] => (sources ?? []).map((s) => s.cause);
 
@@ -199,7 +199,7 @@ describe('la menace d’un Test suit chacun de ses porteurs (CRB 021 l.105)', ()
   });
 });
 
-describe('un Test d’équipage : la ligne rendue avec le dé porte la source qu’il compte (MDG 14 l.13)', () => {
+describe('un Test d’équipage : la ligne rendue avec le dé porte la source qu’il compte (MDG 72 l.9)', () => {
   it('capitaine au Commandement, en combat', () => {
     const banc = banqueAvec(porteur());
     const { H } = heroFaceAUnEnnemi(banc, testScene());

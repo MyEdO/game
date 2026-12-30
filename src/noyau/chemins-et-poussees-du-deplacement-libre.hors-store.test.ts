@@ -1,6 +1,6 @@
 /**
  * Au déplacement libre (#7456), l'atteinte, les chemins, les poussées et les places suivent l'espace de la ville, sur la
- * rue du n° 48. LDB 15 l.12, l.35-41, l.63-68, l.82 ; LDB 14 l.74 ; LDB 47 l.479 ; LDB 85 l.373-374
+ * rue du n° 48. LDB 15 l.12, l.35-41, l.63-68, l.82 ; LDB 14 l.74 ; LDB 47 l.477 ; LDB 85 l.373-374
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -58,7 +58,7 @@ const longueur = (chemin: readonly Pt[]) => chemin.slice(1).reduce((s, p, i) => 
 function duel(p: Pt, face: Pt) {
   const banc = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel' }), H = heroDuDuel();
   H.pos = positionPosee(rue, p, cat);
-  poser(banc, [H, corps('garde', face, { kind: 'ennemi', camp: 'adversaires' } as Partial<Combatant>)], H.id);
+  poser(banc, [H, corps('garde', face, { camp: 'ennemis' } as Partial<Combatant>)], H.id);
   banc.setState({ scene: rue, party: [H] });
   const relu = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
   return { banc, g: banc.getState, heros: () => relu(H.id), garde: () => relu('garde') };

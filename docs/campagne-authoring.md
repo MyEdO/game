@@ -43,6 +43,12 @@ Câblé par des **Effects** (`src/data/schemas/defs-scenes/effets.ts`), jamais e
   un facteur RÉEL de cette jauge (`src/data/jauges.json`), jamais un delta brut anonyme ; celui du Moral
   (`moral-d-equipage`, jauge à `cadence`) se note et se tire au recalcul de la semaine. Une jauge dont le `porteur` est `personnage` se
   déplace par la même op sur un héros (`on: 'heros'`).
+- Une jauge dont le `porteur` est `campagne` (#7486) est un score de la compagnie : son départ est sa `base`, ses paliers nommés
+  portent les passifs de ses membres. `{ op: 'jaugeDeCampagne', jauge: { id }, delta | score | facteur }`, sur `on: 'heros'`, la
+  déplace pour la compagnie du héros qui porte le Flow ; la Condition `{ kind: 'jaugeDeCampagne', jauge: { id }, paliers: [id] }`
+  se lit partout où une Condition se lit. Un passif `testMod` à `groupes`, ou sous `interlocuteur`, dépend de la personne en face. Le carnet
+  montre, sous « Compagnie », la jauge déplacée dont le palier porte des effets. Deux scores se comparent par une seule jauge, les
+  points d’un camp en plus, ceux de l’autre en moins : `siege-de-diesdorf`.
 - `saboteurDR` (dans `[-5,0]`) — malus discret aux Tests d'équipage de COMBAT ; s'authore SUR le
   `setVessel`. Effet de combat SEULEMENT : le pipeline de voyage ne lit aucun `GameOp`.
 - `crew` — roster SALARIÉ (`{ role, count }`, barème `wage`). `role` ∈ ids RÉELS de
@@ -85,7 +91,7 @@ persistance — chaque combat spawn une coque fraîche.
 - Une route dont la voie joue la procédure `mer` REQUIERT un `seaHeading` explicite d'auteur — aucun défaut silencieux :
   `buildSeaPlan` jette si absent (#416). L'éditeur pose `'est'` (neutre) à l'activation du toggle
   « mer » ; à l'auteur de régler le vrai cap. Rappel RAW : la dominante de la Mer des Griffes souffle
-  DE l'OUEST (MDG 13 l.252) — poser `'ouest'` en cap plein donne un vent de face ~60 % des jours
+  DE l'OUEST (MDG 63 l.92) — poser `'ouest'` en cap plein donne un vent de face ~60 % des jours
   (pit #408, traversées interminables).
 - `when` (`Condition`) — PRATICABILITÉ du trajet, axe ARÊTE du gating narratif (anti-backtracking) :
   absent = toujours praticable ; faux = le trajet reste À L'ÉCRAN (le lieu déjà visité ne disparaît pas)
@@ -125,7 +131,7 @@ persistance — chaque combat spawn une coque fraîche.
 
 - Une région est un nœud de la carte au-dessus des lieux : `{ id, label, parent?, tenant?, chefLieu?, presences?, decalageMeteo?,
   provenanceDuDecalage?, merChaude?, nouveauMonde?, milieux?, provenanceDesMilieux?, valeurDesRencontres?,
-  provenanceDeLaValeurDesRencontres?, maladiesALArrivee?, provenanceDesMaladiesALArrivee?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
+  provenanceDeLaValeurDesRencontres?, maladiesALArrivee?, provenanceDesMaladiesALArrivee?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 011 l.13-22, EDOC 012 l.3-31, EDOC 013 l.3-7, EDOC 014 l.3-5). Un lieu et
   une route s'y rattachent par `region: { id }`, la plus interne ; le schéma refuse une région qui se contient.
 - Une région prend sur la carte la couleur (`Faction.couleur`) de la faction qui la tient : `tenant` la fixe ; `chefLieu: { id }`,
   à sa place (le schéma refuse les deux), la donne à qui tient ce lieu en jeu (`factionQuiTient`, `src/noyau/carteEnVue.ts`),
@@ -143,9 +149,9 @@ persistance — chaque combat spawn une coque fraîche.
   `factionDuGroupe` réserve une offre au groupe d'une faction.
 - Une portée régionale (un modificateur du marché tiré « dans la région », LDB 22 l.64) touche la région du tirage et
   ses sous-régions (`dansLaRegion`).
-- `decalageMeteo` (0, de +10 à +30 au nord, de −30 à −10 au sud, EDOC 08 l.62-66) décale le jet de météo d'étape des
+- `decalageMeteo` (0, de +10 à +30 au nord, de −30 à −10 au sud, EDOC 052 l.17-21) décale le jet de météo d'étape des
   routes de la région ; la plus interne qui en déclare un l'emporte. C'est une valeur d'adaptation : `provenanceDuDecalage`
-  la trace. `merChaude` (MDG 13 l.166) adoucit la météo des routes maritimes de la région. `nouveauMonde` (Lustria 88 l.9) ferme
+  la trace. `merChaude` (MDG 63 l.7) adoucit la météo des routes maritimes de la région. `nouveauMonde` (Lustria 88 l.9) ferme
   l'Investissement bancaire et son retrait aux lieux de la région, et lui applique la règle optionnelle `nouveau-monde-prix`.
 - `maladiesALArrivee` (Lustria 79 l.111, l.126) liste les maladies que la compagnie éprouve quand elle arrive dans la région ou ses
   sous-régions (`eprouverLaRegion`, `src/noyau/maladiesDeRegion.ts`), jamais celle qui y commence ; la quitter lève l'accoutumance.
@@ -173,7 +179,7 @@ persistance — chaque combat spawn une coque fraîche.
   améliorations d'INSTANCE (ex. `proue-idole-de-stromfels`). `upgrades: NavalTraitRef[]` sur l'entité-coque
   accepte l'id de l'un OU l'autre kind : `findNavalTrait()`/`navalPassiveOps()` sont KIND-AGNOSTIQUES (ils
   résolvent tout id du catalogue et lisent son `passive` — un Trait intrinsèque posé en amélioration
-  d'instance est licite, ex. `renforce` — MDG 12 l.179 — sur la coque pirate de la Barge du Sel).
+  d'instance est licite, ex. `renforce` — MDG 55 l.71 — sur la coque pirate de la Barge du Sel).
 - `src/data/naval-ports.json` — Index des ports (Taille/Richesse/Production/Surplus/Demande RAW).
 - `src/data/crew-roles.json` — rôles d'équipage salarié (`wage` hebdomadaire) ; `src/data/crew-test-types.json`
   — types de Tests d'équipage (`progression`, `manoeuvre`, `perception`, `orientation`…).
@@ -216,6 +222,8 @@ Le corps d'une entité nomme son type (#2968) : `decor` (`props.json`), et d'un 
 le valide dans son catalogue (`corpsValide`, `projets/jeu-de-role/campagnes/lib.mjs`).
 Une coque RICHE (équipage exposé `crewIds`, artillerie `postes`, améliorations `upgrades`) se pose en
 `entities` + s'enrôle via `encounters[].members` (plus expressif que le terse).
+Un membre qui ouvre la rencontre blessé, *Surpris* ou sous un autre État le porte à ses `ops` (`encounterMember.ops`), jouées à
+l'ouverture, sans dé ni DR. Exemple : `edo-ch2-mutants` (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json`).
 La bête qui tire un navire est une entité `creature` à la `station` `{ id: 'attelage' }`, nommée aux `crewIds` de la coque et enrôlée
 comme elle : posée sur sa case, elle prend place à l'eau devant la proue (`autoFormCrews`).
 
@@ -245,7 +253,39 @@ ou quand aucun adversaire ne reste ; sans `targetId`, chaque adversaire) · `fir
 sang — la première cible neutralisée clôt le combat, `threshold?` = seuil de Blessures ; le tir est banni
 par défaut, duel). `onVictory` = un `Flow` (aplati en Effets).
 
-`EncounterDef.siege` (`groupe` ou `ennemis`, le camp qui donne l'assaut) est un champ **SÉPARÉ** :
+**Plusieurs camps** (MyEdO/game#5210, MyEdO/game#5275 ; exemple `src/scenes/test-scenarios/trois-camps.ts`) :
+
+- `members[].camp` dit le camp de chacun : `groupe`, `ennemis` (défaut) ou un camp tiers, `camp-3` à `camp-6`. Deux camps se
+  battent, sauf alliance. Chacun a son issue : celle du groupe est celle de la partie, `onVictory` se joue à sa victoire.
+- `EncounterDef.camps` ne nomme que les camps qui ont quelque chose en propre : `label`, `avec` (l'allié à l'ouverture ; deux
+  alliés gagnent ensemble), `victoire` et `fuite` (une Condition qui, vraie, le fait gagner ou fuir) et `deroute` (sa morale).
+- Deux Conditions lisent un camp en combat : `forceDuCamp` (la part de ses combattants encore en lice) et `lieuTenu` (une zone
+  qu'il tient depuis N Rounds de suite). Tenir une zone N Rounds : `victoire: { kind: "lieuTenu", … }`. Porter un objet à une
+  zone : un `Trigger.camp` sur la zone dont le `when` vérifie l'objet du mobile, et qui pose un drapeau que lit `victoire`.
+  Sortir par un bord : `reachZone`, son rectangle au bord.
+
+**Ce qui arrive pendant le combat** (MyEdO/game#5211 ; exemple `src/scenes/test-scenarios/renforts.ts`) :
+
+- `Trigger.camp` (l'un des camps) fait jouer un déclencheur de zone en combat, quand un combattant de ce camp y
+  entre, par quelque déplacement que ce soit. Sans `camp`, le déclencheur ne joue qu'en exploration ; `camp: "ennemis"` ne
+  joue qu'en combat. Pour une zone qui agit sur qui la traverse ou s'y tient (Test, dégâts, terrain), c'est `effectZones`.
+- `EncounterDef.auRound` = une liste de `{ round?, when?, flow }`, chacun joué une fois à l'ouverture de son Round, si
+  `when` est vrai ; sans `round`, `when` est obligatoire et l'évènement joue au premier Round qui s'ouvre quand il devient vrai.
+  Le Round se compte depuis l'ouverture de la bataille ; celui d'une rencontre entrée en renfort s'y ajoute
+  et, son Round passé, joue à l'ouverture du suivant.
+- `startCombat` dans l'un de ces Flows fait entrer la rencontre visée en **renfort** : ses membres pas encore en lice, posés à
+  leur case (ou à côté si elle est tenue), prennent leur rang d'Initiative et agissent dès que leur rang vient. Son
+  `onVictory` s'ajoute à celui de la bataille ; ses autres circonstances (`surprise`, `victoryCondition`, Avantage initial)
+  ne valent qu'à l'ouverture. Un renfort attendu par `auRound` tient son camp en lice jusqu'à son Round.
+- Un effet qui quitte le combat (`transition`, `transitionBack`, `startDialogue`, `openWorldMap`, `rest`, `interlude`,
+  `startMassBattle`, champ `horsDuCombat` de son handler) est une erreur de l'éditeur dans ces Flows ; `onVictory` le garde
+  pour la sortie du combat.
+- L'Effet `changerDeBloc` `{ camp, avec? }` noue une alliance avec `avec`, ou, sans lui, rompt celle du camp. Il ne se joue qu'en
+  combat, le journal le dit, et le ciblage, l'IA, les engagements, l'Avantage de groupe et la victoire suivent aussitôt.
+- Un délai en Rounds se pose par `auRound` ; un délai en minutes, qui court aussi hors du combat, par `delayedEffect` et son
+  `cancelFlag`.
+
+`EncounterDef.siege` (le camp qui donne l'assaut) est un champ **SÉPARÉ** :
 il ouvre les structures destructibles de la scène (porte, mur) au choix de cible de l'IA de ce camp, jamais à celle du
 défenseur. Absent, aucun camp ne les vise ; un objectif `destroyStructure` ne l'active PAS. Lu par `assiege`
 (`src/noyau/combat/vueIA.ts`), consommé par `buildAiInput` ; sans effet sur les dégâts, l'immunité
@@ -285,15 +325,15 @@ L'état narratif d'une partie se partitionne par la FORME de ce que le récit re
 - **Issue exclusive nommée → état ÉNUMÉRÉ** (registre `narratif.etats`, forme `enum`, ses `valeurs`
   déclarées, id stable + libellé) : l'Effet `{ type: 'poserEtat', etat, valeur }` le pose, la Condition
   `{ kind: 'etat', etat, value }` le compare (sans `value` : « est défini »). Aucun paquet livré n'en
-  déclare encore (l'issue de Phillipe, EDO 01 l.236-243 : à venir, #685).
+  déclare encore (l'issue de Phillipe, EDO 09 l.158-165 : à venir, #685).
 - **Un héros → RÉFÉRENCE** (registre `narratif.etats`, forme `heros`) : l'Effet
   `{ type: 'designerHeros', etat, invite? }` ouvre la désignation d'un héros VIVANT par le joueur (modale
   `designationHeros`, décision de groupe, non annulable ; `invite` = la prose affichée, `adapteDe` pour
   un texte d'écran adapté du passage) ; le sélecteur `who: { etat }` des Conditions de groupe
   (`partyDead`, `skill`, `career`, `species`, `status`) vise alors ce seul héros — référence non
-  désignée → faux. Ex. `campagne-sosie-heros` (EDO 02 l.91, libellé neutre : le titre de la modale ne dévoile
+  désignée → faux. Ex. `campagne-sosie-heros` (EDO 16 l.17, libellé neutre : le titre de la modale ne dévoile
   pas le nom), désigné à la fouille du cadavre de Kastor ; son identité porte les 14 lignes espèce × sexe.
-  **Identité** (`forme.identite`, EDO 02 l.112-127) : des `ancres` (les noms du paquet), des `reperes`
+  **Identité** (`forme.identite`, EDO 16 l.37-52) : des `ancres` (les noms du paquet), des `reperes`
   (`{ id, fragment }`, chaque fragment est un passage VERBATIM du paquet qui contient une ancre) et des
   `lignes` (`{ race, sex, valeurs }`, `race` l'id d'une race du catalogue (`idDe('race')`), un couple unique, `valeurs` une liste keyée par `repere`
   (l'id d'un repère, une valeur par repère), chacune `{ repere, valeur, source | adapteDe }`, sans métacaractère Markdown ; `adapteDe` cite les passages adaptés, la
@@ -301,7 +341,7 @@ L'état narratif d'une partie se partitionne par la FORME de ce que le récit re
   quelque part dans le paquet : un repère toujours masqué par un plus long est refusé par la garde des paquets. La prose STOCKÉE reste verbatim :
   à l’affichage, la résolution des identités du noyau substitue chaque repère, en mot entier et en une passe, par la valeur
   de la ligne du couple espèce (`refChar`) × sexe d'apparence FIGÉ au choix du héros (`Jeu.identitesFigees`,
-  posé par le choix `designationHeros.heros`, EDO 02 l.114) : mort, remplacé ou réédité, le sosie garde son nom
+  posé par le choix `designationHeros.heros`, EDO 16 l.39) : mort, remplacé ou réédité, le sosie garde son nom
   (`identitesResolues` / `nommer`, `src/noyau/monde/identites.ts`). Non désigné, sans sexe d'apparence, ou sans
   ligne : verbatim. Un
   site de catalogue (à `porteur`) ne nomme jamais. L'onglet **États** édite l'identité (ancres, repères
@@ -315,8 +355,8 @@ d'un dialogue, déclencheur suivant de la même case) — et sa clôture le rejo
 aucun vivant, clôture sans choix), document fermé, Test résolu, Test étendu atteint, épuisé ou abandonné, porte cédée
 ou abandonnée. Une
 étape posée APRÈS le geste s'exécute donc APRÈS lui, jamais avant ni jamais perdue : la fouille de Kastor
-déroule journal (EDO 02 l.89), désignation (l.91), Document 3 et le stade « veste » de l'indice « L'héritage »
-(l.93), Document 4 et son stade « poche » (l.95), puis le drapeau de fouille qui ouvre la route.
+déroule journal (EDO 16 l.15), désignation (l.17), Document 3 et le stade « veste » de l'indice « L'héritage »
+(EDO 16 l.19), Document 4 et son stade « poche » (l.21), puis le drapeau de fouille qui ouvre la route.
 
 Les valeurs d'état vivent dans `GameState.etats` (snapshot de sauvegarde, vidées en nouvelle partie,
 jamais fusionnées à une transition). Au parse du projet, un état lu ou posé doit être DÉCLARÉ, son usage
@@ -467,8 +507,15 @@ groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `o
   vrai à chaque relecture depuis au moins ces jours avant le solde ; une relecture fausse, ou re-poser l’objectif,
   remet la tenue à zéro (`Objective.tenue`). Une compagnie de l’IA dont l’objectif a pour `when` une `position` y
   marche et y reste (but `defendre`).
-- `clearObjective { id? }` — solde l’objectif `id` du porteur du Flow (`porteurDuFlow`, la partie pour le groupe), ou
-  tous les siens si `id` absent ; ceux d’un autre porteur restent.
+- `clearObjective { id? }` — solde l’objectif `id` du porteur du Flow (`porteurDuFlow`, la partie pour le groupe) et celui du
+  héros qui le porte, ou tous ceux du premier si `id` absent ; ceux d’un autre porteur restent.
+- `setObjective { …, secret: true }` — un objectif secret (#5278). Posé par le Flow d’un héros, il lui appartient, et le seul
+  siège qui le tient le voit : au carnet, à la scène, au récap, dans l’instantané de la coop (`objectifsEnVue`, `vueDuSiege`,
+  `src/noyau/objectifsSecrets.ts`). Sans héros, il est à la partie, et seules les autres bandes l’ignorent. Sa pose, son solde et sa paie
+  ne le nomment pas au journal. Pour que chaque joueur tire ou choisisse le sien : un nœud `choix` à `chacunParmi`, dont
+  chaque option pose l’objectif ; les options offertes se voient de tous, ce que chacun prend non.
+- `revelerLesObjectifs { id? }` — lève le secret, de la pile comme des soldés, et le dit à tous : l’objectif `id`, ou tous. Il se
+  place où l’auteur veut, sous une Condition au besoin. Le récap d’une bande révèle d’abord les siens, et ceux de tous quand il ferme la partie.
 - `engendrer { generateur, entityId?, lieu?, des?, relance? }` — tire une à une, à la porte des jets, les étapes d’un générateur composé
   (`generateurs.json`, `noyau/engendrer.ts`, MyEdO/game#7489) ; la suite du Flow attend la dernière. Sortie « affaire » :
   un objectif d’`id` celui du générateur, `titre` son libellé, récit chaque étape et sa rangée, dés gardés
@@ -657,7 +704,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   `narratif.documents` ; `apply` la résout (`documentDuNarratif`) et ouvre la modale `DocumentModal`
   (`store.document`, qui porte `documentId` : sa prose est nommée par les identités, § 9). L'Effet est
   SUSPENSIF : la suite du Flow attend la fermeture (`fenetreFermer('document')`), si bien que deux documents remis
-  à la suite se lisent l'un après l'autre (EDO 02 l.89-95). Toute remise passe par `remettreLeDocument`, qui
+  à la suite se lisent l'un après l'autre (EDO 16 l.15-21). Toute remise passe par `remettreLeDocument`, qui
   l'estampille (`document.remise`) ; le document traverse les scènes jusqu'à sa fermeture. En coop, seul
   l'hôte ferme et rejoue la suite ; l'invité masque cette remise. Un id inconnu n'ouvre rien
   (avertissement console), la suite se joue.
@@ -672,8 +719,8 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   et chaque sous-référence (`SOUS_REFERENCES` : le `stade` d'un `indiceId`, la `value` d'un
   `etat`), à son chemin complet : entités de scène (`presetId`), chaque site de
   Condition et d'Effet du paquet par l'énumérateur unique `sitesDuPaquet`
-  (`src/data/schemas/defs-scenes/sites-de-paquet.ts` : `when` des déclencheurs, choix, lieux, routes et
-  clôture ; racines de Flow — déclencheurs, actions d'entité, choix de dialogue, `onVictory` — avec leurs
+  (`src/data/schemas/defs-scenes/sites-de-paquet.ts` : `when` des déclencheurs, évènements de Round, choix, lieux, routes et
+  clôture ; racines de Flow — déclencheurs, actions d'entité, choix de dialogue, `onVictory`, `auRound` — avec leurs
   `si`, `when`/`difficultyBy` de `test`, feuilles et Flows portés ; `crossTest` des zones ; périls de
   route), `indices[].affaireId` et `stades[].documentId` du narratif. Une référence `etat` est en outre
   confrontée à la forme de son état (`fautesDUsageDEtat`). Tous ses lecteurs le partagent : la FK de `projetSchema` (`refsNarrativesPendantes`, scènes
@@ -730,12 +777,12 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   partagé par plusieurs PNJ = UN preset ; un statbloc complet porte `optionals: []` ; sa prose est une
   ADRESSE (`profil.descRef`, dérivée par `judge`, `scripts/source/derive-decoupes.mjs`) dans le livre de
   `source`, jamais le texte recopié.
-- **Tirer les Caractéristiques d'un personnage à la pose (LDB 77 l.109, #3710).** Dans l'inspecteur,
+- **Tirer les Caractéristiques d'un personnage à la pose (LDB 77 l.107, #3710).** Dans l'inspecteur,
   ouvre l'onglet Combat et ajoute au besoin le rôle au combat. Le réglage « Caractéristiques aléatoires »
   écrit `combat.randomChars` sur la pose, qu'elle porte une carrière, un préréglage ou un statbloc.
   Pour convertir les réglages de pose d'un ancien export avant de le réimporter, joue
   `node scripts/campagne/migrer-caracteristiques-de-pose.mjs < ancien-projet.json > projet-migre.json`.
-- **Porter un PNJ à une carrière (`carrieres`, #773, `EDO 11 l.17-21`).** Une `SceneEntity` personnage dont le corps
+- **Porter un PNJ à une carrière (`carrieres`, #773, `EDO 79 l.13-17`).** Une `SceneEntity` personnage dont le corps
   est une créature du bestiaire (`creature`), sans `statblock`, `presetId` ni `appearance.tenue`, porte `carrieres`, un record
   ordonné carrière → Niveau atteint dont la dernière clé est la carrière actuelle. Elle porte aussi, par carrière,
   `talentsDeCarriere` et `competencesDeCarriere` (refs `{ id, spec? }` désignées par l'auteur), et `dotationsDeCarriere`,
@@ -745,12 +792,12 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   le +5 par Niveau, un Talent par Niveau, les dotations matérialisées en objets réels. L'inventaire d'auteur s'y ajoute,
   et ce que l'auteur fait porter ôte la dotation qui chevauche. Ce que l'auteur laisse libre est tiré de la graine,
   l'id de l'entité. Ces champs s'éditent dans la section « Carrières » de l'inspecteur (`src/hote/editeur/`).
-  Au spawn, le PNJ de carrière qui ne porte pas d'argent tire sa bourse (`argentDuPnj`, `EDO 11 l.42-46`) : les dés du
+  Au spawn, le PNJ de carrière qui ne porte pas d'argent tire sa bourse (`argentDuPnj`, `EDO 79 l.36-40`) : les dés du
   tableau de `LDB 08 l.114-118` à son Statut (`richesseAuxFaces`), sans Test, à la graine de son id.
 - **PNJ anonyme (#3712).** Un personnage sans `label`, sans `presetId` ni `statblock`, d'une fiche du bestiaire qui n'est
   pas un individu nommé (`named`) et dont l'espèce (`appearance.species`, sinon celle de la fiche) est d'une race jouable,
   porte un nom tiré de sa race et de son sexe (`appearance.sex`, sinon celui de la fiche, sinon masculin), et son âge, sa
-  taille, ses yeux et ses cheveux (`tirerLesDetails`, `LDB 05 l.701-768`), à la graine de son id (`nomDEntite`,
+  taille, ses yeux et ses cheveux (`tirerLesDetails`, `LDB 06 l.385-452`), à la graine de son id (`nomDEntite`,
   `ficheDEntite`, `src/noyau/monde/sceneNpc.ts`). Un `label` d'auteur prime. Une troupe (`poserUneTroupe`) donne donc des
   noms et des visages différents.
 - **Prose adressée : forme dépôt, forme servie.** Sur le disque, un nœud adressé ne porte que `descRef` ;
@@ -789,7 +836,8 @@ sa scène d'entrée ; à `clotures` vide, elle ne se ferme jamais.
   vivants, date) ; l'Effet `clearObjective` DÉPLACE désormais l'objectif soldé dans `objectifsSoldes`
   au lieu de le perdre. Le récap en dérive PX du chapitre, chronique, tombés en chemin et
   lieux révélés, puis sa validation (`fenetreValider('finDeChapitre')`) termine la séance (`terminerLaSeance`),
-  sans fenêtre. Aucun journal parallèle n'est écrit.
+  sans fenêtre. Aucun journal parallèle n'est écrit. Les objectifs soldés d'un héros du groupe y sont, à son nom : les secrets de la
+  bande se révèlent juste avant, ceux de tous quand sa fin ferme la partie.
 - **`recits`** (`recitDeRangeeSchema`, `src/data/schemas/defs-scenes/narratif.ts`) : `rangee` (id d'une rangée de table),
   `prose`, `source?` ; quand le dé y tombe, la fenêtre dit ce récit à la place de la prose de la table, dont les effets
   restent les siens. Une rencontre de voyage dont le livre n'est qu'en VO y reçoit sa narration maison.
@@ -819,7 +867,7 @@ Une fiche de dossier de chapitre (`projets/jeu-de-role/dossiers/<ABBR>/<NN>.json
 
 ## 10sexies. Cible d'individu d'un Trait psy (`@id`, #3045)
 
-Un Trait psy ciblé vise un Groupe (id de `groups.json`) ou un individu (EDOC 11 l.646 ; LDB 21 l.75). Les
+Un Trait psy ciblé vise un Groupe (id de `groups.json`) ou un individu (EDOC 078 l.31 ; LDB 21 l.75). Les
 variantes que chaque type admet sont déclarées dans `psychology.json` (`targets`).
 
 - **Statbloc d'une entité de scène** : l'`arg` du Trait (source `ciblesPsy`) écrit l'individu `@` + id d'entité,
@@ -827,7 +875,7 @@ variantes que chaque type admet sont déclarées dans `psychology.json` (`target
   en donnée : les cas du livre sont tous des statblocs.
 - **Op psy** (`beginPsych`, `grantPsychTrait`) : la Cible est un Groupe, `"target": { "id": "nain" }`, dans tout
   document. Seul un Sort vise une personne que son lanceur désigne au lancement : `grantPsychTrait` y porte
-  `"envers": "personneChoisie"` à la place de la Cible (Colérique, VDM 10 l.326 ; `noyau/personneChoisie.ts`).
+  `"envers": "personneChoisie"` à la place de la Cible (Colérique, VDM 63 l.78 ; `noyau/personneChoisie.ts`).
   Lectures adoptées à titre révisable (#3045) : deux personnes sont amies
   quand elles sont du même camp ; un lanceur que personne ne pilote désigne, dans le camp de la cible, la
   personne la plus proche d'elle, et prend le plus haut palier offert ; sans personne, le Trait reste sans
@@ -851,7 +899,7 @@ variantes que chaque type admet sont déclarées dans `psychology.json` (`target
   modale, effet à l'écran), le `journal` ne fait que rappeler.
 - **Aucun texte technique dans un texte joueur** — un `node.desc`/`journal` est rendu VERBATIM par
   l’hôte. Écarter les identifiants de code et les tags d’auteur (`[INEXPRIMABLE]`), ni citation
-  RAW brute (`MDG 14 l.45`). Les constats d'authoring vont dans un journal `docs/plans/`, jamais en jeu.
+  RAW brute (`MDG 72 l.40`). Les constats d'authoring vont dans un journal `docs/plans/`, jamais en jeu.
 - **Prose = verbatim source, Markdown** (AGENTS.md règle 5) — jamais de reformulation ni de HTML. Exception
   du paquet de campagne : une réplique absente du livre s'authore maison, et une description destinée au MJ
   se reformule en texte lu à l'écran même quand le livre la porte — l'une et l'autre SANS `source`, et

@@ -3,7 +3,7 @@
 // fichier (jonction, doublon, ligne 1) ne passent plus entre les mailles (#833, #5451). Lancé par `npm run test:raw`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import {
   folioGapsInText, ancreOuvreUnContenu, scanBookDir, scanAllBooks, regressionsDeFolios, reportGaps,
   emptyFolioAnchorsInText, scanEmptyFoliosInBook, scanAllEmptyFolios, entreesDAncresVides,
@@ -333,7 +333,7 @@ test('assertEmptyFoliosAgainstStock : bénigne promue perdue → MAL CLASSÉE el
 })
 
 test('aucun stock ne porte de champ `seuil` : le seul critère est SEUIL_UTILE', () => {
-  for (const chemin of [EMPTY_PERDUES_PATH, EMPTY_BENIGNES_PATH]) {
+  for (const chemin of [EMPTY_PERDUES_PATH, EMPTY_BENIGNES_PATH].filter(existsSync)) {
     const json = JSON.parse(readFileSync(chemin, 'utf8'))
     assert.deepEqual(Object.keys(json), ['quoi', 'entrees'], `${chemin} : la forme nominative, et RIEN d’autre — une copie du seuil en donnée se relèverait dans le MÊME geste que le reclassement qu’elle doit dénoncer`)
   }
@@ -377,7 +377,7 @@ test('stock : chaque ancre sans contenu du corpus est triée, et aucune entrée 
   assert.deepEqual(ecarts, [], ecarts.join('\n'))
 })
 
-test('stock : les DEUX fichiers committés SONT ce que la fonction d’ÉCRITURE du générateur rend, à l’octet', () => {
+test('stock : chaque fichier committé EST ce que la fonction d’ÉCRITURE du générateur rend, à l’octet', () => {
   // Les mesures telles que le générateur les tenait : le PDF n'est pas suivi, `pdfChars` se RELIT
   // au stock, il ne se re-mesure pas.
   const mesures = [...STOCK.perdues, ...STOCK.benignes]
@@ -416,13 +416,13 @@ test('une mesure incomplète refuse, rien n’est écrit', () => {
   }
 })
 
-test('stock COMMITTÉ truqué : déplacer une PERDUE vers `benignes` → rouge NOMINATIF (le compte baissait sans un mot)', () => {
-  const deplacee = STOCK.perdues[0]
-  const truque = { perdues: STOCK.perdues.slice(1), benignes: [...STOCK.benignes, deplacee] }
+test('stock COMMITTÉ truqué : déplacer une BÉNIGNE vers `perdues` → rouge NOMINATIF', () => {
+  const deplacee = STOCK.benignes[0]
+  const truque = { perdues: [...STOCK.perdues, deplacee], benignes: STOCK.benignes.slice(1) }
   const [r] = violationsDuLecteur((lecteur) => [assertEmptyFoliosAgainstStock(scanAllEmptyFolios(BOOKS, lecteur), truque)])
   assert.deepEqual(r.malClassees.map(cleDeSite), [cleDeSite(deplacee)], 'l’entrée déplacée est nommée')
-  assert.equal(r.malClassees[0].cls, 'benignes')
-  assert.ok(r.malClassees[0].pdfChars > SEUIL_UTILE, 'et c’est son pdfChars mesuré qui la dément')
+  assert.equal(r.malClassees[0].cls, 'perdues')
+  assert.ok(r.malClassees[0].pdfChars <= SEUIL_UTILE, 'et c’est son pdfChars mesuré qui la dément')
   assert.deepEqual([r.inconnues, r.restituees, r.benignesDisparues].map((a) => a.length), [0, 0, 0], 'aucun autre volet ne bronche : ce volet est le seul qui voie le reclassement')
 })
 

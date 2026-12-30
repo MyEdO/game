@@ -1,6 +1,6 @@
 /**
  * LA LECTURE EN SEUIL d'un dé d'étape (#1508) : le total contre un INDICE déclaré SUR l'étape. LDB 85 l.98, l.278 ;
- * LDB 47 l.410
+ * LDB 47 l.408
  *  - l'égalité SAUVE ;
  *  - le seuil DÉCLARÉ à la porte voyage jusqu'à l'étape (`dieStep`), qui naît NON RÉSOLUE, puis jusqu'à la trace du dé
  *    qu'aucune fenêtre n'a montré.
@@ -36,7 +36,7 @@ describe('le seuil d’un dé d’étape', () => {
     expect([8, 7].map((total) => seuilAtteint(DEMONIAQUE, total))).toEqual([true, false]);
   });
 
-  it('se lit au total, à la graphie unique du seuil, la provenance dite quand une zone octroie le Trait (LDB 47 l.410)', () => {
+  it('se lit au total, à la graphie unique du seuil, la provenance dite quand une zone octroie le Trait (LDB 47 l.408)', () => {
     expect(lectureDuTotal({ seuil: PROTECTION }, 8)).toBe('8 ≥ Protection (6+)');
     expect(lectureDuTotal({ seuil: PROTECTION }, 5)).toBe('5 < Protection (6+)');
     expect(lectureDuTotal({ seuil: DOME }, 9)).toBe('9 ≥ Protection (6+) du Dôme');
@@ -67,7 +67,7 @@ describe('le seuil DÉCLARÉ à la porte voyage jusqu’à l’étape', () => {
  */
 describe('F — le dénouement d’un dé joué EN COMBAT se montre dans le journal de COMBAT', () => {
   const PORTEUR: Combatant = blessuresSurLeProfil({
-    id: 'ilyanwe', label: 'Ilyanwe la Voilée', kind: 'heros',
+    id: 'ilyanwe', label: 'Ilyanwe la Voilée', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
@@ -82,7 +82,7 @@ describe('F — le dénouement d’un dé joué EN COMBAT se montre dans le jour
     spec: { n: 1, sides: 10 }, actorId: PORTEUR.id, seuil: DOME,
   })!;
 
-  const ADVERSAIRE: Combatant = { ...PORTEUR, id: 'adversaire', label: 'Adversaire', kind: 'ennemi', pos: { x: 5, y: 0 } };
+  const ADVERSAIRE: Combatant = { ...PORTEUR, id: 'adversaire', label: 'Adversaire', camp: 'ennemis', pos: { x: 5, y: 0 } };
 
   /** Le combat ouvert contre `ADVERSAIRE`, journal de combat vide. */
   const ouvrirCombat = () => banc.setState({
@@ -95,7 +95,7 @@ describe('F — le dénouement d’un dé joué EN COMBAT se montre dans le jour
 
   /** Ouvre la séquence, POSE (`dePose`) ou LANCE le dé, valide l'étape — le geste de la fenêtre. */
   function jouerSauvegarde(dePose?: number): void {
-    startCascade(banc.getState, banc.setState, { title: 'Sauvegarde', purpose: 'test', steps: [sauvegardeStep()] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Sauvegarde'), purpose: 'test', steps: [sauvegardeStep()] });
     if (dePose != null) banc.getState().jetImposerLeResultat('cascadeTirage', dePose, 'sauvegarde-ilyanwe');
     else banc.getState().jetLancer('cascadeTirage', 'sauvegarde-ilyanwe');
     banc.getState().jetValider('cascade');

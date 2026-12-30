@@ -85,7 +85,7 @@ let rang = 0;
 const etablissement = (id: string, benediction?: string): PlaceService =>
   ({ id: etablissementDeTest(`${id}-${rang++}`), kind: { id: sorte(id) }, niveau: 1, ...(benediction ? { benediction: { id: benediction }, dieu: { id: DIEU } } : {}) } as PlaceService);
 const lieu = (services: PlaceService[]): MapPlace => ({ id: ICI, label: ICI, pos: { x: 0, y: 0 }, scene: { id: ICI }, services });
-const heros = (id: string, sur: Partial<Combatant> = {}): Combatant => ({ ...combattantDeTest({ id, label: id, kind: 'heros' }), ...sur });
+const heros = (id: string, sur: Partial<Combatant> = {}): Combatant => ({ ...combattantDeTest({ id, label: id, camp: 'groupe' }), ...sur });
 
 /** Le banc des héros `party` au lieu fait de `services`. */
 function monter(services: PlaceService[], party: Combatant[] = [heros('a')]): Banc {
@@ -225,7 +225,7 @@ describe('la porte de sauvegarde (Lustria 86 l.82, l.90)', () => {
   });
 });
 
-describe('le report « pendant la prochaine aventure » (Lustria 86 l.82 ; LDB 23 l.209, l.124)', () => {
+describe('le report « pendant la prochaine aventure » (Lustria 86 l.82 ; LDB 23 l.207, l.122)', () => {
   /** Chaque op de la base vivante au `pourLaProchaineAventure` `sens`, où qu'elle vive (rangée, conséquence, Activité, séjour). */
   const opsDeLaBase = (sens: 'pendant' | 'jusquALaFin'): GameOp[] => {
     const ops: GameOp[] = [];

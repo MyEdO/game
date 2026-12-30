@@ -24,7 +24,7 @@ import { applyExposureFailure, exposureFailureRank, retirerUnEchecDExposition } 
 import { ciblesTombees, desDeclaresDe } from '../faitsDOp';
 import { tirerLaMutation } from '../../data/schemas/catalogue/mutations';
 import { attacherLaMutation } from '../items/usure';
-import { campOf } from '../relations';
+import { bandeDe, campOf } from '../relations';
 import { maxEncumbrance } from '../items/charge';
 import type { JoueursDOps } from './application';
 
@@ -155,7 +155,7 @@ export const OPS_DE_L_ESPRIT = {
     appliquer(o);
   },
   corruptionExposure: (o, { target, ctx, cat, sortie, emettre, sur, appliquer }) => {
-    // VDM 05 l.269
+    // VDM 33 l.39
     if (o.easeSteps != null) {
       target.activeEffects = target.activeEffects ?? [];
       const duree = durationFromCtx(ctx);
@@ -173,7 +173,7 @@ export const OPS_DE_L_ESPRIT = {
       appliquer(o, durationFromCtx(ctx));
       return;
     }
-    // LDB 19 l.29 ; VDM 05 l.269
+    // LDB 19 l.29 ; VDM 33 l.39
     const niveau = garanti(o.niveau, 'corruptionExposure', 'niveau de l’Exposition');
     if (dUnSort(ctx) && !recoitLaCorruption(target, cat, true)) return;
     if (ctx.onCorruptionExposure) {
@@ -243,7 +243,7 @@ export const OPS_DE_L_ESPRIT = {
     appliquer(o, duree);
   },
   rollMutation: (o, { target, ctx, cat, sortie, dureeDuFait, lecteurDe }, rang) => {
-    // EDOC 13 l.276 ; durée du ctx par défaut : l'ActiveEffect porteur la détache à l'expiration ;
+    // EDOC 103 l.15 ; durée du ctx par défaut : l'ActiveEffect porteur la détache à l'expiration ;
     // permanente (`duration:'permanent'` ou ctx sans durée) : aucun porteur.
     const dur = o.duration === 'permanent' ? { scale: 'permanent' as const } : durationFromCtx(ctx);
     const lire = (champ: string): number => lecteurDe(rang, desDeclaresDe(o, target, ctx))(champ);
@@ -273,7 +273,7 @@ export const OPS_DE_L_ESPRIT = {
     appliquer(o, duree);
     target.activeEffects = [{
       label: nomDeSource(ctx), bonus: 0, duration: duree, effectId: 'allegeance',
-      allegeance: { camp: campOf(ctx.caster), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: o.prudent } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
+      allegeance: { camp: bandeDe(ctx.caster), ...(campOf(ctx.caster) === bandeDe(ctx.caster) ? {} : { bloc: campOf(ctx.caster) }), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: o.prudent } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
     }, ...(target.activeEffects ?? [])];
     if (o.portage) sortie.push(...(ctx.onBetePossedee?.(target, o, ctx) ?? []));
   },

@@ -19,7 +19,7 @@ const shooter = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'A',
     name: 'Tireur',
-    kind: 'heros',
+    camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 55, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12),
     advantage: elanFixe(0),
@@ -34,7 +34,7 @@ const shooter = (over: Partial<Combatant> = {}): Combatant =>
   })) as unknown as Combatant;
 
 const target = (over: Partial<Combatant> = {}): Combatant =>
-  ({ ...shooter({ id: 'B', label: 'Cible', kind: 'ennemi', weapons: [], pos: { x: 5, y: 0 } }), ...over }) as Combatant;
+  ({ ...shooter({ id: 'B', label: 'Cible', camp: 'ennemis', weapons: [], pos: { x: 5, y: 0 } }), ...over }) as Combatant;
 
 function scene(w: number, tiles?: Record<string, string>): Scene {
   const grid = new Array(w).fill('herbe');
@@ -46,7 +46,7 @@ const mkGet = (sc: Scene, combatants: Combatant[]): (() => JeuDuNoyau) =>
   (() => ({ scene: sc, battle: { combatants }, facing: {}, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {}, catalogue: catalogueDuProcessus() })) as unknown as () => JeuDuNoyau;
 
 /** TOUT ce que la ligne du jet NOMME : les chips (modificateurs du jeteur) ET la composition de sa
- *  Difficulté (les circonstances de la table, `LDB 14 l.91-96`, que porte le palier — #1153). Un test
+ *  Difficulté (les circonstances de la table, `LDB 14 l.89-94`, que porte le palier — #1153). Un test
  *  qui ne lirait que `mods` ne verrait pas une circonstance portée par la Difficulté. */
 const nomme = (d: RollBreakdown): ModLine[] => [...(d.mods ?? []), ...(d.difficultyParts ?? [])];
 const TIR_EN_BOUGEANT = refDeRegle('tir-en-mouvement');
@@ -117,7 +117,7 @@ describe('resolveAttack — gate Ligne de Vue + Couvert (LDB 13 l.114 / 14)', ()
   });
 });
 
-describe('resolveAttack — Allonge en mêlée (RAW-3, LDB 62 l.163/164)', () => {
+describe('resolveAttack — Allonge en mêlée (RAW-3, LDB 62 l.161/162)', () => {
   const lance = { name: 'Pique', type: 'melee', damage: { plusBF: true, flat: 2 }, reach: 'Très longue', qualities: [] };
   const dague = { name: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, reach: 'Très courte', qualities: [] };
 

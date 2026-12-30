@@ -1,4 +1,4 @@
-/** Les effets déclenchés des Qualités d'un objet porté ou tenu. ADE II 04 l.216 ; MyEdO/game#738 */
+/** Les effets déclenchés des Qualités d'un objet porté ou tenu. ADE II 21 l.214 ; MyEdO/game#738 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -38,9 +38,9 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 
 function combat(...items: ItemInstance[]) {
   const [main, secondaire] = items.filter((i) => i.kind === 'melee').map((i) => i.uid);
-  const H = combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 1, y: 1 }, items, loadouts: [{ main, secondaire }] as Combatant['loadouts'] });
+  const H = combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 1, y: 1 }, items, loadouts: [{ main, secondaire }] as Combatant['loadouts'] });
   recomputeLoadout(H, CATALOGUE);
-  const E = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 2, y: 1 } });
+  const E = combattantDeTest({ id: 'e', camp: 'ennemis', pos: { x: 2, y: 1 } });
   seedBattleRng(1);
   banc.setState({ battle: { combatants: [H, E], order: ['h', 'e'], baseOrder: ['h', 'e'], turn: 0, round: 1, acted: false, log: [], zones: [] } as never,
     scene: { ...emptyScene('s', 10, 10), label: 's' }, party: [] });
@@ -105,13 +105,13 @@ describe('effet de porteur d’une Qualité, quel que soit son sous-type', () =>
     debutDuRound(H);
     expect(pions('h', 'hemorragique')).toBe(0);
   });
-  it('la même Qualité sur deux objets et sur l’arme du coup ne tire qu’une fois (ADE II 04 l.216)', () => {
+  it('la même Qualité sur deux objets et sur l’arme du coup ne tire qu’une fois (ADE II 21 l.214)', () => {
     const { H } = combat(objet('amulette', 'misc', ['veille-fx']), objet('dague', 'melee', ['veille-fx']), objet('epee', 'melee', ['veille-fx']));
     expect(cles(H, 'dague')).toEqual(['qual:veille-fx']);
     debutDuRound(H);
     expect(pions('h', 'hemorragique')).toBe(1);
   });
-  it('la même Qualité vouée à deux dieux tire pour chacun (ADE II 04 l.159)', () => {
+  it('la même Qualité vouée à deux dieux tire pour chacun (ADE II 21 l.159)', () => {
     const relique = (uid: string, arg: string) => objet(uid, 'misc', [], { qualities: [{ id: 'dediee-fx', arg }] });
     const { H } = combat(relique('anneau', 'ulric'), relique('amulette', 'sigmar'), relique('broche', 'sigmar'));
     expect(cles(H)).toEqual(['qual:dediee-fx|ulric', 'qual:dediee-fx|sigmar']);

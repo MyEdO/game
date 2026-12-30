@@ -1,5 +1,5 @@
 import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
-/** LDB 05 l.484 */
+/** LDB 06 l.168 */
 import { z } from 'zod';
 import { combatFeatureSchema } from '../../grammaire/valeurs/combat';
 import { sizeCategorySchema } from '../../grammaire/valeurs/profil';
@@ -8,10 +8,10 @@ import { specsSourceSchema } from '../../grammaire/valeurs/sources';
 import { termeBonusDe, maxiParSpecialisation, maxiSortsDuDomaine } from '../../grammaire/valeurs/formules';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { enumNomme } from '../../grammaire/valeurs/enums';
-import type { ContexteDeTest } from '../../../../engine/types';
+import type { CirconstanceDuTest, ContexteDeTest } from '../../../../engine/types';
 import { destineeDuTalentSchema } from '../../grammaire/destinee';
 import { document } from '../../grammaire/document';
-import { chefDeGuerreSchema, controlerLeTestVise, META_DU_TEST_VISE, champsDuTestVise } from '../../grammaire/mecanique/tests';
+import { armeDuTestSchema, chefDeGuerreSchema, controlerLeTestVise, META_DU_TEST_VISE, champsDuTestVise } from '../../grammaire/mecanique/tests';
 import { conditionDe } from '../../grammaire/mecanique/conditions';
 import { exigerLeRenduDuGeste, type EntreeAGeste } from '../../grammaire/mecanique/usages';
 import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
@@ -34,7 +34,7 @@ const DECLENCHEURS_DE_L_ELAN_EN_JEU: readonly string[] = ['onGainCondition', 'on
 export const file = 'talents.json';
 export const famille = 'entite';
 
-/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 ; LDB 10 l.796 ; MDG 09 l.54 */
+/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 ; LDB 10 l.792 ; MDG 39 l.54 */
 export const donneDuTalentSchema = enumNomme({
   avantage: 'l’Avantage',
   unites: 'le DR ou le dé des unités, au mieux',
@@ -46,18 +46,55 @@ export const donneDuTalentSchema = enumNomme({
 /** Les contextes dont le flux lit la dispense (`talentQuiDispense`). CRB 021 l.93, l.530, l.562 */
 const CONTEXTES_DISPENSABLES = ['perilDesEaux', 'premierJourEnMer', 'potDeVin'] as const satisfies readonly ContexteDeTest[];
 
-/** LDB 10 l.637-645 */
+/** LDB 10 l.28, l.76, l.164, l.220, l.477, l.901 ; LDB 11 l.99 ; AA 86 l.33 */
+const circonstanceDuTestSchema = enumNomme({
+  defense: 'en défense',
+  charge: 'en charge',
+  auContact: 'au contact de l’adversaire',
+  attaqueSupplementaire: 'pour une attaque supplémentaire',
+  tirRapide: 'pour un Tir rapide',
+  viseLaTete: 'en visant la tête',
+  armeDEquipe: 'avec une arme d’équipe',
+  enSelle: 'en selle',
+  testEtendu: 'pour un Test étendu',
+} satisfies Record<CirconstanceDuTest, string>);
+
+/** Ce qu'une ligne « Tests » lit du Test, hors de ce qu'il teste : une ligne narrative (`manual`) n'en porte aucun. MyEdO/game#6817 */
+const CIRCONSTANCES_LUES = ['contexte', 'menace', 'when', 'circonstance', 'arme', 'contre', 'etat', 'groupeDeLInstance', 'sensDeLInstance', 'menaceDeLInstance'] as const;
+
+/** Ce que testent les Tests que porte `noeud`, à toute profondeur : l'id de leur Compétence ou leur Caractéristique. */
+function testesPar(noeud: unknown): string[] {
+  if (Array.isArray(noeud)) return noeud.flatMap(testesPar);
+  if (typeof noeud !== 'object' || noeud === null) return [];
+  const { test } = noeud as { test?: { skill?: { id?: string }; characteristic?: string } | null };
+  const teste = test?.skill?.id ?? test?.characteristic;
+  return [...(teste ? [teste] : []), ...Object.values(noeud).flatMap(testesPar)];
+}
+
+/** LDB 10 l.635-643 */
 const testMatchSchema = nommerChamps(z.strictObject({
   ...champsDuTestVise,
   specFromInstance: z.boolean().optional(),
-  when: conditionDe({ 'condition.enEspaceClos': 'admis' }).optional(),
+  when: conditionDe({ 'condition.enEspaceClos': 'admis', 'condition.allieAuContact': 'admis' }).optional(),
+  /** Le contexte du Test est narratif, ou aucun Test du jeu ne le joue. */
   manual: z.boolean().optional(),
+  circonstance: circonstanceDuTestSchema.optional(),
+  /** LDB 10 l.477 ; DPG 21 l.63 ; LRCC 21 l.39 */
+  arme: armeDuTestSchema.optional(),
+  /** LDB 10 l.1045 ; LDB 11 l.182 ; CRB 021 l.366 */
+  contre: ref('skill').optional(),
+  /** LDB 10 l.196 ; LDB 10 l.675 */
+  etat: ref('etat').optional(),
+  /** LDB 10 l.1045, l.1065 */
+  groupeDeLInstance: z.literal(true).optional(),
+  /** LDB 10 l.1087 */
+  sensDeLInstance: z.literal(true).optional(),
   /** CRB 021 l.514 */
   menaceDeLInstance: z.literal(true).optional(),
   apresLUsage: z.literal(true).optional(),
   /** CRB 021 l.688 */
   siAugmentee: z.literal(true).optional(),
-  /** CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530, l.562 ; MDG 09 l.54 ; absent : LDB 10 l.19 ; CRB 021 l.5 */
+  /** CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530, l.562 ; MDG 39 l.54 ; absent : LDB 10 l.19 ; CRB 021 l.5 */
   donne: donneDuTalentSchema.optional(),
   /** CRB 021 l.530 */
   jusqua: difficultySchema.optional(),
@@ -66,6 +103,9 @@ const testMatchSchema = nommerChamps(z.strictObject({
   controlerLeTestVise(v, ctx, v.menaceDeLInstance);
   if (v.menace !== undefined && v.menaceDeLInstance) {
     ctx.addIssue({ code: 'custom', path: ['menaceDeLInstance'], message: 'La menace nommée et celle de l’instance désignent toutes deux la menace.' });
+  }
+  for (const champ of v.manual ? CIRCONSTANCES_LUES : []) {
+    if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Une ligne « Manuel » ne se lit pas : « ${champ} » n’y jouerait jamais.` });
   }
   if (v.jusqua !== undefined && v.donne !== 'dispense') {
     ctx.addIssue({ code: 'custom', path: ['jusqua'], message: 'Une Difficulté plafond ne borne qu’une dispense.' });
@@ -86,6 +126,12 @@ const testMatchSchema = nommerChamps(z.strictObject({
   specFromInstance: { label: 'Spécialisation de l’instance' },
   when: { label: 'Condition' },
   manual: { label: 'Manuel' },
+  circonstance: { label: 'Circonstance' },
+  arme: { label: 'Arme employée' },
+  contre: { label: 'Opposé à', hint: 'La Compétence du Test auquel celui-ci s’oppose' },
+  etat: { label: 'État à retirer' },
+  groupeDeLInstance: { label: 'Groupe de l’instance', hint: 'L’interlocuteur, ou la source de la Psychologie, est du Groupe de la spécialisation' },
+  sensDeLInstance: { label: 'Sens de l’instance' },
   menaceDeLInstance: { label: 'Menace de l’instance' },
   apresLUsage: { label: 'Après l’usage de séance', hint: 'Compte une fois l’usage de séance du Talent pris' },
   siAugmentee: { label: 'Compétence augmentée', hint: 'Compte si le porteur a une Augmentation au moins dans la Compétence du Test' },
@@ -119,17 +165,17 @@ const doc = document(
     specs: specsSchema.optional(),
     size: sizeCategorySchema.optional(),
     specsSource: specsSourceSchema.optional(),
-    /** EDOC 12 l.170-192 ; #3045 */
+    /** EDOC 084 l.119-141 ; #3045 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     grantSpecGroups: z.literal(true).optional(),
-    /** LDB 46 l.177 ; VDM 02 l.190-192 */
+    /** LDB 46 l.180 ; VDM 10 l.190-192 */
     grantsArcaneDomain: z.literal(true).optional(),
     specsOpen: z.boolean().optional(),
-    /** LDB 10 l.80, l.311 ; HEPG 29 l.9-11 ; LDB 43 l.129 ; LDB 48 l.229 */
+    /** LDB 10 l.80, l.309 ; HEPG 29 l.9-11 ; LDB 43 l.129 ; LDB 48 l.227 */
     sansSpecialisation: z.literal(true).optional(),
-    /** LDB 10 l.506, l.548 */
+    /** LDB 10 l.504, l.546 */
     confereTrait: ref('trait').optional(),
-    /** LDB 10 l.570 ; CRB 021 l.574-576 */
+    /** LDB 10 l.568 ; CRB 021 l.574-576 */
     identite: enumNomme({ testsSociaux: 'aux Tests sociaux', interlude: 'aux Tests sociaux, à la banque et aux Revenus' }).optional(),
     /** CRB 021 l.35, l.81, l.171, l.350, l.470, l.746 */
     rachat: z.number().int().min(1).optional(),
@@ -148,7 +194,7 @@ const doc = document(
     combat: combatFeatureSchema.optional(),
     /** CRB 021 l.720 */
     chefDeGuerre: chefDeGuerreSchema.optional(),
-    /** LDB 10 l.315 ; CRB 021 l.203 */
+    /** LDB 10 l.313 ; CRB 021 l.203 */
     destinee: destineeDuTalentSchema.optional(),
     surincantation: surincantationDuDomaineSchema.optional(),
     /** CRB 021 l.81, l.350, l.394 */
@@ -216,13 +262,28 @@ const doc = document(
     exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen', 'sansSpecialisation', 'destinee'] },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
       refuserLAccesMuet(v, ctx, 'un Talent');
+      type ASpecs = { specs?: unknown[]; test?: { matches?: { skill?: { id: string }; specFromInstance?: boolean }[] } | null };
+      const { specs, test } = v as ASpecs;
+      const jouee = test?.matches?.find((m) => m.specFromInstance)?.skill;
+      if (specs?.length && jouee) {
+        ctx.addIssue({ code: 'custom', path: ['specs'], message: `Sa spécialisation est celle de « ${jouee.id} » : « specsSource » en lit la liste, « specs » la recopierait.` });
+      }
       type ALanceur = { combat?: { castingKind?: string; apprentissage?: unknown } };
       for (const { combat } of [v as ALanceur, ...((v as { variants?: ALanceur[] }).variants ?? [])]) {
         if ((combat?.castingKind === 'mineure' || combat?.castingKind === 'arcane') && !combat.apprentissage) {
-          ctx.addIssue({ code: 'custom', path: ['combat', 'apprentissage'], message: 'Un Talent de Magie mineure ou des Arcanes donne le prix de ses Sorts (LDB 10 l.681-687, l.715).' });
+          ctx.addIssue({ code: 'custom', path: ['combat', 'apprentissage'], message: 'Un Talent de Magie mineure ou des Arcanes donne le prix de ses Sorts (LDB 10 l.679-685, l.711).' });
         }
       }
       exigerLeRenduDuGeste(v as EntreeAGeste, ctx);
+      type AJouer = { test?: { matches: { manual?: boolean; skill?: { id: string }; characteristic?: string }[] } | null; effects?: unknown; passive?: unknown };
+      const base = v as AJouer;
+      for (const { test, effects = base.effects, passive = base.passive } of [base, ...((v as { variants?: AJouer[] }).variants ?? [])]) {
+        const testes = testesPar([effects, passive]);
+        for (const m of test?.matches ?? []) {
+          const teste = m.skill?.id ?? m.characteristic;
+          if (m.manual && teste && testes.includes(teste)) ctx.addIssue({ code: 'custom', path: ['test'], message: `« ${teste} » : un effet du Talent jette ce Test, sa ligne « Tests » nomme son contexte au lieu de « Manuel » (#6817).` });
+        }
+      }
       type AEffets = { effects?: { trigger: string; flow: unknown }[] };
       for (const e of [v as AEffets, ...((v as { variants?: AEffets[] }).variants ?? [])].flatMap((x) => x.effects ?? [])) {
         if (porteLaCondition(e.flow, 'elanEnJeu') && !DECLENCHEURS_DE_L_ELAN_EN_JEU.includes(e.trigger)) {

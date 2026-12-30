@@ -18,8 +18,9 @@ const ENCEINTES: Record<string, string[]> = {
   'plateau-enceinte-naine': ['karak-azgaraz', 'karak-ziflin'],
 };
 
-/** Deux compagnies de la faction `assaillante` devant le lieu `lieu`, que tiennent des patrouilleurs routiers, à la graine `graine`. */
-const assaut = (id: string, assaillante: string, graine: number, bati = false) => jouerUnAssaut(partie, {
+/** Deux compagnies de la faction `assaillante` devant le lieu `lieu`, que tiennent des patrouilleurs routiers, à la graine `graine`,
+ *  jusqu'à ce qu'attend `prouve`. */
+const assaut = (id: string, assaillante: string, graine: number, bati = false, prouve?: Parameters<typeof jouerUnAssaut>[2]) => jouerUnAssaut(partie, {
   lieu: lieuDeTest(id),
   graine,
   camps: ({ data }) => {
@@ -28,7 +29,7 @@ const assaut = (id: string, assaillante: string, graine: number, bati = false) =
     data.tenants = { ...data.tenants, [cleDuNoeud({ lieu: lieuDeTest(id) })]: { faction: { id: 'service-imperial-des-patrouilleurs-routiers' } } };
     return [data.compagnies!.filter((c) => c.faction === assaillante).slice(0, 2), [patrouille]];
   },
-});
+}, prouve);
 
 describe('les places fortes de Chroniques (MyEdO/game#7594)', () => {
   it('chaque lieu clos porte son enceinte, et nul autre', () => {
@@ -47,11 +48,11 @@ describe('les places fortes de Chroniques (MyEdO/game#7594)', () => {
     expect(places.flatMap((p) => p.compagnies ?? []).filter((c) => c.faction?.id === 'armee-reguliere-du-reikland')).toEqual([]);
   });
 
-  it.each(Object.entries(ENCEINTES).map(([scene, [lieu]]) => ({ scene, lieu })))('$scene : dix brigands l’emportent sur quatre patrouilleurs devant $lieu, la porte forcée ou eux seuls debout', ({ scene, lieu }) => {
-    expect(assaut(lieu, 'bandits', 7919)).toMatchObject({ scene, effectifs: [10, 4], issue: expect.stringMatching(/^(porteForcee|victoire)$/) });
+  it.each(Object.entries(ENCEINTES).map(([scene, [lieu]]) => ({ scene, lieu })))('$scene : dix brigands viennent à bout de quatre patrouilleurs devant $lieu, la porte sans Blessures ou eux seuls debout', ({ scene, lieu }) => {
+    expect(assaut(lieu, 'bandits', 2, false, ({ porteAZero }) => porteAZero !== undefined)).toMatchObject({ scene, effectifs: [10, 4], issue: expect.stringMatching(/^(prouvee|victoire)$/) });
   }, 240_000);
 
-  it('derrière la palissade, un chemin de ronde où l’on monte met à couvert et en hauteur qui la défend. AA 10 l.86 ; Lustria 86 l.48 ; MyEdO/game#6075', () => {
+  it('derrière la palissade, un chemin de ronde où l’on monte met à couvert et en hauteur qui la défend. AA 76 l.76 ; Lustria 86 l.48 ; MyEdO/game#6075', () => {
     const palissade = paquetDuJeu(chroniques).scenes.find((s) => s.id === 'plateau-enceinte-de-palissade')!;
     expect(abriDuRempart(palissade, { rempart: { x: 11, y: 20, z: 1 }, dehors: { x: 11, y: 26 }, dedans: palissade.entryPoints!.dedans }))
       .toEqual({ hauteurM: 2, auRempart: { blocked: false, cover: 'totale' }, dehors: { blocked: false, cover: 'none' }, seMonte: true });

@@ -8,7 +8,7 @@
  * Ce que ces cas verrouillent : la grandeur comparée est le NIVEAU DE COMPÉTENCE (`castingBaseValue`),
  * relu à sa source par les deux points de passage du chemin magie (`evaluateCasting` côté lanceur,
  * `counterspellOutcomeFrom` côté chanteur) — jamais la valeur TESTÉE, qui fond l'Avantage
- * (LDB 46 l.123-125), le contrecoup, le ward de circonstance et le Soutien (LDB 12 l.189).
+ * (LDB 46 l.126-128), le contrecoup, le ward de circonstance et le Soutien (LDB 12 l.189).
  * Les jets passent donc par la COMPOSITION RÉELLE (`resolveCasting`/`counterspellOutcomeFrom`), pas par
  * des `base` posés à la main.
  */
@@ -37,7 +37,7 @@ function mage(intelligence: number, advances: number, over: Partial<Combatant> =
   const base: Characteristics = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
   const skills: SkillInstance[] = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances }];
   return blessuresSurLeProfil({
-    id, label: `Mage ${id}`, kind: 'heros',
+    id, label: `Mage ${id}`, camp: 'groupe',
     characteristics: { ...base, intelligence },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -56,7 +56,7 @@ describe('LDB 12 l.160 — le chemin MAGIE départage sur le NIVEAU DE COMPÉTEN
     const avantage = mage(48, 15, { advantage: elanFixe(2)});
     expect(castingBaseValue(nu, incantationArcane(), CAT)).toBe(63);
     expect(castingBaseValue(avantage, incantationArcane(), CAT), 'l’Avantage est un modificateur, pas un Niveau de Compétence').toBe(63);
-    expect(castingValue(avantage, incantationArcane(), CAT), 'la valeur TESTÉE, elle, porte l’Avantage (LDB 46 l.123-125)').toBe(83);
+    expect(castingValue(avantage, incantationArcane(), CAT), 'la valeur TESTÉE, elle, porte l’Avantage (LDB 46 l.126-128)').toBe(83);
   });
 
   it('CONTRAT (a) : `resolveCasting.base` est la NUE — insensible à l’Avantage, au ward et à la Difficulté', () => {

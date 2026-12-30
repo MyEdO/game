@@ -1,6 +1,6 @@
 /**
  * Un Sort pousse ou téléporte un décor : ce qu'il porte et ceux qui s'y trouvent le suivent, il ne se pose que là où il tient,
- * et la scène le garde. LDB 47 l.392 ; VDM 08 l.403
+ * et la scène le garde. LDB 47 l.390 ; VDM 51 l.165
  */
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -40,8 +40,8 @@ function ouvrir(entities: SceneEntity[]): Banc {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), desFixes: true });
   const vide = emptyScene('scene-test', 20, 11);
   const scene: Scene = { ...vide, metresPerTile: 1, entities, layers: [{ ...vide.layers[0], tiles: vide.layers[0].tiles.map((t, i) => (i % 20 === 12 ? 'eau' : t)) }] };
-  const pion = (id: string, x: number, kind: 'heros' | 'ennemi'): Combatant => combattantDeTest({ id, label: id, kind, pos: { x, y: 5 }, wounds: blessuresDeBase(20) });
-  const combatants = [pion('mage', 2, 'heros'), pion('assis', 6, 'ennemi'), pion('loin', 16, 'ennemi')], order = combatants.map((c) => c.id);
+  const pion = (id: string, x: number, camp: 'groupe' | 'ennemis'): Combatant => combattantDeTest({ id, label: id, camp, pos: { x, y: 5 }, wounds: blessuresDeBase(20) });
+  const combatants = [pion('mage', 2, 'groupe'), pion('assis', 6, 'ennemis'), pion('loin', 16, 'ennemis')], order = combatants.map((c) => c.id);
   banc.setState({ mode: 'battle', scene, party: [combatants[0]], battle: { ...etatDeTourNeuf(), combatants, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } });
   return banc;
 }
@@ -104,7 +104,7 @@ const horsCombat = (b: Banc, partyPos: { x: number; y: number }): Banc => { b.se
 const lancerHorsCombat = (b: Banc, sort: { id: string }, cible: string) => applyCast(b.getState, b.setState, PASSE, lu(b, 'mage'), [decorVise(b.getState().scene, cible, cat)!],
   b.getState().catalogue['spells.json']!.find((s) => s.id === sort.id) as SpellData, { cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
 
-describe('un décor téléporté hors combat (VDM 08 l.403)', () => {
+describe('un décor téléporté hors combat (VDM 51 l.165)', () => {
   it('surgit où le siège du lanceur le dit, jamais sur le groupe, une personne ou l’eau ; la scène le garde', () => {
     const b = horsCombat(ouvrir([prop('caisse', 6, 5), prop('dessus', 6, 5, { sur: 'caisse' }), { id: 'garde', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 8, y: 8 } } as unknown as SceneEntity]), { x: 8, y: 6 });
     const auteur = structuredClone(b.getState().scene!);
@@ -114,7 +114,7 @@ describe('un décor téléporté hors combat (VDM 08 l.403)', () => {
     expect([ou(b, 'caisse'), ou(b, 'dessus')]).toEqual([[8, 7], [8, 7]]);
     expect(mutationDeLaScene(b.getState().scene!, auteur, cat)?.entitesChangees?.map((e) => e.id).sort()).toEqual(['caisse', 'dessus']);
   });
-  it('emmène le groupe et la personne qui s’y tiennent, et laisse les autres (VDM 08 l.403)', () => {
+  it('emmène le groupe et la personne qui s’y tiennent, et laisse les autres (VDM 51 l.165)', () => {
     const garde = (id: string, x: number) => ({ id, kind: 'personnage', creature: { id: 'humain' }, pos: { x, y: 5 } }) as unknown as SceneEntity;
     const b = horsCombat(ouvrir([prop('caisse', 6, 5), garde('dessus', 6), garde('loin', 9)]), { x: 6, y: 5 });
     lancerHorsCombat(b, TELEPORTER, 'caisse');

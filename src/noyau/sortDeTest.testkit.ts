@@ -17,7 +17,7 @@ export const sortDeTest = (nom: string, champs: Partial<SpellData> = {}): Entree
   range: null, target: null, duration: { kind: 'instant' }, desc: '', source: { book: 'livre-de-base', page: 1 }, ...champs,
 } as EntreeVivante<SpellData>);
 
-/** Pose `sorts` au registre des sorts, à côté des sorts livrés, pour chaque test du fichier. À appeler avant l'ouverture
+/** Pose `sorts` au registre des sorts, à côté des sorts livrés, pour les tests du fichier. À appeler avant l'ouverture
  *  du banc, qui compose son catalogue sur le registre. */
 export function poserLesSorts(...sorts: readonly EntreeVivante<SpellData>[]): void {
   poserLeDataset('spells', (livre) => [...livre, ...sorts]);
@@ -38,7 +38,7 @@ const deReussiA = (cible: number, dr: number): number => {
 };
 
 /** Joue des Rounds de Focalisation de `spellId` par `lanceurId` (`focaliserLeSort`, puis l'étape de la cascade jouée au dé
- *  qui ajoute le plus de DR sans dépasser le reste, `deReussiA`) jusqu'à une réserve d'au moins `dr` DR. LDB 46 l.128-132 */
+ *  qui ajoute le plus de DR sans dépasser le reste, `deReussiA`) jusqu'à une réserve d'au moins `dr` DR. LDB 46 l.131-135 */
 export function focaliserJusquA(get: () => Jeu, lanceurId: string, spellId: string, dr: number): void {
   const reserve = () => actorIn(get(), lanceurId)?.focus?.dr ?? 0;
   for (let round = 0; reserve() < dr; round++) {

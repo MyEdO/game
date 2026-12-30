@@ -1,6 +1,6 @@
 /**
  * Le jezaïl à malepierre tiré sans partenaire perd Pointue et Précise : l'arme effective de `firedWeapon`, la même
- * pour un PNJ et un héros, et la fenêtre d'attaque qui dit la perte. ZI 13 l.193 ; #4202
+ * pour un PNJ et un héros, et la fenêtre d'attaque qui dit la perte. ZI 44 l.55 ; #4202
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
@@ -35,18 +35,18 @@ function technomage(): { tireur: Combatant; arme: Weapon } {
 function heros(): { tireur: Combatant; arme: Weapon } {
   const jezail = { ...itemFromTrappingById(JEZAIL, idsDeTest)!, loaded: true };
   const balle = itemFromTrappingById('balle-et-poudre', idsDeTest)!;
-  const tireur = combattantDeTest({ id: 'heros-1', label: 'Tireur', kind: 'heros', pos: { x: 5, y: 5 }, items: [jezail, balle], loadouts: [{ id: 'j', main: jezail.uid }] as never, activeLoadoutId: 'j' });
+  const tireur = combattantDeTest({ id: 'heros-1', label: 'Tireur', camp: 'groupe', pos: { x: 5, y: 5 }, items: [jezail, balle], loadouts: [{ id: 'j', main: jezail.uid }] as never, activeLoadoutId: 'j' });
   recomputeLoadout(tireur);
   const arme = tireur.weapons.find((w) => w.uid === jezail.uid);
   expect(arme, 'le héros tient le jezaïl').toBeDefined();
   return { tireur, arme: arme! };
 }
 
-const voisin = (id: string, kind: Combatant['kind'], x: number, y: number): Combatant => combattantDeTest({ id, label: id, kind, pos: { x, y } });
+const voisin = (id: string, camp: Combatant['camp'], x: number, y: number): Combatant => combattantDeTest({ id, label: id, camp, pos: { x, y } });
 
 /** Les qualités résolues de l'arme que `tireur` tire sur une cible à 6 cases, parmi `tireur`, la cible et `autres`. */
 function qualitesTirees(t: { tireur: Combatant; arme: Weapon }, autres: Combatant[]): string[] {
-  const cible = voisin('cible', t.tireur.kind === 'heros' ? 'ennemi' : 'heros', 11, 5);
+  const cible = voisin('cible', t.tireur.camp === 'groupe' ? 'ennemis' : 'groupe', 11, 5);
   return resolveQualities(firedWeapon(findTrappingById, null, t.tireur, cible, t.arme.uid, [t.tireur, cible, ...autres])).map((r) => r.id);
 }
 
@@ -56,8 +56,8 @@ const GARDEES = ['devastatrice', 'recharge', 'dangereuse'];
 describe.each([
   { porteur: 'Technomage (PNJ)', tireur: technomage },
   { porteur: 'héros', tireur: heros },
-])('jezaïl à malepierre du $porteur — ZI 13 l.193', ({ tireur }) => {
-  const camp = () => tireur().tireur.kind;
+])('jezaïl à malepierre du $porteur — ZI 44 l.55', ({ tireur }) => {
+  const camp = () => tireur().tireur.camp;
 
   it('seul : Pointue et Précise perdues, les autres qualités intactes', () => {
     const q = qualitesTirees(tireur(), []);
@@ -88,14 +88,14 @@ describe.each([
   });
 
   it('un ennemi adjacent : perdues', () => {
-    const adverse = camp() === 'heros' ? 'ennemi' : 'heros';
+    const adverse = camp() === 'groupe' ? 'ennemis' : 'groupe';
     expect(qualitesTirees(tireur(), [voisin('adverse', adverse, 6, 5)]).filter((id) => PERDUES.includes(id))).toEqual([]);
   });
 });
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
-describe('la fenêtre d’attaque dit la perte du jezaïl tiré seul — ZI 13 l.193', () => {
+describe('la fenêtre d’attaque dit la perte du jezaïl tiré seul — ZI 44 l.55', () => {
   it('le héros seul vise au jezaïl : la note nomme Pointue et Précise', () => {
     const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
     ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });

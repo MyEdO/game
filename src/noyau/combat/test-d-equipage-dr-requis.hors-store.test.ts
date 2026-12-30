@@ -51,7 +51,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 beforeEach(() => {
   banc = ouvrirLeBanc({ catalogue: CAT });
   seedBattleRng(1);
-  const marin = (id: string) => combattantDeTest({ id, label: id, kind: 'heros', skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 20 }] });
+  const marin = (id: string) => combattantDeTest({ id, label: id, camp: 'groupe', skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 20 }] });
   set({ party: [marin('m1'), marin('m2')], scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null, travelPlan: null, pendingCascade: null, suspendedCascades: [], flags: {}, journal: [], worldMap: seaMap, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), gameTime: 480,
     vessel: { uid: 'navire-1', vehicleId: NAVIRE, jauges: moralDeTest() } } as never);
@@ -72,7 +72,7 @@ function jouer(requireSL: number | undefined, dr: number, bonusSL?: number) {
   return { requireSL: etape.requireSL, flags: get().flags };
 }
 
-describe('Test d’équipage à DR exigé (`FlowTest.drRequis`) : la branche suit le verdict au seuil (ZI 02 l.176 ; MDG 15 l.138)', () => {
+describe('Test d’équipage à DR exigé (`FlowTest.drRequis`) : la branche suit le verdict au seuil (ZI 13 l.51 ; MDG 79 l.59)', () => {
   it('un total positif SOUS le DR exigé prend la branche échec', () => {
     const r = jouer(50, 1);
     expect(r.requireSL, 'l’étape porte le DR exigé de la donnée').toBe(50);
@@ -86,7 +86,7 @@ describe('Test d’équipage à DR exigé (`FlowTest.drRequis`) : la branche sui
     expect(r.flags.ko).toBeUndefined();
   });
 
-  it('le bonus de DR du Test (`FlowTest.bonusSL`) s’ajoute au total : le même total atteint le DR exigé (LDB 62 l.280 ; CRB 086 l.272)', () => {
+  it('le bonus de DR du Test (`FlowTest.bonusSL`) s’ajoute au total : le même total atteint le DR exigé (LDB 62 l.278 ; CRB 086 l.272)', () => {
     const r = jouer(50, 1, 60);
     expect(r.flags).toMatchObject({ ok: true });
     expect(r.flags.ko).toBeUndefined();

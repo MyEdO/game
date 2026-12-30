@@ -178,7 +178,7 @@ describe('le journal', () => {
     aLaFixture('defaite-dome.jsonl', (r) => {
       const ouvertures = r.journal.flatMap((l) => (l.ligne.de === 'combat' && l.ligne.evenement.entree.sorte === 'jalon' && l.ligne.evenement.entree.jalon.flux === 'combat'
         && l.ligne.evenement.entree.jalon.moment === 'ouverture' ? [l.ligne.evenement] : []));
-      expect(r.partie.etat().battle?.over, 'témoin : la partie va jusqu’à la défaite').toBe('defaite');
+      expect(r.partie.etat().battle?.over?.groupe, 'témoin : la partie va jusqu’à la défaite').toBe('defaite');
       expect(ouvertures, 'le journal du combat est recopié après la défaite').toEqual([{ kind: 'round', entree: { sorte: 'jalon', jalon: { flux: 'combat', moment: 'ouverture' } } }]);
       const log = r.partie.etat().battle!.log;
       expect(log.some((e) => e.entree.sorte === 'jet' && 'teste' in e.entree.camp.sujet && e.entree.camp.sujet.teste.skill?.id === 'resistance'), 'la défaite efface du journal du combat les Tests de fin de combat').toBe(true);

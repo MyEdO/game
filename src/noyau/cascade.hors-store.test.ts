@@ -80,7 +80,7 @@ describe('Cascade séquentielle influençable', () => {
     banc.getState().ensemencerLeTirage(3);
     const h = hero();
     startCascade(banc.getState, banc.setState, {
-      title: 'Nuit', purpose: 'test', steps: [step('s1', h.id), step('s2', h.id)],
+      title: fixtureText('Nuit'), purpose: 'test', steps: [step('s1', h.id), step('s2', h.id)],
     });
     // Étape 1 : seule l'étape COURANTE (cursor) est active.
     expect(banc.getState().pendingCascade!.cursor).toBe(0);
@@ -99,7 +99,7 @@ describe('Cascade séquentielle influençable', () => {
 
   it('« Étape suivante » est un no-op tant que l’étape courante n’est pas lancée', () => {
     const h = hero();
-    startCascade(banc.getState, banc.setState, { title: 'Nuit', purpose: 'test', steps: [step('s1', h.id)] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Nuit'), purpose: 'test', steps: [step('s1', h.id)] });
     banc.getState().jetValider('cascade'); // pas encore lancé → rien ne se passe
     expect(applied).toHaveLength(0);
     expect(banc.getState().pendingCascade!.cursor).toBe(0);
@@ -116,7 +116,7 @@ describe('Cascade séquentielle influençable', () => {
     }
     // Abri FORCÉ raté (dé 99) → insère 2 étapes d'Exposition.
     const shelter: CascadeStep = { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'abri', kind: cleDeFixture('abri'), actorId: h.id, label: fixtureText('Abri'), rollLabel: 'Survie', base: 40, target: 40, result: { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) }};
-    startCascade(banc.getState, banc.setState, { title: 'Camp', purpose: 'test', steps: [shelter] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Camp'), purpose: 'test', steps: [shelter] });
     expect(banc.getState().pendingCascade!.participants).toHaveLength(1);
     banc.getState().jetValider('cascade'); // valide l'abri raté → +2 étapes
     expect(banc.getState().pendingCascade!.participants).toHaveLength(3); // abri + 2 Exposition
@@ -127,7 +127,7 @@ describe('Cascade séquentielle influençable', () => {
     banc.getState().ensemencerLeTirage(9);
     const h = hero();
     startCascade(banc.getState, banc.setState, {
-      title: 'Nuit', purpose: 'test', steps: [step('s1', h.id), step('s2', h.id), step('s3', h.id)],
+      title: fixtureText('Nuit'), purpose: 'test', steps: [step('s1', h.id), step('s2', h.id), step('s3', h.id)],
     });
     banc.getState().jetLancer('cascade'); // auto-résout s1..s3
     expect(applied).toHaveLength(3); // toutes les conséquences se sont appliquées
@@ -140,7 +140,7 @@ describe('Cascade séquentielle influençable', () => {
   it('mêmes verbes d’influence : la Chance relance une étape propre ratée', () => {
     const h = hero();
     const failed: CascadeStep = { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 's1', kind: cleDeFixture('tally'), actorId: h.id, label: fixtureText('s1'), rollLabel: 'Résistance', base: 30, target: 30, result: { roll: 88, target: 30, sl: drFixe(-5), success: verdictFixe(false) }, rerolled: false};
-    startCascade(banc.getState, banc.setState, { title: 'Nuit', purpose: 'test', steps: [failed] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Nuit'), purpose: 'test', steps: [failed] });
     banc.getState().jetRelancer('cascade', 's1');
     expect(banc.getState().party[0].fortune).toBe(1); // 1 Point de Chance dépensé
     // Résilience : étape garantie réussie.
@@ -168,7 +168,7 @@ describe('Cascade séquentielle influençable', () => {
     appliers.pick = spyApplier(applied, (step) => ({ kind: step.kind, success: step.chosen === 'devier' }), (step) => (step.chosen === 'devier' ? { insert: [displayStep({ id: 'suite', kind: cleDeFixture('note'), actorId: h.id, label: fixtureText('Suite')})] } : {}));
     appliers.note = spyApplier(applied, (step) => ({ kind: step.kind, success: true }), (step) => ({ applique: [entreeDeNarration(fixtureText(`${step.id}`))] }));
     const choix: CascadeStep = { id: 'c', kind: cleDeFixture('pick'), actorId: h.id, options: [{ key: 'devier', label: fixtureText('Dévier') }, { key: 'subir', label: fixtureText('Subir') }]};
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [choix] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [choix] });
     expect(fermeturesDuFlux(banc.getState(), 'cascade').valider, 'la validation attend le choix').toBe('choixDu');
     banc.getState().jetValider('cascade'); // pas de choix → no-op
     expect(applied).toHaveLength(0);
@@ -186,7 +186,7 @@ describe('Cascade séquentielle influençable', () => {
     const h = hero();
     appliers.note = spyApplier(applied, () => ({ kind: 'note', success: true }), (step) => ({ applique: [entreeDeNarration(fixtureText(`${step.id}`))] }));
     const aff: CascadeStep = { id: 'd', kind: cleDeFixture('note'), actorId: h.id};
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [aff] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [aff] });
     banc.getState().jetValider('cascade'); // affichage → acquitté directement, cascade finalisée
     expect(applied).toEqual([{ kind: 'note', success: true }]);
     expect(banc.getState().pendingCascade).toBeNull();
@@ -195,7 +195,7 @@ describe('Cascade séquentielle influençable', () => {
   it('au BILAN, la validation est fermée (`etapesJouees`) : la séquence ne se clôt que par sa sortie', () => {
     const h = hero();
     appliers.note = spyApplier(applied, () => ({ kind: 'note', success: true }));
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [{ id: 'd', kind: cleDeFixture('note'), actorId: h.id }] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [{ id: 'd', kind: cleDeFixture('note'), actorId: h.id }] });
     banc.getState().jetLancer('cascade');
     expect(banc.getState().pendingCascade?.cursor, 'bilan').toBe(1);
     expect(fermeturesDuFlux(banc.getState(), 'cascade').valider).toBe('etapesJouees');
@@ -207,7 +207,7 @@ describe('Cascade séquentielle influençable', () => {
 
   it('la validation se juge sur la fenêtre entière : avant le jet, l’id d’étape que la fenêtre désigne ne l’ouvre pas', () => {
     const h = hero();
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [step('s1', h.id)] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [step('s1', h.id)] });
     const valider = cleDuGeste({ verbe: 'jetValider', flux: 'cascade' });
     const avant = banc.getState();
     const fenetre = fenetreDuJeu(avant);
@@ -229,9 +229,9 @@ describe('Cascade séquentielle influençable', () => {
       id: 'd', kind: cleDeFixture('pick'), actorId: h.id, table: { tableId: 'critiques-tete', result: { roll: 40, die: 100, id: 'x', lines: [] } },
       options: [{ key: 'devier', label: fixtureText('Dévier') }, { key: 'subir', label: fixtureText('Subir') }],
     };
-    banc.setState({ pendingCascade: { title: 'T', purpose: 'test', cursor: 0, seq: 1, participants: [deviation] } });
+    banc.setState({ pendingCascade: { title: fixtureText('T'), purpose: 'test', cursor: 0, seq: 1, participants: [deviation] } });
     expect(fenetreDuJeu(banc.getState())?.drive).toBeUndefined();
-    banc.setState({ pendingCascade: { title: 'T', purpose: 'test', cursor: 0, seq: 1, participants: [{ ...deviation, chosen: 'subir' }] } });
+    banc.setState({ pendingCascade: { title: fixtureText('T'), purpose: 'test', cursor: 0, seq: 1, participants: [{ ...deviation, chosen: 'subir' }] } });
     expect(fenetreDuJeu(banc.getState())?.drive).toEqual([{ verbe: 'jetValider', flux: 'cascade' }]);
   });
 
@@ -248,8 +248,8 @@ describe('Cascade séquentielle influençable', () => {
       banc.getState().jetLancer('cascade');
       return [annonce, JSON.stringify(banc.getState().pendingCascade) !== JSON.stringify(avant.pendingCascade)];
     };
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [step('s1', h.id), choix] });
-    pushReveal(banc.getState, banc.setState, { kind: 'effet', title: 'Révélation', lines: [entreeDeNarration(fixtureText('Une conséquence'))] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [step('s1', h.id), choix] });
+    pushReveal(banc.getState, banc.setState, { kind: 'effet', title: fixtureText('Révélation'), lines: [entreeDeNarration(fixtureText('Une conséquence'))] });
     expect(annonceEtEffet(), 'une étape-jet : ouvert, joué').toEqual([null, true]);
     expect(banc.getState().pendingCascade?.cursor, 'arrêté sur le choix').toBe(1);
     expect(annonceEtEffet(), 'un choix non tranché : fermé, refusé').toEqual(['choixDu', false]);
@@ -270,7 +270,7 @@ describe('Cascade séquentielle influençable', () => {
       { id: 'c', kind: cleDeFixture('pick'), actorId: h.id, options: [{ key: 'a', label: fixtureText('A') }, { key: 'b', label: fixtureText('B') }]}, // CHOIX → STOP
       { id: 'd', kind: cleDeFixture('note'), actorId: h.id}, // affichage (pas atteint tant que le choix n'est pas tranché)
     ];
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps });
     banc.getState().jetLancer('cascade');
     expect(applied.map((a) => a.kind)).toEqual(['tally']); // le jet est résolu, on S'ARRÊTE sur le choix
     expect(banc.getState().pendingCascade!.cursor).toBe(1); // curseur SUR le choix (le joueur doit trancher)
@@ -387,7 +387,7 @@ describe('Cascade séquentielle influençable', () => {
       { id: 'r', kind: cleDeFixture('reveal'), actorId: h.id, outcome: [{ entree: entreeDeNarration(fixtureText('Sonné appliqué (Assommante)')) }]}, // affichage
       { id: 'd', kind: cleDeFixture('note'), actorId: h.id},
     ];
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps });
     banc.getState().jetValider('cascade'); // valide l'affichage → figé, avance sur 'd'
     const committed = banc.getState().pendingCascade!.participants[0];
     expect(committed.committed).toBe(true);
@@ -407,7 +407,7 @@ describe('Cascade séquentielle influençable', () => {
     // Deux porteurs → possession de GROUPE (`bandStep`/`buildBatchStep`) : une bande anonyme n'entre
     // plus dans une séquence (#1262 V2 L4, `assertBandeDeclarePossession`).
     const batch: CascadeStep = { id: 'progression', kind: cleDeFixture('crew-batch'), label: fixtureText('Progression'), groupOwner: true, participants, result: null};
-    startCascade(banc.getState, banc.setState, { title: 'Voyage', purpose: 'test', steps: [batch] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Voyage'), purpose: 'test', steps: [batch] });
     expect(stepInteraction(banc.getState().pendingCascade!.participants[0])).toBe('batch');
     expect(stepReady(banc.getState().pendingCascade!.participants[0], banc.getState())).toBe(false); // aucun participant lancé
     banc.getState().jetValider('cascade'); // batch pas prêt → no-op (aucun participant lancé)
@@ -416,7 +416,7 @@ describe('Cascade séquentielle influençable', () => {
     expect(stepReady(banc.getState().pendingCascade!.participants[0], banc.getState())).toBe(false); // h2 pas encore lancé
     banc.getState().jetLancer('cascadeEnBande', h2.id);
     expect(stepReady(banc.getState().pendingCascade!.participants[0], banc.getState())).toBe(true);
-    banc.getState().jetValider('cascade'); // agrège (essentiel ×2, MDG 14 l.19) puis applique
+    banc.getState().jetValider('cascade'); // agrège (essentiel ×2, MDG 72 l.15) puis applique
     expect(applied).toHaveLength(1);
     expect(banc.getState().pendingCascade).toBeNull();
     expect(banc.getState().journal.some((l) => texteRedige(l).startsWith('Progression → DR'))).toBe(true);
@@ -433,7 +433,7 @@ describe('Cascade séquentielle influençable', () => {
       journaliser(get, set, [entreeDeNarration(fixtureText('la conclusion, dite par l’applier'))], 'information', { actorId: h.id });
       return { applique: [entreeDeNarration(fixtureText('la conclusion, dite par l’applier'))], dejaDites: true };
     };
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [{ id: 'd', kind: cleDeFixture('deja'), actorId: h.id }] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [{ id: 'd', kind: cleDeFixture('deja'), actorId: h.id }] });
     banc.getState().jetValider('cascade');
     expect(banc.getState().journal.map((e) => texteRedige(e)).filter((l) => l === 'la conclusion, dite par l’applier'),
       'le goulot ne la ré-écrit pas').toHaveLength(1);
@@ -442,7 +442,7 @@ describe('Cascade séquentielle influençable', () => {
   it('`dejaDites` SANS conséquence à désigner : refus nommé (le drapeau ne remplace pas une conclusion)', () => {
     const h = hero();
     appliers.dejaVide = () => ({ dejaDites: true });
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [{ id: 'v', kind: cleDeFixture('dejaVide'), actorId: h.id }] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [{ id: 'v', kind: cleDeFixture('dejaVide'), actorId: h.id }] });
     expect(() => banc.getState().jetValider('cascade')).toThrow(/dejaDites.*sans conclusion à désigner/s);
   });
 
@@ -457,7 +457,7 @@ describe('Cascade séquentielle influençable', () => {
     };
     appliers.note = spyApplier(applied, () => ({ kind: 'note', success: true }));
     const trig: CascadeStep = { id: 't', kind: cleDeFixture('trigger'), actorId: h.id, outcome: [{ entree: entreeDeNarration(fixtureText('déclencheur')) }]};
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [trig] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [trig] });
     banc.getState().jetValider('cascade'); // valide 'trigger' → APPEND 'appended' ; le pending NE se ferme PAS
     const p = banc.getState().pendingCascade;
     expect(p).toBeTruthy(); // pas finalisé : l'étape appendée est conservée
@@ -479,8 +479,8 @@ describe('Cascade séquentielle influençable', () => {
 
     it('MÊME purpose sur une séquence ACTIVE : les étapes sont APPENDUES, aucune perdue', () => {
       const h = hero();
-      startCascade(banc.getState, banc.setState, { title: 'Nuit', purpose: 'test', steps: [step('s1', h.id), step('s2', h.id)] });
-      startCascade(banc.getState, banc.setState, { title: 'Halte', purpose: 'test', steps: [step('s3', h.id)] });
+      startCascade(banc.getState, banc.setState, { title: fixtureText('Nuit'), purpose: 'test', steps: [step('s1', h.id), step('s2', h.id)] });
+      startCascade(banc.getState, banc.setState, { title: fixtureText('Halte'), purpose: 'test', steps: [step('s3', h.id)] });
       const p = banc.getState().pendingCascade!;
       expect(p.participants.map((s) => s.id)).toEqual(['s1', 's2', 's3']);
       expect(p.cursor).toBe(0); // la séquence en vol garde sa place
@@ -489,8 +489,8 @@ describe('Cascade séquentielle influençable', () => {
 
     it('MÊME purpose : les bornes de dénouement des deux fragments sont RÉUNIES', () => {
       const h = hero();
-      startCascade(banc.getState, banc.setState, { title: 'Voyage', purpose: 'travelDay', steps: [step('s1', h.id)], travelHalt: true });
-      startCascade(banc.getState, banc.setState, { title: 'Fin de Round', purpose: 'travelDay', steps: [step('s2', h.id)], roundBoundary: true });
+      startCascade(banc.getState, banc.setState, { title: fixtureText('Voyage'), purpose: 'travelDay', steps: [step('s1', h.id)], travelHalt: true });
+      startCascade(banc.getState, banc.setState, { title: fixtureText('Fin de Round'), purpose: 'travelDay', steps: [step('s2', h.id)], roundBoundary: true });
       const p = banc.getState().pendingCascade!;
       expect(p.travelHalt).toBe(true);
       expect(p.roundBoundary).toBe(true); // la borne du fragment appendu survit
@@ -498,10 +498,10 @@ describe('Cascade séquentielle influençable', () => {
 
     it('MÊME purpose sur un BILAN : la séquence est RÉOUVERTE (append), son dénouement n’est pas jeté', () => {
       const h = hero();
-      startCascade(banc.getState, banc.setState, { title: 'Nuit', purpose: 'test', steps: [step('s1', h.id)], travelHalt: true });
+      startCascade(banc.getState, banc.setState, { title: fixtureText('Nuit'), purpose: 'test', steps: [step('s1', h.id)], travelHalt: true });
       banc.getState().jetLancer('cascade'); // → BILAN : curseur en fin, en attente du « Terminer »
       expect(banc.getState().pendingCascade!.cursor).toBe(1);
-      startCascade(banc.getState, banc.setState, { title: 'Autre', purpose: 'test', steps: [step('s9', h.id)] });
+      startCascade(banc.getState, banc.setState, { title: fixtureText('Autre'), purpose: 'test', steps: [step('s9', h.id)] });
       const p = banc.getState().pendingCascade!;
       expect(p.participants.map((s) => s.id)).toEqual(['s1', 's9']); // le bilan n'est PAS remplacé
       expect(p.cursor).toBe(1); // curseur sur l'étape appendée : la séquence est de nouveau JOUABLE
@@ -511,10 +511,10 @@ describe('Cascade séquentielle influençable', () => {
 
     it('purpose DIFFÉRENT : la séquence en vol est PARQUÉE, et REPRISE par la clôture de l’autre (vraie couture)', () => {
       const h = hero();
-      startCascade(banc.getState, banc.setState, { title: 'Voyage', purpose: 'travelDay', steps: [step('s1', h.id), step('s2', h.id)], travelHalt: true });
+      startCascade(banc.getState, banc.setState, { title: fixtureText('Voyage'), purpose: 'travelDay', steps: [step('s1', h.id), step('s2', h.id)], travelHalt: true });
       banc.getState().jetLancer('cascade', 's1'); // la 1ʳᵉ étape est déjà lancée : son jet ne doit pas disparaître
       const roll = banc.getState().pendingCascade!.participants[0].result;
-      startCascade(banc.getState, banc.setState, { title: 'Test de scène', purpose: 'test', steps: [step('t1', h.id)] });
+      startCascade(banc.getState, banc.setState, { title: fixtureText('Test de scène'), purpose: 'test', steps: [step('t1', h.id)] });
       expect(banc.getState().pendingCascade!.participants.map((s) => s.id)).toEqual(['t1']);
       expect(banc.getState().suspendedCascades).toHaveLength(1);
       // CLÔTURE de la séquence 'test' par les vraies actions → `dispatchCascadeDone` reprend la parquée.
@@ -531,9 +531,9 @@ describe('Cascade séquentielle influençable', () => {
 
     it('BILAN d’un AUTRE purpose : parqué (jamais jeté) puis repris à la clôture, prêt à être terminé', () => {
       const h = hero();
-      startCascade(banc.getState, banc.setState, { title: 'Journée', purpose: 'travelDay', steps: [step('s1', h.id)], travelHalt: true });
+      startCascade(banc.getState, banc.setState, { title: fixtureText('Journée'), purpose: 'travelDay', steps: [step('s1', h.id)], travelHalt: true });
       banc.getState().jetLancer('cascade'); // bilan travelDay en attente de « Terminer »
-      startCascade(banc.getState, banc.setState, { title: 'Test de scène', purpose: 'test', steps: [step('t1', h.id)] });
+      startCascade(banc.getState, banc.setState, { title: fixtureText('Test de scène'), purpose: 'test', steps: [step('t1', h.id)] });
       expect(banc.getState().suspendedCascades[0]?.purpose).toBe('travelDay');
       terminerEnPlace(); // clôture du 'test' → reprise du bilan parqué
       const back = banc.getState().pendingCascade!;
@@ -546,11 +546,11 @@ describe('Cascade séquentielle influençable', () => {
       const h = hero();
       // L'applier ouvre une séquence d'un AUTRE purpose (patron `sceneTest` déclenché par une étape de voyage).
       appliers.opens = (get, set) => {
-        startCascade(get, set, { title: 'Test de scène', purpose: 'test', steps: [step('inner', h.id)] });
+        startCascade(get, set, { title: fixtureText('Test de scène'), purpose: 'test', steps: [step('inner', h.id)] });
         return {};
       };
       const outer: CascadeStep = { id: 'day', kind: cleDeFixture('opens'), actorId: h.id, outcome: [{ entree: entreeDeNarration(fixtureText('journée')) }]};
-      startCascade(banc.getState, banc.setState, { title: 'Journée', purpose: 'travelDay', steps: [outer, step('later', h.id)] });
+      startCascade(banc.getState, banc.setState, { title: fixtureText('Journée'), purpose: 'travelDay', steps: [outer, step('later', h.id)] });
       banc.getState().jetValider('cascade'); // valide 'day' → l'applier prend le slot
       expect(banc.getState().pendingCascade!.purpose).toBe('test'); // la nouvelle séquence tient le slot
       expect(banc.getState().pendingCascade!.participants.map((s) => s.id)).toEqual(['inner']);
@@ -615,13 +615,13 @@ describe('startCascade pendant une application : la fenêtre, comme pushStep', (
     fenP: (get, set, step) => {
       joues.push(step.id);
       const id = `sc-${compteurDeSequence(get(), 'test')}`;
-      startCascade(get, set, { title: 'T', purpose: 'test', steps: [{ id, kind: cleDeFixture('fenF'), label: fixtureText('F') }] });
+      startCascade(get, set, { title: fixtureText('T'), purpose: 'test', steps: [{ id, kind: cleDeFixture('fenF'), label: fixtureText('F') }] });
     },
     fenF: (_g, _s, step) => { joues.push(step.id); },
     // `fenB` ouvre, sous applier, un fragment qui porte une BORNE.
     fenB: (get, set, step) => {
       joues.push(step.id);
-      startCascade(get, set, { title: 'T', purpose: 'test', steps: [{ id: 'borne', kind: cleDeFixture('fenF'), label: fixtureText('F') }], roundBoundary: true });
+      startCascade(get, set, { title: fixtureText('T'), purpose: 'test', steps: [{ id: 'borne', kind: cleDeFixture('fenF'), label: fixtureText('F') }], roundBoundary: true });
     },
   };
   beforeEach(() => {
@@ -640,14 +640,14 @@ describe('startCascade pendant une application : la fenêtre, comme pushStep', (
   const ATTENDU = ['a', 'sc-3', 'c', 'sc-4', 'b'];
 
   it('interactif : chaque étape ouverte se joue juste derrière celle qui l’a ouverte, ids uniques', () => {
-    startCascade(g, s, { title: 'T', purpose: 'test', steps: trois() });
+    startCascade(g, s, { title: fixtureText('T'), purpose: 'test', steps: trois() });
     for (let k = 0; k < 10 && g().pendingCascade; k++) advanceCascade(g, s);
     expect(joues).toEqual(ATTENDU);
     expect(erreurs).not.toHaveBeenCalled();
   });
 
   it('« Tout résoudre » : aucune étape ouverte n’est perdue', () => {
-    startCascade(g, s, { title: 'T', purpose: 'test', steps: trois() });
+    startCascade(g, s, { title: fixtureText('T'), purpose: 'test', steps: trois() });
     resolveRemainingCascade(g, s);
     expect(joues).toEqual(ATTENDU);
     expect(g().pendingCascade!.participants.map((x) => x.id)).toEqual(ATTENDU);
@@ -656,7 +656,7 @@ describe('startCascade pendant une application : la fenêtre, comme pushStep', (
   });
 
   it('immédiat : les étapes ouvertes se jouent dans le tableau du pilote, pas au slot', () => {
-    runCascadeImmediate(g, s, trois(), { title: 'T', purpose: 'test' });
+    runCascadeImmediate(g, s, trois(), { title: fixtureText('T'), purpose: 'test' });
     expect(joues).toEqual(ATTENDU);
     expect(g().pendingCascade).toBeNull();
     expect(erreurs).not.toHaveBeenCalled();
@@ -667,17 +667,17 @@ describe('startCascade pendant une application : la fenêtre, comme pushStep', (
       { id: 'x', kind: cleDeFixture('fenB'), label: fixtureText('x') },
       { id: 'fin', kind: cleDeFixture('fenF'), label: fixtureText('fin'), options: [{ key: 'o', label: fixtureText('o') }] },
     ];
-    startCascade(g, s, { title: 'T', purpose: 'test', steps: avecBorne() });
+    startCascade(g, s, { title: fixtureText('T'), purpose: 'test', steps: avecBorne() });
     advanceCascade(g, s);
     expect(g().pendingCascade!.roundBoundary, 'interactif').toBe(true);
 
     s({ pendingCascade: null });
-    startCascade(g, s, { title: 'T', purpose: 'test', steps: avecBorne() });
+    startCascade(g, s, { title: fixtureText('T'), purpose: 'test', steps: avecBorne() });
     resolveRemainingCascade(g, s);
     expect(g().pendingCascade!.roundBoundary, '« Tout résoudre »').toBe(true);
 
     s({ pendingCascade: null });
-    runCascadeImmediate(g, s, avecBorne(), { title: 'T', purpose: 'test' });
+    runCascadeImmediate(g, s, avecBorne(), { title: fixtureText('T'), purpose: 'test' });
     expect(g().pendingCascade!.roundBoundary, 'immédiat (arrêté sur le choix sans défaut)').toBe(true);
     expect(erreurs).not.toHaveBeenCalled();
   });
@@ -687,7 +687,7 @@ describe('startCascade pendant une application : la fenêtre, comme pushStep', (
       { id: 'decision', kind: cleDeFixture('fenF'), label: fixtureText('d'), options: [{ key: 'o', label: fixtureText('o') }] },
       { id: 'x', kind: cleDeFixture('fenB'), label: fixtureText('x') },
     ];
-    expect(runCascadeImmediate(g, s, steps, { title: 'T', purpose: 'test' })).toBeUndefined();
+    expect(runCascadeImmediate(g, s, steps, { title: fixtureText('T'), purpose: 'test' })).toBeUndefined();
     g().jetRegler('cascade', 'choix', 'o', 'decision');
     const done = advanceCascade(g, s)!;
     expect(done.participants.map((x) => x.id)).toEqual(['decision', 'x', 'borne']);
@@ -698,7 +698,7 @@ describe('startCascade pendant une application : la fenêtre, comme pushStep', (
 
   it('immédiat ALLÉ AU BOUT avec une borne collectée : aucun slot ne la porte, la levée la NOMME', () => {
     const seul = (): CascadeStep[] => [{ id: 'x', kind: cleDeFixture('fenB'), label: fixtureText('x') }];
-    expect(() => runCascadeImmediate(g, s, seul(), { title: 'T', purpose: 'test' })).toThrow(/bornes collectées \(roundBoundary\)/);
+    expect(() => runCascadeImmediate(g, s, seul(), { title: fixtureText('T'), purpose: 'test' })).toThrow(/bornes collectées \(roundBoundary\)/);
     expect(erreurs).toHaveBeenCalledTimes(1);
   });
 });
@@ -716,7 +716,7 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
     repriseCombat: (_get, set) => { set({ battle: batailleDeTest([]) }); },
     repriseConfie: (_get, set) => { confierLaSuite(set, [{ verbe: 'avancerHorloge', minutes: 5 }]); },
     repriseParqueEtConfie: (_get, set) => {
-      set({ suspendedCascades: [{ title: 'Parquée', purpose: 'test', participants: [choix()], cursor: 1, seq: 1, piloteImmediat: {} }] });
+      set({ suspendedCascades: [{ title: fixtureText('Parquée'), purpose: 'test', participants: [choix()], cursor: 1, seq: 1, piloteImmediat: {} }] });
       confierLaSuite(set, [{ verbe: 'avancerHorloge', minutes: 5 }]);
     },
   };
@@ -743,7 +743,7 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
 
   it('`rowSurface` déclarée au lancement, parquée au slot sur un choix sans défaut : « Suivant » écrit la bande au compte rendu du trajet à son commit, sans redire ses dés au journal', () => {
     const h = aBord();
-    expect(runCascadeImmediate(g, s, [choix(), bande(h, 'Bande')], { title: 'Jour', purpose: 'test', rowSurface: 'pv' })).toBeUndefined();
+    expect(runCascadeImmediate(g, s, [choix(), bande(h, 'Bande')], { title: fixtureText('Jour'), purpose: 'test', rowSurface: 'pv' })).toBeUndefined();
     expect(g().pendingCascade!.piloteImmediat).toEqual({ rowSurface: 'pv' });
     expect(auProcesVerbal(), 'une bande pas encore jouée est au compte rendu').toEqual([]);
 
@@ -757,7 +757,7 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
 
   it('`rowSurface` déclarée au lancement, parquée au slot : « Tout lancer » écrit la bande au compte rendu du trajet à son commit', () => {
     const h = aBord();
-    expect(runCascadeImmediate(g, s, [choix(), bande(h, 'Bande')], { title: 'Jour', purpose: 'test', rowSurface: 'pv' })).toBeUndefined();
+    expect(runCascadeImmediate(g, s, [choix(), bande(h, 'Bande')], { title: fixtureText('Jour'), purpose: 'test', rowSurface: 'pv' })).toBeUndefined();
 
     g().jetRegler('cascade', 'choix', 'a', 'decision');
     expect(resolveRemainingCascade(g, s)).toBeNull();
@@ -768,7 +768,7 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
   it('`rowSurface` déclarée au lancement, parquée derrière un combat : les bandes d’avant y sont à l’arrêt, celles de la reprise s’y ajoutent', () => {
     const h = aBord();
     setClotureDeCascade(() => {});
-    expect(runCascadeImmediate(g, s, [bande(h, 'Avant'), combat(), bande(h, 'Après')], { title: 'Jour', purpose: 'test', rowSurface: 'pv' })).toBeUndefined();
+    expect(runCascadeImmediate(g, s, [bande(h, 'Avant'), combat(), bande(h, 'Après')], { title: fixtureText('Jour'), purpose: 'test', rowSurface: 'pv' })).toBeUndefined();
     expect(g().suspendedCascades.slice(-1)[0]!.piloteImmediat).toEqual({ rowSurface: 'pv' });
     expect(auProcesVerbal(), 'à l’arrêt, le compte rendu ne porte pas les bandes déjà jouées, et elles seules').toEqual(['Avant']);
 
@@ -781,7 +781,7 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
   it('SANS `rowSurface`, même reprise derrière un combat : le journal porte le dé de la bande, le compte rendu du trajet n’en reçoit rien', () => {
     const h = aBord();
     setClotureDeCascade(() => {});
-    expect(runCascadeImmediate(g, s, [combat(), bande(h, 'Après')], { title: 'Jour', purpose: 'test' })).toBeUndefined();
+    expect(runCascadeImmediate(g, s, [combat(), bande(h, 'Après')], { title: fixtureText('Jour'), purpose: 'test' })).toBeUndefined();
     s({ battle: null });
     expect(resumeSuspendedCascade(g, s)).toBe(true);
     expect(desDeBrawnAuJournal(), 'la bande sans surface déclarée n’a pas tracé son dé').toHaveLength(1);
@@ -790,7 +790,7 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
 
   it('la suite confiée à la séquence parquée sur un choix (`apresSequence`) survit à sa reprise re-parquée sur un second choix, et la séquence close la rend (MyEdO/game#5904)', () => {
     const second: CascadeStep = { ...choix(), id: 'decision-2' };
-    expect(runCascadeImmediate(g, s, [choix(), second], { title: 'Jour', purpose: 'test' })).toBeUndefined();
+    expect(runCascadeImmediate(g, s, [choix(), second], { title: fixtureText('Jour'), purpose: 'test' })).toBeUndefined();
     const suite: Suite = [{ verbe: 'avancerHorloge', minutes: 5 }];
     confierLaSuite(s, suite);
     expect(g().pendingCascade!.apresSequence, 'la suite confiée à la séquence parquée').toEqual(suite);
@@ -804,7 +804,7 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
   });
 
   it('la suite confiée pendant la dernière étape d’une séquence dont une étape validée attendait revient à la séquence, pas à l’étape validée (#6048)', () => {
-    startCascade(g, s, { title: 'Jour', purpose: 'test', steps: [
+    startCascade(g, s, { title: fixtureText('Jour'), purpose: 'test', steps: [
       { id: 'attendait', kind: cleDeFixture('repriseNeutre'), label: fixtureText('Attendait'), meta: { differeLaSuite: true } },
       { id: 'confie', kind: cleDeFixture('repriseConfie'), label: fixtureText('Confie') },
     ] });
@@ -816,12 +816,12 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
   it('la suite confiée sous un pilote immédiat, une séquence parquée par la même application, revient à la séquence parquée, que sa reprise clôt (MyEdO/game#7472)', () => {
     const closes: unknown[] = [];
     setClotureDeCascade((done) => closes.push([done?.title, done?.apresSequence]));
-    runCascadeImmediate(g, s, [{ id: 'parque', kind: cleDeFixture('repriseParqueEtConfie'), label: fixtureText('Parque') }], { title: 'Jour', purpose: 'test' });
+    runCascadeImmediate(g, s, [{ id: 'parque', kind: cleDeFixture('repriseParqueEtConfie'), label: fixtureText('Parque') }], { title: fixtureText('Jour'), purpose: 'test' });
     expect(closes).toEqual([['Parquée', [{ verbe: 'avancerHorloge', minutes: 5 }]]]);
   });
 
   it('« Tout résoudre » : la suite confiée pendant la dernière étape revient à la séquence, pas à l’étape déjà jouée qui attendait (MyEdO/game#7781)', () => {
-    startCascade(g, s, { title: 'Jour', purpose: 'test', steps: [
+    startCascade(g, s, { title: fixtureText('Jour'), purpose: 'test', steps: [
       { id: 'attendait', kind: cleDeFixture('repriseNeutre'), label: fixtureText('Attendait'), meta: { differeLaSuite: true } },
       { id: 'confie', kind: cleDeFixture('repriseConfie'), label: fixtureText('Confie') },
     ] });

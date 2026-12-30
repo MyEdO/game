@@ -16,7 +16,7 @@ const D10 = { dice: { n: 1, sides: 10 } };
 const T0 = 8 * 60;
 
 const decor = (): Banc => {
-  const banc = ouvrirLeBanc({ etat: { party: ['a', 'b'].map((id) => combattantDeTest({ id, label: id.toUpperCase(), kind: 'heros', xp: 0 })), gameTime: T0 } });
+  const banc = ouvrirLeBanc({ etat: { party: ['a', 'b'].map((id) => combattantDeTest({ id, label: id.toUpperCase(), camp: 'groupe', xp: 0 })), gameTime: T0 } });
   banc.setState((s) => ecrireActeur(s, ['a', 'b'], (h) => withBourseMoney(h, fromBrass(100), idsDeTest)));
   return banc;
 };
@@ -59,7 +59,7 @@ describe('les dés d’une op du monde', () => {
   it('la cotisation tirée d’une compagnie se prend sur ses bourses à la chute du dé, le groupe laissé entier', () => {
     const banc = decor();
     const [compagnie] = banc.getState().compagnies;
-    const autre = combattantDeTest({ id: 'c', label: 'C', kind: 'heros' });
+    const autre = combattantDeTest({ id: 'c', label: 'C', camp: 'groupe' });
     banc.setState((s) => ({ compagnies: [...s.compagnies, { ...compagnie, id: 'autre', label: 'Autre', reserve: [{ heros: withBourseMoney(autre, fromBrass(50), idsDeTest), lieu: null }] }] } as never));
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', ops: [{ op: 'money', montant: { brass: { times: { of: D10, facteur: -1 } } }, groupe: true }] } as Effect], undefined, undefined, { heroId: 'c' });
     poser(banc, 6);

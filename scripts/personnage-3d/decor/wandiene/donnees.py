@@ -1,7 +1,7 @@
 """Données des bas-fonds de Wandiene, à Ubersreik (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe convexe des
 primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 03 l.113-117 : les hautes maisons bancales qui s'épaulent (`etai-traversant`), les taudis et cabanes de
+D'après BIU 09 l.67 : les hautes maisons bancales qui s'épaulent (`etai-traversant`), les taudis et cabanes de
 fortune (`abri-de-fortune`, `couchettes-de-paille`, `rechaud-d-argile`, `seau-sous-la-fuite`, `mur-creve`, `ballots-de-hardes`,
 `natte-rapiecee`), les résistants de Guido Falck (`table-des-resistants`). D'après l'étude du quartier : l'échoppe du savetier sous la
 passerelle (`etabli-de-savetier`, `corde-de-souliers`), l'eau et l'ordure des ruelles (`baquets-de-ruelle`, `tas-d-ordures`,
@@ -10,7 +10,7 @@ from matieres import MATIERES as COMMUNES, RONDS
 
 MATIERES = {**COMMUNES, "fange": ("cuir", "cuir-use")}
 
-REFERENCES = ("Livre d’Ubersreik, ch. 03 l.113-117",)
+REFERENCES = ("BIU 09 l.67",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

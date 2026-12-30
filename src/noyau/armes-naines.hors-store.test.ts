@@ -1,4 +1,4 @@
-/** Les armes et munitions des Nains, Éonirs et Halflings (ADE I 08) et du Guide du joueur nain (DPG 25), par la donnée du
+/** Les armes et munitions des Nains, Éonirs et Halflings (ADE I 41) et du Guide du joueur nain (DPG 25), par la donnée du
  *  dépôt : leurs Incidents de Tir, la munition qui se charge hors de ses armes, l'Atout payé en munitions. */
 import { describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
@@ -20,6 +20,7 @@ import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const jeu = (dpg: boolean) => composerLeJeu({ regles: { 'armement-nain-dpg': dpg } });
 const objet = (id: string, cat = jeu(true)) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!;
@@ -48,7 +49,7 @@ describe('Incidents de Tir des armes naines', () => {
     const jets = (id: string) => [44, 66, 99, 100].filter((jet) => incidentDeTir(arme(id), jet, cat) !== null);
     expect([jets('arquebuse-naine'), jets('arquebuse')]).toEqual([[100], [44, 66, 100]]);
   });
-  it('la cartouche Drac de feu se charge dans toute arme à poudre, sur choix, et y explose à chaque tir (ADE I 08 l.99)', () => {
+  it('la cartouche Drac de feu se charge dans toute arme à poudre, sur choix, et y explose à chaque tir (ADE I 41 l.99)', () => {
     const [arquebuse, drac] = [arme('arquebuse'), arme('pistolet-drac-de-feu')];
     const cartouches = objet('feu-dragon');
     const porteur = combattantDeTest({ weapons: [arquebuse, drac], items: [cartouches] });
@@ -61,18 +62,18 @@ describe('Incidents de Tir des armes naines', () => {
   });
 });
 
-describe('Flèche Vif Frisson (ADE I 08 l.80)', () => {
+describe('Flèche Vif Frisson (ADE I 41 l.80)', () => {
   function tirer(choix: string | null) {
     const banc = ouvrirLeBanc();
     const { H, E } = heroFaceAUnEnnemi(banc, { ...testScene(), metresPerTile: 1 });
-    const autres = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi' && c.id !== E.id);
+    const autres = banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis' && c.id !== E.id);
     E.pos = { x: 15, y: 10 }; E.engagedWith = [];
     const voisin = autres[0];
     voisin.dead = undefined; voisin.pos = { x: 16, y: 10 };
     const arc = arme('arc');
     H.weapons = [arc]; H.items = [objet('fleche-vif-frisson')];
     H.characteristics = { ...H.characteristics, 'capacite-de-tir': 95 };
-    openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     const options = fenetreDAttaque(banc.getState())?.choixDAtout?.options.map((o) => o.valeur);
     if (choix) banc.getState().jetRegler('cascade', 'atoutOptionnel', choix, idDeLAttaque(banc.getState()));
     seedBattleRng(3);

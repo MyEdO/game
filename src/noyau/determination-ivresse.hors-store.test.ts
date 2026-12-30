@@ -1,6 +1,6 @@
 /**
  * La Détermination dépensée contre l'ivresse : les malus de la boisson suspendus jusqu'à la fin du prochain Round, l'ivresse
- * demeurant ; offerte par la donnée (`characteristics.options`). LDB 09 l.487
+ * demeurant ; offerte par la donnée (`characteristics.options`). LDB 09 l.485
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -36,7 +36,7 @@ const attable = (cat: Catalogue, ivre = true) => {
   return { banc, id: H.id, vif, offre, cc: () => effectiveChar(vif(), 'capacite-de-combat', cat) };
 };
 
-describe('ignorer les modificateurs négatifs de l’ivresse (LDB 09 l.487)', () => {
+describe('ignorer les modificateurs négatifs de l’ivresse (LDB 09 l.485)', () => {
   it('un Point rend la CC jusqu’à la fin du prochain Round, sans dessoûler', () => {
     const cat = offrant('ignorerLIvresse', 'retirerUnEtat');
     const { banc, id, vif, offre, cc } = attable(cat);

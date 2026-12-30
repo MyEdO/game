@@ -221,6 +221,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
         ['talents', 'chanson-de-marin', 'seaShanties', (id) => !!findSeaShantyById(id)],
         ['talents', 'sans-peur', 'groupesDAppartenance', (id) => !!findGroupById(id) && !findGroupById(id)!.relatif],
         ['talents', 'haine', 'ciblesPsy', (id) => !!findGroupById(id)],
+        ['talents', 'vice', 'vices', (id) => !!findGroupById(id)],
         ['talents', 'bon-marcheur', 'terrainsDElection', (id) => TERRAIN_IDS.has(id)],
       ];
       for (const [cat, id, source, ok] of cases) {
@@ -256,7 +257,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
         expect((s.specs?.length ?? 0) > 0, id).toBe(true);
         for (const entry of s.specs ?? []) expect(isObj(entry) && typeof entry.id === 'string' && typeof entry.label === 'string', `${id} → ${JSON.stringify(entry)}`).toBe(true);
       }
-      for (const id of ['maitre-artisan', 'savant', 'savoir-vivre', 'travailleur-qualifie', 'vice']) {
+      for (const id of ['maitre-artisan', 'savant', 'savoir-vivre', 'travailleur-qualifie']) {
         const t = findTalentById(id)!;
         expect(t.specsOpen, id).toBe(true);
         for (const entry of t.specs ?? []) expect(isObj(entry) && typeof (entry as { id: unknown }).id === 'string', `${id} → ${JSON.stringify(entry)}`).toBe(true);
@@ -343,27 +344,20 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
 });
 
 describe('Dossiers du Source et Compétences d’espèce', () => {
-  // #5552
-  const NON_RECLAMES = [
-    "Source/Boite d'Initiation WFRP 4e Edition VF",
-    'Source/WH4_FR_BI_Livre_Aventure',
-    'Source/WH4_FR_BI_Livre_Ubersreik',
-  ].map((dossier) => ({ dossier, violation: 'non réclamé' }));
-
   it('dossiers FR de Source/ : chaque dossier est réclamé par un dir de books.json, et chaque dir porte des chapitres', () => {
     const reclames = new Set(books.map((b) => b.dir).filter(Boolean));
     const violations = violationsDesDossiers((dossier, fichiers) => [
       ...(reclames.has(dossier) ? [] : ['non réclamé']),
       ...(reclames.has(dossier) && !fichiers.some(({ fichier }) => numeroDuFichier(fichier) != null) ? ['sans chapitre'] : []),
     ]);
-    expect(violations).toEqual(NON_RECLAMES);
+    expect(violations).toEqual([]);
   });
 
-  // CONTRAT POSITIF NOMINATIF — `humains-tileens` porte EXACTEMENT les 12 Compétences de AA 05 l.122 :
+  // CONTRAT POSITIF NOMINATIF — `humains-tileens` porte EXACTEMENT les 12 Compétences de AA 24 l.11 :
   // « Calme, Charme, Corps à Corps (Base), Évaluation, Langue (Arabéen), Langue (Estalien), Langue
   // (Reikspiel), Langue (Tiléen), Marchandage, Projectiles (Arbalète), Ragot, Voile (Au choix) ».
   // Le `Savoir (Tilée)` retiré par le lot L2-a n'y était pas ; `Langue (Estalien)` y manquait.
-  it('species humains-tileens : les 12 Compétences imprimées AA 05 l.122, sans trou ni surnombre', () => {
+  it('species humains-tileens : les 12 Compétences imprimées AA 24 l.11, sans trou ni surnombre', () => {
     const sp = species.find((s) => s.id === 'humains-tileens');
     expect(sp, 'humains-tileens absente de species.json').toBeTruthy();
     const rendu = sp!.skills.map((a) => {

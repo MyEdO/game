@@ -1,6 +1,6 @@
 /**
  * Tomber de sa monture (fiche `tomber-d-une-monture`) : les États du cavalier ou de sa monture qui le font tomber, d'office ou à
- * l'échec d'un Test, la chute à la hauteur de la monture, et ce que fait la monture laissée seule. AA 09 l.112-136
+ * l'échec d'un Test, la chute à la hauteur de la monture, et ce que fait la monture laissée seule. AA 69 l.7-31
  */
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { Applique } from '../../engine/faits';
@@ -36,7 +36,7 @@ export type CorpsDuCouple = 'cavalier' | 'monture';
 
 /** `c`, à cheval ou chevauché, vient de subir l'État `etat` : chaque cause de la fiche que le couple vérifie le fait tomber, ou
  *  ouvre au cavalier le Test qui le tient en selle ; retenu, il s'accroche à sa monture. Un État que pose la chute du couple
- *  (`SOURCE_DE_CHUTE`) le défait sans chute de plus. AA 09 l.124-136 ; LDB 15 l.80 */
+ *  (`SOURCE_DE_CHUTE`) le défait sans chute de plus. AA 69 l.19-31 ; LDB 15 l.80 */
 export function subirEnSelle(get: Get, set: Set, c: Combatant, etat: string, source?: EffectSource): void {
   const enChutant = source?.kind === SOURCE_DE_CHUTE.kind && source.id === SOURCE_DE_CHUTE.id;
   const { battle, catalogue: cat } = get();
@@ -61,14 +61,14 @@ export function subirEnSelle(get: Get, set: Set, c: Combatant, etat: string, sou
   routeTriggeredTest(get, set, c, c, testFlow<Effect>(test, op('tenirEnSelle'), EMPTY_FLOW), { idNeuf: get().forgerUnId, auteurId: null, source: SOURCE });
 }
 
-/** `cavalier` retenu s'accroche à sa monture, tant que dure l'État qui le retient. AA 09 l.134 */
+/** `cavalier` retenu s'accroche à sa monture, tant que dure l'État qui le retient. AA 69 l.29 */
 export function sAccrocher(get: Get, cavalier: Combatant): void {
   const etat = entreeDe('regles', FICHE, get().catalogue)?.desarconnement?.accroche.etat.id;
   if (etat) tenirEnSelle(cavalier, etat);
 }
 
 /** `cavalier` tombe de sa monture par le fait de `origine` : le lien défait, puis la chute, son dé à la porte, et l'étrier au Test
- *  d'issue `issue` qui l'a fait tomber (`risquerLEtrier`). Sans effet à pied ; `dejaTombe`, il ne tombe pas une seconde fois. La monture debout rentre dans l'ordre du Round, et peut partir seule. AA 09 l.114-116, l.124 */
+ *  d'issue `issue` qui l'a fait tomber (`risquerLEtrier`). Sans effet à pied ; `dejaTombe`, il ne tombe pas une seconde fois. La monture debout rentre dans l'ordre du Round, et peut partir seule. AA 69 l.9-11, l.19 */
 export function desarconner(get: Get, set: Set, cavalier: Combatant, origine: CorpsDuCouple, dejaTombe = false, issue?: IssueDeTest): void {
   const { battle, catalogue: cat } = get();
   const monture = battle && mountOf(battle, cavalier);
@@ -77,7 +77,7 @@ export function desarconner(get: Get, set: Set, cavalier: Combatant, origine: Co
   if (origine === 'cavalier') laisserLaMonture(get, set, monture);
 }
 
-/** `cavalier` quitte la selle de `monture`, et en tombe de `metres`, dit par `source`. AA 09 l.114-116 ; EDOC 07 l.180, l.328 */
+/** `cavalier` quitte la selle de `monture`, et en tombe de `metres`, dit par `source`. AA 69 l.9-11 ; EDOC 043 l.45, EDOC 047 l.19 */
 function viderLaSelle(get: Get, set: Set, cavalier: Combatant, monture: Combatant, metres: number | null, source: EffectSource, issue: Pick<IssueDeTest, 'reussi' | 'sl'> | undefined): void {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene) return;
@@ -85,7 +85,7 @@ function viderLaSelle(get: Get, set: Set, cavalier: Combatant, monture: Combatan
   dismount(battle, scene, cavalier, lien);
   enfilerAuJournal(get, set, lien, cavalier.id);
   if (battle.order[battle.turn] === cavalier.id) Object.assign(battle, { action: null, reachable: new Map() });
-  if (!isOutOfAction(monture, cat)) rentrerDansLOrdre(battle, monture.id);
+  if (!isOutOfAction(monture, cat)) rentrerDansLOrdre(battle, monture.id, cat);
   bus.emit(EVT.SCENE_DIRTY);
   if (!cavalier.dead && metres !== null) runCombatFlow({ get, set, target: cavalier, caster: cavalier, label: libelleDeLEntite(source, cat), opsCtx: { source, auteurId: null } }, chuteDe(metres));
   risquerLEtrier(get, set, cavalier, monture, issue);
@@ -95,7 +95,7 @@ const chuteDe = (metres: number): Flow => flowFromEffects<Effect>([{ type: 'ops'
 const chuteDuSaut = (cat: Catalogue): number => garanti(entreeDe('regles', SAUT, cat)?.chuteDuSautManque, SAUT, 'chute du saut manqué');
 
 /** `sauteur`, à terre, saute sur `monture` en marche, au Test `cle` : la selle d'une bête nerveuse se tient, celle d'un cavalier
- *  se gagne ; tout échec le fait tomber. EDOC 07 l.328-330 */
+ *  se gagne ; tout échec le fait tomber. EDOC 047 l.19-21 */
 export function sauterEnSelle(get: Get, set: Set, sauteur: Combatant, monture: Combatant, cle: TestDe<'sauter-en-marche'>): void {
   const { battle, catalogue: cat } = get();
   const enPlace = battle && riderOf(battle, monture), chute = chuteDe(chuteDuSaut(cat)), assis = op('prendreLaSelle');
@@ -109,7 +109,7 @@ export function sauterEnSelle(get: Get, set: Set, sauteur: Combatant, monture: C
 }
 
 /** `sauteur` prend la selle de `porteur`, une monture, ou celle du cavalier `porteur`, que l'issue `issue` de leur Test opposé en
- *  éjecte. EDOC 07 l.328 */
+ *  éjecte. EDOC 047 l.19 */
 export function prendreLaSelle(get: Get, set: Set, sauteur: Combatant, porteur: Combatant, issue: IssueDeTest | undefined): void {
   const { battle, catalogue: cat } = get();
   const monture = battle && (mountOf(battle, porteur) ?? porteur);
@@ -119,7 +119,7 @@ export function prendreLaSelle(get: Get, set: Set, sauteur: Combatant, porteur: 
   enfilerAuJournal(get, set, monterSur(get, set, sauteur, monture), sauteur.id);
 }
 
-/** `c` est en selle sur `monture`, qui quitte l'ordre du Round si elle n'y a pas de tour propre. LDB 14 l.182 ; CRB 115 l.274 */
+/** `c` est en selle sur `monture`, qui quitte l'ordre du Round si elle n'y a pas de tour propre. LDB 14 l.180 ; CRB 115 l.274 */
 export function monterSur(get: Get, set: Set, c: Combatant, monture: Combatant): Applique {
   const { battle, catalogue: cat } = get();
   const lien: Applique = [];
@@ -129,7 +129,7 @@ export function monterSur(get: Get, set: Set, c: Combatant, monture: Combatant):
   return lien;
 }
 
-/** `monture`, dont le cavalier vient de tomber, le remarque-t-elle ? Sinon elle s'éloigne. AA 09 l.116 ; règle
+/** `monture`, dont le cavalier vient de tomber, le remarque-t-elle ? Sinon elle s'éloigne. AA 69 l.11 ; règle
  *  `monture-sans-cavalier-s-eloigne` */
 function laisserLaMonture(get: Get, set: Set, monture: Combatant): void {
   const { catalogue: cat } = get();
@@ -137,7 +137,7 @@ function laisserLaMonture(get: Get, set: Set, monture: Combatant): void {
   routeTriggeredTest(get, set, monture, monture, testFlow<Effect>(testDeRegle(FICHE, 'remarquer-la-chute', cat), EMPTY_FLOW, op('quitterLaRencontre')), { idNeuf: get().forgerUnId, auteurId: null, source: SOURCE });
 }
 
-/** `c` s'éloigne et sort de la rencontre, sauf si elle traîne son cavalier. AA 09 l.116 ; EDOC 07 l.182 */
+/** `c` s'éloigne et sort de la rencontre, sauf si elle traîne son cavalier. AA 69 l.11 ; EDOC 043 l.47 */
 export function quitterLaRencontre(get: Get, set: Set, c: Combatant): void {
   const { battle, catalogue: cat } = get();
   if (!battle || inBattleId(battle, c.id) !== c || isOutOfAction(c, cat) || c.riderId || trainesPar(battle, c, cat).length) return;
@@ -149,7 +149,7 @@ export function quitterLaRencontre(get: Get, set: Set, c: Combatant): void {
 
 /** Les couples que la mort de l'un ou l'inaction de la monture défait, hors des États qui les défont eux-mêmes (`subirEnSelle`) :
  *  le cavalier tombe, ou met pied à terre quand sa monture a quitté la rencontre vivante. Rend `true` si un couple s'est
- *  défait. AA 09 l.124 */
+ *  défait. AA 69 l.19 */
 export function defaireLesCouples(get: Get, set: Set): boolean {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene) return false;

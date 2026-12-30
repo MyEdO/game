@@ -3,14 +3,14 @@
  *  la ville qu'il trace. */
 import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceDeVille';
 import {
-  entreeDe, estFormeDeTete, formeDeTeteSchema, libelleDeValeur, lireLesHorairesDeVille, pieceRacine,
+  libelleDe, estFormeDeTete, formeDeTeteSchema, libelleDeValeur, lireLesHorairesDeVille, pieceRacine,
   axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, contourDuMeuble, couperEmprise, creerEmprise, dansLeContour, ecritureDEmprise, ecritureDeBatiment, empriseNeuve, encombrementDHabillage, estHabillageDeMur, fichierEnseigneSchema,
   formulaireDEmprise, formulaireDeBatiment, guiderPoint, interieurDuTrace, memeDedans, libellesDesAjouts, monteeDEmprise, hauteurAuxNiveaux, verifierLesTraces, lireEmprises, MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRAIL, modifierContour, modifierTourelle, segmentsDeToit, toitAPenteEgale, toitAutomatique, fixerEnFacade, poseAdossee, poseDuMeuble, poserLeMeuble, remplacerLesMeubles, retirerLeMeuble, sansAjoutsAvales, habillerLesMaisons, refaireLeDevant, DISPOSITIONS, planterLeSol, surelevationMaximale, tracerPans, tracerToit, trajetDeVis,
   verifierLargeurDesPortes, maisonsConfondues, cloisonnerLesNiveaux, meublerLesNiveauxVides, rangerLesMeubles, TRAINS_DE_VIE, vignetteDuTrace,
 } from '../../src/noyau';
 
 export const trace: OperationsDuTrace = {
-  entreeDe, estFormeDeTete, formeDeTeteSchema, libelleDeValeur, lireLesHorairesDeVille, pieceRacine,
+  libelleDe, estFormeDeTete, formeDeTeteSchema, libelleDeValeur, lireLesHorairesDeVille, pieceRacine,
   axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, contourDuMeuble, couperEmprise, creerEmprise, dansLeContour, encombrementDHabillage, estHabillageDeMur, fichierEnseigneSchema, guiderPoint, hauteurAuxNiveaux, interieurDuTrace, memeDedans, verifierLesTraces, lireEmprises, modifierContour,
   MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRAIL, modifierTourelle, segmentsDeToit, toitAPenteEgale, toitAutomatique, fixerEnFacade, poseAdossee, poseDuMeuble, poserLeMeuble, remplacerLesMeubles, retirerLeMeuble, sansAjoutsAvales, habillerLesMaisons, refaireLeDevant, DISPOSITIONS, planterLeSol, surelevationMaximale, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes, maisonsConfondues, cloisonnerLesNiveaux, meublerLesNiveauxVides, rangerLesMeubles, TRAINS_DE_VIE, vignetteDuTrace,
 };

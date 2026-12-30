@@ -1,5 +1,5 @@
 /**
- * LE BILLET d'un passage payant — EDO 01 l.142 (billet d'auteur : forfait par place, payé une fois,
+ * LE BILLET d'un passage payant — EDO 09 l.67 (billet d'auteur : forfait par place, payé une fois,
  * d'avance, marchandable) et LDB 51 l.178 (billet IMPLICITE d'une route sans billet d'auteur : classe × km).
  *
  * UNE offre par départ (`offreDePassage`), lue par l'écran de départ (`WorldMapView`) ET par le débit
@@ -15,10 +15,10 @@ import { billetImplicite, type TarifDePassage, type TravelMode } from '../engine
 import type { BargainOutcome } from '../engine/bargain';
 import { t } from '../i18n';
 import { skillBaseValue } from '../engine/skills';
-import { pnjAuPreset } from './monde/sceneNpc';
-import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
-import { ouvrirMarchandage } from './merchantFlow';
-import { sourceSansDe } from './rollSeam';
+import { entreeDeRefus } from '../engine/journal';
+import { sansLesHais } from './accueil';
+import { ouvrirMarchandage, refusSansNegociateur } from './merchantFlow';
+import { vendeurAuPreset } from './monde/sceneNpc';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 
 /** Le billet payé que le groupe tient en main : ses routes restantes, dans l'ordre du trajet. */
@@ -45,7 +45,7 @@ export type OffreDePassage =
       cle: string;
       /** PNJ vendeur d'un billet marchandable. */
       vendeurPresetId?: string;
-      /** Issue du Marchandage d'un billet d'AUTEUR (EDO 01 l.142). */
+      /** Issue du Marchandage d'un billet d'AUTEUR (EDO 09 l.67). */
       issue?: BargainOutcome;
     };
 
@@ -117,15 +117,21 @@ function offreIci(get: Get, routeId: string, vehicule: string): OffreDePassage |
   return worldMap && ici && route ? offreDePassage(worldMap, route, vehicule, ici.id, billetEnMain, marchandagesDeBillet) : null;
 }
 
-/** « Marchander » le billet (EDO 01 l.142) : Test opposé contre le vendeur du preset, UN par billet. */
+/** « Marchander » le billet (EDO 09 l.67) : Test opposé contre le vendeur du preset, UN par billet. */
 export function marchanderLeBillet(get: Get, set: Set, routeId: string, vehicule: string): void {
   if (get().battle || get().pendingCascade) return;
   const offre = offreIci(get, routeId, vehicule);
   if (!offre || offre.couvert || !offre.vendeurPresetId || offre.issue) return;
-  const { campaignNarratif } = get();
-  const vendeur = pnjAuPreset(offre.vendeurPresetId, `vendeur-${offre.cle}`, presetDuNarratif(campaignNarratif), sourceSansDe, objetDuNarratif(campaignNarratif));
+  const s = get();
+  const vendeur = vendeurAuPreset(s, offre.vendeurPresetId);
   if (!vendeur) return;
-  ouvrirMarchandage(get, set, { kind: 'billet', routeId, vehicule, depuis: offre.depuis, titre: t('out.bargainTitreBillet') }, { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, { skill: { id: 'marchandage' } }) }, get().party);
+  const negociateurs = sansLesHais(s, vendeur, s.party);
+  const refus = refusSansNegociateur(negociateurs, s.catalogue);
+  if (refus) return void s.ecrireAuJournal(entreeDeRefus(refus));
+  ouvrirMarchandage(
+    get, set, { kind: 'billet', routeId, vehicule, depuis: offre.depuis, vendeur: offre.vendeurPresetId, titre: t('out.bargainTitreBillet') },
+    { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, { skill: { id: 'marchandage' } }) }, negociateurs,
+  );
 }
 
 export function creerActionsDuBillet(get: Get, set: Set) {

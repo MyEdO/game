@@ -1,6 +1,6 @@
 /**
  * Monter sur un véhicule ennemi : les places nues de son bord ouvert, le Test, la chute ; frapper l'équipage par la trappe que nul ne
- * garde plus ; l'IA, l'écran, la reprise et la table à plusieurs. EW 16 l.11-15 ; EW 19 l.13-15, l.116 ; EDOC 07 l.326-330 ; #7491
+ * garde plus ; l'IA, l'écran, la reprise et la table à plusieurs. EW 16 l.11-15 ; EW 19 l.13-15, l.116 ; EDOC 047 l.17-21 ; #7491
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Combatant } from '../engine/types';
@@ -23,7 +23,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 /** `h0`, à pied au contact de l'engin ennemi, sans Peur, à son tour. */
 function auPied(mise: Mise = {}): Banc {
-  const banc = lancerLEngin({ camp: 'ennemi', heros: [undefined], gens: [homme('pilote', 5, 10, 'locomotion')], ...mise });
+  const banc = lancerLEngin({ camp: 'ennemis', heros: [undefined], gens: [homme('pilote', 5, 10, 'locomotion')], ...mise });
   draineCascade(banc.getState);
   apaiser(banc);
   for (const c of banc.getState().battle!.combatants) if (!c.station && c.id !== 'char') c.weapons = [MELEE];
@@ -75,7 +75,7 @@ describe('monter sur un engin ennemi (EW 19 l.13, l.116)', () => {
     expect(etat(banc).station).toBeUndefined();
   });
   it('un allié y monte sans Test', () => {
-    const banc = auPied({ camp: 'allie', heros: [undefined], gens: [] });
+    const banc = auPied({ camp: 'groupe', heros: [undefined], gens: [] });
     expect(offertes(banc)).toEqual(expect.arrayContaining(['toit', 'locomotion', 'trappe']));
     expect([grimper(banc, 95), etat(banc).station]).toEqual([[], 'toit']);
   });
@@ -116,7 +116,7 @@ describe('frapper dedans par la trappe laissée ouverte (EW 19 l.13-15)', () => 
     expect(vus()).not.toContain('h0');
   });
   it('un autre la reprend et la garde ; rentré, il l’a refermée sur le mort', () => {
-    const banc = auPied({ camp: 'allie', heros: ['locomotion', 'trappe', 'tir'], gens: [homme('p1', 5, 10, 'toit')] });
+    const banc = auPied({ camp: 'groupe', heros: ['locomotion', 'trappe', 'tir'], gens: [homme('p1', 5, 10, 'toit')] });
     const ouverts = (): string[] => ['h0', 'h1', 'h2'].filter((id) => firedAttackBlock(banc.getState, corpsDuBanc(banc, 'p1'), corpsDuBanc(banc, id))?.motif !== 'bordFerme');
     corpsDuBanc(banc, 'h0').pos = { x: 5, y: 10 };
     corpsDuBanc(banc, 'p1').weapons = [MELEE];

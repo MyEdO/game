@@ -18,7 +18,7 @@ import { incantationEnCours } from './etapeDIncantation';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** Le Sorcier et son compagnon au combat, un seul ennemi debout, Démoniaque comme l'exige Fauche-démon. LDB 48 l.462 */
+/** Le Sorcier et son compagnon au combat, un seul ennemi debout, Démoniaque comme l'exige Fauche-démon. LDB 48 l.460 */
 function auCombat() {
   const caster = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', careerTalent: { id: 'magie-mineure' }, seed: 707 });
   caster.spells = ['fauche-demon'];
@@ -29,7 +29,7 @@ function auCombat() {
   banc.getState().fenetreValider('debutDuRound');
   const b = banc.getState().battle!;
   const lu = (id: string) => garanti(b.combatants.find((c) => c.id === id), id, 'combattant');
-  const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const [E, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
   autres.forEach((e) => { e.dead = true; });
   E.groups = ['demon'];
   const H = lu(caster.id);
@@ -45,7 +45,7 @@ const incanter = (H: Combatant, cible: Combatant, sl: number) =>
 const enJeu = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
 describe('Incantation opposée : la cible jette son Test contre celui du lanceur', () => {
-  it('le Test s’ouvre sur la Force Mentale, face au jet figé du lanceur, avant que le Sort s’applique (LDB 48 l.462)', () => {
+  it('le Test s’ouvre sur la Force Mentale, face au jet figé du lanceur, avant que le Sort s’applique (LDB 48 l.460)', () => {
     const { H, E } = auCombat();
     mettreLeMJ(banc);
     incanter(H, E, 6);

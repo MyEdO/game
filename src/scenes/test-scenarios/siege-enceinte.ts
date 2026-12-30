@@ -226,21 +226,21 @@ export function spec(cat: Catalogue): MapSpec {
       // Archers défenseurs (z1, arcs) : PNJ alliés-IA (agissent seuls).
       A: {
         entity: { kind: 'personnage', creature: { id: 'brute' }, inventaire: { arc: false, fleche: false }, combat: { skills: [{ id: 'projectiles', spec: 'arc', value: 32 }] }, facing: 'N', z: 1, label: 'Archer du guet' },
-        member: { enc: 'assaut', side: 'allie', ai: true },
+        member: { enc: 'assaut', camp: 'groupe', ai: true },
       },
       // Guetteur au-dessus du tunnel de la porte (chemin de ronde continu au-dessus de la brèche).
       G: {
         entity: { kind: 'personnage', creature: { id: 'brute' }, inventaire: { arc: false, fleche: false }, combat: { skills: [{ id: 'projectiles', spec: 'arc', value: 32 }] }, facing: 'N', z: 1 },
-        member: { enc: 'assaut', side: 'allie', ai: true },
+        member: { enc: 'assaut', camp: 'groupe', ai: true },
       },
       // Pièces de REMPART : affûts INERTES (pas d'`ai`), servis par leur équipage QUALIFIÉ (crew), sur le chemin de ronde (z1).
-      B: { emplacement: 'baliste', crew: 'crew-baliste', facing: 'N', member: { enc: 'assaut', side: 'allie' } },
-      K: { emplacement: 'canon-petit', crew: 'crew-canon', facing: 'N', member: { enc: 'assaut', side: 'allie' } },
+      B: { emplacement: 'baliste', crew: 'crew-baliste', facing: 'N', member: { enc: 'assaut', camp: 'groupe' } },
+      K: { emplacement: 'canon-petit', crew: 'crew-canon', facing: 'N', member: { enc: 'assaut', camp: 'groupe' } },
       // BATTERIE assaillante (z0) : affûts INERTES servis par les mercenaires-équipage, camp ennemi.
-      k: { emplacement: 'canon-petit', crew: 'brg-canon', facing: 'S', member: { enc: 'assaut', side: 'ennemi' } },
-      p: { emplacement: 'catapulte-petite', crew: 'brg-cata', facing: 'S', member: { enc: 'assaut', side: 'ennemi' } },
+      k: { emplacement: 'canon-petit', crew: 'brg-canon', facing: 'S', member: { enc: 'assaut', camp: 'ennemis' } },
+      p: { emplacement: 'catapulte-petite', crew: 'brg-cata', facing: 'S', member: { enc: 'assaut', camp: 'ennemis' } },
       // Fantassins gobelins (z0) : assaut ennemi qui traverse le pont et s'amasse à la porte.
-      o: { entity: { kind: 'personnage', creature: { id: 'gobelin' }, facing: 'S' }, member: { enc: 'assaut', side: 'ennemi' } },
+      o: { entity: { kind: 'personnage', creature: { id: 'gobelin' }, facing: 'S' }, member: { enc: 'assaut', camp: 'ennemis' } },
       // CAMP assaillant (décor PUR, rangées 0-1) : tentes / braséros / étendards — POSÉS PAR L'ASCII (zéro coordonnée).
       T: { kind: 'prop', decor: { id: 'tente' } },
       F: { kind: 'prop', decor: { id: 'brasero' } },
@@ -256,10 +256,10 @@ export function spec(cat: Catalogue): MapSpec {
         // AUCUNE structure et ne pilonnerait jamais la herse.
         siege: 'ennemis',
         members: [
-          { entityId: { id: 'crew-baliste' }, side: 'allie', ai: true },
-          { entityId: { id: 'crew-canon' }, side: 'allie', ai: true },
-          { entityId: { id: 'brg-canon' }, side: 'ennemi' },
-          { entityId: { id: 'brg-cata' }, side: 'ennemi' },
+          { entityId: { id: 'crew-baliste' }, camp: 'groupe', ai: true },
+          { entityId: { id: 'crew-canon' }, camp: 'groupe', ai: true },
+          { entityId: { id: 'brg-canon' }, camp: 'ennemis' },
+          { entityId: { id: 'brg-cata' }, camp: 'ennemis' },
         ],
       },
     ],
@@ -290,7 +290,7 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const party = groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'sorcier', 'tueur');
   // Le SOLDAT sait SERVIR les pièces de rempart : on lui octroie la Projectiles du Groupe de CHAQUE pièce
   // (Baliste→Arbalète, Canon→Poudre noire). Sans cette Spé, il ne COMPTE PAS dans l'effectif d'équipe
-  // (AA 10 l.230) → la pièce qu'il prend tirerait en sous-effectif. Dérivé des pièces (aucun libellé en dur).
+  // (AA 79 l.5) → la pièce qu'il prend tirerait en sous-effectif. Dérivé des pièces (aucun libellé en dur).
   const gunner0 = party[0];
   for (const tid of ['baliste', 'canon-petit'])
     for (const ref of projForPiece(tid, cat))

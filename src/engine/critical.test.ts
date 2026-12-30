@@ -36,7 +36,7 @@ import { issueDeMarge } from './issueDeTest';
 import { opsAuxDes } from './opsAuxDes.testkit';
 
 // Blessures critiques par Localisation — UN lecteur, DEUX jeux (#1657 B2a, #1682) : le Livre de base
-// (« Traumatisme », LDB 18) et l'approche ALTERNATIVE d'Aux Armes (AA 07). Le corps de ce fichier est
+// (« Traumatisme », LDB 18) et l'approche ALTERNATIVE d'Aux Armes (AA 42-46). Le corps de ce fichier est
 // PARAMÉTRÉ par `jeu` partout où la règle est la même — ce qui reste propre à chacun (le modificateur
 // de SÉVÉRITÉ du d100 et la table de la rangée) est nommé, et le reste est joué deux fois.
 
@@ -47,7 +47,7 @@ function seq(...values: number[]): RNG {
 
 const cible = (E = 30): Combatant =>
   (blessuresSurLeProfil({
-    id: 't', name: 'Cible', label: 'Cible', kind: 'ennemi',
+    id: 't', name: 'Cible', label: 'Cible', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: E, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12, 0),
     conditions: [], skills: [], traumas: [], critEntriesSuffered: [], bodyShape: 'humanoide',
@@ -182,10 +182,10 @@ describe('sévérité et journal — les deux seules divergences entre les jeux'
     expect(jet(1, 10), 'minimum 01').toBe(1);
   });
 
-  it('AA 07 l.36 : +10 par Blessure au-delà de 0 — et le décalage pousse jusqu’à la ligne LÉTALE plafond', () => {
+  it('AA 45 l.15 : +10 par Blessure au-delà de 0 — et le décalage pousse jusqu’à la ligne LÉTALE plafond', () => {
     expect(aaCriticalOffset(0)).toBe(0);
-    expect(aaCriticalOffset(8)).toBe(80); // exemple l.54
-    // Torse, d100 40 + overkill 8 (+80) = 120 ≥ 116 → « Éventré » (Mort), AA 07 l.157.
+    expect(aaCriticalOffset(8)).toBe(80); // exemple AA 45 l.33
+    // Torse, d100 40 + overkill 8 (+80) = 120 ≥ 116 → « Éventré » (Mort), AA 46 l.88.
     const r = resolveCritique('aa', cible(), 'corps', { forcedRoll: lancerDuTableau('aa', 'corps', seq(40)), overkill: 8 });
     expect(r.roll).toBe(120);
     expect(r.label).toBe('Éventré');
@@ -279,7 +279,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     }
   });
 
-  // LDB 18 l.273
+  // LDB 18 l.271
   it('op `amputer` sur le deuxième œil : l’œil posé, puis la Cécité que le cumul de deux yeux atteint', () => {
     const c = cible(30);
     const amputerLOeil = (): EntreeDuJournal[] => applyOps(c, [{ op: 'amputer', sequels: ['oeil-perdu'], localisation: 'tete' }], { auteurId: null, idNeuf: idsDeTest });
@@ -290,7 +290,22 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     ]);
   });
 
-  // LDB 18 l.239
+  it('un borgne qui perd les deux yeux n’en a perdu que deux', () => {
+    const c = cible(30);
+    for (const unites of [1, 2]) applyOps(c, [{ op: 'amputer', sequels: ['oeil-perdu'], unites, localisation: 'tete' }], { auteurId: null, idNeuf: idsDeTest });
+    expect(c.traumas!.find((t) => t.traumaId === 'oeil-perdu')!.count).toBe(2);
+  });
+
+  it('op `amputer` `cicatrisee` : la séquelle, sans la plaie à soigner', () => {
+    const perdues = (cicatrisee: boolean) => {
+      const c = cible(30);
+      applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], localisation: 'brasD', ...(cicatrisee ? { cicatrisee } : {}) }], { auteurId: null, idNeuf: idsDeTest });
+      return c.traumas!.map((t) => t.traumaId);
+    };
+    expect([perdues(false), perdues(true)]).toEqual([['amputation-plaie', 'main-bras-ampute'], ['main-bras-ampute']]);
+  });
+
+  // LDB 18 l.237
   it('une marque de saignement au bras (Blessure béante) n’est pas la plaie : l’op `amputer` au même bras pose la plaie', () => {
     const r = resolveCritique('ldb', cible(), 'brasD', { forcedRoll: lancerDuTableau('ldb', 'brasD', seq(48)) });
     expect(r.critique.rangee.id).toBe('blessure-beante');
@@ -358,7 +373,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     expect(r.traumas.some((t) => t.label.startsWith('Déchirure'))).toBe(true); // + Déchirure musculaire (Majeur)
   });
 
-  // LDB 18 l.180/237-239.
+  // LDB 18 l.180/235-237.
   it('Pied écrasé : la plaie à échéance est posée avant le premier Test', () => {
     const r = resolveCritique('ldb', cible(30), 'jambeD', { forcedRoll: lancerDuTableau('ldb', 'jambeD', seq(92)) });
     expect(r.critique.rangee.id).toBe('pied-ecrase');
@@ -392,10 +407,10 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// AUX ARMES — les lignes nommées (AA 07).
+// AUX ARMES — les lignes nommées (AA 42-46).
 // ---------------------------------------------------------------------------------------------
-describe('Aux Armes (AA 07, approche alternative) — lignes nommées', () => {
-  it('la colonne « Blessures » (l.40) est une op `wounds` EN TÊTE, suivie des États immédiats', () => {
+describe('Aux Armes (AA 42-46, approche alternative) — lignes nommées', () => {
+  it('la colonne « Blessures » (AA 45 l.19) est une op `wounds` EN TÊTE, suivie des États immédiats', () => {
     // Torse, d100 15 → « Rien qu'une égratignure ! » (11-20) : Blessures 1 + 1 État Hémorragique.
     const r = resolveCritique('aa', cible(), 'corps', { forcedRoll: lancerDuTableau('aa', 'corps', seq(15)) });
     expect(r.label).toBe("Rien qu'une égratignure !");
@@ -403,7 +418,7 @@ describe('Aux Armes (AA 07, approche alternative) — lignes nommées', () => {
     expect(r.critique.mortelle).toBe(false);
   });
 
-  it('nœud `test` de la rangée : RENDU par `testFlow`, jamais roulé — sa branche `fail` porte l’À Terre (l.140)', () => {
+  it('nœud `test` de la rangée : RENDU par `testFlow`, jamais roulé — sa branche `fail` porte l’À Terre (AA 46 l.71)', () => {
     // Torse 21-25 « Coup au ventre » : 1 Sonné + Résistance Facile (+40) sous peine À Terre.
     const r = resolveCritique('aa', cible(), 'corps', { forcedRoll: lancerDuTableau('aa', 'corps', seq(22)) });
     expect(r.label).toBe('Coup au ventre');
@@ -413,12 +428,12 @@ describe('Aux Armes (AA 07, approche alternative) — lignes nommées', () => {
     expect(spellOps(n.echec, 'target')).toEqual([{ op: 'condition', id: { id: 'a-terre' }, value: 1 }]);
   });
 
-  it('lignes triviales « T » (l.79) DÉRIVÉES — non létales et sans perte de Blessure', () => {
+  it('lignes triviales « T » (AA 46 l.13) DÉRIVÉES — non létales et sans perte de Blessure', () => {
     expect(critiqueTriviale('aa', 'brasD', 5)).toBe(true);   // 01-10 « Choc au poignet » = T
     expect(critiqueTriviale('aa', 'brasD', 25)).toBe(false); // 21-25 « Coupure mineure » = 1 Blessure
     // Une ligne LÉTALE ne perd aucune Blessure (« Mort » n'a pas de colonne) et n'est POURTANT pas
     // triviale : la clause `!lethal` de la dérivation porte tout le poids ici. Sans elle, une mort
-    // n'incrémenterait plus `criticalWounds` (AA 07 l.73 : le compte qui tue).
+    // n'incrémenterait plus `criticalWounds` (AA 46 l.7 : le compte qui tue).
     for (const doc of CRITIQUE_DOCS) {
       for (const e of doc.entries) {
         if (!e.lethal) continue;
@@ -486,27 +501,27 @@ describe('Aux Armes (AA 07, approche alternative) — lignes nommées', () => {
     const r = resolveCritique('aa', cible(), 'jambeG', { forcedRoll: lancerDuTableau('aa', 'jambeG', seq(15)) });
     expect(r.label).toBe("Perte d'équilibre");
     const n = r.testFlow as Extract<typeof r.testFlow, { kind: 'test' }>;
-    expect(n.test.skill).toEqual({ id: 'athletisme' }); // AA 07 l.165
+    expect(n.test.skill).toEqual({ id: 'athletisme' }); // AA 46 l.95
     expect(spellOps(n.echec, 'target')).toEqual([{ op: 'condition', id: { id: 'a-terre' }, value: 1 }]);
     expect(critiqueTable('aa', 'jambeG').find((e) => e.id === 'aa-jambe-11')!.test!.test.skill).toEqual({ id: 'athletisme' });
   });
 
-  // LDB 18 l.237.
-  it('« Oreille mutilée » (tête 61-65, l.237) : AUCUN dé consommé, un nœud de Résistance Accessible rendu', () => {
+  // LDB 18 l.235.
+  it('« Oreille mutilée » (tête 61-65, l.235) : AUCUN dé consommé, un nœud de Résistance Accessible rendu', () => {
     const r = resolveCritique('aa', cible(), 'tete', { forcedRoll: lancerDuTableau('aa', 'tete', seq(63)) }); // un SEUL dé : la sévérité ; aucun autre jet ici
     expect(r.label).toBe('Oreille mutilée');
-    // Les États du Test (À Terre / Sonné / Inconscient, l.237) ne sont pas pré-décidés au moteur : seuls
+    // Les États du Test (À Terre / Sonné / Inconscient, l.235) ne sont pas pré-décidés au moteur : seuls
     // restent les effets IMMÉDIATS que la ligne inflige (Blessures, Assourdi, Hémorragique).
     expect(r.ops.flatMap((o) => (o.op === 'condition' ? [o.id.id] : []))).toEqual(['assourdi', 'hemorragique']);
     expect(r.traumas).toEqual([]);                              // ni plaie ni séquelle pré-posées
     const [perte, noeud] = flowEtapes(r.testFlow);
-    expect(noeudDeTest(noeud).test.skill).toEqual({ id: 'resistance' });   // LDB 18 l.237
+    expect(noeudDeTest(noeud).test.skill).toEqual({ id: 'resistance' });   // LDB 18 l.235
     expect(noeudDeTest(noeud).test.difficulty).toBe('accessible');
     expect(spellOps(noeudDeTest(noeud).reussite, 'target')).toEqual([]);
     expect(opsDe(perte)).toEqual([{ op: 'amputer', sequels: ['oreille-perdue'], localisation: 'tete' }]);
   });
 
-  it('« Oreille mutilée » : les États du Test sont ÉCHELONNÉS par DR dans la branche `fail` (l.237)', () => {
+  it('« Oreille mutilée » : les États du Test sont ÉCHELONNÉS par DR dans la branche `fail` (LDB 18 l.76)', () => {
     const n = noeudDeTest(flowEtapes(resolveCritique('aa', cible(), 'tete', { forcedRoll: lancerDuTableau('aa', 'tete', seq(63)) }).testFlow)[1]);
     const fail = n.echec as Extract<Flow, { kind: 'sequence' }>;
     expect(opsDe(fail.etapes[0])).toEqual([{ op: 'condition', id: { id: 'a-terre' }, value: 1 }]);
@@ -587,7 +602,7 @@ describe('Aux Armes (AA 07, approche alternative) — lignes nommées', () => {
     expect(c.traumas!.some((t) => t.traumaId === 'doigt-ampute'), 'le doigt de la ligne n’est pas posé').toBe(true);
   });
 
-  it('« Mâchoire mutilée » : la QUANTITÉ (1d10 dents) reste un dé de l’op, pas un Test (l.237)', () => {
+  it('« Mâchoire mutilée » : la QUANTITÉ (1d10 dents) reste un dé de l’op, pas un Test (l.235)', () => {
     const [, amputation] = flowEtapes(critFlowAmputation('ldb', 'tete', 'machoire-mutilee'));
     const [perte] = flowEtapes(amputation);
     expect(opsDe(perte)).toEqual([
@@ -615,7 +630,7 @@ describe.each<{ jeu: JeuDeCritique; roll: number }>([
     expect(r.ops.flatMap((o) => (o.op === 'condition' ? [o.id.id] : []))).toEqual(['hemorragique']);
   });
 
-  it('le nœud ARMÉ est le GATE Intermédiaire (l.171) dont l’échec joue le Test d’Amputation Accessible (l.237)', () => {
+  it('le nœud ARMÉ est le GATE Intermédiaire (l.171) dont l’échec joue le Test d’Amputation Accessible (l.235)', () => {
     const gate = noeudDeTest(marqueur().traumas.find((t) => t.pendingAmputation)!.pendingAmputation);
     expect(gate.test.skill).toEqual({ id: 'resistance' });
     expect(gate.test.difficulty).toBe('intermediaire');
@@ -646,7 +661,7 @@ describe.each<{ jeu: JeuDeCritique; roll: number }>([
 // ---------------------------------------------------------------------------------------------
 // SÉQUELLES PERMANENTES et LECTURE d'un id subi.
 // ---------------------------------------------------------------------------------------------
-describe('permanentAmputations — séquelles permanentes par id de fiche (LDB 18 l.233-285, DROITIER)', () => {
+describe('permanentAmputations — séquelles permanentes par id de fiche (LDB 18 l.231-283, DROITIER)', () => {
   it('jambe : pied (membre-inferieur-ampute) → Mouvement ÷2 + −20 Esquive ; orteil → −1 Ag/CC', () => {
     const [pied] = permanentAmputations(['membre-inferieur-ampute'], 'jambeG');
     expect(pied.ops?.some((o) => o.op === 'moveScale')).toBe(true);
@@ -655,14 +670,14 @@ describe('permanentAmputations — séquelles permanentes par id de fiche (LDB 1
     expect(orteil.ops).toContainEqual({ op: 'charMod', characteristic: 'agilite', mod: -1 });
     expect(orteil.ops).toContainEqual({ op: 'charMod', characteristic: 'capacite-de-combat', mod: -1 });
   });
-  it('bras (DROIT ou GAUCHE) main amputée : interdit d’arme à 2 mains, AUCUN charMod (#101 LDB 18 l.263)', () => {
+  it('bras (DROIT ou GAUCHE) main amputée : interdit d’arme à 2 mains, AUCUN charMod (#101 LDB 18 l.261)', () => {
     for (const loc of ['brasD', 'brasG'] as const) {
       const [main] = permanentAmputations(['main-bras-ampute'], loc);
       expect(main.ops?.some((o) => o.op === 'maxWeaponHands')).toBe(true);
       expect(main.ops?.some((o) => o.op === 'charMod')).toBeFalsy(); // la pénalité −20 est portée par amputationCombatPenalty
     }
   });
-  it('bras : doigt (perte d’UN doigt) → count 1, AUCUN charMod (#101 LDB 18 l.251), pas la règle de la main', () => {
+  it('bras : doigt (perte d’UN doigt) → count 1, AUCUN charMod (#101 LDB 18 l.249), pas la règle de la main', () => {
     const [doigt] = permanentAmputations(['doigt-ampute'], 'brasD');
     expect(doigt.traumaId).toBe('doigt-ampute');
     expect(doigt.count).toBe(1);
@@ -721,8 +736,8 @@ describe('findCritEntrySuffered — UNE boucle sur les documents (id subi → en
   });
 });
 
-describe('CriticalResolved.naturel : le dé du tableau, avant le modificateur de sévérité (LDB 10 l.773 ; #1595 c.6227274650 Q3)', () => {
-  it('le naturel se tire au dé que porte le tableau de la localisation (LDB 18 l.53 ; AA 07 l.32 ; #1667)', () => {
+describe('CriticalResolved.naturel : le dé du tableau, avant le modificateur de sévérité (LDB 10 l.769 ; #1595 c.6227274650 Q3)', () => {
+  it('le naturel se tire au dé que porte le tableau de la localisation (LDB 18 l.53 ; AA 45 l.11 ; #1667)', () => {
     setEnTete('aaCriticalsCorps', [{ ancetre: '[criticals-aa-corps]', champ: 'die', valeur: { n: 1, sides: 10 } }]);
     try {
       const naturels = Array.from({ length: 50 }, (_, s) => resolveCritique('aa', cible(), 'corps', { forcedRoll: lancerDuTableau('aa', 'corps', makeRNG(s + 1)) }).naturel!);
@@ -732,7 +747,7 @@ describe('CriticalResolved.naturel : le dé du tableau, avant le modificateur de
       resetData();
     }
   });
-  it('aa, 8 Blessures au-delà de 0 : roll 128, naturel 48 (AA 07 l.36)', () => {
+  it('aa, 8 Blessures au-delà de 0 : roll 128, naturel 48 (AA 45 l.15)', () => {
     const r = resolveCritique('aa', cible(), 'corps', { overkill: 8, forcedRoll: 48 });
     expect(r.roll).toBe(128);
     expect(r.naturel).toBe(48);
@@ -744,7 +759,7 @@ describe('CriticalResolved.naturel : le dé du tableau, avant le modificateur de
   });
 });
 
-describe('Aux Armes : la dernière rangée de chaque table est ouverte (AA 07 l.105, l.131, l.157, l.183)', () => {
+describe('Aux Armes : la dernière rangée de chaque table est ouverte (AA 46 l.38, l.63, l.88, l.113)', () => {
   const OUVERTES: [HitLocation, 'tete' | 'bras' | 'corps' | 'jambe', string][] = [
     ['tete', 'tete', 'aa-tete-00'], ['brasD', 'bras', 'aa-bras-136'], ['corps', 'corps', 'aa-corps-116'], ['jambeD', 'jambe', 'aa-jambe-126'],
   ];

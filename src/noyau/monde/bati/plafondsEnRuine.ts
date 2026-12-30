@@ -61,6 +61,8 @@ export function panEnRuine(atelier: AtelierDeBati, degre: Degre, graine: number,
 
 /** La largeur (m) d'une lame et le jour qu'elle laisse à sa voisine, la longueur d'un bout de lame et ce dont il gauchit au plus, l'écart (m) de deux solives et leurs côtés : ce qu'on y ajoute au hasard en second. */
 const LAME_M = [0.15, 0.13], JOUR_M = [0.006, 0.022], LONGUEUR_M = [0.9, 1.7], GAUCHI_M = 0.045, ENTRE_SOLIVES_M = [0.62, 0.3], SOLIVE_M = { haut: 0.15, large: 0.1 };
+/** Ce dont le bout d'une solive reste (m) en deçà du nu extérieur de son mur. */
+const RETRAIT_DU_NU_M = 0.04;
 /** L'écart (m) des solives d'une maison saine et leur teinte. */
 const ENTRE_SOLIVES_SAINES_M = 0.8, CHENE_DE_SOLIVE = 0x6b4a30;
 const tirer = ([m, d]: readonly number[], de: () => number) => m + d * de();
@@ -73,10 +75,14 @@ const bande = (tour: number[][], rang: 0 | 1, bas: number, haut: number) => {
 const TEINTES = { dessus: [0.3, 0.5], dessous: [0.16, 0.34], solive: [0.2, 0.2] };
 /** Une solive de `p` à `q`, à la cote `axe` au fil de sa longueur, dans le `mur` et hors des `cages` (repère courant) ; rend les parts de sa longueur qu'elle garde. */
 function poserUneSolive(atelier: AtelierDeBati, mur: readonly Point[], cages: readonly (readonly Point[])[], p: Point, q: Point, axe: (t: number) => number, large: number, teinte: number, mat: string, haut = SOLIVE_M.haut) {
-  let bouts = cordesDuContour(mur, p, q).map(([t0, t1]) => [t0, t1]);
+  const l = hypot(q.x - p.x, q.y - p.y), [nx, ny] = [((p.y - q.y) * large) / (2 * l), ((q.x - p.x) * large) / (2 * l)], jeu = RETRAIT_DU_NU_M / l;
+  const [gauche, droite] = [1, -1].map((s) => cordesDuContour(mur, { x: p.x + s * nx, y: p.y + s * ny }, { x: q.x + s * nx, y: q.y + s * ny }));
+  let bouts = gauche.flatMap(([g0, g1]) => droite.map(([d0, d1]) => [max(g0, d0) + jeu, min(g1, d1) - jeu])).filter(([t0, t1]) => t1 - t0 > 0.01);
   for (const cage of cages) for (const [c0, c1] of cordesDuContour(cage, p, q)) bouts = bouts.flatMap(([t0, t1]) => [[t0, min(t1, c0)], [max(t0, c1), t1]]).filter(([t0, t1]) => t1 - t0 > 0.01);
   const au = (t: number): PointDeBati => [p.x + t * (q.x - p.x), axe(t), p.y + t * (q.y - p.y)];
-  for (const [t0, t1] of bouts) atelier.rod(au(t0), au(t1), haut, large, teinte, mat);
+  // `rod` pose à plat ce qui court droit sur le z du repère, sa première cote en largeur.
+  const cotes: [number, number] = p.x === q.x ? [large, haut] : [haut, large];
+  for (const [t0, t1] of bouts) atelier.rod(au(t0), au(t1), ...cotes, teinte, mat);
   return bouts;
 }
 

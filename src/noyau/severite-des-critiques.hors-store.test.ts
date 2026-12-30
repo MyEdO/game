@@ -1,6 +1,6 @@
 /**
  * Ce qu'un coup ajoute au Tableau des Critiques (`severiteDesCritiques`) : l'arme altérée par *Morsure du loup*, le Projectile
- * magique *Broyeur d'os*. PDTC 35 l.59 ; ADE II 02 ; HEPG 30 l.45 ; #7492
+ * magique *Broyeur d'os*. PDTC 35 l.57 ; ADE II 07-16 ; HEPG 30 l.45 ; #7492
  */
 import { beforeEach, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -26,7 +26,7 @@ let H: Combatant;
 let E: Combatant;
 beforeEach(() => {
   banc = ouvrirLeBanc({ cadence: 'manuel' });
-  [H, E] = (['heros', 'ennemi'] as const).map((kind, x) => combattantDeTest({ id: kind, label: kind, kind, pos: { x, y: 0 }, weapons: [] }));
+  [H, E] = (['groupe', 'ennemis'] as const).map((camp, x) => combattantDeTest({ id: camp, label: camp, camp, pos: { x, y: 0 }, weapons: [] }));
   E.items = [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'arme', equipped: true, hand: 'main' } as never];
   recomputeLoadout(E, banc.getState().catalogue);
   H.wounds = { ...blessuresDeBase(12, 12, H), current: 1 };

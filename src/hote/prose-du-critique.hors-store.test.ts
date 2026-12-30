@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { applyCriticalToTarget, ouvrirLeCritiqueDeStructure } from '../noyau/combat/critique';
+import { applyCriticalToTarget } from '../noyau/combat/critique';
+import { ouvrirLeCritiqueDeStructure } from '../noyau/combat/critiqueDeStructure';
 import { ouvrirLesCritiques } from '../noyau/critiqueDeNavire';
 import { subirLesCritiques } from '../noyau/critiqueDeNavire.testkit';
 import { findVehicleById } from '../data';
@@ -58,13 +59,13 @@ const effetsDeLaFenetre = (): string[] =>
 const journalDeCombatRendu = (log: EntreeDuJournal[]) =>
   lignesDuJournal(banc.getState(), 0, evLines(log, 'critique').map((evenement): LigneDuJournal => ({ de: 'combat', evenement, heure: 0 })), 0).lignes;
 
-// AGENTS.md règle 5 : la prose d'une rangée de Critique (LDB 18, AA 10 l.116-127, MDG 13) se lit dans la donnée, par l'hôte.
+// AGENTS.md règle 5 : la prose d'une rangée de Critique (LDB 18, AA 77 l.24-35, MDG 70) se lit dans la donnée, par l'hôte.
 describe('la prose d’une rangée de Critique : l’hôte la lit dans la donnée, le journal n’en porte aucune', () => {
   const cas: [string, string, (log: EntreeDuJournal[]) => void][] = [
     ['combattant (LDB 18)', PROSE.combattant, (log) => {
       const { H, E } = enPlace();
       const crit = resolveCritique('ldb', H, 'tete', { forcedRoll: 63 }, banc.getState().catalogue);
-      applyCriticalToTarget(H, 'tete', 0, log, banc.setState, { get: banc.getState, prerolled: crit, ctx: { attackerId: E.id, attackerKind: 'ennemi' } });
+      applyCriticalToTarget(H, 'tete', 0, log, banc.setState, { get: banc.getState, prerolled: crit, ctx: { attackerId: E.id, attackerKind: 'ennemis' } });
     }],
   ];
   it.each(cas)('fenêtre : %s', (_, prose, appliquer) => {
@@ -74,7 +75,7 @@ describe('la prose d’une rangée de Critique : l’hôte la lit dans la donné
     expect(log.map(redigerSansRattache).filter((texte) => texte === prose), 'le journal ne recopie pas la prose').toEqual([]);
   });
 
-  // MDG 13 l.662
+  // MDG 70 l.13
   it('navire : la rangée tirée dit sa prose dans la fenêtre de son étape ; le journal ne la recopie pas', () => {
     const { H } = enPlace();
     const coque = { ...garanti(vehicleCombatant(findVehicleById('cogue')!), 'cogue', 'coque'), crewIds: [H.id], pos: H.pos };
@@ -91,7 +92,7 @@ describe('la prose d’une rangée de Critique : l’hôte la lit dans la donné
     expect(journal.filter((texte) => texte?.includes(PROSE.navire)), 'le journal ne recopie pas la prose').toEqual([]);
   });
 
-  it('Structure (AA 10) : la rangée tirée dit sa prose dans la fenêtre de son étape, et au détail de sa ligne de journal', () => {
+  it('Structure (AA 76) : la rangée tirée dit sa prose dans la fenêtre de son étape, et au détail de sa ligne de journal', () => {
     const { H, E } = enPlace();
     const avant = banc.getState().battle!.log.length;
     ouvrirLeCritiqueDeStructure(banc.getState, banc.setState, E, 0, { auteurId: H.id });

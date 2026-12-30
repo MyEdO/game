@@ -1,7 +1,7 @@
 /**
  * Les options de Surincantation que les Sorts et Miracles du catalogue écrivent, jouées par les verbes du jeu : la fenêtre
  * les offre, le lanceur les reprend, le Sort joue chaque prise ; le moteur les prend sans se tromper de cible.
- * LDB 42 l.13 ; LDB 43 l.9-178 ; LDB 47 l.17, l.340 ; LDB 48 l.23, l.196 ; LDB 50 l.81-106 ; VDM 04 l.316 ; EDOC 13 l.317
+ * LDB 42 l.13 ; LDB 43 l.9-178 ; LDB 47 l.17, l.338 ; LDB 48 l.23, l.195 ; LDB 50 l.81-106 ; VDM 27 l.65 ; EDOC 103 l.56
  */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -13,7 +13,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { objetsAPrix } from '../engine/items/inventaire';
 import { castInfo, castPenaltyLine, castPenaltyMod, castingValue, focalisationValue, priereFeraitPecher, type CastResult } from '../engine/magic';
-import { liveMorphRef } from '../engine/polymorph';
+import { liveMorphRef } from '../engine/formeDEmprunt';
 import { tailleCourante } from '../engine/size';
 import { actorStatus } from '../engine/social';
 import { effectiveTalents } from '../engine/talentsPossedes';
@@ -146,7 +146,7 @@ describe('Chaque prise joue la clause', () => {
   });
 
   it('L’appel de Vanhel : Bonus d’Intelligence cibles, autant de plus par prise', () => {
-    const { banc, qui } = auCombat(...Array.from({ length: 9 }, (_, i) => ({ id: `z${i}`, x: 3 + i, kind: 'heros' as const, plus: MORT_VIVANT })));
+    const { banc, qui } = auCombat(...Array.from({ length: 9 }, (_, i) => ({ id: `z${i}`, x: 3 + i, camp: 'groupe' as const, plus: MORT_VIVANT })));
     jeter({ banc, qui }, 'l-appel-de-vanhel', 'z0');
     expect(capacite(banc), 'quatre cibles, dont la première').toBe(3);
     prendre(banc, 'l-appel-de-vanhel', 'cibles');
@@ -206,7 +206,7 @@ describe('Chaque prise joue la clause', () => {
   });
 
   it('Caresse de Rhya : le même effet de nouveau, ou l’autre', () => {
-    const { banc, qui } = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { wounds: { ...blessuresDeBase(60), current: 10 }, ...malade() } });
+    const { banc, qui } = auCombat({ id: 'c', x: 3, camp: 'groupe', plus: { wounds: { ...blessuresDeBase(60), current: 10 }, ...malade() } });
     jeter({ banc, qui }, 'caresse-de-rhya', 'c', 'blessures');
     prendre(banc, 'caresse-de-rhya', 'effet', 'effet');
     valider(banc);
@@ -221,7 +221,7 @@ describe('Chaque prise joue la clause', () => {
 
   describe('Amère catharsis', () => {
     const purger = (plus: Partial<Combatant>, options: string[], reponses: string[]) => {
-      const { banc, qui } = auCombat({ id: 'c', x: 3, kind: 'heros', plus });
+      const { banc, qui } = auCombat({ id: 'c', x: 3, camp: 'groupe', plus });
       qui('l').characteristics.sociabilite = 9; // Bonus 0 : chaque purge coûte 1d10
       banc.getState().ensemencerLeTirage(3);
       const s = qui('l').skills!.find((k) => k.id === 'priere')!;
@@ -252,7 +252,7 @@ describe('Chaque prise joue la clause', () => {
 
   it('Riche, pauvre, mendiant, voleur : un effet de plus par prise, choisi à part, une fois pour tout le lancer', () => {
     const { banc, qui } = auCombat({ id: 'c', x: 3, plus: { items: [{ ...itemFromTrappingById('dague', idsDeTest)!, uid: 'dague' }] } });
-    // LDB 42 l.191 : 1 mètre
+    // LDB 42 l.189 : 1 mètre
     qui('c').pos = { x: 2, y: 4 };
     jeter({ banc, qui }, 'riche-pauvre-mendiant-voleur', 'c');
     prendre(banc, 'riche-pauvre-mendiant-voleur', 'effet', 'effet');
@@ -284,17 +284,17 @@ describe('Chaque prise joue la clause', () => {
 describe('Le moteur prend l’option sans se tromper de cible', () => {
 
   it('Feu de l’âme : la zone pour un héros de plus, les Dégâts pour un mort-vivant seul, rien pour ses alliés', () => {
-    expect(compte(plan('feu-de-l-ame', 'ia', [pose('h1', 'heros', 2), pose('h2', 'heros', 4)], { x: 0, y: 0 }))).toEqual({ zone: 1 });
-    expect(compte(plan('feu-de-l-ame', 'ia', [pose('h1', 'heros', 1, MORT_VIVANT)], { x: 0, y: 0 }))).toEqual({ degats: 2 });
-    expect(compte(plan('feu-de-l-ame', 'ia', [pose('h1', 'heros', 1), pose('allie', 'ennemi', 4)], { x: 0, y: 0 }))).toEqual({});
+    expect(compte(plan('feu-de-l-ame', 'ia', [pose('h1', 'groupe', 2), pose('h2', 'groupe', 4)], { x: 0, y: 0 }))).toEqual({ zone: 1 });
+    expect(compte(plan('feu-de-l-ame', 'ia', [pose('h1', 'groupe', 1, MORT_VIVANT)], { x: 0, y: 0 }))).toEqual({ degats: 2 });
+    expect(compte(plan('feu-de-l-ame', 'ia', [pose('h1', 'groupe', 1), pose('allie', 'ennemis', 4)], { x: 0, y: 0 }))).toEqual({});
   });
 
   it('Enchevêtrement : l’État de plus sur les héros couverts, sans élargir la zone sur les siens', () => {
-    expect(compte(plan('enchevetrement-2', 'h1', [pose('h1', 'heros', 6), pose('a1', 'ennemi', 9), pose('a2', 'ennemi', 9, { pos: { x: 9, y: 1 } })], { x: 6, y: 0 })).zone).toBeUndefined();
+    expect(compte(plan('enchevetrement-2', 'h1', [pose('h1', 'groupe', 6), pose('a1', 'ennemis', 9), pose('a2', 'ennemis', 9, { pos: { x: 9, y: 1 } })], { x: 6, y: 0 })).zone).toBeUndefined();
   });
 
   it('Caresse de Rhya : rien de plus pour un soin que le combat ne verra pas', () => {
-    const blesse = pose('b', 'ennemi', 1, { wounds: { ...blessuresDeBase(20), current: 2 } });
+    const blesse = pose('b', 'ennemis', 1, { wounds: { ...blessuresDeBase(20), current: 2 } });
     expect(priereFeraitPecher(IA(), 'caresse-de-rhya', 'b', CAT)).toBe(false);
     expect(compte(plan('caresse-de-rhya', 'b', [blesse]))).toEqual({}); // LDB 43 l.20
   });
@@ -308,7 +308,7 @@ describe('Les cibles imprimées se désignent toutes, sans surplus', () => {
     ['l-appel-de-vanhel', 3],
   ])('%s : %i au-delà de la première, par le joueur', (id, auDela) => {
     const ids = Array.from({ length: 5 }, (_, i) => `a${i}`);
-    const combat = auCombat(...ids.map((i, k) => ({ id: i, x: 3, kind: (id === 'lumiere-de-stase' ? 'ennemi' : 'heros') as Combatant['kind'], plus: { ...MORT_VIVANT, pos: { x: 3, y: 2 + k } } })));
+    const combat = auCombat(...ids.map((i, k) => ({ id: i, x: 3, camp: (id === 'lumiere-de-stase' ? 'ennemis' : 'groupe') as Combatant['camp'], plus: { ...MORT_VIVANT, pos: { x: 3, y: 2 + k } } })));
     const { banc } = combat;
     const cn = sort(id).cn;
     expect(incanter(combat, id, 'a2', undefined, cn ? 13 : 80)).toBeLessThanOrEqual(cn ? 7 : 0);
@@ -321,14 +321,14 @@ describe('Les cibles imprimées se désignent toutes, sans surplus', () => {
   });
 
   it('un Sort à une seule cible n’ouvre rien sans surplus', () => {
-    const combat = auCombat({ id: 'c', x: 3, kind: 'heros' });
+    const combat = auCombat({ id: 'c', x: 3, camp: 'groupe' });
     incanter(combat, 'amere-catharsis', 'c', undefined, 80);
     expect(fenetreDIncantation(combat.banc.getState())!.surincantation?.cibles ?? null).toBeNull();
   });
 
   it('le moteur les désigne toutes, et aucune quand le Sort ne part pas', () => {
-    const heros = ['h1', 'h2', 'h3', 'h4'].map((id, i) => combattantDeTest({ id, label: id, kind: 'heros', pos: { x: 1, y: i }, wounds: blessuresDeBase(20) }));
-    const ia = combattantDeTest({ id: 'ia', label: 'ia', kind: 'ennemi', pos: { x: 0, y: 0 }, characteristics: { sociabilite: 40 } } as Partial<Combatant>);
+    const heros = ['h1', 'h2', 'h3', 'h4'].map((id, i) => combattantDeTest({ id, label: id, camp: 'groupe', pos: { x: 1, y: i }, wounds: blessuresDeBase(20) }));
+    const ia = combattantDeTest({ id: 'ia', label: 'ia', camp: 'ennemis', pos: { x: 0, y: 0 }, characteristics: { sociabilite: 40 } } as Partial<Combatant>);
     const jet = (cast: boolean): CastResult => ({ cast, sl: drFixe(0), niRequired: 0, roll: 80, target: 85, isCritical: false, isFumble: false });
     const plan = (cast: boolean) => aiOvercastPlan({ ...emptyScene('ia'), metresPerTile: 1 }, ia, { targetId: 'h1' }, sort('lumiere-de-stase'), jet(cast), [ia, ...heros]);
     expect(plan(true).extraTargetIds).toEqual(['h2', 'h3']);

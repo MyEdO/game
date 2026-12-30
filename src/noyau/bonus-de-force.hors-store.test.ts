@@ -146,9 +146,9 @@ describe('Tout lecteur du Bonus de Force passe par bonusDe (LDB 21 l.33)', () =>
     /** Le héros `l`, à 3 cases du centre, est-il dans le souffle ? Il l'est quand sa défense s'ouvre (`defenseDeManoeuvre`). */
     const atteint = (fr: boolean): boolean => {
       const souffle = [{ id: TRAIT_DU_SOUFFLE, value: 14, arg: TYPES_DE_SOUFFLE.feu }];
-      const E = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 0, y: 0 }, traits: souffle, characteristics: { endurance: 40 } });
-      const centre = combattantDeTest({ id: 'c', kind: 'heros', pos: { x: 6, y: 0 }, characteristics: { force: 40 }, conditions: [{ id: 'surpris', value: 1 }], ...frenesie(fr) });
-      const loin = combattantDeTest({ id: 'l', kind: 'heros', pos: { x: 9, y: 0 } });
+      const E = combattantDeTest({ id: 'e', camp: 'ennemis', pos: { x: 0, y: 0 }, traits: souffle, characteristics: { endurance: 40 } });
+      const centre = combattantDeTest({ id: 'c', camp: 'groupe', pos: { x: 6, y: 0 }, characteristics: { force: 40 }, conditions: [{ id: 'surpris', value: 1 }], ...frenesie(fr) });
+      const loin = combattantDeTest({ id: 'l', camp: 'groupe', pos: { x: 9, y: 0 } });
       const attaque = garanti(creatureAttacks(souffle, CAT).find((a) => a.cle === SOUFFLE_DE_FIXTURE), SOUFFLE_DE_FIXTURE, 'attaque');
       banc.setState({ pendingCascade: null, battle: { ...garanti(banc.getState().battle ?? { combatants: [] }, 'battle', 'banc'), combatants: [E, centre, loin], over: null, log: [] } as never });
       resolveManeuver(banc.getState, banc.setState, PASSE, E, attaque.def, attaque.indice, JET_REUSSI, 0, centre);
@@ -163,7 +163,7 @@ describe('Tout lecteur du Bonus de Force passe par bonusDe (LDB 21 l.33)', () =>
 describe('Arme naturelle dont l’Indice inclut le BF : la part passive s’y ajoute (LDB 85 l.35, l.237 ; LDB 21 l.33)', () => {
   const traits = [{ id: 'arme', value: 8 }, { id: 'morsure', value: 7 }, { id: 'langue-prehensile', value: 6, range: 10 }];
   const creature = (fr: boolean): { c: Combatant; arme: Weapon } => {
-    const c = combattant(fr, { kind: 'ennemi', traits });
+    const c = combattant(fr, { camp: 'ennemis', traits });
     c.weapons = weaponsFromTraits(traits, undefined);
     return { c, arme: garanti(c.weapons.find((w) => w.label === 'Arme'), 'Arme', 'arme du trait') };
   };

@@ -5,6 +5,7 @@
  * suite ou kit au sens d'`estSuiteVitest`/`estKitDeTest` (`scripts/guards/lib/fichierVitest.mjs`) —
  * module de test, pas de périmètre runtime.
  */
+import { t } from '../i18n';
 import { applierDe, deStepResolved, rollTableStep, roulerDeEtape, roulerLeDeNu, tableStepResolved, type CascadeApplier } from './cascade';
 import { stepInteraction } from './interactionDEtape';
 import type { Get, Set } from './flowTypes';
@@ -66,7 +67,7 @@ export function cascadeDeTest(
   participants: CascadeStep[],
   champs: Partial<Omit<PendingCascade, 'participants' | 'seq'>> = {},
 ): PendingCascade {
-  return { title: 'Test', purpose: 'test', cursor: 0, ...champs, participants, seq: participants.length };
+  return { title: t('jet.test'), purpose: 'test', cursor: 0, ...champs, participants, seq: participants.length };
 }
 
 /** Ce qu'il faut porter pour être JUGEABLE par `inexplique` — les quatre grandeurs d'une ligne de jet,
@@ -89,7 +90,7 @@ export function inexplique(st: LigneJugeable): number {
 }
 
 /** Rangées d'un Test d'équipage qui ne jouent PAS leur Test individuel à la Difficulté `d`, cible expliquée
- *  (`inexplique`) ; une étape sans rangée en rend une fictive. `[]` attendu. MDG 14 l.13 */
+ *  (`inexplique`) ; une étape sans rangée en rend une fictive. `[]` attendu. MDG 72 l.9 */
 export function membresHorsDifficulte(st: { participants?: readonly BatchParticipant[] }, d: Difficulty): string[] {
   const rangees = st.participants ?? [];
   if (!rangees.length) return ['(aucune rangée)'];
@@ -136,9 +137,6 @@ export function jetSansEffet(tableId: string): number {
   if (n === undefined) throw new Error(`${tableId} : aucune rangée sans effet`);
   return n;
 }
-
-/** Le geste `corps`, chaque d100 tombé sur la rangée sans effet du tableau des événements d'interlude. LDB 22 */
-export const sansEvenementDInterlude = (corps: () => void): void => lesDesA(5, jetSansEffet('tableau-des-evenements'), corps);
 
 /** Pose, sur chaque dé de table non tombé dont les rangées déclarent leurs effets (une table d'effets du catalogue), la
  *  rangée sans effet de sa table (`rangeeSansEffet`) ; le dé d'une autre table, ou d'une table dont chaque rangée a son

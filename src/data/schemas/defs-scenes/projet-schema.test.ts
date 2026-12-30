@@ -300,7 +300,7 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
   });
 
   it.each([
-    ['un état sans `source`', (doc: Doc): void => void doc.narratif.etats.push({ id: 'etat-neuf', label: 'État neuf', forme: { kind: 'heros' } })],
+    ['un état sans `source`', (doc: Doc): void => void doc.narratif.etats.push({ id: 'etat-neuf', label: 'État neuf', forme: { kind: 'membre' } })],
     ['une clé en trop dans l’Effet porteur', (doc: Doc): void => void (doc.scenes[0].entities[0].usable.actions[0].flow.effet.bidon = 1)],
     ['l’objet visé sans `source`', (doc: Doc): void => void delete doc.narratif.objets[0].source],
   ] as const)('projet fautif (%s) : `sitesDeLaPortee` rend les mêmes sites, sans parse', (_cas, fauter) => {
@@ -732,14 +732,14 @@ describe('projetSchema — la FORME que voit le seam (avant normalizeScene/resol
     expect(fautes(projet({ scenes: entite({ usable: { assise: false } }) })).length).toBeGreaterThan(0);
   });
 
-  it('un `port` SPARSE `{ ref }` (avant `resolvePortRef`) est VALIDE ; sans `ref`, le profil est exigé EN ENTIER', () => {
+  it('un `port` SPARSE `{ navalPort }` (avant `resolvePortRef`) est VALIDE ; sans `navalPort`, le profil est exigé EN ENTIER', () => {
     const carte = (port: Jouet) => ({
       id: 'carte',
       label: 'Le monde',
       places: [{ id: 'lieu-1', label: 'Port', pos: { x: 1, y: 2 }, scene: { id: 'scene-1' }, port }],
       routes: [],
     });
-    expect(parserSousCatalogue(projetSchema, projet({ worldMap: carte({ ref: 'marienburg', signal: 'phare' }) }), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, projet({ worldMap: carte({ navalPort: { id: 'marienburg' }, signal: 'phare' }) }), catalogueDuProcessus()).success).toBe(true);
     expect(fautes(projet({ worldMap: carte({ taille: 3 }) }))).toEqual([
       expect.stringContaining('Carte du monde › lieux « lieu-1 » › port › richesse'),
       expect.stringContaining('Carte du monde › lieux « lieu-1 » › port › production'),

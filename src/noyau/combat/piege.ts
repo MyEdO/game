@@ -30,7 +30,7 @@ import { checkBattleOver } from './finDeCombat';
  * (op `disarm`), ou passe intacte dans la main libre du défenseur qui la saisit au vol (`desarmer` en `saisie`). La
  * conséquence va au journal à son application, et s'affiche dans une étape d'affichage de la cascade (applier muet) :
  * ses faits, et leurs phrases en `outcome`. `net` : le DR net du Test opposé, vu du défenseur.
- * LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236 ; CRB 086 l.272 ; CRB 021 l.195
+ * LDB 62 l.278 ; LDB 60 l.30 ; AA 55 l.15 ; CRB 086 l.272 ; CRB 021 l.195
  */
 export function applyBladeTrap(get: Get, set: SetFn, defender: Combatant, bt: BladeTrapFreeze, net: number, des: Map<string, number> = new Map()): SignalDeSuite {
   const etat = get();

@@ -123,7 +123,7 @@ beforeEach(() => { avecLesTables({ sequences: { ...tablesDuJeu().sequences, [NAV
     traceNavale.push({ manche: seq.manche, metres: seq.chargeUtile.metres, cumuls: { ...seq.cumuls } });
     const step = monoStep({
       id: `crise-${seq.manche}`, kind: cleDeFixture('testCriseNavale'), label: fixtureText(`Manœuvre — manche ${seq.manche}`),
-      actor: barreur, difficulty: 'intermediaire', ligne: { test: { skill: { id: 'navigation' } } },
+      actor: barreur, difficulty: 'intermediaire', ligne: { test: { skill: { id: 'voile' } } },
       stake: combatStakeRef('poursuite-manche', { values: { distance: seq.chargeUtile.metres, evasion: 500 } }),
     });
     if (!step) return undefined;

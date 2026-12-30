@@ -1,5 +1,5 @@
 /**
- * #337 — filage FINAL de la Magie des mers (MDG 02 l.177-185) : le moteur pur (`resolveCasting`,
+ * #337 — filage FINAL de la Magie des mers (MDG 11 l.7-15) : le moteur pur (`resolveCasting`,
  * `evaluateCasting`) sait déjà tout (`domainAttributes.test.ts`) ; ici on vérifie le CÂBLAGE côté state — `seaMagicContext` (`combatOrParty.ts`) fournit `{ atSea, wind }`
  * à l'Incantation (`jetLancer('incantation')`) et à l'étape de Focalisation de la cascade (`etapeDeFocalisation`), dont
  * le doublement de Ghyran et l'exception Harmonisation aethyrique de Vie.
@@ -43,7 +43,7 @@ function freshCastState(w: Combatant, travelPlan: unknown = null): void {
 }
 
 describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
-  describe('Cieux (Azyr, MDG 02 l.183) — resolveCasting via jetLancer@cascade : le DR bouge selon le vent', () => {
+  describe('Cieux (Azyr, MDG 11 l.13) — resolveCasting via jetLancer@cascade : le DR bouge selon le vent', () => {
     const spellId = 'arc-de-t-essla'; // Domaine Cieux
 
     function castSl(w: Combatant, travelPlan: unknown): number {
@@ -88,8 +88,8 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     });
   });
 
-  describe('Cieux (Azyr, MDG 02 l.183) — resolveMagicMissile via jetLancer@cascade (#337, dernier reliquat) : le DR bouge selon le vent', () => {
-    const spellId = 'arc-de-t-essla'; // Domaine Cieux, Projectile magique (LDB 46 l.101 : le Projectile EST le Test d'Incantation)
+  describe('Cieux (Azyr, MDG 11 l.13) — resolveMagicMissile via jetLancer@cascade (#337, dernier reliquat) : le DR bouge selon le vent', () => {
+    const spellId = 'arc-de-t-essla'; // Domaine Cieux, Projectile magique (LDB 46 l.104 : le Projectile EST le Test d'Incantation)
 
     function missileSl(w: Combatant, travelPlan: unknown): number {
       freshCastState(w, travelPlan);
@@ -121,7 +121,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     });
   });
 
-  describe('Cieux (Azyr, MDG 02 l.183) — le jet re-dérivé garde le vent', () => {
+  describe('Cieux (Azyr, MDG 11 l.13) — le jet re-dérivé garde le vent', () => {
     const spellId = 'arc-de-t-essla';
     const vent = (v: string) => ({ mode: 'mer', sea: { weather: { vent: v } } });
 
@@ -144,10 +144,10 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
       expect(tempete.sl).toBe(calme.sl + 1);
     });
 
-    it('un Contre-sort raté laisse au Sort le DR net du lanceur, le vent compté une fois (LDB 46 l.183)', () => {
+    it('un Contre-sort raté laisse au Sort le DR net du lanceur, le vent compté une fois (LDB 46 l.186)', () => {
       const apres = (travelPlan: unknown) => {
         const w = { ...wizard('cieux'), pos: { x: 1, y: 1 } };
-        const contre = combattantDeTest({ id: 'contre', label: 'Contre', kind: 'ennemi', pos: { x: 3, y: 1 } });
+        const contre = combattantDeTest({ id: 'contre', label: 'Contre', camp: 'ennemis', pos: { x: 3, y: 1 } });
         freshCastState(w, travelPlan);
         banc.setState({
           battle: { combatants: [w, contre], order: [w.id, contre.id], turn: 0, round: 1, acted: false, log: [] } as never,
@@ -165,7 +165,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     });
   });
 
-  describe('Vie (Ghyran, MDG 02 l.185) — l’étape de Focalisation en mer', () => {
+  describe('Vie (Ghyran, MDG 11 l.15) — l’étape de Focalisation en mer', () => {
     /** Sort d'Arcane de Vie de la fixture, à NI 7. */
     const SORT_DE_VIE = 'sort-de-vie-de-la-fixture';
     const NI = 7;
@@ -177,12 +177,12 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
       }] as never });
     };
     const CAT = catalogueDeVie();
-    /** Réserve de malepierre comptée en NI (VDM 02 l.165). */
+    /** Réserve de malepierre comptée en NI (VDM 10 l.165). */
     const CAT_VDM = catalogueDeVie({ 'magie-vdm-incantation': true });
     /** Valeur de Focalisation du lanceur de la fixture : FM 40 + 10 Augmentations, Test Intermédiaire. */
     const VALEUR = 50;
     const lanceurDeVie = (talents: Combatant['talents'] = [], items: Combatant['items'] = []): Combatant => combattantDeTest({
-      id: 'jade', label: 'Jade', kind: 'heros', characteristics: { 'force-mentale': 40 }, spells: [SORT_DE_VIE], talents, items,
+      id: 'jade', label: 'Jade', camp: 'groupe', characteristics: { 'force-mentale': 40 }, spells: [SORT_DE_VIE], talents, items,
       skills: [{ id: 'focalisation', spec: 'vie', characteristic: 'force-mentale', advances: 10 }],
     });
     const etape = (b: Banc) => b.getState().pendingCascade?.participants.find((st) => st.kind === 'focalisation');
@@ -204,7 +204,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
       return { dr: l.focus?.dr, reserve: l.items?.[0]?.niReserve };
     }
 
-    it('en mer, les DR du Round sont doublés, au dé naturel comme au dé saisi (MDG 02 l.185 ; LDB 12 l.174)', () => {
+    it('en mer, les DR du Round sont doublés, au dé naturel comme au dé saisi (MDG 11 l.15 ; LDB 12 l.174)', () => {
       const cible = cibleDuTest(VALEUR, 'intermediaire');
       for (const de of [1, 10, 20]) {
         const { success, sl, isDouble } = evaluateTest(de, cible);
@@ -213,7 +213,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
       }
     });
 
-    it('en mer avec malepierre, le dé saisi rend le DR et la réserve du dé naturel (MDG 02 l.185 ; LDB 46 l.173 ; VDM 02 l.165)', () => {
+    it('en mer avec malepierre, le dé saisi rend le DR et la réserve du dé naturel (MDG 11 l.15 ; LDB 46 l.176 ; VDM 10 l.165)', () => {
       const pierre = [{ uid: 'pierre-de-la-fixture', label: 'Pierre de la fixture', qualities: [], niPerGram: 30 }] as never;
       for (const de of [1, 10, 20]) {
         const naturel = roundAuDe(de, 'naturel', { mode: 'mer' }, pierre, CAT_VDM);
@@ -222,7 +222,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
       }
     });
 
-    /** Une Focalisation Critique (dé 33, un double réussi, LDB 46 l.136) du lanceur, puis la cascade jouée jusqu'au bout :
+    /** Une Focalisation Critique (dé 33, un double réussi, LDB 46 l.139) du lanceur, puis la cascade jouée jusqu'au bout :
      *  ce que le joueur a lu. Les dés du contrecoup sont posés par la graine. */
     function focalisationCritique(talents: Combatant['talents'], travelPlan: unknown): string {
       const b = ouvrirLeBanc({ catalogue: CAT, desFixes: true });
@@ -243,13 +243,13 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
       expect(j).not.toMatch(/Incantation Imparfaite Mineure/);
     });
 
-    it('SANS Harmonisation, HORS mer : Focalisation Critique de Vie → Imparfaite Mineure (LDB 46 l.136)', () => {
+    it('SANS Harmonisation, HORS mer : Focalisation Critique de Vie → Imparfaite Mineure (LDB 46 l.139)', () => {
       const j = focalisationCritique([], null);
       expect(j).toMatch(/Incantation Imparfaite Mineure/);
       expect(j).not.toMatch(/Incantation Imparfaite Majeure/);
     });
 
-    it('AVEC Harmonisation aethyrique, en mer : lance quand même sur le tableau des MINEURES (MDG 02 l.185)', () => {
+    it('AVEC Harmonisation aethyrique, en mer : lance quand même sur le tableau des MINEURES (MDG 11 l.15)', () => {
       expect(focalisationCritique(HARMONISATION, { mode: 'mer' })).toMatch(/Incantation Imparfaite Mineure/);
     });
   });

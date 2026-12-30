@@ -125,12 +125,6 @@ export const EXEMPTIONS = [
     raison: RAISON_COTE,
     date: "2026-09-26",
   },
-  {
-    fichier: "scripts/guards/lib/horsStrateStock.mjs",
-    ancre: "{ fichier: 'src/data#ship-construction', ref: '.standard[].longueur\u004d', occurrence: 1 },",
-    raison: "adresse d’une structure de la donnée (la longueur d’un navire), aucune géométrie",
-    date: "2026-12-28",
-  },
 ];
 
 /** Sites fautifs d'un texte : `[{ ligne, texte }]`, un par ligne où COMMENCE un motif, triés. PURE. */

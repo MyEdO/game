@@ -1,6 +1,6 @@
 /**
  * Bâtisseur unique d'un objet inanimé comme `Combatant` : une structure de siège (`structureCombatant`), une coque de
- * véhicule (`vehicleCombatant`), un engin de siège, sans profil à Blessures. ADE II 08 ; MDG 12 ; AA 10 l.136-195
+ * véhicule (`vehicleCombatant`), un engin de siège, sans profil à Blessures. ADE II 29 ; MDG 12 ; AA 78 l.3-61
  */
 import { ELAN_NUL } from './elan';
 import type { Combatant, Characteristics, BodyShape, CharKey } from './types';
@@ -11,7 +11,7 @@ import { blessuresPosees } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
-/** La seule Caractéristique au profil d'un objet inanimé, celle de ses Tests. MDG 12 l.87 ; MDG 13 l.125, l.649 ; MDG 16 l.329 */
+/** La seule Caractéristique au profil d'un objet inanimé, celle de ses Tests. MDG 54 l.86 ; MDG 62 l.15, MDG 69 l.15 ; MDG 91 l.50 */
 export const CARACTERISTIQUE_D_OBJET = 'endurance' satisfies CharKey;
 
 const ZERO_CHARS: Characteristics = { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 };
@@ -43,14 +43,14 @@ export interface InanimateSpec {
   inert?: boolean;
 }
 
-/** Construit le `Combatant` transitoire d'un objet inanimé : `kind:'pnj'`, caractéristiques nulles sauf
+/** Construit le `Combatant` transitoire d'un objet inanimé : `camp: 'neutre'`, caractéristiques nulles sauf
  *  l'Endurance de coque, Blessures = pool de coque (0 si inerte), inerte (`psychImmune`, `movement:0`, pas
  *  d'arme). C'est la SOURCE UNIQUE du squelette — `structureCombatant`/`vehicleCombatant` le paramètrent. */
 export function inanimateCombatant(s: InanimateSpec, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     id: s.id,
     label: s.label,
-    kind: 'pnj',
+    camp: 'neutre',
     creatureId: s.refId,
     characteristics: { ...ZERO_CHARS, [CARACTERISTIQUE_D_OBJET]: s.hull?.e ?? 0 },
     advantage: ELAN_NUL,

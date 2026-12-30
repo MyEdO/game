@@ -130,7 +130,9 @@ describe('areteDessinee — la pièce', () => {
     const echelle: WallSeg = { x: 1, y: 2, side: 'N', climb: { kind: 'ladder' } };
     const s = paintHeight(scene([echelle]), { x: 1, y: 1 }, 3, 1);
     expect(areteDessinee(s, echelle, CAT)).toMatchObject({ piece: 'echelle', hauteurM: 3, pied: 0 });
-    expect(piece(s, { ...echelle, climb: { kind: 'surface' } }), 'une paroi à escalader reste un mur').toBe('mur');
+    const paroi: WallSeg = { ...echelle, climb: { kind: 'surface' } };
+    expect(areteDessinee(paintHeight(scene([paroi]), { x: 1, y: 1 }, 3, 1), paroi, CAT), 'une paroi à escalader reste un mur, de la même étendue').toMatchObject({ piece: 'mur', hauteurM: 3, pied: 0, escaladee: true });
+    expect(areteDessinee(scene([paroi]), paroi, CAT), 'sans pas qui monte, rien ne s’y escalade').not.toHaveProperty('escaladee');
   });
   it('une échelle qui monte à l’étage au-dessus d’une case du rez où l’on ne se tient pas (#6633), haute de la cote de la case de l’étage où elle mène moins son pied', () => {
     const echelle: WallSeg = { x: 1, y: 2, side: 'N', climb: { kind: 'ladder' } };
@@ -553,13 +555,13 @@ describe('plateauDeLaScene — ce que chaque regard retire (#3476)', () => {
       plateauDeLaScene(s, meteoDuLieu({ scene: s, travelPlan, gameTime: 0 } as Pick<Jeu, 'scene' | 'travelPlan' | 'gameTime'>), [{ x: 1, y: 1 }], r, CAT).cleDuMonde;
     const sec = cle(maison(), 'tactique');
     expect(REGARDS.map((r) => cle(maison(), r)), 'sans météo, le regard ne la change pas').toEqual(REGARDS.map(() => sec));
-    const enInterieur: Scene = { ...maison(), ambiance: 'interieur', weather: { id: 'pluie' }, visibilite: { id: 'brouillard' } };
+    const enInterieur: Scene = { ...maison(), ambiance: 'interieur', meteo: { temps: { id: 'pluie' }, visibilite: { id: 'brouillard' } } };
     expect(REGARDS.map((r) => cle(enInterieur, r)), 'temps et visibilité en intérieur').toEqual(REGARDS.map(() => sec));
-    const pluie: Scene = { ...maison(), weather: { id: 'pluie' } };
+    const pluie: Scene = { ...maison(), meteo: { temps: { id: 'pluie' } } };
     expect(cle(pluie, 'tactique'), 'la pluie montrée').not.toBe(sec);
     expect(cle(pluie, 'plateau'), 'au plateau, la pluie ne tombe pas').not.toBe(cle(pluie, 'tactique'));
     expect(cle(pluie, 'immersion'), 'la même pluie montrée, la même clé').toBe(cle(pluie, 'tactique'));
-    expect(cle({ ...maison(), visibilite: { id: 'brouillard' } }, 'tactique'), 'une visibilité montrée').not.toBe(sec);
+    expect(cle({ ...maison(), meteo: { visibilite: { id: 'brouillard' } } }, 'tactique'), 'une visibilité montrée').not.toBe(sec);
     expect(cle(pluie, 'tactique', voyageSous('neige')), 'la MÊME scène sous un autre jour de voyage').not.toBe(cle(pluie, 'tactique'));
   });
   it('la clé du même plateau garde la météo du catalogue de la partie', () => {

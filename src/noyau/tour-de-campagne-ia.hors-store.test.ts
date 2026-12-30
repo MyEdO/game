@@ -13,7 +13,8 @@ import { compagnieParId } from './compagnies';
 import { garanti } from '../lib/garanti';
 import { tenantDe } from '../engine/factions';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { profilDeVoyageDeLaRoute, saisonDeLaRoute, type WorldMap } from './worldMap';
+import { profilDeVoyageDeLaRoute, type WorldMap } from './worldMap';
+import { saisonDeLaRoute } from './meteoDeLaRoute';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import { ordreDeLIA } from './tourDeCampagne/forces';
 import {
@@ -223,7 +224,7 @@ describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
       }), null);
       expect(typeof lire(vise('conquerir', E)), 'un motif admis').toBe('object');
       expect(lire(vise('conquerir', 'lieu-fantome')), 'un lieu hors de la carte').toBe('sceneInvalide');
-      expect(lire(vise('patrouiller', E)), 'un but inconnu').toBe('sceneInvalide');
+      expect(lire(vise('flaner', E)), 'un but inconnu').toBe('sceneInvalide');
     } finally {
       o.partie.fermer();
     }
@@ -433,6 +434,48 @@ describe('un objectif de position d’une compagnie de l’IA la fait tenir son 
       expect(ordreDeLIA(enC, ligue), 'en C, elle y reste').toEqual({ ordre: { verbe: 'tenir' }, motif: vise('defendre', C) });
     } finally {
       o.partie.fermer();
+    }
+  });
+});
+
+describe('la patrouille entre les lieux de sa faction (MyEdO/game#6335)', () => {
+  const JEU_DES_PATROUILLES = jeuAuxProfils({ patrouille: auxButs({ defendre: 1, chasser: 0.8, patrouiller: 0.1 }, 10) });
+
+  it('elle marche jusqu’à chaque lieu où elle n’est pas encore passée, le plus proche d’abord, puis jusqu’à celui qu’elle a quitté depuis le plus longtemps, sans rebrousser chemin', () => {
+    const o = lancerSur(carte(), JEU_DES_PATROUILLES);
+    try {
+      const patrouille = poserSous(o, 'Patrouille', ['gp'], B, GUILDE, 'patrouille');
+      const pas = Array.from({ length: 7 }, () => {
+        const { motif } = choixDeLIA(o, patrouille);
+        resoudreAuSiege(o);
+        return [motif?.but, motif?.cible.lieu, ou(o, patrouille)];
+      });
+      expect(pas).toEqual([[A, A], [B, B], [C, C], [D, D], [A, C], [A, B], [A, A]].map(([cible, lieu]) => ['patrouiller', cible, lieu]));
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('en chemin, elle ne se détourne pas pour une autre patrouille, et cède à une place menacée ; seule place de sa faction, elle la garde', () => {
+    const o = lancerSur(carte(), JEU_DES_PATROUILLES);
+    try {
+      const patrouille = poserSous(o, 'Patrouille', ['gp'], B, GUILDE, 'patrouille');
+      for (let i = 0; i < 4; i++) resoudreAuSiege(o);
+      resoudreAuSiege(o);
+      expect([ou(o, patrouille), choixDeLIA(o, patrouille).motif], 'prémisse : en C, vers A').toEqual([C, vise('patrouiller', A)]);
+      jouerLesOps(o, { op: 'changerDeTenant', lieu: { lieu: { id: E } }, tenant: { faction: { id: GUILDE } } } as GameOp);
+      expect(choixDeLIA(o, patrouille), 'E, prise dans son dos, ne la détourne pas de A').toEqual({ ordre: marche(1, B), motif: vise('patrouiller', A) });
+      poser(o, 'Ligue', 'l1', D, LIGUE, false);
+      expect(choixDeLIA(o, patrouille), 'D menacé').toEqual({ ordre: marche(2, D), motif: vise('defendre', D) });
+    } finally {
+      o.partie.fermer();
+    }
+    const seule = lancerSur({ ...carte(), places: carte().places.map(({ tenant, ...p }) => (p.id === B ? { ...p, tenant } : p)) }, JEU_DES_PATROUILLES);
+    try {
+      const patrouille = poserSous(seule, 'Patrouille', ['gp'], B, GUILDE, 'patrouille');
+      expect(choixDeLIA(seule, patrouille)).toEqual({ ordre: { verbe: 'tenir' }, motif: vise('defendre', B) });
+    } finally {
+      seule.partie.fermer();
     }
   });
 });

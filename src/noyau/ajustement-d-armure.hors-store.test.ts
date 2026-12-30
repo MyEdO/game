@@ -1,6 +1,6 @@
 /**
  * L'armure mal ajustée reprise à la taille de qui la porte (#7468) : son ouvrage, son prix, ses heures, son Test étendu,
- * son Activité, et ce qui se perd quand elle le quitte. ADE3 22 l.27 ; ADE3 24 l.5-34 ; LDB 63 l.64-66
+ * son Activité, et ce qui se perd quand elle le quitte. ADE3 22 l.27 ; ADE3 24 l.5-34 ; LDB 63 l.62-64
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
@@ -48,7 +48,7 @@ const objet = (id: string, plus: Partial<ItemInstance> = {}, cat = LDB): ItemIns
 function apresEssai(piece: ItemInstance, { catalogue = LDB, essai = 5 } = {}) {
   const banc = ouvrirLeBanc({ graine: 7, desFixes: true, catalogue });
   const heros = (id: string, items: ItemInstance[], plus: Partial<Combatant> = {}): Combatant => {
-    const h = combattantDeTest({ id, label: id, kind: 'heros', items, ...plus });
+    const h = combattantDeTest({ id, label: id, camp: 'groupe', items, ...plus });
     recomputeLoadout(h, catalogue);
     return h;
   };
@@ -74,7 +74,7 @@ describe('les PA de l’ouvrage (ADE3 22 l.27)', () => {
     expect([objet(COTTE), objet('heaume'), objet('doublure', {}, ADE3), objet('plastron', {}, ADE3)].map((i) => paARendre(i, ADE3, pour))).toEqual([4, 2, 3, 3]);
   });
 
-  it('une armure en gromril compte le PA que sa matière ajoute (ADE II 04 l.343)', () => {
+  it('une armure en gromril compte le PA que sa matière ajoute (ADE II 21 l.341)', () => {
     const plastron = objet('plastron', {}, LDB);
     const gromril = { ...plastron, qualities: [...plastron.qualities, { id: 'armure-en-gromril' }] };
     expect([plastron, gromril].map((i) => paARendre(i, LDB, pour))).toEqual([2, 3]);
@@ -91,7 +91,7 @@ describe('les PA de l’ouvrage (ADE3 22 l.27)', () => {
   });
 });
 
-describe('par un héros, sans la règle des armures d’ADE3 (LDB 63 l.66)', () => {
+describe('par un héros, sans la règle des armures d’ADE3 (LDB 63 l.64)', () => {
   it('la cotte s’ajuste en huit heures, pèse de nouveau moins portée et garde ses Dégâts', () => {
     const g = apresEssai(objet(COTTE, { usure: { corps: 1 } }));
     const avant = g.s().gameTime;
@@ -199,7 +199,7 @@ describe('par un héros, sous la règle des armures d’ADE3 : un Test étendu (
   });
 });
 
-describe('chez l’artisan (ADE3 24 l.32-34 ; LDB 63 l.64)', () => {
+describe('chez l’artisan (ADE3 24 l.32-34 ; LDB 63 l.62)', () => {
   /** L'étal ouvert, `a` riche de `sous`. */
   function etal(sous: number) {
     const g = apresEssai(objet(COTTE, { usure: { corps: 1 } }));

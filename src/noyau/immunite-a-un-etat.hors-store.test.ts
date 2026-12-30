@@ -1,6 +1,6 @@
 /**
  * L'immunité à un État nommé (op `conditionWard`), jugée à la porte de pose (`poserLEtat`) et par `opSansObjet` : un
- * objet qu'on possède, une potion à durée. L'État déjà porté reste. EERC 008 l.41 ; ZI 13 l.571, l.685 ; VDM 12 l.622
+ * objet qu'on possède, une potion à durée. L'État déjà porté reste. EERC 008 l.41 ; ZI 47 l.137, l.247 ; VDM 75 l.515
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
@@ -28,7 +28,7 @@ const source = { book: 'livre-de-test', page: 1 };
 const objet = { type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'possessions-diverses' }, availability: null, price: null, qualities: [], source };
 /** Une relique qui immunise à En flammes qui la possède, comme le crâne d'Englebrecht. EERC 008 l.41 */
 const RELIQUE = { ...objet, id: 'relique-ignifuge', label: 'Relique ignifuge', passive: [{ op: 'conditionWard', etats: ['en-flammes'] }] };
-/** Une potion d'une heure qui immunise à Exténué, puis le pose à son terme, comme le Tonifiant de lucidité. VDM 12 l.622 */
+/** Une potion d'une heure qui immunise à Exténué, puis le pose à son terme, comme le Tonifiant de lucidité. VDM 75 l.515 */
 const TONIQUE = {
   ...objet, id: 'tonique-du-banc', label: 'Tonique du banc', consumableDuration: { heures: 1 },
   consumable: { kind: 'effet', effet: { type: 'ops', ops: [
@@ -67,15 +67,15 @@ const sousProtection = () => { const c = porteur(); applyOps(c, [PROTEGER], { ..
 describe('un objet possédé immunise son porteur à l’État qu’il nomme (EERC 008 l.41)', () => {
   /** Le Projectile de feu, par le chemin du jeu, sur un ennemi qui possède `items`. */
   function projeterSur(items: Combatant['items']): Combatant {
-    const heros = combattantDeTest({ id: 'h', kind: 'heros', wounds: blessuresDeBase(20) });
+    const heros = combattantDeTest({ id: 'h', camp: 'groupe', wounds: blessuresDeBase(20) });
     const banc = ouvrirLeBanc({ catalogue: CAT, graine: 2, etat: { party: [heros] } });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const { combatants } = banc.getState().battle!;
-    const lanceur = combatants.find((c) => c.kind === 'heros')!;
-    const cible = combatants.find((c) => c.kind === 'ennemi')!;
+    const lanceur = combatants.find((c) => c.camp === 'groupe')!;
+    const cible = combatants.find((c) => c.camp === 'ennemis')!;
     cible.wounds = blessuresDeBase(40, 40, cible);
     cible.items = items;
     const lance: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };
@@ -143,7 +143,7 @@ describe('tout porteur de passifs porte l’immunité, à tout État du catalogu
   });
 });
 
-describe('l’immunité ne vaut que pour l’État à venir (ZI 13 l.685)', () => {
+describe('l’immunité ne vaut que pour l’État à venir (ZI 47 l.247)', () => {
   it('l’État déjà porté reste, et ne grossit plus', () => {
     const c = porteur();
     poserLEtat(c, 'en-flammes', 2, CAT, { auteur: null });
@@ -177,9 +177,9 @@ describe('l’immunité ne vaut que pour l’État à venir (ZI 13 l.685)', () =
   });
 });
 
-describe('une potion immunise pour sa durée (ZI 13 l.571, l.685 ; VDM 12 l.622)', () => {
+describe('une potion immunise pour sa durée (ZI 47 l.137, l.247 ; VDM 75 l.515)', () => {
   it('bue par le geste du jeu : Exténué refusé pendant l’heure, et posé par son propre terme', () => {
-    const buveur = combattantDeTest({ id: 'b', kind: 'heros', wounds: blessuresDeBase(20), items: [porte(TONIQUE.id)] });
+    const buveur = combattantDeTest({ id: 'b', camp: 'groupe', wounds: blessuresDeBase(20), items: [porte(TONIQUE.id)] });
     const banc = ouvrirLeBanc({ catalogue: CAT, etat: { party: [buveur] } });
     const heros = () => banc.getState().party[0];
     banc.getState().utiliserLObjet(`${TONIQUE.id}-1`);

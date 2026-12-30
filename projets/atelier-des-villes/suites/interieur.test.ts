@@ -224,12 +224,12 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     expect(lumiere.hidden).toBe(false);
     expect([...ton.options].slice(1).map((o) => o.value)).toEqual(catalogue['lightTones.json'].map((t) => t.id));
     changer(ton, 'flamme-argentee');
-    expect(m.decors()[1]).toEqual({ ...lampe, light: { tone: 'flamme-argentee' } });
+    expect(m.decors()[1]).toEqual({ ...lampe, light: { tone: { id: 'flamme-argentee' } } });
     changer(rayon, '0');
-    expect(m.decors()[1].light).toEqual({ tone: 'flamme-argentee', radiusM: 0 });
+    expect(m.decors()[1].light).toEqual({ tone: { id: 'flamme-argentee' }, radiusM: 0 });
     changer(rayon, '4.5');
     m.interieur.tirer(0, { x: 2.5, y: 1.2 });
-    expect(m.decors()[1].light).toEqual({ tone: 'flamme-argentee', radiusM: 4.5 });
+    expect(m.decors()[1].light).toEqual({ tone: { id: 'flamme-argentee' }, radiusM: 4.5 });
     expect(pose(1)).toMatchObject({ x: 105, z: 202.4 });
     const deplace = pose(1);
     changer(ton, '');

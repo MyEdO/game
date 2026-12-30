@@ -32,12 +32,12 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 // INCANTATION IMPARFAITE / COLÈRE DES DIEUX en étape à TABLE (#942 L6) — le d100 des Tableaux
-// (LDB 46 l.34-80, LDB 40 l.52-86) passe par le résolveur d'étape UNIQUE (`rollTableStep`), et les
+// (LDB 46 l.34-83, LDB 40 l.52-86) passe par le résolveur d'étape UNIQUE (`rollTableStep`), et les
 // RELANCES prescrites par une ligne sont des étapes INSÉRÉES, pilotables niveau par niveau :
 //  - « 96-00 Chaos en cascade : effectuez un nouveau lancer sur le Tableau des Incantations
-//    Imparfaites Majeures » (LDB 46 l.55) ;
+//    Imparfaites Majeures » (LDB 46 l.57) ;
 //  - « 91-95 Multiplication d'infortune : effectuez deux lancers sur cette table, en relançant tous
-//    les résultats entre 91-00 » (l.54).
+//    les résultats entre 91-00 » (l.56).
 // Le +10 par Point de Péché de la Colère (« ajoutez-y +10 pour chaque Point de Péché que vous avez
 // déjà accumulé », LDB 40 l.46) est DÉCLARÉ en `mod` sur l'étape — le lookup se fait sur le dé
 // EFFECTIF.
@@ -579,7 +579,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
   it('lanceur NON contrôlé par le siège local (ennemi sans siège MJ) : l’étape est POUSSÉE et le socle la résout D’OFFICE', () => {
     const hero = mageSolo();
     setDesFixes(true);
-    const npc = { ...structuredClone(hero), id: 'npc-1', kind: 'ennemi' } as Combatant;
+    const npc = { ...structuredClone(hero), id: 'npc-1', camp: 'ennemis' } as Combatant;
     projeterLesEtats(npc, []);
     banc.setState({ party: [hero, npc] });
     seedBattleRng(2);

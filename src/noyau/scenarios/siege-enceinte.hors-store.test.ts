@@ -23,7 +23,7 @@ import { reachable, pathTo } from '../../noyau/monde/path';
 import { attackEnv } from '../combat/environnement';
 import { attackPlan } from '../combat/resolution';
 import { buildAiInput } from '../combat/vueIA';
-import { collapseStructure } from '../combat/critique';
+import { collapseStructure } from '../combat/critiqueDeStructure';
 import { etatDeTourNeuf } from '../combat/tour';
 import { runEnemyAI } from '../combat/tourDeLIA';
 import { weaponLoaded } from '../../engine/weaponLoad';
@@ -196,7 +196,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     ));
   });
 
-  // AA 10 l.42 ; AA 10 l.70 ; #4105, commentaire 6861489526.
+  // AA 76 l.33 ; AA 76 l.60 ; #4105, commentaire 6861489526.
   it.each(GATE_COLS)('colonne %i : la herse baissée laisse voir et tirer sans couvert et barre le pas et la mêlée', (x) => {
     const { H, E, poser } = ouvrirLeDuel(banc, scenario.construire(idsDeTest, banc.getState().catalogue), 'assaut');
     const champ = { x, y: MOUTH_ROW - 1, z: 0 };
@@ -262,7 +262,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     banc.abandonner();
     const b = banc.getState().battle!;
     const scene = banc.getState().scene!;
-    const hero = b.combatants.find((c) => c.kind === 'heros' && !c.aiControlled && !c.inert)!;
+    const hero = b.combatants.find((c) => c.camp === 'groupe' && !c.aiControlled && !c.inert)!;
     // Placement PRODUCTION : `placeCombatant` stampe la hauteur métrique `pos.h` (= 4 m, chemin de ronde z1).
     hero.pos = { x: 8, y: MOUTH_ROW, z: 1 };          // sur le chemin de ronde, au-dessus de la courtine
     placeCombatant(hero, scene, hero.pos);            // RAFRAÎCHIT pos.h depuis le relief (4 m) — comme en production
@@ -448,10 +448,10 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     banc.abandonner();
     const b = banc.getState().battle!;
     // Archers défenseurs = héros pilotés par l'IA, armés d'un arc, sur le chemin de ronde (z1).
-    const archers = b.combatants.filter((c) => c.aiControlled && c.kind === 'heros' && !c.inert && !c.mannedPoste);
+    const archers = b.combatants.filter((c) => c.aiControlled && c.camp === 'groupe' && !c.inert && !c.mannedPoste);
     expect(archers.length).toBe(5); // 4 archers 'A' + 1 guetteur 'G'
     for (const archer of archers) {
-      expect(archer.kind).toBe('heros');         // côté héros
+      expect(archer.camp).toBe('groupe');         // côté héros
       expect(archer.aiControlled).toBe(true);    // … mais piloté par l'IA (le joueur ne le micro-gère pas)
       expect(archer.weapons.some((w) => w.type === 'distance')).toBe(true); // armé d'un arc
       expect(b.order).toContain(archer.id);      // … et l'archer allié-IA A un tour
@@ -461,7 +461,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     const balisteEnt = emplWithCrew('crew-baliste');
     const baliste = b.combatants.find((c) => c.id === balisteEnt.id)!;
     expect(baliste.inert).toBe(true);
-    // RAW-pur (AA 10 l.136-193) : un engin de siège n'a AUCUNE Blessure → NON-destructible. Un coup ÉNORME (999)
+    // RAW-pur (AA 78 l.3-59) : un engin de siège n'a AUCUNE Blessure → NON-destructible. Un coup ÉNORME (999)
     // inflige 0 (immune via le garde `target.inert`) — on le neutralise en tuant l'équipage, pas en le frappant.
     const coup: Weapon = { label: 'Canon', type: 'distance', damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'siege' }] };
     expect(woundsFromHit(coup, baliste, 'corps', 999, 0, 1, undefined)).toBe(0);
@@ -473,7 +473,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     expect(crew.weapons.find((w) => w.type === 'distance')?.label).toMatch(/[Bb]aliste/); // SEULE arme à distance = la baliste
   });
 
-  it('ÉQUIPAGE QUALIFIÉ : chaque servant a la Projectiles du Groupe de SA pièce → compte dans l’effectif (AA 10 l.230)', () => {
+  it('ÉQUIPAGE QUALIFIÉ : chaque servant a la Projectiles du Groupe de SA pièce → compte dans l’effectif (AA 79 l.5)', () => {
     banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
@@ -509,11 +509,11 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     // Servants de REMPART (affûts du chemin de ronde, z1) : alliés pilotés par l'IA.
     const crewRempart = crewAt(1);
     expect(crewRempart.length).toBeGreaterThan(0);
-    for (const id of crewRempart) expect(by(id)).toEqual({ entityId: { id: id }, side: 'allie', ai: true });
+    for (const id of crewRempart) expect(by(id)).toEqual({ entityId: { id: id }, camp: 'groupe', ai: true });
     // Servants de la BATTERIE assaillante (z0) : ennemis (pas d'IA-flag → agissent comme ennemis normaux).
     const crewBatterie = crewAt(0);
     expect(crewBatterie.length).toBeGreaterThan(0);
-    for (const id of crewBatterie) expect(by(id)).toEqual({ entityId: { id: id }, side: 'ennemi' });
+    for (const id of crewBatterie) expect(by(id)).toEqual({ entityId: { id: id }, camp: 'ennemis' });
     // Emplacements (rempart alliés / batterie ennemis) : INERTES, enrôlés SANS `ai`.
     const empls = scenarioConstruit.scene.entities.filter((e) => e.postes?.length);
     expect(empls.length).toBe(4);
@@ -525,6 +525,6 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     // Gobelins fantassins : 6 ennemis (marqueurs 'o').
     const gobs = scenarioConstruit.scene.entities.filter((e) => e.creature?.id === 'gobelin');
     expect(gobs.length).toBe(6);
-    for (const g of gobs) expect(by(g.id)).toEqual({ entityId: { id: g.id }, side: 'ennemi' });
+    for (const g of gobs) expect(by(g.id)).toEqual({ entityId: { id: g.id }, camp: 'ennemis' });
   });
 });

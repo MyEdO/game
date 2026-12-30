@@ -306,7 +306,7 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
   });
 
-  it('Conscience professionnelle allumée, chaque recrue de départ tire la sienne, le chef et la créature exceptés, et l’effectif est complet (AA 09 l.450-471)', () => {
+  it('Conscience professionnelle allumée, chaque recrue de départ tire la sienne, le chef et la créature exceptés, et l’effectif est complet (AA 74 l.186-206)', () => {
     const recrue = CONQUERANTS.recrues[0];
     const bande = { ...CONQUERANTS, effectif: 12, recrues: [...Array.from({ length: 11 }, () => recrue), { fiche: { ref: 'gor' as never } }] };
     const o = lancerSur(carteDeDepart('bande'), jeuAuxProfils({ bande }), { 'conscience-professionnelle': true });
@@ -462,16 +462,16 @@ describe('la rencontre de lieu se dénoue (MyEdO/game#6081)', () => {
     }
   });
 
-  it('les camps sont cohérents : aucun n’a de paire hostile, chaque compagnie du second est hostile à tout le premier ; la tierce hostile aux deux attend, la neutre n’entre pas', () => {
+  it('les camps sont cohérents : aucun n’a de paire hostile, chaque compagnie d’un camp est hostile à tous les autres ; la neutre n’entre pas', () => {
     const o = lancerSur(carte());
     const g1 = poser(o, 'Guilde 1', 'g1', E, GUILDE, false);
     const l1 = poser(o, 'Ligue', 'l1', E, LIGUE, false);
-    poser(o, 'Rivale', 'r1', E, RIVALE, false);
+    const r1 = poser(o, 'Rivale', 'r1', E, RIVALE, false);
     poser(o, 'Neutre', 'n1', E, NEUTRE, false);
     const g2 = poser(o, 'Guilde 2', 'g2', E, GUILDE, false);
     try {
       resoudreAuSiege(o);
-      expect(o.partie.etat().tourDeCampagne!.rencontres).toEqual([{ lieu: { lieu: E }, camps: [[g1, g2], [l1]], fait: expect.any(Number) }]);
+      expect(o.partie.etat().tourDeCampagne!.rencontres).toEqual([{ lieu: { lieu: E }, camps: [[g1, g2], [l1], [r1]], fait: expect.any(Number) }]);
     } finally {
       o.partie.fermer();
     }

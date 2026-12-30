@@ -1,4 +1,4 @@
-/** LDB 18 l.243, l.263 ; LDB 10 l.50 ; CRB 038 l.260+272+280 ; CRB 021 l.25 ; CRB 036 l.170 ; #6164 ; #7595 */
+/** LDB 18 l.241, l.261 ; LDB 10 l.50 ; CRB 038 l.260+272+280 ; CRB 021 l.25 ; CRB 036 l.170 ; #6164 ; #7595 */
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -22,8 +22,8 @@ function catalogue(coeur: '4e' | '5e', aa = false, perLevel = 0) {
     'sizes.json': TAILLES_DU_BANC,
     'reglesOptionnelles.json': [
       ...REGLES_DES_FLUX,
-      { type: 'reglesOptionnelles', id: 'progression-mentor', label: 'Mentor', ref: 'LDB 07 l.89', group: 'Progression', kind: 'flag', default: false },
-      { type: 'reglesOptionnelles', id: 'progression-saut-de-niveau', label: 'Saut de niveau', ref: 'LDB 07 l.140', group: 'Progression', kind: 'flag', default: false },
+      { type: 'reglesOptionnelles', id: 'progression-mentor', label: 'Mentor', citation: 'LDB 07 l.89', group: 'Progression', kind: 'flag', default: false },
+      { type: 'reglesOptionnelles', id: 'progression-saut-de-niveau', label: 'Saut de niveau', citation: 'LDB 07 l.140', group: 'Progression', kind: 'flag', default: false },
     ],
     'regles.json': [{
       id: 'main-secondaire', type: 'regles', label: 'Malus de test', desc: '', source,
@@ -46,7 +46,7 @@ function catalogue(coeur: '4e' | '5e', aa = false, perLevel = 0) {
 }
 
 const perte: Trauma = { uid: 'p', label: 'Perte', location: 'brasD', crb: true, atteinte: 'main', partieDuBras: 'main' };
-const heros = (trauma: Trauma = perte, xp = 300) => combattantDeTest({ id: 'h', kind: 'heros', traumas: [trauma], xp });
+const heros = (trauma: Trauma = perte, xp = 300) => combattantDeTest({ id: 'h', camp: 'groupe', traumas: [trauma], xp });
 const geste: GesteDAchatDeProgression = { verbe: 'entrainerLaMainSecondaire', args: ['h'] };
 const cat = catalogue('5e');
 
@@ -101,7 +101,7 @@ describe('Rééducation après perte de la main principale', () => {
   it.each([['4e', false, 'value', 5, 4], ['4e', true, 'value', 5, 4], ['5e', true, 'dr', 1, 2]] as const)(
     'une main perdue sous le régime du LDB, cœur %s, Aux Armes %s : chaque rang de 100 PX allège tout Test d’Arme, jusqu’à lever le malus', (coeur, aa, colonne, pas, rangs) => {
       const cat = catalogue(coeur, aa);
-      const h = combattantDeTest({ id: 'h', kind: 'heros', xp: 1000, traumas: avecSequelles([], permanentAmputations([mainTranchee], 'brasD', 1, cat)) });
+      const h = combattantDeTest({ id: 'h', camp: 'groupe', xp: 1000, traumas: avecSequelles([], permanentAmputations([mainTranchee], 'brasD', 1, cat)) });
       expect(h.traumas?.[0]?.atteinte, 'la séquelle ne porte pas l’atteinte du CRB').toBeUndefined();
       const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], battle: null } });
       const porteur = () => banc.getState().party[0]!;
@@ -130,13 +130,13 @@ describe('Rééducation après perte de la main principale', () => {
   it('le Talent qui allège déjà le malus réduit d’autant les rangs offerts', () => {
     const cat = catalogue('4e', false, 10);
     const traumas = avecSequelles([], permanentAmputations([mainTranchee], 'brasD', 1, cat));
-    const h = combattantDeTest({ id: 'h', kind: 'heros', xp: 1000, traumas, talents: [{ talentId: ambidextre, times: 1 }] });
+    const h = combattantDeTest({ id: 'h', camp: 'groupe', xp: 1000, traumas, talents: [{ talentId: ambidextre, times: 1 }] });
     expect(simulerAchatsDeProgression(ouvrirLeBanc({ catalogue: cat, etat: { party: [h], battle: null } }).getState(), h, [geste, geste, geste]).couts).toEqual([100, 100]);
   });
 
   it('sous le régime du LDB, ni les doigts perdus ni la main secondaire perdue n’ouvrent le rachat', () => {
     const cat = catalogue('4e');
-    const de = (id: string, bras: 'brasG' | 'brasD') => combattantDeTest({ id: 'h', kind: 'heros', xp: 1000, traumas: avecSequelles([], permanentAmputations([id], bras, 1, cat)) });
+    const de = (id: string, bras: 'brasG' | 'brasD') => combattantDeTest({ id: 'h', camp: 'groupe', xp: 1000, traumas: avecSequelles([], permanentAmputations([id], bras, 1, cat)) });
     expect(entrainementDeLaMain(de(mainTranchee, 'brasD'), cat)?.rang).toBe(1);
     expect(entrainementDeLaMain(de(mainTranchee, 'brasG'), cat)).toBeNull();
     expect(entrainementDeLaMain(de('doigt-tranche-de-test', 'brasD'), cat)).toBeNull();

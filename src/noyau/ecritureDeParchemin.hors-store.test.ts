@@ -1,5 +1,5 @@
 /** Écrire un Sort sur un parchemin en cours de partie : le Test étendu, l'écrit à achever, le lancement qui l'inscrit.
- *  VDM 12 l.71-79 ; MyEdO/game#741 */
+ *  VDM 74 l.19-27 ; MyEdO/game#741 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -49,7 +49,7 @@ const neuf = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, unde
 function scribe({ lit = true, plume = true, savant = true } = {}): { h: Combatant; uid: string } {
   const feuilles = { ...neuf(VIERGE), qty: 2 };
   const h = combattantDeTest({
-    id: 'scribe', label: 'Scribe', kind: 'heros', spells: [CONNU, RITUEL], talents: lit ? [{ talentId: LIT, times: 1 }] : [], items: [feuilles, ...(plume ? [neuf(PLUME)] : [])],
+    id: 'scribe', label: 'Scribe', camp: 'groupe', spells: [CONNU, RITUEL], talents: lit ? [{ talentId: LIT, times: 1 }] : [], items: [feuilles, ...(plume ? [neuf(PLUME)] : [])],
     skills: [...(savant ? [{ id: 'savoir', spec: 'magie', characteristic: 'intelligence' as const, advances: 60 }] : []), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   });
   banc.setState({ party: [h] });
@@ -105,7 +105,7 @@ describe('écrire sur un support vierge', () => {
   });
   it('le support donné pendant le Test, rien ne s’écrit', () => {
     const { uid } = scribe();
-    banc.setState({ party: [...banc.getState().party, combattantDeTest({ id: 'ami', kind: 'heros' })] });
+    banc.setState({ party: [...banc.getState().party, combattantDeTest({ id: 'ami', camp: 'groupe' })] });
     tester(uid, 65);
     banc.actions.transmettreLObjet(uid, 'ami');
     poursuivre(65);
@@ -129,7 +129,7 @@ describe('écrire sur un support vierge', () => {
   });
 });
 
-describe('lancer le Sort sur l’écrit à achever (VDM 12 l.79)', () => {
+describe('lancer le Sort sur l’écrit à achever (VDM 74 l.27)', () => {
   beforeEach(() => { tester(scribe().uid, 65, 65); });
   it('réussi, l’inscrit sans le lancer, Projectile compris', () => {
     const { uid } = ebauche()!;
@@ -157,7 +157,7 @@ describe('lancer le Sort sur l’écrit à achever (VDM 12 l.79)', () => {
     draineCascade(banc.getState, 9, undefined, () => choix);
     expect([ebauche() === undefined, ebauche()?.ebauche]).toEqual([detruit, undefined]);
   });
-  it('sous une Imparfaite qu’un composant absorbe, l’inscrit (LDB 46 l.111)', () => {
+  it('sous une Imparfaite qu’un composant absorbe, l’inscrit (LDB 46 l.114)', () => {
     items().push(objetDeTest('composant-d-incantation', { uid: 'composant', sortLie: CONNU }));
     inscrire(44);
     expect(items().some((i) => i.uid === 'composant')).toBe(false);

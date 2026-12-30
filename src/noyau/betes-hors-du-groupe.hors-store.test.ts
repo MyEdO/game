@@ -1,7 +1,7 @@
 /**
  * Une bête possédée vit son jour une fois, là où elle se tient, que son maître soit au groupe, en réserve, d'une autre
- * compagnie ou détenu, ou qu'elle soit déposée à un lieu (#7726), en rencontre comme hors d'elle (#6307). AA 09 l.13-15, l.167 ;
- * LDB 09 l.523 ; LDB 18 l.296 ; LDB 20 l.12-13, l.205-206 ; LDB 66 l.14 ; LSS 41 l.45
+ * compagnie ou détenu, ou qu'elle soit déposée à un lieu (#7726), en rencontre comme hors d'elle (#6307). AA 66 l.7-9, AA 70 l.29 ;
+ * LDB 09 l.521 ; LDB 18 l.294 ; LDB 20 l.12-13, l.199-200 ; LDB 66 l.14 ; LSS 41 l.45
  */
 import { describe, expect, it } from 'vitest';
 import { livreAugmente } from '../data/schemas/catalogue/catalogue';
@@ -90,7 +90,7 @@ const CARTE: WorldMap = {
 };
 
 const heros = (id: string, extra: Partial<Combatant> = {}, sous = 0): Combatant => {
-  const h = combattantDeTest({ id, kind: 'heros', label: id, ...extra });
+  const h = combattantDeTest({ id, camp: 'groupe', label: id, ...extra });
   return sous ? withBourseMoney(h, fromBrass(sous), idsDeTest) : h;
 };
 const SOIGNEUR = { skills: [{ id: 'soin-aux-animaux', characteristic: 'intelligence' as const, advances: 10 }] };
@@ -172,7 +172,7 @@ describe.each(['4e', '5e'] as const)('la maladie suit la bête où qu’elle soi
   });
 });
 
-describe.each(['4e', '5e'] as const)('la négligence, la récupération et la nuit, une fois par jour, en %s (AA 09 l.15 ; LDB 18 l.296)', (coeur) => {
+describe.each(['4e', '5e'] as const)('la négligence, la récupération et la nuit, une fois par jour, en %s (AA 66 l.9 ; LDB 18 l.294)', (coeur) => {
   const enRoute = (b: Banc): void => {
     const id = b.getState().compagnies[1]!.id;
     b.setState({ tourDeCampagne: { ...premierTour(0, 1), trajets: { [id]: { route: 'route', mode: 'pied', depuis: { lieu: LIEU }, vers: { lieu: DESERT }, depart: 0, heures: 8, H: 8, arrivee: 90 * J, aConfronterDepuis: 0, tranchesJugees: 0, faitDuDepart: 0 } } } as never });
@@ -212,7 +212,7 @@ describe.each(['4e', '5e'] as const)('la négligence, la récupération et la nu
   });
 });
 
-describe('la nuit des bêtes hors du groupe (LDB 18 l.296)', () => {
+describe('la nuit des bêtes hors du groupe (LDB 18 l.294)', () => {
   /** Un dé de récupération qui rend quelques Blessures, jamais toutes. */
   const PETIT_SUCCES = 40;
   const blessures = (b: Banc, minutes: number): number => { passer(b, minutes, PETIT_SUCCES); return possession(b, 'chien').blessures!; };
@@ -244,7 +244,7 @@ describe('la nuit des bêtes hors du groupe (LDB 18 l.296)', () => {
   });
 });
 
-describe('les bourses (AA 09 l.167 ; LDB 66 l.14)', () => {
+describe('les bourses (AA 70 l.29 ; LDB 66 l.14)', () => {
   it('l’écurie du maître logé se paie de sa bourse chaque jour ; vide, sa bête est négligée', () => {
     const b = monter({ reserve: [{ heros: heros('maitre', {}, ECURIE), noeud: AUBERGE }], betes: [bete('chien', 'maitre')] });
     passer(b, J);
@@ -266,13 +266,13 @@ describe('les bourses (AA 09 l.167 ; LDB 66 l.14)', () => {
     ['le groupe au lieu la soigne', { party: [heros('maitre', SOIGNEUR)], position: { lieu: LIEU } }, auLieu(LIEU), 0],
     ['la compagnie de son maître au lieu la soigne', { autre: { membres: [heros('maitre', SOIGNEUR)], position: { lieu: LIEU } } }, auLieu(LIEU), 0],
     ['le groupe ailleurs, elle est négligée', { party: [heros('maitre', SOIGNEUR)], position: { lieu: DESERT } }, auLieu(LIEU), 2],
-  ])('écurie impayée, %s (AA 09 l.15)', (_cas, monde, extra, jours) => {
+  ])('écurie impayée, %s (AA 66 l.9)', (_cas, monde, extra, jours) => {
     const b = monter({ ...structuredClone(monde), betes: [bete('chien', 'maitre', extra)] });
     passer(b, 2 * J);
     expect(jeune(b, 'chien')).toBe(jours);
   });
 
-  it('le soigneur au lieu garde sa capacité entre la bête du groupe et l’impayée (LDB 09 l.523)', () => {
+  it('le soigneur au lieu garde sa capacité entre la bête du groupe et l’impayée (LDB 09 l.521)', () => {
     const b = monter({ party: [heros('maitre', SOIGNEUR)], position: { lieu: LIEU }, betes: [bete('la', 'maitre', auLieu(LIEU)), bete('ici', 'maitre')] }, '4e', { 'animaux-par-soigneur': 1 });
     passer(b, J);
     expect([jeune(b, 'la'), jeune(b, 'ici')]).toEqual([0, 1]);
@@ -322,7 +322,7 @@ describe('les bourses (AA 09 l.167 ; LDB 66 l.14)', () => {
   });
 });
 
-describe('la contagion au même lieu (LDB 20 l.205-206)', () => {
+describe('la contagion au même lieu (LDB 20 l.199-200)', () => {
   const malades = (b: Banc, uid: string) => (corps(b, uid)?.diseases ?? []).map((d) => d.id);
   const tousseur = () => heros('tousseur', { diseases: [active(TOUX)] });
 
@@ -443,7 +443,7 @@ describe('rien ne se perd de ce qui arrive à la bête (#7726)', () => {
     expect(etats('la')).toContain('inconscient 1');
   });
 
-  it('un effet à Test de fin échu à minuit ne rend pas à son objet le premier Dégât du jour écoulé (ADE II 04 l.349)', () => {
+  it('un effet à Test de fin échu à minuit ne rend pas à son objet le premier Dégât du jour écoulé (ADE II 21 l.347)', () => {
     const base = livreDe(CATALOGUES['4e']);
     const cat = catalogueDeTest({ ...base, 'creatures.json': base['creatures.json']!.map((c) => (c.id === ANIMAL ? { ...c, trappings: [{ id: 'dague' }] } : c)) as never });
     const flowAtExpiry = { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } } };
@@ -497,7 +497,7 @@ describe('minuit en rencontre (#6307)', () => {
     b.setState({ gameTime: J - 5 });
     const s = b.getState();
     const [maitre, chien] = [structuredClone(s.party[0]!), structuredClone(laBeteEnJeu(s, possession(b, 'chien')))];
-    const adverse = combattantDeTest({ id: 'adverse', kind: 'ennemi', label: 'Adverse' });
+    const adverse = combattantDeTest({ id: 'adverse', camp: 'ennemis', label: 'Adverse' });
     b.setState({ battle: { combatants: [maitre, chien, adverse], order: ['maitre', 'chien', 'adverse'], turn: 0, round: 1, log: [], over: null } as never });
     b.getState().avancerLeTemps(10);
     const enFile = b.getState().deferredUpkeepQueue.flatMap((e) => (e.kind === 'animal-neglige' ? e.participants?.map((r) => r.id) ?? [] : []));

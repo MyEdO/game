@@ -1,6 +1,6 @@
 /**
  * LES COMPAGNIES DE MERCENAIRES (MyEdO/game#7860) : ce que coûte de les louer, pour qui elles se battent, ce qui les fait changer de camp, et comment un
- * héros en prend la tête. AA 04 l.32, l.57, l.88-92 ; AU2 55 l.83
+ * héros en prend la tête. AA 19 l.11, AA 21 l.5, l.35-39 ; AU2 55 l.83
  */
 import { describe, expect, it } from 'vitest';
 import type { PartieAuGroupe } from '../hote/partie';
@@ -40,9 +40,9 @@ interface Chiens {
   chez?: string; lieu?: string; hommes?: number; or?: number; semaines?: number; loyaute?: number; faction?: string; tenants?: Record<string, string | null>; patch?: (c: Compagnie, s: Jeu) => Partial<Compagnie>;
   profil?: string; regles?: Record<string, boolean>; garnisons?: Record<string, ReturnType<typeof garnison>>;
 }
-/** Le groupe en A, le meneur riche de `or` couronnes, et des mercenaires, `c0` à leur tête, à son lieu ou à `lieu`. */
+/** Le groupe en A, le meneur riche de `or` couronnes et d'un mois de vivres, et des mercenaires, `c0` à leur tête, à son lieu ou à `lieu`. */
 function avecDesChiens({ chez, lieu = A, hommes = 10, or = 200, semaines = 4, loyaute, faction, tenants = {}, patch, regles, profil = 'chiens', garnisons = { [D]: garnison(5) } }: Chiens = {}) {
-  const o = partie(garnisons, { sous: TOURS, tenants: tenants as never, regles: { ...REGLES, ...regles }, party: [withBourseMoney(heros('meneur', 40, [], { career: 'apothicaire' as never, careerLevel: 1 }), fromBrass(or * 240), idsDeTest)] });
+  const o = partie(garnisons, { sous: TOURS, tenants: tenants as never, regles: { ...REGLES, ...regles }, party: [withBourseMoney(heros('meneur', 40, Array.from({ length: 30 }, () => 'ration'), { career: 'apothicaire' as never, careerLevel: 1 }), fromBrass(or * 240), idsDeTest)] });
   jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupeDe(o) }, vers: { lieu: { id: A } } } as never, ...(faction ? [{ op: 'changerDeFaction', compagnie: { id: groupeDe(o) }, faction: { id: faction } } as never] : []));
   const id = poserSous(o, 'Chiens', noms(3, 'c'), lieu, chez ?? null, profil);
   const r = rouverteAuLieu(o, (s) => {
@@ -163,7 +163,7 @@ describe('prendre la tête', () => {
       return { ...c, franche, ...patch({ ...c, franche }, s) };
     }) }), TOURS) };
   };
-  const sansCapitaine = (c: Compagnie): Partial<Compagnie> => ({ reserve: c.reserve.map((m) => (m.heros.id === 'c0' ? { ...m, heros: { ...m.heros, dead: true } } : m)) });
+  const sansCapitaine = (c: Compagnie): Partial<Compagnie> => ({ reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, ...(m.heros.id === 'c0' ? { dead: true } : { important: false }) } })) });
 
   it('le capitaine mort, un Test de Commandement donne la compagnie au groupe : ses hommes, son nom et son contrat', () => {
     const { o, id } = enService(1, sansCapitaine);
@@ -174,6 +174,7 @@ describe('prendre la tête', () => {
       const s = etat(o);
       const moi = compagnieParId(s, groupeDe(o))!;
       expect([compagnieParId(s, id), moi.label, nombreDHommes(moi.effectif), moi.reserve.map((m) => m.heros.id).sort(), s.party.map((h) => h.id), employeurDuGroupe(s)]).toEqual([undefined, 'Chiens', 10, ['c1', 'c2'], ['meneur'], undefined]);
+      expect(moi.reserve.filter((m) => m.heros.important === false), 'les hommes du joueur ne sont pas des figurants (MyEdO/game#5979)').toEqual([]);
       expect(accordEntre(s, deLaCompagnie(groupeDe(o)), deLaFaction(GUILDE as never))?.nature.id).toBe('contrat');
     });
   });

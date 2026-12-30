@@ -30,7 +30,7 @@ import { cadenceAuto } from '../../engine/cadence';
 import { d100 } from '../../engine/dice';
 import { battleRng } from '../battleRng';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { type ReserveVariee, varierLaReserve } from '../../engine/talentEffects';
+import { type ReserveVariee, varierCeQueDitLaDonnee } from '../../engine/talentEffects';
 import { type FaitDeReserve, entreeDeFait } from '../../engine/faits';
 import { clampFixedRoll } from '../../engine/fixedDie';
 import type { FaveurDuPacte } from '../../engine/corruption';
@@ -53,7 +53,7 @@ export function opRoll<P extends PendingBase>(
 
 /** Relance par la Chance ou par une relance gratuite ; sa fenêtre est `fermetureDeLaRelance`. Une relance trompeuse
  *  (`ActiveEffect.relanceTrompeuse`) jette deux fois et garde le `pire` des deux. LDB 17 l.23 ;
- *  LDB 23 l.118 ; LDB 41 ; CRB 025 l.10 ; CRB 048 l.90 ; PDTC 35 l.13 ; EDOC 13 l.481 */
+ *  LDB 23 l.116 ; LDB 41 ; CRB 025 l.10 ; CRB 048 l.90 ; PDTC 35 l.13 ; EDOC 104 l.90 */
 export function opReroll<P extends PendingBase>(
   slot: P, actor: Combatant | undefined, rolled: boolean, failed: boolean,
   reresolve: () => Partial<P> | null, pire: (a: Partial<P>, b: Partial<P>) => Partial<P>, get: Get, set: Set, commit: Commit<P>, jetTeste?: JetLuParLaRelance | null,
@@ -79,7 +79,7 @@ export function opReroll<P extends PendingBase>(
 }
 
 /** Le dé de la relance qu'un lanceur sans siège humain, ou sous une cadence déférée à un automate, impose au Test réussi `jet` du
- *  porteur de son Sort, son adversaire (`effectivelyHostile`), son Point de Chance dépensé ; `undefined` : aucune. Politique maison. LDB 48 l.197 */
+ *  porteur de son Sort, son adversaire (`effectivelyHostile`), son Point de Chance dépensé ; `undefined` : aucune. Politique maison. LDB 48 l.195 */
 export function relanceDeLIA(get: Get, set: Set, jet: JetDeTest): number | undefined {
   const s = get();
   const c = payeurDeLaRelance(s, jet.porteur);
@@ -91,7 +91,7 @@ export function relanceDeLIA(get: Get, set: Set, jet: JetDeTest): number | undef
 
 /** Le dé de la relance gratuite que le porteur sans siège humain de `jet`, raté en `rendu`, joue aussitôt
  *  (`relanceDuJet`), le pire de deux si elle est trompeuse ; `undefined` : aucune, ou une qui coûte. Politique maison.
- *  LDB 41 l.64 ; LDB 23 l.118 ; PDTC 35 l.13 ; LDB 12 l.40 */
+ *  LDB 41 l.64 ; LDB 23 l.116 ; PDTC 35 l.13 ; LDB 12 l.40 */
 function relanceGratuiteDeLIA(get: Get, set: Set, jet: JetDeTest, rendu: TestResult): number | undefined {
   const s = get();
   const c = jet.porteur === null || rendu.forcee ? null : porteurParId(s, jet.porteur);
@@ -105,7 +105,7 @@ function relanceGratuiteDeLIA(get: Get, set: Set, jet: JetDeTest, rendu: TestRes
 }
 
 /** Le dé que le jet `jet`, rendu en `rendu`, relance aussitôt sans fenêtre : d'office (`relanceDOffice`), imposé à un succès ou
- *  gratuit sur un échec ; `undefined` : aucun. CRB 072 l.128 ; LDB 48 l.197 ; LDB 41 l.64 */
+ *  gratuit sur un échec ; `undefined` : aucun. CRB 072 l.128 ; LDB 48 l.195 ; LDB 41 l.64 */
 export function relanceAuDe(get: Get, set: Set, jet: JetDeTest, rendu: TestResult): number | undefined {
   if (relanceDOffice(get(), jet.porteur, rendu.deNaturel ?? rendu.roll)) return d100(battleRng());
   return rendu.success ? relanceDeLIA(get, set, jet) : relanceGratuiteDeLIA(get, set, jet, rendu);
@@ -131,10 +131,10 @@ export function opForceSuccess<P extends PendingBase>(
 ): boolean {
   const patch = resolveForced();
   if (!patch) return false; // `null` = rien à forcer sur ce dé → pas de dépense
-  let fait: FaitDeReserve | null = null;
-  const commis = commit(patch, { forced: true, touch: true, depense: () => { fait = varierLaReserve(actor, reserve, -1); } });
-  if (fait) journaliser(get, set, [entreeDeFait(actor, fait)], 'information', { actorId: actor.id });
-  corrompreParLaChance(get, set, actor, fait);
+  let faits: FaitDeReserve[] = [];
+  const commis = commit(patch, { forced: true, touch: true, depense: () => { faits = varierCeQueDitLaDonnee(actor, reserve, -1, get().catalogue); } });
+  if (faits.length) journaliser(get, set, faits.map((fait) => entreeDeFait(actor, fait)), 'information', { actorId: actor.id });
+  corrompreParLaChance(get, set, actor, faits[0] ?? null);
   return commis;
 }
 

@@ -1,5 +1,5 @@
 /**
- * Trait de créature ABSORPTION (EDO 11 l.222) — mécanique 100 % DONNÉES (traits.json `absorption.effects`),
+ * Trait de créature ABSORPTION (EDO 82 l.53) — mécanique 100 % DONNÉES (traits.json `absorption.effects`),
  * dispatchée par le système générique d'effets déclenchés (`fireTriggers`). Aucune branche par-nom dans le
  * moteur : tout passe par les extensions GÉNÉRALES de vocabulaire (Condition `engagedAdvantageLead`,
  * Formula `{woundsDealt}`, EffectTargeting `empoigne` / `{pick}`).
@@ -24,7 +24,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 
 /** Combattant minimal — F 45 → Bonus de Force 4 (la « monnaie » de l'Absorption). */
 const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'c', label: 'C', kind: 'ennemi',
+  id: 'c', label: 'C', camp: 'ennemis',
   characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 25, force: 45, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 },
   wounds: blessuresDeBase(30, 20), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
@@ -33,11 +33,11 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 
 /** Créature Absorption — Grande (4), BF 4, Avantage `adv`. */
 const beast = (adv: number, over: Partial<Combatant> = {}): Combatant =>
-  mk({ id: 'beast', label: 'Engloutisseur', kind: 'ennemi', traits: [{ id: 'absorption' }], size: 'grande' as SizeCategory, advantage: elanFixe(adv), pos: { x: 5, y: 5 }, wounds: blessuresDeBase(30, 10), ...over });
+  mk({ id: 'beast', label: 'Engloutisseur', camp: 'ennemis', traits: [{ id: 'absorption' }], size: 'grande' as SizeCategory, advantage: elanFixe(adv), pos: { x: 5, y: 5 }, wounds: blessuresDeBase(30, 10), ...over });
 
 /** Proie engagée avec la bête (héros) — Taille `size`, Avantage `adv`. */
 const prey = (id: string, size: SizeCategory, adv = 0, over: Partial<Combatant> = {}): Combatant =>
-  mk({ id, label: id, kind: 'heros', size, advantage: elanFixe(adv), engagedWith: ['beast'], pos: { x: 5, y: 6 }, ...over });
+  mk({ id, label: id, camp: 'groupe', size, advantage: elanFixe(adv), engagedWith: ['beast'], pos: { x: 5, y: 6 }, ...over });
 
 /** Le combat de `cs`, chaque lien Engagé d'une proie posé des deux côtés (LDB 13 l.169-171). */
 const get = (...cs: Combatant[]) => {
@@ -47,7 +47,7 @@ const get = (...cs: Combatant[]) => {
 const empetre = (c: Combatant) => stacks(c, 'empetre');
 const digere = (c: Combatant) => stacks(c, 'digere');
 
-describe('Absorption (EDO 11 l.222) — engloutissement de fin de Round, data-driven', () => {
+describe('Absorption (EDO 82 l.53) — engloutissement de fin de Round, data-driven', () => {
   it('(a) Avantage supérieur à TOUS + adversaire de Taille ≤ → absorbe : Empêtré ×BF, Empoigné, marqué Digéré', () => {
     const b = beast(2);
     const v = prey('v', 'moyenne'); // Moyenne (3) ≤ Grande (4)

@@ -67,7 +67,7 @@ describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () 
     const battle = banc.getState().battle!;
     const mount = battle.combatants.find((c) => c.id === 'pos-cheval-1');
     expect(mount).toBeTruthy();
-    expect(mount!.kind).toBe('heros');
+    expect(mount!.camp).toBe('groupe');
     expect(mount!.riderId).toBe(hero.id);
     expect(mount!.mountable).toBe(true);
     const heroCombatant = battle.combatants.find((c) => c.id === hero.id)!;
@@ -86,7 +86,7 @@ describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () 
     const battle = banc.getState().battle!;
     const cavalier = inBattleId(battle, hero.id)!;
     const cheval = inBattleId(battle, 'pos-cheval-1')!;
-    expect([cheval.kind, cheval.riderId, cavalier.mountId, cheval.mountable]).toEqual(['heros', undefined, undefined, true]);
+    expect([cheval.camp, cheval.riderId, cavalier.mountId, cheval.mountable]).toEqual(['groupe', undefined, undefined, true]);
     expect(chebyshev(cheval.pos!, cavalier.pos!), 'voisin de son maître').toBe(1);
     expect(battle.order).toContain(cheval.id);
   });
@@ -102,7 +102,7 @@ describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () 
     const battle = banc.getState().battle!;
     const mount = battle.combatants.find((c) => c.id === 'pos-mule-1');
     expect(mount).toBeTruthy();
-    expect(mount!.kind).toBe('heros');
+    expect(mount!.camp).toBe('groupe');
     expect(mount!.riderId).toBe(hero.id);
     const heroCombatant = battle.combatants.find((c) => c.id === hero.id)!;
     expect(heroCombatant.mountId).toBe('pos-mule-1');
@@ -118,7 +118,7 @@ describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () 
 
     const battle = banc.getState().battle!;
     const hippo = inBattleId(battle, 'pos-hippo-1')!;
-    expect([hippo.kind, hippo.riderId, hippo.mountable, inBattleId(battle, hero.id)!.mountId]).toEqual(['heros', undefined, undefined, undefined]);
+    expect([hippo.camp, hippo.riderId, hippo.mountable, inBattleId(battle, hero.id)!.mountId]).toEqual(['groupe', undefined, undefined, undefined]);
     expect(battle.order).toContain(hippo.id);
   });
 
@@ -138,10 +138,10 @@ describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () 
     banc.setState({ battle: { ...battle } });
 
     checkBattleOver(banc.getState, banc.setState);
-    expect(banc.getState().battle!.over).toBe('defaite');
+    expect(banc.getState().battle!.over?.groupe).toBe('defaite');
   });
 
-  it('une bête à statbloc CUSTOM garde son profil saisi et ses traits appris (LDB 23 l.130)', () => {
+  it('une bête à statbloc CUSTOM garde son profil saisi et ses traits appris (LDB 23 l.128)', () => {
     const hero = makeHero();
     const destrier: Possession = {
       uid: 'pos-destrier-custom', ownerId: hero.id, nature: 'bete',
@@ -198,13 +198,13 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
     const battle = banc.getState().battle!;
     const chien = inBattleId(battle, chienUid)!;
     const maitre = inBattleId(battle, hero.id)!;
-    expect([chien.kind, chien.riderId, chien.mountable, maitre.mountId]).toEqual(['heros', undefined, undefined, undefined]);
+    expect([chien.camp, chien.riderId, chien.mountable, maitre.mountId]).toEqual(['groupe', undefined, undefined, undefined]);
     expect(chebyshev(chien.pos!, maitre.pos!), 'voisin de son maître').toBe(1);
     expect(battle.order.filter((id) => id === chienUid), 'un tour d’Initiative à lui').toHaveLength(1);
   });
 
   it('tous les héros hors de combat, le chien debout : défaite, au constat comme à la clôture de la fin de combat', () => {
-    const cloture = (get: typeof banc.getState, set: typeof banc.setState) => finishCombatEnd(get, set, 'defaite');
+    const cloture = (get: typeof banc.getState, set: typeof banc.setState) => finishCombatEnd(get, set, { groupe: 'defaite', ennemis: 'victoire' });
     for (const constat of [checkBattleOver, cloture]) {
       const { hero, chienUid } = ratierEnRencontre();
       const battle = banc.getState().battle!;
@@ -212,7 +212,7 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
       inBattleId(battle, hero.id)!.dead = true;
       banc.setState({ battle: { ...battle } });
       constat(banc.getState, banc.setState);
-      expect(banc.getState().battle!.over, constat.name).toBe('defaite');
+      expect(banc.getState().battle!.over?.groupe, constat.name).toBe('defaite');
     }
   });
 
@@ -249,8 +249,8 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
 
   it('le compagnon naît du côté du mur où se tient son maître, sur une case qu’il joint à pied', () => {
     const scene: Scene = { ...emptyScene('mur', 8, 6), walls: Array.from({ length: 6 }, (_, y) => ({ x: 2, y, side: 'E' as const })) };
-    const maitre = combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 3, y: 2 } });
-    const chien = combattantDeTest({ id: 'c', kind: 'heros', size: 'petite' });
+    const maitre = combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 3, y: 2 } });
+    const chien = combattantDeTest({ id: 'c', camp: 'groupe', size: 'petite' });
     expect(tientDebout(emptyScene('nu', 8, 6), maitre.pos!, new Set())(2, 1), 'prémisse : sans le mur, la case voisine à l’ouest est joignable').toBe(true);
     const [pos] = freeTilesNear(scene, { combatants: [maitre], zones: [] }, maitre.pos!, 1, chien, catalogueDuProcessus());
     expect(chebyshev(pos, maitre.pos!)).toBe(1);
@@ -267,7 +267,7 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
     const battle = banc.getState().battle!;
     const cheval = inBattleId(battle, 'pos-cheval-pied')!;
     const invoque = spawnEnemy({ ref: 'mutant' }, 'invocation-alliee', undefined, sourceDeLaGraine);
-    invoque.kind = 'heros';
+    invoque.camp = 'groupe';
     invoque.summon = { byId: hero.id };
     invoque.pos = freeTilesNear(banc.getState().scene!, battle, cheval.pos!, 1, invoque, catalogueDuProcessus())[0];
     inscrireEnBataille(battle, invoque, hero.id);
@@ -286,7 +286,7 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
 });
 
 /**
- * Combat monté AUTHORÉ (`LDB 14 l.175-187`) — la voie de l'auteur de scène : un membre de rencontre
+ * Combat monté AUTHORÉ (`LDB 14 l.173-185`) — la voie de l'auteur de scène : un membre de rencontre
  * porte `mount: true` (monture rideable), un autre `ridesEntityId` (pré-monté sur elle). Scène
  * CONSTRUITE pour ce banc : le départ du groupe de la fixture + une paire cavalier/monture.
  */
@@ -316,8 +316,8 @@ function startCavalerie(scene: Scene) {
   return banc.getState().battle!;
 }
 
-describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 l.175-187)', () => {
-  it('couple pré-monté : deux Combattants DISTINCTS (l.182), appairés, sur la case de la monture', () => {
+describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 l.173-185)', () => {
+  it('couple pré-monté : deux Combattants DISTINCTS (l.180), appairés, sur la case de la monture', () => {
     const { scene, montureId, cavalierId } = cavalerieScene(true);
     const battle = startCavalerie(scene);
 
@@ -333,7 +333,7 @@ describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 
     expect(faitsDe(battle.log.map((e) => e.entree)).filter((f) => f.genre === 'monture'), 'la mise en place ne dit aucun lien').toEqual([]);
   });
 
-  // AA 09 l.124
+  // AA 69 l.19
   it('la monture tuée désarçonne son cavalier : le lien défait, puis la chute, son dé à la porte', () => {
     const { scene, montureId, cavalierId } = cavalerieScene(true);
     const battle = startCavalerie(scene);
@@ -401,7 +401,7 @@ describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 
   });
 });
 
-describe('Barde authorée au cavalier : le couple pré-monté la passe à sa monture (AA 09 l.184 ; #4135)', () => {
+describe('Barde authorée au cavalier : le couple pré-monté la passe à sa monture (AA 70 l.46 ; #4135)', () => {
   it('la barde du cavalier, portée par le demigriffon, s’ajoute à son Trait Armure', () => {
     const decor = testScene();
     const scene = avecRencontres({
@@ -426,7 +426,7 @@ describe('Barde authorée au cavalier : le couple pré-monté la passe à sa mon
   });
 });
 
-describe('Montures du Chevalier commandeur (LDB 08 l.1130, l.1140, l.1148 ; #773, #4355)', () => {
+describe('Montures du Chevalier commandeur (LDB 08 l.1154, l.1164, l.1172 ; #773, #4355)', () => {
   const destrier = 'destrier-cheval-de-guerre-lourd';
 
   it('la dotation cumulée de Chevalier 3 liste le cheval de monte et le destrier', () => {
@@ -456,7 +456,7 @@ describe('Montures du Chevalier commandeur (LDB 08 l.1130, l.1140, l.1148 ; #773
     cavalierAuteur.carrieres = { chevalier: 3 };
 
     const battle = startCavalerie(scene);
-    expect(battle.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id).sort()).toEqual(
+    expect(battle.combatants.filter((c) => c.camp === 'ennemis').map((c) => c.id).sort()).toEqual(
       participants.map((entite) => entite.id).sort(),
     );
     const cavalier = inBattleId(battle, cavalierAuteur.id)!;

@@ -21,7 +21,7 @@ import { porteurParId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { decelableEnEmbuscade } from '../../engine/perception';
-import { campOf } from '../../engine/relations';
+import { bandeDe, type CampDeLaRencontre } from '../../engine/relations';
 import { isOutOfAction, COND } from '../../engine/conditions';
 import { idsDuNoeud } from '../../engine/disease';
 import { combatStakeRef, enjeuDAgirMalgre, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -37,7 +37,7 @@ import { conditionsTenues } from '../soldeDuJet';
 
 /** L'étape `protection` : le Test de `attaquant` avant de frapper `cible`, ou de lui lancer un Sort hostile (`sortRetenu`) ; la
  *  garde de la cible (`gardeParFM`), qui ne tient que l'attaque, ou un effet entre eux (`testAvantLHostilite`), le
- *  plus dur. `undefined` sans l'un ni l'autre ; `meta`, ce que son applier rejoue. LDB 41 l.142 ; ADE II 04 l.240 ; TOS 28 l.13, l.190 */
+ *  plus dur. `undefined` sans l'un ni l'autre ; `meta`, ce que son applier rejoue. LDB 41 l.142 ; ADE II 21 l.238 ; TOS 28 l.13, l.190 */
 export function etapeDeProtection(get: Get, attaquant: Combatant, cible: Combatant, meta: Pick<CascadeStepMeta, 'coupRetenu' | 'sortRetenu'> & { intentionId?: string }): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const fm = meta.sortRetenu ? undefined : gardeParFM(attaquant, cible, cat);
@@ -86,7 +86,10 @@ export function manquerLActeHostile(get: Get, set: SetFn, step: CascadeStep): Ap
   return lignes;
 }
 
-/** Surprise au début du combat (LDB 13 l.52-81) : le camp pris en EMBUSCADE (`surprisedSide`) subit UN
+/** Le camp qui tend l'embuscade où tombe `surpris` : `embuscade` quand la rencontre le nomme. MyEdO/game#5210 */
+export const campEmbusque = (surpris: CampDeLaRencontre, embuscade?: CampDeLaRencontre): CampDeLaRencontre => embuscade ?? (surpris === 'groupe' ? 'ennemis' : 'groupe');
+
+/** Surprise au début du combat (LDB 13 l.52-81) : le camp `surpris`, pris dans l'embuscade d'`embusque`, subit UN
  *  Test opposé de Discrétion/Perception (l.77) — la Discrétion la plus FAIBLE des embusqueurs, jetée UNE
  *  fois, contre TOUS les guetteurs ; celui qui ne peut repérer aucun embusqueur (`decelableEnEmbuscade`) est surpris sans Test (ADE3 71 l.83). Ce jet unique (`rollFrozenOpposedAttacker`) est le FREEZE partagé par
  *  les deux voies : les guetteurs pilotés par un humain forment UNE bande (étape BATCH `testDeclencheEnBande`,
@@ -98,12 +101,11 @@ export function manquerLActeHostile(get: Get, set: SetFn, step: CascadeStep): Ap
  *  Test n'est appendu à la cascade que pour le porteur concerné. Appelée APRÈS la pose du `battle` (sujet
  *  HORS-TOUR : Round 1 pas encore commencé) ; à la fermeture de la cascade, `resumeSuspendedAI` est un no-op
  *  (turn -1 = aucun acteur). Les lignes inline partent dans la file différée → drainées ici. */
-export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'ennemis'): void {
+export function applySurprise(get: Get, set: SetFn, surpris: CampDeLaRencontre, embusque: CampDeLaRencontre = campEmbusque(surpris)): void {
   const { battle, catalogue: cat } = get();
   if (!battle) return;
-  const groupeSurpris = surprisedSide === 'groupe';
-  const surprised = battle.combatants.filter((c) => (campOf(c) === 'groupe') === groupeSurpris && !isOutOfAction(c, cat));
-  const ambushers = battle.combatants.filter((c) => (campOf(c) === 'groupe') !== groupeSurpris && !isOutOfAction(c, cat));
+  const surprised = battle.combatants.filter((c) => bandeDe(c) === surpris && !isOutOfAction(c, cat));
+  const ambushers = battle.combatants.filter((c) => bandeDe(c) === embusque && !isOutOfAction(c, cat));
   if (!surprised.length || !ambushers.length) return;
   // DPG 34 l.271, l.295
   const signal = signalDUnRodeur(ambushers, cat);
@@ -114,14 +116,14 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
     journaliser(get, set, [], 'information', { extra: drainPendingLog(get, set) });
     return;
   }
-  // ADE II 04 l.171
+  // ADE II 21 l.171
   const voyants = gardesQuiVoient(surprised, ambushers, cat);
   for (const { garde, entree } of voyants) enfilerAuJournal(get, set, [entree], garde.id);
   if (voyants.length === surprised.length) {
     journaliser(get, set, [], 'information', { extra: drainPendingLog(get, set) });
     return;
   }
-  // VDM 04 l.495
+  // VDM 27 l.242
   if (!ambushers.every((c) => possesses(c, { id: 'discretion' }, cat))) return;
   // LDB 13 l.77
   // ADE3 71 l.83

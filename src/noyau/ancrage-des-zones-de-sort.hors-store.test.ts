@@ -61,7 +61,7 @@ function ouvrir(sort: Pick<EntreeVivante<SpellData>, 'id'>, { dissipation = fals
   const sousLeBord = spawnEnemy({ ref: 'humain' }, 'ennemi-en-bas', { ...bord, z: 0 }, sourceDeLaGraine);
   sousLeBord.skills = [];
   const neutre = spawnEnemy({ ref: 'humain' }, 'neutre', { x: 10, y: 5, z: 1 }, sourceDeLaGraine);
-  neutre.kind = 'pnj';
+  neutre.camp = 'neutre';
   neutre.skills = [];
 
   const scene = { ...emptyScene('banc-ancrage', 20, 20), metresPerTile };
@@ -92,7 +92,7 @@ function poserLePoint(jeu: Banc['getState'], pt: Pt): void {
   jeu().cliquerLaCaseDuCombat(pt);
 }
 
-describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.747)', () => {
+describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.250, l.387, l.743)', () => {
   it('les Grands feux exigent un ennemi et persistent dans la ZdE autour de sa case', () => {
     const { banc, jeu, allie, lanceur, ennemi, neutre, zones } = ouvrir(cible);
     expect(incantationEnCours(jeu())).toBeNull();

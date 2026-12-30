@@ -1,8 +1,8 @@
 /**
- * LA FRAPPE PASSIVE (Riposte LDB 10 l.1037, Champion LDB 85 l.71) passe par l'applicateur de la touche, au
+ * LA FRAPPE PASSIVE (Riposte LDB 10 l.1033, Champion LDB 85 l.71) passe par l'applicateur de la touche, au
  * temps `reaction` de l'après-coup du coup qui la provoque (#1595 c.6234104573) : dépassement des PB et Mort
  * subite (LDB 18 l.17, l.46), arme de la défense, plafond du Round, déclaration, Coup Critique (LDB 13 l.183),
- * Avantage (LDB 14 l.208-209), suspension puis reprise de la suite.
+ * Avantage (LDB 14 l.206-207), suspension puis reprise de la suite.
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
@@ -43,16 +43,16 @@ const ARM0 = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 function monte(o: { pbAttaquant: number; important?: boolean; armes?: Weapon[]; niveau?: number; traitsAttaquant?: { id: string; value?: number }[]; champion?: boolean; riposte?: boolean; traitsDefenseur?: { id: string; value?: number }[] }): void {
   seedBattleRng(5);
   const d = blessuresSurLeProfil({
-    id: 'd', name: 'd', label: 'Défenseur', kind: 'ennemi', important: true, characteristics: { ...CH }, wounds: blessuresDeBase(30),
+    id: 'd', name: 'd', label: 'Défenseur', camp: 'ennemis', important: true, characteristics: { ...CH }, wounds: blessuresDeBase(30),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: o.champion && !o.riposte ? [] : [{ talentId: 'riposte', times: o.niveau ?? 1 }], traits: [...(o.champion ? [{ id: 'champion' }] : []), ...(o.traitsDefenseur ?? [])],
     engagedWith: ['a'], pos: { x: 1, y: 0 }, size: 'moyenne', weapons: o.armes ?? [RAPIERE], armour: ARM0, items: [], criticalWounds: 0, traumas: [],
   }) as unknown as Combatant;
   const a = blessuresSurLeProfil({
-    id: 'a', name: 'a', label: 'Attaquant', kind: 'ennemi', important: o.important ?? true, characteristics: { ...CH },
+    id: 'a', name: 'a', label: 'Attaquant', camp: 'ennemis', important: o.important ?? true, characteristics: { ...CH },
     wounds: blessuresDeBase(30, o.pbAttaquant), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: o.traitsAttaquant ?? [],
     engagedWith: ['d'], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [EPEE], armour: ARM0, items: [], criticalWounds: 0, traumas: [],
   }) as unknown as Combatant;
-  const h = blessuresSurLeProfil({ ...a, id: 'h', name: 'h', label: 'Témoin', kind: 'heros', important: true, wounds: blessuresDeBase(30), engagedWith: [], pos: { x: 6, y: 6 }, traits: [] }) as unknown as Combatant;
+  const h = blessuresSurLeProfil({ ...a, id: 'h', name: 'h', label: 'Témoin', camp: 'groupe', important: true, wounds: blessuresDeBase(30), engagedWith: [], pos: { x: 6, y: 6 }, traits: [] }) as unknown as Combatant;
   const battle = {
     combatants: [a, d, h], order: ['a', 'd', 'h'], baseOrder: ['a', 'd', 'h'], turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -91,7 +91,7 @@ describe('frappe passive — Riposte par l’applicateur de la touche', () => {
     expect(isOutOfAction(cur('a'))).toBe(true);
   });
 
-  it('R3 — frappe avec l’arme de PARADE Rapide, jamais `weapons[0]` (LDB 10 l.1037)', () => {
+  it('R3 — frappe avec l’arme de PARADE Rapide, jamais `weapons[0]` (LDB 10 l.1033)', () => {
     monte({ pbAttaquant: 30, armes: [HACHE, RAPIERE] });
     const attendu = resolveMeleePassive(cur('d'), cur('a'), RAPIERE, { roll: 12, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, {}).woundsLost!;
     const hache = resolveMeleePassive(cur('d'), cur('a'), HACHE, { roll: 12, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, {}).woundsLost!;
@@ -125,14 +125,14 @@ describe('frappe passive — Riposte par l’applicateur de la touche', () => {
     expect(cur('a').wounds.current).toBe(30);
   });
 
-  it('R6 — Empaleuse, jet de défense réussi sur un multiple de 10 : Coup Critique de la frappe (LDB 62 l.248)', () => {
+  it('R6 — Empaleuse, jet de défense réussi sur un multiple de 10 : Coup Critique de la frappe (LDB 62 l.246)', () => {
     const empaleuse = arme('estoc', 3, [{ id: 'rapide' }, { id: 'empaleuse' }]);
     monte({ pbAttaquant: 30, armes: [empaleuse] });
     coup(defenseGagnee(empaleuse, 30)); draine();
     expect(cur('a').criticalWounds ?? 0).toBeGreaterThan(0);
   });
 
-  it('R7 — aucun Avantage en plus de celui de la défense gagnée (LDB 14 l.208-209)', () => {
+  it('R7 — aucun Avantage en plus de celui de la défense gagnée (LDB 14 l.206-207)', () => {
     monte({ pbAttaquant: 30 });
     coup(defenseGagnee(RAPIERE)); draine();
     expect(cur('a').wounds.current).toBeLessThan(30);
@@ -156,7 +156,7 @@ describe('frappe passive — Riposte par l’applicateur de la touche', () => {
     expect(cur('a').criticalWounds).toBe(1);
   });
 
-  it('R10 — Empaleuse, défense RATÉE sur un multiple de 10 mais gagnée : frappe sans Critique (LDB 13 l.183 ; LDB 62 l.248)', () => {
+  it('R10 — Empaleuse, défense RATÉE sur un multiple de 10 mais gagnée : frappe sans Critique (LDB 13 l.183 ; LDB 62 l.246)', () => {
     const empaleuse = arme('estoc', 3, [{ id: 'rapide' }, { id: 'empaleuse' }]);
     monte({ pbAttaquant: 30, armes: [empaleuse] });
     coup(defenseGagnee(empaleuse, 70, false)); draine();
@@ -195,7 +195,7 @@ const blessures = (w: Weapon, dr = 4, roll = 12): number =>
   resolveMeleePassive(cur('d'), cur('a'), w, { roll, target: 60, success: verdictFixe(true), sl: drFixe(dr), isDouble: false }, {}).woundsLost!;
 
 describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () => {
-  it('Hache d’armes : la frappe passive prend Taille par défaut et ne déclenche pas Assommante (AA 08 l.69-77, l.301)', () => {
+  it('Hache d’armes : la frappe passive prend Taille par défaut et ne déclenche pas Assommante (AA 48 l.59-67, AA 57 l.33)', () => {
     setRule('combat-aa-armement', true);
     onTestFinished(() => resetRule('combat-aa-armement'));
     const hache = weaponFromItem(itemFromTrappingById('hache-d-armes', idsDeTest)!, 'main');
@@ -211,7 +211,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     expect(cur('a').conditions).not.toContainEqual(expect.objectContaining({ id: 'sonne' }));
   });
 
-  it('C1 — Esquive gagnée sur un double : frappe à l’arme de main principale, sans Critique (LDB 13 l.183 ; LDB 10 l.500)', () => {
+  it('C1 — Esquive gagnée sur un double : frappe à l’arme de main principale, sans Critique (LDB 13 l.183 ; LDB 10 l.498)', () => {
     const secondaire = { ...HACHE, hand: 'secondaire' } as Weapon;
     monte({ pbAttaquant: 30, champion: true, armes: [secondaire, EPEE] });
     expect(blessures(EPEE)).not.toBe(blessures(HACHE));
@@ -220,7 +220,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     expect(cur('a').criticalWounds ?? 0).toBe(0);
   });
 
-  it('C2 — mains vides, Esquive gagnée : frappe à Mains nues (LDB 14 l.139)', () => {
+  it('C2 — mains vides, Esquive gagnée : frappe à Mains nues (LDB 14 l.137)', () => {
     monte({ pbAttaquant: 30, champion: true, armes: [] });
     coup(esquiveGagnee()); draine();
     expect(30 - cur('a').wounds.current).toBe(blessures(unarmedWeapon()));
@@ -252,7 +252,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     expect(30 - cur('a').wounds.current).toBe(blessures(EPEE, 0));
   });
 
-  it('C6 — Riposte, Esquive gagnée : aucune frappe (LDB 10 l.1032)', () => {
+  it('C6 — Riposte, Esquive gagnée : aucune frappe (LDB 10 l.1028)', () => {
     monte({ pbAttaquant: 30 });
     coup(esquiveGagnee()); draine();
     expect(cur('a').wounds.current).toBe(30);
@@ -265,7 +265,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     expect(cur('a').wounds.current).toBe(30);
   });
 
-  it('C1 — Empaleuse, Esquive réussie sur un multiple de 10 : frappe sans Critique (LDB 13 l.183 ; LDB 62 l.248)', () => {
+  it('C1 — Empaleuse, Esquive réussie sur un multiple de 10 : frappe sans Critique (LDB 13 l.183 ; LDB 62 l.246)', () => {
     const empaleuse = arme('estoc', 3, [{ id: 'empaleuse' }]);
     monte({ pbAttaquant: 30, champion: true, armes: [empaleuse] });
     coup(esquiveGagnee(30)); draine();
@@ -273,7 +273,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     expect(cur('a').criticalWounds ?? 0).toBe(0);
   });
 
-  it('Empaleuse, défense sociale réussie sur un multiple de 10 : frappe sans Critique (LDB 13 l.161-167, l.183 ; LDB 62 l.248)', () => {
+  it('Empaleuse, défense sociale réussie sur un multiple de 10 : frappe sans Critique (LDB 13 l.161-167, l.183 ; LDB 62 l.246)', () => {
     const empaleuse = arme('estoc', 3, [{ id: 'empaleuse' }]);
     monte({ pbAttaquant: 30, champion: true, armes: [empaleuse] });
     const sociale = esquiveGagnee(30);
@@ -301,7 +301,7 @@ describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CR
     expect([cur('a').wounds.current < 30, tient('a', 'epee')]).toEqual([true, true]);
   });
 
-  it('le mode armé survit à la Riposte et joue à l’attaque suivante (LDB 10 l.1037)', () => {
+  it('le mode armé survit à la Riposte et joue à l’attaque suivante (LDB 10 l.1033)', () => {
     monte({ pbAttaquant: 30 });
     cur('d').talents = [...(cur('d').talents ?? []), { talentId: 'desarmer', times: 1 }];
     cur('d').modeDeTouche = 'desarmement';
@@ -331,7 +331,7 @@ describe('témoin 4e : le mode de touche armé vise l’attaque de l’Action, l
     defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' },
   } as unknown as AttackResult;
 
-  it('Riposte à l’arme Perturbante, Repousse armée : la Riposte blesse, le mode reste armé et joue à l’attaque suivante (LDB 10 l.1037 ; LDB 62 l.272-274)', () => {
+  it('Riposte à l’arme Perturbante, Repousse armée : la Riposte blesse, le mode reste armé et joue à l’attaque suivante (LDB 10 l.1033 ; LDB 62 l.270-272)', () => {
     monte({ pbAttaquant: 30, armes: [MARTEAU] });
     cur('a').pos = { x: 3, y: 3 };
     cur('d').pos = { x: 4, y: 3 };

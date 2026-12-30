@@ -1,7 +1,7 @@
 /** Kit de TEST du Critique de Structure : son dé posé à la porte, sa rangée appliquée. */
 import type { Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { ouvrirLeCritiqueDeStructure } from './combat/critique';
+import { ouvrirLeCritiqueDeStructure } from './combat/critiqueDeStructure';
 import type { CascadeStep } from './pendings/cascade';
 import type { EntreeDuJournal } from '../engine/journal';
 import { critiquesDeStructureDe } from '../engine/journal.testkit';
@@ -9,7 +9,7 @@ import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 
 /** Ouvre le Critique de `structure`, pose son dé naturel à `de` et le valide ; rend le Critique appliqué, l'étape telle que
- *  le dé l'a laissée, et ce que le journal en dit. AA 10 l.112-127 */
+ *  le dé l'a laissée, et ce que le journal en dit. AA 77 l.20-35 */
 export function subirLeCritiqueDeStructure(
   { getState, setState }: Pick<Banc, 'getState' | 'setState'>, structure: Combatant, de: number, { overkill = 0, auteurId }: { overkill?: number; auteurId?: string } = {},
 ) {

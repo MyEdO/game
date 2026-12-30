@@ -26,7 +26,7 @@ import { fenetreADessiner } from './gestes';
 const JOUEUR = 'joueur';
 /** Le héros de l'épreuve, à `savoirs` : chaque Compétence et ses Augmentations. */
 const heros = (...savoirs: [skill: string, spec: string | undefined, advances: number][]): Combatant => combattantDeTest({
-  id: JOUEUR, label: 'Joueur', kind: 'heros', skills: savoirs.map(([id, spec, advances]) => ({ id, ...(spec ? { spec } : {}), advances })) as never,
+  id: JOUEUR, label: 'Joueur', camp: 'groupe', skills: savoirs.map(([id, spec, advances]) => ({ id, ...(spec ? { spec } : {}), advances })) as never,
 });
 
 /** Une route entre deux lieux du milieu `milieu`. */
@@ -35,7 +35,7 @@ const carteDe = (milieu: string): WorldMap => ({
   places: ['pa', 'pb'].map((id, x) => ({ id, label: id, pos: { x, y: 0 }, region: { id: 'pays' }, services: [] })), routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' }, km: 24, modes: ['pied'] }],
 } as never);
 
-/** Le rang, en ville, de l'épreuve de poursuite à deux Compétences. LDB 15 l.119 */
+/** Le rang, en ville, de l'épreuve de poursuite à deux Compétences. LDB 15 l.117 */
 const EPREUVE_DES_GARDES = 4;
 
 interface Famille {

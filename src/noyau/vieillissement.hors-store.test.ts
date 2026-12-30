@@ -1,4 +1,4 @@
-/** L'âge des personnages avance d'un an à chaque Nouvel An, et une Condition `compare` le lit. LDB 05 l.711 */
+/** L'âge des personnages avance d'un an à chaque Nouvel An, et une Condition `compare` le lit. LDB 06 l.395 */
 import { beforeEach, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { conditionLockCtx } from '../engine/actorView';
@@ -11,7 +11,7 @@ import { testScene } from '../scenes/test-fixture';
 
 const AGE_DE_120: Condition = { kind: 'compare', subject: { who: 'target', field: 'age' }, op: '>=', value: 120 };
 const personnage = (id: string, age: number | undefined, plus: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'heros', details: { age }, ...plus });
+  combattantDeTest({ id, label: id, camp: 'groupe', details: { age }, ...plus });
 const AN = daysPerYear() * MINUTES_PER_DAY;
 /** La dernière minute de l'an 2512. */
 const VEILLE = fromDate({ annee: 2513, intercalaire: 'hexenstag', heure: 0, minute: 0 }) - 1;

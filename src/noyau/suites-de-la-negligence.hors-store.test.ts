@@ -1,7 +1,7 @@
 /**
  * Les suites de la négligence d'une bête (#6281) : une bête négligée qui rate son Test de Résistance alors qu'elle est
- * déjà Exténuée tire la table de ses suites, portée par son propriétaire, la bête liée. AA 09 l.15 ; EDOC 07 l.146 ;
- * LDB 20 l.110 ; LDB 22 l.24
+ * déjà Exténuée tire la table de ses suites, portée par son propriétaire, la bête liée. AA 66 l.9 ; EDOC 043 l.11 ;
+ * LDB 20 l.106 ; LDB 22 l.24
  */
 import { describe, it, expect } from 'vitest';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -70,7 +70,7 @@ const livre = (regles: Livre['regles'] = {}): Livre => {
 };
 
 const heros = (id: string, soigneur = false): Combatant =>
-  combattantDeTest({ id, kind: 'heros', label: id, ...(soigneur ? { skills: [{ ...SOIN_AUX_ANIMAUX }] } : {}) });
+  combattantDeTest({ id, camp: 'groupe', label: id, ...(soigneur ? { skills: [{ ...SOIN_AUX_ANIMAUX }] } : {}) });
 
 const commune = { nature: 'bete', label: 'mule', location: { kind: 'avec-son-proprietaire' } } as const;
 /** Une bête de statbloc sans profil de monture, animal sauf `animal: false` (jamais négligée). */
@@ -114,7 +114,7 @@ const nuit = (b: Banc, d10 = 5, d100 = ECHEC) => lesDesA(d10, d100, () => { slee
 /** Le rang au journal de la dernière ligne que le sommeil écrit, celle d'un repos qui ne soigne rien. */
 const finDeNuit = (b: Banc): number => b.getState().journal.map((e) => e.sorte === 'sansObjet').lastIndexOf(true);
 
-describe('la bête négligée déjà Exténuée tire ses suites (AA 09 l.15)', () => {
+describe('la bête négligée déjà Exténuée tire ses suites (AA 66 l.9)', () => {
   it('premier Échec, sans Exténué : aucune suite', () => {
     const b = banc([monture('mule', 'h1')]);
     const vues = etapesVues(['tableDuRepos']);
@@ -173,7 +173,7 @@ describe('le Test opposé qu’une rangée des suites ouvre', () => {
   });
 });
 
-describe('les bandes de la table des suites (AA 09 l.15)', () => {
+describe('les bandes de la table des suites (AA 66 l.9)', () => {
   it('rien de plus : ni maladie, ni séquelle, ni fuite', () => {
     const b = banc([monture('mule', 'h1')]);
     nuit(b);
@@ -184,7 +184,7 @@ describe('les bandes de la table des suites (AA 09 l.15)', () => {
   it.each([
     ['maladie', MALADIE, VEROLE],
     ['parasites', PARASITE, PARASITES],
-  ] as const)('%s : la bête la contracte au corps, et le Test de Contraction du propriétaire s’ouvre puis se clôt, la nuit va à son terme (LDB 20 l.110)', (_cas, de, id) => {
+  ] as const)('%s : la bête la contracte au corps, et le Test de Contraction du propriétaire s’ouvre puis se clôt, la nuit va à son terme (LDB 20 l.106)', (_cas, de, id) => {
     const b = banc([monture('mule', 'h1')]);
     const vues = etapesVues(['maladieDeFinDeCombat']);
     nuit(b);

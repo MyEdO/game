@@ -1,7 +1,7 @@
 """Données du Vieux Grenier à Grains et de la maison des Maîtres Meuniers, à Ubersreik (#7264) : un GLB par décor de `DECORS`,
 de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`), dans son repère.
 
-Ce que le Livre d'Ubersreik (ch. 04 l.342-347) nomme ou suppose :
+Ce que BIU 14 l.47-53 nomme ou suppose :
 
 - le seul grenier de la ville : `bac-a-grain`, `crible-a-grain`, `tremie-d-ensachage`, `sacs-de-farine`, `treuil-a-sacs` ;
 - le feu qui a brûlé tous les autres, le décret et la garde : `panneau-du-decret`, `lanterne-fermee`, `seaux-a-incendie` ;
@@ -10,7 +10,7 @@ Ce que le Livre d'Ubersreik (ch. 04 l.342-347) nomme ou suppose :
   `pateres-aux-blouses`, `restes-de-la-fete`."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 04 l.342-347",)
+REFERENCES = ("BIU 14 l.47-53",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

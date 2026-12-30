@@ -1,5 +1,5 @@
 /** L'enjeu d'un Test d'entretien ou d'Exposition est l'entrée qu'il nomme, résolue au cœur de la partie par sa variante
- *  `{ coeur: '5e' }` : la nuit, l'entretien et le voyage. CRB 037 l.55-67 ; CRB 038 l.13 ; LDB 18 l.296, l.330-342 ;
+ *  `{ coeur: '5e' }` : la nuit, l'entretien et le voyage. CRB 037 l.55-67 ; CRB 038 l.13 ; LDB 18 l.294, l.328-340 ;
  *  #6899 */
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
@@ -37,7 +37,7 @@ function cleDe(stake: StakeRef | undefined): StakeKey {
   if (!stake || !('key' in stake)) throw new Error('enjeu de catalogue absent');
   return stake.key;
 }
-const heros = () => blesseDeTest(4, { id: 'h', kind: 'heros', fate: 0, characteristics: { endurance: 30 } });
+const heros = () => blesseDeTest(4, { id: 'h', camp: 'groupe', fate: 0, characteristics: { endurance: 30 } });
 
 /** Le texte de l'enjeu que porte la première ligne de la bande d'Exposition jouée sous `coeur` pour l'enjeu `id`. */
 function texteDeLExposition(coeur: Coeur, cascade: 'nuit' | 'voyage', id: string): string | undefined {

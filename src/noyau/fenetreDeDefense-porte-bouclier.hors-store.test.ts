@@ -1,5 +1,5 @@
 /**
- * La réaction de Porte-Bouclier dans la fenêtre de Défense (`AA 13 l.84`, variante « Avantage de groupe ») : une fois
+ * La réaction de Porte-Bouclier dans la fenêtre de Défense (`AA 86 l.79`, variante « Avantage de groupe ») : une fois
  * par Round, 2 Avantages, Dégâts ou poussée ; ses refus se lisent par `fenetreDeDefense(...).porteBouclier`.
  */
 import { elanFixe } from '../engine/elan.testkit';
@@ -20,6 +20,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
 import { lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc({ 'combat-aa-avantage-groupe': true })));
 let banc: Banc;
@@ -29,8 +30,8 @@ beforeEach(() => {
 const g = () => banc.getState();
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 40 };
-const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, weapons: Weapon[], over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, weapons: Weapon[], over: Partial<Combatant> = {}): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
     weapons, advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, ...over }) as unknown as Combatant);
 const epee: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'ep', qualities: [] } as unknown as Weapon;
@@ -40,18 +41,18 @@ const bouclier: Weapon = { ...weaponFromItem(itemFromTrappingById('bouclier', id
  *  sur le héros (la même valeur hors de la fenêtre où une op a écrit la projection avant `reconcileAdvantageToPool`). */
 function ouvrirLaDefense(avantage: number, dejaUtilise = false, projete = avantage): void {
   seedBattleRng(7);
-  const ennemi = mk('e', 'ennemi', { x: 1, y: 0 }, [epee]);
-  const heros = mk('h', 'heros', { x: 0, y: 0 }, [epee, bouclier], {
+  const ennemi = mk('e', 'ennemis', { x: 1, y: 0 }, [epee]);
+  const heros = mk('h', 'groupe', { x: 0, y: 0 }, [epee, bouclier], {
     talents: [{ talentId: 'porte-bouclier', times: 1 }], advantage: elanFixe(projete), usedShieldReactionRound: dejaUtilise,
   } as Partial<Combatant>);
   const battle = {
     combatants: [ennemi, heros], order: [ennemi.id, heros.id], baseOrder: [ennemi.id, heros.id],
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
-    advantagePools: { allies: avantage, adversaires: 0 },
+    advantagePools: { groupe: avantage, ennemis: 0 },
   } as unknown as BattleState;
   banc.setState({ battle, mode: 'battle', scene: testScene(), pendingCascade: null, net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } });
-  openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ep' }, 'Attaque', 'action/attaquer');
+  openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ep' }, fixtureText('Attaque'), 'action/attaquer');
   lancerLAttaque(g());
   g().jetValider('cascade');
   expect(defenseEnCours(g()), 'chemin : la Défense du héros s’ouvre').toBeTruthy();
@@ -61,7 +62,7 @@ function ouvrirLaDefense(avantage: number, dejaUtilise = false, projete = avanta
 
 const refus = () => Object.fromEntries(fenetreDeDefense(g())!.porteBouclier!.options.map((o) => [String(o.valeur), o.refus]));
 
-describe('fenêtre de Défense — Porte-Bouclier (AA 13 l.84)', () => {
+describe('fenêtre de Défense — Porte-Bouclier (AA 86 l.79)', () => {
   it('2 Avantages, bouclier en parade : Dégâts et poussée s’offrent avant le jet, au coût annoncé', () => {
     ouvrirLaDefense(2);
     const f = fenetreDeDefense(g())!;
@@ -76,7 +77,7 @@ describe('fenêtre de Défense — Porte-Bouclier (AA 13 l.84)', () => {
     expect(refus()).toMatchObject({ degats: { motif: 'elanInsuffisant', qui: 'h', cout: 2, avantage: 1 }, repousser: { motif: 'elanInsuffisant', qui: 'h', cout: 2, avantage: 1 } });
   });
 
-  it('la réserve du camp fait foi (AA 11 l.30), pas la projection du héros : celle que dépense la réaction', () => {
+  it('la réserve du camp fait foi (AA 84 l.29), pas la projection du héros : celle que dépense la réaction', () => {
     ouvrirLaDefense(2, false, 0);
     expect(refus()).toEqual({ null: null, degats: null, repousser: null });
     ouvrirLaDefense(1, false, 3);

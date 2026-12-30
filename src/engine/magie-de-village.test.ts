@@ -103,7 +103,7 @@ it('gainMultiplie : chaque gain de l’État visé double, les autres non (RM 48
 });
 
 it('reserveFermee : la réserve se dépense et ne se regagne plus (RM 48 l.313)', () => {
-  const c = combattantDeTest({ kind: 'heros', fate: 3, fortune: 2 });
+  const c = combattantDeTest({ camp: 'groupe', fate: 3, fortune: 2 });
   jouer(c, [{ op: 'reserveFermee', reserve: 'fortune' }]);
   varierLaReserve(c, 'fortune', 1, cat);
   expect(c.fortune).toBe(2);
@@ -112,7 +112,7 @@ it('reserveFermee : la réserve se dépense et ne se regagne plus (RM 48 l.313)'
 });
 
 it('un Trait inhérent ferme la réserve, double le gain et aggrave les critiques comme un effet (RM 48 l.379-381)', () => {
-  const c = combattantDeTest({ kind: 'heros', fate: 3, fortune: 1, traits: [{ id: 'pacte-du-banc' }] as never });
+  const c = combattantDeTest({ camp: 'groupe', fate: 3, fortune: 1, traits: [{ id: 'pacte-du-banc' }] as never });
   varierLaReserve(c, 'fortune', 1, cat);
   poserLEtat(c, 'extenue', 1, cat);
   const nu = severiteDuPorteur(jeuDeCritique(false, cat), combattantDeTest(), 0, cat);
@@ -147,7 +147,7 @@ describe('enchanter selon la magie de l’arme (RM 48 l.103)', () => {
     { op: 'augmentWeapon', magie: 'requise', addQualities: ['huile-double-du-banc'] },
   ] as unknown as GameOp[];
   const arme = (magique: boolean) => {
-    const c = combattantDeTest({ kind: 'heros' });
+    const c = combattantDeTest({ camp: 'groupe' });
     const epee = itemFromTrappingById('epee', idsDeTest)!;
     c.items = [{ ...epee, uid: 'lame', qualities: magique ? [...epee.qualities, { id: 'magique' }] : epee.qualities }];
     recomputeLoadout(c, cat);
@@ -161,7 +161,7 @@ describe('enchanter selon la magie de l’arme (RM 48 l.103)', () => {
     expect([estMagique(spectre, cat), hasQuality(spectre, 'devastatrice', cat), estMagique(autre, cat)]).toEqual([true, false, false]);
   });
   it('une dose enduit une seule arme', () => {
-    const c = combattantDeTest({ kind: 'heros' });
+    const c = combattantDeTest({ camp: 'groupe' });
     const lame = (uid: string, id: string, magique: boolean) => {
       const it = itemFromTrappingById(id, idsDeTest)!;
       return { ...it, uid, qualities: magique ? [...it.qualities, { id: 'magique' }] : it.qualities };

@@ -44,8 +44,8 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 function party2() {
-  const a = combattantDeTest({ id: 'a', label: 'Sigmund', kind: 'heros', species: 'humains-reiklander' });
-  const b = combattantDeTest({ id: 'b', label: 'Adèle', kind: 'heros', species: 'humains-reiklander' });
+  const a = combattantDeTest({ id: 'a', label: 'Sigmund', camp: 'groupe', species: 'humains-reiklander' });
+  const b = combattantDeTest({ id: 'b', label: 'Adèle', camp: 'groupe', species: 'humains-reiklander' });
   return { a, b, party: [a, b] };
 }
 
@@ -111,7 +111,7 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
   });
 
   it('l’exposition sans siège jette sur la caractéristique du catalogue de la partie', () => {
-    const npc = combattantDeTest({ kind: 'ennemi', followsCharacterRules: true, characteristics: { intelligence: 70 } });
+    const npc = combattantDeTest({ camp: 'ennemis', followsCharacterRules: true, characteristics: { intelligence: 70 } });
     banc.setState({ catalogue: catalogueDeCorruption({ 'skills.json': COMPETENCES_DE_CORRUPTION }), battle: { combatants: [npc], log: [] } as never });
     const { onCorruptionExposure } = crochetsDeCorruption(banc.getState, banc.setState);
 
@@ -220,7 +220,7 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
       expect([vise(undefined, b.id), vise('', b.id), vise(undefined), vise(a.id, b.id)]).toEqual([b.id, b.id, a.id, a.id]);
     });
 
-    it('sous un abri de deux crans, une Majeure s’ouvre en Mineure (VDM 05 l.269)', () => {
+    it('sous un abri de deux crans, une Majeure s’ouvre en Mineure (VDM 33 l.39)', () => {
       const { a, party } = party2();
       a.activeEffects = ABRI;
       banc.setState({ party });
@@ -228,7 +228,7 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
       expect(corruptionDue(banc.getState())).toMatchObject({ niveau: 'mineure' });
     });
 
-    it('sous un abri de deux crans, une Modérée est écartée par la protection (VDM 05 l.269)', () => {
+    it('sous un abri de deux crans, une Modérée est écartée par la protection (VDM 33 l.39)', () => {
       const { a, party } = party2();
       a.activeEffects = ABRI;
       banc.setState({ party });
@@ -237,7 +237,7 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
     });
 
     it('porteur que personne ne tient : le Test se joue sans fenêtre, comme par le crochet', () => {
-      const ennemi = () => combattantDeTest({ id: 'e', label: 'Kurt', kind: 'ennemi', followsCharacterRules: true });
+      const ennemi = () => combattantDeTest({ id: 'e', label: 'Kurt', camp: 'ennemis', followsCharacterRules: true });
       const auCombat = (b: Banc) => b.getState().battle!.log.map((e) => e.entree);
       const surLaBataille = (b: Banc, e: Combatant) => {
         b.setState({ battle: { combatants: [e], log: [] } as never });
@@ -268,7 +268,7 @@ describe('gainCorruption rend son fait de Corruption (#4574)', () => {
       .toEqual([{ genre: 'corruption', cible: a.id, camp: 'groupe', valeur: 1, total: 1 }]);
   });
 
-  // LDB 48 l.393
+  // LDB 48 l.391
   it('dans la Protection de Phâ : le gain est écarté, son fait le dit et rien n’est appliqué', () => {
     const { a, party } = party2();
     a.pos = { x: 5, y: 5 };
@@ -426,7 +426,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
 
   it('PNJ (pas de fenêtre) : seuil auto-résolu — la mutation tombe sans étape de Test', () => {
     const { a, party } = party2();
-    const npc = { ...a, id: 'npc-1', kind: 'ennemi', followsCharacterRules: true, characteristics: { ...a.characteristics, endurance: 1, 'force-mentale': 1 }, corruption: 5, resilience: 0, mutations: [] } as unknown as Combatant;
+    const npc = { ...a, id: 'npc-1', camp: 'ennemis', followsCharacterRules: true, characteristics: { ...a.characteristics, endurance: 1, 'force-mentale': 1 }, corruption: 5, resilience: 0, mutations: [] } as unknown as Combatant;
     banc.setState({ party, battle: { combatants: [npc], order: [npc.id], turn: 0, log: [] } as never });
     gainCorruption(banc.getState, banc.setState, npc, 1);
     expect(corruptionDue(banc.getState())).toBeNull();
@@ -529,13 +529,13 @@ describe('Effet ops { op: corruption } (gain direct via ops generiques)', () => 
 });
 
 // #152 (suite #143) : `corruptionTarget` (utilisé par « Je te renie ! ») filtrait
-// encore `kind === 'heros'` — reconditionné sur `followsCharacterRules` (engine/relations.ts), le MÊME
+// encore les seuls héros du groupe — reconditionné sur `followsCharacterRules` (engine/relations.ts), le MÊME
 // prédicat que le reste de la boucle de fin de combat/Corruption (#143).
-describe('corruptionTarget — #152 : reconditionné sur followsCharacterRules (pas kind===\'hero\')', () => {
+describe('corruptionTarget — #152 : reconditionné sur followsCharacterRules', () => {
   const e30 = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
   const npcPersonnage = (p: Partial<Combatant>): Combatant =>
     (blessuresSurLeProfil({
-      id: 'npc', label: 'PNJ', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, followsCharacterRules: true,
+      id: 'npc', label: 'PNJ', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, followsCharacterRules: true,
       characteristics: e30,
       wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
       weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },

@@ -66,7 +66,7 @@ describe('Scène compilée par buildScene', () => {
     const members = scene.encounters.find((e) => e.id === 'enc-naval')!.members ?? [];
     expect(members).toEqual([
       { entityId: { id: COGUE } },
-      { entityId: { id: BARGE }, side: 'allie' },
+      { entityId: { id: BARGE }, camp: 'groupe' },
       ...EQUIPAGE.map((id) => ({ entityId: { id } })),
     ]);
     const byId = (id: string) => scene.entities.find((e) => e.id === id)!;
@@ -98,19 +98,19 @@ describe('Scène compilée par buildScene', () => {
 /**
  * Vérification BOUT-EN-BOUT du scénario jouable (sans navigateur) : l'authoring (cogue + équipage) se
  * SPAWN en un navire-Combattant lié à de vrais marins, et un Coup Critique encaissé par la coque produit
- * un effet NAVAL (État sur la coque) ou touche l'équipage — toute la chaîne MDG 13-14.
+ * un effet NAVAL (État sur la coque) ou touche l'équipage — toute la chaîne MDG 59-77.
  */
 describe('Scénario Bataille navale — chaîne navale jouable', () => {
   it('la cogue spawn comme COQUE (vehicule, enemy, B50) liée à son ÉQUIPAGE (crewIds → vrais marins)', () => {
     const ship = spawnRoster().find((c) => c.id === COGUE)!;
     expect(ship.bodyShape).toBe('vehicule');
-    expect(ship.kind).toBe('ennemi');
+    expect(ship.camp).toBe('ennemis');
     expect(ship.creatureId).toBe('cogue');
     expect(ship.wounds.max).toBe(50);
     expect(ship.crewIds).toEqual(EQUIPAGE);
   });
 
-  it('l’Amélioration d’instance « Blindage (fer) » donne 2 PA de coque au spawn (MDG 12 l.238)', () => {
+  it('l’Amélioration d’instance « Blindage (fer) » donne 2 PA de coque au spawn (MDG 56 l.43)', () => {
     const ship = spawnRoster().find((c) => c.id === COGUE)!;
     expect(ship.upgrades).toEqual([{ id: 'blindage-fer' }]); // authoré sur l'instance de la scène (réf par id)
     expect(ship.armour.corps).toBe(2); // mitige les Dégâts navals (applyOps op wounds)
@@ -136,7 +136,7 @@ describe('Scénario Bataille navale — chaîne navale jouable', () => {
 });
 
 /**
- * Artillerie JOUABLE par poste servi (MDG 12-13) — jamais un pierrier posé dans un inventaire.
+ * Artillerie JOUABLE par poste servi (MDG 54-70) — jamais un pierrier posé dans un inventaire.
  * Au démarrage, `applyShipPostes` sert les pierriers de la barge AMIE à leurs chefs de pièce (le Soldat +
  * le Chasseur) → l'attaque dédiée « Servir le pierrier » apparaît, épinglant le canon du poste.
  */
@@ -181,9 +181,9 @@ describe('Artillerie jouable — 2 héros SERVENT un poste de pierrier (pas d’
 });
 
 /**
- * PORTE JOUEUR : la barge amie lâche sa bordée sur un pirate (MDG 14 l.128 « un ennemi »). Chaque
+ * PORTE JOUEUR : la barge amie lâche sa bordée sur un pirate (MDG 73 l.73 « un ennemi »). Chaque
  * pierrier est un coup de la couture du coup : la créature encaisse comme sous un tir ordinaire, sans
- * aucun État naval (EDOC 07 l.332).
+ * aucun État naval (EDOC 047 l.23).
  */
 describe('combat-naval — bordée de la barge sur un pirate, par la porte du joueur', () => {
   it('Test des Artilleurs puis Feu ! : chaque pierrier tire sur le pirate, rien ne lève, aucun État naval', () => {

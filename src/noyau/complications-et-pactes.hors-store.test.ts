@@ -63,7 +63,7 @@ const MAJEURE = { id: 'majeure-de-fixture', min: 1, max: 100, label: 'Majeure', 
 /** L'attribut d'un Domaine à la touche. CCF 14 l.29 */
 const HERITAGE = { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'all', of: [{ kind: 'woundsDealt', op: '>', value: 0 }, { kind: 'slThreshold', op: '>=', value: 3 }] },
   alors: ops('target', { op: 'wounds', amount: { times: { of: { times: { of: { dr: true }, facteur: 2 } }, facteur: { minimum: 1, of: { sum: [{ indiceOf: true }, { times: { of: { surLaCible: { bonusOf: 'endurance' } }, facteur: -1 } }] } } } }, ignoreTB: true, ignoreAP: true, localisation: 'corps' }) } }] };
-/** L'attribut d'un Domaine qui ne frappe que les adversaires. LDB 48 l.838 */
+/** L'attribut d'un Domaine qui ne frappe que les adversaires. LDB 48 l.834 */
 const SORCELLERIE = { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'relation', who: 'target', is: 'adversaire' }, alors: ops('target', { op: 'condition', id: { id: 'hemorragique' } }) } }] };
 /** Une rangée qui fait haïr le lanceur à qui manque son Test. TOS 27 l.40 */
 const HAINEUSE = { ...RANGEE, test: { test: RANGEE.test.test, echec: [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, envers: 'porteur' }] } };
@@ -96,11 +96,11 @@ function catalogue({ domaine = {}, rangee = RANGEE }: { domaine?: object; rangee
 /** Un lanceur (Langue 85) lié par les pactes `pactes`, une cible à 6 m, en combat. */
 function combat(pactes: string[] = [], groupesDeLaCible: string[] = [], characteristics: SurchargeDeCombattant['characteristics'] = {}): void {
   const lanceur = combattantDeTest({
-    id: 'w', label: 'W', kind: 'heros', pos: { x: 2, y: 4 }, wounds: blessuresDeBase(12), characteristics: { intelligence: 50, 'force-mentale': 40 },
+    id: 'w', label: 'W', camp: 'groupe', pos: { x: 2, y: 4 }, wounds: blessuresDeBase(12), characteristics: { intelligence: 50, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }, { id: 'focalisation', spec: DOMAINE.id, characteristic: 'force-mentale', advances: 20 }],
     talents: pactes.map((spec) => ({ talentId: PACTE, spec, times: 1 })), spells: [TRAIT.id, VOILE.id, MORSURE.id],
   });
-  const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 5, y: 4 }, wounds: blessuresDeBase(60), groups: groupesDeLaCible, characteristics });
+  const cible = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', pos: { x: 5, y: 4 }, wounds: blessuresDeBase(60), groups: groupesDeLaCible, characteristics });
   const combatants = [lanceur, cible];
   const order = combatants.map((c) => c.id);
   banc.setState({
@@ -152,9 +152,9 @@ describe('les déclencheurs de la Complication (TOS 27 l.19)', () => {
   it('le Sort dissipé plus tard la tire sur son lanceur, une fois le NI atteint seulement', () => {
     combat();
     const porte = { label: 'Voile', characteristic: 'force', bonus: -10, duration: { scale: 'rounds', left: 9 }, spell: { spellId: VOILE.id, ni: 9, casterId: 'w', label: 'Voile' } };
-    const dissipeur = combattantDeTest({ id: 'mage', kind: 'heros', skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }], characteristics: { intelligence: 50 } });
+    const dissipeur = combattantDeTest({ id: 'mage', camp: 'groupe', skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }], characteristics: { intelligence: 50 } });
     const lanceur = structuredClone(acteur('w'));
-    banc.setState({ battle: null, mode: 'exploration', party: [dissipeur, lanceur, combattantDeTest({ id: 'porteur', kind: 'heros', activeEffects: [porte] as never })] });
+    banc.setState({ battle: null, mode: 'exploration', party: [dissipeur, lanceur, combattantDeTest({ id: 'porteur', camp: 'groupe', activeEffects: [porte] as never })] });
     g().dissiperLeSort('mage', VOILE.id, 'w');
     avanceEtapeCascade(g, () => 45);
     expect(tables(), 'NI 9 non atteint').toEqual([]);
@@ -178,7 +178,7 @@ describe('la rangée d’une Complication (TOS 27 l.39-46)', () => {
   });
 });
 
-describe('l’attribut d’un Domaine à la touche (CCF 14 l.29 ; LDB 48 l.838)', () => {
+describe('l’attribut d’un Domaine à la touche (CCF 14 l.29 ; LDB 48 l.834)', () => {
   /** Ce que la cible perd au Sort `sort` jeté à `de`, et ses pions Hémorragique, sous l'attribut `domaine`. */
   const toucher = (domaine: object, de: number, sort = TRAIT.id, endurance = 30) => {
     banc.recomposer(catalogue({ domaine }));
@@ -224,7 +224,7 @@ describe('l’incantation résolue hors combat (LDB 46)', () => {
   it('joue les effets de Talent et l’attribut du Domaine du lanceur', () => {
     combat();
     const lanceur = { ...structuredClone(acteur('w')), talents: [{ talentId: TEMOIN.id, times: 1 }] };
-    banc.setState({ battle: null, mode: 'exploration', enSceneDepuis: 0, party: [lanceur, combattantDeTest({ id: 'ami', kind: 'heros', pos: { x: 3, y: 4 }, wounds: blessuresDeBase(20) })] });
+    banc.setState({ battle: null, mode: 'exploration', enSceneDepuis: 0, party: [lanceur, combattantDeTest({ id: 'ami', camp: 'groupe', pos: { x: 3, y: 4 }, wounds: blessuresDeBase(20) })] });
     g().incanterLeSort('w', VOILE.id, 'ami');
     jeterLIncantation(g());
     g().jetImposerLeResultat('cascade', 5, idDeLIncantation(g()));

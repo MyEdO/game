@@ -20,7 +20,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * INVARIANT (LDB 85 l.373-374 vs Frappe Mortelle) : on TRAVERSE la case d'une créature plus petite
+ * INVARIANT (LDB 85 l.374 vs Frappe Mortelle) : on TRAVERSE la case d'une créature plus petite
  * (« dégage du chemin ») mais on ne FINIT JAMAIS son déplacement sur la case d'une autre créature.
  * La SEULE entrée DANS la case adverse est la Frappe Mortelle (LDB 85 l.362). Bug d'origine : la case
  * d'un ennemi plus petit était proposée comme destination de Mouvement (le héros « entrait dedans »).
@@ -94,8 +94,8 @@ describe('intégration store — un héros ne peut pas FINIR sur la case d\'un e
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     return { H, enemies };
   }
 

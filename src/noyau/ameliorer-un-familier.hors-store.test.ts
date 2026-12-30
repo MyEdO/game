@@ -3,7 +3,7 @@
  * familier reçoit l'offre d'une Activité de son espèce, sans budget, perdue à la clôture. Une Augmentation du familier dans
  * la Compétence testée soutient son créateur, ici et à toute autre Activité, sous le plafond des aidants du Test. Le
  * familier accomplit l'Activité offerte par les gestes d'un héros : ses PX, son Test, ses acquis, la bourse et le sac de son
- * créateur. VDM 02 l.779-790 ; VDM 13 l.528 ; LDB 12 l.187-198 ; LDB 23 l.62-72, l.132-136 ; ACE 12 l.17-42
+ * créateur. VDM 13 l.15-26 ; VDM 83 l.169 ; LDB 12 l.187-198 ; LDB 23 l.60-70, l.130-134 ; ACE 93 l.17-42
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -100,7 +100,7 @@ const ameliorer = (maitre: Combatant, animalUid: string, reussi = true) => {
   confirmerLeTestDuFlow(banc, reussi, reussi ? 1 : -1);
 };
 
-describe('l’offre au familier (VDM 02 l.783-790)', () => {
+describe('l’offre au familier (VDM 13 l.19-26)', () => {
   it.each([[COMBAT, ARME, OBJETS], [SORTS, OBJETS, ARME], [POUVOIR, OBJETS, ARME]] as const)('%s : ses trois Activités à coût nul, l’autre refusée à son espèce', (fiche, sienne, autre) => {
     const maitre = poser([fiche]);
     const [{ uid }] = betes();
@@ -157,7 +157,7 @@ describe('l’offre au familier (VDM 02 l.783-790)', () => {
   });
 });
 
-describe('le familier visé (VDM 02 l.783)', () => {
+describe('le familier visé (VDM 13 l.19)', () => {
   it('seul un familier créé s’offre : ni l’animal lié, ni l’animal dressé', () => {
     const maitre = poser([SORTS], [], animauxOrdinaires);
     banc.actions.fenetreChoisir('interlude', 'activite', AMELIORER(), maitre.id);
@@ -177,7 +177,7 @@ describe('le familier visé (VDM 02 l.783)', () => {
   });
 });
 
-describe('le Soutien du familier (VDM 02 l.783 ; VDM 13 l.528 ; LDB 12 l.195)', () => {
+describe('le Soutien du familier (VDM 13 l.19 ; VDM 83 l.169 ; LDB 12 l.195)', () => {
   it.each([['avec une Augmentation', [RECHERCHE], 10], ['sans Augmentation', [], 0]] as const)('au Test de Recherche Difficile, %s', (_nom, sues, bonus) => {
     const maitre = poser([SORTS], [...sues]);
     pratiquer(g, maitre.id, AMELIORER(), { animalUid: betes()[0].uid });
@@ -209,7 +209,7 @@ describe('le Soutien du familier (VDM 02 l.783 ; VDM 13 l.528 ; LDB 12 l.195)', 
   });
 });
 
-describe('un seul Soutien, sous le plafond (LDB 12 l.187-198 ; VDM 02 l.511 ; ADE3 68 l.5)', () => {
+describe('un seul Soutien, sous le plafond (LDB 12 l.187-198 ; VDM 12 l.151 ; ADE3 68 l.5)', () => {
   const sujet = { skill: { id: 'recherche' } };
   it('le familier créé et l’animal né en Personnage soutiennent hors combat, une fois, jamais le chien dressé', () => {
     const maitre = poser([SORTS], [RECHERCHE], animauxOrdinaires);
@@ -255,8 +255,8 @@ function relu(): void {
 const TALENT = 'dur-a-cuire';
 const sansLaBourse = (h: Combatant) => ({ ...h, items: h.items?.filter((i) => i.trappingId !== 'bourse') });
 
-describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
-  it('Entraînement : ses PX, la bourse du maître, son Augmentation (LDB 23 l.132-136)', () => {
+describe('le familier accomplit son Activité (VDM 13 l.19-26)', () => {
+  it('Entraînement : ses PX, la bourse du maître, son Augmentation (LDB 23 l.130-134)', () => {
     const { uid } = offrir(COMBAT);
     const avant = { xp: familier().xp!, bourse: bourse(), maitre: sansLaBourse(g().party[0]) };
     const opt = entrainementOptions(familier(), cat()).find((o) => o.kind === 'caracteristique')!;
@@ -268,7 +268,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
     relu();
   });
 
-  it.each([[true, 1], [false, 0]] as const)('Apprentissage particulier, réussite %s : PX et tuteur dépensés (LDB 23 l.62-72)', (reussi, fois) => {
+  it.each([[true, 1], [false, 0]] as const)('Apprentissage particulier, réussite %s : PX et tuteur dépensés (LDB 23 l.60-70)', (reussi, fois) => {
     const { uid } = offrir(SORTS);
     const avant = { xp: familier().xp!, bourse: bourse(), maitre: sansLaBourse(g().party[0]) };
     const { xpCost } = learnableTalents(familier(), cat()).find((o) => o.id === TALENT)!;
@@ -283,7 +283,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
     relu();
   });
 
-  it('Entraînement avec une arme inhabituelle : il maîtrise l’arme de son sac (ACE 12 l.17-21)', () => {
+  it('Entraînement avec une arme inhabituelle : il maîtrise l’arme de son sac (ACE 93 l.17-21)', () => {
     const { uid } = offrir(COMBAT, { sues: [{ id: 'corps-a-corps', spec: 'base', characteristic: 'capaciteCombat', advances: 5 }] });
     const rare = { ...itemFromTrappingById('dague', () => 'rare', undefined, undefined, cat())!, requiresMastery: true };
     banc.setState({ possessions: betes().map((p) => ({ ...p, items: [...p.items, rare] })) });
@@ -295,7 +295,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
     relu();
   });
 
-  it('Tester des objets magiques : ceux du sac du maître, au Test de Recherche du familier (ACE 12 l.33-42)', () => {
+  it('Tester des objets magiques : ceux du sac du maître, au Test de Recherche du familier (ACE 93 l.33-42)', () => {
     const { uid } = offrir(POUVOIR, { sues: [RECHERCHE] });
     const objet = objetInconnu({ ...itemFromTrappingById('dague', () => 'mystere', undefined, undefined, cat())!, qualities: [{ id: 'magique' }] }, cat());
     banc.setState({ party: g().party.map((h) => ({ ...h, items: [...h.items!, objet] })) });
@@ -307,7 +307,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
     relu();
   });
 
-  it('Tester des objets magiques, échec impressionnant : la Corruption menace le familier (ACE 12 l.39-41)', () => {
+  it('Tester des objets magiques, échec impressionnant : la Corruption menace le familier (ACE 93 l.39-41)', () => {
     const { uid } = offrir(POUVOIR, { sues: [RECHERCHE] });
     const objet = objetInconnu(itemFromTrappingById('dague', () => 'mystere', undefined, undefined, cat())!, cat());
     banc.setState({ party: g().party.map((h) => ({ ...h, items: [...h.items!, objet] })) });
@@ -342,7 +342,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
 describe('ce qui ferme l’Activité du familier', () => {
   const refus = (uid: string, cibles: object, activite = 'learn', plus: object = {}) =>
     refusDeLaComposition(g(), uid, { activite, cibles, atouts: [], defauts: [], ...plus });
-  it.each([COMBAT, SORTS, POUVOIR] as const)('%s : ses interdits, au Talent et à la Compétence (VDM 02 l.788 ; VDM 13 l.440, l.532)', (fiche) => {
+  it.each([COMBAT, SORTS, POUVOIR] as const)('%s : ses interdits, au Talent et à la Compétence (VDM 13 l.24 ; VDM 83 l.81, l.173)', (fiche) => {
     const { uid } = offrir(fiche);
     const { interdits } = entreeDe('species', betes()[0].corps!.species, cat())!;
     for (const { id } of interdits!.talents) expect([id, refus(uid, { talentId: id })]).toEqual([id, expect.objectContaining({ motif: 'progressionRefusee', raison: { motif: 'interditALEspece' } })]);
@@ -357,7 +357,7 @@ describe('ce qui ferme l’Activité du familier', () => {
   });
 });
 
-describe('l’offre à l’écran (VDM 02 l.783-790)', () => {
+describe('l’offre à l’écran (VDM 13 l.19-26)', () => {
   const vue = () => interludeEnVue(g())!.heros;
   it('le familier suit son maître, sous son nom, avec ses trois Activités, sans banque ni commande', () => {
     const { maitre, uid } = offrir(COMBAT);
@@ -372,7 +372,7 @@ describe('l’offre à l’écran (VDM 02 l.783-790)', () => {
   });
 });
 
-describe('l’échec d’Apprentissage dure (LDB 23 l.72)', () => {
+describe('l’échec d’Apprentissage dure (LDB 23 l.70)', () => {
   it('d’un intermède à l’autre, sauvegarde relue, jusqu’au Talent appris', () => {
     const { maitre, uid } = offrir(SORTS);
     pratiquer(g, uid, 'learn', { talentId: TALENT, tuteur: 5 });

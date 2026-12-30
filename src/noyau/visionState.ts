@@ -33,7 +33,8 @@ import { corpsDuCouple, meneurDuMonde } from './monde/combatants';
 import { pointDeVueDe, type PointVu, type VoileDeVue } from './monde/lineOfSight';
 import { voileDuLieu } from './meteoDuLieu';
 import { isOutOfAction } from '../engine/conditions';
-import { campDeNature, campOf, type Camp } from '../engine/relations';
+import { campOf } from '../engine/relations';
+import { blocDuGroupe, campDuGroupe } from './blocs';
 import { opsDuPorteur } from '../engine/trauma';
 import { isStructure } from '../engine/structures';
 import { combatGeomOfList } from './mount';
@@ -50,7 +51,7 @@ import { effetsAgissants } from '../engine/suspension';
 export interface VisionInput extends Pick<EtatObserve, 'travelPlan' | 'tourDeCampagne' | 'compagnieDuGroupe'> {
   catalogue?: Catalogue;
   scene: SceneDeLaPartie | null;
-  battle: (Pick<BattleState, 'zones' | 'lumieres'> & { combatants: Combatant[] }) | null;
+  battle: (Pick<BattleState, 'zones' | 'lumieres'> & Partial<Pick<BattleState, 'camps'>> & { combatants: Combatant[] }) | null;
   party?: Combatant[];
   meneurChoisi: EtatDeJeu['meneurChoisi'];
   partyPos: Pt;
@@ -116,7 +117,7 @@ export function sceneLightField(s: VisionInput, cat: Catalogue = s.catalogue ?? 
 }
 
 /** Les entrées de la vue de `s` : plancher ambiant, `sceneLightSources`, voile du lieu (`voileDuLieu`) et cases
- *  noires des zones en jeu. VDM 08 l.365-374 */
+ *  noires des zones en jeu. VDM 51 l.127-136 */
 export function entreesDeLaVue(s: VisionInput, cat: Catalogue): EntreesDeLaVue {
   return {
     ambient: ambientScalar(s.scene!, s.gameTime, s.lightLevel, cat),
@@ -148,16 +149,10 @@ export function lumieresDe(s: VisionInput, porteurs: readonly Combatant[]): Ligh
   });
 }
 
-/** Le camp de nature (`campDeNature`) par les yeux de qui la bataille se voit : celui des combattants de `party`, `groupe` sans eux. PUR. MyEdO/game#6358 */
-export function campDuGroupe({ battle, party }: Pick<VisionInput, 'battle' | 'party'>): Camp {
-  const engage = battle?.combatants.find((c) => party?.some((h) => h.id === c.id));
-  return engage ? campDeNature(engage) : 'groupe';
-}
-
-/** `c` est-il du camp du groupe (`campDuGroupe`) : lui, ou l'autre corps de son couple monté (`corpsDuCouple`). */
+/** `c` est-il du bloc du groupe (`blocDuGroupe`) : lui, ou l'autre corps de son couple monté (`corpsDuCouple`). */
 export function duCampDuGroupe(s: Pick<VisionInput, 'battle' | 'party'>, c: Combatant): boolean {
-  const camp = campDuGroupe(s);
-  return corpsDuCouple(s.battle, c).some((x) => campOf(x) === camp);
+  const bloc = blocDuGroupe(s);
+  return corpsDuCouple(s.battle, c).some((x) => campOf(x) === bloc);
 }
 
 /** Les cases (`x,y,z`) sous le corps (`combatGeomOfList`) de chaque combattant posé du camp du groupe (`duCampDuGroupe`),
@@ -176,7 +171,7 @@ function casesDuCampDuGroupe(s: VisionInput, cat: Catalogue): string[] {
  * niveau `jour` pour qui voit dans l'obscurité (`traitSeesInDark`), la portée claire et l'extension des sources de la
  * Vision nocturne (op `visionNocturne` de ses passifs, celle d'un Talent répétée par Niveau) converties à
  * l'échelle de la scène, et en pleine lumière ambiante sa plus longue op `visionLointaine`. Plusieurs porteurs (le groupe en exploration) gardent le meilleur de chacun. SOURCE UNIQUE du
- * regard : vue du groupe, perception de l'IA, éclairage du combat. PUR. `LDB 11 l.176` ; `LDB 85 l.191` ; `LDB 85 l.429` ; MSRC 17 l.149
+ * regard : vue du groupe, perception de l'IA, éclairage du combat. PUR. `LDB 11 l.176` ; `LDB 85 l.191` ; `LDB 85 l.429` ; MSRC 61 l.27
  */
 export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly Combatant[], pos: PointVu, cat: Catalogue): Viewer {
   const mpt = sceneMetresPerTile(scene);
@@ -189,7 +184,7 @@ export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly 
     porteeM = Math.max(porteeM, p * facteur);
     extensionM = Math.max(extensionM, e * facteur);
   }
-  // MDG 06 l.265 ; DPG 34 l.195
+  // MDG 29 l.134 ; DPG 34 l.195
   const auLoinM = ambientScalar(scene, gameTime, null, cat) < regle('eclairage-seuil-pleine-lumiere', cat) ? 0
     : Math.max(0, ...porteurs.flatMap((c) => passiveMods(c, cat).map(({ op }) => (op.op === 'visionLointaine' ? op.rangeM : 0))));
   const base = Math.max(baseSightTiles(scene, gameTime, cat), rayonEnCases(auLoinM, mpt));
@@ -220,7 +215,7 @@ export function eclairagePourLePorteur(s: VisionInput, porteur: Combatant, depui
 }
 
 /** Les corps en jeu par les yeux desquels `c` regarde : le sien, et ceux que lui prête un effet (op `regardDepuis`), le lanceur, ce
- *  que son sort a invoqué ou ceux qu'il atteint, le sien fermé sous `exclusif` ; sous un `tantQue`, tant qu'il est tenu (`passifsProjetes`). VDM 11 l.523-533 ; LDB 42 l.150-157, l.217-228 ; ADE3 64 l.35 */
+ *  que son sort a invoqué ou ceux qu'il atteint, le sien fermé sous `exclusif` ; sous un `tantQue`, tant qu'il est tenu (`passifsProjetes`). VDM 69 l.285-295 ; LDB 42 l.148-155, l.215-226 ; ADE3 64 l.35 */
 export function yeuxDe(s: Pick<VisionInput, 'battle'>, c: Combatant, cat: Catalogue): Combatant[] {
   const enJeu = (): Combatant[] => (s.battle?.combatants ?? []).filter((x) => x.id !== c.id && x.pos && !isOutOfAction(x, cat));
   const tenus = new Set((c.passifsProjetes ?? []).map(({ op }) => JSON.stringify(op)));
@@ -246,7 +241,7 @@ const casesVuesParUneZone = (s: VisionInput, yeux: readonly Combatant[]): string
 /** Ceux du camp du groupe qui voient pour lui en combat : jamais un allié mené par l'IA ni une pièce inerte. PUR. */
 export function yeuxDuGroupe(s: Pick<VisionInput, 'battle' | 'party'>, cat: Catalogue): Combatant[] {
   const camp = campDuGroupe(s);
-  return (s.battle?.combatants ?? []).filter((c) => campDeNature(c) === camp && !c.aiControlled && !c.inert && !isOutOfAction(c, cat));
+  return (s.battle?.combatants ?? []).filter((c) => c.camp === camp && !c.aiControlled && !c.inert && !isOutOfAction(c, cat));
 }
 
 /** Les yeux du groupe : les alliés vivants en combat, sinon la position du groupe. PUR. */
@@ -256,13 +251,13 @@ export function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): V
   // Brouillard PARTY-ONLY : seuls les combattants du camp du GROUPE (`campDuGroupe` : manuels, ou héros coop d'autres joueurs)
   // révèlent la carte. Un PNJ allié piloté par l'IA (`aiControlled` : défenseur de siège, équipage
   // d'une pièce) ne contribue PAS à la vue du groupe — sinon il dévoilerait tout le champ adverse.
-  // Une pièce INERTE (affût de baliste/canon, côté allié `kind:'heros'` mais SANS IA) n'a pas d'yeux :
+  // Une pièce INERTE (affût de baliste/canon, côté allié `camp: 'groupe'` mais SANS IA) n'a pas d'yeux :
   // postée sur le rempart (z=1), elle dévoilerait sinon tout le champ d'en contrebas par-dessus le parapet.
   // `z` du viewer = ÉTAGE du combattant (vision cross-niveau : un défenseur sur le rempart z=1 voit en contrebas z=0).
   return yeuxDuGroupe(s, cat).flatMap((c) => regardsDe(scene, s, c, cat));
 }
 
-/** Les ténèbres des zones en jeu que `c` a encore à percer (`tenebresAPercer`). VDM 04 l.434 */
+/** Les ténèbres des zones en jeu que `c` a encore à percer (`tenebresAPercer`). VDM 27 l.183 */
 const tenebresTenues = (s: VisionInput, c: Combatant, cat: Catalogue): { tenebres?: PartDeZone[] } => {
   const parts = zonesEnJeu(s).flatMap((z) => (z.lumiere === 'tenebres' && tenebresAPercer(c, z.casterId, cat) ? z.tiles : []));
   return parts.length ? { tenebres: parts } : {};

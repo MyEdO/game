@@ -2,7 +2,7 @@ import { auxDes, enJours, maladieAuxDes, ecouler, vivreUnJour } from './maladie.
 /**
  * Une maladie dont la Durée court jusqu'au traitement (#6280) : son incubation se tire, sa Durée ne s'écoule jamais,
  * ni au soin quotidien ; une Bénédiction de raccourcissement l'ignore ; seul un soin qui la vise la retire.
- * MSR 08 l.68-76 ; LDB 20 l.13 ; LDB 41 l.84 ; LDB 09 l.265
+ * MSR 53 l.17-25 ; LDB 20 l.13 ; LDB 41 l.84 ; LDB 09 l.265
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -47,7 +47,7 @@ const livre = {
 } satisfies LivreDeTest;
 const catalogue = catalogueDeTest(livre);
 const contexte = { idNeuf: idsDeTest, auteurId: null, catalogue };
-const heros = (): Combatant => combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
+const heros = (): Combatant => combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe' });
 const declaree = (id: string): Disease => {
   const dz = maladieAuxDes(id, desDuTest, { incubation: 'instant' }, catalogue)!;
   expect(dz.phase).toBe('active');
@@ -55,7 +55,7 @@ const declaree = (id: string): Disease => {
 };
 const ids = (c: Combatant) => (c.diseases ?? []).map((d) => d.id);
 
-describe('Durée « jusqu’au traitement » (MSR 08 l.74)', () => {
+describe('Durée « jusqu’au traitement » (MSR 53 l.23)', () => {
   it('incube 1d10+5 heures, puis 365 jours soignés ne la font pas finir', () => {
     const c = heros();
     c.diseases = [maladieAuxDes(poux, deFixe(4), undefined, catalogue)!];
@@ -90,7 +90,7 @@ describe('Durée « jusqu’au traitement » (MSR 08 l.74)', () => {
   });
 });
 
-describe('contractée avec une Durée propre, elle finit à son terme (VDM 12 l.916)', () => {
+describe('contractée avec une Durée propre, elle finit à son terme (VDM 78 l.131)', () => {
   it('se bénit, puis guérit au bout de son jour', () => {
     const c = heros();
     applyOps(c, [{ op: 'contractDisease', disease: { id: poux }, incubation: 'instant', duration: enJours(1) }], { ...contexte, onTempsDeMaladie: auxDes(desDuTest, catalogue) });
@@ -110,7 +110,7 @@ describe('contractée avec une Durée propre, elle finit à son terme (VDM 12 l.
   });
 });
 
-describe('cureDisease visant une maladie (MSR 08 l.70)', () => {
+describe('cureDisease visant une maladie (MSR 53 l.19)', () => {
   const soin: GameOp = { op: 'cureDisease', disease: { id: poux } };
 
   it('ne retire que la maladie visée', () => {

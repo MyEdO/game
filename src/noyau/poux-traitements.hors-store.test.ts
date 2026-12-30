@@ -1,4 +1,4 @@
-/** Les trois traitements des Poux, sur soi, à un allié et à une bête du groupe. MSR 08 l.70 ; LDB 67 l.30, l.46 ; VDM 03 l.693 */
+/** Les trois traitements des Poux, sur soi, à un allié et à une bête du groupe. MSR 53 l.19 ; LDB 67 l.30, l.46 ; VDM 21 l.72 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { livreAugmente } from '../data/schemas/catalogue/catalogue';
@@ -51,8 +51,8 @@ function partie(objet: string, patient: string, diseases: Disease[]): Banc {
   const item = { ...garanti(itemFromTrappingById(objet, idsDeTest, undefined, undefined, CAT), objet, 'objet du catalogue'), uid: OBJET };
   return ouvrirLeBanc({ catalogue: CAT, etat: {
     party: [
-      combattantDeTest({ id: 'soigneur', kind: 'heros', items: [item], diseases: du('soigneur') }),
-      combattantDeTest({ id: 'allie', kind: 'heros', diseases: du('allie') }),
+      combattantDeTest({ id: 'soigneur', camp: 'groupe', items: [item], diseases: du('soigneur') }),
+      combattantDeTest({ id: 'allie', camp: 'groupe', diseases: du('allie') }),
     ],
     possessions: [chien],
   } });

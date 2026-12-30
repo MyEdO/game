@@ -1,5 +1,5 @@
 import { nommerChamps, nommerNoeud, metaDesChamps } from '../../grammaire/meta';
-/** NADJ 16 l.11 */
+/** NADJ 54 l.11 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
@@ -21,7 +21,7 @@ export const famille = 'entite';
 
 const throwEffectSchema = z.enum(LANCERS);
 
-/** Le jeu se résout-il par un TEST ? — seule capacité qu'un Spécial exige (NADJ 16 l.82). */
+/** Le jeu se résout-il par un TEST ? — seule capacité qu'un Spécial exige (NADJ 60 l.19). */
 function joueUnTest(jeu: { mode?: string }): boolean {
   return jeu.mode !== undefined;
 }
@@ -30,9 +30,9 @@ const doc = document(
   'tavernGames',
   famille,
   {
-    /** NADJ 16 l.90, l.105, l.125, l.145 */
+    /** NADJ 61 l.9, NADJ 63 l.7, NADJ 66 l.7, NADJ 69 l.7 */
     ...jetSchema.shape,
-    /** NADJ 16 l.11 */
+    /** NADJ 54 l.11 */
     fastSkill: nommerChamps(z.strictObject({
       ...sujetDuJetSchema.shape,
       /** Tag MAISON obligatoire : cet override n'est pas dans la source. */
@@ -46,19 +46,21 @@ const doc = document(
     mode: z.enum(['oppose', 'etendu']).optional(),
     drCible: z.number().optional(),
     drCap: z.number().optional(),
-    /** Id du départage d'égalité résolu par le socle de séquence (`units-lowest` Dominos l.105,
-     *  `nul` Boules l.57, `remise` L'Impératrice écarlate l.137) — consommé par `src/noyau/sequenceCore.ts` (`resolveSequenceTie`). */
+    /** Id du départage d'égalité résolu par le socle de séquence (`units-lowest` Dominos NADJ 63 l.7,
+     *  `nul` Boules NADJ 59 l.7, `remise` L'Impératrice écarlate NADJ 68 l.7) — consommé par `src/noyau/sequenceCore.ts` (`resolveSequenceTie`). */
     tieBreak: enumNomme({
       'units-lowest': 'Dé des unités le plus bas', nul: 'Égalité maintenue', remise: 'Nouvelle mise ou abandon, puis nouvelle manche',
     } satisfies Record<DepartageDeSequence, string>).optional(),
-    /** Bonus de Caractéristique ajouté au DR de chaque manche (Bras de fer l.34 : Force) — consommé
+    /** Bonus de Caractéristique ajouté au DR de chaque manche (Bras de fer NADJ 57 l.7 : Force) — consommé
      *  par `SequenceParams.drBonus` (`src/noyau/sequenceCore.ts`). */
     drBonus: charKeySchema.optional(),
-    /** L'Avantage est en jeu, aux règles habituelles (NADJ 16 l.34, l.119) — `options[].combatTest` dit
-     *  quel Test d'un jeu à options admet le +10 (LDB 14 l.215). */
+    /** L'Avantage est en jeu, aux règles habituelles (NADJ 57 l.7, NADJ 65 l.9) — `options[].combatTest` dit
+     *  quel Test d'un jeu à options admet le +10 (LDB 14 l.213). */
     avantage: z.boolean().optional(),
     /** Un jeu d'esprit, ni de pur hasard ni d'adresse du corps : ses Tests sont au contexte `jeuDEsprit`. DSLF 019 l.43 */
     esprit: z.literal(true).optional(),
+    /** Un jeu de cartes. NADJ 61 l.5 ; NADJ 68 l.5 */
+    cartes: z.literal(true).optional(),
     /** Effets PAR MANCHE en `GameOp[]` (Bras de fer l.34 : +1 Avantage au vainqueur du tour,
      *  +1 Exténué tous les (Bonus d'Endurance) tours) — `SequenceParams.rounds`. */
     roundOps: nommerChamps(z.strictObject({
@@ -80,25 +82,25 @@ const doc = document(
      *  va au joueur ; la 1ʳᵉ option est celle que suivent les porteurs sans siège et les figurants. */
     options: z.array(nommerChamps(porteurDeTestFixe(z.strictObject({
       test: testFixeSchema,
-      /** LDB 14 l.215 */
+      /** LDB 14 l.213 */
       combatTest: z.boolean().optional(),
     }), 'difficulty'), {
       test: { label: 'Test' },
       combatTest: { label: 'Test de combat' },
     })).min(2).optional(),
-    /** Formule de score d'un CAMP (table `scoresDeSequence` : `sum` pour une équipe, l.119). */
+    /** Formule de score d'un CAMP (table `scoresDeSequence` : `sum` pour une équipe, l.117). */
     campScore: z.enum(SCORES_DE_SEQUENCE).optional(),
-    /** Seuil d'un acquis de manche (Middenball l.119 : but à 25 DR d'équipe). */
+    /** Seuil d'un acquis de manche (Middenball l.117 : but à 25 DR d'équipe). */
     scoreThreshold: z.number().optional(),
-    /** Mi-temps (Middenball l.119 : deux mi-temps de trois tours). */
+    /** Mi-temps (Middenball l.117 : deux mi-temps de trois tours). */
     phases: nommerChamps(z.strictObject({ count: z.number(), rounds: z.number() }), { count: { label: 'Nombre' }, rounds: { label: 'Rounds' } }).optional(),
-    /** Effectif du cercle qui esquive (Torchon l.109-111 : 11 danseurs, cible tirée au sort). */
+    /** Effectif du cercle qui esquive (Torchon l.107-109 : 11 danseurs, cible tirée au sort). */
     dancers: z.number().optional(),
-    /** Table de score par plage de DR (Torchon l.111) — lue par `findTableEntry` via le socle. */
+    /** Table de score par plage de DR (Torchon l.109) — lue par `findTableEntry` via le socle. */
     table: z.array(nommerChamps(z.strictObject({
       ...plageOuverteSchema.shape, points: z.number(), label: z.string(),
     }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), points: { label: 'Points' }, label: { label: 'Libellé' } })).optional(),
-    /** VOLÉE de lancers (famille 7 du socle) : Bête l.42, Arène l.70, Fléchettes l.97, Boules l.57.
+    /** VOLÉE de lancers (famille 7 du socle) : Bête l.42, Arène l.70, Fléchettes l.95, Boules l.57.
      *  `gain`/`critique`/`maladresse`/`depassement` nomment un effet de lancer ENREGISTRÉ
      *  (table `lancers`, `src/noyau/sequenceCore.ts`), jamais un id de jeu. */
     volley: nommerChamps(z.strictObject({
@@ -141,7 +143,7 @@ const doc = document(
       ordre: { label: 'Ordre' },
       manchesBorne: { label: 'Limite de manches' },
     }).optional(),
-    /** NADJ 16 l.90 */
+    /** NADJ 61 l.9 */
     combined: nommerChamps(z.strictObject({
       second: sujetDuJetSchema,
       echecsParEcheance: z.number().optional(),
@@ -150,7 +152,7 @@ const doc = document(
       ops: executeesDe().optional(),
       opsSurReussite: executeesDe().optional(),
       markLoser: z.boolean().optional(),
-      /** NADJ 16 l.88 */
+      /** NADJ 61 l.7 */
       stopCondition: idDe('etat').optional(),
       tours: z.number().optional(),
     }).superRefine(({ test, ops, opsSurReussite }, ctx) => {
@@ -168,7 +170,7 @@ const doc = document(
       stopCondition: { label: 'Condition d’arrêt' },
       tours: { label: 'Tours' },
     }).optional(),
-    /** SANCTION DU LANCEUR QUI MANQUE (famille 10 du socle) — Torchon l.111 : le Test que le raté
+    /** SANCTION DU LANCEUR QUI MANQUE (famille 10 du socle) — Torchon NADJ 64 l.7 : le Test que le raté
      *  impose, ce que son échec coûte au camp (`points`) et applique au lanceur (`ops`), ce que sa réussite lui applique
      *  (`opsSurReussite`), et le prix
      *  du balayage final des trop sobres (`sobrietyPoints`). Consommée par
@@ -192,7 +194,7 @@ const doc = document(
     scoreUnit: z.string().optional(),
     /** La même unité au singulier (« quille », « point »…), accordée au compte du dénouement. */
     scoreUnitSingular: z.string().optional(),
-    /** CAMPS ASYMÉTRIQUES (famille 8 du socle) — Alvatafl l.25-28 : chaque camp convertit son total en
+    /** CAMPS ASYMÉTRIQUES (famille 8 du socle) — Alvatafl NADJ 56 l.7-10 : chaque camp convertit son total en
      *  prises sur l'adversaire (`div`), et sa victoire au Critique se lit au dé des unités (`facteur`). */
     sides: z.array(nommerChamps(z.strictObject({
       id: z.string(),
@@ -207,14 +209,14 @@ const doc = document(
       div: { label: 'Diviseur' },
       facteur: { label: 'Multiplicateur' },
     })).optional(),
-    /** NADJ 16 l.82 */
+    /** NADJ 60 l.19 */
     specials: z.array(specialSchema).optional(),
-    /** MISE / POT / ABANDON / ÉLIMINATION (Al-zahr l.17) — famille (5) du socle de séquence,
+    /** MISE / POT / ABANDON / ÉLIMINATION (Al-zahr NADJ 55 l.7) — famille (5) du socle de séquence,
      *  consommée par `SequenceParams.pot` (`src/noyau/sequenceCore.ts`). `potEffectId` est le nom d'un
      *  effet de pot DÉCLARÉ (table `effetsDePot`), jamais un id de jeu — la clé nomme donc
      *  ce qu'elle porte : une CLÉ DE REGISTRE, ni de la prose ni l'issue du tour. */
     pot: nommerChamps(z.strictObject({
-      /** NADJ 16 l.17 */
+      /** NADJ 55 l.7 */
       die: deDeTirageSchema,
       targetRange: plageSchema.optional(),
       manchesPerPlayer: z.number().optional(),
@@ -245,7 +247,7 @@ const doc = document(
     difficulty: { label: 'Difficulté du Test', hint: 'Difficulté des Tests du jeu ; absente : Intermédiaire (LDB 12 l.166)' },
     skill: {
       label: 'Compétence testée',
-      hint: 'Compétence testée (+ spécialisation si le jeu en exige une), prise au catalogue ; absente, le jeu joue sa Caractéristique, et à défaut Pari (NADJ 16 l.11)',
+      hint: 'Compétence testée (+ spécialisation si le jeu en exige une), prise au catalogue ; absente, le jeu joue sa Caractéristique, et à défaut Pari (NADJ 54 l.11)',
     },
     characteristic: {
       label: 'Caractéristique testée',
@@ -265,6 +267,7 @@ const doc = document(
     drBonus: { label: 'Bonus de Caractéristique', hint: 'Bonus de la Caractéristique ajouté au DR de chaque manche' },
     avantage: { label: 'Avantage en jeu', hint: 'L’Avantage se gagne et se perd par manche, aux règles habituelles' },
     esprit: { label: 'Jeu d’esprit', hint: 'Ni de pur hasard, ni d’adresse du corps' },
+    cartes: { label: 'Jeu de cartes' },
     roundOps: { label: 'Effets par manche', hint: 'Effets mécaniques appliqués au vainqueur de la manche, et par usure' },
     team: { label: 'Effectif d’équipe', hint: 'Effectif requis par camp, complété de figurants si incomplet' },
     roundShape: { label: 'Forme du tour', hint: 'Structure d’un tour : équipe, lanceur unique, mise ou volée' },
@@ -310,7 +313,7 @@ const doc = document(
         }
         if (jeu.roundShape === 'thrower') {
           const table = jeu.table ?? [];
-          // NADJ 16 l.111 ; LDB 12 l.160.
+          // NADJ 64 l.7 ; LDB 12 l.160.
           const ecarts = ecartsDeCouverture(table, 0, 'ouverte', (ligne) => `la rangée ${table.indexOf(ligne) + 1}`);
           if (ecarts.length) {
             ctx.addIssue({ code: 'custom', path: ['table'], message: `« ${jeu.id} » : ${ecarts.join(' ; ')}.` });

@@ -95,6 +95,19 @@ describe('les ponts d’un navire, lus dans sa fiche (#6523)', () => {
     expect(ponts(['test-belier'])).toEqual(sans);
   });
 
+  it('un Plat-bord ferme tout le pourtour du pont, la trappe au bord de la coque comprise (MSRC 39 l.107)', () => {
+    const plat = [['+-+-+', '|c c|', '+ + +', '|c c|', '+-+-+'].join('\n'), ['+ + +', ' p p ', '+ + +', ' p p ', '+ + +'].join('\n')];
+    const aTrappe = [plat[0].replace('|c c|\n+-+-+', '|cHt|\n+-+-+'), plat[1].replace(' p p \n+ + +\n p p ', ' p p \n+ + +\n p   ')];
+    for (const cartes of [plat, aTrappe]) {
+      const cat = catalogueDeTest({
+        ...livreDe(catalogueDuBanc()), 'naval-traits.json': [trait('test-plat-bord', { structure: { id: 'plat-bord' }, allegeDuPourtour: 1 })],
+        'vehicles.json': [{ ...navire, ponts: [cartes, { c: -1, t: 1, p: 1 }], amenagement: undefined }],
+      });
+      const bord = (pontsDuNavire(navire.id, [{ id: 'test-plat-bord' }], cat).walls ?? []).filter((w) => w.structure === 'plat-bord');
+      expect(bord.map(({ x, y, side, z }) => `${x},${y},${side},${z}`).sort()).toEqual(['0,0,N,1', '0,0,O,1', '0,1,O,1', '0,1,S,1', '1,0,E,1', '1,0,N,1', '1,1,E,1', '1,1,S,1']);
+    }
+  });
+
   it('une Amélioration inconnue est refusée', () => {
     expect(() => ponts(['voile-magique'])).toThrow(/voile-magique/);
   });

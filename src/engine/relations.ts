@@ -1,24 +1,34 @@
 /**
- * Camp & relation entre combattants — SOURCE UNIQUE de la notion de « camp », dérivée du `Combatant.kind`
- * (`heros` = groupe joueur, `pnj` = neutre, `ennemi` = hostile), sauf d'un combattant dont un effet change l'allégeance
- * (op `allegeance`). Les comparaisons `kind` éparses
- * (psychologie, ciblage, IA) expriment la MÊME idée ; cette brique la nomme une fois pour que la donnée
- * authorée (Condition Flow `relation`) ET le code partagent un seul vocabulaire.
+ * Camp et relation entre combattants : le vocabulaire unique que partagent la donnée (`Combatant.camp`, Condition
+ * `relation`) et le code (psychologie, ciblage, IA).
  */
 import type { Combatant } from './types';
 import { isInanimate } from './structures';
 import { effetAgissant } from './suspension';
 
-/** Camp ABSOLU d'un combattant (indépendant d'un observateur). */
-export type Camp = 'groupe' | 'neutre' | 'hostile';
-/** Le camp de NATURE d'un combattant, celui de son `kind`, sous toute allégeance passagère : la défaite, le butin, les
- *  pertes et le relevé de fin de combat le lisent. */
-export const campDeNature = (c: Pick<Combatant, 'kind'>): Camp =>
-  c.kind === 'heros' ? 'groupe' : c.kind === 'pnj' ? 'neutre' : 'hostile';
-/** Le camp COURANT d'un combattant : celui de l'allégeance qui agit sur lui (`ActiveEffect.allegeance`), sinon
- *  `campDeNature`. */
-export const campOf = (c: Pick<Combatant, 'kind' | 'activeEffects'>): Camp =>
-  (c.activeEffects?.length ? effetAgissant(c, 'allegeance')?.allegeance?.camp : undefined) ?? campDeNature(c);
+/** Les camps qu'une bataille oppose, dans leur ordre : le groupe, les ennemis, puis les camps tiers, que la rencontre nomme
+ *  (`EncounterDef.camps`). MyEdO/game#5210 */
+export const CAMPS_ADVERSES = ['groupe', 'ennemis', 'camp-3', 'camp-4', 'camp-5', 'camp-6'] as const;
+export type CampDeLaRencontre = (typeof CAMPS_ADVERSES)[number];
+/** Un camp, dans tout le jeu : ceux d'une bataille, et les neutres. `Combatant.camp` est le camp de NATURE : le butin, les
+ *  pertes et le relevé de fin le lisent. */
+export type Camp = CampDeLaRencontre | 'neutre';
+type PorteurDeCamp = Pick<Combatant, 'camp' | 'bloc' | 'activeEffects'>;
+const allegeanceDe = (c: PorteurDeCamp) => (c.activeEffects?.length ? effetAgissant(c, 'allegeance')?.allegeance : undefined);
+
+/** Le camp nommé où un combattant compte : celui de l'allégeance qui agit sur lui (`ActiveEffect.allegeance`), sinon son camp de
+ *  nature. Il se compare à un camp écrit (membre, arrivée, déclencheur) et clé les `BattleState.bandes`. MyEdO/game#5210 */
+export const bandeDe = (c: PorteurDeCamp): Camp => allegeanceDe(c)?.camp ?? c.camp;
+/** Le BLOC où un combattant se bat : les camps alliés du sien, sous le nom du premier d'entre eux (`noyau/blocs.ts`), par son
+ *  allégeance, sinon le sien. Deux combattants se comparent par lui. MyEdO/game#5275 */
+export const campOf = (c: PorteurDeCamp): Camp => {
+  const allegeance = allegeanceDe(c);
+  return allegeance ? allegeance.bloc ?? allegeance.camp : c.bloc ?? c.camp;
+};
+/** Le bloc `bloc` se bat-il contre celui du groupe ? */
+export const adverseAuGroupe = (bloc: Camp): boolean => bloc !== 'groupe' && bloc !== 'neutre';
+/** L'IA du bloc `a` s'en prend-elle au bloc `b` : un autre que le sien, ni un neutre, ni le groupe pour un neutre ? */
+export const seCombattent = (a: Camp, b: Camp): boolean => a !== b && b !== 'neutre' && !(a === 'neutre' && b === 'groupe');
 
 /** Côté d'une confrontation vu des Personnages : le leur (`allie`) ou l'autre (`ennemi`) — armée d'une bataille de
  *  masse, membre de rencontre, poste, portrait, ligne de récit. */
@@ -31,7 +41,7 @@ export type Relation = 'soi' | 'allie' | 'adversaire';
 export const relationBetween = (a: { id: string; camp: Camp }, b: { id: string; camp: Camp }): Relation =>
   a.id === b.id ? 'soi' : a.camp === b.camp ? 'allie' : 'adversaire';
 
-/** `a` est-il ACTUELLEMENT hostile à `b` ? Hostilité EFFECTIVE, jamais par `kind` (arbitrage
+/** `a` est-il ACTUELLEMENT hostile à `b` ? Hostilité EFFECTIVE (arbitrage
  *  utilisateur 2026-08-03, verbatim au ticket #1029) : on ne peut contrer que le sort d'un
  *  combattant actuellement hostile. [entériné 2026-08-03] Maison. PUR. */
 export const effectivelyHostile = (a: Combatant, b: Combatant): boolean =>
@@ -44,17 +54,17 @@ export const estUnHeros = (c: Pick<Combatant, 'porteurDeFiche' | 'bodyShape' | '
 
 /** Ce combattant est-il le personnage d'un joueur : un héros du groupe, ni compagnon piloté, ni Homme de main. CRB 021 l.203 */
 export const estPersonnageJoueur = (h: Combatant): boolean =>
-  h.kind === 'heros' && estUnHeros(h) && !h.aiControlled && h.patron === undefined;
+  h.camp === 'groupe' && estUnHeros(h) && !h.aiControlled && h.patron === undefined;
 
 /** Ce tireur choisit-il sa posture de tir (immobile, dans le tas) : tout combattant du camp des héros, et tout héros quel que
- *  soit son camp (`estUnHeros`). LDB 14 l.70, l.106 */
-export const choisitSaPostureDeTir = (c: Pick<Combatant, 'kind' | 'activeEffects' | 'porteurDeFiche' | 'bodyShape' | 'inert'>): boolean =>
+ *  soit son camp (`estUnHeros`). LDB 14 l.70, l.104 */
+export const choisitSaPostureDeTir = (c: Pick<Combatant, 'camp' | 'bloc' | 'activeEffects' | 'porteurDeFiche' | 'bodyShape' | 'inert'>): boolean =>
   campOf(c) === 'groupe' || estUnHeros(c);
 
 /** Ce combattant suit-il les règles de PERSONNAGE (#143) ? — prédicat UNIQUE, DISTINCT du camp
  *  (`campOf`, ci-dessus) et du contrôle (`pilotedByHuman`/`controlsCombatant`, netOwnership.ts).
  *  Un héros l'est TOUJOURS ; tout autre combattant seulement si explicitement flagué en donnée
- *  (cf. `Combatant.followsCharacterRules`). LDB 19 ; LDB 46 l.107-111 ; LDB 18 l.5 ; LDB 20 l.14, l.206 ;
+ *  (cf. `Combatant.followsCharacterRules`). LDB 19 ; LDB 46 l.110-114 ; LDB 18 l.5 ; LDB 20 l.14, l.200 ;
  *  #6306 (`ouvrirLaFinDeRencontre`) */
 export const followsCharacterRules = (c: Pick<Combatant, 'porteurDeFiche' | 'bodyShape' | 'inert' | 'followsCharacterRules'>): boolean =>
   estUnHeros(c) || c.followsCharacterRules === true;

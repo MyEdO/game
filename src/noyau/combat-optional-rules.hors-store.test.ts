@@ -32,7 +32,7 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endu
 
 const hero = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    id: 'h1', name: 'Hardi', kind: 'heros', characteristics: CHARS,
+    id: 'h1', name: 'Hardi', camp: 'groupe', characteristics: CHARS,
     wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [], fate: 0,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -41,7 +41,7 @@ const hero = (p: Partial<Combatant>): Combatant =>
 
 const enemy = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    id: 'e1', name: 'Brute', kind: 'ennemi', important: true /* LDB 18 l.44 : hors Mort subite */, characteristics: CHARS,
+    id: 'e1', name: 'Brute', camp: 'ennemis', important: true /* LDB 18 l.44 : hors Mort subite */, characteristics: CHARS,
     wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 1, y: 0 }, size: 'moyenne',
     weapons: [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as Weapon], items: [],
@@ -183,8 +183,8 @@ describe('combat-deviation-critique — offre de Déviation Critique (LDB 63 l.3
   });
 });
 
-// ── Règle 3 : « Tir dans un corps à corps » (combat-tir-dans-la-melee, LDB 14 l.112-116) ──
-describe('combat-tir-dans-la-melee — −20 + tir égaré (LDB 14 l.112-116)', () => {
+// ── Règle 3 : « Tir dans un corps à corps » (combat-tir-dans-la-melee, LDB 14 l.110-114) ──
+describe('combat-tir-dans-la-melee — −20 + tir égaré (LDB 14 l.110-114)', () => {
   const bow: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] } as Weapon;
 
   // « Tir dans la mêlée » = la cible est Engagée avec un ALLIÉ du tireur. Tireur HÉROS (arc), cible

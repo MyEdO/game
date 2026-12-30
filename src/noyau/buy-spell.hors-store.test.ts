@@ -40,10 +40,8 @@ beforeEach(() => {
 describe('acheterLeSort', () => {
   it('mémorise contre PX (Magie mineure) ; refuse sans PX suffisants', () => {
     const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' } }, banc.getState().catalogue);
-    // Prémisse CONTRÔLÉE (indépendante du BFM réel du pré-tiré, #421 — les pré-tirés suivent
-    // les règles de création, leur quota de sorts mineurs varie avec leur seed) : BFM 2,
-    // et 2 sorts mineurs déjà connus (Fléchette, Choc) = ses BFM inclus au Talent. Le suivant est
-    // PAYANT : « Jusqu'à BFM ×1 » (bande inclusive) = 50 PX (LDB 10 l.719).
+    // LDB 10 l.711-715
+    w.talents = w.talents.map((x) => (x.talentId === 'magie-mineure' ? { ...x, sortsOfferts: 2 } : x));
     w.spells = ['flechette', 'choc'];
     w.characteristics['force-mentale'] = 25;
     w.xp = 60;
@@ -89,7 +87,7 @@ describe('acheterLeSort', () => {
     expect(etat()).toEqual([0, prieres.slice(0, 7)]);
   });
 
-  it('Magie du Chaos : le Sort de la prise est inclus, le suivant coûte 100 PX et une prise de plus, +1 Corruption chacun (LDB 10 l.705-709)', () => {
+  it('Magie du Chaos : le Sort de la prise est inclus, le suivant coûte 100 PX et une prise de plus, +1 Corruption chacun (LDB 10 l.701-705)', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 });
     w.xp = 200;
@@ -104,7 +102,7 @@ describe('acheterLeSort', () => {
     expect([after.xp, prises(), after.corruption]).toEqual([100, 2, 2]);
   });
 
-  it('Magie du Chaos : Maxi = les Sorts du Domaine choisi (LDB 10 l.705)', () => {
+  it('Magie du Chaos : Maxi = les Sorts du Domaine choisi (LDB 10 l.701)', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     const cat = banc.getState().catalogue;
     expect(talentMaxById(w, 'magie-du-chaos', 'tzeentch', cat)).toBe(entreeDe('gods', 'tzeentch', cat)!.chaosSpells!.length);
@@ -231,7 +229,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     expect(doubled!.cn).toBe((base!.cn ?? 0) * 2);
   });
 
-  it('un Rituel au NI réduit quadruple le NI que ce lanceur lit (VDM 02 l.398 ; VDM 12 l.645)', () => {
+  it('un Rituel au NI réduit quadruple le NI que ce lanceur lit (VDM 12 l.40 ; VDM 76 l.23)', () => {
     const cat = avecDesRituels();
     const rituel = entreeDe('spells', RITUEL_REDUIT.id, cat)!;
     const w = herosDeScenario(idsDeTest, 'sorcier');

@@ -18,7 +18,7 @@ import { jeterLeD100 } from '../battleRng.testkit';
 /**
  * La Parade contre un adversaire plus grand (`defense-contre-les-grosses-creatures`, posée par `defenseEnv`) et
  * l'Allonge en défense (`allonge-longueur-d-arme`, lue par `defenseTargetMods`), par la production, aux deux cœurs.
- * LDB 85 l.253, l.370 ; LDB 62 l.172 ; CRB 115 l.230, l.308 ; CRB 086 l.47 ; CRB 036 l.144
+ * LDB 85 l.253, l.370 ; LDB 62 l.170 ; CRB 115 l.230, l.308 ; CRB 086 l.47 ; CRB 036 l.144
  */
 const CAT_4E = catalogueAvec({}, { regles: {} });
 const CAT_5E = catalogueAvec({}, { regles: {}, coeur: '5e' });
@@ -32,7 +32,7 @@ const LANCE = arme('lance', 'Longue');
 const DAGUE = arme('dague', 'Très courte');
 const IMPROVISEE = arme('improvisee', 'Variable');
 const mk = (id: string, x: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y: 1 }, wounds: blessuresDeBase(30), characteristics: { 'capacite-de-combat': 40 }, ...over });
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y: 1 }, wounds: blessuresDeBase(30), characteristics: { 'capacite-de-combat': 40 }, ...over });
 /** Un pareur en (2, 1) : son Corps à corps passe son Esquive, sa meilleure défense est la Parade. */
 const pareur = (over: Parameters<typeof combattantDeTest>[0] = {}) =>
   mk('d', 2, { weapons: [EPEE], characteristics: { 'capacite-de-combat': 50, agilite: 10 }, ...over });
@@ -103,7 +103,7 @@ describe('l’Allonge en défense', () => {
     expect([allongeEnDefense(CAT_5E, 'parade', LANCE, DAGUE), allongeEnDefense(CAT_5E, 'esquive', LANCE, DAGUE)]).toEqual([['DR 1'], []]);
   });
 
-  it('au 4e, rien, l’option Longueur d’arme comprise (LDB 62 l.172)', () => {
+  it('au 4e, rien, l’option Longueur d’arme comprise (LDB 62 l.170)', () => {
     expect([allongeEnDefense(CAT_4E, 'parade', LANCE, DAGUE), allongeEnDefense(CAT_4E_LONGUEUR, 'parade', LANCE, DAGUE)]).toEqual([[], []]);
   });
 
@@ -117,7 +117,7 @@ describe('l’Allonge en défense', () => {
     expect([d.mode, ...de(ALLONGE, d.modsDR)]).toEqual(['parade', 'DR 1']);
   });
 
-  it('au 5e, l’option Longueur d’arme ne joue pas : la dague qui attaque une lance ne perd rien ; au 4e, −10 (LDB 62 l.172 ; CRB 086 l.47)', () => {
+  it('au 5e, l’option Longueur d’arme ne joue pas : la dague qui attaque une lance ne perd rien ; au 4e, −10 (LDB 62 l.170 ; CRB 086 l.47)', () => {
     const malus = (cat: Catalogue) => {
       const attaquant = mk('a', 1, { weapons: [DAGUE] });
       const cible = pareur({ weapons: [LANCE] });

@@ -117,7 +117,7 @@ describe('le groupe en exploration', () => {
     expect(t.fichier()).toBe(avant);
   });
 
-  it('la chute de groupe se déclare tombant par tombant : la fenêtre est l’étape du déclarant, sa voie se joue par `jetRegler@cascade#choix`, puis le pid passe au tombant suivant (LDB 15 l.82 ; EDO 01 l.231)', () => {
+  it('la chute de groupe se déclare tombant par tombant : la fenêtre est l’étape du déclarant, sa voie se joue par `jetRegler@cascade#choix`, puis le pid passe au tombant suivant (LDB 15 l.82 ; EDO 09 l.153)', () => {
     const [saut] = gestesDuTexte(fixture('croisee-ecuries.jsonl')).filter((g) => g.gestes.length === 1 && g.gestes[0].verbe === 'franchirLArete');
     const t = table(fixture('croisee-ecuries.jsonl'));
     t.jouer(...saut.gestes.map((x) => verbe(x.verbe, ...x.args)));
@@ -134,7 +134,7 @@ describe('le groupe en exploration', () => {
 
   it('la carte d’exploration nomme les héros du groupe avec leur id', () => {
     const t = table(fixture('croisee-ecuries.jsonl'));
-    expect(t.lire('carte').texte).toMatch(/^groupe \(\d+,\d+\) · \d+ héros · \d+ entité\(s\)\n {2}soldat-de-test · heros · Soldat$/m);
+    expect(t.lire('carte').texte).toMatch(/^groupe \(\d+,\d+\) · \d+ héros · \d+ entité\(s\)\n {2}soldat-de-test · groupe · Soldat$/m);
   });
 
   it('la fenêtre qui tient la main se lit hors combat, avec ses verbes', () => {

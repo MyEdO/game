@@ -5,7 +5,7 @@ import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 /**
- * VERROU de Péché des cultes (MDG 11 l.148, verbatim) : « Stromfels retire à un suivant la capacité
+ * VERROU de Péché des cultes (MDG 53 l.5, verbatim) : « Stromfels retire à un suivant la capacité
  * d'utiliser le Talent *Invocation* s'il possède au moins deux Points de Péché et celle d'utiliser le
  * Talent *Béni* s'il possède au moins cinq Points de Péché. » — champ GÉNÉRIQUE `GodData.sinLocks`
  * (aucun culte LDB n'en porte : LDB 40 ne connaît que la Colère au dé des unités), consommé par le
@@ -13,7 +13,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
  */
 const priest = (cult: string, sin: number, kind: 'beni' | 'invocation' = 'invocation'): Combatant =>
   (blessuresSurLeProfil({
-    id: 'p1', name: 'Prêtre', kind: 'heros', sinPoints: sin,
+    id: 'p1', name: 'Prêtre', camp: 'groupe', sinPoints: sin,
     talents: [{ talentId: kind, spec: cult, times: 1 }],
     skills: [], characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), weapons: [], movement: 4,
@@ -23,7 +23,7 @@ const miracle: SpellLike = { label: 'Lame de fond', ecole: 'Miracle', cn: null, 
 const blessing: SpellLike = { label: 'Bénédiction de Bataille', ecole: 'Bénédiction', cn: null, famille: 'beni' };
 const arcane: SpellLike = { label: 'Trait', ecole: 'Sort', cn: 0, famille: 'arcane' };
 
-describe('Gating Péché des cultes (MDG 11 l.148 — Stromfels, GodData.sinLocks)', () => {
+describe('Gating Péché des cultes (MDG 53 l.5 — Stromfels, GodData.sinLocks)', () => {
   it('la donnée Stromfels porte le verrou RAW : Invocation ≥ 2, Béni ≥ 5', () => {
     expect(findGodById('stromfels')?.sinLocks).toEqual({ invocation: 2, beni: 5 });
   });

@@ -1,6 +1,6 @@
 /**
  * Les clauses d'un Sort lues au moteur : chute d'un volant, Dégâts contre un ouvrage, égaré que son lanceur dirige, effet levé
- * par l'eau, corps perdu, créature heurtée par qui panique. HEPG 42 ; VDM 11 l.276 ; #7492
+ * par l'eau, corps perdu, créature heurtée par qui panique. HEPG 42 ; VDM 69 l.38 ; #7492
  */
 import { describe, expect, it } from 'vitest';
 import type { SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
@@ -95,7 +95,7 @@ describe('Égaré que son lanceur dirige (HEPG 42 l.137-139)', () => {
   poserLesSorts(...SORTS);
   /** Une cible que le jeu tient, contre un adversaire qui ne joue pas. */
   function ouvrirLeMirage(cible: SurchargeDeCombattant = {}) {
-    const monde = ouvrir({ kind: 'heros', ...cible }, [combattantDeTest({ id: 'autre', label: 'Autre', kind: 'ennemi', pos: { x: 1, y: 1 } })]);
+    const monde = ouvrir({ camp: 'groupe', ...cible }, [combattantDeTest({ id: 'autre', label: 'Autre', camp: 'ennemis', pos: { x: 1, y: 1 } })]);
     const order = ['lanceur', 'cible'];
     monde.banc.setState((e) => ({ battle: { ...e.battle!, order, baseOrder: order } }));
     return monde;
@@ -173,7 +173,7 @@ describe('Corps perdu (HEPG 42 l.151, l.213)', () => {
   };
   const DEMON: SurchargeDeCombattant = { traits: [{ id: 'demoniaque', value: 8 }], wounds: blessuresDeBase(6) };
   const tuer = (sort: typeof POUDROIE, cible = DEMON) => {
-    const monde = ouvrir(cible, [combattantDeTest({ id: 'autre', label: 'Autre', kind: 'ennemi', pos: { x: 1, y: 1 } })]);
+    const monde = ouvrir(cible, [combattantDeTest({ id: 'autre', label: 'Autre', camp: 'ennemis', pos: { x: 1, y: 1 } })]);
     incanterEnCombat(monde.banc, sort, { poser: () => 1 });
     return monde;
   };
@@ -187,7 +187,7 @@ describe('Corps perdu (HEPG 42 l.151, l.213)', () => {
   });
 
   it('le mort d’une autre main garde son corps', () => {
-    const { banc, acteur } = ouvrir({ ...DEMON, wounds: blessuresDeBase(60) }, [combattantDeTest({ id: 'autre', label: 'Autre', kind: 'ennemi', pos: { x: 1, y: 1 } })]);
+    const { banc, acteur } = ouvrir({ ...DEMON, wounds: blessuresDeBase(60) }, [combattantDeTest({ id: 'autre', label: 'Autre', camp: 'ennemis', pos: { x: 1, y: 1 } })]);
     applyOps(acteur('cible'), [declencher({}, effet('onSlain', feuilleDOps('target', { op: 'consacrerLeCorps' }), { parLeLanceur: true })) as unknown as GameOp],
       { auteurId: 'lanceur', idNeuf: idsDeTest, defaultDurationRounds: 3, sourceSpell: { casterId: 'lanceur', cn: 2, spellId: POUDROIE.id } as never });
     applyOps(acteur('cible'), [{ op: 'reduceToZero' } as GameOp], { auteurId: 'autre', idNeuf: idsDeTest });
@@ -213,10 +213,10 @@ describe('Corps perdu (HEPG 42 l.151, l.213)', () => {
   });
 });
 
-describe('Créature qui panique (VDM 11 l.276)', () => {
+describe('Créature qui panique (VDM 69 l.38)', () => {
   poserLesSorts(...SORTS);
   const jouer = (x: number) => {
-    const { banc, acteur } = ouvrir({ characteristics: { 'capacite-de-combat': 95, force: 60 }, weapons: [armeDeTest('marteau-a-bec-de-corbin')] }, [combattantDeTest({ id: 'autre', label: 'Autre', kind: 'ennemi', pos: { x, y: 6 }, wounds: blessuresDeBase(60) })]);
+    const { banc, acteur } = ouvrir({ characteristics: { 'capacite-de-combat': 95, force: 60 }, weapons: [armeDeTest('marteau-a-bec-de-corbin')] }, [combattantDeTest({ id: 'autre', label: 'Autre', camp: 'ennemis', pos: { x, y: 6 }, wounds: blessuresDeBase(60) })]);
     incanterEnCombat(banc, PANIQUE);
     banc.getState().terminerLeTour();
     for (let n = 0; n < 40 && banc.getState().pendingCascade && !defenseEnCours(banc.getState()); n++) avanceEtapeCascade(banc.getState, () => 11);

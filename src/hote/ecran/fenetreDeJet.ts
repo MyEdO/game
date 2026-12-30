@@ -38,8 +38,10 @@ import {
   chancesDeLaLigne,
 } from '../../noyau/index';
 import type {
+  BatailleEnVue,
   Catalogue,
   CourseEnPoints,
+  EffetDeScene,
   FenetreDAttaque,
   FenetreDIncantation,
   Echelle,
@@ -55,12 +57,13 @@ import type {
 } from '../../noyau/index';
 import { avecSigne } from '../../lib/avecSigne';
 import { t } from '../../i18n';
+import type { MsgKey } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
 import { combattantDeLEcran } from '../projection';
 import type { Projection } from '../projection';
 import { libelleDuStupefiant } from '../desAuJournal';
-import { redigerLEntree } from '../journal';
+import { redigerLEntree, verdictDuTirage } from '../journal';
 import { avitaillement, escale } from '../escale';
 import { textesDuChapitre } from '../chapitre';
 import { apercuDuRenvoyable } from '../ficheDePnj';
@@ -258,7 +261,7 @@ function jetDeLaLigne(etat: Jeu & { readonly catalogue?: Catalogue }, id: string
           ...(l.seuil ? { verdict: l.jet.verdict === 'reussite' ? l.seuil.reussite : l.seuil.echec, ton: 'neutre' as const } : {}),
         } : {}),
       });
-    case 'table': return jet(id, { ...qui, libelle: l.table, ...(l.jet ? { resultat: String(l.jet.effectif), verdict: l.jet.ligne } : {}) });
+    case 'table': return jet(id, { ...qui, libelle: l.table, ...(l.jet ? { resultat: String(l.jet.effectif), verdict: verdictDuTirage(l.jet) } : {}) });
     case 'de': return jet(id, { ...qui, libelle: l.de, ...(l.jet ? { resultat: String(l.jet.naturel), verdict: l.jet.total === l.jet.naturel || l.jet.lecture !== String(l.jet.total) ? l.jet.lecture : t('ecran.jet.total', { total: l.jet.total }) } : {}) });
   }
 }
@@ -402,7 +405,7 @@ const nomsRegroupes = (noms: readonly string[]): string => noms.flatMap((n, k) =
   return noms.indexOf(n) === k ? [memes > 1 ? t('ecran.arrivee.plusieurs', { nom: n, n: memes }) : n] : [];
 }).join(', ');
 
-/** L'écart de chaque poursuivi d'une poursuite complexe à ceux qui le chassent encore. AA 10 l.310, l.346 */
+/** L'écart de chaque poursuivi d'une poursuite complexe à ceux qui le chassent encore. AA 83 l.7, l.42 */
 function ecartsDesPoursuivis(etat: Jeu, course: CourseEnPoints): Element[] {
   const fuit = roleDansLaPoursuite(etat, course) === 'fleeing';
   const chasseurs = enCourse(etat, course, 'pursuing');
@@ -415,7 +418,7 @@ function ecartsDesPoursuivis(etat: Jeu, course: CourseEnPoints): Element[] {
   }));
 }
 
-/** Les étapes d'une manche de Poursuite en mer. MDG 13 l.375 */
+/** Les étapes d'une manche de Poursuite en mer. MDG 65 l.25 */
 const MANCHE_EN_MER: ReadonlySet<string> = new Set(['equipage-poursuite', 'mer-voile-du-poursuivant']);
 
 // Seule la distance publique est projetée. Les tests adverses restent ceux de la cascade.
@@ -495,6 +498,42 @@ export function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue },
   ];
 }
 
+type EffetDIssue = Extract<EffetDeScene, { nature: 'issue' }>;
+
+/** Ce que vise l'effet d'une issue de Scène, dit court. */
+const CIBLE_DE_L_EFFET = {
+  allyTestMod: 'mbf.shortAllyTestMod', firstRoundBonus: 'mbf.shortFirstRound', planningBonus: 'mbf.shortPlanning',
+} as const satisfies Partial<Record<EffetDIssue['effet']['target'], MsgKey>>;
+
+const ECHELLE_DE_L_EFFET = { fixed: null, perDR: 'mbf.perDR', perHit: 'mbf.perHit', perKill: 'mbf.perKill' } as const satisfies Record<EffetDIssue['echelle'], MsgKey | null>;
+
+const CONDITION_DE_L_EFFET = {
+  generalDown: 'mbf.siGeneralTue', intervention: 'mbf.siIntervention', noIntervention: 'mbf.siDuelSolo', combatWon: 'mbf.siVictoire', combatLost: 'mbf.siDefaite',
+} as const satisfies Record<NonNullable<EffetDIssue['si']>, MsgKey>;
+
+/** L'effet `e` d'une Scène de bataille, dit court. */
+function texteDeLEffetDeScene(e: EffetDeScene): string {
+  switch (e.nature) {
+    case 'menace': return t('mbf.threatEffect', { penalty: e.penalite });
+    case 'facteur': return t(e.resteALEnnemi ? 'mbf.facteurALEnnemi' : 'mbf.leveLeFacteur', { label: e.facteur });
+    case 'issue': {
+      const { effet, echelle, si } = e;
+      const cible = 'side' in effet ? (effet.side === 'allie' ? 'mbf.shortAlly' : 'mbf.shortEnemy') : CIBLE_DE_L_EFFET[effet.target];
+      const parmi = ECHELLE_DE_L_EFFET[echelle];
+      return `${t('mbf.shortOutcome', { amount: avecSigne(effet.amount), per: parmi ? t(parmi) : '', target: t(cible) })}${si ? t(CONDITION_DE_L_EFFET[si]) : ''}`;
+    }
+    default: { const jamais: never = e; return jamais; }
+  }
+}
+
+/** L'issue de la bataille `b`, au ton du camp qui l'emporte ; aucune tant qu'elle dure. */
+function ligneDeLIssue({ issue, armees }: BatailleEnVue): Ligne[] {
+  if (!issue) return [];
+  const { gagnant, rounds } = issue;
+  const texte = gagnant ? t('mbf.issue', { armee: garanti(armees.find((a) => a.camp === gagnant), gagnant, 'armée qui l’emporte').nom }) : t('mbf.issueNulle');
+  return [ligne('bataille/issue', texte, gagnant ? TON_DE_L_ISSUE[gagnant] : 'neutre', t('mbf.rounds', { n: rounds }))];
+}
+
 /** La bataille de masse ouverte (`batailleEnVue`) : son Round, chaque armée en entité, sa Puissance en jauge et le bonus
  *  de ses Tests ce Round, son terrain et sa Menace, puis chaque Scène en entité, son effet (sa description au détail),
  *  sa position, ses postes en choix (chaque PJ libre pressé quand il y est posté) et son engagement fermé avec sa
@@ -504,7 +543,7 @@ function champDeBataille(etat: Jeu & { readonly catalogue?: Catalogue }): Elemen
   if (!b) return [];
   const cat = catalogueDu(etat);
   return [
-    ...(b.round ? [ligne('bataille/round', b.round)] : []),
+    ...(b.round ? [ligne('bataille/round', t('mbf.round', b.round))] : []),
     ...b.armees.map((a): Entite => ({
       type: 'entite', id: `armee/${a.camp}`, ton: 'neutre', nom: a.nom,
       elements: [
@@ -521,8 +560,8 @@ function champDeBataille(etat: Jeu & { readonly catalogue?: Catalogue }): Elemen
     ...b.scenes.map((sc): Entite => ({
       type: 'entite', id: `scene/${sc.id}`, ton: sc.resolue ? 'reussite' : 'neutre', nom: sc.libelle, icone: sc.icone,
       elements: [
-        { ...puce('effet', sc.effet, null, sc.desc), apercu: apercuDuRenvoyable(renvoyable('activities', sc.id, sc.libelle, cat), cat) },
-        ...(sc.position ? [puce('position', sc.position, null)] : []),
+        { ...puce('effet', sc.effets.map(texteDeLEffetDeScene).join(' ; ') || t('mbf.noDirectEffect'), null, sc.desc), apercu: apercuDuRenvoyable(renvoyable('activities', sc.id, sc.libelle, cat), cat) },
+        ...(sc.position ? [puce('position', sc.position.rompue ? t('mbf.positionPerdue') : t('mbf.pointDeRupture', { bp: sc.position.pointDeRupture, max: sc.position.seuil }), null)] : []),
         ...(sc.postes ? [{
           type: 'choix', id: 'postes', ton: 'neutre', libelle: t('ecran.bataille.postes'), focus: false, refus: null,
           valeurs: sc.postes.map((p, i): Bouton => ({ type: 'bouton', id: String(i), libelle: p.nom, jeu: { type: p.geste.verbe, args: p.geste.args }, presse: p.poste, focus: false, detail: null, touche: null, refus: null, sur: p.id, ...(p.test ? { exige: `${p.test.test} · ${t('ecran.jet.cible', { cible: p.test.cible })}` } : {}) })),
@@ -530,14 +569,14 @@ function champDeBataille(etat: Jeu & { readonly catalogue?: Catalogue }): Elemen
         boutonDuNoyau('engager', sc.engager, cat),
       ],
     })),
-    ...(b.alea ? [ligne('bataille/alea', t('ecran.bataille.alea', { alea: b.alea.libelle }), 'neutre', b.alea.texte)] : []),
+    ...(b.alea ? [ligne('bataille/alea', t('ecran.bataille.alea', { alea: b.alea.libelle }), 'neutre', b.alea.desc)] : []),
     ...(b.tirerAlea ? [boutonDuNoyau('bataille/tirerAlea', b.tirerAlea, cat)] : []),
     ...(b.choisirAlea.length ? [{
       type: 'liste', id: 'bataille/choisirAlea', ton: 'neutre', libelle: t('ecran.bataille.choisirAlea'), focus: false, refus: null,
-      valeurs: b.choisirAlea.map((g, i): Bouton => ({ ...boutonDuNoyau(String(i), g, cat), apercu: { nom: g.libelle, nature: t('ecran.bataille.facteur'), texte: g.texte } })),
+      valeurs: b.choisirAlea.map((g, i): Bouton => ({ ...boutonDuNoyau(String(i), g, cat), apercu: { nom: g.libelle, nature: t('ecran.bataille.facteur'), texte: g.desc } })),
     } satisfies Choix] : []),
     ...b.gestes.map((g, i): Bouton => ({ ...boutonDuNoyau(`bataille/geste/${i}`, g, cat), ...(g.heros ? { sur: g.heros } : {}) })),
-    ...(b.issue ? [ligne('bataille/issue', b.issue.texte, b.issue.gagnant ? TON_DE_L_ISSUE[b.issue.gagnant] : 'neutre', b.issue.rounds)] : []),
+    ...ligneDeLIssue(b),
   ];
 }
 

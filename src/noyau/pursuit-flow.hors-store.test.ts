@@ -68,8 +68,8 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); });
 
 function heroes() {
-  const a = combattantDeTest({ id: 'alix', label: 'Alix', kind: 'heros', characteristics: { agilite: 43, force: 62 } });
-  const b = combattantDeTest({ id: 'brun', label: 'Brun', kind: 'heros', characteristics: { agilite: 46 } });
+  const a = combattantDeTest({ id: 'alix', label: 'Alix', camp: 'groupe', characteristics: { agilite: 43, force: 62 } });
+  const b = combattantDeTest({ id: 'brun', label: 'Brun', camp: 'groupe', characteristics: { agilite: 46 } });
   banc.setState({ party: [a, b] });
   return [a, b];
 }
@@ -112,7 +112,7 @@ describe('Poursuite terrestre (#95)', () => {
   it.each([
     ['escaped', [], []], ['caught', [], ['a', 'b']], ['escaped', [{ id: 'b', face: 'foe-1' }], ['b']], ['escaped', [{ id: 'b' }], []],
   ] as const)('issue %s, laissés %j : %j subissent le rattrapage de la fuite sans rencontre (LDB 15 l.94 ; Salzenmund 65 l.66)', (issue, laisses, blesses) => {
-    const heros = ['a', 'b'].map((id) => combattantDeTest({ id, label: id, kind: 'heros' }));
+    const heros = ['a', 'b'].map((id) => combattantDeTest({ id, label: id, camp: 'groupe' }));
     const avant = heros.map((h) => h.wounds.current);
     banc.setState({ party: heros });
     const { chargeUtile } = poursuiteEnCours(banc.getState(), { foes: [{ label: fixtureText('Cavalier') }] });
@@ -143,7 +143,7 @@ describe('Poursuite terrestre (#95)', () => {
     const p = pursuitOf(banc.getState())!;
     // Rien n'est authoré sur l'Effet : chaque coureur EST sa fiche — nom, `char.M` et Athlétisme, et
     // deux fiches différentes donnent deux coureurs différents (`creatures.json` : Brute M 4 /
-    // Athlétisme 45, Middenheim 08 l.13 ; Athlète M 5 / Athlétisme 65, Middenheim 08 l.23).
+    // Athlétisme 45, Middenheim 52 l.13 ; Athlète M 5 / Athlétisme 65, Middenheim 52 l.23).
     expect(fichesDe(p, p.poursuivants).map((f) => [f.id, f.label, f.movement, testValue(f, { skill: { id: 'athletisme' } }, undefined, bestiaire)])).toEqual([
       ['foe-1', 'Brute', 4, 45], ['foe-2', 'Athlète', 5, 65],
     ]);
@@ -164,7 +164,7 @@ describe('Poursuite terrestre (#95)', () => {
       partyRole: 'pursuing', distance: 4, skill, foes: [{ id: 'moritz-valgeir' }],
     });
     const fiche = entreeDe('creatures', 'moritz-valgeir', bestiaire)!;
-    // Middenheim 02 l.692-698 ; LDB 61 l.5, l.21, l.38
+    // Middenheim 13 l.126-132 ; LDB 61 l.5, l.21, l.38
     const malusEncombrement = -10;
     expect(fiche.skills.find((s) => s.id === skill)?.value).toBe(valeurImprimee);
     expect(testValue(pursuitOf(banc.getState())!.fiches![0], { skill: { id: skill } }, undefined, bestiaire)).toBe(valeurImprimee + malusEncombrement);
@@ -346,7 +346,7 @@ describe('Poursuite terrestre (#95)', () => {
     setCadence(mode);
     heroes();
     banc.setState({ suspendedCascades: [] });
-    startCascade(banc.getState, banc.setState, { title: 'Journée', purpose: 'test', steps: [displayStep({ id: 'hote-1', kind: cleDeFixture('reveal'), label: fixtureText('Une ombre'), worldOwner: true })] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Journée'), purpose: 'test', steps: [displayStep({ id: 'hote-1', kind: cleDeFixture('reveal'), label: fixtureText('Une ombre'), worldOwner: true })] });
     startGroundPursuit(banc.getState, banc.setState, { partyRole: 'pursuing', distance: 5, skill: 'athletisme', foes: [{ id: PERSONNAGE_DE_SCENE }] });
     expect(banc.getState().suspendedCascades.map((c) => c.purpose), 'la cascade hôte est parquée sous la poursuite').toEqual(['test']);
     banc.getState().jetRegler('cascade', 'abandon', true);
@@ -461,7 +461,7 @@ describe('Poursuite — une manche bandifiée se possède comme la manche vive',
     const deux = pursuitBands([mono(a, '1'), mono(b, '1')]);
     expect(deux).toHaveLength(1);
     expect(deux[0].groupOwner, 'deux coureurs : fenêtre de groupe').toBe(true);
-    startCascade(banc.getState, banc.setState, { title: 'Manche', purpose: 'sequence', steps: deux });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Manche'), purpose: 'sequence', steps: deux });
     expect(modalOwnerOf(banc.getState()), 'jamais `undefined` : c’était la fenêtre hôte-seul').toBe('*');
 
     banc.setState({ pendingCascade: null });

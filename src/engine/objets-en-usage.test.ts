@@ -1,6 +1,6 @@
 /**
  * Ce qu'un objet en usage impose aux Tests d'autrui (Compétence, contexte, milieu), ce qu'il prête aux siens, et ce que
- * sa consommation pose pour le jour ou pour une heure. ADE II 04 l.494-505
+ * sa consommation pose pour le jour ou pour une heure. ADE II 21 l.492-503
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -41,21 +41,21 @@ const cat = catalogueAvec({
 });
 const recevoir = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!;
 function porteur(...ids: string[]): Combatant {
-  const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', skills: [{ id: 'musicien', spec: 'luth', characteristic: 'dexterite', advances: 10 }, { id: 'musicien', spec: 'harpe', characteristic: 'dexterite', advances: 10 }] });
+  const c = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', skills: [{ id: 'musicien', spec: 'luth', characteristic: 'dexterite', advances: 10 }, { id: 'musicien', spec: 'harpe', characteristic: 'dexterite', advances: 10 }] });
   c.items = ids.map((id) => ({ ...recevoir(id), uid: id, equipped: true }));
   recomputeLoadout(c, cat);
   return c;
 }
 const somme = (lignes: Parameters<typeof montantDe>[0][]): number => lignes.reduce((n, l) => n + montantDe(l), 0);
 
-describe('l’attaque subie par le porteur, selon le milieu (ADE II 04 l.504)', () => {
+describe('l’attaque subie par le porteur, selon le milieu (ADE II 21 l.502)', () => {
   const subie = (canal: 'melee' | 'distance', milieu?: 'rural' | 'urbain') => somme(incomingAttackLines(porteur('manteau'), canal, milieu ? { milieu } : {}, cat));
   it('−20 au tir en milieu rural, rien en ville, au corps à corps ni hors de tout milieu', () => {
     expect([subie('distance', 'rural'), subie('distance', 'urbain'), subie('distance'), subie('melee', 'rural')]).toEqual([-20, 0, 0, 0]);
   });
 });
 
-describe('le Test opposé au porteur (ADE II 04 l.498, l.501, l.504)', () => {
+describe('le Test opposé au porteur (ADE II 21 l.496, l.499, l.502)', () => {
   const subi = (id: string, ...[sujet, milieu]: [Parameters<typeof incomingTestLines>[1], Parameters<typeof incomingTestLines>[2]?]) =>
     somme(incomingTestLines(porteur(id), sujet, milieu, cat).surLaCible);
   it.each([
@@ -70,12 +70,12 @@ describe('le Test opposé au porteur (ADE II 04 l.498, l.501, l.504)', () => {
   });
 });
 
-it('le bonus de Compétence ne vaut que pour la spécialisation nommée (ADE II 04 l.496)', () => {
+it('le bonus de Compétence ne vaut que pour la spécialisation nommée (ADE II 21 l.494)', () => {
   const gain = (spec: string) => testValue(porteur('viole'), { skill: { id: 'musicien', spec } }, undefined, cat) - testValue(porteur(), { skill: { id: 'musicien', spec } }, undefined, cat);
   expect([gain('luth'), gain('harpe')]).toEqual([10, 0]);
 });
 
-it('le bonus contre l’attrape d’une maladie ne vaut que pour elle (ADE II 04 l.494)', () => {
+it('le bonus contre l’attrape d’une maladie ne vaut que pour elle (ADE II 21 l.492)', () => {
   const c = porteur('faience');
   const { contexte } = sujetDeContraction('infection-mineure', cat);
   expect([combatTestPenalty(c, { skill: { id: 'resistance' }, contexte }, cat), combatTestPenalty(c, { skill: { id: 'resistance' } }, cat)]).toEqual([10, 0]);
@@ -85,7 +85,7 @@ it('se met en usage l’objet à passif ou à effet, pas les autres, ni celui do
   expect(['manteau', 'coupe', 'caillou', 'malepierre-brute'].map((id) => seMetEnUsage(recevoir(id), trappingDuCatalogue(cat), cat))).toEqual([true, true, false, false]);
 });
 
-describe('ce que pose la boisson (ADE II 04 l.503)', () => {
+describe('ce que pose la boisson (ADE II 21 l.501)', () => {
   const MIDI = 3 * MINUTES_PER_DAY + 12 * 60;
   const boire = (c: Combatant, op: Parameters<typeof applyOps>[1][number]) => applyOps(c, [op], { idNeuf: idsDeTest, now: MIDI, catalogue: cat, auteurId: null });
   it('la première Blessure critique du jour s’évite jusqu’à minuit, une fois', () => {

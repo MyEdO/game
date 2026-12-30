@@ -19,7 +19,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const SANS_PA: ArmourPoints = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
 const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
-/** Arme Inoffensive (LDB 62 l.327) : aucune Blessure minimale. */
+/** Arme Inoffensive (LDB 62 l.325) : aucune Blessure minimale. */
 const gourdin = { label: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'inoffensive' }] } as unknown as Weapon;
 
 interface Coup { sl: number; critical: boolean; martyr?: boolean; arme?: Weapon; endurance?: number; endurancePretre?: number; pa?: number; pbPretre?: number; immunite?: string }
@@ -35,8 +35,8 @@ function touche({ sl, critical, martyr = true, arme = epee, endurance, endurance
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const [cible, pretre] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const [cible, pretre] = b.combatants.filter((c) => c.camp === 'ennemis');
   for (const c of [cible, pretre]) { c.items = (c.items ?? []).filter((i) => i.kind !== 'armor'); c.armour = { ...SANS_PA }; c.wounds = blessuresDeBase(20, 20, c); }
   cible.important = pretre.important = true; // LDB 18 l.44 : hors Mort subite
   cible.armour = { tete: pa, corps: pa, brasG: pa, brasD: pa, jambeG: pa, jambeD: pa };

@@ -35,7 +35,7 @@ describe('narratifSchema — cadre de campagne (#717)', () => {
         surtitre: 'Une campagne pour Warhammer Fantasy Roleplay',
         sousTitre: { texte: 'Tome 1' },
         chapitre: 'Chapitre 1',
-        source: { book: 'ennemi-dans-l-ombre', page: 12, note: 'EDO 01 l.5' },
+        source: { book: 'ennemi-dans-l-ombre', page: 12, note: 'EDO 06 l.5' },
       },
     }, catalogueDuProcessus());
     expect(r.success).toBe(true);

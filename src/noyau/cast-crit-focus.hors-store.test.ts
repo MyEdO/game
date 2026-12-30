@@ -43,7 +43,7 @@ const sortDe = (id: string) => garanti(entreeDe('spells', id, banc.getState().ca
 
 function wiz(): Combatant {
   return combattantDeTest({
-    id: 'w', label: 'W', kind: 'heros', characteristics: { intelligence: 40, 'force-mentale': 40 },
+    id: 'w', label: 'W', camp: 'groupe', characteristics: { intelligence: 40, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 } as never],
   });
 }
@@ -82,7 +82,7 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
   });
 
   it('une PRIÈRE critique ne déclenche pas la mécanique (règle du ch.46, Tests de Langue)', () => {
-    const priest = combattantDeTest({ id: 'p', label: 'P', kind: 'heros', skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 10 } as never] });
+    const priest = combattantDeTest({ id: 'p', label: 'P', camp: 'groupe', skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 10 } as never] });
     banc.setState({ party: [priest] as Combatant[] });
     applyCast(banc.getState, banc.setState, PASSE, priest, [priest], sortDe(PRIERE.id), critRes(true, 2), false);
     expect(draineEtLit(banc.getState, texteRedige).join('\n')).not.toMatch(/Incantation Imparfaite/);
@@ -127,7 +127,7 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
   });
 });
 
-describe('Focalisation CRITIQUE (l.185-186)', () => {
+describe('Focalisation CRITIQUE (LDB 46 l.139)', () => {
   afterEach(() => { vi.restoreAllMocks(); });
   /** Ouvre le Round de Focalisation de `spellId` par `w` (`focaliserLeSort`), les d100 à venir imposés à `des` : le
    *  premier est celui de l'étape. Rend la cible de l'étape. */
@@ -141,7 +141,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
   it('double réussi → le sort est lançable au prochain Round (focus.dr = NI) + Imparfaite Mineure', () => {
     const w = focaliseur(SORT_A.id);
     banc.setState({ party: [w] as Combatant[] });
-    focaliserAuxDes(w, SORT_A.id, 33); // double réussi (LDB 46 l.136)
+    focaliserAuxDes(w, SORT_A.id, 33); // double réussi (LDB 46 l.139)
     const rendu = draineEtLit(banc.getState, texteRedige).join('\n');
     const after = banc.getState().party.find((h) => h.id === w.id)!;
     expect(after.focus?.dr).toBeGreaterThanOrEqual(SORT_A.cn ?? 0);
@@ -149,7 +149,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     expect(rendu).toMatch(/Incantation Imparfaite/);
   });
 
-  // Sous `VDM 02 l.145` (`focusCriticalDR`) : un DR bonus = BFM s'ajoute, SANS compléter au NI —
+  // Sous `VDM 10 l.145` (`focusCriticalDR`) : un DR bonus = BFM s'ajoute, SANS compléter au NI —
   // mesuré ici sur un Sort de NI 8 pour distinguer le delta du comportement LDB par défaut (ci-dessus).
   it('option VDM : DR bonus = Bonus de Force Mentale, sort NON complété au NI', () => {
     banc.recomposer(catalogueDesVents(fond, { 'magie-vdm-incantation': true }, GRAND));
@@ -157,15 +157,15 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     w.characteristics['force-mentale'] = 35; // BFM 3
     w.focus = { spell: GRAND.id, dr: 1 };
     banc.setState({ party: [w] as Combatant[] });
-    const cible = focaliserAuxDes(w, GRAND.id, 33); // double réussi (LDB 46 l.136)
+    const cible = focaliserAuxDes(w, GRAND.id, 33); // double réussi (LDB 46 l.139)
     avanceEtapeCascade(banc.getState);
     const after = banc.getState().party.find((h) => h.id === w.id)!;
     expect(after.focus?.dr).toBe(1 + (Math.floor(cible / 10) - 3) + 3); // 1 (DR déjà accumulé) + DR du dé 33 + 3 (BFM), sous le NI 8
     expect(after.focus!.dr).toBeLessThan(GRAND.cn);
-    expect(banc.getState().journal.find((e) => e.sorte === 'focalisation'), 'VDM 02 l.145').toMatchObject({ issue: { genre: 'reussie', critique: 'bonus' } });
+    expect(banc.getState().journal.find((e) => e.sorte === 'focalisation'), 'VDM 10 l.145').toMatchObject({ issue: { genre: 'reussie', critique: 'bonus' } });
   });
 
-  // VDM 02 l.145, l.238
+  // VDM 10 l.145, l.239
   it('option VDM : la Focalisation Critique d’un Sort marque le lanceur aux Marques de son Domaine', () => {
     const source = SORT_A.source;
     const marques: NonNullable<LivreDeTest['tables.json']>[number] = {
@@ -190,15 +190,15 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
 });
 
 /**
- * Interruption de Focalisation (LDB 46 l.142-144) : le Test `interruption-de-focalisation` du focaliseur est routé
+ * Interruption de Focalisation (LDB 46 l.145-147) : le Test `interruption-de-focalisation` du focaliseur est routé
  * CADENCE-AWARE (comme tout jet héros). Héros MANUEL → étape de cascade `testDeclenche` INFLUENÇABLE
  * (le joueur PEUT dépenser sa Chance pour garder son sort) ; ennemi / cadence auto → jet INLINE. La
  * conséquence d'échec (perte des DR + Imparfaite Mineure, op `interruptFocus`) s'exécute APRÈS le Test.
  */
-describe('Interruption de Focalisation (l.142-144) — cadence-aware', () => {
+describe('Interruption de Focalisation (l.145-147) — cadence-aware', () => {
   /** Place le focaliseur dans un combat minimal (un ennemi figurant) → le routage cadence s'applique. */
   function inCombat(w: Combatant, foe?: Combatant): Combatant {
-    const enemy = foe ?? ({ ...wiz(), id: 'foe', label: 'Brute', kind: 'ennemi' } as Combatant);
+    const enemy = foe ?? ({ ...wiz(), id: 'foe', label: 'Brute', camp: 'ennemis' } as Combatant);
     const battle = {
       combatants: [w, enemy], order: [w.id, enemy.id], turn: 0, round: 1,
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false,
@@ -258,7 +258,7 @@ describe('Interruption de Focalisation (l.142-144) — cadence-aware', () => {
   });
 
   it('ENNEMI focaliseur frappé → Test `interruption-de-focalisation` résolu INLINE, et son contrecoup tiré D’OFFICE', () => {
-    const foe = { ...wiz(), id: 'caster-foe', label: 'Sorcier ennemi', kind: 'ennemi' } as Combatant;
+    const foe = { ...wiz(), id: 'caster-foe', label: 'Sorcier ennemi', camp: 'ennemis' } as Combatant;
     foe.characteristics['force-mentale'] = 1; // FM 1 : Test de la fiche du jeu raté → conséquence inline
     foe.focus = { spell: SORT_COMMUN.id, dr: 2 };
     const w = wiz();
@@ -286,11 +286,11 @@ describe('Interruption de Focalisation (l.142-144) — cadence-aware', () => {
   });
 });
 
-describe('Convergence de Domaine (+1 Avantage, LDB 46 l.125)', () => {
+describe('Convergence de Domaine (+1 Avantage, LDB 46 l.128)', () => {
   it('2ᵉ sort du même Vent sur la même cible dans le Round → +1 Avantage au lanceur', () => {
     const w = wiz();
     const w2 = { ...wiz(), id: 'w2', label: 'Apprentie' } as Combatant;
-    const target = { ...wiz(), id: 't', label: 'Cible', kind: 'ennemi' } as Combatant;
+    const target = { ...wiz(), id: 't', label: 'Cible', camp: 'ennemis' } as Combatant;
     const battle = {
       combatants: [w, w2, target], order: [w.id, w2.id, target.id], turn: 0, round: 1,
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false,

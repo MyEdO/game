@@ -1,5 +1,6 @@
 /** Le tour d'un combattant que l'ordinateur mène. */
 
+import { t } from '../../i18n';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { type BattleState, type GesteDeSuite, type TourEnCours, cleDeTour, tourEnCoursDe } from '../etat';
 import type { Combatant } from '../../engine/types';
@@ -45,10 +46,10 @@ import { drainerLesGratuites, openAttackCascade } from './attaque';
 import { castSpell, castZoneSpell, domaineDe } from './incantation';
 import type { ArgumentsDuReglage } from '../reglagesDuJet';
 import { estNavire, isVehicle } from '../../engine/coque';
-import { actionDePlusOfferte, tenirLaReserve } from '../endTurnGuard';
+import { tenirLaReserve } from '../endTurnGuard';
 import { mountableNear, refusDuMouvement } from '../mount';
 import { buildAiInput, ciblesDeStructureIA, prendreUnePlaceUtile } from './vueIA';
-import { acheteUneAction, effortDeLIA } from '../depensesDeLIA';
+import { acheteUneAction, effortDeLIA, prendSonActionDePlus } from '../depensesDeLIA';
 import { gesteVoulu } from '../gestesDeLIA';
 import { decisionNotee } from '../monde/ai';
 import { etapeDIncantationCourante, reglerLIncantation } from '../etapeDIncantation';
@@ -100,7 +101,7 @@ import { pieceADesamorcer, posteDeLaBataille } from '../monde/shipPostes';
 import { casesDeLargage } from '../shipManeuver';
 import { commitPlacedZone } from './lancement';
 import { tientSaLigne } from '../grappins';
-import { campOf } from '../../engine/relations';
+import { campOf, seCombattent } from '../../engine/relations';
 import { checkBattleOver } from './finDeCombat';
 import { arretVoulu, marcheVoulue, secoursVoulu } from './equipage';
 import { isMerScene } from '../monde/scene';
@@ -211,12 +212,12 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
         const arme = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, acteur, cible, geste.pa, get().catalogue);
         if (arme.type === 'melee' && distanceDeLAttaque(get(), acteur, cible, arme, get().catalogue) > reachTiles(arme, echelleDe(get().scene))) {
           journaliser(get, set, [entreeDeRefus({ motif: 'meleeOutOfRange' })], 'information', { actorId: acteur.id });
-          if (geste.pa.fromCharge) set({ battle: { ...markActed(get, set), action: null } }); // LDB 15 l.35 ; VDM 04 l.373-380
+          if (geste.pa.fromCharge) set({ battle: { ...markActed(get, set), action: null } }); // LDB 15 l.35 ; VDM 27 l.122-129
           maybeRunEnemyTurn(get, set);
           return;
         }
-        openAttackCascade(get, set, geste.pa, 'Attaque', 'action/attaquer');
-        maybeRunEnemyTurn(get, set); // le Test avant le coup, joué sur place, a pu y renoncer. AA 07 l.117
+        openAttackCascade(get, set, geste.pa, t('jet.attaque'), 'action/attaquer');
+        maybeRunEnemyTurn(get, set); // le Test avant le coup, joué sur place, a pu y renoncer. AA 46 l.49
         return;
       }
       case 'poursuivre':
@@ -295,7 +296,7 @@ export function poursuivreApresLaFrappe(get: Get, set: SetFn, acteur: Combatant)
 function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
   if (!aiDriven(get(), acteur) || isVehicle(acteur) || isOutOfAction(acteur, get().catalogue)) return advanceTurn(get, set);
   if (get().battle!.acted && drainerLesGratuites(get, acteur)) return;
-  if (actionDePlusOfferte(acteur, get().battle!, get().catalogue)) jouerSousLePiloteIA(get, acteur, (a) => a.prendreLActionDePlus());
+  if (prendSonActionDePlus(get, acteur)) jouerSousLePiloteIA(get, acteur, (a) => a.prendreLActionDePlus());
   else if (acheteUneAction(get, acteur)) jouerSousLePiloteIA(get, acteur, (a) => a.acheterUneAction());
   const battle = get().battle!;
   if (battle.acted && refusDuMouvement(battle, acteur, echelleDe(get().scene), get().catalogue)) {
@@ -375,8 +376,8 @@ function armerLaFrappeOuPoursuivre(get: Get, set: SetFn, enemy: Combatant, mv: E
 /** Applique le Round de Focalisation jeté `step` : son DR (`drDuJetDeFocalisation`), cumulé à la réserve du lanceur
  *  (`progresDeFocalisation`), la malepierre et le composant consumés, celui-ci porté par la réserve,
  *  ce que coûte le dé (`suitesDuTest`), et l'Action du lanceur (`payerLesActions`). Le Round d'une Activité
- *  cumule au Rituel du lanceur (`Combatant.ritual`), sans composant lié (#879). LDB 46 l.89, l.107-113, l.128-140, l.173 ; LDB 49 l.5 ; LDB 12 l.174 ;
- *  CRB 076 l.113 ; VDM 02 l.139, l.145-149, l.157-165, l.777 ; MDG 02 l.185 ; LDB 17 l.68 */
+ *  cumule au Rituel du lanceur (`Combatant.ritual`), sans composant lié (#879). LDB 46 l.92, l.110-116, l.131-143, l.176 ; LDB 49 l.5 ; LDB 12 l.174 ;
+ *  CRB 076 l.113 ; VDM 10 l.139, l.145-149, l.157-165, VDM 13 l.13 ; MDG 11 l.15 ; LDB 17 l.68 */
 export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const caster = garanti(actorIn(get(), step.actorId ?? ''), step.id, 'lanceur de la Focalisation');
@@ -393,9 +394,9 @@ export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep 
   const testee = focalisationTestee(caster, spell, cat)?.spec;
   const canal = canauxOuverts(caster, spell).find((v) => v === testee);
   const lignes: EntreeDuJournal[] = [entreeDeFocalisation(caster, spell, res, cat)];
-  const composant = (avant?.spell === spell.id && !!avant.composant) || useSpellComponent(caster, spell.id, lignes, cat, get()); // LDB 46 l.109-113
+  const composant = (avant?.spell === spell.id && !!avant.composant) || useSpellComponent(caster, spell.id, lignes, cat, get()); // LDB 46 l.112-116
   const reserve = isCritical ? focusCriticalDR(caster, total, ni, cat) : total;
-  // LDB 46 l.130, l.136
+  // LDB 46 l.133, l.139
   caster.focus = echoue ? undefined : { spell: spell.id, ...domaineDe(spell), ...(canal === undefined ? {} : { canal }), dr: reserve, ...(composant ? { composant } : {}), ...(reserve >= ni ? { roundsLeft: roundsDeReserveAboutie(cat) } : {}) };
   const malepierreItem = malepierreConsumed ? malepierreItemOf(caster) : undefined;
   consumeMalepierre(caster, malepierreConsumed, cat);
@@ -405,12 +406,12 @@ export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep 
   if (isCritical && focalisationCritiqueImparfaite(cat)) {
     const seaMajeure = domainSeaFocusCritMiscastMajeure(auVentDuLieu(caster, spell, magieDuLieu(get(), caster), cat), atSea, cat);
     const par = sourceDeLaCapacite(caster, 'focusNoMiscastOnDouble', cat);
-    if (par) propre = seaMajeure ? 'mineure' : null; // MDG 02 l.185
+    if (par) propre = seaMajeure ? 'mineure' : null; // MDG 11 l.15
     else propre = seaMajeure ? 'majeure' : 'mineure';
     if (!propre && par && !doublesImparfaits(caster, cat)) lignes.push(entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', par }));
   }
   lignes.push({ sorte: 'etendu', test: 'focalisation', porteur: nomDe(caster), objet: dataLabel(spell.label), cumul: reserve, cible: ni });
-  // LDB 46 l.140 ; VDM 02 l.149 ; CRB 070 l.63
+  // LDB 46 l.143 ; VDM 10 l.149 ; CRB 070 l.63
   if (perte) lignes.push(...perdreDeLaFocalisation(get, set, caster, spell, perte.de, composant));
   const suites = suitesDuTest(get, caster, contrecoups, { propre, roll, reussi: success, composant: composant || !!perte });
   jouerLesOpsDuDe(get, set, caster, suites.ops);
@@ -418,7 +419,7 @@ export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep 
   for (const { severite, zone, sansRemede } of suites.tirages) lignes.push(...applyMiscast(get, set, caster, severite, { ...regime, ...sujetsDuTirage(get, caster, zone), sansRemede }));
   if (!success) lignes.push(...subirLEnergieEtrangere(get, set, caster, [spell.domain?.id, ...energiesManiees(caster, cat)], suites.tirages.length ? spell.domain?.id : undefined));
   const enCombat = get().battle;
-  if (enCombat) set({ battle: tenirLaReserve(enCombat, 'focalisation') }); // VDM 02 l.139 ; CRB 070 l.59
+  if (enCombat) set({ battle: tenirLaReserve(enCombat, 'focalisation') }); // VDM 10 l.139 ; CRB 070 l.59
   noterLaMagieDuTour(get, set, caster);
   return [...lignes, ...payerLesActions(get, set, [caster.id, ...participantsDuJet(step)], step.meta?.source)];
 }
@@ -484,18 +485,16 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   // Couche MER (navire-unité) : une coque IA agit en UNITÉ via des Tests d'équipage (manœuvre/bordée), pas comme
   // une créature (ni psychologie, ni marche de fantassin). Branche DÉDIÉE — `chooseEnemyAction` n'a aucun candidat naval.
   if (isVehicle(enemy)) return conduireLeVehicule(get, set, enemy);
-  if (tientSaLigne(battle, enemy.id)) { // MSRC 14 l.159
+  if (tientSaLigne(battle, enemy.id)) { // MSRC 43 l.68
     get().ecrireAuJournal({ sorte: 'grappin', fait: { genre: 'tient', nom: nomDe(enemy) } });
     return advanceTurn(get, set);
   }
-  // Cible = camp opposé à l'acteur : un ennemi vise les héros, un héros en Auto-combat les ennemis.
-  const campAdverse = campOf(enemy) === 'hostile' ? 'groupe' : 'hostile';
-  const heroes = battle.combatants.filter((c) => campOf(c) === campAdverse && !isOutOfAction(c, get().catalogue));
+  const heroes = battle.combatants.filter((c) => seCombattent(campOf(enemy), campOf(c)) && !isOutOfAction(c, get().catalogue));
   if (heroes.length === 0) {
     if (checkBattleOver(get, set)) return;
     if (!ciblesDeStructureIA(get().battle!, enemy, get().catalogue).length) return advanceTurn(get, set);
   }
-  // Son véhicule brûle ou coule : il le secourt, par le geste du joueur. MDG 13 l.586, l.670-674
+  // Son véhicule brûle ou coule : il le secourt, par le geste du joueur. MDG 68 l.24, MDG 70 l.21-25
   const secours = secoursVoulu(get, enemy);
   if (secours) {
     const avant = etatDuGeste(get, enemy);
@@ -510,7 +509,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
     if (combatAdvanceBlocked(get())) return;
     if (!rienNaBouge(get, enemy, avant)) return armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
   }
-  // Son véhicule endommagé ne va pas plus vite que le pas (`maison`). EDOC 07 l.280
+  // Son véhicule endommagé ne va pas plus vite que le pas (`maison`). EDOC 044 l.99
   const arret = arretVoulu(get, enemy);
   if (arret) {
     const avant = etatDuGeste(get, enemy);
@@ -531,7 +530,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
     menerLaCoque(get, set, vol.coque, enemy);
     if (checkBattleOver(get, set) || combatAdvanceBlocked(get()) || !tientLeTour(get().battle!, enemyId)) return;
   }
-  // Combat monté (LDB 14 l.175-187) : un PNJ à pied, non Engagé, au Mouvement encore entier, adjacent à une monture
+  // Combat monté (LDB 14 l.173-185) : un PNJ à pied, non Engagé, au Mouvement encore entier, adjacent à une monture
   // libre de son camp, l'enfourche par le geste du joueur (`monterEnSelle`), qui consomme son Mouvement. Le groupe
   // choisit sa monture hors combat (#4804).
   if (!enemy.mountId && get().battle!.movementUsed === 0 && !isEngaged(enemy, battle.combatants) && canTakeAction(enemy, get().catalogue) && !choisitSaMontureHorsCombat(get(), enemy)) {

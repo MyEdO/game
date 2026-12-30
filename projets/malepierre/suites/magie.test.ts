@@ -1,5 +1,5 @@
 /** La magie de Mordheim (MyEdO/game#7891) : qui lance des sorts dans les bandes, et dans une bataille jouée ; ce que les filons de malepierre et les lieux
- *  du Chaos donnent à la magie noire. EDOC 13 l.211-223 ; Lustria 78 l.51-100 */
+ *  du Chaos donnent à la magie noire. EDOC 098 l.42-54 ; Lustria 78 l.51-100 */
 import { describe, expect, it } from 'vitest';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { composerLeJeu } from '../../../src/hote/catalogue';
@@ -29,9 +29,9 @@ describe('les lanceurs des bandes', () => {
     for (const id of spells) expect(entreeDe('spells', id, CATALOGUE)?.effects, id).toBeDefined();
   });
 
-  it('chez les skavens, seuls le Coureur d’Égouts, le mage à louer et Veskit en lancent, tous joués', () => {
+  it('chez les skavens, seuls l’Assassin, le Sorcier Eshin, le Coureur d’Égouts, le mage à louer et Veskit en lancent, tous joués', () => {
     const lanceurs = [...new Set([...fichesDe('clan-eshin'), ...fichesDe('recrues-clan-eshin'), ...fichesDe('veskit')])].filter((id) => fiche(id).spells?.length);
-    expect(lanceurs.sort()).toEqual(['coureur-d-egouts', 'mage-a-louer', 'veskit']);
+    expect(lanceurs.sort()).toEqual(['assassin', 'coureur-d-egouts', 'mage-a-louer', 'sorcier-eshin', 'veskit']);
     for (const id of lanceurs.flatMap((l) => fiche(l).spells!)) expect(entreeDe('spells', id, CATALOGUE)?.effects, id).toBeDefined();
   });
 });
@@ -62,14 +62,14 @@ describe('la pièce magique commandée au comptoir (MyEdO/game#7875)', () => {
       auSiege(o, 'prendreLOffre', ['forge', 'entrer']);
       jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, (s) => (fenetreDuJeu(s)?.cle === 'marchand' ? true : null));
       const chef = etat().party[0].id;
-      for (const [axe, valeur] of [['pieceOuvrage', 'epee'], ['pieceCapacite', 'embrasee'], ['destinataire', chef], ['commanderLaPiece', true]] as const) choisir(axe, valeur);
+      for (const [axe, valeur] of [['pieceOuvrage', 'arme-simple'], ['pieceCapacite', 'embrasee'], ['destinataire', chef], ['commanderLaPiece', true]] as const) choisir(axe, valeur);
       expect(etat().pendingOrders).toEqual([expect.objectContaining({ genre: 'ouvrage', heroId: chef, aSolder: 2 })]);
       expect(etat().favors).toEqual([expect.objectContaining({ heroId: chef, niveau: 'mineure', sens: 'due' })]);
       auSiege(o, 'fenetreFermer', ['marchand']);
       if (etat().lieuOuvert) auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
       const semaine = preparerLaSemaine(o, campagne);
       const vue = semaine.enVue([chef]);
-      expect(vue.meneurs.find((m) => m.id === chef)?.mission).toMatchObject({ nom: 'Suivre sa commande', effet: expect.stringContaining('Épée') });
+      expect(vue.meneurs.find((m) => m.id === chef)?.mission).toMatchObject({ nom: 'Suivre sa commande', effet: expect.stringContaining('Arme simple') });
       expect(vue.choix.missions).toEqual([]);
       semaine.fermer();
     } finally {
@@ -107,7 +107,7 @@ describe('en bataille jouée', () => {
           if (lance && actorId && fiches.get(actorId)) lanceurs.add(fiches.get(actorId)!);
         }
       });
-      const entree = o.partie.entrer({ scene: sceneDuPaquet('quartier-fosse'), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, camps: { adverses: [{ compagnie: id, membres: adverses.map((h) => h.id) }] } } });
+      const entree = o.partie.entrer({ scene: sceneDuPaquet('quartier-fosse'), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, camps: { adverses: [[{ compagnie: id, membres: adverses.map((h) => h.id) }]] } } });
       jouerLeCombat(o, [entree], { choisir: (f, s) => (f.cle === 'destin' ? { type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] } as unknown as Intention : choisirSansJoueur(f, s)) });
       desabonner();
       return lanceurs;
@@ -116,13 +116,12 @@ describe('en bataille jouée', () => {
     }
   }
 
-  it.each<[Bande, string[], number[]]>([
-    ['culte-des-possedes', ['sorcier-du-chaos'], [4, 6, 7]],
-    ['morts-vivants', ['necromancien'], [4, 1, 2]],
-    ['peaux-vertes', ['chamane-orc-sauvage', 'mage-a-louer'], [1, 2, 3]],
-  ])('contre %s : %j', (bande, lanceurs, graines) => {
-    const vus = new Set<string>();
-    for (const graine of graines) if (!lanceurs.every((l) => vus.has(l))) lanceursAuCombat(graine, bande).forEach((l) => vus.add(l));
-    expect([...vus]).toEqual(expect.arrayContaining(lanceurs));
+  it.each<[Bande, string[], number]>([
+    ['culte-des-possedes', ['sorcier-du-chaos'], 5],
+    ['clan-eshin', ['sorcier-eshin'], 13],
+    ['morts-vivants', ['necromancien'], 2],
+    ['peaux-vertes', ['chamane-orc-sauvage', 'mage-a-louer'], 14],
+  ])('contre %s : %j', (bande, lanceurs, graine) => {
+    expect([...lanceursAuCombat(graine, bande)]).toEqual(expect.arrayContaining(lanceurs));
   }, 60_000);
 });

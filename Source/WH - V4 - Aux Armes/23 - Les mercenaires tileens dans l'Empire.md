@@ -1,0 +1,11 @@
+*Pages PDF 58*
+
+## <span id="page-57-0" data-folio="55"></span>**LES MERCENAIRES TILÉENS DANS L'EMPIRE**
+
+Les mercenaires tiléens servent dans l'Empire depuis l'Ère des Guerres, dont les incessants conflits civils leur fournissaient constamment du travail. À une époque où même les Grandes Provinces s'effondraient, seuls les Comtes Électeurs et les nobles les plus puissants sous leur commandement disposaient d'assez d'or pour embaucher des troupes réellement professionnelles. Ces soldats étaient capables de balayer les milices rebelles ou les serviteurs de barons bandits rêvant de gloire, ainsi que de protéger les électeurs contre les mercenaires des autres électeurs. Les plus grandes villes libres les imitèrent et embauchèrent leurs propres mercenaires pour soutenir les factions ayant leurs faveurs, ou garantir leur propre neutralité.
+
+Les mercenaires tiléens sont moins répandus dans le nord et l'est de l'Empire, où les préceptes de Myrmidia sont moins connus et où beaucoup de fidèles d'Ulric méprisent les myrmidéens « faibles ». Mais dans les Grandes Provinces du sud et de l'ouest, certains sont employés depuis si longtemps qu'en pratique, ce sont des unités de l'Armée à part entière. À Nuln, les Hérons bleus de Miragliano servent de garde d'honneur montée depuis l'époque de l'arrière-grand-père de la Grande Comtesse. Même s'ils recrutent à Miragliano, ils ne travaillent que pour Nuln.
+
+Pendant la tourmente qui a récemment secoué l'Empire, beaucoup de capitaines mercenaires tiléens ont franchi les Voûtes et cherché du travail sur ses terres. La célèbre compagnie du Léopard s'est battue pour Emmanuelle von Liebwitz lors de sa campagne d'annexion de la province du Sudenland, et les Hommes-oiseaux de Catrazza ont été embauchés afin d'effectuer les reconnaissances pour les forces du Talabecland.
+
+Quand ils ne sont pas sur le champ de bataille, les mercenaires tiléens font souvent également office de force de sécurité d'élite de la ville, protégeant les dignitaires et les bâtiments publics. Mais quand ils n'ont pas de contrat à long terme et qu'ils tombent à court d'argent, d'autres se rabattent sur le brigandage, s'attaquant aux voyageurs et aux villes qui ne peuvent pas ou ne veulent pas leur payer un tribut.

@@ -1,13 +1,13 @@
 /**
  * Les préparatifs d'un trajet (`preparatifsDuTrajet`), sur des objets, un profil et un temps de fixture.
- * LDB 18 l.326-338 ; EDOC 08 l.27, l.54-90, l.131, l.163 ; CRB 100 l.46 ; MyEdO/game#5602
+ * LDB 18 l.324-336 ; EDOC 050 l.9, EDOC 052 l.9-43, EDOC 053 l.5, l.37 ; CRB 100 l.46 ; MyEdO/game#5602
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE, ORIENTATION_A_LA_CARTE, saisonsDuCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
+import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE, ORIENTATION_A_LA_CARTE, meteoAuCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { catalogueSousLesTempsDeTest } from './meteoDuLieu.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { LIVRE_D_EXPOSITION } from '../engine/expositionDeTest.testkit';
@@ -52,7 +52,7 @@ beforeEach(() => {
     } as never],
     'regles.json': [...(livre['regles.json'] ?? []).filter((r) => r.id !== 'exposition'), ...LIVRE_D_EXPOSITION['regles.json'].map(({ variants: [{ rangees }], ...r }) => ({ ...r, rangees }))],
     'profils-de-voyage.json': [...livre['profils-de-voyage.json']!, LIVRE_DE_LA_CARTE.profil],
-    'weather.json': { ...meteo, saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'neige' } }]) },
+    'weather.json': meteoAuCalendrierDeFixture(meteo, [{ min: 1, max: null, temps: { id: 'neige' } }]),
   }, { regles: regles ?? {} });
   (banc.setState as (patch: object) => void)({ catalogue });
   banc.setState({ party: [heros('a'), heros('b')], worldMap: carte(), gameTime: 0 });
@@ -69,7 +69,7 @@ const carte = (inns = false): WorldMap => ({
 let uid = 0;
 const portant = (id: string, over: Partial<ItemInstance> = {}): ItemInstance =>
   ({ ...itemFromTrappingById(id, () => `u${uid++}`, undefined, undefined, banc.getState().catalogue)!, ...over });
-const heros = (id: string, ...items: ItemInstance[]): Combatant => combattantDeTest({ id, kind: 'heros', items });
+const heros = (id: string, ...items: ItemInstance[]): Combatant => combattantDeTest({ id, camp: 'groupe', items });
 
 const trajet = (...jours: number[]) => jours.map((j, i) => ({ route: banc.getState().worldMap!.routes[i], jours: j }));
 const preparatifs = (...jours: number[]) => preparatifsDuTrajet(banc.getState(), 'groupe', trajet(...jours));
@@ -109,7 +109,7 @@ describe('Les préparatifs d’un trajet (MyEdO/game#5602)', () => {
     expect(de(preparatifs(2), 'abri')[0].present).toBe(1);
     reglerLaPartie('voyage-attraper-froid', false);
     expect(de(preparatifs(2), 'vetement'), 'une température que sa règle ferme ne demande rien').toEqual([]);
-    expect([de(preparatifs(2), 'abri').length, de(preparatifs(1), 'abri').length], 'l’abri du camp, dès une nuit dehors (LDB 09 l.554)').toEqual([1, 0]);
+    expect([de(preparatifs(2), 'abri').length, de(preparatifs(1), 'abri').length], 'l’abri du camp, dès une nuit dehors (LDB 09 l.552)').toEqual([1, 0]);
   });
 
   it('la carte du trajet, une fois pour les routes d’une même région, tenue par celle de la région', () => {

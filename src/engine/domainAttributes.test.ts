@@ -148,7 +148,7 @@ function seq(values: number[]): RNG {
 
 function mk(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'c', name: 'Cobaye', kind: 'ennemi', size: 'moyenne', advantage: elanFixe(0),
+    id: 'c', name: 'Cobaye', camp: 'ennemis', size: 'moyenne', advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 40, sociabilite: 30 },
     conditions: [], skills: [], talents: [], traits: [], groups: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -179,7 +179,7 @@ describe('hasArcaneTalent', () => {
   });
 });
 
-describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.399/106/588)', () => {
+describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.397/106/586)', () => {
   it('Métal : ignore les PA métalliques ET les ajoute en Dégâts', () => {
     const t = mk({ items: [mail(3), leather(1)], armour: { tete: 0, brasG: 0, brasD: 0, corps: 4, jambeG: 0, jambeD: 0 } as Combatant['armour'] });
     expect(metalAPAt(t, 'corps', CATALOGUE)).toBe(3);
@@ -229,44 +229,44 @@ describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.399/1
 
 describe('Riders « à la touche » data-driven (Feu / Lumière / Mort / Vie) — gating par Conditions Flow', () => {
   it('Feu : +1 En flammes à la cible adverse, sauf Talent (Feu) ; pas sur un allié', () => {
-    const w = mk({ id: 'w', kind: 'heros' });
-    const t = mk({ id: 't', kind: 'ennemi' });
+    const w = mk({ id: 'w', camp: 'groupe' });
+    const t = mk({ id: 't', camp: 'ennemis' });
     applyDomain(w, t, 'feu');
     expect(hasCondition(t, 'en-flammes', CATALOGUE)).toBe(true);
-    const immune = mk({ id: 'i', kind: 'ennemi', talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] as Combatant['talents'] });
+    const immune = mk({ id: 'i', camp: 'ennemis', talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] as Combatant['talents'] });
     applyDomain(w, immune, 'feu');
     expect(hasCondition(immune, 'en-flammes', CATALOGUE)).toBe(false);
-    const ally = mk({ id: 'a', kind: 'heros' }); // même camp que le lanceur → pas adversaire
+    const ally = mk({ id: 'a', camp: 'groupe' }); // même camp que le lanceur → pas adversaire
     applyDomain(w, ally, 'feu');
     expect(hasCondition(ally, 'en-flammes', CATALOGUE)).toBe(false);
   });
   it('Lumière : Aveuglé + frappe BInt ignorant BE/PA sur un Mort-vivant', () => {
-    const w = mk({ id: 'w', kind: 'heros' }); // BInt 4
-    const z = mk({ id: 'z', kind: 'ennemi', traits: [{ id: 'mort-vivant' }], wounds: blessuresDeBase(10) });
+    const w = mk({ id: 'w', camp: 'groupe' }); // BInt 4
+    const z = mk({ id: 'z', camp: 'ennemis', traits: [{ id: 'mort-vivant' }], wounds: blessuresDeBase(10) });
     applyDomain(w, z, 'lumiere');
     expect(hasCondition(z, 'aveugle', CATALOGUE)).toBe(true);
     expect(z.wounds.current).toBe(6); // 4 = BInt, ignore BE+PA
   });
   it('Mort : +1 Exténué aux vivants adverses, UNE seule fois (pas déjà Exténué)', () => {
-    const w = mk({ id: 'w', kind: 'heros' });
-    const t = mk({ id: 't', kind: 'ennemi' });
+    const w = mk({ id: 'w', camp: 'groupe' });
+    const t = mk({ id: 't', camp: 'ennemis' });
     applyDomain(w, t, 'mort');
     applyDomain(w, t, 'mort');
     expect(stacks(t, 'extenue', CATALOGUE)).toBe(1);
-    const z = mk({ id: 'z', kind: 'ennemi', traits: [{ id: 'mort-vivant' }] });
+    const z = mk({ id: 'z', camp: 'ennemis', traits: [{ id: 'mort-vivant' }] });
     applyDomain(w, z, 'mort');
     expect(stacks(z, 'extenue', CATALOGUE)).toBe(0); // « cible vivante » seulement
   });
   it('Vie : purge Exténué/Hémorragique des vivants ; +BFM ignore BE/PA aux Morts-vivants', () => {
-    const w = mk({ id: 'w', kind: 'heros' }); // BFM 4
+    const w = mk({ id: 'w', camp: 'groupe' }); // BFM 4
     const ally = mk({
-      id: 'a', kind: 'heros',
+      id: 'a', camp: 'groupe',
       conditions: [{ id: 'extenue', value: 2 }, { id: 'hemorragique', value: 3 }],
     });
     applyDomain(w, ally, 'vie');
     expect(stacks(ally, 'extenue', CATALOGUE)).toBe(0);
     expect(stacks(ally, 'hemorragique', CATALOGUE)).toBe(0);
-    const z = mk({ id: 'z', kind: 'ennemi', traits: [{ id: 'mort-vivant' }], wounds: blessuresDeBase(10) });
+    const z = mk({ id: 'z', camp: 'ennemis', traits: [{ id: 'mort-vivant' }], wounds: blessuresDeBase(10) });
     applyDomain(w, z, 'vie');
     expect(z.wounds.current).toBe(6);
   });
@@ -281,20 +281,20 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
     mk({ ...over, pos: { x, y } } as Partial<Combatant>);
 
   it('arc vers les voisins (≤2 m) en perçant le métal ; épargne le Talent (Cieux), la victime, les lointains', () => {
-    const caster = mk({ id: 'w', kind: 'heros', pos: { x: 0, y: 0 } } as Partial<Combatant>); // BFM 4
-    const victim = at({ id: 'v', kind: 'ennemi' }, 5, 5);
+    const caster = mk({ id: 'w', camp: 'groupe', pos: { x: 0, y: 0 } } as Partial<Combatant>); // BFM 4
+    const victim = at({ id: 'v', camp: 'ennemis' }, 5, 5);
     // voisin en mailles (métal) : l’arc perce les PA métalliques → BFM(4) − BE(2) − 0 = 2 Blessures.
-    const nearMail = at({ id: 'n', kind: 'ennemi', items: [mail(4)],
+    const nearMail = at({ id: 'n', camp: 'ennemis', items: [mail(4)],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 4, jambeG: 0, jambeD: 0 } as Combatant['armour'],
       characteristics: { ...mk().characteristics, endurance: 20 } as Combatant['characteristics'] }, 6, 5);
     // voisin en cuir (non-métal) : rien n’est percé → BFM(4) − BE(2) − PA(4) = 0, l’armure tient.
-    const nearLeather = at({ id: 'l', kind: 'ennemi', items: [leather(4)],
+    const nearLeather = at({ id: 'l', camp: 'ennemis', items: [leather(4)],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 4, jambeG: 0, jambeD: 0 } as Combatant['armour'],
       characteristics: { ...mk().characteristics, endurance: 20 } as Combatant['characteristics'] }, 5, 6);
     // voisin avec le Talent (Cieux) : exempté par la Condition Flow `has talent`.
-    const nearTalent = at({ id: 't', kind: 'ennemi',
+    const nearTalent = at({ id: 't', camp: 'ennemis',
       talents: [{ talentId: 'magie-des-arcanes', spec: 'cieux', times: 1 }] as Combatant['talents'] }, 4, 5);
-    const farFoe = at({ id: 'f', kind: 'ennemi' }, 9, 5); // >2 m → hors arc
+    const farFoe = at({ id: 'f', camp: 'ennemis' }, 9, 5); // >2 m → hors arc
 
     const all = [caster, victim, nearMail, nearLeather, nearTalent, farFoe];
     const parTaille = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
@@ -313,7 +313,7 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
   });
 });
 
-describe('Magie des mers (MDG 02 l.177-185) — 4 Domaines, seaModifier (DomainData)', () => {
+describe('Magie des mers (MDG 11 l.7-15) — 4 Domaines, seaModifier (DomainData)', () => {
   const feuSpell = { label: 'Test Feu', ecole: 'Magie des Arcanes', subType: 'Feu', domain: { id: 'feu' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
   const vieSpell = { label: 'Test Vie', ecole: 'Magie des Arcanes', subType: 'Vie', domain: { id: 'vie' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
   const cieuxSpell = { label: 'Test Cieux', ecole: 'Magie des Arcanes', subType: 'Cieux', domain: { id: 'cieux' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
@@ -321,7 +321,7 @@ describe('Magie des mers (MDG 02 l.177-185) — 4 Domaines, seaModifier (DomainD
   const otherSpell = { label: 'Autre', ecole: 'Magie des Arcanes', subType: 'Métal', domain: { id: 'metal' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
 
   const caster = (domainSpec: string): Combatant => mk({
-    id: 'w', kind: 'heros',
+    id: 'w', camp: 'groupe',
     skills: [
       { id: 'focalisation', spec: domainSpec, advances: 10 },
       { id: 'langue', spec: 'magick', advances: 10 },
@@ -341,7 +341,7 @@ describe('Magie des mers (MDG 02 l.177-185) — 4 Domaines, seaModifier (DomainD
     expect(domainSeaWidensCritFumble(otherSpell, true, CATALOGUE)).toBe(false);
   });
 
-  it('Feu (Aqshy, l.182) : « Les Tests de Focalisation pour ce Domaine subissent -1 DR »', () => {
+  it('Feu (Aqshy, MDG 11 l.11) : « Les Tests de Focalisation pour ce Domaine subissent -1 DR »', () => {
     expect(domainSeaFocalisationDR(feuSpell, true, CATALOGUE)).toBe(-1);
     const w = caster('feu');
     const off = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', false, undefined, undefined, {}, CATALOGUE); // 21 : succès non-double, DR 2
@@ -349,7 +349,7 @@ describe('Magie des mers (MDG 02 l.177-185) — 4 Domaines, seaModifier (DomainD
     expect(sea.dr).toBe(Math.max(0, off.dr - 1));
   });
 
-  it("Vie (Ghyran, l.186) : « Les DR des Tests de Focalisation sont doublés sur les mers »", () => {
+  it("Vie (Ghyran, MDG 11 l.15) : « Les DR des Tests de Focalisation sont doublés sur les mers »", () => {
     expect(domainSeaFocalisationDoubled(vieSpell, true, CATALOGUE)).toBe(true);
     const w = caster('vie');
     const off = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', false, undefined, undefined, {}, CATALOGUE);
@@ -357,12 +357,12 @@ describe('Magie des mers (MDG 02 l.177-185) — 4 Domaines, seaModifier (DomainD
     expect(sea.dr).toBe(off.dr * 2);
   });
 
-  it("Vie (Ghyran, l.186) : « une Focalisation Critique donne une Incantation Imparfaite Majeure au lieu de Mineure »", () => {
+  it("Vie (Ghyran, MDG 11 l.15) : « une Focalisation Critique donne une Incantation Imparfaite Majeure au lieu de Mineure »", () => {
     expect(domainSeaFocusCritMiscastMajeure(vieSpell, true, CATALOGUE)).toBe(true);
     expect(domainSeaFocusCritMiscastMajeure(feuSpell, true, CATALOGUE)).toBe(false); // seul Vie porte ce marqueur
   });
 
-  it("Cieux (Azyr, l.184) : « +1 DR » en Violente tempête, « -1 DR » en Calme plat sur l'Incantation", () => {
+  it("Cieux (Azyr, MDG 11 l.13) : « +1 DR » en Violente tempête, « -1 DR » en Calme plat sur l'Incantation", () => {
     expect(domainSeaIncantationDR(cieuxSpell, true, 'violente-tempete', CATALOGUE)).toBe(1);
     expect(domainSeaIncantationDR(cieuxSpell, true, 'calme-plat', CATALOGUE)).toBe(-1);
     expect(domainSeaIncantationDR(cieuxSpell, true, 'legere-brise', CATALOGUE)).toBe(0); // vent neutre : silence RAW
@@ -374,7 +374,7 @@ describe('Magie des mers (MDG 02 l.177-185) — 4 Domaines, seaModifier (DomainD
     expect(calm.sl).toBe(off.sl - 1);
   });
 
-  it("Bête (Ghur, l.180) : Critique/Maladresse d'Incantation déclenchés aussi sur un résultat finissant par 0, en mer", () => {
+  it("Bête (Ghur, MDG 11 l.9) : Critique/Maladresse d'Incantation déclenchés aussi sur un résultat finissant par 0, en mer", () => {
     expect(domainSeaWidensCritFumble(beteSpell, true, CATALOGUE)).toBe(true);
     const w = caster('bete');
     // 40 (succès, pas un double) : Critique seulement si widen (Bête + mer).
@@ -396,12 +396,12 @@ describe('Bete — Peur 1 pour 1d10 Rounds apres un Sort de la Bete reussi (LDB 
   });
 });
 
-describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifiers (DomainData)', () => {
+describe('Rubrique de VENT du Domaine (VDM 23 l.25-33, folio 55) — windModifiers (DomainData)', () => {
   const hyshSpell = { label: 'Test Lumière', ecole: 'Magie des Arcanes', subType: 'Lumière', domain: { id: 'lumiere' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
   const metalSpell = { label: 'Test Métal', ecole: 'Magie des Arcanes', subType: 'Métal', domain: { id: 'metal' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
 
   const wizard = (domainSpec: string): Combatant => mk({
-    id: 'w', kind: 'heros',
+    id: 'w', camp: 'groupe',
     skills: [
       { id: 'focalisation', spec: domainSpec, advances: 10 },
       { id: 'langue', spec: 'magick', advances: 10 },
@@ -422,7 +422,7 @@ describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifie
     expect(domainWindDR(metalSpell, 'focalisation', undefined, CATALOGUE)).toBe(0);
   });
 
-  it("l'assistant qui chante annule les DEUX pénalités (l.52) — circonstance signalée par l'appelant", () => {
+  it("l'assistant qui chante annule les DEUX pénalités (VDM 23 l.29) — circonstance signalée par l'appelant", () => {
     const chante = { circumstances: ['assistance-chantee'] };
     expect(domainWindDR(hyshSpell, 'incantation', chante, CATALOGUE)).toBe(0);
     expect(domainWindDR(hyshSpell, 'focalisation', chante, CATALOGUE)).toBe(0);

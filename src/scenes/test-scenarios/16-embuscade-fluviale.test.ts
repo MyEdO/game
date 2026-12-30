@@ -1,6 +1,6 @@
 /**
  * L'embuscade fluviale (#6523) : deux barges posées par leurs ponts sur la rivière, six pirates sur la leur, trois lignes
- * de grappin sur celle du groupe à l'ouverture du combat. MSRC 14 l.159-161
+ * de grappin sur celle du groupe à l'ouverture du combat. MSRC 43 l.68-70
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -34,7 +34,7 @@ describe('Embuscade fluviale', () => {
     const pirates = ['vieth', 'pirate-1', 'pirate-2', 'pirate-3', 'pirate-4', 'pirate-5'];
     expect(pirates.map(bordDe)).toEqual(pirates.map(() => 'barge-pirate'));
     const cordes = battle!.combatants.filter(isObjet);
-    expect(cordes.map((c) => [bordDe(c.id), c.wounds.max, c.characteristics.endurance, c.kind])).toEqual(cordes.map(() => ['barge-du-groupe', 8, 30, 'pnj']));
+    expect(cordes.map((c) => [bordDe(c.id), c.wounds.max, c.characteristics.endurance, c.camp])).toEqual(cordes.map(() => ['barge-du-groupe', 8, 30, 'neutre']));
     const posDe = (id: string) => battle!.combatants.find((c) => c.id === id)!.pos!;
     expect(battle!.amarrages!.flatMap((a) => a.cordes).map(({ corde, lanceur }) => [plafondDe(scene!, posDe(corde), cat), lineOfSightCover(scene!, posDe(lanceur), posDe(corde), [], undefined, cat).blocked]),
       'chaque corde à ciel ouvert, en vue de son lanceur').toEqual([[Infinity, false], [Infinity, false], [Infinity, false]]);

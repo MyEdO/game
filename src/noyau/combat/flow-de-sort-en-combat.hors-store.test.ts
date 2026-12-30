@@ -1,6 +1,6 @@
 /**
  * Les formes de Flow réservées à un Sort, jouées par `runCombatFlow` sur des Flows de fixture : `repeter`, l'opposition à
- * `drDeLAttaquant` et à `drCible`, le choix `par: 'cible'`. #6231 ; LDB 49 l.72 ; LDB 12 l.160-174 ; PDTC 27 l.303 ; ADE2 02 l.808
+ * `drDeLAttaquant` et à `drCible`, le choix `par: 'cible'`. #6231 ; LDB 49 l.72 ; LDB 12 l.160-174 ; PDTC 27 l.303 ; ADE2 13 l.55
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -38,7 +38,7 @@ function table(): { lanceur: Combatant; heros: Combatant; ennemi: Combatant } {
   banc.abandonner();
   const b = get().battle!;
   const [lanceur, heros] = ['W', 'H'].map((l) => b.combatants.find((c) => c.label === l)!);
-  const [ennemi, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const [ennemi, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
   autres.forEach((e) => { e.dead = true; });
   for (const c of [lanceur, heros, ennemi]) {
     c.talents = [];

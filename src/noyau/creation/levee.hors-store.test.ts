@@ -73,7 +73,7 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
     expect(recrue(true)).toEqual(recrue(false));
   });
 
-  it('sous « Dés fixés », les Talents d’espèce tombent d’office, au journal, chacun acquis à une utilisation qu’offre sa table (LDB 05 l.484 ; LDB 10 l.17)', () => {
+  it('sous « Dés fixés », les Talents d’espèce tombent d’office, au journal, chacun acquis à une utilisation qu’offre sa table (LDB 06 l.168 ; LDB 10 l.17)', () => {
     const banc = ouvrirLeBanc();
     const cat = banc.getState().catalogue;
     setDesFixes(true);
@@ -95,7 +95,7 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
     }
   });
 
-  it('un signe levé qui tombe sur une rangée à variantes tire d’office son sous-tirage : le brouillon porte une variante, la levée est retirée. ADE II 03 l.63', () => {
+  it('un signe levé qui tombe sur une rangée à variantes tire d’office son sous-tirage : le brouillon porte une variante, la levée est retirée. ADE II 18 l.36', () => {
     const banc = ouvrirLeBanc();
     const cat = banc.getState().catalogue;
     const d = brouillonAuxJets(brouillonDeLaPartie(1, 0, cat), 'chars', cat);
@@ -110,7 +110,7 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
     expect(variantes.length, 'aucun signe tombé sur une rangée à variantes en 200 levées').toBeGreaterThan(0);
   });
 
-  it('la bourse et les dés des dotations tombent d’office, tous les emplacements « ou » tranchés avant ; le héros porte sa quantité, sa valeur et sa somme (LDB 05 l.552, l.574-580)', () => {
+  it('la bourse et les dés des dotations tombent d’office, tous les emplacements « ou » tranchés avant ; le héros porte sa quantité, sa valeur et sa somme (LDB 06 l.236, l.258-264)', () => {
     const banc = ouvrirLeBanc();
     const cat = banc.getState().catalogue;
     const leveDe = (carriere: string) => {
@@ -129,7 +129,7 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
     expect(bourseOf(marchand.h).silver).toBe(marchand.total);
   });
 
-  it('le nom tombe d’office, écrit aux rangs de sa banque ; un nom écrit ne se tire pas, et le physique ne se lève que par son geste (LDB 05 l.590-645, l.701-768)', () => {
+  it('le nom tombe d’office, écrit aux rangs de sa banque ; un nom écrit ne se tire pas, et le physique ne se lève que par son geste (LDB 06 l.274-329, l.385-452)', () => {
     const banc = ouvrirLeBanc();
     const cat = banc.getState().catalogue;
     setDesFixes(true);
@@ -152,7 +152,7 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
     }
   });
 
-  it('au niveau 3, la levée n’appelle que les dés de bourse qui manquent à ce Statut (LDB 05 l.574-580 ; ZI 14 l.57-62)', () => {
+  it('au niveau 3, la levée n’appelle que les dés de bourse qui manquent à ce Statut (LDB 06 l.258-264 ; ZI 52 l.5-9)', () => {
     const banc = ouvrirLeBanc();
     const cat = banc.getState().catalogue;
     const d = leve(banc.getState().leverLeBrouillon(withCareer(withSpecies(brouillonDeLaPartie(6, 0, cat), 'humains-reiklander'), 'soldat'), 'presentation'));
@@ -236,7 +236,7 @@ describe('les dés d’une levée tiennent en une entrée du journal (MyEdO/game
     expect(ajoutees(banc, () => banc.getState().leverUneRecrue(() => undefined))).toEqual([]);
   });
 
-  it('le signe astral, son sous-tirage, l’ascendant et chaque demeure céleste s’écrivent, chacun à son jet, en levée comme à la création (MyEdO/game#7574 ; ADE II 03 l.36-63, l.496, l.514)', () => {
+  it('le signe astral, son sous-tirage, l’ascendant et chaque demeure céleste s’écrivent, chacun à son jet, en levée comme à la création (MyEdO/game#7574 ; ADE II 18 l.9-36, ADE II 20 l.90, l.108)', () => {
     const banc = ouvrirLeBanc({ cadence: 'rapide' });
     const cat = banc.getState().catalogue;
     const offert = (d: CreatorDraft, nom: 'tirerLeSigne' | 'tirerLAstrologie') =>

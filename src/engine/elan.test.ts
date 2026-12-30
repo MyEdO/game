@@ -9,12 +9,12 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Composition } from '../data/schemas/catalogue/catalogue';
 
-/** Les deux règles du plafond d'Avantage (LDB 14 l.197-198), sous les choix `regles`. */
+/** Les deux règles du plafond d'Avantage (LDB 14 l.195-196), sous les choix `regles`. */
 const sous = (regles: Composition['regles'] = {}) => catalogueDeTest({
   'reglesOptionnelles.json': [
-    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', ref: 'LDB 14 l.198',
+    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', citation: 'LDB 14 l.196',
       group: 'Combat', kind: 'param', default: 10, min: 1, max: 20 },
-    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage-bi', label: 'Plafond = Bonus d’Initiative', ref: 'LDB 14 l.197',
+    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage-bi', label: 'Plafond = Bonus d’Initiative', citation: 'LDB 14 l.195',
       group: 'Combat', kind: 'flag', default: false },
   ],
   regles,
@@ -23,7 +23,7 @@ const sous = (regles: Composition['regles'] = {}) => catalogueDeTest({
 const c = (advantage: number) => combattantDeTest({ advantage: elanFixe(advantage) });
 const ci = (advantage: number, I: number) => combattantDeTest({ advantage: elanFixe(advantage), characteristics: { initiative: I } });
 
-describe('gagnerLElan — plafond « Limiter les Avantages » (LDB 14 l.198)', () => {
+describe('gagnerLElan — plafond « Limiter les Avantages » (LDB 14 l.196)', () => {
   it('gagne n et clampe au plafond déclaré par défaut', () => {
     const cat = sous();
     expect(plafondDElan(undefined, cat)).toBe(10);
@@ -42,7 +42,7 @@ describe('gagnerLElan — plafond « Limiter les Avantages » (LDB 14 l.198)', (
   });
 });
 
-describe('elanApresPerte — perte d’Avantage (LDB 14 l.219)', () => {
+describe('elanApresPerte — perte d’Avantage (LDB 14 l.217)', () => {
   it('sans montant : tout est perdu ; avec montant : n retirés, plancher 0', () => {
     expect(elanApresPerte(4, 'tout', 'contenu', undefined)).toBe(0);
     expect(elanApresPerte(4, 1, 'contenu', undefined)).toBe(3);
@@ -51,7 +51,7 @@ describe('elanApresPerte — perte d’Avantage (LDB 14 l.219)', () => {
   });
 });
 
-describe('Plafond d’Avantage = Bonus d’Initiative (LDB 14 l.197, règle optionnelle)', () => {
+describe('Plafond d’Avantage = Bonus d’Initiative (LDB 14 l.195, règle optionnelle)', () => {
   it('off (défaut) : plafondDElan = plafond fixe', () => {
     expect(plafondDElan(ci(0, 45), sous())).toBe(10);
   });
@@ -68,9 +68,9 @@ describe('Plafond d’Avantage = Bonus d’Initiative (LDB 14 l.197, règle opti
 /** Les verbes d'Avantage du vocabulaire d'ops (`engine/ops.ts`), joués SANS couche state (aucun hook). */
 describe('ops d’Avantage — gain additif, complétion, perte totale', () => {
   afterEach(() => resetRule('combat-plafond-avantage'));
-  const heros = () => combattantDeTest({ id: 'h', label: 'Lutteur', kind: 'heros' });
+  const heros = () => combattantDeTest({ id: 'h', label: 'Lutteur', camp: 'groupe' });
 
-  it('`gainAdvantage` S’ADDITIONNE (NADJ 16 l.34, LDB 14 l.204-209) et s’arrête au plafond (l.198)', () => {
+  it('`gainAdvantage` S’ADDITIONNE (NADJ 57 l.7, LDB 14 l.202-207) et s’arrête au plafond (l.196)', () => {
     setRule('combat-plafond-avantage', 3);
     const h = heros();
     for (let i = 0; i < 2; i++) applyOps(h, [{ op: 'gainAdvantage', amount: 1 }], { auteurId: h.id, idNeuf: idsDeTest, caster: h });
@@ -79,7 +79,7 @@ describe('ops d’Avantage — gain additif, complétion, perte totale', () => {
     expect(h.advantage).toBe(3);
   });
 
-  it('`topUpAdvantage` COMPLÈTE jusqu’à `amount`, sans jamais retirer (MDG 16 l.11)', () => {
+  it('`topUpAdvantage` COMPLÈTE jusqu’à `amount`, sans jamais retirer (MDG 82 l.11)', () => {
     const h = heros();
     applyOps(h, [{ op: 'topUpAdvantage', amount: 2 }], { auteurId: h.id, idNeuf: idsDeTest, caster: h });
     applyOps(h, [{ op: 'topUpAdvantage', amount: 2 }], { auteurId: h.id, idNeuf: idsDeTest, caster: h });
@@ -89,7 +89,7 @@ describe('ops d’Avantage — gain additif, complétion, perte totale', () => {
     expect(h.advantage).toBe(4);
   });
 
-  it('`spendAdvantage` sans `amount` fait perdre TOUS les Avantages (LDB 14 l.219)', () => {
+  it('`spendAdvantage` sans `amount` fait perdre TOUS les Avantages (LDB 14 l.217)', () => {
     const h = heros();
     poserLElan(h, 4);
     applyOps(h, [{ op: 'spendAdvantage' }], { auteurId: h.id, idNeuf: idsDeTest, caster: h });

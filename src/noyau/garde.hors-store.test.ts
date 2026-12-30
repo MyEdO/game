@@ -113,7 +113,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
       }
     };
     const [siege, plaine] = [rounds([D]), rounds([])];
-    expect([plaine[0] - siege[0], siege[1] - plaine[1]], 'six derrière un mur valent douze : la force relative passe d’écrasante à égale (ADE II 08 l.24-34)').toEqual([20, 20]);
+    expect([plaine[0] - siege[0], siege[1] - plaine[1]], 'six derrière un mur valent douze : la force relative passe d’écrasante à égale (ADE II 27 l.10-20)').toEqual([20, 20]);
     expect(siege.length / 2, 'plus d’un Round').toBeGreaterThan(1);
     expect(siege.length / 2).toBeLessThanOrEqual(5);
     expect(plaine.length / 2, 'un Round au plus').toBeLessThanOrEqual(1);
@@ -184,11 +184,11 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
           return { type: 'fenetreChoisir', args: ['batailleDeMasse', 'scene', melee] } as never;
         },
       }, (e) => {
-        if (e.battle) vus[0] = e.battle.combatants.map((c) => c.kind).sort();
+        if (e.battle) vus[0] = e.battle.combatants.map((c) => c.camp).sort();
         if (e.massBattle?.resolvedScenes.length) vus[1] = [...e.massBattle.resolvedScenes, e.scene!.id === scene];
         return null;
       });
-      expect(vus, 'le groupe s’y est battu contre la troupe, puis la bataille a repris').toEqual([['ennemi', 'ennemi', 'heros', 'heros'], [melee, false]]);
+      expect(vus, 'le groupe s’y est battu contre la troupe, puis la bataille a repris').toEqual([['ennemis', 'ennemis', 'groupe', 'groupe'], [melee, false]]);
       expect([s().massBattle, s().scene!.id, s().screen, s().tourDeCampagne!.rencontres], 'le tour a repris, le groupe à sa scène').toEqual([null, scene, 'campaign', []]);
       expect(faits(o, 'issue')).toHaveLength(1);
       const perdus = faits(o, 'pertes').reduce((n, f) => n + f.hommes, 0);

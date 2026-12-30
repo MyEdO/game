@@ -1,6 +1,6 @@
 /**
  * LES ACCORDS ENTRE FACTIONS (MyEdO/game#7712), en fonctions pures : qui est partie à un accord (`accords.json`), le cran qu'il tient entre
- * elles, et ce qui décide à l'accepter. Sous la règle optionnelle `diplomatie`. LDB 54 l.84-86 ; MCLB 06 l.34
+ * elles, et ce qui décide à l'accepter. Sous la règle optionnelle `diplomatie`. LDB 54 l.84-86 ; MCLB 45 l.34
  */
 import type { Attitude } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -21,7 +21,7 @@ export interface AccordConclu {
   readonly du?: { readonly echeance: number; readonly regle?: true; readonly servi?: true; readonly manques: number };
   /** Le héros marié. */
   readonly epoux?: string;
-  /** La Faveur promise qui l'a emporté. LDB 23 l.139-151 */
+  /** La Faveur promise qui l'a emporté. LDB 23 l.137-149 */
   readonly faveur?: string;
   /** Le lieu remis à la première. */
   readonly fief?: { readonly id: IdDeLieu };
@@ -34,7 +34,7 @@ export interface Pourparler extends Pick<AccordConclu, 'nature' | 'entre'> {
   readonly refuse?: 'refuse' | 'trahi';
 }
 
-/** Les semaines d'une échéance à l'autre. Valeur maison. EDOC 05 l.240 */
+/** Les semaines d'une échéance à l'autre. Valeur maison. EDOC 027 l.7 */
 export const SEMAINES_DU_DU = 4;
 /** Les manques de suite qui rompent l'accord. Valeur maison. */
 export const MANQUES_ADMIS = 2;

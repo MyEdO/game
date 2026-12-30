@@ -1,7 +1,7 @@
 /**
  * UNE ouverture de tour (`ouvrirLeTour`, #5042 V3a) : le premier tour d'un Round neuf et le tour suivant du même Round
  * rendent le même budget pour les mêmes dus — `loseNextAction`, `loseNextMovement` (Oups! 61-80, Tir rapide
- * LDB 11 l.97-103), la pénalité du Maniement de deux armes (LDB 10 l.767-773) et le gate d'action (`testDAgir`, LDB 71 l.35),
+ * LDB 11 l.97-103), la pénalité du Maniement de deux armes (LDB 10 l.763-769) et le gate d'action (`testDAgir`, LDB 71 l.35),
  * y compris quand le premier de l'ordre est hors de combat.
  */
 import { tientLeTour } from './monde/combatants';
@@ -59,7 +59,7 @@ function attendu(du: Du, H: Combatant) {
 function ouvrir(ouverture: 'round' | 'suivant', du: Du, premierHorsDeCombat = false) {
   seedBattleRng(7);
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-  const mort = g().battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
+  const mort = g().battle!.combatants.find((c) => c.camp === 'ennemis' && c.id !== E.id)!;
   poser(H, du);
   deDeCombat(100);
   if (ouverture === 'suivant') ouvrirLeTourSuivant(banc, E.id, H.id);

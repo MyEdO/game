@@ -1,7 +1,7 @@
 /**
  * Ce qu'un Sort change à un jet de son porteur, joué par la fenêtre du jet : issue au choix, relance à cadence, deux dés,
  * jeton d'inversion à échéance, tirage refait, réserve de Chance commune. LDB 12 l.40 ; LDB 48 l.157 ; PDTC 35 l.13 ;
- * EDOC 13 l.481 ; DSLF 022 l.5
+ * EDOC 104 l.90 ; DSLF 022 l.5
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';

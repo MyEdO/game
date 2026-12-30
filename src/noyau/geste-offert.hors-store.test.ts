@@ -1,6 +1,6 @@
 /**
  * LE GESTE OFFERT PAR UN EFFET : ce que le porteur joue à son gré tant que l'effet dure (op `gesteOffert`), offert,
- * refusé et joué par le même verdict, hors combat comme en combat. Produit de fixture. MSRC 04 l.211
+ * refusé et joué par le même verdict, hors combat comme en combat. Produit de fixture. MSRC 10 l.113
  */
 import { describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -61,7 +61,7 @@ const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, f
 const SOURCE = `trappings/${GALE}`;
 const porte = (id: string, uid: string): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid });
 const bancDe = (): Banc => ouvrirLeBanc({ catalogue: CAT, cadence: 'manuel', desFixes: true, etat: { party: [combattantDeTest({
-  id: 'h', label: 'H', kind: 'heros', items: [porte(GALE, 'g'), porte(DIFFERE, 'd')], characteristics: { 'force-mentale': 70 }, // cible 50 sous la gêne, dont le malus pèse sur ce Test aussi
+  id: 'h', label: 'H', camp: 'groupe', items: [porte(GALE, 'g'), porte(DIFFERE, 'd')], characteristics: { 'force-mentale': 70 }, // cible 50 sous la gêne, dont le malus pèse sur ce Test aussi
 })] } });
 const h = (banc: Banc) => banc.getState().party[0];
 const malus = (c: Combatant): number => testStatePenalty(c, undefined, {}, CAT);
@@ -75,7 +75,7 @@ const offreDe = (banc: Banc) => offresDesGestesOfferts(banc.getState(), 'h')[0];
 const demange = (): Banc => { const banc = bancDe(); banc.actions.utiliserLObjet('g'); return banc; };
 const seRemettre = (banc: Banc, roll: number): void => { banc.actions.jouerLeGesteOffert('h', SOURCE); jouerLeTest(banc, roll); };
 
-describe('le Test pour s’en remettre, hors combat (MSRC 04 l.211)', () => {
+describe('le Test pour s’en remettre, hors combat (MSRC 10 l.113)', () => {
   it.each([
     ['2 DR : la gêne disparaît', 35, 0],
     ['1 DR : elle s’allège de 10', 45, -10],

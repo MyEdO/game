@@ -1,6 +1,6 @@
 /**
  * Les formes qu'un Sort laisse au choix de son lanceur : celles d'une arme invoquée, ou les bêtes d'une métamorphose. Lues
- * par la fenêtre, le réglage, la désignation et l'IA. LDB 47 l.321 ; LDB 48 l.23 ; CRB 070 l.415 ; CRB 071 l.27
+ * par la fenêtre, le réglage, la désignation et l'IA. LDB 47 l.319 ; LDB 48 l.23 ; CRB 070 l.415 ; CRB 071 l.27
  */
 import type { SpellData } from '../data';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -15,7 +15,7 @@ export type FormeAuChoix = { de: 'trappings'; id: string; groupe: string } | { d
 
 const RIEN: Flow = { kind: 'sequence', etapes: [] };
 
-/** Les ops de `sort` qui donnent une forme, sous la branche que chaque Condition ouvre à `lanceur`. VDM 11 l.451-457 */
+/** Les ops de `sort` qui donnent une forme, sous la branche que chaque Condition ouvre à `lanceur`. VDM 69 l.213-219 */
 export function opsDeFormeDuSort(sort: Pick<SpellData, 'effects'>, lanceur: Combatant, cat: Catalogue): Extract<GameOp, { op: 'grantWeapon' | 'polymorph' }>[] {
   const donneUneForme = (o: GameOp) => (o.op === 'grantWeapon' || o.op === 'polymorph' ? [o] : []);
   if (!spellEffectOps(sort.effects).some((o) => donneUneForme(o).length)) return [];

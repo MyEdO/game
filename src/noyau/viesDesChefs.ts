@@ -1,6 +1,6 @@
 /**
  * LA VIE DES CHEFS EN PARTIE (MyEdO/game#7711) : qui est chef, d'un poste d'un lieu ou d'une compagnie que mène l'ordinateur, ce que la partie
- * constate de lui, et son compte à la clôture du tour (`engine/vieDeChef.ts`). AA 04 l.32
+ * constate de lui, et son compte à la clôture du tour (`engine/vieDeChef.ts`). AA 19 l.11
  */
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -13,6 +13,7 @@ import { caractereDeChefSchema, type ConstatDuChef } from '../data/schemas/gramm
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
+import { t } from '../i18n';
 import { POSTES_DU_LIEU, type PosteDuLieu } from '../engine/effectifs';
 import { palierAtteint } from '../engine/jauges';
 import { nomDe } from '../engine/nom';
@@ -20,6 +21,7 @@ import { avecLAvis, avecLeFait, estimeAFaire, loyauteDuChef, vieComptee, type Vi
 import { changerLaCompagnie, compagnieParId, designeLaCompagnie } from './compagnies';
 import { meneurParmi } from './lieutenants';
 import { chefDuPoste, factionDuTenant, nommerLeChef } from './garde';
+import { sourceDeLaGraine } from './rollSeam';
 import { deSansFenetre } from './testSansFenetre';
 import { designeLeLieu, placeById } from './worldMap';
 
@@ -73,12 +75,17 @@ export const factionDuPoste = (s: EnJeu, lieu: IdDeLieu, poste: PosteDuLieu): Id
 export const factionDuChef = (s: EnJeu, ref: RefDeChef): Id<'faction'> | undefined =>
   ('compagnie' in ref ? compagnieParId(s, ref.compagnie)?.faction : factionDuPoste(s, ref.lieu, ref.poste));
 
+/** Le caractère d'un chef `ref` sans vie, tiré à la graine de la partie : ses dés ne dépendent pas de ceux qu'on a jetés avant. */
+const caractereALaGraine = (s: EnJeu, ref: RefDeChef) => {
+  const cle = 'compagnie' in ref ? chefDeLaCompagnie(compagnieParId(s, ref.compagnie)!)!.id : `${ref.lieu}/${ref.poste}/${leChef(s, ref)!.nom}`;
+  return sourceDeLaGraine(`caractere-de-chef/${s.suiteDesBrouillons.graine}/${cle}`).parmi(caractereDeChefSchema.options, t('recrutement.caractere'))!;
+};
+
 /** Écrit la vie du chef `ref`, d'après celle qu'il a ou, sans elle, une vie neuve au caractère tiré à chances égales ; rien où il n'y a pas de chef, ou la règle éteinte. */
 export function ecrireLaVie(get: Get, set: Set, ref: RefDeChef, f: (vie: VieDeChef) => VieDeChef): void {
   const chef = leChef(get(), ref);
   if (!chef || !chefsLoyaux(get())) return;
-  const { options } = caractereDeChefSchema;
-  const vie = f(chef.vie ?? { caractere: options[deSansFenetre({ n: 1, sides: options.length }) - 1] });
+  const vie = f(chef.vie ?? { caractere: caractereALaGraine(get(), ref) });
   if ('poste' in ref) return nommerLeChef(get, set, ref.lieu, ref.poste, { ...chefDuPoste(get(), ref.lieu, ref.poste)!, vie });
   changerLaCompagnie(set, ref.compagnie, (c) => ({ ...c, chef: { membre: chefDeLaCompagnie(c)!.id, vie } }));
 }

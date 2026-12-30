@@ -1,8 +1,8 @@
 /**
  * Le Trait psychologique acquis, un fait (#4574, #6840) : sur le flux réel, chaque producteur dit EXACTEMENT le fait
  * `effet` de l'op `grantPsychTrait` qu'il pose, l'individu visé nommé par `envers`, à la place de sa ligne ; une Cible
- * hors des options reste sans objet ; le trauma des cauchemars est le fait `psychologie`. ADE II 09 l.9, l.11, l.15 ;
- * VDM 10 l.326 ; LDB 21 l.95
+ * hors des options reste sans objet ; le trauma des cauchemars est le fait `psychologie`. ADE II 31 l.5, l.7, ADE II 32 l.5 ;
+ * VDM 63 l.78 ; LDB 21 l.95
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -41,7 +41,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 
 /** Un héros à Force Mentale 30. */
-const hardi = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'h1', label: 'Hardi', kind: 'heros', fate: 2, characteristics: { 'force-mentale': 30 }, ...over });
+const hardi = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'h1', label: 'Hardi', camp: 'groupe', fate: 2, characteristics: { 'force-mentale': 30 }, ...over });
 const enJeu = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
 /** Hardi frôle la mort : sa dépense de Destin `issue`, puis son Test de Calme, raté. */
@@ -72,8 +72,8 @@ const traitAccorde = (c: Combatant, type: string, cible: CiblePsy, envers?: Desi
   genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'grantPsychTrait', psychType: { id: type }, target: refDeCible(cible) }, valeur: 1, ...(envers ? { envers } : {}),
 }, source);
 
-describe('Animosité sur Destin dépensé (ADE II 09 l.15) : le fait de l’octroi suit la dépense', () => {
-  const assaillant = (groups: string[]) => combattantDeTest({ id: 'e1', label: 'Brigand du banc', kind: 'ennemi', fate: 0, groups });
+describe('Animosité sur Destin dépensé (ADE II 32 l.5) : le fait de l’octroi suit la dépense', () => {
+  const assaillant = (groups: string[]) => combattantDeTest({ id: 'e1', label: 'Brigand du banc', camp: 'ennemis', fate: 0, groups });
   const cause = { genre: 'coup', assaillantId: 'e1' } as const;
   const fenetre = (h: Combatant) => ({ heroId: h.id, source: 'hit', cause, avantLeCoup: instantaneAvantLeCoup(h) }) as const;
 
@@ -103,11 +103,11 @@ describe('Animosité sur Destin dépensé (ADE II 09 l.15) : le fait de l’octr
   });
 });
 
-describe('Étape `cibleAcquise` (ADE II 09 l.9, l.15 ; #3045) : la Cible choisie, ou aucune', () => {
+describe('Étape `cibleAcquise` (ADE II 31 l.5, ADE II 32 l.5 ; #3045) : la Cible choisie, ou aucune', () => {
   /** Hardi frôle la mort face à un tueur à deux Cibles, rate son Calme : l'étape `cibleAcquise` attend. */
   const frolerLaMort = () => {
     const h = hardi();
-    const tueur = combattantDeTest({ id: 'e1', label: 'Brigand du banc', kind: 'ennemi', fate: 0, groups: ['nain', 'soldat'] });
+    const tueur = combattantDeTest({ id: 'e1', label: 'Brigand du banc', camp: 'ennemis', fate: 0, groups: ['nain', 'soldat'] });
     enBataille([h, tueur], { heroId: 'h1', source: 'hit', cause: { genre: 'coup', assaillantId: 'e1' }, avantLeCoup: instantaneAvantLeCoup(h) });
     depenserPuisRaterLeCalme('survivre');
     return h;
@@ -129,8 +129,8 @@ describe('Étape `cibleAcquise` (ADE II 09 l.9, l.15 ; #3045) : la Cible choisie
   });
 });
 
-describe('Phobie du noir (ADE II 09 l.9-11) : le fait de l’octroi clôt la rangée de la Terreur', () => {
-  const spectre = () => combattantDeTest({ id: 'e1', label: 'Spectre du banc', kind: 'ennemi', fate: 0, groups: ['skaven'] });
+describe('Phobie du noir (ADE II 31 l.5-7) : le fait de l’octroi clôt la rangée de la Terreur', () => {
+  const spectre = () => combattantDeTest({ id: 'e1', label: 'Spectre du banc', camp: 'ennemis', fate: 0, groups: ['skaven'] });
   const echec = { success: false, sl: -1 };
   /** Ce que la branche ratée d'une Terreur d'Indice 1 applique (`appliquerLaBrancheDePsychologie`) : 2 Brisé, puis la Peur. */
   const appliqueDeLaTerreur = (h: Combatant) => {
@@ -164,14 +164,14 @@ describe('Phobie du noir (ADE II 09 l.9-11) : le fait de l’octroi clôt la ran
   });
 });
 
-describe('Trait envers la personne choisie (VDM 10 l.326) : l’individu nommé à la naissance du fait', () => {
+describe('Trait envers la personne choisie (VDM 63 l.78) : l’individu nommé à la naissance du fait', () => {
   const SOURCE = { kind: 'sort', id: 'sort-du-banc' } as const;
   const LIBELLE = 'Sort du banc';
   const effet: Effect = { type: 'ops', ops: [{ op: 'grantPsychTrait', psychType: { id: 'prejuge' }, envers: 'personneChoisie' }] };
   /** Un lanceur `lanceur`, sa cible, PNJ, et la seule personne amie de la cible, P, PNJ nommé « Pnom ». */
   const scene = (lanceur: Combatant, ...autres: Combatant[]) => {
-    const cible = combattantDeTest({ id: 'cible', label: 'Cible du banc', kind: 'pnj', pos: { x: 2, y: 2 } });
-    const p = combattantDeTest({ id: 'p', label: 'Pnom', kind: 'pnj', pos: { x: 3, y: 2 } });
+    const cible = combattantDeTest({ id: 'cible', label: 'Cible du banc', camp: 'neutre', pos: { x: 2, y: 2 } });
+    const p = combattantDeTest({ id: 'p', label: 'Pnom', camp: 'neutre', pos: { x: 3, y: 2 } });
     enBataille([lanceur, cible, p, ...autres]);
     return { cible: enJeu('cible'), p };
   };
@@ -186,7 +186,7 @@ describe('Trait envers la personne choisie (VDM 10 l.326) : l’individu nommé 
 
   /** MUTATION : `nomDIndividu` retiré de l'`oc` de `runCombatFlow` (`combat/triggeredTest.ts`) — `envers` manque, rouge. */
   it('C8f (i) — décideur non surfacé : la personne désignée d’office, nommée', () => {
-    const lanceur = combattantDeTest({ id: 'lanceur', label: 'Lanceur du banc', kind: 'ennemi', aiControlled: true, pos: { x: 6, y: 6 } });
+    const lanceur = combattantDeTest({ id: 'lanceur', label: 'Lanceur du banc', camp: 'ennemis', aiControlled: true, pos: { x: 6, y: 6 } });
     const { cible } = scene(lanceur);
     runCombatFlow({ get: banc.getState, set: banc.setState, caster: enJeu('lanceur'), target: cible, label: LIBELLE, opsCtx: { source: SOURCE, label: LIBELLE } }, { kind: 'effet', effet });
     const entrees = banc.getState().pendingLogQueue.map((q) => q.entree);
@@ -198,7 +198,7 @@ describe('Trait envers la personne choisie (VDM 10 l.326) : l’individu nommé 
     const resiste: Effect = { type: 'ops', ops: [{ op: 'grantPsychTrait', psychType: { id: 'prejuge' }, envers: 'personneChoisie', resistanceSiAmis: { skill: { id: 'calme' }, difficulty: 'accessible' } }] };
     /** Une entité du catalogue porte l'enjeu du Test de résistance (`derivedStake`). */
     const source = { kind: 'psychologie', id: 'prejuge' } as const;
-    const lanceur = combattantDeTest({ id: 'lanceur', label: 'Lanceur du banc', kind: 'ennemi', aiControlled: true, pos: { x: 6, y: 6 } });
+    const lanceur = combattantDeTest({ id: 'lanceur', label: 'Lanceur du banc', camp: 'ennemis', aiControlled: true, pos: { x: 6, y: 6 } });
     enBataille([lanceur, hardi({ pos: { x: 2, y: 2 } }), hardi({ id: 'p', label: 'Pnom', pos: { x: 3, y: 2 } })]);
     const cible = enJeu('h1');
     const journal = journalDuGeste(() => {

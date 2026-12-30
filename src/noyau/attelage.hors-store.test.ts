@@ -1,7 +1,7 @@
 /**
  * LE VÉHICULE POSSÉDÉ SUR LA ROUTE : les gestes qui attellent et dételent, ce qui l'empêche de rouler, ses allures, sa
  * charge, ses bêtes sous les Tests de la route, et le même attelage au passage payé, à la poursuite, à la sauvegarde.
- * Joué sur un véhicule attelé, un véhicule à moteur et deux bêtes de fixture. EDOC 07 l.140-146, l.229-253 ; SWC 05 l.11-13, l.63-65, l.161 ; #6875 ; #7491
+ * Joué sur un véhicule attelé, un véhicule à moteur et deux bêtes de fixture. EDOC 043 l.5-11, EDOC 044 l.48-72 ; SWC 05 l.11-13, l.63-65, l.161 ; #6875 ; #7491
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -67,7 +67,7 @@ function avecLesFixtures(regles: Composition['regles'] = { 'voyage-allures': tru
 beforeEach(() => { banc = ouvrirLeBanc(); avecLesFixtures(); });
 
 const hero = (id = 'h', p: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
-  id, label: id, kind: 'heros',
+  id, label: id, camp: 'groupe',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
   wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [{ id: 'conduite-d-attelage', advances: 20 }], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], movement: 4, ...p,
@@ -259,7 +259,7 @@ describe('le même attelage ailleurs', () => {
     partie([vehicule(PATACHE), bete('b1'), bete('b2')], { km: 60 });
     atteler('b1', 'b2');
     g().partirEnVoyage('r1', PATACHE as TravelMode);
-    ouvrirLaPoursuite(banc.getState, banc.setState, { fuyards: [{ id: 'h' }], poursuivants: [{ id: 'x' }], fiches: [hero('x', { kind: 'ennemi' })], distance: 5, skill: 'conduite-d-attelage' });
+    ouvrirLaPoursuite(banc.getState, banc.setState, { fuyards: [{ id: 'h' }], poursuivants: [{ id: 'x' }], fiches: [hero('x', { camp: 'ennemis' })], distance: 5, skill: 'conduite-d-attelage' });
     expect(courseEnPointsOf(g())?.attelage).toEqual({ cocher: 'h', betes: ['b1', 'b2'], passagers: [] });
     expect(mouvementDeCourse(g(), g().party[0], 'fleeing', 'conduite-d-attelage')).toBe(4);
   });

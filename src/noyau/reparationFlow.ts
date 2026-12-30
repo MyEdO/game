@@ -1,5 +1,5 @@
 /** La réparation d'une arme ou d'une armure par un héros, ou l'ajustement d'une armure au héros qui la porte : son verdict, son
- *  geste, et l'issue de son Test étendu. LDB 62 l.135 ; LDB 63 l.66 ; ADE3 22 l.27 ; ADE3 24 l.11-24 ; CRB 031 l.17, l.21 */
+ *  geste, et l'issue de son Test étendu. LDB 62 l.133 ; LDB 63 l.64 ; ADE3 22 l.27 ; ADE3 24 l.11-24 ; CRB 031 l.17, l.21 */
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
 import { itemLabel } from '../engine/items/don';
@@ -38,13 +38,13 @@ export function objetPorte(s: EtatDeReparation, uid: string): { porteurId: strin
   const porteurId = porteurDeLObjet(s, uid);
   const porteur = porteurId === undefined ? undefined : resolveCarrier(s, porteurId);
   const item = porteur && objetsDuPorteur(porteur).find((i) => i.uid === uid);
-  return item && porteurId !== undefined ? { porteurId, ...(porteur.kind === 'heros' ? { heros: porteur.hero } : {}), item } : undefined;
+  return item && porteurId !== undefined ? { porteurId, ...(porteur.nature === 'heros' ? { heros: porteur.hero } : {}), item } : undefined;
 }
 
 /** Le travail d'un héros sur l'objet porté `porte` : le réparer, ou (`ajuster`) l'ajuster au héros qui le porte, `pour` ;
  *  ce qu'il demande (`reparationParUnHeros`), et son Test étendu, vers `drParPoint` DR par point à rendre (`paARendre`), à la
  *  Difficulté de la réparation ; `enHeures` : sans Test ; `undefined` : aucun.
- *  LDB 62 l.135 ; LDB 63 l.66 ; ADE3 22 l.27 ; ADE3 24 l.17-24 ; CRB 031 l.17, l.21 */
+ *  LDB 62 l.133 ; LDB 63 l.64 ; ADE3 22 l.27 ; ADE3 24 l.17-24 ; CRB 031 l.17, l.21 */
 function travailDeReparation(s: EtatDeReparation, { item, heros }: { item: ItemInstance; heros?: Combatant }, ajuster: boolean) {
   const cat = catalogueDu(s);
   const pour = ajuster ? heros : undefined;
@@ -74,7 +74,7 @@ export function objetATravailler(s: EtatDeReparation, uid: string): NonNullable<
 
 /** Pourquoi un héros du groupe ne répare pas maintenant l'objet `uid`, ou (`ajuster`) ne l'ajuste pas au héros qui le porte :
  *  l'objet hors de portée du travail (`objetATravailler`), rien qu'un héros y répare ou y ajuste, personne qui en ait le Métier, puis ses
- *  outils et son atelier ; `null` : il se travaille. Verdict UNIQUE du verbe et de son offre. LDB 62 l.135 ; LDB 63 l.66 ;
+ *  outils et son atelier ; `null` : il se travaille. Verdict UNIQUE du verbe et de son offre. LDB 62 l.133 ; LDB 63 l.64 ;
  *  ADE3 22 l.27 ; CRB 031 l.17, l.21 ; PUR. */
 export function refusDeReparerParLeMetier(s: EtatDeReparation, uid: string, ajuster = false): RaisonDuRefus | null {
   const cat = catalogueDu(s);

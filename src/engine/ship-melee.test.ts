@@ -1,3 +1,4 @@
+import { CORPS_A_CORPS } from './armesDeTest.testkit';
 import { elanFixe } from './elan.testkit';
 import { BLESSURES_DU_BANC, sousLesTaillesDuCoup } from './tailles.testkit';
 import { describe, it, expect } from 'vitest';
@@ -21,10 +22,11 @@ const bande = (id: 'minuscule' | 'moyenne' | 'enorme', min: number, max: number 
   ({ id, size: id, longueurM: { min, max }, crew: 1, costGold: 10, e: 30, b: 10, capacity: 10, propulsions: [{ propulsion: { id: 'avirons' as const }, m: 2, crew: 1 }], source });
 
 const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
-/** Trois navires de longueurs déclarées, et la colonne « Taille » qui les classe (MDG 12 l.125-131) ; `appareil-temoin`,
+/** Trois navires de longueurs déclarées, et la colonne « Taille » qui les classe (MDG 55 l.18-24) ; `appareil-temoin`,
  *  long comme `navire-temoin`, sur une voie sans table de coque. */
 const cat = catalogueDeTest({
   ...NAVIGATION_DE_TEST,
+  'skills.json': [CORPS_A_CORPS, { ...CORPS_A_CORPS, id: 'projectiles', label: 'Projectiles', characteristic: 'capacite-de-tir', specsSource: 'weaponGroupsRanged' }],
   'sizes.json': { id: 'sizes', type: 'sizes', value: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du tir', blessures: BLESSURES_DU_BANC, cranCRB: neutre, compteAuSurnombre: { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 1, enorme: 1, monstrueuse: 1 }, shipboardEnc: neutre, vehicleEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
   'regles.json': [{
     id: 'taille-cible-au-tir', type: 'regles', label: 'Taille de la cible au tir', desc: '', source: { book: 'livre-de-base', page: 162 },
@@ -39,23 +41,23 @@ const cat = catalogueDeTest({
   },
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
-    { id: 'combat-longueur-arme', type: 'reglesOptionnelles', label: 'Longueur d’arme', ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
+    { id: 'combat-longueur-arme', type: 'reglesOptionnelles', label: 'Longueur d’arme', citation: 'LDB 62 l.170', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
     { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
-      ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
+      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
     { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
-      ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
+      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
   ],
   'weaponGroups.json': [{ id: 'armes-de-siege', type: 'weaponGroups', label: 'Armes de siège', kind: 'weapon', siege: true, source }],
 });
 
 /**
- * #25 — COQUE EN COMBAT PERSONNEL (MDG 13 « Infliger des Dégâts aux navires ») :
- *  - Taille du navire dérivée de la longueur (MDG 12 l.125-131) ;
- *  - corps à corps : TABLEAU DE COMPARAISON DES TAILLES (ch.13 l.618-637) — BE ajusté, « – » = aucun Dégât ;
- *  - « les tirs de petites armes […] n'infligent pas assez de Dégâts pour avoir un effet sur un vaisseau » (l.605).
+ * #25 — COQUE EN COMBAT PERSONNEL (MDG 68 « Infliger des Dégâts aux navires ») :
+ *  - Taille du navire dérivée de la longueur (MDG 55 l.18-24) ;
+ *  - corps à corps : TABLEAU DE COMPARAISON DES TAILLES (MDG 68 l.55-72) — BE ajusté, « – » = aucun Dégât ;
+ *  - « les tirs de petites armes […] n'infligent pas assez de Dégâts pour avoir un effet sur un vaisseau » (MDG 68 l.43).
  */
 describe('hullShipSize — la Taille de la coque, DÉRIVÉE du véhicule ciblé', () => {
-  it('la Taille vient de la longueur du véhicule, par la table en donnée (MDG 12 l.125-131)', () => {
+  it('la Taille vient de la longueur du véhicule, par la table en donnée (MDG 55 l.18-24)', () => {
     expect(hullShipSize(hull('barque-temoin'), cat)).toBe('minuscule'); // 3 m
     expect(hullShipSize(hull('navire-temoin'), cat)).toBe('moyenne'); // 25 m
     expect(hullShipSize(hull('galion-temoin'), cat)).toBe('enorme'); // 60 m
@@ -65,11 +67,11 @@ describe('hullShipSize — la Taille de la coque, DÉRIVÉE du véhicule ciblé'
   });
 });
 
-describe('meleeVsHullBE — Tableau de comparaison des Tailles (MDG 13 l.616-635)', () => {
-  it('exemple VERBATIM (l.614) : halfling (Petite) vs chaloupe (Minuscule) → « le bateau triple son BE »', () => {
+describe('meleeVsHullBE — Tableau de comparaison des Tailles (MDG 68 l.53-72)', () => {
+  it('exemple VERBATIM (MDG 68 l.51) : halfling (Petite) vs chaloupe (Minuscule) → « le bateau triple son BE »', () => {
     expect(meleeVsHullBE('minuscule', 'petite')).toEqual({ mult: 3 });
   });
-  it('exemple VERBATIM (l.614) : le même halfling vs un Grand bateau → « aucun Dégât »', () => {
+  it('exemple VERBATIM (MDG 68 l.51) : le même halfling vs un Grand bateau → « aucun Dégât »', () => {
     expect(meleeVsHullBE('grande', 'petite')).toBeNull();
   });
   it('cases de la table : Moyenne vs Minuscule → 2×BE ; Grande vs Minuscule → BE ; Monstrueuse vs Minuscule → BE−2', () => {
@@ -86,12 +88,12 @@ describe('meleeVsHullBE — Tableau de comparaison des Tailles (MDG 13 l.616-635
 });
 
 const hull = (creatureId: string, E = 40): Combatant =>
-  (blessuresSurLeProfil({ id: 'hull', name: 'Coque', kind: 'ennemi', bodyShape: 'vehicule', creatureId, pos: { x: 6, y: 5 },
+  (blessuresSurLeProfil({ id: 'hull', name: 'Coque', camp: 'ennemis', bodyShape: 'vehicule', creatureId, pos: { x: 6, y: 5 },
     characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: E, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
     wounds: blessuresDeBase(60), advantage: elanFixe(0), conditions: [], weapons: [], skills: [], talents: [],
     armour: { corps: 0 } })) as unknown as Combatant;
 const bruiser = (size?: SizeCategory): Combatant =>
-  (blessuresSurLeProfil({ id: 'atk', name: 'Cogneur', kind: 'heros', size,
+  (blessuresSurLeProfil({ id: 'atk', name: 'Cogneur', camp: 'groupe', size,
     characteristics: { 'capacite-de-combat': 60, 'capacite-de-tir': 60, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [], skills: [], talents: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } })) as unknown as Combatant;
@@ -137,7 +139,7 @@ describe('applyHit contre un véhicule sans `comparaisonDesTailles` (DPG 28 l.23
     expect([res.damage, res.woundsLost, res.sansPrise]).toEqual([11, 7, undefined]);
     expect(res.issue).not.toHaveProperty('coque');
   });
-  it('ses PA de coque se déduisent en plus (MDG 12 l.234)', () => {
+  it('ses PA de coque se déduisent en plus (MDG 56 l.39)', () => {
     const blinde = { ...hull('appareil-temoin', 40), armour: { ...bruiser().armour, corps: 2 } };
     expect(coup(arc, blinde, 4).woundsLost).toBe(5);
   });
@@ -151,7 +153,7 @@ describe('applyHit contre un véhicule sans `comparaisonDesTailles` (DPG 28 l.23
 });
 
 describe('applyHit contre une coque (résolution complète)', () => {
-  it('tir de petite arme RÉUSSI sur la coque, double : Critique obtenu (l.656), sans prise (l.605), 0 Blessure', () => {
+  it('tir de petite arme RÉUSSI sur la coque, double : Critique obtenu (MDG 70 l.5), sans prise (MDG 68 l.43), 0 Blessure', () => {
     const h = hull('navire-temoin');
     const res = rederivePassiveAttack(bruiser(), h, arc, { roll: 11, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: true }, 'distance', { catalogue: cat, deFace: false });
     expect(res.hit).toBe(true);
@@ -175,7 +177,7 @@ describe('applyHit contre une coque (résolution complète)', () => {
     const weak = rederivePassiveAttack(bruiser(), h, { ...hache, damage: { flat: 0, plusBF: false } } as Weapon, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(0), isDouble: false }, 'melee', { catalogue: cat });
     expect(weak.woundsLost).toBe(0); // plancher 0 : pas de « min 1 » contre une coque
   });
-  it('mêlée faible sur une barque : les Dégâts restent ceux de l’étape 3, le BE ajusté s’encaisse à l’étape 4 (MDG 13 l.612 ; LDB 13 l.159-163)', () => {
+  it('mêlée faible sur une barque : les Dégâts restent ceux de l’étape 3, le BE ajusté s’encaisse à l’étape 4 (MDG 68 l.49 ; LDB 13 l.159-163)', () => {
     const h = hull('barque-temoin', 40); // BE 4 → 2×BE = 8
     const faible = rederivePassiveAttack(bruiser(), h, { ...hache, damage: { flat: 2, plusBF: false } } as Weapon, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(0), isDouble: false }, 'melee', { catalogue: cat });
     expect(faible.damage).toBe(2); // Dégâts de l'arme + DR 0, jamais 2 − 4

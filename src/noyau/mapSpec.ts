@@ -28,7 +28,6 @@
  *                    (`assertAuthoredIds`) + schéma de scène (`validerFormeVivante(sceneSchema, …)`) —
  *                    fail-fast, une fois zones/plancher réel connus.
  */
-import type { Equipe } from '../engine/relations';
 import type {
   Scene,
   SceneEntity,
@@ -67,7 +66,6 @@ import { estAbsent, terrainAbsent } from './monde/terrain';
 import { planStairFlight, applyStairFlight } from './stairFlight';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { FireArc } from '../engine/types';
-import type { ThreatTier } from '../engine/advantagePool';
 import type { Dir8 } from '../geometry/dir8';
 import { parseAsciiRows, parseWalledAscii, scanMarkers, walledRowsOf } from './monde/asciiMap';
 import { buildEncounter, type AuthoredEnemy } from './monde/encounterAuthoring';
@@ -120,13 +118,13 @@ export interface WallSpec extends WallOverlay {
   crossable?: boolean;
   /** Hauteur d'ALLÈGE (m) de CETTE arête franchissable (`WallSeg.allege`, `LDB 15 l.55`). Exigée par `crossable`. */
   allege?: number;
-  /** Hauteur de chute (m) de qui SE SUSPEND d'abord à la croisée (`WallSeg.suspendu`, `EDO 01 l.231`) :
+  /** Hauteur de chute (m) de qui SE SUSPEND d'abord à la croisée (`WallSeg.suspendu`, `EDO 09 l.153`) :
    *  valeur de CETTE fenêtre, offerte au saut seulement sous sa hauteur réelle. Exige `crossable`. */
   suspendu?: number;
-  /** Porte SECRÈTE (`WallSeg.secret`, `EDO 08 l.404`) : masquée en jeu tant qu'elle n'est pas révélée.
+  /** Porte SECRÈTE (`WallSeg.secret`, `EDO 58 l.241`) : masquée en jeu tant qu'elle n'est pas révélée.
    *  Exige `door` ; la porte est posée FERMÉE (`closed`). Arête cardinale seulement. Porte sa
    *  `difficulty` (Test de Perception, `LDB 12 l.137`) et sa `face` découvrable — `porteuse` (la case
-   *  `(x,y)` canonique), `voisine` (à travers `side`) ou `les-deux` (`EDO 07 l.263`). */
+   *  `(x,y)` canonique), `voisine` (à travers `side`) ou `les-deux` (`EDO 51 l.106`). */
   secret?: WallSecret;
   /** Ce qui tient la porte fermée (`WallSeg.verrous`). Exige `door` ; la porte est posée FERMÉE. */
   verrous?: WallSeg['verrous'];
@@ -144,7 +142,7 @@ export type ReliefSpec =
 
 /** Enrôle l'entité posée par un marqueur bind dans la rencontre `enc` (côté/IA/monture) — l'id étant
  *  GÉNÉRÉ à la pose (positions venant de l'ASCII), c'est le SEUL moyen de l'ajouter au roster. */
-export type BindMember = { enc: string; side?: Equipe; ai?: boolean; mount?: boolean };
+export type BindMember = { enc: string; camp?: EncounterMember['camp']; ai?: boolean; mount?: boolean };
 
 /** Une liaison de marqueur ASCII → pose. `'heroStart'` (départ héros), `{entry}` (point d'entrée),
  *  `{emplacement}` (poste d'artillerie), ou un TEMPLATE partiel de `SceneEntity` (posé par `pasteEntity`). */
@@ -165,17 +163,23 @@ export interface EncounterSpec {
   id: string;
   enemies?: AuthoredEnemy[];
   members?: EncounterMember[];
-  surprise?: 'groupe' | 'ennemis';
+  surprise?: EncounterDef['surprise'];
+  /** Cf. `EncounterDef.embuscade`. */
+  embuscade?: EncounterDef['embuscade'];
+  /** Cf. `EncounterDef.camps`. */
+  camps?: EncounterDef['camps'];
   onVictory?: FlowDeScene;
+  /** Cf. `EncounterDef.auRound`. */
+  auRound?: EncounterDef['auRound'];
   /** Rencontre invisible en exploration jusqu'au combat (embuscade visuelle) — pose `combat.hiddenUntilCombat`
    *  sur les entités enrôlées via `enemies`. Défaut false (visibles, RAW). */
   hidden?: boolean;
-  /** Avantage initial — Manœuvrabilité (AA 11 l.53-65), cf. `EncounterDef.maneuverability`. */
-  maneuverability?: 'groupe' | 'ennemis';
-  /** Avantage initial — Menace (AA 11 l.53-65), cf. `EncounterDef.threat`. */
-  threat?: { camp: 'groupe' | 'ennemis'; tier: ThreatTier };
-  /** Avantage initial — Terrain (AA 11 l.53-65), cf. `EncounterDef.terrain`. */
-  terrain?: { camp: 'groupe' | 'ennemis'; heavy?: boolean };
+  /** Avantage initial — Manœuvrabilité (AA 84 l.51-63), cf. `EncounterDef.maneuverability`. */
+  maneuverability?: EncounterDef['maneuverability'];
+  /** Avantage initial — Menace (AA 84 l.51-63), cf. `EncounterDef.threat`. */
+  threat?: EncounterDef['threat'];
+  /** Avantage initial — Terrain (AA 84 l.51-63), cf. `EncounterDef.terrain`. */
+  terrain?: EncounterDef['terrain'];
   /** Objectif de victoire (#197), cf. `EncounterDef.victoryCondition`. Absent = `allEnemiesDead`. */
   victoryCondition?: VictoryCondition;
   /** Cf. `EncounterDef.siege`. */
@@ -220,8 +224,7 @@ export interface MapSpec {
   label: string;
   desc?: string;
   ambiance?: Scene['ambiance'];
-  weather?: Scene['weather'];
-  visibilite?: Scene['visibilite'];
+  meteo?: Scene['meteo'];
   integrite?: Scene['integrite'];
   /** Le relief et les sols tracés, tels que la Scène les porte. */
   courbesDeNiveau?: Scene['courbesDeNiveau'];
@@ -654,7 +657,7 @@ function validateFloorSupport(scene: Scene, tolerated: ReadonlySet<string>, cat:
 
 /** Les champs qu'une scène reprend tels quels du plan ; une liste vide ne s'écrit pas. */
 const CHAMPS_REPRIS = [
-  'label', 'desc', 'ambiance', 'weather', 'visibilite', 'integrite', 'music', 'origineDuReleve', 'batiments', 'fleuve', ...LISTES_DU_TERRAIN,
+  'label', 'desc', 'ambiance', 'meteo', 'integrite', 'music', 'origineDuReleve', 'batiments', 'fleuve', ...LISTES_DU_TERRAIN,
   'quais', 'pontons', 'rest', 'startMessage',
 ] as const satisfies readonly (keyof MapSpec & keyof Scene)[];
 
@@ -839,8 +842,8 @@ function poserLesMurs(scene: Scene, spec: MapSpec, murs: readonly WallSpec[], ca
 
 /** Un combattant posé par un marqueur, et la rencontre qu'il rejoint. */
 interface Enrole { enc: string; member: EncounterMember }
-const enroler = (id: string, { enc, side, ai, mount }: BindMember): Enrole =>
-  ({ enc, member: { entityId: { id }, ...(side ? { side } : {}), ...(ai ? { ai } : {}), ...(mount ? { mount } : {}) } });
+const enroler = (id: string, { enc, camp, ai, mount }: BindMember): Enrole =>
+  ({ enc, member: { entityId: { id }, ...(camp ? { camp } : {}), ...(ai ? { ai } : {}), ...(mount ? { mount } : {}) } });
 
 /** Pose ce que `bind` attache au marqueur `pos`, étage `etage`, et inscrit à `enroles` le combattant qui en naît. */
 function lierUnMarqueur(s: Scene, bind: BindSpec, pos: Pt, etage: number, enroles: Enrole[], cat: Catalogue): Scene {
@@ -942,12 +945,13 @@ function poserLesZones(scene: Scene, spec: MapSpec): Scene {
 function poserLesRencontres(s: Scene, spec: MapSpec, enroles: readonly Enrole[]): Scene {
   const entities = [...s.entities], encounters: EncounterDef[] = [];
   const enrolesDe = (id: string) => enroles.filter((b) => b.enc === id).map((b) => b.member);
-  for (const { members = [], grappins, deroute, enemies = [], ...e } of spec.encounters ?? []) {
+  for (const { members = [], grappins, deroute, camps, embuscade, enemies = [], ...e } of spec.encounters ?? []) {
     const built = buildEncounter({ ...e, enemies });
     entities.push(...built.entities);
     encounters.push({
       ...built.encounter, members: [...(built.encounter.members ?? []), ...members, ...enrolesDe(e.id)],
       ...(grappins ? { grappins } : {}), ...(deroute ? { deroute } : {}),
+      ...(camps ? { camps } : {}), ...(embuscade ? { embuscade } : {}),
     });
   }
   const declarees = new Set(encounters.map((e) => e.id));

@@ -52,20 +52,20 @@ const BENI = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scal
 
 function combattant(p: Partial<Combatant> & { id: string }): Combatant {
   return blessuresSurLeProfil({
-    label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
+    label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: ARME, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], fortune: 0, resilience: 0, ...p,
   }) as Combatant;
 }
-const ennemi = (id: string, x: number, p: Partial<Combatant> = {}): Combatant => combattant({ id, kind: 'ennemi', pos: { x, y: 2 }, advantage: elanFixe(3), ...p });
+const ennemi = (id: string, x: number, p: Partial<Combatant> = {}): Combatant => combattant({ id, camp: 'ennemis', pos: { x, y: 2 }, advantage: elanFixe(3), ...p });
 
 /** `combatants` en bataille, le premier à son tour ; chaque ennemi au contact engagé avec le héros `h`. */
 function bataille(...combatants: Combatant[]): void {
   const order = combatants.map((c) => c.id);
   const h = combatants.find((c) => c.id === 'h');
-  if (h) for (const c of combatants) if (c.kind === 'ennemi' && chebyshev(h.pos!, c.pos!) <= 1) engage(h, c);
+  if (h) for (const c of combatants) if (c.camp === 'ennemis' && chebyshev(h.pos!, c.pos!) <= 1) engage(h, c);
   banc.setState({
-    mode: 'battle', party: combatants.filter((c) => c.kind === 'heros'), scene: emptyScene('battement'), pendingCascade: null,
+    mode: 'battle', party: combatants.filter((c) => c.camp === 'groupe'), scene: emptyScene('battement'), pendingCascade: null,
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
   });
 }
@@ -89,7 +89,7 @@ describe('Battement, étape de la cascade (LDB 10 l.103)', () => {
     expect(etape('battement')!.meta?.opposed, 'le Test n’est pas opposé').toBeUndefined();
   });
 
-  it('le Test compte l’Avantage et les États du héros (LDB 14 l.215 ; LDB 16 l.90)', () => {
+  it('le Test compte l’Avantage et les États du héros (LDB 14 l.213 ; LDB 16 l.90)', () => {
     bataille(heros({ advantage: elanFixe(2), conditions: [{ id: 'extenue', value: 1 }] }), ennemi('e', 3));
     banc.getState().faireUnBattement('e');
     expect(etape('battement')?.target).toBe(50);
@@ -159,7 +159,7 @@ describe('Battement, étape de la cascade (LDB 10 l.103)', () => {
   });
 
   it('l’IA bat le fer par le verbe du joueur : l’Avantage du héros armé chute (LDB 10 l.103)', () => {
-    const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 2, y: 2 }, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'] });
+    const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 2, y: 2 }, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'] });
     const H = combattant({ id: 'h', pos: { x: 3, y: 2 }, advantage: elanFixe(3) });
     H.characteristics = { ...H.characteristics, force: 80 };
     bataille(E, H);
@@ -264,7 +264,7 @@ describe('Bénédiction de Protection, étape de la cascade (LDB 41 l.142)', () 
   });
 
   it('Charge armée vers la cible bénie, Test réussi : la Charge a lieu', () => {
-    bataille(heros(), combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 2 }, activeEffects: BENI }));
+    bataille(heros(), combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 2 }, activeEffects: BENI }));
     cliquerSurLeCombattant(banc.getState, 'e', { confirm: true, intentionId: 'charge' });
     jeter(10);
     banc.jusquA((st) => !!attaqueEnCours(st));

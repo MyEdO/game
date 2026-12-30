@@ -14,14 +14,14 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDe
 /**
  * ARME D'ÉQUIPE — VALIDATION DE COMPÉTENCE D'ÉQUIPAGE & TIR EN SOLO (Aux Armes p.122-124).
  *
- * RAW vérifié (`Source/WH - V4 - Aux Armes/01 - WH - V4 - Aux Armes.md`) :
- *  - l.3900 : « Tous les membres de cette équipe doivent posséder la Compétence Projectiles APPROPRIÉE. »
- *    Groupe requis = en-tête de la table des armes de siège (l.3848-3863) : Baliste = Arbalète ;
+ * RAW vérifié :
+ *  - AA 79 l.5 : « Tous les membres de cette équipe doivent posséder la Compétence Projectiles APPROPRIÉE. »
+ *    Groupe requis = en-tête de la table des armes de siège (AA 78 l.21-40) : Baliste = Arbalète ;
  *    Catapultes = Catapulte ; Batterie tonnerre / Canons à répétition = Ingénierie ; Canons / Mortier = Poudre noire.
- *  - l.3816 : Projectiles (Ingénierie) qualifie pour TOUTE arme à Poudre noire (qualifiant universel).
- *  - l.3921 (Exemple 1) : baliste (groupe Arbalète) servie par Arbalète 38 + Arc 55 → l'Arc ne compte PAS
+ *  - AA 78 l.13 : Projectiles (Ingénierie) qualifie pour TOUTE arme à Poudre noire (qualifiant universel).
+ *  - AA 79 l.26 (Exemple 1) : baliste (groupe Arbalète) servie par Arbalète 38 + Arc 55 → l'Arc ne compte PAS
  *    → équipe incomplète (recharge ×2), tir à 38 (le seul servant valide).
- *  - l.3818 : une baliste « relativement simple » tirée par un servant SEUL perd TOUS ses Atouts (garde ses Défauts).
+ *  - AA 78 l.15 : une baliste « relativement simple » tirée par un servant SEUL perd TOUS ses Atouts (garde ses Défauts).
  *
  * Décision produit (NE PAS casser) : « tout le monde peut SERVIR une pièce » — l'action de service reste
  * kind/compétence-agnostique (`servablePostes`). La compétence ne pèse QUE sur le DÉCOMPTE d'équipage effectif.
@@ -31,21 +31,21 @@ const CHARS = (CT = 30) => ({ 'capacite-de-combat': 30, 'capacite-de-tir': CT, f
 const proj = (spec: string, advances = 0): SkillInstance => ({ id: 'projectiles', spec, characteristic: 'capacite-de-tir', advances });
 
 const mkGunner = (id: string, pos: { x: number; y: number }, skills: SkillInstance[] = [], CT = 30): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, kind: 'heros', characteristics: CHARS(CT), wounds: blessuresDeBase(12), advantage: elanFixe(0),
+  (blessuresSurLeProfil({ id, name: id, camp: 'groupe', characteristics: CHARS(CT), wounds: blessuresDeBase(12), advantage: elanFixe(0),
     conditions: [], skills, talents: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     movement: 4, pos, loaded: true })) as unknown as Combatant;
 
 const mkCrew = (id: string, skills: SkillInstance[] = [], alive = true): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, kind: 'pnj', conditions: [], weapons: [], skills, talents: [], characteristics: CHARS(30) as never,
+  (blessuresSurLeProfil({ id, name: id, camp: 'neutre', conditions: [], weapons: [], skills, talents: [], characteristics: CHARS(30) as never,
     dead: !alive, wounds: blessuresDeBase(5, alive ? 5 : 0) })) as unknown as Combatant;
 
 const mkEnemy = (id: string, x: number, y: number): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, kind: 'ennemi', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
+  (blessuresSurLeProfil({ id, name: id, camp: 'ennemis', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
     characteristics: { ...CHARS(0), endurance: 30 }, wounds: blessuresDeBase(60), advantage: elanFixe(0),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } })) as unknown as Combatant;
 
 const mkEmplacement = (poste: ShipPoste, pos = { x: 5, y: 5 }): Combatant =>
-  ({ id: 'emplacement', name: 'Affût', kind: 'ennemi', pos, conditions: [], weapons: [], wounds: { current: 30, max: 30 },
+  ({ id: 'emplacement', name: 'Affût', camp: 'ennemis', pos, conditions: [], weapons: [], wounds: { current: 30, max: 30 },
     advantage: elanFixe(0), postes: [poste] }) as unknown as Combatant;
 
 const mkPoste = (engineId: string, crewIds: string[]): ShipPoste => hydratePoste({ engin: { id: engineId }, crewIds }, idsDeTest('it'));

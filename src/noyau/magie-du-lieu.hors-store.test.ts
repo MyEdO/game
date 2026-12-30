@@ -1,7 +1,7 @@
 /**
  * La magie du lieu dans tout Test de magie du noyau (`magieDuLieu`) : chaque voie du jet d'Incantation, la Focalisation, le
- * Contre-sort, la Dissipation étendue, le NI et les chances que lit l'IA. EER 040 l.15 ; EER 084 l.7-423 ; VDM 14 l.353 ;
- * LDB 46 l.22-24, l.130-132, l.156-162 ; LDB 17 l.23-24, l.68
+ * Contre-sort, la Dissipation étendue, le NI et les chances que lit l'IA. EER 040 l.15 ; EER 084 l.7-423 ; VDM 89 l.29 ;
+ * LDB 46 l.22-24, l.133-135, l.159-165 ; LDB 17 l.23-24, l.68
  */
 import { canauxDuDomaine } from '../engine/items/gabarit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -72,8 +72,8 @@ let banc: Banc;
 const g = () => banc.getState();
 
 /** Un lanceur de Langue (Magick) 70 et de Focalisation (Bête) 70, du Domaine `domaine`. */
-const mage = (id: string, kind: Combatant['kind'] = 'heros', domaine = 'bete'): Combatant => combattantDeTest({
-  id, label: id, kind, characteristics: { intelligence: 60, 'force-mentale': 60, sociabilite: 60 }, resilience: 3, fortune: 5,
+const mage = (id: string, camp: Combatant['camp'] = 'groupe', domaine = 'bete'): Combatant => combattantDeTest({
+  id, label: id, camp, characteristics: { intelligence: 60, 'force-mentale': 60, sociabilite: 60 }, resilience: 3, fortune: 5,
   skills: [
     { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 },
     { id: 'focalisation', spec: canauxDuDomaine(domaine)[0], characteristic: 'force-mentale', advances: 10 },
@@ -116,7 +116,7 @@ function lancer(magie: MagicEnvironment, sort: string, de: number): void {
 function projeter(magie: MagicEnvironment, de: number): void {
   const m = mage('m');
   entrer(magie, m);
-  combattre(m, combattantDeTest({ id: 'e', label: 'e', kind: 'ennemi', pos: { x: 7, y: 5 } }));
+  combattre(m, combattantDeTest({ id: 'e', label: 'e', camp: 'ennemis', pos: { x: 7, y: 5 } }));
   castSpell(g, banc.setState, vivant('m'), vivant('e'), TRAIT.id, null);
   imposerLesD100(de);
   jeterLIncantation(g());
@@ -198,8 +198,8 @@ describe('Incantation : chaque voie du jet lit le lieu', () => {
 });
 
 /** Un mage en armure (2 PA au corps), au Talent de Langue (Magick) pris une fois. */
-const mageEnArmure = (id = 'm', kind: Combatant['kind'] = 'heros'): Combatant => {
-  const nu = mage(id, kind);
+const mageEnArmure = (id = 'm', camp: Combatant['camp'] = 'groupe'): Combatant => {
+  const nu = mage(id, camp);
   return { ...nu, talents: [...nu.talents, { talentId: 'diction-instinctive', times: 1 }],
     items: [{ id: 'plastron', kind: 'armor', label: 'Plastron', equipped: true, pa: 2, locs: ['corps'], qualities: [] }] as unknown as Combatant['items'] };
 };
@@ -251,8 +251,8 @@ describe('les DR propres au Test se lisent à l’écran', () => {
     expect(jetEnVue().modsDR).toBeUndefined();
   });
 
-  it('en mer, la ligne de la mer nomme le Vent du Domaine (MDG 02 l.183)', () => {
-    entrer(NUE, mage('m', 'heros', 'cieux'));
+  it('en mer, la ligne de la mer nomme le Vent du Domaine (MDG 11 l.13)', () => {
+    entrer(NUE, mage('m', 'groupe', 'cieux'));
     banc.setState({ travelPlan: { mode: 'mer', sea: { weather: { vent: 'violente-tempete' } } } as never });
     g().incanterLeSort('m', CIEUX.id);
     expect(jetEnVue().modsDR).toEqual([expect.objectContaining({ label: 'Azyr en mer', dr: 1, ref: { category: 'domains', id: 'cieux' } })]);
@@ -261,7 +261,7 @@ describe('les DR propres au Test se lisent à l’écran', () => {
   it('le jet d’un ennemi, caché à qui peut le contrer, ne révèle aucune ligne ; révélé, il les montre', () => {
     const m = mage('m');
     entrer(CHATEAU_DE_GHUR, m);
-    combattre(m, mageEnArmure('e', 'ennemi'));
+    combattre(m, mageEnArmure('e', 'ennemis'));
     ouvrirLIncantation(g, banc.setState, vivant('e'), { casterId: 'e', targetId: 'm', spellId: BETE.id, missile: false, result: null });
     imposerLesD100(DE);
     jeterLIncantation(g());
@@ -273,7 +273,7 @@ describe('les DR propres au Test se lisent à l’écran', () => {
   });
 });
 
-describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
+describe('le NI du lieu est le même partout (VDM 89 l.29)', () => {
   it('à la fenêtre, à la ligne de jet, sur chaque voie du jet, après « +1 DR » et comme cible de Focalisation', () => {
     const ni = (BETE.cn ?? 0) + HAUSSE;
     entrer(PUITS, mage('m'));
@@ -293,7 +293,7 @@ describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
     expect(courante()).toMatchObject({ kind: 'focalisation', extendedDrTarget: ni });
   });
 
-  it('la réserve de Focalisation qui atteint ce NI sert le lancement et se consume (LDB 46 l.132)', () => {
+  it('la réserve de Focalisation qui atteint ce NI sert le lancement et se consume (LDB 46 l.135)', () => {
     entrer(SOURCE_VIVE, { ...mage('m'), focus: { spell: BETE.id, dr: (BETE.cn ?? 0) - 1 } });
     g().incanterLeSort('m', BETE.id);
     imposerLesD100(DE);
@@ -303,7 +303,7 @@ describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
     expect(vivant('m').focus).toBeUndefined();
   });
 
-  it('le Sort garanti part à ce DR, et le Sort durable garde ce NI à dissiper (LDB 46 l.158)', () => {
+  it('le Sort garanti part à ce DR, et le Sort durable garde ce NI à dissiper (LDB 46 l.161)', () => {
     const ni = (BETE.cn ?? 0) + HAUSSE;
     entrer(PUITS, mage('m'));
     const dits: unknown[] = [];
@@ -316,7 +316,7 @@ describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
 });
 
 describe('Focalisation', () => {
-  it.each(['4e', '5e'] as const)('%s : ses lignes de tout jet s’affichent et comptent une fois, à chaque dé (LDB 46 l.150 ; EER 040 l.15)', (coeur) => {
+  it.each(['4e', '5e'] as const)('%s : ses lignes de tout jet s’affichent et comptent une fois, à chaque dé (LDB 46 l.153 ; EER 040 l.15)', (coeur) => {
     const focaliser = (magie: MagicEnvironment, m: Combatant, de: number) => {
       entrerAuCoeur(coeur, magie, m);
       g().focaliserLeSort('m', BETE.id);
@@ -336,7 +336,7 @@ describe('Focalisation', () => {
 
   it('au château, l’étape perd 3 DR, 6 pour la Nécromancie ; empreint de Ghur, rien (EER 040 l.15 ; EER 084 l.7)', () => {
     const dr = (magie: MagicEnvironment, sort: string, domaine: string) => {
-      entrer(magie, mage('m', 'heros', domaine));
+      entrer(magie, mage('m', 'groupe', domaine));
       g().focaliserLeSort('m', sort);
       const { id } = courante();
       g().jetLancer('cascade', id);
@@ -351,12 +351,12 @@ describe('Focalisation', () => {
   });
 });
 
-describe('Contre-sort (LDB 46 l.156)', () => {
+describe('Contre-sort (LDB 46 l.159)', () => {
   /** Le Contre-sort du mage au dé `de`, contre l'incantation figée d'un ennemi : sa rangée jetée. */
   function contrer(magie: MagicEnvironment, de: number) {
     const m = mage('m');
     entrer(magie, m);
-    combattre(m, mage('e', 'ennemi'));
+    combattre(m, mage('e', 'ennemis'));
     ouvrirLIncantation(g, banc.setState, vivant('e'), { casterId: 'e', targetId: 'm', spellId: BETE.id, missile: false, result: null });
     imposerLesD100(20);
     jeterLIncantation(g());
@@ -386,10 +386,10 @@ describe('Contre-sort (LDB 46 l.156)', () => {
   });
 });
 
-describe('Dissipation étendue (LDB 46 l.158-162)', () => {
+describe('Dissipation étendue (LDB 46 l.161-165)', () => {
   it('au château, le jeteur perd 3 DR et sa ligne nomme le lieu', () => {
     const dissiper = (magie: MagicEnvironment) => {
-      const cible = combattantDeTest({ id: 'c', label: 'c', kind: 'pnj', activeEffects: [{ label: 'Maléfice', bonus: 0, duration: { scale: 'permanent' }, spell: { spellId: BETE.id, ni: 9, casterId: 'x', label: 'Maléfice' } }] });
+      const cible = combattantDeTest({ id: 'c', label: 'c', camp: 'neutre', activeEffects: [{ label: 'Maléfice', bonus: 0, duration: { scale: 'permanent' }, spell: { spellId: BETE.id, ni: 9, casterId: 'x', label: 'Maléfice' } }] });
       entrer(magie, mage('m'), cible);
       const etape = garanti(ouvertureDeLaDissipation(g, vivant('m'), { spellId: BETE.id, casterId: 'x', ni: 9, label: 'Maléfice', carriers: ['c'] }), 'dissipation', 'étape');
       g().dissiperLeSort('m', BETE.id, 'x');
@@ -405,9 +405,9 @@ describe('Dissipation étendue (LDB 46 l.158-162)', () => {
 
 describe('l’IA estime ses chances sous le lieu', () => {
   const estimer = (magie: MagicEnvironment, focus?: Combatant['focus']) => {
-    const h = combattantDeTest({ id: 'h', label: 'h', kind: 'heros', pos: { x: 7, y: 5 } });
+    const h = combattantDeTest({ id: 'h', label: 'h', camp: 'groupe', pos: { x: 7, y: 5 } });
     entrer(magie, h);
-    combattre({ ...mage('e', 'ennemi'), ...(focus ? { focus } : {}) }, h);
+    combattre({ ...mage('e', 'ennemis'), ...(focus ? { focus } : {}) }, h);
     const sort = garanti(buildAiInput(vivant('e'), g).spells.find((s) => s.id === BETE.id), BETE.id, 'sort de l’IA');
     const { focusState } = sort;
     return { landProb: sort.landProb(null), focusState: typeof focusState === 'object' ? { ...focusState, landProbNI0: focusState.landProbNI0(null) } : focusState };
@@ -433,7 +433,7 @@ describe('l’IA estime ses chances sous le lieu', () => {
 
   it('le plan de Focalisation compte les Rounds et le lancement au NI 0 du lieu', () => {
     const cat = catalogueDuLieu();
-    const e = mage('e', 'ennemi');
+    const e = mage('e', 'ennemis');
     const plan = (magie: MagicEnvironment, ni: number) => ({
       rounds: roundsDeFocalisationAttendus(e, BETE, { env: magie }, cat)!,
       landProbNI0: castLandProbability({ ...e, focus: { spell: BETE.id, dr: ni } }, BETE, { env: magie }, cat),

@@ -21,7 +21,7 @@ import {
 import { desDe } from './dice.testkit';
 
 // Règles d'arme CONTEXTUELLES de Groupe (Issue #43.1, LDB 62) :
-//  - 43.1c Lance de cavalerie hors Charge → Arme improvisée (l.59)
+//  - 43.1c Lance de cavalerie hors Charge → Arme improvisée (l.58)
 //  - 43.1a Cavalerie (2M) à pied → vraie arme à Deux Mains (l.143)
 
 type Groupe = Extract<NonNullable<LivreDeTest['weaponGroups.json']>[number], { kind: 'weapon' }>;
@@ -90,7 +90,7 @@ const fleau = (): Weapon => ({
 
 const CHARS = { 'capacite-de-combat': 55, 'capacite-de-tir': 35, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const combatant = (p: Partial<Combatant>): Combatant => (blessuresSurLeProfil({
-  id: 'c', name: 'X', kind: 'heros', characteristics: CHARS,
+  id: 'c', name: 'X', camp: 'groupe', characteristics: CHARS,
   wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
   engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -98,7 +98,7 @@ const combatant = (p: Partial<Combatant>): Combatant => (blessuresSurLeProfil({
 }) as unknown as Combatant);
 
 describe('43.1c — Lance de cavalerie hors Charge → Arme improvisée (LDB 62 l.58)', () => {
-  /** #2967 ; LDB 62 l.58 ; AA 08 l.212 */
+  /** #2967 ; LDB 62 l.58 ; AA 53 l.23 */
   it.each(['lance-de-cavalerie', 'demi-lance-de-cavalerie'])('la %s née conserve ses profils de Charge quand son libellé change', (id) => {
     const item = objet(id);
     item.label = 'Présent du duc';
@@ -128,7 +128,7 @@ describe('43.1c — Lance de cavalerie hors Charge → Arme improvisée (LDB 62 
   });
   it('résolution seedée (DR 0) : lance NON chargée = BF+1 (5) ; chargée = BF+6 + Percutante (13)', () => {
     const atk = combatant({ id: 'a', pos: { x: 0, y: 0 } });
-    const def = combatant({ id: 'd', kind: 'ennemi', pos: { x: 1, y: 0 }, characteristics: { ...CHARS, 'capacite-de-combat': 5 } });
+    const def = combatant({ id: 'd', camp: 'ennemis', pos: { x: 1, y: 0 }, characteristics: { ...CHARS, 'capacite-de-combat': 5 } });
     // funnel pré-appliqué (ce que `firedWeapon` produit selon `chargedThisTurn`).
     const impro = resolveMelee(atk, def, effectiveWeapon(lance(), { charged: false }, cat), desDe(makeRNG(6)), { defense: 'aucune' }, cat);
     const full = resolveMelee({ ...atk, chargedThisTurn: true } as Combatant, def, effectiveWeapon(lance(), { charged: true }, cat), desDe(makeRNG(6)), { defense: 'aucune' }, cat);
@@ -139,14 +139,14 @@ describe('43.1c — Lance de cavalerie hors Charge → Arme improvisée (LDB 62 
   });
 });
 
-describe('Fléau sans la Spécialisation : le Test se fait sur la Caractéristique (LDB 62 l.139)', () => {
+describe('Fléau sans la Spécialisation : le Test se fait sur la Caractéristique (LDB 62 l.137)', () => {
   it('hasWeaponGroupSkill : la Spé « Corps à corps (Fléau) » est détectée (réutilise acceptableSpecs)', () => {
     const sans = combatant({ skills: [] });
     const avec = combatant({ skills: [{ id: 'corps-a-corps', spec: 'fleau', advances: 10 } as any] });
     expect(hasWeaponGroupSkill(sans, fleau(), 'melee', cat)).toBe(false);
     expect(hasWeaponGroupSkill(avec, fleau(), 'melee', cat)).toBe(true);
   });
-  it("NON-RÉGRESSION (juge adversarial) : une AUTRE Spé possédée (Épées) ne doit PAS se substituer — combatValue = Caractéristique BRUTE, pas base+avances d'Épées (LDB 62 l.139)", () => {
+  it("NON-RÉGRESSION (juge adversarial) : une AUTRE Spé possédée (Épées) ne doit PAS se substituer — combatValue = Caractéristique BRUTE, pas base+avances d'Épées (LDB 62 l.137)", () => {
     // Perso avec Corps à corps (Épées)+20, AUCUNE Spé Fléau : maniant un Fléau sans sa Spé, le Test
     // se fait sur la Caractéristique SEULE — jamais gonflé par les avances d'un AUTRE Groupe.
     const c = combatant({ skills: [{ id: 'corps-a-corps', spec: 'epees', advances: 20 } as any] });
@@ -154,7 +154,7 @@ describe('Fléau sans la Spécialisation : le Test se fait sur la Caractéristiq
   });
 });
 
-describe('43.1a — une arme à deux mains d’un Groupe `uneMainMonte` se tient à une main monté (LDB 62 l.143 ; CRB 086 l.23)', () => {
+describe('43.1a — une arme à deux mains d’un Groupe `uneMainMonte` se tient à une main monté (LDB 62 l.141 ; CRB 086 l.23)', () => {
   const sous5e = (): Catalogue => composer(bibliothequeDe(cat), { regles: {}, coeur: '5e' });
   it.each([['4e', () => cat], ['5e', sous5e]] as const)('sous %s : deux mains à pied, une monté, que l’arme dise son Groupe par `subType` ou par `weaponGroup`', (_coeur, catalogue) => {
     const c = catalogue();
@@ -179,7 +179,7 @@ describe('43.1a — une arme à deux mains d’un Groupe `uneMainMonte` se tient
   });
 });
 
-/** AA 08 l.188 ; AA 08 l.190 */
+/** AA 53 l.9 ; AA 53 l.11 */
 const cac = (spec: string, advances: number): SkillInstance => ({ id: 'corps-a-corps', characteristic: 'capacite-de-combat', spec, advances });
 /** Qualités de `w` maniée par `c` (`maniementRetenu` aux mains qui la tiennent), Groupe compris. */
 const qualitesManiees = (c: Combatant, w: Weapon, catalogue: Catalogue) =>
@@ -250,7 +250,7 @@ describe('Arme de Cavalerie maniée à pied : Groupe de Corps à corps et Atouts
   });
 });
 
-/** AA 08 l.343 */
+/** AA 59 l.7 */
 describe('Épée bâtarde à une main avec Corps à Corps (Base) : Épuisante et Lente', () => {
   const cat = sous({ 'combat-aa-armement': true });
 
@@ -316,7 +316,7 @@ describe('Épée bâtarde à une main avec Corps à Corps (Base) : Épuisante et
   });
 });
 
-/** AA 08 l.194 ; AA 08 l.314 */
+/** AA 54 l.5 ; AA 57 l.46 */
 describe('Arme d’escrime ou main gauche maniée en Corps à Corps (Base)', () => {
   const cat = sous({ 'combat-aa-armement': true });
   
@@ -350,7 +350,7 @@ describe('Arme d’escrime ou main gauche maniée en Corps à Corps (Base)', () 
   });
 });
 
-/** LDB 62 l.42, l.48, l.55, l.151 ; AA 08 l.194, l.314, l.343 */
+/** LDB 62 l.42, l.48, l.55, l.149 ; AA 54 l.5, AA 57 l.46, AA 59 l.7 */
 it('sans l’option Aux Armes, Base ne remplace pas Escrime, Parade ou Deux mains', () => {
   const porteur = combatant({ skills: [cac('base', 20)] });
   for (const [id, spec, mains] of [

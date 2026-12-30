@@ -1,6 +1,6 @@
 /**
  * Le comptoir : un achat nomme d'avance qui le reçoit, qui le porte aussitôt s'il y gagne ; ce qui n'est pas en rayon se commande au nom d'un
- * membre, dont la semaine paie la fabrication ; une recherche par semaine. MyEdO/game#7875 ; LDB 23 l.178-184 ; CRB 048 l.78-84
+ * membre, dont la semaine paie la fabrication ; une recherche par semaine. MyEdO/game#7875 ; LDB 23 l.176-182 ; CRB 048 l.78-84
  */
 import { describe, expect, it } from 'vitest';
 import { bourseBrass, withBourseMoney } from '../engine/bourse';
@@ -20,7 +20,7 @@ const etal = (stock: MerchantState['stock']): MerchantState => ({
   entityId: 'forgeron', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', stock, buyMarkup: 1, resaleRate: 0.5, cart: [],
   pendingDistribution: null, bargainBuy: null, bargainSell: null, bargainLocked: false,
 });
-const membre = (id: string) => withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros', items: [], loadouts: [{ id: 'mains' }] }), fromBrass(100000), idsDeTest);
+const membre = (id: string) => withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe', items: [], loadouts: [{ id: 'mains' }] }), fromBrass(100000), idsDeTest);
 function comptoir(stock: MerchantState['stock'], commande = true): Banc {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'commande-au-comptoir': commande }) });
   banc.setState({ party: [membre('anna'), membre('bern')], merchant: etal(stock) });

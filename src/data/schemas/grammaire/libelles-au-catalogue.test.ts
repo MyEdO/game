@@ -12,7 +12,7 @@ import { settlementSchema } from './valeurs/enums';
 import { tirageSchema } from './valeurs/des';
 import { catalogueDeTest, LIVRE_DE_TEST, SOURCE_DE_TEST } from '../catalogue/catalogueDeTest.testkit';
 import { cheminLisible, lieuDe, validateDataset, validateDocument } from '../validate';
-import { schema as seaWeatherSchema } from '../defs/mer/sea-weather';
+import { schema as meteoSchema } from '../defs/voyage/weather';
 import { MOIS_DE_FIXTURE } from '../../../engine/profilsDeVoyageDeTest.testkit';
 
 const NOMS_DE_TEST = { printemps: 'Germinal de test', ete: 'Messidor de test', automne: 'Brumaire de test', hiver: 'Nivôse de test' };
@@ -30,11 +30,11 @@ const meteoDeTest = (label: (id: keyof typeof NOMS_DE_TEST) => string) => ({
     debut: { mois: 1, jour: 1 },
     provenanceDuDebut: { maison: 'fixture de test', source: SOURCE_DE_TEST },
     die: { n: 1, sides: 100 },
-    entries: [{ min: 1, max: null, weather: { id: 'sec' as const } }],
+    entries: [{ min: 1, max: null, temps: { id: 'sec' as const } }],
   })),
   physicalTestChars: [],
-  conditions: [{ id: 'sec', label: 'Météo sec de test', icon: 'meteo/sec' as const }],
-  temperatures: [],
+  conditions: [{ id: 'sec' as const, label: 'Météo sec de test', icon: 'meteo/sec' as const }],
+  temperatures: [], precipitations: [], visibilites: [], vents: [],
 });
 
 const CAT = catalogueDeTest({ ...LIVRE_DE_TEST, 'weather.json': meteoDeTest((id) => NOMS_DE_TEST[id]), 'calendarMonths.json': MOIS_DE_FIXTURE });
@@ -64,10 +64,11 @@ describe('libellés au catalogue — la saison se nomme par sa collection, sous 
   });
 
   it('le lieu d’une faute nomme la saison sous le catalogue reçu', () => {
-    expect(cheminLisible(lieuDe(seaWeatherSchema, { seasonMod: { saisons: {} } }, ['seasonMod', 'saisons', 'hiver'], CAT)))
-      .toBe(`Modificateur saisonnier › Saisons › ${NOMS_DE_TEST.hiver}`);
-    const fautes = validateDocument(seaWeatherSchema, { seasonMod: { saisons: { printemps: 0, ete: 0, automne: 0, hiver: 'froid' } } }, CAT) ?? [];
-    const faute = fautes.find((f) => f.chemin.join('.') === 'seasonMod.saisons.hiver');
+    const mer = (hiver: unknown) => ({ saisons: [{ decalages: { saison: { printemps: 0, ete: 0, automne: 0, hiver } } }] });
+    const chemin = ['saisons', 0, 'decalages', 'saison', 'hiver'];
+    expect(cheminLisible(lieuDe(meteoSchema, mer(0), chemin, CAT))).toMatch(new RegExp(`Décalages › Saison du calendrier › ${NOMS_DE_TEST.hiver}$`));
+    const fautes = validateDocument(meteoSchema, mer('froid'), CAT) ?? [];
+    const faute = fautes.find((f) => f.chemin.join('.') === chemin.join('.'));
     expect(faute?.lieu[faute.lieu.length - 1]).toMatchObject({ genre: 'champ', cle: 'hiver', nom: NOMS_DE_TEST.hiver });
   });
 

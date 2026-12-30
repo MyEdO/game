@@ -106,7 +106,7 @@ function unMaitreEtSaBete({ talents = [], competences = [], jeune, ref = { id: F
   talents?: string[]; competences?: Combatant['skills']; jeune?: true; ref?: Bete['ref']; appris?: string[]; semaines?: number; coeur?: Coeur; regles?: LivreDeTest['regles'];
 }) {
   const heros = [1, 2].map((n) => combattantDeTest({
-    id: `maitre-${n}`, label: `Maître ${n}`, kind: 'heros', talents: talents.map((talentId) => ({ talentId, times: 1 })), skills: competences,
+    id: `maitre-${n}`, label: `Maître ${n}`, camp: 'groupe', talents: talents.map((talentId) => ({ talentId, times: 1 })), skills: competences,
   }));
   const catalogue = catalogueDeTest({ ...livreDesBetes(), regles, coeur });
   const banc = ouvrirLeBanc({ catalogue, graine: 7, desFixes: true, etat: { party: heros, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }) } });
@@ -144,7 +144,7 @@ function reussir({ getState, actions }: Banc) {
   draineEtapes(getState);
 }
 
-describe('Dressage d’un animal possédé (LDB 23 l.130 ; CRB 048 l.49)', () => {
+describe('Dressage d’un animal possédé (LDB 23 l.128 ; CRB 048 l.49)', () => {
   it.each(['4e', '5e'] as const)('cœur %s : applique et sauvegarde la discipline apprise', (coeur) => {
     const { banc, h, bete } = unMolosse(coeur);
     const chien = bete();

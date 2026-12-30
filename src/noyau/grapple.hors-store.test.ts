@@ -27,7 +27,7 @@ import { PASSE } from './laissezPasser.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-// Empoignade (Issue #42.1, LDB 14 l.159/161/169).
+// Empoignade (Issue #42.1, LDB 14 l.157/159/167).
 
 const hitRes: AttackResult = {
   hit: true, attackerRoll: 40, netSL: 2, location: 'corps', damage: 8, woundsLost: 8,
@@ -38,7 +38,7 @@ const missRes: AttackResult = {
   critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,
 };
 
-describe('Empoignade — store + funnel (LDB 14 l.159/161/169)', () => {
+describe('Empoignade — store + funnel (LDB 14 l.157/159/167)', () => {
   function setup() {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     banc.setState({ party: [hero] });
@@ -47,8 +47,8 @@ describe('Empoignade — store + funnel (LDB 14 l.159/161/169)', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     return { H, enemies };
   }
 
@@ -115,7 +115,7 @@ describe('Empoignade — store + funnel (LDB 14 l.159/161/169)', () => {
 });
 
 /**
- * Le tour d'un Empoigné, étapes de la cascade. LDB 14 l.161, l.208, l.219 ; LDB 12 l.160 ; LDB 16 l.64 ; CRB 036 l.225
+ * Le tour d'un Empoigné, étapes de la cascade. LDB 14 l.159, l.206, l.217 ; LDB 12 l.160 ; LDB 16 l.64 ; CRB 036 l.225
  */
 describe('le tour d’un Empoigné, en étapes de la cascade', () => {
   const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 };
@@ -124,7 +124,7 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
 
   function combattant(p: Partial<Combatant> & { id: string }): Combatant {
     return blessuresSurLeProfil({
-      label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
+      label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
       weapons: [], armour: NU, skills: [], talents: [], fortune: 0, resilience: 0, ...p,
     }) as Combatant;
   }
@@ -132,7 +132,7 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
   /** Le héros `h` Empoigné avec l'ennemi `e`, à son tour, son Action libre. */
   function lutte(h: Partial<Combatant> = {}, e: Partial<Combatant> = {}): void {
     const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, ...h });
-    const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, ...e });
+    const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 }, ...e });
     setGrapple(H, E);
     const order = ['h', 'e'];
     banc.setState({
@@ -210,7 +210,7 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
     expect([areGrappling(vif('h'), vif('e')), actionAuBris]).toEqual([false, false]);
   });
 
-  it('briser dit tout l’Empêtré du héros retiré (LDB 14 l.161)', () => {
+  it('briser dit tout l’Empêtré du héros retiré (LDB 14 l.159)', () => {
     lutte({ advantage: elanFixe(2), conditions: [{ id: COND.empetre, value: 2, pionsLies: [{ rang: 1, entrave: { sourceId: 'e' } }, { rang: 2, entrave: { sourceId: 'e' } }] }] });
     const l0 = g().battle!.log.length;
     g().ouvrirLEmpoignade('e');
@@ -252,7 +252,7 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
     const depuis = g().battle!.log.length;
     draineCascade(g, 5, undefined, () => 'degats');
     expect(avant - vif('e').wounds.current).toBe(3);
-    expect(faitsDepuis(depuis), 'la Localisation au lancer de Force, puis les Blessures (LDB 14 l.163)').toMatchObject([
+    expect(faitsDepuis(depuis), 'la Localisation au lancer de Force, puis les Blessures (LDB 14 l.161)').toMatchObject([
       { sorte: 'fait', fait: { genre: 'localisation', cible: 'e', valeur: hitLocationByShape(reverseRoll(30), undefined) }, source: EMPOIGNADE },
       { sorte: 'fait', fait: { genre: 'blessures', cible: 'e', valeur: -3 }, source: EMPOIGNADE },
     ]);

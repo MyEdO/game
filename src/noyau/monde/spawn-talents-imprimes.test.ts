@@ -1,6 +1,6 @@
 /**
  * Un profil imprimé compte déjà ses Talents : engagé, il joue l'imprimé, créature et copie en statbloc, aux deux cœurs
- * (MyEdO/game#1701). EDO 11 l.15 ; Middenheim 09 l.177
+ * (MyEdO/game#1701). EDO 79 l.11 ; Middenheim 57 l.15
  */
 import { describe, expect, it } from 'vitest';
 import { creatureToCombatant, statblockDeLaCreature, statblockToCombatant, type SpawnExtras } from './spawn';
@@ -48,7 +48,7 @@ const TALENTS = [{ id: FORCE, times: 2 }, { id: 'pied-de-test' }];
 /** `BF + 4`, le BF lu sur la Force imprimée : 9. */
 const INDICE = { id: 'indice-de-test', value: { sum: [{ bonusOf: 'force' }, 4] } };
 
-/** Un profil aux Talents `talents`, à la Taille Moyenne : 16 Blessures imprimées, sa formule sur l'imprimé (LDB 05 l.365). */
+/** Un profil aux Talents `talents`, à la Taille Moyenne : 16 Blessures imprimées, sa formule sur l'imprimé (LDB 06 l.49). */
 const profil = (reste: object = {}): CreatureData => ({
   id: 'profil-de-test', type: 'creatures', label: 'Profil de test', source: { book: 'livre-de-base', page: 1 },
   char: { M: 5, B: 16, ...IMPRIME }, traits: [{ id: 'arme', value: 9 }], optionals: [],
@@ -69,9 +69,12 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
   const cat = catalogue(coeur);
   const engage = (p: CreatureData, extras?: SpawnExtras, id = 'e1') => creatureToCombatant(p, id, sourceDeLaGraine, undefined, extras, cat);
   const copie = (p: CreatureData, extras?: SpawnExtras, id = 'e1') => statblockToCombatant(statblockDeLaCreature(p, id, sourceDeLaGraine, cat), id, sourceDeLaGraine, undefined, undefined, extras, cat);
-  const PORTES = [['la créature', engage], ['sa copie en statbloc', copie]] as const;
+  const PORTES = [
+    ['la créature', engage, (p: CreatureData) => ({ presetCreature: p, presetId: 'preset-de-test' })],
+    ['sa copie en statbloc', copie, (p: CreatureData) => ({ statblock: statblockDeLaCreature(p, 'e1', sourceDeLaGraine, cat) })],
+  ] as const;
 
-  describe.each(PORTES)('%s', (_porte, naitre) => {
+  describe.each(PORTES)('%s', (_porte, naitre, porteur) => {
     it('joue l’imprimé : Caractéristiques, Mouvement, Blessures, Compétence, attaque', () => {
       const attendu = { profil: LU, mouvement: 5, blessures: 16, competence: 56, attaque: 56 };
       expect(joue(naitre(profil({ talents: [...TALENTS, { id: GUERRIER }] })), cat)).toEqual(attendu);
@@ -82,8 +85,9 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
     });
 
     it('un « – » imprimé reste à 0 sous un Talent qui l’augmente', () => {
-      const c = naitre(profil({ talents: [{ id: 'tireur-de-test' }] }));
-      expect([c.characteristics['capacite-de-tir'], effectiveChar(c, 'capacite-de-tir', cat)]).toEqual([-5, 0]);
+      const p = profil({ talents: [{ id: 'tireur-de-test' }] });
+      const c = { ...naitre(p), porteurDeFiche: porteur(p) };
+      expect([c.characteristics['capacite-de-tir'], effectiveChar(c, 'capacite-de-tir', cat)]).toEqual([0, 0]);
     });
 
     it('un niveau au-delà du Maxi imprimé ne compte ni ne se retire', () => {
@@ -100,14 +104,14 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
       expect(joue(c, cat).profil).toEqual({ ...LU, 'capacite-de-combat': 51, force: 62 });
     });
 
-    it('la mort que prédit un Talent imprimé est la Destinée du porteur, que l’auteur remplace (LDB 10 l.315)', () => {
+    it('la mort que prédit un Talent imprimé est la Destinée du porteur, que l’auteur remplace (LDB 10 l.313)', () => {
       const promis = profil({ talents: [{ id: PRESAGE, prediction: 'Un pont brisé' }] });
       expect(naitre(promis).destinee).toEqual({ nature: 'convenue', texte: 'Un pont brisé' });
       expect(naitre(promis, { talents: [{ id: PRESAGE, prediction: 'Une cloche' }] }).destinee).toEqual({ nature: 'convenue', texte: 'Une cloche' });
       expect(naitre(profil()).destinee).toBeUndefined();
     });
 
-    it('un Indice formulé se lit sur la Force imprimée (Middenheim 04 l.40)', () => {
+    it('un Indice formulé se lit sur la Force imprimée (Middenheim 39 l.18)', () => {
       expect(naitre(profil({ traits: [INDICE] })).traits).toEqual([{ id: 'indice-de-test', value: 9 }]);
     });
 
@@ -116,13 +120,13 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
       expect(joue(naitre(profil(), { optionals: [{ id: 'nuee' }] as never }), cat).profil).toEqual({ ...LU, 'capacite-de-combat': 56 });
     });
 
-    it('un profil tiré joue son tirage, sans que ses Talents s’y ajoutent (LDB 77 l.109)', () => {
+    it('un profil tiré joue son tirage, sans que ses Talents s’y ajoutent (LDB 77 l.107)', () => {
       for (const id of ['tire-0', 'tire-1', 'tire-2']) {
         expect(joue(naitre(profil(), { randomChars: true }, id), cat).profil).toEqual(randomizeChars(LU as Characteristics, id, sourceDeLaGraine, cat));
       }
     });
 
-    it('un individu nommé joue l’imprimé même tiré au sort (LDB 77 l.85)', () => {
+    it('un individu nommé joue l’imprimé même tiré au sort (LDB 77 l.83)', () => {
       expect(joue(naitre(profil({ named: true }), { randomChars: true }, 'tire-0'), cat)).toEqual(joue(naitre(profil()), cat));
     });
 

@@ -1,19 +1,20 @@
 /**
- * LES SORTS ACTIFS (LDB 46 l.119) et leur DISSIPATION (LDB 46 l.158-162) — partie PURE.
+ * LES SORTS ACTIFS (LDB 46 l.122) et leur DISSIPATION (LDB 46 l.161-165) — partie PURE.
  *
- * Réfs : LDB 46 l.160 (le Test et sa condition d'aboutissement), LDB 46 l.162 (pluralité de
+ * Réfs : LDB 46 l.163 (le Test et sa condition d'aboutissement), LDB 46 l.165 (pluralité de
  * dissipateurs).
  *
  * Le CUMUL du DR → NI est porté par `extendedTestStep` (engine/tests, mutualisé), le bonus de coopération
  * par `assistedTest`. Ici : ÉNUMÉRER les sorts actifs (`sortsActifs`) et les RETIRER proprement à la dissipation (réversion des octrois via
  * `removeActiveEffects`) en rendant ce qui part, dont le noyau joue la fin (`flowAtExpiry`). Un Sort levé emporte ses
  * effets actifs (buffs/débuffs, traits octroyés, armes invoquées, ops `perRound`, contrecoups d'incantation, États PORTÉS
- * `passive`/`carried` — #1695, LDB 48 l.495) et les pions d'État qu'il a posés (`pionsLies.source`).
+ * `passive`/`carried` — #1695, LDB 48 l.493) et les pions d'État qu'il a posés (`pionsLies.source`).
  */
 import type { ActiveEffect, Combatant, ConditionInstance } from './types';
 import type { Applique } from './faits';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { finDEffet, isConditionLocked, isOutOfAction, removeActiveEffects, retirerLesPions } from './conditions';
+import { aUneDureeDHorloge, type PionLie } from './dureeDesEtats';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isPrayerFamily } from './combatFeatures/types';
@@ -36,7 +37,7 @@ export interface SortActif {
   carriers: string[];
 }
 
-/** Un Sort actif et dissipable : son NI est le DR à atteindre. LDB 46 l.160 */
+/** Un Sort actif et dissipable : son NI est le DR à atteindre. LDB 46 l.163 */
 export type DispellableSpell = SortActif & { ni: number };
 
 /** Le lancer (sort, lanceur) dont `trace` est l'œuvre. */
@@ -45,17 +46,15 @@ export function lancerDe({ spell, source }: TraceDeLancer): Pick<SortActif, 'spe
   return source?.lancer && (source.kind === 'sort' || source.kind === 'priere') ? { spellId: source.id, casterId: source.lancer.parId } : undefined;
 }
 
-type PionLie = NonNullable<ConditionInstance['pionsLies']>[number];
-
-/** Le pion `p` du sort `spellId` date-t-il de lui : il porte une échéance, ou dure tant qu'un Sort « Spéciale » ? LDB 46 l.119, l.160 */
+/** Le pion `p` du sort `spellId` date-t-il de lui : il porte une échéance, ou dure tant qu'un Sort « Spéciale » ? LDB 46 l.122, l.163 */
 function pionTient(p: PionLie, spellId: string, cat: Catalogue): boolean {
   const sort = entreeDe('spells', spellId, cat);
-  return p.jusquA !== undefined || p.roundsLeft !== undefined || (sort?.duration?.kind === 'special' && !sort.missile);
+  return aUneDureeDHorloge(p) || p.roundsLeft !== undefined || (sort?.duration?.kind === 'special' && !sort.missile);
 }
 
 /** Les Sorts et Prières actifs, un par (sort, lanceur) : SEULE lecture de « ce Sort de ce lanceur est actif », par les effets
  *  portés de `combatants`, les pions d'État qui datent de lui (`pionTient`), leurs invocations en jeu et `zones`.
- *  LDB 46 l.119 ; LDB 40 l.16-19 */
+ *  LDB 46 l.122 ; LDB 40 l.16-19 */
 export function sortsActifs(combatants: readonly Combatant[], zones: readonly (TraceDeLancer & { label: string })[], cat: Catalogue = catalogueDuProcessus()): SortActif[] {
   const actifs = new Map<string, SortActif>();
   const compter = (lancer: Pick<SortActif, 'spellId' | 'casterId'> | undefined, label: string, support: string, ni?: number): void => {
@@ -83,7 +82,7 @@ export function sortsActifs(combatants: readonly Combatant[], zones: readonly (T
   return [...actifs.values()];
 }
 
-/** Les Sorts actifs qui se dissipent (`indissipable`) : ceux dont un effet porte le NI, ou à qui `niDe` en donne un. LDB 46 l.160 ; Lustria 35 l.135 */
+/** Les Sorts actifs qui se dissipent (`indissipable`) : ceux dont un effet porte le NI, ou à qui `niDe` en donne un. LDB 46 l.163 ; Lustria 35 l.135 */
 export function dispellableSpellsOn(
   combatants: readonly Combatant[], zones: Parameters<typeof sortsActifs>[1],
   niDe: (sort: SortActif) => number | undefined, cat: Catalogue = catalogueDuProcessus(),
@@ -95,7 +94,7 @@ export function dispellableSpellsOn(
 }
 
 /** Le Sort ou la Prière `spellId`, qui dure, est-il encore actif (`sortsActifs`) sur `porteurs` ou dans `zones` : celui du
- *  lanceur `casterId`, ou de quiconque ? LDB 46 l.119 ; LDB 40 l.16-19 ; VDM 02 l.118 */
+ *  lanceur `casterId`, ou de quiconque ? LDB 46 l.122 ; LDB 40 l.16-19 ; VDM 10 l.118 */
 export function isSpellActive(spellId: string, casterId: string | undefined, porteurs: readonly Combatant[], zones: Parameters<typeof sortsActifs>[1], cat: Catalogue): boolean {
   const duree = entreeDe('spells', spellId, cat)?.duration;
   if (!duree || duree.kind === 'instant') return false;
@@ -111,10 +110,10 @@ export function isFromSpell(trace: TraceDeLancer & Pick<ActiveEffect, 'sourceSpe
 }
 
 /** Le pion `p` de l'État `inst` part-il avec le sort `spellId` de `casterId` quand il se lève de `c` ? L'État qu'un Sort
- *  Instantané a posé sans échéance ne tient plus à lui. LDB 46 l.93, l.160 */
+ *  Instantané a posé sans échéance ne tient plus à lui. LDB 46 l.96, l.163 */
 export function pionLeveAvecLeSort(p: PionLie, inst: ConditionInstance, c: Combatant, spellId: string, casterId: string | undefined, cat: Catalogue): boolean {
   if (!isFromSpell(p, spellId, casterId) || isConditionLocked(inst, c, cat)) return false;
-  return p.jusquA !== undefined || p.roundsLeft !== undefined || entreeDe('spells', spellId, cat)?.duration?.kind !== 'instant';
+  return aUneDureeDHorloge(p) || p.roundsLeft !== undefined || entreeDe('spells', spellId, cat)?.duration?.kind !== 'instant';
 }
 
 /** Les effets qu'un retrait a ôtés à `porteur`, que l'appelant passe au collecteur des fins (`jouerLesFinsDEffet`). */
@@ -127,12 +126,12 @@ export interface EffetsRetires {
  *  des octrois via `removeActiveEffects`, comme l'expiration naturelle) et ses pions d'État, hors ceux qu'un verrou tient, le sien compris ;
  *  une créature qu'il a invoquée échoit sur l'heure (`purgeExpiredSummons`).
  *  Couture UNIQUE de la Dissipation et de l'op `leverLEffetDurable{sort}`. Rend, par combattant nettoyé, les effets retirés,
- *  dont l'appelant joue la fin (`flowAtExpiry`) (LDB 46 l.160 ; VDM 08 l.518). `recueil` reçoit, par porteur, la fin de
+ *  dont l'appelant joue la fin (`flowAtExpiry`) (LDB 46 l.163 ; VDM 51 l.280). `recueil` reçoit, par porteur, la fin de
  *  chaque effet puis ses États qui partent avec le Sort (#1695), que l'appelant verse à son journal. */
 export function dissipateSpell(combatants: Combatant[], spellId: string, casterId: string | undefined, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): EffetsRetires[] {
   return combatants.flatMap((porteur) => {
     if (porteur.summon?.spellId === spellId && (casterId === undefined || porteur.summon.byId === casterId)) porteur.summon.expiresAtRound = 0;
-    const tenus = new Set(porteur.conditions.filter((inst) => isConditionLocked(inst, porteur, cat)).map(({ id }) => id)); // LDB 48 l.353
+    const tenus = new Set(porteur.conditions.filter((inst) => isConditionLocked(inst, porteur, cat)).map(({ id }) => id)); // LDB 48 l.351
     return retirer(porteur, (e) => isFromSpell(e, spellId, casterId), recueil, cat, (local) => retirerLesPions(porteur, (p, inst) => !tenus.has(inst.id) && pionLeveAvecLeSort(p, inst, porteur, spellId, casterId, cat), local, cat));
   });
 }
@@ -154,7 +153,7 @@ export function estUnMalefice(spellId: string, cat: Catalogue): boolean {
   return !(sort.target?.kind === 'special' && sort.target.surUnObjet) && (spellIsOffensive(sort, cat) || nuitApresCoup(sort, cat));
 }
 
-/** Les Sorts de `cible` que vise l'op `dissiper`. RM 48 l.49-51 ; HEPG 42 l.93, l.151 ; VDM 02 l.196 */
+/** Les Sorts de `cible` que vise l'op `dissiper`. RM 48 l.49-51 ; HEPG 42 l.93, l.151 ; VDM 10 l.196 */
 export function sortsQueDissipe({ spells: sorts, domains: domaines, chaos }: Extract<GameOp, { op: 'dissiper' }>, cible: Combatant, cat: Catalogue): DispellableSpell[] {
   const duDomaine = (s: DispellableSpell): boolean => (!domaines && !chaos) || (!!chaos && entreeDe('spells', s.spellId, cat)?.famille === 'chaos')
     || !!cible.activeEffects?.some((e) => isFromSpell(e, s.spellId, s.casterId) && domaines?.some((d) => d === e.spell?.domaine));

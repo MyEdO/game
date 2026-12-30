@@ -27,6 +27,7 @@ function ouvrirUnTestDeScene(banc: Banc, agilite: number) {
   const [h] = tousLesHerosDeScenario(idsDeTest);
   h.characteristics['agilite'] = agilite;
   h.resilience = 2;
+  h.resolve = 1;
   banc.setState({ battle: null, pendingCascade: null, party: [h] });
   runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'agilite', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
   return h;
@@ -92,6 +93,7 @@ describe('la Résilience dépensée est un fait unique du journal (#4574)', () =
     H.traits = [{ id: 'frenesie' }];
     H.characteristics['force-mentale'] = 1;
     H.resilience = 1;
+    H.resolve = 0;
     banc.getState().entrerEnFrenesie();
     banc.getState().jetLancer('cascade', banc.getState().pendingCascade!.participants[0].id);
     const entrees = capterLesEntrees(banc);
@@ -103,15 +105,16 @@ describe('la Résilience dépensée est un fait unique du journal (#4574)', () =
     expect(reservesDe(entrees)).toEqual([]);
   });
 
-  it('« Je te renie ! » sacrifie le même Point : le journal porte EXACTEMENT son fait, à sa source', () => {
+  it('« Je te renie ! » sacrifie le même Point : le journal porte son fait et la Détermination qui ne tient plus dans sa réserve (LDB 17 l.7), à sa source', () => {
     const banc = ouvrirLeBanc();
     const [h] = tousLesHerosDeScenario(idsDeTest);
     h.resilience = 2;
+    h.resolve = 2;
     banc.setState({ battle: null, party: [h], ...reniementAPoser(h.id) });
     trancherLeReniement(banc.getState, true);
     const fait = sacrifie(h, 1);
-    expect(banc.getState().journal).toEqual([{ sorte: 'fait', fait, nom: h.label, source: { libelle: t('cor.renounceTitle') } }]);
-    expect(banc.getState().party[0].resilience).toBe(1);
+    expect(banc.getState().journal).toEqual([fait, { ...fait, champ: 'resolve' }].map((f) => ({ sorte: 'fait', fait: f, nom: h.label, source: { libelle: t('cor.renounceTitle') } })));
+    expect([banc.getState().party[0].resilience, banc.getState().party[0].resolve]).toEqual([1, 1]);
   });
 
   it('la forme refuse l’issue de Focalisation `forcee`', () => {

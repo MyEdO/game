@@ -23,7 +23,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * COMMANDANT D'ÉQUIPE (Talent, AA 13 l.29-35) — un Personnage doté du Talent peut, par un Test de
+ * COMMANDANT D'ÉQUIPE (Talent, AA 86 l.29-35) — un Personnage doté du Talent peut, par un Test de
  * Commandement Intermédiaire (+0), aider une équipe servant une Arme d'équipe « à portée de voix » :
  * l'équipe tire ensuite au score de Projectiles DU COMMANDANT. « Portée de voix » n'a aucune valeur RAW
  * → règle éditable `combat-portee-voix-m` (défaut 50 m ≈ 25 cases à 2 m/case), géométrie d'aura (Chebyshev).
@@ -35,7 +35,7 @@ const CHARS = (over: Partial<Record<string, number>> = {}) =>
 /** Commandant (héros) — porte le Talent + une Compétence de Commandement (Soc). */
 const mkCommander = (id: string, pos: { x: number; y: number }, over: Partial<Record<string, number>> = {}, withTalent = true): Combatant =>
   combattantDeTest({
-    id, label: id, kind: 'heros', characteristics: CHARS(over),
+    id, label: id, camp: 'groupe', characteristics: CHARS(over),
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [],
     skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 30 }],
     talents: withTalent ? [{ talentId: 'commandant-d-equipe', times: 1 }] : [],
@@ -45,19 +45,19 @@ const mkCommander = (id: string, pos: { x: number; y: number }, over: Partial<Re
 /** Chef de pièce (héros) servant une Arme d'équipe (baliste : `arme-d-equipe`). */
 const mkChief = (id: string, pos: { x: number; y: number }, over: Partial<Record<string, number>> = {}): Combatant =>
   combattantDeTest({
-    id, label: id, kind: 'heros', characteristics: CHARS(over),
+    id, label: id, camp: 'groupe', characteristics: CHARS(over),
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos,
   });
 
 const mkEnemy = (id: string, x: number, y: number): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
     characteristics: CHARS({ 'capacite-de-tir': 0 }), wounds: blessuresDeBase(60), advantage: elanFixe(0),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } });
 
 /** Emplacement portant la baliste, servie par le chef `crewIds[0]`. */
 const mkEmplacement = (poste: ShipPoste, pos = { x: 7, y: 7 }): Combatant =>
-  combattantDeTest({ id: 'emplacement', label: 'Affût', kind: 'heros', pos, conditions: [], weapons: [], skills: [], talents: [],
+  combattantDeTest({ id: 'emplacement', label: 'Affût', camp: 'groupe', pos, conditions: [], weapons: [], skills: [], talents: [],
     wounds: blessuresDeBase(30), advantage: elanFixe(0), postes: [poste] });
 
 const mkPoste = (engineId: string, crewIds: string[]): ShipPoste =>

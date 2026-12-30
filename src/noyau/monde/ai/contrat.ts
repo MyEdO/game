@@ -1,6 +1,6 @@
 /** Ce que l'IA d'un ennemi reçoit, ce qu'elle garde d'une décision à l'autre, et ce qu'elle rend. */
 import type { Catalogue, EntreeDuDataset } from '../../../data/schemas/catalogue/catalogue';
-import { Combatant, Weapon } from '../../../engine/types';
+import { Combatant, Weapon, type CoverClass } from '../../../engine/types';
 import type { Scene } from '../scene';
 import type { Echelle } from '../../../geometry/grid';
 import type { Franchissement } from '../../aretes';
@@ -8,10 +8,12 @@ import type { ButDeLIA } from '../../objectifDeBataille';
 import { Pt, type MoveEnv } from '../path';
 import type { IdDePorte } from '../../designations';
 import type { LosMemo, VoileDeVue } from '../lineOfSight';
+import type { AttackEnv } from '../../combat/environnement';
 import type { TrappingResolver } from '../../../data/schemas/trappings.types';
 import type { OpEvalCtx, SuitesDeLaTouche } from '../aiSpellValue';
 import { spellIsOffensive } from '../../../engine/polariteDesOps';
 import type { Flow } from '../../../engine/flowCore';
+import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { SpellData } from '../../../data';
 import type { SautDeLaScene } from '../jumpMove';
 import type { Dir8 } from '../../../geometry/dir8';
@@ -24,9 +26,9 @@ import type { BattleZone, PartDeZone, PorteMagique, PoseDeZone } from '../zones'
  *  `spellActionValue`. `data` porte les `effects`/`opposed`/`range`/`target` lus par l'évaluateur. */
 export interface CastableSpell {
   id: string;
-  /** L'objet du lanceur où il le lit (`parcheminsDe`). ADE II 04 l.420, l.465 */
+  /** L'objet du lanceur où il le lit (`parcheminsSus`). ADE II 21 l.418, l.463 */
   supportUid?: string;
-  /** Ce que l'usage réussi de cet objet coûte à son lecteur, en Blessures-équivalent (`effetsDeLaLecture`). ADE II 04 l.418 */
+  /** Ce que l'usage réussi de cet objet coûte à son lecteur, en Blessures-équivalent (`effetsDeLaLecture`). ADE II 21 l.416 */
   prixDeLaLecture?: number;
   data: SpellData;
   /** Portée en CASES de la cible ou de la visée (`porteeDeLaVisee` : la longueur d'une ligne) ; null = non chiffrable →
@@ -38,19 +40,19 @@ export interface CastableSpell {
    *  `null` : aucune cible désignée (ZdE à poser), ses `occupants` seuls y opposent leur Résistance à la Magie.
    *  LDB 43 l.139-145 ; CRB 115 l.174 */
   landProb: (cible: Combatant | null, occupants?: readonly Combatant[]) => number;
-  /** Focalisation (LDB 46 l.128-132) : `ready` = sort focalisé et prêt (NI 0) ; un plan = sort d'arcane que le
+  /** Focalisation (LDB 46 l.131-135) : `ready` = sort focalisé et prêt (NI 0) ; un plan = sort d'arcane que le
    *  lanceur sait focaliser, lancé au NI 0 après `rounds` Rounds espérés ; `none` = aucune Focalisation. */
   focusState: 'none' | 'ready' | PlanDeFocalisation;
-  /** Les autres combattants de la Zone ancrée à une cible (`SpellData.voisins`). LDB 48 l.252 ; CRB 071 l.207 */
+  /** Les autres combattants de la Zone ancrée à une cible (`SpellData.voisins`). LDB 48 l.250 ; CRB 071 l.207 */
   voisins?: (cible: Combatant) => readonly Combatant[];
   /** La cible du prochain rebond (op `chain`). CRB 070 l.467 */
   rebond?: SuitesDeLaTouche['rebond'];
-  /** Ce que vaut l'attaque de Souffle du sort centrée sur la cible. LDB 47 l.509 ; CRB 070 l.443 */
+  /** Ce que vaut l'attaque de Souffle du sort centrée sur la cible. LDB 47 l.505 ; CRB 070 l.443 */
   souffle?: (cible: Combatant) => number;
   /** Ce que vaut la meilleure case où une téléportation porte le lanceur (`OpEvalCtx.arrivee`). */
   arrivee?: number;
   /** Le sort admet-il cette cible, ou la case où elle se tient (`refusDeLaCibleNommee`, `refusSelonLaCible`) ? Absent : toute cible.
-   *  VDM 02 l.336 ; LDB 43 l.115 */
+   *  VDM 11 l.73 ; LDB 43 l.115 */
   vise?: (cible: Combatant) => boolean;
   /** Ses effets ne disent pas le camp qu'il sert (`spellAffinity` « tout ») : chaque camp est essayé, sa valeur tranche. */
   pourLesDeuxCamps?: true;
@@ -73,17 +75,21 @@ export const focalisable = (sp: CastableSpell): sp is CastableSpell & { focusSta
 export const aUnSortOffensif = (spells: readonly Pick<CastableSpell, 'data' | 'supportUid'>[], cat?: Catalogue): boolean =>
   spells.some((sp) => sp.supportUid === undefined && spellIsOffensive(sp.data, cat));
 /** `c` garde sa distance : un sort offensif de son arsenal (`aUnSortOffensif`), ou une arme à distance hors de
- *  la restriction de la rencontre (`banRanged`, NADJ 06 l.181). Lu par la décision de l'IA et par l'ouverture de
- *  l'Empoignade (`startGrapple`, `voieDEmpoignade`). LDB 14 l.161 */
+ *  la restriction de la rencontre (`banRanged`, NADJ 21 l.131). Lu par la décision de l'IA et par l'ouverture de
+ *  l'Empoignade (`startGrapple`, `voieDEmpoignade`). LDB 14 l.159 */
 export function gardeSaDistance(c: Pick<Combatant, 'weapons'>, spells: readonly Pick<CastableSpell, 'data' | 'supportUid'>[], banRanged = false, cat?: Catalogue): boolean {
   return aUnSortOffensif(spells, cat) || (!banRanged && c.weapons.some((w) => w.type === 'distance'));
 }
+/** Un geste d'arête du joueur ou un saut, sans l'adversaire qu'il rapproche. */
+export type GesteDArete = Omit<Extract<EnemyAction, { kind: 'franchir' }>, 'thenTargetId'> | Omit<Extract<EnemyAction, { kind: 'saut' }>, 'thenTargetId'>;
+/** Une prière en cours. LDB 43 l.97 */
+export interface PriereTenue { cibleId: string; ops: readonly GameOp[]; rounds: number }
 export type EnemyAction =
   | { kind: 'incantation'; targetId: string; spell: string; supportUid?: string } // incantation offensive sur la cible
   | { kind: 'incantationDeZone'; spell: string; supportUid?: string; center: PoseDeZone['centre'] } // sort de ZONE (ZdE) auto-posé sur un point couvrant ≥2 héros
   | { kind: 'focalisation'; spell: string } // Focalisation (LDB 46) d'un sort offensif infaisable en un seul jet
-  | { kind: 'tir'; targetId: string; weaponUid?: string; deuxArmes?: true } // tir depuis la position courante, avec l'arme évaluée (`pickAttackWeaponList`) ; `deuxArmes` : des deux armes (LDB 10 l.767-773)
-  | { kind: 'rechargement' } // LDB 62 l.335 ; CRB 086 l.296
+  | { kind: 'tir'; targetId: string; weaponUid?: string; deuxArmes?: true } // tir depuis la position courante, avec l'arme évaluée (`pickAttackWeaponList`) ; `deuxArmes` : des deux armes (LDB 10 l.763-769)
+  | { kind: 'rechargement' } // LDB 62 l.333 ; CRB 086 l.296
   | { kind: 'melee'; targetId: string; weaponUid?: string; deuxArmes?: true }
   | { kind: 'poussee'; targetId: string; to: Pt }
   | { kind: 'deplacement'; to: Pt; thenTargetId: string; fuite?: true; versLeBut?: true } // approche ; attaque après si adjacent ; `fuite` : fuite forcée (`fleeMove`) ; `versLeBut` : marche au but de l'objectif, jamais une Charge
@@ -93,14 +99,15 @@ export type EnemyAction =
   | { kind: 'ouvrirLaPorte'; porte: IdDePorte; thenTargetId: string } // la porte fermée au contact (`actionnerLaPorte`) qui ouvre la route ; l'IA re-décide ensuite
   | { kind: 'eteindreLaCoque' } // le feu de la coque qui le porte (EER 014 l.79, l.105)
   | { kind: 'depenseDeRessource'; resource: 'determination'; via: 'retirerEtat'; id: string } // dépense PROACTIVE de Détermination pour retirer un État verrouillant (Brisé) et se ressaisir (LDB 17 l.57-61)
-  | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.161) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
-  | { kind: 'servirLePoste'; hullId: string; posteUid: string } // « Servir cette pièce » (MDG 12) : devenir chef d'un poste de siège NON servi adjacent (l'arme de siège est octroyée) — Action gratuite, LDB 13 l.106
+  | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.159) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
+  | { kind: 'servirLePoste'; hullId: string; posteUid: string } // « Servir cette pièce » (MDG 54-58) : devenir chef d'un poste de siège NON servi adjacent (l'arme de siège est octroyée) — Action gratuite, LDB 13 l.106
   | { kind: 'manoeuvreSurSoi'; maneuverId: string } // capacité SUR SOI (`ciblage: 'soi'`), jouée par le verbe `manoeuvrerSurSoi`
   | { kind: 'gesteOffert'; gesteId: string; cibleId?: string } // geste qu'un effet lui offre, joué par le verbe `jouerLeGesteOffert`
   | { kind: 'defensive' } // l'Action « Sur la défensive » (`prendreLaDefensive`), au contact d'une cible interdite. LDB 13 l.118
   | { kind: 'attaqueDeZone'; attaqueId: string } // attaque immédiate qui prend l'Action (`attaqueImmediate`), jouée par le verbe `lancerLAttaqueDeZone`
   | { kind: 'survol'; to: Pt } // Mouvement au-dessus de ceux qu'une attaque `surLeTrajet` atteindra ; l'IA re-décide ensuite
   | { kind: 'sortieDuCombat' } // le fuyard acculé à une issue du plateau quitte la rencontre (`quitterLeCombat`)
+  | { kind: 'prier' } // tenir la prière commencée, son Action laissée à elle (`prieresTenues`). LDB 43 l.97
   | { kind: 'fin' }; // rien à faire, passe la main
 export interface EnemyTurnInput {
   /** Le monde et le lieu des acteurs, que lisent les Conditions d'un sort évalué ; absent d'une décision isolée. */
@@ -112,14 +119,14 @@ export interface EnemyTurnInput {
   enemy: Combatant;
   /** Héros encore en action (vivants), tous avec `pos`. */
   heroes: Combatant[];
-  /** Combattants en action de tout `kind` que vise une Cible à pulsion d'attaque de l'ennemi (`ciblesDePulsion`,
+  /** Combattants en action de tout camp que vise une Cible à pulsion d'attaque de l'ennemi (`ciblesDePulsion`,
    *  `engine/psychology.ts`) : ils rejoignent ses viviers de cible. ABSENT = aucun. #3045 */
   ciblesDePulsion?: Combatant[];
-  /** Un État de l'acteur, ou de la monture qui partage son tour, lui impose de fuir (`doitFuir`). LDB 16 l.52 ; AA 09 l.63 */
+  /** Un État de l'acteur, ou de la monture qui partage son tour, lui impose de fuir (`doitFuir`). LDB 16 l.52 ; AA 67 l.48 */
   doitFuir?: true;
   scene: Scene;
   /** Contraintes de déplacement de la géométrie porteuse, celles du geste du joueur (`moveEnv`, la monture d'un
-   *  cavalier, LDB 14 l.179) : transit, empreinte (LDB 15 l.12), arrêt interdit (LDB 85 l.373-374), nage, Grimpant
+   *  cavalier, LDB 14 l.177) : transit, empreinte (LDB 15 l.12), arrêt interdit (LDB 85 l.373-374), nage, Grimpant
    *  (LDB 85 l.160-162). */
   env: MoveEnv;
   /** La case `to` est-elle retenue à ce déplacement ? Posé par l'appelant : la case que le geste du joueur a refusée à
@@ -173,6 +180,9 @@ export interface EnemyTurnInput {
    *  des candidats `cast`/`castArea`/`focus` scorés par `spellActionValue`. Vide = aucun sort → aucun
    *  candidat de sort (comportement strictement inchangé pour les fixtures sans sort). */
   spells: CastableSpell[];
+  /** Les prières que tient l'acteur : ce qu'elles rendront à `cibleId`, dans combien de Rounds (`prieresTenues`). ABSENT = aucune.
+   *  LDB 43 l.97 */
+  prieresTenues?: readonly PriereTenue[];
   /** Vol (LDB 85 l.433) : le déplacement ignore terrains/obstacles/personnages traversés. */
   flying?: boolean;
   /** Ce qui voile la vue au combat (`voileDuLieu`). */
@@ -187,7 +197,7 @@ export interface EnemyTurnInput {
   facing?: Record<string, Dir8>;
   /** Les alliés posés et en action, hors attaquant, pour la cohésion d'escouade. */
   squad?: Combatant[];
-  /** Les combattants de la bataille, y compris ceux hors de la perception de l'IA. LDB 14 l.110 */
+  /** Les combattants de la bataille, y compris ceux hors de la perception de l'IA. LDB 14 l.108 */
   combatants?: readonly Combatant[];
   /** Postes de siège à portée de SERVICE (emplacement/coque adjacent) dont l'équipe est incomplète, surfacés par l'appelant
    *  impur (`servablePostes`, qui a la liste COMPLÈTE des combattants). Donnent un candidat `manPoste`
@@ -205,7 +215,7 @@ export interface EnemyTurnInput {
    *  qu'elle atteint d'où il est, ou, `surLeTrajet`, une fois rendu en `vers`. SWC 06 l.83 */
   attaquesDeZone?: readonly { id: string; def: EntreeDuDataset<'maneuvers'>; indice: number; cibles: (vers?: Pt) => readonly Combatant[] }[];
   /** Structures destructibles encore debout (porte/mur, `isStructure`), surfacées par l'appelant impur.
-   *  Une arme de SIÈGE les cible (`AA 10 l.138`) — l'Atout Siège (×2 aux structures, `woundsFromHit`) fait
+   *  Une arme de SIÈGE les cible (`AA 78 l.5`) — l'Atout Siège (×2 aux structures, `woundsFromHit`) fait
    *  que la valeur d'une telle attaque est NATURELLEMENT élevée → une pièce de siège PRIORISE la porte.
    *  `structureImmune` écarte les armes qui ne l'abîment pas ; les autres restent candidates.
    *  ABSENT/vide (toute fixture sans structure) → aucun candidat (parité golden). */
@@ -229,7 +239,7 @@ export interface EnemyTurnInput {
    *  — SOURCE UNIQUE, `ai.ts` reste pur sans `battle`). Sous ban, l'IA ne considère PLUS ses armes à distance
    *  comme jouables (`hasRanged`) : elle bascule mêlée/approche au lieu de télégraphier un tir no-op
    *  (`resolveAttack` le refuserait silencieusement, refus `armeBannie` de `combat/resolution.ts`). Ne touche PAS aux sorts offensifs
-   *  (NADJ 06 l.181 : la restriction ne vise QUE les projectiles). ABSENT = aucune restriction. */
+   *  (NADJ 21 l.131 : la restriction ne vise QUE les projectiles). ABSENT = aucune restriction. */
   banRanged?: boolean;
   /** MÉMO de Ligne de Vue de la DÉCISION en cours (`makeLosMemo`, `lineOfSight.ts`). L'appelant impur
    *  (`buildAiInput`) en pose un par décision et `aiApproachPlan` le REPASSE à ses deux ré-énumérations
@@ -237,18 +247,22 @@ export interface EnemyTurnInput {
    *  purs) = un mémo local à l'appel est créé — mêmes verdicts, mémoïsation seulement moins large. */
   losMemo?: LosMemo;
   /** La paire du Maniement de deux armes de l'ennemi (`paireDesDeuxArmes`), surfacée par l'appelant impur. ABSENT =
-   *  aucune attaque des deux armes. LDB 10 l.767-773 */
+   *  aucune attaque des deux armes. LDB 10 l.763-769 */
   paireDesDeuxArmes?: { principale: Weapon; secondaire: Weapon };
   /** MÉMOS de la DÉCISION en cours (`MemoDeLaDecision`) : posés et repassés comme `losMemo`, renouvelés quand
    *  l'ennemi change (`nouveauMemoDeLaDecision`). ABSENT (tests purs) = des mémos locaux à l'appel. */
   memoDeLaDecision?: MemoDeLaDecision;
+  /** Ce que la résolution lirait du coup d'`arme` porté par `attaquant`, là où il est posé, sur `cible` (`attackEnv`). ABSENT
+   *  (tests purs) : l'estimation ne compte que le Surnombre. */
+  environDuCoup?: (attaquant: Combatant, cible: Combatant, arme: Weapon) => AttackEnv;
 }
 /** Ce que vaut un sort s'il aboutit, et les cases que menacent ses zones posées au contact du lanceur (`meilleurePose`). */
 export interface LancerAbouti { valeur: number; cases?: readonly PartDeZone[] }
 /** Les mémos d'UNE décision, partagés par ses ré-énumérations d'approche (`aiApproachPlan`), qui gardent l'ennemi, les
  *  héros et la scène : les distances à fermer par cible (`approcheVers`), les Blessures espérées de chaque coup
  *  d'un héros sur l'ennemi (`dangerAt`), par héros, arme et distance de tir, la menace de chaque cible (`threatOf`), par
- *  case le danger (`dangerAt`) et le couvert (`coverRank`), le contact depuis une case avec une cible (`withinMelee`),
+ *  case le danger (`dangerAt`) et le couvert face à chaque tireur (`couvertDuTireur`), par arme, cible et case ce que lirait la
+ *  résolution du coup (`environDe`), le contact depuis une case avec une cible (`withinMelee`),
  *  la route jusqu'au but (`routeAuBut`), et ce que
  *  vaut chaque sort abouti sur ceux qu'il touche (`placementsDe`). */
 export interface MemoDeLaDecision {
@@ -256,14 +270,15 @@ export interface MemoDeLaDecision {
   degatsSubis: Map<string, number>;
   menaces: Map<string, number>;
   dangers: Map<string, number>;
-  couverts: Map<string, number>;
+  couverts: Map<string, CoverClass>;
+  environs: Map<Weapon, Map<string, AttackEnv>>;
   contacts: Map<string, boolean>;
   but?: Approche | null;
   lancers: Map<string, LancerAbouti>;
 }
 /** Des mémos vierges pour une décision neuve. */
 export const nouveauMemoDeLaDecision = (): MemoDeLaDecision => ({
-  approches: new Map(), degatsSubis: new Map(), menaces: new Map(), dangers: new Map(), couverts: new Map(), contacts: new Map(), lancers: new Map(),
+  approches: new Map(), degatsSubis: new Map(), menaces: new Map(), dangers: new Map(), couverts: new Map(), environs: new Map(), contacts: new Map(), lancers: new Map(),
 });
 /** Ce qui reste à fermer depuis une case (clé) vers une cible, ou au sortir d'une porte magique ; `parLesPortes` : une route que seules des portes fermées
  *  barrent, comptée portes ouvertes (`sceneAuxPortesOuvertes`) ; `contourne` : elle évite les zones où passer blesse. */
@@ -272,7 +287,7 @@ export interface Approche { vers: (k: string) => number | undefined; auSortir?: 
 type MemoDesApproches = Map<string, Approche | null>;
 /** Ce qui impose sa décision à l'IA : l'État qui fait fuir l'acteur ou son repli ; celui de la monture qui partage son tour
  *  (`doitFuir`) ; la Frénésie ; l'attaque qu'un effet impose (`cibleImposee`) ; la prise qui le tient ; le feu qui emporte la
- *  coque qui le porte (`coqueQuiSePerd`). LDB 16 l.52 ; AA 09 l.63 ; LDB 21 l.33 ; LDB 14 l.161 ; EER 014 l.79, l.105 */
+ *  coque qui le porte (`coqueQuiSePerd`). LDB 16 l.52 ; AA 67 l.48 ; LDB 21 l.33 ; LDB 14 l.159 ; EER 014 l.79, l.105 */
 export type CauseDeLaDecision = 'fuite' | 'montureEmportee' | 'frenesie' | 'cibleImposee' | 'empoignade' | 'incendie';
 /** Une décision de l'IA : l'action, et sa note, l'utilité de l'argmax, 0 pour une action forcée ou faute de candidat. */
 export interface DecisionDeLIA {

@@ -32,7 +32,7 @@ import {
   localisationsAbsentes,
   rateSurLocalisationAbsente,
   toucheAvecPrise,
-  attackTestOf,
+  jetDAttaque,
   jeterLAttaque,
   tueDOffice,
   seDefend,
@@ -124,17 +124,17 @@ export const coupGratuit = (suite: SuiteDeCoup | undefined): boolean =>
   !!suite && (!!suite.restitution || !!suite.secondeFrappe || suite.enchainement?.mode === 'chaine');
 
 /** L'attaque en attente `pa` est-elle le coup PRINCIPAL de `attacker` : ni balayage, ni 2ᵉ frappe, ni manœuvre
- *  gratuite. LDB 10 l.773 ; LDB 14 l.9 ; LDB 85 l.41-43 */
+ *  gratuite. LDB 10 l.769 ; LDB 14 l.9 ; LDB 85 l.41-43 */
 export const coupPrincipal = (s: JeuAvecCatalogue, attacker: Combatant, pa: AttaqueDue): boolean =>
   (agitEnHeros(s, attacker) || aiDriven(s, attacker)) && !pa.cleave && !pa.dualSecond && !pa.freeManeuverId && !pa.suite;
 
-/** Le coup principal `pa` se joue-t-il sur l'attaque gratuite d'Arme de `attacker` (Frénésie) ? LDB 21 l.33 */
-export const coupDeFrenesie = (s: JeuAvecCatalogue, attacker: Combatant, pa: AttaqueDue): boolean =>
+/** Le coup principal `pa` se joue-t-il sur une attaque gratuite d'Arme de `attacker` (`gratuitesDArmeRestantes`) ? LDB 21 l.33 ; EDOC 084 l.59 */
+export const coupDeLaGratuiteDArme = (s: JeuAvecCatalogue, attacker: Combatant, pa: AttaqueDue): boolean =>
   coupPrincipal(s, attacker, pa) && hasFreeWeaponAttack(attacker, catalogueDu(s));
 
 /** L'attaque en attente `pa` est-elle gratuite ou supplémentaire ? CRB 115 l.220 */
 export const attaqueGratuite = (s: JeuAvecCatalogue, attacker: Combatant, pa: AttaqueDue): boolean =>
-  pa.suite ? coupGratuit(pa.suite) : !!pa.freeManeuverId || !!pa.dualSecond || !!pa.cleave || coupDeFrenesie(s, attacker, pa);
+  pa.suite ? coupGratuit(pa.suite) : !!pa.freeManeuverId || !!pa.dualSecond || !!pa.cleave || coupDeLaGratuiteDArme(s, attacker, pa);
 
 /** Les dés tombés d'un coup sur `target`, qui jette le sien quand il s'`oppose` : personne ne le tient (`defenseSurfaced`). */
 const desDuCoup = (get: Get, attaque: De, target: Combatant, oppose: boolean): DesDuCoup =>
@@ -160,12 +160,12 @@ export function resolveAttack(
   fromCharge?: boolean,
   dansLeTas?: boolean,
   tirImmobile?: boolean,
-  retenu?: boolean, // LDB 18 l.30 ; AA 07 l.59
+  retenu?: boolean, // LDB 18 l.30 ; AA 45 l.37
   tirIndirect?: boolean,
   feinte?: RefDesignee, // CRB 021 l.262
   sansOpposition?: boolean, // CRB 086 l.246
   gratuite?: boolean, // CRB 115 l.220
-  emplacement?: DerivationDeTouche['emplacement'], // EDOC 07 l.314
+  emplacement?: DerivationDeTouche['emplacement'], // EDOC 047 l.5
 ): { res: AttackResult; weapon: Weapon; defenseEnv: LignesDeDefense } | null {
   // Hors bataille (série d'attaques subies, `serieSubie`), aucune file de combat.
   const s = get();
@@ -174,11 +174,11 @@ export function resolveAttack(
   const withhold = retenu || battle?.coupsRetenus;
   const mpt = sceneMetresPerTile(s.scene);
   if (refusDuDetourne(get, attacker, target)) return null; // LDB 09 l.219 ; RM 48 l.257
-  // Restriction d'armes à distance de la rencontre (#471, `EncounterDef.banRanged`, NADJ 06 l.181) —
+  // Restriction d'armes à distance de la rencontre (#471, `EncounterDef.banRanged`, NADJ 21 l.131) —
   // convergence UNIQUE joueur ET IA (tout tir passe par `resolveAttack`) : refus AVANT le jet, même
   // chemin de refus silencieux que la LdV bloquée ci-dessous (`blocked`). Défaut effectif : `banRangedActive`.
   if (banRangedActive(battle) && weapon.type === 'distance') return null;
-  // La série d'attaques subies déclare le contact de mêlée, sans case (MDG 15 l.144).
+  // La série d'attaques subies déclare le contact de mêlée, sans case (MDG 79 l.65).
   if (weapon.type === 'melee' && !auContactDeLaSerie(s, attacker, target)) {
     const grille = garanti(battle, attacker.id, 'combat de la mêlée');
     if (distanceDeLAttaque({ scene: s.scene, battle: grille }, attacker, target, weapon, cat) > reachTiles(weapon, echelleDe(s.scene))) return null;
@@ -194,12 +194,12 @@ export function resolveAttack(
     const auTir = seLargue(weapon, cat) ? undefined : bestRangedDefense(resolveTrapping, attacker, target, weapon, dist, true, mpt, bouclierDuBinomeEnJeu(get(), target, cat), cat);
     const lignesDeDefense = defenseEnv(s, target, attacker, parryWeaponOf(target, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat));
     const modsDR = visibiliteDeLAttaque(get, attacker, weapon, dist * mpt, tirIndirect);
-    const defense = dansLeTas ? undefined : defenseAutoDuTir(get, target, auTir, lignesDeDefense); // LDB 14 l.106
+    const defense = dansLeTas ? undefined : defenseAutoDuTir(get, target, auTir, lignesDeDefense); // LDB 14 l.104
     const res = tirAvecSaRelance(target, dansSaFenetre, desDuCoup(get, jeter, target, !!defense), jeter, (des) =>
       resolveRanged(resolveTrapping, attacker, target, weapon, des, dist, location, env, defense, mpt, withhold, modsDR, provenanceDuCoup(s, attacker, target), cat, emplacement));
     return { res, weapon, defenseEnv: lignesDeDefense };
   }
-  // LDB 14 l.183-184
+  // LDB 14 l.181-182
   const dmgProxy = dmgProxyDuCoup(battle?.combatants, attacker, { fromCharge, gratuite }, cat);
   // Défenseur SURFACÉ (`defenseSurfaced`) : sa défense se joue dans SA fenêtre, jamais ici — on résout le
   // seul jet d'ATTAQUANT (`defense:'aucune'`) et l'interposition (`openSurfacedDefense`, chemin piloté) ou la
@@ -224,7 +224,7 @@ type GesteDuTir = Pick<AttaqueDue, 'dansLeTas' | 'withhold' | 'siege' | 'center'
  * « Tirer dans le tas » qui touche, l'un du groupe ; l'échange perdu par la seule ligne du tir dans la mêlée
  * (`toucheSansLaLigne`), l'un des engagés de la cible autre que le tireur. La touche est acquise et ses Dégâts recalculés sur
  * la victime ; une source d'Avantage n'a jamais fait manquer un tir. Le pilonnage d'une case y détone : aucun dé ne choisit.
- * LDB 14 l.106, l.116 ; LDB 17 l.24 ; CRB 036 l.203 ; AA 10 l.169 ; AA 12 l.13 ; DPG 27 l.115
+ * LDB 14 l.104, l.114 ; LDB 17 l.24 ; CRB 036 l.203 ; AA 78 l.35 ; AA 85 l.13 ; DPG 27 l.115
  */
 export function tirAuHasard(
   s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult,
@@ -257,7 +257,7 @@ export function tirAuHasard(
 }
 
 /** Le jet `detail` d'un tir réussi dans une foule de `nombre`, tel qu'il touche : à 0 DR, les seuls DR ajoutés au jet posé en
- *  sus à toute politique de DR, quand il ne réussit que par le bonus. LDB 14 l.106 ; LDB 17 l.24 */
+ *  sus à toute politique de DR, quand il ne réussit que par le bonus. LDB 14 l.104 ; LDB 17 l.24 */
 function jetDansLeTas(detail: RollBreakdown, nombre: number, cat: Catalogue): { atk: TestResult; reussiteDueAuBonus: boolean } {
   const policy = getTestPolicy(cat);
   const cm = crowdMod(nombre, cat);
@@ -269,7 +269,7 @@ function jetDansLeTas(detail: RollBreakdown, nombre: number, cat: Catalogue): { 
 
 /** Qui encaisse le coup en attente `pa` au jet final `jet`, et la touche qu'il subit : la cible, ou celui que le tir frappe
  *  au hasard (`tirAuHasard`), seul éligible ou désigné par `victimeId` ; sinon les `eligibles` entre lesquels un dé tranchera.
- *  LDB 14 l.106, l.116 ; CRB 036 l.203 */
+ *  LDB 14 l.104, l.114 ; CRB 036 l.203 */
 export function victimeEnVue(
   s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon, pa: GesteDuTir, jet: AttackResult, victimeId?: string,
 ): { victime: Combatant; lance: AttackResult; eligibles?: undefined } | TirAuHasard {
@@ -287,7 +287,7 @@ function touchesEnVue(s: JeuAvecCatalogue, attacker: Combatant, target: Combatan
 }
 
 /** `victimeEnVue` au moment de porter le coup : `null` quand le dé de la victime s'est ouvert à la porte, l'applier
- *  `victimeDuTir` reprenant le coup. LDB 14 l.106, l.116 ; CRB 036 l.203 */
+ *  `victimeDuTir` reprenant le coup. LDB 14 l.104, l.114 ; CRB 036 l.203 */
 export function victimeDuCoup(
   get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, pa: AttaqueJetee, victimeId?: string,
 ): { victime: Combatant; lance: AttackResult } | null {
@@ -304,7 +304,7 @@ export function victimeDuCoup(
 }
 
 /** L'attaquant du coup `pa` de `attacker` sur `cible` choisit-il la Localisation de sa touche, sur celui qu'elle frappe ou
- *  frappera au hasard ? AA 12 l.13 */
+ *  frappera au hasard ? AA 85 l.13 */
 export function localisationAuPalierOuverte(s: JeuAvecCatalogue, pa: AttaqueDue, attacker: Combatant, cible: Combatant): boolean {
   const { weapon, result } = pa;
   if (!weapon || !result) return false;
@@ -325,11 +325,11 @@ export function critiqueALocaliser(s: JeuAvecCatalogue, pa: AttaqueEnCours, atta
  *  au hasard (`AttaqueDue.lieuDuCritique`) ; `null` sans Critique à localiser. LDB 17 l.68 */
 export function localiserLeCritique(s: JeuAvecCatalogue, pa: AttaqueEnCours, attacker: Combatant, cible: Combatant, weapon: Weapon, lieu: HitLocation): AttaqueEnCours | null {
   if (!pa.result || !critiqueALocaliser(s, pa, attacker, cible, weapon)) return null;
-  if (touchesEnVue(s, attacker, cible, weapon, pa, pa.result).every(({ victime }) => localisationsAbsentes(victime, catalogueDu(s)).has(lieu))) return null; // EERC 030 l.39 ; EDOC 12 l.102
+  if (touchesEnVue(s, attacker, cible, weapon, pa, pa.result).every(({ victime }) => localisationsAbsentes(victime, catalogueDu(s)).has(lieu))) return null; // EERC 030 l.39 ; EDOC 084 l.51
   return tirAuHasard(s, attacker, cible, weapon, pa.result, pa) ? { ...pa, lieuDuCritique: lieu } : { ...pa, result: { ...pa.result, critLocation: lieu } };
 }
 
-/** L'attaque en attente laisse-t-elle à son attaquant la Localisation de sa touche (`localisationAuPalierOuverte`) ? AA 12 l.13 */
+/** L'attaque en attente laisse-t-elle à son attaquant la Localisation de sa touche (`localisationAuPalierOuverte`) ? AA 85 l.13 */
 export function localisationAuPalierEnAttente(s: JeuAvecCatalogue): boolean {
   const { battle } = s;
   const pa = attaqueEnCours(s);
@@ -341,9 +341,9 @@ export function localisationAuPalierEnAttente(s: JeuAvecCatalogue): boolean {
 /** Défense RAW contre le tir (Protectrice 2+ / Bout Portant / tireur Engagé) : un défenseur dont la
  *  défense n'est PAS surfacée oppose AUTOMATIQUEMENT sa meilleure défense (la Ligne de Vue est acquise).
  *  Un défenseur SURFACÉ (`defenseSurfaced` : héros manuel, ennemi conduit par le siège MJ) la joue dans SA
- *  fenêtre réactive → `undefined`, comme une cible sans défense. Le `kind` ne décide de rien : un héros `aiControlled` n'est pas surfacé.
+ *  fenêtre réactive → `undefined`, comme une cible sans défense. Le camp ne décide de rien : un héros `aiControlled` n'est pas surfacé.
  *  Les lignes de contexte de la défense (`defenseEnv`) pèsent aussi sur la défense contre un tir. LDB 14 l.40-44 ;
- *  LDB 14 l.79, l.184 ; CRB 024 l.31 */
+ *  LDB 14 l.79, l.182 ; CRB 024 l.31 */
 function defenseAutoDuTir(get: Get, target: Combatant, best: ReturnType<typeof bestRangedDefense>, lignesDeDefense: LignesDeDefense): Parameters<typeof resolveRanged>[8] {
   if (defenseSurfaced(get(), target) || isHelplessTarget(target, get().catalogue)) return undefined;
   return best && { ...best, defenseEnv: lignesDeDefense };
@@ -352,7 +352,7 @@ function defenseAutoDuTir(get: Get, target: Combatant, best: ReturnType<typeof b
 /** Une attaque au jet d'attaquant IMPOSÉ `jet` : la 2ᵉ du Maniement de deux armes (`PendingDualStrike.jet`), un tir relancé ; un
  *  défenseur SURFACÉ (#998) oppose sa défense dans SA fenêtre (`openSurfacedDefense` au chemin piloté,
  *  `maybeOpenDefense` à celui de la machine).
- *  LDB 10 l.767-773 ; LDB 14 l.78 ; LDB 14 l.116 ; LDB 16 l.113 ; LDB 16 l.125 */
+ *  LDB 10 l.763-769 ; LDB 14 l.78 ; LDB 14 l.114 ; LDB 16 l.113 ; LDB 16 l.125 */
 export function resolveDualSecond(
   get: Get,
   attacker: Combatant,
@@ -367,7 +367,7 @@ export function resolveDualSecond(
   // L'arme que lira l'application (`attackWeaponOf`) : munition et règles contextuelles de Groupe (LDB 62) comprises.
   const arme = enSecondeMain(firedWeapon(resolveTrapping, s.scene, attacker, target, offWeapon.uid, s.battle?.combatants, undefined, undefined, cat));
   surprendreParLInvisible(get, attacker, target);
-  applyIncomingAdvantage(get, attacker, target, arme); // LDB 14 l.204 ; LDB 16 l.125
+  applyIncomingAdvantage(get, attacker, target, arme); // LDB 14 l.202 ; LDB 16 l.125
   const { env } = attackEnv(get, attacker, target, arme, {});
   const tenu = surfaceOf(get, attacker.id);
   const rejeter = deDuJeteur(get, attacker.id);
@@ -388,14 +388,14 @@ export function resolveDualSecond(
   const avantLeJet = { kind: 'melee' as const, location: opts?.location, env, oppose: !!defenseur };
   const m = attackModifiers(attacker, target, arme, avantLeJet, cat);
   const valeur = combatValue(attacker, 'melee', arme, cat); // `TestResult.base` : départage du Test opposé (LDB 12 l.160), même grandeur que `rollMeleeAttacker`
-  // Cible par le MONTEUR CANONIQUE (#1153) : plafond des Difficultés (LDB 14 l.91-96) puis MÊME
+  // Cible par le MONTEUR CANONIQUE (#1153) : plafond des Difficultés (LDB 14 l.89-94) puis MÊME
   // écrêtage que `rollTest` — la 2ᵉ frappe vise la cible que le moteur jetterait pour la 1ʳᵉ.
   const toHit = rollLine({
     actor: attacker, difficulty: 'intermediaire', combat: { kind: 'melee', weapon: arme },
     surLaCible: m.mods, plafond: 'difficultes',
   }, cat).target;
   const atk = attaqueDeMeleeDOffice(attacker, arme, cat, jet, tenu ? undefined : rejeter, (de) =>
-    jeterLAttaque({ porteur: attacker.id, teste: attackTestOf(attacker, arme, 'melee', { cat }) }, de, cibleDuJetDeCombat(toHit), valeur, target, 'melee', m.sources, cat));
+    jeterLAttaque(jetDAttaque(attacker, arme, 'melee', cat), de, cibleDuJetDeCombat(toHit), valeur, target, 'melee', m.sources, cat, opts?.location));
   // MÊME composition que la cible montée ci-dessus (`mods`, plafond compris) : les deux branches la
   // reçoivent FIGÉE — la 2ᵉ frappe annonce la Difficulté qui a fait sa cible.
   const compo = composeAttack(attackModifiers(attacker, target, arme, { ...avantLeJet, solde: atk.soldeDAvantage }, cat), cat);
@@ -409,7 +409,7 @@ export function resolveDualSecond(
   return { res, weapon: arme, defenseEnv: lignesDeDefense };
 }
 
-/** L'aperçu de la 2ᵉ frappe de `attacker` sur `target` à l'arme `off`, celle que lit `resolveDualSecond`. LDB 14 l.181 */
+/** L'aperçu de la 2ᵉ frappe de `attacker` sur `target` à l'arme `off`, celle que lit `resolveDualSecond`. LDB 14 l.179 */
 export const apercuDeLaSeconde = (get: Get<JeuAvecCatalogue>, attacker: Combatant, target: Combatant, off: Weapon): AttackPreview => {
   const s = get();
   const cat = catalogueDu(s);
@@ -419,7 +419,7 @@ export const apercuDeLaSeconde = (get: Get<JeuAvecCatalogue>, attacker: Combatan
 /** Cibles de la 2ᵉ frappe du Maniement de deux armes : aucune si l'arme secondaire ne peut plus frapper
  *  (`refusDeLArmeSansCible`, munition dépensée par la 1ʳᵉ frappe), sinon les adversaires actifs qu'elle atteint
  *  (`previewAttack` : Allonge, ou portée et Ligne de Vue du tir), hors celles que le dieu d'un attaquant conduit par la
- *  machine protège (`enfreint`). Sans position connue → non filtré sur la distance. LDB 10 l.773 ; LDB 13 l.114 ;
+ *  machine protège (`enfreint`). Sans position connue → non filtré sur la distance. LDB 10 l.769 ; LDB 13 l.114 ;
  *  LDB 40 l.25-31 */
 export function dualStrikeTargets(get: Get<Jeu & JeuAvecCatalogue>, attacker: Combatant, offWeapon: Weapon): Combatant[] {
   if (refusDeLArmeSansCible(get, attacker, offWeapon)) return [];
@@ -488,7 +488,7 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
   // OU bélier), on tranche par SON type ; sinon repli sur l'arme par défaut du set (`assertAttackWeapon` sur
   // TOUTES les armes tenues — poste inclus). Ne PAS passer par `personalWeaponsOf` ici : un chef qui ne porte
   // QUE la pièce servie (bélier, #210) n'a aucune arme personnelle et ferait échouer l'invariant mains-nues.
-  // `assertAttackWeapon(active.weapons)` seul masquait le canon d'un poste RANGED (arme d'équipe, MDG 12) : le
+  // `assertAttackWeapon(active.weapons)` seul masquait le canon d'un poste RANGED (arme d'équipe, MDG 58) : le
   // tir joueur retombait sur une arme perso de mêlée et refusait « hors de portée » (#BUG-A). Gate PRÉ-clic
   // (parité sort) : sans Ligne de Vue (LDB 13 l.114) ou au-delà de la bande Extrême (Portée ×3), refuser AVANT
   // la modale — sinon « Lancer » fabrique un raté garanti qui consomme l'Action. Les gates de la résolution
@@ -502,7 +502,7 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
   }
   // Mêlée hors d'Allonge :
   if (!aMemeAltitude(tgtGeom, geom, cat)) return { kind: 'bloque', reason: { motif: 'enVol', qui: nomDe(tgtGeom.altitude ? tgtGeom : geom) } }; // LDB 85 l.437
-  // Une STRUCTURE (ADE II 8) est inanimée : pas de Charge ni d'approche-puis-frappe implicite (la
+  // Une STRUCTURE (ADE II 29) est inanimée : pas de Charge ni d'approche-puis-frappe implicite (la
   // frapper est une ACTION délibérée, sans +1 Avantage ni `fromCharge` qui bloquerait « Renoncer »).
   // On refuse → le joueur s'approche par un clic-sol normal (undoable), puis frappe une fois au contact.
   if (isInanimate(target)) return { kind: 'bloque', reason: { motif: 'approcheToiPourFrapper' } };
@@ -532,7 +532,7 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
  *  choisi, Résilience) re-dérive AVEC elle, sans repasser par le choix d'arme (`pickAttackWeaponList`), qui reprend la
  *  mêlée dès qu'elle est à portée. `weaponUid` n'est JAMAIS réécrit : il porte le choix du JOUEUR, et son absence
  *  discrimine l'attaque naturelle. Les issues données à la seule Empoignade (`issuesDuTest`) n'y valent que déclarée.
- *  LDB 14 l.159, l.183 ; LDB 18 l.30 ; AA 07 l.59 ; CRB 021 l.262 ; VDM 09 l.361 */
+ *  LDB 14 l.157, l.181 ; LDB 18 l.30 ; AA 45 l.37 ; CRB 021 l.262 ; VDM 57 l.125 */
 export function jeterLAttaqueEnAttente(get: Get, pa: AttaqueDue, attacker: Combatant, target: Combatant, weapon: Weapon, jeter: Jeteur): Pick<AttaqueJetee, 'result' | 'defenseEnv' | 'localisationAuPalier' | 'lieuDuCritique'> & { weapon: Weapon } | null {
   const s = get();
   const resoudre = () => resolveAttack(get, attacker, target, weapon, jeter, pa.location ?? undefined, pa.fromCharge, pa.dansLeTas, pa.tirImmobile, pa.withhold, pa.siege, pa.feinte ? feinteDuCoupEnAttente(s) : undefined, pa.sansOpposition, attaqueGratuite(s, attacker, pa), pa.emplacement);

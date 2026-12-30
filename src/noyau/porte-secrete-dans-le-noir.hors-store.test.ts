@@ -22,7 +22,7 @@ import { idDuTest, testOuvert } from './testDeScene.testkit';
 /**
  * Le Test de la porte secrète se jette à la vue des cases de sa face, du côté du testeur : dans le noir pour lui, la
  * cible est dans le noir. Par la production (`fouillerLaPiece` → `fouilleDeLaPiece` → `openSkillTest` ; `previsualiserLeTest`),
- * aux deux cœurs. CRB 024 l.31 ; EDO 08 l.404 ; LDB 12 l.189
+ * aux deux cœurs. CRB 024 l.31 ; EDO 58 l.241 ; LDB 12 l.189
  */
 const source = { book: 'livre-de-base', page: 1 };
 const avecPorteurs = (composition: Composition) => catalogueAvec({
@@ -62,7 +62,7 @@ function plan(cat: Catalogue, face: 'porteuse' | 'les-deux', lumiereVoisine = fa
 const CAUSE = 'regles/cible-dissimulee/obscurite';
 const obscurites = (sources: readonly LigneDeSource[] | undefined) => (sources ?? []).filter((l) => l.cause === CAUSE).map((l) => l.sens);
 const heros = (over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
-  id: 'a', label: 'A', kind: 'heros', skills: [{ id: 'perception', characteristic: 'initiative', advances: 5 }], ...over,
+  id: 'a', label: 'A', camp: 'groupe', skills: [{ id: 'perception', characteristic: 'initiative', advances: 5 }], ...over,
 });
 const lanterne = (cat: Catalogue) => ({ ...itemFromTrappingById('lanterne-du-banc', () => 'lanterne', undefined, undefined, cat)!, equipped: true });
 

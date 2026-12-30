@@ -1,6 +1,6 @@
 /**
  * LE GESTE QU'UN SORT OFFRE SUR CE QU'IL A POSÉ : sa zone, qui change de place à la portée du Sort, et ses cibles, que le geste reprend.
- * Sorts de fixture. LDB 48 l.100 ; LRCC 23 l.269 ; VDM 07 l.402 ; LDB 49 l.43
+ * Sorts de fixture. LDB 48 l.100 ; LRCC 23 l.269 ; VDM 45 l.167 ; LDB 49 l.43
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
@@ -42,8 +42,8 @@ const geste = (s: SpellData) => `spells/${s.id}`;
 let banc: Banc;
 const g = () => banc.getState();
 const lu = (id: string): Combatant => garanti(g().battle!.combatants.find((c) => c.id === id), id, 'combattant');
-const pion = (id: string, kind: 'heros' | 'ennemi', x: number, y: number): Combatant =>
-  combattantDeTest({ id, label: id, kind, pos: { x, y }, movement: 4, wounds: blessuresDeBase(20) });
+const pion = (id: string, camp: 'groupe' | 'ennemis', x: number, y: number): Combatant =>
+  combattantDeTest({ id, label: id, camp, pos: { x, y }, movement: 4, wounds: blessuresDeBase(20) });
 const lancer = (qui: string, s: SpellData, cibles: string[], centre?: { x: number; y: number }): void => {
   const res: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false };
   applyCast(g, banc.setState, PASSE, lu(qui), cibles.map(lu), s, res, false, undefined, centre ? { pose: { centre, cases: discTiles(centre, 1), forme: { kind: 'disque', rayon: 1 } } } : {});
@@ -54,7 +54,7 @@ const couverte = (x: number, y: number): boolean => g().battle!.zones![0].tiles.
 
 beforeEach(() => {
   banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'manuel', desFixes: true });
-  poser(banc, [pion('mage', 'heros', 1, 1), pion('pres', 'ennemi', 5, 1), pion('loin', 'ennemi', 6, 5)], 'mage');
+  poser(banc, [pion('mage', 'groupe', 1, 1), pion('pres', 'ennemis', 5, 1), pion('loin', 'ennemis', 6, 5)], 'mage');
 });
 
 describe('la zone que son lanceur déplace (LDB 48 l.100)', () => {
@@ -91,7 +91,7 @@ describe('la zone que son lanceur déplace (LDB 48 l.100)', () => {
   });
 
   it('l’IA mène la sienne sur ses adversaires, et la laisse où elle vaut autant', () => {
-    poser(banc, [pion('heros', 'heros', 1, 1), pion('ami', 'heros', 2, 2), pion('sorcier', 'ennemi', 5, 1)], 'sorcier');
+    poser(banc, [pion('heros', 'groupe', 1, 1), pion('ami', 'groupe', 2, 2), pion('sorcier', 'ennemis', 5, 1)], 'sorcier');
     lancer('sorcier', NUEE, [], { x: 6, y: 5 });
     const decision = () => chooseEnemyAction(buildAiInput(lu('sorcier'), g));
     expect(decision()).toEqual({ kind: 'gesteOffert', gesteId: geste(NUEE) });

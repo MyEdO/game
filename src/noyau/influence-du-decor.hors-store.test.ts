@@ -26,7 +26,7 @@ function rencontreAupresDe(id: string, z = 0): { heros: Combatant; second: Comba
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const [heros, second] = party.map((h) => combattant(h.id));
-  const ennemis = g().battle!.combatants.filter((c) => c.kind === 'ennemi');
+  const ennemis = g().battle!.combatants.filter((c) => c.camp === 'ennemis');
   ennemis.forEach((e, i) => { e.traits = []; e.pos = { x: 18, y: 3 + i }; });
   const [ennemi] = ennemis;
   second.pos = { x: 3, y: 3 };
@@ -57,7 +57,7 @@ describe('le décor qui porte un Degré d’Exposition (LDB 19 l.40)', () => {
     const { heros } = rencontreAupresDe(BLOC);
     commenceSonTourEn(heros, pos);
     expect(expositions(), 'rien ne se joue pendant la rencontre').toEqual([]);
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     expect(expositions()).toEqual([[heros.id, 'mineure']]);
     expect(combattant(heros.id).corruptionExposure, 'le marqueur est consommé').toBeUndefined();
   });
@@ -66,7 +66,7 @@ describe('le décor qui porte un Degré d’Exposition (LDB 19 l.40)', () => {
     const { heros, second, ennemi } = rencontreAupresDe(BLOC);
     ennemi.traits = [{ id: 'corruption', arg: 'moderee' }] as Combatant['traits'];
     commenceSonTourEn(heros, { x: 11, y: 10 });
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     expect(expositions()).toEqual([[heros.id, 'moderee'], [second.id, 'moderee']]);
   });
 
@@ -77,7 +77,7 @@ describe('le décor qui porte un Degré d’Exposition (LDB 19 l.40)', () => {
   ])('commencer son tour %s n’expose pas', (_, decor, pos, z) => {
     const { heros } = rencontreAupresDe(decor, z);
     commenceSonTourEn(heros, pos);
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     expect(expositions()).toEqual([]);
   });
 
@@ -86,11 +86,11 @@ describe('le décor qui porte un Degré d’Exposition (LDB 19 l.40)', () => {
     commenceSonTourEn(heros, { x: 8, y: 10 });
     g().cliquerLaCase({ x: 9, y: 10 }, undefined, { confirm: true });
     expect(combattant(heros.id).pos).toMatchObject({ x: 9, y: 10 });
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     expect(expositions()).toEqual([]);
   });
 
-  it('un Sort lancé dans sa scène l’est à proximité d’une Influence corruptrice (LDB 46 l.89)', () => {
+  it('un Sort lancé dans sa scène l’est à proximité d’une Influence corruptrice (LDB 46 l.92)', () => {
     expect(castNearCorruption(g, rencontreAupresDe('tonneau').heros)).toBe(false);
     expect(castNearCorruption(g, rencontreAupresDe(BLOC).heros)).toBe(true);
   });

@@ -1,6 +1,6 @@
 /**
- * Le SOSIE de Kastor Lieberung, désigné par le joueur à la fouille du cadavre — EDO 02 l.91 ; #2219
- * c.6068818868. Puis les Documents 3 et 4 remis l'un après l'autre (EDO 02 l.93-95), et l'indice qui les garde
+ * Le SOSIE de Kastor Lieberung, désigné par le joueur à la fouille du cadavre — EDO 16 l.17 ; #2219
+ * c.6068818868. Puis les Documents 3 et 4 remis l'un après l'autre (EDO 16 l.19-21), et l'indice qui les garde
  * relisibles. Chemin RÉEL : l'action `fouiller` du paquet `la-diligence`, jouée sur le banc du noyau.
  */
 import { createHero, evalCondition, idsDeTest } from '../../../src/noyau/moteur.testkit';
@@ -28,18 +28,19 @@ beforeEach(() => {
   get().fenetreValider('ouverture');
   get().quitterLaScene('route-principale-virage');
   poserLeGroupe(get, banc.setState, { x: 36, y: 3 });
+  banc.setState({ dialogue: null });
   get().jouerAction('cadavre-kastor-lieberung', 'fouiller');
 });
 
-describe('EDO 02 l.91 — la fouille du cadavre ouvre la désignation du sosie', () => {
+describe('EDO 16 l.17 — la fouille du cadavre ouvre la désignation du sosie', () => {
   it('la fouille ouvre la désignation (modale de groupe, invite de l’Effet) ; la fouille s’achève au choix', () => {
     expect(get().pendingDesignationHeros?.etat).toBe(SOSIE);
     expect(get().pendingDesignationHeros?.invite).toMatch(/sosie/);
     expect(pickActiveModalKey(get())).toBe('designationHeros');
     expect(get().etats[SOSIE]).toBeUndefined();
-    expect(get().flags['edo-ch1-corps-kastor-fouille'], 'EDO 02 l.89-91 : la suite de la fouille attend la désignation').toBeUndefined();
+    expect(get().flags['edo-ch1-corps-kastor-fouille'], 'EDO 16 l.15-17 : la suite de la fouille attend la désignation').toBeUndefined();
     get().fenetreChoisir('designationHeros', 'heros', 'h-1');
-    expect(get().flags['edo-ch1-corps-kastor-fouille'], 'EDO 02 l.93-95 : les deux documents se lisent avant').toBeUndefined();
+    expect(get().flags['edo-ch1-corps-kastor-fouille'], 'EDO 16 l.19-21 : les deux documents se lisent avant').toBeUndefined();
     get().fenetreFermer('document');
     get().fenetreFermer('document');
     expect(get().flags['edo-ch1-corps-kastor-fouille']).toBe(true);
@@ -74,7 +75,7 @@ describe('EDO 02 l.91 — la fouille du cadavre ouvre la désignation du sosie',
   });
 });
 
-describe('EDO 02 l.93-127 — les Documents 3 et 4 nomment le sosie, l’indice les garde', () => {
+describe('EDO 16 l.19-52 — les Documents 3 et 4 nomment le sosie, l’indice les garde', () => {
   const naine = () => ({ ...createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: 'soldat', label: 'Naine', seed: 9, apparence: { sex: 'F' } }), id: 'h-9' });
 
   beforeEach(() => {
@@ -83,6 +84,7 @@ describe('EDO 02 l.93-127 — les Documents 3 et 4 nomment le sosie, l’indice 
     get().fenetreValider('ouverture');
     get().quitterLaScene('route-principale-virage');
     poserLeGroupe(get, banc.setState, { x: 36, y: 3 });
+    banc.setState({ dialogue: null });
     get().jouerAction('cadavre-kastor-lieberung', 'fouiller');
     get().fenetreChoisir('designationHeros', 'heros', 'h-9');
   });

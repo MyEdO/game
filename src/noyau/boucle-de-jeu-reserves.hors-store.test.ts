@@ -149,7 +149,7 @@ describe('Détermination (Resolve) — retirer un État (LDB 17 l.59-61)', () =>
     expect(c0.wounds.current).toBe(6); // +1 PB
   });
 
-  it('retirer À Terre : munition logée plafonne le regagne de PB (LDB 62 l.250)', () => {
+  it('retirer À Terre : munition logée plafonne le regagne de PB (LDB 62 l.248)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     h.resolve = 1;
     projeterLesEtats(h, [{ id: 'a-terre', value: 1 }, { id: 'munition-logee', value: 1 }]);
@@ -181,7 +181,7 @@ describe('Détermination (Resolve) — retirer un État (LDB 17 l.59-61)', () =>
     expect(c0.wounds.current).toBe(6); // +1 PB
   });
 
-  it('depenserLaDetermination : munition logée plafonne le regagne de PB (LDB 62 l.250)', () => {
+  it('depenserLaDetermination : munition logée plafonne le regagne de PB (LDB 62 l.248)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     h.resolve = 1;
     projeterLesEtats(h, [{ id: 'a-terre', value: 1 }, { id: 'munition-logee', value: 1 }]);
@@ -201,7 +201,7 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
     const E: Combatant = JSON.parse(JSON.stringify(H));
     E.id = 'enemy-0';
     E.label = 'Gobelin';
-    E.kind = 'ennemi';
+    E.camp = 'ennemis';
     E.fortune = 0;
     E.pos = { x: 5, y: 5 };
     const battle: BattleState = {
@@ -247,7 +247,7 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.fortune).toBe(1);
   });
 
-  it('agir en premier : la Chance dépensée est EXACTEMENT son fait ; une arme Rapide ne dépense rien (LDB 17 l.25 ; LDB 62 l.298-300)', () => {
+  it('agir en premier : la Chance dépensée est EXACTEMENT son fait ; une arme Rapide ne dépense rien (LDB 17 l.25 ; LDB 62 l.296-298)', () => {
     for (const rapide of [false, true]) {
       const { H } = endOfRoundBattle(2);
       if (rapide) H.weapons = [{ label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [parseQualityInstance('Rapide')!] }] as never;
@@ -327,7 +327,7 @@ describe('Blessures critiques & mort en combat (LDB 18-Traumatisme)', () => {
     H.fortune = 0; // pas de pré-emption d'initiative dans ces tests
     Object.assign(H, blessuresSurLeProfil({ ...H, ...heroOver }));
     const E: Combatant = JSON.parse(JSON.stringify(H));
-    E.id = 'enemy-0'; E.label = 'Brigand'; E.kind = 'ennemi'; E.fortune = 0; Object.assign(E, blessuresSurLeProfil({ ...E, ...enemyOver }));
+    E.id = 'enemy-0'; E.label = 'Brigand'; E.camp = 'ennemis'; E.fortune = 0; Object.assign(E, blessuresSurLeProfil({ ...E, ...enemyOver }));
     const battle: BattleState = {
       combatants: [H, E], order: [H.id, E.id], turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -351,7 +351,7 @@ describe('Blessures critiques & mort en combat (LDB 18-Traumatisme)', () => {
     expect(h.wounds.current).toBe(0); // tombé à 0 (ne passe jamais négatif)
   });
 
-  it('héros SANS Destin Inconscient + 0 PB + critiques > BE → meurt en fin de Round (LDB 18 l.48-49)', () => {
+  it('héros SANS Destin Inconscient + 0 PB + critiques > BE → meurt en fin de Round (LDB 18 l.48-50)', () => {
     const { H, E } = combat({ wounds: blessuresDeBase(12, 0), conditions: [{ id: 'inconscient', value: 1 }], criticalWounds: 4, fate: 0 }); // BE=3, pas de Destin → mort directe
     banc.setState({ battle: { ...banc.getState().battle!, order: [E.id, H.id], turn: 1 } }); // H dernier → terminerLeTour franchit le Round
     banc.getState().ensemencerLeTirage(1);
@@ -367,7 +367,7 @@ describe('Destin sacrifié (LDB 17 l.29-32)', () => {
     const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 3 });
     H.fortune = 0; H.fate = 1; Object.assign(H, blessuresSurLeProfil({ ...H, ...heroOver }));
     const E: Combatant = JSON.parse(JSON.stringify(H));
-    E.id = 'enemy-0'; E.label = 'Brigand'; E.kind = 'ennemi'; E.fortune = 0; E.fate = 0;
+    E.id = 'enemy-0'; E.label = 'Brigand'; E.camp = 'ennemis'; E.fortune = 0; E.fate = 0;
     const battle: BattleState = {
       combatants: [H, E], order: [E.id, H.id], turn: 1, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,

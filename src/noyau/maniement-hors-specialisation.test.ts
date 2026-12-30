@@ -1,7 +1,7 @@
 /**
  * Une arme maniée hors de la Spécialisation de son Groupe : par une autre Spécialisation (`manieAussi`, ses
  * Augmentations comptent) ou sans Augmentation dans son Groupe (`GroupeDArme.sansAugmentation`, Caractéristique
- * seule), avec la conséquence que porte la donnée, sous chaque cœur. LDB 62 l.139 ; LDB 62 l.147 ; LDB 62 l.180-192 ;
+ * seule), avec la conséquence que porte la donnée, sous chaque cœur. LDB 62 l.137 ; LDB 62 l.145 ; LDB 62 l.178-190 ;
  * CRB 086 l.19 ; CRB 086 l.27 ; CRB 086 l.31 ; CRB 086 l.104-118 ; LDB 85 l.9 ; LDB 85 l.33 ; CRB 103 l.19
  */
 import { describe, expect, it } from 'vitest';
@@ -102,8 +102,8 @@ function attaque(c: Combatant, w: Weapon, cat: Catalogue) {
   };
 }
 
-describe('corps à corps sans Augmentation dans le Groupe : Caractéristique seule, Défauts gardés, Atouts perdus (LDB 62 l.139 ; CRB 086 l.19)', () => {
-  it.each([['4e', C4], ['5e', C5C]] as const)('Fléau sans sa Spé, sous %s : Dangereuse ajoutée, Imprécise gardée, Perturbante et À enroulement perdues, Base ne compte pas (LDB 62 l.147 ; CRB 086 l.31)', (_coeur, cat) => {
+describe('corps à corps sans Augmentation dans le Groupe : Caractéristique seule, Défauts gardés, Atouts perdus (LDB 62 l.137 ; CRB 086 l.19)', () => {
+  it.each([['4e', C4], ['5e', C5C]] as const)('Fléau sans sa Spé, sous %s : Dangereuse ajoutée, Imprécise gardée, Perturbante et À enroulement perdues, Base ne compte pas (LDB 62 l.145 ; CRB 086 l.31)', (_coeur, cat) => {
     const c = porteur([cac('base')]);
     expect(attaque(c, tenue('fleau-a-grain', cat), cat)).toMatchObject({ qualites: ['dangereuse', 'imprecise'], valeur: 30, dr: [] });
   });
@@ -114,7 +114,7 @@ describe('corps à corps sans Augmentation dans le Groupe : Caractéristique seu
   });
 });
 
-describe('Escrime maniée en Base (AA 08 l.194 ; CRB 086 l.27)', () => {
+describe('Escrime maniée en Base (AA 54 l.5 ; CRB 086 l.27)', () => {
   it('4e sous Aux Armes : Base la manie, Augmentations et Atouts gardés', () => {
     expect(attaque(porteur([cac('base')]), tenue('rapiere', C4AA), C4AA)).toMatchObject({ qualites: ['empaleuse', 'rapide'], valeur: 50 });
   });
@@ -124,7 +124,7 @@ describe('Escrime maniée en Base (AA 08 l.194 ; CRB 086 l.27)', () => {
   });
 });
 
-describe('Arbalète sans sa Spé : Capacité de Tir seule (LDB 62 l.184 ; CRB 086 l.114)', () => {
+describe('Arbalète sans sa Spé : Capacité de Tir seule (LDB 62 l.182 ; CRB 086 l.114)', () => {
   it('4e : Atouts perdus, Défauts gardés, les Augmentations d’une autre Spé ne comptent pas', () => {
     expect(attaque(porteur([tir('arc')]), tenue('arbalete', C4), C4)).toMatchObject({ qualites: ['imprecise'], valeur: 30, dr: [] });
   });
@@ -134,7 +134,7 @@ describe('Arbalète sans sa Spé : Capacité de Tir seule (LDB 62 l.184 ; CRB 08
   });
 });
 
-describe('Ingénierie maniée en Poudre noire (LDB 62 l.188 ; CRB 086 l.118), Poudre noire en Ingénierie (LDB 62 l.192 ; CRB 086 l.110)', () => {
+describe('Ingénierie maniée en Poudre noire (LDB 62 l.186 ; CRB 086 l.118), Poudre noire en Ingénierie (LDB 62 l.190 ; CRB 086 l.110)', () => {
   it('4e : Augmentations de Poudre noire, Atouts perdus', () => {
     expect(attaque(porteur([tir('poudre-noire')]), tenue('lance-grappin', C4), C4)).toMatchObject({ qualites: ['imprecise'], valeur: 50, dr: [] });
   });
@@ -154,7 +154,7 @@ describe('un maniement décale les Dégâts de l’arme de son `damageBonus` sig
   });
 });
 
-describe('une arme à distance sans sa Spé ni conséquence de Groupe ne se tire pas (LDB 62 l.180 ; CRB 086 l.104)', () => {
+describe('une arme à distance sans sa Spé ni conséquence de Groupe ne se tire pas (LDB 62 l.178 ; CRB 086 l.104)', () => {
   const cible: Combatant = combattantDeTest({ id: 'cible', pos: { x: 6, y: 0 } });
   const refus = (c: Combatant, cat: Catalogue) => {
     const battle = { combatants: [c, cible], order: [c.id, cible.id], turn: 0, movementUsed: 0, action: null, acted: false, over: null } as unknown as BattleState;
@@ -164,10 +164,10 @@ describe('une arme à distance sans sa Spé ni conséquence de Groupe ne se tire
   const tireur = (id: string, skills: SkillInstance[], porteurDeFiche: Combatant['porteurDeFiche'] = FICHE_DE_TEST) => {
     const w = { ...tenue(id, C4), uid: 'arme' };
     // Une fiche qui ne note aucune munition n'en compte pas (`compteSesMunitions`).
-    return combattantDeTest({ id: 'tireur', kind: 'ennemi', porteurDeFiche, pos: { x: 0, y: 0 }, skills, weapons: [w] });
+    return combattantDeTest({ id: 'tireur', camp: 'ennemis', porteurDeFiche, pos: { x: 0, y: 0 }, skills, weapons: [w] });
   };
   const sansSpe = (c: Combatant) => ({ motif: 'sansSpecialisationDeTir', qui: nomDe(c), arme: dataLabel(c.weapons[0]!.label) });
-  const personnage = (id: string, skills: SkillInstance[]) => combattantDeTest({ id: 'tireur', kind: 'heros', pos: { x: 0, y: 0 }, skills, weapons: [{ ...tenue(id, C4), uid: 'arme' }] });
+  const personnage = (id: string, skills: SkillInstance[]) => combattantDeTest({ id: 'tireur', camp: 'groupe', pos: { x: 0, y: 0 }, skills, weapons: [{ ...tenue(id, C4), uid: 'arme' }] });
 
   it('Personnage à l’arc sans Projectiles (Arc) : refusé', () => {
     const c = personnage('arc-court', [tir('arbalete')]);
@@ -192,7 +192,7 @@ describe('une arme à distance sans sa Spé ni conséquence de Groupe ne se tire
 });
 
 describe('créature du Bestiaire sans Compétences imprimées : toute arme portée maniée sans pénalité (LDB 85 l.9 ; LDB 85 l.33 ; CRB 103 l.19)', () => {
-  const bete = (ref: string): Combatant => combattantDeTest({ kind: 'ennemi', porteurDeFiche: { ref }, skills: [] });
+  const bete = (ref: string): Combatant => combattantDeTest({ camp: 'ennemis', porteurDeFiche: { ref }, skills: [] });
 
   it.each([['4e', C4], ['5e', C5C]] as const)('sous %s : Atouts gardés, à l’attaque et au tir', (_coeur, cat) => {
     const c = bete(SANS_COMPETENCES);
@@ -205,7 +205,7 @@ describe('créature du Bestiaire sans Compétences imprimées : toute arme port�
   });
 });
 
-describe('la parade suit la conséquence du maniement de son arme (LDB 62 l.139 ; CRB 086 l.19)', () => {
+describe('la parade suit la conséquence du maniement de son arme (LDB 62 l.137 ; CRB 086 l.19)', () => {
   const pare = (skills: SkillInstance[], cat: Catalogue) => {
     const w = { ...tenue('rapiere', cat), uid: 'rapiere' };
     const parade = parryWeaponOf(porteur(skills, w), { parryWeaponUid: 'rapiere' }, cat);

@@ -32,6 +32,7 @@ const CAT = catalogueDeTest({
     { id: 'vol', type: 'traits', label: 'Vol', source },
     { id: 'haine', type: 'traits', label: 'Haine', source },
   ],
+  'qualities.json': [{ id: 'solide', type: 'qualities', label: 'Solide', polarite: 'atout', subType: 'objet', source }],
   'talents.json': [{
     id: 'magie-des-arcanes', type: 'talents', label: 'Magie des Arcanes', max: 1, test: null,
     specs: [{ id: 'feu', label: 'Feu' }], source,
@@ -95,12 +96,12 @@ describe('humanize — registre JOUEUR', () => {
     expect(humanizeFormula({ charOf: 'endurance' }, CAT)).toBe('la Endurance');
     expect(humanizeFormula({ dice: { n: 1, sides: 10, plus: 2 } }, CAT)).toBe('1d10+2');
     expect(humanizeFormula(5, CAT)).toBe('5');
-    // AA 07 l.113, LDB 18 l.110
+    // AA 46 l.45, LDB 18 l.110
     expect(humanizeFormula({ minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, facteur: -1 } }] } }, CAT))
       .toBe('1d10 + le Bonus d’Endurance × -1 (minimum de 1)');
   });
 
-  it('une op à durée propre DIT sa durée, borne comprise (AA 07 l.113, LDB 18 l.110)', () => {
+  it('une op à durée propre DIT sa durée, borne comprise (AA 46 l.45, LDB 18 l.110)', () => {
     const DUREE: Formula = { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, facteur: -1 } }] } };
     expect(humanizeOp({ op: 'maxWeaponHands', hands: 1, durationRounds: DUREE } as GameOp, CAT))
       .toBe('ne peut manier que des armes à 1 main pendant 1d10 + le Bonus d’Endurance × -1 (minimum de 1) Rounds');
@@ -116,18 +117,18 @@ describe('humanize — registre JOUEUR', () => {
     expect(humanizeOp({ op: 'charMod', characteristic: 'intelligence', mod: -40, durationMinutes: 30 } as GameOp, CAT)).toBe('subit −40 en Intelligence pendant 30 minutes');
   });
 
-  it('`charMod` dit son plancher, et rien sans lui (EDO 11 l.190)', () => {
+  it('`charMod` dit son plancher, et rien sans lui (EDO 82 l.21)', () => {
     expect(humanizeOp({ op: 'charMod', characteristic: 'intelligence', mod: -40, min: 10 } as GameOp, CAT)).toBe('subit −40 en Intelligence, min 10');
     expect(humanizeOp({ op: 'charMod', characteristic: 'intelligence', mod: -40 } as GameOp, CAT)).toBe('subit −40 en Intelligence');
   });
 
-  it('humanizeOp : le cran de Difficulté dit son sens, sa Compétence et son nombre (ADE II 04 l.160)', () => {
+  it('humanizeOp : le cran de Difficulté dit son sens, sa Compétence et son nombre (ADE II 21 l.160)', () => {
     const cat = catalogueDeTest({ 'skills.json': [{ id: 'discretion', type: 'skills', label: 'Discrétion', characteristic: 'agilite', acces: 'base', source }] });
     const dire = (op: object) => humanizeOp({ op: 'testMod', unite: 'cran', ...op } as GameOp, cat);
     expect(dire({ amount: -1, skills: [{ id: 'discretion' }] })).toBe('subit 1 cran de Difficulté de plus aux Tests de Discrétion');
     expect(dire({ amount: 2 })).toBe('gagne 2 crans de Difficulté de moins aux Tests');
   });
-  it('humanizeOp : le Test fait avec l’objet dit son DR et les présences qu’il lit (ADE II 04 l.168)', () => {
+  it('humanizeOp : le Test fait avec l’objet dit son DR et les présences qu’il lit (ADE II 21 l.168)', () => {
     const cat = catalogueDeTest({ 'groups.json': [{ id: 'animaux', type: 'groups', label: 'Animaux' }] });
     const dire = (seul: boolean) => humanizeOp({ op: 'weaponRollMod', phase: 'toutTest', drMod: -1, presence: { seul, hors: ['animaux'] } } as GameOp, cat);
     expect(dire(true)).toBe('−1 DR à ses Tests faits avec l’objet quand il est seul (hors Animaux)');
@@ -148,7 +149,7 @@ describe('terme `{rule}` d’une Formula — la VALEUR au joueur, la règle nomm
   const catalogueAmende = (sous: number) => catalogueDeTest({
     'reglesOptionnelles.json': [{
       id: 'mendier-amende-sous', type: 'reglesOptionnelles', label: 'Mendier : amende des gardes locaux',
-      ref: 'LDB 09 l.97', group: 'Social', kind: 'param', default: 12, min: 0, max: 240, source,
+      citation: 'LDB 09 l.97', group: 'Social', kind: 'param', default: 12, min: 0, max: 240, source,
     }],
     regles: { 'mendier-amende-sous': sous },
   });
@@ -177,14 +178,14 @@ describe('terme `{rule}` d’une Formula — la VALEUR au joueur, la règle nomm
     const cat = catalogueDeTest({
       'reglesOptionnelles.json': [{
         id: 'test-critiques-doubles', type: 'reglesOptionnelles', label: 'Doubles du catalogue de test',
-        ref: 'LDB 12 l.127', group: 'Tests', kind: 'flag', default: false, source,
+        citation: 'LDB 12 l.127', group: 'Tests', kind: 'flag', default: false, source,
       }],
     });
     expect(humanizeFormula({ rule: 'test-critiques-doubles' }, cat)).toBe('la règle « Doubles du catalogue de test »');
   });
 });
 
-describe('humanizeOp — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.145)', () => {
+describe('humanizeOp — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.143)', () => {
   it('la phrase dit la Portée de l’op', () => {
     expect(humanizeOp({ op: 'grantTrait', trait: { id: 'langue-prehensile', value: 5, range: 12 } }, CAT)).toBe('gagne le Trait Langue préhensile +5 (12)');
   });
@@ -197,7 +198,7 @@ describe('humanizeOp — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.145)', (
     expect(humanizeOp({ op: 'grantTrait', trait: { id: 'vol', value: { charOf: 'agilite' } } }, CAT)).toBe(`gagne le Trait Vol ${humanizeFormula({ charOf: 'agilite' }, CAT)}`);
   });
 
-  it('une Cible tirée dit sa table (EDOC 12 l.217)', () => {
+  it('une Cible tirée dit sa table (EDOC 084 l.166)', () => {
     expect(humanizeOp({ op: 'grantTrait', trait: { id: 'haine' }, target: { pick: 1, table: { id: 'obsessions' } } }, CAT))
       .toBe('gagne le Trait Haine (Cible tirée sur le Tableau des Obsessions)');
     expect(humanizeOp({ op: 'poserDesQualites', qualities: [{ id: 'solide' }], target: { pick: 2, table: { id: 'creature-aleatoire' } } }, CAT))
@@ -208,8 +209,8 @@ describe('humanizeOp — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.145)', (
 describe('humanizeCondition — états de campagne (#2539) : libellés des états passés en argument, négation naturelle', () => {
   it('l’état, sa valeur et le héros désigné se disent par leur LIBELLÉ ; « n’est pas mort » sous négation', () => {
     const etatsDeCampagne: NarratifBlock['etats'] = [
-      { id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 02 l.91' }, forme: { kind: 'heros' } },
-      { id: 'issue', label: 'Issue du procès', source: { book: 'ennemi-dans-l-ombre', page: 17, note: 'EDO 01 l.241' }, forme: { kind: 'enum', valeurs: [{ id: 'condamne', label: 'Condamné' }] } },
+      { id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 16 l.17' }, forme: { kind: 'membre' } },
+      { id: 'issue', label: 'Issue du procès', source: { book: 'ennemi-dans-l-ombre', page: 17, note: 'EDO 09 l.163' }, forme: { kind: 'enum', valeurs: [{ id: 'condamne', label: 'Condamné' }] } },
     ];
     expect(humanizeCondition({ kind: 'etat', etat: 'issue', value: 'condamne' }, etatsDeCampagne, false, CAT)).toBe('l\'état de campagne « Issue du procès » vaut « Condamné »');
     expect(humanizeCondition({ kind: 'not', of: { kind: 'partyDead', who: { etat: 'sosie' } } }, etatsDeCampagne, false, CAT)).toBe('le héros désigné par « Le sosie » n\'est pas mort');
@@ -234,18 +235,23 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     'skills.json': [
       { id: 'calme', type: 'skills', label: 'Calme', characteristic: 'force-mentale', acces: 'base', source },
       { id: 'athletisme', type: 'skills', label: 'Athlétisme', characteristic: 'agilite', acces: 'base', source },
+      { id: 'commandement', type: 'skills', label: 'Commandement', characteristic: 'sociabilite', acces: 'base', source },
+      { id: 'langue', type: 'skills', label: 'Langue', characteristic: 'intelligence', acces: 'avancee', source },
     ],
+    'etats.json': [['en-flammes', 'En flammes']].map(([id, label]) => ({ id, type: 'etats', label, source, marqueCouleur: '#aa4400' })) as never,
+    'traits.json': [{ id: 'protection', type: 'traits', label: 'Protection', source }],
+    'damage-types.json': [{ id: 'feu', type: 'damage-types', label: 'Feu', source }] as never,
     'talents.json': [
       { id: 'beni', type: 'talents', label: 'Béni', max: 1, test: null, source },
       { id: 'invocation', type: 'talents', label: 'Invocation', max: 1, test: null, source },
     ],
-    'groups.json': [['nain', 'Nain'], ['peau-verte', 'Peau-Verte'], ['demon', 'Démon']].map(([id, label]) => ({ id, type: 'groups', label })) as never,
+    'groups.json': [['nain', 'Nain'], ['peau-verte', 'Peau-Verte'], ['demon', 'Démon'], ['mort-vivant', 'Mort-vivant']].map(([id, label]) => ({ id, type: 'groups', label })) as never,
     'qualities.json': [['perforante', 'Perforante'], ['percutante', 'Percutante']].map(([id, label]) => ({ id, type: 'qualities', label, polarite: 'atout', source })) as never,
     'crew-test-types.json': { id: 'crew-test-types', type: 'crew-test-types', label: 'Tests d’équipage', types: [{ id: 'affaler', label: 'Affaler les voiles', roles: ['mousse'], essential: { id: 'mousse' }, source }] },
   });
   const dit = (o: GameOp) => humanizeOp(o, CAT_DES_OPS);
 
-  it('un symptôme gagné ou aggravé nomme son échelon de sévérité (EDOC 08 l.104)', () => {
+  it('un symptôme gagné ou aggravé nomme son échelon de sévérité (EDOC 052 l.57)', () => {
     const CAT_DES_SYMPTOMES = catalogueDeTest({ 'symptoms.json': [{ id: 'fievre', type: 'symptoms', label: 'Fièvre', source }] });
     const symptome = { disease: { id: 'pneumonie' }, symptom: { id: 'fievre' } } as const;
     expect([
@@ -289,7 +295,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'etapes', n: -1 })).toBe('−1 Étape au trajet, au minimum 1');
   });
 
-  // AA 08 l.236
+  // AA 55 l.15
   it('le modificateur de Test restreint à l’arme d’une main nomme cette main', () => {
     expect(dit({ op: 'testMod', amount: -20, characteristic: 'capacite-de-combat', weaponHand: 'secondaire' })).toBe('subit −20 aux Tests de Capacité de Combat avec l’arme de sa main secondaire');
     expect(dit({ op: 'testMod', amount: 10, weaponHand: 'main' })).toBe('gagne +10 aux Tests avec l’arme de sa main principale');
@@ -297,12 +303,12 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
 
   it('le modificateur de Test nomme les Tests qu’il vise, et ceux qu’il excepte', () => {
     const dr = { op: 'testMod', amount: 2, unite: 'dr' } as const;
-    expect(dit({ ...dr, skills: [{ id: 'commandement' }, { id: 'athletisme' }] })).toBe('gagne +2 DR aux Tests de commandement ou d’Athlétisme');
+    expect(dit({ ...dr, skills: [{ id: 'commandement' }, { id: 'athletisme' }] })).toBe('gagne +2 DR aux Tests de Commandement ou d’Athlétisme');
     expect(dit({ op: 'testMod', amount: -10, exceptSkills: [{ id: 'athletisme' }] })).toBe('subit −10 aux Tests, sauf d’Athlétisme');
     expect(dit({ op: 'testMod', amount: -10, sense: 'ouie' })).toBe("subit −10 aux Tests qui font appel à l'ouïe");
     expect(dit({ op: 'testMod', amount: -20, movementOnly: true })).toBe('subit −20 aux Tests de déplacement');
     expect(dit({ op: 'testMod', amount: -10, attaque: 'melee' })).toBe('subit −10 aux Tests d’attaque au corps à corps');
-    expect(dit({ op: 'testMod', amount: 20, skills: [{ id: 'langue' }], contexte: 'dechiffrage' })).toBe('gagne +20 aux Tests de langue pour déchiffrer une écriture');
+    expect(dit({ op: 'testMod', amount: 20, skills: [{ id: 'langue' }], contexte: 'dechiffrage' })).toBe('gagne +20 aux Tests de Langue pour déchiffrer une écriture');
   });
 
   it('la Caractéristique s’élide devant une voyelle, jamais « Tests de Agilité »', () => {
@@ -348,7 +354,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'aura', rangeM: 2, affects: 'allies', horsDesEtats: true, passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura à 2 mètres à la ronde sur les alliés : gagne +10 aux Tests ; aucun effet tant que son porteur subit un État');
     expect(dit({ op: 'aura', rangeM: 8, groupes: ['mort-vivant'], passive: [{ op: 'testMod', amount: 10 }] }))
-      .toBe('projette une aura à 8 mètres à la ronde sur les autres (Groupes : mort-vivant) : gagne +10 aux Tests');
+      .toBe('projette une aura à 8 mètres à la ronde sur les autres (Groupes : Mort-vivant) : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rayonRunique: 2, affects: 'allies', groupes: ['nain'], porteurCompris: true, passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura de rayon égal à 2 fois celui de sa rune sur les alliés (Groupes : Nain) et lui-même : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rangeChar: 'force-mentale', siEngage: true, passive: [{ op: 'confereDesQualites', qualities: [{ id: 'perforante' }], genre: 'melee' }] }))
@@ -358,16 +364,16 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'avantageCompte', amount: 2, envers: { id: 'demon' } })).toBe('compte 2 Avantage de plus face à une créature Instable, contre une cible du Groupe Démon');
     expect(dit({ op: 'avantageCompte', amount: 2, attaque: 'melee' })).toBe('compte 2 Avantage de plus à ses Tests de Corps à corps');
     expect(dit({ op: 'avantageCompte', amount: 1, attaque: 'all', auProchainTour: true })).toBe('compte 1 Avantage de plus à ses Tests de Corps à corps et de Projectiles, jusqu’à la fin de son prochain Tour');
-    expect(dit({ op: 'competenceDeBase', skill: { id: 'langue' }, contreLePorteur: true })).toBe('laisse l’auteur user de langue comme d’une Compétence de base face à lui');
+    expect(dit({ op: 'competenceDeBase', skill: { id: 'langue' }, contreLePorteur: true })).toBe('laisse l’auteur user de Langue comme d’une Compétence de base face à lui');
     expect(dit({ op: 'objetPerdu', tirage: 'auChoix', aLaTire: true })).toBe('se fait voler un objet de ses poches, au choix du lanceur, qui le reçoit');
     expect(dit({ op: 'teleport', metres: 6, depuisLeLanceur: true })).toBe("se téléporte jusqu'à 6 m du lanceur");
     expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, coupNulSansBlessure: true })).toBe('réduit de 4 les Dégâts subis de toute attaque ; un coup à 0 Dégât ne blesse pas');
     expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 2, coupNulSansBlessure: true, contre: { provenance: 'distanceOuSort' } })).toBe('réduit de 2 les Dégâts subis (des attaques à distance et des Sorts) ; un coup à 0 Dégât ne blesse pas');
-    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, contre: { types: ['feu'] } })).toBe('réduit de 4 les Dégâts subis (feu)');
-    expect(dit({ op: 'mitigateIncoming', mode: 'sauvegarde', trait: { id: 'protection', value: 9 }, contre: { types: ['feu'], magique: true } })).toBe('gagne protection (9+) (feu ; magiques)');
+    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, contre: { types: ['feu'] } })).toBe('réduit de 4 les Dégâts subis (Feu)');
+    expect(dit({ op: 'mitigateIncoming', mode: 'sauvegarde', trait: { id: 'protection', value: 9 }, contre: { types: ['feu'], magique: true } })).toBe('gagne Protection (9+) (Feu ; magiques)');
     expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: { bonusOf: 'force-mentale' }, contre: { magique: false, provenance: 'coup' }, test: { skill: { id: 'calme' }, difficulty: 'intermediaire' }, renvoi: true })).toBe('réduit du Bonus de Force Mentale les Dégâts subis (non magiques ; d’un coup ou d’un tir), au prix d’un Test (Calme Intermédiaire (+0)) ; un coup réduit à 0 Dégât est renvoyé');
     expect(dit({ op: 'mitigateIncoming', mode: 'plafond', blessures: 10 })).toBe('ne perd jamais plus de 10 Blessures à la fois');
-    expect(dit({ op: 'premierEvite', quoi: 'etat', etat: { id: 'en-flammes' }, periode: 'toujours' })).toBe('ne gagne jamais : en-flammes');
+    expect(dit({ op: 'premierEvite', quoi: 'etat', etat: { id: 'en-flammes' }, periode: 'toujours' })).toBe('ne gagne jamais : En flammes');
     expect(dit({ op: 'weatherWard', volet: 'chaleur' })).toBe('est immunisé à la chaleur');
     expect(dit({ op: 'weaponRollMod', phase: 'testRate', reussiteANul: true })).toBe('un Test de Corps à corps raté avec l’arme compte comme réussi à 0 DR');
     expect(dit({ op: 'weaponRollMod', phase: 'paradeAdverse', flatMod: -30 })).toBe('−30 aux parades contre l’arme');

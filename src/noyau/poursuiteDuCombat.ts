@@ -1,7 +1,7 @@
 /**
  * LA POURSUITE D'UN CAMP QUI FUIT LE COMBAT : ses fuyards, que les adversaires encore debout pourchassent
  * (`pursuitFlow.ts`), sèment leurs poursuivants ou rentrent dans la même rencontre, que `checkBattleOver` juge. Le camp
- * que tient un siège choisit de poursuivre ou de laisser partir. LDB 15 l.88-108 ; CRB 032 l.79-126 ; AA 10 l.422-434 ;
+ * que tient un siège choisit de poursuivre ou de laisser partir. LDB 15 l.88-108 ; CRB 032 l.79-126 ; AA 83 l.113-123 ;
  * MyEdO/game#511 ; MyEdO/game#7389
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -16,7 +16,7 @@ import {
   avanceDeRupture,
   type CoureurSorti,
 } from '../engine/pursuit';
-import { campOf } from '../engine/relations';
+import { adverseAuGroupe, bandeDe, campOf } from '../engine/relations';
 import { sousLesChamps } from '../engine/persistence';
 import type { Combatant } from '../engine/types';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
@@ -56,30 +56,32 @@ function ecartDuPlateau(scene: Scene, battle: BattleState, proies: Combatant[], 
   return Math.max(DISTANCES_DE_DEPART.min, Math.min(DISTANCES_DE_DEPART.max, Math.ceil(Math.min(...marches))));
 }
 
-/** Les mètres du plateau entre chaque coureur et son adversaire le plus proche. AA 10 l.310-329 */
+/** Les mètres du plateau entre chaque coureur et son adversaire le plus proche. AA 83 l.7-26 */
 function metresDesCoureurs(scene: Scene, proies: Combatant[], poursuivants: Combatant[], cat: Catalogue): DepartDuPlateau['metres'] {
   const metres = sceneMetresPerTile(scene);
   const ecarts = (camp: Combatant[], face: Combatant[]) => camp.map((c) => [c.id, metres * Math.min(...face.map((x) => distanceDeCombat(scene, c, x, cat)))] as const);
   return Object.fromEntries([...ecarts(proies, poursuivants), ...ecarts(poursuivants, proies)]);
 }
 
-/** Les coureurs de la poursuite du camp `camp` qui a fui le combat : ses fuyards, et les adversaires qui tiennent le
- *  leur, ont un Mouvement et nul État qui verrouille leur Action ; `null` quand il n'en reste aucun, que chaque fuyard a semé les siens
+/** De qui l'on poursuit les fuyards : le groupe, ou ses adversaires. */
+type CoteQuiFuit = 'groupe' | 'adversaires';
+
+/** Les coureurs de la poursuite du côté `cote` qui a fui le combat : ses fuyards, et ceux qui tiennent encore l'autre, ont un Mouvement et nul État qui verrouille leur Action ; `null` quand il n'en reste aucun, que chaque fuyard a semé les siens
  *  (`BattleState.semes`), qu'aucun siège ne tient un coureur (`tenuParUnSiege`, valeur maison, #511), ou que le plateau n'a
- *  pas d'issue ou est une Scène de bataille de masse. AA 10 l.422-434 */
-function coureursDuCombat(s: ReturnType<Get>, camp: 'groupe' | 'hostile'): { battle: BattleState; scene: Scene; proies: Combatant[]; poursuivants: Combatant[] } | null {
+ *  pas d'issue ou est une Scène de bataille de masse. AA 83 l.113-123 */
+function coureursDuCombat(s: ReturnType<Get>, cote: CoteQuiFuit): { battle: BattleState; scene: Scene; proies: Combatant[]; poursuivants: Combatant[] } | null {
   const { battle, scene, catalogue: cat } = s;
   if (!battle || s.massBattle || s.sequence || !plateauAQuitter(scene)) return null; // `Jeu.sequence` : une situation en manches attend déjà. #4123
-  const proies = battle.combatants.filter((c) => campOf(c) === camp && c.exitReason === 'fuite' && !c.dead && !isMount(c) && !battle.semes?.includes(c.id));
-  const poursuivants = battle.combatants.filter((c) => tientSonCamp(s, c, camp === 'groupe' ? 'hostile' : 'groupe', cat)
+  const proies = battle.combatants.filter((c) => (campOf(c) === 'groupe' ? cote === 'groupe' : cote !== 'groupe' && adverseAuGroupe(campOf(c))) && c.exitReason === 'fuite' && !c.dead && !isMount(c) && !battle.semes?.includes(c.id));
+  const poursuivants = battle.combatants.filter((c) => (cote === 'groupe' ? adverseAuGroupe(campOf(c)) && tientSonCamp(s, c, campOf(c), cat) : tientSonCamp(s, c, 'groupe', cat))
     && !isMount(c) && mouvementDeMarche(battle, c) > 0 && !isActionLocked(c, cat));
   return proies.length && poursuivants.length && tenuParUnSiege(s, {}, [...proies, ...poursuivants]) ? { battle, scene, proies, poursuivants } : null;
 }
 
-/** Ouvre la poursuite des fuyards du camp `camp` (`coureursDuCombat`) ; `false` quand elle n'a pas ses coureurs.
- *  AA 10 l.422-434 ; CRB 032 l.79-81 */
-export function poursuivreLesFuyards(get: Get, set: Set, camp: 'groupe' | 'hostile'): boolean {
-  const course = coureursDuCombat(get(), camp);
+/** Ouvre la poursuite des fuyards du côté `cote` (`coureursDuCombat`) ; `false` quand elle n'a pas ses coureurs.
+ *  AA 83 l.113-123 ; CRB 032 l.79-81 */
+export function poursuivreLesFuyards(get: Get, set: Set, cote: CoteQuiFuit): boolean {
+  const course = coureursDuCombat(get(), cote);
   if (!course) return false;
   const { battle, scene, proies, poursuivants } = course;
   const cat = get().catalogue;
@@ -105,7 +107,7 @@ export const titreDeLaRegle = (id: 'fuite' | 'poursuite', cat: Catalogue) => dat
  *  LDB 15 l.88 ; CRB 032 l.79 */
 export function offrirLaPoursuite(get: Get, set: Set): boolean {
   const s = get();
-  const meneur = coureursDuCombat(s, 'hostile')?.poursuivants.find((c) => jetSurfaced(s, c));
+  const meneur = coureursDuCombat(s, 'adversaires')?.poursuivants.find((c) => jetSurfaced(s, c));
   if (!meneur) return false;
   openSequence(get, set, {
     title: titreDeLaRegle('poursuite', s.catalogue), icon: 'voyage/a-pied', purpose: 'combat',
@@ -122,7 +124,7 @@ export function offrirLaPoursuite(get: Get, set: Set): boolean {
 }
 
 /** Le dernier de son camp `mover` quitterait-il le plateau à ce Tour en fuyant `foe`, que son adversaire peut alors poursuivre
- *  de plus près s'il renonce à son coup ? AA 10 l.434 */
+ *  de plus près s'il renonce à son coup ? AA 83 l.123 */
 export function peutQuitterLePlateau(s: ReturnType<Get>, mover: Combatant, foe: Combatant): boolean {
   const { battle, scene, catalogue: cat } = s;
   if (!battle || s.massBattle || s.sequence || !plateauAQuitter(scene) || tableDesObstacles(cat)
@@ -180,7 +182,7 @@ export function entrerParLaPoursuite(heros: readonly Combatant[], adversaires: r
   const proies = [...v.fuyards, ...v.abandonnes.map((x) => x.id)];
   const groupeFuit = heros.some((h) => proies.includes(h.id));
   const mouvement = (c: Combatant): number => effectiveMovement(adversaires.find((m) => m.id === c.mountId) ?? c, cat);
-  const debout = adversaires.filter((c) => campOf(c) === 'hostile' && !c.inert && !c.mountable && !isOutOfAction(c, cat)).sort((x, y) => mouvement(x) - mouvement(y));
+  const debout = adversaires.filter((c) => adverseAuGroupe(campOf(c)) && !c.inert && !c.mountable && !isOutOfAction(c, cat)).sort((x, y) => mouvement(x) - mouvement(y));
   const coureurs = reprendreLesCoureurs(debout, v.fiches ?? [], cat);
   const engages = debout.filter((c) => (coureurs.has(c) ? enJeu.includes(coureurs.get(c)!) : v.rejoints));
   const partis = [...heros.filter((h) => !enJeu.includes(h.id)), ...debout.filter((c) => !engages.includes(c))];
@@ -227,7 +229,7 @@ function reprendreLeCombat(get: Get, set: Set, verdict: VerdictDePoursuite): voi
   }
   const semes = [...(rejoints ? [] : fuyards), ...abandonnes.filter((x) => x.face === undefined).map((x) => x.id)];
   const bandes = { ...battle.bandes };
-  for (const c of revenants) delete bandes[campOf(c)];
+  for (const c of revenants) delete bandes[bandeDe(c)];
   const accules = rejoints ? acculesDe([...fuyards], battle.round + 1, cat) : undefined;
   const lancee = rejoints ? undefined : occasionDe(arretes[0]?.id, arretes.map((x) => x.face!), cat);
   set({ battle: { ...battle, bandes, rupture: undefined, accules, occasion: lancee && { ...lancee, aVenir: true }, semes: [...(battle.semes ?? []), ...semes], log: prolonger(get(), battle.log, evLines(a, 'fuite')) } });
@@ -259,9 +261,9 @@ export const TABLES = {
       const { battle } = get();
       if (!battle) return;
       if (step.chosen === 'poursuivre') return void confierLaSuite(set, [{ verbe: 'poursuivreLesFuyards' }]);
-      const partis = coureursDuCombat(get(), 'hostile')?.proies ?? [];
+      const partis = coureursDuCombat(get(), 'adversaires')?.proies ?? [];
       set({ battle: { ...battle, semes: [...(battle.semes ?? []), ...partis.map((c) => c.id)] } });
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
-  clotures: { poursuivreLesFuyards: (get, set) => { poursuivreLesFuyards(get, set, 'hostile'); }, reprendreLeCombat: (get, set, { verdict }) => reprendreLeCombat(get, set, verdict) },
+  clotures: { poursuivreLesFuyards: (get, set) => { poursuivreLesFuyards(get, set, 'adversaires'); }, reprendreLeCombat: (get, set, { verdict }) => reprendreLeCombat(get, set, verdict) },
 } satisfies FragmentDeTables;

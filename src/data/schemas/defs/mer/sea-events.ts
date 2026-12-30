@@ -1,6 +1,6 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../../grammaire/prose';
-/** MDG 15 l.83-128 */
+/** MDG 79 l.5-50 */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
 import { deDuParse, plageOuverteSchema } from '../../grammaire/valeurs/plages';
@@ -23,8 +23,8 @@ const consequenceDeRangee = mecaniqueDe(REGIMES_DE_SCENE).flow;
 
 /** `SeaEventDef` (`src/engine/seaVoyage.ts`) — `consequence` = sa suite MÉCANIQUE en grammaire (`Flow`),
  *  jouée par `runFlow` ; sans elle, la rangée est narrative. `relache` : la rangée ne se joue qu'avec la
- *  relâche à terre accordée (MDG 15 l.244, l.258) ; `taillePortMax` : qu'à l'escale d'un port de Taille au
- *  plus celle-ci (MDG 15 l.248). `maison` : la raison des valeurs que la `consequence` pose là où le livre
+ *  relâche à terre accordée (MDG 79 l.164, l.178) ; `taillePortMax` : qu'à l'escale d'un port de Taille au
+ *  plus celle-ci (MDG 79 l.168). `maison` : la raison des valeurs que la `consequence` pose là où le livre
  *  laisse la main au MJ (AGENTS.md règle 7). #1652 */
 const seaEventDef = nommerChamps(proseAdressable(z.strictObject({
   ...plageOuverteSchema.shape,
@@ -51,7 +51,7 @@ const seaEventDef = nommerChamps(proseAdressable(z.strictObject({
   source: { label: 'Source' },
 });
 
-/** Palier du VOYAGE RAPIDE — cran du dé de sa table (l.33-37) :
+/** Palier du VOYAGE RAPIDE — cran du dé de sa table (MDG 78 l.33-37) :
  *  fourchette `[min,max]` (`findTableEntry`) et `consequence`, ses pertes en grammaire (`Flow`, ops du navire),
  *  absente pour un palier sans perte. */
 const fastVoyagePalier = nommerChamps(proseAdressable(z.strictObject({
@@ -74,11 +74,11 @@ const doc = document(
   famille,
   {
     humeur: humeurLueSchema,
-    /** MDG 15 l.133 */
+    /** MDG 79 l.54 */
     boardEvents: tableTiree(seaEventDef),
-    /** MDG 15 l.242 */
+    /** MDG 79 l.162 */
     portEvents: tableTiree(seaEventDef),
-    /** MDG 15 l.32 */
+    /** MDG 78 l.32 */
     fastVoyage: tableTiree(fastVoyagePalier, { champs: { source: sourceRefSchema }, meta: { source: { label: 'Source' } } }),
   },
   {
@@ -101,7 +101,7 @@ const doc = document(
     },
   },
   {
-    // MDG 15 l.135, l.174 (boardEvents) ; l.33, l.37 (fastVoyage) ; l.128, l.242-261 (portEvents) ;
+    // MDG 79 l.56, l.95 (boardEvents) ; MDG 78 l.33, l.37 (fastVoyage) ; MDG 79 l.50, l.162-181 (portEvents) ;
     // patron `structure-criticals.ts`.
     affinerDataset: (dataset) =>
       dataset.superRefine((v, ctx) => {
@@ -113,7 +113,7 @@ const doc = document(
           humeur?: { modDePort?: number };
         };
         const bord = d.boardEvents?.entries ?? [];
-        // MDG 15 l.158, l.244
+        // MDG 79 l.79, l.164
         bord.forEach((evenement, i) => {
           if (evenement.liaisonEquipage !== undefined) {
             ctx.addIssue({

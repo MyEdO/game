@@ -1112,8 +1112,10 @@
    "encounters": [],
    "flags": {},
    "desc": "L'automne rend la Mer des Griffes mauvaise et le fret précieux. Le baron Ludolf Köhler attend sur le quai, à côté du Grimm amarré. Frère Aldo bénit les départs ; Dame Kramer surveille le chargement de son fret ; Griet accorde son luth.",
-   "visibilite": {
-    "id": "brouillard"
+   "meteo": {
+    "visibilite": {
+     "id": "brouillard"
+    }
    },
    "entryPoints": {
     "retour": {
@@ -1830,56 +1832,56 @@
        "entityId": {
         "id": "grimm"
        },
-       "side": "allie",
+       "camp": "groupe",
        "navireDeCampagne": true
       },
       {
        "entityId": {
         "id": "aldo-crew"
        },
-       "side": "allie"
+       "camp": "groupe"
       },
       {
        "entityId": {
         "id": "griet-crew"
        },
-       "side": "allie"
+       "camp": "groupe"
       },
       {
        "entityId": {
         "id": "cogue"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       },
       {
        "entityId": {
         "id": "pirate-1"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       },
       {
        "entityId": {
         "id": "pirate-2"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       },
       {
        "entityId": {
         "id": "chef-cogue"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       },
       {
        "entityId": {
         "id": "cogue-helm"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       },
       {
        "entityId": {
         "id": "cogue-gun"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       }
      ],
      "surprise": "groupe",
@@ -1952,8 +1954,10 @@
    ],
    "flags": {},
    "desc": "La cogue pirate intercepte le Grimm en haute mer. Sommation complète : fouille de cale et pillage, PUIS un prisonnier à sacrifier à Stromfels. Frère Aldo nomme l'ennemi à voix haute.",
-   "visibilite": {
-    "id": "brouillard"
+   "meteo": {
+    "visibilite": {
+     "id": "brouillard"
+    }
    },
    "entryPoints": {
     "arrivee": {
@@ -2465,8 +2469,10 @@
    "encounters": [],
    "flags": {},
    "desc": "Erengrad (Taille 4, Richesse 4, surplus Laine +1). Négoce, rumeurs, et une nuit où le chat du bord tombe malade.",
-   "weather": {
-    "id": "neige"
+   "meteo": {
+    "temps": {
+     "id": "neige"
+    }
    },
    "entryPoints": {
     "arrivee": {
@@ -3191,56 +3197,56 @@
        "entityId": {
         "id": "grimm2"
        },
-       "side": "allie",
+       "camp": "groupe",
        "navireDeCampagne": true
       },
       {
        "entityId": {
         "id": "aldo-crew-2"
        },
-       "side": "allie"
+       "camp": "groupe"
       },
       {
        "entityId": {
         "id": "griet-crew-2"
        },
-       "side": "allie"
+       "camp": "groupe"
       },
       {
        "entityId": {
         "id": "serpent-de-sel"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       },
       {
        "entityId": {
         "id": "norse-1"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       },
       {
        "entityId": {
         "id": "norse-2"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       },
       {
        "entityId": {
         "id": "olg"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       },
       {
        "entityId": {
         "id": "serpent-helm"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       },
       {
        "entityId": {
         "id": "serpent-gun"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       }
      ],
      "surprise": "groupe",
@@ -3308,6 +3314,20 @@
    ],
    "flags": {},
    "desc": "Au petit matin, le langskip d'Olg Blóðsalt fond sur le Grimm chargé de laine. Poursuite, feu de chasse, collision, abordage — le morceau de bravoure de la traversée.",
+   "meteo": {
+    "precipitations": {
+     "id": "tres-abondantes"
+    },
+    "temperature": {
+     "id": "froide"
+    },
+    "visibilite": {
+     "id": "brume"
+    },
+    "vent": {
+     "id": "vent-violent"
+    }
+   },
    "entryPoints": {
     "arrivee": {
      "x": 3,
@@ -3683,7 +3703,9 @@
      "id": "port"
     },
     "port": {
-     "ref": "salzenmund"
+     "navalPort": {
+      "id": "salzenmund"
+     }
     },
     "services": [
      {
@@ -3772,7 +3794,9 @@
      "id": "port"
     },
     "port": {
-     "ref": "erengrad"
+     "navalPort": {
+      "id": "erengrad"
+     }
     },
     "services": [
      {

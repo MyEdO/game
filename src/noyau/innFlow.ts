@@ -1,8 +1,9 @@
 /**
  * LES INFORMATIONS D'UNE AUBERGE : le Test de Ragot de l'Activité `recueillir-informations`, que le groupe tente par l'offre
  * de son établissement (`recueillirLesRumeurs`), et que tentent à la clôture du tour les compagnies de l'IA qui explorent
- * (`allerAuxNouvelles`, MyEdO/game#7128). EDOC 08 l.133, l.149-153 ; MSRC 13 l.180
+ * (`allerAuxNouvelles`, MyEdO/game#7128). EDOC 053 l.7, l.23-27 ; MSRC 40 l.176
  */
+import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { activityById } from '../engine/activities';
 import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from '../engine/types';
@@ -37,7 +38,7 @@ export function refusDesRumeurs(s: Jeu, hebergementId: string): RaisonDuRefus | 
 }
 
 /** Ouvre le Test de Ragot d'une auberge (`ACTIVITY_ID`), à la Difficulté `difficulty`, par défaut celle de l'Activité : au
- *  groupe, ou aux membres debout de la compagnie que nomme `meta`. EDOC 08 l.149-153 */
+ *  groupe, ou aux membres debout de la compagnie que nomme `meta`. EDOC 053 l.23-27 */
 function ouvrirLeRagot(get: Get, set: Set, difficulty: Difficulty | undefined, meta: CascadeStepMeta): void {
   const cat = get().catalogue;
   const def = activityById(ACTIVITY_ID, cat);
@@ -46,7 +47,7 @@ function ouvrirLeRagot(get: Get, set: Set, difficulty: Difficulty | undefined, m
   openPartyTest(get, set, {
     skill: test.skill, sansSoutien: true,
     ...(typeof meta.compagnie === 'string' ? { membres: membresDebout(get(), meta.compagnie) } : {}),
-    actionLabel: def.label,
+    actionLabel: dataLabel(def.label),
     difficulty: difficulty ?? test.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('activite', ACTIVITY_ID, undefined, cat),
   }, INN_GOSSIP_KIND, meta);
@@ -76,7 +77,7 @@ function vaAuxNouvelles(s: Jeu & CatalogueDeLaPartie, c: Compagnie): boolean {
 
 /** Les compagnies `compagnies` de l'IA vont aux nouvelles, l'une après l'autre, toutes celles qui y vont par défaut
  *  (`vaAuxNouvelles`) : chacune le Test de Ragot de son auberge (`ouvrirLeRagot`), les suivantes confiées à sa suite
- *  (`cloturer`). EDOC 08 l.149-153 ; MyEdO/game#7128 */
+ *  (`cloturer`). EDOC 053 l.23-27 ; MyEdO/game#7128 */
 export function allerAuxNouvelles(get: Get, set: Set, compagnies: readonly IdDeCompagnie[] = get().compagnies.filter((c) => vaAuxNouvelles(get(), c)).map((c) => c.id)): void {
   const [compagnie, ...reste] = compagnies;
   if (compagnie === undefined) return;
@@ -98,10 +99,10 @@ export const TABLES = {
         return { applique: entendreUneRumeur(get, set, { auteur: hero, porteur }, compagnieParId(get(), porteur)?.position?.lieu) };
       }
       const def = activityById(ACTIVITY_ID, cat);
-      // EDOC 08 l.153
+      // EDOC 053 l.27
       const applique: Applique = [];
       if (def?.failExtenue && hero) {
-        const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 08 l.133
+        const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 053 l.7
         applique.push(...applyOps(hero, [op], {
           idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, source: { kind: 'activite', id: ACTIVITY_ID },
         }));

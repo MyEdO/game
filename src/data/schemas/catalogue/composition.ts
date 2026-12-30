@@ -112,16 +112,28 @@ export function texteDuRefus(refus: RefusDeComposition): string {
 /** Les fichiers dont la collection est une liste à la racine du document : les seuls auxquels un livre ajoute. */
 const FICHIERS_DE_LISTE = new Set(Object.values(DATASET_DE_L_ESPACE).filter((d) => d.chemin.length === 0).map((d) => d.fichier));
 
+/** Le juge des racines de `bibliotheque` sous `cat` : le message d'une racine qui casse, `null` si elle passe. Chaque racine s'y
+ *  juge une fois, fût-elle lectrice de plusieurs documents. */
+function jugeDesRacines(bibliotheque: Readonly<Record<string, unknown>>, cat: Catalogue): (fichier: string) => string | null {
+  const jugees = new Map<string, string | null>();
+  return (fichier) => {
+    if (!jugees.has(fichier)) jugees.set(fichier, validateDataset(fichier, versDisque(bibliotheque[fichier]), cat));
+    return jugees.get(fichier)!;
+  };
+}
+
 /** Le refus de la racine de `fichier` dans `bibliotheque`, puis des racines des lecteurs de son catalogue présents dans
- *  `bibliotheque` et hors de `jugesDirectement`, sous `cat` : le fichier qui casse et son message ; `null` si tout passe. */
+ *  `bibliotheque` et hors de `jugesDirectement`, sous `cat`, au juge `juger` (`jugeDesRacines`) : le fichier qui casse et son
+ *  message ; `null` si tout passe. */
 export function refusDuDocumentEtDeSesLecteurs(
   fichier: string, bibliotheque: Readonly<Record<string, unknown>>, cat: Catalogue, jugesDirectement?: ReadonlySet<string>,
+  juger = jugeDesRacines(bibliotheque, cat),
 ): { readonly fichier: string; readonly message: string } | null {
-  const refus = validateDataset(fichier, versDisque(bibliotheque[fichier]), cat);
+  const refus = juger(fichier);
   if (refus) return { fichier, message: refus };
   for (const lecteur of fichiersLisantLeCatalogue(fichier, (cle) => renvoiSousCatalogue(cle, cat), cat) ?? []) {
     if (!(lecteur in bibliotheque) || jugesDirectement?.has(lecteur)) continue;
-    const refusDuLecteur = validateDataset(lecteur, versDisque(bibliotheque[lecteur]), cat);
+    const refusDuLecteur = juger(lecteur);
     if (refusDuLecteur) return { fichier: lecteur, message: refusDuLecteur };
   }
   return null;
@@ -147,15 +159,17 @@ type Entree = Readonly<Record<string, unknown>> & { readonly id: string };
 
 type Resultat = { readonly ok: true; readonly catalogue: Catalogue } | { readonly ok: false; readonly refus: readonly RefusDeComposition[] };
 
-/** Le refus de `fichier`, document augmenté ou modifié de `candidate`, et de ses lecteurs hors de `jugesDirectement` sous
- *  `cat`, au genre `kind`. */
+/** Les refus des documents augmentés ou modifiés `fichiers` de `candidate`, et de leurs autres lecteurs, sous `cat`, au genre
+ *  `kind`, chaque racine jugée une fois (`jugeDesRacines`). */
 function refusDuGenre(
-  kind: 'ajout-invalide' | 'modification-invalide', fichier: string, candidate: Readonly<Record<string, unknown>>, cat: Catalogue,
-  jugesDirectement?: ReadonlySet<string>,
+  kind: 'ajout-invalide' | 'modification-invalide', fichiers: ReadonlySet<string>, candidate: Readonly<Record<string, unknown>>, cat: Catalogue,
 ): RefusDeComposition[] {
-  const casse = refusDuDocumentEtDeSesLecteurs(fichier, candidate, cat, jugesDirectement);
-  if (!casse) return [];
-  return [{ kind, fichier: casse.fichier, message: casse.message, ...(casse.fichier === fichier ? {} : { chaine: [fichier, casse.fichier] as const }) }];
+  const juger = jugeDesRacines(candidate, cat);
+  return [...fichiers].flatMap((fichier) => {
+    const casse = refusDuDocumentEtDeSesLecteurs(fichier, candidate, cat, fichiers, juger);
+    if (!casse) return [];
+    return [{ kind, fichier: casse.fichier, message: casse.message, ...(casse.fichier === fichier ? {} : { chaine: [fichier, casse.fichier] as const }) }];
+  });
 }
 
 /** Les refus du livre `livre` sur `bibliotheque` : un document hors d'une liste de racine (`ajout-invalide`), puis une
@@ -194,8 +208,7 @@ export function composerLaComposition(bibliotheque: Readonly<Record<string, unkn
   const augmentee = avecLeLivre(bibliotheque, livre);
   if (livre) {
     const catalogueDuLivre = composer(bibliotheque, { ...fondement, ...avecLivre }, dire);
-    const documentsDuLivre = new Set(Object.keys(livre));
-    const invalides = [...documentsDuLivre].flatMap((fichier) => refusDuGenre('ajout-invalide', fichier, augmentee, catalogueDuLivre, documentsDuLivre));
+    const invalides = refusDuGenre('ajout-invalide', new Set(Object.keys(livre)), augmentee, catalogueDuLivre);
     if (invalides.length) return { ok: false, refus: invalides };
     if (!parCle.length) return { ok: true, catalogue: catalogueDuLivre };
   }
@@ -216,7 +229,6 @@ export function composerLaComposition(bibliotheque: Readonly<Record<string, unkn
       racineDe(cle).map((e) => { const patch = parId.get(e.id); return patch ? remplacerLesChamps(e, patch) : e; }),
     ])),
   };
-  const fichiersModifies = new Set(parCle.map(({ cle }) => fichierDuDataset(cle)));
-  const invalides = [...fichiersModifies].flatMap((fichier) => refusDuGenre('modification-invalide', fichier, modifiee, catalogue, fichiersModifies));
+  const invalides = refusDuGenre('modification-invalide', new Set(parCle.map(({ cle }) => fichierDuDataset(cle))), modifiee, catalogue);
   return invalides.length ? { ok: false, refus: invalides } : { ok: true, catalogue };
 }

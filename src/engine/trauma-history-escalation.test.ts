@@ -1,4 +1,4 @@
-/** LDB 18 l.71, l.74 ; AA 07 l.96. */
+/** LDB 18 l.71, l.74 ; AA 46 l.29. */
 import { describe, it, expect, vi } from 'vitest';
 import { resolveCritique } from './critical';
 import { lancerDuTableau } from './critical.testkit';
@@ -56,11 +56,11 @@ function clinique(edition: CritDoc['jeu'], repetition?: typeof recidive): CritDo
 }
 
 const cat = catalogueDeTest({ ...livreDe(base), 'criticals.json': [clinique('ldb', recidive), clinique('aa', recidive)] });
-const C = (over: Partial<Combatant> = {}) => combattantDeTest({ kind: 'heros', wounds: blessuresDeBase(10), ...over });
+const C = (over: Partial<Combatant> = {}) => combattantDeTest({ camp: 'groupe', wounds: blessuresDeBase(10), ...over });
 const hasCondOp = (ops: ReturnType<typeof spellOps>, id: string) =>
   ops.some((o) => o.op === 'condition' && o.id.id === id);
 
-/** LDB 18 l.71 ; AA 07 l.96. */
+/** LDB 18 l.71 ; AA 46 l.29. */
 describe('occurrence d’une rangée de Critique', () => {
   it('première occurrence → la séquelle de base et l’id de la rangée', () => {
     const crit = resolveCritique('ldb', C(), 'tete', { forcedRoll: lancerDuTableau('ldb', 'tete', deFixe(4), cat) }, cat);

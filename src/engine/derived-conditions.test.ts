@@ -3,11 +3,11 @@ import { enJours, auxDes, maladieAuxDes, tickDisease, vivreUnJour } from './mala
  * États PORTÉS par un canal PASSIF — `syncDerivedConditions` (#1599).
  *
  * Le RAW attache l'État au SYMPTÔME, pas à la maladie :
- *  - LDB 20 l.170 (Fièvre) : « Si la fièvre dont vous souffrez est indiquée comme (Grave), vous vous
+ *  - LDB 20 l.164 (Fièvre) : « Si la fièvre dont vous souffrez est indiquée comme (Grave), vous vous
  *    retrouvez dans un état de faiblesse totale vous obligeant à rester alité. Gagnez l'État
  *    *Inconscient*, même si la dépense de Points de Détermination peut vous ramener à la conscience
  *    pendant quelques minutes. »
- *  - LDB 20 l.188 (Malaise) : « Gagnez un État *Exténué* dont vous ne pourrez vous défaire qu'une fois
+ *  - LDB 20 l.182 (Malaise) : « Gagnez un État *Exténué* dont vous ne pourrez vous défaire qu'une fois
  *    votre maladie guérie. »
  *
  * Tout passe par le CHEMIN RÉEL : la Pneumonie contractée, son Test quotidien DIFFÉRÉ à la porte
@@ -51,7 +51,7 @@ function seq(values: number[]): RNG {
 
 const hero = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id: 'h', label: 'Malade', kind: 'heros',
+    id: 'h', label: 'Malade', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -67,7 +67,7 @@ function jourDePneumonie(c: Combatant, success: boolean): Applique {
   return log;
 }
 
-/** Un fiévreux dont la Fièvre est passée (Grave) par le chemin RAW (EDOC 08 l.104, échec du Test). */
+/** Un fiévreux dont la Fièvre est passée (Grave) par le chemin RAW (EDOC 052 l.57, échec du Test). */
 function pneumoniqueGrave(over: Partial<Combatant> = {}): { c: Combatant; log: Applique } {
   const c = hero({ diseases: [maladieAuxDes('pneumonie', seq([5, 5, 5]))!], ...over });
   const log = jourDePneumonie(c, false);
@@ -75,7 +75,7 @@ function pneumoniqueGrave(over: Partial<Combatant> = {}): { c: Combatant; log: A
   return { c, log };
 }
 
-describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.170)', () => {
+describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.164)', () => {
   it('le Test quotidien raté fait passer la Fièvre en (Grave) → Inconscient posé, MARQUÉ, et journalisé', () => {
     const { c, log } = pneumoniqueGrave();
     expect(stacks(c, 'inconscient'), 'l’État du RAW n’est pas posé').toBe(1);
@@ -91,7 +91,7 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
     expect(stacks(c, 'inconscient')).toBe(1);
   });
 
-  it('la Fièvre ATTÉNUÉE (LDB 20 l.159) rend la conscience — et le journal NOMME le symptôme', () => {
+  it('la Fièvre ATTÉNUÉE (LDB 20 l.153) rend la conscience — et le journal NOMME le symptôme', () => {
     const { c } = pneumoniqueGrave();
     const log = applyOps(c, [{ op: 'attenuateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' } }], { auteurId: null, idNeuf: idsDeTest, defaultUntilTime: MINUTES_PER_DAY });
     // L'instance n'est PAS mutée : c'est la sévérité EFFECTIVE qui redescend, le temps de l'effet.
@@ -118,7 +118,7 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
 
   /** INVARIANT STRUCTUREL : un pion DÉRIVÉ ne se retire QUE par sa source. Le retrait direct
    *  (`retirerLEtat` : sommeil, soin, dissipation, Détermination) est INERTE sur cette part — le
-   *  fait le reposerait de toute façon à la réconciliation (`LDB 20 l.188`, `LDB 16 l.117`). */
+   *  fait le reposerait de toute façon à la réconciliation (`LDB 20 l.182`, `LDB 16 l.117`). */
   it('`retirerLEtat` direct est INERTE sur le pion que la Fièvre porte', () => {
     const { c } = pneumoniqueGrave();
     retirerLEtat(c, 'inconscient', 1, catalogueDuProcessus());
@@ -170,7 +170,7 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
   });
 });
 
-describe('Malaise → l’État Exténué est MATÉRIALISÉ et COLLANT (LDB 20 l.188)', () => {
+describe('Malaise → l’État Exténué est MATÉRIALISÉ et COLLANT (LDB 20 l.182)', () => {
   /** Infection Mineure : `blesse` + `malaise` + `persistant` — incubation 1 j, durée 5 j. */
   const infecte = (duration = 5) => hero({ diseases: [contractDisease('infection-mineure', { incubation: enJours(1), duration: enJours(duration) })!] });
 

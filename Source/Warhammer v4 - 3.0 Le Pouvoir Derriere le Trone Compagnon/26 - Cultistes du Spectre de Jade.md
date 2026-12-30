@@ -26,8 +26,8 @@ Certaines cellules du Sceptre de Jade ont un Sorcier du culte, mais pas toutes. 
 
 | Niveau             | Compétence                          | Talent et Trait                                       |
 |--------------------|-------------------------------------|-------------------------------------------------------|
-| 1 Sorcier novice   | Signes secrets<br>(Sceptre de Jade) | Identité secrète                                      |
-| 2 Sorcier          | Savoir (Slaanesh)                   | Magie du Chaos<br>(Slaanesh), Corruption<br>(Mineure) |
+| 1 Sorcier novice   | Signes secrets (Sceptre de Jade)    | Identité secrète                                      |
+| 2 Sorcier          | Savoir (Slaanesh)                   | Magie du Chaos (Slaanesh), Corruption (Mineure)       |
 | 3 Maître sorcier   | Savoir (Chaos)                      | Corruption contrôlée                                  |
 | 4 Seigneur sorcier | –                                   | Savant (Slaanesh)                                     |
 

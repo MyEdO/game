@@ -2,7 +2,7 @@
  * La Localisation absente (op passive `localisationAbsente`), au coup d'arme, au Projectile magique, au Critique sans touche
  * et à la fenêtre d'attaque : la touche dont la Localisation finale manque à sa cible rate (`jugerLaLocalisation`), sans
  * Avantage, effet à la touche ni Critique « malgré la défaite », et cette Localisation ne se choisit pas.
- * EERC 030 l.39 ; EDOC 12 l.102 ; LDB 18 l.53, l.55 ; CRB 038 l.51-53
+ * EERC 030 l.39 ; EDOC 084 l.51 ; LDB 18 l.53, l.55 ; CRB 038 l.51-53
  */
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
@@ -43,6 +43,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];
@@ -102,7 +103,7 @@ function effetDuCoup(jouer: () => void) {
 }
 /** Un Projectile magique qui Sonne ce qu'il touche. */
 const DARD = {
-  id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '',
+  id: 'flechette', label: 'Fléchette', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '',
   source: { book: 'LDB', page: 0 }, missile: true, damage: 8,
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } },
 } as never;
@@ -116,7 +117,7 @@ function lancer({ cat, H, v }: Duel, roll: number, second?: HitLocation) {
 }
 /** Le prêtre dont le Martyr garde `d.v`, à 60 Blessures. LDB 43 l.107 */
 function garderParMartyr(d: Duel): void {
-  const pretre = combattantDeTest({ id: 'pretre', kind: 'ennemi', pos: { x: 14, y: 10 } });
+  const pretre = combattantDeTest({ id: 'pretre', camp: 'ennemis', pos: { x: 14, y: 10 } });
   pretre.wounds = blessuresDeBase(60, 60, pretre);
   const b = banc.getState().battle!;
   banc.setState({ battle: { ...b, combatants: [...b.combatants, pretre] } });
@@ -129,7 +130,7 @@ function ouvrirLaFenetre(d: Duel): void {
   d.H.loadouts = [{ id: 'l', main: simple.uid }] as never;
   d.H.activeLoadoutId = 'l';
   recomputeLoadout(d.H, d.cat);
-  openAttackCascade(banc.getState, banc.setState, { attackerId: d.H.id, targetId: d.v.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+  openAttackCascade(banc.getState, banc.setState, { attackerId: d.H.id, targetId: d.v.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
 }
 const RATE = (lieu: string) => new RegExp(`touche .+ \\(${lieu}\\), mais cette Localisation est absente : le coup rate\\.`);
 const ECARTEE = 'la Blessure critique est écartée.';
@@ -192,9 +193,9 @@ describe.each(COEURS)('la carcasse de porc, %s (EERC 030 l.39)', (coeur) => {
     expect(appliquer(d, res)).toMatchObject({ perdues: 0, critiques: 0, gains: [0, 0] });
   });
 
-  it('le tir réussi à la Tête du porc engagé avec un allié ne touche jamais l’allié (LDB 14 l.116 ; CRB 036 l.203)', () => {
+  it('le tir réussi à la Tête du porc engagé avec un allié ne touche jamais l’allié (LDB 14 l.114 ; CRB 036 l.203)', () => {
     const d = ouvrirSur(coeur, 'carcasse-de-porc');
-    const allie = combattantDeTest({ id: 'allie', kind: 'heros', pos: { x: 12, y: 10 }, engagedWith: [d.v.id] });
+    const allie = combattantDeTest({ id: 'allie', camp: 'groupe', pos: { x: 12, y: 10 }, engagedWith: [d.v.id] });
     d.v.engagedWith = ['allie'];
     d.H.pos = { x: 6, y: 10 };
     d.H.characteristics['capacite-de-tir'] = 95;
@@ -207,7 +208,7 @@ describe.each(COEURS)('la carcasse de porc, %s (EERC 030 l.39)', (coeur) => {
     expect(tir.res).toMatchObject({ hit: false, attackerDetail: { success: true }, issue: { genre: 'localisationAbsente', lieu: 'tete' } });
   });
 
-  it('le tir dans le tas qui vise le porc frappe la victime tirée, à sa propre Localisation (LDB 14 l.106)', () => {
+  it('le tir dans le tas qui vise le porc frappe la victime tirée, à sa propre Localisation (LDB 14 l.104)', () => {
     const d = ouvrirSur(coeur, 'carcasse-de-porc');
     const orc = spawnEnemy({ presetCreature: entreeDe('creatures', 'orc', d.cat)!, presetId: 'orc' }, 'orc', { x: 12, y: 10 }, sourceDeLaGraine, undefined, d.cat);
     d.H.pos = { x: 6, y: 10 };
@@ -223,7 +224,7 @@ describe.each(COEURS)('la carcasse de porc, %s (EERC 030 l.39)', (coeur) => {
     expect(touche(vivant('orc'))).toMatchObject({ hit: true, location: 'tete' });
   });
 
-  it('le marin que frappe le Critique d’Équipage suit la même règle, et le journal le dit (MDG 13 l.582)', () => {
+  it('le marin que frappe le Critique d’Équipage suit la même règle, et le journal le dit (MDG 68 l.20)', () => {
     const d = ouvrirSur(coeur, 'orc', COUPEE);
     const porte = rederivePassiveAttack(d.H, combattantDeTest({ id: 'coque' }), d.epee, jet(50), 'melee', { catalogue: d.cat });
     const dites = frapperLeMarin(banc.getState, banc.setState, { attackerId: d.H.id, coup: { mode: 'melee', weapon: d.epee, res: porte } }, d.v);
@@ -232,7 +233,7 @@ describe.each(COEURS)('la carcasse de porc, %s (EERC 030 l.39)', (coeur) => {
   });
 });
 
-describe('le mutant Sans tête au cœur 4e : le second tirage décide du coup (LDB 18 l.53, l.55 ; EDOC 12 l.102)', () => {
+describe('le mutant Sans tête au cœur 4e : le second tirage décide du coup (LDB 18 l.53, l.55 ; EDOC 084 l.51)', () => {
   it('second tirage à la Tête : le coup rate, sans Blessure, Critique ni Avantage', () => {
     const d = ouvrirSur('4e', 'orc', SANS_TETE);
     const res = frapper(d, 44);
@@ -335,7 +336,7 @@ describe.each(COEURS)('le Projectile magique, %s (EERC 030 l.39 ; LDB 46 l.30)',
     expect(effetDuCoup(() => { lancer(d, 50); })).toMatchObject({ quoi: 'coup', issue: 'manque', flottants: [{ genre: 'rate' }] });
   });
 
-  it('le marin que frappe le Critique d’Équipage du Projectile suit la même règle (MDG 13 l.582)', () => {
+  it('le marin que frappe le Critique d’Équipage du Projectile suit la même règle (MDG 68 l.20)', () => {
     const perdues = [50, 5].map((roll) => {
       const d = ouvrirSur(coeur, 'orc', COUPEE);
       const touche = {

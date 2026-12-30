@@ -92,7 +92,7 @@ interface Montage { catalogue?: Catalogue; contacts?: Contact[]; ici?: typeof TA
  *  niveau `niveau` dans les taudis (aucune sans lui) ; un interlude ouvert, ses étapes jouées. */
 function monter({ contacts, ici = TAUDIS, brass = 1000, niveau, casier, interlude = true, objets = [], catalogue = CATALOGUE }: Montage = {}): Banc {
   const items = objets.map((id) => itemFromTrappingById(id, idsDeTest, undefined, undefined, CATALOGUE)!);
-  const heros = withBourseMoney(combattantDeTest({ id: HEROS, label: HEROS, kind: 'heros', items, ...(contacts ? { contacts } : {}), ...(casier ? { casier } : {}) }), fromBrass(brass), idsDeTest);
+  const heros = withBourseMoney(combattantDeTest({ id: HEROS, label: HEROS, camp: 'groupe', items, ...(contacts ? { contacts } : {}), ...(casier ? { casier } : {}) }), fromBrass(brass), idsDeTest);
   const banc = ouvrirLeBanc({ catalogue, graine: 3, desFixes: true, etat: { party: [heros], gameTime: MARS } });
   const lieu = (id: typeof TAUDIS, plus: object = {}) => ({ id, label: id, pos: { x: 0, y: 0 }, scene: { id }, ...plus });
   const route = (from: typeof TAUDIS, to: typeof TAUDIS, km: number) => ({ id: `${from}-${to}`, a: { id: from }, b: { id: to }, km });
@@ -129,7 +129,7 @@ function etablir(banc: Banc, sorte: string, reussi = true): string | undefined {
 function detenir(m: Montage, gravite: Gravite): Banc {
   const banc = monter({ interlude: false, ...m });
   banc.setState((s) => ({
-    party: [combattantDeTest({ id: 'libre', label: 'libre', kind: 'heros' })], screen: 'interlude' as const,
+    party: [combattantDeTest({ id: 'libre', label: 'libre', camp: 'groupe' })], screen: 'interlude' as const,
     detenus: [{ heros: s.party[0], compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, lieu: { lieu: BOURG }, geole: 'poste', gravite, depuis: MARS }],
   }));
   banc.actions.ouvrirLInterlude(1);
@@ -247,7 +247,7 @@ describe('l’évolution, à l’ouverture de l’interlude', () => {
 
   it('un héros qu’elle mène en geôle tire encore les siennes, puis ses compagnons leur Événement', () => {
     const banc = monter({ interlude: false, contacts: [contact('sorte-prise'), contact('sorte-progres')] });
-    banc.setState((s) => ({ party: [...s.party, combattantDeTest({ id: 'libre', label: 'libre', kind: 'heros' })], screen: 'interlude' as const }));
+    banc.setState((s) => ({ party: [...s.party, combattantDeTest({ id: 'libre', label: 'libre', camp: 'groupe' })], screen: 'interlude' as const }));
     banc.actions.ouvrirLInterlude(1);
     draineEtapes(banc.getState);
     const { detenus, interlude } = banc.getState();

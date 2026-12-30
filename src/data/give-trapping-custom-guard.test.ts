@@ -9,7 +9,7 @@
  *  1. HOMONYMIE de `label` (« Vivres, 1 jour » ⇄ `ration`) ;
  *  2. FORME de famille : le libellé matche une entrée de `formChoices` d'un objet générique
  *     (« Épée » ⇄ `arme-simple`, dont les formes sont epee/hache/masse/marteau_guerre/demi_lance —
- *     LDB 62 l.125-127 : l'Arme simple couvre « les épées, les haches, les marteaux… »).
+ *     LDB 62 l.123-125 : l'Arme simple couvre « les épées, les haches, les marteaux… »).
  * Ce que la garde NE VOIT PAS : l'équivalence purement CONCEPTUELLE hors `formChoices` (un custom
  * « Lame courte » ou « Gourdin » ne matche rien tant que la donnée ne porte pas cette forme) — le
  * détecteur ne remplace pas la relecture, il attrape la saisie évidente.

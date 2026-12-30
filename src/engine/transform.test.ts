@@ -6,7 +6,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { effectiveChar } from './characteristics';
 import { effectiveMovement } from './encumbrance';
 import { endOfRound } from './conditions';
-import { liveMorphRef } from './polymorph';
+import { liveMorphRef } from './formeDEmprunt';
 import { hasTraitKey } from './traits/dispatch';
 import { findManeuverById } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -32,7 +32,7 @@ const HYBRIDE_ULRIC: GameOp[] = [
 ];
 
 /** Humain à 30 partout : né au maximum dérivé, 3 + 6 + 3 = 12 (`combattantDeTest`). */
-const human = (): Combatant => combattantDeTest({ id: 'u', label: 'Enfant d’Ulric', kind: 'ennemi', traits: [{ id: 'metamorphose' }] });
+const human = (): Combatant => combattantDeTest({ id: 'u', label: 'Enfant d’Ulric', camp: 'ennemis', traits: [{ id: 'metamorphose' }] });
 
 const TAG = 'ulric-hybride';
 
@@ -53,14 +53,14 @@ describe('transform / endTransform — Métamorphose Enfant d’Ulric (delta RAW
     expect(liveMorphRef(c)).toBe('enfant-d-ulric'); // forme hybride
   });
 
-  it('Arme et Morsure prennent l’Indice formulé sur la Force de la forme hybride (Middenheim 04 l.40)', () => {
+  it('Arme et Morsure prennent l’Indice formulé sur la Force de la forme hybride (Middenheim 39 l.18)', () => {
     const c = human();
     applyOps(c, [{ op: 'transform', tag: TAG, ops: HYBRIDE_ULRIC, creature: { id: 'enfant-d-ulric' } }], { auteurId: null, idNeuf: idsDeTest });
     expect(c.traits?.find((t) => t.id === 'arme')?.value).toBe(8); // BF 4 (F 30 + 10) + 4
     expect(c.traits?.find((t) => t.id === 'morsure')?.value).toBe(7); // BF 4 + 3
   });
 
-  it('la manœuvre « forme-hybride-ulric » de la donnée octroie Arme (BF +4) et Morsure (BF +3) (Middenheim 04 l.40)', () => {
+  it('la manœuvre « forme-hybride-ulric » de la donnée octroie Arme (BF +4) et Morsure (BF +3) (Middenheim 39 l.18)', () => {
     const transform = findManeuverById('forme-hybride-ulric')!.effects!.flatMap((e) => (e.flow.kind === 'effet' && e.flow.effet.type === 'ops' ? e.flow.effet.ops : []))
       .find((o) => o.op === 'transform')!;
     const octroi = (id: string) => transform.ops.filter((o) => o.op === 'grantTrait').find((o) => o.trait.id === id)?.trait.value;

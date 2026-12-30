@@ -1,6 +1,6 @@
 /**
  * La Blessure critique d'une perte de Blessures hors d'un coup, par chaque chemin du jeu.
- * LDB 18 l.17, l.44-46, l.53 ; AA 07 l.25 ; LDB 16 l.115 ; CRB 037 l.43, l.67 ; CRB 038 l.9
+ * LDB 18 l.17, l.44-46, l.53 ; AA 45 l.5 ; LDB 16 l.115 ; CRB 037 l.43, l.67 ; CRB 038 l.9
  */
 import { poserLIssue, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, expect, it } from 'vitest';
@@ -46,17 +46,17 @@ const VERS_DU_REIK = {
 };
 const FAMILLES: Famille[] = [
   {
-    nom: 'exposition (LDB 18 l.330)',
+    nom: 'exposition (LDB 18 l.328)',
     avant: (b) => jouer(b, { type: 'exposureNight', kind: 'froid', count: 2, target: 'groupe' }),
     jouer: (b) => jouer(b, { type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }),
   },
   {
-    nom: 'faim (LDB 18 l.340)',
+    nom: 'faim (LDB 18 l.338)',
     avant: (b) => jouer(b, { type: 'inflictHunger', jours: 2, target: 'groupe' }),
     jouer: (b) => jouer(b, { type: 'inflictHunger', jours: 1, target: 'groupe' }),
   },
   {
-    nom: 'soif (LDB 18 l.342)',
+    nom: 'soif (LDB 18 l.340)',
     avant: (b) => jouer(b, { type: 'inflictThirst', jours: 2, target: 'groupe' }),
     jouer: (b) => jouer(b, { type: 'inflictThirst', jours: 1, target: 'groupe' }),
   },
@@ -91,10 +91,10 @@ const FAMILLES: Famille[] = [
 /** Joue `f` sur un héros à `restantes` Blessures. */
 function apres(f: Famille, catalogue: ReturnType<typeof catalogueDuBanc>, restantes: number): Combatant {
   const banc = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
-  const h = { ...heroDuDuel(), ...combattantDeTest({ id: 'h', label: 'H', kind: 'heros', fate: 0, wounds: blessuresDeBase(40, 40), ...structuredClone(f.porteur) }) } as Combatant;
+  const h = { ...heroDuDuel(), ...combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', fate: 0, wounds: blessuresDeBase(40, 40), ...structuredClone(f.porteur) }) } as Combatant;
   if (f.combat) combatReduit(banc, testScene(), [h], 1);
   else {
-    banc.setState({ party: [h, combattantDeTest({ id: 'a', label: 'A', kind: 'heros', wounds: blessuresDeBase(40, 40) })] });
+    banc.setState({ party: [h, combattantDeTest({ id: 'a', label: 'A', camp: 'groupe', wounds: blessuresDeBase(40, 40) })] });
     banc.getState().lancerLaScene(testScene());
   }
   f.avant?.(banc);
@@ -118,7 +118,7 @@ describe.each([['du cœur 4e', {}], ['d’Aux Armes', { 'combat-aa-blessures': '
     expect(excedent.critEntriesSuffered!.map((id) => findCritEntrySuffered(id)?.table), 'à la Localisation Corps').toEqual(['corps']);
   });
 
-  it('maladie, cycle certain (MSRC 16 l.136) : la perte à 0 Blessure', () => {
+  it('maladie, cycle certain (MSRC 55 l.76) : la perte à 0 Blessure', () => {
     const f: Famille = { nom: 'maladie', porteur: { diseases: [VERS_DU_REIK] }, avant: (b) => b.setState({ gameTime: 480, lastUpkeepDay: 0 }), jouer: (b) => { b.getState().avancerLeTemps(MINUTES_PER_DAY); } };
     expect([1, 0].map((pb) => critiques(apres(f, catalogueDuBanc(regles), pb)))).toEqual([0, 1]);
   });
@@ -144,7 +144,7 @@ describe('la séquence qu’ouvre la Blessure critique hors combat (LDB 18 l.17)
   const SOUFFLE_COUPE = 53;
   it.each([[false, 'attend sa main'], [true, 'se joue d’office']] as const)('porteur conduit par l’IA %s : elle %s', (aiControlled, _attendu) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true });
-    banc.setState({ party: [heroDuDuel(), { ...blesseDeTest(0, { id: 'h', kind: 'heros', fate: 0 }), aiControlled }] });
+    banc.setState({ party: [heroDuDuel(), { ...blesseDeTest(0, { id: 'h', camp: 'groupe', fate: 0 }), aiControlled }] });
     banc.getState().lancerLaScene(testScene());
     naitreDOffice(banc.getState);
     imposerLesD100(SOUFFLE_COUPE, 99);
@@ -158,7 +158,7 @@ describe('au cœur 5e, l’op `wounds` (CRB 038 l.9)', () => {
   it.each([[true, 1], [false, 0]] as const)('crochets du noyau %s : %i Blessure critique sur un excédent', (crochets, attendu) => {
     const catalogue = catalogueDuJeu5e();
     const banc = ouvrirLeBanc({ catalogue });
-    const h = blesseDeTest(2, { id: 'h', kind: 'heros', fate: 0 });
+    const h = blesseDeTest(2, { id: 'h', camp: 'groupe', fate: 0 });
     banc.setState({ scene: testScene(), party: [h] });
     applyOps(h, [BLESSE], { idNeuf: idsDeTest, auteurId: null, catalogue, ...(crochets ? crochetsDeBlessure(banc.getState, banc.setState) : {}) });
     draineCascade(banc.getState);
@@ -177,7 +177,7 @@ describe('Oups « vous vous blessez » (LDB 14 l.24)', () => {
   });
 });
 
-describe('la Critique reçue pendant ce combat (LDB 20 l.90)', () => {
+describe('la Critique reçue pendant ce combat (LDB 20 l.86)', () => {
   it.each([[false, undefined], [true, true]] as const)('rencontre engagée %s : marque %s', (engagee, marque) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() });
     if (engagee) combatReduit(banc, testScene(), [heroDuDuel()], 1);

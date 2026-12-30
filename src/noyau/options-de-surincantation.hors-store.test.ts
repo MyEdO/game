@@ -1,7 +1,7 @@
 /**
  * Les options de Surincantation à prix fixe, de bout en bout par les verbes du jeu : le lanceur les prend et les rend
  * (`jetRegler('incantation', 'optionsDeSurincantation', …)`) dans le budget commun, le Sort joue ce qu'elles changent et
- * leur prix se paie une fois au lancement ; une option « chaque » se prend plusieurs fois. LDB 47 l.15-17 ; VDM 02 l.203
+ * leur prix se paie une fois au lancement ; une option « chaque » se prend plusieurs fois. LDB 47 l.15-17 ; VDM 10 l.203
  */
 import { describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -110,10 +110,10 @@ function poserLesFixtures(): void {
 /** Un lanceur (Langue 85, 12 Blessures), une cible à 6 m, une autre à 8 m, une troisième à 24 m, en combat. */
 function ouvrirLeCombat(regles: Readonly<Record<string, RuleValue>> = {}) {
   const lanceur = combattantDeTest({
-    id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 2, y: 4 }, wounds: blessuresDeBase(12), characteristics: { intelligence: 50, 'force-mentale': 40 },
+    id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 2, y: 4 }, wounds: blessuresDeBase(12), characteristics: { intelligence: 50, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }], talents: [{ talentId: TALENT, times: 1 }], spells: SORTS.map((s) => s.id),
   });
-  const cible = (id: string, x: number) => combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y: 4 }, wounds: blessuresDeBase(60) });
+  const cible = (id: string, x: number) => combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y: 4 }, wounds: blessuresDeBase(60) });
   const combatants = [lanceur, cible('cible', 5), cible('proche', 6), cible('loin', 14)];
   const order = combatants.map((c) => c.id);
   const battle: BattleState = {
@@ -452,7 +452,7 @@ describe('Une option « chaque » se prend plusieurs fois (LDB 47 l.17 ; LDB 43 
       .toEqual([20, [3], 3]);
   });
 
-  it('deux lancers ne se somment pas : le meilleur reste (LDB 46 l.119 ; LDB 40 l.19)', () => {
+  it('deux lancers ne se somment pas : le meilleur reste (LDB 46 l.122 ; LDB 40 l.19)', () => {
     for (const s of [CUMUL, CUMUL_PRIERE]) {
       const { banc, acteur } = ouvrirLeCombat();
       for (const fois of [2, 1]) {
@@ -512,9 +512,9 @@ describe('Un jet qui change remet les options à zéro', () => {
 describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)', () => {
   poserLesFixtures();
   const jet: CastResult = { cast: true, sl: drFixe(7), niRequired: 2, roll: 10, target: 85, isCritical: false, isFumble: false };
-  const heros = combattantDeTest({ id: 'h1', label: 'h1', kind: 'heros', pos: { x: 1, y: 0 } });
+  const heros = combattantDeTest({ id: 'h1', label: 'h1', camp: 'groupe', pos: { x: 1, y: 0 } });
   const plan = (blessures: number, groupes: object[], champs: object = {}, pool: Combatant[] = [heros]) => {
-    const ia = combattantDeTest({ id: 'ia', label: 'IA', kind: 'ennemi', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(blessures) });
+    const ia = combattantDeTest({ id: 'ia', label: 'IA', camp: 'ennemis', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(blessures) });
     return aiOvercastPlan(null, ia, { targetId: 'h1' }, sort('ia', groupes, { effects: ops('target', etat('extenue')), ...champs }) as SpellData, jet, [ia, ...pool]);
   };
   const FRAPPE = (dr: number, degats: number, id = 'frappe') => option(id, dr, { effects: ops('target', perdre(degats)) });
@@ -567,17 +567,17 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
 
   it('une option qui élargit la Zone d’Effet se juge sur ceux qu’elle couvre depuis le centre choisi', () => {
     const zone = (metres: number) => ({ target: { kind: 'area', span: 'radius', metres } });
-    const autre = combattantDeTest({ id: 'h2', label: 'h2', kind: 'heros', pos: { x: 4, y: 0 } });
-    const ia = combattantDeTest({ id: 'ia', label: 'IA', kind: 'ennemi', pos: { x: 0, y: 5 } });
+    const autre = combattantDeTest({ id: 'h2', label: 'h2', camp: 'groupe', pos: { x: 4, y: 0 } });
+    const ia = combattantDeTest({ id: 'ia', label: 'IA', camp: 'ennemis', pos: { x: 0, y: 5 } });
     const large = sort('ia', [{ options: [option('large', 2, { valeursDuSort: zone(8) })] }], { ...zone(2), effects: ops('target', etat('extenue')) }) as SpellData;
     const pris = (pool: Combatant[]) => aiOvercastPlan(null, ia, { targetId: 'ia', zone: { center: null, autoCenter: { x: 1, y: 0 } } }, large, jet, [ia, ...pool]).optionsDeSurincantation;
     expect([pris([heros, autre]), pris([heros])]).toEqual([CLES('large'), undefined]);
-    const siens = ['a1', 'a2'].map((id, k) => combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x: 3 + k, y: 1 } }));
+    const siens = ['a1', 'a2'].map((id, k) => combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x: 3 + k, y: 1 } }));
     expect(pris([heros, autre, ...siens]), 'tir ami').toBeUndefined();
   });
 
   it('une option de Cible désigne ses cibles sans pas', () => {
-    const autres = ['h2', 'h3'].map((id, k) => combattantDeTest({ id, label: id, kind: 'heros', pos: { x: 2 + k, y: 0 } }));
+    const autres = ['h2', 'h3'].map((id, k) => combattantDeTest({ id, label: id, camp: 'groupe', pos: { x: 2 + k, y: 0 } }));
     expect(plan(60, [{ options: [option('trois', 5, { valeursDuSort: { target: { kind: 'count', n: 3 } } })] }], {}, [heros, ...autres]))
       .toMatchObject({ optionsDeSurincantation: CLES('trois'), overcast: { targets: 0 }, extraTargetIds: ['h2', 'h3'] });
   });

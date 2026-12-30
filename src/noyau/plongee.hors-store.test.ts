@@ -1,6 +1,6 @@
 /**
  * Un véhicule sous la surface, sans code qui le nomme : plonger, avancer, remonter, qui l'atteint, sa coque sous la pression, sa
- * traversée par pas de dix minutes. DPG 30 l.107-119 ; MDG 13 l.649 ; MDG 16 l.17 ; #7491
+ * traversée par pas de dix minutes. DPG 30 l.107-119 ; MDG 69 l.15 ; MDG 82 l.17 ; #7491
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -88,7 +88,7 @@ const scene = ({ altitude, piece, adverse: a = {} }: Mise): Scene => {
       { id: 'corsaire', kind: 'personnage', creature: { id: 'gobelin' }, pos: a.pos ?? { x: 10, y: 13 } },
     ],
     encounters: [{ id: 'enc', members: [
-      { entityId: { id: 'adverse' }, side: 'ennemi' }, { entityId: { id: 'corsaire' }, side: 'ennemi' }, { entityId: { id: 'coque' }, side: 'allie', navireDeCampagne: true },
+      { entityId: { id: 'adverse' }, camp: 'ennemis' }, { entityId: { id: 'corsaire' }, camp: 'ennemis' }, { entityId: { id: 'coque' }, camp: 'groupe', navireDeCampagne: true },
     ] }],
   };
 };

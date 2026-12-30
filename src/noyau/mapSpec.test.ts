@@ -673,7 +673,7 @@ describe('buildScene — encounters `hidden` (embuscade : entités invisibles ju
   });
 });
 
-describe('buildScene — encounters : marqueurs d’Avantage initial (Manœuvrabilité/Menace/Terrain, AA 11 l.53-65)', () => {
+describe('buildScene — encounters : marqueurs d’Avantage initial (Manœuvrabilité/Menace/Terrain, AA 84 l.51-63)', () => {
   const s = buildScene({
     id: 'adv', label: 'ADV', size: [10, 6], terrain: 'herbe', heroStart: [1, 3],
     encounters: [{
@@ -693,12 +693,13 @@ describe('buildScene — encounters : marqueurs d’Avantage initial (Manœuvrab
 
   it('startAdvantagePools dérive l’Avantage initial depuis la rencontre buildée (bout en bout authoring → moteur)', async () => {
     const { startAdvantagePools } = await import('./combat/advantagePool');
-    const mk = (id: string, kind: 'heros' | 'ennemi') =>
-      ({ id, kind, advantage: elanFixe(0), conditions: [], talents: [], activeEffects: [], wounds: { current: 10, max: 10 } }) as unknown as Parameters<typeof startAdvantagePools>[0][number];
-    const hero = mk('h1', 'heros');
-    const foe = mk('e1', 'ennemi');
+    const mk = (id: string, camp: 'groupe' | 'ennemis') =>
+      ({ id, camp, advantage: elanFixe(0), conditions: [], talents: [], activeEffects: [], wounds: { current: 10, max: 10 } }) as unknown as Parameters<typeof startAdvantagePools>[0][number];
+    const hero = mk('h1', 'groupe');
+    const foe = mk('e1', 'ennemis');
     // Manœuvrabilité 'groupe' (+2) + Terrain 'groupe' heavy (+2) côté alliés ; Menace 'ennemis' dangereuse (+1) côté adverses.
-    expect(startAdvantagePools([hero, foe], false, s.encounters[0])).toEqual({ allies: 4, adversaires: 1 });
+    const { maneuverability, threat, terrain } = s.encounters[0];
+    expect(startAdvantagePools([hero, foe], undefined, { maneuverability, threat, terrain })).toEqual({ groupe: 4, ennemis: 1 });
   });
 });
 
@@ -723,14 +724,14 @@ describe('buildScene — markerFill + emplacement hérite du z du marqueur', () 
     legend: { W: 'pierre' },
     markerFill: { B: 'W' }, // sous B : laisser 'W' (pierre marchable) au lieu d'un trou 'vide'
     relief: [{ rect: [0, 0, 3, 1], height: 4, z: 1 }],
-    bind: { B: { emplacement: 'baliste', facing: 'N', member: { enc: 'def', side: 'allie' } } },
+    bind: { B: { emplacement: 'baliste', facing: 'N', member: { enc: 'def', camp: 'groupe' } } },
   }, CAT);
   it('l’affût est posé sur l’étage du marqueur (z1), orienté, et sa case reste marchable', () => {
     const empl = s.entities.find((e) => e.postes?.length)!;
     expect(empl.z).toBe(1); // sur le rempart, pas au sol
     expect(empl.facing).toBe('N');
     expect(layerTiles(s, 1)[0]).toBe('pierre'); // case sous B = pierre (pas 'vide')
-    expect(s.encounters.find((e) => e.id === 'def')!.members).toContainEqual({ entityId: { id: empl.id }, side: 'allie' });
+    expect(s.encounters.find((e) => e.id === 'def')!.members).toContainEqual({ entityId: { id: empl.id }, camp: 'groupe' });
   });
 });
 
@@ -739,8 +740,8 @@ describe('buildScene — bind enrôle les entités posées dans une rencontre', 
     id: 'bm', label: 'BM', size: [6, 2],
     levels: { z0: 'k.A...\n......' },
     bind: {
-      k: { emplacement: 'canon-petit', crew: 'crew-0', member: { enc: 'def', side: 'allie' } },
-      A: { entity: { kind: 'personnage', creature: { id: 'brute' } }, member: { enc: 'def', side: 'allie', ai: true } },
+      k: { emplacement: 'canon-petit', crew: 'crew-0', member: { enc: 'def', camp: 'groupe' } },
+      A: { entity: { kind: 'personnage', creature: { id: 'brute' } }, member: { enc: 'def', camp: 'groupe', ai: true } },
     },
     encounters: [{ id: 'def' }], // roster vide — rempli par les marqueurs bind
   }, CAT);
@@ -752,8 +753,8 @@ describe('buildScene — bind enrôle les entités posées dans une rencontre', 
     const def = s.encounters.find((e) => e.id === 'def')!;
     expect(def.members).toEqual(
       expect.arrayContaining([
-        { entityId: { id: empl.id }, side: 'allie' },
-        { entityId: { id: garde.id }, side: 'allie', ai: true },
+        { entityId: { id: empl.id }, camp: 'groupe' },
+        { entityId: { id: garde.id }, camp: 'groupe', ai: true },
       ]),
     );
   });
@@ -765,13 +766,13 @@ describe('buildScene — encounters à membres PRÉ-DÉCLARÉS (roster mixte)', 
     entities: [{ id: 'pnj-1', kind: 'personnage', pos: { x: 5, y: 3 }, creature: { id: 'brute' }, label: 'Garde' }],
     encounters: [
       // terse (entité fraîche cachée) + membre référençant une entité DÉJÀ posée (visible, dialogue…)
-      { id: 'mix', enemies: [{ creature: { id: 'gobelin' }, pos: { x: 8, y: 3 } }], members: [{ entityId: { id: 'pnj-1' }, side: 'allie', ai: true }] },
+      { id: 'mix', enemies: [{ creature: { id: 'gobelin' }, pos: { x: 8, y: 3 } }], members: [{ entityId: { id: 'pnj-1' }, camp: 'groupe', ai: true }] },
     ],
   }, CAT);
   it('fusionne les members terse et les members pré-déclarés, sans dupliquer l’entité existante', () => {
     expect(s.encounters[0].members).toEqual([
       { entityId: { id: 'enemy-mix-0' } },
-      { entityId: { id: 'pnj-1' }, side: 'allie', ai: true },
+      { entityId: { id: 'pnj-1' }, camp: 'groupe', ai: true },
     ]);
     expect(s.entities.find((e) => e.id === 'enemy-mix-0')?.creature?.id).toBe('gobelin');
     const pnj = s.entities.filter((e) => e.id === 'pnj-1');

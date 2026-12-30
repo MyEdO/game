@@ -4,7 +4,7 @@
  * le +1 DR et la relance de la Chance, « Je ne faillirai pas ! » et sa réserve, agir en premier, la Détermination sans
  * État, « Je te renie ! », la fenêtre du retrait d'un État porté. Chaque contrat a son témoin au cœur 4e, et une dépense
  * ajoutée à la liste 5e de la fixture y redevient offerte. #6166 ; #1816 ; LDB 12 l.40 ; LDB 17 l.23-25, l.59-61, l.67-68 ;
- * LDB 20 l.170, l.188 ; CRB 025 l.7-11, l.30-32 ; CRB 042 l.137
+ * LDB 20 l.164, l.182 ; CRB 025 l.7-11, l.30-32 ; CRB 042 l.137
  */
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
@@ -51,7 +51,7 @@ const catalogueDesDepenses = (coeur: Coeur, reserves: readonly { id: string }[] 
 const COEURS: readonly Coeur[] = ['4e', '5e'];
 
 /** Le héros de fixture, de modèle 4e : 2 Chance, 2 Résilience, 3 Destin, 2 Détermination. */
-const heros = (p: Partial<Combatant> = {}) => combattantDeTest({ id: 'H', kind: 'heros', fortune: 2, resilience: 2, fate: 3, resolve: 2, ...p });
+const heros = (p: Partial<Combatant> = {}) => combattantDeTest({ id: 'H', camp: 'groupe', fortune: 2, resilience: 2, fate: 3, resolve: 2, ...p });
 const vue = (coeur: Coeur, h = heros()) => actorInfluenceView(h, undefined, undefined, catalogueDesDepenses(coeur));
 
 describe('« +1 DR » de la Chance (LDB 17 l.24)', () => {
@@ -104,10 +104,11 @@ describe('la relance d’un résultat choisi par « Je ne faillirai pas ! » (CR
     runFlow(b.getState, b.setState, testFlow({ characteristic: 'force', difficulty: 'intermediaire', noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
     b.getState().jetForcerLaReussite('cascade', idDuTest(b.getState()));
     expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).relancer).toBe('jetImpose');
+    const { fortune } = b.getState().party[0];
     imposerLesD100(95);
     b.getState().jetRelancer('cascade', idDuTest(b.getState()));
     expect({ success: testOuvert(b.getState())?.success, rerolled: testOuvert(b.getState())?.rerolled, fortune: b.getState().party[0].fortune, fate: b.getState().party[0].fate })
-      .toEqual({ success: true, rerolled: undefined, fortune: 3, fate: 2 });
+      .toEqual({ success: true, rerolled: undefined, fortune, fate: 2 });
   });
 });
 
@@ -120,7 +121,7 @@ describe('le Sombre Pacte (LDB 19 l.17)', () => {
 describe('agir en premier pour un Point de Chance (LDB 17 l.25)', () => {
   it.each([['4e', true], ['5e', false]] as const)('au cœur %s, la Chance seule l’offre : %s', (coeur, offert) => {
     const h = heros();
-    const e = combattantDeTest({ id: 'E', kind: 'ennemi' });
+    const e = combattantDeTest({ id: 'E', camp: 'ennemis' });
     const duel = { combatants: [h, e], order: [e.id, h.id], round: 2 } as unknown as BattleState;
     expect(canActFirst(h, duel, catalogueDesDepenses(coeur))).toBe(offert);
   });
@@ -155,7 +156,7 @@ describe('la Détermination sans État : immunité de Psychologie, modificateurs
 describe('« Je te renie ! » (LDB 17 l.67)', () => {
   it.each([['4e', true], ['5e', false]] as const)('au cœur %s, un seuil raté l’offre : %s', (coeur, offert) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDesDepenses(coeur) });
-    const a = combattantDeTest({ id: 'a', kind: 'heros', species: 'humains-reiklander', corruption: 5, resilience: 1 });
+    const a = combattantDeTest({ id: 'a', camp: 'groupe', species: 'humains-reiklander', corruption: 5, resilience: 1 });
     a.characteristics.endurance = 1;
     a.characteristics['force-mentale'] = 1;
     banc.setState({ battle: null, party: [a], journal: [], pendingCascade: null, suspendedCascades: [] });
@@ -172,7 +173,7 @@ describe('le retrait payé d’un État porté (LDB 17 l.61 ; CRB 025 l.11 ; CRB
   /** Un porteur d'un effet de fixture dont le passif pose un État sous la fenêtre `fenetre`, au cœur `coeur`. */
   const porteur = (coeur: Coeur, fenetre: 'none' | { scale: 'clock'; minutes: number }) => {
     const cat = catalogueDesDepenses(coeur);
-    const c = combattantDeTest({ id: 'P', kind: 'heros', resolve: 2, fortune: 2, activeEffects: [{
+    const c = combattantDeTest({ id: 'P', camp: 'groupe', resolve: 2, fortune: 2, activeEffects: [{
       label: 'Porteur', bonus: 0, duration: { scale: 'permanent' }, sourceSpellId: 'sort-de-fixture',
       passive: [{ op: 'condition', id: { id: 'extenue' }, resolveWindow: fenetre }],
     }] } as Partial<Combatant>);

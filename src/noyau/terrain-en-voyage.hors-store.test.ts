@@ -1,7 +1,7 @@
 /**
  * LE TERRAIN DESSINÉ COMPTE EN VOYAGE (MyEdO/game#5701) : les tronçons d'une route, le terrain où se tient une compagnie en
  * chemin, sa vitesse hors des routes, ce qu'il fait à ses Activités et sa table d'événements, sous la règle optionnelle
- * `voyage-en-pleine-nature`. DSLF 108 l.10-34 ; DSLF 113 ; DSLF 117 l.20-30
+ * `voyage-en-pleine-nature`. DSLF 108 l.11-34 ; DSLF 113 ; DSLF 117 l.20-30
  *
  * La carte : la piste va de x = 0 à x = 100 ; une forêt en couvre 20..60, un marais 50..60 ; ailleurs, la lande nue.
  */
@@ -91,7 +91,7 @@ describe('le terrain d’un point (`terrainDuSite`)', () => {
   });
 });
 
-describe('la vitesse hors des routes (`vitesseDuTerrain`) — DSLF 108 l.10-22', () => {
+describe('la vitesse hors des routes (`vitesseDuTerrain`) — DSLF 108 l.11-22', () => {
   it('le temps de chaque tronçon s’ajoute : 60 km à pleine vitesse, 30 à moitié, 10 au quart', () => {
     expect(vitesseDuTerrain(carte(), 'piste', 0.75, CAT)).toBeCloseTo(100 / (60 + 60 + 40), 9);
   });
@@ -105,7 +105,7 @@ describe('la vitesse hors des routes (`vitesseDuTerrain`) — DSLF 108 l.10-22',
 /** Le groupe en chemin, à `km` de son départ de `depuis`. */
 function enChemin(km: number, { actif = true, depuis = 'depart', c = carte() }: { actif?: boolean; depuis?: string; c?: WorldMap } = {}): Banc {
   const plan = { routeId: 'piste', fromPlaceId: lieuDeTest(depuis), toPlaceId: lieuDeTest(depuis === 'depart' ? 'arrivee' : 'depart'), km: 100, kmDone: km, mode: 'pied' };
-  return ouvrirLeBanc({ catalogue: CATALOGUE(actif), etat: { party: [combattantDeTest({ id: 'h', kind: 'heros', label: 'Héros' })], worldMap: c, travelPlan: plan as TravelPlan } });
+  return ouvrirLeBanc({ catalogue: CATALOGUE(actif), etat: { party: [combattantDeTest({ id: 'h', camp: 'groupe', label: 'Héros' })], worldMap: c, travelPlan: plan as TravelPlan } });
 }
 
 describe('où se tient le groupe en chemin (`ouEnChemin`)', () => {

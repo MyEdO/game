@@ -44,9 +44,9 @@ const lame = (...effets: TriggeredEffect[]): Weapon => ({ uid: 'lame', label: 'L
 function duel(cat: Catalogue, effets: TriggeredEffect[], reactions: TriggeredEffect[] = []): { banc: Banc; frappe: (attaque: number, defense: number) => void; flammes: (id: string) => number; a: Combatant } {
   const banc = ouvrirLeBanc({ catalogue: cat });
   const quarante = tableTotale(CHAR_KEYS, () => 40);
-  const mk = (id: string, kind: Combatant['kind'], x: number, arme: Weapon) =>
-    combattantDeTest({ id, label: id, kind, pos: { x, y: 2 }, characteristics: quarante, weapons: [arme], wounds: { max: 40, current: 40 } as Combatant['wounds'] });
-  const [a, b] = [mk('a', 'ennemi', 2, lame(...effets)), mk('b', 'pnj', 3, lame())];
+  const mk = (id: string, camp: Combatant['camp'], x: number, arme: Weapon) =>
+    combattantDeTest({ id, label: id, camp, pos: { x, y: 2 }, characteristics: quarante, weapons: [arme], wounds: { max: 40, current: 40 } as Combatant['wounds'] });
+  const [a, b] = [mk('a', 'ennemis', 2, lame(...effets)), mk('b', 'neutre', 3, lame())];
   if (reactions.length) b.activeEffects = [{ label: 'Réaction', bonus: 0, duration: { scale: 'combat' }, effects: reactions } as never];
   poser(banc, [a, b], 'a');
   return {
@@ -73,7 +73,7 @@ describe.each(COEURS)('l’issue de l’attaque, cœur %s', (_nom, catalogue) =>
     expect([d.flammes('a'), d.flammes('b')]).toEqual([attendu, 0]);
   });
 
-  it.each([['à 69', 69, 1], ['à 65', 65, 0]])('l’arme Dangereuse qui rate %s, LDB 62 l.315', (_cas, attaque, attendu) => {
+  it.each([['à 69', 69, 1], ['à 65', 65, 0]])('l’arme Dangereuse qui rate %s, LDB 62 l.313', (_cas, attaque, attendu) => {
     const d = duel(catalogue(), [enflammeSi('onAttackResolved', MALADRESSE)]);
     d.a.weapons[0].qualities.push({ id: 'dangereuse' } as never);
     d.frappe(attaque, 5);
@@ -134,9 +134,9 @@ const issueDesOps = (espion: { mock: { calls: Parameters<typeof moteur.applyOps>
 it.each([['22 réussi', 22, 0], ['66 raté', 66, 1]])('un Test opposé perdu sur un %s : `onOwnTestFailed` juge la Maladresse au jet propre (LDB 14 l.15)', (_cas, de, attendu) => {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() });
   const force = { ...combattantDeTest({ id: 'x' }).characteristics, force: 40 };
-  const h = combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 2, y: 2 }, characteristics: force });
+  const h = combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 2, y: 2 }, characteristics: force });
   h.activeEffects = [{ label: 'Réaction', bonus: 0, duration: { scale: 'combat' }, effects: [enflammeSi('onOwnTestFailed', MALADRESSE)] } as never];
-  const e = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, characteristics: force });
+  const e = combattantDeTest({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 }, characteristics: force });
   setGrapple(h, e);
   poser(banc, [h, e], 'h');
   banc.setState({ party: [h] });
@@ -151,7 +151,7 @@ describe.each([['4e', catalogueDuBanc, 3], ['5e', catalogueDuJeu5e, 0]] as [stri
   it.each([[66, true], [65, false]])('à %i : ses ops lisent la victoire, le DR net et la Maladresse %s', (de, maladresse) => {
     const banc = ouvrirLeBanc({ catalogue: catalogue() });
     const force = { ...combattantDeTest({ id: 'x' }).characteristics, force: 40 };
-    const [h, e] = [combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 2, y: 2 }, characteristics: force }), combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, characteristics: force })];
+    const [h, e] = [combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 2, y: 2 }, characteristics: force }), combattantDeTest({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 }, characteristics: force })];
     setGrapple(h, e);
     poser(banc, [h, e], 'h');
     banc.setState({ party: [h] });
@@ -169,7 +169,7 @@ const SORT = 'chair-de-pierre';
 function oppose(cat: Catalogue): Banc {
   const banc = ouvrirLeBanc({ catalogue: cat });
   const intelligence = { ...combattantDeTest({ id: 'x' }).characteristics, intelligence: 40 };
-  const [h, e] = [combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 2, y: 2 }, characteristics: intelligence, resilience: 1 }), combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 } })];
+  const [h, e] = [combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 2, y: 2 }, characteristics: intelligence, resilience: 1 }), combattantDeTest({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 } })];
   poser(banc, [h, e], 'e');
   banc.setState({ party: [h] });
   validerLeSortOppose(banc, 'e', 'h', { cast: true, roll: 20, target: 50, base: 50, sl: drFixe(3), isCritical: false, isFumble: false }, SORT);

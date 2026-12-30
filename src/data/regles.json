@@ -153,7 +153,7 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "combat-sup-a-sup-deux-armes",
+          "sec": "combat-a-deux-armes",
           "secOcc": 1,
           "b0": 0,
           "b1": 1,
@@ -203,7 +203,7 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "combat-sup-a-sup-deux-armes",
+          "sec": "combat-a-deux-armes",
           "secOcc": 1,
           "b0": 1,
           "b1": 1,
@@ -292,7 +292,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 161,
-      "note": "LDB 14, Tableau des Difficultés de Combat ; EDOC 07 l.314 ; SWC 05 l.49"
+      "note": "LDB 14, Tableau des Difficultés de Combat ; EDOC 047 l.5 ; SWC 05 l.49"
     },
     "rangees": [
       {
@@ -656,7 +656,7 @@
       "page": 99,
       "note": "DPG 27 l.38"
     },
-    "maison": "Le livre l’écrit pour les pièces naines (DPG 27 l.38) : la règle vaut pour toute arme à tir indirect, qu’Aux Armes fait tirer par-dessus les murs sans chiffrer le tir (AA 10 l.169, l.171). Un observateur est un allié en état d’agir qui voit la cible, hors des servants ; il n’y dépense pas d’Action. Le terrain ne donne pas de Couvert à la cible hors de vue.",
+    "maison": "Le livre l’écrit pour les pièces naines (DPG 27 l.38) : la règle vaut pour toute arme à tir indirect, qu’Aux Armes fait tirer par-dessus les murs sans chiffrer le tir (AA 78 l.35, l.37). Un observateur est un allié en état d’agir qui voit la cible, hors des servants ; il n’y dépense pas d’Action. Le terrain ne donne pas de Couvert à la cible hors de vue.",
     "rangees": [
       {
         "id": "cible-hors-de-vue",
@@ -711,7 +711,7 @@
     "label": "Retenir ses coups (maîtriser sans tuer)",
     "descRef": {
       "book": "aux-armes",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -735,7 +735,7 @@
     "label": "Gantelet verrouillé",
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "55",
       "parts": [
         {
           "kind": "blocs",
@@ -839,7 +839,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 27,
-          "note": "VDM 02 l.369"
+          "note": "VDM 12 l.11"
         }
       }
     ],
@@ -896,7 +896,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "blocs",
@@ -911,7 +911,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 20,
-          "note": "VDM 02 « Test d'Incantation »"
+          "note": "VDM 10 « Test d'Incantation »"
         },
         "puissanceTotale": "lanceEtDizaines",
         "forceIneluctableExigeLeNi": false,
@@ -974,7 +974,7 @@
         }
       }
     ],
-    "maison": "Le livre 5 exempte « the most accomplished skaven grey seers » de l’Influence corruptrice de la malepierre (CRB 070 l.139) sans dire lesquels : le jeu lit le Prophète gris ancien, seul grade du bestiaire au-dessus du Prophète gris. Les Sorts du Chaos sont ceux que donnent les dieux du Chaos et les Arcanes du Chaos, non les Domaines skavens (EDOC 13 l.293-295). Lecture révisable."
+    "maison": "Le livre 5 exempte « the most accomplished skaven grey seers » de l’Influence corruptrice de la malepierre (CRB 070 l.139) sans dire lesquels : le jeu lit le Prophète gris ancien, seul grade du bestiaire au-dessus du Prophète gris. Les Sorts du Chaos sont ceux que donnent les dieux du Chaos et les Arcanes du Chaos, non les Domaines skavens (EDOC 103 l.32-34). Lecture révisable."
   },
   {
     "id": "surincantation",
@@ -1007,7 +1007,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "blocs",
@@ -1022,7 +1022,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 23,
-          "note": "VDM 02 « Surincantation »"
+          "note": "VDM 10 « Surincantation »"
         },
         "table": {
           "id": "surincantation"
@@ -1098,7 +1098,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "blocs",
@@ -1113,7 +1113,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 22,
-          "note": "VDM 02 « Test de Focalisation »"
+          "note": "VDM 10-13 « Test de Focalisation »"
         },
         "reserve": "parVentAuNi"
       },
@@ -1207,7 +1207,7 @@
     "label": "Adversaire invisible",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -1222,7 +1222,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 163,
-      "note": "VDM 12 l.554"
+      "note": "VDM 75 l.447"
     },
     "rangees": [
       {
@@ -1521,7 +1521,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 131,
-      "note": "LDB 09 l.558-565"
+      "note": "LDB 09 l.556-563"
     },
     "fourrage": {
       "recherche": {
@@ -1675,7 +1675,7 @@
     "label": "Tableau d'Augure",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "19",
       "parts": [
         {
           "kind": "blocs",
@@ -1683,14 +1683,14 @@
           "secOcc": 1,
           "b0": 5,
           "b1": 7,
-          "sum": "cd9f56440dcafcb7"
+          "sum": "178736885b0c7f59"
         }
       ]
     },
     "source": {
       "book": "vents-de-la-magie",
       "page": 45,
-      "note": "VDM 03 « TABLEAU D'AUGURE »"
+      "note": "VDM 19 « TABLEAU D'AUGURE »"
     }
   },
   {
@@ -1699,7 +1699,7 @@
     "label": "Surincantation des Sorts d'Augure",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "19",
       "parts": [
         {
           "kind": "blocs",
@@ -1714,7 +1714,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 46,
-      "note": "VDM 03 « TABLE DE SURINCANTATION DES SORTS D'AUGURE »"
+      "note": "VDM 19 « TABLE DE SURINCANTATION DES SORTS D'AUGURE »"
     }
   },
   {
@@ -1723,7 +1723,7 @@
     "label": "Résultat de Psychométrie",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "20",
       "parts": [
         {
           "kind": "blocs",
@@ -1731,14 +1731,14 @@
           "secOcc": 1,
           "b0": 4,
           "b1": 4,
-          "sum": "851ad9b7444d7acc"
+          "sum": "62b5374783cd6a46"
         }
       ]
     },
     "source": {
       "book": "vents-de-la-magie",
       "page": 48,
-      "note": "VDM 03 « TABLEAU DU RÉSULTAT DE PSYCHOMÉTRIE »"
+      "note": "VDM 20 « TABLEAU DU RÉSULTAT DE PSYCHOMÉTRIE »"
     }
   },
   {
@@ -1804,7 +1804,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "11",
+          "ch": "84",
           "parts": [
             {
               "kind": "blocs",
@@ -1819,7 +1819,7 @@
         "source": {
           "book": "aux-armes",
           "page": 133,
-          "note": "AA 11 l.5"
+          "note": "AA 84 l.5"
         },
         "rangees": []
       }
@@ -1831,7 +1831,7 @@
     "label": "Dépenser l’Avantage de groupe",
     "descRef": {
       "book": "aux-armes",
-      "ch": "11",
+      "ch": "84",
       "parts": [
         {
           "kind": "blocs",
@@ -1846,7 +1846,7 @@
     "source": {
       "book": "aux-armes",
       "page": 134,
-      "note": "AA 11 l.30-40"
+      "note": "AA 84 l.29-39"
     },
     "rangees": [
       {
@@ -1863,7 +1863,7 @@
     "label": "Charge en Avantage de groupe",
     "descRef": {
       "book": "aux-armes",
-      "ch": "11",
+      "ch": "84",
       "parts": [
         {
           "kind": "blocs",
@@ -1878,7 +1878,7 @@
     "source": {
       "book": "aux-armes",
       "page": 136,
-      "note": "AA 11 l.92"
+      "note": "AA 84 l.89"
     },
     "rangees": [
       {
@@ -2691,7 +2691,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 161,
-      "note": "LDB 14 l.75 ; LDB 14 l.79 ; LDB 14 l.85 ; LSS 38 l.43 ; VDM 12 l.554"
+      "note": "LDB 14 l.75 ; LDB 14 l.79 ; LDB 14 l.85 ; LSS 38 l.43 ; VDM 75 l.447"
     },
     "rangees": [
       {
@@ -2750,7 +2750,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 130,
-          "note": "CRB 024 l.31 ; CRB 036 l.160 ; VDM 12 l.554"
+          "note": "CRB 024 l.31 ; CRB 036 l.160 ; VDM 75 l.447"
         },
         "rangees": [
           {
@@ -2935,7 +2935,7 @@
     "label": "Tirer sous la pluie",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "08",
+      "ch": "052",
       "parts": [
         {
           "kind": "blocs",
@@ -2950,7 +2950,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 33,
-      "note": "EDOC 08 l.76"
+      "note": "EDOC 052 l.31"
     },
     "rangees": [
       {
@@ -3003,7 +3003,7 @@
     "label": "Tirer sous une pluie diluvienne",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "08",
+      "ch": "052",
       "parts": [
         {
           "kind": "blocs",
@@ -3018,7 +3018,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 33,
-      "note": "EDOC 08 l.82"
+      "note": "EDOC 052 l.35"
     },
     "rangees": [
       {
@@ -3298,7 +3298,7 @@
     "label": "Attelage forcé au pas de course",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -3313,7 +3313,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 27,
-      "note": "EDOC 07 l.229"
+      "note": "EDOC 044 l.48"
     },
     "rangees": [
       {
@@ -3528,7 +3528,7 @@
     "label": "Tomber d’une monture",
     "descRef": {
       "book": "aux-armes",
-      "ch": "09",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -3545,7 +3545,7 @@
     "source": {
       "book": "aux-armes",
       "page": 108,
-      "note": "AA 09 l.112-136"
+      "note": "AA 69 l.7-31"
     },
     "tests": [
       {
@@ -3554,7 +3554,7 @@
         "source": {
           "book": "aux-armes",
           "page": 108,
-          "note": "AA 09 l.128"
+          "note": "AA 69 l.23"
         },
         "test": {
           "skill": {
@@ -3569,7 +3569,7 @@
         "source": {
           "book": "aux-armes",
           "page": 108,
-          "note": "AA 09 l.128"
+          "note": "AA 69 l.23"
         },
         "test": {
           "skill": {
@@ -3584,7 +3584,7 @@
         "source": {
           "book": "aux-armes",
           "page": 108,
-          "note": "AA 09 l.130"
+          "note": "AA 69 l.25"
         },
         "test": {
           "skill": {
@@ -3599,7 +3599,7 @@
         "source": {
           "book": "aux-armes",
           "page": 108,
-          "note": "AA 09 l.136"
+          "note": "AA 69 l.31"
         },
         "test": {
           "skill": {
@@ -3614,7 +3614,7 @@
         "source": {
           "book": "aux-armes",
           "page": 108,
-          "note": "AA 09 l.134"
+          "note": "AA 69 l.29"
         },
         "test": {
           "skill": {
@@ -3629,7 +3629,7 @@
         "source": {
           "book": "aux-armes",
           "page": 108,
-          "note": "AA 09 l.116"
+          "note": "AA 69 l.11"
         },
         "test": {
           "skill": {
@@ -3719,12 +3719,12 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 26,
-      "note": "EDOC 07 l.176-182"
+      "note": "EDOC 043 l.41-47"
     },
     "maison": "Le trot commence à la deuxième bande du tableau des chars : le livre ne chiffre pas le pas d’une monture. Un Round traîné coûte au moins 1 Blessure, armure et Bonus d’Endurance déduits. Hors du plateau, la monture traîne son cavalier un Round, puis s’arrête ; en route, il s’en dégage alors sans Test, faute de Rounds à compter. Le conducteur d’un véhicule cassé n’est pas traîné : le livre dit « peut-être », et ce véhicule s’arrête, ses bêtes détachées.",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "043",
       "parts": [
         {
           "kind": "blocs",
@@ -3743,7 +3743,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 26,
-          "note": "EDOC 07 l.180"
+          "note": "EDOC 043 l.45"
         },
         "test": {
           "skill": {
@@ -3788,7 +3788,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 299,
-      "note": "LDB 62 l.335"
+      "note": "LDB 62 l.333"
     },
     "rechargeParTestEtendu": true,
     "variants": [
@@ -3840,7 +3840,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 163,
-      "note": "LDB 14 l.184"
+      "note": "LDB 14 l.182"
     },
     "rangees": [
       {
@@ -3891,7 +3891,7 @@
     "label": "Tir en selle",
     "descRef": {
       "book": "aux-armes",
-      "ch": "09",
+      "ch": "67",
       "parts": [
         {
           "kind": "blocs",
@@ -3906,7 +3906,7 @@
     "source": {
       "book": "aux-armes",
       "page": 106,
-      "note": "AA 09 l.40"
+      "note": "AA 67 l.25"
     },
     "tirEnSelle": {
       "uneMain": [
@@ -3924,7 +3924,7 @@
     "label": "Les montures et les Avantages",
     "descRef": {
       "book": "aux-armes",
-      "ch": "09",
+      "ch": "67",
       "parts": [
         {
           "kind": "blocs",
@@ -3939,7 +3939,7 @@
     "source": {
       "book": "aux-armes",
       "page": 106,
-      "note": "AA 09 l.56-59"
+      "note": "AA 67 l.41-44"
     },
     "elanEnSelle": {
       "augmentations": 1
@@ -3951,7 +3951,7 @@
     "label": "Diriger l’Action de sa monture",
     "descRef": {
       "book": "aux-armes",
-      "ch": "09",
+      "ch": "67",
       "parts": [
         {
           "kind": "blocs",
@@ -3974,7 +3974,7 @@
     "source": {
       "book": "aux-armes",
       "page": 106,
-      "note": "AA 09 l.30-53"
+      "note": "AA 67 l.15-38"
     },
     "tests": [
       {
@@ -3983,9 +3983,9 @@
         "source": {
           "book": "aux-armes",
           "page": 106,
-          "note": "AA 09 l.30"
+          "note": "AA 67 l.15"
         },
-        "maison": "Le livre ne chiffre pas ce Test : Intermédiaire (+0), comme celui qui calme la monture (AA 09 l.63). Il se fait sur une monture sans Dressé (Guerre), que le livre dit incapable d’attaquer sans être guidée.",
+        "maison": "Le livre ne chiffre pas ce Test : Intermédiaire (+0), comme celui qui calme la monture (AA 67 l.48). Il se fait sur une monture sans Dressé (Guerre), que le livre dit incapable d’attaquer sans être guidée.",
         "test": {
           "skill": {
             "id": "chevaucher"
@@ -4010,7 +4010,7 @@
     "label": "Juger le dressage d’une bête",
     "descRef": {
       "book": "aux-armes",
-      "ch": "09",
+      "ch": "68",
       "parts": [
         {
           "kind": "blocs",
@@ -4025,7 +4025,7 @@
     "source": {
       "book": "aux-armes",
       "page": 106,
-      "note": "AA 09 l.67"
+      "note": "AA 68 l.5"
     },
     "tests": [
       {
@@ -4034,7 +4034,7 @@
         "source": {
           "book": "aux-armes",
           "page": 106,
-          "note": "AA 09 l.67"
+          "note": "AA 68 l.5"
         },
         "test": {
           "skill": {
@@ -4051,7 +4051,7 @@
     "label": "Calmer sa monture",
     "descRef": {
       "book": "aux-armes",
-      "ch": "09",
+      "ch": "67",
       "parts": [
         {
           "kind": "blocs",
@@ -4066,7 +4066,7 @@
     "source": {
       "book": "aux-armes",
       "page": 106,
-      "note": "AA 09 l.61-63"
+      "note": "AA 67 l.46-48"
     },
     "tests": [
       {
@@ -4075,7 +4075,7 @@
         "source": {
           "book": "aux-armes",
           "page": 106,
-          "note": "AA 09 l.63"
+          "note": "AA 67 l.48"
         },
         "test": {
           "skill": {
@@ -4115,7 +4115,7 @@
     "label": "Charge de cavalerie de choc",
     "descRef": {
       "book": "aux-armes",
-      "ch": "09",
+      "ch": "68",
       "parts": [
         {
           "kind": "blocs",
@@ -4130,7 +4130,7 @@
     "source": {
       "book": "aux-armes",
       "page": 107,
-      "note": "AA 09 l.86-90"
+      "note": "AA 68 l.23-27"
     },
     "tests": [
       {
@@ -4139,7 +4139,7 @@
         "source": {
           "book": "aux-armes",
           "page": 107,
-          "note": "AA 09 l.86"
+          "note": "AA 68 l.23"
         },
         "test": {
           "skill": {
@@ -4167,7 +4167,7 @@
     "label": "Équipe incomplète (machine de guerre)",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4182,7 +4182,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 88,
-      "note": "ADE II 8 « Machines de guerre »"
+      "note": "ADE II 26-29 « Machines de guerre »"
     },
     "rangees": [
       {
@@ -4265,7 +4265,7 @@
     "label": "Configuration du terrain",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4280,7 +4280,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85,
-      "note": "ADE II 8 l.128"
+      "note": "ADE II 29 l.19"
     },
     "maison": "Quand une bataille n’écrit pas les Scènes d’un Round et en compte plus qu’il n’en présente, un dé désigne la première ; les suivantes viennent dans l’ordre de leur liste, qui reprend à son début."
   },
@@ -4290,7 +4290,7 @@
     "label": "Clôture de la bataille",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4305,7 +4305,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85,
-      "note": "ADE II 8 l.124"
+      "note": "ADE II 29 l.15"
     },
     "maison": "Les joueurs dont l’armée est vaincue choisissent : elle fuit et garde la Puissance qui lui reste, ou elle tient et tombe à 0. L’ennemi vaincu fuit toujours, comme le vaincu d’une rencontre résumée aux dés. L’armée qui a tenu pendant le tour de campagne y perd tous ses hommes, et ses membres ne s’en sauvent que par le Destin. À Puissance égale, aucune armée ne fuit ni n’est détruite."
   },
@@ -4315,7 +4315,7 @@
     "label": "Test spectaculaire de Puissance",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4330,7 +4330,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85,
-      "note": "ADE II 8 l.120"
+      "note": "ADE II 29 l.11"
     }
   },
   {
@@ -4339,7 +4339,7 @@
     "label": "Facteurs environnementaux",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4354,7 +4354,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 90,
-      "note": "ADE II 8 l.309"
+      "note": "ADE II 29 l.200"
     },
     "maison": "Un seul facteur pèse à la fois, et il pèse sur tous les Rounds de bataille jusqu’à la fin de la bataille, ou jusqu’à la Scène cinématique qui y met fin. Cette Scène s’ajoute à la situation du Round où le facteur tombe, puis de chaque Round tant qu’elle n’est pas réussie."
   },
@@ -4364,7 +4364,7 @@
     "label": "Issue d’une escarmouche hors scène",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4379,7 +4379,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85,
-      "note": "ADE II 8 « La Bataille »"
+      "note": "ADE II 26-29 « La Bataille »"
     },
     "maison": "Une rencontre du tour de campagne qu’aucun joueur ne tient, ou qu’un camp livre avec des hommes en nombre, se résume en un seul Round de bataille, sans Scène cinématique ni Rassemblement ; l’assaut d’une enceinte en compte cinq au plus. Chaque camp prend pour Puissance de départ celle de ses hommes debout, le camp de la rencontre qui la révèle en premier en allié, augmentée de ses machines de guerre ; derrière une enceinte que l’assaillant n’a pas de quoi forcer, chaque défenseur compte pour deux ; une issue déjà décidée se passe de dé. Chaque Test spectaculaire de Puissance est Intermédiaire (+0). La part de sa Puissance qu’un camp perd à un Round tue la même part de ses hommes debout, arrondie au plus proche, et au plus un par homme debout de l’autre camp : chaque troupe en nombre et les membres de sa réserve en perdent leur part, ceux-ci en commençant par le dernier, chacun par le Destin ; un personnage que tient un joueur n’en meurt pas. À égalité de Puissance, la rencontre reste sans issue."
   },
@@ -4389,7 +4389,7 @@
     "label": "Le coût de la guerre",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -4404,7 +4404,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 83,
-      "note": "ADE II 08 l.55-56"
+      "note": "ADE II 27 l.41-42"
     },
     "maison": "Sous la règle optionnelle du coût de la guerre, une compagnie paie à la clôture de chaque tour de campagne les hommes en nombre qu’elle mène, pour chaque jour passé : la somme de leurs Statuts, celui du niveau de carrière de leur profil. Ses membres ont chacun leurs propres dépenses et n’y comptent pas. Une compagnie que le jeu mène, dont la faction compte des hommes à un lieu, est payée par ce lieu. Impayés deux jours, les hommes partent, sauf si un Test de Commandement de la compagnie les retient, une seule fois, autant de jours que son DR ; ils rentrent au lieu le plus proche où leur faction compte les siens, ou se dispersent. Payer de nouveau efface les jours impayés.",
     "rangees": [
@@ -4428,7 +4428,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 83,
-          "note": "ADE II 08 l.55-56"
+          "note": "ADE II 27 l.41-42"
         },
         "test": {
           "skill": {
@@ -4445,7 +4445,7 @@
     "label": "Le siège d’une place",
     "descRef": {
       "book": "aux-armes",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -4460,9 +4460,9 @@
     "source": {
       "book": "aux-armes",
       "page": 49,
-      "note": "AA 04 l.319-321"
+      "note": "AA 21 l.261-263"
     },
-    "maison": "Au tour de campagne, une compagnie qui arrive devant une enceinte gardée campe au lieu d’attaquer ; elle donne l’assaut quand elle le veut. Un camp aussi nombreux que les défenseurs ferme les routes : nul des leurs ne sort sans assaillir, seul un ennemi de l’un des camps entre, et le lieu vit sur vingt-huit jours de vivres, une ration par bouche et par jour. Vides, la garde subit –10 à ses Tests de Puissance ; après deux jours, le chef de la garnison la retient au Test, à –20, autant de jours que son DR, ou elle cède, comme la troupe impayée du livre (ADE II 08 l.56). Des secours, ou une sortie, se battent en rase campagne ; la garde s’y joint si son camp vaut l’assiégeant. Chaque semaine au camp, la maladie prend un homme sur vingt, un sur dix en hiver. La garnison se rend en libre sortie à sept jours de vivres, prisonnière quand ils manquent, au pillage après quatre jours de faim ; des secours en marche valent quatorze jours de plus, un assiégeant qui peut l’emporter d’assaut, sept de moins. Une fois par semaine, une sommation peut l’y presser, chaque DR valant un jour.",
+    "maison": "Au tour de campagne, une compagnie qui arrive devant une enceinte gardée campe au lieu d’attaquer ; elle donne l’assaut quand elle le veut. Un camp aussi nombreux que les défenseurs ferme les routes : nul des leurs ne sort sans assaillir, seul un ennemi de l’un des camps entre, et le lieu vit sur vingt-huit jours de vivres, une ration par bouche et par jour. Vides, la garde subit –10 à ses Tests de Puissance ; après deux jours, le chef de la garnison la retient au Test, à –20, autant de jours que son DR, ou elle cède, comme la troupe impayée du livre (ADE II 27 l.42). Des secours, ou une sortie, se battent en rase campagne ; la garde s’y joint si son camp vaut l’assiégeant. Chaque semaine au camp, la maladie prend un homme sur vingt, un sur dix en hiver. La garnison se rend en libre sortie à sept jours de vivres, prisonnière quand ils manquent, au pillage après quatre jours de faim ; des secours en marche valent quatorze jours de plus, un assiégeant qui peut l’emporter d’assaut, sept de moins. Une fois par semaine, une sommation peut l’y presser, chaque DR valant un jour.",
     "rangees": [
       {
         "id": "vivres-epuises",
@@ -4484,7 +4484,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 83,
-          "note": "ADE II 08 l.56"
+          "note": "ADE II 27 l.42"
         },
         "test": {
           "skill": {
@@ -4588,7 +4588,7 @@
         "source": {
           "book": "livre-de-base",
           "page": 130,
-          "note": "LDB 09 l.541"
+          "note": "LDB 09 l.539"
         },
         "maison": "Le livre ne nomme pas de Difficulté : Intermédiaire (+0), un Test que le MJ ne modifie pas (LDB 12 l.9, l.148). Réussi, il perce l’intégrité de la voix ; à +1 DR, son prix aussi, d’un Échelon Argent 3 pour un conseiller, Or 3 pour un seigneur (DSLF 096 l.7-26). Le revenu tiré est celui de cette voix pour de bon. Un siège à plusieurs s’achète au prix de la majorité des siens. L’enjeu est modéré, ou grave quand il dessert ce dont elle se soucie. À −1 DR ou moins, elle comprend : c’est une tentative de plus.",
         "test": {
@@ -4785,7 +4785,7 @@
     "label": "Possession pas prévue pour sa taille",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -4800,7 +4800,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 31,
-      "note": "ADE II 2 « UN LOURD FARDEAU »"
+      "note": "ADE II 12 « UN LOURD FARDEAU »"
     },
     "rangees": [
       {
@@ -4817,7 +4817,7 @@
     "label": "Vent sur le fleuve",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -4834,7 +4834,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
-      "note": "MSRC 7 l.21-33"
+      "note": "MSRC 28 l.5-17"
     }
   },
   {
@@ -4843,7 +4843,7 @@
     "label": "Navigation — Dérive",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -4858,7 +4858,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
-      "note": "MSRC 7 l.38"
+      "note": "MSRC 28 l.22"
     }
   },
   {
@@ -4867,7 +4867,7 @@
     "label": "Navigation — Louvoyage",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -4882,7 +4882,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
-      "note": "MSRC 7 l.39"
+      "note": "MSRC 28 l.23"
     }
   },
   {
@@ -4891,7 +4891,7 @@
     "label": "Navigation — Chavirage et redressement",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -4906,7 +4906,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
-      "note": "MSRC 7 l.40"
+      "note": "MSRC 28 l.24"
     }
   },
   {
@@ -4915,7 +4915,7 @@
     "label": "Navigation — Avarie de gréement",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -4930,7 +4930,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
-      "note": "MSRC 7 l.41"
+      "note": "MSRC 28 l.25"
     }
   },
   {
@@ -4939,7 +4939,7 @@
     "label": "Navigation — Échouage et renflouage",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4954,7 +4954,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
-      "note": "MSRC 7 l.99"
+      "note": "MSRC 29 l.55"
     }
   },
   {
@@ -4963,7 +4963,7 @@
     "label": "Navigation — Négocier les écluses",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "06",
+      "ch": "24",
       "parts": [
         {
           "kind": "blocs",
@@ -4980,7 +4980,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 25,
-      "note": "MSRC 06 l.69-85"
+      "note": "MSRC 24 l.21-36"
     }
   },
   {
@@ -4989,7 +4989,7 @@
     "label": "Navigation — Coque percée",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -5004,7 +5004,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
-      "note": "MSRC 7 l.103"
+      "note": "MSRC 29 l.59"
     }
   },
   {
@@ -5013,7 +5013,7 @@
     "label": "Test d’équipage — Progression du bateau",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "73",
       "parts": [
         {
           "kind": "blocs",
@@ -5028,7 +5028,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 122,
-      "note": "MDG 14 l.63"
+      "note": "MDG 73 l.9"
     }
   },
   {
@@ -5037,7 +5037,7 @@
     "label": "Test d’équipage — Progression lors d’une Poursuite",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "73",
       "parts": [
         {
           "kind": "blocs",
@@ -5052,7 +5052,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 122,
-      "note": "MDG 14 l.69"
+      "note": "MDG 73 l.15"
     }
   },
   {
@@ -5061,7 +5061,7 @@
     "label": "Test d’équipage — Manœuvres",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "73",
       "parts": [
         {
           "kind": "blocs",
@@ -5076,7 +5076,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 123,
-      "note": "MDG 14 l.76"
+      "note": "MDG 73 l.21"
     }
   },
   {
@@ -5085,7 +5085,7 @@
     "label": "Test d’équipage — Perception",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "73",
       "parts": [
         {
           "kind": "blocs",
@@ -5100,7 +5100,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 123,
-      "note": "MDG 14 l.82"
+      "note": "MDG 73 l.27"
     }
   },
   {
@@ -5109,7 +5109,7 @@
     "label": "Test d’équipage — Orientation",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "73",
       "parts": [
         {
           "kind": "blocs",
@@ -5124,7 +5124,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 123,
-      "note": "MDG 14 l.88"
+      "note": "MDG 73 l.33"
     }
   },
   {
@@ -5133,7 +5133,7 @@
     "label": "Test d’équipage — Affaler les voiles",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "73",
       "parts": [
         {
           "kind": "blocs",
@@ -5148,7 +5148,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 123,
-      "note": "MDG 14 l.94"
+      "note": "MDG 73 l.39"
     }
   },
   {
@@ -5157,7 +5157,7 @@
     "label": "Test d’équipage — Extermination des nuisibles",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "73",
       "parts": [
         {
           "kind": "blocs",
@@ -5172,7 +5172,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 123,
-      "note": "MDG 14 l.100-102"
+      "note": "MDG 73 l.45-47"
     }
   },
   {
@@ -5181,7 +5181,7 @@
     "label": "Test d’équipage — Rude épreuve",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "73",
       "parts": [
         {
           "kind": "blocs",
@@ -5196,7 +5196,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 123,
-      "note": "MDG 14 l.108-110"
+      "note": "MDG 73 l.53-55"
     }
   },
   {
@@ -5205,7 +5205,7 @@
     "label": "Test d’équipage — Entretien",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "73",
       "parts": [
         {
           "kind": "blocs",
@@ -5220,7 +5220,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 123,
-      "note": "MDG 14 l.118-122"
+      "note": "MDG 73 l.63-67"
     }
   },
   {
@@ -5229,7 +5229,7 @@
     "label": "Test d’équipage — Tir de batterie",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "73",
       "parts": [
         {
           "kind": "blocs",
@@ -5244,7 +5244,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 123,
-      "note": "MDG 14 l.128"
+      "note": "MDG 73 l.73"
     }
   },
   {
@@ -5253,7 +5253,7 @@
     "label": "Navigation — Tableau de progression",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "61",
       "parts": [
         {
           "kind": "blocs",
@@ -5268,7 +5268,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 104,
-      "note": "MDG 13 l.66-75 — phrase d'introduction (l.66) et tableau PROGRESSION, bannière comprise (l.68-75) ; Source conforme au PDF (folio 104)"
+      "note": "MDG 61 l.30-39 — phrase d'introduction (l.30) et tableau PROGRESSION, bannière comprise (l.32-39) ; Source conforme au PDF (folio 104)"
     }
   },
   {
@@ -5277,7 +5277,7 @@
     "label": "Salissures",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "62",
       "parts": [
         {
           "kind": "blocs",
@@ -5292,7 +5292,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 105,
-      "note": "MDG 13 l.148-159"
+      "note": "MDG 62 l.38-49"
     }
   },
   {
@@ -5301,7 +5301,7 @@
     "label": "Réparer les navires",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -5316,7 +5316,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.639-641"
+      "note": "MDG 69 l.5-7"
     }
   },
   {
@@ -5325,7 +5325,7 @@
     "label": "Lieu de l’Entretien du navire",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -5340,7 +5340,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 134,
-      "note": "MDG 15 l.301-305"
+      "note": "MDG 80 l.39-43"
     },
     "rangees": [
       {
@@ -5363,7 +5363,7 @@
     "label": "Réparations temporaires d’un navire",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -5378,7 +5378,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.649"
+      "note": "MDG 69 l.15"
     }
   },
   {
@@ -5387,7 +5387,7 @@
     "label": "Réparer des bateaux",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "30",
       "parts": [
         {
           "kind": "blocs",
@@ -5402,7 +5402,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
-      "note": "MSRC 7 l.109-111"
+      "note": "MSRC 30 l.5-7"
     }
   },
   {
@@ -5411,7 +5411,7 @@
     "label": "Réparations temporaires d’un bateau",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "30",
       "parts": [
         {
           "kind": "blocs",
@@ -5426,7 +5426,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
-      "note": "MSRC 7 l.117"
+      "note": "MSRC 30 l.13"
     }
   },
   {
@@ -5450,7 +5450,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 181,
-      "note": "LDB 18 l.294-300"
+      "note": "LDB 18 l.292-298"
     },
     "momentDeLaRecuperation": "apresLeSommeil",
     "soinDesAnimauxParSoinAuxAnimaux": false,
@@ -5463,9 +5463,9 @@
         "source": {
           "book": "livre-de-base",
           "page": 181,
-          "note": "LDB 18 l.306-312"
+          "note": "LDB 18 l.304-310"
         },
-        "maison": "LDB 18 l.306-312 et CRB 038 l.82 ouvrent l’Aide Médicale à la Guérison sans nommer de Difficulté : Intermédiaire (+0), celle des Blessures (LDB 09 l.269). Révisable.",
+        "maison": "LDB 18 l.304-310 et CRB 038 l.82 ouvrent l’Aide Médicale à la Guérison sans nommer de Difficulté : Intermédiaire (+0), celle des Blessures (LDB 09 l.269). Révisable.",
         "test": {
           "skill": {
             "id": "guerison"
@@ -5528,7 +5528,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 181,
-      "note": "LDB 18 l.328-334"
+      "note": "LDB 18 l.326-332"
     },
     "variants": [
       {
@@ -5598,7 +5598,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 179,
-      "note": "LDB 18 l.194-212"
+      "note": "LDB 18 l.192-210"
     }
   },
   {
@@ -5622,7 +5622,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 129,
-      "note": "LDB 09 l.485"
+      "note": "LDB 09 l.483"
     }
   },
   {
@@ -5762,7 +5762,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 188,
-      "note": "LDB 20 l.133"
+      "note": "LDB 20 l.127"
     }
   },
   {
@@ -6859,7 +6859,7 @@
       "page": 121,
       "note": "LDB 09 l.166-176"
     },
-    "maison": "Serrure « suffisamment simple » : le loquet et la porte classique, un seul essai par porte. Le livre ne dit pas la solidité de chaque porte : celle du loquet et de la porte classique est la Porte, de la porte sécurisée et du coffre la Solide porte en bois, de la porte blindée la Porte blindée (EDO 11 l.89-95). Une corde ne se crochète pas ; elle cède comme un loquet.",
+    "maison": "Serrure « suffisamment simple » : le loquet et la porte classique, un seul essai par porte. Le livre ne dit pas la solidité de chaque porte : celle du loquet et de la porte classique est la Porte, de la porte sécurisée et du coffre la Solide porte en bois, de la porte blindée la Porte blindée (EDO 80 l.11-17). Une corde ne se crochète pas ; elle cède comme un loquet.",
     "tests": [
       {
         "id": "loquet",
@@ -7115,16 +7115,16 @@
     "source": {
       "book": "livre-de-base",
       "page": 236,
-      "note": "LDB 46 l.105"
+      "note": "LDB 46 l.108"
     },
     "alsoIn": [
       {
         "book": "vents-de-la-magie",
         "page": 21,
-        "note": "VDM 02 l.99-103"
+        "note": "VDM 10 l.99-103"
       }
     ],
-    "maison": "Le livre demande un Test opposé pour toucher en combat, sans dire ce que devient l’allié consentant : le lanceur le touche au même Test, sans opposition, pour un Sort seulement ; une Bénédiction ou un Miracle le touche sans Test. Une cible Inconsciente ou inanimée est touchée d’office. Un contact manqué laisse le Sort lancé, son coût payé, sans effet sur la cible. Un double au Test de contact n’est pas un Coup critique (VDM 02 l.103 : ce n’est pas une attaque), mais un double raté reste une Maladresse (LDB 14 l.19).",
+    "maison": "Le livre demande un Test opposé pour toucher en combat, sans dire ce que devient l’allié consentant : le lanceur le touche au même Test, sans opposition, pour un Sort seulement ; une Bénédiction ou un Miracle le touche sans Test. Une cible Inconsciente ou inanimée est touchée d’office. Un contact manqué laisse le Sort lancé, son coût payé, sans effet sur la cible. Un double au Test de contact n’est pas un Coup critique (VDM 10 l.103 : ce n’est pas une attaque), mais un double raté reste une Maladresse (LDB 14 l.19).",
     "tests": [
       {
         "id": "toucher",
@@ -7132,7 +7132,7 @@
         "source": {
           "book": "livre-de-base",
           "page": 236,
-          "note": "LDB 46 l.105"
+          "note": "LDB 46 l.108"
         },
         "test": {
           "skill": {
@@ -7198,7 +7198,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 237,
-      "note": "LDB 46 l.156-162"
+      "note": "LDB 46 l.159-165"
     },
     "drDeSonPropreSort": 0,
     "variants": [
@@ -7208,7 +7208,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "blocs",
@@ -7225,7 +7225,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 23,
-          "note": "VDM 02 « Dissipation »"
+          "note": "VDM 10-13 « Dissipation »"
         },
         "drDeSonPropreSort": 1
       },
@@ -7279,7 +7279,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 297,
-      "note": "LDB 62 l.176"
+      "note": "LDB 62 l.174"
     }
   },
   {
@@ -7357,7 +7357,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 167,
-        "note": "LDB 15 l.119"
+        "note": "LDB 15 l.117"
       },
       "epreuves": [
         {
@@ -7528,7 +7528,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "10",
+          "ch": "83",
           "parts": [
             {
               "kind": "blocs",
@@ -7559,7 +7559,7 @@
         "source": {
           "book": "aux-armes",
           "page": 128,
-          "note": "AA 10 l.306-421"
+          "note": "AA 83 l.3-48, AA 83 l.50-112"
         },
         "tests": [
           {
@@ -7568,7 +7568,7 @@
             "source": {
               "book": "aux-armes",
               "page": 128,
-              "note": "AA 10 l.324"
+              "note": "AA 83 l.21"
             },
             "test": {
               "skill": {
@@ -7583,7 +7583,7 @@
             "source": {
               "book": "aux-armes",
               "page": 128,
-              "note": "AA 10 l.324"
+              "note": "AA 83 l.21"
             },
             "test": {
               "skill": {
@@ -7598,7 +7598,7 @@
             "source": {
               "book": "aux-armes",
               "page": 128,
-              "note": "AA 10 l.324"
+              "note": "AA 83 l.21"
             },
             "test": {
               "skill": {
@@ -8336,7 +8336,7 @@
               "source": {
                 "book": "aux-armes",
                 "page": 130,
-                "note": "AA 10 l.369-371"
+                "note": "AA 83 l.64"
               },
               "maison": "Le livre cite un objet « glissant » sans le chiffrer : le Test et la chute de la flaque d’entrailles, sans ses souillures.",
               "objets": [
@@ -8367,7 +8367,7 @@
     "label": "Exposition aux maladies transmises par l’eau",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "16",
+      "ch": "54",
       "parts": [
         {
           "kind": "blocs",
@@ -8390,7 +8390,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 91,
-      "note": "MSRC 16 l.13 (Exposition) et l.49 (conséquence de l’échec)"
+      "note": "MSRC 54 l.5 (Exposition) et l.41 (conséquence de l’échec)"
     }
   },
   {
@@ -8399,7 +8399,7 @@
     "label": "Coups Critiques au bateau",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -8414,7 +8414,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 29,
-      "note": "MSRC 07 l.74"
+      "note": "MSRC 29 l.31"
     }
   },
   {
@@ -8482,7 +8482,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "45",
           "parts": [
             {
               "kind": "blocs",
@@ -8499,11 +8499,11 @@
         "source": {
           "book": "aux-armes",
           "page": 81,
-          "note": "AA 07 l.32-42"
+          "note": "AA 45 l.11-21"
         }
       }
     ],
-    "maison": "La Blessure critique d’une perte de Blessures sans touche, au-delà de 0, va au Corps, faute de jet pour toucher à inverser (LDB 18 l.17, l.53 ; AA 07 l.25)."
+    "maison": "La Blessure critique d’une perte de Blessures sans touche, au-delà de 0, va au Corps, faute de jet pour toucher à inverser (LDB 18 l.17, l.53 ; AA 45 l.5)."
   },
   {
     "id": "incantation-imparfaite",
@@ -8526,7 +8526,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 236,
-      "note": "LDB 46 l.85"
+      "note": "LDB 46 l.88"
     },
     "variants": [
       {
@@ -8535,7 +8535,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "blocs",
@@ -8550,7 +8550,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 20,
-          "note": "VDM 02 l.58"
+          "note": "VDM 10 l.58"
         }
       },
       {
@@ -8600,7 +8600,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 237,
-      "note": "LDB 46 l.144"
+      "note": "LDB 46 l.147"
     },
     "tests": [
       {
@@ -8609,7 +8609,7 @@
         "source": {
           "book": "livre-de-base",
           "page": 237,
-          "note": "LDB 46 l.144"
+          "note": "LDB 46 l.147"
         },
         "test": {
           "skill": {
@@ -8712,7 +8712,7 @@
     "label": "Objet lié à un autre Domaine",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "72",
       "parts": [
         {
           "kind": "blocs",
@@ -8727,7 +8727,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 151,
-      "note": "VDM 12 l.23"
+      "note": "VDM 72 l.19"
     },
     "rangees": [
       {
@@ -8786,7 +8786,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 237,
-      "note": "LDB 46 l.150-152"
+      "note": "LDB 46 l.153-155"
     },
     "rangees": [
       {
@@ -8829,7 +8829,7 @@
     "label": "Précieuses entrailles — quelles pièces ?",
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "46",
       "parts": [
         {
           "kind": "blocs",
@@ -8844,7 +8844,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 13 l.312-314"
+      "note": "ZI 46 l.62-64"
     }
   },
   {
@@ -9388,7 +9388,7 @@
     "label": "Météo",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "08",
+      "ch": "052",
       "parts": [
         {
           "kind": "blocs",
@@ -9403,7 +9403,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 32,
-      "note": "EDOC 8 l.50-59"
+      "note": "EDOC 052 l.5-14"
     }
   },
   {
@@ -9412,7 +9412,7 @@
     "label": "Rencontres",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "08",
+      "ch": "054",
       "parts": [
         {
           "kind": "blocs",
@@ -9427,7 +9427,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 35,
-      "note": "EDOC 8 l.182-184"
+      "note": "EDOC 054 l.3-5"
     }
   },
   {
@@ -9436,7 +9436,7 @@
     "label": "Météo en mer",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -9453,7 +9453,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 106,
-      "note": "MDG 13 l.164-182"
+      "note": "MDG 63 l.5-23"
     }
   },
   {
@@ -9462,7 +9462,7 @@
     "label": "Événements de bord",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "79",
       "parts": [
         {
           "kind": "blocs",
@@ -9477,7 +9477,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.89"
+      "note": "MDG 79 l.11"
     }
   },
   {
@@ -9486,7 +9486,7 @@
     "label": "Événements de port",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "79",
       "parts": [
         {
           "kind": "blocs",
@@ -9501,7 +9501,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.128"
+      "note": "MDG 79 l.50"
     }
   },
   {
@@ -9534,7 +9534,7 @@
     "label": "Disponibilité des biens",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "13",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -9549,7 +9549,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 71,
-      "note": "MSRC 13 l.22-26"
+      "note": "MSRC 40 l.21-25"
     }
   },
   {
@@ -9558,7 +9558,7 @@
     "label": "Activités en mer",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -9573,7 +9573,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 134,
-      "note": "MDG 15 « ACTIVITÉS EN MER »"
+      "note": "MDG 80 « ACTIVITÉS EN MER »"
     }
   },
   {
@@ -9582,7 +9582,7 @@
     "label": "Mal de mer",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -9597,7 +9597,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 125,
-      "note": "MDG 14 l.213-222"
+      "note": "MDG 75 l.12-21"
     }
   },
   {
@@ -10797,7 +10797,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 296,
-      "note": "LDB 62 l.135"
+      "note": "LDB 62 l.133"
     },
     "reparation": {
       "metier": {
@@ -10859,7 +10859,7 @@
           "texte": "Réparer une arme qui a subi plus d’un point de Dégâts demande un atelier : celui que porte la compagnie, ou un forgeron au lieu."
         }
       },
-      "maison": "LDB 62 l.135 laisse un héros rafistoler ses armes sans dire quel Métier ni en combien de temps : le Métier (Forgeron), et 5 DR de travail par point de Dégâts, ceux de CRB 031 l.17, changés en heures par le réglage « Réparer soi-même : DR de travail par heure »."
+      "maison": "LDB 62 l.133 laisse un héros rafistoler ses armes sans dire quel Métier ni en combien de temps : le Métier (Forgeron), et 5 DR de travail par point de Dégâts, ceux de CRB 031 l.17, changés en heures par le réglage « Réparer soi-même : DR de travail par heure »."
     },
     "variants": [
       {
@@ -12862,7 +12862,7 @@
     "label": "Éclaireurs en campagne",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -12877,7 +12877,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85,
-      "note": "ADE II 08 l.102"
+      "note": "ADE II 28 l.46"
     },
     "maison": "Au tour de campagne d’un jeu qui le demande, une bande envoie un membre par semaine à un lieu qu’elle ne voit pas ; il manque la bataille de la semaine. Ce qu’il rapporte vaut au tour suivant : les bandes qui s’y tiennent ou y ont leur camp, leurs effectifs et ce que sont leurs membres. Raté, l’effectif est faussé d’un dé, de moitié moins à moitié plus. Sur un Échec Stupéfiant, il oppose sa Discrétion à la meilleure Perception d’une bande hostile du lieu, ou d’un lieu voisin : battu, il est son captif (MyEdO/game#7875).",
     "tests": [
@@ -12887,7 +12887,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 85,
-          "note": "ADE II 08 l.102"
+          "note": "ADE II 28 l.46"
         },
         "maison": "À pied dans les rues : la Discrétion (Urbaine) tient lieu de Chevaucher. Valeur d’adaptation MyEdO/game#7875.",
         "test": {
@@ -12904,7 +12904,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 85,
-          "note": "ADE II 08 l.102"
+          "note": "ADE II 28 l.46"
         },
         "test": {
           "skill": {
@@ -13799,7 +13799,7 @@
       "page": 41,
       "note": "CRB 017 l.23, l.25"
     },
-    "maison": "Les livres laissent la table juger d’une Ambition accomplie (LDB 05 l.795-799, l.837-841) et le MJ d’un progrès réel (CRB 017 l.23) ; sans MJ, le jeu constate l’une et l’autre sur une Ambition découpée en étapes, proposée par la campagne. La dernière étape soldée vaut accomplissement, payé aussitôt dans les deux éditions ; en 5e, une étape soldée dans la séance vaut progrès réel, payé à la fin de la séance, et les deux récompenses « additional » se cumulent (décision D7 de MyEdO/game#7019, 2026-12-16 ; MyEdO/game#7315, 2026-12-20 ; MyEdO/game#7318, 2026-12-23)."
+    "maison": "Les livres laissent la table juger d’une Ambition accomplie (LDB 06 l.477-481, l.519-523) et le MJ d’un progrès réel (CRB 017 l.23) ; sans MJ, le jeu constate l’une et l’autre sur une Ambition découpée en étapes, proposée par la campagne. La dernière étape soldée vaut accomplissement, payé aussitôt dans les deux éditions ; en 5e, une étape soldée dans la séance vaut progrès réel, payé à la fin de la séance, et les deux récompenses « additional » se cumulent (décision D7 de MyEdO/game#7019, 2026-12-16 ; MyEdO/game#7315, 2026-12-20 ; MyEdO/game#7318, 2026-12-23)."
   },
   {
     "id": "moment-de-seance",
@@ -13847,9 +13847,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 196,
-      "note": "LDB 23 l.76-95"
+      "note": "LDB 23 l.74-93"
     },
-    "maison": "LDB 23 l.95 ouvre le DR d’un objet au prix en couronnes d’or (« 15+ ») sans dire ce qui le relève : il vaut 15. La moitié que prend un Défaut s’arrondit au supérieur, et le prix des matériaux au sou inférieur.",
+    "maison": "LDB 23 l.93 ouvre le DR d’un objet au prix en couronnes d’or (« 15+ ») sans dire ce qui le relève : il vaut 15. La moitié que prend un Défaut s’arrondit au supérieur, et le prix des matériaux au sou inférieur.",
     "artisanat": {
       "gammes": [
         {
@@ -13915,7 +13915,7 @@
     "label": "Création d’un artefact magique",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -13938,13 +13938,13 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.92-104"
+      "note": "ADE II 21 l.92-104"
     },
     "alsoIn": [
       {
         "book": "zoo-imperial",
         "page": 115,
-        "note": "ZI 13 l.877",
+        "note": "ZI 49 l.17",
         "quote": "Pour créer un objet magique, un Personnage doit posséder la Compétence Savoir (Magick) et le Talent Magie des Arcanes (Domaine)."
       }
     ],
@@ -13955,7 +13955,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 54,
-          "note": "ADE II 04 l.94"
+          "note": "ADE II 21 l.94"
         },
         "test": {
           "skill": {
@@ -13971,7 +13971,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 54,
-          "note": "ADE II 04 l.104"
+          "note": "ADE II 21 l.104"
         },
         "test": {
           "skill": {
@@ -13987,7 +13987,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 54,
-          "note": "ADE II 04 l.104"
+          "note": "ADE II 21 l.104"
         },
         "test": {
           "skill": {
@@ -14014,7 +14014,7 @@
           "unique": 3
         },
         "parSeance": 1,
-        "maison": "ADE II 04 l.98 allège la Difficulté d’un ingrédient exotique sans chiffrer ni la rareté, ni la réduction, ni le nombre : un cran pour une pièce Limitée, comme la peau de razorgor qu’il cite, deux pour une Rare, trois pour une Exotique ou une Unique (Clément, 2026-12-23, #738)."
+        "maison": "ADE II 21 l.98 allège la Difficulté d’un ingrédient exotique sans chiffrer ni la rareté, ni la réduction, ni le nombre : un cran pour une pièce Limitée, comme la peau de razorgor qu’il cite, deux pour une Rare, trois pour une Exotique ou une Unique (Clément, 2026-12-23, #738)."
       }
     }
   },
@@ -14024,7 +14024,7 @@
     "label": "Préparer une potion, un onguent ou un poison",
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -14055,9 +14055,9 @@
     "source": {
       "book": "zoo-imperial",
       "page": 103,
-      "note": "ZI 13 l.446-467"
+      "note": "ZI 47 l.15-35"
     },
-    "maison": "Le Métier (Poisons) du Maître Herboriste (LDB 08 l.3610) est celui que le Zoo impérial nomme Métier (Empoisonneur). Une préparation à plusieurs formes se fait par la meilleure voie de son préparateur. Les durées se comptent au calendrier impérial : une année de 400 jours, un mois de 33, une semaine de 8. Une préparation crue se garde deux jours, le plus long que donne le livre. Un objet acheté tout fait ne porte pas de date.",
+    "maison": "Le Métier (Poisons) du Maître Herboriste (LDB 08 l.3656) est celui que le Zoo impérial nomme Métier (Empoisonneur). Une préparation à plusieurs formes se fait par la meilleure voie de son préparateur. Les durées se comptent au calendrier impérial : une année de 400 jours, un mois de 33, une semaine de 8. Une préparation crue se garde deux jours, le plus long que donne le livre. Un objet acheté tout fait ne porte pas de date.",
     "preparations": {
       "potion": {
         "voies": [
@@ -14140,7 +14140,7 @@
     "label": "Récupérer une munition magique",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -14155,9 +14155,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 61,
-      "note": "ADE II 04 l.278"
+      "note": "ADE II 21 l.276"
     },
-    "maison": "Le livre donne « 50 % ou moins » sur un terrain rocheux ou marécageux (ADE II 04 l.278) : le jeu retient 50 %, sur la roche, la boue et la tourbe, au sol de la case de la cible.",
+    "maison": "Le livre donne « 50 % ou moins » sur un terrain rocheux ou marécageux (ADE II 21 l.276) : le jeu retient 50 %, sur la roche, la boue et la tourbe, au sol de la case de la cible.",
     "recuperationDeMunition": {
       "chance": 90,
       "chanceSurSolDefavorable": 50,
@@ -14249,7 +14249,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 220,
-      "note": "LDB 40 l.97, l.29, l.50"
+      "note": "LDB 40 l.95, l.29, l.50"
     },
     "actesDeFoi": {
       "commandement": {
@@ -14272,7 +14272,7 @@
         "jours": 1
       }
     },
-    "maison": "Le livre laisse au MJ la cadence des actes d’un culte (LDB 40 l.29, l.97). Valeurs maison : un même commandement enfreint ne pèse qu’une fois par jour ; les actes de pénitence d’un culte ne valent, tous ensemble, qu’une Pénitence par semaine ; la donation importante à son culte (LDB 40 l.50) en est un pour tout dieu ; et une Pénitence fait avancer tous les châtiments dus à la fois (LDB 40 l.82-83). Hors combat, le geste qu’un Test de Conscience raté refuse reste fermé un jour (LDB 41 l.76)."
+    "maison": "Le livre laisse au MJ la cadence des actes d’un culte (LDB 40 l.29, l.95). Valeurs maison : un même commandement enfreint ne pèse qu’une fois par jour ; les actes de pénitence d’un culte ne valent, tous ensemble, qu’une Pénitence par semaine ; la donation importante à son culte (LDB 40 l.50) en est un pour tout dieu ; et une Pénitence fait avancer tous les châtiments dus à la fois (LDB 40 l.82-83). Hors combat, le geste qu’un Test de Conscience raté refuse reste fermé un jour (LDB 41 l.76)."
   },
   {
     "id": "legitime-defense",
@@ -14303,7 +14303,7 @@
         {
           "kind": "relation",
           "who": "target",
-          "is": "hostile"
+          "is": "ennemis"
         },
         {
           "kind": "not",
@@ -14503,7 +14503,7 @@
     "label": "La loyauté des chefs",
     "descRef": {
       "book": "aux-armes",
-      "ch": "04",
+      "ch": "19",
       "parts": [
         {
           "kind": "blocs",
@@ -14518,9 +14518,9 @@
     "source": {
       "book": "aux-armes",
       "page": 41,
-      "note": "AA 04 l.32"
+      "note": "AA 19 l.11"
     },
-    "maison": "Au tour de campagne, le chef d’un poste, et celui d’une compagnie que le jeu mène, ont un caractère (devoir, ambition, intérêt ou orgueil, à chances égales), une Loyauté envers qui ils servent et une Estime pour chaque compagnie de la partie. À la Loyauté rompue, le chef part avec la moitié de ses hommes, un dixième de plus ou de moins par DR de son Test de Commandement, sans la milice : vers la faction ennemie ou rivale la plus proche, à qui il livre le lieu si plus de la moitié de la garnison le suit ; sinon vers une faction neutre ; sinon il déserte (AA 02 l.103). Une compagnie de la partie débauche un chef ébranlé contre un mois de solde de ses hommes. Un ami donne le quart des siens, si son poste garde ensuite la moitié de son complet, et son Estime revient à sa base. Un poste vacant depuis une semaine va d’abord au chef ambitieux d’un poste moindre ; un héros qui le prend s’en fait un rival. Relevé, un chef à la Loyauté entamée part avec ses hommes. Un chef qui change de maître repart de la base.",
+    "maison": "Au tour de campagne, le chef d’un poste, et celui d’une compagnie que le jeu mène, ont un caractère (devoir, ambition, intérêt ou orgueil, à chances égales), une Loyauté envers qui ils servent et une Estime pour chaque compagnie de la partie. À la Loyauté rompue, le chef part avec la moitié de ses hommes, un dixième de plus ou de moins par DR de son Test de Commandement, sans la milice : vers la faction ennemie ou rivale la plus proche, à qui il livre le lieu si plus de la moitié de la garnison le suit ; sinon vers une faction neutre ; sinon il déserte (AA 09 l.11). Une compagnie de la partie débauche un chef ébranlé contre un mois de solde de ses hommes. Un ami donne le quart des siens, si son poste garde ensuite la moitié de son complet, et son Estime revient à sa base. Un poste vacant depuis une semaine va d’abord au chef ambitieux d’un poste moindre ; un héros qui le prend s’en fait un rival. Relevé, un chef à la Loyauté entamée part avec ses hommes. Un chef qui change de maître repart de la base.",
     "tests": [
       {
         "id": "suivre",
@@ -14528,7 +14528,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 83,
-          "note": "ADE II 08 l.56"
+          "note": "ADE II 27 l.42"
         },
         "maison": "Le livre retient une troupe impayée d’un Test de Commandement Intermédiaire : le même dit combien suivent un chef qui part.",
         "test": {
@@ -14562,7 +14562,7 @@
     "label": "Les compagnies de mercenaires",
     "descRef": {
       "book": "aux-armes",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -14577,9 +14577,9 @@
     "source": {
       "book": "aux-armes",
       "page": 42,
-      "note": "AA 04 l.57"
+      "note": "AA 21 l.5"
     },
-    "maison": "Une compagnie de mercenaires se loue avec son capitaine et ses hommes pour huit semaines. Qui l’engage verse une semaine d’avance, et autant pour la licence là où un seigneur ou une ville la vend (AA 04 l.88-92), puis la paie chaque jour, membres compris ; une faction s’acquitte toujours. Le seigneur du lieu refuse la licence à ses ennemis. Le contrat se prolonge dans ses deux dernières semaines. Sans solde deux jours, elle passe à l’ennemi. À vendre depuis une semaine, un ennemi de son employeur l’achète (AA 04 l.32). Libre deux semaines, la maison noble la plus proche qui a une rivale et n’en paie pas déjà une l’engage. Au service d’un joueur, elle marche et se bat avec lui. Un héros qui l’a rejointe peut en prendre la tête : sans capitaine, sur un Test, sans Test s’il était son ami ; ou, après quatre semaines, en défiant le capitaine, et perdre le chasse.",
+    "maison": "Une compagnie de mercenaires se loue avec son capitaine et ses hommes pour huit semaines. Qui l’engage verse une semaine d’avance, et autant pour la licence là où un seigneur ou une ville la vend (AA 21 l.35-39), puis la paie chaque jour, membres compris ; une faction s’acquitte toujours. Le seigneur du lieu refuse la licence à ses ennemis. Le contrat se prolonge dans ses deux dernières semaines. Sans solde deux jours, elle passe à l’ennemi. À vendre depuis une semaine, un ennemi de son employeur l’achète (AA 19 l.11). Libre deux semaines, la maison noble la plus proche qui a une rivale et n’en paie pas déjà une l’engage. Au service d’un joueur, elle marche et se bat avec lui. Un héros qui l’a rejointe peut en prendre la tête : sans capitaine, sur un Test, sans Test s’il était son ami ; ou, après quatre semaines, en défiant le capitaine, et perdre le chasse.",
     "tests": [
       {
         "id": "commander",
@@ -14587,7 +14587,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 83,
-          "note": "ADE II 08 l.56"
+          "note": "ADE II 27 l.42"
         },
         "maison": "Le livre retient une troupe d’un Test de Commandement Intermédiaire : le même dit si des hommes sans capitaine suivent un héros.",
         "test": {
@@ -15578,12 +15578,12 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 29,
-      "note": "EDOC 07 l.326-330"
+      "note": "EDOC 047 l.17-21"
     },
     "maison": "Deux véhicules vont à la même allure quand leurs vitesses tombent dans la même bande du tableau des chars : le livre ne chiffre pas la correspondance. Quitter un véhicule en marche se joue au même Test que le rejoindre depuis l’arrêt, avec la même chute : le livre ne traite que la montée. Une monture va à l’allure de son dernier Tour, lue dans les mêmes bandes. Son Test de Chevaucher raté, le sauteur tombe de 2 mètres comme d’un saut manqué ; à égalité, le cavalier en place reste en selle : le livre n’en dit rien.",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "047",
       "parts": [
         {
           "kind": "blocs",
@@ -15602,7 +15602,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 29,
-          "note": "EDOC 07 l.328"
+          "note": "EDOC 047 l.19"
         },
         "test": {
           "skill": {
@@ -15617,7 +15617,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 29,
-          "note": "EDOC 07 l.330"
+          "note": "EDOC 047 l.21"
         },
         "test": {
           "skill": {
@@ -15632,7 +15632,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 29,
-          "note": "EDOC 07 l.328"
+          "note": "EDOC 047 l.19"
         },
         "test": {
           "skill": {
@@ -15647,7 +15647,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 29,
-          "note": "EDOC 07 l.328"
+          "note": "EDOC 047 l.19"
         },
         "test": {
           "skill": {
@@ -15938,7 +15938,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 204,
-      "note": "LDB 25 l.26-51"
+      "note": "LDB 25 l.24-49"
     }
   },
   {
@@ -16023,7 +16023,7 @@
     "label": "Navigation — Débris",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "31",
       "parts": [
         {
           "kind": "blocs",
@@ -16038,7 +16038,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
-      "note": "MSRC 7 l.125"
+      "note": "MSRC 31 l.9"
     }
   },
   {
@@ -16047,7 +16047,7 @@
     "label": "Navigation — Rochers et eaux peu profondes",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "31",
       "parts": [
         {
           "kind": "blocs",
@@ -16062,7 +16062,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 31,
-      "note": "MSRC 7 l.132-136"
+      "note": "MSRC 31 l.15-19"
     }
   },
   {
@@ -16071,7 +16071,7 @@
     "label": "Forcer le rythme",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "61",
       "parts": [
         {
           "kind": "blocs",
@@ -16079,14 +16079,14 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 2,
-          "sum": "0c3f5a912a54e17a"
+          "sum": "40b4df673951d03a"
         }
       ]
     },
     "source": {
       "book": "mer-des-griffes",
       "page": 105,
-      "note": "MDG 13 l.97-107"
+      "note": "MDG 61 l.60-68"
     }
   },
   {
@@ -16095,7 +16095,7 @@
     "label": "Épuisement de l’équipage",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "61",
       "parts": [
         {
           "kind": "blocs",
@@ -16110,7 +16110,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 105,
-      "note": "MDG 13 l.111"
+      "note": "MDG 61 l.72"
     }
   },
   {
@@ -16119,7 +16119,7 @@
     "label": "Vitesses maximum",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "62",
       "parts": [
         {
           "kind": "blocs",
@@ -16136,7 +16136,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 105,
-      "note": "MDG 13 l.123-142"
+      "note": "MDG 62 l.13-32"
     }
   },
   {
@@ -16145,7 +16145,7 @@
     "label": "Dégager un navire",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "67",
       "parts": [
         {
           "kind": "blocs",
@@ -16168,7 +16168,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 112,
-      "note": "MDG 13 l.471, l.481-489"
+      "note": "MDG 67 l.9, l.19-27"
     }
   },
   {
@@ -16177,7 +16177,7 @@
     "label": "Maladies à bord",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -16192,7 +16192,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 125,
-      "note": "MDG 14 l.206-209"
+      "note": "MDG 75 l.5-8"
     }
   },
   {
@@ -16201,7 +16201,7 @@
     "label": "Activités de voyage",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "08",
+      "ch": "053",
       "parts": [
         {
           "kind": "blocs",
@@ -16216,7 +16216,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 34,
-      "note": "EDOC 8 l.131-137"
+      "note": "EDOC 053 l.5-11"
     }
   },
   {
@@ -16225,7 +16225,7 @@
     "label": "Enfoncer une porte",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -16240,7 +16240,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 145,
-      "note": "EDO 11 l.91-95"
+      "note": "EDO 80 l.13-17"
     }
   }
 ]

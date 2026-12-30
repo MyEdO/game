@@ -50,26 +50,26 @@ const lu = (id: string): Combatant => g().battle!.combatants.find((c) => c.id ==
 const aLui = (id: string): void => donnerUnTourNeuf(banc, id, { movedPreAction: false });
 
 interface Mise {
-  vehicule?: string; altitude?: number; side?: 'allie' | 'ennemi'; postes?: object[]; competents?: boolean[]; distance?: number;
+  vehicule?: string; altitude?: number; camp?: 'groupe' | 'ennemis'; postes?: object[]; competents?: boolean[]; distance?: number;
   catalogue?: Catalogue; arme?: boolean; talents?: object[]; vessel?: object;
 }
 const [W, X] = [80, 10];
 /** L'appareil à x = 10, cap E, un membre d'équipage par rang de `competents` (il sait servir une pièce, ou non), un soldat de
  *  l'autre camp à `distance` cases devant. Le navire du groupe est cette coque quand `vessel` est posé. */
-function lancer({ vehicule = 'gyrocoptere', altitude = 60, side = 'allie', postes, competents = [true], distance = 2, catalogue = catalogueDuBanc(SANS_DEROUTE), arme = false, talents, vessel }: Mise = {}): void {
+function lancer({ vehicule = 'gyrocoptere', altitude = 60, camp = 'groupe', postes, competents = [true], distance = 2, catalogue = catalogueDuBanc(SANS_DEROUTE), arme = false, talents, vessel }: Mise = {}): void {
   banc = ouvrirLeBanc({ catalogue });
-  const autre = side === 'allie' ? 'ennemi' : 'allie';
+  const autre = camp === 'groupe' ? 'ennemis' : 'groupe';
   const corps = (skills: object[], x: number, camp: string, plus: object = {}, arbalete = true) => ({
     statblock: { type: 'statblock', label: 'Aérostier', char: { initiative: 30, endurance: 30, force: 30, agilite: 30, 'capacite-de-tir': 40, 'capacite-de-combat': 40, perception: 30, intelligence: 40 }, skills, ...(talents ? { talents } : {}),
       traits: arbalete ? [{ id: 'a-distance', arg: 'arbalete', value: 8, range: 60 }] : [] },
-    pos: { x, y: 8 }, side: camp, ...plus,
+    pos: { x, y: 8 }, camp, ...plus,
   });
   const equipage = competents.map((_, i) => `enemy-e-${i + 2}`);
-  const scene = avecRencontres(arena({ id: 'champ', label: 'Champ', w: W, h: 20, heroStart: { x: side === 'ennemi' ? X + distance : 70, y: side === 'ennemi' ? 8 : 18 } }), [{
+  const scene = avecRencontres(arena({ id: 'champ', label: 'Champ', w: W, h: 20, heroStart: { x: camp === 'ennemis' ? X + distance : 70, y: camp === 'ennemis' ? 8 : 18 } }), [{
     id: 'e', enemies: [
-      { vehicule: { id: vehicule }, label: 'Appareil', pos: { x: X, y: 8 }, facing: 'E', side, crewIds: equipage, ...(altitude ? { altitude } : {}), ...(postes ? { postes } : {}), ...(vessel ? { navireDeCampagne: true } : {}) },
-      corps([], side === 'ennemi' ? 78 : X + distance, autre),
-      ...competents.map((sait) => corps([{ id: 'voile', spec: 'aeronef', value: 60 }, { id: 'savoir', spec: 'ingenierie', value: 40 }, ...(sait ? TIREUR : [])], X, side, { station: { id: 'pont' } }, arme)),
+      { vehicule: { id: vehicule }, label: 'Appareil', pos: { x: X, y: 8 }, facing: 'E', camp, crewIds: equipage, ...(altitude ? { altitude } : {}), ...(postes ? { postes } : {}), ...(vessel ? { navireDeCampagne: true } : {}) },
+      corps([], camp === 'ennemis' ? 78 : X + distance, autre),
+      ...competents.map((sait) => corps([{ id: 'voile', spec: 'aeronef', value: 60 }, { id: 'savoir', spec: 'ingenierie', value: 40 }, ...(sait ? TIREUR : [])], X, camp, { station: { id: 'pont' } }, arme)),
     ] as never,
   }]);
   banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
@@ -116,7 +116,7 @@ describe('l’armement de série (DPG 29 l.40, l.52-56)', () => {
   });
 
   it('d’un appareil posé, qui n’est pas à bord ne sert pas la pièce : il frappe la coque', () => {
-    commencer({ side: 'ennemi', altitude: 0, distance: 1 });
+    commencer({ camp: 'ennemis', altitude: 0, distance: 1 });
     const heros = g().party[0].id;
     aLui(heros);
     g().servirLePoste();
@@ -218,7 +218,7 @@ describe('l’IA et la pièce sans bord (DPG 29 l.52)', () => {
   /** Le tour du pilote, ses d100 à 11, jusqu'à `cond`. */
   const tourDeLIA = (cond: () => boolean): void => lesDesA(1, 11, () => { runEnemyAI(banc.getState, banc.setState, PILOTE); banc.jusquA(() => { draineCascade(banc.getState); return cond(); }); draineCascade(banc.getState); });
   it('le gyrocoptère ennemi vient à portée de vapeur et tire, puis recharge', () => {
-    commencer({ side: 'ennemi', distance: 10, postes: [{ engin: { id: VAPEUR }, crewIds: [PILOTE] }] });
+    commencer({ camp: 'ennemis', distance: 10, postes: [{ engin: { id: VAPEUR }, crewIds: [PILOTE] }] });
     const piece = () => lu(COQUE).postes![0];
     const heros = g().battle!.combatants.find((c) => c.id === g().party[0].id)!;
     aLui(PILOTE);
@@ -236,7 +236,7 @@ describe('l’IA et la pièce sans bord (DPG 29 l.52)', () => {
   });
 
   it('premier servant de deux pièces, il tire l’autre quand la sienne est vide', () => {
-    commencer({ side: 'ennemi', vehicule: 'dirigeable-petit', distance: 15, postes: [0, 1].map(() => ({ engin: { id: BRISEUR }, crewIds: [PILOTE] })) });
+    commencer({ camp: 'ennemis', vehicule: 'dirigeable-petit', distance: 15, postes: [0, 1].map(() => ({ engin: { id: BRISEUR }, crewIds: [PILOTE] })) });
     lu(PILOTE).mannedPoste!.loaded = false;
     const autre = lu(COQUE).postes!.find((p) => p !== lu(PILOTE).mannedPoste)!;
     aLui(PILOTE);
@@ -248,7 +248,7 @@ describe('l’IA et la pièce sans bord (DPG 29 l.52)', () => {
 describe('la peinture du ballon de guerre (DPG 29 l.66)', () => {
   it('en embuscade, elle ôte 20 à la Perception qui doit repérer ceux qu’il porte ; un dirigeable, rien', () => {
     const cible = (vehicule: string) => {
-      commencer({ vehicule, side: 'ennemi' });
+      commencer({ vehicule, camp: 'ennemis' });
       applySurprise(banc.getState, banc.setState, 'groupe');
       return g().pendingCascade!.participants.flatMap((e) => e.participants ?? []).find((r) => r.id === g().party[0].id)!.target!;
     };
@@ -256,7 +256,7 @@ describe('la peinture du ballon de guerre (DPG 29 l.66)', () => {
   });
 });
 
-describe('l’armement d’une bataille à l’autre (MDG 12 l.412-426 ; AA 10 l.270-277)', () => {
+describe('l’armement d’une bataille à l’autre (MDG 57 l.45-59 ; AA 79 l.44-51)', () => {
   /** L'engin et le coffre de chaque pièce ; `null`, perdue. */
   const etatDe = (postes: readonly Pick<ShipPoste, 'item' | 'ammo'>[]) => postes.map(({ item, ammo }) => (item.destroyed ? null : [item.trappingId, ...(ammo ?? []).map((m) => m.qty)]));
   /** Une bataille du navire `vessel`, où l'on joue `geste` : ses pièces à l'entrée, et à la sortie. */
@@ -312,7 +312,7 @@ describe('l’armement d’une bataille à l’autre (MDG 12 l.412-426 ; AA 10 l
   });
 });
 
-describe('la bordée (MDG 14 l.128)', () => {
+describe('la bordée (MDG 73 l.73)', () => {
   const enVol = refDeRegle('tir-en-vol');
   /** Les pièces `engin`, toutes en proue, `servants` d'entre l'équipage à chacune, devant la cible. */
   const ranger = (engin: string, servants: string[], mise: Mise = {}, combien = 1) => commencer({
@@ -349,7 +349,7 @@ describe('la bordée (MDG 14 l.128)', () => {
     expect([dr([PILOTE]), dr([PILOTE, SERVANT]), dr([PILOTE, SERVANT], { competents: [true, false, true, true] })].map((x) => x - plein)).toEqual([-3, -1, -3]);
   });
 
-  it('un servant de deux pièces du même bord : chacune perd sa munition et se décharge (MDG 12 l.412-426)', () => {
+  it('un servant de deux pièces du même bord : chacune perd sa munition et se décharge (MDG 57 l.45-59)', () => {
     ranger(BRISEUR, [PILOTE], {}, 2);
     lesDesA(1, 21, () => { bordeeDeLIA(banc, lu(COQUE), CIBLE); draineCascade(banc.getState); });
     expect([coffres(), lu(COQUE).postes!.map((p) => p.loaded)]).toEqual([[[9], [9]], [false, false]]);

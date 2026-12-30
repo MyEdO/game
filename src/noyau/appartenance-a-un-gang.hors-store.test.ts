@@ -3,7 +3,7 @@
  * à la fois ; son quota, une pièce de son Échelon par niveau et par mois commencé, payé à la clôture de l'interlude ou resté
  * dû, puis effacé par son travail ; et le receleur qui écoule ses objets à la moitié de leur valeur, dans la limite du mois.
  * Sorte, Activités, carrières, objets, carte et héros DÉCLARÉS par la suite. DSLF 061 l.5-13 ; DSLF 066 l.19-21, l.31-35 ;
- * MCLB 06 l.80-88
+ * MCLB 45 l.80-88
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -82,8 +82,8 @@ interface Montage { bande?: Pose; rivale?: Pose; ailleurs?: Pose; ici?: typeof T
  *  effet. */
 function monter({ bande = {}, rivale, ailleurs, ici = TAUDIS, brass = 30000, tier = 'bronze', mort, now = MARS, interlude = true, objets = [] }: Montage = {}): Banc {
   const items = objets.map((id) => itemFromTrappingById(id, idsDeTest, undefined, undefined, CATALOGUE)!);
-  const heros = withBourseMoney(combattantDeTest({ id: HEROS, label: HEROS, kind: 'heros', career: carriere(tier), careerLevel: 1, items, ...(mort ? { dead: true } : {}) }), fromBrass(brass), idsDeTest);
-  const autre = withBourseMoney(combattantDeTest({ id: AUTRE, label: AUTRE, kind: 'heros' }), fromBrass(30000), idsDeTest);
+  const heros = withBourseMoney(combattantDeTest({ id: HEROS, label: HEROS, camp: 'groupe', career: carriere(tier), careerLevel: 1, items, ...(mort ? { dead: true } : {}) }), fromBrass(brass), idsDeTest);
+  const autre = withBourseMoney(combattantDeTest({ id: AUTRE, label: AUTRE, camp: 'groupe' }), fromBrass(30000), idsDeTest);
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE, graine: 3, desFixes: true, etat: { party: [heros, autre], gameTime: now } });
   const pose = (id: typeof LEURS, p: Pose | undefined) => (p ? { services: [{ id, kind: { id: BANDE }, niveau: p.niveau ?? 2, ...(p.membres ? { membres: p.membres } : {}), ...(p.recels ? { recels: p.recels } : {}) }] } : {});
   const lieu = (id: typeof TAUDIS, region?: string) => ({ id, label: id, pos: { x: 0, y: 0 }, scene: { id }, ...(region ? { region: { id: region } } : {}) });

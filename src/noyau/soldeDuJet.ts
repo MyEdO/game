@@ -9,9 +9,8 @@ import { evalCondition } from '../engine/flowCore';
 import { castInfo, castInfoIsPrayer } from '../engine/magic';
 import { effectivelyHostile } from '../engine/relations';
 import { soldeDuTest, sourceDuPassif } from '../engine/reverseToken';
-import type { TestDesigne } from '../engine/skills';
+import { contexteDuTesteur, possesses, type TestDesigne } from '../engine/skills';
 import { prochainTestDOffice } from '../engine/issueDeSeance';
-import { possesses } from '../engine/skills';
 import type { JugeDesConditions } from '../engine/talentsPossedes';
 import {
   probabiliteDeReussite,
@@ -35,6 +34,7 @@ import { voileDuLieu } from './meteoDuLieu';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { milieuxDuTest } from './milieuxDeLaCarte';
 import { porteurParId } from './monde/combatants';
+import { vuesDesAlliesAuContact } from './triggeredEffects';
 import { cibleDegagee, makeLosMemo, pointDeVueDe } from './monde/lineOfSight';
 import { requeteDuTesteur } from './voyageursDuTrajet';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
@@ -58,11 +58,13 @@ function eauxDuPorteur(s: EtatDuLieu, porteur: Combatant, cat: Catalogue): { voi
 }
 
 /** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, le cadre `cadre` du Test, les eaux
- *  (`eauxDuPorteur`) et le lieu (`faitsDuLieu`) de son porteur. LDB 10 l.19, l.306 */
+ *  (`eauxDuPorteur`), le lieu (`faitsDuLieu`) et les alliés au contact de son porteur, et l'interlocuteur du Test (`contexteDuTesteur`). LDB 10 l.19, l.304 */
 export function conditionsTenues(s: EtatDuLieu, cadre?: CadreDuTest): JugeDesConditions {
   const cat = catalogueDu(s);
   const lieu = faitsDuLieu(() => s);
-  return (cond, porteur) => evalCondition(cond, {
+  return (cond, porteur, q) => evalCondition(cond, {
+    ...contexteDuTesteur(porteur, q, cat),
+    get alliesAuContact() { return vuesDesAlliesAuContact(s.scene, s.battle?.combatants ?? [], porteur, cat); },
     eaux: () => eauxDuPorteur(s, porteur, cat),
     flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, activiteDuTest: cadre?.activite, actionDuTest: cadre?.action,
     faitsDuLieu: () => lieu.duCorps(porteur),
@@ -103,7 +105,7 @@ export function inversionsDeLIncantation(s: PartieLue, c: Combatant, teste: Test
 }
 
 /** Ce que la partie `s` dit du porteur `c` du jet neuf `jet` ; entre deux aventures tant qu'un intermède est ouvert ;
- *  l'aide du Chef de guerre en vue ne vaut qu'à sa réussite. LDB 10 l.1085 */
+ *  l'aide du Chef de guerre en vue ne vaut qu'à sa réussite. LDB 10 l.1081 */
 export function partieDuPorteur(s: PartieLue, c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'cadre' | 'contexte'>): PartieDuPorteur {
   const cat = catalogueDu(s);
   const activite = activiteJetee(s, c.id);
@@ -122,11 +124,11 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
   return c ? apportsDeLaFiche(c, jet, cible, catalogueDu(s), partieDuPorteur(s, c, jet)) : { cible, q: { ...jet.teste }, dr: 0, malus: 0, reussite: 0, office: null, echec: false };
 }
 
-/** Le Test `jet` que le porteur `c` jette deux fois (`jetteDeuxFois`). VDM 07 l.422 */
+/** Le Test `jet` que le porteur `c` jette deux fois (`jetteDeuxFois`). VDM 45 l.187 */
 const deuxJetsDe = (s: PartieLue, c: Combatant | null, jet: JetDUneFiche): Pick<ReturnType<LectureDuPorteur>, 'deuxJets'> =>
   (c && jetteDeuxFois(c, jet, catalogueDu(s)) ? { deuxJets: true } : {});
 
-/** Les DR et le plafond de DR que le porteur de `jet` ajoute à `cible` (`LectureDuPorteur`, `apportsDuPorteur`), son dé jeté. LDB 10 l.19 ; MDG 16 l.17 ; LDB 40 l.57 */
+/** Les DR et le plafond de DR que le porteur de `jet` ajoute à `cible` (`LectureDuPorteur`, `apportsDuPorteur`), son dé jeté. LDB 10 l.19 ; MDG 82 l.17 ; LDB 40 l.57 */
 export function lireLePorteur(s: PartieLue, jet: JetDeTest, cible: Cible): ReturnType<LectureDuPorteur> {
   const { teste } = jet;
   if ('puissance' in teste) return { toute: 0, reussite: 0 };

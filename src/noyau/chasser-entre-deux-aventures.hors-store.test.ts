@@ -103,7 +103,7 @@ const H = 'chasseur';
 function interlude({ arc = true, coeur = '4e' as Coeur, depart = 'hameau' as string | null, niveau = 0 } = {}): Banc {
   const cat = catalogue(coeur);
   const h = combattantDeTest({
-    id: H, label: 'Chasseur', kind: 'heros', skills: [{ id: 'survie-en-exterieur', characteristic: 'intelligence', advances: 20 }],
+    id: H, label: 'Chasseur', camp: 'groupe', skills: [{ id: 'survie-en-exterieur', characteristic: 'intelligence', advances: 20 }],
     talents: niveau ? [{ talentId: PECHEUR, times: niveau }] : [],
     items: arc ? [garanti(itemFromTrappingById(ARC, idsDeTest, undefined, undefined, cat), ARC, 'arc de fixture')] : [],
   });
@@ -154,7 +154,7 @@ describe('Chasser entre deux aventures (DSLF 121 l.17)', () => {
     expect(sac(banc)).toEqual({ [CERF]: 1 });
   });
 
-  it('le Talent dont la ligne « Tests » nomme le petit gibier y ajoute son niveau en DR, pas à la bête visée (LDB 10 l.19, l.915)', () => {
+  it('le Talent dont la ligne « Tests » nomme le petit gibier y ajoute son niveau en DR, pas à la bête visée (LDB 10 l.19, l.911)', () => {
     const drs = (cle: string, niveau: number, depart: string | null = 'hameau') => {
       const banc = chasse({ niveau, depart });
       choisir(banc, cle);

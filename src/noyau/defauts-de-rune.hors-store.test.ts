@@ -46,18 +46,18 @@ const objet = (id: string, qualites: QualityInstance[], reste: Partial<ItemInsta
 };
 const combattant = (id: string, items: ItemInstance[], reste: Partial<Combatant> = {}): Combatant => {
   const main = items.find((i) => i.kind === 'melee')?.uid;
-  const c = combattantDeTest({ id, kind: 'heros', groups: ['nain'], characteristics: { 'capacite-de-combat': 60 }, pos: { x: 0, y: 0 }, wounds: blessuresDeBase(200), items, loadouts: [{ id: 'main', main }] as Combatant['loadouts'], activeLoadoutId: 'main', ...reste });
+  const c = combattantDeTest({ id, camp: 'groupe', groups: ['nain'], characteristics: { 'capacite-de-combat': 60 }, pos: { x: 0, y: 0 }, wounds: blessuresDeBase(200), items, loadouts: [{ id: 'main', main }] as Combatant['loadouts'], activeLoadoutId: 'main', ...reste });
   recomputeLoadout(c);
   return c;
 };
-const ennemi = (items: ItemInstance[] = [], reste: Partial<Combatant> = {}) => combattant('e', items, { kind: 'ennemi', groups: ['peau-verte'], pos: { x: 1, y: 0 }, ...reste });
+const ennemi = (items: ItemInstance[] = [], reste: Partial<Combatant> = {}) => combattant('e', items, { camp: 'ennemis', groups: ['peau-verte'], pos: { x: 1, y: 0 }, ...reste });
 
 function auCombat(combatants: Combatant[], auSol?: ItemInstance): Banc {
   const banc = ouvrirLeBanc({ etat: { gameTime: HEURE } });
   const order = combatants.map((c) => c.id);
   const scene: Scene = { ...emptyScene('forge', 12, 4), entities: auSol ? [{ id: 'sol-1', kind: 'prop', pos: { x: 2, y: 0 } } as unknown as Scene['entities'][number]] : [] };
   banc.setState({
-    mode: 'battle', scene, party: combatants.filter((c) => c.kind === 'heros'), journal: [], pendingCascade: null, suspendedCascades: [], objetsAuSol: auSol ? { 'sol-1': [auSol] } : {},
+    mode: 'battle', scene, party: combatants.filter((c) => c.camp === 'groupe'), journal: [], pendingCascade: null, suspendedCascades: [], objetsAuSol: auSol ? { 'sol-1': [auSol] } : {},
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
   });
   return banc;
@@ -176,7 +176,7 @@ describe('la première activation, par genre de rune (DPG 33 l.51)', () => {
   it('engin : le premier tir de la pièce servie ; le poste de la coque garde l’état', () => {
     const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'poste', cat);
     const servi = { ...poste, item: { ...poste.item, qualities: [...poste.item.qualities, latente(PRECISION)] } };
-    const coque = combattantDeTest({ id: 'coque', kind: 'pnj', bodyShape: 'vehicule', crewIds: ['h'], postes: [structuredClone(servi)], pos: { x: 0, y: 2 }, wounds: blessuresDeBase(60) });
+    const coque = combattantDeTest({ id: 'coque', camp: 'neutre', bodyShape: 'vehicule', crewIds: ['h'], postes: [structuredClone(servi)], pos: { x: 0, y: 2 }, wounds: blessuresDeBase(60) });
     const banc = auCombat([combattant('h', [], { mannedPoste: servi }), ennemi([], { pos: { x: 4, y: 0 } }), coque]);
     commencer(banc, CAPRICIEUSE);
     expect(etat(enJeu(banc).mannedPoste!.item)).toBe('latent');
@@ -221,7 +221,7 @@ describe('le MJ à la table jette le dé du défaut (DPG 33 l.51)', () => {
   it('la pièce servie : l’issue s’écrit au poste de la coque, la rune révélée agit jusqu’au bout de l’Action', () => {
     const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'poste', cat);
     const servi = { ...poste, item: { ...poste.item, qualities: [...poste.item.qualities, latente(PRECISION)] } };
-    const coque = combattantDeTest({ id: 'coque', kind: 'pnj', bodyShape: 'vehicule', crewIds: ['h'], postes: [structuredClone(servi)], pos: { x: 0, y: 2 }, wounds: blessuresDeBase(60) });
+    const coque = combattantDeTest({ id: 'coque', camp: 'neutre', bodyShape: 'vehicule', crewIds: ['h'], postes: [structuredClone(servi)], pos: { x: 0, y: 2 }, wounds: blessuresDeBase(60) });
     const banc = auCombat([combattant('h', [], { mannedPoste: servi }), ennemi([], { pos: { x: 4, y: 0 } }), coque]);
     mettreLeMJ(banc);
     attaquer(banc, 'h', 'e', CAPRICIEUSE);
@@ -285,7 +285,7 @@ describe('la rune capricieuse (DPG 33 l.60)', () => {
     expect(reveiller(banc)).toEqual({ motif: 'runeEveillee' });
     banc.actions.terminerLeTour();
     expect([agit(banc), enJeu(banc).fortune]).toEqual([true, 1]);
-    banc.setState((s) => ({ battle: null, mode: 'exploration', party: s.battle!.combatants.filter((c) => c.kind === 'heros') }));
+    banc.setState((s) => ({ battle: null, mode: 'exploration', party: s.battle!.combatants.filter((c) => c.camp === 'groupe') }));
     expect(auRepos(banc, 'epee').qualities.find((q) => q.id === DECOUPE)!.rune!.dort).toEqual({ motif: 'capricieuse' });
   });
   it('à la pause du premier Round, hors de tout Tour ; à celle du second, non', () => {
@@ -361,7 +361,7 @@ describe('ce que la partie garde et montre', () => {
     expect(dites(banc).filter((l) => l.startsWith('Défaut de rune ('))).toHaveLength(1);
     expect(runesALEveil(porte(banc, 'epee'), 'attaque', cat)).toEqual([]);
   });
-  it('la fiche tait le défaut caché et dit l’issue révélée ; le journal ne nomme pas la rune d’un objet non identifié (ADE II 04 l.154)', () => {
+  it('la fiche tait le défaut caché et dit l’issue révélée ; le journal ne nomme pas la rune d’un objet non identifié (ADE II 21 l.154)', () => {
     const lues = (banc: Banc) => ficheDuPorteur(banc.getState(), 'h')!.possessions[0].runes.map((r) => r.defaut);
     expect(lues(auCombat([combattant('h', [objet('epee', [latente(DECOUPE)])])]))).toEqual([null]);
     expect(lues(apresLAttaque(DISSIPEE))).toEqual(['dissipee', null]);

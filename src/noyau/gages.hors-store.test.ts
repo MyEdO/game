@@ -5,7 +5,7 @@
  * sur un Test de Commandement raté. Un héros de la réserve du groupe s'engage à gages chez une autre compagnie au même
  * lieu (`placesOffertes`) : détaché, sans avance ; rappelé ou impayé, il rentre, son contrat fini (MyEdO/game#7018). Sous
  * sa règle optionnelle, sa Conscience professionnelle change sa paie, son départ et son travail (MyEdO/game#7472).
- * LDB 75 l.5, l.7 ; CRB 101 l.13 ; AA 09 l.450-471
+ * LDB 75 l.5, l.7 ; CRB 101 l.13 ; AA 74 l.186-206
  */
 import { describe, expect, it, vi } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ENTREES_DU_BANC, mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -604,7 +604,7 @@ function engageAu(d100: number, entrees: EntreesDuBanc = {}): Banc {
 }
 const conscience = (banc: Banc) => heros(banc, 'm').conscience;
 
-describe('la Conscience professionnelle d’un membre à gages (AA 09 l.450-471)', () => {
+describe('la Conscience professionnelle d’un membre à gages (AA 74 l.186-206)', () => {
   it('se tire une fois, à l’embauche, en silence ; un membre sans gages, ou la règle éteinte, ne la tire pas', () => {
     const banc = engageAu(1);
     expect([conscience(banc), heros(banc, 'b1').gages]).toEqual(['conscience-honnete', undefined]);
@@ -722,7 +722,7 @@ function bandeDeLIA(d100: number) {
   return { banc, bande, pillards };
 }
 
-describe('la Conscience professionnelle dans une bande de l’IA (AA 09 l.450-471)', () => {
+describe('la Conscience professionnelle dans une bande de l’IA (AA 74 l.186-206)', () => {
   it('la recrue la tire d’office et le chef non ; l’escroc disparaît', () => {
     const { banc } = bandeDeLIA(73);
     expect([banc.getState().pendingCascade, heros(banc, 'chef').conscience, conscience(banc)]).toEqual([null, undefined, 'conscience-tire-au-flanc']);
@@ -764,7 +764,7 @@ describe('la Conscience professionnelle dans une bande de l’IA (AA 09 l.450-47
   });
 });
 
-describe('le travail bâclé en rencontre (AA 09 l.467-470)', () => {
+describe('le travail bâclé en rencontre (AA 74 l.203-206)', () => {
   const malus = (banc: Banc) => (banc.getState().battle!.combatants.find((c) => c.id === 'm')!.activeEffects ?? []).filter((e) => e.effectId === 'travail-bacle').flatMap((e) => e.passive ?? []);
   const BACLE = [{ op: 'testMod', amount: -20 }];
   /** Le combat ouvert sur l'engagé au d100 `d100`, son employeur engagé ou non. */
@@ -808,7 +808,7 @@ describe('le travail bâclé en rencontre (AA 09 l.467-470)', () => {
       banc.getState().lancerLaScene(clairiere());
       // Les trois premiers d100 départagent l'Initiative, les suivants tombent à 100.
       imposerLesD100(10, 50, 90, ...Array<number>(40).fill(100));
-      banc.getState().lancerLeCombat('duel', undefined, { camps: { adverses: [{ compagnie: pillards, membres }] } });
+      banc.getState().lancerLeCombat('duel', undefined, { camps: { adverses: [[{ compagnie: pillards, membres }]] } });
       jouerLInitiative(banc.getState);
       vi.restoreAllMocks();
       return banc;
@@ -824,7 +824,7 @@ describe('le travail bâclé en rencontre (AA 09 l.467-470)', () => {
     expect(etapeDe(enRencontre(96), 'ordreALEngage')).toBeUndefined();
   });
 
-  it('bâclé dès l’ouverture, il compte à l’effectif de sa bande, dont la déroute se pèse (MSRC 14 l.163-165)', () => {
+  it('bâclé dès l’ouverture, il compte à l’effectif de sa bande, dont la déroute se pèse (MSRC 43 l.72-74)', () => {
     const banc = enRencontre(96, false);
     expect(malus(banc)).toEqual(BACLE);
     expect(banc.getState().battle!.bandes?.groupe?.effectif).toContain('m');

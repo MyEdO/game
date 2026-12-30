@@ -22,7 +22,7 @@ function installerLeCombat(ref: string, inventaire?: Record<string, boolean>, ad
   const party = groupeDeScenario(idsDeTest, 'soldat', 'tueur', 'chasseur', 'pretre');
   const decor = testScene();
   const enemies: AuthoredEnemy[] = [{
-    creature: { id: ref }, pos: { x: 7, y: 10 }, inventaire, side: adversairePnj ? 'allie' : 'ennemi',
+    creature: { id: ref }, pos: { x: 7, y: 10 }, inventaire, camp: adversairePnj ? 'groupe' : 'ennemis',
   }];
   if (adversairePnj) enemies.push({ creature: { id: adversairePnj }, pos: { x: 7, y: 11 } });
   const scene = avecRencontres({ ...decor, entities: [decor.entities[0]] }, [{ id: 'enc-armure', enemies }]);
@@ -70,7 +70,7 @@ function piecesDeMalepierre(porteur: Combatant) {
   return (porteur.items ?? []).filter((i) => i.qualities?.some((q) => q.id === 'armure-de-malepierre'));
 }
 
-describe('Armure de malepierre — MDG 16 l.508, arbitrage du 2026-11-16 (#4372)', () => {
+describe('Armure de malepierre — MDG 95 l.35, arbitrage du 2026-11-16 (#4372)', () => {
   it('au premier Round puis aux deux suivants, seuls les adversaires encore Engagés ont un Test par Round', () => {
     const { banc, porteur, heros } = installerLeCombat('vrisk-gratte-le-fer');
     const [a, b, proche, ancien] = heros();
@@ -109,7 +109,7 @@ describe('Armure de malepierre — MDG 16 l.508, arbitrage du 2026-11-16 (#4372)
   it('un adversaire PNJ soumis aux règles de personnage joue un seul Test en ligne', () => {
     const { banc, porteur, combattant } = installerLeCombat('vrisk-gratte-le-fer', undefined, 'marta-gerbenshreiber');
     const cible = combattant('enemy-enc-armure-1');
-    expect(cible).toMatchObject({ kind: 'ennemi', followsCharacterRules: true });
+    expect(cible).toMatchObject({ camp: 'ennemis', followsCharacterRules: true });
     banc.getState().fenetreValider('debutDuRound');
     engage(cible, porteur());
     finDuDernierTour(banc);

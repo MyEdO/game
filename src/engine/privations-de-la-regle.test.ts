@@ -1,4 +1,4 @@
-/** LDB 18 l.326-342 ; CRB 037 l.55-67 ; LDB 10 l.139 ; #6899 */
+/** LDB 18 l.324-340 ; CRB 037 l.55-67 ; LDB 10 l.137 ; #6899 */
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -41,7 +41,7 @@ const catalogue = (coeur: Coeur, regles: Regles = [...LIVRE_D_EXPOSITION['regles
 }, { coeur, regles: {} });
 
 type Cat = ReturnType<typeof catalogue>;
-const heros = () => combattantDeTest({ kind: 'heros' });
+const heros = () => combattantDeTest({ camp: 'groupe' });
 const rng = () => makeRNG(1);
 
 /** Ce que font, sous `cat`, un échec de froid, un échec de faim, une chute à 0 Blessure de froid et de soif, et la ligne
@@ -51,9 +51,9 @@ function privations(cat: Cat) {
   applyExposureFailure(gele, 1, d10(rng()), 'froid', 0, cat, perteSansCritique(cat));
   const affame = heros();
   const faim = faitsDe(testDePrivation(affame, 'faim', false, rng(), cat).log).find((f) => f.genre === 'privation');
-  const transi = blesseDeTest(1, { kind: 'heros' });
+  const transi = blesseDeTest(1, { camp: 'groupe' });
   applyExposureFailure(transi, 3, d10(rng()), 'froid', 0, cat, perteSansCritique(cat));
-  const assoiffe = blesseDeTest(1, { kind: 'heros', thirst: { days: 1, tests: 1, failures: 1 } });
+  const assoiffe = blesseDeTest(1, { camp: 'groupe', thirst: { days: 1, tests: 1, failures: 1 } });
   testDePrivation(assoiffe, 'soif', false, rng(), cat);
   return {
     froid: (gele.activeEffects ?? []).map((e) => e.characteristic ?? null),
@@ -114,10 +114,10 @@ describe('Privations : la règle déclarée décide, sous chaque cœur', () => {
   });
 });
 
-describe('subsisterAvecPeu, op passive du porteur (LDB 10 l.139)', () => {
+describe('subsisterAvecPeu, op passive du porteur (LDB 10 l.137)', () => {
   /** Les jours, sur `jours`, où un héros sans vivres confie un Test de Faim. */
   const joursDeTest = (talents: { talentId: string; times: number }[], jours: number) => {
-    const c = combattantDeTest({ kind: 'heros', talents });
+    const c = combattantDeTest({ camp: 'groupe', talents });
     const tests: number[] = [];
     for (let j = 1; j <= jours; j++) dailyFoodUpkeep(c, () => null, 30, () => { tests.push(j); }, catalogue('4e'));
     return tests;
@@ -129,7 +129,7 @@ describe('subsisterAvecPeu, op passive du porteur (LDB 10 l.139)', () => {
   });
 
   it('un repas couvre aussi le jour suivant du porteur', () => {
-    const c = combattantDeTest({ kind: 'heros', talents: [{ talentId: FRUGAL, times: 1 }] });
+    const c = combattantDeTest({ camp: 'groupe', talents: [{ talentId: FRUGAL, times: 1 }] });
     const cat = catalogue('4e');
     expect(jourDeVivres(c, vivresDuGroupe, 30, rng(), cat).rationConsumed).toBe(true);
     expect(jourDeVivres(c, () => null, 30, rng(), cat)).toMatchObject({ ate: true, rationConsumed: false });

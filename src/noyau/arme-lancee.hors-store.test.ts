@@ -38,7 +38,7 @@ const ARMURE = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 
 const heros = (trappingId: string): Combatant => {
   const h = blessuresSurLeProfil({
-    id: 'h1', name: 'Lanceur', kind: 'heros', characteristics: CHARS, wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [],
+    id: 'h1', name: 'Lanceur', camp: 'groupe', characteristics: CHARS, wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [],
     movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 2, y: 7 }, size: 'moyenne', weapons: [], items: [itemFromTrappingById(trappingId, idsDeTest)!], fate: 0, armour: ARMURE,
   }) as unknown as Combatant;
   recomputeLoadout(h);
@@ -46,7 +46,7 @@ const heros = (trappingId: string): Combatant => {
 };
 
 const cible = (): Combatant => (blessuresSurLeProfil({
-  id: 'e1', name: 'Cible', kind: 'ennemi', characteristics: CHARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [],
+  id: 'e1', name: 'Cible', camp: 'ennemis', characteristics: CHARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [],
   movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 8, y: 7 }, size: 'moyenne', weapons: [], items: [], armour: ARMURE,
 }) as unknown as Combatant);
 
@@ -58,7 +58,7 @@ function poserLaBataille(cs: Combatant[], zoneJouable?: Scene['zoneJouable']): v
   banc.setState({ battle, mode: 'battle', scene: { ...emptyScene('scene-test'), metresPerTile: 1, ...(zoneJouable ? { zoneJouable } : {}) }, gameTime: 12 * 60, pendingCascade: null, pendingFateSave: null });
 }
 
-describe('arme lancée (LDB 14 l.142 ; #4330)', () => {
+describe('arme lancée (LDB 14 l.140 ; #4330)', () => {
   it('un héros qui tient un javelot peut le lancer : aucune munition requise', () => {
     const h = heros('javelot');
     expect(h.weapons.map((w) => w.trappingId)).toContain('javelot');
@@ -120,7 +120,7 @@ describe("l'arme lancée quitte la main et tombe au sol (#4330)", () => {
     const etapes = draineEtapes(banc.getState, 20, poser);
     expect(etapes.map((x) => [x.kind, x.worldOwner]), 'deux dés de monde').toEqual([['dispersionDe', true], ['dispersionDe', true]]);
     const s = banc.getState();
-    // 18 m bornés à la demi-distance (LDB 14 l.151).
+    // 18 m bornés à la demi-distance (LDB 14 l.149).
     expect(auSol()[0].pos).toEqual(scatter(depuis, vers, 5, demiDistance(depuis, vers, 1), 1, s.scene?.dimensions, s.catalogue));
   });
 
@@ -184,7 +184,7 @@ describe("l'arme lancée quitte la main et tombe au sol (#4330)", () => {
     expect(a.weapons.some((w) => w.trappingId === 'couteau-de-lancer')).toBe(false);
   });
 
-  it('le Lasso (Entraves, LDB 14 l.142 « Lancer ») ne se disperse pas et reste en main', () => {
+  it('le Lasso (Entraves, LDB 14 l.140 « Lancer ») ne se disperse pas et reste en main', () => {
     poserLaBataille([heros('lasso'), cible()]);
     const [a, e] = banc.getState().battle!.combatants;
     const arrivee = lancer(a, e, tenue(a, 'lasso'), false);
@@ -219,7 +219,7 @@ poserLesSorts(ARME_CONJUREE);
 
 describe('l’arme conjurée lancée met fin à son Sort sur chaque porteur, chaque fin attribuée à son porteur (LRCC 23 l.69 ; #6926)', () => {
   it('C4c : le lanceur et l’allié qui porte le même Sort disent chacun sa fin', () => {
-    const allie = { ...cible(), id: 'b1', kind: 'heros', pos: { x: 2, y: 9 } } as Combatant;
+    const allie = { ...cible(), id: 'b1', camp: 'groupe', pos: { x: 2, y: 9 } } as Combatant;
     poserLaBataille([mage(), cible(), allie]);
     const [a, e, b] = banc.getState().battle!.combatants;
     applyCast(banc.getState, banc.setState, PASSE, a, [e], ARME_CONJUREE as SpellData, incantee, false);

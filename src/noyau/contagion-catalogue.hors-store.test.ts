@@ -18,7 +18,7 @@ const maladie = 'verole-urticante';
 const symptome = 'demangeaisons';
 const heures = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unite: 'hours' } as const);
 
-// LDB 20 l.12-13, l.25, l.121-125, l.206
+// LDB 20 l.12-13, l.25, l.117-121, l.200
 it.each([
   { label: 'Vérole du banc A', characteristic: 'endurance', difficulty: 'intermediaire', cible: 40, incubation: 2, duree: 7 },
   { label: 'Vérole du banc B', characteristic: 'intelligence', difficulty: 'complexe', cible: 43, incubation: 5, duree: 11 },
@@ -43,8 +43,8 @@ it.each([
   const { setState: set } = banc;
   const get: typeof banc.getState = () => ({ ...banc.getState(), catalogue });
   const dz = contractDisease(maladie, { incubation: 'instant', duration: enJours(1) }, catalogue)!;
-  const source = combattantDeTest({ id: 'source', kind: 'heros', diseases: [dz] });
-  const temoin = combattantDeTest({ id: 'temoin', kind: 'heros', characteristics: { endurance: 40, intelligence: 53 } });
+  const source = combattantDeTest({ id: 'source', camp: 'groupe', diseases: [dz] });
+  const temoin = combattantDeTest({ id: 'temoin', camp: 'groupe', characteristics: { endurance: 40, intelligence: 53 } });
   set({ party: [source, temoin], mode: 'exploration' });
   const processus = catalogueDu({});
   expect(entreeDe('maladies', maladie, processus)?.label).toBe(fiche.label);

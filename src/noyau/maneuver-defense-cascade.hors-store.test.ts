@@ -42,7 +42,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
     banc.getState().fenetreValider('debutDuRound');
     banc.getState().ensemencerLeTirage(2);
     const b = banc.getState().battle!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     enemies.slice(1).forEach((e) => (e.dead = true));
     const E = enemies[0];
     const h1 = b.combatants.find((c) => c.label === 'H1')!;
@@ -85,7 +85,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
       expect(step.meta?.defenseDeManoeuvre?.def.label).toBe('Souffle (Feu)');
       // LDB 85 l.324 : le défenseur lit la règle du Type dans l'enjeu.
       expect(resolveStake(step.stake!).text).toContain(`PA ignorées, puis État ${findConditionById('en-flammes')!.label}`);
-      expect(['heros']).toContain(banc.getState().battle!.combatants.find((c) => c.id === step.actorId)!.kind);
+      expect(['groupe']).toContain(banc.getState().battle!.combatants.find((c) => c.id === step.actorId)!.camp);
     }
     // Les effets restent différés à la validation de chaque étape (non appliqués à ce stade).
     const live = () => banc.getState().battle!.combatants;
@@ -124,7 +124,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
     // Donne le Souffle au HÉROS et fais-le souffler : ses cibles sont des ENNEMIS → pas d'influence, silence.
     h2.pos = { x: 0, y: 0 }; // hors du souffle, qui touche tout camp (LDB 85 l.318)
     h1.traits = [{ id: 'souffle', value: 14, arg: 'feu' }]; poserLElan(h1, 2); h1.characteristics['capacite-de-tir'] = 85;
-    const enemy = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi' && !c.dead)!;
+    const enemy = banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis' && !c.dead)!;
     enemy.pos = { x: 5, y: 10 }; enemy.characteristics.agilite = 1; // dans le blast du héros, esquive faible
     const a = creatureAttacks(h1.traits).find((x) => x.kind === 'souffle')!;
     const before = enemy.wounds.current;
@@ -148,7 +148,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.wounds.current < before).toBe(reussi);
   });
 
-  it.each([{ cible: 'un personnage', forme: undefined, perte: 1 }, { cible: 'une structure', forme: 'structure', perte: 0 }] as const)('touche absorbée sur $cible : $perte Blessure — LDB 13 l.159 ; EDO 11 l.95', ({ forme, perte }) => {
+  it.each([{ cible: 'un personnage', forme: undefined, perte: 1 }, { cible: 'une structure', forme: 'structure', perte: 0 }] as const)('touche absorbée sur $cible : $perte Blessure — LDB 13 l.159 ; EDO 80 l.17', ({ forme, perte }) => {
     const { h1, ...pose } = setup();
     const E = reluDans(banc.getState, pose.E);
     E.pos = { x: 5, y: 10 }; E.traits = []; h1.traits = [{ id: 'souffle', value: 1 }]; poserLElan(h1, 2);

@@ -1,6 +1,6 @@
 /**
  * Les effets actifs d'une bête possédée et l'état qu'ils accordent la suivent d'une rencontre à l'autre et expirent à
- * l'horloge hors combat, comme ceux d'un héros (#4804, « Comme un héros » ; `REPORT_DE_COMBATTANT`). LDB 46 l.93 ;
+ * l'horloge hors combat, comme ceux d'un héros (#4804, « Comme un héros » ; `REPORT_DE_COMBATTANT`). LDB 46 l.96 ;
  * CRB 070 l.27 ; #6159
  */
 import { describe, it, expect } from 'vitest';
@@ -20,7 +20,7 @@ describe('effets actifs d’une bête possédée hors rencontre (#6159)', () => 
     const catalogue = catalogueDeLaBete();
     const banc = ouvrirLeBanc({ catalogue });
     const { getState: get, setState: set } = banc;
-    const w = combattantDeTest({ id: 'w', label: 'W', kind: 'heros' });
+    const w = combattantDeTest({ id: 'w', label: 'W', camp: 'groupe' });
     const p = beteDeTest(w.id);
     set({ party: [w] });
     get().lancerLaScene(testScene());

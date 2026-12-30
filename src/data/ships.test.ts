@@ -12,7 +12,7 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { joursDeMer } from '../noyau/voyageEnMer/traversee';
 import { mDeCroisiere, refusDAppareiller } from '../noyau/voyageEnMer/croisiere';
 
-/** MDG 12 l.88-105 */
+/** MDG 54 l.87-104 */
 const EXEMPLES_DE_BATEAUX = [
   'coracle', 'barque-fluviale', 'esquif', 'barge-fluviale', 'grande-barge', 'bateau-de-patrouille', 'knarr', 'langskip', 'cogue',
   'caraque', 'galere-de-guerre', 'loup-imperial', 'croiseur', 'galion-bretonnien', 'caravelle-tileenne',
@@ -21,7 +21,7 @@ const EXEMPLES_DE_BATEAUX = [
 const ships = vehicles.filter((v) => v.ship && EXEMPLES_DE_BATEAUX.includes(v.id));
 
 describe('Navires MDG (ch.12) — profils en donnée', () => {
-  it('table EXEMPLES DE BATEAUX complète (MDG 12 l.88-105), chaque navire avec coque (E/B) + facette ship complète', () => {
+  it('table EXEMPLES DE BATEAUX complète (MDG 54 l.87-104), chaque navire avec coque (E/B) + facette ship complète', () => {
     expect(EXEMPLES_DE_BATEAUX.filter((id) => !ships.some((s) => s.id === id)), 'navire de la table absent').toEqual([]);
     for (const s of ships) {
       expect(s.hull?.char.endurance).toBeGreaterThan(0);
@@ -32,7 +32,7 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     }
   });
 
-  // MDG 12 l.89, l.91
+  // MDG 54 l.88, l.90
   it.each([
     ['barque-fluviale', { manoeuvre: 2, ship: { crew: 2 } }],
     ['barge-fluviale', { manoeuvre: 0, ship: { crew: 4 } }],
@@ -40,7 +40,7 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     expect(findVehicleById(id)).toMatchObject(profil);
   });
 
-  // MSRC 07 l.174-178 ; MDG 12 l.89-93
+  // MSRC 32 l.23-27 ; MDG 54 l.88-92
   it.each([
     ['barque-fluviale', 10, 5, 4, 25],
     ['esquif', 15, 10, 6, 35],
@@ -78,7 +78,7 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     expect(ships.find((s) => s.id === 'croiseur')!.hull!.char.B).toBe(275);
   });
 
-  it('Bateau-trésor cathayen : ligne verbatim de la table (MDG 12 l.105)', () => {
+  it('Bateau-trésor cathayen : ligne verbatim de la table (MDG 54 l.104)', () => {
     const bt = ships.find((s) => s.id === 'bateau-tresor-cathayen')!;
     expect(bt.purchase!.price!.gold).toBe(10000);
     expect(bt.hull!.char).toEqual({ endurance: 50, B: 400 });
@@ -104,7 +104,7 @@ describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisati
     [...new Set((tirage?.entries ?? []).flatMap(({ min: _min, max: _max, ...lieux }) => Object.values(lieux).map((lieu) => lieu.id)))];
   const frappeEquipage = (id: string) => entreeDe('localisationsDeCoque', id, cat)?.frappeEquipage === true;
 
-  it('chaque voie cite sa table (MDG 13 l.566-580, l.654 ; MSRC 07 l.48-94 ; EDOC 07 l.200 ; EER 014 l.49-58 ; DPG 30 l.107)', () => {
+  it('chaque voie cite sa table (MDG 68 l.4-18, MDG 70 l.5 ; MSRC 29 l.7-51 ; EDOC 044 l.19 ; EER 014 l.49-58 ; DPG 30 l.107)', () => {
     expect(voiesDeDeplacement.map((v) => [v.id, v.tableDeCoque?.id])).toEqual([['terrestre', 'vehicule-a-quatre-roues'], ['fluvial', 'navire-fluvial'], ['maritime', 'navire'], ['aerien', 'dirigeable'], ['sous-marin', 'navire']]);
   });
 
@@ -134,26 +134,26 @@ describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisati
     expect([enLAir('barge-fluviale'), enLAir('diligence')]).toEqual(['navire-fluvial', 'vehicule-a-quatre-roues']);
   });
 
-  it('toute localisation d’un tirage a son document, l’Équipage aucun (MDG 13 l.582)', () => {
+  it('toute localisation d’un tirage a son document, l’Équipage aucun (MDG 68 l.20)', () => {
     const sansDocument = tables.flatMap((table) => tirees(table).filter((l) => !critiquesDeLaTable(table.id, l, cat)).map((l) => [table.id, l, frappeEquipage(l)]));
     expect(sansDocument).toEqual([['navire', 'equipage', true], ['navire-fluvial', 'equipage', true]]);
   });
 
-  it('un véhicule sans propulsion à colonne ne cite pas une table lue selon la propulsion (MDG 13 l.571-580)', () => {
+  it('un véhicule sans propulsion à colonne ne cite pas une table lue selon la propulsion (MDG 68 l.9-18)', () => {
     const { desc: _prose, ...diligence } = garanti(findVehicleById('diligence'), 'diligence', 'véhicule');
     const sous = (table?: string) => parserSousCatalogue(schemaDesVehicules, [{ ...diligence, ...(table ? { tableDeCoque: { id: table } } : {}) }], cat);
     expect(sous().success).toBe(true);
     expect(sous('navire').error?.issues.map((i) => i.message)).toEqual([expect.stringContaining('aucune des siennes n\'a de colonne')]);
   });
 
-  it('la localisation par défaut d’une table a son document (MDG 13 l.582 ; MSRC 07 l.70 ; EW 19 l.124)', () => {
+  it('la localisation par défaut d’une table a son document (MDG 68 l.20 ; MSRC 29 l.27 ; EW 19 l.124)', () => {
     expect(tables.flatMap(({ id, parDefaut }) => (parDefaut ? [[id, critiquesDeLaTable(id, parDefaut.id, cat)?.document.id]] : [])))
       .toEqual([['navire', 'navire-coque'], ['navire-fluvial', 'navire-fluvial-coque'], ['engin-a-vapeur', 'engin-a-vapeur-rouages'], ['dirigeable', 'aeronef-coque'], ['gyrocoptere', 'aeronef-coque']]);
   });
 });
 
 describe('Taille et Dégâts des véhicules (DPG 28 l.23)', () => {
-  it('seules les tables de bateau portent la comparaison des Tailles (MDG 13 l.601-635)', () => {
+  it('seules les tables de bateau portent la comparaison des Tailles (MDG 68 l.39-72)', () => {
     const cat = catalogueDuProcessus();
     expect(collectionDuCatalogue('tablesDeCoque', cat).filter((t) => t.comparaisonDesTailles).map((t) => t.id)).toEqual(['navire', 'navire-fluvial']);
     const lues = vehicles.filter((v) => v.hull).map((v) => [v.voies[0].voie.id, tableDeLaCoque(vehicleCombatant(v)!, cat)?.comparaisonDesTailles ?? false]);
@@ -179,32 +179,32 @@ describe('Taille et Dégâts des véhicules (DPG 28 l.23)', () => {
   });
 });
 
-describe('Tarifs de pose des améliorations (MDG 12 l.197-366)', () => {
-  it('Ancre : 10 CO / 50 Enc jusqu’à 35 m (borne « moyenne »), 20 CO / 75 Enc au-delà (l.207-209)', () => {
+describe('Tarifs de pose des améliorations (MDG 56 l.3-170)', () => {
+  it('Ancre : 10 CO / 50 Enc jusqu’à 35 m (borne « moyenne »), 20 CO / 75 Enc au-delà (MDG 56 l.13-15)', () => {
     const ancre = findNavalTrait('ancre')!.install!;
     expect(installCost(ancre, 25)).toEqual({ gold: 10, enc: 50 });
     expect(installCost(ancre, 60)).toEqual({ gold: 20, enc: 75 });
   });
 
   it('#277 — transcription MDG à l’IDENTIQUE : palier de longueur ⟺ ancienne bande de Taille (aucune valeur ne change)', () => {
-    // Bélier (MDG 12 l.223) : la bande [min:petite, max:moyenne] devient maxLengthM:35 (borne « moyenne »).
+    // Bélier (MDG 56 l.29) : la bande [min:petite, max:moyenne] devient maxLengthM:35 (borne « moyenne »).
     const belier = findNavalTrait('belier')!.install!;
     expect(installCost(belier, 20)).toEqual({ gold: 30, enc: 60 }); // 20 m = Petite (avant) = ≤35 m (après)
     expect(installCost(belier, 35)).toEqual({ gold: 30, enc: 60 }); // 35 m = Moyenne (avant) = ≤35 m (après)
     expect(installCost(belier, 36)).toEqual({ gold: 60, enc: 120 }); // 36 m = Grande (avant) = palier suivant (après)
   });
 
-  it('Blindage (fer) : « par tranche de 5 mètres de Taille » (l.225) — caraque 35 m = 7 tranches × 330 CO', () => {
+  it('Blindage (fer) : « par tranche de 5 mètres de Taille » (MDG 56 l.31) — caraque 35 m = 7 tranches × 330 CO', () => {
     const fer = findNavalTrait('blindage-fer')!.install!;
     expect(installCost(fer, 35)).toEqual({ gold: 2310, enc: 1120 }); // 7 × 330 / 7 × 160
   });
 
-  it('Cabine de luxe : « par cabine » (l.240) — 2 cabines = 310 CO / 80 Enc', () => {
+  it('Cabine de luxe : « par cabine » (MDG 56 l.45) — 2 cabines = 310 CO / 80 Enc', () => {
     const cab = findNavalTrait('cabine-de-luxe')!.install!;
     expect(installCost(cab, 35, 2)).toEqual({ gold: 310, enc: 80 });
   });
 
-  it('Embarcation de bord : coût « du modèle » → null (résolu par l’appelant, l.268)', () => {
+  it('Embarcation de bord : coût « du modèle » → null (résolu par l’appelant, MDG 56 l.73)', () => {
     const emb = findNavalTrait('embarcation-de-bord')!.install!;
     expect(installCost(emb, 35).gold).toBeNull();
   });

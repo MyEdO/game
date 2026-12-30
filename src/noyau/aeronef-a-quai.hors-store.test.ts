@@ -1,4 +1,4 @@
-/** Un aéronef posé en un lieu, et le carburant que tout navire y embarque : EER 014 l.43 ; DPG 29 l.21 ; MSRC 07 l.109-111 */
+/** Un aéronef posé en un lieu, et le carburant que tout navire y embarque : EER 014 l.43 ; DPG 29 l.21 ; MSRC 30 l.5-7 */
 import { lotOuvert } from './cargaison.testkit';
 import { describe, expect, it } from 'vitest';
 import { findSiegeEngineById } from '../data';
@@ -60,7 +60,7 @@ function pose(vehicleId: string, { escale = ICI, croissance = false, halle = fal
   const banc = ouvrirLeBanc();
   banc.recomposer(CAT);
   const { getState, setState } = banc;
-  setState({ party: [combattantDeTest({ id: 'pilote', kind: 'heros' })], scene: emptyScene('halte', 2, 2), mode: 'exploration', battle: null });
+  setState({ party: [combattantDeTest({ id: 'pilote', camp: 'groupe' })], scene: emptyScene('halte', 2, 2), mode: 'exploration', battle: null });
   setState({
     worldMap: {
       id: 'carte', label: 'Carte', routes: [],
@@ -95,7 +95,7 @@ describe('l’aéronef se pose en tout lieu', () => {
   });
 });
 
-describe('l’équipage à l’escale (MDG 14 l.230-232)', () => {
+describe('l’équipage à l’escale (MDG 75 l.29-31)', () => {
   it.each([[COGUE, 0], [CHALAND, 5], [ZEPPELIN, 5]])('%s : après un jour, %i jours sans vivre frais', (vehicleId, jours) => {
     const { getState, setState } = pose(vehicleId);
     setState({ vessel: { ...getState().vessel!, crew: [{ role: 'marin', count: 1 }], porteurDeLEquipage: { regimeDeBord: { joursSansVivreFrais: 5, joursDeSoupe: 0 } } } });
@@ -157,7 +157,7 @@ describe('le matériel de bord se remplace là où l’on commerce (EER 014 l.79
     expect([getState().vessel!.materielUse, getState().vessel!.provisions, avant - toBrass(partyMoneyTotal(getState))]).toEqual([expect.objectContaining({ [BIDON]: 1, [BACHE]: 0 }), undefined, 432]);
   });
 
-  describe('l’armement du navire (MDG 12 l.412-426)', () => {
+  describe('l’armement du navire (MDG 57 l.45-59)', () => {
     const BOULET = 'boulet-et-poudre' as Id<'trapping'>;
     const [BRISEUR, ORGUE] = ['canon-briseur', 'canon-orgue-nain'] as Id<'engin'>[];
     /** Le navire `vehicleId` après une bataille de sa coque, où `bataille` a joué de ses pièces de série. */

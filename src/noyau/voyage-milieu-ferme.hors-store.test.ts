@@ -75,8 +75,8 @@ function livre({ epreuve, passive, rencontresTirees, ferme, score, rangees }: Va
     'weather.json': {
       ...fond['weather.json'],
       saisons: [
-        ...saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: TEMPS } }], { n: 1, sides: 10 }),
-        ...MILIEUX.map((m) => ({ id: m.saison, label: m.nom, lieu: { id: m.milieu }, die: { n: 1, sides: 10 }, entries: [{ min: 1, max: null, weather: { id: TEMPS } }] })),
+        ...saisonsDuCalendrierDeFixture([{ min: 1, max: null, temps: { id: TEMPS } }], { n: 1, sides: 10 }),
+        ...MILIEUX.map((m) => ({ id: m.saison, label: m.nom, lieu: { id: m.milieu }, die: { n: 1, sides: 10 }, entries: [{ min: 1, max: null, temps: { id: TEMPS } }] })),
       ],
       conditions: [{
         id: TEMPS, label: 'Temps fermé', icon: 'meteo/sec' as const, ...(epreuve ? { epreuve } : {}), ...(rencontresTirees ? { rencontresTirees } : {}), ...(score === undefined ? {} : { integrite: { rule: { id: 'souterrain' as const }, score } }),
@@ -90,7 +90,7 @@ function livre({ epreuve, passive, rencontresTirees, ferme, score, rangees }: Va
 }
 
 const heros = (id: string, activityId: string = VEILLER): Combatant => combattantDeTest({
-  id, label: id, kind: 'heros', movement: 4, wounds: blessuresDeBase(30), travelRole: { activityId },
+  id, label: id, camp: 'groupe', movement: 4, wounds: blessuresDeBase(30), travelRole: { activityId },
   characteristics: { agilite: 40, endurance: 40, intelligence: 40, initiative: 40, 'force-mentale': 40 },
 } as never);
 
@@ -153,7 +153,7 @@ describe.each(MILIEUX)('$nom se parcourt par les fonctions du voyage de surface 
   it('chaque Étape tire son temps à la table du lieu ; LSS 35 l.9-13', () => {
     poser(m);
     const { tables } = voyager(deDeLEtape(1));
-    expect(tables.filter((id) => id.startsWith('stage-weather-'))).toEqual(Array(etapes).fill(`stage-weather-${m.saison}`));
+    expect(tables.filter((id) => id.startsWith('ciel-temps-'))).toEqual(Array(etapes).fill(`ciel-temps-${m.saison}`));
   });
 
   for (const [de, rencontres] of [[m.seuil - 1, 0], [m.seuil, etapes]] as const) {
@@ -257,7 +257,7 @@ describe('le Test de chacun compte les réussites, et la poursuite de la route s
     expect(get().travelRecap?.then).toMatchObject({ kind: 'ambush', encounter: 'enc-route', noSurprise: true });
     get().fenetreFermer('recitDeVoyage');
     const enJeu = garanti(get().battle, 'embuscade', 'combat').combatants.filter((c) => !c.outOfRencontre);
-    expect([enJeu.filter((c) => c.kind === 'heros').map((c) => c.id), enJeu.filter((c) => c.kind !== 'heros').length]).toEqual([pris, adversaires]);
+    expect([enJeu.filter((c) => c.camp === 'groupe').map((c) => c.id), enJeu.filter((c) => c.camp !== 'groupe').length]).toEqual([pris, adversaires]);
     expect(get().party.map((h) => stacks(h, 'extenue')), 'l’embuscade remplace la conséquence de l’op').toEqual([0, 0, 0]);
   });
 
@@ -265,7 +265,7 @@ describe('le Test de chacun compte les réussites, et la poursuite de la route s
     courir('affronter', 'adversaire');
     get().fenetreFermer('recitDeVoyage');
     naitreDOffice(get);
-    const enJeu = garanti(get().battle, 'embuscade', 'combat').combatants.filter((c) => c.kind !== 'heros');
+    const enJeu = garanti(get().battle, 'embuscade', 'combat').combatants.filter((c) => c.camp !== 'groupe');
     expect(enJeu.map((c) => c.creatureId)).toEqual([POURSUIVANT, POURSUIVANT, POURSUIVANT]);
   });
 

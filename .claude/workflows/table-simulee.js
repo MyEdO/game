@@ -45,7 +45,7 @@ const CATEGORIE_IMPRO = {
 }
 /** Fenêtre des échanges publics passés au MJ et aux joueurs ; le reste vit dans leurs résumés et notes. */
 const DERNIERS_ECHANGES = 3
-/** Plafond par beat du dossier quand `args.maxEchanges` est absent. Mesure #1993 (EDO 01, 2026-09-29) : ≈2 échanges
+/** Plafond par beat du dossier quand `args.maxEchanges` est absent. Mesure #1993 (EDO 06-12, 2026-09-29) : ≈2 échanges
  *  par beat atteint, MJ sans plafond ; 3 laisse la marge d'un beat qui en prend beaucoup plus. */
 const ECHANGES_PAR_BEAT = 3
 /** Ce que la fiche du MJ tire de la fiche de dossier du chapitre (`ficheDeDossier`, `src/data/schemas/source/dossier.ts`). */
@@ -275,7 +275,7 @@ const SYNTHESE = {
 
 // ── Préparation ──────────────────────────────────────────────────────────────────────────────
 // Deux lecteurs en SÉQUENCE : l'auteur des fiches que les joueurs reçoivent ne voit ni le chapitre ni
-// ses secrets (`EDO 02 l.40`) ; le lecteur du chapitre reçoit la liste des PJ, jamais leurs fiches.
+// ses secrets (`EDO 14 l.29`) ; le lecteur du chapitre reçoit la liste des PJ, jamais leurs fiches.
 const fichesPJ = await appelValide(`Tu PRÉPARES les personnages d'une table papier simulée : tu lis le dépôt, tu ne joues pas.
 ${CADRE_ARBRE}
 ${RENDU_AU_SCHEMA}
@@ -314,7 +314,7 @@ ${JSON.stringify({ imperatifs: ficheMJ.imperatifs, beats: ficheMJ.beats, pnj: fi
 Les PJ de la table (id, nom, espèce, carrière) :
 ${JSON.stringify(LISTE_DES_PJ, null, 1)}
 
-Si le chapitre exige qu'un PJ ressemble à un PNJ (le sosie de Kastor Lieberung, \`EDO 02 l.40\`), désigne dans \`sosie\` le PJ que le livre désigne ou, à défaut, celui dont la carrière s'en rapproche le plus : \`id\` = son id NU dans la liste ci-dessus, \`ref\` = la réf nue du passage qui le désigne (relis-le au Source/). Sans sosie, \`id\` = '' et \`ref\` = ''. \`motif\` est toujours renseigné : pourquoi ce PJ, ou pourquoi aucun.`,
+Si le chapitre exige qu'un PJ ressemble à un PNJ (le sosie de Kastor Lieberung, \`EDO 14 l.29\`), désigne dans \`sosie\` le PJ que le livre désigne ou, à défaut, celui dont la carrière s'en rapproche le plus : \`id\` = son id NU dans la liste ci-dessus, \`ref\` = la réf nue du passage qui le désigne (relis-le au Source/). Sans sosie, \`id\` = '' et \`ref\` = ''. \`motif\` est toujours renseigné : pourquoi ce PJ, ou pourquoi aucun.`,
   (prompt, essai) => agent(prompt, {
     label: labelDAppel('sosie', essai), phase: 'Préparation', agentType: 'lecteur', model: 'sonnet', effort: 'medium',
     schema: {

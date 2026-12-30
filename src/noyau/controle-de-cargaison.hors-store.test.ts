@@ -47,7 +47,7 @@ interface Montage {
 /** g1, meneur, et g2, propriétaire d'une charrette aux lots `lots`, en A ; B a un contrôle et un marché, C ni l'un ni l'autre. */
 function monter({ lots = [TAXE], cale, brass = 1000, casier, controle = CONTROLE, presence = 0, loi, suborneur, entrees = {} }: Montage = {}): Banc {
   const heros = (id: string) => {
-    const h = withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros' }), fromBrass(brass), idsDeTest);
+    const h = withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe' }), fromBrass(brass), idsDeTest);
     return { ...h, ...(suborneur ? { talents: [{ talentId: 'suborneur', times: 1 }] } : {}), characteristics: { ...h.characteristics, agilite: 1 }, skills: loi === undefined ? h.skills : [...h.skills, { id: 'savoir', spec: 'loi', characteristic: 'intelligence' as const, advances: loi }] };
   };
   const lieu = (id: typeof A, x: number, plus: object = {}) => ({ id, label: id, pos: { x, y: 0 }, scene: { id: `scene-${id}` }, ...plus });

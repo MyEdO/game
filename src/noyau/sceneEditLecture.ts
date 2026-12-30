@@ -191,7 +191,7 @@ import type { EffectZoneSeed } from './sceneEdit/zonesDEffet';
 import { champsDuFormulaire, type CheminsOfferts, type FormeDuFormulaire, type Segment } from './edition/formulaire';
 import { choixDuBatiment } from './edition/formulaireDeBatiment';
 import { tableTotale } from '../lib/tableTotale';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, libelleDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { validateDocument, type Faute } from '../data/schemas/validate';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
@@ -248,7 +248,7 @@ export const EFFECT_ZONE_SEEDS: Record<'room' | 'effect', EffectZoneSeed> = {
 /** Sous-mode de l'outil MURS : cloison pleine, porte (arête franchissable), ou diagonale en travers. */
 export type WallPaint = 'wall' | 'door' | 'diagBack' | 'diagFwd';
 
-/** Les faces d'où se découvre une porte secrète, `[valeur, libellé]` (`faceDAreteSchema`, EDO 07 l.263). */
+/** Les faces d'où se découvre une porte secrète, `[valeur, libellé]` (`faceDAreteSchema`, EDO 51 l.106). */
 export const FACES_D_ARETE = optionsDuNoeud(faceDAreteSchema) as [FaceDArete, string][];
 
 /** Les apparences à parapet qu'une façade couronnée peut porter sous `cat` (`cretesDesFacades`). */
@@ -755,11 +755,11 @@ const APPARENCE_DU_PNJ_DE_CARRIERE: CheminsOfferts = champsDeclares(entityAppear
 /** Les sorts que l'auteur choisit pour un personnage. */
 const SORTS_CHOISIS = ['combat', 'spells'] as const;
 
-/** Les Caractéristiques aléatoires d'un personnage (LDB 77 l.109). */
+/** Les Caractéristiques aléatoires d'un personnage (LDB 77 l.107). */
 const CARACTERISTIQUES_ALEATOIRES = ['combat', 'randomChars'] as const;
 
 /** Les choix que le contexte du personnage `ent` pose à ses Caractéristiques aléatoires : sur la fiche d'un individu
- *  nommé (`ficheNommee`), ceux du nœud, le tirage refusé, sans objet ; `undefined` : ceux du nœud. LDB 77 l.85,
+ *  nommé (`ficheNommee`), ceux du nœud, le tirage refusé, sans objet ; `undefined` : ceux du nœud. LDB 77 l.83,
  *  MyEdO/game#5883 */
 function choixDuTirage(ent: SceneEntity, { projet: { narratif }, catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   if (!ficheNommee(ent, presetDuNarratif(narratif), catalogue)) return undefined;
@@ -772,7 +772,7 @@ function choixDuTirage(ent: SceneEntity, { projet: { narratif }, catalogue }: Ca
  *  (`dialoguesDeLaScene`) ; l'établissement qu'il tient (`champDeLEtablissement`) ; chaque objet de son inventaire d'auteur, à son port, son nombre et sa somme
  *  (`objetDAuteurSchema`, MyEdO/game#5816) ; ses sorts choisis s'il en porte, ou si sa fiche (`ficheEditee`)
  *  ouvre une liste de sorts (`listesDeSorts`) sans imprimer les siens (`sortsImprimes`) ; d'une coque, son véhicule,
- *  ses Améliorations, ses postes (MDG 12) et, d'un aéronef ou s'il en porte une, son altitude ; d'un membre d'équipage, sa station ; d'un PNJ créé façon PJ, sa fiche de héros, sans ce qui en est exclu
+ *  ses Améliorations, ses postes (MDG 54-58) et, d'un aéronef ou s'il en porte une, son altitude ; d'un membre d'équipage, sa station ; d'un PNJ créé façon PJ, sa fiche de héros, sans ce qui en est exclu
  *  (`HORS_DU_FORMULAIRE_DU_HEROS`) ; d'un PNJ de carrière (`parcoursDe`), aucun de ses profils d'auteur (`PROFILS_D_AUTEUR`),
  *  et son apparence sans tenue (`APPARENCE_DU_PNJ_DE_CARRIERE`). */
 function champsDuPersonnage(ent: SceneEntity, cadre: CadreDuPorteur): CheminsOfferts {
@@ -878,7 +878,7 @@ function choixDesGabarits(ent: SceneEntity, chemin: readonly Segment[], cat: Cat
       liste[cle] = o;
       return refus({ ...actuel, choix: { ...actuel.choix, [sorte]: liste } });
     };
-    const label = (id: string) => entreeDe(sorte, id, cat)?.label ?? id;
+    const label = (id: string) => libelleDe(sorte, id, cat);
     if (sous === undefined) return options.map((o) => ({ valeur: o, libelle: o.spec ? `${label(o.id)} (${o.spec})` : label(o.id), refus: refusDe(o) }));
     if (sous === 'id') return [...new Set(options.map((o) => o.id))].map((id) => ({ valeur: id, libelle: label(id), refus: refusDe({ ...retenu, id }) }));
     if (sous !== 'spec' || !retenu) return undefined;
@@ -999,13 +999,13 @@ export function choixDesApparencesDObjets(
   cat: Catalogue = catalogueDuProcessus(),
 ): readonly ChoixDuContexte[] | undefined {
   const [trappingId, cle, ...plus] = reste;
-  if (trappingId === undefined) return objetsAApparenceChoisie(armes(), objet, cat).map((id) => ({ valeur: id, libelle: objet(id)?.label ?? id, refus: null }));
+  if (trappingId === undefined) return objetsAApparenceChoisie(armes(), objet, cat).map((id) => ({ valeur: id, libelle: garanti(objet(id), id, 'objet du récit').label, refus: null }));
   if (typeof trappingId !== 'string' || plus.length || (cle !== undefined && cle !== 'id')) return undefined;
   return apparencesChoisissablesDObjet(trappingId, objet, cat).map((a) => ({ valeur: cle === undefined ? { id: a.id } : a.id, libelle: a.label, refus: null }));
 }
 
 /** Les munitions du coffre d'une pièce `trappingId` : chaque munition du catalogue qu'elle charge (`chargeLArme`).
- *  MDG 12 l.412-426 */
+ *  MDG 57 l.45-59 */
 function munitionsDeLaPiece(trappingId: string, cat: Catalogue): ChoixDuContexte[] {
   const piece = { trappingId, subType: entreeDe('siegeEngines', trappingId, cat)?.subType?.id };
   const objetDe = (id: string) => entreeDe('trappings', id, cat);
@@ -1018,7 +1018,7 @@ function munitionsDeLaPiece(trappingId: string, cat: Catalogue): ChoixDuContexte
  *  rang qui suit le dernier, un poste neuf par engin de siège (`siegeEngines`) ; de la pièce d'un poste, chaque engin de
  *  siège ; d'un de ses servants, chaque personnage de la scène sans coque, hors des autres servants de la coque, le
  *  courant restant offert ; des clés de son coffre, les munitions de sa pièce (`munitionsDeLaPiece`) ; de sa munition choisie,
- *  posée entière ou par son identifiant, chaque munition de son coffre. MDG 12 */
+ *  posée entière ou par son identifiant, chaque munition de son coffre. MDG 57 */
 function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, projet: { narratif }, catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const postes = ent.postes ?? [];
   const [rang, cle, element, ...plus] = reste;
@@ -1030,7 +1030,7 @@ function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, pr
   if (cle === 'engin' && (element === undefined || element === 'id')) return engins((id) => element === undefined ? { id } : id);
   if (cle === 'munitions' && element === undefined) return munitionsDeLaPiece(poste.engin.id, catalogue);
   if (cle === 'selectedAmmo' && (element === undefined || element === 'id')) {
-    return Object.keys(poste.munitions ?? {}).map((id) => ({ valeur: element === undefined ? { id } : id, libelle: entreeDe('trappings', id, catalogue)?.label ?? id, refus: null }));
+    return Object.keys(poste.munitions ?? {}).map((id) => ({ valeur: element === undefined ? { id } : id, libelle: libelleDe('trappings', id, catalogue), refus: null }));
   }
   if (cle !== 'crewIds' || typeof element !== 'number') return undefined;
   const servants = postes.flatMap((p) => p.crewIds ?? []);
@@ -1086,7 +1086,7 @@ const champDeLEtablissement = (ent: SceneEntity, cadre: CadreDuPorteur): Chemins
 
 /** Les choix que le contexte d'une entité pose à cet établissement : ceux de son lieu, par leur nom, sinon celui de leur sorte. */
 const choixDeLEtablissement = (entiere: boolean, cadre: CadreDuPorteur): readonly ChoixDuContexte[] =>
-  etablissementsATenir(cadre).map((sv) => ({ valeur: entiere ? { id: sv.id } : sv.id, libelle: sv.label ?? entreeDe('lieuxServices', sv.kind.id, cadre.catalogue)?.label ?? sv.id, refus: null }));
+  etablissementsATenir(cadre).map((sv) => ({ valeur: entiere ? { id: sv.id } : sv.id, libelle: sv.label ?? libelleDe('lieuxServices', sv.kind.id, cadre.catalogue), refus: null }));
 
 /** Les actions authorées d'un décor (`SceneEntity.usable`). */
 const ACTIONS_DU_DECOR = ['usable', 'actions'] as const;
@@ -1127,14 +1127,14 @@ function choixDuDialogue(dlg: Dialogue, chemin: readonly Segment[]): readonly Ch
 }
 
 /** Les champs d'une rencontre que son formulaire offre entiers. */
-const CHAMPS_DE_LA_RENCONTRE: CheminsOfferts = [['victoryCondition'], ['onVictory'], ['surprise'], ['maneuverability'], ['threat'], ['terrain'], ['banRanged'], ['siege'], ['dangereuse'], ['butinDesVaincus'], ['couvre'], ['adversaire'], ['depart'], ['grappins'], ['deroute']];
+const CHAMPS_DE_LA_RENCONTRE: CheminsOfferts = [['victoryCondition'], ['onVictory'], ['auRound'], ['camps'], ['surprise'], ['embuscade'], ['maneuverability'], ['threat'], ['terrain'], ['banRanged'], ['siege'], ['dangereuse'], ['butinDesVaincus'], ['couvre'], ['adversaire'], ['depart'], ['grappins'], ['deroute']];
 
 /** #3606, #4227 */
 function champsDeLaRencontre(enc: EncounterDef, { scene, catalogue }: CadreDuPorteur): CheminsOfferts {
   const entites = new Map(scene.entities.map((e) => [e.id, e]));
   return [...CHAMPS_DE_LA_RENCONTRE, ...(enc.members ?? []).flatMap((m, i) => {
-    const champs: CheminsOfferts = [['members', i, 'mount'], ['members', i, 'ridesEntityId']];
-    return m.navireDeCampagne || (m.side === 'allie' && estUneCoqueNavale(entites.get(m.entityId.id), catalogue))
+    const champs: CheminsOfferts = [['members', i, 'mount'], ['members', i, 'ridesEntityId'], ['members', i, 'ops']];
+    return m.navireDeCampagne || (m.camp === 'groupe' && estUneCoqueNavale(entites.get(m.entityId.id), catalogue))
       ? [...champs, ['members', i, 'navireDeCampagne']]
       : champs;
   })];
@@ -1232,9 +1232,9 @@ const PROFILS_NEUFS_DU_LIEU = {
 } as const;
 
 /** Les ports du catalogue qu'un lieu reçoit à son port absent : chaque port de l'Index (`navalPorts`), son profil
- *  entier tiré du catalogue (`resolvePortRef`). MDG 15 */
+ *  entier tiré du catalogue (`resolvePortRef`). MDG 78-81 */
 const portsDuCatalogue = (cat: Catalogue): readonly ChoixDuContexte[] =>
-  collectionDuCatalogue('navalPorts', cat).map((p) => ({ valeur: resolvePortRef({ ref: p.id }, cat), libelle: `${p.label} (${p.region})`, refus: null }));
+  collectionDuCatalogue('navalPorts', cat).map((p) => ({ valeur: resolvePortRef({ navalPort: { id: p.id } }, cat), libelle: `${p.label} (${p.region})`, refus: null }));
 
 /** Les offres d'un établissement (`PlaceService.offres`). */
 const OFFRES = ['offres'] as const;
@@ -1295,7 +1295,7 @@ const classesDuBillet = (mode: Segment, cat: Catalogue): ChoixDuContexte[] =>
 
 /** Les routes que la suite du billet en `mode` de la route `route` couvre au rang `rang` : chaque autre route de la carte
  *  qui offre ce mode, hors de celles que sa suite couvre déjà, la courante restant offerte, chacune nommée par ses
- *  extrémités. EDO 01 l.142 */
+ *  extrémités. EDO 09 l.67 */
 function suitesDuBillet(route: MapRoute, mode: Segment, rang: number, { projet }: CadreDuPorteur): ChoixDuContexte[] {
   const carte = projet.worldMap;
   const suite = route.billets?.[mode]?.suite ?? [];
@@ -1307,7 +1307,7 @@ function suitesDuBillet(route: MapRoute, mode: Segment, rang: number, { projet }
 
 /** Les choix que le contexte d'un billet de la route `route`, en `mode`, pose sous lui au chemin `reste` : ses départs
  *  (`departsDuBillet`) ; les routes de sa suite (`suitesDuBillet`) ; les clés de son prix et de celui de chaque palier
- *  de son marchandage (`classesDuBillet`). EDO 01 l.142 */
+ *  de son marchandage (`classesDuBillet`). EDO 09 l.67 */
 function choixDuBillet(route: MapRoute, mode: Segment, reste: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const [cle, ...sous] = reste;
   if (cle === 'depuis' && (sous.length === 0 || (sous.length === 1 && sous[0] === 'id'))) return departsDuBillet(route, sous[0], cadre);
@@ -1542,8 +1542,8 @@ function choixDesRecits(narratif: NarratifBlock, chemin: readonly Segment[], { c
 
 /** Les formulaires tirés du schéma, par sorte de porteur (`FormulaireDuPorteur`). D'une zone d'effet, son Test de
  *  traversée, ses effets à la traversée et à chaque Round, son rendu tant qu'elle dure (#3834), et le sens, le Test et la
- *  réussite de sa barrière (`barriere`) ; d'un déclencheur, sa
- *  condition d'entrée et son flux ; d'une entité, celui de son type (`FORMULAIRE_DU_TYPE`) ; d'un dialogue, son nœud de
+ *  réussite de sa barrière (`barriere`) ; d'un déclencheur, le
+ *  camp qui le déclenche en combat, sa condition d'entrée et son flux ; d'une entité, celui de son type (`FORMULAIRE_DU_TYPE`) ; d'un dialogue, son nœud de
  *  départ, ses nœuds et les entrées qu'il couvre, aux choix de son contexte (`choixDuDialogue`) ; d'une rencontre, ses
  *  circonstances, sa fin et les entrées qu'elle couvre, et de ses membres leur seule monture (`CHAMPS_DE_LA_RENCONTRE`) ;
  *  de la scène, porteur singulier de son document, son message de départ, son état magique, l'origine de son plan relevé, ses quais, ses pontons et ses bâtiments habités, les champs de ses emprises bâties (`champsDesElements`), aux choix de son contexte
@@ -1559,7 +1559,7 @@ function choixDesRecits(narratif: NarratifBlock, chemin: readonly Segment[], { c
  *  désignent ; ceux de la carte, la portée `worldMap` ; ceux du narratif, la portée `narratif`. */
 export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<DonneeDuPorteur[S]> } = {
   zone: { acces: { document: 'scene', collection: 'effectZones' }, sel: 'effectZone', schema: sceneEffectZoneSchema, champs: (zone) => [['crossTest'], ['onCross'], ...(zone.onCross ? [['franchit']] : []), ['perRound'], ['rendu'], ['who'], ...(zone.barriere ? [['barriere', 'deuxSens'], ['barriere', 'test'], ['barriere', 'reussite']] : [])] },
-  declencheur: { acces: { document: 'scene', collection: 'triggers' }, sel: 'trigger', schema: triggerSchema, portee: 'trigger', logique: true, champs: () => [['when'], ['flow']] },
+  declencheur: { acces: { document: 'scene', collection: 'triggers' }, sel: 'trigger', schema: triggerSchema, portee: 'trigger', logique: true, champs: () => [['camp'], ['when'], ['flow']] },
   entite: {
     acces: { document: 'scene', collection: 'entities' },
     sel: 'entity',

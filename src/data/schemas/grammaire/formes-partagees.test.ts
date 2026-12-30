@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { nommerChamps, metaDesChamps } from './meta';
-import { possessionDeCreatureSchema, trappingRefSchema } from './reference';
+import { dotationDeGabaritSchema, possessionDeCreatureSchema, trappingRefSchema } from './reference';
 import { flowTestSchema } from './mecanique/tests';
 import { gameOpSchema } from './mecanique/opsRecursives';
 import { NATURES_D_INFLUENCE } from './valeurs/enums';
@@ -35,7 +35,7 @@ import massBattle from '../../mass-battle.json';
 import navalProgression from '../../naval-progression.json';
 import riverNavigation from '../../river-navigation.json';
 import seaEvents from '../../sea-events.json';
-import seaWeather from '../../sea-weather.json';
+import seaNavigation from '../../sea-navigation.json';
 import advancementCosts from '../../advancementCosts.json';
 import reglesOptionnelles from '../../reglesOptionnelles.json';
 import vehicles from '../../vehicles.json';
@@ -74,11 +74,11 @@ describe('trappingRefSchema — branches de TrappingRef', () => {
     expect(parserSousCatalogue(trappingRefSchema, { id: 'epee-de-cour', count: { fixed: 2 } }, catalogueDuProcessus()).success).toBe(true);
   });
 
-  it('un texte hors catalogue est une possession de créature, jamais une dotation de carrière ; un objet magique au choix, l’inverse', () => {
+  it('un texte hors catalogue n’est la dotation de personne ; un objet magique au choix est celle d’une carrière et d’un gabarit (#4053)', () => {
     const texte = { texte: 'collection d’alcool sans pareille' };
     const joker = { wildcard: 'objetMagique' };
-    expect([texte, joker].map((r) => parserSousCatalogue(possessionDeCreatureSchema, r, catalogueDuProcessus()).success)).toEqual([true, false]);
-    expect([texte, joker].map((r) => parserSousCatalogue(trappingRefSchema, r, catalogueDuProcessus()).success)).toEqual([false, true]);
+    expect([texte, joker].map((r) => parserSousCatalogue(possessionDeCreatureSchema, r, catalogueDuProcessus()).success)).toEqual([false, false]);
+    for (const schema of [trappingRefSchema, dotationDeGabaritSchema]) expect([texte, joker].map((r) => parserSousCatalogue(schema, r, catalogueDuProcessus()).success)).toEqual([false, true]);
   });
 
   it('accepte {id, type: vehicle} — dotation véhicule', () => {
@@ -203,7 +203,7 @@ describe('trappingRefSchema — branches de TrappingRef', () => {
   });
 });
 
-// LDB 05 l.552 ; #4053
+// LDB 06 l.236 ; #4053
 describe('classes.json — une Classe ne porte que des dotations sans texte', () => {
   const classe = versDisque(classesDuDisque[0]);
   const classeDotee = (trappings: unknown[]) => [{ ...classe, trappings }];
@@ -290,8 +290,8 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     ['artillery-misfire.json', artilleryMisfire],
     ['jauges.json', jauges, [String(jauges.findIndex((j) => 'paliers' in j)), 'paliers']],
     ['driving-mishap.json', drivingMishap],
-    // Deux tables de tirage distinctes : la qualité SECRÈTE du vin (MSRC 13 l.97) et les rumeurs
-    // commerciales (MSRC 13 l.283) — la seconde ne serait jamais atteinte sans descente.
+    // Deux tables de tirage distinctes : la qualité SECRÈTE du vin (MSRC 40 l.95) et les rumeurs
+    // commerciales (MSRC 40 l.275) — la seconde ne serait jamais atteinte sans descente.
     ['land-cargo.json', versDisque(landCargo), ['qualiteDuVin']],
     ['land-cargo.json', versDisque(landCargo), ['rumeurs']],
     ['mass-battle.json', massBattle, ['hazards', 'entries']],
@@ -303,8 +303,7 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     ['sea-events.json', seaEvents, ['boardEvents']],
     ['sea-events.json', seaEvents, ['portEvents']],
     ['sea-events.json', seaEvents, ['fastVoyage', 'entries']],
-    ['sea-weather.json', seaWeather, ['table', 'entries']],
-    ['sea-weather.json', seaWeather, ['roseDesVents', 'entries']],
+    ['sea-navigation.json', seaNavigation, ['vent', 'roseDesVents', 'entries']],
   ];
 
   /** Chemin de la PREMIÈRE rangée `{min, max}` rencontrée en parcours stable — borne numérique, ou `null` d’une bande OUVERTE. */
@@ -355,7 +354,7 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
 
 /**
  * `flowTestSchema.menace` (#1346) — CLÉ ÉTRANGÈRE vers un id de spec du talent « Résistance
- * (Menace) » (LDB 10 l.1016-1020), jugée par `menaceSchema` (`specFermeeDe('talent', 'resistance')`) :
+ * (Menace) » (LDB 10 l.1012-1016), jugée par `menaceSchema` (`specFermeeDe('talent', 'resistance')`) :
  * résolue au catalogue (`talents.json`) à la VALIDATION.
  */
 describe('flowTestSchema.menace — FK vers les specs du talent Résistance', () => {
@@ -407,7 +406,7 @@ describe('corruptionExposure.nature — bornée aux clés de `influences-corrupt
 /**
  * `plageOuverteSchema` (`grammaire/valeurs/plages.ts`, #1463 L-gram-1) — la fourchette dont la DERNIÈRE
  * bande n'a pas de plafond (`max: null` ; LDB 07 l.49, bande « 71 et + » l.70), ou la PREMIÈRE pas de
- * plancher (`min: null` ; MDG 14 l.199, « 50 ou moins »). Même angle mort
+ * plancher (`min: null` ; MDG 74 l.68, « 50 ou moins »). Même angle mort
  * qu'au-dessus : le scanner ne résout pas un spread, le gate est donc POSITIF et passe par la porte
  * réelle (`validateDataset`).
  */
@@ -542,8 +541,8 @@ describe('vehicles.json › ship.traits — foyer disjoint du bestiaire (#1463 L
  * Les quatre modes de panne, chacun avec le message qu'il doit NOMMER :
  *  - un TROU (une bande commence après la fin de la précédente) — le lookup replierait en silence ;
  *  - un CHEVAUCHEMENT (deux bandes couvrent la même valeur) — la seconde devient inatteignable ;
- *  - la dernière bande MARITIME plafonnée alors que MDG 15 l.382 écrit « 4 ou plus » ;
- *  - la dernière bande TERRESTRE ouverte alors que MSRC 13 l.150-156 n'écrit aucun « ou plus ».
+ *  - la dernière bande MARITIME plafonnée alors que MDG 81 l.76 écrit « 4 ou plus » ;
+ *  - la dernière bande TERRESTRE ouverte alors que MSRC 40 l.146-152 n'écrit aucun « ou plus ».
  */
 describe('prix d’offre — les bandes couvrent leur domaine d’un seul tenant (#1463 L-gram-3)', () => {
   /** Remplace la N-ième bande d'un `vente.<cle>` par une version modifiée (copie, jamais l'arbre). */
@@ -587,7 +586,7 @@ describe('prix d’offre — les bandes couvrent leur domaine d’un seul tenant
     expect(ouverte).toContain('Règles de vente › Mise à prix selon la Richesse 5 › Maximum');
     expect(pathsRefuses('land-cargo.json', muter(versDisque(landCargo), 'offreParRichesse', 4, { max: null }))).toContain('vente.offreParRichesse.4.max');
 
-    // Le domaine s'arrête à 5 (MSRC 13 l.52-60) : une bande qui déborde n'a aucun indice à couvrir.
+    // Le domaine s'arrête à 5 (MSRC 40 l.51-59) : une bande qui déborde n'a aucun indice à couvrir.
     const deborde = validateDataset('land-cargo.json', muter(versDisque(landCargo), 'offreParRichesse', 4, { max: 6 }), catalogueDuProcessus());
     expect(deborde, 'la table déborde l’échelle des indices imprimés').not.toBeNull();
     expect(deborde).toContain("s'arrête à 6 au lieu de 5");

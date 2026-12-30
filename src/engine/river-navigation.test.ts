@@ -20,6 +20,7 @@ const tirage = { dice: de };
 const effet = { arriere: {}, cote: {}, contraire: {} };
 const catVent = catalogueDeTest({
   'books.json': [{ id: source.book, type: 'books', label: 'Navigation de test', abbr: 'TEST', langue: 'VF', folder: null }],
+  'skills.json': [{ id: 'savoir', type: 'skills', label: 'Savoir', characteristic: 'intelligence', acces: 'avancee', source, specs: [{ id: 'voies-fluviales', label: 'Voies fluviales' }] }],
   'river-navigation.json': {
     type: 'river-navigation', id: 'fleuve-de-test', label: 'Navigation de test', source,
     windForces: { die: de, entries: ['calme', 'leger', 'modere', 'fort', 'tres-fort'].map((id, i) => ({
@@ -45,70 +46,73 @@ const catPerils = catalogueDeTest({
     type: 'river-perils',
     label: 'Dangers du fleuve de test',
     perils: [
-      { id: 'debris', label: 'Débris', kind: 'navigation', echec: { hullHits: 2, damagePerHit: 10 }, ref: 'MSRC 07 l.125', source },
-      { id: 'rochers', label: 'Rochers', kind: 'perception', onHit: { hullDamage: 15, holeChancePct: 50, echouageChancePct: 20 }, ref: 'MSRC 07 l.140', source },
+      { id: 'debris', label: 'Débris', kind: 'navigation', echec: { hullHits: 2, damagePerHit: 10 }, source },
+      { id: 'rochers', label: 'Rochers', kind: 'perception', onHit: { hullDamage: 15, holeChancePct: 50, echouageChancePct: 20 }, source },
       { id: 'barrage', label: 'Barrage', kind: 'obstacle',
-        obstacle: { endurance: tirage, enduranceMult: 10, blessures: { dice: { n: 2, sides: 10 } }, ramDamage: 10 },
-        ref: 'MSRC 07 l.128', source },
+        obstacle: { endurance: tirage, enduranceMult: 10, blessures: { dice: { n: 2, sides: 10 } }, ramDamage: 10 }, source },
       { id: 'eaux-peu-profondes', label: 'Eaux peu profondes', kind: 'perception',
-        onHit: { hullDamage: 5, echouageChancePct: 40 }, ref: 'MSRC 07 l.144', source },
+        onHit: { hullDamage: 5, echouageChancePct: 40 }, source },
     ],
   },
 });
 
-it('nomme le document absent, et la force inconnue sous le document présent (MSRC 7 l.21-33)', () => {
+it('nomme le document absent, et la force inconnue sous le document présent (MSRC 28 l.5-17)', () => {
   const vide = catalogueDeTest({});
   expect(() => riverForces(vide)).toThrow('document river-navigation.json');
   expect(() => riverForceLabel('inconnu', vide)).toThrow('document river-navigation.json');
   expect(() => riverForceLabel('inconnu', catVent)).toThrow('[force du vent fluvial] « inconnu »');
 });
 
-describe('Navigation & rame (l.11-17)', () => {
-  it('Savoir (Voies fluviales) → +1 DR si la Compétence est ACQUISE (avances > 0), sinon rien (l.13)', () => {
+describe('Navigation & rame (MSRC 27 l.5-11)', () => {
+  it('Savoir (Voies fluviales) → +1 DR si la Compétence est ACQUISE (avances > 0), sinon rien (MSRC 27 l.7)', () => {
     const h = combattantDeTest({ skills: [] });
     expect(drDuSavoirFluvial(h, catVent)).toEqual([]);
     h.skills.push({ id: 'savoir', spec: 'voies-fluviales', characteristic: 'intelligence', advances: 10 });
     expect(drDuSavoirFluvial(h, catVent)).toEqual([{ label: refLabel('skills', { id: 'savoir', spec: 'voies-fluviales' }, undefined, catVent), famille: 'jet', dr: 1, ref: { category: 'skills', id: 'savoir' } }]);
   });
 
-  it('km du jour = base × (1 + vent %) × Agilité ; dérive = 25 % de la base (l.29-33, note 2)', () => {
+  it('km du jour = base × (1 + vent %) × Agilité ; dérive = 25 % de la base (MSRC 28 l.13-17, note 2)', () => {
     expect(riverDayKm(48, 25, 1)).toBe(60); // vent arrière +25 %
     expect(riverDayKm(48, -25, 1)).toBe(36); // vent contraire −25 %
     expect(riverDayKm(48, 0, 0.8)).toBeCloseTo(38.4); // Agilité ratée
     expect(riverDriftKm(48, catVent)).toBe(12);
+    expect(riverDriftKm(100, catVent, 20)).toBe(45); // hors de contrôle, vent arrière +20 % (note 5)
+    expect(riverDriftKm(100, catVent, -25)).toBe(0); // hors de contrôle, vent contraire −25 %
+    expect(riverDriftKm(100, catVent, -40)).toBe(0);
   });
 
-  it('les malus de Navigation sont des MODIFICATEURS NOMMÉS, pas des Difficultés (l.38 dérive −10, l.41 hors de contrôle −20)', () => {
+  it('les malus de Navigation sont des MODIFICATEURS NOMMÉS, pas des Difficultés (MSRC 28 l.22 dérive −10, MSRC 28 l.25 hors de contrôle −20)', () => {
     expect(navPenaltyMods({}, catVent)).toEqual([]);
     // Chaque malus PORTE sa fiche de règle (#1117 L5b) : la chip s'ouvre sur la note du Tableau des Vents.
     expect(navPenaltyMods({ derive: true }, catVent)).toEqual([{ label: t('fleuve.modificateurDeDerive'), value: -10, famille: 'circonstance', ref: RULE_REF['navigation-derive'] }]);
     expect(navPenaltyMods({ horsDeControle: true }, catVent)).toEqual([{ label: t('fleuve.modificateurHorsDeControle'), value: -20, famille: 'circonstance', ref: RULE_REF['navigation-greement'] }]);
-    expect(navPenaltyMods({ derive: true, horsDeControle: true }, catVent).reduce((s, m) => s + m.value, 0)).toBe(-30);
+    // Le −20 de la note 5 remplace le −10 de la note 2 (#6880).
+    expect(navPenaltyMods({ derive: true, horsDeControle: true }, catVent)).toEqual(navPenaltyMods({ horsDeControle: true }, catVent));
   });
 
-  it('renflouage à l\'échouage (MSRC 7 l.99) : le malus = −(Enc du bateau + Enc de la cargaison), point par point', () => {
+  it('renflouage à l\'échouage (MSRC 29 l.55) : le malus = −(Enc du bateau + Enc de la cargaison), point par point', () => {
     expect(strandingPenalty(6, 0)).toBe(-6);
     expect(strandingPenalty(25, 0)).toBe(-25);
     expect(strandingPenalty(20, 4)).toBe(-24);
   });
 });
 
-describe('Chavirage & naufrage (note 4 l.40 ; l.101-103)', () => {
+describe('Chavirage & naufrage (note 4 MSRC 28 l.24 ; MSRC 29 l.57-59)', () => {
   it('redressement : la cible du 1ᵉʳ Round est la Navigation Accessible (+20), sans malus', () => {
     expect(capsizeRightDifficulty(catVent)).toBe('accessible');
   });
 
-  it('chaque Round échoué ajoute −5 à la cible du suivant (note 4, l.40)', () => {
+  it('chaque Round échoué ajoute −5 à la cible du suivant (note 4, MSRC 28 l.24)', () => {
     expect(capsizeRightCumulative(catVent)).toBe(-5);
   });
 
-  it('temporisation du naufrage : chavirage = BE tours ; coque percée = E minutes (l.40 / l.103)', () => {
+  it('temporisation du naufrage : chavirage = BE tours ; coque percée = E minutes (MSRC 28 l.24 / MSRC 29 l.59)', () => {
     expect(capsizeSinkTurns(45)).toBe(4); // Bonus d'Endurance de 45
     expect(holeSinkMinutes(45)).toBe(45); // « un nombre de minutes égal à son Endurance »
   });
 });
 
-describe('Critiques de bateau (l.72-94)', () => {
+describe('Critiques de bateau (MSRC 29 l.29-51)', () => {
   const note = 'Rangée de critique du témoin.';
   const fluvial = documentDeCritiques.bind(null, 'navire-fluvial');
   const derive = { op: 'condition', id: { id: 'derive' }, value: 1 } as const;
@@ -132,19 +136,19 @@ describe('Critiques de bateau (l.72-94)', () => {
     }
   });
 
-  it('le coup à l’équipage reste un nœud de la donnée, lu par le résolveur unique (MSRC 07 l.78)', () => {
+  it('le coup à l’équipage reste un nœud de la donnée, lu par le résolveur unique (MSRC 29 l.35)', () => {
     expect(critiqueLu('navire-fluvial', 'greement', null, cat).crewHit?.test?.test.characteristic).toBe('initiative');
   });
 });
 
-describe('Dangers de rivière (l.119-166)', () => {
+describe('Dangers de rivière (MSRC 31 l.3-33, MSRC 32 l.3-17)', () => {
   it('résout le danger par id dans le catalogue reçu et rend une fiche absente indéfinie', () => {
     expect(findRiverPeril('debris', catPerils)?.echec).toEqual({ hullHits: 2, damagePerHit: 10 });
     expect(findRiverPeril('eaux-peu-profondes', catPerils)?.onHit).toEqual({ hullDamage: 5, echouageChancePct: 40 });
     expect(findRiverPeril('debris', catVent)).toBeUndefined();
   });
 
-  it('échouage = 12 Dégâts (l.99)', () => {
+  it('échouage = 12 Dégâts (MSRC 29 l.55)', () => {
     expect(echouageDamage(catVent)).toBe(12);
   });
 });

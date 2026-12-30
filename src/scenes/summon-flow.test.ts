@@ -69,7 +69,7 @@ const cataloguePrive = (
 const catalogue = cataloguePrive();
 
 const caster = (over: SurchargeDeCombattant = {}) => combattantDeTest({
-  id: 'necro', label: 'Nécromancien', kind: 'heros', wounds: blessuresDeBase(20), pos: { x: 5, y: 5 },
+  id: 'necro', label: 'Nécromancien', camp: 'groupe', wounds: blessuresDeBase(20), pos: { x: 5, y: 5 },
   ...over, characteristics: { intelligence: 40, 'force-mentale': 40, ...over.characteristics },
 });
 
@@ -107,7 +107,7 @@ describe('applySummon', () => {
     const lines = applySummon(h.get, h.set, c, { creature: { id: zombie }, count: { bonusOf: 'force-mentale' }, countParDR: { every: 1, amount: 1 }, camp: 'lanceur', despawnIfCasterDown: true }, { issue: issueDeMarge(2), rounds: null, label: 'Réanimation', spellId: idSort });
     const summons = h.state().battle.combatants.filter((x) => x.summon);
     expect(summons.length).toBe(4 + 2); // BFM(4) + DR(2)
-    expect(summons.every((s) => s.kind === 'heros')).toBe(true); // camp du lanceur héros
+    expect(summons.every((s) => s.camp === 'groupe')).toBe(true); // camp du lanceur héros
     expect(summons.every((s) => s.summon!.byId === 'necro' && s.summon!.despawnIfSummonerDown)).toBe(true);
     expect(h.state().battle.order).toContain(summons[0].id); // dans l'initiative
     const order = h.state().battle.order;
@@ -138,7 +138,7 @@ describe('applySummon', () => {
     const h = harness(battle([c]));
     applySummon(h.get, h.set, c, { creature: { id: demon }, count: 1, camp: 'adverse' }, { rounds: 3, label: 'Déchirer l’Aethyr' });
     const s = h.state().battle.combatants.find((x) => x.summon);
-    expect(s?.kind).toBe('ennemi'); // hostile à un lanceur héros
+    expect(s?.camp).toBe('ennemis'); // hostile à un lanceur héros
   });
 
   // Unicité RAW (LDB 46/40) : l'invocation porte l'IDENTITÉ du sort source (`summon.spellId`) → l'IA sait
@@ -180,7 +180,7 @@ describe('purgeExpiredSummons', () => {
     expect(purgeExpiredSummons(h.get, h.set, b, 2)).toHaveLength(0); // pas encore
     const invoque = garanti(b.combatants.find((x) => x.summon), loup, 'loup invoqué');
     const gone = purgeExpiredSummons(h.get, h.set, b, 3); // round 3 ≥ 3 → dissipe
-    expect(faitsDe(gone), 'LDB 46 l.93 : EXACTEMENT sa sortie de la rencontre').toEqual([{ genre: 'presence', cible: invoque.id, camp: campOf(invoque), raison: 'finDInvocation', valeur: -1 }]);
+    expect(faitsDe(gone), 'LDB 46 l.96 : EXACTEMENT sa sortie de la rencontre').toEqual([{ genre: 'presence', cible: invoque.id, camp: campOf(invoque), raison: 'finDInvocation', valeur: -1 }]);
     expect(b.combatants.some((x) => x.summon)).toBe(false);
     expect(b.order).toEqual([c.id]);
     expect(b.baseOrder).toEqual([c.id]);

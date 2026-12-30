@@ -1,5 +1,5 @@
 /** Les pouvoirs à recharge des baguettes en jeu : l'Imparfaite Mineure ignorée, les Vents défavorables ignorés, les Blessures
- *  perdues contre des DR. ADE II 04 l.442, l.450-452 ; MyEdO/game#741 */
+ *  perdues contre des DR. ADE II 21 l.440, l.448-450 ; MyEdO/game#741 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -50,7 +50,7 @@ function lanceur(id: string, main: 'main' | 'secondaire' = 'main', blessures = 1
   const cat = banc.getState().catalogue;
   const item: ItemInstance = { ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id };
   const c = combattantDeTest({
-    id: 'l', label: 'Lanceur', kind: 'heros', items: [item], loadouts: [{ [main]: id }] as unknown as Combatant['loadouts'], wounds: blessuresDeBase(12, blessures),
+    id: 'l', label: 'Lanceur', camp: 'groupe', items: [item], loadouts: [{ [main]: id }] as unknown as Combatant['loadouts'], wounds: blessuresDeBase(12, blessures),
     talents: [{ talentId: 'magie-des-arcanes', times: 1 }, { talentId: 'magie-mineure', times: 1 }], spells: [SORT],
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   });
@@ -95,7 +95,7 @@ describe('ignorer une Incantation Imparfaite Mineure', () => {
 
 describe('ignorer les Vents défavorables', () => {
   const effet = { label: 'Vents', bonus: 0, duration: { scale: 'rounds', left: 3 }, effectId: EFFET, source: { kind: 'objet', id: 'des-vents' } } as unknown as ActiveEffect;
-  const vents = (mod: number) => ({ roll: 1, mod, connusDe: ['groupe' as const, 'hostile' as const] });
+  const vents = (mod: number) => ({ roll: 1, mod, connusDe: ['groupe' as const, 'ennemis' as const] });
   const SORTILEGE = { ...SORT_COMMUN, famille: 'arcane' } as SpellLike;
   const mods = (c: Combatant, sort = SORTILEGE) => [-30, 10].map((m) => windsMagicModOf(vents(m), c, sort));
 
@@ -118,12 +118,12 @@ describe('ignorer les Vents défavorables', () => {
     c.activeEffects = [effet];
     expect(mods(c)).toEqual([-30, 10]);
   });
-  it('une Prière n’est ni gênée ni portée par les Vents (LDB 46 l.181)', () => {
+  it('une Prière n’est ni gênée ni portée par les Vents (LDB 46 l.184)', () => {
     expect(mods(lanceur('interdit'), { ...SORTILEGE, famille: 'invocation' })).toEqual([0, 0]);
   });
 });
 
-describe('le NI que réduit un bâton (VDM 12 l.48)', () => {
+describe('le NI que réduit un bâton (VDM 73 l.11)', () => {
   it('se dit sur la ligne du jet, avant comme après le dé', () => {
     lanceur('baton');
     const dite = libelleDuLancement(entreeDe('spells', SORT, CAT)!, NI - 1);
@@ -171,7 +171,7 @@ describe('perdre des Blessures contre des DR', () => {
     incanter(81);
     expect(offre()).toBeNull();
   });
-  it('aucune offre sur un Sort dissipé, dont la fenêtre ne dit rien (LDB 46 l.156)', () => {
+  it('aucune offre sur un Sort dissipé, dont la fenêtre ne dit rien (LDB 46 l.159)', () => {
     lanceur('interdit');
     incanter(81);
     const pc = incantationEnCours(banc.getState())!;

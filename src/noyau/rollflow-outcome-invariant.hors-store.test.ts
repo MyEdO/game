@@ -60,7 +60,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const C = (over: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    id: 'X', name: 'X', kind: 'heros',
+    id: 'X', name: 'X', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 35, endurance: 35, initiative: 35, agilite: 35, dexterite: 35, intelligence: 35, 'force-mentale': 35, sociabilite: 35 },
     wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [], traumas: [],
     weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
@@ -70,8 +70,8 @@ const C = (over: Partial<Combatant>): Combatant =>
   })) as unknown as Combatant;
 
 /** Héros « A » avec 1 Point de Chance (l'observable) ; l'ennemi « B » adjacent. */
-const hero = (over: Partial<Combatant> = {}): Combatant => C({ id: 'A', label: 'A', kind: 'heros', fortune: 1, resilience: 1, ...over });
-const foe = (over: Partial<Combatant> = {}): Combatant => C({ id: 'B', label: 'B', kind: 'ennemi', fortune: 0, resilience: 0, pos: { x: 1, y: 0 }, ...over });
+const hero = (over: Partial<Combatant> = {}): Combatant => C({ id: 'A', label: 'A', camp: 'groupe', fortune: 1, resilience: 1, ...over });
+const foe = (over: Partial<Combatant> = {}): Combatant => C({ id: 'B', label: 'B', camp: 'ennemis', fortune: 0, resilience: 0, pos: { x: 1, y: 0 }, ...over });
 const arena = (extra: Combatant[] = []) => ({ combatants: [hero(), foe(), ...extra], log: [] });
 /** Langue (Magick) d'un lanceur : Intelligence 35 + 10. */
 const LANGUE_MAGICK_45 = { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 } as const;
@@ -323,8 +323,8 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
       });
     });
 
-    it('focalisation avant le jet : la réussite forcée prend le dé par défaut, puis le dé choisi fait le DR appliqué, et le Critique d’un double (LDB 17 l.68 ; LDB 46 l.136)', () => {
-      // Le lanceur Focalise à la cible 40 : Force Mentale 35 + 5 (LDB 46 l.130).
+    it('focalisation avant le jet : la réussite forcée prend le dé par défaut, puis le dé choisi fait le DR appliqué, et le Critique d’un double (LDB 17 l.68 ; LDB 46 l.139)', () => {
+      // Le lanceur Focalise à la cible 40 : Force Mentale 35 + 5 (LDB 46 l.133).
       banc.setState({ battle: null, party: [hero({ skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 5 }], spells: [sort.id] })] } as never);
       banc.getState().focaliserLeSort('A', sort.id);
       const etape = () => banc.getState().pendingCascade?.participants.find((e) => e.kind === 'focalisation');
@@ -332,7 +332,7 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
       banc.getState().jetForcerLaReussite('cascade', id);
       expect(etape()).toMatchObject({ forcee: true, result: { success: true, target: 40, sl: drDuDe(etape()!.result!.roll as number, 40) } });
       expect(FLOWS.cascade.fermetures(banc.getState, id).imposerLeResultat).toBeNull();
-      banc.getState().jetImposerLeResultat('cascade', 22, id); // un double réussi (LDB 46 l.136)
+      banc.getState().jetImposerLeResultat('cascade', 22, id); // un double réussi (LDB 46 l.139)
       expect(etape()?.result).toMatchObject({ roll: 22, sl: drDuDe(22, 40), success: true });
       banc.getState().jetValider('cascade');
       expect(banc.getState().party[0].focus?.dr, 'le DR appliqué est celui du dé choisi').toBe(drDuDe(22, 40));

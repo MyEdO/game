@@ -1,7 +1,7 @@
 /**
  * Les tirages d'Incantation Imparfaite d'un Test d'Incantation et d'un Test de Focalisation, et le cumul de la
- * Focalisation, joués par les verbes du jeu. LDB 46 l.28, l.89, l.107-113, l.130-140, l.150 ; LDB 49 l.5 ;
- * LDB 12 l.174 ; CRB 070 l.41-45, l.59-63, l.127-133 ; VDM 02 l.131, l.145-149, l.157-163 ; #6153, #6810
+ * Focalisation, joués par les verbes du jeu. LDB 46 l.28, l.92, l.110-116, l.133-143, l.153 ; LDB 49 l.5 ;
+ * LDB 12 l.174 ; CRB 070 l.41-45, l.59-63, l.127-133 ; VDM 10 l.131, l.145-149, l.157-163 ; #6153, #6810
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -51,7 +51,7 @@ const PLASTRON = { uid: 'plastron', kind: 'armor', label: 'Plastron', equipped: 
 function lanceur(champs: Partial<Combatant> = {}): Combatant {
   const focalisation = (spec: string) => ({ id: 'focalisation', spec, characteristic: 'force-mentale', advances: 10 });
   return combattantDeTest({
-    id: 'w', label: 'W', kind: 'heros', characteristics: { 'force-mentale': 50, intelligence: 60 },
+    id: 'w', label: 'W', camp: 'groupe', characteristics: { 'force-mentale': 50, intelligence: 60 },
     skills: [focalisation(DOMAINE_A.id), focalisation(DOMAINE_B.id), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }] as never,
     spells: [SORT_A.id, SORT_B.id], ...champs,
   });
@@ -82,7 +82,7 @@ function incanter(de: number, { sort = SORT_A.id, corruption = false, c = lanceu
   return severites();
 }
 
-describe('Focalisation près d’une Influence corruptrice (LDB 46 l.89 ; VDM 02 l.157)', () => {
+describe('Focalisation près d’une Influence corruptrice (LDB 46 l.92 ; VDM 10 l.157)', () => {
   it('au 8, réussi ou raté : une Mineure ; loin de toute influence, rien', () => {
     expect(focaliser(28, { corruption: true })).toEqual(['mineure']);
     expect(focaliser(68, { corruption: true })).toEqual(['mineure']);
@@ -115,7 +115,7 @@ function corruptionGagnee(): number {
   return w().corruption ?? 0;
 }
 
-/** Le Test `interruption-de-focalisation` raté par le focaliseur : les tirages ouverts. LDB 46 l.144 */
+/** Le Test `interruption-de-focalisation` raté par le focaliseur : les tirages ouverts. LDB 46 l.147 */
 function interrompre(): string[] {
   banc.setState({ pendingCascade: null });
   checkFocusInterruption(g, banc.setState, w());
@@ -158,7 +158,7 @@ describe('Focalisation d’un Sort de Sorcellerie (LDB 49 l.5)', () => {
     expect(severites()).toEqual(['mineure']);
   });
 
-  it('interrompue : la Mineure n’est pas dégradée par l’ingrédient, et donne 1 Point de Corruption (LDB 46 l.144)', () => {
+  it('interrompue : la Mineure n’est pas dégradée par l’ingrédient, et donne 1 Point de Corruption (LDB 46 l.147)', () => {
     focaliser(27, { sort, c: lanceur({ items: [composant(sort)] }) });
     expect(interrompre()).toEqual(['mineure']);
     expect(corruptionGagnee()).toBe(1);
@@ -170,7 +170,7 @@ describe('Focalisation d’un Sort de Sorcellerie (LDB 49 l.5)', () => {
   });
 });
 
-describe('composant utilisé en Focalisation (LDB 46 l.109-111)', () => {
+describe('composant utilisé en Focalisation (LDB 46 l.112-114)', () => {
   it('consumé sans Imparfaite ; il rend sans effet la Mineure du 8', () => {
     const c = () => lanceur({ items: [composant(SORT_A.id)] });
     expect(focaliser(27, { c: c() })).toEqual([]);
@@ -179,7 +179,7 @@ describe('composant utilisé en Focalisation (LDB 46 l.109-111)', () => {
   });
 });
 
-describe('un composant vaut pour un Sort, sa Focalisation et son Incantation (LDB 46 l.109-113 ; CRB 070 l.41-45)', () => {
+describe('un composant vaut pour un Sort, sa Focalisation et son Incantation (LDB 46 l.112-116 ; CRB 070 l.41-45)', () => {
   const sort = SORT_B.id;
   const restants = () => (w().items ?? []).map((it) => it.uid);
   const deux = (id: string) => [composant(id, 'un'), composant(id, 'deux')];
@@ -219,7 +219,7 @@ describe('un composant vaut pour un Sort, sa Focalisation et son Incantation (LD
     expect(restants()).toEqual(['deux']);
   });
 
-  it('option VDM : la réserve du Vent ne couvre pas un autre Sort (VDM 02 l.131)', () => {
+  it('option VDM : la réserve du Vent ne couvre pas un autre Sort (VDM 10 l.131)', () => {
     regler({ [VDM]: true, [SORCELLERIE]: false });
     const bis = SORT_A_BIS.id;
     const c = (...items: ReturnType<typeof composant>[]) => lanceur({ spells: [SORT_A.id, bis], items: [composant(SORT_A.id), ...items] });
@@ -241,7 +241,7 @@ describe('un composant vaut pour un Sort, sa Focalisation et son Incantation (LD
   });
 });
 
-describe('le lanceur et sa propre Influence malveillante (VDM 02 l.159-163 ; CRB 070 l.129-133)', () => {
+describe('le lanceur et sa propre Influence malveillante (VDM 10 l.159-163 ; CRB 070 l.129-133)', () => {
   const CORROMPU = [{ id: 'corruption', arg: 'moderee' }] as unknown as Combatant['traits'];
   /** Le héros H face à l'ennemi E, seul porteur du Trait `corruption`. */
   function faceAuCorrompu() {
@@ -250,7 +250,7 @@ describe('le lanceur et sa propre Influence malveillante (VDM 02 l.159-163 ; CRB
     return { H, E };
   }
 
-  it('Livre de base : le Trait du lanceur compte pour ses Tests (LDB 46 l.89)', () => {
+  it('Livre de base : le Trait du lanceur compte pour ses Tests (LDB 46 l.92)', () => {
     expect(castNearCorruption(g, faceAuCorrompu().E)).toBe(true);
   });
 
@@ -268,13 +268,13 @@ describe('le lanceur et sa propre Influence malveillante (VDM 02 l.159-163 ; CRB
   });
 });
 
-describe('Incantation près d’une Influence corruptrice (LDB 46 l.89)', () => {
+describe('Incantation près d’une Influence corruptrice (LDB 46 l.92)', () => {
   it('Critique au 88 : une seule Majeure ; loin de toute influence, une Mineure', () => {
     expect(incanter(88, { corruption: true })).toEqual(['majeure']);
     expect(incanter(88)).toEqual(['mineure']);
   });
 
-  it('échec au 98 d’un Sort focalisé : une seule Majeure ; loin de toute influence, une Mineure (LDB 46 l.132)', () => {
+  it('échec au 98 d’un Sort focalisé : une seule Majeure ; loin de toute influence, une Mineure (LDB 46 l.135)', () => {
     const c = () => lanceur({ focus: { spell: SORT_A.id, dr: 2 } });
     expect(incanter(98, { corruption: true, c: c() })).toEqual(['majeure']);
     expect(incanter(98, { c: c() })).toEqual(['mineure']);
@@ -309,7 +309,7 @@ describe('cœur 5e près d’une Influence corruptrice : la seule Mineure due de
   });
 });
 
-describe('double choisi par « Je ne faillirai pas ! » (LDB 17 l.68 ; LDB 46 l.26-32, l.136)', () => {
+describe('double choisi par « Je ne faillirai pas ! » (LDB 17 l.68 ; LDB 46 l.26-32, l.139)', () => {
   it('Critique en Incantation comme en Focalisation : une Mineure', () => {
     poser(lanceur({ resilience: 1 }), false);
     g().focaliserLeSort('w', SORT_A.id);
@@ -336,7 +336,7 @@ describe('double choisi par « Je ne faillirai pas ! » (LDB 17 l.68 ; LDB 46 l.
   });
 });
 
-describe('cumul de la Focalisation (LDB 12 l.174 ; LDB 46 l.150 ; CRB 070 l.59, l.63)', () => {
+describe('cumul de la Focalisation (LDB 12 l.174 ; LDB 46 l.153 ; CRB 070 l.59, l.63)', () => {
   const enArmure = (dr: number) => lanceur({ items: [PLASTRON], focus: { spell: SORT_B.id, dr } });
 
   it('4e : une réussite à DR négatif retire son DR à la réserve, sans descendre sous 0', () => {

@@ -40,8 +40,8 @@ import { incantationPosee, jeterLIncantation } from './incantation.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** Aperçu au jet, compte au lieu tiré, application : LDB 18 l.44, l.53, l.55 ; LDB 63 l.19, l.21, l.30, l.32, l.78 ; LDB 60 l.50 ;
- *  AA 07 l.65 ; #1595 c.6221792068 Q3, c.6228496170 Q1. */
+/** Aperçu au jet, compte au lieu tiré, application : LDB 18 l.44, l.53, l.55 ; LDB 63 l.19, l.21, l.30, l.32, l.76 ; LDB 60 l.50 ;
+ *  AA 45 l.43 ; #1595 c.6221792068 Q3, c.6228496170 Q1. */
 
 const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 const piece = (qualites: string[], pa: number, locs: readonly HitLocation[]): ItemInstance =>
@@ -60,8 +60,8 @@ function auJet({ seed, roll, paTouche = 0, pieces, tenue, current = 20 }: Jet, l
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const cible = b.combatants.find((c) => c.kind === 'ennemi')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const cible = b.combatants.find((c) => c.camp === 'ennemis')!;
   cible.items = [...(cible.items ?? []).filter((i) => i.kind !== 'armor'), ...(lieu && pieces ? pieces(lieu) : [])];
   cible.armour = { tete: 0, corps: paTouche, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
   recomputeLoadout(cible);
@@ -115,7 +115,7 @@ describe('aperçu au jet, puis application au lieu tiré, par `compteDuCoup`', (
 
   it('T1 Impénétrable : le double impair ignore le Coup Critique au lieu relancé', () => {
     const { attendu, applique, apres } = apercuPuisApplication({ seed: 1, roll: 33, pieces: (l) => [piece(['impenetrable'], 1, [l])] }, lieu);
-    expect(attendu.critiques, 'LDB 63 l.78').toBe(0);
+    expect(attendu.critiques, 'LDB 63 l.76').toBe(0);
     expect(apres.criticalWounds ?? 0).toBe(0);
     expect(applique).toEqual(attendu);
   });
@@ -133,14 +133,14 @@ describe('aperçu au jet, puis application au lieu tiré, par `compteDuCoup`', (
     ['empoignade', (r: AttackResult, c: Combatant) => coupAApplique(r, true, c)],
     ['sauvegarde', (r: AttackResult) => toucheSauvee(r)],
     ['bouclier-anti-fleches', (r: AttackResult, c: Combatant) => {
-      const H = banc.getState().battle!.combatants.find((x) => x.kind === 'heros')!;
+      const H = banc.getState().battle!.combatants.find((x) => x.camp === 'groupe')!;
       H.pos = { x: 0, y: 0 };
       c.pos = { x: 12, y: 12 };
       c.activeEffects = [{ label: 'Bouclier', bonus: 0, arrowWard: { radiusM: 4 } }] as unknown as Combatant['activeEffects'];
       const fleche = { ...arc, organicProjectile: true } as Weapon;
       return hitModifiers().find((h) => h.id === 'arrow-ward')!.toucher({ etat: banc.getState(), attacker: H, target: c, weapon: fleche, attaque: 'distance', res: r, differe: false }).res;
     }],
-  ] as const) it(nom + ' : un coup sans prise ne relance pas et ne tire rien, 0 Blessure (LDB 14 l.159 ; LDB 85 l.98 ; LDB 47)', () => {
+  ] as const) it(nom + ' : un coup sans prise ne relance pas et ne tire rien, 0 Blessure (LDB 14 l.157 ; LDB 85 l.98 ; LDB 47)', () => {
     const { H, cible, res } = auJet({ seed: 1, roll: 44 }, lieu);
     const coup = sansPrise(res, cible);
     expect(coup.sansPrise).toBe(nom);
@@ -156,13 +156,13 @@ describe('aperçu au jet, puis application au lieu tiré, par `compteDuCoup`', (
   });
 });
 
-/** Chaque producteur fait naître le verdict sur la cible que le compte lit. AA 07 l.25, l.52 ; LDB 18 l.53, l.55. */
+/** Chaque producteur fait naître le verdict sur la cible que le compte lit. AA 45 l.5, l.31 ; LDB 18 l.53, l.55. */
 describe('le verdict de relance naît sur la cible au compte', () => {
   beforeEach(() => { banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'off' })); });
 
   for (const current of [0, 3]) it('applyHit, né au jet (rederivePassiveAttack), coup non critique, cible à ' + current + ' Blessure : le compte relit le verdict de naissance', () => {
     const { H, cible, res } = auJet({ seed: 5, roll: 37, current });
-    expect(res.critLocation !== undefined, 'AA 07 l.25 : relance sur un opposant déjà à 0').toBe(current === 0);
+    expect(res.critLocation !== undefined, 'AA 45 l.5 : relance sur un opposant déjà à 0').toBe(current === 0);
     expect(compteDuCoup(res, epee, H, cible, 0).compte.relance).toBe(current === 0);
   });
 
@@ -179,8 +179,8 @@ describe('le verdict de relance naît sur la cible au compte', () => {
       banc.getState().fenetreValider('debutDuRound');
       banc.abandonner();
       const b = banc.getState().battle!;
-      const H = b.combatants.find((c) => c.kind === 'heros')!;
-      const cible = b.combatants.find((c) => c.kind === 'ennemi')!;
+      const H = b.combatants.find((c) => c.camp === 'groupe')!;
+      const cible = b.combatants.find((c) => c.camp === 'ennemis')!;
       H.spells = ['flechette'];
       H.skills.push({ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 });
       cible.wounds = blessuresDeBase(20, current, cible);
@@ -200,11 +200,11 @@ describe('le verdict de relance naît sur la cible au compte', () => {
     throw new Error('aucune graine');
   }
 
-  it("Projectile sur une cible déjà à 0 Blessure à l'application : la touche nomme la nouvelle Localisation (AA 07 l.25)", () => {
+  it("Projectile sur une cible déjà à 0 Blessure à l'application : la touche nomme la nouvelle Localisation (AA 45 l.5)", () => {
     expect(projectile(0).journal).toMatch(/Fléchette sur [^(]+\(nouvelle Localisation : [^)]+\) :/);
   });
 
-  it('Projectile sur une cible à 15 Blessures : la touche porte sa Localisation de touche (AA 07 l.25)', () => {
+  it('Projectile sur une cible à 15 Blessures : la touche porte sa Localisation de touche (AA 45 l.5)', () => {
     expect(projectile(15).journal).toMatch(/Fléchette sur [^(]+\([A-Z][^:)]*\) :/);
   });
 
@@ -217,7 +217,7 @@ describe('le verdict de relance naît sur la cible au compte', () => {
 const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, qualities: [], range: 50 } as unknown as Weapon;
 
 /** Le tir du héros au d100 44 qui frappe un autre que sa cible : au cœur du tas, ou manqué par le seul −20 de la mêlée,
- *  l'allié engagé avec elle. LDB 14 l.106, l.116 ; LDB 13 l.183 ; LDB 18 l.53, l.55 */
+ *  l'allié engagé avec elle. LDB 14 l.104, l.114 ; LDB 13 l.183 ; LDB 18 l.53, l.55 */
 function devieePuisApplication(cas: 'tas' | 'melee') {
   banc.getState().ensemencerLeTirage(3);
   const tireur = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Tireur', seed: 7 });
@@ -229,8 +229,8 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const [H, A] = b.combatants.filter((c) => c.kind === 'heros');
-  const [e1, e2] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const [H, A] = b.combatants.filter((c) => c.camp === 'groupe');
+  const [e1, e2] = b.combatants.filter((c) => c.camp === 'ennemis');
   for (const c of [A, e1, e2]) c.wounds = blessuresDeBase(20, 20, c);
   e2.important = true;
   const [cible, victime] = cas === 'tas' ? [e1, e2] : [e1, A];

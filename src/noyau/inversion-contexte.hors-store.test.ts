@@ -1,8 +1,8 @@
 /**
  * Inversion de Test (LDB 12 l.42) : chaque source ne s'offre que sur les Tests que son passage vise
  * (contexte de Test), et l'aperçu comme la condition du Talent sont l'issue que la rangée écrit.
- * ADE II 09 l.33 (jeton de Convalescence), LDB 21 l.9/l.27, LDB 23 l.218, LDB 10 l.899/l.966,
- * EDOC 8 l.172, MDG 09 l.54
+ * ADE II 34 l.11 (jeton de Convalescence), LDB 21 l.9/l.27, LDB 23 l.216, LDB 10 l.895/l.962,
+ * EDOC 053 l.46, MDG 39 l.54
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -36,7 +36,7 @@ import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
 
 const CHARS = { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 55, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 };
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
-  id, name: id, label: id, kind: 'heros', characteristics: { ...CHARS }, wounds: blessuresDeBase(10), advantage: elanFixe(0),
+  id, name: id, label: id, camp: 'groupe', characteristics: { ...CHARS }, wounds: blessuresDeBase(10), advantage: elanFixe(0),
   conditions: [], traumas: [], resilience: 0, fortune: 0, weapons: [unarmedWeapon()], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], movement: 4,
   bodyShape: 'humanoide', pos: { x: 0, y: 0 }, ...over,
@@ -66,7 +66,7 @@ function bande(banc: Banc, h: Combatant, etape: ChampsDeBande, rangee: Partial<B
 const rangee = (banc: Banc) => banc.getState().pendingCascade!.participants[0].participants![0];
 const PSY: ChampsDeBande = { kind: cleDeFixture('psychologieDeCombat'), contexte: 'psych' };
 
-describe('jeton de Convalescence sur une bande de Psychologie (ADE II 09 l.33 ; LDB 21 l.9)', () => {
+describe('jeton de Convalescence sur une bande de Psychologie (ADE II 34 l.11 ; LDB 21 l.9)', () => {
   it('Peur, cible 55, dé 64 : offert, aperçu 46 réussite DR +1 ; le clic inverse la rangée et consomme le jeton', () => {
     const banc = ouvrirLeBanc();
     bande(banc, jeton(heros('H'), JETON_CONVALESCENCE), PSY);
@@ -134,7 +134,7 @@ describe('Calme d’approche (LDB 21 l.27)', () => {
   it('jeton de Convalescence sur l’étape d’approche : offert, aperçu 46 ; le clic inverse le jet', () => {
     const banc = ouvrirLeBanc();
     const h = jeton(heros('H', { skills: [{ skillId: 'calme', advances: 0 }] as never, psychState: [{ type: 'peur', sourceId: 'E', indice: 1, calmeDR: 0 }] }), JETON_CONVALESCENCE);
-    const e = heros('E', { kind: 'ennemi', pos: { x: 3, y: 0 } });
+    const e = heros('E', { camp: 'ennemis', pos: { x: 3, y: 0 } });
     banc.setState({ battle: { combatants: [h, e], order: ['H', 'E'], turn: 0, round: 1, log: [] } as never, pendingCascade: null });
     retenuParLaPeur(banc.getState, banc.setState, h, { x: 1, y: 0 }, { kind: 'tile', pt: { x: 1, y: 0 } });
     const id = banc.getState().pendingCascade!.participants[0].id;
@@ -147,7 +147,7 @@ describe('Calme d’approche (LDB 21 l.27)', () => {
   });
 });
 
-describe('Pilote (LDB 10 l.966) : seulement sur un Test pour traverser des eaux dangereuses', () => {
+describe('Pilote (LDB 10 l.962) : seulement sur un Test pour traverser des eaux dangereuses', () => {
   const PILOTE = () => heros('H', { talents: [{ talentId: 'pilote', times: 1 }] as never });
   const etapeDeVoile = (contexte?: 'perilDesEaux'): CascadeStep => ({
     id: 'st0', kind: cleDeFixture('fleuvePerilNavigation'), actorId: 'H', target: 40, base: 40, rollLabel: 'Voile', difficulty: 'intermediaire', teste: { skill: { id: 'voile' } },
@@ -172,7 +172,7 @@ describe('Pilote (LDB 10 l.966) : seulement sur un Test pour traverser des eaux 
   });
 });
 
-describe('Pansement de fortune (LDB 10 l.899) : seulement avec des Bandages', () => {
+describe('Pansement de fortune (LDB 10 l.895) : seulement avec des Bandages', () => {
   it('Test de Guérison raté sans Bandages déclarés : non offert', () => {
     const banc = ouvrirLeBanc();
     const h = heros('H', { talents: [{ talentId: 'pansement-de-fortune', times: 1 }] as never });
@@ -181,7 +181,7 @@ describe('Pansement de fortune (LDB 10 l.899) : seulement avec des Bandages', ()
   });
 });
 
-describe('Pratiquer une Compétence (EDOC 8 l.172)', () => {
+describe('Pratiquer une Compétence (EDOC 053 l.46)', () => {
   it('réussite : jeton de la Compétence pratiquée, consommé sur un Test de cette Compétence', () => {
     const banc = ouvrirLeBanc();
     const h = heros('H', { skills: [{ skillId: 'athletisme', advances: 0 }] as never });

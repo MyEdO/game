@@ -35,7 +35,7 @@ export interface Tour {
   squad: Combatant[];
   adversaires: Combatant[];
   combattants: readonly Combatant[];
-  /** Géométrie de combat : la monture d'un cavalier porte portée, contact et empreinte. LDB 14 l.179 */
+  /** Géométrie de combat : la monture d'un cavalier porte portée, contact et empreinte. LDB 14 l.177 */
   corps: Combatant;
   /** Ligne de Vue de CE tour : toutes les questions `from → to` de la décision passent par le mémo (le
    *  positionnement en pose des dizaines de milliers, cf. `makeLosMemo`). */
@@ -65,16 +65,15 @@ export interface Arsenal extends Situation {
   pos: Pt;
   /** LDB 15 l.12 */
   mpt: number;
-  /** Portée de mêlée = Allonge de l'arme (RAW-3, LDB 62 l.163/164) ; 1 case par défaut. Source unique partagée avec le héros et la résolution → symétrie héros/ennemi. */
+  /** Portée de mêlée = Allonge de l'arme (RAW-3, LDB 62 l.161/162) ; 1 case par défaut. Source unique partagée avec le héros et la résolution → symétrie héros/ennemi. */
   mr: number;
   regard: PointDeVue;
   hasRanged: boolean;
   hasMeleeWeapon: boolean;
   /** Chaque arme de tir TENUE (main principale ET secondaire) a sa charge : seules les armes prêtes tirent, et
-   *  l'IA ne recharge que si aucune ne l'est. LDB 62 l.335 ; #4835 */
+   *  l'IA ne recharge qu'au besoin (`reloadNeeded`). LDB 62 l.333 ; #4835 */
   armesDeTir: Weapon[];
   armesPretes: Weapon[];
-  reloadNeeded: boolean;
   armesAPortee: Weapon[];
 }
 /** Ce que vaut une structure à portée d'assaut de l'acteur : l'arme qui la frappe d'ici, celle qu'il lui porte à pied, la
@@ -88,12 +87,14 @@ export interface AssautDeStructure {
 /** L'arsenal, et ceux qu'il atteint d'ici. */
 export interface Viviers extends Arsenal {
   /** Adversaires au Combat rapproché (au contact). Avec une arme de mêlée, on les frappe plutôt que
-   *  de tirer : une arme à distance sans Atout Pistolet ne tire pas en mêlée (LDB Armes l.297-298). */
+   *  de tirer : une arme à distance sans Atout Pistolet ne tire pas en mêlée (LDB Armes l.295-296). */
   adjacentFoes: Combatant[];
   /** Ligne de Vue (LDB 13 l.114) : on ne vise au tir/sort qu'une cible visible. Occupants ignorés
    *  ici (une créature ne BLOQUE pas la vue — elle ne donne qu'un couvert imparfait, géré au jet). */
   shootableHeroes: Combatant[];
   shootPool: Combatant[];
+  /** Les adversaires en vue et à portée, dans une mêlée où tirer risque surtout les siens (`tirRetenu`) : hors de `shootPool`. */
+  tirsRetenus: Combatant[];
   /** Portée OFFENSIVE de référence (max des portées des sorts offensifs non-soi) → portée préférée du kiting. */
   castRange: number | null;
   /** Tir en étant *Engagé* : IMPOSSIBLE sauf Atout d'arme Pistolet (`LDB 14 l.41`) — veto de RÈGLE, à côté
@@ -102,9 +103,11 @@ export interface Viviers extends Arsenal {
   armesTirables: Weapon[];
   tirPossible: boolean;
   canShoot: boolean;
-  /** Structures que l'arme à distance peut viser, chargée ou non (AA 10 l.138) : FACE exposée en vue (on vise
+  /** Une arme à recharger, et aucune prête, ou aucune dont le tir ne soit retenu (`tirRetenu`) ou refusé (`attaqueRefusee`). */
+  reloadNeeded: boolean;
+  /** Structures que l'arme à distance peut viser, chargée ou non (AA 78 l.5) : FACE exposée en vue (on vise
    *  le côté tireur, la case derrière la structure est masquée par son arête), arme qui l'ABÎME
-   *  (`structureImmune`, ADE II 08 l.296-300), en portée. Vivier de l'anti-immobilisme, de la recharge et du tir. `LDB 21 l.33` */
+   *  (`structureImmune`, ADE II 29 l.187-191), en portée. Vivier de l'anti-immobilisme, de la recharge et du tir. `LDB 21 l.33` */
   shootableStructures: Combatant[];
   attaquesDeStructure: AssautDeStructure[];
 }
@@ -126,7 +129,8 @@ export interface Marche extends Viviers {
   /** Un combattant qui PORTE une arme à distance (ou un sort offensif) se positionne en TIREUR : il vise sa
    *  PORTÉE de tir, pas le contact — même s'il garde une arme de mêlée de secours. La mêlée au contact (cible
    *  adjacente) et le tir en portée restent gérés par `canShoot`/le candidat mêlée direct ; seule l'APPROCHE/REPOSITION
-   *  d'un hybride hors de portée vise sa distance de tir. */
+   *  d'un hybride hors de portée vise sa distance de tir. Faux à qui retient tous ses tirs (`tirsRetenus`), une arme de
+   *  mêlée en main : il y va. */
   isShooterOrCaster: boolean;
   bestial: boolean;
   placesDesSiens: ReadonlySet<unknown>;
@@ -152,10 +156,10 @@ export interface Choix extends Moyens {
    *  Contact). Null si aucun héros visible → bénéfice marginal contre un mannequin neutre (aiSpellValue). */
   refEnemy: Combatant | null;
   evaluationDuGeste: ReturnType<typeof evaluationDe>;
-  /** Ce que ses effets font à ses invocations, elles comptées des siens. VDM 10 l.399 */
+  /** Ce que ses effets font à ses invocations, elles comptées des siens. VDM 63 l.151 */
   invocations: Combatant[];
-  /** Pas menacé au contact avec un repli (LDB 46 l.144), et sans réserve aboutie : elle se lance ou attend, aucune autre
-   *  Focalisation ne la remplace (LDB 46 l.130). */
+  /** Pas menacé au contact avec un repli (LDB 46 l.147), et sans réserve aboutie : elle se lance ou attend, aucune autre
+   *  Focalisation ne la remplace (LDB 46 l.133). */
   focaliseEnPaix: boolean;
   auCamp: Combatant[];
   /** Ceux de son camp hors de combat, encore posés sur le champ. */
@@ -166,7 +170,7 @@ export interface Choix extends Moyens {
   /** Une action de PRÉPARATION (Focalisation/Recharge) est CHOISIE → on ne lui oppose pas
    *  une APPROCHE de mêlée (le lanceur/tireur reste en place). MÊLÉE reste possible (un acculé se défend). */
   committingPrep: boolean;
-  /** Le geste qui prend l'Action sans gain mesuré, joué faute de mieux. MSRC 04 l.211 */
+  /** Le geste qui prend l'Action sans gain mesuré, joué faute de mieux. MSRC 10 l.113 */
   fauteDeMieux?: EnemyAction;
   /** Un sort offensif se lance ce tour : le lanceur garde sa distance (`positionValue`) et n'approche pas qui il vise de sa place. */
   canCast: boolean;

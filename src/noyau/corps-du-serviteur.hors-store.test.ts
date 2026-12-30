@@ -1,7 +1,7 @@
 /**
  * Un serviteur possédé a un corps, comme une bête (`PossessionVivante`) : ses maladies, ses Blessures, ses effets, sa mort,
  * ses faces de naissance et ses objets vivent dans sa possession et la suivent à la sauvegarde. Il ne monte pas en rencontre
- * et n'est ni animal à soigner, ni monture, ni bête de chasse. Lustria 87 l.51 ; LDB 20 l.10-14 ; LDB 18 l.296 ; #6536
+ * et n'est ni animal à soigner, ni monture, ni bête de chasse. Lustria 87 l.51 ; LDB 20 l.10-14 ; LDB 18 l.294 ; #6536
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mutationById } from '../data/schemas/catalogue/mutations';
@@ -80,7 +80,7 @@ let banc: Banc;
 let maitre: Combatant;
 beforeEach(() => {
   banc = ouvrirLeBanc({ catalogue: cat });
-  maitre = combattantDeTest({ id: 'maitre-de-la-fixture', kind: 'heros', label: 'Maître' });
+  maitre = combattantDeTest({ id: 'maitre-de-la-fixture', camp: 'groupe', label: 'Maître' });
   banc.setState({ party: [maitre] });
 });
 
@@ -229,7 +229,7 @@ describe('la naissance et les objets d’un serviteur (#6536)', () => {
     expect(auRepos(uid).traits!.map((x) => x.id)).toContain(POINGS);
   });
 
-  it('ce qui est né avec lui ne pèse pas sur sa charge, un objet reçu si (MDG 12 l.37)', () => {
+  it('ce qui est né avec lui ne pèse pas sur sa charge, un objet reçu si (MDG 54 l.37)', () => {
     const ballot = objet(BALLOT);
     expect([[], [ballot]].map((items) => possessionLoadEnc(possession(acquerir(VALET, items)), [], cat))).toEqual([0, ballot.enc]);
   });

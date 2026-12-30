@@ -51,9 +51,9 @@ describe('la fenêtre d’un seul choix', () => {
     appuyer('Enter');
     expect(presses).toEqual([{ suite: [libre.jeu, VALIDER.jeu] }]);
   });
-  it('une valeur fermée dit sa raison et ne se joue pas', () => {
+  it('une valeur fermée dit sa raison au survol et ne se joue pas', () => {
     poser({ zones: zones({ 'fenetre.reglages': [choix({ ...attaquer, refus: 'Personne n’est en état.' }, passer)] }) });
-    expect([lignes()[0].querySelector('small')!.textContent, lignes()[0].dataset.jeu, appuyer('1', 'Digit1')]).toEqual(['Personne n’est en état.', undefined, false]);
+    expect([lignes()[0].dataset.bulle, lignes()[0].dataset.jeu, appuyer('1', 'Digit1')]).toEqual(['Personne n’est en état.', undefined, false]);
   });
 });
 
@@ -68,6 +68,10 @@ describe('une autre fenêtre', () => {
   it('une pause que son étape seule situe se dit à passer ; un second geste la retient', () => {
     const nue = (...gestes: Bouton[]) => { poser({ zones: zones({ 'fenetre.titre': [ligne('titre', 'Round 1')], 'fenetre.etape': [ligne('sous', 'le round débute')], 'fenetre.reglages': [], 'fenetre.gestes': gestes }) }); return document.querySelector('.gs-fenetre.nue') !== null; };
     expect([nue(VALIDER), nue(VALIDER, bouton('c', 'Chance', 'jetRelancer', ['x']))]).toEqual([true, false]);
+  });
+  it('le texte d’un document se lit à ses paragraphes, son italique rendu', () => {
+    poser({ zones: { 'fenetre.titre': [ligne('titre', 'Une lettre')], 'fenetre.corps': [ligne('lecture', '*Mon ami,*\n\nVenez **vite**.')], 'fenetre.gestes': [VALIDER] } as VueDeLaFenetre['zones'] });
+    expect([...document.querySelectorAll('.gs-corps p')].map((p) => p.innerHTML)).toEqual(['<i>Mon ami,</i>', 'Venez <b>vite</b>.']);
   });
   it('à deux choix, chacun se règle, et le geste les valide à Entrée', () => {
     poser({ zones: zones({ 'fenetre.reglages': [choix(attaquer), { ...choix(passer), id: 'autre' }] }) });
@@ -147,6 +151,16 @@ describe('la fenêtre où un dé se joue', () => {
     const nomme = (titre: string) => { auDe({}, { 'fenetre.titre': [ligne('titre', titre)], 'fenetre.corps': [jet(), table] }); return dit('.gs-tirage h3'); };
     expect([nomme('Les voleurs'), nomme('La nuit')]).toEqual([undefined, 'Les voleurs']);
   });
+  it('un dé sans seuil montre ce qu’il donne, et dit en bulle les autres dés du tirage', () => {
+    const tirage = { type: 'entite', id: 'tirage', ton: 'neutre', nom: 'Volée de bois vert', elements: [puce('de', 'Volée de bois vert', '7'), ligne('autre/0', 'Anna : 3'), ligne('dit/0', 'Il tombe à terre.')] } as never;
+    auDe({}, { 'fenetre.corps': [tirage], 'fenetre.gestes': [VALIDER] });
+    expect([dit('.gs-chances b'), document.querySelector('.gs-chances')!.getAttribute('data-bulle'), dit('.gs-tirage')]).toEqual(['7', 'Anna : 3', 'Volée de bois vertIl tombe à terre.']);
+  });
+  it('ce que la fenêtre ne place pas se dessine à la suite, dans la scène', () => {
+    const groupe = { type: 'entite', id: 'soute', ton: 'neutre', nom: 'La soute', elements: [puce('sel', 'Sel', '12')] } as never;
+    poser({ zones: zones({ 'fenetre.corps': [groupe], 'fenetre.gestes': [VALIDER] }) });
+    expect([dit('.gs-puces'), document.querySelector('.gs-pieces')]).toEqual(['Sel 12', null]);
+  });
   it.each([['sa cible', 'Cible : Ratichon', false], ['un autre que sa cible', 'Cible : Anna', true]])('un coup qui a blessé %s : son compte en bulle, que la phrase ne dit que si nul ne le lit ailleurs', (_qui, vise, enPhrase) => {
     const compte = 'Skritt touche Ratichon : 9 − 4 = 5 Blessures.';
     const tombe = { resultat: '12', verdict: 'réussite', ton: 'reussite', chances: undefined } as const;
@@ -167,6 +181,15 @@ describe('la fenêtre où un dé se joue', () => {
     lignesDeLaBande[1].querySelector('button')!.click();
     appuyer('Enter');
     expect(presses).toEqual([sien.jeu, tous.jeu]);
+  });
+  it('en bande, le Test que chacun peut tenter se choisit à sa ligne ; tant qu’il est offert, le dé ne part pas seul', () => {
+    const tente = (qui: string) => ({ ...choix(...['Cartographe', 'Dessin'].map((v, k) => bouton(`voie/${qui}/${k}`, v, 'jetRegler', ['cascadeEnBande', 'voie', String(k), qui], { presse: k === 0 }))), id: `jetRegler@cascadeEnBande#voie/${qui}`, refus: null }) as Choix;
+    const rangees = [jet({ id: 'jets/0/0', combattant: 's' }), jet({ id: 'jets/0/1', qui: 'Ratichon', combattant: 'r' })];
+    poser({ zones: zones({ 'fenetre.corps': [...rangees, enjeu], 'fenetre.reglages': [tente('r')], 'fenetre.gestes': [LANCER] }), sansAttendre: true });
+    expect([...document.querySelectorAll('.gs-rangees > li')].map((l) => [...l.querySelectorAll('button')].map((b) => b.textContent))).toEqual([[], ['Cartographe', 'Dessin']]);
+    expect([document.querySelector('.gs-fenetre')!.classList.contains('nue'), document.querySelectorAll('[data-jeu*="jetRegler"]').length]).toEqual([false, 2]);
+    document.querySelectorAll<HTMLElement>('.gs-rangees button')[1].click();
+    expect(presses).toEqual([tente('r').valeurs[1].jeu]);
   });
   it('les dés de la bande tombés : à chaque ligne son verdict et ce qu’il lui coûte, les issues ne se disent plus', () => {
     const tombes = [jet({ id: 'jets/0/0', resultat: '12', dr: '+3 DR', verdict: 'réussite', ton: 'reussite', chances: undefined }), jet({ id: 'jets/0/1', qui: 'Ratichon', combattant: 'r', resultat: '88', dr: '−4 DR', verdict: 'échec', ton: 'echec', chances: undefined, suites: [{ ...puce('consequence/0', 'Corruption', '+1'), ton: 'echec' }] })];
@@ -189,6 +212,8 @@ describe('la fenêtre où un dé se joue', () => {
     };
     expect([etat([jet()], [LANCER]), etat(enBande(jet()), [LANCER]), etat([tombe], [VALIDER]), etat(enBande(tombe), [VALIDER])]).toEqual(['nue', 'nue', 'lue', 'lue']);
     expect([etat([jet()], [relancer, LANCER]), etat([jet()], [LANCER], [choix(attaquer, passer)]), etat([tombe], [relancer, VALIDER]), etat([tombe], [ferme]), etat([jet()], [LANCER], [], false), etat([tombe], [VALIDER], [], false)]).toEqual(['', '', '', '', '', '']);
+    const pacte = (refus: string | null = null) => bouton('jetPacte/r', 'Pacte', 'jetPacte', ['cascadeEnBande', 'r'], { refus } as never);
+    expect([etat(enBande(jet()), [pacte(), LANCER]), etat(enBande(tombe), [pacte(), VALIDER]), etat(enBande(tombe), [pacte('Il a déjà pactisé.'), VALIDER])], 'ce qui se joue à la ligne de l’un').toEqual(['', '', 'lue']);
   });
   it('une fenêtre qui n’a rien à faire lire se dit à passer', () => {
     poser({ zones: zones({ 'fenetre.corps': [jet({ resultat: '6' })], 'fenetre.reglages': [], 'fenetre.gestes': [VALIDER] }), passe: true });
