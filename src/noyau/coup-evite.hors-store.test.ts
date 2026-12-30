@@ -55,14 +55,14 @@ function trancher(banc: Banc, H: Combatant, issue: Issue): void {
 
 /** Les effets d'un coup sur les autres : ce que le montage pose, ce qu'un coup qui porte laisse, ce que laisse un coup évité. */
 const EFFETS: Record<string, { regles?: Parameters<typeof catalogueDuBanc>[0]; poser?: (d: ReturnType<typeof duel>) => void; arme?: Weapon; lire: (d: ReturnType<typeof duel>) => unknown; porte: unknown; evite: unknown }> = {
-  'l’Avantage du Renversement (LDB 10)': {
+  'l’Avantage de la touche, le Renversement connu mais non armé (LDB 14 l.219 ; LDB 10 l.1012)': {
     poser: ({ H, E }) => { E.talents = [...E.talents, { talentId: 'renversement', times: 1 }]; poserLElan(H, 3); },
-    lire: ({ banc, E }) => elanDe(vivant(banc, E.id)), porte: 3, evite: 0,
+    lire: ({ banc, E }) => elanDe(vivant(banc, E.id)), porte: 1, evite: 0,
   },
-  'l’Avantage de groupe du Renversement (AA 13 l.92-98)': {
+  'l’Avantage de groupe de la touche, le Renversement connu mais non armé (AA 13 l.92-98)': {
     regles: { 'combat-aa-avantage-groupe': true },
     poser: ({ banc, E }) => { E.talents = [...E.talents, { talentId: 'renversement', times: 1 }]; banc.getState().battle!.advantagePools = { groupe: 3, ennemis: 1 }; },
-    lire: ({ banc }) => banc.getState().battle!.advantagePools, porte: { groupe: 2, ennemis: 2 }, evite: { groupe: 3, ennemis: 1 },
+    lire: ({ banc }) => banc.getState().battle!.advantagePools, porte: { groupe: 3, ennemis: 2 }, evite: { groupe: 3, ennemis: 1 },
   },
   'le Critique non létal qui précède le Critique létal (`onCrit`)': {
     arme: { ...MELEE, qualities: [{ id: 'ramure-prise-de-force' }] },

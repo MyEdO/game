@@ -107,7 +107,7 @@ function sceneDuPont(coque: CoqueDuPont, label: string, rencontre: RencontreDuPo
     label,
     size: [large, coin.y + sien.h + bord],
     metresPerTile: sceneMetresPerTile(undefined),
-    terrain: 'eau',
+    terrain: cat['defauts-de-compilation.json'].large.id,
     ambiance: 'exterieur',
     heroStart: enPos(PLANCHER.groupe, coin),
     encounters: [{

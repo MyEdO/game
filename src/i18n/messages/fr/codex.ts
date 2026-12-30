@@ -3096,6 +3096,7 @@ export const codex = {
   'codex.fiche.cheminDeRonde': 'Chemin de ronde',
   'codex.fiche.masseDUnMurPlein': 'Masse d’un mur plein',
   'codex.fiche.pontDeNavire': 'Pont de navire',
+  'codex.fiche.large': 'Large autour d’un navire',
   'codex.fiche.plancherDEmprise': 'Plancher d’un bâtiment tracé',
   'codex.fiche.enversDEmprise': 'Paroi intérieure d’un bâtiment tracé',
   'codex.fiche.races': 'Banque de noms',

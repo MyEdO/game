@@ -7,6 +7,7 @@ import { rectangleDesPonts, estUnNavireAPonts } from '../../data/schemas/catalog
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { garanti } from '../../lib/garanti';
+import { chebyshev } from '../../engine/grid';
 import { maxBy } from '../../engine/pick';
 import { STEP_MAX_M } from '../monde/relief';
 import { heightAt, isWalkable, plafondDe, type Scene, type SceneEntity } from '../monde/scene';
@@ -145,7 +146,7 @@ export function sceneDuNavire(vessel: CampaignVessel, cat: Catalogue): Scene {
     id: idDeLaSceneDuBord(vessel),
     label: nom,
     size: [w + 2 * LARGE_DU_BORD, h + 2 * LARGE_DU_BORD],
-    terrain: aPonts ? 'eau' : cat['defauts-de-compilation.json'].pont.id,
+    terrain: cat['defauts-de-compilation.json'][aPonts ? 'large' : 'pont'].id,
     ambiance: 'exterieur',
     entities: [{
       id: NAVIRE, kind: 'personnage', vehicule: { id: vessel.vehicleId }, pos, facing: 'E', label: nom,
@@ -175,7 +176,7 @@ const placesDuBord = memoParIdentite((carte: Pick<Scene, 'layers'>) => memoParId
   const scene = carte as Scene, navire = garanti(navireDuBord(scene), scene.id, 'navire de la scène du bord');
   const ponts = casesDesPonts(scene)(cat).get(navire.id);
   const depart = scene.entities.find((e) => e.kind === 'heroStart');
-  const loin = (p: Pt, de: Pt, cases: number) => (p.z ?? 0) !== (de.z ?? 0) || Math.max(Math.abs(p.x - de.x), Math.abs(p.y - de.y)) > cases;
+  const loin = (p: Pt, de: Pt, cases: number) => (p.z ?? 0) !== (de.z ?? 0) || chebyshev(p, de) > cases;
   const { w, h } = scene.dimensions;
   const plancher = ponts ? [] : Array.from({ length: w * h }, (_, i) => ({ x: i % w, y: Math.floor(i / w), z: 0 }))
     .filter((p) => !loin(p, navire.pos, AUTOUR_D_UNE_COQUE) && loin(p, navire.pos, 0) && isWalkable(scene, p.x, p.y, 0, undefined, cat));

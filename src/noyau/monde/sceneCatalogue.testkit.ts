@@ -44,6 +44,7 @@ export const LIVRE_DE_SCENE = {
     cheminDeRonde: { id: 'pierre' },
     masse: { id: 'mur' },
     pont: { id: 'planches' },
+    large: { id: 'eau' },
     ouvrage: { id: 'ouvrage' },
     plancherDEmprise: { id: 'plancher' },
     enversDEmprise: { id: 'ombre' },
