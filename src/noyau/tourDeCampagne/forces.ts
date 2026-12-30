@@ -5,7 +5,7 @@ import type { IdDeLieu } from '../../lib/idDeLieu';
 import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
 import type { ButDeCampagne } from '../../engine/journal';
 import { cranEntre, memeVille, relationsDe } from '../../engine/factions';
-import { compagnieParId, effectifDeLaCompagnie, enLice, estUnLieuDeSaFaction, hommesDebout, membresARefaire } from '../compagnies';
+import { compagnieParId, effectifDeLaCompagnie, enLice, herosPlaces, estUnLieuDeSaFaction, hommesDebout, membresARefaire } from '../compagnies';
 import { arcsDesRoutes, distancesDepuis, otherEnd, placeById, villeDuLieu } from '../worldMap';
 import type { MapRoute } from '../worldMap';
 import { nourrieAuLieu, retenueAuTravail, sansLeSou } from '../travailDesCompagnies';
@@ -17,6 +17,7 @@ import { gabaritDObjet } from '../../engine/items/gabarit';
 import { trappingDuCatalogue } from '../../engine/items/naissance';
 import type { OffreDEtablissement } from '../../data/schemas/grammaire/offre';
 import { garanti } from '../../lib/garanti';
+import { surFichesFigees } from '../../engine/fichesFigees';
 import { tableTotale } from '../../lib/tableTotale';
 import { montantAuSoldeDeLObjectif } from '../effets/objectifs';
 import { acheteurDesPrises } from '../merchantFlow';
@@ -216,7 +217,10 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
  *  lieux `quittes` ce tour-ci, son motif gardé. D'un camp (`campDe`), ses candidats sont lui et les lieux à sa portée où l'on sort (`lieuxAPortee`, `BUTS_DU_CAMP`), et elle y sort d'un trait. Aucun dé.
  *  PUR. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6081, MyEdO/game#6112, MyEdO/game#7013, MyEdO/game#7014,
  *  MyEdO/game#6501, MyEdO/game#7020, MyEdO/game#7113, MyEdO/game#7129, MyEdO/game#7147, MyEdO/game#7216, MyEdO/game#7224 */
-export function ordreDeLIA(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quittes: readonly IdDeLieu[] = []): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
+export const ordreDeLIA = (monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quittes: readonly IdDeLieu[] = []): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } =>
+  surFichesFigees(herosPlaces(monde), () => choisirLOrdre(monde, id, quittes));
+
+function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quittes: readonly IdDeLieu[]): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
   const s = mondeVuPar(monde, id);
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
@@ -244,12 +248,7 @@ export function ordreDeLIA(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, 
   const visitee = expedition?.visitee === true;
   const aPied = vitesseAPied(s, { compagnie: id });
   const ouvertes = routesOuvertes(s, id, aPied);
-  const arcsLus = new Map<IdDeLieu, ReturnType<typeof arcsDesRoutes>>();
-  const arcs = (l: IdDeLieu) => {
-    const lus = arcsLus.get(l) ?? arcsDesRoutes(ouvertes(l), l, (r) => r.km);
-    arcsLus.set(l, lus);
-    return lus;
-  };
+  const arcs = (l: IdDeLieu) => arcsDesRoutes(ouvertes(l), l, (r) => r.km);
   const attache = attacheDeLEquipe(s, c!);
   const villes = { villeDuLieu: (l: IdDeLieu) => villeDuLieu(s.worldMap, l) };
   const portee = campDe(s, c!) === undefined ? undefined : new Set([depart, ...lieuxAPortee(s, c!, conditionCtxDe(s, id)).filter(seParcourt).map((p) => p.id)]);

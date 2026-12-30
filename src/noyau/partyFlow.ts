@@ -966,7 +966,7 @@ function resoudreAchatDeCaracteristique(s: EtatDAvancement, heros: Combatant, ch
   const cible = { kind: 'caracteristique', char } as const;
   const refus = refusDAugmentation(s, heros, cible, inC);
   if (refus) return { refus };
-  const clone = structuredClone(heros);
+  const clone = { ...heros };
   const r = engineBuyCharAdvance(clone, char, inC, cat);
   if (!r.ok) return { refus: { motif: 'progressionRefusee', qui: nomDe(clone), quoi: cible, raison: r.reason } };
   return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'caracteristique', caracteristique: { id: char } }, !inC) };
@@ -988,8 +988,7 @@ function resoudreAchatDeCompetence(s: EtatDAvancement, heros: Combatant, skill: 
   const cible = { kind: 'competence', competence: skill } as const;
   const refus = refusDAugmentation(s, heros, cible, inC, discount);
   if (refus) return { refus };
-  const clone = structuredClone(heros);
-  if (!known) clone.skills.push({ id: skillId, spec, characteristic: skillCharacteristicById(skillId, cat, clone.species), advances: 0 });
+  const clone = { ...heros, skills: known ? heros.skills : [...heros.skills, { id: skillId, spec, characteristic: skillCharacteristicById(skillId, cat, heros.species), advances: 0 }] };
   const r = engineBuySkillAdvance(clone, skill, inC, discount, cat);
   if (!r.ok) return { refus: { motif: 'progressionRefusee', qui: nomDe(clone), quoi: cible, raison: r.reason } };
   if (status === 'free') {
@@ -1003,7 +1002,7 @@ function resoudreAchatDeCompetence(s: EtatDAvancement, heros: Combatant, skill: 
 function herosAvecDesignation(
   heros: Combatant, carriere: string, slot: CareerSlot, option: RefDesignee, emplacements: CareerSlot[], cat: Catalogue,
 ): { heros: Combatant } | { refus: RaisonDuRefus } {
-  const clone = structuredClone(heros);
+  const clone = { ...heros };
   const verdict = designateSlot(clone, carriere, slot, option.id, option.spec, emplacements, cat);
   return verdict.ok ? { heros: clone } : { refus: verdict.reason };
 }
