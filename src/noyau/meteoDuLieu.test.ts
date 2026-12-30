@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { meteoDuLieu, tempsSubiPar, type EtatDeLaMeteo } from './meteoDuLieu';
+import { meteoDuLieu, cielSubiPar, type EtatDeLaMeteo } from './meteoDuLieu';
 import { catalogueSousLesTempsDeTest, voyageSous } from './meteoDuLieu.testkit';
 import { weatherVisibiliteM, type Weather } from '../engine/travelStages';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { cielPose } from '../engine/ciel';
 import type { StageOutcome } from '../engine/activities';
 import type { Scene } from './monde/scene';
 
@@ -11,24 +12,42 @@ const temps = (w: Weather) => { const m = weatherVisibiliteM(w, catalogueDuProce
 /** La météo du lieu, repliée axe par axe (#2533 c.6071899887 ; EDOC 08 l.82). */
 const lieu = (scene: Partial<Scene> | null, travelPlan: unknown = null, reste: Partial<EtatDeLaMeteo> = {}) =>
   meteoDuLieu({ scene: scene && ({ ambiance: 'exterieur', ...scene } as Scene), travelPlan, gameTime: 0, ...reste } as EtatDeLaMeteo);
-const enMer = (visibilite: string) => ({ sea: { weather: { visibilite } } });
 
 describe('meteoDuLieu — le temps et la visibilité du lieu, chacun replié seul', () => {
   it('hors voyage : ceux que la scène authore', () => {
-    expect(lieu({ weather: { id: 'pluie' }, visibilite: { id: 'brume' } })).toEqual({ ...temps('pluie'), subi: 'pluie', visibilite: 'brume' });
+    expect(lieu({ meteo: { temps: { id: 'pluie' }, visibilite: { id: 'brume' } } })).toEqual({ ...temps('pluie'), subi: { temps: 'pluie' }, visibilite: 'brume' });
   });
   it('rien d’authoré ni de voyage : aucun axe', () => {
     expect(lieu({})).toEqual({});
     expect(lieu(null)).toEqual({});
   });
   it('un jour de voyage terrestre pose son temps et laisse la visibilité authorée', () => {
-    expect(lieu({ weather: { id: 'pluie' }, visibilite: { id: 'brouillard' } }, voyageSous('neige'))).toEqual({ ...temps('neige'), subi: 'neige', visibilite: 'brouillard' });
-  });
-  it('un jour de mer pose sa visibilité et laisse le temps authoré', () => {
-    expect(lieu({ weather: { id: 'neige' }, visibilite: { id: 'brouillard' } }, enMer('degage'))).toEqual({ ...temps('neige'), subi: 'neige', visibilite: 'degage' });
+    expect(lieu({ meteo: { temps: { id: 'pluie' }, visibilite: { id: 'brouillard' } } }, voyageSous('neige'))).toEqual({ ...temps('neige'), subi: { temps: 'neige' }, visibilite: 'brouillard' });
   });
   it('en intérieur, le lieu n’a ni temps ni visibilité, jour de voyage compris', () => {
-    expect(lieu({ ambiance: 'interieur', weather: { id: 'pluie' }, visibilite: { id: 'brume' } }, voyageSous('blizzard'))).toEqual({});
+    expect(lieu({ ambiance: 'interieur', meteo: { temps: { id: 'pluie' }, visibilite: { id: 'brume' } } }, voyageSous('blizzard'))).toEqual({});
+  });
+});
+
+describe('meteoDuLieu — la mer, d’une scène ou d’un jour de traversée (MDG 13 l.162-247)', () => {
+  const TEMPETE = { precipitations: { id: 'tres-abondantes' }, temperature: { id: 'froide' }, visibilite: { id: 'brume' }, vent: { id: 'vent-violent' } } as const;
+  const JOUR = { precipitations: 'aucune', temperature: 'mediane', visibilite: 'degage', vent: 'legere-brise' } as const;
+  const AU_JOUR = { ...JOUR, subi: { precipitations: 'aucune', vent: 'legere-brise' } };
+  it('hors d’un voyage, une scène navale pose ses quatre axes, et ses précipitations pèsent sur le pont (l.185)', () => {
+    expect(lieu({ meteo: TEMPETE })).toEqual({ ...cielPose(TEMPETE), subi: { precipitations: 'tres-abondantes', vent: 'vent-violent' } });
+  });
+  it('un temps dit déjà ce qui en tombe : les précipitations écrites avec lui ne s’y ajoutent pas', () => {
+    expect(lieu({ meteo: { temps: { id: 'pluie' }, precipitations: { id: 'abondantes' } } })).toEqual({ ...temps('pluie'), subi: { temps: 'pluie' } });
+  });
+  it('la scène du port de départ ne dit rien du ciel d’un jour de mer', () => {
+    expect(lieu({ meteo: { ...TEMPETE, temps: { id: 'neige' } } }, { sea: { weather: JOUR } })).toEqual(AU_JOUR);
+  });
+  it('embarqué depuis un intérieur, le groupe est sous le ciel de la mer', () => {
+    expect(lieu({ ambiance: 'interieur' }, { sea: { weather: JOUR } })).toEqual(AU_JOUR);
+  });
+  it('la scène qu’ouvre une traversée interrompue prime sur le jour, axe par axe', () => {
+    expect(lieu({ meteo: { visibilite: { id: 'brouillard' }, vent: { id: 'vent-violent' } } }, { sea: { weather: JOUR }, interrupted: true }))
+      .toEqual({ ...JOUR, visibilite: 'brouillard', vent: 'vent-violent', subi: { precipitations: 'aucune', vent: 'vent-violent' } });
   });
 });
 
@@ -38,30 +57,30 @@ describe('meteoDuLieu — le temps subi (`subi`) : à son créneau, et sans abri
     stage: { weather: 'pluie', results: issues.map(([stageOutcome, success]) => ({ activityId: 'x', actorId: 'h', success, sl: 0, stageOutcome })) },
   });
   it('un temps à créneau reste le temps du lieu et ne pénalise qu’à ses heures, de la borne ouvrante à la borne fermante exclue', () => {
-    const subi = (heure: number) => lieu({ weather: { id: 'brume-du-matin' as never } }, null, { catalogue, gameTime: heure * 60 });
-    expect([4.9, 5, 8.9, 9, 14].map(subi).map((m) => [m.temps, m.subi, m.visibiliteM])).toEqual([
+    const subi = (heure: number) => lieu({ meteo: { temps: { id: 'brume-du-matin' as never } } }, null, { catalogue, gameTime: heure * 60 });
+    expect([4.9, 5, 8.9, 9, 14].map(subi).map((m) => [m.temps, m.subi?.temps, m.visibiliteM])).toEqual([
       ['brume-du-matin', undefined, undefined], ['brume-du-matin', 'brume-du-matin', 7], ['brume-du-matin', 'brume-du-matin', 7], ['brume-du-matin', undefined, undefined], ['brume-du-matin', undefined, undefined],
     ]);
   });
   it('une Étape sous un temps à créneau le subit à toute heure', () => {
     const plan = { ...voyageSous('brume-du-matin' as never), stage: { weather: 'brume-du-matin', results: [] } };
-    expect(lieu({}, plan, { catalogue, gameTime: 14 * 60 })).toEqual({ temps: 'brume-du-matin', subi: 'brume-du-matin', visibiliteM: 7 });
+    expect(lieu({}, plan, { catalogue, gameTime: 14 * 60 })).toEqual({ temps: 'brume-du-matin', subi: { temps: 'brume-du-matin' }, visibiliteM: 7 });
   });
   it('un abri trouvé à l’Étape lève les pénalités de son temps ; un Test raté ou une autre issue, non', () => {
-    const sous = (...issues: [StageOutcome, boolean][]) => lieu({}, { ...voyageSous('pluie'), ...etape(...issues) }).subi;
+    const sous = (...issues: [StageOutcome, boolean][]) => lieu({}, { ...voyageSous('pluie'), ...etape(...issues) }).subi?.temps;
     expect([sous(['abri', true]), sous(['abri', false]), sous(['suppressExposure', true]), sous()]).toEqual([undefined, 'pluie', 'pluie', 'pluie']);
   });
   it('au tour de campagne, le temps est celui de l’Étape de la compagnie du groupe', () => {
-    const tour = (...issues: [StageOutcome, boolean][]) => lieu({ weather: { id: 'neige' } }, null, { compagnieDuGroupe: 'c' as never, tourDeCampagne: { trajets: { c: etape(...issues), d: { stage: { weather: 'blizzard', results: [] } } } } as never });
-    expect([tour(), tour(['abri', true])]).toEqual([{ ...temps('pluie'), subi: 'pluie' }, temps('pluie')]);
+    const tour = (...issues: [StageOutcome, boolean][]) => lieu({ meteo: { temps: { id: 'neige' } } }, null, { compagnieDuGroupe: 'c' as never, tourDeCampagne: { trajets: { c: etape(...issues), d: { stage: { weather: 'blizzard', results: [] } } } } as never });
+    expect([tour(), tour(['abri', true])]).toEqual([{ ...temps('pluie'), subi: { temps: 'pluie' } }, temps('pluie')]);
   });
   it('un héros subit le temps de l’Étape de sa compagnie, celui de la scène ne vaut que pour le groupe, aucun en geôle', () => {
     const etat = {
-      scene: { ambiance: 'exterieur', weather: { id: 'neige' } }, travelPlan: null, gameTime: 0, compagnieDuGroupe: 'c',
+      scene: { ambiance: 'exterieur', meteo: { temps: { id: 'neige' } } }, travelPlan: null, gameTime: 0, compagnieDuGroupe: 'c',
       party: [{ id: 'engage' }], possessions: [], detenus: [{ heros: { id: 'detenu' }, compagnie: 'c' }],
       compagnies: [{ id: 'd', reserve: [{ heros: { id: 'en-route' } }] }, { id: 'e', reserve: [{ heros: { id: 'au-bourg' } }] }],
       tourDeCampagne: { trajets: { d: etape() } },
-    } as unknown as Parameters<typeof tempsSubiPar>[0];
-    expect(['engage', 'en-route', 'au-bourg', 'detenu'].map((id) => tempsSubiPar(etat, id))).toEqual(['neige', 'pluie', undefined, undefined]);
+    } as unknown as Parameters<typeof cielSubiPar>[0];
+    expect(['engage', 'en-route', 'au-bourg', 'detenu'].map((id) => cielSubiPar(etat, id))).toEqual([{ temps: 'neige' }, { temps: 'pluie' }, undefined, undefined]);
   });
 });

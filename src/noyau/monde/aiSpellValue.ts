@@ -605,7 +605,7 @@ function actionParRound(c: Combatant, adverse: Combatant, { coupNu: nu, sourceSp
 /** Le Mouvement d'une manœuvre de la coque `c` sous le vent du jour et de ses effets, ses avaries et sa charge comptées ; aucun à qui coule.
  *  MDG 13 l.68-75, l.261-297 */
 function mouvementDeLaCoque(c: Combatant, lieu: Lieu | undefined, cat: Catalogue): number {
-  const etat = { travelPlan: null, vessel: null, ...lieu?.voyage, catalogue: cat };
+  const etat = { travelPlan: null, vessel: null, scene: null, gameTime: 0, ...lieu?.voyage, catalogue: cat };
   const allure = shipManeuverParams(c, voieEnVigueur(c, undefined, cat), cat, propulsionEnJeu(() => etat, c).propulsion.id, ventSurLaCoque(etat, c));
   return allure.propulsionBloquee || isOutOfAction(c, cat) ? 0 : allure.baseM * allure.facteurDeVitesse;
 }

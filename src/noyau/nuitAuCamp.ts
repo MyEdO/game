@@ -15,7 +15,8 @@ import { nightBands, exposureWaveBand } from './nightBands';
 import { idDansLaSequence, monoStep, pousseSi } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { aCourtDeVivres, donnerLesRations, nourrirParLeFourrage, vivresAssuresParmi } from '../engine/provisions';
-import { forageYield, quantiteDuTest, severiteDExposition } from '../engine/travelStages';
+import { severiteDExposition } from '../engine/ciel';
+import { forageYield, quantiteDuTest } from '../engine/travelStages';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -132,8 +133,7 @@ const cueilleursDuJour = (get: Get, campeurs: readonly Combatant[]): string[] =>
  *  (`meteoDuLieu`). `expose` : leur Exposition suit. LDB 09 l.554 ; CRB 030 l.31 ; MyEdO/game#5859 */
 export function etapesDuCampDe(get: Get, compagnie: IdDeCompagnie, campeurs: Combatant[], day: number, expose?: true): BuiltCascadeStep[] {
   const { catalogue } = get();
-  const { temps } = meteoDuLieu(get(), compagnie);
-  return etapesDuCamp(campeurs, { day, rudesse: temps ? severiteDExposition(temps, catalogue) : 'clement', cueilleurs: cueilleursDuJour(get, campeurs),
+  return etapesDuCamp(campeurs, { day, rudesse: severiteDExposition(meteoDuLieu(get(), compagnie), catalogue), cueilleurs: cueilleursDuJour(get, campeurs),
     milieux: [...milieuxDuTest(get(), campeurs[0].id, SURVIE)], expose, ...(compagnie !== get().compagnieDuGroupe && { surLePays: true }) }, catalogue);
 }
 

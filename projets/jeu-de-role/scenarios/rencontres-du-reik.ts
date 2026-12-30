@@ -115,7 +115,7 @@ const construireHalte = (id: string, label: string, cat: Catalogue): Scene =>
 const VITESSE_DU_STIR = 6, MALUS_DU_STIR = -10, KM_DU_STIR = 216;
 
 /** Le Reik descend jusqu'à Kemperbad, où le Stir le rejoint. */
-const COURS_VERS_KEMPERBAD = { source: { book: 'mort-sur-le-reik' as const, page: 54, note: 'MSR 06 l.7' } };
+const COURS_VERS_KEMPERBAD = { aval: { id: 'kemperbad' }, provenances: { courant: { source: { book: 'mort-sur-le-reik' as const, page: 54, note: 'MSR 06 l.7' } } } };
 
 const construireCarte = () => {
   const commun = { modes: [VEHICULE], voie: { id: 'fluvial' as const }, rencontres: { id: 'rencontres-sur-le-reik' as const }, ambush: { scene: { id: EMBUSCADE }, encounter: 'bande' } };
@@ -129,14 +129,14 @@ const construireCarte = () => {
     ],
     routes: [
       {
-        id: 'r-reik', a: { id: 'kemperbad' }, b: { id: 'grissenwald' }, km: 120, aval: { id: 'kemperbad' }, provenances: { courant: COURS_VERS_KEMPERBAD }, ...commun,
+        id: 'r-reik', a: { id: 'kemperbad' }, b: { id: 'grissenwald' }, km: 120, ...COURS_VERS_KEMPERBAD, ...commun,
         perils: [{
           label: 'Deux cavaliers sur la berge', chance: 100, when: { kind: 'flag', expr: `!${COURONNE_ROUGE}` },
           effects: [{ type: 'setFlag', flag: COURONNE_ROUGE }, { type: 'transition', scene: { id: CAVALIERS } }],
         }],
       },
       {
-        id: 'r-ecluse', a: { id: 'kemperbad' }, b: { id: 'ecluse-du-stir' }, km: 10, aval: { id: 'kemperbad' }, provenances: { courant: COURS_VERS_KEMPERBAD }, ...commun, ecluses: 1, peage: { id: 'peage-de-l-ecluse-du-stir' }, rencontresALEcluse: { id: 'rencontres-a-l-ecluse' },
+        id: 'r-ecluse', a: { id: 'kemperbad' }, b: { id: 'ecluse-du-stir' }, km: 10, ...COURS_VERS_KEMPERBAD, ...commun, ecluses: 1, peage: { id: 'peage-de-l-ecluse-du-stir' }, rencontresALEcluse: { id: 'rencontres-a-l-ecluse' },
       },
       {
         id: 'r-stir', a: { id: 'ecluse-du-stir' }, b: { id: 'haut-stir' }, km: KM_DU_STIR, aval: { id: 'ecluse-du-stir' }, courantNegligeable: true, ...commun,

@@ -509,10 +509,10 @@ describe('Codex registry — règles de négoce (#3433, MDG 15 et MSRC 13)', () 
 });
 
 describe('Codex registry — LOT 1 #422 (famille NAVALE : Ports, Progression, Navigation, Périls, Météo, Construction navale)', () => {
-  it('les 8 nouvelles catégories navales sont exposées, peuplées et ÉDITABLES au Codex', () => {
+  it('les catégories navales sont exposées, peuplées et ÉDITABLES au Codex', () => {
     const keys = [
       'navalPorts', 'navalProgression', 'shipHullSizes', 'shipSpeedTraits', 'shipConstructionTraits',
-      'seaNavigation', 'seaPerils', 'seaWeather',
+      'seaNavigation', 'seaPerils', 'precipitations', 'visibilites', 'vents',
     ];
     for (const key of keys) {
       const cat = categoryByKey(key);
@@ -605,14 +605,12 @@ describe('Codex registry — LOT 1 #422 (famille NAVALE : Ports, Progression, Na
     expect(souffle('navire')).toBeUndefined();
   });
 
-  it('la fiche « Météo de la Mer des Griffes » (dataset-OBJET, MDG 13) projette le tirage quotidien + Vents', () => {
-    const cat = categoryByKey('seaWeather')!;
-    expect(cat.items).toHaveLength(1);
-    const item = cat.items[0];
-    const tirageSec = item.sections?.find((s) => /Tirage quotidien/.test(s.title));
-    expect(tirageSec, 'section Tirage quotidien').toBeTruthy();
-    expect(tirageSec!.rows.length).toBeGreaterThan(0);
-    expect(item.sections?.some((s) => s.title === 'Vents')).toBe(true);
+  it('la table de météo de la mer (MDG 13 l.162-182) projette son tirage, axe par axe, et ses décalages, dans la catégorie des saisons', () => {
+    const fiche = garanti(categoryByKey('weather')!.items.find((i) => i.id === 'mer-des-griffes'), 'mer-des-griffes', 'table de météo');
+    const rangees = (titre: string) => garanti(fiche.sections?.find((s) => s.title === titre), titre, 'section').rows.map((r) => (r.t === 'kv' ? [r.k, r.v] : r));
+    expect(rangees(t('codex.fiche.tirageDuJour'))[0]).toEqual(['1', 'Aucune · Caniculaire · Dégagé · Calme plat']);
+    expect(rangees(t('codex.fiche.modificateurSaisonnier'))).toEqual([['Printemps', '+2'], ['Été', '+0'], ['Automne', '+2'], ['Hiver', '+4']]);
+    expect(rangees(t('codex.fiche.modificateurMerChaude'))).toEqual([['la température', '−2'], ['la visibilité', '−2']]);
   });
 });
 

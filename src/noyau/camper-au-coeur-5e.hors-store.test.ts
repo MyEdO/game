@@ -23,7 +23,7 @@ let banc: Banc;
  *  son jeteur et sa Difficulté. */
 function nuit(party: Combatant[], temps: 'beau' | 'pluie' | 'pluie-diluvienne', de: (kind: string, qui: string) => number): (string | undefined)[][] {
   banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), cadence: 'manuel', desFixes: true });
-  banc.setState({ scene: { ...emptyScene('scene-test', 10, 10), weather: { id: temps } }, party, battle: null, journal: [] });
+  banc.setState({ scene: { ...emptyScene('scene-test', 10, 10), meteo: { temps: { id: temps } } }, party, battle: null, journal: [] });
   banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
   for (const c of party) banc.getState().fenetreChoisir('repos', 'pitance', 'rien', c.id);
   banc.getState().fenetreValider('repos');

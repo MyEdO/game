@@ -1,8 +1,9 @@
 /** Ce que partagent les workers d'un lancement de la suite, dans le dossier du lancement (`VARIABLE_PARTAGE`,
- *  `scripts/test/partition.mjs`), effacé avec lui : le code et la bibliothèque y sont les mêmes d'un worker à l'autre. MyEdO/game#5041 */
+ *  `scripts/test/partage.mjs`), effacé avec lui : le code et la bibliothèque y sont les mêmes d'un worker à l'autre. MyEdO/game#5041 */
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { dossierDuPartage } from '../../scripts/test/partage.mjs';
 import type { JugementsPartages } from './jugementsPartages';
 
 /** Les textes partagés d'une sorte, chacun sous sa clé. */
@@ -25,13 +26,9 @@ export function partageDuDossier(dossier: string): PartageSurDisque {
   };
 }
 
-/** Le dossier que le lanceur de la suite ouvre à ses workers, hors de l'arbre ; absent hors de lui. */
-const dossierDuLancement = (): string | undefined => process.env.WFRP_TESTS_PARTAGE;
-export const CONTRATS_DE_DERIVATION = [{ fonction: dossierDuLancement, namespace: '/tmp' }];
-
 /** Le partage de la sorte `sorte` du lancement ; `null` hors du lanceur de la suite. */
 export function partageSurDisque(sorte: string): PartageSurDisque | null {
-  const dossier = dossierDuLancement();
+  const dossier = dossierDuPartage();
   return dossier ? partageDuDossier(join(dossier, sorte)) : null;
 }
 

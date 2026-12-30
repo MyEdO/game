@@ -20,9 +20,9 @@
  * `die` et `entries`) est laissé tel quel : son `die` est une donnée. FORME ASSERTÉE SUR LE RÉSULTAT :
  * chaque table est un objet aux seules clés `die` et `entries`. Un chemin absent, une forme inattendue
  * ou un document non canonique est un ARRÊT nominatif (exit 1), AUCUNE écriture. Rejouée sur l'arbre
- * migré : no-op byte-identique.
+ * migré : no-op byte-identique. Un document absent est toléré (doctrine #3080).
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
@@ -47,6 +47,7 @@ const arrets = [];
 const ecritures = [];
 for (const [fichier, tables] of Object.entries(TABLES)) {
   const chemin = join(ROOT, 'src/data', fichier);
+  if (!existsSync(chemin)) continue;
   const brut = readFileSync(chemin, 'utf8');
   const doc = JSON.parse(brut);
   if (brut !== serializeDataset(doc)) { arrets.push(`${fichier} : forme non canonique`); continue; }

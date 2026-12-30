@@ -851,7 +851,7 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
   ] as const)('au cœur %s, sous le temps « %s », la compagnie de l’IA cherche son camp à la Difficulté « %s » (CRB 030 l.31 ; LDB 09 l.554)', (coeur, temps, difficulte) => {
     const banc = bancAuLieu([hero('temoin')], [], coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc());
     const compagnie = compagnieDeLIA(banc, [campeurA('a', 40)]);
-    banc.setState({ meteosDuCiel: [{ compagnie, label: fixtureText('Ciel'), jusqua: 9 * MINUTES_PER_DAY, temps }] });
+    banc.setState({ meteosDuCiel: [{ compagnie, label: fixtureText('Ciel'), jusqua: 9 * MINUTES_PER_DAY, meteo: { temps: { id: temps } } }] });
     sousLesDes([99, 99, 99, 99, 99], () => {
       banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
       draineCascade(banc.getState);
@@ -897,7 +897,7 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     const banc = bancAuLieu([campeurA('temoin', 40)], [campeurA('dehors', 30, { wounds: blessuresDeBase(12, 3) })]);
     const s0 = banc.getState();
     banc.setState({
-      ...avecLaPosition(s0, null), scene: { ...arena({ id: 'scene-de-halte', label: 'scene-de-halte' }), weather: { id: 'pluie' } },
+      ...avecLaPosition(s0, null), scene: { ...arena({ id: 'scene-de-halte', label: 'scene-de-halte' }), meteo: { temps: { id: 'pluie' } } },
       travelPlan: { routeId: 'route', fromPlaceId: LIEU, toPlaceId: AUTRE_LIEU, mode: 'pied', hoursPerDay: 8, km: 100, kmDone: 10, diseasesAtStart: [], interrupted: false },
     });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });

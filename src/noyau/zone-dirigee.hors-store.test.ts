@@ -2,6 +2,7 @@
  * La zone que son lanceur dirige à la fin de son Tour : un cap, ou le hasard de sa table ;
  * l'aire de ses effets la suit. HEPG 46 l.133, l.243
  */
+import type { Id } from '../data/schemas/grammaire/ref';
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
@@ -187,7 +188,7 @@ describe('Le temps à la ronde de l’élémentaire (HEPG 46 l.135)', () => {
   const A_DEUX = sortEnCombat('esprits-reels-a-deux', duLivre.surincantation![0].options![0].effects!, disque(2));
   poserLesSorts(SEUL, A_DEUX);
   /** Le temps que lit le lanceur, à `x`, d'une journée de mer `visibilite`/`vent` : son malus au tir et le vent de sa magie. */
-  const lire = (x: number, visibilite: string, vent: string, s = SEUL) => {
+  const lire = (x: number, visibilite: Id<'visibilite'>, vent: string, s = SEUL) => {
     const { banc, acteur } = ouvrirLeCombatDeSorts([s]);
     incanterEnCombat(banc, s, { vise: 'cible' });
     const centre = banc.getState().battle!.zones![0].vortex!.centre;

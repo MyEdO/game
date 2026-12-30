@@ -46,10 +46,10 @@ const GRAND_FROID = { id: idDeFixture('temperature', TEMPERATURES_DE_TEST[1].id)
  *  test qui les retrouve prouve qu'il les a LUES ; leur règle d'attaque est celle de la donnée. EDOC 08 l.52-127 */
 export const TEMPS_DE_TEST = [
   { id: 'pluie', label: 'Pluie de test', icon: 'meteo/pluie', attaque: { id: 'tir-sous-la-pluie' }, temperature: FROID },
-  { id: 'pluie-diluvienne', label: 'Déluge de test', icon: 'meteo/pluie-diluvienne', attaque: { id: 'tir-sous-la-pluie-diluvienne' }, physicalTestMod: -7, powderUseless: true, lightningNervous: true, temperature: GRAND_FROID },
+  { id: 'pluie-diluvienne', label: 'Déluge de test', icon: 'meteo/pluie-diluvienne', attaque: { id: 'tir-sous-la-pluie-diluvienne' }, mods: [{ physiques: true, mod: -7 }], powderUseless: true, lightningNervous: true, temperature: GRAND_FROID },
   { id: 'neige', label: 'Neige de test', icon: 'meteo/neige', temperature: FROID },
   { id: 'blizzard', label: 'Blizzard de test', icon: 'meteo/blizzard', rangedUseless: true, attaque: { id: 'climat-extreme' }, temperature: GRAND_FROID },
-  { id: 'brume-du-matin', label: 'Brume de test', icon: 'meteo/brume', visibiliteM: 7, creneau: { afterHour: 5, beforeHour: 9 } },
+  { id: idDeFixture('weatherCondition', 'brume-du-matin'), label: 'Brume de test', icon: 'meteo/brume', visibiliteM: 7, creneau: { afterHour: 5, beforeHour: 9 } },
 ] as const satisfies NonNullable<LivreDeTest['weather.json']>['conditions'];
 
 /** `cat` (le catalogue du processus par défaut) sous les temps de fixture `TEMPS_DE_TEST`, leurs températures et la maladie

@@ -1,5 +1,5 @@
 import { chargeDuNavireDeCampagne } from '../carriers';
-import { propulsionEnJeu } from '../shipCrew';
+import { propulsionEnJeu, type EtatDuVent } from '../shipCrew';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -58,5 +58,5 @@ export function refusDuDepartEnMer(get: Get<Jeu & Partial<CatalogueDeLaPartie>>,
 
 /** Le nom de l'avarie qui immobilise la coque `hull`, aucune propulsion ne la mouvant ; `null` : elle avance.
  *  MDG 13 l.713-716, l.749-754 */
-export const avarieImmobilisante = (get: () => Pick<Jeu, 'travelPlan' | 'vessel'> & CatalogueDeLaPartie, hull: Combatant): string | null =>
+export const avarieImmobilisante = (get: () => Pick<Jeu, 'vessel'> & EtatDuVent, hull: Combatant): string | null =>
   propulsionEnJeu(get, hull).avarie.arret;

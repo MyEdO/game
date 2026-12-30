@@ -1,5 +1,6 @@
+import type { CielDeMer } from '../../engine/ciel';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import type { SeaWeather, WindDirection } from '../../engine/seaWeather';
+import type { WindDirection } from '../../engine/navigationAuVent';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { PendingCascade } from '../pendings/cascade';
@@ -45,7 +46,7 @@ export interface SeaVoyageState {
   heading: WindDirection;
   /** La météo du jour et l'origine de son vent, tirées à l'aube (`etapesDeLaMeteo`) : absentes avant la première, et de
    *  toute la traversée rapide, qui n'en tire pas (MDG 15 l.25-28). MDG 13 l.164 */
-  weather?: SeaWeather;
+  weather?: CielDeMer;
   windFrom?: WindDirection;
   /** La journée de `weather` est close : la prochaine aube tire la sienne. */
   meteoDue?: true;
@@ -115,11 +116,11 @@ export interface SeaVoyageState {
   forcedEventId?: string;
 }
 
-/** Instantané d'un jour de mer clos (#4574) : sa météo par axe (`SeaWeather`), le vent et le cap, l'état du bord et les
+/** Instantané d'un jour de mer clos (#4574) : sa météo par axe (`CielDeMer`), le vent et le cap, l'état du bord et les
  *  jours de mer estimés qui restent (`joursDeMer`, à la vitesse de croisière). Self-contained (le plan est parfois déjà
  *  annulé au moment de le lire). */
 export interface SeaRecapChrome {
-  meteo: SeaWeather;
+  meteo: CielDeMer;
   windFrom: WindDirection;
   heading: WindDirection;
   /** DELTA de Blessures de coque du jour clos (négatif = coque endommagée, positif = réparée). L'état

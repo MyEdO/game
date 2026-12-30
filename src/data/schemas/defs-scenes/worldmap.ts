@@ -48,7 +48,7 @@ import { signalDuPortSchema } from '../defs/mer/naval-ports';
 import { idDeLieuSchema, idDEtablissementSchema, tailleDuLieuSchema } from '../grammaire/lieu';
 import type { IdDEtablissement } from '../../../lib/idDeLieu';
 
-/** `WindDirection` (`engine/seaWeather.ts`) — cap dominant d'une route maritime (`MDG 13 l.261-269`). */
+/** `WindDirection` (`engine/navigationAuVent.ts`) — cap dominant d'une route maritime (`MDG 13 l.261-269`). */
 export const windDirectionSchema = enumNomme({ nord: 'Nord', sud: 'Sud', est: 'Est', ouest: 'Ouest' });
 
 /** Libellé de chaque indice de Taille d'un lieu. MSRC 13 l.44-50 */
