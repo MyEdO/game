@@ -53,6 +53,7 @@ import {
   idDuDiscriminant,
   jeuDuFormulaire,
   litteralFige,
+  parNoeud,
   pasDeVariante,
   pasDuNoeud,
   RANG,
@@ -211,10 +212,10 @@ function porteDesChamps(noeud: unknown, vus = new Set<unknown>()): boolean {
 /** Le champ de nœud `noeud` est-il un conteneur hors liste qui laisse des champs sous lui : objet ou record en chacune
  *  de ses formes (`ouverts`), dont la descente porte un champ du périmètre (`porteDesChamps`) ? Un conteneur sans champ
  *  sous lui est le seul chemin qui l'écrit : il reste au périmètre. */
-const conteneurHorsListe = (noeud: unknown): boolean => {
+const conteneurHorsListe = parNoeud((noeud: unknown): boolean => {
   const formes = ouverts([noeud]).filter((n) => !estTransparent(n));
   return formes.length > 0 && formes.every((n) => ['object', 'record'].includes(defDe(n)?.type ?? '')) && porteDesChamps(noeud);
-};
+});
 
 /** Le champ de nœud `noeud` est-il un CONTENEUR REQUIS hors liste (`conteneurHorsListe`) : présent dans toute donnée
  *  valide, ni absent ni nul (`admetLAbsence`) ? Sa présence n'est pas un choix d'auteur, pas plus que celle d'un
@@ -424,7 +425,7 @@ function laPlusRentable(entrees: readonly EntreeAJouer[], gain: (e: EntreeAJouer
 function identite(s: SessionDuCompendium): EcritureJouee | null {
   const avant = s.atelier!.entree;
   const vers = `${String(avant[CLE_D_IDENTITE])}-joue`;
-  const geste = gesteDuJeu(BANC.zones(s), s, { type: 'identifier', args: [vers] });
+  const geste = gesteDuJeu(BANC.zones(s, ['identifier']), s, { type: 'identifier', args: [vers] });
   const suite = geste && jouer(s, geste);
   if (!suite || suite.refus !== null) return null;
   return { avant, apres: suite.atelier!.entree, chemin: [CLE_D_IDENTITE], valeur: vers, saisie: 'saisieTexte' };
@@ -494,7 +495,7 @@ function composerLesAdresses(s: SessionDuCompendium, noeud: unknown, composees: 
     const jeu = e.valeurs[0].jeu;
     const chemin = ('args' in jeu ? jeu.args[1] : []) as Segment[];
     if (!noeudsAuChemin(noeud, x.atelier!.entree, chemin).some(estChampDAdresse)) continue;
-    const geste = gesteDuJeu(BANC.zones(x), x, jeu);
+    const geste = gesteDuJeu(BANC.zones(x, [e.id]), x, jeu);
     if (geste?.geste === 'valeur') x = ecrire(x, geste, 'saisieChoix', out);
   }
   for (const { chemin } of adressesDe(noeud, x.atelier!.entree)) {
@@ -537,7 +538,7 @@ function reposerLesObjets(s: SessionDuCompendium, rempli: SessionDuCompendium, n
     reposes.add(retiree.champ);
     /** L'atelier `x` où le bouton de ce retrait est joué, `undefined` s'il ne l'offre pas ou le refuse. */
     const retirer = (x: SessionDuCompendium): SessionDuCompendium | undefined => {
-      const z = BANC.zones(x);
+      const z = BANC.zones(x, [e.id]);
       const bouton = z['compendium.atelier'].find((y) => y.id === e.id);
       const geste = bouton?.type === 'bouton' ? gesteDuJeu(z, x, bouton.jeu) : undefined;
       const suite = geste && jouer(x, geste);
@@ -546,9 +547,10 @@ function reposerLesObjets(s: SessionDuCompendium, rempli: SessionDuCompendium, n
     const retire = retirer(s) ?? retirer(rempli);
     if (!retire) continue;
     const reposeur = aucune ? e.id.slice(0, -'/aucune'.length) : `valeur/${retiree.chemin.join('/')}/ajouter`;
-    const ajout = BANC.zones(retire)['compendium.atelier'].find((x) => x.id === reposeur);
+    const zonesDuReposeur = BANC.zones(retire, [reposeur]);
+    const ajout = zonesDuReposeur['compendium.atelier'].find((x) => x.id === reposeur);
     const jeu = ajout?.type === 'bouton' ? ajout.jeu : ajout?.type === 'choix' || ajout?.type === 'liste' ? ajout.valeurs[0]?.jeu : undefined;
-    const pose = jeu && gesteDuJeu(BANC.zones(retire), retire, jeu);
+    const pose = jeu && gesteDuJeu(zonesDuReposeur, retire, jeu);
     if (pose?.geste !== 'valeur') continue;
     const saisie = ajout!.type === 'bouton' ? 'bouton' : 'saisieChoix';
     if (retiree.chemin === retrait.chemin) { ecrire(retire, pose, saisie, out); continue; }

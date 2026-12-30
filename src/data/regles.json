@@ -4522,6 +4522,39 @@
     ]
   },
   {
+    "id": "nacelle-instable",
+    "type": "regles",
+    "label": "Nacelle instable",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "airship",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "8ebc77fcc00d4a37"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 109,
+      "note": "DPG 29 l.38"
+    },
+    "maison": "DPG 29 l.38 dit qu’une arme trop grosse rend la nacelle instable, sans chiffre. Le jeu retient −10 à chaque tir d’une pièce du bord, dès qu’une pièce échangée est plus lourde que celle de série dont elle tient le poste. #7899",
+    "rangees": [
+      {
+        "id": "tir",
+        "label": "Nacelle instable",
+        "value": -10,
+        "famille": "jet"
+      }
+    ]
+  },
+  {
     "id": "configuration-du-terrain-de-bataille",
     "type": "regles",
     "label": "Configuration du terrain",
@@ -6938,6 +6971,66 @@
               "maison": "Le livre oppose le sauvetage à la Force de la victime sans en donner la Difficulté : Intermédiaire (CRB 032 l.49)."
             }
           }
+        }
+      }
+    ]
+  },
+  {
+    "id": "courant-des-rivieres",
+    "type": "regles",
+    "label": "Courant des rivières",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "51",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "temps-de-voyage",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "9f0e595e92f0c265"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 262,
+      "note": "LDB 51 l.197"
+    },
+    "courant": {
+      "aval": 30,
+      "amont": 30,
+      "maison": "Le livre dit « jusqu’à 30 % », si l’on juge que c’est approprié (LDB 51 l.197) : le jeu prend tout le taux sur une rivière, et rien sur une eau sans courant."
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "travel-times",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "adcff9e248bdc903"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 269,
+          "note": "CRB 076 l.175 ; CRB 032 l.69"
+        },
+        "courant": {
+          "aval": 35,
+          "amont": 48,
+          "maison": "Le livre donne à la barge 40 milles par jour vers l’aval et 15 au plus vers l’amont (CRB 076 l.175), et à la barque « as much as half » en moins ou en plus (CRB 032 l.69) : ces taux mènent la barge, 48 km par jour en eau morte, à 65 et 25 km."
         }
       }
     ]
@@ -16061,6 +16154,39 @@
         "id": "cible-plus-petite",
         "label": "Plate-forme de combat (cible plus petite)",
         "dr": 2,
+        "famille": "circonstance",
+        "canal": "melee"
+      }
+    ]
+  },
+  {
+    "id": "plate-forme-d-un-tank",
+    "type": "regles",
+    "label": "Plate-forme de combat d’un tank",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 29,
+      "note": "EW 20 l.54"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fighting-platform",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "52b7eaadd644a34a"
+        }
+      ]
+    },
+    "rangees": [
+      {
+        "id": "arme-longue",
+        "label": "Du haut de la plate-forme",
+        "value": 20,
         "famille": "circonstance",
         "canal": "melee"
       }

@@ -82875,7 +82875,7 @@
      {
       "id": "constructeurs-de-bateaux",
       "kind": {
-       "id": "boutique"
+       "id": "chantier"
       },
       "label": "La Guilde des Constructeurs de Bateaux et des Accastilleurs"
      },
@@ -88800,12 +88800,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "buchendorf"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "La Teufel descend des montagnes vers Ubersreik, puis au nord vers le Reik par Auerswald (LDB 53 l.11), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -88833,12 +88839,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "aschaffen"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "La Teufel descend des montagnes vers Ubersreik, puis au nord vers le Reik par Auerswald (LDB 53 l.11), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -88866,12 +88878,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "halberst"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "La Teufel descend des montagnes vers Ubersreik, puis au nord vers le Reik par Auerswald (LDB 53 l.11), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -88899,12 +88917,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "flechtben"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "La Teufel descend des montagnes vers Ubersreik, puis au nord vers le Reik par Auerswald (LDB 53 l.11), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -88932,12 +88956,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "teubrucke"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "La Teufel descend des montagnes vers Ubersreik, puis au nord vers le Reik par Auerswald (LDB 53 l.11), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -88965,12 +88995,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "flussberg"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "L’Elster descend de la mine de Roche Noire à Flussberg, où elle rejoint la Teufel (AU2 53 l.25), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -88998,12 +89034,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "alteberg"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "L’Elster descend de la mine de Roche Noire à Flussberg, où elle rejoint la Teufel (AU2 53 l.25), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -89031,12 +89073,16 @@
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "Le canal de la Dame grise : un canal n’a pas de courant (LDB 53 l.15), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -89064,12 +89110,16 @@
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "Le canal de la Dame grise : un canal n’a pas de courant (LDB 53 l.15), MyEdO/game#6977"
      }
     },
     "ambush": {

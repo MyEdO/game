@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "tonneau-creve"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "grise",
+      "palette": "bois",
+      "matiere": "prop--bois-grise"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "jute",
+      "palette": "cuir",
+      "matiere": "prop--toile-de-jute"
+    },
+    {
+      "nom": "fange",
+      "palette": "cuir",
+      "matiere": "prop--cuir-use"
+    },
+    {
+      "nom": "ble",
+      "palette": "cuir",
+      "matiere": "prop--paille"
+    }
+  ],
+  "glb": {
+    "sha256": "6db12dc03f7a2d29d0429a01bc2233f457d8e548ad3f2e96d89deaaa27120f09",
+    "octets": 150608
+  }
+}

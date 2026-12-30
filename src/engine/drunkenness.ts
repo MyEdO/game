@@ -15,7 +15,7 @@ import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import type { DiceSpec } from './dice';
 import { DRUNK_CARACS, malusDIvresse, porteurDIvresse } from './passifsDIvresse';
 
@@ -111,7 +111,7 @@ function apresLeVerre(k: CompteDIvresse, o: VerreBu, tiree: boolean, coeur5e: bo
  *  `avant` de la même liste d'ops. LDB 09 l.475 ; CRB 028 l.212 */
 export function tireLeTableau(c: Combatant, o: VerreBu, sl: number | undefined, cat: Catalogue, avant: readonly VerreBu[] = []): boolean {
   const coeur5e = coeurDeLaPartie(cat) === '5e';
-  const be = bonus(effectiveChar(c, 'endurance', cat));
+  const be = bonusDe(c, 'endurance', undefined, cat);
   const k = avant.reduce((x, v) => apresLeVerre(x, v, tire(x, v, sl, be, coeur5e, cat), coeur5e), compteDe(c));
   return tire(k, o, sl, be, coeur5e, cat);
 }
@@ -153,10 +153,10 @@ export const modificateursDuDessoulage = (c: Combatant, cat: Catalogue): ModLine
     .flatMap((p) => (p.auDessoulage ? [{ label: p.label, value: p.auDessoulage, famille: 'jet', ref: { category: 'qualities', id: p.id } }] : []));
 
 /** L'op d'ivresse `o` jouée sur `c` à la minute `now`, d'un Test de DR `sl` : l'effet `ivre` posé ou repris, la rangée
- *  que tire le dé `de` quand `tireLeTableau`, son échéance (`duree` d'un Ivre d'emblée) et sa gueule de bois. Verse ses
+ *  que tire le dé `de` quand `tireLeTableau`, son échéance (`duree` d'un Ivre d'emblée ou d'une ivresse à durée propre, sans gueule de bois) et sa gueule de bois. Verse ses
  *  faits à `a` ; rend les ops de la rangée et la durée sous laquelle l'appelant les joue, rien si le verre réussi ne
  *  compte pas. Mute `c`.
- *  LDB 09 l.475 ; CRB 028 l.212-214 ; CRB 031 l.89, l.98 ; LSS 42 l.52-73 */
+ *  LDB 09 l.475 ; CRB 028 l.212-214 ; CRB 031 l.89, l.98 ; LSS 42 l.52-73 ; DSLF 113 l.55 */
 export function boire(
   c: Combatant, o: VerreBu, q: { sl?: number; now: number; de: () => number; duree?: Duration }, a: Applique, cat: Catalogue,
 ): { ops: readonly GameOp[]; duree: Duration } | undefined {
@@ -166,10 +166,10 @@ export function boire(
   const avant = porteurDIvresse(c);
   const tableau = tableauDIvresse(cat);
   const rangee = tireLeTableau(c, o, q.sl, cat) ? findTableEntry(tableDuVerre(o, cat).rangees, q.de()) : undefined;
-  const rangeeId = rangee && garanti(rangee.id, tableau.label, 'id de la rangée d’ivresse');
-  if (!o.ivre && !o.reussi && coeur5e) a.push(...poserLEtat(c, 'extenue', 1, cat));
+  const rangeeId = rangee && garanti(rangee.id, tableau.id, 'id de la rangée d’ivresse');
+  if (!o.ivre && !o.reussi && coeur5e) a.push(...poserLEtat(c, 'extenue', 1, cat, q.duree?.scale === 'clock' ? { duree: { depuis: q.now, minutes: q.duree.until - q.now } } : {}));
   const echeance: Duration = o.ivre ? garanti(q.duree, 'intoxicate', 'durée de l’Ivre d’emblée')
-    : coeur5e ? { scale: 'clock', until: q.now + HEURES_APRES_BOIRE * 60 } : { scale: 'permanent' };
+    : q.duree ?? (coeur5e ? { scale: 'clock', until: q.now + HEURES_APRES_BOIRE * 60 } : { scale: 'permanent' });
   const porteur: ActiveEffect = avant ?? { label: tableau.label, bonus: 0, duration: echeance, effectId: EFFET_D_IVRESSE, ivre: { echecs: 0 } };
   if (!avant) (c.activeEffects ??= []).push(porteur);
   else fixerLEcheanceDIvresse(c, plusTardive(avant.duration, echeance));
@@ -184,7 +184,7 @@ export function boire(
   if (boissons.length) etat.boissons = boissons;
   if (!o.ivre && !coeur5e) delete porteur.flowAtExpiry;
   if (rangeeId) etat.rangee = rangeeId;
-  if (rangee && !o.ivre && coeur5e) porteur.flowAtExpiry = gueuleDeBoisDe(structuredClone(tableau.gueuleDeBois), etat.boissons, cat);
+  if (rangee && !q.duree && coeur5e) porteur.flowAtExpiry = gueuleDeBoisDe(structuredClone(tableau.gueuleDeBois), etat.boissons, cat);
   const fait = { genre: 'ivresse', cible: c.id, camp: campOf(c) } as const;
   if (!o.ivre && !coeur5e) a.push(entreeDeFait(c, { ...fait, valeur: 1, total: etat.echecs, malus: malusDIvresse(c), ...(rangeeId ? { ivre: rangeeId } : {}) }));
   else if (rangeeId) a.push(entreeDeFait(c, { ...fait, valeur: 0, ivre: rangeeId }));

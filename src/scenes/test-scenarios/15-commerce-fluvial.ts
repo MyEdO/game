@@ -211,12 +211,14 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
   for (let i = 0; i < RIVER_ORDER.length - 1; i++) {
     routes.push(bargeRoute(RIVER_ORDER[i], RIVER_ORDER[i + 1], 30));
   }
-  // Route DIRECTE Grünburg → Altdorf (le grand axe du Reik) : ~45 km, une journée de barge (M8 × 6 h = 48 km) —
+  // Route DIRECTE Grünburg → Altdorf (le grand axe du Reik) : ~45 km, une journée de barge vers l'aval —
   // permet la boucle d'arbitrage en un seul saut (achat à Grünburg → vente à Altdorf, l.150-156). Cette descente
   // est JOUÉE (MSRC 7 « Navigation fluviale ») : Test de Navigation par étape, table des vents, et un péril
   // atteignable : débris flottants (l.123-125) et barrage de débris (l.128).
   const grunburgAltdorf = bargeRoute(START_ID, SELL_ID, 45, 'r-grunburg-altdorf');
   grunburgAltdorf.voie = { id: 'fluvial' };
+  grunburgAltdorf.aval = { id: placeIdOf(SELL_ID) };
+  grunburgAltdorf.provenances = { ...grunburgAltdorf.provenances, courant: { maison: 'La Teufel passe à Grünburg et rejoint le Reik, qui descend vers Altdorf (LDB 53 l.11 ; LDB 52 l.100).' } };
   // Débris à 55 % : valeur d'ADAPTATION du scénario, la chance du péril sur cette route n'est pas au
   // Source. MSRC 7 l.125
   // Barrage à 35 % : valeur d'ADAPTATION du scénario, la chance du péril sur cette route n'est pas au

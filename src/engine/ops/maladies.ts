@@ -7,13 +7,13 @@ import {
   aggravateDiseaseSymptom,
   attenuateDiseaseSymptom,
   contractDiseaseOnce,
-  exposerALaMaladie,
   grantDiseaseSymptom,
   muerLaMaladie,
   prendreLeRemede,
   revenirParPalier,
   suspendSymptom,
 } from '../disease';
+import { exposeeParSaSource, exposerALaMaladie } from '../expositionDeMaladie';
 import { desDeclaresDe } from '../faitsDOp';
 import { abregerLaConvalescence, lesionAAbreger } from '../trauma';
 import { dayIndex } from '../clock';
@@ -42,11 +42,11 @@ export const OPS_DES_MALADIES = {
   muerLaMaladie: (o, { target, cat, absorber }) => {
     absorber(muerLaMaladie(target, o.disease.id, o.into.id, cat));
   },
-  reduceDiseaseDays: (o, { target, ctx, absorber, lecteurDe }, rang) => {
+  reduceDiseaseDays: (o, { target, ctx, cat, absorber, lecteurDe }, rang) => {
     // LDB 41 l.84 ; MSRC 04 l.186, l.241
     const declares = desDeclaresDe(o, target, ctx);
     const days = (declares.length ? lecteurDe(rang, declares)('jours') : (o.jours ?? 1)) + slBonus(ctx, o.joursParDR);
-    absorber(blessDiseaseDuration(target, maladieABenir(target, { disease: o.disease?.id, once: o.oncePerDisease })!, days, o.oncePerDisease));
+    absorber(blessDiseaseDuration(target, maladieABenir(target, { disease: o.disease?.id, once: o.oncePerDisease }, cat)!, days, o.oncePerDisease));
   },
   convalescenceAbregee: (o, { target, absorber }) => {
     absorber(abregerLaConvalescence(target, lesionAAbreger(target, o.lesions)!, o.jours));
@@ -66,9 +66,10 @@ export const OPS_DES_MALADIES = {
     absorber(mangerUnePortion(target, !!o.enCas, cat));
   },
   exposeDisease: (o, { target, ctx, cat, malSansPrise }) => {
-    // SILENCIEUX : l'exposition se résout au bilan de fin de combat, ou hors combat par `ouvrirLesContagions`.
+    // SILENCIEUX : l'exposition se résout au bilan de fin de combat, hors combat par `ouvrirLesContagions`, ou à minuit
+    // quand la maladie s'expose au jour (`testsDeFinDeJour`).
     if (malSansPrise()) return;
-    target.diseaseExposure = exposerALaMaladie(target.diseaseExposure, o, ctx.caster && ctx.caster.id !== target.id ? { groupes: groupesDe(ctx.caster, cat), traits: (ctx.caster.traits ?? []).map((tr) => tr.id) } : undefined);
+    target.diseaseExposure = exposerALaMaladie(target.diseaseExposure, exposeeParSaSource(o, ctx.caster, cat), ctx.caster && ctx.caster.id !== target.id ? { groupes: groupesDe(ctx.caster, cat), traits: (ctx.caster.traits ?? []).map((tr) => tr.id) } : undefined);
   },
   contractDisease: (o, { target, ctx, cat, sortie, subiDeMagie, malSansPrise, absorber }) => {
     // LDB 20 l.27 ; EDOC 08 l.92, l.122
@@ -135,7 +136,7 @@ export const OPS_DES_MALADIES = {
   intoxicate: (o, { target, ctx, cat, sujets, sortie, absorber, imbrique, lecteurDe, applyOps }, rang) => {
     // LDB 09 l.475 ; CRB 028 l.212-214
     const de = lecteurDe(rang, desDeclaresDe(o, target, ctx));
-    const duree = o.ivre ? dureePortee(o, ctx, sujets) : undefined;
+    const duree = o.ivre || o.durationMinutes !== undefined || o.durationHours !== undefined ? dureePortee(o, ctx, sujets) : undefined;
     const bu = boire(target, o, { sl: ctx.issue?.sl, now: ctx.now ?? 0, de: () => de('ivresse'), duree }, sortie, cat);
     if (!bu) return;
     // Les ops de la rangée tirée et `tantQuIvre`, sous l'échéance de l'effet d'ivresse et marquées comme lui.

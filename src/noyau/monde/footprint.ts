@@ -312,6 +312,10 @@ export function distanceDeContact(scene: Scene | null, a: Combatant, b: Combatan
   return Math.max(horizontalDeContact(scene, a, b, a.pos, b.pos, cat), verticalTiles(a.pos.h ?? 0, b.pos.h ?? 0, sceneMetresPerTile(scene)));
 }
 
+/** `c` atteint-il `cible` d'une de ses armes de mêlée, au contact ou à son Allonge ? HEPG 30 */
+export const aPorteeDeMelee = (scene: Scene | null, c: Combatant, cible: Combatant, cat: Catalogue): boolean =>
+  c.weapons.some((w) => w.type === 'melee' && distanceDeContact(scene, c, cible, cat) <= reachTiles(w, echelleDe(scene)));
+
 /** La portée du contact dans l'unité du plan de `scene` : une case sur une grille. LDB 15 l.12 ; LDB 62 l.163-164 */
 export function porteeDuContact(scene: Scene | null): number {
   const echelle = echelleDe(scene);

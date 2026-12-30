@@ -97,6 +97,10 @@ Description du réseau (`CRB 076 l.150-156`), sans mécanique chiffrée : routes
 | Barge, à la descente | ~40 miles | `CRB 076 l.175` |
 | Barge, à la remontée | 15 miles au plus | `CRB 076 l.175` |
 
+**Arbitrage maison** (révisable, #6977) : le courant donne 35 % vers l'aval et prend 48 % vers l'amont, ce qui mène la barge, 48 km
+par jour en eau morte, à 65 et 25 km (`CRB 076 l.175`), sous le « as much as half » de la barque (`CRB 032 l.69`). Rien sur un canal,
+ni sur la Bögen (`CRB 078 l.137`). Donnée : `src/data/regles.json › courant-des-rivieres`, variante du cœur 5e.
+
 Ces valeurs supposent de bonnes routes ; leur réduction (route, météo, terrain) est laissée à l'appréciation (`CRB 076 l.177`) **[au MJ]**.
 
 ## Navigation — trouver son chemin

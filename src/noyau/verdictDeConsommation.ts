@@ -42,6 +42,7 @@ import { formeDePreparation } from '../engine/activities';
 import type { Jeu } from './etat';
 import { acteursEnJeu } from './monde/combatants';
 import { faitsDuLieu, type EtatDuLieu } from './faitsDuLieu';
+import { tuSi } from '../engine/ruleRefs';
 
 /** ConditionCtx de SCÈNE augmenté du BUVEUR comme acteur (`target` ET `caster`) — les Conditions
  *  d'acteur (`has group elfe` de la Fleur de lune, `compare woundsCurrent` de la Potion de guérison)
@@ -93,7 +94,7 @@ function objetDeLUsage(item: ItemInstance, vise: UsageVise | undefined, cat: Cat
 /** La provenance de ce que pose l'usage `vise` de l'objet `item` (`objetDeLUsage`), `undefined` hors catalogue. MSRC 04 l.77-93 */
 export function sourceDeLUsage(item: ItemInstance, vise: UsageVise | undefined, cat: Catalogue): EffectSource | undefined {
   const objet = objetDeLUsage(item, vise, cat);
-  return objet && { kind: 'objet', id: objet.trappingId, ...(objet.preparation ? { preparation: objet.preparation } : {}) };
+  return objet && tuSi(item.nomTu !== undefined, { kind: 'objet' as const, id: objet.trappingId, ...(objet.preparation ? { preparation: objet.preparation } : {}) });
 }
 
 /** Clé (`cleDeDose`), période de la Dose de l'usage `vise` de `item` et jour de jeu qui la date, lus de sa fiche

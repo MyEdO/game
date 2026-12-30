@@ -9,7 +9,7 @@ import { deDuTirage } from '../../engine/faitsDOp';
 import { findEffectTableById } from '../../data/schemas/catalogue/effectTables';
 import { recoitLaCorruption } from '../../engine/corruption';
 import { blessuresDExposition } from '../../engine/passifsDePrivation';
-import { bonus, effectiveChar } from '../../engine/characteristics';
+import { bonusDe } from '../../engine/characteristics';
 import { apercoit } from '../../engine/perception';
 import { manqueDAir } from '../../engine/suffocation';
 import { hasTrait } from '../../engine/traits/dispatch';
@@ -338,7 +338,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   removeTrait: 'fiche', traitSuspendu: 'fiche', grantTalent: 'fiche', suppressTalents: 'fiche',
   removePsychTrait: 'fiche', ignoreStatePenalties: 'fiche', gainAdvantage: 'fiche', topUpAdvantage: 'fiche', spendAdvantage: 'fiche',
   incomingAttackMod: 'fiche', incomingAdvantage: 'fiche', polymorph: 'fiche', transform: 'fiche', endTransform: 'fiche', attrMod: 'fiche',
-  sbBonus: 'fiche', vent: 'fiche', moveMod: 'fiche', moveScale: 'fiche', maxWeaponHands: 'fiche', handGate: 'fiche', detruireLObjet: 'fiche', objetPerdu: 'fiche',
+  bonusMod: 'fiche', vent: 'fiche', moveMod: 'fiche', moveScale: 'fiche', maxWeaponHands: 'fiche', handGate: 'fiche', detruireLObjet: 'fiche', objetPerdu: 'fiche',
   damageWornGear: 'fiche', armourPierce: 'fiche', weaponDamageMod: 'fiche', weaponRollMod: 'fiche', attackKeyword: 'fiche',
   ranimer: 'fiche', suspendreLObjet: 'fiche', multiplieLesBlessures: 'fiche', sansDefense: 'fiche', esquiveInterdite: 'fiche', restriction: 'fiche', senseLoss: 'fiche',
   charDamage: 'fiche', copierCaracteristique: 'fiche', amputer: 'fiche', fall: 'fiche', contractDisease: 'fiche', grantSymptom: 'fiche',
@@ -417,7 +417,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   castWard: (op, m) => m.rounds * magie(m, m.adverse, Math.abs(op.mod) / 100),
   echecDuSortHostile: (op, m) => m.rounds * magie(m, m.adverse, op.chance / 100),
   incomingSpellDRMod: (op, m) => -m.rounds * magie(m, m.adverse, Math.max(-1, Math.min(1, m.attendu(op.amount) / 10))),
-  premierCoupAmorti: (_op, m) => Math.min(m.coup(m.adverse, m.sujet), bonus(effectiveChar(m.sujet, 'endurance', m.cat))),
+  premierCoupAmorti: (_op, m) => Math.min(m.coup(m.adverse, m.sujet), bonusDe(m.sujet, 'endurance', undefined, m.cat)),
   briseALaPlaceDeLArmure: () => PART_DUNE_GARDE * POIDS_DUN_CONTRETEMPS,
   // La fiche ne montre que l'usure du corps : ailleurs, une touche sur quatre la trouve.
   damageArmour: (op, m) => Math.min(m.surLaFiche(op), op.matiere || op.objet ? -PART_DUNE_GARDE * PART_DUNE_TOUCHE * m.rounds : 0),
@@ -528,7 +528,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   tantQue: (op, m) => (m.tient(op.when) ? m.desPassifs(op.passive) : 0),
   effetDurable: (op, m) => (op.passive ? m.desPassifs(op.passive) : 0),
   perRound: (op, m) => m.rounds * m.desOps(op.ops, m.sujet, Math.max(1, m.rounds)),
-  // Une échéance d'horloge, en minutes au moins, tombe après le combat.
+  // Une échéance d'horloge tombe après le combat, ou au terme d'une prière qui y coûte chaque Action.
   delayed: () => 0,
   atExpiry: (op, m) => (op.surDissipation || (op.durationRounds === undefined ? !m.acheveAuCombat : m.attendu(op.durationRounds) > m.rounds) ? 0 : m.duFlow(op.flow, 'soi', m.sujet)),
   gesteOffert: (op, m) => Math.max(0, m.duFlow(op.flow, op.viseUnAdversaire ? 'victime' : 'soi', op.viseUnAdversaire ? m.adverse : m.sujet) - (op.cout === 'gratuit' ? 0 : actionDuSujet(m))),

@@ -683,6 +683,8 @@ export type RaisonDuRefus =
   | { motif: 'stationDejaServie'; station: NomDeDonnee }
   | { motif: 'bordFerme' | 'enPlongee' | 'cibleHorsDeLEau' }
   | { motif: 'pieceDejaTiree' | 'pieceHorsService'; arme: NomDeDonnee }
+  /** EW 20 l.54 */
+  | { motif: 'allongeDuBord'; arme: NomDeDonnee }
   /** Un coup coincé dans la pièce `arme` y reste encore `rounds` Rounds. DPG 30 l.165-167 */
   | { motif: 'pieceCoincee'; arme: NomDeDonnee; rounds: number }
   | { motif: 'tropGrandPourLaPlace'; qui: NomDeDonnee; vehicule: NomDeDonnee }
@@ -693,14 +695,14 @@ export type RaisonDuRefus =
   | { motif: 'bourseInsuffisante'; cout: Money }
   | { motif: 'gesteOffertFerme'; rouvre: number }
   | { motif: 'prixSansPayeur' | 'calePleine' | 'surcharge' | 'chantierInterrompu' }
-  | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' }
+  | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' | 'equipageABord' | 'aucunPosteAArmer' }
   | { motif: 'sansConstructeur' | 'sansReparateur' | 'sansMateriaux' | 'aucuneBlessureARestaurer' }
   | { motif: 'entretienSansNavire' | 'entretienIndisponible' }
   | { motif: 'aucuneCible' | 'sansHerosVivant' | 'aucunDialogue' | 'aucuneSceneDOrigine' | 'atterrissageImpossible'
       | 'etablissementNonDesigne' | 'interludeDejaOuvert' | 'horsDInterlude' | 'nuitARegler' | 'sansCarte' | 'niLieuNiRoute' | 'horsDesLieux'
       | 'enRoute' | 'candidatsDejaLa' | 'recruesNonAdmises' | 'recruesDejaEngagees' }
   | { motif: 'horsDuTrajet' | 'horsDuTrajetParEtapes' | 'horsDEtape' | 'horsDeLaJournee' | 'horsDeLaDescente' | 'etapeDejaOuverte' | 'lieuSansIntegrite'
-      | 'sansBeteEnSelle' | 'sansBeteEnFuite' | 'tenantIndesigne' }
+      | 'sansBeteEnSelle' | 'sansBeteEnRoute' | 'sansBeteEnFuite' | 'tenantIndesigne' }
   | { motif: 'sansMarche' | 'sansPort' | 'pasUnEtablissement' | 'prerequisNonRempli' | 'sansRepos' }
   | { motif: 'jetFerme'; fermeture: FermetureDuJet }
   | { motif: 'caracteristiqueInexistante' | 'tableEpuisee' | 'pxInsuffisants' | 'talentMax' | 'unknownSkill' | 'unknownLevel'
@@ -744,7 +746,7 @@ export type RaisonDuRefus =
   | { motif: 'possessionIntrouvable' | 'dejaAbandonnee' | 'possessionHorsDuGroupe' | 'dejaAvecLeGroupe' | 'reprendreEmbarquee' | 'pasEmbarquee' | 'beteConvalescente'
       | 'batailleEnCours' | 'pasMontable' | 'refuseLeCavalier' | 'pasMontee' | 'rienAForcer' | 'dejaForcee' | 'pasForcee' | 'aucunNavire' | 'calesPleines' | 'lieeASonMaitre'
       | 'beteMorte' | 'pasAttelable' | 'tropPetitePourTirer' | 'dejaAttelee' | 'beteEnSelle' | 'pasAttelee' | 'aucunVehiculeAAtteler' }
-  | { motif: 'vehiculeSansAttelage' | 'attelageTropCharge' | 'vehiculeTropCharge'; vehicule: NomDeDonnee }
+  | { motif: 'vehiculeSansAttelage' | 'attelageTropCharge' | 'vehiculeTropCharge' | 'vehiculeSansPlace'; vehicule: NomDeDonnee }
   /** Le rythme qui ferait aller le véhicule à `m`, au-delà de ce que tient l'équipe présente (`rythmesDeRoute`). EW 16 l.37-39 */
   | { motif: 'rythmeIntenable'; vehicule: NomDeDonnee; m: number }
   | { motif: 'attelageAuComplet'; vehicule: NomDeDonnee; max: number }
@@ -756,7 +758,9 @@ export type RaisonDuRefus =
   | { motif: 'armureNeVaPas' | 'stowTooBig' | 'bienDeLHomme'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'giveSelf' | 'poserHorsDuGroupe'; porteur: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'giveNotColocated'; porteur: NomDeDonnee; destinataire: NomDeDonnee; objet: NomDeDonnee }
-  | { motif: 'possessionAilleurs'; chose: NomDeDonnee }
+  | { motif: 'possessionAilleurs' | 'possessionChargee' | 'possessionDEntreprise'; chose: NomDeDonnee }
+  | { motif: 'coqueSansEaux'; navire: NomDeDonnee }
+  | { motif: 'pieceSansAffut'; piece: NomDeDonnee }
   | { motif: 'embarquementNature'; enfant: NomDeDonnee; hote: NomDeDonnee }
   | { motif: 'embarquementCapacite'; used: number; capacity: number }
   | { motif: 'heroOfAnotherSeat' | 'champFerme' | 'ambitionEntamee' | 'ambitionTenace' | 'ambitionNonOfferte' | 'etapeNonDeclarable' | 'inapteALaDestinee' | 'aucunePrediction' | 'predictionEnAttente' | 'destineeFixee' }
@@ -807,7 +811,7 @@ export type RaisonDuRefus =
   | { motif: 'composantManquant'; qui: NomDeDonnee; objet: { id: string }; creatures: string[]; unites: number }
   | { motif: 'qualiteInadmise' | 'qualiteDejaLa' | 'runeHorsForme'; qualite: { id: string } }
   | { motif: 'capacitesAuMaximum' | 'runesAuMaximum' | 'runesMajeuresAuMaximum'; max: number }
-  | { motif: 'dejaMagique' }
+  | { motif: 'dejaMagique' | 'proprieteInconnue' }
   | { motif: 'sansRancuneDeSang'; qui: NomDeDonnee; qualite: { id: string } }
   /** L'objet `matiere` dont se tire une matière de l'ouvrage `objet`. HEPG 09 l.186 */
   | { motif: 'matiereManquante'; qui: NomDeDonnee; objet: { id: string }; matiere: { id: string } }
@@ -851,7 +855,7 @@ export type RaisonDuRefus =
   | { motif: 'horsDesAchatsDInterlude' | 'absentDesEtals' | 'panierVide' | 'panierFige' | 'rienAVendre' | 'repartitionSansMembre' | 'trocSansPrix'
       | 'trocSansStock' | 'rechercheSansDisponibilite' | 'rechercheHorsDuGroupe' | 'rechercheDejaFaite' | 'commandeSansNom' | 'aucunMarcheARefuser' | 'marchandageOte'
       | 'marchandMefiant' | 'marchandageVerrouille' | 'dejaMarchande' | 'sansNegociateur' }
-  | { motif: 'stockEpuise' | 'sansPrix' | 'irreparable' | 'bourseInsuffisantePourLaReparation' | 'bourseInsuffisantePourLAjustement' | 'detectionDejaTentee'; objet: NomDeDonnee }
+  | { motif: 'stockEpuise' | 'sansPrix' | 'preneurSansInteret' | 'irreparable' | 'bourseInsuffisantePourLaReparation' | 'bourseInsuffisantePourLAjustement' | 'detectionDejaTentee'; objet: NomDeDonnee }
   | { motif: 'evaluationARetenter'; objet: NomDeDonnee; jours: number }
   | { motif: 'dressageJuge'; objet: NomDeDonnee }
   | { motif: 'commandeDejaPassee'; qui: NomDeDonnee }
@@ -1007,6 +1011,7 @@ export type RaisonDuRefus =
   | { motif: 'caleSurchargee'; pct: number }
   | { motif: 'equipageSousLeMinimum'; n: number; minimum: number }
   | { motif: 'autonomieTropCourte'; distance: number; autonomie: number }
+  | { motif: 'upgradeRequires' | 'upgradeSupports'; amelioration: { id: string }; autre: { id: string } }
   | { motif: 'upgradeIsTrait' | 'upgradeNoPrice' | 'upgradeEmbedded' | 'upgradeNeedsShipyard'; amelioration: { id: string } }
   | { motif: 'partieDejaEnCours' | 'equipeContreLaSalle' | 'aucunCompagnon' | 'personneDansLaSalle' | 'abandonEntreDeuxManches' }
   | { motif: 'challengerAbsent' | 'adversaireAbsent' | 'equipeSansCoequipier' | 'coequipierHorsEquipe'; jeu: { id: string } }
@@ -1039,7 +1044,7 @@ export type RaisonDuRefus =
   | { motif: 'objetReserveAuxGroupes'; objet: NomDeDonnee; groupes: readonly string[] }
   | { motif: 'objetEnRecharge'; objet: NomDeDonnee; heures: number }
   | { motif: 'objetDepensePourLAventure'; objet: NomDeDonnee }
-  | { motif: 'objetSansEntretien' | 'objetSansOccupant'; objet: NomDeDonnee }
+  | { motif: 'objetSansEntretien' | 'objetSansOccupant' | 'objetSansReaction'; objet: NomDeDonnee }
   | { motif: 'magieEndormie'; objet: NomDeDonnee; raison: CodexTarget | null }
   | { motif: 'consommableSansObjet'; qui: NomDeDonnee; objet: NomDeDonnee; sansObjet: RaisonSansObjet | FaitDeDureeDeMaladie }
   | { motif: 'prepDone' | 'allActed' | 'sceneHorsSituation' | 'roundJoue' | 'sceneResolue' | 'rallyHorsPhase' | 'rallyNobody' | 'aleaHorsRound' }
@@ -1326,7 +1331,6 @@ export type JalonDeFlux =
   | { flux: 'voyage'; moment: 'interruption'; vers: Designe; rapide?: true }
   | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<ProcedureDeVoie, 'fleuve' | 'air'> }
   | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux: Extract<ProcedureDeVoie, 'mer'>; jours?: number }
-  | { flux: 'voyage'; moment: 'naufrage' }
   /** EER 014 l.109 */
   | { flux: 'voyage'; moment: 'ecrasement'; lieu: Designe | null }
   | { flux: 'naufrage'; moment: 'ouverture' }
@@ -1473,7 +1477,10 @@ export type GesteJoue =
   | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'seMenager' | 'continuerAPied' | 'reprendreLaSelle' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' }
   /** `trouves` : les objets que `lieu` cachait, aucun s'il est vide. MyEdO/game#5215 */
   | { verbe: 'fouillerLeLieu'; lieu: Designe; trouves: readonly ObjetTenu[] }
-  | { verbe: 'prendreLeNavire'; navire: Designe }
+  | { verbe: 'prendreLeNavire' | 'laisserLeNavire'; navire: Designe }
+  | { verbe: 'armerLePoste'; piece: NomDeDonnee; navire: Designe }
+  /** EDOC 07 l.274, l.343 ; EW 19 l.139 */
+  | { verbe: 'laisserLeVehicule' | 'reprendreLeVehicule'; vehicule: Designe }
   | { verbe: 'troquer'; objet: ObjetTenu; contre: readonly [ObjetTenu, ...ObjetTenu[]] }
   | { verbe: 'ranger'; objet: ObjetTenu; dans?: ObjetTenu }
   | { verbe: 'verser'; objet: ObjetTenu; dans: ObjetTenu }

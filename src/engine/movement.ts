@@ -1,7 +1,7 @@
 /**
  * Règles de déplacement étendu — Livre de base, ch.15 « Déplacement ».
  */
-import { effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import type { MitigationDesBlessures } from './faits';
 import type { Combatant, Difficulty, EffectSource } from './types';
 import { easeDifficulty, cibleMesuree, type CibleMesuree, type JetPose } from './tests';
@@ -136,7 +136,7 @@ export function applyFall(
 ): ReturnType<typeof degatsDeChute>['auDelaDuBE'] | null {
   const { parMetre, auDelaDuBE, typeDeDegats } = degatsDeChute(cat);
   const source: SourceDeDegats = { types: [typeDeDegats.id], magique: false, provenance: 'autre' };
-  const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10) + ajoutAuBE;
+  const be = bonusDe(c, 'endurance', undefined, cat) + ajoutAuBE;
   const { degats, sansBlessure } = degatsReduits(c, parMetre * Math.floor(Math.max(0, metres) + EPSILON_M) + de, source, cat, true);
   const blessures = sansBlessure || incomingDamageNullified(c, source, cat) ? 0 : Math.max(0, degats - be);
   perdre(blessuresInfligeesPar(undefined, c, blessures, cat), { pa: 'ignores', be: 'deduit' });

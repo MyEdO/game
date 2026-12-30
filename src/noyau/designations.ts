@@ -93,6 +93,7 @@ import {
   domainesEnAttente,
 } from './reglagesDIncantation';
 import { availableAttacks } from './combatManeuvers';
+import { postesAArmer } from './echangeDePiece';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
 import { plaiesDeLOperation } from './acteDeSoin';
@@ -102,7 +103,7 @@ import { objetsPrevus } from './objetPrevu';
 import { affichesLues } from './compagnieRejointe';
 import { candidatsDuDepart, idsAAcheter, preparatifsAAcheter } from './preparerLeDepart';
 import { libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
-import { bulkCarriers } from './carriers';
+import { bulkCarriers, nomDuNavire } from './carriers';
 import { offresDeCargaison } from './cargaison';
 import { libelleDuDepot, presentationDuDepot } from './interludeEnVue';
 import { nomEnVue } from './visionDuGroupe';
@@ -110,15 +111,13 @@ import { jaugeDuMoral } from '../engine/crewMorale';
 import { findCargoById } from '../engine/cargo';
 import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
-import { SEIGNEUR } from '../data/schemas/grammaire/gouvernement';
 import { leChef, lesChefs } from './viesDesChefs';
 import { captifsEnJeu } from './captifs';
 import { battleSceneById, postesDeBataille } from './massBattleFlow';
 import { runesDormantesDe } from './defautsDeRune';
-import { deliberationDe, deliberationsOuvertes, gouvernementEnPlace, villeDe } from './villes';
-import { garanti } from '../lib/garanti';
 import { critiquesReparables, entreeDuCritiqueDeNavire } from '../engine/critiquesAuRegistre';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lesDeliberations, lesIssues, lesSieges, lesVoix } from './designationsDeVille';
 
 /** Un combattant : la file de combat et le groupe (`porteurParId`, `monde/combatants.ts`). */
 export type IdDeCombattant = string;
@@ -163,6 +162,8 @@ export type IdDeCibleDeSort = string;
 export type IdDePorteur = string;
 /** Une possession du groupe, par son `uid`. */
 export type IdDePossession = string;
+/** Le navire de campagne (`vessel`), par son `uid`. */
+export type IdDuNavire = string;
 /** Un objet porté (`ItemInstance.uid`) par un héros, un combattant (les munitions de ses pièces, `ShipPoste.ammo`,
  *  comprises) ou une possession. */
 export type IdDObjet = string;
@@ -389,6 +390,8 @@ export type IdDeRoleABord = string;
 export type IdDeStation = string;
 /** Une pièce d'artillerie montée d'un combattant (`ShipPoste.item.uid`). */
 export type IdDePoste = string;
+/** Un poste de série d'un navire que le groupe a sous la main (`postesAArmer`). */
+export type IdDePosteAArmer = string;
 /** Un trait naval du catalogue (`naval-traits.json`) : Amélioration ou trait de navire. */
 export type IdDeTraitNaval = string;
 /** Le modèle d'une Embarcation de bord. MDG 12 l.264-274 */
@@ -423,7 +426,7 @@ export type IdDOptionDEtape = string;
 /** Le nom en mots du joueur de l'élément d'un id (`null` : l'élément n'a pas de nom). */
 type Nommer = (id: string) => string | null;
 
-type JeuDesDesignations = Jeu & Partial<CatalogueDeLaPartie>;
+export type JeuDesDesignations = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** Une désignation : son nom en mots, les ids valides qu'elle lit dans l'état, et le nommage de ses éléments sur un
  *  état, ce qu'il lit de l'état bâti une fois par lecture, chaque id ne faisant que le consulter. */
@@ -558,17 +561,8 @@ const lesOptionsDEtape = (s: Jeu) => (s.pendingCascade?.participants ?? []).flat
 const lesGestesDeCreation = (s: JeuDesDesignations) => (s.creation ? gestesOfferts(s.creation.brouillon, catalogueDu(s)) : []);
 const FLUX_A_RANGEES = Object.keys(FLOW_VERBS) as FlowKey[];
 
-/** Les villes de la carte qu'administre un gouvernement, et leurs délibérations ouvertes. MyEdO/game#7769 */
-const lesVilles = (s: JeuDesDesignations) => (s.worldMap?.places ?? []).flatMap((place) => {
-  const g = gouvernementEnPlace(s, place);
-  return g ? [{ lieu: place.id, g }] : [];
-});
-const lesDeliberations = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ lieu, g }) => deliberationsOuvertes(villeDe(s, lieu)).map((id) => ({ ...garanti(deliberationDe(s, lieu, g, id), id, 'délibération ouverte'), id })));
-const lesIssues = (s: JeuDesDesignations) => [...collectionDuCatalogue('affairesDeVille', catalogueDu(s)), ...lesDeliberations(s)].flatMap((d): readonly { id: string; label: string }[] => d.issues);
 const lesCaptifs = (s: JeuDesDesignations) => [...s.detenus.map((d) => d.heros), ...captifsEnJeu(s).flatMap((c) => (c.lot ? [{ id: c.id, label: c.nom ?? t('tour.journal.prisonniers.hommes', { n: c.nombre }) }] : []))];
 const lesChefsEnJeu = (s: JeuDesDesignations) => lesChefs(s).map((ref) => ({ id: 'poste' in ref ? ref.poste : ref.compagnie, label: leChef(s, ref)!.nom }));
-const lesSieges = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ g }) => g.sieges);
-const lesVoix = (s: JeuDesDesignations) => [...lesVilles(s).flatMap(({ g }) => (g.seigneur ? [{ id: SEIGNEUR, label: g.seigneur.label }] : [])), ...lesSieges(s)];
 
 const lesPatients = (s: JeuDesDesignations) => [...porteursDuGroupe(s), ...[porteurParId(s, roundOuvertAuxSoins(s.pendingCascade)?.patientId ?? '')].filter((c) => c !== undefined)];
 
@@ -607,6 +601,7 @@ export const DESIGNATIONS = {
     },
   },
   IdDePossession: { mot: 'id de possession', lire: (s) => s.possessions.map((p) => p.uid), nom: nomDePossession },
+  IdDuNavire: { mot: 'id du navire du groupe', lire: (s) => (s.vessel ? [s.vessel.uid] : []), nom: (s) => indexe(s.vessel ? [s.vessel] : [], (p) => p.uid, (v) => nomDuNavire(v, catalogueDu(s))) },
   IdDUsage: {
     mot: 'id d’usage',
     lire: (s) => { const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s)); return sansDoublon(lesObjets(s).flatMap((i) => usagesAuChoix(i, objetDe, catalogueDu(s)))); },
@@ -951,6 +946,7 @@ export const DESIGNATIONS = {
   },
   IdDeStation: { mot: 'id de station', ...designationDeCollection('stations') },
   IdDePoste: { mot: 'id de poste', lire: (s) => lesPostes(s).map((p) => p.item.uid), nom: (s) => indexe(lesPostes(s), (p) => p.item.uid, (p) => itemLabel(p.item)) },
+  IdDePosteAArmer: { mot: 'id de poste à armer', lire: (s) => postesAArmer(s, catalogueDu(s)).map((p) => p.piece.item.uid), nom: (s) => indexe(postesAArmer(s, catalogueDu(s)), (p) => p.piece.item.uid, (p) => itemLabel(p.piece.item)) },
   IdDeTraitNaval: { mot: 'id de trait naval', ...designationDeCollection('navalTraits') },
   IdDeVehicule: { mot: 'id de véhicule', ...designationDeCollection('vehicles') },
   IdDeRangee: { mot: 'id de rangée', lire: (s) => sansDoublon([...FLUX_A_RANGEES.flatMap((flux) => FLOWS[flux].rangees(() => s)), ...ids(herosDeLInterlude(s))]), nom: (s) => parLabel([...lesCombattants(s), ...herosDeLInterlude(s)]) },

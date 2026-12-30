@@ -18,7 +18,7 @@ import { combatConditionCtx } from './combat/flowEval';
 import { applyZoneCrossings } from './combatPlacement';
 import { emptyScene } from './monde/scene';
 import { casesBarrees, discTiles } from './monde/zones';
-import { imposerLesD100 } from './battleRng.testkit';
+import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { cibleImposee } from './refusDuTour';
 import { relanceDOffice } from './relanceImposee';
 import { voileDuLieu } from './meteoDuLieu';
@@ -28,10 +28,15 @@ import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { attaqueImposee, drDesEffets, drPassifs, hasCondition, stacks } from '../engine/conditions';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition, opsRetenues } from '../engine/flowCore';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { ensureDefaultLoadout, recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lignesDeResistance, type CastResult } from '../engine/magic';
 import { gardeParFM } from '../engine/ops/contexte';
+import { overcastAxesFor } from '../engine/overcast';
+import { effectivePsychTraits, sourceCombattant, vise } from '../engine/psychology';
 import { testValue } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
@@ -98,7 +103,8 @@ describe('ce que chaque édition donne à lire', () => {
     ['mauvais-oeil', 'range', { value: { charOf: 'force-mentale' } }, { value: 10 }],
     ['destruction-de-demon-mineur', 'range', { value: { charOf: 'force-mentale' } }, { value: { bonusOf: 'force-mentale' } }],
     ['malediction-de-malchance', 'range', { unite: 'km' }, { unite: 'm', value: { charOf: 'force-mentale' } }],
-    ['encalmine', 'range', { value: { bonusOf: 'initiative' } }, { value: { bonusOf: 'sociabilite' } }],
+    ['encalmine', 'range', { value: { bonusOf: 'initiative' } }, { value: { times: { of: { bonusOf: 'sociabilite' }, facteur: 1.609 } }, unite: 'km' }],
+    ['vents-favorables', 'range', { value: { bonusOf: 'initiative' } }, { value: { times: { of: { bonusOf: 'initiative' }, facteur: 1.609 } }, unite: 'km' }],
     ['entraves-a-la-verite', 'range', { value: { charOf: 'sociabilite' } }, { value: { bonusOf: 'sociabilite' } }],
     ['bonne-volonte', 'duration', { kind: 'rounds' }, { kind: 'clock', unite: 'minutes', value: { bonusOf: 'force-mentale' } }],
     ['separer-les-branches', 'duration', { value: { charOf: 'force-mentale' } }, { value: { charOf: 'initiative' } }],
@@ -111,6 +117,21 @@ describe('ce que chaque édition donne à lire', () => {
     const lire = (c: Coeur) => (sort(ouvrir(c, [mage()]), id) as unknown as Record<string, unknown>)[champ];
     expect(lire('4e')).toMatchObject(livreDeBase);
     expect(lire('5e')).toMatchObject(coeur5e);
+  });
+  it.each([
+    ['mauvais-oeil', ['range', 'targets'], []], ['poussee', ['zone', 'option'], ['option']],
+    ['octogramme', ['zone', 'duration'], ['duration']], ['comete-a-deux-queues', ['range'], ['range']],
+  ] as const)('%s se surincante de %j au Livre de base, de %j au cœur 5e, où ses mesures sont au maximum', (id, livreDeBase, coeur5e) => {
+    const axes = (c: Coeur) => { const b = ouvrir(c, [mage()]); return overcastAxesFor(sort(b, id), false, cat(b)); };
+    expect([axes('4e'), axes('5e')]).toEqual([livreDeBase, coeur5e]);
+  });
+  it.each(['4e', '5e'] as const)('%s : Forêt d’épines et Sang de la Terre se lancent sur les mêmes sols (LDB 48 l.747, l.786 ; CRB 071 l.313, l.333)', (c) => {
+    const sols = (id: string) => [...new Set([...opsRetenues(sort(ouvrir(c, [mage()]), id).conditionDeLancement, (n) => n.kind === 'terrain')].flatMap((n) => n.est as string[]))];
+    expect(sols('foret-d-epines')).toEqual(sols('sang-de-la-terre'));
+  });
+  it('avec un bien de la cible, la Malédiction de malchance porte à BFM miles, en kilomètres (CRB 072 l.124)', () => {
+    const { avecUnBienDeLaCible } = sort(ouvrir('5e', [mage()]), 'malediction-de-malchance') as unknown as { avecUnBienDeLaCible: { range: unknown } };
+    expect(avecUnBienDeLaCible.range).toEqual({ kind: 'distance', value: { times: { of: { bonusOf: 'force-mentale' }, facteur: 1.609 } }, unite: 'km' });
   });
   it.each(['envol', 'pont'] as const)('%s ne se prolonge plus', (id) => {
     const plus = (c: Coeur) => (sort(ouvrir(c, [mage()]), id).duration as { plus?: boolean }).plus;
@@ -154,10 +175,10 @@ describe('Bénédictions', () => {
 });
 
 describe('Magie mineure et Magie des Arcanes', () => {
-  it('Choc sonne un Round', () => {
+  it('Choc sonne jusqu’à la fin du prochain Tour du lanceur (CRB 070 l.347)', () => {
     const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 6), loin()]);
     lancer(b, 'choc', { sur: ['e'] });
-    expect(lu(b, 'e').conditions.find((x) => x.id === 'sonne')?.pionsLies?.map((p) => p.roundsLeft)).toEqual([1]);
+    expect([hasCondition(lu(b, 'e'), 'sonne'), lu(b, 'e').activeEffects?.map((x) => x.duration)]).toEqual([true, [{ scale: 'tours', par: 'mage', left: 2 }]]);
   });
   it.each([['moyenne', true], ['petite', true], ['grande', false]] as const)('Poussée renverse l’heurté de Taille %s : %s', (size, tombe) => {
     const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 6), pion('mur', 'ennemi', 7, { size }), loin()]);
@@ -233,7 +254,26 @@ describe('Lumière, Mort et Ombres', () => {
     lancer(b, 'la-faux-de-shyish');
     const faux = lu(b, 'mage').weapons.find((w) => w.label === 'Faux de Shyish')!;
     expect(faux.qualities.map((q) => q.id).sort()).toEqual(['defensive', 'empaleuse', 'magique', 'taille']);
-    expect(faux.damage).toMatchObject({ flat: 8 });
+    expect(faux.damage).toMatchObject({ plusBF: true, flat: 8 }); // CRB 071 l.119
+  });
+  it('l’arme que Rhuin embrase ou que Myrmidia consacre est Dévastatrice et Magique (CRB 071 l.195 ; CRB 067 l.151)', () => {
+    const atouts = (id: string, objet: string) => {
+      const b = ouvrir('5e', [mage(), loin()]);
+      lu(b, 'mage').items = [itemFromTrappingById(objet, idsDeTest)!];
+      ensureDefaultLoadout(lu(b, 'mage'), cat(b));
+      recomputeLoadout(lu(b, 'mage'), cat(b));
+      lancer(b, id);
+      return lu(b, 'mage').weapons[0].qualities.map((q) => q.id).filter((q) => ['magique', 'devastatrice', 'percutante'].includes(q)).sort();
+    };
+    expect([atouts('l-epee-ardente-de-rhuin', 'epee'), atouts('lance-de-myrmidia', 'lance')]).toEqual([['devastatrice', 'magique'], ['devastatrice', 'magique']]);
+  });
+  it('Feu de l’âme et Vaincre les impies visent orcs et gobelins, pas toute Peau-Verte (CRB 067 l.340, l.358)', () => {
+    const vert = (id: string, x: number, ...groupes: string[]) => pion(id, 'ennemi', x, { groups: [...groupes, 'peau-verte'] as never });
+    const b = ouvrir('5e', [mage(), vert('orc', 6, 'orcs'), vert('gob', 6, 'gobelins-et-snotlings'), vert('snot', 6, 'gobelins-et-snotlings', 'snotlings'), loin()]);
+    lesDesA(5, 5, () => lancer(b, 'feu-de-l-ame', { sur: ['orc', 'gob', 'snot'], dr: 3 }));
+    expect(['orc', 'gob', 'snot'].map((x) => perdues(b, x))).toEqual([8, 8, 5]);
+    lancer(b, 'vaincre-les-impies');
+    expect(['orc', 'gob', 'snot'].map((x) => effectivePsychTraits(lu(b, 'mage'), cat(b)).some((p) => p.type === 'haine' && vise(p.cible!, sourceCombattant(lu(b, x)), 'percu', lu(b, 'mage'), cat(b))))).toEqual([true, true, false]);
   });
   it('Destrier d’ombre : hors du soleil, ni Furtif ni Foulée ; ±2 DR au cavalier', () => {
     const b = ouvrir('5e', [mage(), loin()]);

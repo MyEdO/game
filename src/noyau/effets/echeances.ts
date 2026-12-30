@@ -5,7 +5,12 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { ScheduledRespawn } from '../pendings/echeances';
 import type { Combatant, EffectSource, ActiveEffect } from '../../engine/types';
 import { applyOps } from '../../engine/ops';
-import { resolveFormula } from '../../engine/formule';
+import {
+  referentDuLancer,
+  resolveFormula,
+  slBonus,
+} from '../../engine/formule';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { estUnDelai, TEMPS_DU_DIFFERE } from '../../engine/faitsDOp';
 import type { DrsDuCtx } from '../../engine/formule';
 import type { Applique } from '../../engine/faits';
@@ -19,7 +24,7 @@ import { etiquetteDeLaZone, zonesEnJeu } from '../monde/zones';
 import type { BattleZone } from '../monde/zones';
 import { porteurParId } from '../monde/combatants';
 import type { EntreeDuJournal } from '../../engine/journal';
-import { soinRompu } from './marche';
+import { perdreLesSoins } from './soins';
 
 /** Prédicat de l'effet dont l'échéance finit la Peur de la source `id`. VDM 08 l.372-374 */
 export const estLaFinDeLaPeur = (id: string) => (e: ActiveEffect): boolean =>
@@ -49,38 +54,47 @@ export function eteindreLeFoyer(get: Get, set: SetFn, { caster, source }: Schedu
   for (const line of changerLesZones(get, set, zones.filter((z) => z.casterId !== caster.id || z.source?.kind !== source.kind || z.source.id !== source.id))) get().ecrireAuJournal(line);
 }
 
+/** Les ops d'un soin différé, ce qu'elles lisent de `lanceur` et du DR de son lancer résolu quand il se programme. LDB 43 l.20, l.97 ; CRB 067 l.245, l.296 */
+const soinsDuLanceur = (ops: readonly GameOp[], lanceur: Combatant, drs: DrsDuCtx, cat: Catalogue): GameOp[] => ops.map((o) => {
+  if (o.op === 'heal') { const { parDR, ...soin } = o; return { ...soin, amount: resolveFormula(o.amount, lanceur, undefined, undefined, undefined, undefined, undefined, drs, cat) + slBonus(drs, parDR) }; }
+  if (o.op === 'cureCriticalWound') { const { countParDR, ...soin } = o; return { ...soin, count: (o.count ?? 1) + slBonus(drs, countParDR) }; }
+  return o;
+});
+
 /** Programme les ops d'une op IMPURE `delayed` (ext. #50-D) dans la file `scheduledEffects` — même
- *  mécanique que l'Effet de scène `delayedEffect` (Lot 0). Échéance : `afterMinutes/Hours/Days`, dés posés, résolus
- *  MAINTENANT contre la cible. `forMinutes/Hours/Days` :
+ *  mécanique que l'Effet de scène `delayedEffect` (Lot 0). Échéance : `afterRounds/Minutes/Hours/Days`, dés posés, résolus
+ *  MAINTENANT contre le lanceur, à défaut la cible, qu'une formule nomme par `surLaCible`. `forMinutes/Hours/Days` :
  *  durée d'horloge PROPRE des ops différées (bakée sur la feuille programmée — Délice de Ranald :
  *  pénalité après les 3 h, LDB 71 l.24). Le Flow programmé vise `cible`, par défaut le porteur par id
  *  (`on:'hero'`) ; la cible `navire` le garde (`appliquerAuNavire`). Il n'attend la main d'aucun joueur : sa cible est
  *  désignée. MDG 15 l.256 ; MyEdO/game#5325 */
 export function scheduleDelayedOps(
   get: Get, set: SetFn, target: Combatant,
-  op: Extract<import('../../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'delayed' }>,
-  base: { now: number; label?: string; source?: EffectSource; catalogue?: Catalogue; drs?: DrsDuCtx; lanceur?: string },
+  op: Extract<GameOp, { op: 'delayed' }>,
+  base: { now: number; label?: string; source?: EffectSource; catalogue?: Catalogue; drs?: DrsDuCtx; lanceur?: Combatant },
   cible: Pick<EffectOp, 'on' | 'heroId'> = { on: 'heros', heroId: target.id },
 ): void {
   const cat = base.catalogue ?? get().catalogue;
+  const lanceur = base.lanceur ?? target;
   const [delayMin, forMin] = [true, false].map((delai) => TEMPS_DU_DIFFERE.filter(({ champ }) => estUnDelai(champ) === delai)
-    .reduce((n, { champ, minutes }) => n + resolveFormula(op[champ] ?? 0, target, undefined, undefined, undefined, undefined, undefined, base.drs, cat) * minutes, 0));
+    .reduce((n, { champ, minutes }) => n + resolveFormula(op[champ] ?? 0, referentDuLancer(lanceur, target, cat), undefined, undefined, undefined, undefined, undefined, base.drs, cat) * minutes, 0));
   const executeAt = base.now + Math.max(0, delayMin);
   const flow: Flow = {
     kind: 'effet',
     effet: {
-      type: 'ops', ...cible, ops: op.ops,
+      type: 'ops', ...cible, ops: op.interruptible ? soinsDuLanceur(op.ops, lanceur, base.drs ?? {}, cat) : op.ops,
       ...(base.label ? { label: base.label } : {}),
       ...(base.source ? { source: base.source } : {}),
       ...(forMin > 0 ? { untilTime: executeAt + forMin } : {}),
     },
   };
   if (!op.interruptible) { set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt, flow }] })); return; }
-  const entre = [...new Set([target.id, ...(base.lanceur ? [base.lanceur] : [])])];
-  const enCours = get().scheduledEffects.filter((e) => !soinRompu(get(), e));
-  for (const id of entre) {
+  perdreLesSoins(get, set);
+  const de = (base.lanceur ?? target).id;
+  const entre = [...new Set([target.id, de])];
+  for (const id of op.interruptible === 'priere' ? [de] : entre) {
     const c = porteurParId(get(), id);
     if (c) c.soinJusqua = Math.max(executeAt, c.soinJusqua ?? 0);
   }
-  set({ scheduledEffects: [...enCours, { executeAt, flow, interruptible: { entre } }] });
+  set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt, flow, interruptible: { entre, ...(op.interruptible === 'priere' ? { priere: { de, engagee: false } } : {}) } }] }));
 }

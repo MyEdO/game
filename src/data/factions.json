@@ -1111,6 +1111,73 @@
     ]
   },
   {
+    "id": "orcs-sauvages-de-lustrie",
+    "type": "factions",
+    "label": "Les Orcs sauvages",
+    "source": {
+      "book": "lustria",
+      "page": 182,
+      "note": "Lustria 78 l.9 ; 08 l.43"
+    },
+    "maison": "Chassés par les Hommes-lézards, en guerre avec le réseau skink (Lustria 08 l.43), et hostiles à toutes les compagnies de Skeggi ; valeur d’adaptation MyEdO/game#7820.",
+    "relations": [
+      {
+        "faction": {
+          "id": "reseau-skink-d-hexoatl"
+        },
+        "attitude": "guerre"
+      },
+      {
+        "faction": {
+          "id": "bande-du-sterk"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "defricheurs-de-la-baie"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "defricheurs-du-cap"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "deserteurs"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "dodvakt"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "jarlvakt"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maisonnee-du-negociant"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "veslvakt"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
     "id": "bande-du-sterk",
     "type": "factions",
     "label": "La bande du sterk",

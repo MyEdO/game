@@ -10,14 +10,13 @@ import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { enDR } from '../../lib/avecSigne';
 import { t } from '../../i18n';
-import { resolveQualities } from '../qualities/dispatch';
 import type { Money } from '../money';
 import type { FabriqueDId } from '../fabriqueDId';
 import { instanceDuGabarit, gabaritSpecialise } from './gabarit';
 import type { GabaritDObjet } from './gabarit';
 import type { ContexteDeNaissanceDObjet } from './naissance';
 import { deciderALaNaissance, trappingDuCatalogue } from './naissance';
-import { objetAuProfilEffectif } from './profilEffectif';
+import { apprendreLesQualites, nomDeLInconnu, qualitesSues, rendreInconnu } from './connaissance';
 
 /** Objet « custom » minimal (trinket / objet de quête) quand le nom n'est PAS un vrai trapping de la
  *  base : permet de donner un objet au groupe via `giveTrapping` sans entrée de données (cf. retrait de
@@ -44,7 +43,7 @@ export function itemFromGive(
 }
 
 /** Paramètres de construction d'une instance d'objet. */
-type DonDObjet = { trappingId?: string; spec?: string; sortsEcrits?: string[]; custom?: string; langue?: string; qty?: number; teinte?: { id: string }; appearance?: { id: string }; qualities?: string[]; price?: Money };
+type DonDObjet = { trappingId?: string; spec?: string; sortsEcrits?: string[]; custom?: string; langue?: string; qty?: number; teinte?: { id: string }; appearance?: { id: string }; qualities?: string[]; price?: Money; identified?: false; qualitesSues?: string[] };
 
 /** Le gabarit de l'objet d'un Effet `giveTrapping` : la couture de `itemFromGive`, sans uid. */
 function gabaritDuDon(
@@ -62,7 +61,15 @@ function gabaritDuDon(
   if (give.price) it.valeurDeMarche = give.price;
   if (give.qty !== undefined) it.qty = give.qty;
   it.qualities = withGiveQualities(it.qualities, give, cat);
-  return deciderALaNaissance(it, contexte, resolveTrapping, give.appearance, cat);
+  const ne = deciderALaNaissance(it, contexte, resolveTrapping, give.appearance, cat);
+  if (give.identified === false) {
+    rendreInconnu(ne, give.trappingId === undefined ? undefined : (resolveTrapping ?? trappingDuCatalogue(cat))(give.trappingId), cat);
+    const sues = [...(give.qualitesSues ?? [])];
+    const estSue = ({ id }: { id: string }): boolean => sues.includes(id) && sues.splice(sues.indexOf(id), 1).length > 0;
+    qualitesSues(ne).forEach(estSue);
+    apprendreLesQualites(ne, estSue);
+  }
+  return ne;
 }
 
 /** Fusionne les qualités MAGIQUES ajoutées d'un `giveTrapping` (`give.qualities` = ids de scène) aux
@@ -71,27 +78,16 @@ export function withGiveQualities(base: QualityInstance[], give: { qualities?: s
   return (give.qualities ?? []).reduce((lues, id) => avecLaQualite(lues, { id }, cat), base);
 }
 
-/** Qualités RÉSOLUES d'un `giveTrapping` = qualités de la def du catalogue (`itemFromGive`) + qualités
- *  magiques ajoutées. Même liste que l'objet effectivement reçu (apply) → sert l'AFFICHAGE des chips de
- *  butin, qu'elles vivent dans la def (objet catalogué) ou sur l'Effet (magique). */
-export function giveTrappingQualities(
-  give: { objet?: { id: string; spec?: string }; custom?: string; qualities?: string[] },
-  resolveTrapping: TrappingResolver | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): QualityInstance[] {
-  const gabarit = gabaritDuDon({ ...give, trappingId: give.objet?.id, spec: give.objet?.spec }, undefined, resolveTrapping ?? trappingDuCatalogue(cat), undefined, cat);
-  return resolveQualities(objetAuProfilEffectif(gabarit, cat), cat).map((r) => r.instance);
-}
-
-/** Libellé d'affichage d'un Effet `giveTrapping` (catalogue → label et sa spécialisation, sinon nom custom), et les unités de son lot. */
+/** Libellé d'affichage d'un Effet `giveTrapping` (catalogue → label et sa spécialisation, le nom d'un artefact non identifié (`nomDeLInconnu`), sinon nom custom), et les unités de son lot. */
 export function giveTrappingLabel(
-  give: { objet?: { id: string; spec?: string }; custom?: string; qty?: number },
+  give: { objet?: { id: string; spec?: string }; custom?: string; qty?: number; identified?: false },
   resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): string {
   const id = give.objet?.id;
-  const base = id ? (resolveTrapping ?? trappingDuCatalogue(cat))(id)?.label ?? id : give.custom ?? 'Objet';
-  const nom = id && give.objet?.spec ? refLabel('trappings', { id, spec: give.objet.spec }, base, cat) : base;
+  const fiche = id === undefined ? undefined : (resolveTrapping ?? trappingDuCatalogue(cat))(id);
+  const base = id ? fiche?.label ?? id : give.custom ?? 'Objet';
+  const nom = (give.identified === false ? nomDeLInconnu(fiche, cat) : undefined) ?? (id && give.objet?.spec ? refLabel('trappings', { id, spec: give.objet.spec }, base, cat) : base);
   return give.qty !== undefined && give.qty > 1 ? t('eff.lotDonne', { objet: nom, unites: give.qty }) : nom;
 }
 
@@ -101,8 +97,8 @@ export function giveTrappingLabel(
  *  du nom d'un objet catalogué (fiche/sac/pickers) : un objet CATALOGUÉ ne rend jamais son id brut, même si
  *  son champ `label` a dérivé (save ancienne, donnée fautive). Une pièce récoltée dit son état, une préparation le DR du
  *  Test qui l'a faite. */
-export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'subType' | 'ebauche' | 'recolte' | 'dosesPrises' | 'preparee'>, cat: Catalogue = catalogueDuProcessus()): string {
-  if (!it.trappingId) return it.label;
+export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'subType' | 'ebauche' | 'recolte' | 'dosesPrises' | 'preparee' | 'nomTu'>, cat: Catalogue = catalogueDuProcessus()): string {
+  if (!it.trappingId || it.nomTu !== undefined) return it.label;
   const categorie = groupeDeSiege(it.subType, cat) ? 'siegeEngines' : 'trappings';
   const nom = refLabel(categorie, { id: it.trappingId, spec: it.spec }, it.label, cat);
   if (it.recolte) return t('objet.recolte', { objet: nom, etat: libelleDeValeur(etatDeRecolteSchema, it.recolte.etat) });

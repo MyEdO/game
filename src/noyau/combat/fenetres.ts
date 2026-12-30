@@ -195,7 +195,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       if (!hero) return jouerLesClotures(get, set, suite);
       const defaite = hero.mortEnSuspens?.defaite;
       const sortie: Applique = [];
-      if (!survivreParLeDestin(hero, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(p.cause), !apresLeReport(get()) && !!inBattleId(get().battle, hero.id), sortie, get().catalogue, hero.mortEnSuspens?.survie)) return; // #237
+      if (!survivreParLeDestin(hero, p.cause, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(p.cause), !apresLeReport(get()) && !!inBattleId(get().battle, hero.id), sortie, get().catalogue, hero.mortEnSuspens?.survie)) return; // #237
       journaliser(get, set, sortie, 'information', { actorId: hero.id });
       if (p.source === 'hit') animositeDuDestin(get, set, hero, p.cause.assaillantId);
       reprendreApresLeChoix(p, 'survivre', suite, defaite);

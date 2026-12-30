@@ -141,7 +141,7 @@ describe('guetter une route', () => {
   };
   it('une route de terre se guette ; ni la mer, ni le fleuve, ni une route en ville', () => {
     expect(refusDuGuet({})).toBeUndefined();
-    expect([refusDuGuet({ voie: { id: 'maritime' }, modes: ['mer'] }), refusDuGuet({ voie: { id: 'fluvial' }, modes: ['barge-fluviale'] }), refusDuGuet({}, true)]).toEqual(['ordreNonOffert', 'ordreNonOffert', 'ordreNonOffert']);
+    expect([refusDuGuet({ voie: { id: 'maritime' }, modes: ['mer'] }), refusDuGuet({ voie: { id: 'fluvial' }, sansCourant: true, provenances: { courant: { maison: 'Eau morte de fixture.' } }, modes: ['barge-fluviale'] }), refusDuGuet({}, true)]).toEqual(['ordreNonOffert', 'ordreNonOffert', 'ordreNonOffert']);
   });
 
   it('une bande vaincue ne tend pas d’embuscade avant d’avoir quitté son lieu', () => {

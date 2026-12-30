@@ -175,9 +175,9 @@ export const MOTS_DE_LA_DUREE = {
     mod: montantAffiche(o.unite === 'dr' ? { dr: o.amount } : { value: o.amount }), noms: (o.skills ?? []).map((s) => refLabel('skills', s, undefined, cat)).join(', '),
     contexte: o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '',
   }) + milieuDit(o),
-  sbBonus: (o, cat) => {
+  bonusMod: (o, cat) => {
     const { perte, n } = gainOuPerte(o.amount, cat);
-    return t(perte ? 'codex.op.bonusDeBF.perd' : 'codex.op.bonusDeBF', { n });
+    return t(perte ? 'codex.op.bonusMod.perd' : 'codex.op.bonusMod', { n, car: deElide(CHAR_LABELS[o.characteristic]) });
   },
   mitigateIncoming: (o, cat) => {
     const contre = porteeDeLAttenuation('contre' in o ? o.contre : undefined, cat);
@@ -210,7 +210,7 @@ export const MOTS_DE_LA_DUREE = {
     ...(o.favorable ? [t('codex.op.vent.favorable')] : []),
   ].join(', '),
   offTerrainMod: (o) => t('codex.op.malusHorsTerrain') + (o.etendueMinM === undefined ? '' : t('codex.op.malusHorsTerrain.etendue', { n: o.etendueMinM })),
-  etatTenace: (o, cat) => o.test ? t('codex.op.etatTenace.test', { etat: refLabel('etats', o.etat, undefined, cat), test: testDeReperageLisible(o.test, cat) }) : t(o.verrou ? 'codex.op.etatRetraitInterdit' : 'codex.op.etatTenace', { etat: refLabel('etats', o.etat, undefined, cat) }),
+  etatTenace: (o, cat) => o.test ? t('codex.op.etatTenace.test', { etat: refLabel('etats', o.etat, undefined, cat), test: testDeReperageLisible(o.test, cat) }) : t(o.verrou ? 'codex.op.etatRetraitInterdit' : o.jusquAuJourDeRepos ? 'codex.op.etatTenace.jusquAuJourDeRepos' : 'codex.op.etatTenace', { etat: refLabel('etats', o.etat, undefined, cat) }),
   issueDuTest: (o, cat) => [
     ...(o.plancher === undefined ? [] : [t('codex.op.issueDuTest.plancher', { n: o.plancher })]),
     ...(o.reussite ? [t('codex.op.issueDuTest.reussite', { palier: libelleDeValeur(palierDuJetSchema, o.reussite) })] : []),

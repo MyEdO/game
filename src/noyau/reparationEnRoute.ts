@@ -1,23 +1,36 @@
 /**
- * RÉPARER UNE COQUE EN ROUTE, hors bataille, à bord comme à la halte (`tables-de-coque.json › reparations`) : un Critique avec
+ * RÉPARER UNE COQUE, navire de campagne ou véhicule possédé (`coqueTenue`), hors bataille, à bord comme à la halte
+ * (`tables-de-coque.json › reparations`) : une avarie par ses heures de travail (`avariesDeLaCoque`), un Critique avec
  * le matériel de bord, de fortune un Critique ou des Blessures, qui reviennent à la fin de l'aventure
  * (`rendreLesAvaries`), ou un Critique de navire par la ligne de sa rangée (`reparationDuCritique`), à l'heure, et par un Test
- * étendu quand le temps presse (`etapeDeLOuvrage`). Chaque dé est à la porte. EER 014 l.115 ; DPG 28 l.25 ; MDG 13 l.690 ; #7421
+ * étendu quand le temps presse (`etapeDeLOuvrage`). Chaque dé est à la porte. EER 014 l.115 ; DPG 28 l.25 ; MDG 13 l.690 ;
+ * EDOC 07 l.253-286, l.351-355 ; EW 17 l.24-36 ; EW 19 l.135-139 ; #7421 #7491
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { formatDice } from '../engine/dice';
-import { sertLeMetier } from '../engine/items/gabarit';
+import { prisesDesObjets, retirerLesUnites, unitesDuTrapping } from '../engine/items/inventaire';
+import { formatMoney, toMoney, type Money } from '../engine/money';
+import { retirerLEtat } from '../engine/conditions';
+import type { Possession } from '../engine/possession';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { faitsDuMouvement, payFromGroup, porteursDeLaCotisation, refusDesPorteurs } from './bourseFlow';
+import { coqueTenue, ecrireLeRegistre, garderLaCoqueTenue, garderLeVehicule, perdreLeRafistolage, soignerLaCoque, vehiculeAPortee } from './coqueTenue';
+import { METIER, reparateurs, refusDuReparateur, repare } from './voyageEnMer/reparationDuGroupe';
+import { artisanDe, atelierDuGroupe, minutesDeLaReparation } from './voyageEnMer/reparationPermanente';
+import { passerLesTravaux } from './voyageEnMer/perils';
 import type { Applique } from '../engine/faits';
 import { materielDeBord } from '../engine/feuDeCoque';
-import { entreeDeCompte, entreeDeGeste, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { jaugeDuCatalogue } from '../engine/jauges';
+import { applyOps } from '../engine/ops';
+import { entreeDeCompte, entreeDeGeste, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { tableDeLaCoque } from '../engine/shipBuild';
+import { reparationsDeLaCoque } from '../engine/shipBuild';
 import {
-  apresLaReparation, critiquesEnVigueur, defaireLeRafistolage, entreeDuCritiqueDeNavire, estRafistole, rafistoler, reparationDuCritique, type EssaiDeReparation,
+  apresLaReparation, critiquesEnVigueur, defaireLeRafistolage, entreeDuCritiqueDeNavire, estRafistole, rafistoler, reparationDuCritique, seRepareAuCombat, type EssaiDeReparation,
 } from '../engine/critiquesAuRegistre';
 import { competencesDuRole } from '../engine/crewMorale';
 import { dayIndex } from '../engine/clock';
@@ -31,14 +44,14 @@ import { accueilDuMonde, pushStep } from './cascade';
 import type { Jeu, PosteDuBord } from './etat';
 import type { Get, Set } from './flowTypes';
 import { fixerLUsureDuMateriel } from './incendieDeCoque';
+import { refusDuService, servicesDuLieu } from './lieuFlow';
 import { designeGaranti } from './ligneDeJet';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { touchActors } from './combatOrParty';
-import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { refCouvre } from '../data/schemas/grammaire/ref';
 import { actorIn, coqueParId, equipageApte } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
-import { damageHull } from './monde/shipDamage';
-import { appliquerAuNavire, navireVise } from './navireOps';
+import { navireVise } from './navireOps';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
 import { type CascadeStepMeta } from './pendings/etape';
 import { type Suite } from './pendings/cloture';
@@ -59,15 +72,16 @@ import {
   testeurPrevu,
 } from './rollSeam';
 import { activeSeaPrecipitation, noteSeaLine } from './voyageEnMer/journal';
-import { fixerLesCritiquesDeLaCoque, fixerLesCritiquesDuNavire, setVesselHull } from './voyageEnMer/coque';
+import { fixerLesCritiquesDeLaCoque } from './voyageEnMer/coque';
 import { perdreLeTempsDuTrajet } from './voyageEnMer/jour';
 import { poursuivreApresLaReparation } from './voyageEnMer/journee';
 import { membreDuBord, membresExposes, navigationDuNavire, porteurDuPoste, estUnGrandNavire, shipboardSouls, shipCrewAssignments } from './shipCrew';
 import { reparationMaritime } from '../engine/seaNavigation';
+import { SERVICE_CITE } from './worldMap';
 import { payerLesActions } from './combat/etapes';
 import { saggrave } from './combat/equipage';
 import { etapeDeRecuperation, type CollectifDuBord } from './combat/recover';
-import { etatsDesCritiques, pionsSansLigne } from '../engine/shipCritical';
+import { avariesDeLaCoque, etatsDesCritiques, pionsSansLigne, poserLesEtatsDesCritiques } from '../engine/shipCritical';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
@@ -77,16 +91,24 @@ export const GENRES_D_ETAPE = ['choixDeReparation', 'reparationDeCoque', 'blessu
 type EtatAReparer = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** Ce qu'on répare : le Critique `critique` du registre avec le matériel de bord, par la ligne de sa rangée (`heures`), ou, de
- *  fortune, ce Critique ou des Blessures sans lui. EER 014 l.115 ; DPG 28 l.25 ; MDG 13 l.690 */
-export interface GesteDeReparation { voie: 'critique' | 'fortune' | 'heures'; critique?: string }
+ *  fortune, ce Critique ou des Blessures sans lui, par le groupe ou l'`artisan` du lieu. EER 014 l.115 ; DPG 28 l.25 ; MDG 13 l.690 ;
+ *  EDOC 07 l.355 */
+export type GesteDeReparation = { voie: 'critique' | 'fortune' | 'heures'; critique?: string; artisan?: true } | GesteDAvarie;
+
+/** L'avarie que répare le groupe par l'`essai` de sa ligne, ou l'artisan de la ville. EDOC 07 l.255, l.353 ; MDG 04 l.150 */
+type GesteDAvarie = { voie: 'avarie'; critique?: string; etat?: string; jauge?: string; essai: number } | { voie: 'avarie'; critique?: string; etat?: string; jauge?: string; artisan: true };
+
+/** Ce que répare le geste `g`, seul : un Critique, un État, ou la réserve. */
+const sujetDe = ({ critique, etat, jauge }: Pick<GesteDAvarie, 'critique' | 'etat' | 'jauge'>) => (critique !== undefined ? { critique } : etat !== undefined ? { etat } : { jauge });
 
 const TERMINER = 'terminer';
-const cleDuGesteDeReparation = ({ voie, critique }: GesteDeReparation): string => (critique === undefined ? voie : `${voie}/${critique}`);
+const cleDuGesteDeReparation = (g: GesteDeReparation): string =>
+  (g.voie === 'avarie' ? `avarie/${g.critique ?? g.etat ?? g.jauge}/${'artisan' in g ? 'artisan' : g.essai}` : [g.voie, ...(g.critique === undefined ? [] : [g.critique]), ...(g.artisan ? ['artisan'] : [])].join('/'));
 
-/** La coque du navire de campagne et ce que sa table en laisse réparer en route ; `undefined` sans rien. PUR. */
-function coqueAReparer(s: EtatAReparer) {
-  const coque = navireVise(s)?.coque;
-  const reparations = coque && tableDeLaCoque(coque, catalogueDu(s))?.reparations;
+/** La coque tenue et ce que sa table en laisse réparer ; `undefined` sans rien. PUR. */
+function coqueAReparer(s: EtatAReparer, uid?: string) {
+  const coque = coqueTenue(s, uid)?.coque;
+  const reparations = coque && reparationsDeLaCoque(coque, catalogueDu(s));
   return reparations && { coque, reparations };
 }
 
@@ -94,26 +116,8 @@ function coqueAReparer(s: EtatAReparer) {
 export const seRepareEnRoute = (s: EtatAReparer): boolean => coqueAReparer(s) !== undefined || offresALHeure(s).length > 0;
 
 type Reparations = NonNullable<ReturnType<typeof coqueAReparer>>['reparations'];
-type TestDeReparation = Pick<Reparations['fortune'], 'skill' | 'characteristic' | 'difficulty' | 'minutes'>;
+type TestDeReparation = Pick<NonNullable<Reparations['fortune']>, 'skill' | 'characteristic' | 'difficulty' | 'minutes'>;
 
-/** Les membres du groupe qui portent les outils du Métier de `test` et peuvent le tenter. EER 014 l.115 ; DPG 28 l.25 */
-const reparateurs = (s: EtatAReparer, test: Pick<TestDeReparation, 'skill' | 'characteristic'>): Combatant[] =>
-  equipageApte(s.party).filter((h) => repare(h, test, catalogueDu(s)));
-
-/** `c` sait-il le Test `test`, avec ses outils quand c'est un Métier ? MDG 13 l.690 */
-const repare = (c: Combatant, test: Pick<TestDeReparation, 'skill' | 'characteristic'>, cat: Catalogue): boolean => {
-  const { skill } = test;
-  return peutTenter(c, test, cat) && (!skill || !refCouvre(METIER, skill) || (c.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'outils', skill, cat)));
-};
-
-function refusDuReparateur(s: EtatAReparer, test: Pick<TestDeReparation, 'skill' | 'characteristic'>): RaisonDuRefus | undefined {
-  if (reparateurs(s, test).length) return undefined;
-  const savant = equipageApte(s.party).find((h) => peutTenter(h, test, catalogueDu(s)));
-  return savant && test.skill ? { motif: 'sansOutils', qui: nomDe(savant), metier: { ...test.skill } } : refusPersonneNePeutTenter(designeGaranti(test, 'refusDuReparateur'));
-}
-
-/** Le Métier : le seul Test de réparation qui veut des outils, et que l'équipage remplace à perte. MDG 13 l.690 ; MDG 14 l.120 */
-const METIER: RefDesignee = { id: 'metier' };
 const ENTRETIEN = 'entretien';
 
 /** Qui répare un Critique à l'heure : un membre du bord compétent, ou l'équipage entier. MDG 13 l.690 ; MDG 14 l.116 */
@@ -141,19 +145,21 @@ function auteurDeLaReparation(s: EtatAReparer, coque: Combatant, cle: string): A
   const enCours = coque.reparationsEnCours?.[cle];
   if (reperage && !enCours?.repere && enCours?.essaiLe === dayIndex(s.gameTime)) return { motif: 'avarieNonReperee' };
   const deMembre = essais.flatMap(({ test }) => (test.crewTestType ? [] : [test]));
-  const membre = deMembre.map((test) => reparateurs(s, test)[0]).find((h) => h !== undefined) ?? inscritQuiRepare(s, deMembre);
+  const membre = deMembre.map((test) => reparateurs(s.party, test, cat)[0]).find((h) => h !== undefined) ?? inscritQuiRepare(s, deMembre);
   if (membre) return { membre };
   if (deMembre.length < essais.length || estUnGrandNavire(coque, cat)) return shipboardSouls(s).total ? { equipage: true } : { motif: 'entretienSansEquipage' };
-  return garanti(refusDuReparateur(s, deMembre[0]), cle, 'refus du réparateur');
+  return garanti(refusDuReparateur(s.party, deMembre[0], cat), cle, 'refus du réparateur');
 }
 
 /** Les heures que demande la réparation du Critique `cle` : le chiffre de sa rangée. MDG 13 l.690 */
 const heuresDeReparation = (cle: string, cat: Catalogue): number => garanti(entreeDuCritiqueDeNavire(cle, cat).entree.min, cle, 'heures de la réparation');
 
-type OffreDeReparation = GesteDeReparation & { test?: TestDeReparation; heures?: number; refus?: RaisonDuRefus; restants?: number };
+type OffreDeReparation = Exclude<GesteDeReparation, GesteDAvarie> & { test?: TestDeReparation; heures?: number; refus?: RaisonDuRefus; restants?: number; valeur?: number; prix?: Money };
+/** Une avarie à réparer, son Test, sa pièce de rechange, et qui le tente : ces `membres` du groupe, ou l'artisan, à son prix. */
+type OffreDAvarie = GesteDAvarie & { test: TestDeReparation; refus?: RaisonDuRefus; materiel?: string } & ({ membres: Combatant[]; prix?: never } | { membres?: never; valeur: number; prix: Money });
 
 /** Les Critiques de navire que la ligne de leur rangée répare à l'heure, chacun à son refus. MDG 13 l.690. PUR. */
-function offresALHeure(s: EtatAReparer): (OffreDeReparation & { critique: string; heures: number })[] {
+function offresALHeure(s: EtatAReparer): { voie: 'heures'; critique: string; heures: number; refus?: RaisonDuRefus }[] {
   const coque = navireVise(s)?.coque;
   const cat = catalogueDu(s);
   return [...new Set(coque?.critEntriesSuffered)].flatMap((cle) => {
@@ -163,28 +169,78 @@ function offresALHeure(s: EtatAReparer): (OffreDeReparation & { critique: string
   });
 }
 
+/** Les objets du groupe et du véhicule `vehicule` où se prend une pièce de rechange. */
+const porteursDePieces = (s: Pick<Jeu, 'party'>, vehicule: Possession | undefined): Pick<Combatant, 'id' | 'items'>[] =>
+  [...(vehicule ? [{ id: vehicule.uid, items: vehicule.items }] : []), ...s.party];
+
+/** Les avaries de la coque tenue, chacune par chaque Test de sa ligne, et par l'artisan d'une ville, chaque geste à son refus. Hors
+ *  d'une ville, le groupe a ses outils ; une pièce de rechange en dispense. EDOC 07 l.255, l.351-355 ; EW 17 l.24-36 ; EW 19 l.135-139. PUR. */
+function offresDAvaries(s: EtatAReparer, uid: string | undefined): OffreDAvarie[] {
+  const cat = catalogueDu(s);
+  const tenue = coqueTenue(s, uid);
+  if (!tenue) return [];
+  const { artisan, tarif, skill } = reparationsDeLaCoque(tenue.coque, cat)?.chantier ?? {};
+  const enVille = atelierDuGroupe(s, skill, cat);
+  return avariesDeLaCoque(tenue.coque, cat).flatMap(({ ligne: { essais, lieu }, minutes, nombre: _nombre, ...sujet }): OffreDAvarie[] => {
+    const quoi = { voie: 'avarie' as const, ...sujet };
+    const duGroupe = essais.map(({ test, materiel }, essai): OffreDAvarie => {
+      const membres = enVille || materiel ? equipageApte(s.party).filter((h) => peutTenter(h, test, cat)) : reparateurs(s.party, test, cat);
+      const refus: RaisonDuRefus | undefined = materiel && !unitesDuTrapping(porteursDePieces(s, tenue.vehicule), materiel.id) ? { motif: 'sansMaterielDeBord', objet: materiel }
+        : lieu === 'atelier' && !enVille && !materiel ? { motif: 'sansAtelierDAppareil' }
+        : membres.length ? undefined
+        : enVille || materiel ? refusPersonneNePeutTenter(designeGaranti(test, 'offresDAvaries')) : refusDuReparateur(s.party, test, cat);
+      return { ...quoi, essai, test: { ...test, minutes }, membres, ...(materiel ? { materiel: materiel.id } : {}), ...(refus ? { refus } : {}) };
+    });
+    const sien = essais.find(({ materiel }) => !materiel);
+    if (!enVille || !sien || artisan === undefined || tarif === undefined) return duGroupe;
+    return [...duGroupe, { ...quoi, artisan: true, test: { ...sien.test, minutes }, valeur: artisan, ...prixDuTravail(s, tarif, minutes) }];
+  });
+}
+
+/** Le prix de `minutes` de travail à `tarif` couronnes l'heure, et pourquoi le groupe ne le paie pas. EDOC 07 l.351-355 */
+function prixDuTravail(s: EtatAReparer, tarif: number, minutes: number): { prix: Money; refus?: RaisonDuRefus } {
+  const prix = toMoney({ gold: Math.ceil(tarif * minutes / 60) });
+  const refus = refusDesPorteurs(porteursDeLaCotisation(s), prix);
+  return { prix, ...(refus ? { refus } : {}) };
+}
+
+/** Qui rafistole par `test` là où est le groupe : l'artisan d'un établissement ouvert du lieu, ou de l'auberge d'une route qui en a.
+ *  EDOC 07 l.355. PUR. */
+function rafistoleurDuGroupe(s: EtatAReparer, test: TestDeReparation, cat: Catalogue): EntreeDuDataset<'lieuxServices'>['rafistoleur'] {
+  const enRoute = s.travelPlan && s.worldMap?.routes.find((r) => r.id === s.travelPlan?.routeId)?.inns;
+  const sortes: string[] = enRoute ? [SERVICE_CITE.auberge] : servicesDuLieu(s).filter((svc) => refusDuService(s, svc) === null).map((svc) => svc.kind);
+  return sortes.map((id) => entreeDe('lieuxServices', id, cat)?.rafistoleur).find((r) => r?.skill && test.skill && refCouvre(r.skill, test.skill));
+}
+
 /** Ce que le groupe peut entreprendre sur la coque abîmée, chaque geste à son refus. EER 014 l.115 ; DPG 28 l.25 ; MDG 13 l.690. PUR. */
-function offresDeReparation(s: EtatAReparer): OffreDeReparation[] {
-  const visee = coqueAReparer(s);
+function offresDeReparation(s: EtatAReparer, uid?: string): (OffreDeReparation | OffreDAvarie)[] {
+  const cat = catalogueDu(s);
+  const visee = coqueAReparer(s, uid);
   if (!visee) return offresALHeure(s);
   const { coque, reparations: { critique, fortune } } = visee;
   const cles = [...new Set(coque.critEntriesSuffered)];
-  const lot = critique && materielDeBord(coque, catalogueDu(s)).find((m) => m.objet === critique.materiel.id);
-  const refusDeFortune = refusDuReparateur(s, fortune);
+  const lot = critique && materielDeBord(coque, cat).find((m) => m.objet === critique.materiel.id);
+  const refusDeFortune = fortune && refusDuReparateur(s.party, fortune, cat);
+  const rafistoleur = fortune && coqueTenue(s, uid)?.vehicule && rafistoleurDuGroupe(s, fortune, cat);
+  const deFortune = (critique?: string): OffreDeReparation[] => (!fortune ? [] : [
+    { voie: 'fortune', ...(critique === undefined ? {} : { critique }), test: fortune, refus: refusDeFortune },
+    ...(rafistoleur ? [{ voie: 'fortune' as const, ...(critique === undefined ? {} : { critique }), artisan: true as const, test: fortune, valeur: rafistoleur.artisan, ...prixDuTravail(s, rafistoleur.tarif, fortune.minutes) }] : []),
+  ]);
   return [
+    ...offresDAvaries(s, uid),
     ...(critique && lot ? cles.map((cle): OffreDeReparation => ({
       voie: 'critique', critique: cle, test: critique, restants: lot.restants,
-      refus: lot.restants ? refusDuReparateur(s, critique) : { motif: 'sansMaterielDeBord', objet: critique.materiel },
+      refus: lot.restants ? refusDuReparateur(s.party, critique, cat) : { motif: 'sansMaterielDeBord', objet: critique.materiel },
     })) : []),
-    ...critiquesEnVigueur(cles).map((cle): OffreDeReparation => ({ voie: 'fortune', critique: cle, test: fortune, refus: refusDeFortune })),
-    ...(coque.wounds.current < coque.wounds.max ? [{ voie: 'fortune', test: fortune, refus: refusDeFortune } satisfies OffreDeReparation] : []),
+    ...critiquesEnVigueur(cles).flatMap(deFortune),
+    ...(coque.wounds.current < coque.wounds.max ? deFortune() : []),
   ];
 }
 
-/** Le refus de réparer en route le navire de campagne : rien d'abîmé, ou le motif de chaque geste ; `null` : le groupe s'y met.
+/** Le refus de réparer la coque tenue : rien d'abîmé, ou le motif de chaque geste ; `null` : le groupe s'y met.
  *  EER 014 l.115 ; DPG 28 l.25. PUR. */
-export function refusDeReparerEnRoute(s: EtatAReparer): RaisonDuRefus | null {
-  const offres = offresDeReparation(s);
+export function refusDeReparerEnRoute(s: EtatAReparer, uid?: string): RaisonDuRefus | null {
+  const offres = offresDeReparation(s, uid);
   if (!offres.length) return { motif: 'hullIntact' };
   return offres.every((o) => o.refus) ? offres[offres.length - 1].refus ?? null : null;
 }
@@ -195,62 +251,162 @@ export const nomDuCritique = (cle: string, cat: Catalogue) => {
   return estRafistole(cle) ? t('shipCrit.rafistole', { critique: nom }) : nom;
 };
 
-/** LE CHOIX DE RÉPARER, tenu par le réparateur d'office, ou par le siège du monde quand le groupe n'a personne en état : chaque geste dit son Test, son temps et ce qu'il use ; `undefined`
- *  quand aucun ne se tente. EER 014 l.115 ; DPG 28 l.25 */
-export function etapeDuChoixDeReparation(get: Get, { terminer = t('reparation.terminer'), defaut, meta }: { terminer?: PlayerText; defaut?: true; meta?: CascadeStepMeta } = {}): BuiltCascadeStep | undefined {
-  const s = get();
-  const { catalogue } = s;
-  const offres = offresDeReparation(s);
-  const ouverte = offres.find((o) => !o.refus);
-  if (!ouverte) return undefined;
-  const fortune = coqueAReparer(s)?.reparations.fortune;
+/** Chaque geste de réparation de la coque tenue : son nom, son Test, son temps, ce qu'il use ou coûte, et son refus. EER 014 l.115 ;
+ *  DPG 28 l.25 ; EDOC 07 l.351-355. PUR. */
+export function reparationsEnVue(s: EtatAReparer, uid?: string): { cle: string; libelle: PlayerText; detail: PlayerText; refus: RaisonDuRefus | null }[] {
+  const cat = catalogueDu(s);
+  const fortune = coqueAReparer(s, uid)?.reparations.fortune;
   const degats = fortune ? formatDice(fortune.blessures.dice) : '';
-  const dit = ({ test, voie, critique, restants, heures = 0 }: OffreDeReparation) => {
+  const testDit = (test: TestDeReparation) => t('extinction.test', { test: testSkillLabel(test, cat) ?? '', difficulte: libelleDeDifficulte(test.difficulty ?? DIFFICULTE_PAR_DEFAUT, coeurDeLaPartie(cat)) });
+  const deLAvarie = (o: OffreDAvarie) => {
+    const base = { test: testDit(o.test), heures: o.test.minutes / 60 };
+    return o.prix ? t('reparation.detailArtisan', { ...base, prix: formatMoney(o.prix) })
+      : o.materiel ? t('reparation.detailRechange', { ...base, objet: refLabel('trappings', { id: o.materiel }, undefined, cat) }) : t('reparation.detailAvarie', base);
+  };
+  const dit = (o: OffreDeReparation) => {
+    const { test, voie, critique, restants, heures = 0, prix } = o;
     if (!test) return t('reparation.detailHeures', { heures });
-    const base = {
-      minutes: test.minutes,
-      test: t('extinction.test', { test: testSkillLabel(test, catalogue) ?? '', difficulte: libelleDeDifficulte(test.difficulty ?? DIFFICULTE_PAR_DEFAUT, coeurDeLaPartie(catalogue)) }),
-    };
+    if (prix) return t(critique === undefined ? 'reparation.detailBlessuresConfiees' : 'reparation.detailFortuneConfiee', { test: testDit(test), minutes: test.minutes, prix: formatMoney(prix), degats });
+    const base = { minutes: test.minutes, test: testDit(test) };
     return voie === 'critique' ? t('reparation.detailCritique', { ...base, n: restants ?? 0 })
       : critique === undefined ? t('reparation.detailBlessures', { ...base, degats }) : t('reparation.detailFortune', base);
   };
-  const auteur = ouverte.test ? testeurPrevu({ membres: reparateurs(s, ouverte.test) }, ouverte.test, catalogue) : equipageApte(s.party)[0];
+  const nomme = (o: OffreDeReparation | OffreDAvarie) => (o.voie === 'avarie' ? t(o.prix ? 'reparation.avarieConfiee' : 'reparation.avarie', { avarie: nomDeLAvarie(o, cat) })
+    : o.critique === undefined ? t(o.artisan ? 'reparation.blessuresConfiees' : 'reparation.blessures') : t(o.artisan ? 'reparation.fortuneConfiee' : `reparation.${o.voie}`, { critique: nomDuCritique(o.critique, cat) }));
+  return offresDeReparation(s, uid).map((o) => ({ cle: cleDuGesteDeReparation(o), libelle: nomme(o), detail: estDAvarie(o) ? deLAvarie(o) : dit(o), refus: o.refus ?? null }));
+}
+
+const estDAvarie = (o: OffreDeReparation | OffreDAvarie): o is OffreDAvarie => o.voie === 'avarie';
+
+/** Le nom d'une avarie : son Critique, son État, ou sa réserve. */
+const nomDeLAvarie = ({ critique, etat, jauge }: Pick<GesteDAvarie, 'critique' | 'etat' | 'jauge'>, cat: Catalogue): PlayerText =>
+  (critique !== undefined ? nomDuCritique(critique, cat) : etat !== undefined ? refLabel('etats', { id: etat }, undefined, cat) : t('reparation.casse', { reserve: dataLabel(jaugeDuCatalogue(garanti(jauge, 'avarie', 'réserve à réparer'), cat).label) }));
+
+/** LE CHOIX DE RÉPARER, tenu par le réparateur d'office, ou par le siège du monde quand le groupe n'a personne en état : chaque geste dit son Test, son temps et ce qu'il use ; `undefined`
+ *  quand aucun ne se tente. EER 014 l.115 ; DPG 28 l.25 */
+export function etapeDuChoixDeReparation(get: Get, { terminer = t('reparation.terminer'), defaut, meta, uid }: { terminer?: PlayerText; defaut?: true; meta?: CascadeStepMeta; uid?: string } = {}): BuiltCascadeStep | undefined {
+  const s = get();
+  const { catalogue } = s;
+  const ouverte = offresDeReparation(s, uid).find((o) => !o.refus);
+  if (!ouverte) return undefined;
+  const membres = estDAvarie(ouverte) ? ouverte.membres : !ouverte.artisan && ouverte.test && reparateurs(s.party, ouverte.test, catalogue);
+  const auteur = membres && ouverte.test ? testeurPrevu({ membres }, ouverte.test, catalogue) : equipageApte(s.party)[0];
   return choiceStep({
-    id: idDansLaSequence(get, 'choix-de-reparation'), kind: 'choixDeReparation', label: t(coqueAReparer(s) ? 'step.reparation' : 'step.reparationDuNavire'), icon: 'voyage/reparer',
-    actorId: auteur?.id ?? WORLD_STEP_OWNER, meta,
+    id: idDansLaSequence(get, 'choix-de-reparation'), kind: 'choixDeReparation', icon: 'voyage/reparer',
+    label: t(uid !== undefined ? 'step.reparationDuVehicule' : coqueAReparer(s) ? 'step.reparation' : 'step.reparationDuNavire'),
+    actorId: auteur?.id ?? WORLD_STEP_OWNER, meta: uid === undefined ? meta : { ...meta, vesselUid: uid },
     options: [
-      ...offres.map((o) => ({
-        key: cleDuGesteDeReparation(o),
-        label: o.critique === undefined ? t('reparation.blessures') : t(`reparation.${o.voie}`, { critique: nomDuCritique(o.critique, catalogue) }),
-        detail: dit(o), ...(o.refus ? { refus: o.refus } : {}),
-      })),
+      ...reparationsEnVue(s, uid).map(({ cle, libelle, detail, refus }) => ({ key: cle, label: libelle, detail, ...(refus ? { refus } : {}) })),
       { key: TERMINER, label: terminer },
     ],
     defaultChoice: defaut ? cleDuGesteDeReparation(ouverte) : TERMINER,
   });
 }
 
-/** Le groupe répare son appareil là où il est posé. EER 014 l.115 ; DPG 28 l.25 */
-export function reparerEnRoute(get: Get, set: Set): void {
-  const refus = refusAQuai(get()) ?? refusDeReparerEnRoute(get());
+/** Le véhicule possédé que répare l'`etape` ; `undefined` : le navire de campagne. */
+const vehiculeDeLEtape = ({ meta }: CascadeStep): string | undefined => (typeof meta?.vesselUid === 'string' ? meta.vesselUid : undefined);
+
+/** Le groupe répare son appareil là où il est posé, ou son véhicule `uid`. EER 014 l.115 ; DPG 28 l.25 ; EDOC 07 l.351-355 */
+export function reparerEnRoute(get: Get, set: Set, uid?: string): void {
+  const refus = (uid === undefined ? refusAQuai(get()) : vehiculeAPortee(get(), uid) ? null : { motif: 'possessionIntrouvable' as const }) ?? refusDeReparerEnRoute(get(), uid);
   if (refus) return void refuserGeste(get, set, refus);
-  const choix = etapeDuChoixDeReparation(get);
+  const choix = etapeDuChoixDeReparation(get, { uid });
   if (choix) openSequence(get, set, { title: garanti(choix.label, choix.id, 'titre du choix'), icon: 'voyage/reparer', purpose: 'test', steps: [choix] });
 }
 
-/** Met à la porte le Test du geste `o`, parmi qui a les outils. EER 014 l.115 ; DPG 28 l.25 */
-function eprouver(get: Get, set: Set, o: OffreDeReparation & { test: TestDeReparation }): void {
+/** Met à la porte le Test de l'avarie `o` : le groupe, ou l'artisan. EDOC 07 l.255, l.353 ; EW 17 l.24-36 */
+function eprouverLAvarie(get: Get, set: Set, { test: { minutes, skill, characteristic, difficulty = DIFFICULTE_PAR_DEFAUT }, membres, refus: _refus, ...o }: OffreDAvarie, uid: string | undefined): void {
   const { catalogue } = get();
-  const { voie, critique, test: { minutes, difficulty = DIFFICULTE_PAR_DEFAUT, skill, characteristic } } = o;
-  const { fortune } = garanti(coqueAReparer(get()), 'navire', 'coque à réparer').reparations;
-  const etape = monoStep({
-    id: idDansLaSequence(get, 'reparation-de-coque'), kind: 'reparationDeCoque', icon: 'voyage/reparer', difficulty,
+  const values = { avarie: nomDeLAvarie(o, catalogue), heures: minutes / 60 };
+  const commun = {
+    id: idDansLaSequence(get, 'reparation-de-coque'), kind: 'reparationDeCoque' as const, icon: 'voyage/reparer' as const, difficulty, label: t('step.reparationDuVehicule'), contexte: 'reparation' as const,
+    meta: { ...(uid === undefined ? {} : { vesselUid: uid }), reparation: { voie: 'avarie' as const, ...sujetDe(o), ...('artisan' in o ? { artisan: o.artisan } : { essai: o.essai }) } },
+  };
+  const etape = 'valeur' in o ? monoStep({ ...commun, monde: t('chantier.artisan'), ligne: { test: { skill, characteristic }, valeur: o.valeur }, stake: stakeRef('voyage', 'vehicule-avarie-par-l-artisan', { values: { ...values, prix: formatMoney(garanti(o.prix, 'artisan', 'prix de l’avarie')) } }, catalogue) }, catalogue)
+    : monoStep({ ...commun, groupe: { membres: garanti(membres, 'avarie', 'réparateurs') }, test: { skill, characteristic }, stake: stakeRef('voyage', 'vehicule-avarie', { values }, catalogue) }, catalogue);
+  if (etape) pushStep(set, etape, accueilDuMonde);
+}
+
+/** Le groupe paie `prix` à l'artisan ; `fait` : ses bourses l'ont couvert. EDOC 07 l.351-355 */
+function payerLArtisan(get: Get, set: Set, prix: Money): { fait: boolean; faits: Applique } {
+  const debits = payFromGroup(get, set, prix, { motif: 'navire' });
+  return debits ? { fait: true, faits: faitsDuMouvement(get(), debits, -1, { libelle: t('step.reparationDuVehicule') }) }
+    : { fait: false, faits: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })] };
+}
+
+/** L'artisan comme acteur d'un geste au journal. */
+const ARTISAN = () => ({ id: WORLD_STEP_OWNER, nom: t('chantier.artisan') });
+
+/** L'avarie que répare l'`etape` : le temps passe ; réussie, l'artisan se paie ou la pièce de rechange s'use, puis le Critique sort du
+ *  registre, l'État rend un pion ou la réserve reprend un point. EDOC 07 l.253-286, l.336-355 ; EW 17 l.24-36 ; EW 19 l.139 ; MDG 04 l.150 */
+function reparerLAvarie(get: Get, set: Set, step: CascadeStep, geste: GesteDAvarie, uid: string | undefined): Applique {
+  const cle = cleDuGesteDeReparation(geste);
+  const offre = garanti(offresDAvaries(get(), uid).find((o) => cleDuGesteDeReparation(o) === cle), cle, 'avarie en réparation');
+  const applique: Applique = [passerLesTravaux(get, minutesDeLaReparation(get(), { ...step, meta: { ...step.meta, ...artisanDe(step) } }, offre.test.minutes, get().catalogue))];
+  const tenue = coqueTenue(get(), uid);
+  if (!step.result?.success || !tenue) return applique;
+  const { catalogue } = get();
+  const source = { libelle: t('step.reparationDuVehicule') };
+  if (offre.prix) {
+    const paye = payerLArtisan(get, set, offre.prix);
+    applique.push(...paye.faits);
+    if (!paye.fait) return applique;
+  }
+  if (offre.materiel) applique.push(...userLaPieceDeRechange(get, set, offre.materiel, uid, source));
+  const { critique, etat, jauge } = geste;
+  if (critique !== undefined) {
+    const acteur = 'artisan' in geste ? undefined : actorIn(get(), step.actorId ?? '');
+    const leves = ecrireLeRegistre(get, set, uid, (cles) => sansLePremier(cles, critique), tenue.porteur.blessuresRafistolees);
+    return [...applique, entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : ARTISAN(), { verbe: 'remettreEnEtat', critique: nomDuCritique(critique, catalogue) }), ...leves];
+  }
+  const coque = garanti(coqueTenue(get(), uid), cle, 'coque réparée').coque;
+  if (jauge !== undefined) applique.push(...applyOps(coque, [{ op: 'jauge', jauge: { id: jaugeDuCatalogue(jauge, catalogue).id }, delta: 1 }], { idNeuf: get().forgerUnId, label: source.libelle, auteurId: null }));
+  else applique.push(...retirerLEtat(coque, garanti(etat, cle, 'État réparé'), 1, catalogue, source), ...poserLesEtatsDesCritiques(coque, critiquesEnVigueur(coque.critEntriesSuffered), catalogue));
+  garderLaCoqueTenue(get, set, { coque, vehicule: tenue.vehicule });
+  return applique;
+}
+
+/** Les clés `cles` sans la première `cle`. */
+const sansLePremier = (cles: readonly string[], cle: string): string[] => { const rang = cles.indexOf(cle); return cles.filter((_, i) => i !== rang); };
+
+/** Une pièce de rechange `objet` est posée : elle sort du chargement du véhicule `uid`, sinon d'un sac du groupe. EDOC 07 l.255 */
+function userLaPieceDeRechange(get: Get, set: Set, objet: string, uid: string | undefined, source: SourceDuFait): Applique {
+  const { catalogue, party, possessions } = get();
+  const tenue = garanti(coqueTenue(get(), uid), objet, 'coque réparée');
+  const applique: Applique = [];
+  const [[id, prises]] = Object.entries(prisesDesObjets(porteursDePieces(get(), tenue.vehicule), (i) => i.trappingId === objet, 1));
+  if (tenue.vehicule && id === tenue.vehicule.uid) {
+    const coffre: Combatant = { ...tenue.coque, items: structuredClone(tenue.vehicule.items) };
+    retirerLesUnites(coffre, prises, applique, source, catalogue);
+    set({ possessions: possessions.map((p) => (p.uid === id ? { ...p, items: coffre.items ?? [] } : p)) });
+    return applique;
+  }
+  const porteurs = party.map((h) => (h.id === id ? structuredClone(h) : h));
+  retirerLesUnites(garanti(porteurs.find((h) => h.id === id), id, 'porteur de la pièce de rechange'), prises, applique, source, catalogue);
+  set({ party: porteurs });
+  return applique;
+}
+
+/** Met à la porte le Test du geste `o`, parmi qui a les outils. EER 014 l.115 ; DPG 28 l.25 */
+function eprouver(get: Get, set: Set, o: OffreDeReparation & { test: TestDeReparation }, uid: string | undefined): void {
+  const { catalogue } = get();
+  const { voie, critique, artisan, valeur, prix, test: { minutes, difficulty = DIFFICULTE_PAR_DEFAUT, skill, characteristic } } = o;
+  const { fortune } = garanti(coqueAReparer(get(), uid), 'navire', 'coque à réparer').reparations;
+  const degats = () => formatDice(garanti(fortune, 'fortune', 'réparation de fortune').blessures.dice);
+  const commun = {
+    id: idDansLaSequence(get, 'reparation-de-coque'), kind: 'reparationDeCoque' as const, icon: 'voyage/reparer' as const, difficulty,
     label: voie === 'critique' ? t('step.reparation') : t('step.reparationDeFortune'),
-    groupe: { membres: reparateurs(get(), o.test) }, test: { skill, characteristic },
+    meta: { ...(uid === undefined ? {} : { vesselUid: uid }), reparation: { voie, ...(critique === undefined ? {} : { critique }), ...(artisan ? { artisan } : {}) } },
+  };
+  const etape = valeur !== undefined && prix ? monoStep({
+    ...commun, monde: t('chantier.artisan'), ligne: { test: { skill, characteristic }, valeur }, contexte: 'reparation',
+    stake: critique === undefined ? stakeRef('voyage', 'reparation-de-fortune-par-l-artisan', { values: { minutes, prix: formatMoney(prix), degats: degats() } }, catalogue)
+      : stakeRef('voyage', 'critique-rafistole-par-l-artisan', { values: { minutes, prix: formatMoney(prix) } }, catalogue),
+  }, catalogue) : monoStep({
+    ...commun, groupe: { membres: reparateurs(get().party, o.test, catalogue) }, test: { skill, characteristic },
     stake: voie === 'critique' ? stakeRef('voyage', 'reparation-de-coque', { values: { minutes } }, catalogue)
-      : critique === undefined ? stakeRef('voyage', 'reparation-de-fortune', { values: { minutes, degats: formatDice(fortune.blessures.dice) } }, catalogue)
+      : critique === undefined ? stakeRef('voyage', 'reparation-de-fortune', { values: { minutes, degats: degats() } }, catalogue)
       : stakeRef('voyage', 'critique-rafistole', { values: { minutes } }, catalogue),
-    meta: { reparation: { voie, ...(critique === undefined ? {} : { critique }) } },
   }, catalogue);
   if (etape) pushStep(set, etape, accueilDuMonde);
 }
@@ -272,9 +428,9 @@ export function refusDesReparations(s: EtatAReparer): RaisonDuRefus[] {
 const coqueDeLOuvrage = (get: Get, etape: CascadeStep): Combatant => garanti(coqueParId(get(), String(etape.meta?.hullId)) ?? navireVise(get())?.coque, etape.id, 'coque à réparer');
 
 /** Rouvre le choix de réparer si un geste se tente encore, ou rend le jour en mer à sa Progression. */
-function reprendre(get: Get, set: Set, duJour: unknown): { insert?: BuiltCascadeStep[] } {
+function reprendre(get: Get, set: Set, duJour: unknown, uid?: string): { insert?: BuiltCascadeStep[] } {
   if (duJour) return { insert: poursuivreApresLaReparation(get, set) };
-  const choix = etapeDuChoixDeReparation(get);
+  const choix = etapeDuChoixDeReparation(get, { uid });
   if (choix) pushStep(set, choix, accueilDuMonde);
   return {};
 }
@@ -335,7 +491,7 @@ export function etapeDeLOuvrage(
 /** `membre` peut-il avancer d'un jet l'ouvrage du Critique `cle` de `coque` ? MDG 13 l.690. PUR. */
 export function peutAvancerLOuvrage(get: Parameters<typeof navigationDuNavire>[0], coque: Combatant, cle: string, membre: Combatant): boolean {
   const ligne = reparationDuCritique(cle, get().catalogue);
-  if (!ligne || ligne.lieu === 'caleSeche') return false;
+  if (!ligne || !seRepareAuCombat(ligne)) return false;
   if (ligne.reperage && !coque.reparationsEnCours?.[cle]?.repere) return peutTenter(membre, designeGaranti(ligne.reperage, cle), get().catalogue);
   return ligneDuReparateur(get, coque, membre, ligne.essais) !== undefined;
 }
@@ -435,14 +591,6 @@ function reparerLeCritique(get: Get, set: Set, coque: Combatant, cle: string, qu
   ];
 }
 
-/** Le Critique `cle` devient `suite` au registre, ou en sort. */
-function changerLeCritique(get: Get, set: Set, cle: string, suite: readonly string[]): Applique {
-  const vessel = garanti(get().vessel, 'navire', 'navire réparé');
-  const cles = vessel.criticals ?? [];
-  const rang = cles.indexOf(cle);
-  return fixerLesCritiquesDuNavire(get, set, vessel, cles.flatMap((c, i) => (i === rang ? suite : [c])));
-}
-
 /** Une pièce `objet` du matériel de bord est usée ; rend ce qu'il en reste. EER 014 l.115 */
 function userLeMateriel(get: Get, set: Set, objet: string): number {
   const coque = garanti(navireVise(get())?.coque, 'navire', 'coque réparée');
@@ -453,57 +601,63 @@ function userLeMateriel(get: Get, set: Set, objet: string): number {
 
 /** Le Test réussi du geste `g` : le Critique sort du registre et use une pièce, ou y reste rafistolé ; le dé des Blessures va à
  *  la porte. EER 014 l.115 ; DPG 28 l.25 */
-function reussir(get: Get, set: Set, step: CascadeStep, g: GesteDeReparation): Applique {
+function reussir(get: Get, set: Set, step: CascadeStep, g: Exclude<GesteDeReparation, GesteDAvarie>): Applique {
   const { catalogue } = get();
-  const { reparations: { critique, fortune } } = garanti(coqueAReparer(get()), step.id, 'coque à réparer');
+  const uid = vehiculeDeLEtape(step);
+  const { reparations: { critique, fortune } } = garanti(coqueAReparer(get(), uid), step.id, 'coque à réparer');
+  const offre = g.artisan && offresDeReparation(get(), uid).find((o) => cleDuGesteDeReparation(o) === cleDuGesteDeReparation(g));
+  const paye = offre && offre.prix ? payerLArtisan(get, set, offre.prix) : { fait: true, faits: [] };
+  if (!paye.fait) return paye.faits;
   if (g.critique === undefined) {
+    if (!fortune) return [];
     const de = dieStep({
       id: idDansLaSequence(get, 'blessures-rafistolees'), kind: 'blessuresRafistolees', icon: 'voyage/reparer', actorId: step.actorId, label: t('step.reparationDeFortune'),
       spec: fortune.blessures.dice, mod: garanti(step.result, step.id, 'Test de la réparation').sl, meta: step.meta,
       stake: stakeRef('voyage', 'reparation-de-fortune', { values: { minutes: fortune.minutes, degats: formatDice(fortune.blessures.dice) } }, catalogue),
     });
     if (de) pushStep(set, de, accueilDuMonde);
-    return [];
+    return paye.faits;
   }
-  const reparateur = garanti(actorIn(get(), step.actorId ?? ''), step.id, 'réparateur');
+  const reparateur = g.artisan ? undefined : garanti(actorIn(get(), step.actorId ?? ''), step.id, 'réparateur');
   const objet = g.voie === 'critique' ? garanti(critique, step.id, 'réparation d’un Critique').materiel : undefined;
   const materiel = objet && { objet: { id: objet.id }, restants: userLeMateriel(get, set, objet.id) };
-  const leve = changerLeCritique(get, set, g.critique, materiel ? [] : [rafistoler(g.critique)]);
+  const { critique: cle } = g;
+  const leve = ecrireLeRegistre(get, set, uid, (cles) => cles.flatMap((c, i) => (i !== cles.indexOf(cle) ? [c] : materiel ? [] : [rafistoler(cle)])), coqueTenue(get(), uid)?.porteur.blessuresRafistolees);
   return [
+    ...paye.faits,
     ...leve,
-    entreeDeGeste({ id: reparateur.id, nom: nomDe(reparateur) }, { verbe: 'remettreEnEtat', critique: nomDuCritique(g.critique, catalogue), ...(materiel ? { materiel } : {}) }),
+    entreeDeGeste(reparateur ? { id: reparateur.id, nom: nomDe(reparateur) } : ARTISAN(), { verbe: 'remettreEnEtat', critique: nomDuCritique(g.critique, catalogue), ...(materiel ? { materiel } : {}) }),
   ];
 }
 
 /** Les Blessures rendues de fortune, comptées à part : elles reviennent. DPG 28 l.25 */
-function rafistolerLaCoque(get: Get, set: Set, amount: number): Applique {
-  const blessures = () => garanti(navireVise(get())?.coque, 'navire', 'coque réparée').wounds.current;
-  const avant = blessures();
-  const applique = appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount }] }, { idNeuf: get().forgerUnId, auteurId: null, label: t('step.reparationDeFortune') });
-  const vessel = garanti(get().vessel, 'navire', 'navire réparé');
-  set({ vessel: { ...vessel, blessuresRafistolees: (vessel.blessuresRafistolees ?? 0) + blessures() - avant } });
+function rafistolerLaCoque(get: Get, set: Set, uid: string | undefined, amount: number): Applique {
+  const tenue = () => garanti(coqueTenue(get(), uid), uid ?? 'navire', 'coque réparée');
+  const avant = tenue().coque.wounds.current;
+  const applique = soignerLaCoque(get, set, uid, amount, t('step.reparationDeFortune'));
+  const { coque, porteur, vehicule } = tenue();
+  const blessuresRafistolees = (porteur.blessuresRafistolees ?? 0) + coque.wounds.current - avant;
+  if (vehicule) garderLeVehicule(get, set, coque, { blessuresRafistolees });
+  else set({ vessel: { ...garanti(get().vessel, 'navire', 'navire réparé'), blessuresRafistolees } });
   return applique;
 }
 
-/** LA FIN DE L'AVENTURE rend au navire de campagne ce qui n'était que rafistolé : ses Critiques font effet, ses Blessures sont de
- *  nouveau perdues. DPG 28 l.25 */
+/** LA FIN DE L'AVENTURE rend au navire de campagne et aux véhicules du groupe ce qui n'était que rafistolé : leurs Critiques font effet,
+ *  leurs Blessures sont de nouveau perdues. DPG 28 l.25 ; EDOC 07 l.355 */
 export function rendreLesAvaries(get: Get, set: Set): EntreeDuJournal[] {
-  const { vessel, catalogue } = get();
-  if (!vessel) return [];
-  const { blessuresRafistolees = 0, criticals = [] } = vessel;
-  const revenus = criticals.filter(estRafistole).map(defaireLeRafistolage);
-  if (!blessuresRafistolees && !revenus.length) return [];
-  fixerLesCritiquesDuNavire(get, set, { ...vessel, blessuresRafistolees: undefined }, criticals.map(defaireLeRafistolage));
-  const { coque } = garanti(navireVise(get()), vessel.uid, 'coque du navire de campagne');
-  const pertes = damageHull(coque, Math.min(blessuresRafistolees, coque.wounds.current), { label: t('step.reparationDeFortune'), sansDeduction: true, idNeuf: get().forgerUnId });
-  setVesselHull(get, set, coque.wounds.current, coque.wounds.max);
-  return [
-    ...pertes,
-    ...revenus.map((cle): EntreeDuJournal => {
-      const { entree, localisation } = entreeDuCritiqueDeNavire(cle, catalogue);
-      return { sorte: 'critiqueDeNavire', critique: { localisation, rangee: { category: 'rangeesDeCritiqueDeCoque', id: entree.id } } };
-    }),
-  ];
+  const { vessel, possessions, catalogue } = get();
+  return [...(vessel ? [vessel] : []), ...possessions.filter((p) => p.nature === 'vehicule')].flatMap(({ uid, blessuresRafistolees = 0, criticals = [] }) => {
+    const revenus = criticals.filter(estRafistole).map(defaireLeRafistolage);
+    if ((!blessuresRafistolees && !revenus.length) || !coqueTenue(get(), uid)) return [];
+    ecrireLeRegistre(get, set, uid, (cles) => cles.map(defaireLeRafistolage), undefined);
+    return [
+      ...perdreLeRafistolage(get, set, uid, blessuresRafistolees, revenus, t('step.reparationDeFortune')),
+      ...revenus.map((cle): EntreeDuJournal => {
+        const { entree, localisation } = entreeDuCritiqueDeNavire(cle, catalogue);
+        return { sorte: 'critiqueDeNavire', critique: { localisation, rangee: { category: 'rangeesDeCritiqueDeCoque', id: entree.id } } };
+      }),
+    ];
+  });
 }
 
 /** En voyage, l'équipage reprend sa manche contre l'eau après un jet de l'ouvrage. MDG 13 l.668-690 */
@@ -517,11 +671,13 @@ function suiteDeLOuvrage(get: Get, step: CascadeStep): { suite?: Suite } {
 export const TABLES = {
   appliers: {
     choixDeReparation: (get, set, step) => {
-      const offre = offresDeReparation(get()).find((o) => cleDuGesteDeReparation(o) === step.chosen);
+      const uid = vehiculeDeLEtape(step);
+      const offre = offresDeReparation(get(), uid).find((o) => cleDuGesteDeReparation(o) === step.chosen);
       const duJour = step.meta?.duJour;
       if (!offre || offre.refus) return duJour ? { insert: poursuivreApresLaReparation(get, set, true) } : {};
+      if (estDAvarie(offre)) return void eprouverLAvarie(get, set, offre, uid);
       const { test, critique } = offre;
-      if (test) return void eprouver(get, set, { ...offre, test });
+      if (test) return void eprouver(get, set, { ...offre, test }, uid);
       const cle = garanti(critique, step.id, 'Critique à réparer');
       const coque = garanti(navireVise(get())?.coque, step.id, 'coque à réparer');
       if (reparationDuCritique(cle, get().catalogue)?.reperage && !coque.reparationsEnCours?.[cle]?.repere) {
@@ -565,16 +721,23 @@ export const TABLES = {
     reparationDeCoque: (get, set, step) => {
       const geste = garanti(step.meta?.reparation, step.id, 'réparation en cours');
       if (!estJete(step.result)) return;
-      const { critique, fortune } = garanti(coqueAReparer(get()), step.id, 'coque à réparer').reparations;
+      const uid = vehiculeDeLEtape(step);
+      if (geste.voie === 'avarie') {
+        const applique = reparerLAvarie(get, set, step, geste, uid);
+        reprendre(get, set, false, uid);
+        return { applique };
+      }
+      const { critique, fortune } = garanti(coqueAReparer(get(), uid), step.id, 'coque à réparer').reparations;
       const { minutes } = garanti(geste.voie === 'critique' ? critique : fortune, step.id, 'réparation de la coque');
       get().avancerLeTemps(minutes);
       const applique = [entreeDeCompte({ flux: 'voyage', quoi: 'travaux', minutes }), ...(step.result.success ? reussir(get, set, step, geste) : [])];
-      if (!step.result.success || geste.critique !== undefined) reprendre(get, set, false);
+      if (!step.result.success || geste.critique !== undefined) reprendre(get, set, false, uid);
       return { applique };
     },
     blessuresRafistolees: (get, set, step) => {
-      const applique = rafistolerLaCoque(get, set, garanti(step.de?.result, step.id, 'dé des Blessures rendues').total);
-      reprendre(get, set, false);
+      const uid = vehiculeDeLEtape(step);
+      const applique = rafistolerLaCoque(get, set, uid, garanti(step.de?.result, step.id, 'dé des Blessures rendues').total);
+      reprendre(get, set, false, uid);
       return { applique };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

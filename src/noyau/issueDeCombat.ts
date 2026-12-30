@@ -4,7 +4,7 @@ import { applyEffects, harvestVictoryCreature } from './effets/effets';
 import { cloturer } from './effets/suites';
 import { attribuerLaLigne, destinerLaLigne, livrerLeButin } from './effets/butin';
 import * as massBattleFlow from './massBattleFlow';
-import { resumeSuspendedCascade } from './cascade';
+import { reprendreLaPile, resumeSuspendedCascade } from './cascade';
 import { applyLandCargoRaid, faitsDeCargaison } from './carriers';
 import { t } from '../i18n';
 import { avecLaPosition } from './compagnies';
@@ -151,8 +151,9 @@ export const TABLES = {
     teardownDeVictoire: (get, set, c) => {
       if (c.batailleDeMasse) massBattleFlow.massBattleResumeCombat(get, set, c.kills);
       // Teardown de combat (couture UNIVERSELLE, noyau/cascade.ts) : résume la cascade SUSPENDUE (ex. le
-      // reste d'une journée de voyage interrompue par un abordage) — APRÈS l'écran de victoire, jamais devant.
-      resumeSuspendedCascade(get, set);
+      // reste d'une journée de voyage interrompue par un abordage) — APRÈS l'écran de victoire, jamais devant ; un combat
+      // que la victoire ouvre la garde jusqu'à sa propre sortie (`reprendreLaPile`). #4123
+      reprendreLaPile(get, set);
     },
   },
 } satisfies FragmentDeTables;

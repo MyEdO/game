@@ -54,7 +54,7 @@ import { fractureAAbreger, guerieParUnSoinDeCritique, lesionAAbreger } from '../
 import { ouvrageAAmeliorer } from '../activities';
 import { MINUTES_PER_DAY } from '../clock';
 import { campOf } from '../relations';
-import { bonus, effectiveChar } from '../characteristics';
+import { bonusDe } from '../characteristics';
 import { aideOperante, cappedHealAmount, guerisonReservee, plaieAPanser, soinMagiqueOperant } from '../healing';
 import { blessuresDExposition } from '../passifsDePrivation';
 import { exemplaireSansEffet } from '../items/don';
@@ -433,9 +433,9 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'consacrerLeCorps': return (o.ame ? c.ameBannie : o.domain ? c.corpsConsacre?.includes(o.domain.id) : c.corpsPerdu) ? { op: 'consacrerLeCorps' } : null;
     case 'ranimer': return peutEtreRanime(c, o.depuis.minutes, ctx.now) ? null : { op: 'ranimer' };
     case 'cureDisease':
-      return maladiesAGuerir(c, o.disease?.id, o.saufMagiques).length && comptePositif(o.count ?? 1, o.countParDR, ctx) ? null : { op: 'cureDisease' };
+      return maladiesAGuerir(c, o.disease?.id, o.saufMagiques, cat).length && comptePositif(o.count ?? 1, o.countParDR, ctx) ? null : { op: 'cureDisease' };
     case 'remedeDeMaladie': return maladieSansRemede(c, o.disease.id, o.evite) ? null : { op: 'cureDisease' };
-    case 'muerLaMaladie': return maladiesAGuerir(c, o.disease.id).length ? null : { op: 'cureDisease' };
+    case 'muerLaMaladie': return maladiesAGuerir(c, o.disease.id, undefined, cat).length ? null : { op: 'cureDisease' };
     case 'cureCriticalWound':
       if (o.sequelle) return (c.traumas ?? []).some((tr) => tr.traumaId === o.sequelle!.id) ? null : { op: 'cureCriticalWound' };
       return (o.regeneration ? occurrenceARegenerer(c) !== undefined : (c.caracteristiquesPerdues ?? []).some((p) => p.regain.soinDeCritique) || (c.traumas ?? []).some((tr) => guerieParUnSoinDeCritique(tr, cat))) && comptePositif(o.count ?? 1, o.countParDR, ctx) ? null : { op: 'cureCriticalWound' };
@@ -446,14 +446,14 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'abregerLaFracture': return fractureAAbreger(c, cat) ? null : { op: 'abregerLaFracture' };
     case 'reduceDiseaseDays': {
       const opts = { disease: o.disease?.id, once: o.oncePerDisease };
-      const dz = maladieABenir(c, opts);
+      const dz = maladieABenir(c, opts, cat);
       if (!dz) return { op: 'reduceDiseaseDays', ...(opts.disease ? { ciblee: true } : {}), ...(opts.once ? { benie: true } : {}) };
       const raccourcit = dz.minutesLeft > MINUTES_PER_DAY && (!!o.dice || comptePositif(o.jours ?? 1, o.joursParDR, ctx));
       return o.oncePerDisease || raccourcit ? null : { genre: 'dureeDeMaladie', cible: c.id, camp: campOf(c), id: dz.id, valeur: 0 };
     }
     case 'nourrir':
       if (o.enCas ? c.hunger?.coveredDay : c.hunger?.coveredDay === true) return { op: 'nourrir', cause: 'journeeCouverte' };
-      return o.enCas && (c.hunger?.enCas ?? 0) >= bonus(effectiveChar(c, 'endurance', cat)) ? { op: 'nourrir', cause: 'enCasDeSuite' } : null;
+      return o.enCas && (c.hunger?.enCas ?? 0) >= bonusDe(c, 'endurance', undefined, cat) ? { op: 'nourrir', cause: 'enCasDeSuite' } : null;
     case 'aideMedicale':
       return aideOperante(c, 'medicalAid') ? null : { op: 'aideMedicale' };
     case 'heal': {

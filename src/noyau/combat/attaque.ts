@@ -22,13 +22,14 @@ import type { LaissezPasser } from '../../engine/actesReconnus';
 import { agressionDe, enfreint, franchirLaPorte } from '../infraction';
 import { applyOps } from '../../engine/ops';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { effectiveChar, bonus } from '../../engine/characteristics';
+import { bonusDe } from '../../engine/characteristics';
 import { ouvrirLesNaissancesPuis } from '../naissances';
 import { porteurDuPoste } from '../shipCrew';
 import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
 import { checkPartyWiped } from '../partyWipe';
 import { garanti } from '../../lib/garanti';
 import { isWeaponActive } from '../../engine/weaponLoad';
+import { auService } from '../../engine/items/postes';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { crochetDuSol } from '../objetsAuSol';
 import { isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
@@ -41,6 +42,7 @@ import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { Scene } from '../monde/scene';
 import { echelleDe } from '../../geometry/grid';
 import { placerLeCouple } from '../monde/spawn';
+import { posteDeLaBataille } from '../monde/shipPostes';
 import { mountOf } from '../mount';
 import { voileDuLieu } from '../meteoDuLieu';
 import type { Pt } from '../monde/path';
@@ -288,7 +290,8 @@ export function depenserLeTirDeBordee(get: Get, set: SetFn, passe: LaissezPasser
   if (!tireur || !cible) return {};
   changerDePiece(get, set, passe, tireur, tir.weapon.uid);
   const lignes: EntreeDuJournal[] = [];
-  const depense = servirLeTir(get, set, tireur, tir.weapon, lignes, { cible, res: { hit: tir.issue.success } });
+  const poste = posteDeLaBataille(garanti(tir.weapon.uid, tireur.id, 'pièce de la bordée'), battle.combatants)?.poste;
+  const depense = servirLeTir(get, set, poste ? auService(tireur, poste) : tireur, tir.weapon, lignes, { cible, res: { hit: tir.issue.success } });
   journaliser(get, set, lignes, 'tir', { actorId: tireur.id });
   return depense;
 }
@@ -312,7 +315,7 @@ export function cleaveTargets(resolveTrapping: TrappingResolver, scene: Scene | 
 export function ciblesDuBalayage(s: JeuAvecCatalogue): Combatant[] {
   const pc = s.pendingCleave;
   const attaquant = pc && s.battle ? inBattleId(s.battle, pc.attackerId) : undefined;
-  if (!pc || !s.battle || !attaquant || pc.count >= bonus(effectiveChar(attaquant, 'capacite-de-combat', catalogueDu(s)))) return [];
+  if (!pc || !s.battle || !attaquant || pc.count >= bonusDe(attaquant, 'capacite-de-combat', undefined, catalogueDu(s))) return [];
   return cleaveTargets(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, s.battle, attaquant, pc.hitIds, catalogueDu(s));
 }
 
@@ -361,7 +364,7 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
   const hitIds = pc ? [...new Set([...pc.hitIds, target.id])] : [target.id];
   if (enAction && isOutOfAction(target, get().catalogue) && target.pos) placerSurLaCaseLiberee(get, set, attacker, target.pos);
   const battle = get().battle!;
-  const bcc = bonus(effectiveChar(attacker, 'capacite-de-combat', get().catalogue));
+  const bcc = bonusDe(attacker, 'capacite-de-combat', undefined, get().catalogue);
   const remaining = cleaveTargets(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, hitIds, get().catalogue);
   // Frappe Mortelle : la poursuite EXIGE d'avoir tué la cible enchaînée (LDB 14 l.9) ; la Taille enchaîne sur une touche.
   const fmStop = wasChain && !(fm ? isOutOfAction(target, get().catalogue) : res.hit);

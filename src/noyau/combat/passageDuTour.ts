@@ -52,6 +52,7 @@ import { decayEngagement, isEngagedWith } from '../../engine/engagement';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import { decayZones, zonesEnJeu } from '../monde/zones';
 import { changerLesZones } from '../effets/echeances';
+import { passerLeTourEnPriere } from '../effets/soins';
 import { accorderLesSols } from './coup';
 import { type Jeu, tourEnCoursDe } from '../etat';
 import { cadenceAutoCombat } from '../../engine/cadence';
@@ -123,6 +124,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   if (prevActive?.freeAttacksThisTurn) prevActive.freeAttacksThisTurn = undefined; // `Combatant.freeAttacksThisTurn`
   remettreLesAttaquesAchetees(battle.combatants, get().catalogue);
   if (prevActive?.pendingFreeAttacks) prevActive.pendingFreeAttacks = undefined; // la file des gratuites de créature se pose une fois par tour
+  passerLeTourEnPriere(get, set, prevActive?.id, battle.acted); // LDB 43 l.97
   if (horsDuTour) return cloreLActionImmediate(get, set);
   if (prevActive?.sansGainDElan) prevActive.sansGainDElan = undefined;
   if (prevActive) ecoulerLeTour(get, set, prevActive.id, 'fin');

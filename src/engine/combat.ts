@@ -55,9 +55,9 @@ import { EFFET_BATTU } from './effetsActifs';
 import { sujetDansLEau } from './nage';
 import { campOf } from './relations';
 import {
-  bonus,
+  bonusDe,
   bonusDeForce,
-  bonusPassifDeForce,
+  bonusPassif,
   caracDeProfil,
   effectiveChar,
   forceDuPorteur,
@@ -73,6 +73,7 @@ import { effectiveSkillCharKey, skillBaseValue, sujetEmploye, type TestDesigne }
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDu } from './catalogueDu';
+import { hullNavalTraits } from './navalTraits';
 import { coeurDeLaPartie, entreeDe, entreeOfferteDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { ConsequenceDeManiement } from '../data/schemas/trappings.types';
 import { regimeDesBlessures } from './regimeDesBlessures';
@@ -185,7 +186,7 @@ import { isOffHandEligible } from './items/maniement';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { appliquerProfilDuTrait } from './items/profilEffectif';
 import { qualityInstance } from '../data/schemas/catalogue/objets';
-import { assautFausse, incomingAttackLines } from './ops/passifs';
+import { assautFausse, incomingAttackLines, type PassiveMod } from './ops/passifs';
 import { blessuresApresAbsorption, incomingDamageNullified } from './mitigation';
 import { sourceDuCoup } from './typesDeDegats';
 import { afflictionsDe, isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
@@ -431,9 +432,9 @@ export function combatValueModParts(c: Combatant, kind: 'melee' | 'distance', we
   if (weapon?.resolveChar) return []; // carac BRUTE (ADE II 8 l.233) : aucun mod de Test char-qualifié
   const charKey = kind === 'melee' ? 'capacite-de-combat' : 'capacite-de-tir';
   // Le bonus d'une arme ne vaut qu'aux coups portés avec elle. VDM 12 l.827
-  const autreArme = (l: ModLine) => l.ref?.category === 'trappings' && l.ref.id !== weapon?.trappingId && c.weapons.some((w) => w.trappingId === l.ref!.id);
+  const autreArme = ({ src }: PassiveMod) => src?.category === 'trappings' && src.id !== weapon?.trappingId && c.weapons.some((w) => w.trappingId === src.id);
   return [
-    ...skillModParts(c, { id: weaponSkillId(kind), ...(weapon?.subType ? { spec: weapon.subType } : {}) }, undefined, cat).filter((l) => !autreArme(l)),
+    ...skillModParts(c, { id: weaponSkillId(kind), ...(weapon?.subType ? { spec: weapon.subType } : {}) }, undefined, cat, (m) => !autreArme(m)),
     ...passiveTestModParts(c, charKey, {}, cat).map((m) => passivePartLine(m, montantDuTestMod(m), cat)),
     ...activeCharTestModParts(c, charKey, { weaponHand: weapon?.hand }, cat),
   ];
@@ -1082,25 +1083,27 @@ export const localisationDuCoup = (c: Combatant, weapon: Weapon, declaree: HitLo
 /** La ligne d'une attaque qui vise `lieu`, Localisation d'un corps ou emplacement d'une coque, ou, sans `lieu`, qui frappe un
  *  véhicule en marche, ce que les Talents de l'attaquant en laissent ; `null` sans pénalité, dont une créature plus grande de
  *  deux catégories et un navire frappé en mêlée. LDB 14 l.73 ; LDB 76 l.39 ; LDB 10 ; EDOC 07 l.314 ; MDG 13 l.610 ;
- *  CRB 036 l.179 ; CRB 021 l.101, l.175 ; HEPG 42 l.69 */
+ *  CRB 036 l.179 ; CRB 021 l.101, l.175 ; HEPG 42 l.69 ; EW 20 l.72 */
 export function ligneDeLocalisationVisee(
   attacker: Combatant, target: Combatant | null, weapon: Weapon, lieu: string | undefined, solde: number | undefined, cat: Catalogue,
 ): LigneDeModificateur | null {
   if (weapon.critiqueChoisi || (target && weapon.type === 'melee' && estNavire(target, cat) && !defenseurImmobile(target, cat))) return null;
   if (target && !isVehicle(target) && (sizeGap(target.size, attacker.size, cat) >= 2 || assautFausse(target, weapon.type, 'localisationAuChoix', cat))) return null;
+  if (lieu && target && isVehicle(target) && hullNavalTraits(target, cat).some(({ id }) => entreeDe('navalTraits', id, cat)?.viseeLevee?.id === lieu)) return null;
   const l = ligneDeRegle('viser-une-localisation', lieu ? 'localisation' : 'vehicule-en-marche', {
     ajuste: (mod) => penaliteDeLocalisationVisee(attacker, mod, weapon.type, lieu, weapon, circonstancesDe(attacker, target, solde, weapon), cat, target ?? undefined),
   }, cat);
   return l && montantDe(l) ? l : null;
 }
 
-/** Les lignes que le service d'une pièce pose à son tir (`armeServie`), seul ou en bordée. MDG 12 l.462 ; ADE II 08 l.233 ; DPG 27 l.7 */
+/** Les lignes que le service d'une pièce pose à son tir (`armeServie`), seul ou en bordée. MDG 12 l.462 ; ADE II 08 l.233 ; DPG 27 l.7 ; DPG 29 l.38 */
 export function lignesDuService(weapon: Weapon, cat: Catalogue): LigneDeModificateur[] {
-  const { crewedTohitPenalty, crewTeamIncomplete, servantsManquants } = weapon;
+  const { crewedTohitPenalty, crewTeamIncomplete, servantsManquants, nacelleInstable } = weapon;
   return [
     crewedTohitPenalty ? { label: 'Sous-effectif (Défaut redoublé)', value: crewedTohitPenalty, famille: 'jet', ref: { category: 'qualities', id: 'arme-d-equipe' } } satisfies ModLine : null,
     crewTeamIncomplete ? ligneDeRegle('equipe-incomplete-machine-de-guerre', 'equipe-incomplete', undefined, cat) : null,
     servantsManquants ? ligneDeRegle('servants-manquants', 'par-servant', { ajuste: (parServant) => parServant * servantsManquants }, cat) : null,
+    nacelleInstable ? ligneDeRegle('nacelle-instable', 'tir', undefined, cat) : null,
   ].filter((l) => l !== null);
 }
 
@@ -1152,11 +1155,11 @@ export function attackModifiers(
     }
     if (viseLaCible(attacker, target)) verser(out, ligneDeRegle('viser', 'viser', undefined, cat));
     const pointage = attacker.pointage?.arme === weapon.uid ? qualiteACapacite(weapon, 'pointage', cat) : undefined;
-    if (pointage && attacker.pointage) out.mods.push({ label: pointage.qualite.def.key, value: attacker.pointage.mod, famille: 'jet', ref: { category: 'qualities', id: pointage.qualite.id } });
+    if (pointage && attacker.pointage) out.mods.push({ label: pointage.qualite.def.key, value: attacker.pointage.mod, famille: 'jet', ref: pointage.qualite.ref });
     // Salve (Aux Armes p.126) : la pénalité par tir SUPPLÉMENTAIRE du Round est celle de la qualité.
     const salve = qualiteACapacite(weapon, 'salvo', cat)?.qualite;
     const suivants = (salve?.caps?.salvo?.parTirSuivant ?? 0) * (attacker.shotsThisTurn ?? 0);
-    if (salve && suivants) out.mods.push({ label: `${salve.def.key} (tir suivant)`, value: suivants, famille: 'jet', ref: { category: 'qualities', id: salve.id } });
+    if (salve && suivants) out.mods.push({ label: `${salve.def.key} (tir suivant)`, value: suivants, famille: 'jet', ref: salve.ref });
     // Une Nuée ignore la Taille (LDB 85 l.253) ; son bonus au tir est une op de son trait.
     const ignorees = reglesIgnorees(attacker, weapon, cat);
     if (target) verser(out, ...incomingAttackLines(target, 'distance', { attaquant: attacker, deja: opts.env, sansCouvert: ignorees.has('cible-sous-couverture') }, cat));
@@ -2011,7 +2014,7 @@ export const enJet = (weapon: Pick<Weapon, 'qualities'>, cat: Catalogue): boolea
 /** Les Dégâts de l'arme de `attaquant` au jet `roll` gagné de `dr`. LDB 13 l.153 ; LDB 62 l.244, l.266 */
 export function degatsAuDR(attaquant: Combatant, arme: Weapon, roll: number, dr: number, cat: Catalogue): number {
   const { dmgDR, bonus: plus } = qualityDamageStep(arme, { effDR: dr, units: roll % 10, charged: !!attaquant.chargedThisTurn }, [], cat);
-  return effectiveWeaponDamage(arme, { bf: bonusDeForce(attaquant, cat), passif: bonusPassifDeForce(attaquant, cat) }, cat) + Math.max(0, dmgDR) + plus;
+  return effectiveWeaponDamage(arme, { bf: bonusDeForce(attaquant, cat), passif: bonusPassif(attaquant, 'force', cat) }, cat) + Math.max(0, dmgDR) + plus;
 }
 
 /**
@@ -2576,7 +2579,7 @@ function applyHit(
   const mitigation = mitigationDuCoup(weapon, defender, loc, attacker, cat);
   const touche: ToucheDuCoup = {
     genre: 'touche', attaquant: nomDe(attacker), cible: nomDe(defender), forme: defender.bodyShape, mitigation,
-    ...(beMult > 1 && mitigation.be === 'deduit' ? { structure: { be: bonus(effectiveChar(defender, 'endurance', cat)), mult: beMult, taille: effectiveSize(structureTaille(defender, cat)), tailleAttaquant: effectiveSize(attacker.size) } } : {}),
+    ...(beMult > 1 && mitigation.be === 'deduit' ? { structure: { be: bonusDe(defender, 'endurance', undefined, cat), mult: beMult, taille: effectiveSize(structureTaille(defender, cat)), tailleAttaquant: effectiveSize(attacker.size) } } : {}),
     ...(siege > 1 ? { siege } : {}),
     ...(hullBlocked ? { coque: hullAdj.blocked === 'petites-armes' ? 'petites-armes' as const : 'taille' as const } : {}),
     ...(immunite ? { immunite } : {}),
@@ -2592,8 +2595,8 @@ function applyHit(
   let sb = dmgProxy?.sb ?? bonusDeForce(attacker, cat);
   // Tueur (LDB 10) : « utilisez le Bonus d'Endurance de votre adversaire comme votre Bonus de Force
   // s'il est plus élevé ; déterminez toujours ce point avant toute autre règle ».
-  if (isSlayer(attacker, cat)) sb = Math.max(sb, bonus(effectiveChar(defender, 'endurance', cat)));
-  const weaponDmg = effectiveWeaponDamage(weapon, { bf: sb, passif: bonusPassifDeForce(attacker, cat) }, cat); // Dégâts réduits par l'usure de l'arme (LDB 62 l.135)
+  if (isSlayer(attacker, cat)) sb = Math.max(sb, bonusDe(defender, 'endurance', undefined, cat));
+  const weaponDmg = effectiveWeaponDamage(weapon, { bf: sb, passif: bonusPassif(attacker, 'force', cat) }, cat); // Dégâts réduits par l'usure de l'arme (LDB 62 l.135)
   const units = atkBd.roll % 10; // dé des unités (LDB 62 l.244/266) ; « 00 » → 0
   // Dévastatrice (max(DR, unités)) / Percutante (+unités), annulés par Inoffensive ; Atouts conférés
   // par la Taille (attaquant plus grand, LDB 85 l.360) fusionnés via `extra` (qualityDamageStep).
@@ -2626,7 +2629,7 @@ function applyHit(
   // MDG 12 l.234
   const lieuDesPA = isVehicle(defender) ? 'corps' : loc;
   const woundsLost = hullBlocked || immunite || sansDegats ? 0
-    : isObjet(defender) ? degatsDEnfoncement(attacker, armeDeBris, dr, bonus(effectiveChar(defender, 'endurance', cat)), defender.wounds.current)
+    : isObjet(defender) ? degatsDEnfoncement(attacker, armeDeBris, dr, bonusDe(defender, 'endurance', undefined, cat), defender.wounds.current)
     // MDG 13 l.612, l.616-635 ; LDB 13 l.159-163.
     : woundsFromHit(weapon, defender, lieuDesPA, damage - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, lieuDesPA) - ignoredAP, hullAdj ? 0 : 1, attacker, cat, paMagiqueExterneA(paExterne, loc), dr);
   const newWounds = defender.wounds.current - woundsLost;

@@ -11,7 +11,7 @@ import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
 import { extendedTestStep } from './tests';
 import { getTestPolicy } from './testPolicy';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -920,7 +920,7 @@ export const ciblesDeRancune = (c: Combatant, cat: Catalogue): CiblePsy[] =>
 /** Les Cibles de la Phobie du noir au cumul des `terreurs` subies, lues sur les Groupes perçus de leurs causes
  *  que connaît `groups.json` ; `undefined` sans Phobie. PUR. ADE II 09 l.9 ; #3045 */
 export function ciblesDePhobieDuNoir(c: Combatant, terreurs: readonly TerreurSubie[], cat: Catalogue = catalogueDuProcessus()): CiblesAcquises | undefined {
-  if (terreurs.reduce((n, s) => n + s.brise, 0) < bonus(effectiveChar(c, 'force-mentale', cat))) return undefined;
+  if (terreurs.reduce((n, s) => n + s.brise, 0) < bonusDe(c, 'force-mentale', undefined, cat)) return undefined;
   const frequence = new Map<string, number>();
   for (const s of terreurs) for (const g of selonLOrdreDesGroupes(s.groupes, cat)) frequence.set(g, (frequence.get(g) ?? 0) + 1);
   const max = Math.max(0, ...frequence.values());

@@ -1,0 +1,13 @@
+{
+  "model": "decor--panneau-d-outils-de-serrurier.glb",
+  "model_sha256": "06c75b550fcc7a9d601be2ed9d6f48141444a0fc8cc4249a9e3131d5bee5f702",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

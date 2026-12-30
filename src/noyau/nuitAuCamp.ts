@@ -22,6 +22,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { attendSonDestin } from './combat/hitModifiers';
 import { expositionDeLaNuit } from './combat/meteo';
 import { meteoDuLieu } from './meteoDuLieu';
+import { milieuxDuTest } from './milieuxDeLaCarte';
 import type { Get } from './flowTypes';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -51,8 +52,8 @@ export function buildExposureBand(
 const SURVIE = { skill: { id: 'survie-en-exterieur' } } as const;
 
 /** Le camp d'une compagnie : l'aube `day`, la `rudesse` du temps, les `cueilleurs` qui ont déjà cherché à manger ce
- *  jour-là ; `expose` : sa nuit réglée joue ensuite l'Exposition des campeurs (`expositionDuCamp`). */
-interface CampDeCompagnie { day: number; rudesse: ExposureSeverity; cueilleurs: string[]; expose?: true }
+ *  jour-là, les `milieux` où il se monte ; `expose` : sa nuit réglée joue ensuite l'Exposition des campeurs (`expositionDuCamp`). */
+interface CampDeCompagnie { day: number; rudesse: ExposureSeverity; cueilleurs: string[]; milieux: string[]; expose?: true }
 
 /** Ce que la chaîne du camp porte d'étape en étape : ses `campeurs`, les `pourvus` et les `testes` du Test en cours. Au camp
  *  d'un seul lieu (`materielCompense`), son Test trouvé ou manqué dit les `abrites` et les `extenues`, puis la chaîne passe à
@@ -75,7 +76,8 @@ function etapeDuCamp(candidats: Combatant[], chaine: ChaineDuCamp, cat: Catalogu
       ? { id: `cueillette-${id}`, kind: 'cueillette', label: t('step.cueillette'), icon: 'repos/campement', stake: stakeRef('nuit', 'cueillette', undefined, cat) }
       : { id: `campement-${id}`, kind: 'campement', label: t('step.campement'), icon: 'repos/campement', stake: stakeRef('nuit', 'abri-de-fortune', undefined, cat) }),
     difficulty: difficultes[chaine.rudesse] ?? regle('campement-difficulte', cat),
-    groupe: { membres: candidats, ...(cueillette || !materielCompense ? { sansSoutien: true } : {}) }, test: SURVIE, meta: { ...chaine } }, cat);
+    groupe: { membres: candidats, ...(cueillette || !materielCompense ? { sansSoutien: true } : {}) }, test: SURVIE,
+    cadreDuTest: { activite: { id: cueillette ? 'approvisionnement' : 'monter-camp', milieux: chaine.milieux } }, meta: { ...chaine } }, cat);
 }
 
 /** La suite de la chaîne du camp `chaine` : l'étape du campeur suivant qui reste à pourvoir et n'a pas tenté (`etapeDuCamp`) ; sans lui,
@@ -130,7 +132,8 @@ const cueilleursDuJour = (get: Get, campeurs: readonly Combatant[]): string[] =>
 export function etapesDuCampDe(get: Get, compagnie: IdDeCompagnie, campeurs: Combatant[], day: number, expose?: true): BuiltCascadeStep[] {
   const { catalogue } = get();
   const { temps } = meteoDuLieu(get(), compagnie);
-  return etapesDuCamp(campeurs, { day, rudesse: temps ? severiteDExposition(temps, catalogue) : 'clement', cueilleurs: cueilleursDuJour(get, campeurs), expose }, catalogue);
+  return etapesDuCamp(campeurs, { day, rudesse: temps ? severiteDExposition(temps, catalogue) : 'clement', cueilleurs: cueilleursDuJour(get, campeurs),
+    milieux: [...milieuxDuTest(get(), campeurs[0].id, SURVIE)], expose }, catalogue);
 }
 
 /** Le camp des `campeurs` de la compagnie du groupe (`etapesDuCampDe`). MyEdO/game#5859 */

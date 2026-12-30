@@ -6,7 +6,7 @@ import type { ShipSize } from '../data';
 import { ammoFamily } from './items/munitions';
 import { hullShipSize, tableDeLaCoque } from './shipBuild';
 import { SHIP_SIZE_ORDER } from './coque';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import { SIZE_ORDER, effectiveSize, type SizeCategory } from './size';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -41,5 +41,5 @@ export function hullHitAdjust(attackerSize: SizeCategory | undefined, weapon: We
   if (weapon.type === 'distance') return isArtilleryWeapon(weapon, cat) ? { extraTB: 0 } : { blocked: 'petites-armes' };
   const f = meleeVsHullBE(size, effectiveSize(attackerSize));
   if (!f) return { blocked: 'taille' };
-  return { extraTB: 'mult' in f ? (f.mult - 1) * bonus(effectiveChar(target, 'endurance', cat)) : f.flat };
+  return { extraTB: 'mult' in f ? (f.mult - 1) * bonusDe(target, 'endurance', undefined, cat) : f.flat };
 }

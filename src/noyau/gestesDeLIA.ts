@@ -45,7 +45,7 @@ import { paDuBouclier } from '../engine/armourBypass';
 import { SOURCE_DE_L_IVRESSE } from '../engine/passifsDIvresse';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { maxBy } from '../engine/pick';
-import { bestDefenseMode, competenceDeDefenseDe, contexteEnMelee } from './combat/choixDeDefense';
+import { bestDefenseMode, competenceDeDefenseDe, contexteEnMelee, defenseChoisie } from './combat/choixDeDefense';
 import { PSY } from '../engine/psych/registry';
 import { isFrenzied, sousPeur, spendResolveForPsychImmunity } from '../engine/psychology';
 import { campOf, effectivelyHostile } from '../engine/relations';
@@ -572,7 +572,7 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
   },
   // Chacun des siens au contact en profite, lui au prochain Tour. CRB 021 l.63
   battement: (x, c) => {
-    if (bestDefenseMode(c, x.cat, contexteEnMelee(x.s, c, x.moi, armeDeMelee(x.moi))) !== 'parade' || plusGrand(x, c)) return 0;
+    if (bestDefenseMode(c, x.cat, contexteEnMelee(x.s, c, x.moi, armeDeMelee(x.moi)), x.battle.combatants) !== 'parade' || plusGrand(x, c)) return 0;
     const battu = cloneSousLesOps(c, opsAuDeclencheur(x, 'onBattement'), { kind: 'action', id: 'battement-de-lame' }, x.cat);
     return adversairesEngages({ active: c, battle: x.battle }, x.cat).reduce((n, sien) => n + bestAttackEV(sien, battu, x.cat) - x.coup(sien, c), 0);
   },
@@ -585,7 +585,7 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
 /** La chance que la frappe l'emporte sur la meilleure défense de `c` au DR du Désarmement (`DR_DU_DESARMEMENT`). CRB 021 l.195 */
 function chanceDeDesarmer(x: Plateau, c: Combatant, arme: Weapon): number {
   const contre = contexteEnMelee(x.s, c, x.moi, arme);
-  return chanceDeLOppose(combatValue(x.moi, 'melee', arme, x.cat) - 10 * DR_DU_DESARMEMENT, valeurDeLaDefense(x.s, c, contre, { mode: bestDefenseMode(c, x.cat, contre) }));
+  return chanceDeLOppose(combatValue(x.moi, 'melee', arme, x.cat) - 10 * DR_DU_DESARMEMENT, valeurDeLaDefense(x.s, c, contre, defenseChoisie(c, x.cat, contre, x.battle.combatants)));
 }
 
 const armerLeMode: ValeurDuGeste = (x, { def: { modeDeTouche: mode } }) => {

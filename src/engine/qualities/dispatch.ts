@@ -10,10 +10,13 @@
  */
 import { partieDuBrasInutilisable } from '../bras';
 import { brasDeLaMain, type HitLocation } from '../localisations';
-import type { Combatant, ItemInstance, Weapon, QualityInstance, SommeilDeRune, ArmourBypass, ModLine, LigneDeDR, LigneDeSource } from '../types';
+import type { Combatant, EffectSource, ItemInstance, Weapon, QualityInstance, SommeilDeRune, ArmourBypass, ModLine, LigneDeDR, LigneDeSource } from '../types';
 import type { DefenseMode } from '../combat';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
+import { tuSi, type CibleEnVue } from '../ruleRefs';
+import { cibleEnVue } from '../../data/schemas/catalogue/libelles';
+import { t } from '../../i18n';
 import type { QualityCapabilities } from '../../data/schemas/defs/objets/qualities';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -52,12 +55,17 @@ export type QualityCarrier = { qualities: QualityInstance[]; weaponGroup?: strin
   trappingId?: string };
 
 /** Un objet qui nomme les lignes de DR de ses passifs : son libellé et son trapping de catalogue. */
-type ObjetALignes = QualityCarrier & { label: string; trappingId?: string };
+type ObjetALignes = QualityCarrier & { label: string; trappingId?: string; nomTu?: string };
+
+/** Le renvoi des lignes que nomme l'objet `w`. */
+const renvoiDesLignes = (w: ObjetALignes): CibleEnVue | undefined => (w.trappingId ? cibleEnVue(tuSi(w.nomTu !== undefined, { category: 'trappings', id: w.trappingId })) : undefined);
 
 /** Une qualité résolue présente sur un objet : sa définition de registre (libellé), son id STABLE, sa
  *  donnée mécanique (`qualities.json` → passive/capabilities/effects) et son Indice éventuel. */
 export interface ResolvedQuality {
   def: QualityDef;
+  /** La fiche que l'affichage montre pour elle : la sienne, ou comment l'apprendre quand le groupe l'ignore (`QualityInstance.tue`). */
+  ref: CibleEnVue;
   /** id STABLE (slug) de la qualité — clé de lecture de la mécanique dans la donnée. */
   id: string;
   /** Donnée mécanique (`qualities.json`), ses passifs et ceux de ses clauses paramétrés par l'argument de l'instance (`passifsDeLInstance`) — `undefined` si la qualité n'a pas d'entrée de données. */
@@ -75,6 +83,9 @@ export interface ResolvedQuality {
    *  affiche la qualité (`qualityRefLabel`) ou la recopie sur un autre porteur. */
   instance: QualityInstance;
 }
+
+/** La Qualité `q` en source d'un effet, tue quand le groupe l'ignore. */
+export const sourceDeLaQualite = ({ id, instance: { tue } }: ResolvedQuality): EffectSource & { kind: 'qualite' } => tuSi(!!tue, { kind: 'qualite', id });
 
 /** Les passifs `passive` d'une Qualité ou d'un objet, leurs gabarits lus sur l'instance `p` (`avecLArgument`).
  *  ADE II 04 l.118-133, l.468 */
@@ -125,9 +136,12 @@ const reveillee = (q: QualityInstance): QualityInstance => (q.rune?.dort ? { ...
 export const magieDeFicheEndormie = (it: Pick<ItemInstance, 'artefact' | 'magieEndormie'>): boolean =>
   it.artefact !== undefined && it.magieEndormie !== undefined;
 
-/** Ce qui endort la magie de l'objet `it`, si le groupe connaît l'objet : ce qui l'endort tout entière, sinon le sommeil d'une de ses runes. */
-export const raisonDuSommeil = (it: Pick<ItemInstance, 'identified' | 'magieEndormie' | 'qualities'>): NonNullable<ItemInstance['magieEndormie']> | SommeilDeRune | null =>
-  (it.identified === false ? null : it.magieEndormie !== undefined ? it.magieEndormie : it.qualities.find((q) => q.rune?.dort)?.rune?.dort ?? null);
+/** Ce qui endort la magie de l'objet `it`, si le groupe le connaît : ce qui l'endort tout entière, sinon le sommeil d'une de ses runes. */
+export function raisonDuSommeil({ identified, magieEndormie: cause, qualities }: Pick<ItemInstance, 'identified' | 'magieEndormie' | 'qualities'>): NonNullable<ItemInstance['magieEndormie']> | SommeilDeRune | null {
+  if (cause === undefined) return qualities.find((q) => q.rune?.dort && !q.tue)?.rune?.dort ?? null;
+  const sienne = cause.category === 'qualities' ? qualities.find((q) => q.id === cause.id) : undefined;
+  return (sienne ? sienne.tue : identified === false) ? null : cause;
+}
 
 /** Les griefs que valent à son porteur les Qualités de l'objet `it`, sa magie endormie comprise : aucun de celles qu'une
  *  Qualité `sauf` de l'objet délie. ADE II 04 l.160, l.361, l.363 */
@@ -189,10 +203,11 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
     const caps = clauses.reduce<QualityCapabilities | undefined>((m, c) => (c.capabilities ? { ...m, ...c.capabilities } : m), data?.capabilities);
     const passive = [...(data?.passive ?? []), ...clauses.flatMap((c) => c.passive ?? [])];
     const effects = [...(data?.effects ?? []), ...clauses.flatMap((c) => c.effects ?? [])];
-    out.push({ def: { key: data?.label ?? q.id }, id: q.id, data, caps, passive, effects, indice: q.value, instance: { ...q }, clauses });
+    const { tue } = q;
+    out.push({ def: { key: tue ? t('ref.inconnue') : data?.label ?? q.id }, ref: cibleEnVue(tuSi(!!tue, { category: 'qualities', id: q.id })), id: q.id, data, caps, passive, effects, indice: q.value, instance: { ...q }, clauses });
   };
   merged.forEach(retenir);
-  for (const q of out.flatMap((r) => qualitesConferees(r.data, r.clauses))) if (!lues.has(refKey(q.id, q.arg))) retenir(q); // ADE II 04 l.216
+  for (const q of out.flatMap((r) => qualitesConferees(r.data, r.clauses).map((c) => (r.instance.tue ? { ...c, tue: r.instance.tue } : c)))) if (!lues.has(refKey(q.id, q.arg))) retenir(q); // ADE II 04 l.216
   const ecartees = new Set<string>(out.flatMap((r) => [...(r.caps?.beats ?? []), ...r.clauses.flatMap((c) => c.remove ?? [])]));
   return indicesBaisses(out.filter((r) => !ecartees.has(r.id)).map(({ clauses: _clauses, ...r }) => r));
 }
@@ -279,6 +294,10 @@ export function qualiteSuperflue(w: QualityCarrier, q: QualityInstance, cat: Cat
   return capacitesDeLObjet({ ...w, qualities: [...w.qualities, q] }, cat).length > capacitesMax ? { motif: 'capacitesAuMaximum', max: capacitesMax } : null;
 }
 
+/** La Qualité `id` de l'objet `w` en source d'un effet. */
+export const sourceDeSaQualite = (w: QualityCarrier | undefined, id: string, cat: Catalogue): EffectSource & { kind: 'qualite' } =>
+  resolveQualities(w, cat).filter((q) => q.id === id).map(sourceDeLaQualite)[0] ?? { kind: 'qualite', id };
+
 /** L'objet possède-t-il la qualité d'`id` STABLE (`QualityId`) ? Compare par id (≠ littéral FR). */
 export function hasQuality(w: QualityCarrier | undefined, id: QualityId, cat: Catalogue = catalogueDuProcessus()): boolean {
   return resolveQualities(w, cat).some((r) => r.id === id);
@@ -313,9 +332,9 @@ export function lignesDAttaqueDeLObjet(w: ObjetALignes, coup: CoupPorte, cat: Ca
   return [
     ...[...new Set(qualites.map((r) => r.id))].flatMap((id) => {
       const siennes = qualites.filter((r) => r.id === id);
-      return ligne(siennes[0].def.key, { category: 'qualities', id }, siennes.flatMap((r) => r.passive));
+      return ligne(siennes[0].def.key, siennes[0].ref, siennes.flatMap((r) => r.passive));
     }),
-    ...ligne(w.label, w.trappingId ? { category: 'trappings', id: w.trappingId } : undefined, [...(w.passive ?? []), ...(w.passifDArme ?? [])]),
+    ...ligne(w.label, renvoiDesLignes(w), [...(w.passive ?? []), ...(w.passifDArme ?? [])]),
   ];
 }
 
@@ -337,7 +356,7 @@ function rollModSum(w: QualityCarrier | undefined, phase: RollPhase, cat: Catalo
  *  ADE II 04 l.248 ; DPG 34 l.103 ; LSS 05 l.61 ; LSS 10 l.55 ; LSS 25 l.37 */
 export function inversionsDeLArme(w: QualityCarrier | undefined, phase: RollPhase, coup: CoupPorte, cat: Catalogue): LigneDeSource[] {
   return resolveQualities(w, cat).filter((r) => r.passive.some((op) => op.op === 'weaponRollMod' && !!op.inversion && op.phase === phase && joueSurLeCoup(op, coup, cat)))
-    .map((r) => ({ label: r.def.key, famille: 'jet', ref: { category: 'qualities', id: r.id }, sens: 'avantage', cause: `qualities/${r.id}` }));
+    .map((r) => ({ label: r.def.key, famille: 'jet', ref: r.ref, sens: 'avantage', cause: `qualities/${r.id}` }));
 }
 
 /** Ajustement de DR de la PARADE (Test opposé) : passifs de parade de l'arme du défenseur (Déséquilibrée −1) et de
@@ -393,9 +412,9 @@ export function isUnbreakable(w: QualityCarrier | undefined, cat: Catalogue = ca
 function lignesDeDRDeLObjet(w: ObjetALignes, retient: (op: Extract<GameOp, { op: 'weaponRollMod' }>) => boolean, cat: Catalogue): LigneDeDR[] {
   const ligne = (op: GameOp, label: string, ref: LigneDeDR['ref']): LigneDeDR[] =>
     (op.op === 'weaponRollMod' && op.drMod && retient(op) ? [{ label, famille: 'jet', dr: op.drMod, ref }] : []);
-  const objet = w.trappingId ? { category: 'trappings', id: w.trappingId } : undefined;
+  const objet = renvoiDesLignes(w);
   return [
-    ...resolveQualities(w, cat).flatMap((r) => r.passive.flatMap((op) => ligne(op, r.def.key, { category: 'qualities', id: r.id }))),
+    ...resolveQualities(w, cat).flatMap((r) => r.passive.flatMap((op) => ligne(op, r.def.key, r.ref))),
     ...[...(w.passive ?? []), ...(w.passifDArme ?? [])].flatMap((op) => ligne(op, w.label, objet)),
   ];
 }

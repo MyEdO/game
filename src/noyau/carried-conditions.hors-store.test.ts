@@ -30,7 +30,16 @@ import { emptyScene } from './monde/scene';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { findTrappingById, findSpellById } from '../data';
 import { overcastDurationParts, overcastSourceOf } from '../engine/overcast';
-import { stacks, derivedStacks, syncDerivedConditions, fenetreDetermination, poserLEtat, retirerLEtat, projeterLesEtats } from '../engine/conditions';
+import {
+  stacks,
+  ecoulerLeTourDe,
+  derivedStacks,
+  syncDerivedConditions,
+  fenetreDetermination,
+  poserLEtat,
+  retirerLEtat,
+  projeterLesEtats,
+} from '../engine/conditions';
 import { dissipateSpell } from '../engine/dispel';
 import { suspendSource } from '../engine/suspension';
 import { passiveMods } from '../engine/trauma';
@@ -397,5 +406,30 @@ describe('Durée au DR du lancer (LRCC 23 l.459-467)', () => {
     applyCast(banc.getState, banc.setState, PASSE, mage, [cible], auDR('hurlement-du-loup'), aDR3(), false);
     const invoque = banc.getState().battle!.combatants.find((c) => c.summon);
     expect(invoque?.summon?.expiresAtRound, 'round 1 + 6 Rounds').toBe(7);
+  });
+});
+
+describe('un État porté jusqu’à la fin du prochain Tour de son auteur (CRB 070 l.347)', () => {
+  const OP = { op: 'condition', id: { id: 'sonne' }, carried: true, jusquALaFinDuProchainTour: true } as const;
+  const sonner = (tourDeLAuteur: boolean) => {
+    const c = mk('ennemi', 'E9');
+    applyOps(c, [OP], { catalogue: catalogueDuProcessus(), auteurId: 'M', tourDeLAuteur, idNeuf: idsDeTest });
+    return c;
+  };
+  const finsDeTour = (c: Combatant, par: string, n: number) => Array.from({ length: n }, () => { ecoulerLeTourDe(c, par, 'fin'); return stacks(c, 'sonne'); });
+  it('posé au Tour de l’auteur, il passe ce Tour et finit au suivant', () => {
+    const c = sonner(true);
+    expect(stacks(c, 'sonne')).toBe(1);
+    expect(finsDeTour(c, 'M', 2)).toEqual([1, 0]);
+  });
+  it('posé hors de son Tour, il finit au premier ; les Tours du porteur ne le comptent pas', () => {
+    const c = sonner(false);
+    expect(finsDeTour(c, 'E9', 2)).toEqual([1, 1]);
+    expect(finsDeTour(c, 'M', 1)).toEqual([0]);
+  });
+  it('la grammaire refuse l’échéance sans « carried », et deux échéances', () => {
+    const { carried: _porte, ...sansPorteur } = OP;
+    const juge = (op: object) => parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus()).success;
+    expect([juge(OP), juge(sansPorteur), juge({ ...OP, durationRounds: 1 })]).toEqual([true, false, false]);
   });
 });

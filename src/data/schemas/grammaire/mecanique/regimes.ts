@@ -199,7 +199,7 @@ export const attendSaMaladie = (op: unknown): boolean => estObjet(op) && op.op =
 export const porteUneOpSansMaladie = (noeud: unknown): boolean =>
   attendSaMaladie(noeud) || (typeof noeud === 'object' && noeud !== null && Object.values(noeud).some(porteUneOpSansMaladie));
 
-const CHAMPS_DE_DUREE = ['durationRounds', 'durationMinutes', 'durationHours', 'jusquALAube'] as const;
+const CHAMPS_DE_DUREE = ['durationRounds', 'durationMinutes', 'durationHours', 'jusquALAube', 'jusquALaFinDuProchainTour'] as const;
 /** Les champs par lesquels une op différée donne sa durée à ce que ses ops portent. */
 const CHAMPS_DE_DUREE_DIFFEREE = ['forMinutes', 'forHours', 'forDays'] as const;
 
@@ -254,8 +254,9 @@ export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', cri
 export const REGIMES_DES_EFFETS_DECLENCHES = { jeteurDuTest: 'admis', 'testMod.groupesAdverses': 'admis', 'grantPsychTrait.groupeAdverse': 'admis', 'grantPsychTrait.remplacant': 'admis', compagnonsTemoins: 'admis', zones: 'admis', opsDuWalkerDeCombat: 'admis', opsDeConduite: 'admis', poussees: 'admis', attaquesGratuites: 'admis', quantites: 'admis', opsDuNavire: 'admis' } as const satisfies Regimes;
 
 /** Les régimes des effets d'une manœuvre : l'auteur peut y jeter le Test, y accorder des frappes (`FileDeFrappes`,
- *  `noyau/pendings/fuite.ts`), à chaque adversaire Engagé compris, s'y déplacer, et y poser une op de crochet. #7491 #7526 */
+ *  `noyau/pendings/fuite.ts`), à chaque adversaire Engagé compris, s'y déplacer, et y poser une op de crochet ou un Critique de coque. EW 20 l.74-76 ; #7491 #7526 */
 export const REGIMES_DE_MANOEUVRE = {
+  critiquesDeCoque: 'admis',
   jeteurDuTest: 'admis',
   opsDuWalkerDeCombat: 'admis',
   opsDeConduite: 'admis',

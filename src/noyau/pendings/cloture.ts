@@ -216,6 +216,8 @@ export type Cloture =
   | { verbe: 'persisterLeHeros'; heroId: string }
   /** L'eau, l'horloge et l'accostage de la traversée rapide, après son palier (`voyageEnMer/journee.ts`). MDG 15 l.21-37 */
   | { verbe: 'acheverLeVoyageRapide' }
+  /** L'arrivée du groupe passé en mer sur un navire marchand, ses jours de traversée écoulés (`travelFlow.ts`). MDG 15 l.57-76 */
+  | { verbe: 'debarquer' }
   /** La nuit en mer après les dés de l'infestation (`voyageEnMer/journee.ts`). MDG 15 l.144 */
   | { verbe: 'passerLaNuitEnMer' }
   /** Suite du pas maritime déjà écoulé. */

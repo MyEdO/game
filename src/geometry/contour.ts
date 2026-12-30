@@ -39,6 +39,34 @@ export function normalesDeCoupe(axe: readonly Sommet[]):
   return { normales, depart, arrivee: precedente };
 }
 
+/** Le contour d'un couloir large de `largeur` autour de l'axe `axe`, à la bissectrice de chaque coude. Un bout posé sur le côté
+ *  d'un des `contours` s'arrête au long de ce côté ; un autre se coupe d'équerre. `undefined` d'un axe sans longueur ou
+ *  qui revient sur lui-même. */
+export function contourDuCouloir(axe: readonly Sommet[], largeur: number, contours: readonly (readonly Sommet[])[]): Sommet[] | undefined {
+  const coupe = normalesDeCoupe(axe);
+  if ('erreur' in coupe) return undefined;
+  const demi = largeur / 2;
+  /** Où le flanc du côté `signe` finit au bout `p`, qui regarde vers `u` : sur le mur qui passe en `p`, s'il ne le longe pas. */
+  const auBout = (p: Sommet, normale: Sommet, u: Sommet, signe: number): Sommet => {
+    const flanc = { x: p.x + signe * demi * normale.x, y: p.y + signe * demi * normale.y };
+    for (const contour of contours) for (let i = 0; i < contour.length; i++) {
+      const a = contour[i], b = contour[(i + 1) % contour.length], l = Math.hypot(b.x - a.x, b.y - a.y);
+      const v = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }, det = u.x * v.y - u.y * v.x;
+      if (carreDeLaDistanceAuSegment(p, a, b) > 1e-6 || Math.abs(det) < 0.5) continue;
+      const t = ((p.x - flanc.x) * v.y - (p.y - flanc.y) * v.x) / det;
+      return { x: flanc.x + t * u.x, y: flanc.y + t * u.y };
+    }
+    return flanc;
+  };
+  const flanc = (signe: number) => axe.map((p, i): Sommet => {
+    const normale = coupe.normales[i];
+    if (i === 0) return auBout(p, normale, coupe.depart, signe);
+    if (i === axe.length - 1) return auBout(p, normale, coupe.arrivee, signe);
+    return { x: p.x + signe * demi * normale.x, y: p.y + signe * demi * normale.y };
+  });
+  return [...flanc(1), ...flanc(-1).reverse()];
+}
+
 /** Un sommet PORTEUR D'ATTRIBUTS : ses composantes, position d'abord (plan ou espace), puis les attributs qu'il porte (UV),
  *  toutes interpolées le long d'un côté (`pointDEcartNul`). */
 export type SommetAAttributs = readonly number[];
@@ -148,19 +176,22 @@ export function dansLeContour(p: Sommet, sommets: readonly Sommet[]): boolean {
  *  proche de `p` est `a + t (b − a)` (0, donc `a`, si le segment est nul). PUR. */
 export function abscisseSurLeSegment(p: Sommet, a: Sommet, b: Sommet): number {
   const dx = b.x - a.x, dy = b.y - a.y;
-  return Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+  const t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1);
+  return t < 0 ? 0 : t > 1 ? 1 : t;
 }
 
 /** Le carré de la distance du point `p` au segment fermé [`a`, `b`] (au point `a` si le segment est nul). PUR. */
 export function carreDeLaDistanceAuSegment(p: Sommet, a: Sommet, b: Sommet): number {
-  const dx = b.x - a.x, dy = b.y - a.y;
-  const t = abscisseSurLeSegment(p, a, b);
-  return (p.x - a.x - t * dx) ** 2 + (p.y - a.y - t * dy) ** 2;
+  const { x: ax, y: ay } = a, px = p.x - ax, py = p.y - ay, dx = b.x - ax, dy = b.y - ay;
+  const l = (px * dx + py * dy) / (dx * dx + dy * dy || 1), t = l < 0 ? 0 : l > 1 ? 1 : l, ex = px - t * dx, ey = py - t * dy;
+  return ex * ex + ey * ey;
 }
 
 /** Les segments fermés [`a`, `b`] et [`c`, `d`] ont-ils un point commun, contact et recouvrement compris. PUR. */
 export function seCoupent(a: Sommet, b: Sommet, c: Sommet, d: Sommet): boolean {
-  const [s1, s2, s3, s4] = [sens(a, b, c), sens(a, b, d), sens(c, d, a), sens(c, d, b)];
+  const s1 = sens(a, b, c), s2 = sens(a, b, d);
+  if (s1 * s2 > 0) return false;
+  const s3 = sens(c, d, a), s4 = sens(c, d, b);
   if (s1 * s2 < 0 && s3 * s4 < 0) return true;
   return (s1 === 0 && surLeSegment(a, b, c)) || (s2 === 0 && surLeSegment(a, b, d))
     || (s3 === 0 && surLeSegment(c, d, a)) || (s4 === 0 && surLeSegment(c, d, b));

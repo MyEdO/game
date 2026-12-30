@@ -3,7 +3,7 @@
  */
 import { CHAR_KEYS, CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures } from './types';
 import { isPrayerFamily } from './combatFeatures/types';
-import type { CodexTarget } from './ruleRefs';
+import type { CibleEnVue, CodexTarget } from './ruleRefs';
 import { volatilsDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
 import type { PassiveMod } from './ops/passifs';
 import { traitCharMods, traitCapability, isSwarm } from './traits/dispatch';
@@ -21,7 +21,7 @@ import {
 } from './armourBypass';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { refDeRegle } from './reglesChiffrees';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { cibleEnVue, refLabel } from '../data/schemas/catalogue/libelles';
 import { effetsAgissants, malusTu, parLancement } from './suspension';
 import { tableTotale } from '../lib/tableTotale';
 
@@ -82,7 +82,7 @@ export function effectPool(e: ActiveEffect, cat: Catalogue = catalogueDuProcessu
   return poolDeNonCumul(effectRef(e) ?? (e.spell ? { category: 'spells', id: e.spell.spellId } : undefined), cat);
 }
 
-interface VolatileEntry { label: string; value: number; ref?: CodexTarget; pool?: string; lancement?: string }
+interface VolatileEntry { label: string; value: number; ref?: CibleEnVue; pool?: string; lancement?: string }
 
 /** Contributions VOLATILES étiquetées RETENUES pour une Caractéristique — source UNIQUE de
  *  `effectiveChar` (leur Σ) et de `volatileCharLines` (leur affichage, issue #202). Un pool ne garde que
@@ -103,7 +103,7 @@ function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffec
 function volatilesHorsCharge(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {
   // Effet actif : son `label` propre + son renvoi (`effectRef`) — MÊME règle que les passifs (#1153).
   const entries: VolatileEntry[] = effetsAgissants(c).filter((e) => e.characteristic === key && retenu(e) && !malusTu(c, key, e.bonus))
-    .map((e) => ({ label: e.label, value: e.bonus, ref: effectRef(e), pool: effectPool(e, cat), lancement: e.lancement }));
+    .map((e) => ({ label: e.label, value: e.bonus, ref: cibleEnVue(effectRef(e)), pool: effectPool(e, cat), lancement: e.lancement }));
   entries.push(...volatilsDeCarac(mods, key, cat).map((p) => ({ label: p.label, value: p.mod, ref: p.ref, pool: poolDeNonCumul(p.src, cat) })));
   return retenirParPool(entries);
 }
@@ -169,23 +169,17 @@ export function caracteristiquesEffectives(c: Combatant, cat: Catalogue): Record
   return tableTotale(CHAR_KEYS, (k) => charRetenue(c, k, () => true, cat, mods));
 }
 
-/** Part PASSIVE du Bonus de Force de `c` : Σ des passifs `sbBonus`. LDB 21 l.33 */
-export function bonusPassifDeForce(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return sommeSbBonus(passiveMods(c, cat));
+/** Part PASSIVE du Bonus de la Caractéristique `k` de `c` : Σ des passifs `bonusMod`. LDB 21 l.33 ; LDB 48 l.737 ; CRB 071 l.305 */
+export function bonusPassif(c: Combatant, k: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
+  return sommeBonusMod(passiveMods(c, cat), k);
 }
 
-/** `bonusPassifDeForce` repliée sur la liste `mods` déjà collectée pour le porteur (`passiveMods`). */
-function sommeSbBonus(mods: readonly PassiveMod[]): number {
-  return mods.reduce((n, m) => n + (m.op.op === 'sbBonus' ? m.op.amount : 0), 0);
+/** `bonusPassif` repliée sur la liste `mods` déjà collectée pour le porteur (`passiveMods`). */
+function sommeBonusMod(mods: readonly PassiveMod[], k: CharKey): number {
+  return mods.reduce((n, m) => n + (m.op.op === 'bonusMod' && m.op.characteristic === k ? m.op.amount : 0), 0);
 }
 
-/** Bonus de la Caractéristique `k` de valeur `valeur`, plus `passifDeForce()` pour la Force (`bonusDe`). LDB 21 l.33 */
-function bonusAvecPassifDeForce(k: CharKey, valeur: number, passifDeForce: () => number): number {
-  return bonus(valeur) + (k === 'force' ? passifDeForce() : 0);
-}
-
-/** Bonus de la Caractéristique `k` de `c`, lue par `lire` (défaut : `effectiveChar`) ; la Force y ajoute sa
- *  part passive (`bonusPassifDeForce`). SOURCE UNIQUE de tout lecteur d'un Bonus de Caractéristique d'un
+/** Bonus de la Caractéristique `k` de `c`, lue par `lire` (défaut : `effectiveChar`), et sa part passive (`bonusPassif`). SOURCE UNIQUE de tout lecteur d'un Bonus de Caractéristique d'un
  *  combattant. LDB 21 l.33 */
 export function bonusDe(
   c: Combatant,
@@ -193,7 +187,8 @@ export function bonusDe(
   lire: ((k: CharKey) => number) | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return bonusAvecPassifDeForce(k, lire ? lire(k) : effectiveChar(c, k, cat), () => bonusPassifDeForce(c, cat));
+  const mods = passiveMods(c, cat);
+  return bonus(lire ? lire(k) : charRetenue(c, k, () => true, cat, mods)) + sommeBonusMod(mods, k);
 }
 
 /** Bonus de Force de `c` (`bonusDe`) : Dégâts, Portée `{bf}`, fiche, IA. LDB 21 l.33 */
@@ -204,7 +199,7 @@ export function bonusDeForce(c: Combatant, cat: Catalogue = catalogueDuProcessus
 /** Le Bonus de Force de `c` tel que les Dégâts d'une arme le lisent (`effectiveWeaponDamage`) : total, et
  *  part passive pour un Indice qui inclut déjà le BF. LDB 21 l.33 ; LDB 85 l.35 */
 export function forceDuPorteur(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { bf: number; passif: number } {
-  return { bf: bonusDeForce(c, cat), passif: bonusPassifDeForce(c, cat) };
+  return { bf: bonusDeForce(c, cat), passif: bonusPassif(c, 'force', cat) };
 }
 
 /** Caractéristique qui entre dans le recalcul des Blessures max : sans les effets `blessuresAuTotal` (#3060).
@@ -264,7 +259,7 @@ function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits
 function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; facteur: number; plats: number } {
   const mods = passiveMods(c, cat);
   const lire = (k: CharKey): number => charDesBlessures(c, k, cat, mods);
-  const bonusDuPorteur = (k: CharKey): number => bonusAvecPassifDeForce(k, lire(k), () => sommeSbBonus(mods));
+  const bonusDuPorteur = (k: CharKey): number => bonus(lire(k)) + sommeBonusMod(mods, k);
   const effets = effetsAgissants(c).reduce((s, e) => s + (e.attrMods?.wounds ?? 0), 0);
   return {
     derive: blessuresDesBonus(bonusDuPorteur, tailleCourante(c), c.traits, cat),

@@ -59,7 +59,7 @@ import {
   ECHEC_SANS_JET,
 } from '../engine/tests';
 import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
-import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
+import { effectiveChar, bonusDe } from '../engine/characteristics';
 import { effectiveSkillCharKey, meilleurTestDe, testValue, possesses, peutTenter, type TestDesigne } from '../engine/skills';
 import {
   isOutOfAction,
@@ -74,7 +74,7 @@ import { tetesDe } from '../engine/tetesMultiples';
 import type { Possession } from '../engine/possession';
 import { immunityTypes, maneuverPaidByMovement } from '../engine/traits/dispatch';
 import { resolveFormula } from '../engine/formule';
-import { sourceCombattant, vise } from '../engine/psychology';
+import { CALME, sourceCombattant, vise } from '../engine/psychology';
 import {
   armeDesTentacules,
   attaqueDeCle,
@@ -89,6 +89,7 @@ import {
 } from '../engine/creatureAttacks';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs/enums';
+import { ficheDeLaCoque } from '../engine/navalTraits';
 import { entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import {
   degatsDuProjectileContre,
@@ -111,7 +112,7 @@ import { garanti } from '../lib/garanti';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import type { JeuAvecCatalogue } from './combat/arme';
 import { catalogueDu } from '../engine/catalogueDu';
-import { bestDefenseMode, contexteEnMelee, defenseChoisie } from './combat/choixDeDefense';
+import { contexteEnMelee, defenseChoisie } from './combat/choixDeDefense';
 import type { DefenseCandidate } from '../engine/meilleureDefense';
 import { ligneDeDefense } from './combat/apercu';
 import { defenseSurfaced } from './netOwnership';
@@ -168,7 +169,7 @@ import {
   trajetDuSouffle,
   distanceDeCombat,
 } from './monde/lineOfSight';
-import { malDeLaFumee, malDeLaManoeuvre } from './monde/aiSpellValue';
+import { FRIENDLY_FIRE_AVERSION, malDeLaFumee, malDeLaManoeuvre } from './monde/aiSpellValue';
 import { chanceDeLOppose } from './monde/chanceDuTest';
 import type { faitsDuLieu } from './faitsDuLieu';
 import { clampZoneTiles, discTiles, entreeDeZone, sansLesVapeursChassees, type BattleZone } from './monde/zones';
@@ -416,12 +417,16 @@ export function avantageDebite(battle: BattleState, c: Combatant, def: ManeuverD
 /** La source que suspend le délai de la manœuvre `def` (`ManeuverDef.delaiHeures`). */
 const sourceDeLaManoeuvre = (def: Pick<ManeuverDef, 'id'>) => ({ category: 'maneuvers', id: def.id }) as const;
 
+/** Les manœuvres que la station `station` donne à qui la tient, par le Trait qu'elle lui pose. SWC 05 l.99-111 ; EW 16 l.17-31 */
+const manoeuvresDeLaStation = (station: EntreeDuDataset<'stations'> | undefined, cat: Catalogue): string[] =>
+  (station?.passive ?? []).flatMap((o) => (o.op === 'grantTrait' ? entreeDe('traits', o.trait.id, cat)?.grantsManeuvers?.map((m) => m.id) ?? [] : []));
+
 /** Le véhicule de `c`, et la station qu'il y tient quand elle ne se sert qu'une fois par Round (`unParRound`) et lui donne la
  *  manœuvre `def`. EW 16 l.17-31 */
 function stationAUnGeste(battle: BattleState, c: Combatant, def: Pick<ManeuverDef, 'id'>, cat: Catalogue): { coque: Combatant; station: EntreeDuDataset<'stations'> } | undefined {
   const [coque, station] = [vehiculeDeBord(battle.combatants, c, cat), stationTenue(battle.combatants, c, cat)];
-  const donnee = station?.passive?.some((o) => o.op === 'grantTrait' && entreeDe('traits', o.trait.id, cat)?.grantsManeuvers?.some((m) => m.id === def.id));
-  return coque && station && donnee && entreeDe('vehicles', coque.creatureId, cat)?.stations?.some((s) => s.unParRound && s.station.id === station.id) ? { coque, station } : undefined;
+  const donnee = manoeuvresDeLaStation(station, cat).includes(def.id);
+  return coque && station && donnee && ficheDeLaCoque(coque, cat)?.stations?.some((s) => s.unParRound && s.station.id === station.id) ? { coque, station } : undefined;
 }
 
 /** Pourquoi la réserve de `coque` ne paie pas `cout` : elle y passerait sous 0. Lu par l'offre, le geste, le tir et l'IA.
@@ -475,6 +480,13 @@ const toutesLesBranches = (n: NoeudABranches): BrancheOuverte[] =>
 /** Les ops de chaque issue d'une manœuvre aux effets `effets` (`maneuverEffects`). */
 const issuesDesEffets = (effets: ReturnType<typeof maneuverEffects>): GameOp[][] =>
   issuesDuFlow({ kind: 'sequence', etapes: effets.map((e) => e.flow) }, toutesLesBranches).map((i) => i.feuilles.flatMap((f) => f.effet.ops));
+
+/** La station d'où se conduit la fiche `vehicleId` : la première dont une manœuvre conduit (`seConduitPar`). SWC 05 l.99-111 ; EW 18 l.31-35 */
+export const stationDeConduite = (vehicleId: string, cat: Catalogue): string | undefined =>
+  entreeDe('vehicles', vehicleId, cat)?.stations?.find(({ station }) => manoeuvresDeLaStation(entreeDe('stations', station.id, cat), cat).some((id) => {
+    const def = entreeDe('maneuvers', id, cat);
+    return !!def && issuesDesEffets(maneuverEffects(def)).some((ops) => ops.some(seConduitPar));
+  }))?.station.id;
 
 /** L'engin que `c` mène par la manœuvre `def`, et sa marche (`marcheDe`) ; `undefined` quand elle ne trace aucune route. EW 18 l.31-35 */
 export function enginMene(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue): { coque: Combatant; marche: NonNullable<ReturnType<typeof marcheDe>> } | undefined {
@@ -533,8 +545,9 @@ export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: M
   if (def.activation === 'free' && def.coutEnAvantage === 0 && gratuitesRestantes(c, { def }, cat) === 0) return false; // LDB 85 l.237
   const coque = vehiculeDeBord(battle.combatants, c, cat);
   const effets = maneuverEffects(def);
-  const flow: Flow = { kind: 'sequence', etapes: effets.map((e) => e.flow) };
-  if (!walkFlow(flow, (n) => (n.kind === 'pourChaque' ? 'stop' : undefined))) return true;
+  // Un effet sur le véhicule atteint d'abord le véhicule : ses `pourChaque` n'offrent rien sans lui. EW 20 l.64-66, l.74-76
+  const versLesAdversaires: Flow = { kind: 'sequence', etapes: effets.filter((e) => e.on !== 'sonVehicule').map((e) => e.flow) };
+  if (!walkFlow(versLesAdversaires, (n) => (n.kind === 'pourChaque' ? 'stop' : undefined))) return true;
   const auVehicule = new Set<GameOp>();
   for (const e of effets) if (e.on === 'sonVehicule') walkFlow(e.flow, (n) => { if (n.kind === 'effet' && n.effet.on !== 'caster') n.effet.ops.forEach((o) => auVehicule.add(o)); });
   const aObjet = (o: GameOp): boolean => (auVehicule.has(o) ? !!coque && !opSansObjet(coque, o, { catalogue: cat }) : !opSansObjet(c, o, { catalogue: cat }))
@@ -887,7 +900,7 @@ type ReactionDeManoeuvre = Exclude<NonNullable<ManeuverDef['defense']>, 'resist'
 interface ReactionJetee { teste: TestDesigne; libelle: string; ligne: RollLineParts }
 
 /** La réaction `defense` de `tgt` contre `attaquant` : ce qu'elle teste, son libellé, et la ligne de son jet, montée comme
- *  toute défense (`ligneDeDefense`) sous ses lignes de contexte. LDB 85 l.290 ; LDB 14 l.79, l.82, l.184 */
+ *  toute défense (`ligneDeDefense`) sous ses lignes de contexte ; `auto` : la meilleure, celle de sa station comprise (`defenseChoisie`). EDOC 07 l.314 ; LDB 85 l.290 ; LDB 14 l.79, l.82, l.184 */
 function ligneDeLaReaction(s: JeuAvecCatalogue, attaquant: Combatant, tgt: Combatant, defense: ReactionDeManoeuvre): ReactionJetee {
   const cat = catalogueDu(s);
   if (defense === 'init') {
@@ -895,10 +908,10 @@ function ligneDeLaReaction(s: JeuAvecCatalogue, attaquant: Combatant, tgt: Comba
     return { teste, libelle: CHAR_LABELS.initiative, ligne: rollLine({ actor: tgt, test: { ...teste, enDefense: true }, difficulty: 'intermediaire', whenHolds: conditionsTenues(s) }, cat) };
   }
   const contre = contexteEnMelee(s, tgt, attaquant, undefined);
-  const mode = defense === 'auto' ? bestDefenseMode(tgt, cat, contre) : defense;
+  const { mode, sub }: DefenseCandidate = defense === 'auto' ? defenseChoisie(tgt, cat, contre, s.battle?.combatants) : { mode: defense };
   return {
-    teste: designeGaranti(defenseTestOf(tgt, mode, contre.parryWeapon, undefined, cat), tgt.id), libelle: DEFENSE_LABEL[mode],
-    ligne: ligneDeDefense(tgt, { ...contre, mode }, cat),
+    teste: designeGaranti(defenseTestOf(tgt, mode, contre.parryWeapon, sub?.competence, cat), tgt.id), libelle: sub?.label ?? DEFENSE_LABEL[mode === 'substituee' ? 'parade' : mode],
+    ligne: ligneDeDefense(tgt, { ...contre, mode, sub }, cat),
   };
 }
 
@@ -945,7 +958,7 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voil
   const nearest = (cands: Combatant[]) => cands.reduce((p, c) => (distanceEntre(echelle, attacker.pos!, p.pos!) <= distanceEntre(echelle, attacker.pos!, c.pos!) ? p : c));
   if (def.ciblage === 'soi') return { affected: [], center: null };
   if (def.ciblage === 'zone') {
-    const rangeTiles = porteeEnCases(measureMeters(def.range, attacker, cat) ?? bonus(effectiveChar(attacker, 'endurance', cat)), echelle);
+    const rangeTiles = porteeEnCases(measureMeters(def.range, attacker, cat) ?? bonusDe(attacker, 'endurance', undefined, cat), echelle);
     const visable = (c: Combatant) => alive(c) && !detourneDe(attacker, c, battle.combatants, cat, def.id);
     const foes = combatantsWithinRadius(scene, attacker.pos!, attacker.altitude, rangeTiles, battle.combatants, visable);
     const aPortee = (c: Combatant) => (def.arme === undefined ? distanceEntre(echelle, attacker.pos!, c.pos!) <= rangeTiles : !refusDeCibleDeManoeuvre(scene, battle, voile, possessions, attacker, def, c, cat));
@@ -982,7 +995,7 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voil
 
 /** Les Rounds de la fumée que pose la manœuvre `def`, 0 sans fumée. LDB 85 l.329 ; CRB 070 l.453 ; CRB 115 l.48 */
 export const roundsDeLaFumee = (attacker: Combatant, def: ManoeuvreComposee, cat: Catalogue): number =>
-  (def.fumee ? def.roundsDeFumee ?? bonus(effectiveChar(attacker, 'endurance', cat)) : 0);
+  (def.fumee ? def.roundsDeFumee ?? bonusDe(attacker, 'endurance', undefined, cat) : 0);
 
 /** Ce que vaut la manœuvre de zone `def` centrée sur `cible` : le mal espéré de ses touches (`malDeLaManoeuvre`) sur les
  *  adversaires, moins celui sur les siens, chacun à la chance de gagner son Test opposé, et celui de sa fumée (`malDeLaFumee`), sans Test ; `undefined` si elle ne se centre pas
@@ -1212,14 +1225,14 @@ export function feinteOfferte(battle: Parameters<typeof spendableAdvantage>[0], 
 }
 
 /** La feinte que l'IA attaquante prend (`feinteOfferte`) : quand la Compétence de la feinte vaut moins que la meilleure
- *  défense de `defender` (`bestDefenseMode`). CRB 021 l.262 */
+ *  défense de `defender` (`defenseChoisie`). CRB 021 l.262 */
 export function feinteDeLIA(s: JeuAvecCatalogue, attacker: Combatant, defender: Combatant, arme: Weapon): RefDesignee | undefined {
   const cat = catalogueDu(s);
   const competence = feinteOfferte(s.battle, attacker, defender, cat);
   if (!competence) return undefined;
   const contre = contexteEnMelee(s, defender, attacker, arme);
   const valeur = (candidate: DefenseCandidate): number => valeurDeLaDefense(s, defender, contre, candidate);
-  return valeur({ mode: 'substituee', sub: substitutionJetee(defender, competence, cat) }) < valeur({ mode: bestDefenseMode(defender, cat, contre) }) ? competence : undefined;
+  return valeur({ mode: 'substituee', sub: substitutionJetee(defender, competence, cat) }) < valeur(defenseChoisie(defender, cat, contre, s.battle?.combatants)) ? competence : undefined;
 }
 
 /** Les réactions que la fenêtre de Défense de `defender` offre contre une Melee Attack (`esquiveSeule`). LDB 85 l.59 ;

@@ -45,9 +45,12 @@ export function reparationDuCritique(cle: string, cat: Catalogue): ReparationDeC
   return deFortune || reparation === undefined || typeof reparation === 'string' ? undefined : reparation;
 }
 
-/** Les Critiques du véhicule `coque` que leur ligne répare hors de la cale sèche, chacun une fois. MDG 13 l.690. PUR. */
+/** La ligne `ligne` se joue-t-elle au combat : ni en cale sèche, ni en `minutes` de travail. MDG 13 l.690 ; EDOC 07 l.353. PUR. */
+export const seRepareAuCombat = ({ lieu, minutes }: Pick<ReparationDeCritique, 'lieu' | 'minutes'>): boolean => lieu !== 'caleSeche' && minutes === undefined;
+
+/** Les Critiques du véhicule `coque` que leur ligne répare au combat, chacun une fois. MDG 13 l.690. PUR. */
 export const critiquesReparables = (coque: Pick<Combatant, 'bodyShape' | 'critEntriesSuffered'>, cat: Catalogue): string[] =>
-  (coque.bodyShape !== 'vehicule' ? [] : [...new Set(coque.critEntriesSuffered)].filter((cle) => { const ligne = reparationDuCritique(cle, cat); return ligne !== undefined && ligne.lieu !== 'caleSeche'; }));
+  (coque.bodyShape !== 'vehicule' ? [] : [...new Set(coque.critEntriesSuffered)].filter((cle) => { const ligne = reparationDuCritique(cle, cat); return ligne !== undefined && seRepareAuCombat(ligne); }));
 
 /** Ce que le Critique `cle` a emporté se remplace-t-il au lieu de se réparer ? MDG 13 l.762-764. PUR. */
 export const aRemplacer = (cle: string, cat: Catalogue): boolean => entreeDuCritiqueDeNavire(cle, cat).entree.reparation === 'remplacer';

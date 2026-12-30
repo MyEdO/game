@@ -197,7 +197,7 @@ export function proposerLesDeuxArmes(ia: Choix): void {
     if ((c.action.weaponUid ?? (c.action.kind === 'melee' ? ia.meleeWeapon?.uid : undefined)) !== principale.uid) continue;
     const cible = [...ia.heroes, ...ia.structuresDeMelee].find((t) => t.id === c.targetId);
     if (!cible) continue;
-    const touche = finite(hitProbability(ia.enemy, cible, principale, optionsDeLaFrappe(ia, ia.enemy, cible, tirDe(principale, cible), ia.cat), ia.cat), 0);
+    const touche = finite(hitProbability(ia.enemy, cible, principale, optionsDeLaFrappe(ia, ia.enemy, cible, principale, tirDe(principale, cible), ia.cat), ia.cat), 0);
     ia.candidates.push({ ...c, action: { ...c.action, deuxArmes: true }, utility: c.utility + touche * seconde - coutDefensif });
   }
 }

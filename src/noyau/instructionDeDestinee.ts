@@ -7,7 +7,7 @@ import { entreeDeDonnee } from '../engine/journal';
 import { campOf, estPersonnageJoueur } from '../engine/relations';
 import { fortuneMax, reserveEstFermee } from '../engine/talentEffects';
 import {
-  CATEGORY_BY_SOURCE_KIND,
+  effectRef,
   type CauseDuDeces,
   type Combatant,
   type Destinee,
@@ -110,7 +110,7 @@ function entreeDeLaCause(s: Jeu, d: DossierDeDestinee) {
   const genre = cause.genre;
   const auteur = genre === 'coup' && cause.assaillantId && nomEnVue(s, cause.assaillantId);
   const entite = entiteDeLaCause(cause);
-  const source = entite && { category: CATEGORY_BY_SOURCE_KIND[entite.kind], id: entite.id };
+  const source = effectRef({ source: entite });
   return entreeDeDonnee(talentDuDossier(d), { nature: 'causeDeDestinee', genre, ...(auteur ? { auteur } : {}), ...(source ? { source } : {}) });
 }
 

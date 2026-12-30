@@ -793,6 +793,10 @@ describe('porteeDeTir — la Portée de l’arme aux mains de SON tireur', () =>
   it('arme de jet {bf: 3}, Force 40 (BF 4) → 12 m', () => {
     expect(porteeDeTir(resoudreObjet, tireur([]), arme({ bf: 3 }), CAT)).toBe(12);
   });
+  it.each([[0, 4], [2, 6]])('une Portée au Bonus de Force Mentale suit un Bonus accru de %i : %i m', (amount, portee) => {
+    const c = { ...tireur([]), activeEffects: [{ label: 'x', bonus: 0, duration: { scale: 'permanent' as const }, passive: [{ op: 'bonusMod' as const, characteristic: 'force-mentale' as const, amount }] }] };
+    expect(porteeDeTir(resoudreObjet, c, { ...arme(1), porteeDuBonus: 'force-mentale' }, CAT)).toBe(portee);
+  });
 });
 
 describe('un contenant quitte le sac (LDB 64 l.5)', () => {

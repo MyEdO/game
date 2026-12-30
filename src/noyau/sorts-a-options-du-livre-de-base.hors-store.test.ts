@@ -271,6 +271,7 @@ describe('Chaque prise joue la clause', () => {
       jeter({ banc, qui }, id);
       prendre(banc, id, ...options);
       castCommitZone(banc.getState, banc.setState, { x: 6, y: 4 });
+      draineCascade(banc.getState);
       const venus = banc.getState().battle!.combatants.filter((c) => c.summon && c.id.startsWith('summon-'));
       expect(venus.every((c) => stacks(c, 'a-terre') === 1)).toBe(true);
       expect(dits(banc)).not.toContain('en jeu avec l');

@@ -36,7 +36,7 @@ describe('les runes et leurs formes au Codex', () => {
   const objet = (id: string, champs: object = {}) => ({ id, type: 'trappings', label: id, accord: 'féminin', categorie: 'trapping', subType: null, qualities: [], price: null, availability: null, source, ...champs });
   const runique = catalogueAvec({
     'trappings.json': [objet('support-fx'), objet('voisin-fx', { consumable: { id: 'support-fx' } }), objet('etendu-fx'), objet('enclume-fx', { modsDOuvrage: [{ skill: { id: 'forgeage-de-runes' }, value: 20 }] })],
-    'artefacts.json': [{ id: 'forme-fx', type: 'artefacts', label: 'Forme fx', source, maison: 'raison-fx', runique: {
+    'artefacts.json': [{ id: 'forme-fx', type: 'artefacts', label: 'Forme fx', accord: 'feminin', source, maison: 'raison-fx', runique: {
       supports: { groupes: ['escrime'], matiere: 'metal', objets: ['support-fx'] }, voisins: { objets: ['voisin-fx'] }, malusDesVoisins: -20, etendueA: ['etendu-fx'], radiusM: 6, supportsAuRayonDouble: ['support-fx'],
     } }],
     'qualities.json': [

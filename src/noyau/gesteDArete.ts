@@ -56,6 +56,7 @@ import { t } from '../i18n';
 import { touchActors } from './combatOrParty';
 import { arriveeOccupee } from './monde/combatGeometry';
 import { bus, EVT } from './bus';
+import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { avecLeContexteDEtat } from '../engine/flowCore';
 import { hasAutoClimb, hasClimbFullSpeed } from '../engine/traits/dispatch';
@@ -105,10 +106,11 @@ const REFUS_FRANCHISSEMENT = {
   marche: 'simplePas',
 } as const satisfies Record<RefusFranchissement, RaisonDuRefus['motif']>;
 
-/** Exploration : le meneur DEBOUT, sur `partyPos`, hors dialogue — porteur de tout geste d'exploration
+/** Exploration : le meneur DEBOUT, sur `partyPos`, hors dialogue, aucune fenêtre ne tenant la main (`surfaceTientLaMain`, #4123) — porteur de tout geste d'exploration
  *  du groupe (gestes d'arête, `fouillerLaPiece`). */
 export function porteurDExploration(s: Jeu): VerdictGeste {
   if (s.dialogue) return { refus: { motif: 'dialogueEnCours' } };
+  if (surfaceTientLaMain(s)) return { refus: { motif: 'mainTenue' } };
   const meneur = meneurDeboutDuMonde(s);
   if (!meneur) return { refus: { motif: 'personneNePeutAgir' } };
   return { mobile: meneur, case: s.partyPos };

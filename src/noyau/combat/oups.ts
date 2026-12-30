@@ -16,7 +16,11 @@ import { coupSansJet, attackTestOf, armeALaBandeDuTir, rangeBandId } from '../..
 import { isEngaged, reachTiles } from '../../engine/engagement';
 import { spendableAdvantage } from './advantagePool';
 import { corpsDe, directionDesCorps, distanceDeContact } from '../monde/footprint';
-import { isUnbreakable, dangerousNine, qualiteACapacite } from '../../engine/qualities/dispatch';
+import {
+  isUnbreakable,
+  qualiteACapacite,
+  sourceDeLaQualite,
+} from '../../engine/qualities/dispatch';
 import {
   shieldReactionCost,
   contreSurDefenseGagnee,
@@ -31,7 +35,7 @@ import type { EffectOp } from '../../engine/flowCore';
 import { applyOps } from '../../engine/ops';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import { reverseRoll } from '../../engine/tests';
-import { effectiveChar, bonus, forceDuPorteur } from '../../engine/characteristics';
+import { bonusDe, forceDuPorteur } from '../../engine/characteristics';
 import { entreeDuCodex } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { exposedCrew, occupantsExposes } from '../../engine/shipCritical';
@@ -60,7 +64,7 @@ import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { oupsTable } from '../../data/schemas/catalogue/oups';
 import { TIR_RAPIDE } from '../refusDuTour';
 import {
-  isFumble,
+  testMaladroit,
   estATirer,
   oupsTire,
   jetDuTest,
@@ -77,11 +81,10 @@ import {
 import type { Maladresse, OupsResolved, DemandeDeCasse } from '../../engine/oups';
 import { lireSalveMisfire } from '../../engine/artilleryMisfire';
 import {
-  echelleDesDeplacementsSubis,
   traumaAvecConvalescence,
   dechirureFractureFicheId,
   poserLesSequelles,
-  maxFingersLostForWeapon,
+  echelleDesDeplacementsSubis,
 } from '../../engine/trauma';
 import { effectiveWeaponDamage, solideSaveThreshold, sauvegardeImperdable, armeSousLaConsequence } from '../../engine/weaponDamage';
 import { scatter } from '../../engine/scatter';
@@ -131,12 +134,6 @@ export function frappePassiveChoisie(get: Get, attacker: Combatant, target: Comb
   if (riposteDeclaree(get, attacker, target, q)) return !!contreSurDefenseGagnee(target, q.res.parryWeapon, cat)?.choisie;
   const r = reactionDeBouclierDeclaree(get, attacker, target, q);
   return r?.reaction === 'degats' && coutDeLaReactionDue(get, target, r.reaction, r.bouclier, r.gagnee) > 0;
-}
-
-/** Le jet naturel `jet` d'un Test de Corps à corps fait `arme` en main est-il une Maladresse de `porteur` ? LDB 14 l.19 ;
- *  LDB 62 l.315 ; LDB 18 l.251 */
-export function testMaladroit({ roll, success }: { roll: number; success: boolean }, arme: Weapon | undefined, porteur: Combatant | undefined, cat: Catalogue): boolean {
-  return isFumble(roll, success, porteur && arme ? maxFingersLostForWeapon(porteur, arme, cat) : 0) || dangerousNine(arme, roll, success, cat);
 }
 
 /** L'arme `parryWeapon` dont `defender` pare, sans les Défauts qu'il en ignore. CRB 021 l.302 */
@@ -553,7 +550,7 @@ function ouvrirLIncidentEvitable(get: Get, set: SetFn, c: Combatant, des: Readon
   const step = monoStep({
     id: idDansLaSequence(get, INCIDENT_EVITE_KIND), kind: INCIDENT_EVITE_KIND, label: tr('fenetre.incidentEvite', { weapon: weapon.label }), actor: c,
     ligne: { test: attackTestOf(c, weapon, 'distance', { cat }) }, difficulty,
-    stake: derivedStake({ kind: 'qualite', id: evitable.qualite.id }, cat),
+    stake: derivedStake(sourceDeLaQualite(evitable.qualite), cat),
   }, cat);
   if (!step) return false;
   pushStep(set, { ...step, casse: { des: [...des], reprise } }, revealPurpose('sequence', false));
@@ -612,7 +609,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
       const critiqueId = r.ops && ouvrirLeCritique(c, r.id, jeuDeCritique(false, catalogue)); // CRB 036 l.91
       if (!critiqueId) c.criticalWounds = (c.criticalWounds ?? 0) + 1; // LDB 14 l.29
       if (r.ops) log.push(...applyOps(c, r.ops, { ...contexteDeLOups(get().forgerUnId, catalogue), location: leg, des, critiqueId }), ...cloreLeCritique(c, critiqueId, catalogue));
-      else log.push(...poserLesSequelles(c, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), bonus(effectiveChar(c, 'endurance', catalogue)), leg, catalogue)]));
+      else log.push(...poserLesSequelles(c, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), bonusDe(c, 'endurance', undefined, catalogue), leg, catalogue)]));
       break;
     }
     case 'hitAlly': {

@@ -238,6 +238,9 @@ export type MapRoute = MapRouteTrace & Acces;
 export const modeDesservi = (route: Pick<MapRoute, 'modes'>, mode: TravelMode): boolean =>
   route.modes.includes(mode) || (mode === 'monture' && route.modes.includes('pied'));
 
+/** La route `route` se fait-elle par la mer (`procedureDeLaVoie`), sa distance en milles (`distanceDeRoute`) ? */
+export const routeEnMer = (route: Pick<MapRoute, 'voie'>, cat: Catalogue): boolean => procedureDeLaVoie(route.voie?.id, cat) === 'mer';
+
 /** Billet d'auteur d'un passage payant (EDO 01 l.142) : un forfait par place, payé une fois, d'avance,
  *  au départ de la route qui le porte, valable pour elle et pour sa `suite`. */
 export type RouteBillet = z.output<typeof routeBilletSchema>;
@@ -272,7 +275,7 @@ export interface WorldMap {
 /** Un porteur `T` dont l'`id` s'écrit en texte, avant le parse qui le marque. */
 type IdEcrit<T> = T extends unknown ? Omit<T, 'id'> & { id: string } : never;
 /** Une route dont les extrémités s'écrivent en texte. */
-type RouteEcrite = MapRoute extends infer R ? (R extends unknown ? Omit<R, 'a' | 'b' | 'from' | 'region'> & { a: { id: string }; b: { id: string }; from?: { id: string }; region?: { id: string } } : never) : never;
+type RouteEcrite = MapRoute extends infer R ? (R extends unknown ? Omit<R, 'a' | 'b' | 'from' | 'aval' | 'region'> & { a: { id: string }; b: { id: string }; from?: { id: string }; aval?: { id: string }; region?: { id: string } } : never) : never;
 /** Un lieu écrit en TypeScript (scénario de test) : son id, ceux de ses établissements et de sa région en texte. */
 type LieuEcrit = Omit<MapPlace, 'id' | 'services' | 'region'> & { id: string; services?: IdEcrit<PlaceService>[]; region?: { id: string } };
 /** Une région écrite en TypeScript (scénario de test), son id et celui de son parent en texte. */
@@ -299,7 +302,7 @@ export function carteEcrite(c: CarteEcrite): WorldMap {
   const { regions, depart, ...carte } = c;
   return {
     ...carte, places: c.places.map(lieuEcrit),
-    routes: c.routes.map(({ a, b, from, region, ...r }) => ({ ...r, a: lieu(a), b: lieu(b), ...(from ? { from: lieu(from) } : {}), ...regionEcrite(region) })),
+    routes: c.routes.map(({ a, b, from, aval, region, ...r }) => ({ ...r, a: lieu(a), b: lieu(b), ...(from ? { from: lieu(from) } : {}), ...(aval ? { aval: lieu(aval) } : {}), ...regionEcrite(region) })),
     ...(regions ? { regions: regions.map(({ parent, ...r }) => ({ ...r, id: idDeRegionSchema.parse(r.id), ...(parent ? { parent: { id: idDeRegionSchema.parse(parent.id) } } : {}) })) } : {}),
     ...(depart ? { depart: lieu(depart) } : {}),
   };
@@ -531,8 +534,13 @@ export function lieuDuHeros(s: EtatDuLieuDuGroupe & Pick<EtatDeJeu, 'party' | 'd
   return place && lieuDuGroupe(s, compagnieDeLaPlace(s, place));
 }
 
-/** Où se tient la carte d'une lecture régionale : un lieu, ou une route (la halte d'un trajet). MyEdO/game#5490 */
-export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
+/** Où se tient la carte d'une lecture régionale : un lieu, ou une route (la halte d'un trajet), entière ou à la portion
+ *  `part` de son tracé, de 0 à son bout `a` à 1 à son bout `b` ; `horsPiste` : prise à travers champs. MyEdO/game#5490 ;
+ *  MyEdO/game#5701 */
+export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string; part?: PartDeRoute; horsPiste?: true };
+
+/** Une portion de route, de sa plus petite borne à sa plus grande ; un point, les deux égales. */
+export type PartDeRoute = readonly [number, number];
 
 /** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon la route de
  *  son trajet, au tour de campagne (`TourDeCampagne.trajets`) ou celui du groupe hors tour (`travelPlan`). MyEdO/game#5490, MyEdO/game#6501 */
@@ -818,7 +826,7 @@ export function nomDuPoi(poi: PlacePoi, services: readonly ResolvedPlaceService[
 /** id STABLE du marchand VIRTUEL d'un service de lieu (#369) : le service de catalogue (forgeron…) n'a
  *  aucune `SceneEntity` de scène — l'écran marchand s'ouvre quand même, keyé sur cet id pour son propre
  *  stock persistant (`merchantStocks`). PUR/testable, source unique du format. */
-export function placeServiceMerchantId(ref: Required<RefDeLieu>): string {
+export function placeServiceMerchantId(ref: { lieu: IdDeLieu; etablissement: ServiceResolu['id'] }): string {
   return `lieu:${ref.lieu}:${ref.etablissement}`;
 }
 
@@ -902,7 +910,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
   const defs = cat['lieux-services.json'] ?? [];
   if (place.port) {
     const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.port, cat), SERVICE_CITE.port, 'service de lieu');
-    out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
+    out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, merchantArchetype: def.merchantArchetype?.id, offres: offresDuService(vue.parCible, def.offres) });
   }
   const marche = marcheEcrit(place, cat);
   if (marche) {

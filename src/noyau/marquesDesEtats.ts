@@ -107,10 +107,10 @@ const modeDeTouche = (mode: ModeDeTouche | undefined, cat: Catalogue): EffectSou
 export const cleDeLaMarque = (m: MarqueDEtat): string => `${m.id.kind}:${m.id.id}:${m.perte ?? ''}`;
 
 /** Les marques durables que porte `c`, une par entité, ses postures de tir lues au combat `battle`, dans l'ordre : ses
- *  États, ses Psychologies actives, ses effets actifs nommés par le symptôme qu'ils octroient ou par leur source, ses postures et concentrations, le vol d'une
+ *  États, ses Psychologies actives, ses effets actifs nommés par le symptôme qu'ils octroient ou par leur source, ses postures et concentrations, les Sorts `soins` dont il tient le soin ou la prière (`sourcesDesSoinsTenus`), le vol d'une
  *  coque ou de qui vole de ses ailes (`altitude`), puis les pertes de son prochain tour ; mort, aucune. `porteur` rend un combattant par son id : le lanceur du sort qui teint
  *  la marque. */
-export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'stances'> & Partial<Pick<BattleState, 'order' | 'turn'>> | null | undefined, porteur: (id: string) => Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): MarqueDEtat[] {
+export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'stances'> & Partial<Pick<BattleState, 'order' | 'turn'>> | null | undefined, porteur: (id: string) => Combatant | undefined, cat: Catalogue = catalogueDuProcessus(), soins: readonly EffectSource[] = []): MarqueDEtat[] {
   if (c.dead) return [];
   const marques = [
     ...c.conditions.map((e) => marqueDeLEntite({ kind: 'etat', id: e.id }, cat, { valeur: e.value })),
@@ -125,6 +125,7 @@ export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'sta
     ...posturesDeTir(battle?.stances?.[c.id], cat).map((id) => marqueDeLEntite(id, cat)),
     ...(c.focus ? [marqueDeLEntite(actionJouee(cat, 'focaliserLeSort'), cat, { sort: c.focus.spell, lanceur: c })] : []),
     ...(c.dispel ? [marqueDeLEntite(actionJouee(cat, 'dissiperLeSort'), cat, { sort: c.dispel.spellId, lanceur: porteur(c.dispel.spellCasterId) })] : []),
+    ...soins.map((id) => marqueDeLEntite(id, cat, { lanceur: c })),
     ...((c.altitude ?? 0) > 0 && (isVehicle(c) || mouvementDeVol(c, cat) !== null) ? [marqueDeLEntite({ kind: 'trait', id: 'vol' }, cat)] : []), // LDB 85 l.437
     ...pertesDuTour(c, battle).map(({ cause, perte }) => marqueDeLEntite(cause, cat, { perte })),
   ];

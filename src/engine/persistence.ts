@@ -114,7 +114,7 @@ export const REPORT_DE_COMBATTANT = {
   guerisonDuJour: PERSISTE, // MSRC 04 l.279, l.303
   plaieOuverte: PERSISTE, infectionsDePlaie: PERSISTE, // CRB 038 l.31, CRB 039 l.175
   diseases: PERSISTE, hunger: PERSISTE, thirst: PERSISTE, trainDeVie: PERSISTE, gitePaye: PERSISTE, maladiesSurvecues: PERSISTE, protectionsDeMaladie: PERSISTE, finsDeSymptome: PERSISTE, residualDiseaseTestMod: PERSISTE, regimeDeBord: PERSISTE,
-  diseaseExposure: rencontre(REGLE), // LDB 20 l.25
+  diseaseExposure: PERSISTE, // LDB 20 l.25 ; LRCC 65 l.59
   corruptionExposure: rencontre(REGLE), // LDB 19 l.40
   corruptionContenue: rencontre(REGLE), // VDM 04 l.511
   malusDeLAction: rencontre(REGLE), // LDB 14 l.26 ; CRB 036 l.88
@@ -191,13 +191,13 @@ function purgerEtatsDeRencontre(c: Combatant, a: Applique, cat: Catalogue): void
 
 /** Couture de RETOUR (fin de combat, `finalizeBattle`) : tout ce qui sort du combattant vers le héros du
  *  groupe, selon `REPORT_DE_COMBATTANT`, lu sur une copie sans élan dont les États de rencontre sont purgés (`purgerLesEtats`),
- *  et les effets bornés à la rencontre (`ActiveEffect.finDeRencontre`, ou comptés en Turns) retirés, leurs sorties
+ *  et les effets bornés à la rencontre (`ActiveEffect.finDeRencontre`, liés à une aire du champ de bataille (`ActiveEffect.aire`), ou comptés en Turns) retirés, leurs sorties
  *  émises dans `a`, sans réaction de combat. Copie défensive. CRB 021 l.63 ; CRB 021 l.199 */
 export function carryOverState(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): Partial<Combatant> {
   const copie: Combatant = { ...c, advantage: ELAN_NUL, conditions: structuredClone(c.conditions) };
   sansReactionAuxEtats(() => purgerEtatsDeRencontre(copie, a, cat));
   const portes: Applique = [];
-  const echus = removeActiveEffects(copie, (e) => !!e.finDeRencontre || e.duration.scale === 'tours', portes, cat);
+  const echus = removeActiveEffects(copie, (e) => !!e.finDeRencontre || !!e.aire || e.duration.scale === 'tours', portes, cat);
   a.push(...echus.map((e) => finDEffet(copie, e)), ...portes);
   return champsQuiSortent(copie);
 }

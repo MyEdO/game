@@ -45,9 +45,10 @@ import { pushStep } from './cascade';
 import { revealPurpose } from './effets/journal';
 import { dansUnEvenement, figerLeJet } from './combat/triggeredTest';
 import { applyCast } from './combat/resolutionDuSort';
-import { armeDeLaParade, testMaladroit } from './combat/oups';
+import { armeDeLaParade } from './combat/oups';
+import { testMaladroit } from '../engine/oups';
 import { attackEnv } from './combat/environnement';
-import { bestDefenseMode, contexteEnMelee } from './combat/choixDeDefense';
+import { contexteEnMelee, defenseChoisie } from './combat/choixDeDefense';
 import { ciblesDeLIncantation, objetsQueViseLeSort } from './combat/incantation';
 import { ecrireLaMaladresse } from './combat/passive';
 import { effectiveSpellOf, drDeSurincantation } from './combat/surincantation';
@@ -135,9 +136,9 @@ function contactDu(get: Get, pc: LancerRetenu, lanceur: Combatant, cible: Combat
   });
   if (genre === 'simple') return duLanceur();
   const contre = contexteEnMelee(get(), cible, lanceur, arme ?? unarmedWeapon(undefined, cat));
-  const mode = bestDefenseMode(cible, cat, contre);
-  const defense = designeGaranti(defenseTestOf(cible, mode, contre.parryWeapon, undefined, cat), 'défense contre le contact');
-  const enDefense = ligneDeDefense(cible, { ...contre, mode }, cat);
+  const { mode, sub } = defenseChoisie(cible, cat, contre, get().battle?.combatants); // EDOC 07 l.314
+  const defense = designeGaranti(defenseTestOf(cible, mode, contre.parryWeapon, sub?.competence, cat), 'défense contre le contact');
+  const enDefense = ligneDeDefense(cible, { ...contre, mode, sub }, cat);
   if (tenuParUnHumain(get(), lanceur.id) || !tenuParUnHumain(get(), cible.id)) return duLanceur({
     aT: figerLeJet(cible, { ...defense, enDefense: true }, enDefense, cat), attackerId: cible.id, attackerName: nomDe(cible), test: defense, difficulty, defenderMustWin: true,
   });

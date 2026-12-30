@@ -9,6 +9,9 @@ import { precipitations } from '../precipitations';
 import { paresseux } from '../../../src/lib/paresseux';
 import { allumerLesFeux, selonSesFlammes } from '../feux';
 
+/** La part de leur éclat que donnent les feux du dehors en plein jour, sous une pluie battante. */
+const JOUR_DE_PLUIE = 0.75;
+
 /** Démonte l'immersion. */
 export const demonter = (im: Immersion) => {
   if (im.demonte) return;
@@ -65,10 +68,10 @@ export function dessiner(im: Immersion) {
   elever(im);
   montrerLesProches(im);
   if (im.ciel) {
-    const instant = instantDuCiel(im), abrite = im.sousUnToit({ x: im.camera.position.x / im.mpc, y: im.camera.position.z / im.mpc });
-    im.ciel.actualiser(im.camera, instant, abrite);
+    const instant = instantDuCiel(im), { x, y, z } = im.camera.position, abri = im.abriDe({ x: x / im.mpc, y: z / im.mpc }, y);
+    im.ciel.actualiser(im.camera, instant, abri, im.encaissement(x, z, y));
     im.averses?.actualiser(im.camera, instant);
-    im.feux?.actualiser(im.camera.getWorldPosition(new Vector3()), im.camera.getWorldDirection(new Vector3()), im.camera.position.y - im.oeilDuVisiteurM, abrite, Math.max(0, im.milieu.atmosphere.night.value - 0.16));
+    im.feux?.actualiser(im.camera.getWorldPosition(new Vector3()), im.camera.getWorldDirection(new Vector3()), y - im.oeilDuVisiteurM, abri !== 'ciel', Math.max(0, im.milieu.atmosphere.night.value - 0.16, JOUR_DE_PLUIE * im.milieu.atmosphere.rain.value));
   }
   im.peindre();
 }
@@ -82,15 +85,12 @@ export const reglerLImage = (im: Immersion) => {
   else {
     im.ciel = eclairer(im.scene, im.rendu, im.milieu.atmosphere, im.panorama, im.origine, im.eau, soleilA);
     im.averses = precipitations(im.scene, im.rendu, im.ensemble, im.milieu.atmosphere);
-    const feuDe = (source: SourceDeLumiere, abrite: boolean) => {
+    const feuDe = (source: SourceDeLumiere) => {
       const { x, y, hM, couleur, energie, rayonCases } = source;
       const sol = paresseux({ cote: () => im.espace.solSous({ x, y }, hM) ?? 0 });
-      return selonSesFlammes({ place: im.placeDuFeu(source), couleur, energie, porteeM: rayonCases * im.mpc, abrite, solM: () => sol.cote }, im.foyers);
+      return selonSesFlammes({ place: im.placeDuFeu(source), couleur, energie, porteeM: rayonCases * im.mpc, abrite: im.abriDe(source, hM) !== 'ciel', solM: () => sol.cote }, im.foyers);
     };
-    im.feux = allumerLesFeux(im.scene, [
-      ...im.feuxDesRues.map((f) => feuDe(f, false)),
-      ...im.sourcesPosees.map((s) => feuDe(s, im.sousUnToit(s))),
-    ]);
+    im.feux = allumerLesFeux(im.scene, [...im.feuxDesRues, ...im.sourcesPosees].map(feuDe));
     for (const m of im.refletantes) m.envMap = im.ciel.reflets;
   }
 };
@@ -113,7 +113,7 @@ export const image = (im: Immersion, maintenant: number) => {
     im.battants?.indiquer(im.etages?.auRez());
     im.navettes?.indiquer(im.etages?.auRez());
   }
-  if (!im.aDessiner && !mouvement && !rotation && !im.fumer && !im.flammes && !im.survol && !im.ville && !(im.averses && im.instantFixe?.fx.temps?.precip)) return;
+  if (!im.aDessiner && !mouvement && !rotation && !im.fumer && !im.flammes && !im.survol && !im.reglages.climat && !(im.averses && im.instantFixe.fx.temps?.precip)) return;
   im.fumer?.(im.temps, im.camera.position.x, im.camera.position.z);
   im.flammes?.animer(im.temps, im.milieu.atmosphere.night.value, im.rendu.getDrawingBufferSize(im.tampon).y);
   dessiner(im);

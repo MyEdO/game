@@ -88,8 +88,8 @@ import { sourdsALAppel } from './personnel';
  *  le discriminant `op` est superflu pour cette fonction dédiée → l'op complète s'assigne quand même. */
 export type Summon = Omit<Extract<GameOp, { op: 'summon' }>, 'op'>;
 /** Ce qu'`applySummon` invoque : l'op `summon` (réf. du bestiaire), ou la fiche d'un défunt qui se
- *  reconstitue (`ScheduledRespawn`, #1882), le premier à la place et sous l'id de ce défunt s'il est encore en bataille. */
-export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: PorteurDeFiche; blessures?: number });
+ *  reconstitue (`ScheduledRespawn`, #1882), ou celle qui naît de lui (`naissance`), le premier à la place et sous l'id de ce défunt s'il est encore en bataille. */
+export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: PorteurDeFiche; blessures?: number; naissance?: true });
 
 /** Cases d'ancrage LIBRES autour de `center`, en anneaux croissants (≤8), sur l'ÉTAGE de `center` (z-aware, #802) : chaque
  *  case de l'empreinte de `pose` (`footprintN`, LDB 15 l.12) y tient debout (`tientDebout` : marchable, joignable à pied
@@ -301,7 +301,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
   });
   if (!venus.length) return personne(entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) }));
   const atteints = venus.map((c) => ({ c, etats: (summon.etats ?? []).flatMap((etat) => poserLEtat(c, etat, 1, cat, { auteur: caster.id, source })) }));
-  return { venus, dire: () => atteints.flatMap(({ c, etats }) => [entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source), ...etats]) };
+  return { venus, dire: () => atteints.flatMap(({ c, etats }) => [entreeEnPresence(c, 'porteur' in summon && !summon.naissance ? 'reconstitution' : 'invocation', source), ...etats]) };
 }
 
 /**
@@ -425,10 +425,11 @@ const sansRienEnCours = (s: Jeu): boolean => detientLAutoriteDuJeu(s) && !s.batt
 export const attendLeGroupe = ({ battle, scene }: Pick<Jeu, 'battle' | 'scene'>, { sceneId }: ScheduledRespawn): boolean => !battle || !!battle.over || scene?.id !== sceneId;
 
 /** Joue les reconstitutions échues de la scène où le groupe se tient, à la place du défunt : l'hostile ouvre son combat, tout autre
- *  se pose dans la scène ; celle que son `cancelFlag` désamorce s'éteint. Middenheim 04 p.115 */
+ *  se pose dans la scène ; celle que son `cancelFlag` désamorce s'éteint. Middenheim 04 p.115 ; LRCC 65 l.84 */
 function jouerLesRetours(get: Get, set: SetFn): void {
   const s = get();
-  const du = s.scheduledEffects.find(({ respawn, executeAt }) => respawn && executeAt <= s.gameTime && sceneDuLieu(s)?.id === respawn.sceneId);
+  const scene = sceneDuLieu(s);
+  const du = scene && s.scheduledEffects.find(({ respawn, executeAt }) => respawn && executeAt <= s.gameTime && (respawn.sceneId ?? scene.id) === scene.id);
   if (!du?.respawn || !sansRienEnCours(s)) return;
   set({ scheduledEffects: s.scheduledEffects.filter((e) => e !== du) });
   if (!du.cancelFlag || !s.flags[du.cancelFlag]) {

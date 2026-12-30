@@ -1,0 +1,13 @@
+{
+  "model": "decor--sanctuaire-aux-armes.glb",
+  "model_sha256": "11a050c7f8deb9d0390fd07d662c8370108b57710c84976c879088b773a97268",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

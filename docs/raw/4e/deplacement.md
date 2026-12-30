@@ -187,6 +187,13 @@ Ces règles s'appliquent en et hors combat.
 > « La vitesse d'une barge peut augmenter ou diminuer jusqu'à 30 % si elle est en aval ou en
 > amont, si vous jugez que c'est approprié. »
 
+- **Arbitrage maison** (révisable, #6977) : le taux entier, 30 %, dans les deux sens, sur une rivière ; rien sur un canal, ni sur
+  la Bögen, où l'on remonte « presque aussi facilement qu'en aval » (LDB 52 l.106).
+- Le livre donne ailleurs d'autres écarts : 25 % sur le Stir, qui remonte un ravin (MSR 06 l.46) ; 72 et 61 km par jour pour
+  l'*Empereur Luitpold* (MSRC 18 l.39).
+- Donnée : `src/data/regles.json › courant-des-rivieres` ; le sens de l'eau est sur la route (`MapRoute.aval`,
+  `MapRoute.sansCourant`).
+
 ---
 
 ## Forêts du Reikland (couleur locale)

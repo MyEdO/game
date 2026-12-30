@@ -37105,6 +37105,20 @@
       ]
     },
     "valeurDeRevente": true,
+    "acheteursPreferes": [
+      {
+        "acheteur": "forgeron",
+        "facteur": 2
+      },
+      {
+        "acheteur": "alchimiste",
+        "facteur": 3
+      },
+      {
+        "acheteur": "guilde-d-ingenieurs",
+        "facteur": 3
+      }
+    ],
     "consequences": [
       "consequences-de-l-obsinite"
     ],
@@ -37153,6 +37167,16 @@
       ]
     },
     "valeurDeRevente": true,
+    "acheteursPreferes": [
+      {
+        "acheteur": "naturaliste",
+        "facteur": 2
+      },
+      {
+        "acheteur": "collectionneur",
+        "facteur": 2
+      }
+    ],
     "consequences": [
       "consequences-des-restes-de-monstres"
     ]
@@ -37198,6 +37222,16 @@
       ]
     },
     "valeurDeRevente": true,
+    "acheteursPreferes": [
+      {
+        "acheteur": "menagerie",
+        "facteur": 2
+      },
+      {
+        "acheteur": "maitre-des-betes",
+        "facteur": 2
+      }
+    ],
     "consequences": [
       "consequences-des-restes-de-monstres"
     ]
@@ -37243,6 +37277,12 @@
       ]
     },
     "valeurDeRevente": true,
+    "acheteursPreferes": [
+      {
+        "acheteur": "lanceur-de-sorts",
+        "facteur": 10
+      }
+    ],
     "consequences": [
       "consequences-des-tablettes-de-pierre"
     ]
@@ -37288,6 +37328,16 @@
       ]
     },
     "valeurDeRevente": true,
+    "acheteursPreferes": [
+      {
+        "acheteur": "sorcier-imperial",
+        "facteur": 8
+      },
+      {
+        "acheteur": "mage-elfe",
+        "facteur": 15
+      }
+    ],
     "consequences": [
       "consequences-des-tablettes-de-pierre"
     ]
@@ -47497,6 +47547,34 @@
       "book": "empire-en-ruine",
       "page": 39,
       "note": "EER 014 l.115"
+    }
+  },
+  {
+    "id": "roue-de-secours",
+    "type": "trappings",
+    "label": "Roue de secours",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 5,
+    "availability": "limitee",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "EDOC 07 l.255 dit qui la pose, sans prix, Encombrement ni Disponibilité : 1 CO, 5 Enc, limitée. #7491",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 28,
+      "note": "EDOC 07 l.255"
     }
   },
   {
