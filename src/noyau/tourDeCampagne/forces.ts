@@ -20,7 +20,7 @@ import { garanti } from '../../lib/garanti';
 import { surFichesFigees } from '../../engine/fichesFigees';
 import { tableTotale } from '../../lib/tableTotale';
 import { montantAuSoldeDeLObjectif } from '../effets/objectifs';
-import { acheteurDesPrises } from '../merchantFlow';
+import { debouchesDesPrises } from '../merchantFlow';
 import { lieuxDuNegoce } from '../negoceDesCompagnies';
 import { contratsOuverts, lieuxDeLObjet, lieuxDesContrats, offresDesObjets } from '../lieuFlow';
 import { lieuDeRecrutement } from '../recrutement';
@@ -139,7 +139,7 @@ function contratAPrendre(s: Jeu & CatalogueDeLaPartie, lieu: IdDeLieu, c: Compag
  *  places (`aSaPlaceAuLieu`) où se trouve, ou vers lesquels marche, une compagnie hostile, et, en dernier `recours`,
  *  toutes ses places ; `chasser`, ceux où se trouve, ou vers lesquels marche, une
  *  compagnie hostile, ceux d'un recherché qu'elle chasse (`lieuxDesChasses`), et, pour une faction de justice, ceux d'un délit récent (`lieuxAPatrouiller`) ; `explorer`, ceux dont le site offre encore une fouille (`siteAFouiller`) ; quand
- *  la fouille suit la bataille (`ReglageDuTour.fouille`), ceux où nulle force hostile ne se voit et que fouille qui sort de son camp (`fouillerSansCombat`), aucun sans camp ; `commercer`, ceux où elle négocierait (`lieuxDuNegoce`) ou dont un étal prend de ses prises (`acheteurDesPrises`), hors de son camp, où elle les vend quel que soit son ordre (`vendreSesPrises`) ; `servir`, ceux où un contrat l'attend (`lieuxDesContrats`, `contratAPrendre`), ou une
+ *  la fouille suit la bataille (`ReglageDuTour.fouille`), ceux où nulle force hostile ne se voit et que fouille qui sort de son camp (`fouillerSansCombat`), aucun sans camp ; `commercer`, ceux où elle négocierait (`lieuxDuNegoce`) ou vendrait ses prises (`debouchesDesPrises`), hors de son camp, où elle les vend quel que soit son ordre (`vendreSesPrises`) ; `servir`, ceux où un contrat l'attend (`lieuxDesContrats`, `contratAPrendre`), ou une
  *  offre qui donne un objet qu'elle cherche (`objetsCherches`, `offresDesObjets`) ;
  *  `sevir`, pour une faction à délits (`factions.delits`), ceux où le Guet veille (`presenceDuGuet`) ; `detrousser`, son lieu, quand elle y a un guet à tenir (`guetATenir`) ;
  *  `replier`, son foyer, le lieu de la levée d'une réponse (`Compagnie.pilotage.grief`), les lieux de
@@ -167,7 +167,8 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
     : lieux.filter((l) => siteAFouiller(s, garanti(placeById(s.worldMap!, l), l, 'lieu candidat')))),
   commercer: (s, c, lieux) => {
     const negoce = c.position ? lieuxDuNegoce(s, c.id, c.position.lieu, lieux, cheminDuNegoce(s, c)) : [];
-    return lieux.filter((l) => negoce.includes(l) || (campDe(s, c) !== l && acheteurDesPrises(s, c.id, l) !== undefined));
+    const debouches = debouchesDesPrises(s, c.id, lieux.filter((l) => l !== campDe(s, c)));
+    return lieux.filter((l) => negoce.includes(l) || debouches.includes(l));
   },
   servir: (s, c, lieux) => {
     const aContrats = lieuxDesContrats(s);

@@ -32,7 +32,7 @@ import type { Money } from '../../engine/money';
 import { garanti } from '../../lib/garanti';
 import { sequenceEnAttente } from '../effets/suites';
 import { jouerPourLIA } from '../cascade';
-import { acheteurDesPrises } from '../merchantFlow';
+import { acheteurDesPrises, debouchesDesPrises } from '../merchantFlow';
 import { refusDuMarche } from '../landMarketFlow';
 import { negocier } from '../negoceDesCompagnies';
 import { laisserLesSedentaires } from '../gages';
@@ -173,15 +173,19 @@ function payerLePassage(get: Get, set: Set, id: IdDeCompagnie, cout: Money): voi
   get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.passage') }));
 }
 
+/** Le motif `commercer` de la compagnie `c` la mène-t-il au lieu `lieu` ? */
+const leMotifYMene = (c: Compagnie, lieu: IdDeLieu): boolean => c.pilotage?.motif?.but === 'commercer' && c.pilotage.motif.cible.lieu === lieu;
+
 /** La compagnie `id`, pilotée et en lice (`enLice`), dont le profil pèse `commercer` (`ordres.buts`), vend à l'étal de son
- *  lieu qui en prend (`acheteurDesPrises`) les prises qu'il prend, quel que soit le motif de son ordre, sous un seul geste de l'IA (`jouerPourLIA`) et par les verbes du joueur : elle ouvre l'étal, y met chacune en vente, vend et ferme
+ *  lieu qui en prend (`acheteurDesPrises`) les prises qu'il prend, quel que soit le motif de son ordre si elle ne vendrait pas mieux ailleurs (`debouchesDesPrises`), sous un seul geste de l'IA (`jouerPourLIA`) et par les verbes du joueur : elle ouvre l'étal, y met chacune en vente, vend et ferme
  *  l'étal ; sans étal qui en prenne, rien. MyEdO/game#7016 ; MyEdO/game#7129 ; MyEdO/game#7346 */
 function vendreSesPrises(get: Get, id: IdDeCompagnie): void {
   const s = get();
   const compagnie = compagnieParId(s, id);
   if (!compagnie?.pilotage || !compagnie.position || !enLice(s, compagnie) || !((butsDe(s, compagnie)?.commercer ?? 0) > 0)) return;
-  const vente = acheteurDesPrises(s, id, compagnie.position.lieu);
-  if (!vente) return;
+  const { lieu } = compagnie.position;
+  const vente = acheteurDesPrises(s, id, lieu);
+  if (!vente || !(leMotifYMene(compagnie, lieu) || debouchesDesPrises(s, id, s.worldMap!.places.map((p) => p.id)).includes(lieu))) return;
   jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => {
     actions.ouvrirLaBoutique(vente.etal.id, id);
     for (const { uid } of vente.lots) actions.fenetreChoisir('marchand', 'ajouterALaVente', uid);
