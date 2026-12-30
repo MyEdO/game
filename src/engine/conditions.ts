@@ -1860,10 +1860,10 @@ const adversaireDebout = (c: Combatant, roster: readonly Combatant[], cat: Catal
  *  effet `acharne` quand nul adversaire ne tient dans `roster` : celle d'un
  *  effet, nommé (`toursImposes`), sinon celle de la Frénésie ; ou celle de l'adversaire désigné, tant qu'il tient debout dans
  *  `roster`. LDB 21 l.33 ; PDTC 27 l.383 ; LDB 49 l.85 ; VDM 12 l.875, l.891 */
-export function attaqueImposee(c: Combatant, cat: Catalogue, roster?: readonly Combatant[]): { parmi: 'adversaires' | 'tous' | 'allies' | 'designee'; designee?: string; acharne?: true; source?: NomDeDonnee } | undefined {
+export function attaqueImposee(c: Combatant, cat: Catalogue, roster?: readonly Combatant[]): { parmi: 'adversaires' | 'tous' | 'allies' | 'designee'; designee?: string; acharne?: true; proiesDAbord?: true; source?: NomDeDonnee } | undefined {
   const designee = effetsAgissants(c).find((e) => e.cibleDesignee !== undefined && !roster?.some((x) => x.id === e.cibleDesignee && isOutOfAction(x, cat)))?.cibleDesignee;
   const effets = toursImposes(c, cat).flatMap(({ op, source, auteur }) => (op.geste !== 'attaquer' || (op.parmi === 'designee' && (designee ?? auteur) === undefined) ? []
-    : [{ parmi: op.acharne && roster && !adversaireDebout(c, roster, cat) ? 'tous' as const : op.parmi, source, ...(op.acharne ? { acharne: true as const } : {}), ...(op.parmi === 'designee' ? { designee: designee ?? auteur } : {}) }]));
+    : [{ parmi: op.acharne && roster && !adversaireDebout(c, roster, cat) ? 'tous' as const : op.parmi, source, ...(op.acharne ? { acharne: true as const } : {}), ...(op.proiesDAbord ? { proiesDAbord: true as const } : {}), ...(op.parmi === 'designee' ? { designee: designee ?? auteur } : {}) }]));
   return effets.find((e) => e.parmi === 'allies') ?? effets.find((e) => e.parmi === 'tous') ?? effets.find((e) => e.parmi === 'designee') ?? effets[0] ?? (isFrenzied(c) ? { parmi: 'adversaires' } : undefined);
 }
 

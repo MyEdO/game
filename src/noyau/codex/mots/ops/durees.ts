@@ -72,7 +72,7 @@ const dites = new Set<string>();
 function rangeeDite(o: Extract<GameOp, { op: 'rollTable' }>, table: string, cat: Catalogue): string {
   const choisie = rangeeChoisie(o, cat);
   const cle = `${table}/${o.rangee}`;
-  if (choisie?.label && dites.has(cle)) return t('codex.op.rangeeDejaDite', { rangee: choisie.label });
+  if (choisie?.label && dites.has(cle)) return t('codex.op.rangeeDejaNommee', { rangee: choisie.label });
   if (choisie) {
     const premiere = dites.size === 0;
     dites.add(cle);
@@ -253,7 +253,7 @@ export const MOTS_DE_LA_DUREE = {
   jaugeSurete: (o, cat) => t('codex.op.jaugeSurete', { jauge: refLabel('jauges', o.jauge, undefined, cat), max: avecSigne(o.amount) }),
   reserveFermee: (o) => t('codex.op.reserveFermee', { reserve: libelleDeValeur(reserveVarieeSchema, o.reserve) }),
   restriction: (o, cat) => t('codex.op.restriction', { actes: actesInterdits(o.gating, cat).join(', ') }),
-  tourImpose: (o, cat) => (o.geste === 'attaquer' ? t(`codex.op.tourImpose.attaquer.${o.acharne ? 'toujours' : o.parmi}`) : o.geste === 'rejoindre' ? t(`codex.op.tourImpose.rejoindre.${o.who}`) : t(o.sansSorcier ? 'codex.op.tourImpose.errer.sansMaitre' : 'codex.op.tourImpose.errer')) + ('durationRounds' in o ? pendant(o, cat) : ''),
+  tourImpose: (o, cat) => (o.geste === 'attaquer' ? t(`codex.op.tourImpose.attaquer.${o.acharne ? 'toujours' : o.proiesDAbord ? 'cibles' : o.parmi}`) : o.geste === 'rejoindre' ? t(`codex.op.tourImpose.rejoindre.${o.who}`) : t(o.sansSorcier ? 'codex.op.tourImpose.errer.sansMaitre' : 'codex.op.tourImpose.errer')) + ('durationRounds' in o ? pendant(o, cat) : ''),
   detourneDeLAuteur: (o, cat) => {
     const interdit = o.manoeuvre ? t(o.finDeRencontre ? 'codex.op.detourneDeLAuteur.manoeuvre.rencontre' : 'codex.op.detourneDeLAuteur.manoeuvre', { manoeuvre: refLabel('maneuvers', o.manoeuvre, undefined, cat) }) : t(o.jusquALaChute ? 'codex.op.detourneDeLAuteur.jusquALaChute' : o.connu ? 'codex.op.detourneDeLAuteur.connu' : 'codex.op.detourneDeLAuteur');
     const averti = o.avertit ? t('codex.op.detourneDeLAuteur.avertit', { fait: interdit }) : interdit;

@@ -11,10 +11,16 @@ import { aiDriven } from './netOwnership';
 import { jouerLeRound, testEtendu } from './testEtendu.testkit';
 import { jouerLesAppelsEnAttente } from './summonFlow';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
+import { attaqueImposee } from '../engine/conditions';
 import { purgeClockEffects } from './entretien/horloge';
 import { campOf } from '../engine/relations';
 import { applyEffects } from './effets/effets';
 import { presentsConnus } from './visionDuGroupe';
+import { cibleImposee } from './refusDuTour';
+import { idDeLaStructure } from '../engine/structures';
+import { spawnEnemy } from './monde/spawn';
+import { sourceDeLaGraine } from './rollSeam';
+import { voileDuLieu } from './meteoDuLieu';
 import { franchirLeRound } from './ouvertureDuTour.testkit';
 import { doorIsOpen, structureIsDown, type Scene } from './monde/scene';
 import { garanti } from '../lib/garanti';
@@ -193,10 +199,11 @@ describe('Éveiller une idole (LSS 55 l.29-59)', () => {
   const lieu = (b: Banc) => (b.getState().scene!.magie?.phenomena ?? []).filter((o) => (o.des ?? 0) <= b.getState().gameTime).map((o) => o.id);
   const vue = (b: Banc) => b.getState().fichesDesPnj.map((f) => f.fiche).find((c) => c.creatureId === 'idole-sauvage' && !c.dead);
   /** Une partie où le chaman est mort, au premier tirage de sa table qui rend `issue`. */
-  const chamanMort = (issue: (b: Banc) => boolean) => {
+  const chamanMort = (issue: (b: Banc) => boolean, avant: (b: Banc) => void = () => {}) => {
     for (let graine = 1; graine < 40; graine++) {
       const { banc, id } = pret();
       eveiller(banc, id);
+      avant(banc);
       banc.actions.ensemencerLeTirage(graine);
       heros(banc).dead = true;
       constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
@@ -333,6 +340,36 @@ describe('Éveiller une idole (LSS 55 l.29-59)', () => {
     purgeClockEffects(banc.getState, banc.setState);
     draineCascade(banc.getState);
     expect([vue(banc), lieu(banc)]).toEqual([undefined, ['idole-de-gork']]);
+  });
+
+  /** L'Idole qu'une rage retourne contre le groupe, hors combat, après `avant` ; son combat ouvert. */
+  const enRage = (avant: (banc: Banc, idole: { x: number; y: number }) => void) => {
+    const { banc } = chamanMort((b) => jours(b) !== undefined, (b) => b.setState((s) => ({ party: [...s.party, { ...structuredClone(s.party[0]!), id: 'temoin', label: 'Témoin', spells: [] }] })));
+    const idole = vue(banc)!;
+    avant(banc, banc.getState().scene!.entities.find((e) => e.id === idole.id)!.pos);
+    jouerLesAppelsEnAttente(banc.getState, banc.setState);
+    draineCascade(banc.getState);
+    const combat = () => banc.getState().battle!.combatants;
+    return { banc, combat, enJeu: () => combat().find((c) => c.id === idole.id)! };
+  };
+
+  it('en rage, elle se retourne contre le groupe et, à chaque Round, abat la Structure enrôlée qui l’avoisine (LSS 55 l.45, l.57-58)', () => {
+    const { banc, combat, enJeu } = enRage((b, { x, y }) => b.setState((s) => ({ scene: { ...s.scene!, walls: [{ x: x - 1, y, side: 'E', structure: 'mur-en-bois' }, { x: x - 4, y, side: 'E', structure: 'mur-en-bois' }] } }) as never));
+    const debout = () => banc.getState().scene!.walls!.map((w) => [!structureIsDown(banc.getState().scene!, w), combat().some((c) => c.id === idDeLaStructure(w))]);
+    expect([campOf(enJeu()), attaqueImposee(enJeu(), banc.getState().catalogue)]).toEqual(['hostile', expect.objectContaining({ parmi: 'tous', proiesDAbord: true })]);
+    if (banc.getState().pendingRoundStart) banc.actions.fenetreValider('debutDuRound');
+    draineCascade(banc.getState);
+    franchirLeRound(banc, banc.getState().battle!.order);
+    draineCascade(banc.getState);
+    expect(debout()).toEqual([[false, false], [true, true]]);
+  });
+
+  it('en rage, elle vise la plus proche de ses proies avant une créature plus proche (LSS 55 l.45)', () => {
+    const { banc, enJeu, combat } = enRage(() => {});
+    const { catalogue, battle } = banc.getState(), { x, y } = enJeu().pos!, humain = combat().find((c) => c.id === 'temoin')!;
+    const loup = spawnEnemy({ ref: 'loup' }, 'loup', { x: x + 1, y }, sourceDeLaGraine);
+    banc.setState({ battle: { ...battle!, combatants: [...combat().map((c) => (c.id === humain.id ? { ...c, pos: { x: x + 4, y } } : c)), loup] } } as never);
+    expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), enJeu()), enJeu(), catalogue)?.id).toBe(humain.id);
   });
 
   it('possédée, elle prend l’Intelligence et la Force Mentale du chaman, dont le joueur la mène', () => {

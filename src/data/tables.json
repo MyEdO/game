@@ -42816,6 +42816,79 @@
     ]
   },
   {
+    "id": "humeur-de-l-idole",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Humeur de l’idole sauvage",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 87,
+      "note": "LSS 55 l.45"
+    },
+    "maison": "Le livre dit ce que fait l’Idole livrée à elle-même, sans dire à quelle cadence : à chaque Round, quatre fois sur dix elle se bat avec les siens, trois fois elle fracasse la porte, la cloison ou le décor le plus proche, de ceux que renverse un char à vapeur, et trois fois elle se jette sur la plus proche de ses proies, ou à défaut sur la créature la plus proche. #6925",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "humeur-calme",
+        "min": 1,
+        "max": 4,
+        "label": "Elle se bat avec les siens",
+        "ops": []
+      },
+      {
+        "id": "humeur-fracas",
+        "min": 5,
+        "max": 7,
+        "label": "Elle fracasse ce qui l’entoure",
+        "ops": [
+          {
+            "op": "porteDuDecor",
+            "geste": "briser",
+            "renverse": [
+              "porte",
+              "cloture-en-clayonnage",
+              "mur-en-bois",
+              "mantelet-de-bois",
+              "mur-a-ossature-en-bois",
+              "palissade-de-pieux",
+              "mur-en-pierres-seches"
+            ],
+            "abat": [
+              "barriere",
+              "cloture",
+              "palissade",
+              "haie-vive",
+              "haie-de-buis",
+              "if-taille",
+              "ronces-noires",
+              "plante-pot",
+              "epouvantail",
+              "barricade-de-fortune"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "humeur-attaque",
+        "min": 8,
+        "max": 10,
+        "label": "Elle se jette sur sa proie",
+        "ops": [
+          {
+            "op": "tourImpose",
+            "geste": "attaquer",
+            "parmi": "tous",
+            "proiesDAbord": true,
+            "durationRounds": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "reaction-de-l-idole",
     "type": "tables",
     "kind": "tiree",
@@ -42916,9 +42989,40 @@
         },
         "ops": [
           {
+            "op": "allegeance",
+            "conduite": "soi",
+            "contre": true
+          },
+          {
             "op": "tourImpose",
             "geste": "attaquer",
-            "parmi": "tous"
+            "parmi": "tous",
+            "proiesDAbord": true
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onRoundStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "table": {
+                          "id": "humeur-de-l-idole"
+                        },
+                        "rangee": "humeur-fracas"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           },
           {
             "op": "atExpiry",
@@ -42971,9 +43075,40 @@
         },
         "ops": [
           {
+            "op": "allegeance",
+            "conduite": "soi",
+            "contre": true
+          },
+          {
             "op": "tourImpose",
             "geste": "attaquer",
-            "parmi": "tous"
+            "parmi": "tous",
+            "proiesDAbord": true
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onRoundStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "table": {
+                          "id": "humeur-de-l-idole"
+                        },
+                        "rangee": "humeur-fracas"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           },
           {
             "op": "atExpiry",
