@@ -72,7 +72,7 @@ const dites = new Set<string>();
 function rangeeDite(o: Extract<GameOp, { op: 'rollTable' }>, table: string, cat: Catalogue): string {
   const choisie = rangeeChoisie(o, cat);
   const cle = `${table}/${o.rangee}`;
-  if (choisie?.label && dites.has(cle)) return t('codex.op.rangeeDejaDite', { rangee: choisie.label });
+  if (choisie?.label && dites.has(cle)) return t('codex.op.rangeeDejaNommee', { rangee: choisie.label });
   if (choisie) {
     const premiere = dites.size === 0;
     dites.add(cle);
@@ -201,7 +201,7 @@ export const MOTS_DE_LA_DUREE = {
   },
   mitigateIncoming: (o, cat) => {
     const contre = porteeDeLAttenuation('contre' in o ? o.contre : undefined, cat);
-    return o.mode === 'degats' ? `${t(typeof o.amount === 'number' && o.amount < 0 ? 'codex.op.attenuationSubie.degatsEnPlus' : 'codex.op.attenuationSubie.degats', { quantite: deFormule(typeof o.amount === 'number' ? Math.abs(o.amount) : o.amount, cat), contre: contre || t('codex.op.attenuationSubie.touteAttaque') })}${o.test ? t('codex.op.percer.test', { test: testDeReperageLisible(o.test, cat) }) : ''}${o.coupNulSansBlessure ? t('codex.op.attenuationSubie.coupSansDegats') : ''}${o.renvoi ? t('codex.op.attenuationSubie.renvoi') : ''}`
+    return o.mode === 'degats' ? `${t(typeof o.amount === 'number' && o.amount < 0 ? 'codex.op.attenuationSubie.degatsEnPlus' : 'codex.op.attenuationSubie.degats', { quantite: deFormule(typeof o.amount === 'number' ? Math.abs(o.amount) : o.amount, cat), contre: contre || t(o.surLeBonusDEndurance ? 'codex.op.attenuationSubie.parLEndurance' : 'codex.op.attenuationSubie.touteAttaque') })}${o.test ? t('codex.op.percer.test', { test: testDeReperageLisible(o.test, cat) }) : ''}${o.coupNulSansBlessure ? t('codex.op.attenuationSubie.coupSansDegats') : ''}${o.renvoi ? t('codex.op.attenuationSubie.renvoi') : ''}`
       : o.mode === 'blessures' ? t('codex.op.attenuationSubie.blessures', { de: formatDice(o.dice) })
       : o.mode === 'plafond' ? t('codex.op.attenuationSubie.plafond', { n: o.blessures })
       : o.mode === 'diviser' ? t('codex.op.attenuationSubie.creature', { n: o.par, nom: refLabel('groups', { id: o.groupe.id }, undefined, cat) })

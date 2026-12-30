@@ -46,7 +46,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   }],
   ['Condition has.what', hasWhatSchema, {
     group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', skill: 'la Compétence', possession: 'l’objet possédé', arme: 'l’arme tenue', objet: 'l’effet de l’objet',
-    effet: 'l’effet durable', sequelle: 'la séquelle', sort: 'le Sort connu',
+    effet: 'l’effet durable', sequelle: 'la séquelle', maladie: 'la maladie', sort: 'le Sort connu',
   }],
   ['Condition partyDead|skill|career|species|status.who', partyWhoSchema, {
     any: 'un héros au moins', majorite: 'plus de la moitié du groupe', all: 'tout le groupe',

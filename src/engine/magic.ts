@@ -23,6 +23,7 @@ import {
   blessuresInfligeesPar,
   bonusDeMiracle,
   incomingDamageNullified,
+  bonusContreLesDegats,
   degatsReduits,
   vientDUnSort,
   type SourceDeDegats,
@@ -2095,7 +2096,7 @@ export function blessuresDuProjectile(caster: Combatant, target: Combatant, spel
   const subi = auDomaineDuLancement(caster, spell, cat);
   const totalAP = effectiveArmourAt(target, loc, cat); // PA portés + temporisés (Armure Aethyrique)
   // Certains Projectiles ignorent le Bonus d'Endurance et/ou les PA (p.238 + sorts).
-  const tb = spellDmg?.ignoreBE ? 0 : bonus(effectiveChar(target, 'endurance', cat));
+  const tb = spellDmg?.ignoreBE ? 0 : bonusContreLesDegats(target, cat);
   const source = sourceDesDegatsDuSort(caster, spell, cat);
   const { types } = source;
   const ignores = Math.max(domainMissileMods(target, subi, loc, totalAP, cat).apIgnored, bypassedAP(target, loc, spellDmg?.bypass, totalAP, cat));

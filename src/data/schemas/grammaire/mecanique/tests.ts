@@ -59,15 +59,16 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
     ...champsDeLAttenuation, mode: z.literal('nullify'), ...champContre,
   }), { ...metaDeLAttenuation, ...metaDuContre })),
   variante('Dégâts en moins', nommerChamps(z.strictObject({
-    ...champsDeLAttenuation, mode: z.literal('degats'), amount: formuleAuDRSchema, coupNulSansBlessure: z.literal(true).optional(), ...champContre,
+    ...champsDeLAttenuation, mode: z.literal('degats'), amount: formuleAuDRSchema, coupNulSansBlessure: z.literal(true).optional(), surLeBonusDEndurance: z.literal(true).optional(), ...champContre,
     test: testDUnPassifSchema.optional(), renvoi: z.literal(true).optional(),
   }).superRefine((o, ctx) => {
     if (o.amount === 0) ctx.addIssue({ code: 'custom', path: ['amount'], message: 'un montant nul ne change rien' });
     refuserLesLecturesDuDR(ctx, 'amount', o.amount, !!o.test);
     if (o.test && o.contre?.provenance !== 'coup') ctx.addIssue({ code: 'custom', path: ['contre'], message: 'un Test n’amortit que ce que porte une arme : « provenance: coup »' });
+    if (o.surLeBonusDEndurance && (o.contre || o.test || o.coupNulSansBlessure)) ctx.addIssue({ code: 'custom', path: ['surLeBonusDEndurance'], message: 'le Bonus d’Endurance vaut contre tout Dégât qu’il réduit : ni portée, ni Test, ni coup nul' });
     if (o.renvoi && !o.test) ctx.addIssue({ code: 'custom', path: ['renvoi'], message: 'seul un coup amorti par un Test se renvoie' });
   }), {
-    ...metaDeLAttenuation, amount: { label: 'Dégâts en moins', hint: 'Négatif : en plus' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' }, ...metaDuContre,
+    ...metaDeLAttenuation, amount: { label: 'Dégâts en moins', hint: 'Négatif : en plus' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' }, surLeBonusDEndurance: { label: 'par le Bonus d’Endurance', hint: 'Toute perte que le Bonus d’Endurance réduit, et elle seule' }, ...metaDuContre,
     test: { label: 'au prix d’un Test', hint: 'Absent : d’office' }, renvoi: { label: 'un coup à 0 Dégât est renvoyé' },
   })),
   /** VDM 04 l.508 */
@@ -551,13 +552,14 @@ export const flowTestAJeteurSchema = testDeDonnee(
     ...ajoutDuTestDeSort, jeteur: enumNomme({ auteur: 'l’auteur du sort ou de la manœuvre' }).optional(), parLaMonture: z.literal(true).optional(), parLeBord: z.literal(true).optional(),
     value: z.number().int().positive().optional(), parPion: ref('etat').optional(),
     deImpose: nommerChamps(z.strictObject({ when: conditionSchema, de: z.literal(100) }), { when: { label: 'condition' }, de: { label: 'dé' } }).optional(),
+    ...champsDesVoies,
   },
   {
     ...metaDeLAjoutDuTestDeSort, value: { label: 'valeur du jeteur', hint: 'Celle qu’il compte au moins ; absente : la sienne' },
     parPion: { label: 'refait pour chaque pion de l’État' }, parLaMonture: { label: 'ou par la monture', hint: 'La cible montée peut faire jeter sa monture à sa place ; ses branches jouent sur la cible' },
     parLeBord: { label: 'jeté par quelqu’un à bord', hint: 'Le véhicule visé fait jeter l’un de ceux qui sont à son bord ; ses branches jouent sur lui' },
     jeteur: { label: 'jeté par', hint: 'Vide : la cible jette le Test ; ses branches jouent toujours sur la cible' },
-    deImpose: { label: 'dé imposé', hint: 'Sous la condition, le Test vaut ce dé, sans jet ni relance' },
+    deImpose: { label: 'dé imposé', hint: 'Sous la condition, le Test vaut ce dé, sans jet ni relance' }, ...metaDesVoies,
   }, opposeDeSortSchema,
 );
 

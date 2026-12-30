@@ -6,12 +6,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { makeRNG } from '../engine/dice';
-import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { remplacerLesEntrees } from '../data/catalogueAvec.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { bonus, bonusDe } from '../engine/characteristics';
@@ -22,12 +22,21 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
 import { woundsFromHit } from '../engine/woundsCalc';
 import { mainsNuesDe } from '../engine/items/armesDuPorteur';
-import { traumaAvecConvalescence } from '../engine/trauma';
+import { passiveMods, traumaAvecConvalescence } from '../engine/trauma';
+import { poserLEtat } from '../engine/conditions';
+import { contractDisease } from '../engine/disease';
+import { apercoit } from '../engine/perception';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { humanizeOp } from './codex/humanize';
 import { applyEffects } from './effets/effets';
 import { openSkillTest } from './effets/testDuFlux';
 import { condCtx } from './bourseFlow';
-import { poser } from './combatDeTest.testkit';
+import { MELEE, poser } from './combatDeTest.testkit';
+import { lesDesA } from './battleRng.testkit';
+import { attackEnv } from './combat/environnement';
+import { doAttack } from './combat/porterLeCoup';
+import { PASSE } from './laissezPasser.testkit';
+import { deDeCombat, franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { groupesDe, groupesPercus } from '../engine/groups';
 import { effetsAgissants } from '../engine/suspension';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -180,6 +189,13 @@ describe('chaque effet du tableau, bu (VDM 12 l.185-328)', () => {
     for (const mot of porte) expect(vus.map((v) => v.porte).join()).toContain(mot);
   });
 
+  it.each(['mineure', 'moderee', 'majeure', 'extreme'] as const)('aucune rangée à effet ne se boit sans suite, Instabilité %s', (g) => {
+    const table = garanti(findEffectTableById(`vdm-deterioration-${g}`, catalogueDuProcessus()), g, 'tableau');
+    const laisse = (de: Instabilite, face: number) => { const banc = subir(de, face, { faces: [23, 23, 23, 1] }); return JSON.stringify([lui(banc), banc.getState().scheduledEffects]); };
+    const rien = laisse('mineure', 1);
+    expect(table.entries.filter((e) => e.label !== 'Aucun effet' && laisse(g, e.min) === rien).map((e) => e.id)).toEqual([]);
+  });
+
   it('les Dégâts : lésions à la prise, brûlures d’estomac au bout du délai', () => {
     const blessures = (banc: Banc) => lui(banc).wounds.max - lui(banc).wounds.current;
     const be = bonus(lui(subir('mineure', 1)).characteristics.endurance);
@@ -302,7 +318,57 @@ describe('la Localisation touchée, et l’Endurance amoindrie (VDM 12 l.279, l.
     const perdues = (banc: Banc) => woundsFromHit(mainsNuesDe(lui(banc), catalogueDuProcessus()), lui(banc), 'corps', 9, 0, 1, undefined);
     expect([perdues(subir('mineure', 29, { heros: { characteristics } })), perdues(subir('majeure', 13, { heros: { characteristics } }))]).toEqual([4, 6]);
   });
+
+  it.each<[string, GameOp, number, number]>([
+    ['une perte que l’Endurance réduit', { op: 'wounds', amount: 9, ignoreTB: false }, 4, 6],
+    ['une perte qui l’ignore', { op: 'wounds', amount: 9 }, 9, 9],
+    ['une chute de trois mètres', { op: 'fall', hauteur: { metres: 3 } } as never, 9, 11],
+  ])('%s', (_cas, op, sain, dilue) => {
+    const characteristics = { ...combattantDeTest({ id: 'A', label: 'A', kind: 'heros' }).characteristics, endurance: 50 };
+    const perdues = (banc: Banc) => {
+      forcer();
+      const avant = lui(banc).wounds.current;
+      applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', ops: [op as never] }]);
+      draineCascade(banc.getState, 50, () => 5);
+      return avant - lui(banc).wounds.current;
+    };
+    expect([perdues(subir('mineure', 29, { heros: { characteristics } })), perdues(subir('majeure', 13, { heros: { characteristics } }))]).toEqual([sain, dilue]);
+  });
+
+  it('en combat, le coup d’un adversaire entame davantage le buveur dilué', () => {
+    const perdues = (face: number) => {
+      const banc = boireEnCombat(POTION.majeure, [1, face], { heros: { characteristics: { ...combattantDeTest({ id: 'A', label: 'A', kind: 'heros' }).characteristics, endurance: 50 } } });
+      poserLEtat(enJeu(banc, 'A'), 'surpris', 1, catalogueDuProcessus());
+      const avant = enJeu(banc, 'A').wounds.current;
+      lesDesA(1, 21, () => { doAttack(banc.getState, banc.setState, PASSE, enJeu(banc, 'B'), enJeu(banc, 'A')); draineCascade(banc.getState, 50, () => 21); });
+      return avant - enJeu(banc, 'A').wounds.current;
+    };
+    const sain = perdues(1);
+    expect(sain).toBeGreaterThan(0);
+    expect(perdues(13) - sain).toBe(2);
+  });
 });
+
+/** Le combat où `A` boit la potion `id` sur les dés secrets `faces`, ses adversaires `B`, puis `C`, qui a la Seconde vue, à son contact. */
+function boireEnCombat(id: string, faces: number[], { heros = {} }: { heros?: Partial<Combatant> } = {}): Banc {
+  const item = { ...garanti(itemFromTrappingById(id, idsDeTest), id, 'potion'), uid: 'potion' };
+  const corps = (qui: string, kind: 'heros' | 'ennemi', x: number, y: number, plus: Partial<Combatant>) => {
+    const c = { ...combattantDeTest({ id: qui, label: qui, kind }), ...plus, pos: { x, y } };
+    return { ...c, wounds: blessuresDeBase(60, 60, c) };
+  };
+  const arme = { weapons: [{ ...MELEE, uid: 'epee' }] };
+  const banc = ouvrirLeBanc({ etat: { gameTime: MAINTENANT, lightLevel: 1 } });
+  poser(banc, [corps('A', 'heros', 2, 5, { ...arme, items: [item], ...heros }), corps('B', 'ennemi', 3, 5, arme), corps('C', 'ennemi', 2, 6, { ...arme, talents: [{ talentId: 'seconde-vue', times: 1 }] })], 'A');
+  forcer(...faces);
+  banc.getState().utiliserLObjet('potion');
+  draineCascade(banc.getState, 50, () => 5);
+  return banc;
+}
+const enJeu = (banc: Banc, id: string): Combatant => garanti(banc.getState().battle!.combatants.find((c) => c.id === id), id, 'combattant');
+/** Franchit `n` Rounds, chaque séquence de Round close avant le suivant, sauf la dernière. */
+const franchir = (banc: Banc, n: number): void => {
+  for (let i = 0; i < n; i++) { if (i) lancerLeRoundDu(banc); franchirLeRound(banc, banc.getState().battle!.order); }
+};
 
 /** Tous les Tests d'étape `de`, chacun à cette face. */
 const passer = (banc: Banc, minutes: number, de = 5) => { banc.getState().avancerLeTemps(minutes); draineCascade(banc.getState, 50, () => de); };
@@ -377,6 +443,66 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
     expect(vu()).toEqual([true, [], 0]);
   });
 
+  it('la Panacea joue un Test par maladie, et ne guérit que celles dont le Test réussit ; une maladie jusqu’à la mort reste (VDM 12 l.538)', () => {
+    const diseases = ['rhume-commun', 'poux', 'scorbut', 'pourriture-de-nurgle'].map((id) => garanti(contractDisease(id, { incubation: 'instant' }, catalogueDuProcessus()), id, 'maladie'));
+    const banc = boire('panacea-universalis', [100], { heros: { diseases } });
+    draineCascade(banc.getState, 50, () => 1);
+    banc.getState().avancerLeTemps(1);
+    const vus: string[] = [];
+    for (let e = enMain(banc); e && vus.length < 9; e = enMain(banc)) {
+      vus.push(`${String(e.label)} ${e.difficulty}`);
+      draineCascade(banc.getState, 1, () => (String(e!.label).includes('Rhume') ? 96 : 5));
+    }
+    expect([...vus].sort()).toEqual(['Poux', 'Rhume commun', 'Scorbut'].map((m) => `Panacea Universalis : ${m} accessible`));
+    expect(lui(banc).diseases?.map((d) => d.id)).toEqual(['rhume-commun', 'pourriture-de-nurgle']);
+  });
+
+  it('la Panacea donne un Test à chaque maladie qui se guérit', () => {
+    const cat = catalogueDuProcessus();
+    const visees = [...JSON.stringify(entreeDe('trappings', 'panacea-universalis', cat)?.consumable).matchAll(/"what":"maladie","ref":{"id":"([a-z-]+)"}/g)].map((m) => m[1]);
+    expect(visees.sort()).toEqual(collectionDuCatalogue('maladies', cat).filter((m) => !m.jusquALaMort).map((m) => m.id).sort());
+  });
+
+  it.each([
+    ['la Panacea', 'panacea-universalis', 5, { teste: { skill: { id: 'resistance' } }, difficulty: 'accessible' }, (c: Combatant) => !c.diseases?.length],
+    ['la Divination', 'potion-de-divination', 1, { teste: { characteristic: 'intelligence' }, difficulty: 'facile' }, (c: Combatant) => !!c.activeEffects?.some((e) => e.effectId?.startsWith('augure-'))],
+  ] as const)('%s bue en combat ouvre son Test quand son délai tombe, et agit', (_nom, id, rounds, test, agit) => {
+    const diseases = id === 'panacea-universalis' ? [garanti(contractDisease('rhume-commun', { incubation: 'instant' }, catalogueDuProcessus()), id, 'maladie')] : [];
+    const banc = boireEnCombat(id, [100], { heros: { diseases } });
+    if (rounds > 1) franchir(banc, rounds - 1);
+    expect([enMain(banc), agit(enJeu(banc, 'A'))]).toEqual([undefined, false]);
+    if (rounds > 1) lancerLeRoundDu(banc);
+    franchir(banc, 1);
+    expect(enMain(banc)).toMatchObject({ actorId: 'A', ...test });
+    draineCascade(banc.getState, 50, () => 5);
+    expect(agit(enJeu(banc, 'A'))).toBe(true);
+  });
+
+  it('la Potion d’invisibilité bue en combat cache le buveur au bout de ses Rounds ; la Seconde vue seule le cherche, et son coup surprend (VDM 12 l.552-556)', () => {
+    const banc = boireEnCombat('potion-d-invisibilite', [100]);
+    const vu = () => ['B', 'C'].map((id) => apercoit(enJeu(banc, id), enJeu(banc, 'A'), catalogueDuProcessus()));
+    franchir(banc, 4);
+    expect(vu()).toEqual([true, true]);
+    lancerLeRoundDu(banc);
+    franchir(banc, 1);
+    lancerLeRoundDu(banc);
+    expect(vu()).toEqual([false, false]);
+    expect(attackEnv(banc.getState, enJeu(banc, 'B'), enJeu(banc, 'A'), MELEE).blocked).toBe('ligneDeVue');
+    deDeCombat(100);
+    ouvrirLeTourSuivant(banc, 'A', 'C');
+    expect(vu(), 'le Test manqué').toEqual([false, false]);
+    deDeCombat(1);
+    ouvrirLeTourSuivant(banc, 'A', 'B');
+    expect(vu(), 'sans Seconde vue, aucun Test').toEqual([false, false]);
+    ouvrirLeTourSuivant(banc, 'A', 'C');
+    expect(vu(), 'la Seconde vue').toEqual([false, true]);
+    ouvrirLeTourSuivant(banc, 'C', 'A');
+    draineCascade(banc.getState, 20, () => 5);
+    doAttack(banc.getState, banc.setState, PASSE, enJeu(banc, 'A'), enJeu(banc, 'B'));
+    draineCascade(banc.getState, 20, () => 5);
+    expect(JSON.stringify(enJeu(banc, 'B').activeEffects)).toContain('adversaire-invisible');
+  });
+
   it('la Potion de divination ouvre un Test d’Augure Facile, ou d’Intelligence, au Round suivant', () => {
     const banc = boire('potion-de-divination', [100]);
     expect(enMain(banc)).toBeUndefined();
@@ -386,14 +512,35 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
     expect(porte(banc)).toContain('augure');
   });
 
-  it('la Lotion s’applique sans risque, ou s’avale et la potion peut tourner', () => {
-    const avaler = (faces: number[]) => {
-      const item = { ...garanti(itemFromTrappingById('lotion-capillaire', idsDeTest), 'lotion-capillaire', 'potion'), uid: 'potion' };
-      const banc = ouvrirLeBanc({ etat: { party: [{ ...combattantDeTest({ id: 'A', label: 'A', kind: 'heros', items: [item] }) }], gameTime: MAINTENANT } });
-      forcer(...faces);
-      banc.getState().utiliserLObjet('potion', 'potion' as never);
-      return banc;
+  /** La lotion avalée sur les dés secrets `faces`, un couteau au sac. */
+  const avaler = (faces: number[]) => {
+    const objet = (id: string, uid: string) => ({ ...garanti(itemFromTrappingById(id, idsDeTest), id, 'objet'), uid });
+    const banc = ouvrirLeBanc({ etat: { party: [{ ...combattantDeTest({ id: 'A', label: 'A', kind: 'heros', items: [objet('lotion-capillaire', 'potion'), objet('couteau-2', 'couteau')] }) }], gameTime: MAINTENANT } });
+    forcer(...faces);
+    banc.getState().utiliserLObjet('potion', 'potion' as never);
+    return banc;
+  };
+  it('les cheveux de la Lotion se rasent au couteau : ceux de la bouche au prix d’un Test, qui coupe s’il est raté (VDM 12 l.460)', () => {
+    const sociabilite = (banc: Banc) => passiveMods(lui(banc)).flatMap(({ op }) => (op.op === 'charDRBonus' ? [op.bonus] : []));
+    const raser = (de: number) => {
+      const banc = avaler([100]);
+      draineCascade(banc.getState, 50, () => 5);
+      passer(banc, 15);
+      expect(sociabilite(banc)).toEqual([-2]);
+      banc.getState().utiliserLObjet('couteau');
+      expect(enMain(banc)).toMatchObject({ teste: { characteristic: 'dexterite' }, difficulty: 'intermediaire' });
+      draineCascade(banc.getState, 50, () => de);
+      return [sociabilite(banc), lui(banc).wounds.current < lui(banc).wounds.max, lui(banc).items?.map((i) => i.uid)];
     };
+    expect([raser(1), raser(99)]).toEqual([[[], false, ['couteau']], [[-2], true, ['couteau']]]);
+    const appliquee = boire('lotion-capillaire', [100], { heros: { items: avaler([100]).getState().party[0].items!.concat({ ...garanti(itemFromTrappingById('lotion-capillaire', idsDeTest), 'lotion-capillaire', 'potion'), uid: 'potion' }) } });
+    passer(appliquee, 15);
+    expect(porte(appliquee)).toContain('chevelure-abondante');
+    appliquee.getState().utiliserLObjet('couteau');
+    expect([porte(appliquee).includes('chevelure-abondante'), appliquee.getState().pendingCascade]).toEqual([false, null]);
+  });
+
+  it('la Lotion s’applique sans risque, ou s’avale et la potion peut tourner', () => {
     const appliquee = boire('lotion-capillaire', [1, 45]);
     passer(appliquee, 15);
     expect(effets(appliquee)).toEqual(['Chevelure abondante']);
@@ -404,7 +551,7 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
   });
 });
 
-describe('ce qui retient un Test hors combat (VDM 12 l.189, l.318, l.487)', () => {
+describe('ce qui retient un Test hors combat (VDM 12 l.189, l.318, l.498)', () => {
   const pose = (effet: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'effetDurable', effet } as never] } });
   const REUSSI = 'bonne-impression', RATE = 'mauvaise-humeur';
   /** Le buveur entreprend le Test `spec`, réussi ; puis la garde, si elle s'ouvre, tombe sur `calme`. */
