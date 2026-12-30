@@ -412,6 +412,128 @@
       }
      ]
     }
+   },
+   {
+    "id": "politique-de-la-dodvakt",
+    "label": "Ce que fait la Dodvakt",
+    "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8011",
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "defendre",
+       "label": "La Dodvakt s’attend à une attaque"
+      },
+      {
+       "id": "renforcer",
+       "label": "La Dodvakt paie des gens pour garder la Palissade, depuis le vol de Pahuax"
+      },
+      {
+       "id": "enroler",
+       "label": "La Dodvakt manque de soldats et en cherche"
+      },
+      {
+       "id": "tenir",
+       "label": "La Dodvakt surveille le port et la Palissade"
+      }
+     ]
+    }
+   },
+   {
+    "id": "politique-du-sterk",
+    "label": "Ce que fait la bande du sterk",
+    "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8011",
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "defendre",
+       "label": "La bande du sterk défend sa tour"
+      },
+      {
+       "id": "racheter",
+       "label": "Le sterk paie pour ce qui a été volé à Pahuax"
+      },
+      {
+       "id": "conquerir",
+       "label": "La bande du sterk veut une rue de plus et va la prendre"
+      },
+      {
+       "id": "se-refaire",
+       "label": "La bande du sterk a perdu des hommes et ne quitte plus sa tour"
+      }
+     ]
+    }
+   },
+   {
+    "id": "politique-du-negociant",
+    "label": "Ce que fait le négociant de la Playa",
+    "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8011",
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "fermer",
+       "label": "Le négociant de la Playa a fermé boutique, il a peur qu’on le vole"
+      },
+      {
+       "id": "livrer",
+       "label": "Le négociant de la Playa cherche quelqu’un pour livrer le Naufragé"
+      },
+      {
+       "id": "vendre",
+       "label": "Le négociant de la Playa vend ses marchandises à son comptoir"
+      }
+     ]
+    }
+   },
+   {
+    "id": "politique-des-skinks",
+    "label": "Ce que fait le réseau skink",
+    "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8011",
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "defendre",
+       "label": "Les Skinks défendent leur camp contre une bande"
+      },
+      {
+       "id": "reprendre",
+       "label": "Les Skinks cherchent ceux qui ont volé Pahuax"
+      },
+      {
+       "id": "se-refaire",
+       "label": "Les Skinks ont perdu des leurs et restent à leur camp"
+      },
+      {
+       "id": "surveiller",
+       "label": "Les Skinks surveillent la jungle autour de leur camp"
+      }
+     ]
+    }
+   },
+   {
+    "id": "politique-des-orcs",
+    "label": "Ce que font les Orcs sauvages",
+    "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8011",
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "defendre",
+       "label": "Les Orcs sauvages s’attendent à une attaque et gardent leur camp"
+      },
+      {
+       "id": "chasser",
+       "label": "Les Orcs sauvages sont sortis de leur camp et attaquent ceux qu’ils croisent"
+      },
+      {
+       "id": "garder",
+       "label": "Les Orcs sauvages gardent leur camp"
+      }
+     ]
+    }
    }
   ],
   "ambitions": [
@@ -95191,7 +95313,7 @@
         {
          "id": "p5",
          "label": "« Cinq couronnes. »",
-         "note": "Intérêt : 5 pistoles le premier de chaque mois, tant que vous n’avez pas tout rendu",
+         "note": "Intérêt : 5 pistoles le premier de chaque mois, pris sur votre bourse, puis sur celles de vos compagnons, tant que tout n’est pas rendu",
          "flow": {
           "kind": "effet",
           "effet": {
@@ -95216,7 +95338,7 @@
         {
          "id": "p10",
          "label": "« Dix couronnes. »",
-         "note": "Intérêt : 10 pistoles le premier de chaque mois, tant que vous n’avez pas tout rendu",
+         "note": "Intérêt : 10 pistoles le premier de chaque mois, pris sur votre bourse, puis sur celles de vos compagnons, tant que tout n’est pas rendu",
          "flow": {
           "kind": "effet",
           "effet": {
@@ -122682,6 +122804,156 @@
   "label": "Skeggi et Pahuax",
   "places": [
    {
+    "id": "stockade",
+    "label": "La Palissade",
+    "pos": {
+     "x": 51.5,
+     "y": 77.4
+    },
+    "scene": {
+     "id": "skeggi-stockade"
+    },
+    "motif": "lieu/chateau",
+    "services": [
+     {
+      "id": "stockade-de-la-dodvakt",
+      "kind": {
+       "id": "fortification"
+      },
+      "label": "La Palissade de la Dodvakt",
+      "niveau": 1,
+      "offres": [
+       {
+        "id": "garde",
+        "label": "Renforcer la garde de la Palissade",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "setObjective",
+          "id": "garde-du-stockade",
+          "titre": "Tenir la Palissade",
+          "desc": "Tenir la Palissade sept jours aux côtés de la Dodvakt, qui renforce sa garde depuis qu’un pillage de la cité-temple de Pahuax est connu : la Dodvakt paie 2 couronnes d’or.",
+          "afterDays": 24,
+          "when": {
+           "kind": "position",
+           "lieu": {
+            "lieu": {
+             "id": "stockade"
+            }
+           }
+          },
+          "poseur": {
+           "faction": {
+            "id": "dodvakt"
+           }
+          },
+          "montantAuSolde": {
+           "brass": 480
+          },
+          "auSolde": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "sessionEnd"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "garde_du_stockade_renforcee"
+             }
+            }
+           ]
+          },
+          "pendantJours": 7
+         }
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "etat",
+           "etat": "politique-de-la-dodvakt",
+           "value": "renforcer"
+          },
+          {
+           "kind": "flag",
+           "expr": "!garde_du_stockade_renforcee"
+          }
+         ]
+        },
+        "refus": {
+         "texte": "La Dodvakt n’a besoin de personne en ce moment, ou vous avez déjà renforcé la garde de la Palissade."
+        },
+        "exclusif": true
+       }
+      ]
+     },
+     {
+      "id": "port-de-la-dodvakt",
+      "kind": {
+       "id": "port-de-colonie"
+      },
+      "label": "Le port de la Dodvakt",
+      "niveau": 1
+     },
+     {
+      "id": "eureka",
+      "kind": {
+       "id": "taverne"
+      },
+      "label": "L’Eureka",
+      "scene": {
+       "id": "eureka"
+      }
+     }
+    ],
+    "tenant": {
+     "faction": {
+      "id": "dodvakt"
+     }
+    },
+    "compagnies": [
+     {
+      "label": "La garnison de la Dodvakt",
+      "profil": "garnison-de-la-dodvakt",
+      "faction": {
+       "id": "dodvakt"
+      }
+     }
+    ],
+    "region": {
+     "id": "skeggi"
+    },
+    "prose": "The Stockade is an entire town district, only arranged vertically, barely forty metres across at its widest point. About halfway up sits the Eureka, a tavern named for the word in the Classical tongue for 'I see it'. Skeggi has a pidgin language that borrows words from modern Estalian and Tilean, Classical, and lots of Norse, but in the Eureka, it is the first three that dominate.",
+    "source": {
+     "book": "lustria",
+     "page": 48,
+     "note": "Lustria 21 l.49"
+    },
+    "presenceDuGuet": 1,
+    "guet": {
+     "complet": 20
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "humain-guet",
+       "count": 20
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "capitaine-du-guet"
+     }
+    },
+    "taille": 2
+   },
+   {
     "id": "playa",
     "label": "La Playa",
     "pos": {
@@ -122871,15 +123143,28 @@
          ]
         },
         "when": {
-         "kind": "not",
-         "of": {
-          "kind": "etat",
-          "etat": "commande-du-cast-away",
-          "value": "confiee"
-         }
+         "kind": "all",
+         "of": [
+          {
+           "kind": "not",
+           "of": {
+            "kind": "etat",
+            "etat": "commande-du-cast-away",
+            "value": "confiee"
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "etat",
+            "etat": "politique-du-negociant",
+            "value": "fermer"
+           }
+          }
+         ]
         },
         "refus": {
-         "texte": "La commande du mois est déjà confiée : le Naufragé n’attend rien d’autre."
+         "texte": "Le négociant n’a rien à faire livrer : la commande du mois est déjà partie, ou il a fermé boutique."
         },
         "exclusif": true
        }
@@ -122946,157 +123231,6 @@
     }
    },
    {
-    "id": "stockade",
-    "label": "La Palissade",
-    "pos": {
-     "x": 51.5,
-     "y": 77.4
-    },
-    "scene": {
-     "id": "skeggi-stockade"
-    },
-    "motif": "lieu/chateau",
-    "services": [
-     {
-      "id": "stockade-de-la-dodvakt",
-      "kind": {
-       "id": "fortification"
-      },
-      "label": "La Palissade de la Dodvakt",
-      "niveau": 1,
-      "offres": [
-       {
-        "id": "garde",
-        "label": "Renforcer la garde de la Palissade",
-        "flow": {
-         "kind": "effet",
-         "effet": {
-          "type": "setObjective",
-          "id": "garde-du-stockade",
-          "titre": "Tenir la Palissade",
-          "desc": "Tenir la Palissade sept jours aux côtés de la Dodvakt, qui renforce sa garde depuis qu’un pillage de la cité-temple de Pahuax est connu : la Dodvakt paie 2 couronnes d’or.",
-          "afterDays": 24,
-          "when": {
-           "kind": "position",
-           "lieu": {
-            "lieu": {
-             "id": "stockade"
-            }
-           }
-          },
-          "poseur": {
-           "faction": {
-            "id": "dodvakt"
-           }
-          },
-          "montantAuSolde": {
-           "brass": 480
-          },
-          "auSolde": {
-           "kind": "sequence",
-           "etapes": [
-            {
-             "kind": "effet",
-             "effet": {
-              "type": "sessionEnd"
-             }
-            },
-            {
-             "kind": "effet",
-             "effet": {
-              "type": "setFlag",
-              "flag": "garde_du_stockade_renforcee"
-             }
-            }
-           ]
-          },
-          "pendantJours": 7
-         }
-        },
-        "when": {
-         "kind": "all",
-         "of": [
-          {
-           "kind": "grief",
-           "lese": {
-            "id": "reseau-skink-d-hexoatl"
-           }
-          },
-          {
-           "kind": "flag",
-           "expr": "!garde_du_stockade_renforcee"
-          }
-         ]
-        },
-        "refus": {
-         "texte": "Aucun pillage de la cité-temple n’est signalé, ou vous avez déjà renforcé la garde de la Palissade."
-        },
-        "exclusif": true
-       }
-      ]
-     },
-     {
-      "id": "port-de-la-dodvakt",
-      "kind": {
-       "id": "port-de-colonie"
-      },
-      "label": "Le port de la Dodvakt",
-      "niveau": 1
-     },
-     {
-      "id": "eureka",
-      "kind": {
-       "id": "taverne"
-      },
-      "label": "L’Eureka",
-      "scene": {
-       "id": "eureka"
-      }
-     }
-    ],
-    "tenant": {
-     "faction": {
-      "id": "dodvakt"
-     }
-    },
-    "compagnies": [
-     {
-      "label": "La garnison de la Dodvakt",
-      "profil": "garnison-de-la-dodvakt",
-      "faction": {
-       "id": "dodvakt"
-      }
-     }
-    ],
-    "region": {
-     "id": "skeggi"
-    },
-    "prose": "The Stockade is an entire town district, only arranged vertically, barely forty metres across at its widest point. About halfway up sits the Eureka, a tavern named for the word in the Classical tongue for 'I see it'. Skeggi has a pidgin language that borrows words from modern Estalian and Tilean, Classical, and lots of Norse, but in the Eureka, it is the first three that dominate.",
-    "source": {
-     "book": "lustria",
-     "page": 48,
-     "note": "Lustria 21 l.49"
-    },
-    "presenceDuGuet": 1,
-    "guet": {
-     "complet": 20
-    },
-    "effectif": {
-     "guet": [
-      {
-       "id": "humain-guet",
-       "count": 20
-      }
-     ]
-    },
-    "chefs": {
-     "guet": {
-      "id": "capitaine-du-guet"
-     }
-    },
-    "taille": 2
-   },
-   {
     "id": "tour-d-eriksson",
     "label": "La tour d’Eriksson",
     "pos": {
@@ -123153,6 +123287,11 @@
          "kind": "all",
          "of": [
           {
+           "kind": "etat",
+           "etat": "politique-du-sterk",
+           "value": "racheter"
+          },
+          {
            "kind": "grief",
            "lese": {
             "id": "reseau-skink-d-hexoatl"
@@ -123171,7 +123310,7 @@
          ]
         },
         "refus": {
-         "texte": "Il faudrait qu’une autre bande ait volé de l’or à Pahuax. Aucune n’en a en ce moment."
+         "texte": "Le sterk n’achète rien qui vienne de Pahuax en ce moment. Revenez quand une autre bande y aura volé de l’or."
         },
         "exclusif": true
        }

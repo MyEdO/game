@@ -47,6 +47,10 @@ export function rechargerAvec(x: Ouverte, changer: (data: Donnees) => Donnees): 
   return partie.recharger(lue);
 }
 
+/** Les données `data` où le sterk veut reprendre l'or de la cité-temple et la Dodvakt renforcer la Palissade. MyEdO/game#8011 */
+export const pillageConnu = (data: Donnees): Donnees =>
+  ({ ...data, etats: { ...data.etats, 'politique-du-sterk': 'racheter', 'politique-de-la-dodvakt': 'renforcer' } });
+
 /** Les compagnies de `data`, celle d'id `id` changée par `changer`. */
 export const avecLaCompagnieSauvee = (data: Donnees, id: string, changer: (c: CompagnieSauvee) => CompagnieSauvee): Donnees =>
   ({ ...data, compagnies: data.compagnies!.map((c) => (c.id === id ? changer(c) : c)) });
@@ -75,7 +79,7 @@ export function leGroupeALaTour(membres = 1): Ouverte {
   return rechargerAvec(x, (data) => {
     const tour = { lieu: idDeLieuSchema.parse('tour-d-eriksson') };
     const autre = deLaFaction(data, 'defricheurs-de-la-baie').id;
-    const d = avecLaCompagnieSauvee(data, data.compagnieDuGroupe!, (c) => ({ ...c, position: tour }));
+    const d = avecLaCompagnieSauvee(pillageConnu(data), data.compagnieDuGroupe!, (c) => ({ ...c, position: tour }));
     return avecLaCompagnieSauvee(d, autre, (c) => ({ ...greverLePremierObjet(c, data.gameTime), position: tour }));
   });
 }

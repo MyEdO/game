@@ -8,7 +8,7 @@ import { contexteDuJet } from '../../engine/tests';
 import { pushStep } from '../cascade';
 import { appliquerLeChoixDeLEntreprise } from '../opsDuMonde';
 import { appliquerLeChoixDuPret } from '../pretDeTalent';
-import { offrirLeMois, palierDeLImpaye, reglerLesInterets } from '../creances';
+import { offrirLeMois, palierDeLImpaye, refuserLaDette, reglerLesInterets } from '../creances';
 import { cloturer, comptePorteursDeSuite } from '../effets/suites';
 import { jouerDesOps } from '../effets/ops';
 import { jouerFlowEntier, MAIN_RENDUE } from '../effets/marche';
@@ -120,8 +120,8 @@ function cloreLesEntreprises(get: Get, set: Set): void {
 }
 
 /** Applique au groupe le devis `devis` de la clôture de son interlude : les rétrogradations, à chaque copie du héros
- *  (`ecrireActeur`), le niveau perdu des établissements sans entretien (`dechoir`), les gens qui manquent aux autres engagés pour l'interlude suivant (`remplacer`), les intérêts de ses Entreprises et les quotas de ses
- *  membres (`reglerLesInterets`, `reglerLesQuotas`) avant le gaspillage, le gaspillage, puis les
+ *  (`ecrireActeur`), le niveau perdu des établissements sans entretien (`dechoir`), les gens qui manquent aux autres engagés pour l'interlude suivant (`remplacer`), les intérêts de ses Entreprises, leur refus levé hors d'un tour de campagne, et les quotas de ses
+ *  membres (`reglerLesInterets`, `refuserLaDette`, `reglerLesQuotas`) avant le gaspillage, le gaspillage, puis les
  *  sommes remises. Rend les entrées du journal qui le disent et les impayés des intérêts manqués. LDB 23 l.15, l.33,
  *  l.191 ; CRB 044 l.25 ; CRB 048 l.53, l.176 ; ADE3 07 l.19 ; DSLF 058 l.7 */
 function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: EntreeDuJournal[]; impayes: SuiteDuReposDInterlude['impayes'] } {
@@ -137,6 +137,7 @@ function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: 
     if (entreeDe('lieuxServices', service.kind.id, get().catalogue)?.entretien && !delaisses.has(cleDuNoeud(ref))) lines.push(...remplacer(get, set, ref, true));
   }
   const interets = reglerLesInterets(get, set, devis.interets, herosDeLInterlude(get()));
+  if (!get().tourDeCampagne) for (const h of herosDeLInterlude(get())) refuserLaDette(get, set, h.id, undefined);
   lines.push(...interets.lignes, ...reglerLesQuotas(get, set, devis.quotas));
   for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage' });
   lines.push(...faitsDuMouvement(get(), Object.fromEntries(devis.gaspillages.map((g) => [g.heroId, fromBrass(g.brass)])), -1, { libelle: msg('if.gaspillage') }));

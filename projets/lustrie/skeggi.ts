@@ -112,14 +112,16 @@ const PROFILS: Profils = {
  *  et le sterk de la tour posés au départ (Lustria 04 l.7 ; Lustria 18 l.19) ; un déserteur par semaine au Naufragé, au plafond d'un, sorti des rangs du sterk, que la bande
  *  du sterk recherche vivant pour 5 couronnes d'or au tableau de la tour (Lustria 22 l.17 ; DSLF 104 l.83) ; une
  *  patrouille du camp des Skinks par mois de quatre semaines, au plafond d'une compagnie d'Hexoatl (Lustria 17 l.31 ;
- *  Lustria 65 l.19) ; une bande du camp des Orcs sauvages toutes les huit semaines, au plafond d'une (Lustria 78 l.9).
+ *  Lustria 65 l.19) ; une bande du camp des Orcs sauvages toutes les huit semaines, au plafond d'une (Lustria 78 l.9) ;
+ *  la garnison de la Dodvakt, perdue, relevée à la Palissade toutes les quatre semaines (Lustria 18 l.13).
  *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7129, MyEdO/game#7007, MyEdO/game#7210, MyEdO/game#7467,
- *  MyEdO/game#7770, MyEdO/game#7820 */
+ *  MyEdO/game#7770, MyEdO/game#7820, MyEdO/game#8011 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Les Défricheurs du Cap', rythme: { semaines: 1 }, plafond: 2 },
   'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Les Défricheurs de la Baie', rythme: { semaines: 1 }, plafond: 2 },
   'maisonnee-du-negociant': { profil: 'negociant-de-la-playa', label: 'Le négociant de la Playa', rythme: { semaines: 1 }, plafond: 1 },
   'bande-du-sterk': { profil: 'bande-du-sterk', label: 'La bande du sterk', rythme: { semaines: 1 }, plafond: 2 },
+  'dodvakt': { profil: 'garnison-de-la-dodvakt', label: 'La garnison de la Dodvakt', rythme: { semaines: 4 }, plafond: 1 },
   'reseau-skink-d-hexoatl': { profil: 'patrouille-de-skinks', label: 'La patrouille de Skinks', rythme: { semaines: 4 }, plafond: 1 },
   'orcs-sauvages-de-lustrie': { profil: 'bande-d-orcs-sauvages', label: 'La bande d’Orcs sauvages', rythme: { semaines: 8 }, plafond: 1 },
   'deserteurs': {
@@ -138,6 +140,45 @@ const REPONSES: NonNullable<ReglageDuTour['reponses']> = {
   'defendre-la-colonie': { profil: 'armee-de-la-cite', label: 'L’armée de la cité-temple' },
   'proteger-la-plaque': { profil: 'armee-de-la-cite', label: 'L’armée de la cité-temple' },
 };
+
+const PILLAGE_CONNU = { kind: 'grief', lese: { id: 'reseau-skink-d-hexoatl' } };
+const vivants = (faction: string, min: number) => ({ kind: 'membresVivants', faction: { id: faction }, min });
+
+/** Ce que chaque puissance poursuit de mois en mois, et les buts que ses bandes y gagnent : la Dodvakt renforce sa garde dès qu'un pillage de Pahuax
+ *  est connu et enrôle quand sa garnison n'est plus de quatre ; la bande du sterk convoite le butin de Pahuax (Lustria 85 l.7), prend des
+ *  rues à ses rangs pleins, le sterk compris (Lustria 18 l.13), et se refait sinon ; le négociant fait livrer la commande du mois ; les Skinks
+ *  sortent chercher les pilleurs (Lustria 85 l.27) et rentrent quand ils perdent des leurs ; les Orcs sauvages sortent à cinq au moins. Une menace passe avant tout. Valeur
+ *  d'adaptation MyEdO/game#8011 */
+const POLITIQUES = {
+  dodvakt: { etat: 'politique-de-la-dodvakt', choix: [
+    { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'garnison-de-la-dodvakt': { defendre: 1 } } },
+    { valeur: 'renforcer', urgent: true, when: PILLAGE_CONNU, buts: { 'garnison-de-la-dodvakt': { defendre: 1, chasser: 0.4 } } },
+    { valeur: 'enroler', when: { kind: 'not', of: vivants('dodvakt', 4) }, buts: { 'garnison-de-la-dodvakt': { defendre: 1 } } },
+    { valeur: 'tenir' },
+  ] },
+  'bande-du-sterk': { etat: 'politique-du-sterk', choix: [
+    { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'bande-du-sterk': { defendre: 1, chasser: 0.3 } } },
+    { valeur: 'racheter', urgent: true, when: PILLAGE_CONNU, buts: { 'bande-du-sterk': { chasser: 1, conquerir: 0.6, defendre: 0.5 } } },
+    { valeur: 'conquerir', when: vivants('bande-du-sterk', 7) },
+    { valeur: 'se-refaire', buts: { 'bande-du-sterk': { defendre: 1 } } },
+  ] },
+  'maisonnee-du-negociant': { etat: 'politique-du-negociant', choix: [
+    { valeur: 'fermer', urgent: true, siMenacee: true },
+    { valeur: 'livrer', when: { kind: 'not', of: { kind: 'etat', etat: 'commande-du-cast-away', value: 'confiee' } } },
+    { valeur: 'vendre' },
+  ] },
+  'reseau-skink-d-hexoatl': { etat: 'politique-des-skinks', choix: [
+    { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'patrouille-de-skinks': { defendre: 1 } } },
+    { valeur: 'reprendre', urgent: true, when: PILLAGE_CONNU, buts: { 'patrouille-de-skinks': { chasser: 1, defendre: 0.4 } } },
+    { valeur: 'se-refaire', when: { kind: 'not', of: vivants('reseau-skink-d-hexoatl', 5) }, buts: { 'patrouille-de-skinks': { defendre: 1 } } },
+    { valeur: 'surveiller' },
+  ] },
+  'orcs-sauvages-de-lustrie': { etat: 'politique-des-orcs', choix: [
+    { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'bande-d-orcs-sauvages': { defendre: 1 } } },
+    { valeur: 'chasser', when: vivants('orcs-sauvages-de-lustrie', 5) },
+    { valeur: 'garder', buts: { 'bande-d-orcs-sauvages': { defendre: 1, detrousser: 0.25 } } },
+  ] },
+} as ReglageDuTour['politiques'];
 
 const pourTous = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops } });
 /** Le groupe à terre se réveille `jours` jours plus tard au lieu `lieu`, dans la scène `scene`, soigné et nourri par celui qui lui parle, `personne`.
@@ -159,12 +200,12 @@ const SECOURS: ReglageDuTour['secours'] = {
   lieux: ['cast-away', 'pahuax', 'camp-des-skinks', 'camp-des-orcs', 'ruines-de-la-rive', 'ruines-de-l-interieur'].map((id) => ({ lieu: idDeLieuSchema.parse(id), flow: AU_NAUFRAGE })),
   ailleurs: seReveiller(2, 'taudis', 'la-cahute-d-asa', 'asa', 'secouru_chez_asa'),
 };
-/** Le tour d'une semaine, la rencontre `rencontre` de chaque scène de lieu, les levées (`LEVEES`) et les réponses aux
- *  griefs (`REPONSES`) ; une rencontre de route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive
+/** Le tour d'une semaine, la rencontre `rencontre` de chaque scène de lieu, les levées (`LEVEES`), les réponses aux
+ *  griefs (`REPONSES`) et les politiques (`POLITIQUES`) ; une rencontre de route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive
  *  du lac) ; une compagnie qui ne tient rien depuis 99 jours est oubliée (`oubli`). Valeur d'adaptation MyEdO/game#7011,
  *  MyEdO/game#6501, MyEdO/game#7022, MyEdO/game#7129 ; ses
  *  dés et son entretien tombent sans fenêtre, et nul n'y reste à terre (`SECOURS`), MyEdO/game#7967 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, rencontres: 'resumees', oubli: 99, rendLaMain: true, trajets: 'locaux', entretienDOffice: true, desDuMondeDOffice: true, secours: SECOURS };
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, politiques: POLITIQUES, rencontres: 'resumees', oubli: 99, rendLaMain: true, trajets: 'locaux', entretienDOffice: true, desDuMondeDOffice: true, secours: SECOURS };
 
 const enchaine = (jours: number) => ({ op: 'emprisonner', geole: 'poste', terme: { jours, puis: [{ op: 'liberer', auTerme: true }] } });
 
@@ -214,7 +255,7 @@ const JUSTICE_DE_SKEGGI = {
   // Lustria 18 l.21 ; Lustria 21 l.69-71 ; ADE3 07 l.23-29
   'impayes-d-un-pret': {
     label: 'La dette impayée', source: { book: 'archives-de-l-empire-3', page: 8 },
-    maison: 'À Skeggi, une dette ne se règle pas par une Faveur. Le premier intérêt manqué triple le suivant ; au deuxième, le prêteur fait prendre ce que le débiteur a de plus cher ; au troisième, ou s’il renie sa dette, il perd tout ce qu’il porte et sa liberté : sept jours enchaîné au Keðja Nes, puis vendu à un sterk, jusqu’à son rachat pour dix couronnes d’or, et la dette s’éteint.',
+    maison: 'À Skeggi, l’intérêt vaut chaque mois un vingtième de ce qu’on a emprunté, et une dette ne se règle pas par une Faveur. Le premier intérêt manqué triple le suivant ; au deuxième, le prêteur fait prendre ce que le débiteur a de plus cher ; au troisième, ou s’il renie sa dette, il perd tout ce qu’il porte et sa liberté : sept jours enchaîné au Keðja Nes, puis vendu à un sterk, jusqu’à son rachat pour dix couronnes d’or, et la dette s’éteint.',
     entries: [
       { id: 'pret-interet-triple', min: 1, max: 1, label: 'L’intérêt triplé', ops: [], consequence: surLeHeros({ op: 'interetMajore', facteur: 3, pret: true }) },
       { id: 'pret-saisie', min: 2, max: 2, label: 'La saisie', ops: [], consequence: surLeHeros({ op: 'objetPerdu', tirage: 'plusPrecieux' }) },

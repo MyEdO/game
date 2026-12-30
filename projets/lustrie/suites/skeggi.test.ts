@@ -23,7 +23,7 @@ import { nombreDHommes } from '../../../src/engine/effectifs';
 import { positionDuGroupe } from '../../../src/noyau/compagnies';
 import { contratsOuverts } from '../../../src/noyau/lieuFlow';
 import { contenu, partie } from '../skeggi';
-import { avecLaCompagnieSauvee, deLaFaction, griefDeLOr, greverLePremierObjet, leGroupeALaTour, rechargerAvec, sauver } from './skeggi.testkit';
+import { avecLaCompagnieSauvee, deLaFaction, griefDeLOr, greverLePremierObjet, leGroupeALaTour, pillageConnu, rechargerAvec, sauver } from './skeggi.testkit';
 import { JSDOM } from 'jsdom';
 import { formatJourImperial } from '../../../src/engine/clock';
 import { formatMoney, fromBrass } from '../../../src/engine/money';
@@ -123,7 +123,7 @@ function aLaTour({ butin, bande = true }: { butin: boolean; bande?: boolean }) {
     ids.autre = deLaFaction(data, 'defricheurs-de-la-baie').id;
     ids.bande = deLaFaction(data, 'bande-du-sterk').id;
     const tour = { lieu: idDeLieuSchema.parse('tour-d-eriksson') };
-    let d = avecLaCompagnieSauvee(data, ids.preneur, ({ pilotage: _ia, ...c }) => ({ ...c, position: tour }));
+    let d = avecLaCompagnieSauvee(butin ? pillageConnu(data) : data, ids.preneur, ({ pilotage: _ia, ...c }) => ({ ...c, position: tour }));
     d = avecLaCompagnieSauvee(d, ids.autre, (c) => ({ ...(butin ? greverLePremierObjet(c, data.gameTime) : c), position: tour }));
     return bande ? d : { ...d, compagnies: d.compagnies!.map((c) => (c.faction === 'bande-du-sterk' ? { ...c, position: { lieu: idDeLieuSchema.parse('stockade') } } : c)) };
   });
@@ -237,7 +237,7 @@ function auStockade({ butin, garnison = true, ia = false, graine = 1 }: { butin:
   const x = rechargerAvec(partie.ouvrir(graine), (data) => {
     ids.preneur = deLaFaction(data, 'defricheurs-de-la-baie').id;
     ids.garnison = deLaFaction(data, 'dodvakt').id;
-    let d = avecLaCompagnieSauvee(data, ids.preneur, ({ pilotage, ...c }) => ({ ...c, ...(ia ? { pilotage } : {}), position: { lieu: idDeLieuSchema.parse('stockade') } }));
+    let d = avecLaCompagnieSauvee(butin ? pillageConnu(data) : data, ids.preneur, ({ pilotage, ...c }) => ({ ...c, ...(ia ? { pilotage } : {}), position: { lieu: idDeLieuSchema.parse('stockade') } }));
     if (butin) d = avecLaCompagnieSauvee(d, deLaFaction(data, 'defricheurs-du-cap').id, (c) => greverLePremierObjet(c, data.gameTime));
     return garnison ? d : avecLaCompagnieSauvee(d, ids.garnison, (c) => ({ ...c, position: { lieu: idDeLieuSchema.parse('tour-d-eriksson') } }));
   });

@@ -9,6 +9,8 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 import type { EtatDEtape } from '../voyageursDuTrajet';
 import type { TravelMode } from '../../engine/travel';
 import type { EquipeDeRepaire } from '../equipes';
+import type { ButsDuProfil } from '../profilsDeCompagnie';
+import type { Condition } from '../../data/schemas/grammaire/mecanique/conditions';
 import type { TermeDeBareme } from '../../engine/modeleDeProgression';
 import type { EffectifDuLieu } from '../../data/schemas/grammaire/effectif';
 import type { Approche } from '../approches';
@@ -82,6 +84,13 @@ export interface ReponseAuGrief { profil: IdDeProfil; label: string }
  *  AA 02 l.103 ; MyEdO/game#7713 */
 export interface BandeDeDeserteurs { faction: Id<'faction'>; profil: IdDeProfil; label: string; de: readonly Id<'faction'>[] }
 
+/** Un choix de politique : sa valeur de l'état, quand il se prend (`siMenacee`, un hostile à l'un des lieux de la faction ou en marche vers
+ *  lui ; `when`), s'il se prend dès qu'il le peut sans attendre le mois (`urgent`), et les buts qu'il donne aux profils de la faction (`buts` ; un profil qu'il ne nomme pas garde les siens). MyEdO/game#8011 */
+export interface ChoixDePolitique { valeur: string; urgent?: true; siMenacee?: true; when?: Condition; buts?: Readonly<Partial<Record<IdDeProfil, ButsDuProfil>>> }
+
+/** La politique d'une faction : l'état de campagne qui la garde, et ses choix dans leur ordre de préférence, le dernier toujours recevable. MyEdO/game#8011 */
+export interface PolitiqueDeFaction { etat: string; choix: readonly ChoixDePolitique[] }
+
 /** Ce que le jeu déclare du tour : sa durée, en minutes ou en semaines du calendrier (`dureeDuTour`), l'id de la
  *  rencontre, à ancre `adversaire`, que porte la scène de chaque lieu de la carte (`MapPlace.scene`) ; l'assaut d'un lieu
  *  clos a les siennes (`MapPlace.assaut`, `rencontreDAssaut`, MyEdO/game#7566) ; la levée de
@@ -111,10 +120,12 @@ export interface BandeDeDeserteurs { faction: Id<'faction'>; profil: IdDeProfil;
  *  aucun Événement (`noyau/interlude/`) ; absent, il en tire. `entretienDOffice` : l'entretien quotidien se joue sans fenêtre, dit au journal (`openSequence`) ; `desDuMondeDOffice` : un dé qui n'est à aucun personnage tombe sans fenêtre (`deDuMondeDOffice`), et en bataille toute table ou tout dé nu (`deNuDOffice`) ;
  *  absent, chaque Test d'un héros tenu s'ouvre. `depuisLeCamp` : chaque bande vit à son camp (`Compagnie.camp`), en sort au plus une fois par tour, pour un lieu à
  *  sa portée, et y rentre à la clôture (`noyau/camps.ts`) ; absent, elle reste où elle marche. MyEdO/game#7875. `secours` : ce que les gens de chaque lieu font pour le groupe dont plus personne ne tient debout, et ce qui
- *  se fait à tout autre (`ailleurs`, `noyau/secours.ts`) ; absent, nul ne vient. MyEdO/game#7967 */
+ *  se fait à tout autre (`ailleurs`, `noyau/secours.ts`) ; absent, nul ne vient. MyEdO/game#7967
+ *  `politiques` : ce que chaque faction poursuit de mois en mois (`noyau/politiques.ts`) ; absente, une faction garde les buts de ses profils. MyEdO/game#8011 */
 export interface ReglageDuTour {
   duree: number | { semaines: number };
   rencontre: string;
+  politiques?: Partial<Record<Id<'faction'>, PolitiqueDeFaction>>;
   levees?: Partial<Record<Id<'faction'>, LeveeDeFaction>>;
   reponses?: Partial<Record<Id<'activity'>, ReponseAuGrief>>;
   equipes?: Partial<Record<Id<'serviceDeLieu'>, EquipeDeRepaire>>;

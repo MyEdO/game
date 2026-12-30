@@ -21,6 +21,7 @@ export const ville = {
   'nouvelle.combatEnRoute': 'On s’est battu sur la route de {de} à {a}. N’y allez pas sans armes.',
   'nouvelle.accordTrahi': 'Ne faites plus confiance à {par}. Il y avait un accord avec {envers}, et ils n’ont pas tenu parole.',
   'nouvelle.accordConclu': '{par} et {envers} se sont mis d’accord. On verra combien de temps ça dure.',
+  'nouvelle.politique': '{choix}.',
   'nouvelle.chefParti': '{chef} a disparu une nuit, avec ses hommes. Personne ne sait où.',
   'nouvelle.chefPasse': '{chef} a changé de camp, avec ses hommes. Ils se battent pour {pour}, maintenant.',
   'nouvelle.placeLivree': 'À {lieu}, {chef} a changé de camp et a ouvert les portes à {pour}.',

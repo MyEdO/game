@@ -53,6 +53,7 @@ import { sEquiperDeSaBourse } from '../delegationDuPlan';
 import { tientSaBourse } from '../lieutenants';
 import { mettreLeSiege, quitterLeLogement } from '../siegesDuTour';
 import type { OrdreDeCampagne } from './etat';
+import { butsDe } from '../profilsDeCompagnie';
 import type { MarcheOrdonnee, MarcheDuTour } from './ordres';
 import { avecLeTour, deplacer, journaliserLOrdre, journaliser } from './journal';
 import { sansLaCompagnie } from './deroule';
@@ -105,8 +106,8 @@ const profilPrete = (s: Jeu, c: Compagnie): IdDeProfil | undefined =>
  *  à un lieu quitté. La bande d'un joueur absent donne le sien sous un profil prêté (`profilPrete`), sans que rien ne s'en écrive à la compagnie. Cède après chaque compagnie.
  *  MyEdO/game#5982, MyEdO/game#7024, MyEdO/game#7013, MyEdO/game#7014, MyEdO/game#6501, MyEdO/game#7224 */
 export function* donnerLesOrdresDeLIA(get: Get, set: Set): Generator<void, void> {
-  const { compagnies, profilsDeCompagnie } = get();
-  const guette = (c: Compagnie) => ((c.pilotage && profilsDeCompagnie[c.pilotage.profil]?.ordres?.buts.detrousser) ?? 0) > 0;
+  const s = get(), { compagnies } = s;
+  const guette = (c: Compagnie) => (butsDe(s, c)?.detrousser ?? 0) > 0;
   for (const { id } of [...compagnies.filter((c) => !guette(c)), ...compagnies.filter(guette)]) {
     const quittes: IdDeLieu[] = [];
     while (donnerLOrdreDeLIA(get, set, id, quittes));
@@ -178,7 +179,7 @@ function payerLePassage(get: Get, set: Set, id: IdDeCompagnie, cout: Money): voi
 function vendreSesPrises(get: Get, id: IdDeCompagnie): void {
   const s = get();
   const compagnie = compagnieParId(s, id);
-  if (!compagnie?.pilotage || !compagnie.position || !enLice(s, compagnie) || !((s.profilsDeCompagnie[compagnie.pilotage.profil]?.ordres?.buts.commercer ?? 0) > 0)) return;
+  if (!compagnie?.pilotage || !compagnie.position || !enLice(s, compagnie) || !((butsDe(s, compagnie)?.commercer ?? 0) > 0)) return;
   const vente = acheteurDesPrises(s, id, compagnie.position.lieu);
   if (!vente) return;
   jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => {

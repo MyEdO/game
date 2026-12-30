@@ -11,7 +11,7 @@ import type { SaveGame } from '../persistance/save';
 import { idDeRosterDuMembre } from '../persistance/roster';
 import { etatDuHerosRetire } from '../succession';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import { refusDuProfil } from '../profilsDeCompagnie';
+import { refusDesButs, refusDuProfil } from '../profilsDeCompagnie';
 import { memeTenant, tenantDe } from '../../engine/factions';
 import { griefsDuMonde } from '../griefs';
 import { lotDeLObjet, patchDuTransfert, resolveCarrier } from '../monde/carrier';
@@ -44,11 +44,13 @@ import { prendreDeForce } from '../priseDuLieu';
 import { preneurDuCamp, chasserLaGarnison } from '../prisonniers';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { conditionSchema } from '../../data/schemas/grammaire/mecanique/conditions';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { sceneAuteurDuRegistre } from '../monde/registreDesScenes';
 import type { Scene } from '../monde/scene';
 import type { ReglageDuTour, OuDeLaRencontre, RencontreDuTour, TrajetDuTour } from './etat';
-import { dureeDuTour, leveesDu, reponsesDu, equipesDu } from './reglage';
+import { dureeDuTour, leveesDu, politiquesDu, reponsesDu, equipesDu } from './reglage';
 import { aSaPlaceAuLieu, preneusesAuLieu, aPrendre, aUnMembreVivant } from './presence';
 import { nomDuLieuDe, memeLieu } from './croisements';
 import { ouDeLaRencontre, avecLeTour } from './journal';
@@ -63,11 +65,11 @@ import { refusSansTour } from './ordres';
  *  (`refusDuProfil`, MyEdO/game#5215), ou d'un rythme ou d'un plafond non entier ou nul
  *  (MyEdO/game#5959), une réponse d'une activité absente du catalogue ou sans poursuite, ou d'un profil que le jeu ne
  *  déclare pas (MyEdO/game#6501), l'équipe d'une sorte sans le poste où elle prend ses hommes, ou d'une faction ou d'un profil
- *  inconnus (MyEdO/game#7728), la bande des déserteurs d'une faction ou d'un profil inconnus (MyEdO/game#7713), un délai d'oubli non entier ou nul (MyEdO/game#7022), des paliers de victoire dont le
+ *  inconnus (MyEdO/game#7728), la politique d'une faction ou d'un profil inconnus, d'une valeur que le narratif ne déclare pas ou prise deux fois, d'une condition ou de buts refusés (`refusDesButs`), ou sans dernier choix toujours recevable (MyEdO/game#8011), la bande des déserteurs d'une faction ou d'un profil inconnus (MyEdO/game#7713), un délai d'oubli non entier ou nul (MyEdO/game#7022), des paliers de victoire dont le
  *  premier rapport n'est pas 0, qui ne croissent pas ou dont le terme de barème est refusé (`refusDuTermeDeBareme`,
  *  MyEdO/game#7430), un modificateur de fouille qui n'est pas un entier positif ou nul (Lustria 84 l.11), un scénario de poids non entier ou nul (MyEdO/game#5215), un terme refusé des PX du combat (MyEdO/game#5204) ; `null` s'il est admis. Jugé à l'ouverture d'une partie
  *  (`ouvrirAuGroupe`, son registre des scènes) et au lancement d'un projet (`chargerLeProjet`, ses scènes). */
-export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' | 'profilsDeCompagnie'> & { readonly catalogue?: Catalogue }, sceneDe: (id: string) => Scene | undefined): RaisonDuRefus | null {
+export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' | 'profilsDeCompagnie'> & Partial<Pick<Jeu, 'campaignNarratif'>> & { readonly catalogue?: Catalogue }, sceneDe: (id: string) => Scene | undefined): RaisonDuRefus | null {
   const entier = (n: number) => Number.isInteger(n) && n > 0;
   const duree = dureeDuTour(r, catalogueDu(s));
   if (!entier(duree)) return { motif: 'dureeDuTourNonEntiere', duree };
@@ -80,6 +82,22 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     if (raison) return { motif: 'leveeRecrueRefusee', faction, raison };
     if (!entier(rythme)) return { motif: 'leveeRythmeNonEntier', faction, rythme };
     if (!entier(plafond)) return { motif: 'leveePlafondNonEntier', faction, plafond };
+  }
+  for (const [faction, { etat, choix }] of politiquesDu(r)) {
+    if (!entreeDe('factions', faction, catalogueDu(s))) return { motif: 'leveeFactionInconnue', faction };
+    const forme = s.campaignNarratif?.etats.find((e) => e.id === etat)?.forme;
+    const absente = choix.find(({ valeur }, i) => forme?.kind !== 'enum' || !forme.valeurs.some((v) => v.id === valeur) || choix.findIndex((c) => c.valeur === valeur) !== i);
+    if (absente) return { motif: 'politiqueInconnue', faction, etat, valeur: absente.valeur };
+    const profil = choix.flatMap(({ buts }) => Object.keys(buts ?? {})).find((p) => !Object.keys(s.profilsDeCompagnie).includes(p));
+    if (profil !== undefined) return { motif: 'leveeProfilInconnu', faction, profil };
+    const illisible = choix.find(({ when }) => when && !parserSousCatalogue(conditionSchema, when, catalogueDu(s)).success);
+    if (illisible) return { motif: 'politiqueCondition', faction, valeur: illisible.valeur };
+    for (const { valeur, buts = {} } of choix) for (const siens of Object.values(buts)) {
+      const raison = siens ? refusDesButs(siens) : null;
+      if (raison) return { motif: 'politiqueButs', faction, valeur, raison };
+    }
+    const dernier = choix[choix.length - 1];
+    if (!dernier || dernier.siMenacee || dernier.when) return { motif: 'politiqueSansRepli', faction };
   }
   const oubli = r.oubli === undefined ? undefined : dureeEnJours(r.oubli, catalogueDu(s));
   if (oubli !== undefined && !entier(oubli)) return { motif: 'delaiDOubliNonEntier', oubli };

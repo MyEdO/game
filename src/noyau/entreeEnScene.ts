@@ -269,7 +269,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie, narratif?.ambitions ?? [], get().catalogue) : null;
       if (refusDesCompagnies) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDesCompagnies)}`);
       const { reglageDuTour } = get();
-      const refusDuReglage = reglageDuTour && refusDuReglageDuTour(reglageDuTour, { worldMap: worldMap ?? null, profilsDeCompagnie: get().profilsDeCompagnie, catalogue: get().catalogue }, (id) => scenes.find((s) => s.id === id));
+      const refusDuReglage = reglageDuTour && refusDuReglageDuTour(reglageDuTour, { worldMap: worldMap ?? null, campaignNarratif: narratif ?? null, profilsDeCompagnie: get().profilsDeCompagnie, catalogue: get().catalogue }, (id) => scenes.find((s) => s.id === id));
       if (refusDuReglage) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDuReglage)}`);
       const cat = get().catalogue;
       for (const s of scenes) registerScene(s, cat);

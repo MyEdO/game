@@ -71,7 +71,7 @@ export function refusDeDevelopper(s: Jeu & Partial<CatalogueDeLaPartie>, ref: Re
 /** Les Entreprises de `s` où des héros investissent `entreprise` dans le niveau de coût `cout` de l'établissement `ref`
  *  (`entrepriseInvestie`) ; sans apports, inchangées. ADE3 06 l.24 ; ADE3 09 l.103 */
 const entreprisesInvesties = (s: Jeu, ref: RefDeLieu, cout: NiveauDEtablissement['price'], entreprise: ApportsDEntreprise | undefined): Jeu['entreprises'] =>
-  (entreprise ? { ...s.entreprises, [cleDuNoeud(ref)]: entrepriseInvestie(entrepriseDe(s, ref), entreprise, garanti(typeof cout.montant.brass === 'number' ? cout.montant.brass : undefined, cleDuNoeud(ref), 'coût littéral d’un niveau à crédit')) } : s.entreprises);
+  (entreprise ? { ...s.entreprises, [cleDuNoeud(ref)]: entrepriseInvestie(entrepriseDe(s, ref), entreprise, garanti(typeof cout.montant.brass === 'number' ? cout.montant.brass : undefined, cleDuNoeud(ref), 'coût littéral d’un niveau à crédit'), s.tourDeCampagne ? s.gameTime : undefined) } : s.entreprises);
 
 /** Monte d'un niveau l'établissement `ref`, sauf si `refusDeDevelopper` le refuse sur l'état du moment : une étape d'un
  *  Flow joué en entier n'a pas été jugée seule à son ouverture (`refusDOuvrirLeFlow`) ; les apports `entreprise` investis

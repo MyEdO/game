@@ -607,14 +607,15 @@ export const investiAccru = (investi: Readonly<Record<IdDeHeros, number>>, monta
 
 /** L'Entreprise `e` (absente : une neuve) où des héros investissent `apports` dans un niveau de coût `cout` : leurs apports
  *  investis, la Compétence de son atelier quand ils la choisissent, le reste du coût ajouté à la dette qui court, prêté par
- *  son créancier, sinon par celui des apports. PUR. ADE3 06 l.24 ; ADE3 07 l.13 ; ADE3 09 l.103 ; ADE3 11 l.19 */
-export function entrepriseInvestie(e: Entreprise | undefined, apports: ApportsDEntreprise, cout: number): Entreprise {
+ *  son créancier, sinon par celui des apports, et comptée depuis la minute `minute` quand elle naît (`Creance.depuis`). PUR. ADE3 06 l.24 ; ADE3 07 l.13 ; ADE3 09 l.103 ; ADE3 11 l.19 */
+export function entrepriseInvestie(e: Entreprise | undefined, apports: ApportsDEntreprise, cout: number, minute?: number): Entreprise {
   const reste = cout - Object.values(apports.apports).reduce((n, a) => n + a, 0);
   const investie: Entreprise = { ...e, investi: investiAccru(e?.investi ?? {}, apports.apports), ...(apports.competence ? { competence: apports.competence } : {}) };
   if (reste <= 0) return investie;
   const creancier = e?.dette?.creancier ?? apports.creancier;
   if (creancier === undefined) throw new Error('entrepriseInvestie : un reste à emprunter sans créancier');
-  return { ...investie, dette: { ...e?.dette, montant: (e?.dette?.montant ?? 0) + reste, creancier, impayes: e?.dette?.impayes ?? 0 } };
+  const depuis = e?.dette?.depuis ?? minute;
+  return { ...investie, dette: { ...e?.dette, montant: (e?.dette?.montant ?? 0) + reste, creancier, impayes: e?.dette?.impayes ?? 0, ...(depuis === undefined ? {} : { depuis }) } };
 }
 
 /** L'Entreprise `e` dont la dette diminue de `montant`, effacée avec tout ce qu'elle porte quand elle est soldée. PUR.

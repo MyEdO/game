@@ -53,6 +53,7 @@ import {
   VALEURS,
 } from './conduite';
 import type { OrdreDeCampagne, MotifDeLIA } from './etat';
+import { butsDe } from '../profilsDeCompagnie';
 import { TENIR, TRAVAILLER, ASSAILLIR, REJOINDRE } from './reglage';
 import { refusDOrdonner } from './ordres';
 import { routesOuvertes } from './marche';
@@ -189,7 +190,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
  *  positive, égalité par l'ordre des buts (`BUTS_DE_CAMPAGNE`) puis par id du lieu, est son motif : marcher par la
  *  route du premier pas vers son lieu, à l'allure du profil (`ordres.heuresParJour`), ou, sur ce lieu même, guetter (`guetATenir`) au motif `detrousser` et tenir à tout autre ; sans
  *  utilité positive, tenir, sans motif. Ses membres debout sous `⌈effectif × ordres.seuilDeRepli⌉`, ou à membres à
- *  refaire (`aRefaire`, `membresARefaire`), les poids sont `{ replier: 1 }`, et ses buts (`ordres.buts`) seulement sans
+ *  refaire (`aRefaire`, `membresARefaire`), les poids sont `{ replier: 1 }`, et ses buts (`butsDe`) seulement sans
  *  refuge atteint ; d'un camp, la première, sans membre à refaire, sort d'abord fouiller à son poids d'`explorer` là où nul hostile ne se voit (MyEdO/game#7875). Vaincue à son lieu (`Compagnie.vaincue`), valeur maison du tour, plan § 3.13 étendu au lieu : son lieu
  *  sort de ses candidats, et elle se replie vers un refuge (`replier`), sinon vers l'abri le plus proche que ne tient pas
  *  un hostile (`tenuParUnHostile`), égalité par id, motif `replier`, sinon selon ses buts. Hors repli, elle n'entre dans aucun lieu dont la garde la surpasse sous
@@ -198,7 +199,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
  *  (`conduiteDuQuand`), au poids 1 chacun, les candidats d'un but restreints aux lieux que visent ses objectifs de ce but,
  *  si chacun en vise, ceux que visent ses objectifs au but `defendre` candidats de ce but sans place ni menace
  *  (`CANDIDATS`) ; sans motif de leur part, ceux de son profil
- *  (`ordres.buts`) ; sans motif d'eux non plus, le dernier `recours` de `defendre` à son poids de profil, ses places sans
+ *  (`butsDe`) ; sans motif d'eux non plus, le dernier `recours` de `defendre` à son poids de profil, ses places sans
  *  menace comprises (`CANDIDATS`). Un repli n'entre dans aucun lieu
  *  à compagnie hostile (`forcesHostiles`), de compagnie ou de garde, ni en chemin ni au bout ; le mode du premier pas est celui de `modeDeLIA`. Le
  *  motif gardé de la compagnie (`Compagnie.pilotage.motif`) entre au choix comme le candidat déjà choisi : à poids positif,
@@ -220,7 +221,7 @@ export function ordreDeLIA(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, 
   const s = mondeVuPar(monde, id);
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
-  const ordres = profil?.ordres;
+  const ordres = profil?.ordres, siens = butsDe(s, c) ?? {};
   const depart = c?.position?.lieu;
   if (depart === undefined || c!.cachee || !aUnMembreDebout(s, id)) return { ordre: TENIR };
   /** Travailler, si l'ordre est recevable (`refusDOrdonner`) ; sinon tenir. */
@@ -316,14 +317,14 @@ export function ordreDeLIA(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, 
   const aRefaire = membresARefaire(s, id).length > 0;
   const aLAbri = chemins(new Set([...forces.compagnies.keys(), ...forces.gardes.keys()]));
   const partout = chemins(new Set([...forces.gardes.keys()].filter((l) => rapportDeForces(s, c!, forces, l) < (ordres.rapportMin ?? 0) && !affamable(l))));
-  const glane = sousLeSeuil && portee && !part && !aRefaire && !visitee && !rentre ? choisir(aLAbri, { explorer: ordres.buts.explorer }) : undefined;
+  const glane = sousLeSeuil && portee && !part && !aRefaire && !visitee && !rentre ? choisir(aLAbri, { explorer: siens.explorer }) : undefined;
   const repli = glane ?? (sousLeSeuil || part || aRefaire || visitee || rentre ? choisir(aLAbri, { replier: 1 }) : undefined) ?? (part || rentre ? abri(aLAbri) : undefined);
   if (!repli && rentre) return tenir();
   const [meilleur, par] = repli ? [repli, aLAbri]
-    : [choisir(partout, butsDesObjectifs, visesDesObjectifs) ?? choisir(partout, ordres.buts) ?? choisir(partout, { defendre: ordres.buts.defendre }, undefined, true), partout];
+    : [choisir(partout, butsDesObjectifs, visesDesObjectifs) ?? choisir(partout, siens) ?? choisir(partout, { defendre: siens.defendre }, undefined, true), partout];
   if (!meilleur && comblerait(s, c!)) return { ordre: REJOINDRE };
   if (!meilleur) {
-    const trop = (ordres.buts.chasser ?? 0) + (ordres.buts.conquerir ?? 0) > 0 && !c!.travail && !sansLeSou(s, id) ? [...new Set(ouvertes(depart).map((r) => otherEnd(r, depart)))]
+    const trop = (siens.chasser ?? 0) + (siens.conquerir ?? 0) > 0 && !c!.travail && !sansLeSou(s, id) ? [...new Set(ouvertes(depart).map((r) => otherEnd(r, depart)))]
       .filter((l) => forces.gardes.has(l) && refusDOrdonner(s, id, { verbe: 'reperer', lieu: l }) === null) : [];
     const [visee] = trop.sort((a, b) => rapportDeForces(s, c!, forces, b) - rapportDeForces(s, c!, forces, a));
     return visee === undefined ? tenir() : { ordre: { verbe: 'reperer', lieu: visee } };

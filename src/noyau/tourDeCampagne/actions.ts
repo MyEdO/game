@@ -29,6 +29,7 @@ import { campDe } from '../camps';
 import { suivreLesAccords } from '../accords';
 import { menerLaDiplomatie } from '../diplomatieDeLIA';
 import { compterLesEntentes } from '../ententes';
+import { suivreLesPolitiques } from '../politiques';
 import { choixDeLEtape, litLaReponse, reponsesALAlliance, croisementAuLieu } from '../croisement';
 import { bandesVuesNotees } from '../vueDesBandes';
 import { partirEnEclaireur } from '../eclaireurs';
@@ -244,6 +245,7 @@ export const TABLES = {
       compterLesEntentes(get, set);
       suivreLesAccords(get, set);
       menerLaDiplomatie(get, set);
+      suivreLesPolitiques(get, set);
     },
     /** Des compagnies à lever, l'une après l'autre — verbe de CLÔTURE (#1508). MyEdO/game#7467 */
     leverDesCompagnies: (get, set, levee) => leverDesCompagnies(get, set, levee),

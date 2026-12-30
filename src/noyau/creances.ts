@@ -162,14 +162,21 @@ export function refuserLaDette(get: Get, set: Set, heroId: IdDeHeros, refus: Ref
 type OpDuPret = Extract<GameOp, { op: 'refuserLePret' }> | (Extract<GameOp, { op: 'rembourser' | 'interetMajore' | 'faveurAuCreancier' }> & { pret: true });
 export const estOpDuPret = (o: GameOp): o is OpDuPret => o.op === 'refuserLePret' || ('pret' in o && o.pret === true);
 
-/** L'op `o` sur le prêt du héros `heroId` : diminué de ce qu'il rembourse, éteint soldé ; son intérêt suivant majoré, refusé, ou le
+/** De qui l'op `o`, jouée sur le héros `heroId`, vise le prêt : le sien ; ce qui se dit ou se rend au prêteur, à défaut, celui du premier du
+ *  groupe qui en doit un. PUR. MyEdO/game#8004 */
+function debiteurVise(s: Jeu, o: OpDuPret, heroId: IdDeHeros): Combatant | undefined {
+  const lui = placeDuHeros(s, heroId)?.heros;
+  return (lui && pretDe(lui)) || !(o.op === 'rembourser' || o.op === 'refuserLePret') ? lui : s.party.find((h) => pretDe(h)) ?? lui;
+}
+
+/** L'op `o` sur le prêt que vise le héros `heroId` (`debiteurVise`) : diminué de ce qu'il rembourse, éteint soldé ; son intérêt suivant majoré, refusé, ou le
  *  prêt renié ; une Faveur due à son créancier. Rend les entrées du journal qui le disent ; rien sans prêt. ADE3 07 l.15, l.23-29 */
 export function jouerSurLePret(get: Get, set: Set, o: OpDuPret, heroId: IdDeHeros): EntreeDuJournal[] {
-  const h = placeDuHeros(get(), heroId)?.heros;
+  const h = debiteurVise(get(), o, heroId);
   const pret = h && pretDe(h);
   if (!pret) return [];
   const { creancier } = pret;
-  const ecrire = (f: (p: Pret) => Pret | undefined) => set((s: Jeu) => ecrireActeur(s, heroId, (x) => ({ ...x, activeEffects: effetsAuPret(x, f) })));
+  const ecrire = (f: (p: Pret) => Pret | undefined) => set((s: Jeu) => ecrireActeur(s, h.id, (x) => ({ ...x, activeEffects: effetsAuPret(x, f) })));
   switch (o.op) {
     case 'rembourser': {
       const montant = garanti(o.montant, o.op, 'montant rendu');

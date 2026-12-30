@@ -24,6 +24,7 @@ import {
 import { candidatsOfferts, placesOffertes, type CandidatOffert } from './creation/engagement';
 import type { IdDAffiche, IdDeCompagnie, IdDeHeros } from './designations';
 import type { Jeu } from './etat';
+import { butsDe } from './profilsDeCompagnie';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { declinerLAffiche, lieuDeRecrutement, retirerLAffiche, type AfficheDeRecrutement } from './recrutement';
@@ -46,10 +47,9 @@ const refusDeLesAdmettre = (s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompa
  *  bande (`bandesDesJoueurs`), ni quand le tour lui rend la main où il arrive (`ReglageDuTour.rendLaMain`). PUR. MyEdO/game#5325 ; MyEdO/game#7875 ; MyEdO/game#7939 */
 const seLoue = (s: Jeu): boolean => !s.reglageDuTour?.sansLouage && !s.reglageDuTour?.rendLaMain && bandesDesJoueurs(s).length < 2;
 
-/** La compagnie `id` ne quitte-t-elle jamais son lieu : son profil n'y a d'autre but que de le défendre. PUR. */
+/** La compagnie `id` ne quitte-t-elle jamais son lieu : elle n'y a d'autre but (`butsDe`) que de le défendre. PUR. */
 function tientSaPlace(s: Jeu, id: IdDeCompagnie): boolean {
-  const pilotage = compagnieParId(s, id)?.pilotage;
-  const buts = Object.entries((pilotage && s.profilsDeCompagnie[pilotage.profil]?.ordres?.buts) ?? {}).filter(([, poids]) => (poids ?? 0) > 0);
+  const buts = Object.entries(butsDe(s, compagnieParId(s, id)) ?? {}).filter(([, poids]) => (poids ?? 0) > 0);
   return buts.length > 0 && buts.every(([but]) => but === 'defendre');
 }
 

@@ -800,6 +800,7 @@ function texteDuTour(f: FaitDuTour): string {
       const palier = PALIERS_DITS.find((id) => id === f.palier.id), entre = { faction: f.faction.nom, envers: f.envers.nom };
       return palier ? dire(`tour.journal.entente.${palier}`, entre) : dire('tour.journal.entente', { ...entre, palier: f.palier.nom });
     }
+    case 'politique': return dire('tour.journal.politique', { choix: f.choix.nom });
     case 'loyaute-d-un-chef': return dire('tour.journal.loyauteDUnChef', { qui: chefDit(f), palier: f.palier.nom });
     case 'defection': {
       const sujet = { qui: chefDit(f), n: f.hommes };

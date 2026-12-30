@@ -13,6 +13,7 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest } from '../engine/lieuDeTest.testkit';
 import { factionDeTest } from '../engine/factionsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -360,13 +361,12 @@ describe('les prêts au tour de campagne', () => {
   const PRET = { op: 'dette', montant: 100, pret: { creancier: 'Prêteur de fixture', interet: 10 } } as const;
   const MOIS = 40;
   const pret = (banc: Banc, id: string) => pretDe(garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros);
-  /** Les larrons de `bourses`, chacun à sa bourse avant d'emprunter, les prêts des `emprunteurs` vus par une première clôture. */
+  /** Les larrons de `bourses`, chacun à sa bourse avant d'emprunter, les `emprunteurs` à leur prêt. */
   function endettes(bourses: Record<string, number>, ...emprunteurs: string[]): Banc {
     const { banc } = larronsEnA(...Object.keys(bourses));
     for (const [id, brass] of Object.entries(bourses)) banc.setState((s) => ecrireActeur(s, id, (h) => withBourseMoney(h, fromBrass(brass), idsDeTest)));
     for (const id of emprunteurs) jouer(banc, id, PRET);
     for (const id of emprunteurs) banc.setState((s) => ecrireActeur(s, id, (h) => withBourseMoney(h, fromBrass(bourses[id]), idsDeTest)));
-    clore(banc);
     return banc;
   }
   const clore = (banc: Banc) => jugerLeTour(banc.getState, banc.setState);
@@ -377,7 +377,7 @@ describe('les prêts au tour de campagne', () => {
     const { banc } = larronsEnA('m1');
     const avant = sous(banc, 'm1');
     jouer(banc, 'm1', PRET);
-    expect([sous(banc, 'm1') - avant, pret(banc, 'm1')]).toEqual([100, { montant: 100, creancier: 'Prêteur de fixture', impayes: 0, interet: 10 }]);
+    expect([sous(banc, 'm1') - avant, pret(banc, 'm1')]).toEqual([100, { montant: 100, creancier: 'Prêteur de fixture', impayes: 0, interet: 10, depuis: banc.getState().gameTime }]);
     jouer(banc, 'm1', PRET);
     expect(pret(banc, 'm1')).toMatchObject({ montant: 200, interet: 20 });
   });
@@ -422,6 +422,15 @@ describe('les prêts au tour de campagne', () => {
     jouer(banc, 'm1', { op: 'emprisonner', geole: 'prison', terme: { jours: 90, puis: [LIBERE_AU_TERME] } });
     unMois(banc);
     expect(pret(banc, 'm1')?.impayes).toBe(0);
+  });
+
+  it('au groupe, ce qui se rend au prêteur va à celui qui doit, où qu’il soit', () => {
+    const { banc } = larronsEnA('m1');
+    banc.setState({ party: ['tete', 'queue'].map((id) => combattantDeTest({ id, kind: 'heros', label: id })) });
+    jouer(banc, 'queue', PRET);
+    jouer(banc, 'tete', { op: 'rembourser', montant: 60, pret: true });
+    jouer(banc, 'tete', { op: 'refuserLePret', refus: 'interet' });
+    expect([pret(banc, 'tete'), pret(banc, 'queue')]).toEqual([undefined, expect.objectContaining({ montant: 40, refus: 'interet' })]);
   });
 
   it('il se rembourse par parts, et s’éteint soldé', () => {

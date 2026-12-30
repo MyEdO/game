@@ -126,6 +126,7 @@ export const tour = {
   'tour.journal.humeurDuLieu': 'L’humeur des habitants de {lieu} change : {palier}.',
   'tour.journal.chef.aLieu': '{chef}, qui commande {poste} de {lieu}',
   'tour.journal.chef.deCompagnie': '{chef}, à la tête de {compagnie}',
+  'tour.journal.politique': '{choix}.',
   'tour.journal.entente': '{faction} envers {envers} : {palier}.',
   'tour.journal.entente.alliee': '{faction} {faction:s’allie|s’allient} à {envers}.',
   'tour.journal.entente.neutre': '{faction} {faction:n’a plus|n’ont plus} de parti pris envers {envers}.',

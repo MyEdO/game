@@ -326,7 +326,7 @@ export const OPS_DES_OBJETS = {
     if (o.pret) {
       const { interet, creancier } = o.pret;
       const enCours = pretDe(target);
-      const pret: Pret = enCours ? { ...enCours, montant: enCours.montant + du, interet: enCours.interet + interet } : { montant: du, creancier, impayes: 0, interet };
+      const pret: Pret = enCours ? { ...enCours, montant: enCours.montant + du, interet: enCours.interet + interet } : { montant: du, creancier, impayes: 0, interet, ...(ctx.now === undefined ? {} : { depuis: ctx.now }) };
       setBourseBrass(target, bourse + du, ctx.idNeuf, cat);
       emettre(target, faitDuPret(target, { geste: 'emprunte', valeur: du, creancier: pret.creancier }));
       target.activeEffects = enCours ? effetsAuPret(target, () => pret)
