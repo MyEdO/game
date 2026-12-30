@@ -153,7 +153,7 @@ function buildSeaDayCascade(get: Get, set: Set): BuiltCascadeStep[] {
   // du jour — leurs dés tombent donc avant tout autre dé de la journée, comme dans la boucle qu'elles
   // remplacent. Un péril qui interrompt TRONQUE la séquence (`stopSequence`) : les suivants ne tirent pas.
   const routeDuJour = (get().worldMap as WorldMap | undefined)?.routes.find((r) => r.id === get().travelPlan!.routeId);
-  if (routeDuJour) steps.push(...buildAuthorPerilSteps(routeDuJour, SEA_PERIL_INTERRUPT, get().scene?.id));
+  if (routeDuJour) steps.push(...buildAuthorPerilSteps(get, routeDuJour, SEA_PERIL_INTERRUPT));
   // Événement de bord (l.89) : APRÈS les périls d'auteur — les dés d'auteur du jour tombent devant lui.
   pousseSi(steps, buildSeaBoardEventStep(get));
   if (!steps.length) return construireLaProgressionDuJour(get, set);

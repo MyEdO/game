@@ -9,9 +9,12 @@ import { nommerChamps } from './meta';
 export const evenementDeRoundSchema = structureDuDomaine(nommerChamps(z.strictObject({
   round: z.number().int().min(1),
   when: conditionSchema.optional(),
+  /** Rejoué à l'ouverture de chaque Round, à compter de `round`. LRC 093 l.55 */
+  chaqueRound: z.literal(true).optional(),
   flow: sceneFlowSchema,
 }), {
   round: { label: 'Round' },
   when: { label: 'condition' },
+  chaqueRound: { label: 'à chaque Round', hint: 'À compter de ce Round' },
   flow: { label: 'enchaînement', transparent: true },
 }), { raison: 'l’évènement de Round d’une rencontre, que seule la rencontre de la scène compose', ticket: 5211 });

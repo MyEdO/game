@@ -35,7 +35,7 @@ import { marcherALaMachine, prendreLesStations, rythmeDuTrajet } from './machine
 import { sansLOrdre } from './possessionsFlow';
 import { poursuitesEnVue } from './sites';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { dangersDeLaRoute, placeDeLAdversaire, sceneAuxAdversaires, type Bande } from './bandeDeRencontre';
+import { adversairesDeLaBande, dangersDeLaRoute, placeDeLAdversaire, sceneAuxAdversaires, type Bande } from './bandeDeRencontre';
 import { bandeDeLaRoute, ouvrirLesNaissancesPuis } from './naissances';
 import { graineDuTirage } from './battleRng';
 import { DE_DIX } from '../engine/dice';
@@ -48,8 +48,8 @@ import { etapesDeContagion } from './contagion';
 import { calculerLesTestsDExposition, cleDeMaladieDeVoyage, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
 import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 
-/** Id du protocole de reprise TERRESTRE (effets DIFFÉRÉS dans `travelPlan.land.interrupt`). */
-const LAND_PERIL_INTERRUPT = 'travel-land';
+/** Id du protocole de reprise de la route et du fleuve (effets DIFFÉRÉS dans `travelPlan.interrupt`). */
+export const PERIL_DIFFERE = 'voyage-differe';
 import { nightBands } from './nightBands';
 import { etapesDeLaMarche, ouvrirLeRepos, placesOfKind, sceneLieu, routeLieu } from './restFlow';
 import type { Jeu } from './etat';
@@ -357,6 +357,9 @@ export interface TravelPlan {
    *  `continueTravelDayAfterCascade`) : ce que la clôture de la cascade `travelDay` relit pour enchaîner
    *  la halte de nuit / l'arrivée. Recopie de variables du jour, aucune règle neuve. Jamais persisté. */
   land?: LandDayContext;
+  /** La SUITE différée d'une péripétie de la route ou du fleuve qui interrompt (`interrupted`) : le combat ou les effets
+   *  qui attendent le récit. Transitoire : effacée au récit. */
+  interrupt?: TravelThen;
   /** Récapitulatif du SEGMENT en cours (audit M4), stocké sur le plan quand la journée SUSPEND sur la
    *  cascade `travelDay` : `continueTravelDayAfterCascade` le relit et le finalise (le `recap` local du
    *  `while` de `runTravelDays` ne survit pas à la suspension). Transitoire — effacé à la finalisation. */
@@ -379,12 +382,10 @@ export interface TravelPlan {
   procesVerbal?: import('./restFlow').NightEntry[];
 }
 
-/** Entrées de la cascade `travelDay` : héros en marche forcée et éventuelle interruption.
+/** Entrées de la cascade `travelDay` : héros en marche forcée.
  *  Le récapitulatif du jour vit dans `plan.recap.days`. */
 export interface LandDayContext {
   marchHeroes: string[];
-  /** La SUITE différée d'une péripétie qui interrompt (`travelPlan.interrupted`) : le combat ou l'embuscade qui attend le récit. */
-  interrupt?: TravelThen;
   /** Progression et état de l'attelage surfacé, relus à la clôture pour poser `kmDone` et l'allure (#270). */
   forcedPaceResult?: { km: number; hours: number };
 }
@@ -1288,12 +1289,12 @@ function buildTravelDayCascade(
 
   // Les péripéties d'AUTEUR (une étape de MONDE par péril), puis les rencontres du jour (`rencontresDuJour`) :
   // un dé de MONDE à table, que le siège qui possède l'environnement POSE ou voit passer. LDB 51 l.208 ; CRB 076 l.183
-  steps.push(...buildAuthorPerilSteps(route, LAND_PERIL_INTERRUPT, get().scene?.id));
+  steps.push(...buildAuthorPerilSteps(get, route, PERIL_DIFFERE));
   steps.push(...rencontresDuJour(get, route, 'route-peripetie'));
 
   // Contexte du jour relu par la clôture (arrivée/halte, recalculée depuis `plan.kmDone` — posé avant
   // le build sur le chemin synchrone, ou par la chaîne `rythmeForceATerre` sur le chemin différé).
-  // La suite différée d'une péripétie qui interrompt s'y posera (`markLandInterrupt`).
+  // La suite différée d'une péripétie qui interrompt s'y posera (`interrompreLeTrajet`).
   set({ travelPlan: { ...get().travelPlan!, land: { marchHeroes: [...marchHeroes] } } });
   return steps;
 }
@@ -1358,11 +1359,11 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
 
   // Efface le contexte transitoire du jour (l'Étape en cours, elle, tient jusqu'à la suivante) ; le `recap` d'un jour
   // INTERROMPU reste jusqu'à `reprendreLeVoyage`, qui le clôt au log (#2533, 2026-10-09 01:51).
-  set({ travelPlan: { ...get().travelPlan!, land: undefined, ...(interrompu ? {} : { recap: undefined }) } });
+  set({ travelPlan: { ...get().travelPlan!, land: undefined, interrupt: undefined, ...(interrompu ? {} : { recap: undefined }) } });
 
   // INTERRUPTION (une péripétie, sa suite différée ; une scène quittée en route) : le voyage s'arrête sur le récit.
   if (interrompu) {
-    finishRecap(get, set, recap, 'interrupted', ctx?.interrupt);
+    finishRecap(get, set, recap, 'interrupted', plan.interrupt);
     return true;
   }
   if (!route || !ctx) { set({ travelPlan: null }); return true; }
@@ -1387,19 +1388,18 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   return true;
 }
 
-/** Pose l'INTERRUPTION du jour sur le contexte terrestre (relue par `continueTravelDayAfterCascade`), et son jalon. */
-function markLandInterrupt(get: Get, set: Set, then: TravelThen): EntreeDuJournal[] {
-  const plan = garanti(get().travelPlan, 'markLandInterrupt', 'trajet interrompu');
-  if (plan.land) {
-    // EDOC 08 l.157.
-    const interrupt: TravelThen = then.kind === 'ambush' && !then.noSurprise && groupeAuxAguets(plan.stage)
-      ? { ...then, noSurprise: 'groupe' } : then;
-    set({ travelPlan: { ...plan, interrupted: true, land: { ...plan.land, interrupt } } });
-  }
+/** Pose l'INTERRUPTION du jour de route ou de fleuve (relue par `continueTravelDayAfterCascade` et
+ *  `continueRiverDayAfterCascade`), et son jalon. */
+function interrompreLeTrajet(get: Get, set: Set, then: TravelThen): EntreeDuJournal[] {
+  const plan = garanti(get().travelPlan, 'interrompreLeTrajet', 'trajet interrompu');
+  // EDOC 08 l.157.
+  const interrupt: TravelThen = then.kind === 'ambush' && !then.noSurprise && groupeAuxAguets(plan.stage)
+    ? { ...then, noSurprise: 'groupe' } : then;
+  set({ travelPlan: { ...plan, interrupted: true, interrupt } });
   return [entreeDeJalon({ flux: 'voyage', moment: 'interruption', vers: designeLeLieu(get().worldMap, plan.toPlaceId) })];
 }
 
-/** Le groupe tombe dans l'embuscade de la route `route`, `surpris` ou non : l'interruption du jour (`markLandInterrupt`),
+/** Le groupe tombe dans l'embuscade de la route `route`, `surpris` ou non : l'interruption du jour (`interrompreLeTrajet`),
  *  dont la garde du groupe relève la surprise. Une rencontre à adversaire oppose la bande de la `rencontre`, celle d'une
  *  poursuite avec son `verdict`, sinon une bande que tirent les dangers de la route (`ouvrirLesNaissancesPuis`) ; une route sans embuscade, ou sans danger, le dit.
  *  LDB 51 l.221 ; EDOC 08 l.227 ; LSS 35 l.77 ; DSLF 113 l.27 ; MyEdO/game#7502 */
@@ -1413,7 +1413,7 @@ export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpri
   if (!ambush || (attendUnAdversaire && !bande && !enDanger)) {
     return [entreeDeSansObjet(nomDuLieu(get().worldMap, garanti(get().travelPlan, route.id, 'trajet de l’embuscade').toPlaceId), { op: 'embuscadeDeRoute' })];
   }
-  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris, ...(enDanger && { route: route.id }), ...(bande && { bande }), ...(rencontre?.verdict && { poursuite: rencontre.verdict }) });
+  return interrompreLeTrajet(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris, ...(enDanger && { route: route.id }), ...(bande && { bande }), ...(rencontre?.verdict && { poursuite: rencontre.verdict }) });
 }
 
 /** Le groupe entre dans une copie neuve de la scène de l'embuscade `then`, sans ses déclencheurs ni ses dialogues, où la
@@ -1421,9 +1421,11 @@ export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpri
  *  combat se lance. MyEdO/game#7502 ; #7589 */
 function entrerDansLEmbuscade(get: Get, then: EmbuscadeDeRoute, bande: Bande): void {
   const plateau = garanti(sceneAuteurDuRegistre(then.scene), then.scene, 'scène de l’embuscade');
-  const place = garanti(placeDeLAdversaire(plateau, garanti(plateau.encounters.find((e) => e.id === then.encounter), then.encounter, 'rencontre de l’embuscade')), then.encounter, 'place de l’adversaire');
+  const attendue = garanti(plateau.encounters.find((e) => e.id === then.encounter), then.encounter, 'rencontre de l’embuscade');
+  const place = garanti(placeDeLAdversaire(plateau, attendue), then.encounter, 'place de l’adversaire');
+  const { adversaire: _, members: __, ...rencontre } = attendue;
   const scene = sceneAuxAdversaires({ ...plateau, id: get().forgerUnId('scene'), triggers: [], dialogues: [] }, place,
-    [{ id: then.encounter, surprise: 'groupe', adversaires: bande.map((b) => ({ id: b.profil, count: b.effectif, gabarits: b.gabarits })) }], get().catalogue);
+    [{ ...rencontre, surprise: 'groupe', adversaires: adversairesDeLaBande(bande) }], get().catalogue);
   get().entrerDansLaScene(scene, [then.encounter, undefined, { noSurprise: then.noSurprise, convoi: true, ...(then.poursuite && { poursuite: then.poursuite }) }], then.entry);
 }
 
@@ -1680,7 +1682,7 @@ export const GENRES_D_ETAPE = [
   STAGE_WEATHER_KIND, METEO_PREVUE_KIND, ETAPE_FIN_KIND, 'suiteDuTrajet', 'rythmeForceATerre', 'rythmeForceATerreBete', 'rythmeForceATerreBeteBlessures', 'rythmeForceATerreVehicule', 'rythmeForceATerreControle',
 ] as const;
 /** Les interruptions de péril que ce module déclare (table `interruptionsDePeril`). */
-export const INTERRUPTIONS_DE_PERIL = [LAND_PERIL_INTERRUPT] as const;
+export const INTERRUPTIONS_DE_PERIL = [PERIL_DIFFERE] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -1851,10 +1853,10 @@ export const TABLES = {
     },
   },
   interruptionsDePeril: {
-    // PROTOCOLE DE REPRISE TERRESTRE : les effets d'un péril interrompant ne s'appliquent PAS tout de
-    // suite — ils sont DIFFÉRÉS dans `travelPlan.land.interrupt` (`TravelThen`), que la fin de journée
-    // rejouera (`continueTravelDayAfterCascade`). Déclaré au flux, jamais deviné par le module partagé.
-    [LAND_PERIL_INTERRUPT]: (get, set, effects) =>
-      markLandInterrupt(get, set, { kind: 'effects', effects }),
+    // PROTOCOLE DE REPRISE DE LA ROUTE ET DU FLEUVE : les effets d'un péril interrompant ne s'appliquent PAS tout de
+    // suite — ils sont DIFFÉRÉS dans `travelPlan.interrupt` (`TravelThen`), que la fin de journée
+    // rejouera (`continueTravelDayAfterCascade`, `continueRiverDayAfterCascade`). Déclaré au flux, jamais deviné par le module partagé.
+    [PERIL_DIFFERE]: (get, set, effects) =>
+      interrompreLeTrajet(get, set, { kind: 'effects', effects }),
   } satisfies PartDeTable<'interruptionsDePeril', typeof INTERRUPTIONS_DE_PERIL>,
 } satisfies FragmentDeTables;

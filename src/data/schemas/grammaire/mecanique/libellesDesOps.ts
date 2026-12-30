@@ -234,7 +234,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   etapes: 'Nombre d’Étapes du trajet (voyage)',
   vivresGates: 'Vivres gâtés (voyage)',
   activiteDeVoyageSupplementaire: 'Activité de voyage supplémentaire (voyage)',
-  embuscadeDeRoute: 'Embuscade de la route (voyage)',
+  embuscadeDeRoute: 'Embuscade de la route ou de la scène',
   perilDuLieu: 'Mise en jeu de l’Intégrité du lieu',
   perilDuBateau: 'Péril du bateau (descente fluviale)',
   jourDeRetard: 'Jour de retard du trajet (voyage)',

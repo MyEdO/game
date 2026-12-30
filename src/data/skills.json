@@ -1807,6 +1807,16 @@
           "note": "EDOC 16 l.1069"
         },
         "pool": false
+      },
+      {
+        "id": "harpe",
+        "label": "Harpe",
+        "source": {
+          "book": "mort-sur-le-reik-compagnon",
+          "page": 55,
+          "note": "MSRC 10 l.174"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -2974,6 +2984,16 @@
           "book": "temple-of-spite",
           "page": 55,
           "note": "TOS 17 l.319"
+        },
+        "pool": false
+      },
+      {
+        "id": "skavens",
+        "label": "Skavens",
+        "source": {
+          "book": "pouvoir-derriere-le-trone-compagnon",
+          "page": 97,
+          "note": "PDTC 66 l.62"
         },
         "pool": false
       }

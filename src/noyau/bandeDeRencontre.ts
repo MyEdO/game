@@ -7,11 +7,12 @@ import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset }
 import { isNamed } from '../data/schemas/catalogue/porteurs';
 import type { FluxDeDes } from '../engine/dice';
 import { groupMatch, groupsFor, racesDe } from '../engine/groups';
+import { maxBy } from '../engine/pick';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { milieuxAuSite } from './milieuxDeLaCarte';
-import { avecRencontres, type AuthoredEncounter } from './monde/encounterAuthoring';
+import { buildEncounters } from './monde/encounterAuthoring';
 import type { EncounterDef, Scene } from './monde/scene';
 import type { Pt } from './monde/path';
 import { spawnEnemy } from './monde/spawn';
@@ -113,15 +114,30 @@ export function dangersDeLaRoute(carte: WorldMap, route: Pick<MapRoute, 'id'>, c
 export const placeDeLAdversaire = (scene: Scene, rencontre: Pick<EncounterDef, 'adversaire' | 'members'>): Pt | undefined =>
   rencontre.members?.length ? undefined : rencontre.adversaire && scene.entryPoints?.[rencontre.adversaire.id];
 
+/** Où une bande entre dans la scène `scene` : la rencontre qui attend un adversaire (`placeDeLAdversaire`) et sa place, la
+ *  plus proche de `pos` ; `undefined` si aucune n'en attend. MyEdO/game#6595 */
+export function entreeDeLaBande(scene: Scene, pos: Pt): { rencontre: EncounterDef; place: Pt } | undefined {
+  const entrees = scene.encounters.flatMap((rencontre) => {
+    const place = placeDeLAdversaire(scene, rencontre);
+    return place ? [{ rencontre, place }] : [];
+  });
+  return maxBy(entrees, ({ place }) => -Math.max(Math.abs(place.x - pos.x), Math.abs(place.y - pos.y)))?.item;
+}
+
 /** Une rencontre et ses adversaires, par profil et par nombre, sous leurs gabarits. */
-export type RencontreAuxAdversaires = Pick<AuthoredEncounter, 'id' | 'surprise'> & { adversaires: readonly { readonly id: string; readonly count: number; readonly gabarits?: GabaritApplique[] }[] };
+export type RencontreAuxAdversaires = Omit<EncounterDef, 'members' | 'adversaire'> & { adversaires: readonly { readonly id: string; readonly count: number; readonly gabarits?: GabaritApplique[] }[] };
+
+/** Les adversaires de la bande `bande`, par profil et par nombre. */
+export const adversairesDeLaBande = (bande: Bande): RencontreAuxAdversaires['adversaires'] =>
+  bande.map(({ profil, effectif, gabarits }) => ({ id: profil, count: effectif, gabarits }));
 
 /** La scène `scene` où les adversaires des `rencontres` tiennent la place `place`, chacun sur sa case libre
- *  (`freeTilesNear`) ; ceux que la scène ne peut pas tenir n'y sont pas. MyEdO/game#7442 ; MyEdO/game#7502 */
+ *  (`freeTilesNear`) ; ceux que la scène ne peut pas tenir n'y sont pas. Une rencontre remplace celle de même id ; les
+ *  autres de la scène restent. MyEdO/game#7442 ; MyEdO/game#7502 ; MyEdO/game#6595 */
 export function sceneAuxAdversaires(scene: Scene, place: Pt, rencontres: readonly RencontreAuxAdversaires[], cat: Catalogue): Scene {
   const postes: Combatant[] = [];
-  return avecRencontres(scene, rencontres.map(({ adversaires, ...rencontre }) => ({
-    ...rencontre,
+  const { entities, encounters } = buildEncounters(rencontres.map(({ id: rencontre, adversaires }) => ({
+    id: rencontre,
     enemies: adversaires.flatMap(({ id, count, gabarits }) => {
       const modele = spawnEnemy({ ref: id, gabarits }, id, undefined, sourceDeLaGraine, undefined, cat);
       const cases = freeTilesNear(scene, { combatants: postes, zones: [] }, place, count, modele, cat);
@@ -129,4 +145,7 @@ export function sceneAuxAdversaires(scene: Scene, place: Pt, rencontres: readonl
       return cases.map((pos) => ({ creature: { id: modele.creatureId ?? id }, pos, ...(gabarits && { gabarits: structuredClone(gabarits) }) })); // #2097
     }),
   })));
+  const posees = rencontres.map(({ adversaires: _, ...rencontre }, i): EncounterDef => ({ ...rencontre, members: encounters[i].members }));
+  const remplacees = new Set(posees.map((r) => r.id));
+  return { ...scene, entities: [...scene.entities, ...entities], encounters: [...scene.encounters.filter((r) => !remplacees.has(r.id)), ...posees] };
 }

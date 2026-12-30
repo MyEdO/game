@@ -173,6 +173,8 @@ import { seNoyer } from './noyade';
 import { subirLePeril } from './riverVoyageFlow';
 import { aCoule } from './voyageEnMer/coque';
 import { prendreLeRetardDesEtapes, prendreUnJourDeRetard, tomberDansLEmbuscade } from './travelFlow';
+import { entreeDeLaBande } from './bandeDeRencontre';
+import { faireSurvenirLaBande } from './bandeEnScene';
 import { garanti } from '../lib/garanti';
 import { touchActors } from './combatOrParty';
 import { lancerLesAssaillants } from './tourDeCampagne/assaillants';
@@ -190,6 +192,9 @@ function trajetDuPorteur(s: Jeu, porteurId: string | undefined): TrajetDEtape | 
   const voyageurs = porteurId === undefined ? 'groupe' : voyageursDuHeros(s, porteurId);
   return voyageurs === 'groupe' ? trajetTerrestre(s) : trajetDEtape(s, voyageurs);
 }
+
+/** La journée de route ou de fleuve du groupe se joue-t-elle ? */
+const journeeDuGroupe = (s: Jeu): boolean => !!(trajetTerrestre(s)?.land ?? s.travelPlan?.river?.day);
 
 /** La compagnie du héros `porteurId` en marche au tour de campagne ; `undefined` sans trajet du tour. */
 function compagnieEnMarche(s: Jeu, porteurId: string | undefined): IdDeCompagnie | undefined {
@@ -272,7 +277,7 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     jouer: (get, set) => ouvrirLActiviteSupplementaire(get, set),
   },
   embuscadeDeRoute: {
-    refus: (s, o, porteurId) => (trajetTerrestre(s)?.land || (o.bande && compagnieEnMarche(s, porteurId)) ? null : { motif: 'horsDeLaJournee' }),
+    refus: (s, o, porteurId) => (journeeDuGroupe(s) || (o.bande && (compagnieEnMarche(s, porteurId) || (s.scene && entreeDeLaBande(s.scene, s.partyPos)))) ? null : { motif: 'horsDeLaJournee' }),
     jouer: (get, set, o, ctx) => {
       const referent = () => garanti(ctx.referent(o), o.op, 'référent de la bande');
       const bande = o.bande?.map(({ id, count, gabarits }) => ({ profil: id, effectif: Math.round(resolveFormula(count, referent())), ...(gabarits && { gabarits: structuredClone(gabarits) }) })); // #2097
@@ -281,8 +286,12 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
         lancerLesAssaillants(set, compagnie, garanti(bande, o.op, 'bande des assaillants'));
         return [];
       }
+      if (!journeeDuGroupe(get())) {
+        faireSurvenirLaBande(get, set, garanti(bande, o.op, 'bande de la scène'), o.surpris);
+        return [];
+      }
       const { worldMap, travelPlan } = get();
-      const plan = garanti(travelPlan, 'embuscadeDeRoute', 'trajet terrestre');
+      const plan = garanti(travelPlan, 'embuscadeDeRoute', 'trajet du groupe');
       const route = garanti(worldMap?.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
       return tomberDansLEmbuscade(get, set, route, o.surpris, bande && { bande });
     },
