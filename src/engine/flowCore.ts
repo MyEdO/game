@@ -1729,6 +1729,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
     return arg === undefined ? null : { ...op, symptom: { id: arg } };
   }
+  if (op.op === 'summon' && designeLArgument(op.creature)) return arg === undefined ? null : { ...op, creature: { id: arg as Id<'creature'> } }; // VDM 02 l.620
   if (op.op === 'leverLEffetDurable' && op.origine && designeLArgument(op.origine)) {
     return arg === undefined ? null : { ...op, origine: { id: arg } };
   }

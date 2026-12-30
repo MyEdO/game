@@ -1081,8 +1081,8 @@ export interface ActiveEffect {
   cibleDesignee?: string;
   /** L'allégeance que cet effet impose au porteur (op `allegeance`, `effectId` `allegeance`) : le camp du lanceur, figé à la
    *  pose (`campOf`), et l'id de celui qui conduit le porteur, absent quand il agit de lui-même (`aiDriven`, `siegeDe`).
-   *  La dernière posée est en tête de `activeEffects`. `portage` : l'Encombrement que porte une bête emmenée (`encDePortage`). ADE3 34 l.29 */
-  allegeance?: { camp: import('./relations').Camp; conducteur?: string; prudent?: 'danger' | 'blessure'; portage?: number };
+   *  La dernière posée est en tête de `activeEffects`. `portage` : l'Encombrement que porte une bête emmenée (`encDePortage`) ; `contre` : le porteur attaque le lanceur. ADE3 34 l.29 ; VDM 02 l.728 */
+  allegeance?: { camp: import('./relations').Camp; conducteur?: string; prudent?: 'danger' | 'blessure'; portage?: number; contre?: true };
   /** Forme de REMPLACEMENT le temps de l'effet (op `polymorph`/`transform`) : id de créature, lu par
    *  `liveMorphRef` ; auto-restitué à l'expiration (effet retiré → plus de morphRef). */
   morphRef?: string;

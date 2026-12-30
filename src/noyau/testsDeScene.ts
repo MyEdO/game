@@ -254,7 +254,7 @@ export const TABLES = {
         Object.assign(issue, { total: 0, done: false, echoue: isOutOfAction(meneur, get().catalogue) });
       }
       if (!issue) {
-        if (test.minutesParRound && test.round > 1) fermerLeTestEtendu(get, set, { ...test, ...nomme, round: test.round - 1 }, step, { atteint: false, echoue: false });
+        if (test.outcome?.aLArret || (test.minutesParRound && test.round > 1)) fermerLeTestEtendu(get, set, { ...test, ...nomme, round: test.round - 1 }, step, { atteint: false, echoue: false });
         return;
       }
       const joue: TestEtendu = {

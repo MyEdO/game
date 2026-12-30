@@ -15784,6 +15784,10 @@
     "appearance": {
       "species": "rat-ogre"
     },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 13 l.365)."
+    },
     "grantGroups": [
       "skaven",
       "monstres"
@@ -89469,6 +89473,10 @@
     "appearance": {
       "species": "horreur-de-la-couvee"
     },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 13 l.365)."
+    },
     "grantGroups": [
       "skaven",
       "monstres"
@@ -89575,6 +89583,10 @@
     },
     "appearance": {
       "species": "abomination-de-malefosse"
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 13 l.365)."
     },
     "grantGroups": [
       "skaven",
@@ -89925,6 +89937,10 @@
     },
     "appearance": {
       "species": "rat-ogre"
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 13 l.365)."
     },
     "grantGroups": [
       "skaven",
@@ -119527,6 +119543,10 @@
     },
     "appearance": {
       "species": "ogre"
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre difforme et redouté, comme la Vouivre (ZI 13 l.383)."
     },
     "grantGroups": [
       "ogre",

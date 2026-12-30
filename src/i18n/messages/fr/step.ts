@@ -140,6 +140,8 @@ export const step = {
   'step.domaineDuRituel': '{sort} (NI {ni}) : Domaine',
   'step.receptacleDuRituel': '{sort} (NI {ni}) : réceptacle, détruit dès le début du Rituel',
   'step.traitsDuRituel': '{sort} (NI {ni}) : Traits de la créature',
+  'step.menaceDuRituel': '{sort} (NI {ni}) : ce que vous appelez viendra à la prochaine scène, et vous attaquera si vous ne le maîtrisez pas',
+  'step.carnageDuRituel': '{sort} (NI {ni}) : bêtes à mettre à mort',
   'step.sorteDuRituel': '{sort} (NI {ni}) : sorte de créature',
   'step.naissanceDuFamilier': 'Naissance de {animal}',
   'step.choixDeNaissance.plus5': '{animal} : Compétence à +5',

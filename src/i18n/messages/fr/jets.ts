@@ -476,6 +476,7 @@ export const jets = {
   'opt.rituel.dr': '+{dr} DR à ses Tests',
   'opt.rituel.dr.max': 'jusqu’à +{dr} DR à ses Tests',
   'opt.rituel.traits': 'NI {ni} ; {traits}',
+  'opt.rituel.vie': '{pv} Blessures ; {total} sur {ni} déjà promises',
   'opt.rituel.sansTrait': 'aucun Trait',
   'opt.agirAvant': 'Agir avant',
   'opt.agirApres': 'Agir après',
