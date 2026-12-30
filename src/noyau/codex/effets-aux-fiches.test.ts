@@ -5,6 +5,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { DATASET_DE_LA_CATEGORIE } from '../../data/schemas/_cles-de-dataset.generated';
 import { bibliothequeDe, composer } from '../../data/schemas/catalogue/catalogue';
 import { isFlowNode } from '../../engine/flowCore';
+import type { CodexItem } from './fiche';
 import { categoriesIn, CODEX_GROUPS } from './registry';
 
 const estObjet = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
@@ -40,9 +41,11 @@ it('chaque Flow d’une entrée du Codex est lu par une fiche', () => {
     if (!estObjet(v) || traces.has(v)) return v;
     return Array.isArray(v) ? v.map(copier) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copier(x)]));
   };
+  /** Ce que `fiche` et celles qu'elle porte montrent se bâtit à sa lecture. */
+  const lire = (fiche: Pick<CodexItem, 'sections' | 'tabs'>): void => { void fiche.sections; for (const onglet of fiche.tabs ?? []) void onglet.sections; };
   vi.stubGlobal('structuredClone', copier);
   try {
-    for (const categorie of CODEX_GROUPS.flatMap((g) => categoriesIn(g, bibliotheque, cat))) expect(categorie.items).toBeDefined();
+    for (const categorie of CODEX_GROUPS.flatMap((g) => categoriesIn(g, bibliotheque, cat))) for (const fiche of categorie.items) lire(fiche);
   } finally {
     vi.unstubAllGlobals();
   }
