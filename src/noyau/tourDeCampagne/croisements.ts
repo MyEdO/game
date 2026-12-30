@@ -34,7 +34,7 @@ import { unionDesVilles } from '../ententes';
 import { seBattent } from '../hostilites';
 import { hommesDeLaPlace, hommesDuCamp, placeAssiegee } from '../placeAssiegee';
 import type { PlaceAssiegee } from '../placeAssiegee';
-import { regardDe } from '../vueDesBandes';
+import { estVoilee, regardDe } from '../vueDesBandes';
 import { entreeOfferteDe } from '../../data/schemas/catalogue/catalogue';
 import { premiereVoie, procedureDeLaVoie } from '../../engine/coque';
 import type { Guet, MarcheDuTour } from './ordres';
@@ -53,10 +53,10 @@ export function guetATenir(s: Jeu, c: Compagnie): Guet | undefined {
 }
 
 /** L'ordre de pister la compagnie qui se tient au lieu `lieu` et à qui la faction de la compagnie `c` réclame un objet (`reclame`) ;
- *  `undefined` : aucune, ou l'ordre ne se donne pas. Valeur maison. PUR. MyEdO/game#7875 */
+ *  `undefined` : aucune, `c` voit tout (`estVoilee`), ou l'ordre ne se donne pas. Valeur maison. PUR. MyEdO/game#7875 */
 export function proieDuGrief(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie, lieu: IdDeLieu): OrdreDeCampagne | undefined {
   const { faction } = c;
-  if (!s.reglageDuTour?.pistage || faction === undefined) return undefined;
+  if (!s.reglageDuTour?.pistage || !estVoilee(s, c) || faction === undefined) return undefined;
   const [regard, reclamee] = [regardDe(s, c), reclame(s)];
   return s.compagnies.filter((x) => regard(x).vue && x.position?.lieu === lieu && reclamee(faction, x.id))
     .map((x): OrdreDeCampagne => ({ verbe: 'pister', proie: x.id })).find((o) => refusDOrdonner(s, c.id, o) === null);

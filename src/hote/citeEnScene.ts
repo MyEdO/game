@@ -4,7 +4,8 @@
  */
 import {
   argentEnMots, campEnVue, catalogueDu, compagnieParId, entreeDe, fromBrass, humanizeOp, humanizeRefus, iconeDeLObjet, jourImperial, joursDuTour, MINUTES_PER_DAY, objectifEnTete, objectifsDeLaPartie, toDate,
-  type CampEnVue, type Catalogue, type CompagnieDuPlan, type GesteFermable, type Jeu, type LieuVuDuCamp, type PlanMisEnPage,
+  lieuDuNoeud,
+  type CampEnVue, type Catalogue, type CompagnieDuPlan, type EclaireurAuLieu, type GesteFermable, type Jeu, type LieuVuDuCamp, type PlanMisEnPage,
 } from '../noyau/index';
 import { enPhrase, listeEt, nomEtNombre, pluriel, t } from '../i18n';
 import { blasonDeLaFaction, type Blason, type Jeu as JeuDeLHote } from './elements';
@@ -14,8 +15,8 @@ import { quandDuMonde } from './projection';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 
-/** Un ordre ou un passage : ce qu'il est, ce qu'il coûte ou rapporte, la raison qui le ferme ; `semaine` : il la prend. */
-export interface GesteDeLaCite { id: string; nom: string; precision?: string; dit?: string; marque?: string; refus: string | null; semaine: boolean; jeu: JeuDeLHote }
+/** Un ordre ou un passage : ce qu'il est, ce qu'il coûte ou rapporte, la raison qui le ferme ; `semaine` : il la prend ; `partir` : le lieu où il mène le groupe. */
+export interface GesteDeLaCite { id: string; nom: string; precision?: string; dit?: string; marque?: string; refus: string | null; semaine: boolean; jeu: JeuDeLHote; partir?: string }
 
 /** Une chose qui distingue un lieu, à son icône ; `mal` : elle dessert. */
 export interface SigneDuLieu { icone: string; mal: boolean }
@@ -41,7 +42,7 @@ export interface CiteEnScene {
 export const jeuDe = ({ geste }: Pick<GesteFermable, 'geste'>): JeuDeLHote => ({ type: geste.verbe, args: [...geste.args] }) as JeuDeLHote;
 
 /** Les bandes du plan `monde` autres que celle du groupe et que des recrues à prendre (`Compagnie.candidats`), au lieu `lieu` : en vue, ou vues là pour la dernière fois. */
-function bandesAuLieu(s: Partie, monde: PlanMisEnPage, lieu: string): { ici: CompagnieDuPlan[]; vues: CompagnieDuPlan[] } {
+export function bandesAuLieu(s: Partie, monde: PlanMisEnPage, lieu: string): { ici: CompagnieDuPlan[]; vues: CompagnieDuPlan[] } {
   const la = monde.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && !compagnieParId(s, c.id)?.candidats && 'lieu' in c.ou && c.ou.lieu === lieu);
   return { ici: la.filter((c) => c.vueLe === undefined), vues: la.filter((c) => c.vueLe !== undefined) };
 }
@@ -111,19 +112,19 @@ export function ecuDe(faction: string | null | undefined, cat: Catalogue): strin
   return entree?.embleme ? blasonDeLaFaction(entree, cat) : 'creature/cornes';
 }
 
-/** Qui tient le lieu `l` contre la bande, à son écu : son nom, et si la compagnie `c` en est ; `null` : personne, elle-même, ou un camp ouvert. */
-function tenantDuLieu(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, cat: Catalogue): { nom: string; icone: string | Blason; est: (c: CompagnieDuPlan) => boolean } | null {
-  const tenant = monde.lieux.find((x) => x.id === l.id)?.tenant;
+/** Qui tient le lieu `l` contre la bande, à son écu (`ecu`) : son nom, et si la compagnie `c` en est ; `null` : personne, elle-même, ou un camp ouvert. */
+export function tenantDuLieu(s: Partie, monde: PlanMisEnPage, l: Pick<LieuVuDuCamp, 'sien' | 'treve'> & { id: string }, cat: Catalogue, ecu: typeof ecuDe = ecuDe): { nom: string; icone: string | Blason; est: (c: CompagnieDuPlan) => boolean } | null {
+  const tenant = monde.lieux.find((x) => lieuDuNoeud(x) === l.id)?.tenant;
   if (!tenant || l.sien || l.treve) return null;
   const parFaction = tenant.genre === 'faction';
-  return { nom: tenant.nom ?? tenant.id, icone: ecuDe(parFaction ? tenant.id : compagnieParId(s, tenant.id)?.faction, cat), est: (c) => (parFaction ? c.faction?.id === tenant.id : c.id === tenant.id) };
+  return { nom: tenant.nom ?? tenant.id, icone: ecu(parFaction ? tenant.id : compagnieParId(s, tenant.id)?.faction, cat), est: (c) => (parFaction ? c.faction?.id === tenant.id : c.id === tenant.id) };
 }
 
-/** Qui se trouve au lieu `l`, chacun à son écu : son tenant, les bandes en vue ou vues là, l'éclaireur qui y est ; personne, si l'on y voit. */
-function gensDuLieu(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, cat: Catalogue): Pastille[] {
-  const { ici, vues } = bandesAuLieu(s, monde, l.id), tenant = tenantDuLieu(s, monde, l, cat);
+/** Qui se trouve au lieu `l`, chacun à son écu (`ecu`) : son tenant, les bandes en vue ou vues là, l'éclaireur qui y est ; personne, si l'on y voit. */
+export function gensDuLieu(s: Partie, monde: PlanMisEnPage, l: Pick<LieuVuDuCamp, 'sien' | 'treve' | 'aPortee' | 'eclaireur'> & { id: string }, cat: Catalogue, ecu: typeof ecuDe = ecuDe): Pastille[] {
+  const { ici, vues } = bandesAuLieu(s, monde, l.id), tenant = tenantDuLieu(s, monde, l, cat, ecu);
   const bandes = [...ici, ...vues].map((c): Pastille => ({
-    icone: ecuDe(c.faction?.id, cat), nom: c.nom, ...(c.vueLe === undefined ? {} : { pale: true }),
+    icone: ecu(c.faction?.id, cat), nom: c.nom, ...(c.vueLe === undefined ? {} : { pale: true }),
     valeur: [
       ...(tenant?.est(c) ? [t('ecran.cite.tient')] : []),
       c.vueLe === undefined ? t('ecran.cite.enVue', { n: c.effectif }) : t('ecran.cite.vus', { n: c.effectif, quand: quandDuMonde(c.vueLe) }),
@@ -149,13 +150,18 @@ function gestesDuLieu(s: Partie, l: LieuVuDuCamp, ici: readonly CompagnieDuPlan[
   return [
     ...l.gestes.map((g) => ({ id: g.ordre, ...mots[g.ordre], refus: humanizeRefus(g.refus, cat), semaine: true, jeu: jeuDe(g) })),
     ...passageAuLieu(l, cat),
-    ...(l.eclairer ? [{ id: 'eclairer', nom: t('ecran.cite.eclairer'), dit: t('ecran.cite.eclairer.effet', { heros: l.eclairer.heros, chances: l.eclairer.chances }), marque: t('ecran.enScene.chances', { chances: l.eclairer.chances }), refus: humanizeRefus(l.eclairer.refus, cat), semaine: false, jeu: jeuDe(l.eclairer) }] : []),
-    ...ici.flatMap((c) => {
-      const piste = pisteEnScene(s, c);
-      return piste ? [{ id: `suivre/${c.id}`, nom: t('ecran.cite.suivre', { bande: c.nom }), dit: t('ecran.cite.suivre.effet'), refus: piste.refus, semaine: true, jeu: piste.jeu }] : [];
-    }),
+    ...eclaireurEtPistes(s, l, ici, 'cite', cat),
   ];
 }
+
+/** Envoyer un éclaireur au lieu `l`, puis suivre chaque bande de `ici` qui se suit, aux mots de la carte `carte` ; celle de `voyage` tait la filature qui se refuse. */
+export const eclaireurEtPistes = (s: Partie, l: EclaireurAuLieu, ici: readonly CompagnieDuPlan[], carte: 'cite' | 'voyage', cat: Catalogue): GesteDeLaCite[] => [
+  ...(l.eclairer ? [{ id: 'eclairer', nom: t('ecran.cite.eclairer'), dit: t(`ecran.${carte}.eclairer.effet`, { heros: l.eclairer.heros, chances: l.eclairer.chances }), marque: t('ecran.enScene.chances', { chances: l.eclairer.chances }), refus: humanizeRefus(l.eclairer.refus, cat), semaine: false, jeu: jeuDe(l.eclairer) }] : []),
+  ...ici.flatMap((c) => {
+    const piste = pisteEnScene(s, c);
+    return piste && (carte === 'cite' || piste.refus === null) ? [{ id: `suivre/${c.id}`, nom: t('ecran.cite.suivre', { bande: c.nom }), dit: t(`ecran.${carte}.suivre.effet`), refus: piste.refus, semaine: true, jeu: piste.jeu }] : [];
+  }),
+];
 
 /** Passer sans attendre au lieu `l` que l'on tient, s'il ouvre quelque chose. */
 const passageAuLieu = ({ passer, ouvertures }: LieuVuDuCamp, cat: Catalogue): GesteDeLaCite[] =>
@@ -196,9 +202,12 @@ function quartierChoisi(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, noms: 
   };
 }
 
+/** Le lieu où mène l'objectif en tête. */
+export const lieuDeLObjectif = (s: Partie): string | undefined => objectifEnTete(objectifsDeLaPartie(s.objectives))?.vers?.lieu.id;
+
 /** Le lieu que l'écran choisit de lui-même : celui de l'objectif s'il est à portée, sinon le premier où l'on sort, ou qui dit pourquoi l'on ne sort pas, sinon le camp. */
 function lieuParDefaut(s: Partie, { camp, lieux }: CampEnVue): string {
-  const but = objectifEnTete(objectifsDeLaPartie(s.objectives))?.vers?.lieu.id;
+  const but = lieuDeLObjectif(s);
   const voisins = lieux.filter((l) => l.gestes.some((g) => g.ordre === 'sortir')), ouverts = voisins.filter((l) => l.gestes.some((g) => g.ordre === 'sortir' && g.refus === null));
   const offerts = ouverts.length ? ouverts : voisins;
   return (offerts.find((l) => l.id === but) ?? offerts.find((l) => !l.sien) ?? offerts[0])?.id ?? camp;

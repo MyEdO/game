@@ -6,12 +6,12 @@ import { glose } from './textes';
 /** L'en-tête en table. */
 export const EN_TETE_DU_GROUPE = { cadres: [], socle: [] } as const;
 
-/** Ce que l'en-tête montre : où en est la partie, l'interlude qu'elle offre (les attributs que la page écoute) et le
+/** Ce que l'en-tête montre : où en est la partie, et le
  *  rond qui la quitte. */
-export interface VueDeLEnTeteDuGroupe { texte: string; interlude?: { nom: string; attrs: string }; sortie?: GesteEnRond }
+export interface VueDeLEnTeteDuGroupe { texte: string; sortie?: GesteEnRond }
 
-export const enTeteDuGroupe = ({ texte, interlude, sortie }: VueDeLEnTeteDuGroupe): string =>
-  glose({ texte: esc(texte) }) + (interlude ? plaque(esc(interlude.nom), interlude.attrs) : '') + (sortie ? gesteEnRond(sortie) : '');
+export const enTeteDuGroupe = ({ texte, sortie }: VueDeLEnTeteDuGroupe): string =>
+  glose({ texte: esc(texte) }) + (sortie ? gesteEnRond(sortie) : '');
 
 /** La barre d'une visite en table. */
 export const VISITE = { cadres: [], socle: [] } as const;

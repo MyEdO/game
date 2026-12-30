@@ -6,7 +6,6 @@ import { surUneColonne } from './cadre';
 import { jouerAuCommerce, tenueAuClic } from './commerce';
 import { afficher } from './dessin';
 import { poserLaPauseDeScene, type Gestion } from './tenue';
-import type { PageDuLieu } from './vue';
 
 /** Un geste de la page sur l'élément `cible` ; vrai quand le clic est à lui. */
 type Geste = (g: Gestion, cible: Element, ev: Event) => boolean;
@@ -47,11 +46,9 @@ const auTableau: Geste = (g, cible, ev) => {
 };
 
 const auLieu: Geste = (g, cible) => {
-  const page = pres(cible, '[data-page-du-lieu]')?.dataset.pageDuLieu as PageDuLieu | undefined;
   const volet = pres(cible, '[data-volet]')?.dataset.volet as Gestion['volet'] | undefined;
-  if (!g.montree || !(page || volet)) return false;
-  if (page) g.pageDuLieu = { nom: page, tenue: {} };
-  else if (volet) g.volet = g.volet === volet ? 'surPlace' : volet;
+  if (!g.montree || !volet) return false;
+  g.volet = g.volet === volet ? 'surPlace' : volet;
   afficher(g, g.montree);
   return true;
 };
@@ -144,16 +141,6 @@ const aLaTableDeJeu: Geste = (g, cible) => {
   return true;
 };
 
-const enSalle: Geste = (g, cible) => {
-  const presse = g.montree?.type === 'gestion' && pres(cible, '[data-provenance], [data-tour-de-salle], [data-recrue], [data-a="fermer-panneau"]');
-  if (!g.montree || !presse) return false;
-  const { a, provenance, tourDeSalle: tour, recrue } = presse.dataset;
-  if (a) return g.jouer?.({ quitter: true }), true;
-  g.salle = provenance ? { provenance } : tour ? { ...g.salle, tour: Number(tour), recrue: undefined } : { ...g.salle, recrue };
-  afficher(g, g.montree);
-  return true;
-};
-
 const surLaCarte: Geste = (g, cible) => {
   const presse = pres(cible, '.carte-ouverte :is([data-carte-lieu], [data-lieu], [data-carte-moyen])');
   if (!g.surLeMonde || !presse || presse.matches('[data-jeu]') || !g.montree) return false;
@@ -190,7 +177,7 @@ const aLaColonie: Geste = (g, cible) => {
 /** Les gestes de la page, le premier à qui le clic revient. */
 const GESTES: readonly Geste[] = [
   choisirUneAmbition, auCarnet, auTableau, auLieu, aLaFiche, auCompendium, auDossier, auParcours, aBord, aLaBataille,
-  aLaTableDeJeu, enSalle, surLaCarte, auCommerce, aLaColonie,
+  aLaTableDeJeu, surLaCarte, auCommerce, aLaColonie,
 ];
 
 export const cliquerSurLaVue = (g: Gestion, ev: Event): void => {
@@ -214,10 +201,8 @@ export function jouerSurLaPage(g: Gestion, jeu: Jeu, jouer: (jeu: Jeu) => void):
     g.options = jeu.reglages ? { rangs: [0] } : undefined;
     if (g.montree) afficher(g, g.montree);
   } else if (g.options && 'type' in jeu) g.regler(jeu);
-  else if (negoce && 'type' in jeu) jouerAuCommerce(g, negoce, jeu, jouer, () => afficher(g, negoce.vue));
+  else if (negoce && 'type' in jeu) jouerAuCommerce(negoce, jeu, jouer, () => afficher(g, negoce.vue));
   else {
-    // Le geste joué, la salle vise la première recrue encore libre.
-    g.salle = { ...g.salle, recrue: undefined };
     jouer(jeu);
   }
 }

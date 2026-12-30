@@ -1,15 +1,17 @@
 /**
- * LE LIEU À TENIR EN ZONES (MyEdO/game#7672) : les services, les textes et les gestes que `zonesDuLieuTenu` donne au gabarit
- * `commerce`, au lieu que le groupe commande et à celui d'un autre.
+ * LE LIEU À TENIR EN SCÈNE (MyEdO/game#7672 ; MyEdO/game#7801) : les services, ceux que chacun montre debout, sa feuille et ses gestes
+ * (`tenirEnScene`), au lieu que le groupe commande et à celui d'un autre.
  */
 import { describe, expect, it } from 'vitest';
 import type { PartieAuGroupe } from './partie';
 import type { TenueAuCommerce } from './commerce';
-import { quitteLeLieuTenu, zonesDuLieuTenu } from './lieuTenu';
-import type { Bouton, Element, Entite } from './elements';
+import type { Choix } from './elements';
+import { dits, services, voies, vus } from './domaineEnScene.testkit';
+import { tenirEnScene } from './lieuTenu';
 import type { Jeu } from '../noyau/etat';
-import { SOLDAT, deJours, fermer, garnison, groupeDe, guet, milice, partie, sousLesFactionsDeTest, tenue } from '../bancDeLaGarde.testkit';
+import { SOLDAT, deJours, fermer, garnison, groupeDe, guet, milice, partie, seigneurDeA, sousLesFactionsDeTest, tenue } from '../bancDeLaGarde.testkit';
 import { A, B, jouerLesOps } from '../noyau/tourDeCampagne.testkit';
+import { LIGUE } from '../engine/factionsDeTest.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import { withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -18,50 +20,63 @@ import { auSiege } from './geste.testkit';
 sousLesFactionsDeTest();
 
 const CHEFS = { garnison: { id: SOLDAT, nom: 'Kurt' } };
-const zones = (o: PartieAuGroupe, tenueDuLieu: TenueAuCommerce = {}, s: Jeu = o.partie.etat()) => zonesDuLieuTenu(s, tenueDuLieu)!;
-const service = (z: ReturnType<typeof zones>, id: string): Entite => z['commerce.services']!.find((x) => x.id === id)!;
-const boutons = (e: Entite): Bouton[] => e.page!.elements.filter((x): x is Bouton => x.type === 'bouton');
-/** Ce que dit un élément : son texte, ou son libellé et sa valeur. */
-const dit = (e: Element): string => (e.type === 'ligne' ? e.texte : e.type === 'puce' ? `${e.libelle} ${e.valeur}` : e.type === 'jauge' ? `${e.libelle} ${e.texte}` : e.type === 'entite' ? `${e.nom} : ${e.elements.map(dit).join(', ')}` : '');
-const dits = (es: readonly Element[]) => es.map(dit).filter(Boolean);
+const page = (o: PartieAuGroupe, tenueDuLieu: TenueAuCommerce = {}, s: Jeu = o.partie.etat()) => tenirEnScene(s, tenueDuLieu)!;
+const gestes = ({ feuille }: ReturnType<typeof page>) => feuille.gestes!.map((b) => [b.libelle, b.refus]);
 
-describe('le lieu à tenir en zones', () => {
-  it('le lieu clos que le groupe tient offre ses quatre services, le lieu ouvert et sans chefs, les hommes et les habitants ; son retour le referme', () => {
+describe('le lieu à tenir en scène', () => {
+  it('le lieu clos que le groupe tient offre ses quatre services, le lieu ouvert et sans chefs, les hommes et les habitants', () => {
     const o = tenue(milice(80, guet(3, garnison(10))), deJours(1), 0, CHEFS);
     fermer(o, () => {
-      const z = zones(o);
-      expect(z['commerce.services']!.map((x) => x.nom)).toEqual(['Les hommes', 'Travaux de défense', 'Commandement', 'Les habitants']);
-      expect(dits(service(z, 'hommes').elements)).toEqual(['La garnison : Soldats de métier, Au poste 10, Aux travaux 0, À remplacer 0', 'Le Guet : Tient les rues, Au complet 3 / 4']);
-      expect(boutons(service(z, 'hommes')).map((b) => [b.libelle, b.refus])).toEqual([['Mobiliser', null], ['Laisser au lieu', 'Aucun homme dans vos rangs.']]);
-      const [quitter] = z['fenetre.gestes'] as Bouton[];
-      expect([quitter.libelle, quitteLeLieuTenu(quitter.jeu!), quitteLeLieuTenu({ type: 'tenir' })]).toEqual(['Quitter le lieu', true, false]);
+      const hommes = page(o);
+      expect(services(hommes)).toEqual(['Les hommes', 'Les travaux', 'Le commandement', 'Les habitants']);
+      expect(vus(hommes)).toEqual([['La garnison', '10 · Kurt', 4], ['Le Guet', '3 · Tient les rues', 3], ['La milice', '80 · Ne quitte pas le lieu', 6]]);
+      expect(hommes.debout[1].mesure).toEqual({ nom: 'Au complet', dit: '3 / 4', jauge: [3, 4] });
+      expect(hommes.feuille.scores!.map((x) => `${x.nom} ${x.valeur}`)).toEqual(['Au poste 10', 'Aux travaux 0', 'À remplacer 0']);
+      expect(gestes(hommes)).toEqual([['Mobiliser un homme', null], ['Laisser au lieu', 'Aucun homme dans vos rangs.']]);
+      expect(gestes(page(o, { hommes: 4 }))[0]).toEqual(['Mobiliser 4 hommes', null]);
       const s = o.partie.etat();
       const enB: Jeu = { ...s, compagnies: s.compagnies.map((c) => (c.id === groupeDe(o) ? { ...c, position: { lieu: B } } : c)) };
-      expect(zones(o, {}, enB)['commerce.services']!.map((x) => x.id)).toEqual(['hommes', 'habitants']);
+      expect(services(page(o, {}, enB))).toEqual(['Les hommes', 'Les habitants']);
     });
   });
 
-  it('l’équipe à composer se lit à la scène avant de partir ; en place, son travail se ferme', () => {
+  it('l’équipe à composer se voit debout avant de partir ; en place, son travail se ferme', () => {
     const o = tenue(guet(1, garnison(10)));
     fermer(o, () => {
-      const travaux = (hommes: number) => service(zones(o, { service: 'travaux', voie: 'remplir-les-douves', hommes }), 'travaux');
-      expect(dits(travaux(6).elements)[1]).toBe('La garnison : Soldats de métier, Au poste 4, Aux travaux 6, À remplacer 0');
-      expect(dits(travaux(6).page!.elements)).toContain('Fini dans 25 jours');
+      const composee = page(o, { service: 'travaux', voie: 'remplir-les-douves', hommes: 6 });
+      expect(vus(composee)).toEqual([['Aux travaux', '6 hommes', 3], ['La garnison', '4 · Au poste', 3], ['Le Guet', '1 · Au poste', 1]]);
+      expect(dits(composee)).toContain('Fini dans 25 jours');
       const s = o.partie.etat();
       const auTravail: Jeu = { ...s, postesDesLieux: { [A]: { travaux: { 'remplir-les-douves': { journees: 0, equipe: { garnison: [{ id: SOLDAT, count: 6 }] } } } } } };
-      const voies = service(zones(o, { service: 'travaux' }, auTravail), 'travaux').page!.elements.flatMap((x) => (x.type === 'choix' ? x.valeurs : []));
-      expect(voies.map((b) => [b.libelle, b.presse, b.refus])).toEqual(expect.arrayContaining([['Remplir les douves', true, 'Cette équipe est déjà au travail.'], ['Condamner des portes', false, null]]));
+      expect(voies(page(o, { service: 'travaux' }, auTravail)).map((b) => [b.libelle, b.presse, b.refus]))
+        .toEqual(expect.arrayContaining([['Remplir les douves', true, 'Cette équipe est déjà au travail.'], ['Condamner des portes', false, null]]));
     });
   });
 
-  it('un poste vacant dit depuis quand et si son chef est mort, et nomme le héros qui le prendrait', () => {
+  it('un poste vacant dit depuis quand et si son chef est mort, ne montre personne, et nomme le héros qui le prendrait', () => {
     const o = tenue(guet(1, garnison(10)), deJours(1), 1, CHEFS);
     fermer(o, () => {
       const s = o.partie.etat();
-      const chefs = (jours: number, mort?: true) => service(zones(o, {}, { ...s, postesDesLieux: { [A]: { chefs: { garnison: { id: SOLDAT, vacantDepuis: s.gameTime - jours * 1440, ...(mort ? { mort } : {}) } } } } }), 'chefs');
-      expect(dits(chefs(2, true).page!.elements)[3]).toBe('Garnison : Mort il y a 2 jours,  Vacant');
-      expect(dits(chefs(0).page!.elements)[3]).toBe('Garnison : Parti aujourd’hui,  Vacant');
-      expect(boutons(chefs(2)).map((b) => [b.libelle, b.refus])).toEqual([['meneur prend le poste', null]]);
+      const chefs = (jours: number, mort?: true) => page(o, { service: 'chefs' }, { ...s, postesDesLieux: { [A]: { chefs: { garnison: { id: SOLDAT, vacantDepuis: s.gameTime - jours * 1440, ...(mort ? { mort } : {}) } } } } });
+      expect(vus(chefs(2, true))[0]).toEqual(['Mort il y a 2 jours', 'Garnison · Vacant', 0]);
+      expect(vus(chefs(0))[0]).toEqual(['Parti aujourd’hui', 'Garnison · Vacant', 0]);
+      expect(voies(chefs(2)).map((b) => [b.libelle, b.refus])).toEqual([['meneur prend le poste', null]]);
+    });
+  });
+
+  it('un poste vacant s’offre à chaque héros du groupe, le meilleur au Commandement d’abord, à son score', () => {
+    const party = ([['meneur', 30], ['capitaine', 50], ['guide', 20]] as const).map(([id, sociabilite]) => { const h = heros(id, 40, []); h.characteristics.sociabilite = sociabilite; return h; });
+    const o = seigneurDeA(LIGUE, { party });
+    fermer(o, () => {
+      const s = o.partie.etat();
+      const { feuille } = page(o, { service: 'chefs' }, { ...s, postesDesLieux: { ...s.postesDesLieux, [A]: { chefs: { garnison: { id: SOLDAT, vacantDepuis: s.gameTime } } } } });
+      const [offre] = feuille.blocs as Choix[];
+      expect(offre.libelle).toBe('Qui prend ce poste ?');
+      expect(offre.valeurs.map((b) => [b.libelle, b.exige, b.prix, b.presse, b.refus, 'type' in b.jeu && b.jeu.args[1]])).toEqual([
+        ['capitaine prend le poste', 'Commandement', '50', true, null, 'capitaine'],
+        ['meneur prend le poste', 'Commandement', '30', false, null, 'meneur'],
+        ['guide prend le poste', 'Commandement', '20', false, null, 'guide'],
+      ]);
     });
   });
 
@@ -73,15 +88,15 @@ describe('le lieu à tenir en zones', () => {
         caractere: 'orgueil', jauges: { 'loyaute-d-un-chef': { score: 44 } }, gestes: { [groupeDe(o)]: { parole: s.gameTime } },
         souvenirs: [{ jauge: 'loyaute-d-un-chef', facteur: 'battu-sans-secours', effet: -23 }, { jauge: 'loyaute-d-un-chef', facteur: 'victoire', effet: 6 }],
       };
-      const chefs = service(zones(o, {}, { ...s, postesDesLieux: { [A]: { chefs: { garnison: { ...CHEFS.garnison, vie } } } } as never }), 'chefs');
-      expect(dits(chefs.elements)).toEqual(['Kurt : Garnison · sert par orgueil, Loyauté · entamée 44 / 100, Estime pour vous 50 / 100', 'Ces dernières semaines : Battu sans secours −23, Une victoire +6']);
-      expect(dits(chefs.page!.elements)).toContain('Garnison : Kurt,  Entamée');
-      const voies = chefs.page!.elements.flatMap((x) => (x.type === 'choix' ? x.valeurs : []));
-      expect(voies.map((b) => [b.libelle, b.exige, b.prix, b.presse, b.refus])).toEqual([
-        ['Parler', 'Vous lui avez déjà parlé cette semaine.', '', true, 'Vous lui avez déjà parlé cette semaine.'],
-        ['Faire un présent', 'Pas assez d’argent : il faut 1 couronne 4 pistoles.', '1 CO 4/–', false, 'Pas assez d’argent : il faut 1 couronne 4 pistoles.'],
-        ['Demander des hommes', 'Un chef ami en envoie', '', false, 'Il ne vous estime pas assez.'],
-        ['Promouvoir', 'À un poste vacant', '', false, 'Aucun poste au-dessus du sien n’est vacant.'],
+      const chefs = page(o, { service: 'chefs' }, { ...s, postesDesLieux: { [A]: { chefs: { garnison: { ...CHEFS.garnison, vie } } } } } as never);
+      expect(chefs.debout[0]).toMatchObject({ nom: 'Kurt', sous: 'Garnison', tenu: true, mesure: { nom: 'Loyauté', dit: 'Entamée', jauge: [44, 100] } });
+      expect([chefs.feuille.titre, chefs.feuille.sous, chefs.feuille.scores!.map((x) => `${x.nom} ${x.valeur}`)]).toEqual(['Kurt', 'Garnison · sert par orgueil', ['Les hommes 10', 'Loyauté 44', 'Estime pour vous 50']]);
+      expect(dits(chefs)).toEqual(['Ces dernières semaines : Battu sans secours −23, Une victoire +6']);
+      expect(voies(chefs).map((b) => [b.libelle, b.exige, b.prix, b.presse, b.refus])).toEqual([
+        ['Parler', '', '', true, 'Vous lui avez déjà parlé cette semaine.'],
+        ['Faire un présent', 'Une fois par semaine', '1 CO 4/–', false, 'Pas assez d’argent : il faut 1 couronne 4 pistoles.'],
+        ['Demander des hommes', undefined, '', false, 'Il ne vous estime pas assez.'],
+        ['Promouvoir', undefined, '', false, 'Aucun poste au-dessus du sien n’est vacant.'],
         ['Relever de son poste', 'C’est un affront', '5 hommes partiraient', false, null],
       ]);
     });
@@ -92,9 +107,18 @@ describe('le lieu à tenir en zones', () => {
     fermer(o, () => {
       jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupeDe(o) }, vers: { lieu: { id: A } } } as never);
       o.partie.etat().ouvrirLeLieu();
-      const hommes = service(zones(o), 'hommes');
-      expect(boutons(hommes).map((b) => [b.libelle, b.refus])).toEqual([['Mobiliser', 'Vos compagnons ne commandent pas les hommes de ce lieu.']]);
-      expect(hommes.page!.elements.some((x) => x.type === 'curseur')).toBe(false);
+      const hommes = page(o);
+      expect(gestes(hommes)).toEqual([['Mobiliser', 'Vos compagnons ne commandent pas les hommes de ce lieu.']]);
+      expect(hommes.feuille.blocs).toEqual([]);
+    });
+  });
+
+  it('la garnison que l’on ne paie plus, ou à moitié, le dit en tête de la feuille des hommes', () => {
+    const o = tenue(guet(1, garnison(10)));
+    fermer(o, () => {
+      const s = o.partie.etat();
+      const dit = (solde: object) => dits(page(o, {}, { ...s, postesDesLieux: { [A]: { solde } } } as never))[0];
+      expect([dit({ impayee: { jours: 3 } }), dit({ demie: true })]).toEqual(['La garnison n’est pas payée depuis 3 jours : elle finira par partir.', 'La garnison ne touche que la moitié de sa solde.']);
     });
   });
 
@@ -105,14 +129,20 @@ describe('le lieu à tenir en zones', () => {
       const groupe = { id: groupeDe(o) };
       jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: groupe, vers: { lieu: { id: A } } } as never, { op: 'changerDeTenant', lieu: { lieu: { id: A } }, tenant: { compagnie: groupe } } as never);
       o.partie.etat().ouvrirLeLieu();
-      const constructions = () => service(zones(o, { service: 'constructions', voie: 'sert/defense' }), 'constructions');
-      const voies = () => constructions().page!.elements.flatMap((x) => (x.type === 'choix' ? x.valeurs : []));
-      expect(zones(o)['commerce.services']!.map((x) => x.id)).toEqual(['constructions', 'habitants']);
-      expect(dits(constructions().elements)).toEqual(['Le chantier : Rien ne s’y bâtit', 'Déjà bâti : 0 construction']);
-      expect(voies().map((b) => b.refus)).toContain(null);
+      const constructions = () => page(o, { service: 'constructions', choisi: 'sert/defense' });
+      expect(services(page(o))).toEqual(['Constructions', 'Les habitants']);
+      const avant = constructions();
+      expect(vus(avant)[0]).toEqual(['Le chantier', 'Rien ne s’y bâtit', 0]);
+      expect(avant.comptes![0]).toMatchObject({ nom: 'Déjà bâti', valeur: '0' });
+      expect(avant.feuille.sujets!.find((x) => x.tenu)!.nom).toBe('La défense');
+      const prise = voies(avant).find((b) => b.presse)!;
+      expect([prise.refus, gestes(avant)]).toEqual([null, [[`Bâtir : ${prise.libelle}`, null]]]);
+      expect(gestes(page(o, { service: 'constructions', choisi: 'sert/defense', voie: 'fortification' }))).toEqual([['Bâtir : Fortification', null]]);
       auSiege(o, 'faireBatir', [groupeDe(o), 'fortification']);
-      expect(dits(constructions().elements)[0]).toContain('Fortification');
-      expect(new Set(voies().map((b) => b.refus !== null)), 'un chantier à la fois').toEqual(new Set([true]));
+      const ouvert = constructions();
+      expect(vus(ouvert)[0]).toEqual(['Le chantier', 'Fortification', 3]);
+      expect(ouvert.debout[0].mesure).toMatchObject({ nom: 'Fini dans', dit: '20 jours' });
+      expect([new Set(voies(ouvert).map((b) => b.refus !== null)), ouvert.feuille.gestes], 'un chantier à la fois').toEqual([new Set([true]), []]);
     });
   });
 });

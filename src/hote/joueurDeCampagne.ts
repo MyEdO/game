@@ -88,7 +88,16 @@ import {
   type CoupJoue,
   type PartieDeLHote,
 } from './jouerLeJeu';
-import { accroche, apresLeChoix, brouillonAuxChoix, choixDuPersonnage, leverLeHeros, type ChoixDuPersonnage, type HerosPret } from './herosPrets';
+import {
+  accroche,
+  apresLeChoix,
+  brouillonAuxChoix,
+  choixDuPersonnage,
+  individuDeLEspece,
+  leverLeHeros,
+  type ChoixDuPersonnage,
+  type HerosPret,
+} from './herosPrets';
 import type { OffreDuRepaire, PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, enjeuDuTest, type IssueDeRencontre, type RencontreClose } from './rencontre';
 import { mettreAJourLeRoster, type RosterDuJeu } from './roster';
@@ -281,12 +290,6 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     if (secoursDu(etat())) resultats.push(...jouerLeJeu(o, { type: NOM_DE_VERBE.releverLeGroupe, args: [] }, panneau).resultats);
     return { panneau, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };
   };
-  /** Un individu de l'Espèce `id` : sa race au singulier, et sa lignée. */
-  const nomDeLEspece = (id: string) => {
-    const sp = garanti(entreeDe('species', id, etat().catalogue), id, 'espèce d’un personnage');
-    const { individu } = garanti(entreeDe('races', sp.refChar.id, etat().catalogue), sp.refChar.id, 'race d’une espèce');
-    return sp.variant ? `${individu} (${sp.variant})` : individu;
-  };
   /** Met à la tête du groupe le héros du brouillon `d`, à la place de qui s'y tenait. */
   const menerPar = (d: CreatorDraft, panneau: PanneauDeLHote): CoupJoue => {
     const brouillon = leverLeHeros(o.partie, d);
@@ -410,14 +413,14 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const cat = etat().catalogue;
       const fiche = garanti(ficheDuPorteur(etat(), h.id), h.id, 'fiche du héros composé');
       return {
-        peuple: { nom: nomDeLEspece(h.species!), texte: accroche(entreeDe('species', h.species!, cat)?.desc ?? '') },
+        peuple: { nom: individuDeLEspece(h.species!, etat().catalogue), texte: accroche(entreeDe('species', h.species!, cat)?.desc ?? '') },
         metier: { nom: metierDe(h, cat)!, texte: accroche(entreeDe('careers', h.career!, cat)?.desc ?? '') },
         forts: fiche.competences.filter((c) => c.avances > 0).sort((a, b) => b.avances - a.avances || b.valeur - a.valeur).slice(0, 5).map((c) => c.libelle),
         porte: fiche.possessions.map((x) => x.libelle),
       };
     },
     /** Ce qu'est le héros prêt `p` en une ligne : son Espèce et sa Carrière. */
-    quiEstPret: (p: HerosPret) => [nomDeLEspece(p.espece), careerLabelFor({ career: p.carriere, appearance: { sex: p.sexe } })].join(' · '),
+    quiEstPret: (p: HerosPret) => [individuDeLEspece(p.espece, etat().catalogue), careerLabelFor({ career: p.carriere, appearance: { sex: p.sexe } })].join(' · '),
     origines(): OrigineAChoisir[] {
       const s = etat();
       const devant = campagne.prets.map((p) => ({ nom: p.nom, origines: originesDuGroupe(s, { species: p.espece, career: p.carriere }) }));
@@ -441,13 +444,13 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const lieu = lieuDuDepart(origine?.lieu?.id);
       const entree = entrer(poser, lieu);
       campagne.jouerLOuverture(o);
-      const arrivee = depart !== undefined || origine?.lieu ? [flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }] }])] : [];
+      const arrivee = lieuDuGroupe(etat())?.id !== lieu.id ? [flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }] }])] : [];
       const etapes = [...arrivee, ...(origine?.flow ? [origine.flow] : [])];
       if (etapes.length) poser(jouerLeFlow({ kind: 'sequence', etapes }, entree.panneau));
       poser(jouerLeResultat(o, o.partie.poserLeGroupe(etat().partyPos), entree.panneau));
     },
     /** Ce qu'est le héros en une ligne : son Espèce, son métier (`metierDe`), son Statut. MyEdO/game#7827 */
-    quiEst: (h: Combatant) => [h.species && nomDeLEspece(h.species), metierDe(h, etat().catalogue), libelleDuStatut(actorStatus(h, etat().catalogue))].filter(Boolean).join(' · '),
+    quiEst: (h: Combatant) => [h.species && individuDeLEspece(h.species, etat().catalogue), metierDe(h, etat().catalogue), libelleDuStatut(actorStatus(h, etat().catalogue))].filter(Boolean).join(' · '),
     /** Mène le groupe vers le lieu `lieu` (`departVers`) jusqu'à y être dans sa ville, ou ordonne son départ ; vers le sien,
      *  il sort de l'établissement où il est. MyEdO/game#7827 */
     partir(lieu: string, panneau: PanneauDeLHote): CoupJoue {
