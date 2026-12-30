@@ -125,12 +125,13 @@ import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant, bourseDeLaCoti
 import { refuseSi } from './verrousDeFiche';
 import { tableOuverte, type BandeOuverte } from '../engine/tables';
 import { cloreLEtapeDeRepos } from '../engine/rest';
+import type { CascadeStepMeta } from './pendings/etape';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import { weatherDie, weatherFromRoll, weatherCondition, weatherRef, type SaisonDeMeteo, type Weather } from '../engine/travelStages';
 import { type StagePosting } from '../engine/activities';
 import {
   buildExposureSteps, buildStageSteps, etapeDeLEpreuve, dispenseParLePleinAir, epreuvesDeFaimDeLEtape, etapesDuTrajet, groupeAuxAguets,
-  suffixeDEtape, type StageContext,
+  suffixeDEtape, type StageContext, campDu, campeAuSoir, ouvrirLeCamp, passerLeJourAuCamp, finirLeJourAuCamp,
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee, lireEnTable, pushStep, purposeDeLaCascadeEnCours, type TableStepDef, type TableStepRow } from './cascade';
@@ -976,6 +977,14 @@ function runTravelDays(get: Get, set: Set): void {
     const route = worldMap.routes.find((r) => r.id === plan.routeId);
     const to = placeById(worldMap, plan.toPlaceId);
     if (!route || !to) { set({ travelPlan: null }); return; }
+    // Le camp qu'une interruption a coupé. DSLF 116 l.5
+    if (campDu(get(), 'groupe')) {
+      set({ travelPlan: { ...plan, land: { marchHeroes: [] } } });
+      jouerLaJournee(get, set, [etapeDuCampDuSoir('groupe')], { title: t('step.campDuSoir'), purpose: 'travelDay' }, traverseeCommandee(get()));
+      return;
+    }
+    if (plan.stage?.reposAuCamp === 'du') { resterAuCamp(get, set, recap); return; }
+    if (plan.stage?.reposAuCamp === 'pris') { finirLeJourAuCamp(get, set); continue; }
     const party = get().party;
     const possede = vehiculeDuGroupeEnRoute(get());
     const montes = partyFullyMounted(party, get().possessions, get().catalogue);
@@ -1116,6 +1125,17 @@ function runTravelDays(get: Get, set: Set): void {
   }
 }
 
+/** Le jour que le groupe passe au camp sans marcher (`passerLeJourAuCamp`) : les heures d'une journée de route, puis sa halte. DSLF 119 l.39-41 */
+function resterAuCamp(get: Get, set: Set, recap: TravelRecap | null): void {
+  const lignes = passerLeJourAuCamp(get, set);
+  log(get, set, lignes);
+  const plan = garanti(get().travelPlan, 'reposAuCamp', 'trajet en cours');
+  recap?.days.push({ kmFrom: plan.kmDone, kmTo: plan.kmDone, hours: 0, lines: recapDe(lignes), entries: [], ...meteoQuiTient(plan) });
+  const journee = avancerLeTrajet(get, Math.round(plan.hoursPerDay * 60));
+  set({ travelPlan: { ...garanti(get().travelPlan, 'reposAuCamp', 'trajet en cours'), land: { marchHeroes: [] }, ...(recap ? { recap } : {}) } });
+  jouerLaJournee(get, set, journee, { title: t('step.jourDeRepos'), purpose: 'travelDay' }, traverseeCommandee(get()));
+}
+
 /** Reprise au MATIN après la halte de nuit, à la sortie du bilan de la fenêtre `repos`. */
 export function continueTravelAfterNight(get: Get, set: Set): void {
   const plan = get().travelPlan;
@@ -1147,6 +1167,7 @@ const STAGE_WEATHER_KIND = 'etape-meteo';
 const decalageDeLaMeteo = (mod: number) => (mod === 0 ? {} : { mod, clamp: 'plage' as const });
 const STAGE_WEATHER_STEP_ID = 'etape-meteo';
 const ETAPE_FIN_KIND = 'etapeFinDEtape';
+const ETAPE_CAMP_KIND = 'etapeCamp';
 const stageWeatherTableId = (season: SaisonDeMeteo['id']): string => `stage-weather-${season}`;
 
 /** Les rangées de la table d'une saison : la fourchette AUTHORÉE de `weather.json`, ouverte par `tableOuverte`, l'id
@@ -1272,6 +1293,17 @@ function etapeDOrientation(get: Get, voyageurs: VoyageursDuTrajet): BuiltCascade
 const etapeDeFinDEtape = (get: Get, voyageurs: VoyageursDuTrajet, index: number, kmFin: number): BuiltCascadeStep =>
   coutureStep({ id: `stage-fin${suffixeDEtape(index)}`, kind: ETAPE_FIN_KIND, icon: 'repos/froid', label: t('step.stageFin'), meta: metaDeLEtape(get, voyageurs, index, kmFin) });
 
+/** Le camp du soir de l'Étape en cours des `voyageurs` (`ouvrirLeCamp`), sa fin derrière lui : celui d'une compagnie du tour suit les
+ *  postes de l'Étape `meta`, celui du groupe finit sa journée. DSLF 116 l.5 */
+const etapeDuCampDuSoir = (voyageurs: VoyageursDuTrajet, meta: CascadeStepMeta = {}): BuiltCascadeStep =>
+  coutureStep({ id: `etape-camp${suffixeDEtape(meta.etape as number | undefined)}`, kind: ETAPE_CAMP_KIND, icon: 'repos/campement', label: t('step.campDuSoir'), meta: { ...meta, ...metaDesVoyageurs(voyageurs) } });
+
+/** Les km que le groupe aura parcourus au soir, sa chaîne de Conduite comprise. EDOC 07 l.229 */
+function kmDuGroupeAuSoir(get: Get): number {
+  const plan = garanti(get().travelPlan, 'etapeCamp', 'trajet en cours');
+  return Math.min(plan.km, plan.kmDone + (plan.land?.forcedPaceResult?.km ?? 0));
+}
+
 /**
  * La première Étape EDOC que le trajet des `voyageurs`, `kmFin` km parcourus, ouvre ou clôt (EDOC 08 l.9) : au départ, le
  * Test qui change le nombre d'Étapes (l.27) puis la Météo de la première (l.50), sinon la fin de l'Étape en cours si la
@@ -1315,6 +1347,8 @@ function buildTravelDayCascade(
   // un dé de MONDE à table, que le siège qui possède l'environnement POSE ou voit passer. LDB 51 l.208 ; CRB 076 l.183
   steps.push(...buildAuthorPerilSteps(route, LAND_PERIL_INTERRUPT, get().scene?.id));
   steps.push(...rencontresDuJour(get, route, 'route-peripetie'));
+  const trajet = garanti(get().travelPlan, 'travelPlan', 'trajet en cours');
+  if (trajet.etapes !== undefined && regle('voyage-etapes', get().catalogue) && campeAuSoir(get(), trajet)) steps.push(etapeDuCampDuSoir('groupe'));
 
   // Contexte du jour relu par la clôture (arrivée/halte, recalculée depuis `plan.kmDone` — posé avant
   // le build sur le chemin synchrone, ou par la chaîne `rythmeForceATerre` sur le chemin différé).
@@ -1377,9 +1411,10 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   }
   // Chaque sortie du jour (interruption, arrivée, halte) part avec ses événements rangés (#4005).
   if (recapDay) rangerLesEvenements(get, set, recapDay);
-  // Le Plein air réussi de l'Étape en cours dispense chacune de ses nuits. EDOC 08 l.141
-  const etape = get().travelPlan!.stage;
-  if (recapDay && etape && dispenseParLePleinAir(etape)) recapDay.pleinAir = true;
+  // Le Plein air ou le camp réussi de l'Étape en cours dispense chacune de ses nuits. EDOC 08 l.141 ; DSLF 119 l.33
+  const { stage: etape, log: joursClos } = get().travelPlan!;
+  const jourClos = recapDay ?? joursClos?.slice(-1)[0];
+  if (jourClos && etape && dispenseParLePleinAir(etape)) jourClos.pleinAir = true;
 
   // Efface le contexte transitoire du jour (l'Étape en cours, elle, tient jusqu'à la suivante) ; le `recap` d'un jour
   // INTERROMPU reste jusqu'à `reprendreLeVoyage`, qui le clôt au log (#2533, 2026-10-09 01:51).
@@ -1743,7 +1778,7 @@ export function sortiesDuVoyage(get: Get, set: Set) {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  STAGE_WEATHER_KIND, METEO_PREVUE_KIND, ETAPE_FIN_KIND, 'suiteDuTrajet', 'rythmeForceATerre', 'rythmeForceATerreBete', 'rythmeForceATerreBeteBlessures', 'rythmeForceATerreVehicule', 'rythmeForceATerreControle',
+  STAGE_WEATHER_KIND, METEO_PREVUE_KIND, ETAPE_CAMP_KIND, ETAPE_FIN_KIND, 'suiteDuTrajet', 'rythmeForceATerre', 'rythmeForceATerreBete', 'rythmeForceATerreBeteBlessures', 'rythmeForceATerreVehicule', 'rythmeForceATerreControle',
 ] as const;
 /** Les interruptions de péril que ce module déclare (table `interruptionsDePeril`). */
 export const INTERRUPTIONS_DE_PERIL = [LAND_PERIL_INTERRUPT] as const;
@@ -1807,9 +1842,19 @@ export const TABLES = {
         applique: [entreeDeDonnee(weatherRef(w)), ...applique],
         insert: [
           ...etapeDeLEpreuve(get(), voyageurs, w, index), ...bande, ...postes, ...(evenementDu ? evenementDuTerrain(get, voyageurs, `etape-evenement-du${suffixeDEtape(index)}`) : []),
-          ...(trajet.etapesDeMarche !== undefined || finDEtapeAtteinte(trajet, index, kmFin) ? [etapeDeFinDEtape(get, voyageurs, index, kmFin)] : []),
+          ...(campeAuSoir(get(), trajet) ? (voyageurs === 'groupe' ? [] : [etapeDuCampDuSoir(voyageurs, metaDeLEtape(get, voyageurs, index, kmFin))])
+            : trajet.etapesDeMarche !== undefined || finDEtapeAtteinte(trajet, index, kmFin) ? [etapeDeFinDEtape(get, voyageurs, index, kmFin)] : []),
         ],
       };
+    },
+    /** Rien quand l'Étape a déjà campé, ni sous une interruption : la reprise y revient (`runTravelDays`). DSLF 116 l.5 */
+    [ETAPE_CAMP_KIND]: (get, set, step) => {
+      const voyageurs = voyageursDuMeta(step.meta);
+      if (!campDu(get(), voyageurs) || (voyageurs === 'groupe' && get().travelPlan?.interrupted)) return {};
+      const { index } = garanti(trajetDEtape(get(), voyageurs)?.stage, step.id, 'Étape en cours');
+      const kmFin = voyageurs === 'groupe' ? kmDuGroupeAuSoir(get) : kmAuSoir(get, step);
+      const fin = etapeDeFinDEtape(get, voyageurs, index, kmFin);
+      return { insert: [...ouvrirLeCamp(get, set, voyageurs), { ...fin, meta: { ...fin.meta, auSoir: true } }] };
     },
     /** EDOC 08 l.9, l.90, l.141 ; Lustria 83 l.72 */
     [ETAPE_FIN_KIND]: (get, set, step) => {
@@ -1829,7 +1874,10 @@ export const TABLES = {
       return { applique, insert: [
         ...bande,
         ...epreuvesDeFaimDeLEtape(get, voyageurs),
-        ...(etapeSuivanteAtteinte(plan, stage.index, kmFin) ? etapeDeMeteo(get, voyageurs, stage.index + 1, kmFin) : []),
+        ...(etapeSuivanteAtteinte(plan, stage.index, kmFin) ? [
+          ...etapeDeMeteo(get, voyageurs, stage.index + 1, kmFin),
+          ...(step.meta?.auSoir && voyageurs === 'groupe' ? [etapeDuCampDuSoir('groupe', { etape: stage.index + 1 })] : []),
+        ] : []),
       ] };
     },
     /** ÉTAPE-JET de Conduite d'attelage au km (#270) : succès → chaîne le km SUIVANT (`insert`, tant que le

@@ -12835,6 +12835,11 @@
         "genre": "echec",
         "titre": "Échec",
         "effet": "un État Exténué."
+      },
+      {
+        "genre": "regle",
+        "titre": "La route",
+        "effet": "nul ne navigue en se hâtant : quelqu’un navigue le soir, au camp, ou le groupe se perd."
       }
     ],
     "stakeForm": "descripteur",
@@ -12857,7 +12862,7 @@
         }
       }
     ],
-    "maison": "DSLF 118 l.11 : l’État Exténué que le livre donne au début de l’Activité de camp vient à la fin de l’Étape. Une Étape où un seul ne se hâte pas ne double rien."
+    "maison": "Une Étape où un seul ne se hâte pas ne double rien."
   },
   {
     "id": "naviguer",
@@ -12918,7 +12923,12 @@
       {
         "genre": "regle",
         "titre": "Personne à la boussole",
-        "effet": "le pire de ces résultats, sauf à une Étape où tous se hâtent."
+        "effet": "le pire de ces résultats, jugé au soir, après le camp."
+      },
+      {
+        "genre": "regle",
+        "titre": "En route et au camp",
+        "effet": "+1 DR à qui a navigué en route et reprend au camp : ce second jet compte à la place du premier."
       }
     ],
     "stakeForm": "descripteur",
@@ -13072,7 +13082,7 @@
         }
       }
     ],
-    "maison": "DSLF 118 l.23 veut un navigateur à chaque Étape « in order to avoid becoming lost » sans dire ce que coûte son absence : la dernière ligne de sa table. L’égarement finit avec le voyage. Ni l’habitué du pays (+3 DR), ni la qualité d’une carte ou d’un journal (+3, −1 à −3 DR), ni le ciel dégagé (+1 DR), ni la double Activité (+1 DR) ne sont joués : le jeu ne connaît pas les premiers, et l’Activité de camp n’existe pas encore."
+    "maison": "DSLF 118 l.23 veut un navigateur à chaque Étape « in order to avoid becoming lost » sans dire ce que coûte son absence : la dernière ligne de sa table, camp compris. DSLF 118 l.27 ne dit pas ce que devient le jet de route de qui navigue encore le soir : celui du camp le remplace. L’égarement finit avec le voyage. Ni l’habitué du pays (+3 DR), ni la qualité d’une carte ou d’un journal (+3, −1 à −3 DR), ni le ciel dégagé (+1 DR) ne sont joués : le jeu ne les connaît pas."
   },
   {
     "id": "eclairer",
@@ -13484,10 +13494,268 @@
         "genre": "reussite",
         "titre": "Réussite",
         "effet": "+1 DR à qui navigue à l’Étape suivante."
+      },
+      {
+        "genre": "regle",
+        "titre": "En route et au camp",
+        "effet": "+1 DR à qui a cartographié en route et reprend au camp : ce second jet compte à la place du premier."
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "Le bonus à la Navigation de l’Étape suivante dure un jour et demi : l’Étape est un jour. La carte se revend au prix d’une carte ; ni sa vente par Étape couverte ni le tracé soigné (DSLF 118 l.57) ne sont joués."
+    "maison": "Le bonus à la Navigation de l’Étape suivante se prend au soir, après le camp, et dure un jour et demi : l’Étape est un jour. Une Étape cartographiée en route et au camp ne compte qu’une fois. La carte se revend au prix d’une carte ; sa vente par Étape couverte n’est pas jouée."
+  },
+  {
+    "id": "camper-en-pleine-nature",
+    "type": "activities",
+    "label": "Camper",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "119",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "make-camp-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "290cf675c961059e"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 127,
+      "note": "DSLF 119 l.33 ; DSLF 111 l.33 ; DSLF 117 l.14"
+    },
+    "icon": "repos/campement",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "difficulteSousUneTente": "accessible",
+    "stageOutcome": "campMonte",
+    "issues": [
+      {
+        "on": "reussite",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "guerisonDuJour",
+                "difficulty": "intermediaire"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "critique",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "guerisonDuJour",
+                "difficulty": "accessible"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "echec",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "guerisonDuJour",
+                "difficulty": "complexe"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "maladresse",
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "guerisonDuJour",
+                    "difficulty": "complexe"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "defauts-du-camp"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "la nuit abrite du froid et de la chaleur ; le Test de Résistance pour guérir est Intermédiaire (+0)."
+      },
+      {
+        "genre": "palier",
+        "titre": "Réussite critique",
+        "effet": "de plus, il est Accessible (+20)."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "la nuit n’abrite de rien ; le Test de Résistance pour guérir est Complexe (−10)."
+      },
+      {
+        "genre": "echecCritique",
+        "titre": "Maladresse",
+        "effet": "de plus, un défaut grave : un objet perdu, ou des bêtes en chasse."
+      },
+      {
+        "genre": "regle",
+        "titre": "Personne ne campe",
+        "effet": "comme un échec."
+      },
+      {
+        "genre": "regle",
+        "titre": "Sous une tente",
+        "effet": "le Test est Accessible (+20)."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "DSLF 117 l.14 parle de « penalties to Tests made to Heal overnight » sans les chiffrer : un cran de plus que la nuit d’un camp réussi, Complexe (−10). De plusieurs campeurs, la meilleure issue vaut seule. DSLF 119 l.35 laisse le défaut d’une Maladresse au MJ : la table « Défauts du camp »."
+  },
+  {
+    "id": "veiller-en-pleine-nature",
+    "type": "activities",
+    "label": "Monter la garde",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "119",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "watch-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f0b0f0be6afe0b35"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 127,
+      "note": "DSLF 119 l.53-55"
+    },
+    "icon": "action/viser",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "epreuveSousLEtat": {
+      "etat": {
+        "id": "extenue"
+      },
+      "test": {
+        "characteristic": "force-mentale",
+        "difficulty": "accessible"
+      }
+    },
+    "stageOutcome": "noSurprise",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "ni ce qui vient au camp, ni ce qui attend à l’Étape suivante ne surprend le groupe."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "personne ne voit rien venir."
+      },
+      {
+        "genre": "regle",
+        "titre": "Exténué",
+        "effet": "le guetteur réussit d’abord un Test de Force Mentale Accessible (+20), ou s’endort."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Le livre n’imprime pas de Test de veille : Perception Intermédiaire (+0). DSLF 119 l.55 fait du guet une Activité de plus, qui ajoute un État Exténué : il compte ici pour l’Activité de camp, au prix de la double journée."
+  },
+  {
+    "id": "recuperer-en-pleine-nature",
+    "type": "activities",
+    "label": "Récupérer",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "119",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recuperate-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "9788fdd9f4aea804"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 127,
+      "note": "DSLF 119 l.39-41"
+    },
+    "icon": "repos/lit",
+    "contexts": [
+      "voyage"
+    ],
+    "stageOutcome": "reposAuCamp",
+    "maison": "Le jour de repos vaut pour tout le groupe, une seule fois quel que soit le nombre de ceux qui récupèrent. Le livre dit « get rid of any Fatigued Conditions » : tous leurs États Exténué partent au matin qui suit, sauf si le jour leur en donne un."
   },
   {
     "id": "chercher-de-l-eau-en-pleine-nature",

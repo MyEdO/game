@@ -763,6 +763,7 @@ const champsDeLEtatDEtape = {
     index: z.int().nonnegative(), weather: z.string(), season: z.string(), livingIds: z.array(z.string()),
     results: z.array(z.looseObject({ activityId: z.string(), actorId: z.string() })), relevesDuCamp: z.array(z.string()),
     ravitailles: z.record(z.string(), z.array(z.string())), integrite: integriteDuLieuSchema.optional(), close: z.literal(true).optional(),
+    auCamp: z.int().nonnegative().optional(), aguetsDeLaVeille: z.literal(true).optional(), reposAuCamp: z.enum(['du', 'pris']).optional(),
   }).optional(),
   extendedProgress: z.record(z.string(), z.number().nonnegative()).optional(),
   diseasesAtStart: z.array(z.string()).optional(),

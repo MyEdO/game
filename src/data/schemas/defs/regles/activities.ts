@@ -1,4 +1,4 @@
-import { activityResolverSchema, outcomeBandSchema } from '../../grammaire/issuesDActivite';
+import { activityResolverSchema, epreuveSousLEtatSchema, outcomeBandSchema } from '../../grammaire/issuesDActivite';
 import { partDuConvoiSchema } from '../../grammaire/convoi';
 import { natureDeCibleSchema, porteUneCibleADesigner } from '../../grammaire/cibleDesignee';
 import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
@@ -146,6 +146,10 @@ const doc = document(
     commandeDeConstruction: z.number().int().min(1).optional(),
     stageOutcome: stageOutcomeSchema.optional(),
     fermeeParLEtat: ref('etat').optional(),
+    /** Le Test que passe d'abord qui souffre de l'État `etat`, dont l'échec est celui de l'Activité. DSLF 119 l.55 */
+    epreuveSousLEtat: epreuveSousLEtatSchema.optional(),
+    /** La Difficulté de ses Tests pour des voyageurs sous une tente (`partyHasTent`). DSLF 111 l.33 */
+    difficulteSousUneTente: difficultySchema.optional(),
     /** Ce qu'une personne de ce poste couvre d'une cargaison (`besoinsDeLaCargaison`, `noyau/convoi.ts`). LDB 75 l.17-23 */
     convoi: partDuConvoiSchema.optional(),
     // ── Bataille de masse (ADE II 8) ──
@@ -260,6 +264,8 @@ const doc = document(
     commandeDeConstruction: { label: 'Commission de la Construction', hint: 'Multiple du prix cumulé des composants, payé à la Commission' },
     stageOutcome: { label: 'Issue par Étape', hint: 'Effet de portée Étape, pour les Activités de voyage' },
     fermeeParLEtat: { label: 'Fermée par l’État', hint: 'Qui en souffre pendant l’Étape ne peut pas l’entreprendre' },
+    epreuveSousLEtat: { label: 'Test sous l’État', hint: 'Qui en souffre le réussit d’abord, ou manque l’Activité' },
+    difficulteSousUneTente: { label: 'Difficulté sous une tente' },
     convoi: { label: 'Part du convoi', hint: 'Ce qu’une personne de ce poste couvre de la cargaison' },
     assisted: { label: 'Test à soutien', hint: 'Les assistants capables ajoutent un bonus au meneur du Test' },
     lame: { label: 'Exige une lame' },

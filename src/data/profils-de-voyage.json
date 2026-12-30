@@ -139,6 +139,13 @@
           "chasser-en-pleine-nature",
           "chercher-de-l-eau-en-pleine-nature",
           "cartographier-en-pleine-nature"
+        ],
+        "camp": [
+          "naviguer",
+          "camper-en-pleine-nature",
+          "veiller-en-pleine-nature",
+          "recuperer-en-pleine-nature",
+          "cartographier-en-pleine-nature"
         ]
       },
       "cadence": {

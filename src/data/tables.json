@@ -64643,6 +64643,73 @@
     ]
   },
   {
+    "id": "defauts-du-camp",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Défauts du camp",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 127,
+      "note": "DSLF 119 l.35"
+    },
+    "maison": "Le livre laisse le défaut au MJ : un objet perdu ou des bêtes en chasse, à chance égale",
+    "die": {
+      "n": 1,
+      "sides": 2
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "camp-objet-perdu",
+        "label": "Un objet perdu",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "objetPerdu",
+                "tirage": "auHasard"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "camp-terrain-de-chasse",
+        "label": "Un terrain de chasse",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "betes-en-chasse"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "antre-de-bete",
     "type": "tables",
     "kind": "tiree",

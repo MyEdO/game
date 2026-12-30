@@ -45,10 +45,10 @@ const EN_PLEINE_NATURE = { raison: 'le voyage hors des routes, que seul le profi
 
 /** Le voyage hors des routes : le dé (`cadence`) des rencontres d'un jour et leurs tables, dans l'ordre où le terrain y trouve la
  *  sienne (`lieu`), la sans-lieu valant partout ; les jours de marche d'une Étape et les Activités qu'elle offre, à la place de
- *  celles du profil. DSLF 108 l.5 ; DSLF 113 l.5, l.13-57 ; DSLF 118 */
+ *  celles du profil, en marche (`route`) puis au camp (`camp`). DSLF 108 l.5 ; DSLF 113 l.5, l.13-57 ; DSLF 116 l.5 ; DSLF 118 ; DSLF 119 */
 export const enPleineNatureSchema = structureDuDomaine(nommerChamps(z.strictObject({
   joursParEtape: z.number().int().min(1).optional(),
-  activites: structureDuDomaine(nommerChamps(z.strictObject({ route: refs('activity', { min: 1 }) }), { route: { label: 'en route' } }), EN_PLEINE_NATURE).optional(),
+  activites: structureDuDomaine(nommerChamps(z.strictObject({ route: refs('activity', { min: 1 }), camp: refs('activity', { min: 1 }).optional() }), { route: { label: 'en route' }, camp: { label: 'au camp', hint: 'Celles qu’offre la fin de la marche ; absentes, pas de camp' } }), EN_PLEINE_NATURE).optional(),
   cadence: cadenceDeRencontreSchema,
   tables: refs('table', { min: 1 }),
 }), { joursParEtape: { label: 'Jours par Étape', hint: 'Les jours de marche d’une Étape, sans plafond d’Étapes ; absent, l’Étape du profil' }, activites: { label: 'Activités', hint: 'Celles qu’offre l’Étape, à la place de celles du profil ; absentes, celles du profil' }, cadence: { label: 'dé du jour' }, tables: { label: 'tables' } }), EN_PLEINE_NATURE);
