@@ -55,6 +55,14 @@ function boutonALaTouche({ pose }: SceneMontee, touche: string): HTMLElement | n
   return pose.querySelector<HTMLElement>('[data-entree]') ?? (reponses.length === 1 ? reponses[0] : null);
 }
 
+/** Referme le groupe ouvert de la barre, sauf quand `cible` est son bouton ou un geste fermé, dont la raison se lit ; vrai s'il y en avait un. */
+function refermerLaBarre({ pose }: SceneMontee, cible: Element | null): boolean {
+  const ouvert = pose.querySelector<HTMLDetailsElement>('.gs-tiroir[open]');
+  if (!ouvert || (cible && ouvert.contains(cible) && !cible.closest('button:not([aria-disabled="true"])'))) return false;
+  ouvert.open = false;
+  return true;
+}
+
 function presserUneTouche(s: SceneMontee, e: KeyboardEvent): void {
   if (s.racine.hidden || !s.racine.isConnected) return;
   if (s.marche?.attendue) return void (e.preventDefault(), s.marche.finir());
@@ -62,6 +70,7 @@ function presserUneTouche(s: SceneMontee, e: KeyboardEvent): void {
   const touche = nomDeLaTouche(e);
   if (touche === 'Entrée' && repondAEntree(s.pose)) return;
   const bouton = boutonALaTouche(s, touche);
+  if (touche === 'Échap' && refermerLaBarre(s, null)) return e.preventDefault();
   if (!bouton || bouton.closest('[aria-disabled="true"], :disabled')) return;
   e.preventDefault();
   bouton.click();
@@ -76,6 +85,7 @@ function brancherLesNoms(s: SceneMontee): void {
   });
   sorties.addEventListener('pointerout', (ev) => { if (ev.pointerType !== 'touch' && !sortieDe(ev.relatedTarget)) dire(s, ''); });
   lacherALaSouris(pose);
+  racine.addEventListener('click', (ev) => { refermerLaBarre(s, ev.target as Element); });
   pose.addEventListener('click', (ev) => {
     if (!(ev.target as Element).closest('[data-noms]')) return;
     racine.classList.toggle('noms');

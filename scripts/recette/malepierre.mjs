@@ -283,7 +283,7 @@ async function campagne(page, clic) {
 
 /** Ce qui se couvre au pied de la scène de `page`, un portrait, un geste, une sortie, ou sort de la fenêtre. */
 const chevauchements = (page) => page.evaluate(() => {
-  const boites = ['.gs-membre', '.gs-lieu h1', '.gs-lieu p', '.gs-lieu .gs-outil', '.gs-sortie'].flatMap((sel) => [...document.querySelectorAll(`.grande-scene:not([hidden]) ${sel}`)])
+  const boites = ['.gs-membre', '.gs-lieu h1', '.gs-lieu p', '.gs-lieu .gs-icone', '.gs-sortie'].flatMap((sel) => [...document.querySelectorAll(`.grande-scene:not([hidden]) ${sel}`)])
     .map((e) => ({ dit: e.textContent.trim(), r: e.getBoundingClientRect() }))
   const mord = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
   return boites.flatMap((a, i) => [

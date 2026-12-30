@@ -104,7 +104,9 @@ export {
 export { humanizeRefus, libelleDeLaFermeture } from './codex/refus';
 export { distanceEnMots } from './codex/mots/conditions';
 export { fragmentDeRecuperation, humanizeSansObjet } from './codex/mots/sansObjet';
+export { dessinDuSort } from './dessinDuSort';
 export { humanizeLevee, humanizeOp } from './codex/humanize';
+export { humanizeFlowSentence } from './codex/mots/flux';
 export { gardeDite } from './codex/mots/flux';
 export { jusquAuxPenitences } from './codex/mots/portees';
 export { libelleDeLEntite, libelleDeLEvenement, humanizeSommeil } from './codex/mots/noms';
@@ -1208,7 +1210,7 @@ export { engagementDeLaRecrue, type HommePrete } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export { campDe } from './camps';
 export { etablissementTenu, metierEnVue } from './metiers';
-export { campEnVue, type CampEnVue, type LieuVuDuCamp } from './campEnVue';
+export { campEnVue, eclaireursEnVue, ouverturesAuGroupe, type CampEnVue, type EclaireurAuLieu, type LieuVuDuCamp } from './campEnVue';
 export { departVers } from './tourDeCampagne/gestes';
 export { gesteDeResoudreLeTour, ordresDuSiege, siegesEnAttente, tourADerouler } from './tourDeCampagne/sieges';
 export { joursDuTour, premierTour } from './tourDeCampagne/reglage';

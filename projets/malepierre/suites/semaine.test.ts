@@ -90,7 +90,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     p.clic(dans('.gs-panneau [data-semaine-membres]'));
     const tenue = p.$(dans('.gs-panneau .tenu b'))!.textContent;
     p.cliquer(mission('Apprentissage particulier'));
-    expect([mission('Apprentissage particulier').getAttribute('aria-disabled'), mission('Apprentissage particulier').dataset.bulle]).toEqual(['true', expect.stringMatching(/PX insuffisants/)]);
+    expect([mission('Apprentissage particulier').getAttribute('aria-disabled'), mission('Apprentissage particulier').dataset.bulle]).toEqual(['true', expect.stringMatching(/^Il faut \d+ PX$/)]);
     expect([p.$(dans('.gs-panneau .tenu b'))!.textContent, groupes().length], 'sa mission lui reste').toEqual([tenue, 1]);
     p.cliquer(mission('Dernières nouvelles'));
     expect(groupes().map((g) => g.querySelectorAll('.gs-rond').length).sort(), 'il quitte le groupe').toEqual([1, combien - 1]);

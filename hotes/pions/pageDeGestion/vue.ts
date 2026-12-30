@@ -7,7 +7,6 @@ import type { ZonesDeLEcran } from '../../../src/hote/ecran/zones';
 import type { RecitEnScene } from '../../../src/hote/recit';
 import type { RencontreEnScene } from '../../../src/hote/rencontreEnScene';
 import type { ZonesDesSauvegardes } from '../../../src/hote/sauvegardes';
-import type { DepartDeLaCompagnie } from '../../kit/compagnie';
 import type { GesteDePage } from '../../kit/elements';
 import type { monterLeGabarit } from '../../kit/gabarits';
 import type { PagesDuLieu } from '../../kit/lieuOuvert';
@@ -24,19 +23,14 @@ export type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'recit'; zones: Parameters<typeof monterLeGabarit<'recit'>>[1]; surLaCarte?: true }
   | { type: 'recitDeScene'; recit: RecitEnScene }
   | { type: 'accueil'; zones: Parameters<typeof monterLeGabarit<'accueil'>>[1] }
-  | { type: 'gestion'; zones: ZonesDeLEcran; depart: DepartDeLaCompagnie }
   | { type: 'faction'; decor: readonly string[]; pressee?: string; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'faction'>>[1] }
   | { type: 'salon'; zones: Parameters<typeof monterLeGabarit<'salon'>>[1]; aide: string }
   | { type: 'table'; decor: readonly string[]; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'table'>>[1] }
   | { type: 'compendium'; zones: ZonesDuCompendium }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; sortie?: PagesDuLieu['sortie']; avis?: string; colonie?: DomaineEnVue }
-  | { type: 'panneau'; disposition?: string; scene?: { rencontre: RencontreEnScene | null; gravure?: string | null }; garde?: true; monde: MondeAMontrer | null; surLaCarte?: true; auCarnet?: () => void; quitterLeLieu?: () => void; rolesDeRoute?: string; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; pagesDuLieu?: Record<PageDuLieu, (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null>; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: DomaineEnVue } }
+  | { type: 'panneau'; disposition?: string; scene?: { rencontre: RencontreEnScene | null; gravure?: string | null }; garde?: true; monde: MondeAMontrer | null; surLaCarte?: true; auCarnet?: () => void; rolesDeRoute?: string; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: DomaineEnVue } }
 );
-
-/** Les pages que l'écran d'un lieu ouvre, la plaque qui y mène et leur décor. */
-export const PLAQUES_DU_LIEU = { tenir: 'ecran.lieuTenu.tenir', gouverner: 'ecran.gouverner.gouverner', garder: 'ecran.prisonniers.prisonniers' } as const;
-export type PageDuLieu = keyof typeof PLAQUES_DU_LIEU;
 
 export type Panneau = Extract<Vue, { type: 'panneau' }>;
 

@@ -698,6 +698,7 @@ export const ficheEnBref = (f: FicheDuPorteur, cat: Catalogue): Element[] => [
   ...[...f.competences].sort((a, b) => parLibelle(a.libelle, b.libelle)).map((x, i) => terme(puce(`competence/${i}`, x.libelle, String(x.valeur)), x, cat)),
   ...talentsDeLaFiche(f, cat),
   ...f.traits.map((x, i) => terme(puce(`trait/${i}`, x.libelle, null), x, cat)),
+  ...[...f.sorts, ...f.prieres].map((x, i) => terme(puce(`sort/${i}`, x.libelle, null), x, cat)),
 ];
 
 /** L'intertitre des choses qu'un héros peut apprendre, à la suite de celles qu'il a, et elles ; rien sans elles. */

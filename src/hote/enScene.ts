@@ -275,7 +275,7 @@ function repliqueDe({ nom, parole }: InterlocuteurEnScene, employeur: boolean): 
 /** Le début de l'id d'un établissement que nul ne tient dans la scène (`offresDuLieu`). */
 const SANS_TENANCIER = 'service/';
 /** L'id de l'embuscade que le groupe tend sur une route de son lieu. */
-const GUET = 'guet';
+export const GUET = 'guet';
 
 /** Chaque route du lieu que le groupe peut guetter, en réponse ; aucune hors de tout lieu. DSLF 099 l.7 ; MyEdO/game#7875 */
 function guetsEnScene(s: Partie, cat: Catalogue): ReponseEnScene[] {
@@ -305,6 +305,10 @@ export function offresDuLieu(s: Partie): OffreDuLieu[] {
   const site = siteDuLieuEnVue(s);
   const guets = guetsEnScene(auLieu, cat);
   const dedans = tenusALInterieur(s);
+  const proposes = vu.services.map((x) => ({ ...x, gestes: x.gestes.filter((g) => !g.jamais) })).filter((x) => x.gestes.length && !tenus.has(x.id));
+  // L'offre d'un seul geste en porte le nom, sauf si un autre établissement offre le même.
+  const nomPropre = (x: (typeof proposes)[number]) => (x.gestes.length === 1 && x.gestes[0].nomPropre ? x.gestes[0].libelle : null);
+  const uneFois = (nom: string) => proposes.filter((x) => nomPropre(x) === nom).length === 1;
   const poi = new Map(lieuDuGroupe(s)?.poi?.map((p) => [p.id, p.service?.id]));
   return [
     ...(site ? [{ id: SITE_DU_LIEU, nom: site.nom, refus: humanizeRefus(site.refus, cat), jeu: { type: site.geste.verbe, args: site.geste.args } }] : []),
@@ -312,10 +316,11 @@ export function offresDuLieu(s: Partie): OffreDuLieu[] {
     ...vu.pointsDInteret.filter((p) => !tenus.has(poi.get(p.id))).map(({ id, nom, geste: { geste, refus } }) => ({
       id, nom, refus: humanizeRefus(refus, cat), jeu: { suite: [ouvrir, { type: geste.verbe, args: geste.args }] },
     })),
-    ...vu.services.map((x) => ({ ...x, gestes: x.gestes.filter((g) => !g.jamais) })).filter((x) => x.gestes.length && !tenus.has(x.id)).flatMap(({ id, nom, gestes }) => {
+    ...proposes.flatMap((x) => {
+      const { id, nom, gestes } = x, propre = nomPropre(x);
       const refus = refusDeToutes(gestes.flatMap((g) => reponsesDuService(s, g, cat)));
       const porteOuverte = dedans.get(id);
-      return porteOuverte === undefined || (!porteOuverte && refus === null) ? [{ id: SANS_TENANCIER + id, nom: gestes.length === 1 && gestes[0].nomPropre ? gestes[0].libelle : nom, refus, jeu: ouvrir }] : [];
+      return porteOuverte === undefined || (!porteOuverte && refus === null) ? [{ id: SANS_TENANCIER + id, nom: propre && uneFois(propre) ? propre : nom, refus, jeu: ouvrir }] : [];
     }),
   ];
 }
@@ -661,7 +666,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
     moment: moment.id, sommeil: moment.isNight || libres.some((h) => h.wounds.current < h.wounds.max),
     ambition: tenues[0]?.ambition.titre ?? null,
     chapitre: tenues[0] && !but?.vers ? chapitreClos(tenues[0]) : null,
-    but: geole ? { titre: t('ecran.enScene.captif'), texte: texteDeLaGeole(s, geole), ou: null, depart: null, aborder: null } : but ? {
+    but: geole ? { titre: texteDeLaGeole(s, geole), texte: '', ou: null, depart: null, aborder: null } : but ? {
       titre: but.titre, texte: but.texte,
       ou: s.worldMap?.places.find((p) => p.id === but.vers?.lieu.id)?.label ?? null,
       depart: but.vers && (vers === null || vers === 'sortir') ? departEnScene(s, but.vers.lieu.id) : null,

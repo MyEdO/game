@@ -201,7 +201,8 @@ const pareils = (a: Jeu, b: Jeu): boolean => (Object.keys(b) as (keyof Jeu)[]).e
 /** Les tables de `vue` qui ont pour clé un id de `caches`, hors des sièges de chacun et des noms déjà vus. */
 const tablesDeCaches = (vue: ReturnType<typeof etat>, caches: ReadonlySet<string>): string[] => {
   const chemins = (v: unknown, ici: string): string[] => (v && typeof v === 'object' ? Object.entries(v).flatMap(([cle, x]) => [...(caches.has(cle) ? [ici] : []), ...chemins(x, `${ici}.${cle}`)]) : []);
-  const { net: { ownership: _sieges, ...net }, personnesVues: _noms, scene: _terrain, campaignDoc: _campagne, worldMap: _carte, ...reste } = instantaneDeLaCoop(vue) as unknown as Jeu;
+  // La scène, la campagne et la carte ne se recopient pas : aucune table par combattant n'y vit.
+  const { net: { ownership: _sieges, ...net }, personnesVues: _noms, ...reste } = instantaneDeLaCoop({ ...vue, scene: null, campaignDoc: null, worldMap: null }) as unknown as Jeu;
   return chemins({ net, ...reste }, '');
 };
 

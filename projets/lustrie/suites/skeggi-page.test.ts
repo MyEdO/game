@@ -77,8 +77,8 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     const nomDuLieu = (id: string) => PAQUET.worldMap!.places.find((p) => p.id === id)!.label;
     const partir = (id: string) => {
       clic('[data-ouvrir="carte"]');
-      $(`.carte-du-tour .lieu[data-lieu="${id}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      clic(`.carte-du-tour [data-partir="${id}"]`);
+      $(`.gs-quartier[data-quartier="${id}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      clic(`.gs-cite [data-partir="${id}"]`);
     };
     for (const rue of ['stockade', 'playa']) {
       partir(rue);

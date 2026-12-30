@@ -9,7 +9,7 @@ import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant } from '../engine/types';
-import { SEIGNEUR, type Gouvernement } from '../data/schemas/grammaire/gouvernement';
+import { SEIGNEUR, type Gouvernement, type ThemesPeses } from '../data/schemas/grammaire/gouvernement';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -109,15 +109,19 @@ function lue({ s, place, joue, miens, electeurs }: AuConseil, cle: string, d: De
   return { id: cle, nom: d.label, jours: jours(s, d.echeance), election: d.candidat !== undefined, issues, choisie: issues.find((i) => i.id === compose.issue) ?? issues.find((i) => i.id === enTete?.id)! };
 }
 
-/** Les voix du conseil sur la délibération `d`, celles à gagner d'abord, vers quoi elles penchent, et ce que le groupe obtiendrait de celle qu'il regarde. EERC 100 l.63 */
+/** Ce dont une voix se soucie d'abord ; `null` : de rien de plus. */
+const souciDe = (penchants: ThemesPeses = {}): keyof ThemesPeses | null =>
+  (Object.entries(penchants) as [keyof ThemesPeses, number][]).reduce<[keyof ThemesPeses | null, number]>((mieux, x) => (x[1] > mieux[1] ? x : mieux), [null, 0])[0];
+
+/** Les voix du conseil sur la délibération `d`, celles à gagner d'abord, leur souci (`souciDe`), vers quoi elles penchent, et ce que le groupe obtiendrait de celle qu'il regarde. EERC 100 l.63 */
 function lesVoix(conseil: AuConseil, cle: string, d: Deliberation, pour: string, compose: CompositionAuConseil) {
   const { s, place, g, joue, miens } = conseil;
   const { tentatives = {}, percees = {} } = villeDe(s, place.id);
   const nomDeLIssue = (id: string | undefined) => d.issues.find((i) => i.id === id)?.label ?? null;
   const aGagner = (x: { siege: boolean; acquise: boolean; hostile: boolean }) => x.siege && !x.acquise && !x.hostile;
   const tous = [
-    ...(joue.seigneur && !joue.seigneur.absent && joue.seigneur.seuil === undefined ? [{ id: SEIGNEUR, label: joue.seigneur.label, corps: undefined, penche: d.duSeigneur ?? issuePreferee(joue.seigneur.penchants, d.issues), poids: null, veto: false }] : []),
-    ...joue.sieges.map((x) => ({ id: x.id, label: x.label, corps: x.corps, penche: d.positions[x.id], poids: poidsDuSiege(x), veto: x.veto === true })),
+    ...(joue.seigneur && !joue.seigneur.absent && joue.seigneur.seuil === undefined ? [{ id: SEIGNEUR, label: joue.seigneur.label, corps: undefined, souci: souciDe(joue.seigneur.penchants), penche: d.duSeigneur ?? issuePreferee(joue.seigneur.penchants, d.issues), poids: null, veto: false }] : []),
+    ...joue.sieges.map((x) => ({ id: x.id, label: x.label, corps: x.corps, souci: souciDe(x.penchants), penche: d.positions[x.id], poids: poidsDuSiege(x), veto: x.veto === true })),
   ].map(({ label, penche, ...x }) => ({
     ...x, nom: label, siege: g.sieges.find((y) => y.id === x.id)?.label !== undefined || x.id === SEIGNEUR, penche: nomDeLIssue(penche), acquise: penche === pour,
     integrite: percees[x.id] ? dataLabel(integriteDe(percees[x.id].integrite, catalogueDu(s)).label) : null, lassitude: tentatives[x.id] ?? 0, hostile: (tentatives[x.id] ?? 0) >= TENTATIVES_AVANT_L_HOSTILITE,
@@ -152,7 +156,7 @@ function lesCharges({ s, place, g, joue, siens, miens }: AuConseil, compose: Com
     const d = scrutins[x.id] && deliberationDe(s, place.id, g, cleDElection(x.id));
     const voix = d && voixParIssue(joue, d.issues, d.positions);
     return {
-      id: x.id, nom: x.label, corps: x.corps ?? null, voix: poidsDuSiege(x), pourvu: x.pourvu ?? null, ouvertA: x.ouvertA?.map((c) => refLabel('classes', c, undefined, catalogueDu(s))) ?? null, libre: placesLibres(s, place.id, x) > 0,
+      id: x.id, nom: x.label, corps: x.corps ?? null, souci: souciDe(x.penchants), assis: siegesTenus(s, place.id, x.id).map((h) => h.id), voix: poidsDuSiege(x), pourvu: x.pourvu ?? null, ouvertA: x.ouvertA?.map((c) => refLabel('classes', c, undefined, catalogueDu(s))) ?? null, libre: placesLibres(s, place.id, x) > 0,
       tenus: siegesTenus(s, place.id, x.id).flatMap(({ id }) => { const h = nom(id); return h ? [nomDe(h)] : []; }),
       election: d && voix ? { jours: jours(s, d.echeance), candidat: d.issues.find((i) => i.id === ELIRE)!.label, pour: voix[ELIRE], contre: voix[ECARTER], total: joue.sieges.reduce((n, y) => n + (y.id === d.candidat ? 0 : poidsDuSiege(y)), 0) } : null,
     };

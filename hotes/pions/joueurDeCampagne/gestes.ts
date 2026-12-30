@@ -21,6 +21,9 @@ import { calculer, commencerLaSemaine, ordonner, ouvrirLaSemaine, poserLeCoup, p
 import { musique } from '../musique';
 import { choisirUnFichier, enregistrerLeFichier, FICHIER_REFUSE } from '../../kit/fichier';
 import { fichierDuHeros, importerAuRoster } from '../../../src/hote/roster';
+import { preparerAQuai } from '../../../src/hote/commerce';
+import { tenueAuClic } from '../pageDeGestion/commerce';
+import type { PageDuDomaine } from '../partieDeGestion';
 import { depuisBase64 } from '../../../src/lib/base64';
 import { garanti } from '../../../src/lib/garanti';
 import { jouerLeJeu, jouerLeReglage } from '../../../src/hote/jouerLeJeu';
@@ -47,8 +50,16 @@ const exporter = (seance: Seance, id: string) => {
   const { nom, texte } = garanti(fichierDuHeros(seance.o.roster!.de, etat(seance).catalogue, id), id, 'héros du roster');
   void enregistrerLeFichier(nom, new Blob([texte], { type: 'application/json' })).then((fait) => { if (!fait) tenter(seance, () => { throw new Error(FICHIER_REFUSE); }); });
 };
+/** Retient à la page du domaine le réglage `jeu` ; faux : il se joue, et solde ce qu'elle préparait. */
+function preparerAuDomaine(seance: Seance, jeu: Jeu): boolean {
+  if (seance.ouvert !== 'domaine' || !seance.domaine) return false;
+  const { page, tenue } = seance.domaine, preparee = preparerAQuai(tenue, jeu), { service, choisi, voie, sujet } = tenue;
+  seance.domaine = { page, tenue: preparee ?? { service, choisi, voie, sujet } };
+  if (preparee) rendre(seance);
+  return preparee !== null;
+}
 /** Joue le geste `jeu` d'un élément de la page. */
-const jouerLeGeste = (seance: Seance, jeu: Jeu) => ('quitter' in jeu ? laisser(seance)
+const jouerLeGeste = (seance: Seance, jeu: Jeu) => (preparerAuDomaine(seance, jeu) ? undefined : 'quitter' in jeu ? laisser(seance)
   : 'roster' in jeu && 'importer' in jeu.roster ? importer(seance) : 'roster' in jeu && 'exporter' in jeu.roster ? exporter(seance, jeu.roster.exporter) : seance.semaine && !seance.panneau && !seance.semaine.page.lancee() && seance.semaine.page.prendre(jeu, seance.semaine.choisis) ? rendre(seance) : 'type' in jeu && jeu.type === NOM_DE_VERBE.cliquerLaCase ? marcher(seance, ...(jeu.args as [Parameters<typeof marcher>[1], string?]))
   : auJourLeJour(seance) && 'type' in jeu && jeu.type === NOM_DE_VERBE.fenetreValider && etat(seance).preparation ? prendreLaRoute(seance, () => poserLeCoup(seance, jouerLeJeu(table(seance), jeu, seance.panneau)))
   : seJoueEnScene(seance) && !auJourLeJour(seance) && 'type' in jeu && jeu.type === NOM_DE_VERBE.ordonner ? ordonnerLeGroupe(seance, () => poserLeCoup(seance, jouerLeJeu(seance.o, jeu, seance.panneau))) : tenter(seance, () => {
@@ -83,10 +94,13 @@ const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
   if (cible.closest('[data-parcourir]') && seance.destination && seance.promenade && !seance.balade && !combatOuvert()) {
     const lieu = seance.joueur.lieu();
     if (!lieu) { return true; }
+    // Un marchand de la ville sert à l'écran du lieu, ouvert derrière la promenade.
+    poserLeCoup(seance, seance.joueur.ouvrirLeLieu(seance.panneau));
     seance.section.hidden = true;
     const controle = seance.promenade.ouvrir({ ...seance.destination, climat: seance.joueur.climat, service: (lieu, service) => consulter(seance, lieu, service), auPoste: presenceAuPoste(() => etat(seance)) }, () => {
       seance.balade = undefined;
       seance.section.hidden = false;
+      tenter(seance, () => {});
       seance.section.querySelector<HTMLElement>('[data-parcourir]')?.focus();
     });
     seance.balade = { controle, lieu, marchand: false };
@@ -113,6 +127,7 @@ const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
   if (cible.closest('[data-geste="niveau"]')) { tenter(seance, () => { seance.niveauTenu = seance.niveauTenu ? null : niveauDe(seance); }); return true; }
   if (cible.closest('[data-geste="semaine-zero"]')) { tenter(seance, () => vivreLaSemaineZero(seance)); return true; }
   if (cible.closest('[data-geste="titre"]')) { quitter(seance); return true; }
+  if (cible.closest('[data-geste="laisser"]')) { laisser(seance); return true; }
   if (cible.closest('[data-geste="factions"]')) { tenter(seance, () => (seance.semaineZero ? revenirAuxFactions(seance) : rouvrir(seance, { graine: etat(seance).suiteDesBrouillons.graine }, seance.joueur.coeur(), undefined))); return true; }
   if (cible.closest('[data-geste="recrues-vues"]')) {
     seance.sujet = null;
@@ -265,13 +280,17 @@ const cliquerLeLieu = (seance: Seance, cible: Element): boolean => {
     seance.membre = charge;
     seance.renvoyer = false;
   }); return true; }
-  if (cible.closest('[data-page-du-lieu]')) { tenter(seance, () => { seance.ouvert = 'lieuTenu'; }); return true; }
+  const page = cible.closest<HTMLElement>('[data-domaine]')?.dataset.domaine as PageDuDomaine | undefined;
+  if (page) { tenter(seance, () => { seance.ouvert = 'domaine'; seance.domaine = { page, tenue: {} }; }); return true; }
+  const regle = seance.ouvert === 'domaine' && seance.domaine && cible.closest<HTMLElement>('[data-commerce-service], [data-commerce-choisi], [data-commerce-voie]');
+  if (regle) { tenter(seance, () => { seance.domaine = { ...seance.domaine!, tenue: tenueAuClic(seance.domaine!.tenue, regle.dataset) }; }); return true; }
   if (aOuvrir) { tenter(seance, () => {
     seance.ouvert = aOuvrir as typeof seance.ouvert;
     seance.aborde = null;
   }); return true; }
   const offre = cible.closest<HTMLElement>('[data-offre]')?.dataset.offre;
   if (offre) { tenter(seance, () => {
+    seance.ouvert = null;
     seance.aborde = offre;
     poserLeCoup(seance, jouerLeJeu(table(seance), offresDuLieu(etat(seance)).find((x) => x.id === offre)!.jeu, seance.panneau));
   }); return true; }
@@ -333,8 +352,7 @@ const cliquerLaRoute = (seance: Seance, cible: Element): boolean => {
   if (cible.closest('[data-repartir]:enabled')) { tenter(seance, () => repartir(seance)); return true; }
   if (cible.closest('[data-interlude]')) tenter(seance, () => {
     if (seance.fermerLeLieu) poserLeCoup(seance, jouerLeJeu(seance.o, seance.fermerLeLieu, seance.panneau));
-    if (seJoueEnScene(seance)) ouvrirLaSemaine(seance);
-    else poserLeCoup(seance, seance.joueur.semaine(seance.panneau));
+    ouvrirLaSemaine(seance);
   });
   return false;
 };

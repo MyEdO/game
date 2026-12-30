@@ -17,6 +17,8 @@ type Zones = Partial<ZonesDeLEcran>;
 const MOTS = { reussir: 'de réussir', enFace: 'En face', avec: 'Les autres', gagne: 'Réussite', perd: 'Échec' };
 /** Ce que la fenêtre tait : le genre du Test, l'écart que l'issue dit déjà, la table nommée une seconde fois, un dé nu. */
 export const TUS = /^(sorte|drNet|tirage(\/dit)?|relance|issue\/(table|nom))$/;
+/** Les autres dés d'un tirage, que son dé dit en bulle. */
+const DU_MEME_TIRAGE = /^autre\/\d+$/;
 /** Le jet de qui tient la fenêtre, aux places de l'hôte (`fenetreDuCombat`). */
 const TENU = new Set(['jet', 'defense/jet']);
 /** Ce que l'hôte dit du coup en mots séparés, lu d'une ligne. */
@@ -68,11 +70,13 @@ export function jetDeScene(z: Zones, question: string, d: DessinsDeLHote): strin
   const vise = coup.find((l) => l.id === 'cible')?.texte ?? '', blesses = suites.filter((p) => p.id.includes('/blessures/')).map((p) => p.detail?.split(' · ')[0] ?? '');
   const compte = blesses.length && blesses.every((x) => vise.includes(x)) ? lignes.find((l) => l.id === 'issue') : undefined;
   const dits = [question, defend ? '' : unies(coup.map((l) => l.texte)), ...lignes.filter((l) => l !== tranche && l !== compte && !DU_COUP.has(l.id)).flatMap((l) => [l.texte, l.detail]), ...duTirage.map((l) => l.texte)].filter(Boolean);
+  const duDe = tables.find((e) => e.id === 'tirage')?.elements ?? [], deNu = de(duDe, 'puce').find((p) => p.id === 'de')?.valeur, autresDes = de(duDe, 'ligne').filter((l) => DU_MEME_TIRAGE.test(l.id)).map((l) => l.texte);
+  const libelles = dits.length || !jet ? dits : [jet.libelle];
   const enFace = testeurs.filter((x) => x !== courant).map((x) => contre(x.jet, issue?.ton)), duel = enFace.some((j) => OPPOSE.test(j.id));
   const reste = corps.filter((e) => !['entite', 'puce', 'ligne', 'jet', 'choix', 'liste', 'bouton'].includes(e.type));
-  return `<div class="gs-jet">${qui ? rondDeScene(qui, undefined, d) : ''}<div>${nom ? `<h3>${esc(nom)}</h3>` : ''}${paragraphes(dits.length || !jet ? dits : [jet.libelle])}${jet?.reserves?.length && !tombe ? `<small>${esc(jet.reserves.map(puceDite).join(' · '))}</small>` : ''}</div>${
-    jet && (jet.cible !== null || issue) ? chancesOuIssue(jet, issue, compte?.texte ?? '') : ''}</div>`
-    + (tombe ? '' : issuesDuTest(enjeux)) + enPuces(suites) + tables.map((e) => laTable(e, titre)).join('')
+  return `<div class="gs-jet">${qui ? rondDeScene(qui, undefined, d) : ''}<div>${nom && nom !== titre ? `<h3>${esc(nom)}</h3>` : ''}${paragraphes(libelles)}${jet?.reserves?.length && !tombe ? `<small>${esc(jet.reserves.map(puceDite).join(' · '))}</small>` : ''}</div>${
+    jet && (jet.cible !== null || issue) ? chancesOuIssue(jet, issue, compte?.texte ?? '') : deNu ? `<div class="gs-chances"${autresDes.length ? ` data-bulle="${esc(autresDes.join('\n'))}"` : ''}><b>${esc(deNu)}</b></div>` : ''}</div>`
+    + (tombe ? '' : issuesDuTest(enjeux)) + enPuces(suites) + tables.map((e) => laTable(e, [titre, nom, ...libelles])).join('')
     + (presents.length ? `<ul class="gs-autres-jets">${presents.map((e) => auPres(e.id.split('/')[1], e.nom, de(e.elements, 'ligne').filter((l) => !l.id.startsWith('issue/')).map((l) => l.texte).join(' · '), enPuces(de(e.elements, 'puce').filter((p) => p.id === 'blessures')), d)).join('')}</ul>` : '')
     + autres(duel ? MOTS.enFace : MOTS.avec, enFace, defend ? coup.find((l) => l.id === 'arme')?.texte ?? '' : '', d)
     + (reste.length ? `<div class="gs-pieces">${dessinerLesElements(reste, d)}</div>` : '');
@@ -85,5 +89,5 @@ export const enjeuxDe = (corps: readonly Element[]): Puce[] =>
 /** Ce que donne chaque issue. */
 export const issuesDuTest = (enjeux: readonly Puce[]): string => (enjeux.length ? `<dl class="gs-issues">${enjeux.map((e) =>
   `<div><dt>${esc(majuscule(e.libelle))}</dt><dd>${esc(e.valeur ?? '')}</dd></div>`).join('')}</dl>` : '');
-/** Une table tirée, ou à tirer : son nom, quand le `titre` de la fenêtre ne le dit pas, et ce que dit sa rangée. */
-const laTable = (e: Entite, titre: string): string => `<div class="gs-tirage">${e.nom && e.nom !== titre ? `<h3>${esc(e.nom)}</h3>` : ''}${paragraphes(de(e.elements, 'ligne').filter((l) => !TUS.test(l.id)).map((l) => l.texte))}</div>`;
+/** Une table tirée, ou à tirer : son nom, quand rien de `dits` ne le dit, et ce que dit sa rangée. */
+const laTable = (e: Entite, dits: readonly (string | null | undefined)[]): string => `<div class="gs-tirage">${e.nom && !dits.includes(e.nom) ? `<h3>${esc(e.nom)}</h3>` : ''}${paragraphes(de(e.elements, 'ligne').filter((l) => !TUS.test(l.id) && !DU_MEME_TIRAGE.test(l.id)).map((l) => l.texte))}</div>`;
