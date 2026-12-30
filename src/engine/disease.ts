@@ -179,6 +179,8 @@ export interface Disease {
   /** Ce qui la clôt à la place de la Durée de sa fiche et du Test qui la suit : son seul `traitement`, ou l'`echeance` du temps
    *  que lui a donné sa contraction. MSR 08 l.74 ; LDB 20 l.13 ; VDM 12 l.916 */
   fin?: 'traitement' | 'echeance';
+  /** Déclarée, sa Durée attend un Test joué de cette Caractéristique (`lancerLesDureesEnAttente`). VDM 12 l.916 */
+  apresUnTest?: string;
   /** Difficulté du Test de fin de Durée (`difficulteDePersistance`). */
   persistDifficulty?: Difficulty;
   /** Échecs cumulés du Test de `perteLocalisee`. LDB 20 l.176 ; CRB 039 l.181 */
@@ -241,8 +243,13 @@ const indexDesMaladies = memoParIdentite((cat: Catalogue): Record<string, Entree
   collectionDuCatalogue('maladies', cat).map((m) => [m.id, m]),
 ));
 
-/** Une maladie portée dont la Durée ne s'écoule pas : elle dure jusqu'à son traitement. MSR 08 l.74 ; LDB 20 l.13 */
-export const sansEcheance = (dz: Disease): boolean => dz.fin === 'traitement';
+/** Une maladie portée dont la Durée ne s'écoule pas : elle dure jusqu'à son traitement, ou au Test qu'elle attend. MSR 08 l.74 ; LDB 20 l.13 ; VDM 12 l.916 */
+export const sansEcheance = (dz: Disease): boolean => dz.fin === 'traitement' || dz.apresUnTest !== undefined;
+
+/** `c` vient de jouer un Test de la Caractéristique `carac` : la Durée des maladies déclarées qui l'attendaient court. VDM 12 l.916 */
+export function lancerLesDureesEnAttente(c: PorteurDeMaladies, carac: string | undefined): void {
+  for (const dz of c.diseases ?? []) if (carac !== undefined && dz.phase === 'active' && dz.apresUnTest === carac) delete dz.apresUnTest;
+}
 
 /** La maladie `id` ne finit-elle qu'avec son porteur ? LRCC 65 l.72, l.84 */
 export const dureJusquALaMort = (id: string, cat: Catalogue = catalogueDuProcessus()): boolean => !!entreeDe('maladies', id, cat)?.jusquALaMort;
@@ -306,8 +313,8 @@ const difficulteDePersistance = (id: string, symptoms: readonly DiseaseSymptom[]
 
 /** Ce que l'op `contractDisease` dit de la maladie qu'elle donne : son incubation et sa Durée, absentes celles de la
  *  maladie, et si elle la contracte. LDB 20 l.27, l.200 ; EDOC 08 l.92 */
-type Contraction = Pick<Extract<GameOp, { op: 'contractDisease' }>, 'incubation' | 'duration' | 'contraction'>;
-type TempsDeLaContraction = Pick<Contraction, 'incubation' | 'duration'>;
+type Contraction = Pick<Extract<GameOp, { op: 'contractDisease' }>, 'incubation' | 'duration' | 'apresUnTest' | 'contraction'>;
+type TempsDeLaContraction = Pick<Contraction, 'incubation' | 'duration' | 'apresUnTest'>;
 
 /** Les symptômes que la maladie `id` donne à `porteur`, hors ceux dont la Condition `epargne` lui répond. LSS 61 l.109 ;
  *  FOH 48 l.15 */
@@ -344,6 +351,7 @@ function maladieContractee(p: PorteurDeMaladies, id: string, temps: TempsDeLaCon
   const dz = contractDisease(id, { porteur: p, incubation: temps.incubation, duration }, cat);
   if (dz && duration) {
     dz.fin = 'echeance';
+    if (temps.apresUnTest) dz.apresUnTest = temps.apresUnTest.id;
     delete dz.persistDifficulty;
   }
   if (dz && aUnDestinContre(p, id, cat)) dz.tempsDus = [{ sur: 'destin' }, ...(dz.tempsDus ?? [])];

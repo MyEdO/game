@@ -1086,6 +1086,8 @@ export const refus = {
   'refus.consommableSansObjet': '{raison} {objet} ne lui apporterait rien : l’objet est gardé.',
   'refus.objetReserveAuxGroupes': 'Seuls ces groupes peuvent se servir de {objet} : {groupes}.',
   'refus.objetHorsDeLaMainPrincipale': '{qui} doit tenir {objet} en main principale pour s’en servir.',
+  'refus.mainOccupee': '{qui} n’a pas de main libre pour tenir {objet}.',
+  'refus.motDePouvoirInconnu': '{qui} ne connaît pas le mot de pouvoir de {objet} : identifiez d’abord cet objet.',
   'refus.objetNonPorte': '{qui} doit porter {objet} pour s’en servir.',
   'refus.objetSansReaction': 'Rien ne se passe : {objet}.',
   'refus.magieEndormie': 'La magie dort : {objet}.',

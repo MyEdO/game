@@ -201,12 +201,12 @@ type Occupant = { qualite: string; table: Exclude<Liberation, LiberationDeLEspri
 
 /** La Qualité de `it` qui retient un occupant et la table que tire sa libération, ou l'esprit lié à l'objet et ce qu'il fait, l'objet
  *  brisé ; ou `undefined`. ADE II 04 l.179 ; VDM 12 l.746 */
-export const occupantDeLObjet = (it: Pick<ItemInstance, 'qualities' | 'etat' | 'destroyed'>, cat: Catalogue): Occupant | undefined =>
+export const occupantDeLObjet = (it: Pick<ItemInstance, 'qualities' | 'etat'>, cat: Catalogue): Occupant | undefined =>
   it.qualities.flatMap(({ id }): Occupant[] => {
     const liberation = entreeDe('qualities', id, cat)?.liberation;
     if (!liberation) return [];
     if (!('auLieur' in liberation)) return [{ qualite: id, table: liberation }];
-    return it.etat?.esprit && !it.destroyed ? [{ qualite: id, esprit: it.etat.esprit, issues: liberation }] : [];
+    return it.etat?.esprit ? [{ qualite: id, esprit: it.etat.esprit, issues: liberation }] : [];
   })[0];
 
 /** Chaque matin passé de la minute `depuis` à la minute `a`, `c` nourrit ses objets à nourrir (`aNourrir`) : la veille

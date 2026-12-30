@@ -17,6 +17,8 @@ import { attaqueImposee, conditionGating, isActionLocked, isOutOfAction, refusVe
 import { isInanimate } from '../engine/structures';
 import { isFrenzied } from '../engine/psychology';
 import { campOf } from '../engine/relations';
+import { casterTalents } from '../engine/grimoire';
+import { isPrayerFamily } from '../engine/combatFeatures/types';
 import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import { sourcesEnVue } from './monde/porteurs';
 import { distanceDeCombat, type VoileDeVue } from './monde/lineOfSight';
@@ -103,10 +105,16 @@ export function refusHorsDeLaCibleImposee(c: Combatant, cible: Combatant, sousLa
   return source ? { motif: 'attaqueImposee', qui: nomDe(c), cible: nomDe(cible), source } : { motif: sousLaFrenesie, qui: nomDe(c), cible: nomDe(cible) };
 }
 
+/** Un sorcier tient-il `c` dans `battle` : l'un de son camp, hors Prière, debout ? Son camp n'en compte aucun : seul un invoqué est sans maître. LDB 85 l.140 */
+const unSorcierLeTient = ({ combatants }: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): boolean => {
+  const sorciers = combatants.filter((x) => campOf(x) === campOf(c) && casterTalents(x, cat).some((t) => !isPrayerFamily(t.kind)));
+  return sorciers.length ? sorciers.some((x) => !isOutOfAction(x, cat)) : !c.summon;
+};
+
 /** Le déplacement que son tour impose à `c` : `errer`, ou `rejoindre` (`toursImposes`) ; aucun sous un État qui impose la
- *  fuite (`doitFuir`). LDB 16 l.52 ; VDM 08 l.345 ; PDTC 27 l.192 */
+ *  fuite (`doitFuir`), ni celui que retient un sorcier debout dans son camp (`sansSorcier`). LDB 16 l.52 ; VDM 08 l.345 ; PDTC 27 l.192 ; LDB 85 l.140 */
 export const mouvementImpose = (battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): ReturnType<typeof toursImposes>[number] | undefined =>
-  (doitFuir(battle, c, cat) ? undefined : toursImposes(c, cat).find(({ op }) => op.geste !== 'attaquer'));
+  (doitFuir(battle, c, cat) ? undefined : toursImposes(c, cat).find(({ op }) => op.geste !== 'attaquer' && !(op.geste === 'errer' && op.sansSorcier && unSorcierLeTient(battle, c, cat))));
 
 /** Le Mouvement de `c` est à l'effet qui l'impose (`mouvementImpose`), que le refus nomme. */
 export function refusDuMouvementImpose(battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): RaisonDuRefus | null {

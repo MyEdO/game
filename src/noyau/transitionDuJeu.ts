@@ -16,7 +16,7 @@ import { combatConditionCtx } from './combat/flowEval';
 import { evalCondition } from '../engine/flowCore';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { syncDerivedConditions } from '../engine/conditions';
-import { altitudeDe, passiveMods } from '../engine/trauma';
+import { altitudeDe, passifsAvecLesTraits } from '../engine/trauma';
 import { synchroniserLesTraitsConferes } from '../engine/traitsConferes';
 import { circonstancesDuGroupe } from './meteoDuLieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -248,7 +248,7 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
     const projetes = [
       ...recus.flatMap((m) => (m.op.op !== 'tantQue' ? [m] : tenu(c, m) ? m.op.passive.map((op) => ({ ...m, op })) : [])),
       ...(desZones.get(c.id) ?? []).flatMap((m): PassiveMod[] => (m.op.op !== 'tantQue' ? [{ ...m, op: { op: 'tantQue', when: { kind: 'always' }, passive: [m.op] } }] : tenu(c, m) ? [m] : [])),
-      ...passiveMods(c, cat).filter((m) => tenu(c, m)).map((m) => structuredClone(m)), // #2097
+      ...passifsAvecLesTraits(c, cat).filter((m) => tenu(c, m)).map((m) => structuredClone(m)), // #2097
     ];
     return projetes.length ? projetes : undefined;
   });

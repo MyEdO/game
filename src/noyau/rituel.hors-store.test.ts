@@ -805,7 +805,7 @@ describe('L’objet que vise un Rituel (VDM 02 l.734-744)', () => {
   const LIER = 'lier-un-esprit-a-une-pierre-de-pouvoir';
   const rubis = (b: Banc) => heros(b).items!.filter((i) => i.trappingId === 'rubis-igne');
   /** Un esprit semblable à un élémentaire mineur, devant le lanceur. */
-  const unEsprit = (b: Banc) => avecPresents(b, ['elementaire-petite', 1]);
+  const unEsprit = (b: Banc) => avecPresents(b, ['elementaire-mineur', 1]);
   const receptacle = (b: Banc, uid: string) => applyOps(heros(b), [{ op: 'poserLEtatDeLObjet', etat: { id: 'receptacle' } }], { catalogue: b.getState().catalogue, auteurId: null, idNeuf: b.getState().forgerUnId, label: 'Réceptacle', objet: uid });
 
   it('se refuse sans réceptacle ; deux se choisissent avant le premier tour, et l’esprit habite le seul choisi', () => {
@@ -822,7 +822,7 @@ describe('L’objet que vise un Rituel (VDM 02 l.734-744)', () => {
     while (etape(banc)!.defaultChoice === 'focaliser') focaliser(banc);
     incanter(banc, REUSSI, LIER);
     draineCascade(banc.getState);
-    expect(rubis(banc).map((i) => i.etat)).toEqual([undefined, { id: 'receptacle' }, { id: 'habite', esprit: 'elementaire-petite' }]);
+    expect(rubis(banc).map((i) => i.etat)).toEqual([undefined, { id: 'receptacle' }, { id: 'habite', esprit: 'elementaire-mineur' }]);
     expect(banc.getState().scene!.entities.filter((e) => e.kind === 'personnage' && !banc.getState().fichesDesPnj.some((f) => f.fiche.id === e.id && f.fiche.dead)), 'l’esprit a quitté la scène').toEqual([]);
   });
 
@@ -1465,7 +1465,7 @@ describe('Les Fabriqués, les élémentaires mineurs et le marais-vivant (VDM 02
     expect(invoquees(banc)).toHaveLength(1);
     if (interlude) { banc.actions.ouvrirLInterlude(3); draineCascade(banc.getState, 200, poseSansEffet); pratiquer(banc.getState, id, ACTIVITE, { spellId: LIER }); } else banc.actions.focaliserLeSort(id, LIER);
     aboutir(banc, LIER);
-    expect([pierre().etat, invoquees(banc).filter((c) => !c.dead)]).toEqual([{ id: 'habite', esprit: 'elementaire-mineur' }, []]);
+    expect([pierre().etat, invoquees(banc).filter((c) => !c.dead)]).toEqual([{ id: 'habite', esprit: 'elementaire-mineur', vieDeLEsprit: expect.objectContaining({ minutes: expect.any(Number) }) }, []]);
   });
 });
 

@@ -35,6 +35,7 @@ import { estAVoiles } from './shipBuild';
 import { competencesTenues } from './competencesTenues';
 import { possesses, skillBaseValue } from './skills';
 import { sourcesDArmureA } from './armourBypass';
+import { paDeLaPiece, piecesPorteesA } from './pieceDArmure';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { armeAPoudre } from './oups';
@@ -98,7 +99,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     return Math.max(0, ...possedees({ id }).map((r) => skillBaseValue(c, { skill: r }, cat, (k) => vue.chars[k])));
   }));
   vue.possede = (ref) => possedees(ref).length > 0;
-  vue.armureA = (loc) => sourcesDArmureA(c, loc, cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0);
+  vue.armureA = (loc, uid) => uid !== undefined ? piecesPorteesA(c, loc, cat).reduce((n, p) => (p.uid === uid ? n + paDeLaPiece(p, cat) : n), 0) : sourcesDArmureA(c, loc, cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0);
   champParesseux(vue, 'armureDuCorps', () => vue.armureA!('corps'));
   champParesseux(vue, 'armureDeLaTete', () => vue.armureA!('tete'));
   champParesseux(vue, 'armureDeMetal', () => LOCALISATIONS_DE_COUP.flatMap((loc) => sourcesDArmureA(c, loc, cat)).filter((a) => a.portee && a.matiere === 'metal').reduce((n, a) => n + a.pa, 0));

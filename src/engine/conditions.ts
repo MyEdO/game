@@ -1687,8 +1687,8 @@ export function jetteDeuxFois(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat
 
 /** Le meilleur passif d'usage `auChoix` que `c` peut jouer au jet `jet` : son effet, ou l'objet tenu que ce jeu consomme (VDM 12 l.743), et la source qui l'y porte, de ce
  *  que le jet gagne avec un `testMod`, les Sorts sous leur pool, ou, faute d'un tel gain, de l'issue que donne un
- *  `issueDuTest` ; `null` sans l'un ni l'autre. PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21, l.53 ; LDB 46 l.119 */
-export function modificateurAuChoix(c: Combatant, jet: JetDeTest, cat: Catalogue): (({ effet: ActiveEffect } | { objet: string }) & { source: LigneDeSource }) | null {
+ *  `issueDuTest` ; `null` sans l'un ni l'autre ; `tientUnObjet` : une main l'y tient (`bonusAuChoixDuJet`). PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21, l.53 ; LDB 46 l.119 */
+export function modificateurAuChoix(c: Combatant, jet: JetDeTest, cat: Catalogue, tientUnObjet: boolean): (({ effet: ActiveEffect } | { objet: string }) & { source: LigneDeSource }) | null {
   const ctx = contexteDuJetDe(c, jet, cat);
   if (!ctx) return null;
   const montants = (joue?: GameOp) => {
@@ -1706,7 +1706,7 @@ export function modificateurAuChoix(c: Combatant, jet: JetDeTest, cat: Catalogue
     const leve = { valeur: sans.valeur - avec.valeur, dr: sans.dr - avec.dr };
     return [{ effet, gain: -leve.valeur - 10 * leve.dr, source: { ...nom, sens: 'modificateur' as const, leve } }];
   }));
-  const desObjets = passifsDesObjetsPortes(c, cat).flatMap(({ objet, ops }) => ops.flatMap((op): Offre[] => {
+  const desObjets = (tientUnObjet ? passifsDesObjetsPortes(c, cat) : []).flatMap(({ objet, ops }) => ops.flatMap((op): Offre[] => {
     if (op.op !== 'testMod' || op.usage !== 'auChoix' || op.unite !== 'dr' || typeof op.amount !== 'number' || !porteeAtteinte(c, op, ctx, cat)) return [];
     const ref = objet.trappingId ? { ref: cibleEnVue({ category: 'trappings', id: objet.trappingId }) } : {};
     return [{ objet: objet.uid, gain: 10 * op.amount, source: { label: dataLabel(objet.label), famille: 'jet', ...ref, cause: `objet/${objet.uid}/auChoix`, sens: 'modificateur', leve: { valeur: 0, dr: -op.amount } } }];
@@ -1843,13 +1843,18 @@ export function toursImposes(c: Combatant, cat: Catalogue): { op: Extract<GameOp
   });
 }
 
-/** L'attaque du plus proche que son tour impose à `c`, prise `parmi` ses adversaires ou toutes les créatures : celle d'un
+/** Un adversaire de `c` tient-il debout dans `roster` ? VDM 12 l.891 */
+const adversaireDebout = (c: Combatant, roster: readonly Combatant[], cat: Catalogue): boolean =>
+  roster.some((x) => campOf(x) !== campOf(c) && !isInanimate(x) && !isOutOfAction(x, cat));
+
+/** L'attaque du plus proche que son tour impose à `c`, prise `parmi` ses adversaires ou toutes les créatures, celles-ci aussi sous un
+ *  effet `acharne` quand nul adversaire ne tient dans `roster` : celle d'un
  *  effet, nommé (`toursImposes`), sinon celle de la Frénésie ; ou celle de l'adversaire désigné, tant qu'il tient debout dans
- *  `roster`. LDB 21 l.33 ; PDTC 27 l.383 ; LDB 49 l.85 ; VDM 12 l.875 */
-export function attaqueImposee(c: Combatant, cat: Catalogue, roster?: readonly Combatant[]): { parmi: 'adversaires' | 'tous' | 'allies' | 'designee'; designee?: string; source?: NomDeDonnee } | undefined {
+ *  `roster`. LDB 21 l.33 ; PDTC 27 l.383 ; LDB 49 l.85 ; VDM 12 l.875, l.891 */
+export function attaqueImposee(c: Combatant, cat: Catalogue, roster?: readonly Combatant[]): { parmi: 'adversaires' | 'tous' | 'allies' | 'designee'; designee?: string; acharne?: true; source?: NomDeDonnee } | undefined {
   const designee = effetsAgissants(c).find((e) => e.cibleDesignee !== undefined && !roster?.some((x) => x.id === e.cibleDesignee && isOutOfAction(x, cat)))?.cibleDesignee;
   const effets = toursImposes(c, cat).flatMap(({ op, source, auteur }) => (op.geste !== 'attaquer' || (op.parmi === 'designee' && (designee ?? auteur) === undefined) ? []
-    : [{ parmi: op.parmi, source, ...(op.parmi === 'designee' ? { designee: designee ?? auteur } : {}) }]));
+    : [{ parmi: op.acharne && roster && !adversaireDebout(c, roster, cat) ? 'tous' as const : op.parmi, source, ...(op.acharne ? { acharne: true as const } : {}), ...(op.parmi === 'designee' ? { designee: designee ?? auteur } : {}) }]));
   return effets.find((e) => e.parmi === 'allies') ?? effets.find((e) => e.parmi === 'tous') ?? effets.find((e) => e.parmi === 'designee') ?? effets[0] ?? (isFrenzied(c) ? { parmi: 'adversaires' } : undefined);
 }
 

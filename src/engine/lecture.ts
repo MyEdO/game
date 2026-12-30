@@ -20,7 +20,11 @@ import { refusDUsage } from './consumables';
 import { ficheDObjetPorte } from './items/naissance';
 import { sertLeMetier } from './items/gabarit';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
-import { hasTalent } from './magic';
+import { composantLie, hasTalent } from './magic';
+import { modificateurAuChoix } from './conditions';
+import type { JetDeTest } from './tests';
+import { mainsLibres } from './items/lots';
+import { resteAApprendre } from './items/connaissance';
 import { peutTenter, possesses, refusNePeutTenter } from './skills';
 import { canCastFromGrimoire, sortDeLEdition } from './grimoire';
 import { sortsConnus } from './sortsDuPnj';
@@ -56,9 +60,22 @@ export function parcheminDe(
 export const refusDeTenir = (c: Combatant, item: ItemInstance): RaisonDuRefus | null =>
   (isHeld(c, item) ? null : { motif: 'objetNonPorte', qui: nomDe(c), objet: dataLabel(item.label) });
 
+/** Le refus de tenir `item` en combat, les mains de `c` prises ; `null` hors combat ou une main libre. VDM 12 l.745 */
+export const refusDeMain = (c: Combatant, item: ItemInstance, enCombat: boolean, cat: Catalogue): RaisonDuRefus | null =>
+  (enCombat && !mainsLibres(c, cat) ? { motif: 'mainOccupee', qui: nomDe(c), objet: dataLabel(item.label) } : null);
+
+/** Le bonus que `c` peut jouer au jet `jet` (`modificateurAuChoix`), celui d'un objet s'il a, en combat, une main pour lui, et une autre pour le
+ *  Composant du Sort. VDM 12 l.743 */
+export const bonusAuChoixDuJet = (c: Combatant, jet: JetDeTest, enCombat: boolean, cat: Catalogue): ReturnType<typeof modificateurAuChoix> =>
+  modificateurAuChoix(c, jet, cat, !enCombat || mainsLibres(c, cat) > (jet.sort !== undefined && composantLie(c, jet.sort) ? 1 : 0));
+
+/** Le refus d'énoncer le mot de pouvoir de `item`, dont il reste à apprendre ; `null` s'il est su. VDM 12 l.745 */
+const refusDuMot = (c: Combatant, item: ItemInstance): RaisonDuRefus | null =>
+  (resteAApprendre(item) ? { motif: 'motDePouvoirInconnu', qui: nomDe(c), objet: dataLabel(item.label) } : null);
+
 /** L'esprit de `item` peut-il retenir `sort` : du Domaine de sa Qualité (`memoireDeSort`), sans autre Sort en mémoire. VDM 12 l.745 */
 export const retientLeSort = (item: ItemInstance, sort: Pick<EntreeDuDataset<'spells'>, 'domain' | 'isRitual'>, cat: Catalogue): boolean =>
-  !item.destroyed && !!item.etat?.esprit && !item.sortRetenu && !sort.isRitual
+  !item.destroyed && !resteAApprendre(item) && !!item.etat?.esprit && !item.sortRetenu && !sort.isRitual
   && resolveQualities(item, cat).some((q) => q.caps?.memoireDeSort && q.instance.arg !== undefined && q.instance.arg === sort.domain?.id);
 
 /** Un parchemin porté et le Sort qu'il porte. */
@@ -78,7 +95,7 @@ export function lectureDe(
 ): { lecture: LectureDeSort } | { refus: RaisonDuRefus } {
   const p = parcheminDe(item, resoudre);
   if (p?.sort !== sort) return { refus: { motif: 'supportSansCeSort', qui: nomDe(c), sort: { id: sort } } };
-  const refus = refusDUsage(c, item, maintenant, resoudre, cat) ?? (item.sortRetenu ? refusDeTenir(c, item) : null);
+  const refus = refusDUsage(c, item, maintenant, resoudre, cat) ?? (item.sortRetenu ? refusDeTenir(c, item) ?? refusDuMot(c, item) : null);
   if (refus) return { refus };
   if ('sansTest' in p.lecture) {
     const { when: condition, imparfaite } = p.lecture;

@@ -157,11 +157,15 @@ type PorteurDePassifsPoses = { readonly [K in 'activeEffects' | 'passifsProjetes
 export const passifsPosesSur = (c: PorteurDePassifsPoses): GameOp[] =>
   [...effetsAgissants(c).flatMap((e) => e.passive ?? []), ...passifsRecus(c).map((m) => m.op)];
 
-const suspendLesObjets = (o: GameOp, quoi: 'magiques' | 'armure'): boolean => o.op === 'suspendreLObjet' && !!o[quoi] && !o.qualities;
+const suspendLesObjets = (o: GameOp, quoi: 'magiques' | 'armure' | 'enMain'): boolean => o.op === 'suspendreLObjet' && !!o[quoi] && !o.qualities;
 
 /** `c` a-t-il ôté l'armure qu'il porte (op `suspendreLObjet`, `armure`) ? VDM 10 l.452 */
 export const armureOtee = (c: PorteurDePassifsPoses): boolean =>
   passifsPosesSur(c).some((o) => suspendLesObjets(o, 'armure'));
+
+/** L'exemplaire `uid` de `c` est-il hors de sa main, par un effet qu'il a lui-même posé (op `suspendreLObjet`, `enMain`) ? VDM 12 l.853 */
+export const armeSuspendue = (c: { readonly activeEffects?: readonly ActiveEffect[] }, uid: string): boolean =>
+  effetsAgissants(c).some((e) => e.source?.exemplaire === uid && !!e.passive?.some((o) => suspendLesObjets(o, 'enMain')));
 
 /** Ce qui endort la magie de tous les objets de `c` (op `suspendreLObjet`, `magiques`), porté par lui ou reçu d'une zone. ADE3 47 l.67 */
 export const sommeilDesObjetsMagiques = (c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>): CodexTarget | undefined =>

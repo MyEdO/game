@@ -138,7 +138,7 @@ import { distanceDeCombat } from './monde/lineOfSight';
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { echelleDe } from '../geometry/grid';
 import { isHeld } from '../engine/capabilities';
-import { activeSymptoms } from '../engine/disease';
+import { activeSymptoms, lancerLesDureesEnAttente } from '../engine/disease';
 import type { TraitInstance } from '../engine/statEntry';
 import { matchOutcomes } from '../engine/activities';
 import { isFumble } from '../engine/oups';
@@ -206,10 +206,10 @@ const paramettre = (effects: TriggeredEffect[], instance: ArgumentDInstance): Tr
 /** Les déclencheurs qui reçoivent leur arme (`TriggerCtx.weapon`) : celle du coup, ou celle qui sort du fourreau. */
 const DECLENCHEURS_D_UNE_ARME: ReadonlySet<EffectTrigger> = new Set(['onHit', 'onCrit', 'onAttackResolved', 'onAttaquePerdue', 'onDegaine', 'onDesarme', 'onTestDArmeGagne']);
 
-/** La source d'effet déclenché de la Qualité `q`, réduite à `effects`, paramétrée par son argument et son Indice (`withArg`). */
-const sourceDeQualite = (q: ResolvedQuality, effects: TriggeredEffect[], cat: Catalogue): TriggerSource => {
+/** La source d'effet déclenché de la Qualité `q` de l'exemplaire `uid`, réduite à `effects`, paramétrée par son argument et son Indice (`withArg`). */
+const sourceDeQualite = (q: ResolvedQuality, effects: TriggeredEffect[], uid: string | undefined, cat: Catalogue): TriggerSource => {
   const { id, indice, instance: { arg, tue }, def } = q;
-  return { effects: withSource(withArg(effects, arg, indice), sourceDeLaQualite(q)), cap: 1, key: `qual:${refKey(id, arg)}`, label: arg === undefined || tue ? def.key : qualityRefLabel({ id, arg }, cat) };
+  return { effects: withSource(withArg(effects, arg, indice), { ...sourceDeLaQualite(q), ...(uid === undefined ? {} : { exemplaire: uid }) }), cap: 1, key: `qual:${refKey(id, arg)}`, label: arg === undefined || tue ? def.key : qualityRefLabel({ id, arg }, cat) };
 };
 
 /** La source d'effet déclenché de la fiche de l'objet `it` de `c`, paramétrée par son exemplaire, `undefined` sans effet ;
@@ -248,19 +248,19 @@ export function effectSourcesOf(
     ...items.map((it) => (it.kind === 'armor' && !armureUtilisable(pieceEtendue(items, it, cat), cat) ? []
       : donsDe(qualitesQuiServent(actor, it, cat), (e) => (it.kind !== 'melee' && it.kind !== 'distance') || !DECLENCHEURS_D_UNE_ARME.has(e.trigger)))),
   ], ({ q, e }) => cleDuDonDeQualite(q, e));
-  const sourcesDesDons = (dons: typeof donsDeLArme): TriggerSource[] =>
-    [...new Set(dons.map(({ q }) => q))].map((q) => sourceDeQualite(q, dons.filter((d) => d.q === q).map(({ e }) => e), cat));
+  const sourcesDesDons = (dons: typeof donsDeLArme, uid: string | undefined): TriggerSource[] =>
+    [...new Set(dons.map(({ q }) => q))].map((q) => sourceDeQualite(q, dons.filter((d) => d.q === q).map(({ e }) => e), uid, cat));
   for (const [i, it] of items.entries()) {
     const fiche = sourceDeFiche(actor, it, isHeld(actor, it) && !magieDeFicheEndormie(it), resolveTrapping, cat);
     if (fiche) out.push(fiche);
-    out.push(...sourcesDesDons(donsDesObjets[i]));
+    out.push(...sourcesDesDons(donsDesObjets[i], it.uid));
   }
   // Traits du porteur que rien ne suspend (EDOC 13 l.321), puis ceux que confère l'attaque de la touche (`Weapon.traitsConferes`, ZI 03 l.75, l.77) :
   // un Trait conféré ne tire qu'aux touches de l'attaque qui le confère.
   out.push(...effetsDesTraits([...(actor.traits ?? []).filter((t) => !traitSuspendu(actor, t.id) && !traitTu(actor, t) && !sourceSuspended(actor, { category: 'traits', id: t.id })), ...(weapon?.traitsConferes ?? [])], cat));
   // L'argument et l'Indice de l'instance (`Taillade (1A)` → 1) PARAMÈTRENT les effets de la qualité comme l'arg/l'Indice
   // d'un Trait paramètrent les siens — MÊME `withArg`, mêmes gabarits, aucune voie parallèle.
-  out.push(...sourcesDesDons(donsDeLArme));
+  out.push(...sourcesDesDons(donsDeLArme, weapon?.uid));
   // Un Talent pris sous plusieurs spécialisations ne déclenche ses effets qu'une fois, à son niveau total. HEPG 29 l.11
   for (const id of new Set(effectiveTalents(actor, cat).map((t) => t.talentId))) { const d = entreeDe('talents', id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'talent', id }), cap: niveauDuTalent(actor, id, cat), key: id, label: d.label ?? id }); }
   // Symptômes ACTIFS, de maladie ou octroyés (Crampes abdominales `onOwnTestFailed`, MSRC 16) — insérés APRÈS les
@@ -454,7 +454,7 @@ export function utiliserLObjetPorte(get: Get, set: SetFn, porteur: Combatant, it
   const fiche = sourceDeFiche(porteur, it, true, objetDuNarratif(etat.campaignNarratif, cat), cat);
   const toutes = qualitesEnVigueur(porteur, it, cat);
   const payee = depense?.src.kind === 'qualite' ? toutes.find((q) => q.id === depense.src.id) : undefined;
-  const qualites = toutes.filter((q) => q === payee || !q.data?.recharge).map((q) => sourceDeQualite(q, q.effects, cat));
+  const qualites = toutes.filter((q) => q === payee || !q.data?.recharge).map((q) => sourceDeQualite(q, q.effects, it.uid, cat));
   const effets = [...(fiche ? [fiche] : []), ...qualites].flatMap((s) => s.effects);
   const engin = posteDeLaBataille(it.uid, etat.battle?.combatants ?? [])?.porteur;
   const lignes = applyTriggeredEffects(get, porteur, effets, 'onObjetUtilise', { set, victim: engin, objetUtilise: it.uid });
@@ -1201,9 +1201,11 @@ export function jouerLIssueDuTest(
   if (!a || a.dead) return [];
   const colere = opts.set && viseLeTest(TEST_DE_PRIERE, opts.jet.teste, catalogueDu(get()))
     ? tablesPosees().jouerLaColereDuTest(get, opts.set, a, { de: opts.de, maladresse: opts.de !== null && isFumble(opts.de, opts.issue.reussi), peche: opts.peche }) : [];
-  if (issueEnCours || opts.tue || opts.statuQuo) return colere;
   const etat = get();
   const cat = catalogueDu(etat);
+  const { teste } = opts.jet;
+  lancerLesDureesEnAttente(a, teste.characteristic ?? entreeDe('skills', teste.skill?.id, cat)?.characteristic);
+  if (issueEnCours || opts.tue || opts.statuQuo) return colere;
   const trigger = opts.issue.reussi ? 'onOwnTestPassed' : 'onOwnTestFailed';
   if (!effectSourcesOf(a, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat).some((s) => s.effects.some((e) => e.trigger === trigger))) return colere;
   issueEnCours = true;

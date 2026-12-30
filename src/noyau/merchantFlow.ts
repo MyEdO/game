@@ -2129,8 +2129,7 @@ function cibleAEvaluer(s: Jeu & CatalogueDeLaPartie, uid: string, cat: Catalogue
   for (const scope of ['butin', 'victoire'] as const) {
     const ligne = ligneDuButin(s, scope, uid);
     if (!ligne) continue;
-    const objet = objetsDeLaLigne(s, ligne)[0];
-    return { target: { gear: { scope, uid } }, cible: { ...cibleDeLaLigne(ligne), qualities: objet?.qualities }, objet };
+    return { target: { gear: { scope, uid } }, cible: cibleDeLaLigne(s, ligne), objet: objetsDeLaLigne(s, ligne)[0] };
   }
   return null;
 }
@@ -2140,8 +2139,8 @@ function cibleAEvaluer(s: Jeu & CatalogueDeLaPartie, uid: string, cat: Catalogue
 type CibleDEvaluation = CibleDeDetection & { label: string; appraiseTriedDay?: number; qualities?: ItemInstance['qualities'] };
 
 /** La cible d'Évaluation d'une ligne de butin : l'objet que son lot transfère, sinon son Effet d'origine, sous le nom de
- *  la ligne. */
-export const cibleDeLaLigne = (g: LootGear): CibleDEvaluation => ({ ...(g.transfert ? g.transfert.lot[0] : g.effect), label: g.label, qualities: g.transfert?.lot[0].qualities });
+ *  la ligne, avec les Qualités qu'il a. VDM 12 l.741 */
+export const cibleDeLaLigne = (s: Parameters<typeof objetsDeLaLigne>[0], g: LootGear): CibleDEvaluation => ({ ...(g.transfert ? g.transfert.lot[0] : g.effect), label: g.label, qualities: objetsDeLaLigne(s, g)[0]?.qualities });
 
 /** Les jours qui restent, au jour `jour`, avant de retenter l'Évaluation manquée de `cible` (règle maison
  *  `marche-evaluation-delai-jours`) ; 0 : elle se retente. */

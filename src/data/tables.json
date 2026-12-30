@@ -4114,7 +4114,7 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Maladie des coups-de-poing maudits (VDM)",
-    "maison": "VDM 12 l.916 : les maladies de cette malédiction « se résorbent dans les 24 heures, après que le Personnage ait eu au moins une interaction sociale gênante ». Valeur maison, révisable : cette interaction est tenue pour acquise dans la journée, la maladie finit 24 heures après son apparition, sans Test de fin.",
+    "maison": "VDM 12 l.916 : l’« interaction sociale gênante » est un Test de Sociabilité que le malade joue, la maladie déclarée ; elle finit 24 heures après. Valeur maison révisable.",
     "die": {
       "n": 1,
       "sides": 10
@@ -4132,6 +4132,9 @@
         "ops": [
           {
             "op": "contractDisease",
+            "apresUnTest": {
+              "id": "sociabilite"
+            },
             "disease": {
               "id": "blessure-purulente"
             },
@@ -4160,6 +4163,9 @@
         "ops": [
           {
             "op": "contractDisease",
+            "apresUnTest": {
+              "id": "sociabilite"
+            },
             "disease": {
               "id": "verole-urticante"
             },
@@ -4188,6 +4194,9 @@
         "ops": [
           {
             "op": "contractDisease",
+            "apresUnTest": {
+              "id": "sociabilite"
+            },
             "disease": {
               "id": "courante-galopante"
             },
@@ -4216,6 +4225,9 @@
         "ops": [
           {
             "op": "contractDisease",
+            "apresUnTest": {
+              "id": "sociabilite"
+            },
             "disease": {
               "id": "verole-du-tanneur"
             },
@@ -4244,6 +4256,9 @@
         "ops": [
           {
             "op": "contractDisease",
+            "apresUnTest": {
+              "id": "sociabilite"
+            },
             "disease": {
               "id": "flux-sanglant"
             },

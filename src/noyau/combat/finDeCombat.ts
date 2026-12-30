@@ -104,7 +104,7 @@ import { distanceDeCombat } from '../monde/lineOfSight';
 import { poserLAltitude } from '../monde/shipPostes';
 import { estNavire } from '../../engine/coque';
 import { ETATS_HORS_DE_COMBAT } from '../../engine/etatsHorsDeCombat';
-import { refreshAllDefendedPsych, clearPsychOf } from '../../engine/psychology';
+import { ciblesDeLAcharne, refreshAllDefendedPsych, clearPsychOf } from '../../engine/psychology';
 import { meteoDuLieu, tempsSubiPar } from '../meteoDuLieu';
 import { magieDuLieu } from '../magieDuLieu';
 import { influenceMalveillanteDuLieu } from '../../engine/magicEnvironment';
@@ -1051,8 +1051,9 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   }
   // LDB 13 l.19 ; CRB 033 l.19 ; MDG 13 l.119 ; MDG 14 l.128
   const sortie = sortieDuGroupe(get(), battle, get().catalogue);
-  // SWC 06 l.85
+  // SWC 06 l.85 ; VDM 12 l.891
   const enemiesAlive = campAuCombat(get(), battle, 'hostile', get().catalogue)
+    || battle.combatants.some((c) => !isOutOfAction(c, get().catalogue) && ciblesDeLAcharne(c, battle.combatants, get().catalogue).length > 0)
     || !!battle.reconstitutions?.some(({ respawn, cancelFlag }) => respawn && campOf({ kind: kindDeLInvoque(respawn.caster, respawn.summon.camp) }) === 'hostile' && !(cancelFlag && get().flags[cancelFlag]));
   // LDB 15 l.88 ; CRB 032 l.79 ; #511
   if (!sortie && !enemiesAlive && !get().pendingCascade && offrirLaPoursuite(get, set)) return true;

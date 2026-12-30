@@ -190,7 +190,11 @@ export const OPS_DES_OBJETS = {
     const jusquA = duree && minuteDeFin(duree, ctx);
     const nombre = o.count === undefined ? Infinity : Math.round(formuleDuCtx(o.count, sujets, ctx));
     for (const objet of poserLEtatDeLObjet(target, uidsRetenus(o), { id: o.etat.id, ...(o.esprit ? { esprit: o.esprit.id } : {}), ...(jusquA === undefined ? {} : { jusquA }) }, nombre, ctx.idNeuf, cat)) {
-      if (o.esprit) objet.lieurDeLEsprit = ctx.caster?.id ?? target.id;
+      if (o.esprit && objet.etat) {
+        objet.lieurDeLEsprit = ctx.caster?.id ?? target.id;
+        const lien = ctx.victime?.creatureId === o.esprit.id ? ctx.victime.summon : undefined;
+        if (lien?.expiresAtTime !== undefined && ctx.now !== undefined) objet.etat.vieDeLEsprit = { minutes: Math.max(1, lien.expiresAtTime - ctx.now), ...(lien.dureeDouble ? { dureeDouble: lien.dureeDouble } : {}) }; // VDM 02 l.464
+      }
       appliquer({ op: o.op, etat: o.etat }, jusquA === undefined ? undefined : { scale: 'clock', until: jusquA }, objetTenu(objet));
     }
   },
