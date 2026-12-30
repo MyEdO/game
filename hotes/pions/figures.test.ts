@@ -667,7 +667,7 @@ describe('les traits et la pose d’un porteur', () => {
   it('campé de face, chaque pièce nomme celle qui la porte et le point où elle tourne ; un pion n’en a aucune', () => {
     const svg = figurine(gens('porteur', [epee], { deFace: true }), 'groupe');
     const pieces = new Map([...svg.matchAll(/data-piece="([^"]+)"(?: data-parent="([^"]+)")? data-pivot="(-?[\d.]+),(-?[\d.]+)"/g)].map(([, nom, parent, x, y]) => [nom, { parent, x: +x, y: +y }]));
-    expect([...pieces.keys()].sort()).toEqual(['arme-droite', 'avant-bras-droite', 'avant-bras-gauche', 'bras-droite', 'bras-gauche', 'buste', 'jambes', 'main-droite', 'main-gauche', 'tete']);
+    expect([...pieces.keys()].sort()).toEqual(['arme-droite', 'avant-bras-droite', 'avant-bras-gauche', 'bras-droite', 'bras-gauche', 'buste', 'jambe-droite', 'jambe-gauche', 'main-droite', 'main-gauche', 'tete']);
     for (const { parent } of pieces.values()) expect(parent === undefined || pieces.has(parent)).toBe(true);
     const [arme, main, coude, epaule] = ['arme-droite', 'main-droite', 'avant-bras-droite', 'bras-droite'].map((nom) => pieces.get(nom)!);
     expect([arme.x, arme.y]).toEqual([main.x, main.y]);

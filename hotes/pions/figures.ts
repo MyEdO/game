@@ -28,6 +28,7 @@ import { manche, mancheCoupee, plisDuBras, type Jointure, type Segment } from '.
 import { assombrir, BRONZE, C, cerne, ENCRE, n, p, rond, trait } from './trace';
 import { aLHumeur } from './humeurs';
 import { deFace, deTroisQuarts, dessinDeforme, postureDe, TROIS_QUARTS, type Attitude, type Deformation } from './posture';
+import { jambesSeparees } from './jambes';
 
 /** L'apparence d'un pion : ce qu'il porte et sa forme, et le dessin du véhicule entier qu'il est, s'il en est un
  *  (`CombattantProjete.vue`) : il remplace sa figure ; et l'`id` de qui il est, dont il tient ses traits (`traitDe`). */
@@ -445,7 +446,7 @@ const CARRURES: Readonly<Record<Corps, Carrure>> = {
 
 /** Les pièces articulées d'une figurine campée de face, chacune sous celle qui la porte : `gauche` et `droite` à l'écran. */
 const PIECES = {
-  jambes: null, buste: null, dos: 'buste', tete: 'buste', epaules: 'buste',
+  jambes: null, 'jambe-gauche': null, 'jambe-droite': null, bassin: null, buste: null, dos: 'buste', tete: 'buste', epaules: 'buste',
   'bras-gauche': 'buste', 'avant-bras-gauche': 'bras-gauche', 'main-gauche': 'avant-bras-gauche', 'arme-gauche': 'main-gauche', bouclier: 'avant-bras-gauche',
   'bras-droite': 'buste', 'avant-bras-droite': 'bras-droite', 'main-droite': 'avant-bras-droite', 'arme-droite': 'main-droite',
 } as const satisfies Record<string, string | null>;
@@ -799,16 +800,17 @@ function humanoide(g: Gabarit): string {
   const [dessin, coiffures] = teteDessinee(g);
   const figure = `<g transform="translate(${n(hx)},${n(hy)}) rotate(${g.deFace ? 0 : g.prise ? 5 : 2}) scale(${n(g.chef * selonLaCorpulence(g, 'joues'))},${n(g.chef)})">${dessin}${coiffures}${partie(g, 'tete')}</g>`;
   const large = (s: string) => (c === 1 || s === '' ? s : `<g transform="scale(${c},1)">${s}</g>`);
-  const bas = c === 1 && g.jambes === 1 ? jambes : `<g transform="scale(${c},${g.jambes})">${jambes}</g>`;
+  const bas = (s: string) => (c === 1 && g.jambes === 1 ? s : `<g transform="scale(${c},${g.jambes})">${s}</g>`);
   const epaules = large(partie(g, 'epaules'));
   const [[mancheG, gauche], [mancheD, droit]] = enArmes(g);
   if (g.deFace) {
-    const taille = [0, hanche] as const;
-    return enPieceDuHaut(g, 'dos', taille, large(dos)) + enPiece(g, 'jambes', [0, hanche * g.jambes], bas) + enPieceDuHaut(g, 'buste', taille, large(tenue)) + mancheG + mancheD
+    const taille = [0, hanche] as const, ecart = { jambes: 0, bassin: 0, 'jambe-gauche': 0.13, 'jambe-droite': -0.13 };
+    const membres = jambesSeparees(jambes, hanche).map(({ nom, dessin }) => enPiece(g, nom, [ecart[nom] * hanche * c, hanche * g.jambes], bas(dessin))).join('');
+    return enPieceDuHaut(g, 'dos', taille, large(dos)) + membres + enPieceDuHaut(g, 'buste', taille, large(tenue)) + mancheG + mancheD
       + enPieceDuHaut(g, 'epaules', [0, epaule[1]], epaules) + enPiece(g, 'tete', [hx, hy + 8 * g.chef], figure) + gauche
       + (g.bouclier ? enPieceDuHaut(g, 'bouclier', [-13 * c, -37], bouclier(g)) : '') + droit;
   }
-  return sur(large(dos)) + bas + sur(mancheD + large(tenue)) + figure
+  return sur(large(dos)) + bas(jambes) + sur(mancheD + large(tenue)) + figure
     + sur(mancheG + epaules + gauche + (g.bouclier ? bouclier(g) : '') + droit);
 }
 
