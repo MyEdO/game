@@ -4,7 +4,7 @@ l'enveloppe convexe des primitives de sa recette (`gabarit.py`), dans son repèr
 D'après le Livre d'Ubersreik, ch. 03 l.122, et les huit boutiques du prototype de la ville : le bouquiniste (`rayonnage-a-echelle`,
 `comptoir-du-bouquiniste`, `table-de-livres`), l'herboriste (`sechoir-a-simples`, `rayonnage-de-simples`, `claies-a-simples`), le
 faiseur de sphères (`grande-armille`, `rose-des-vents`, `ciel-etoile-au-mur`, `rayonnage-de-globes`), le copiste (`casier-a-plis`,
-`table-de-copiste`, `panier-de-rouleaux`, `modeles-d-ecriture`), le peseur (`meuble-a-tiroirs`, `comptoir-a-balance`), la marchande
+`table-de-copiste`, `panier-de-parchemins`, `modeles-d-ecriture`), le peseur (`meuble-a-tiroirs`, `comptoir-a-balance`), la marchande
 de charmes (`mur-de-charmes`, `table-de-cristaux`), le relieur (`presse-a-relier`, `cousoir`, `cuirs-pendus`) et la tresseuse de
 fleurs (`mur-de-couronnes`, `gradins-de-bouquets`, `etabli-de-tresseuse`).
 
@@ -27,7 +27,7 @@ DECORS = {
     "rayonnage-de-globes": ("brun laiton canard verre sable jade pourpre ivoire or nuit", 8800),
     "casier-a-plis": ("clair bois papier laque ecru", 4600),
     "table-de-copiste": ("bois nuit papier noir laque plume laiton cire flamme or", 1600),
-    "panier-de-rouleaux": ("ble papier laque nuit", 1600),
+    "panier-de-parchemins": ("ble papier laque nuit", 1600),
     "modeles-d-ecriture": ("clair papier noir laque", 1200),
     "meuble-a-tiroirs": ("bois clair papier laiton terre canard ambre vert", 6000),
     "comptoir-a-balance": ("bois canard laiton rouge papier vegetal", 1800),

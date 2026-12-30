@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "tombe-au-portique"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "grise",
+      "palette": "bois",
+      "matiere": "prop--bois-grise"
+    },
+    {
+      "nom": "jute",
+      "palette": "cuir",
+      "matiere": "prop--toile-de-jute"
+    },
+    {
+      "nom": "pourpre",
+      "palette": "accent",
+      "matiere": "prop--toile-chaos"
+    },
+    {
+      "nom": "terreau",
+      "palette": "corps",
+      "matiere": "prop--terreau"
+    },
+    {
+      "nom": "granit",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    }
+  ],
+  "glb": {
+    "sha256": "52090f6da88ddc5fc3036f4fa3774766aa4896e593e66299c6f7dfd4e045011a",
+    "octets": 72096
+  }
+}

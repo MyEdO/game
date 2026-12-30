@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "foyer-des-ancetres"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "granit",
+      "palette": "corps",
+      "matiere": "prop--granit-taille"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "cendre",
+      "palette": "corps",
+      "matiere": "prop--drap-terne"
+    },
+    {
+      "nom": "braise",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    },
+    {
+      "nom": "brule",
+      "palette": "corne",
+      "matiere": "prop--ombre"
+    },
+    {
+      "nom": "flamme",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    }
+  ],
+  "glb": {
+    "sha256": "dfac7e8af24a4db8568fd7b9f68ff17aebe0adda73da6e71d191d6e7e2e4fca4",
+    "octets": 2410700
+  }
+}

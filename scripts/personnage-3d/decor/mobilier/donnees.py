@@ -11,7 +11,7 @@ déjà là (`coffre`, `armoire`, `chaise`…), celles-ci l'encadrent :
   `chaise-a-haut-dossier`, `tabouret-de-velours`, `banc-a-dossier`, `lit-a-colonnettes`, `lit-double-a-colonnettes`,
   `table-a-balustres`, `bureau-a-caissons`, `lustre-de-laiton`, `applique-au-miroir`, `miroir-dore` ;
 - et ce qui n'a pas de rang mais lassait à force d'être seul : `coffre-peint`, `caisse-a-claire-voie`, `tonneau-ouvert`,
-  `portrait-de-dame`, `portrait-d-ancien`, `paysage-au-mur`, `nature-morte-au-mur`."""
+  `table-ronde-2-bancs`, `portrait-de-dame`, `portrait-d-ancien`, `paysage-au-mur`, `nature-morte-au-mur`."""
 from matieres import MATIERES, RONDS
 
 REFERENCES = ("proportions d'adaptation, aucune illustration relevée",)
@@ -27,14 +27,15 @@ DECORS = {
     "bibliotheque-a-fronton": ("brun or cuir rouge nuit jade papier", 5400),
     "chaise-paillee": ("clair ble", 800),
     "chaise-a-haut-dossier": ("brun velours laiton", 2600),
-    "tabouret-a-trois-pieds": ("clair", 400),
+    "tabouret-a-trois-pieds": ("clair", 1600),
     "tabouret-de-velours": ("brun velours laiton", 2200),
-    "banc-de-rondin": ("clair bois", 200),
+    "banc-de-rondin": ("clair bois", 2400),
+    "table-ronde-2-bancs": ("bois fer", 5000),
     "banc-a-dossier": ("brun velours", 2800),
     "lit-de-planches": ("clair ble jute laine corde", 2800),
     "lit-a-colonnettes": ("brun ecru velours or drap", 3600),
     "lit-double-a-colonnettes": ("brun ecru nuit or drap", 4000),
-    "table-a-treteaux": ("clair terre", 800),
+    "table-a-treteaux": ("clair terre", 1900),
     "table-a-balustres": ("brun velours or argent verre", 3600),
     "bureau-de-planches": ("clair papier noir cire sel terre", 1600),
     "bureau-a-caissons": ("brun laiton cuir papier noir sel cire rouge", 3000),

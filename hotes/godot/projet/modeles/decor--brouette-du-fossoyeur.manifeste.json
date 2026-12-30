@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "brouette-du-fossoyeur"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "terreau",
+      "palette": "corps",
+      "matiere": "prop--terreau"
+    },
+    {
+      "nom": "clair",
+      "palette": "bois",
+      "matiere": "prop--bois-blond"
+    }
+  ],
+  "glb": {
+    "sha256": "649c213ced2bb93bf7ae42563bac758f32329e7cc5e0909d528ce42f63a9373e",
+    "octets": 81128
+  }
+}

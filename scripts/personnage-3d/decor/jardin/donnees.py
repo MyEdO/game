@@ -13,14 +13,14 @@ TERRE = {"terre": ("cuir", "terre-battue")}
 FEUILLAGE = {"feuillage": ("vegetal", "feuillage")}
 MATERIAUX = {
     "haie-de-buis": {**PIERRE, **FEUILLAGE},
-    "if-taille": {**TERRE, **FEUILLAGE},
+    "if-taille": {**TERRE, "aiguilles": ("vegetal", "ramure-d-if")},
     "massif-de-fleurs": {**PIERRE, **TERRE, **FEUILLAGE, "rouge": ("accent", "chapeau-rouge"), "blanche": ("vet1", "petale"),
                          "orange": ("vet2", "toile-orange")},
 }
 
 BUDGET_TRIANGLES = {"haie-de-buis": 1200, "if-taille": 900, "massif-de-fleurs": 3400}
 
-ANGLE_LISSE = {"pierre": 25, "terre": 40, "feuillage": 5, "rouge": 40, "blanche": 40, "orange": 40}
+ANGLE_LISSE = {"pierre": 25, "terre": 40, "feuillage": 5, "aiguilles": 5, "rouge": 40, "blanche": 40, "orange": 40}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`) : le feuillage reste facetté."""
 
 RETRAIT = 0.0005

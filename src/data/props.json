@@ -14435,6 +14435,7 @@
     "id": "lustre-opera",
     "type": "props",
     "label": "Lustre d'opéra",
+    "pend": true,
     "light": {
       "radiusM": 10,
       "tone": "chandelle",
@@ -18371,7 +18372,7 @@
           "radiusM": 0.58,
           "longueurM": 0.66,
           "sides": 16,
-          "material": "feuillage"
+          "material": "ramure-d-if"
         },
         {
           "kind": "cylinder",
@@ -18384,7 +18385,7 @@
           "radiusM": 0.42,
           "longueurM": 0.64,
           "sides": 16,
-          "material": "feuillage"
+          "material": "ramure-d-if"
         },
         {
           "kind": "cylinder",
@@ -18397,7 +18398,7 @@
           "radiusM": 0.26,
           "longueurM": 0.56,
           "sides": 16,
-          "material": "feuillage"
+          "material": "ramure-d-if"
         },
         {
           "kind": "cylinder",
@@ -18410,7 +18411,7 @@
           "radiusM": 0.14,
           "longueurM": 0.44,
           "sides": 16,
-          "material": "feuillage"
+          "material": "ramure-d-if"
         }
       ]
     },
@@ -18654,42 +18655,17 @@
       "capIdentite": "S",
       "primitives": [
         {
-          "kind": "cylinder",
+          "kind": "box",
           "center": {
             "xM": 0,
             "yM": 0,
-            "hM": 0.18
+            "hM": 0.41
           },
-          "axis": "x",
-          "radiusM": 0.16,
-          "longueurM": 0.5,
-          "sides": 8,
-          "material": "plume"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": -0.22,
-            "yM": 0,
-            "hM": 0.55
+          "size": {
+            "xM": 0.78,
+            "yM": 0.3,
+            "hM": 0.82
           },
-          "axis": "h",
-          "radiusM": 0.06,
-          "longueurM": 0.5,
-          "sides": 8,
-          "material": "plume"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": -0.24,
-            "yM": 0,
-            "hM": 0.72
-          },
-          "axis": "x",
-          "radiusM": 0.08,
-          "longueurM": 0.12,
-          "sides": 8,
           "material": "plume"
         }
       ]
@@ -18704,29 +18680,17 @@
       "capIdentite": "S",
       "primitives": [
         {
-          "kind": "cylinder",
+          "kind": "box",
           "center": {
             "xM": 0,
             "yM": 0,
-            "hM": 0.12
+            "hM": 0.21
           },
-          "axis": "x",
-          "radiusM": 0.11,
-          "longueurM": 0.3,
-          "sides": 8,
-          "material": "plume"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": -0.14,
-            "yM": 0,
-            "hM": 0.32
+          "size": {
+            "xM": 0.42,
+            "yM": 0.2,
+            "hM": 0.42
           },
-          "axis": "h",
-          "radiusM": 0.05,
-          "longueurM": 0.24,
-          "sides": 8,
           "material": "plume"
         }
       ]
@@ -25216,7 +25180,7 @@
           "radiusM": 0.88,
           "longueurM": 0.32,
           "sides": 8,
-          "material": "ombre"
+          "material": "charbon"
         },
         {
           "kind": "cylinder",
@@ -25229,7 +25193,7 @@
           "radiusM": 0.58,
           "longueurM": 0.24,
           "sides": 8,
-          "material": "ombre"
+          "material": "charbon"
         },
         {
           "kind": "cylinder",
@@ -25242,7 +25206,7 @@
           "radiusM": 0.3,
           "longueurM": 0.18,
           "sides": 8,
-          "material": "ombre"
+          "material": "charbon"
         }
       ]
     },
@@ -25608,68 +25572,14 @@
           "center": {
             "xM": 0,
             "yM": 0,
-            "hM": 0.87
+            "hM": 0.795
           },
           "size": {
-            "xM": 0.07,
-            "yM": 0.03,
-            "hM": 0.18
+            "xM": 0.92,
+            "yM": 0.24,
+            "hM": 0.03
           },
-          "material": "braises"
-        },
-        {
-          "kind": "box",
-          "center": {
-            "xM": 0,
-            "yM": 0,
-            "hM": 1.09
-          },
-          "size": {
-            "xM": 0.07,
-            "yM": 0.03,
-            "hM": 0.26
-          },
-          "material": "acier-battu"
-        },
-        {
-          "kind": "box",
-          "center": {
-            "xM": 0,
-            "yM": 0,
-            "hM": 1.24
-          },
-          "size": {
-            "xM": 0.24,
-            "yM": 0.05,
-            "hM": 0.04
-          },
-          "material": "laiton-dore"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": 0,
-            "yM": 0,
-            "hM": 1.34
-          },
-          "axis": "h",
-          "radiusM": 0.025,
-          "longueurM": 0.16,
-          "sides": 8,
-          "material": "cuir-tanne"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": 0,
-            "yM": 0,
-            "hM": 1.44
-          },
-          "axis": "h",
-          "radiusM": 0.04,
-          "longueurM": 0.05,
-          "sides": 8,
-          "material": "laiton-dore"
+          "material": "fer-noirci"
         }
       ]
     },
@@ -31493,6 +31403,7 @@
     "id": "lustre-a-bougies",
     "type": "props",
     "label": "Lustre à bougies",
+    "pend": true,
     "light": {
       "radiusM": 10,
       "tone": "chandelle",
@@ -44420,6 +44331,72 @@
     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-180 -260 360 320\"><g fill=\"none\" stroke=\"#15131a\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-12.9-50.5l9.9 4.9-2.3 13.3-.8 18.6-3-1.5-.8-18.6z\" fill=\"#54331f\"/><path d=\"M-9.9-16.3l4.6 2.2 .7 5.7-6.8-3.4z\" fill=\"#2a2420\"/><path d=\"M21.3-33.4l13.7 6.8-2.3 11.8-1.5 5.3 .7 14.8-3.8-1.9-1.5-15.9z\" fill=\"#54331f\"/><path d=\"M27.7 2.5l4.6 2.2 .8 5.7-6.9-3.4z\" fill=\"#2a2420\"/><path d=\"M28.1-40.7c6.9 4.2 9.9 14.9 8.4 25.5 0 9.1 2.3 16.3 0 19.8-3.1-3.1-5.3-11.1-6.9-19.4-.7-9.9 0-17.1-3-22.8z\" fill=\"#2a2420\"/><path d=\"M-35.7-90.1c1.5-3 3-1.5 3.4 1.8 5.7 4.3 12.5 16.9 17.9 24.1 6.8 7.2 18.2 12.9 24.3 13.7 6.1 0 14.4 5.7 17.5 14.8 3 9.1 0 15.2-4.6 16.7-7.6-1.5-22.8-6.1-36.5-16-6.8-4.1-11.4-11.7-12.1-19-1.6-7.6-4.6-11.4-7.6-16.7-2.3-2.6-5.4-2.6-7.6-1.5-2.3 1.9-6.1 0-7.6-3-.8-3.5 2.2-5.7 4.5-7.6 2.3-3.5 4.6-6.9 8.4-7.3z\" fill=\"#875632\"/><path d=\"M-13.7-63.1c6.1 6.1 17.5 11.8 23.6 12.6 6.1 0 14.4 5.7 16.7 13.6-7.6-6.8-15.2-7.6-22.8-9.8-7.6-3.1-15.2-9.2-17.5-16.4zm-19-24.7c6.1 5.3 9.9 13.3 13.7 18.3-3.8 1.1-11.4-6.5-13.7-18.3z\" fill=\"#b07a4c\" stroke=\"none\"/><path d=\"M27.4-34.2c2.2 8.7 0 13.7-4.6 15.2-7.6-1.5-22.8-6.1-36.5-16-5.3-3.4-9.1-7.6-10.6-12.1 9.1 8.3 24.3 15.2 35.7 17.8 7.6 2.3 12.9 1.2 16-4.9z\" fill=\"#54331f\" stroke=\"none\"/><path d=\"M-25.8-47.1c-1.6 7.6.7 14 1.5 19l.7 17.1 3.8 1.9 .8-17.1c1.5-6.9 4.6-9.1 4.6-14.5\" fill=\"#875632\"/><path d=\"M-23.9-17.3l4.5 2.3v6.4l-4.5-2.2z\" fill=\"#e8ddc4\" stroke=\"none\"/><path d=\"M-24.3-11.4l4.9 2.5 1.2 5.9-7.6-3.8z\" fill=\"#2a2420\"/><path d=\"M7.6-32.7c.8 8.8 5.3 16.4 7.6 22.8v18.3l3.8 1.9 1.5-16.8c2.3-6.4 5.3-11.7 4.6-20.5\" fill=\"#875632\"/><path d=\"M14.8 8.2l4.6 2.3 1.1 5.8-7.2-3.6z\" fill=\"#2a2420\"/><path d=\"M-33.4-90.8c6.8 3 14.4 15.9 21.2 27.7-3.8-1.1-5.3 1.2-8.3-1.1-.8-3.4-3.1-5.3-4.6-9.1-1.5-2.3-2.3-6.5-4.5-8.4-.8-2.7-3.1-4.6-3.8-9.1z\" fill=\"#2a2420\"/><path d=\"M-35.7-90.1c-1.5 1.6-3.1 2.3-3.8 5 2.3.4 4.5-.8 5.3-3.4z\" fill=\"#2a2420\" stroke-width=\".8\"/><path d=\"M-35-89.7l-1.5-6.8 4.2 6.6z\" fill=\"#b07a4c\"/><path d=\"M-42.6-84.4c-1.5 3.1-3.8 5-4.5 7.6\" stroke=\"#e8ddc4\" stroke-width=\"3\"/><path d=\"M-39.9-83.4c0-.6.5-.9 1.1-.6 .7.3 1.2 1.1 1.2 1.7 0 .7-.5.9-1.2.6-.6-.3-1.1-1.1-1.1-1.7z\" fill=\"#15131a\" stroke=\"none\"/><path d=\"M-47-74.8c0-.4.3-.6.6-.4 .4.2.7.7.7 1.1 0 .3-.3.5-.7.3-.3-.2-.6-.6-.6-1z\" fill=\"#15131a\" stroke=\"none\"/><path d=\"M-46.4-72.6c2.3.4 3.8.4 4.6 0m6.1-2.3c1.5-1.5 1.5-3.8.7-6.4\" stroke-width=\".8\"/><path d=\"M-45.2-80.4l4.2 7.8m0 0l6.8-1.5v-12.9m-9.5 9.7l7.2 1.3\" stroke=\"#d8b25a\" stroke-width=\"1.8\"/><path d=\"M-41-72.2c3 11.4 6.8 20.9 4.5 31.2\" stroke=\"#d8c08a\" stroke-width=\"1.6\"/></g></svg>"
   },
   {
+    "id": "paire-de-trait",
+    "type": "props",
+    "label": "Paire de chevaux de trait",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.52,
+            "yM": -0.05,
+            "hM": 0.8
+          },
+          "size": {
+            "xM": 0.56,
+            "yM": 2.1,
+            "hM": 1.6
+          },
+          "material": "cuir-tanne"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.52,
+            "yM": -0.05,
+            "hM": 0.8
+          },
+          "size": {
+            "xM": 0.56,
+            "yM": 2.1,
+            "hM": 1.6
+          },
+          "material": "cuir-tanne"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.52,
+            "yM": 0.95,
+            "hM": 1.6
+          },
+          "size": {
+            "xM": 0.3,
+            "yM": 0.75,
+            "hM": 1.1
+          },
+          "material": "cuir-tanne"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.52,
+            "yM": 0.95,
+            "hM": 1.6
+          },
+          "size": {
+            "xM": 0.3,
+            "yM": 0.75,
+            "hM": 1.1
+          },
+          "material": "cuir-tanne"
+        }
+      ]
+    }
+  },
+  {
     "id": "cheval-de-selle",
     "type": "props",
     "label": "Cheval de selle",
@@ -45100,6 +45077,55 @@
             "hM": 0.43
           },
           "material": "crin"
+        }
+      ]
+    }
+  },
+  {
+    "id": "moutons-au-pre",
+    "type": "props",
+    "label": "Moutons au pré",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.46
+          },
+          "size": {
+            "xM": 2.6,
+            "yM": 2.2,
+            "hM": 0.92
+          },
+          "material": "laine"
+        }
+      ]
+    }
+  },
+  {
+    "id": "oies-au-pre",
+    "type": "props",
+    "label": "Oies au pré",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.42
+          },
+          "size": {
+            "xM": 1.9,
+            "yM": 2.0,
+            "hM": 0.84
+          },
+          "material": "plume"
         }
       ]
     }
@@ -51278,6 +51304,7 @@
     "id": "roue-aux-bougies",
     "type": "props",
     "label": "Roue aux bougies",
+    "pend": true,
     "light": {
       "radiusM": 10,
       "tone": "chandelle"
@@ -51351,6 +51378,7 @@
     "id": "lustre-de-laiton",
     "type": "props",
     "label": "Lustre de laiton",
+    "pend": true,
     "light": {
       "radiusM": 10,
       "tone": "chandelle"
@@ -51908,6 +51936,7 @@
     "id": "sechoir-a-simples",
     "type": "props",
     "label": "Séchoir à simples",
+    "pend": true,
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -52196,9 +52225,9 @@
     "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)"
   },
   {
-    "id": "panier-de-rouleaux",
+    "id": "panier-de-parchemins",
     "type": "props",
-    "label": "Panier de rouleaux",
+    "label": "Panier de parchemins",
     "searchable": true,
     "solid": true,
     "volume": {
@@ -52229,6 +52258,121 @@
           "longueurM": 0.42,
           "sides": 16,
           "material": "papier"
+        }
+      ]
+    }
+  },
+  {
+    "id": "panier-de-rouleaux",
+    "type": "props",
+    "label": "Panier de rouleaux d’étoffe",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.23
+          },
+          "axis": "h",
+          "radiusM": 0.34,
+          "longueurM": 0.46,
+          "sides": 16,
+          "material": "osier"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.66
+          },
+          "axis": "h",
+          "radiusM": 0.36,
+          "longueurM": 0.48,
+          "sides": 16,
+          "material": "toile-ecarlate"
+        }
+      ]
+    }
+  },
+  {
+    "id": "peaux-en-rouleaux",
+    "type": "props",
+    "label": "Peaux en rouleaux",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.31
+          },
+          "size": {
+            "xM": 0.94,
+            "yM": 0.62,
+            "hM": 0.62
+          },
+          "material": "cuir-tanne"
+        }
+      ]
+    }
+  },
+  {
+    "id": "paniers-empiles",
+    "type": "props",
+    "label": "Paniers empilés",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.29
+          },
+          "axis": "h",
+          "radiusM": 0.51,
+          "longueurM": 0.58,
+          "sides": 16,
+          "material": "osier"
+        }
+      ]
+    }
+  },
+  {
+    "id": "chandelles-au-sechoir",
+    "type": "props",
+    "label": "Chandelles au séchoir",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.61
+          },
+          "size": {
+            "xM": 0.94,
+            "yM": 0.5,
+            "hM": 1.22
+          },
+          "material": "cire"
         }
       ]
     }
@@ -52681,6 +52825,7 @@
     "id": "barre-a-salaisons",
     "type": "props",
     "label": "Barres à salaisons",
+    "pend": true,
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -54235,6 +54380,7 @@
     "id": "couronne-de-simples",
     "type": "props",
     "label": "Couronne de simples",
+    "pend": true,
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -54271,6 +54417,7 @@
     "id": "perche-aux-simples",
     "type": "props",
     "label": "Perche aux simples",
+    "pend": true,
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -54347,6 +54494,7 @@
     "id": "racines-pendues",
     "type": "props",
     "label": "Racines pendues",
+    "pend": true,
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -57187,6 +57335,423 @@
     }
   },
   {
+    "id": "ancetre-colossal",
+    "type": "props",
+    "label": "Ancêtre colossal",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.26
+          },
+          "size": {
+            "xM": 3.5,
+            "yM": 3.5,
+            "hM": 0.52
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.1
+          },
+          "size": {
+            "xM": 1.8,
+            "yM": 1.6,
+            "hM": 1.2
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.2,
+            "hM": 2.75
+          },
+          "size": {
+            "xM": 2.3,
+            "yM": 1.75,
+            "hM": 2.4
+          },
+          "material": "gres-blond"
+        }
+      ]
+    }
+  },
+  {
+    "id": "echoppe-du-forgeron-nain",
+    "type": "props",
+    "label": "Échoppe du forgeron nain",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.0
+          },
+          "size": {
+            "xM": 3.4,
+            "yM": 1.9,
+            "hM": 2.0
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 2.5
+          },
+          "size": {
+            "xM": 3.5,
+            "yM": 2.6,
+            "hM": 1.04
+          },
+          "material": "prop-ardoise"
+        }
+      ]
+    }
+  },
+  {
+    "id": "echoppe-du-brasseur-nain",
+    "type": "props",
+    "label": "Échoppe du brasseur nain",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.0
+          },
+          "size": {
+            "xM": 3.4,
+            "yM": 1.9,
+            "hM": 2.0
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 2.5
+          },
+          "size": {
+            "xM": 3.5,
+            "yM": 2.6,
+            "hM": 1.04
+          },
+          "material": "prop-ardoise"
+        }
+      ]
+    }
+  },
+  {
+    "id": "echoppe-du-lapidaire-nain",
+    "type": "props",
+    "label": "Échoppe du lapidaire nain",
+    "solid": true,
+    "light": {
+      "radiusM": 10,
+      "tone": "chandelle"
+    },
+    "maison": "rayon maison : l’échoppe PORTE trois lampes de mineur — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.0
+          },
+          "size": {
+            "xM": 3.4,
+            "yM": 1.9,
+            "hM": 2.0
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 2.5
+          },
+          "size": {
+            "xM": 3.5,
+            "yM": 2.6,
+            "hM": 1.04
+          },
+          "material": "prop-ardoise"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0.3,
+            "hM": 1.755
+          },
+          "axis": "h",
+          "radiusM": 0.02,
+          "longueurM": 0.07,
+          "sides": 8,
+          "material": "flamme",
+          "emet": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "cochon-qui-fouille",
+    "type": "props",
+    "label": "Cochon qui fouille la boue",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.42
+          },
+          "size": {
+            "xM": 1.4,
+            "yM": 0.52,
+            "hM": 0.84
+          },
+          "material": "peau-morte"
+        }
+      ]
+    }
+  },
+  {
+    "id": "porc-noir",
+    "type": "props",
+    "label": "Porc noir",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.46
+          },
+          "size": {
+            "xM": 1.5,
+            "yM": 0.52,
+            "hM": 0.92
+          },
+          "material": "peau-morte"
+        }
+      ]
+    }
+  },
+  {
+    "id": "truie-et-porcelets",
+    "type": "props",
+    "label": "Truie et ses porcelets",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.12,
+            "hM": 0.25
+          },
+          "size": {
+            "xM": 1.7,
+            "yM": 1.5,
+            "hM": 0.5
+          },
+          "material": "peau-morte"
+        }
+      ]
+    }
+  },
+  {
+    "id": "porcelets",
+    "type": "props",
+    "label": "Porcelets",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.05,
+            "hM": 0.2
+          },
+          "size": {
+            "xM": 1.3,
+            "yM": 1.1,
+            "hM": 0.4
+          },
+          "material": "peau-morte"
+        }
+      ]
+    }
+  },
+  {
+    "id": "potence-a-seau",
+    "type": "props",
+    "label": "Potence à seau",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.1,
+            "yM": 0,
+            "hM": 0.8
+          },
+          "size": {
+            "xM": 2.0,
+            "yM": 1.04,
+            "hM": 1.6
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 2.2
+          },
+          "size": {
+            "xM": 1.9,
+            "yM": 0.36,
+            "hM": 1.7
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cuve-d-eaux-grasses",
+    "type": "props",
+    "label": "Cuve d’eaux grasses",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.0,
+            "yM": 0,
+            "hM": 0.45
+          },
+          "size": {
+            "xM": 1.6,
+            "yM": 1.24,
+            "hM": 0.9
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.3,
+            "yM": 0,
+            "hM": 0.7
+          },
+          "size": {
+            "xM": 1.0,
+            "yM": 0.8,
+            "hM": 1.2
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tas-d-epluchures",
+    "type": "props",
+    "label": "Tas d’épluchures",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.24
+          },
+          "size": {
+            "xM": 1.7,
+            "yM": 1.16,
+            "hM": 0.48
+          },
+          "material": "feuillage"
+        }
+      ]
+    }
+  },
+  {
+    "id": "porcs-a-la-perche",
+    "type": "props",
+    "label": "Porcs pendus à la perche",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.09
+          },
+          "size": {
+            "xM": 2.3,
+            "yM": 0.86,
+            "hM": 2.18
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
     "id": "table-sous-sa-nappe",
     "type": "props",
     "label": "Longue table sous sa nappe",
@@ -58234,6 +58799,7 @@
     "id": "feuilles-qui-sechent",
     "type": "props",
     "label": "Feuilles qui sèchent",
+    "pend": true,
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -58507,6 +59073,2905 @@
             "xM": 4.6,
             "yM": 1,
             "hM": 1.8
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "foudre-runique",
+    "type": "props",
+    "label": "Foudre à la rune",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.12,
+            "hM": 1.22
+          },
+          "size": {
+            "xM": 2.12,
+            "yM": 2.26,
+            "hM": 2.44
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "chaudiere-a-mout",
+    "type": "props",
+    "label": "Chaudière à moût",
+    "solid": true,
+    "light": {
+      "radiusM": 8,
+      "feu": true
+    },
+    "maison": "rayon maison : aucun folio ne chiffre le foyer d’une chaudière — l’étalon de la bougie (LDB 74 l.43 : 10 m) ramené à 8 m, un cran sous le feu de camp",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.05,
+            "hM": 0.45
+          },
+          "size": {
+            "xM": 2.0,
+            "yM": 2.1,
+            "hM": 0.9
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 2.0
+          },
+          "size": {
+            "xM": 2.0,
+            "yM": 1.9,
+            "hM": 2.2
+          },
+          "material": "cuivre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.5,
+            "hM": 0.4
+          },
+          "size": {
+            "xM": 0.05,
+            "yM": 0.05,
+            "hM": 0.06
+          },
+          "material": "braises",
+          "emet": true
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.45,
+            "hM": 1.64
+          },
+          "size": {
+            "xM": 0.5,
+            "yM": 1.12,
+            "hM": 3.28
+          },
+          "material": "cuivre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cuve-matiere",
+    "type": "props",
+    "label": "Cuve à brasser le malt",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.07,
+            "hM": 0.7
+          },
+          "size": {
+            "xM": 2.1,
+            "yM": 2.26,
+            "hM": 1.4
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.07,
+            "hM": 1.5
+          },
+          "size": {
+            "xM": 1.9,
+            "yM": 2.2,
+            "hM": 0.2
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cuve-en-fermentation",
+    "type": "props",
+    "label": "Cuve en fermentation",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.6
+          },
+          "size": {
+            "xM": 1.6,
+            "yM": 1.6,
+            "hM": 1.2
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "meules-a-malt",
+    "type": "props",
+    "label": "Meules à malt",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.03,
+            "hM": 1.18
+          },
+          "size": {
+            "xM": 1.9,
+            "yM": 2.34,
+            "hM": 2.36
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "meule-usee",
+    "type": "props",
+    "label": "Meule usée",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.71
+          },
+          "size": {
+            "xM": 1.4,
+            "yM": 0.6,
+            "hM": 1.42
+          },
+          "material": "pierre-atre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "touraille",
+    "type": "props",
+    "label": "Touraille à malt",
+    "solid": true,
+    "light": {
+      "radiusM": 8,
+      "feu": true
+    },
+    "maison": "rayon maison : aucun folio ne chiffre le foyer d’une touraille — l’étalon de la bougie (LDB 74 l.43 : 10 m) ramené à 8 m, un cran sous le feu de camp",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.02,
+            "hM": 0.5
+          },
+          "size": {
+            "xM": 2.46,
+            "yM": 1.84,
+            "hM": 1.0
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.02,
+            "hM": 1.28
+          },
+          "size": {
+            "xM": 2.2,
+            "yM": 1.84,
+            "hM": 0.56
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.3,
+            "hM": 0.24
+          },
+          "size": {
+            "xM": 0.05,
+            "yM": 0.05,
+            "hM": 0.06
+          },
+          "material": "braises",
+          "emet": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "claies-de-malt",
+    "type": "props",
+    "label": "Claies de malt",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1
+          },
+          "size": {
+            "xM": 1.96,
+            "yM": 0.8,
+            "hM": 2
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "barils-en-chantier",
+    "type": "props",
+    "label": "Barils en chantier",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.06,
+            "hM": 0.76
+          },
+          "size": {
+            "xM": 2.36,
+            "yM": 1.14,
+            "hM": 1.52
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "haquet-de-barils",
+    "type": "props",
+    "label": "Haquet de barils",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.42,
+            "hM": 1.04
+          },
+          "size": {
+            "xM": 1.72,
+            "yM": 3.0,
+            "hM": 2.08
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 1.6,
+            "hM": 0.4
+          },
+          "size": {
+            "xM": 1.0,
+            "yM": 1.4,
+            "hM": 0.8
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "haquet-attele",
+    "type": "props",
+    "label": "Haquet attelé",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.92,
+            "hM": 1.04
+          },
+          "size": {
+            "xM": 1.72,
+            "yM": 3.0,
+            "hM": 2.08
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 1.7,
+            "hM": 0.8
+          },
+          "axis": "y",
+          "radiusM": 0.35,
+          "longueurM": 2.6,
+          "sides": 8,
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tonneau-en-chauffe",
+    "type": "props",
+    "label": "Tonneau en chauffe",
+    "solid": true,
+    "light": {
+      "radiusM": 6,
+      "feu": true
+    },
+    "maison": "rayon maison : aucun folio ne chiffre le panier de braises d’un tonnelier — l’étalon de la bougie (LDB 74 l.43 : 10 m) ramené à 6 m, un cran sous le feu de camp",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.09,
+            "hM": 0.5
+          },
+          "size": {
+            "xM": 1.02,
+            "yM": 1.22,
+            "hM": 1
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.42
+          },
+          "size": {
+            "xM": 0.05,
+            "yM": 0.05,
+            "hM": 0.06
+          },
+          "material": "braises",
+          "emet": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "banc-de-tonnelier",
+    "type": "props",
+    "label": "Selle à planer",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.51
+          },
+          "size": {
+            "xM": 1.66,
+            "yM": 0.84,
+            "hM": 1.02
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tonnelets-des-trois-bieres",
+    "type": "props",
+    "label": "Tonnelets des trois bières",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.08,
+            "hM": 0.7
+          },
+          "size": {
+            "xM": 2.0,
+            "yM": 0.7,
+            "hM": 1.4
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "niche-de-l-aieul",
+    "type": "props",
+    "label": "Niche de l’aïeul brasseur",
+    "solid": true,
+    "light": {
+      "radiusM": 10,
+      "tone": "chandelle"
+    },
+    "maison": "rayon maison : la niche PORTE deux bougies — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1
+          },
+          "size": {
+            "xM": 1.14,
+            "yM": 0.56,
+            "hM": 2
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.4,
+            "yM": 0.17,
+            "hM": 0.72
+          },
+          "size": {
+            "xM": 0.05,
+            "yM": 0.05,
+            "hM": 0.06
+          },
+          "material": "braises",
+          "emet": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "guichet-a-claire-voie",
+    "type": "props",
+    "label": "Guichet à claire-voie",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.55
+          },
+          "size": {
+            "xM": 2.62,
+            "yM": 0.74,
+            "hM": 1.1
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.74
+          },
+          "size": {
+            "xM": 2.62,
+            "yM": 0.3,
+            "hM": 1.28
+          },
+          "material": "noyer"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fleau-a-ballots",
+    "type": "props",
+    "label": "Fléau à ballots",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.22
+          },
+          "size": {
+            "xM": 2.86,
+            "yM": 1.5,
+            "hM": 2.44
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "etalons-de-mesure",
+    "type": "props",
+    "label": "Étalons de mesure",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.96
+          },
+          "size": {
+            "xM": 1.7,
+            "yM": 0.56,
+            "hM": 1.92
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ballots-sous-scelles",
+    "type": "props",
+    "label": "Ballots sous scellés",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.68
+          },
+          "size": {
+            "xM": 1.86,
+            "yM": 1.08,
+            "hM": 1.36
+          },
+          "material": "toile-de-jute"
+        }
+      ]
+    }
+  },
+  {
+    "id": "eau-de-vie-saisie",
+    "type": "props",
+    "label": "Eau-de-vie saisie",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.03,
+            "hM": 0.5
+          },
+          "size": {
+            "xM": 1.9,
+            "yM": 1.02,
+            "hM": 1
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "coffre-a-claire-voie",
+    "type": "props",
+    "label": "Coffre à claire-voie",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.48
+          },
+          "size": {
+            "xM": 1.42,
+            "yM": 0.9,
+            "hM": 0.96
+          },
+          "material": "fer-noirci"
+        }
+      ]
+    }
+  },
+  {
+    "id": "aigle-de-pierre",
+    "type": "props",
+    "label": "Aigle de pierre",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.83
+          },
+          "size": {
+            "xM": 2,
+            "yM": 0.48,
+            "hM": 1.66
+          },
+          "material": "albatre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "grande-tete-d-ancetre",
+    "type": "props",
+    "label": "Grande tête d’ancêtre nain",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.76
+          },
+          "size": {
+            "xM": 1,
+            "yM": 0.4,
+            "hM": 1.62
+          },
+          "material": "pierre-atre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "suspension-naine",
+    "type": "props",
+    "label": "Vasque de feu suspendue",
+    "pend": true,
+    "light": {
+      "radiusM": 10,
+      "feu": true
+    },
+    "maison": "rayon maison : aucun folio ne chiffre une vasque de braises suspendue — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), comme le lustre à bougies",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 2.05
+          },
+          "axis": "h",
+          "radiusM": 0.37,
+          "longueurM": 0.44,
+          "sides": 16,
+          "material": "bronze-patine"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 2.5
+          },
+          "axis": "h",
+          "radiusM": 0.3,
+          "longueurM": 0.78,
+          "sides": 16,
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 2.2
+          },
+          "axis": "h",
+          "radiusM": 0.24,
+          "longueurM": 0.12,
+          "sides": 8,
+          "material": "braises",
+          "emet": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "houblon-pendu",
+    "type": "props",
+    "label": "Houblon à sécher",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.72
+          },
+          "size": {
+            "xM": 1.96,
+            "yM": 0.34,
+            "hM": 1.12
+          },
+          "material": "feuillage"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ratelier-du-brasseur",
+    "type": "props",
+    "label": "Râtelier du brasseur",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.04,
+            "hM": 1.15
+          },
+          "size": {
+            "xM": 1.78,
+            "yM": 0.28,
+            "hM": 1.8
+          },
+          "material": "cuivre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tuyaux-de-cuivre",
+    "type": "props",
+    "label": "Tuyaux de cuivre",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.02,
+            "hM": 1.045
+          },
+          "size": {
+            "xM": 2.3,
+            "yM": 0.42,
+            "hM": 2.09
+          },
+          "material": "cuivre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "marchepied-du-brasseur",
+    "type": "props",
+    "label": "Marchepied du brasseur",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.75
+          },
+          "size": {
+            "xM": 0.9,
+            "yM": 0.94,
+            "hM": 1.5
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "seaux-et-balai",
+    "type": "props",
+    "label": "Seaux et balai",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.06,
+            "hM": 0.8
+          },
+          "size": {
+            "xM": 1.0,
+            "yM": 0.6,
+            "hM": 1.6
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "maquette-de-coque",
+    "type": "props",
+    "label": "Maquette de coque",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.43
+          },
+          "size": {
+            "xM": 2.14,
+            "yM": 1.06,
+            "hM": 0.86
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.06,
+            "yM": -0.12,
+            "hM": 1.12
+          },
+          "size": {
+            "xM": 1.62,
+            "yM": 0.5,
+            "hM": 0.52
+          },
+          "material": "bois-blond"
+        }
+      ]
+    }
+  },
+  {
+    "id": "poulies-pendues",
+    "type": "props",
+    "label": "Poulies pendues",
+    "pend": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.87
+          },
+          "size": {
+            "xM": 1.76,
+            "yM": 0.36,
+            "hM": 1.74
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "etagere-d-accastillage",
+    "type": "props",
+    "label": "Étagère d’accastillage",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.09
+          },
+          "size": {
+            "xM": 2.04,
+            "yM": 0.6,
+            "hM": 2.18
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "banc-d-epreuve",
+    "type": "props",
+    "label": "Banc d’épreuve",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.4
+          },
+          "size": {
+            "xM": 2.24,
+            "yM": 0.9,
+            "hM": 0.8
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.2
+          },
+          "size": {
+            "xM": 2.24,
+            "yM": 0.86,
+            "hM": 0.8
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "gabarits-de-membrures",
+    "type": "props",
+    "label": "Gabarits de membrures",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.97
+          },
+          "size": {
+            "xM": 2.34,
+            "yM": 0.24,
+            "hM": 1.94
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "coque-en-chantier",
+    "type": "props",
+    "label": "Coque en chantier",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.6
+          },
+          "size": {
+            "xM": 9.1,
+            "yM": 4.5,
+            "hM": 1.2
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.95
+          },
+          "size": {
+            "xM": 9.1,
+            "yM": 3.2,
+            "hM": 1.7
+          },
+          "material": "bois-blond"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tins-de-cale",
+    "type": "props",
+    "label": "Tins de cale",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.46
+          },
+          "size": {
+            "xM": 6.8,
+            "yM": 2.6,
+            "hM": 0.92
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "squelette-d-etude",
+    "type": "props",
+    "label": "Squelette d’étude",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.98
+          },
+          "size": {
+            "xM": 0.62,
+            "yM": 0.62,
+            "hM": 1.96
+          },
+          "material": "os"
+        }
+      ]
+    }
+  },
+  {
+    "id": "planche-anatomique",
+    "type": "props",
+    "label": "Planche d’anatomie",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.36
+          },
+          "size": {
+            "xM": 1.16,
+            "yM": 0.14,
+            "hM": 1.56
+          },
+          "material": "papier"
+        }
+      ]
+    }
+  },
+  {
+    "id": "vitrine-de-bocaux",
+    "type": "props",
+    "label": "Vitrine de bocaux",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.01
+          },
+          "size": {
+            "xM": 1.38,
+            "yM": 0.44,
+            "hM": 2.02
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tenue-de-medecin-de-peste",
+    "type": "props",
+    "label": "Tenue de médecin de peste",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.0
+          },
+          "size": {
+            "xM": 0.72,
+            "yM": 0.78,
+            "hM": 2.0
+          },
+          "material": "cuir-tanne"
+        }
+      ]
+    }
+  },
+  {
+    "id": "autel-du-seigneur-de-la-peste",
+    "type": "props",
+    "label": "Autel du Seigneur de la Peste",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.78
+          },
+          "size": {
+            "xM": 0.98,
+            "yM": 0.54,
+            "hM": 1.56
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "capitonnage-mural",
+    "type": "props",
+    "label": "Capitonnage mural",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.15
+          },
+          "size": {
+            "xM": 1.94,
+            "yM": 0.2,
+            "hM": 2.3
+          },
+          "material": "cuir-tanne"
+        }
+      ]
+    }
+  },
+  {
+    "id": "chat-de-cuivre",
+    "type": "props",
+    "label": "Chat de cuivre",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.88
+          },
+          "size": {
+            "xM": 1.1,
+            "yM": 0.68,
+            "hM": 1.76
+          },
+          "material": "pierre-atre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "autel-de-katya",
+    "type": "props",
+    "label": "Autel de Katya",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.14
+          },
+          "size": {
+            "xM": 2.1,
+            "yM": 1.08,
+            "hM": 2.28
+          },
+          "material": "albatre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tenture-au-chat",
+    "type": "props",
+    "label": "Tenture au chat",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.55
+          },
+          "size": {
+            "xM": 1.4,
+            "yM": 0.24,
+            "hM": 2.0
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "colonne-de-malachite",
+    "type": "props",
+    "label": "Colonne de malachite",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.41
+          },
+          "size": {
+            "xM": 0.68,
+            "yM": 0.68,
+            "hM": 2.82
+          },
+          "material": "pierre-atre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "vase-de-lys",
+    "type": "props",
+    "label": "Vase de lys",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.75
+          },
+          "size": {
+            "xM": 0.84,
+            "yM": 0.84,
+            "hM": 1.5
+          },
+          "material": "cuivre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "console-de-l-accueil",
+    "type": "props",
+    "label": "Console de l’accueil",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.68
+          },
+          "size": {
+            "xM": 2.02,
+            "yM": 0.84,
+            "hM": 1.36
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "enseigne-au-chat-de-cuivre",
+    "type": "props",
+    "label": "Enseigne au chat de cuivre",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 3.55
+          },
+          "size": {
+            "xM": 1.7,
+            "yM": 1.5,
+            "hM": 2.0
+          },
+          "material": "cuivre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "barre-aux-menottes",
+    "type": "props",
+    "label": "Barre aux menottes",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.44
+          },
+          "size": {
+            "xM": 0.86,
+            "yM": 0.26,
+            "hM": 0.72
+          },
+          "material": "fer-noirci"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sac-de-contrebande",
+    "type": "props",
+    "label": "Sac de contrebande",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.24
+          },
+          "size": {
+            "xM": 0.76,
+            "yM": 0.76,
+            "hM": 0.48
+          },
+          "material": "toile-de-jute"
+        }
+      ]
+    }
+  },
+  {
+    "id": "caisse-de-la-vente",
+    "type": "props",
+    "label": "Caisse de la vente",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.49
+          },
+          "size": {
+            "xM": 1.24,
+            "yM": 0.96,
+            "hM": 0.98
+          },
+          "material": "bois-blond"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tableaux-emballes",
+    "type": "props",
+    "label": "Tableaux emballés",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.71
+          },
+          "size": {
+            "xM": 1.16,
+            "yM": 0.72,
+            "hM": 1.42
+          },
+          "material": "or-fin"
+        }
+      ]
+    }
+  },
+  {
+    "id": "dressoir-a-l-argenterie",
+    "type": "props",
+    "label": "Dressoir à l’argenterie",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.05
+          },
+          "size": {
+            "xM": 1.9,
+            "yM": 0.64,
+            "hM": 2.1
+          },
+          "material": "noyer"
+        }
+      ]
+    }
+  },
+  {
+    "id": "buste-sur-gaine",
+    "type": "props",
+    "label": "Buste sur gaine",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.89
+          },
+          "size": {
+            "xM": 0.5,
+            "yM": 0.46,
+            "hM": 1.78
+          },
+          "material": "albatre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "lion-couche",
+    "type": "props",
+    "label": "Lion couché",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.51
+          },
+          "size": {
+            "xM": 0.68,
+            "yM": 1.42,
+            "hM": 1.02
+          },
+          "material": "albatre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "casques-et-cuirasses",
+    "type": "props",
+    "label": "Casques et cuirasses",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.05
+          },
+          "size": {
+            "xM": 1.8,
+            "yM": 0.5,
+            "hM": 2.1
+          },
+          "material": "noyer"
+        }
+      ]
+    }
+  },
+  {
+    "id": "autel-de-morr",
+    "type": "props",
+    "label": "Autel de Morr",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.18
+          },
+          "size": {
+            "xM": 2.1,
+            "yM": 1.24,
+            "hM": 2.36
+          },
+          "material": "pierre-atre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "corbeau-sur-sa-console",
+    "type": "props",
+    "label": "Corbeau sur sa console",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.68
+          },
+          "size": {
+            "xM": 0.56,
+            "yM": 0.5,
+            "hM": 0.8
+          },
+          "material": "pierre-atre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "corps-sous-linceul",
+    "type": "props",
+    "label": "Corps sous son linceul",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.55
+          },
+          "size": {
+            "xM": 2.2,
+            "yM": 0.78,
+            "hM": 1.1
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "rosier-noir",
+    "type": "props",
+    "label": "Rosier noir",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.825
+          },
+          "size": {
+            "xM": 1.3,
+            "yM": 1.1,
+            "hM": 1.65
+          },
+          "material": "pierre-atre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "brouette-du-fossoyeur",
+    "type": "props",
+    "label": "Brouette du fossoyeur",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.8
+          },
+          "size": {
+            "xM": 1.1,
+            "yM": 2.1,
+            "hM": 1.6
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "stele-au-corbeau",
+    "type": "props",
+    "label": "Stèle au corbeau",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.8
+          },
+          "size": {
+            "xM": 1.0,
+            "yM": 2.0,
+            "hM": 1.6
+          },
+          "material": "pierre-atre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tombe-au-portique",
+    "type": "props",
+    "label": "Tombe au portique de bois",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.1,
+            "hM": 0.46
+          },
+          "size": {
+            "xM": 1.0,
+            "yM": 1.8,
+            "hM": 0.92
+          },
+          "material": "terre-battue"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fosse-commune",
+    "type": "props",
+    "label": "Fosse commune",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.7
+          },
+          "size": {
+            "xM": 3.5,
+            "yM": 2.5,
+            "hM": 1.4
+          },
+          "material": "terre-battue"
+        }
+      ]
+    }
+  },
+  {
+    "id": "panthere-rugissante",
+    "type": "props",
+    "label": "Panthère rugissante",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.87
+          },
+          "size": {
+            "xM": 1.06,
+            "yM": 0.7,
+            "hM": 1.74
+          },
+          "material": "pierre-atre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tenture-a-la-panthere",
+    "type": "props",
+    "label": "Tenture à la panthère",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.66
+          },
+          "size": {
+            "xM": 1.56,
+            "yM": 0.28,
+            "hM": 2.2
+          },
+          "material": "toile-bleue"
+        }
+      ]
+    }
+  },
+  {
+    "id": "stalle-aux-pantheres",
+    "type": "props",
+    "label": "Stalle aux panthères",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.1
+          },
+          "size": {
+            "xM": 2.6,
+            "yM": 3.2,
+            "hM": 2.2
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "table-du-fumoir",
+    "type": "props",
+    "label": "Table du fumoir",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.43
+          },
+          "size": {
+            "xM": 1.24,
+            "yM": 1.24,
+            "hM": 0.86
+          },
+          "material": "noyer"
+        }
+      ]
+    }
+  },
+  {
+    "id": "heaumes-empanaches",
+    "type": "props",
+    "label": "Heaumes empanachés",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.05
+          },
+          "size": {
+            "xM": 1.7,
+            "yM": 0.6,
+            "hM": 2.1
+          },
+          "material": "noyer"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tenture-a-l-eperon",
+    "type": "props",
+    "label": "Tenture à l’éperon",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.66
+          },
+          "size": {
+            "xM": 1.7,
+            "yM": 0.3,
+            "hM": 2.2
+          },
+          "material": "toile-ecarlate"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tete-de-dragon",
+    "type": "props",
+    "label": "Tête de dragon de scène",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.0
+          },
+          "size": {
+            "xM": 0.8,
+            "yM": 1.3,
+            "hM": 2.0
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "table-des-accessoires",
+    "type": "props",
+    "label": "Table des accessoires",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.65
+          },
+          "size": {
+            "xM": 1.9,
+            "yM": 0.86,
+            "hM": 1.3
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pieu-aux-chaines",
+    "type": "props",
+    "label": "Pieu aux chaînes",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.75
+          },
+          "size": {
+            "xM": 1.3,
+            "yM": 1.3,
+            "hM": 1.5
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ardoise-des-paris",
+    "type": "props",
+    "label": "Ardoise des paris",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.45
+          },
+          "size": {
+            "xM": 1.3,
+            "yM": 0.3,
+            "hM": 1.4
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "trone-de-la-douairiere",
+    "type": "props",
+    "label": "Fauteuil de la douairière",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.03
+          },
+          "size": {
+            "xM": 0.96,
+            "yM": 1.3,
+            "hM": 2.06
+          },
+          "material": "velours"
+        }
+      ]
+    }
+  },
+  {
+    "id": "barge-de-plaisance",
+    "type": "props",
+    "label": "Barge de plaisance",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.3
+          },
+          "size": {
+            "xM": 2.3,
+            "yM": 6.6,
+            "hM": 2.6
+          },
+          "material": "toile-ecarlate"
+        }
+      ]
+    },
+    "vehicule": {
+      "id": "barge-de-plaisance"
+    }
+  },
+  {
+    "id": "tableau-voile",
+    "type": "props",
+    "label": "Tableau sous son voile",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.78
+          },
+          "size": {
+            "xM": 1.6,
+            "yM": 0.4,
+            "hM": 1.94
+          },
+          "material": "or-fin"
+        }
+      ]
+    }
+  },
+  {
+    "id": "armoiries-aux-lions",
+    "type": "props",
+    "label": "Armes d’or aux deux lions",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.02
+          },
+          "size": {
+            "xM": 2.6,
+            "yM": 0.8,
+            "hM": 2.04
+          },
+          "material": "or-fin"
+        }
+      ]
+    }
+  },
+  {
+    "id": "voiture-de-maitre",
+    "type": "props",
+    "label": "Voiture de maître",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.23
+          },
+          "size": {
+            "xM": 1.66,
+            "yM": 4.1,
+            "hM": 2.46
+          },
+          "material": "toile-ecarlate"
+        }
+      ]
+    },
+    "vehicule": {
+      "id": "carrosse"
+    }
+  },
+  {
+    "id": "quintaine",
+    "type": "props",
+    "label": "Quintaine",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.02
+          },
+          "size": {
+            "xM": 2.1,
+            "yM": 1.0,
+            "hM": 2.04
+          },
+          "material": "paille"
+        }
+      ]
+    }
+  },
+  {
+    "id": "lit-nain",
+    "type": "props",
+    "label": "Lit nain",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.39
+          },
+          "size": {
+            "xM": 1.76,
+            "yM": 1.06,
+            "hM": 0.78
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.8,
+            "yM": 0,
+            "hM": 0.64
+          },
+          "size": {
+            "xM": 0.17,
+            "yM": 1.06,
+            "hM": 1.28
+          },
+          "material": "noyer"
+        }
+      ]
+    }
+  },
+  {
+    "id": "coffre-nain",
+    "type": "props",
+    "label": "Coffre nain",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.3
+          },
+          "size": {
+            "xM": 0.94,
+            "yM": 0.52,
+            "hM": 0.6
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "armoire-naine",
+    "type": "props",
+    "label": "Armoire naine",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.85
+          },
+          "size": {
+            "xM": 1.12,
+            "yM": 0.52,
+            "hM": 1.7
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "table-naine",
+    "type": "props",
+    "label": "Table naine",
+    "solid": true,
+    "light": {
+      "radiusM": 10,
+      "tone": "chandelle"
+    },
+    "maison": "rayon maison : la table PORTE une bougie — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.345
+          },
+          "size": {
+            "xM": 1.64,
+            "yM": 0.84,
+            "hM": 0.69
+          },
+          "material": "noyer"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.79
+          },
+          "size": {
+            "xM": 1.2,
+            "yM": 0.6,
+            "hM": 0.2
+          },
+          "material": "argenterie"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.52,
+            "yM": 0.1,
+            "hM": 0.84
+          },
+          "axis": "h",
+          "radiusM": 0.015,
+          "longueurM": 0.05,
+          "sides": 8,
+          "material": "flamme",
+          "emet": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "tabouret-nain",
+    "type": "props",
+    "label": "Tabouret nain",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.205
+          },
+          "size": {
+            "xM": 0.45,
+            "yM": 0.45,
+            "hM": 0.41
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "foyer-des-ancetres",
+    "type": "props",
+    "label": "Foyer rond aux ancêtres, sous sa hotte pendue",
+    "solid": true,
+    "light": {
+      "radiusM": 10,
+      "tone": "flamme",
+      "feu": true
+    },
+    "maison": "rayon maison : aucun folio ne chiffre un foyer de salle — même étalon que le foyer central à hotte (bougie, LDB 74 l.43 : 10 m), c’est le même feu",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.44
+          },
+          "axis": "h",
+          "radiusM": 1.65,
+          "longueurM": 0.88,
+          "sides": 16,
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.92
+          },
+          "axis": "h",
+          "radiusM": 0.95,
+          "longueurM": 0.6,
+          "sides": 16,
+          "material": "braises",
+          "emet": true
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 2.05
+          },
+          "axis": "h",
+          "radiusM": 1.56,
+          "longueurM": 0.62,
+          "sides": 16,
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 2.72
+          },
+          "axis": "h",
+          "radiusM": 1.52,
+          "longueurM": 0.76,
+          "sides": 16,
+          "material": "fer-noirci"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pilier-de-l-ancetre",
+    "type": "props",
+    "label": "Grand pilier sculpté d’un ancêtre nain",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.52
+          },
+          "axis": "h",
+          "radiusM": 0.82,
+          "longueurM": 3.04,
+          "sides": 16,
+          "material": "granit-taille"
+        }
+      ]
+    }
+  },
+  {
+    "id": "panneau-des-ancetres",
+    "type": "props",
+    "label": "Pan de mur aux ancêtres nains",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.1
+          },
+          "size": {
+            "xM": 2.8,
+            "yM": 0.42,
+            "hM": 2.2
+          },
+          "material": "granit-taille"
+        }
+      ]
+    }
+  },
+  {
+    "id": "table-ronde-naine",
+    "type": "props",
+    "label": "Table ronde de pierre naine",
+    "solid": true,
+    "light": {
+      "radiusM": 10,
+      "tone": "chandelle"
+    },
+    "maison": "rayon maison : la table PORTE une bougie — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.355
+          },
+          "axis": "h",
+          "radiusM": 0.7,
+          "longueurM": 0.71,
+          "sides": 16,
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.81
+          },
+          "axis": "h",
+          "radiusM": 0.62,
+          "longueurM": 0.22,
+          "sides": 16,
+          "material": "argenterie"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.03,
+            "yM": -0.02,
+            "hM": 0.91
+          },
+          "axis": "h",
+          "radiusM": 0.015,
+          "longueurM": 0.05,
+          "sides": 8,
+          "material": "flamme",
+          "emet": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "table-ronde-naine-servie",
+    "type": "props",
+    "label": "Table ronde de pierre naine, en plein repas",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.355
+          },
+          "axis": "h",
+          "radiusM": 0.7,
+          "longueurM": 0.71,
+          "sides": 16,
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.81
+          },
+          "axis": "h",
+          "radiusM": 0.62,
+          "longueurM": 0.22,
+          "sides": 16,
+          "material": "argenterie"
+        }
+      ]
+    }
+  },
+  {
+    "id": "siege-de-pierre-nain",
+    "type": "props",
+    "label": "Siège de pierre nain",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.33
+          },
+          "size": {
+            "xM": 0.74,
+            "yM": 0.64,
+            "hM": 0.66
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.23,
+            "hM": 0.5
+          },
+          "size": {
+            "xM": 0.74,
+            "yM": 0.2,
+            "hM": 1.0
+          },
+          "material": "pierre-atre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "vaisselier-nain",
+    "type": "props",
+    "label": "Vaisselier nain",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.865
+          },
+          "size": {
+            "xM": 1.34,
+            "yM": 0.46,
+            "hM": 1.73
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "autel-des-ancetres",
+    "type": "props",
+    "label": "Autel des ancêtres",
+    "solid": true,
+    "light": {
+      "radiusM": 10,
+      "tone": "chandelle"
+    },
+    "maison": "rayon maison : l’autel PORTE quatre bougies — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.78
+          },
+          "size": {
+            "xM": 1.26,
+            "yM": 0.52,
+            "hM": 1.56
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.185,
+            "hM": 0.78
+          },
+          "size": {
+            "xM": 0.52,
+            "yM": 0.03,
+            "hM": 0.09
+          },
+          "material": "flamme",
+          "emet": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "tapis-nain",
+    "type": "props",
+    "label": "Tapis nain",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.012
+          },
+          "size": {
+            "xM": 2.06,
+            "yM": 1.26,
+            "hM": 0.024
+          },
+          "material": "toile-ecarlate"
+        }
+      ]
+    }
+  },
+  {
+    "id": "etabli-nain",
+    "type": "props",
+    "label": "Établi nain",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.06,
+            "hM": 0.49
+          },
+          "size": {
+            "xM": 1.72,
+            "yM": 0.94,
+            "hM": 0.98
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.28,
+            "hM": 0.63
+          },
+          "size": {
+            "xM": 1.72,
+            "yM": 0.2,
+            "hM": 1.26
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ratelier-a-haches",
+    "type": "props",
+    "label": "Râtelier à haches",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.89
+          },
+          "size": {
+            "xM": 1.54,
+            "yM": 0.26,
+            "hM": 1.78
           },
           "material": "bois-chene"
         }

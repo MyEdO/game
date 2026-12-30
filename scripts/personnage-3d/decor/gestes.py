@@ -43,6 +43,12 @@ class Gestes:
         """Une pièce fuselée le long de `pts`, ses rayons (en travers, en hauteur)."""
         fuselee(self.m[mat], [P(*p) for p in pts], rayons, n, mat)
 
+    def chaine(self, p, q, mat="fer", pas=.05, r=.017, e=.005):
+        """Une chaîne de `p` à `q`, ses maillons en croix."""
+        n = max(2, round(math.dist(p, q) / pas)); au = lambda t: tuple(a + (b - a) * t for a, b in zip(p, q))
+        for i in range(n):
+            self.tore(mat, "x" if i % 2 else "f", *au((i + .5) / n), r, e, (8, 4)); self.fil(mat, au(i / n), au((i + 1) / n), e * .8, 4)
+
     def tore(self, mat, axe, x, f, z, grand, petit, segments=(12, 4)):
         tore(self.m[mat], {"f": "y"}.get(axe, axe), (x, -f, z), grand, petit, *segments, mat)
 
@@ -64,6 +70,18 @@ class Gestes:
         bord = [(a, 0) for a in range(n)] + [(n - 1, b) for b in range(1, k)] + [(a, k - 1) for a in range(n - 2, -1, -1)] + [(0, b) for b in range(k - 2, 0, -1)]
         faces += [[i(*q, 0), i(*p, 0), i(*p, 1), i(*q, 1)] for p, q in zip(bord, bord[1:] + bord[:1])]
         self.m[mat].ajouter([tuple(p) for p in s], faces, mat)
+
+    def relief(self, mat, x, f, z, lx, lz, saillie, n, m):
+        """Une pierre sculptée adossée au plan `f`, large de `lx` autour de `x` et haute de `lz` depuis `z` : `saillie(u, v)` son avancée, `u`
+        depuis son axe et `v` depuis son pied, sur `n` par `m` points."""
+        au = [(lx * (j / (n - 1) - .5), lz * i / (m - 1)) for i in range(m) for j in range(n)]
+        pts = [P(x + u, f + saillie(u, v), z + v) for u, v in au] + [P(x + u, f, z + v) for u, v in au]; N = n * m
+        faces = [[i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j] for i in range(m - 1) for j in range(n - 1)]
+        tour = [j for j in range(n)] + [i * n + n - 1 for i in range(1, m)] + [(m - 1) * n + j for j in range(n - 2, -1, -1)] + [i * n for i in range(m - 2, 0, -1)]
+        dos = [N + q for q in tour]; pts.append(P(x, f, z + lz / 2)); c = 2 * N
+        faces += [[b, a, N + a, N + b] for a, b in zip(tour, tour[1:] + tour[:1])] + [[c, b, a] for a, b in zip(dos, dos[1:] + dos[:1])]
+        utiles = sorted({q for t in faces for q in t}); rang = {q: i for i, q in enumerate(utiles)}
+        self.m[mat].ajouter([tuple(pts[q]) for q in utiles], [[rang[q] for q in t] for t in faces], mat)
 
     def drape(self, mat, x0, x1, f, haut, bas, creux, plis=4, e=.012, pas=4, bout=None):
         """Une tenture pendue de `haut` à `bas`, entre `x0` et `x1`, ses plis creusés de `creux` ; `bout(t)` : ce que

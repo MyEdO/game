@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "paire-de-trait"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "robe",
+      "palette": "corps",
+      "matiere": "prop--pelage-blanc"
+    },
+    {
+      "nom": "crins",
+      "palette": "accent",
+      "matiere": "prop--crin"
+    },
+    {
+      "nom": "cuir",
+      "palette": "cuir",
+      "matiere": "prop--cuir-use"
+    },
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    }
+  ],
+  "glb": {
+    "sha256": "543bc7f8f3a51edcbf84981f1843a50b984a13cbddffeceaba694b997109e6a1",
+    "octets": 1451440
+  }
+}

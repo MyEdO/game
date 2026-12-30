@@ -240,16 +240,16 @@
     "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
   },
   "prop--bois-chene.jpg": {
-    "sha256": "ed0e9142f8b623a82be610a70c6e37255793c9f241368626dbd8ba9adbc7b36a",
-    "source": "https://ambientcg.com/view?id=Planks037A (Planks037A_1K-JPG.zip : Planks037A_1K-JPG_Color.jpg)",
+    "sha256": "9f56751a83dd597496275fb505d32989cd7326f7a7fb0db5a46c7be73a022c9f",
+    "source": "https://ambientcg.com/view?id=Wood049 (Wood049_1K-JPG.zip : Wood049_1K-JPG_Color.jpg) ; dérivée de prop--bois-chene.neutre.jpg",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 85 -sampling-factor 4:2:0"
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#86634a ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--bois-chene.normale.jpg": {
-    "sha256": "09d27d027e08d719509869f2728a290c166c541c1496ae3f3edad0996472cc1a",
-    "source": "https://ambientcg.com/view?id=Planks037A (Planks037A_1K-JPG.zip : Planks037A_1K-JPG_NormalGL.jpg)",
+    "sha256": "d38a6f39c6e5bc774e60e1446553205339044592023927489664c8a238719164",
+    "source": "https://ambientcg.com/view?id=Wood049 (Wood049_1K-JPG.zip : Wood049_1K-JPG_NormalGL.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 88"
   },
   "prop--toile-ecrue.jpg": {
     "sha256": "35f17b453c6d512255cf0535f9fd13cb2c3746764cfa285cd7398ad0f9c14968",
@@ -330,10 +330,10 @@
     "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 512x512 tile:mpr:t -strip -quality 90"
   },
   "prop--bois-chene.neutre.jpg": {
-    "sha256": "52c79785b34a5a33ed3fb69c36bbdf6f6b94138ad3f4d07787b3c676a2849c85",
-    "source": "https://ambientcg.com/view?id=Planks037A (Planks037A_1K-JPG.zip : Planks037A_1K-JPG_Color.jpg) ; dérivée de prop--bois-chene.jpg",
+    "sha256": "9c201d11370b7204a06269bfe0d65281f6becf905a4f9447e0c131a3f7d51359",
+    "source": "https://ambientcg.com/view?id=Wood049 (Wood049_1K-JPG.zip : Wood049_1K-JPG_Color.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 20%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--corde.neutre.jpg": {
     "sha256": "232b6e3f10173ff2dbfe7c70bdadc292683067a6e3b33e740852404ce13a3b27",
@@ -666,10 +666,10 @@
     "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
   },
   "structure--mur-de-chateau.neutre.jpg": {
-    "sha256": "4d95d37182c9533248f1bbf32d598b7732536fc75a912bbfae9e29108b9f79ca",
+    "sha256": "b12104443e232ba4f032afbe5e117470e52020663429a945ac7094c96e6ae6ab",
     "source": "https://ambientcg.com/view?id=Bricks008 (Bricks008_1K-JPG.zip : Bricks008_1K-JPG_Color.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 15%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
   },
   "structure--mur-de-chateau.normale.jpg": {
     "sha256": "24ed5f2885177751388c9b5ecfea248a2a9af67df37b182ff7f7c2eb5cc2c3a8",
@@ -708,16 +708,16 @@
     "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 512x512 tile:mpr:t -strip -quality 90"
   },
   "prop--os.jpg": {
-    "sha256": "9f584eb2ab1c3154a15d0e1910c0ab998462a88a59573df589e59d700b46d499",
+    "sha256": "d52b9803d3bf45e7472041f4c19260343fc23a5eb228e6a0a2941be2c77cf17c",
     "source": "https://ambientcg.com/view?id=Ivory002B (Ivory002B_1K-JPG.zip : Ivory002B_1K-JPG_Color.jpg) ; dérivée de prop--os.neutre.jpg",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#d6cbb0 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--os.neutre.jpg": {
-    "sha256": "7a4e5a19133e5add37541d748fde8b8603abff92eb89e0ef6a624feefb3a1ea6",
+    "sha256": "32b85c1d27bbe8b7dd4092a9700e40c1dbb9d9c89dd98b9ef203276e7523430c",
     "source": "https://ambientcg.com/view?id=Ivory002B (Ivory002B_1K-JPG.zip : Ivory002B_1K-JPG_Color.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -resize 512x512! -colorspace Gray -auto-level +level 88%,100% -colorspace sRGB -write mpr:t +delete -size 1024x1024 tile:mpr:t -strip -quality 85 -sampling-factor 4:2:0"
+    "traitement": "ImageMagick : -resize 512x512! -colorspace Gray -auto-level +level 60%,100% -colorspace sRGB -write mpr:t +delete -size 1024x1024 tile:mpr:t -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--os.normale.jpg": {
     "sha256": "72c28d9cf68c2846731317b06550f9a49499d8227c6bb546b3795dfc13265113",
@@ -744,10 +744,10 @@
     "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 512x512 tile:mpr:t -strip -quality 90"
   },
   "prop--cuivre.jpg": {
-    "sha256": "52388a87921dee7b803d6fd12e09143e38edfef19bcf05fea4e2ead555eeb2a6",
+    "sha256": "57d4e92e678805d424298b8f70a68d9707b35374a05ba110bd9b6028a4f658c8",
     "source": "https://ambientcg.com/view?id=Metal047B (Metal047B_1K-JPG.zip : Metal047B_1K-JPG_Color.jpg) ; dérivée de prop--cuivre.neutre.jpg",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#b0623a ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#9a6547 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--cuivre.neutre.jpg": {
     "sha256": "e8f5dc49aea8a0a6b87ba079b0549f8ce879ac4e831675c46fa838526e91939c",
@@ -762,16 +762,16 @@
     "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 512x512 tile:mpr:t -strip -quality 90"
   },
   "prop--bronze-patine.jpg": {
-    "sha256": "c1b24ecd1e707dfd0cf738c6eba5036624cb3b0c128ad692baada82442848a3b",
+    "sha256": "6ecc4b326d7fe97b4187de2abe74dd398754a8ccb131f036f85536bd418950ab",
     "source": "https://ambientcg.com/view?id=Metal008 (Metal008_1K-JPG.zip : Metal008_1K-JPG_Color.jpg) ; dérivée de prop--bronze-patine.neutre.jpg",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#8a6a34 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--bronze-patine.neutre.jpg": {
-    "sha256": "dc9739801efde28c7bb00342318163ff4cd31e8cc0fe274c62618511bb36379c",
+    "sha256": "74a9d5b990b6cdca4cbb0994fa9761b147a9892adc0526b9836d8791955a6dbb",
     "source": "https://ambientcg.com/view?id=Metal008 (Metal008_1K-JPG.zip : Metal008_1K-JPG_Color.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -resize 512x512! -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -write mpr:t +delete -size 1024x1024 tile:mpr:t -strip -quality 85 -sampling-factor 4:2:0"
+    "traitement": "ImageMagick : -resize 512x512! -colorspace Gray -auto-level +level 20%,100% -colorspace sRGB -write mpr:t +delete -size 1024x1024 tile:mpr:t -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--bronze-patine.normale.jpg": {
     "sha256": "c955e62c6d201ef3d5cb99d259171f4e1e6c6d91609f5c238fa6c2a185875544",
@@ -780,16 +780,16 @@
     "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 512x512 tile:mpr:t -strip -quality 90"
   },
   "prop--or-fin.jpg": {
-    "sha256": "f01b46c9887129c8f06e06a9a9418a91e5c8cdfec02f1f9fa5eb5226af0af734",
+    "sha256": "d1aaf8630c1a34d79eb86b9c57e1d528337caea9feb29637911b98a649e5ca18",
     "source": "https://ambientcg.com/view?id=Metal048C (Metal048C_1K-JPG.zip : Metal048C_1K-JPG_Color.jpg) ; dérivée de prop--or-fin.neutre.jpg",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#d4a62a ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--or-fin.neutre.jpg": {
-    "sha256": "d47f7e146f720fd0df6b298a8837e09c84abd58e7ec43a5a5cd687708b74ad91",
+    "sha256": "2ef725d34d7cc8708ce9291a3960e35b73d0e2ba5970dc68b657bb0e55fe6094",
     "source": "https://ambientcg.com/view?id=Metal048C (Metal048C_1K-JPG.zip : Metal048C_1K-JPG_Color.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -resize 512x512! -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -write mpr:t +delete -size 1024x1024 tile:mpr:t -strip -quality 85 -sampling-factor 4:2:0"
+    "traitement": "ImageMagick : -resize 512x512! -colorspace Gray -auto-level +level 15%,100% -colorspace sRGB -write mpr:t +delete -size 1024x1024 tile:mpr:t -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--or-fin.normale.jpg": {
     "sha256": "897762bc845cc3576cb593cba113adbe366c8dc32a72054f3dafe42643978b20",
@@ -1140,22 +1140,22 @@
     "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
   },
   "prop--brique.jpg": {
-    "sha256": "8450ece5487a06cd1172079e1446db344bd6a7a66e49a5ad185704eaae9ae01c",
-    "source": "https://ambientcg.com/view?id=Clay001 (Clay001_1K-JPG.zip : Clay001_1K-JPG_Color.jpg) ; dérivée de prop--brique.neutre.jpg",
+    "sha256": "21438ce23c2047fb63248f3dc57fb365d593539adc6ea546f3e924e4731c8130",
+    "source": "https://ambientcg.com/view?id=Rock041 (Rock041_1K-JPG.zip : Rock041_1K-JPG_Color.jpg) ; dérivée de prop--brique.neutre.jpg",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#5a3a2c ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#6e4636 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--brique.neutre.jpg": {
-    "sha256": "0da1327ae156ee52f1f2c8e95763525775d7edd802ca9607be2d35c83e78bfe2",
-    "source": "https://ambientcg.com/view?id=Clay001 (Clay001_1K-JPG.zip : Clay001_1K-JPG_Color.jpg)",
+    "sha256": "0a4483a4f03fc403482a6361c2972232259a95bab03fa54071281b3c8498975a",
+    "source": "https://ambientcg.com/view?id=Rock041 (Rock041_1K-JPG.zip : Rock041_1K-JPG_Color.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 35%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--brique.normale.jpg": {
-    "sha256": "e374ed5bca7d465080844491f17e3a4f9dfe55eb181152d9787efac7fa82c6b2",
-    "source": "https://ambientcg.com/view?id=Clay001 (Clay001_1K-JPG.zip : Clay001_1K-JPG_NormalGL.jpg)",
+    "sha256": "1459c169f9fc63661d463a3805ebc1abbc4533728f42e5fb3923f1d0f8dedcc4",
+    "source": "https://ambientcg.com/view?id=Rock041 (Rock041_1K-JPG.zip : Rock041_1K-JPG_NormalGL.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 88"
   },
   "prop--croute.jpg": {
     "sha256": "692f94783bdbba31b99cf22363626c3e87c0585034b29709dd4d1aee587c82ee",
@@ -1176,22 +1176,22 @@
     "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
   },
   "prop--terre-cuite.jpg": {
-    "sha256": "db2f37634b7d6fa99509c73fdf5cc5794f20e8d32af7e68f8b900afc35c6694f",
-    "source": "https://ambientcg.com/view?id=Clay001 (Clay001_1K-JPG.zip : Clay001_1K-JPG_Color.jpg) ; dérivée de prop--terre-cuite.neutre.jpg",
+    "sha256": "a67e3796254c15d129a91bd29ca5e4b75a9c1c442da79b166fd5540460eccb73",
+    "source": "https://ambientcg.com/view?id=Clay009 (Clay009_1K-JPG.zip : Clay009_1K-JPG_Color.jpg) ; dérivée de prop--terre-cuite.neutre.jpg",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#a4583a ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--terre-cuite.neutre.jpg": {
-    "sha256": "5e36b8237aa0c2753f8d84b3d8a47c26e8d2f738897da787c574dae49b7ecaab",
-    "source": "https://ambientcg.com/view?id=Clay001 (Clay001_1K-JPG.zip : Clay001_1K-JPG_Color.jpg)",
+    "sha256": "56f67470979f32d3f31d2b61f0947e5e7f0c8e149ee73ea5fe9e1e5de0263ae2",
+    "source": "https://ambientcg.com/view?id=Clay009 (Clay009_1K-JPG.zip : Clay009_1K-JPG_Color.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 65%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 40%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--terre-cuite.normale.jpg": {
-    "sha256": "e374ed5bca7d465080844491f17e3a4f9dfe55eb181152d9787efac7fa82c6b2",
-    "source": "https://ambientcg.com/view?id=Clay001 (Clay001_1K-JPG.zip : Clay001_1K-JPG_NormalGL.jpg)",
+    "sha256": "a098d90663d8bc833b7734f263078cc5ce58c22a4a6e37ac5a0e9fcdd081aff5",
+    "source": "https://ambientcg.com/view?id=Clay009 (Clay009_1K-JPG.zip : Clay009_1K-JPG_NormalGL.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 88"
   },
   "prop--toile-peinte.jpg": {
     "sha256": "7f035866760a66b8b73b3c638f83110107a4e5f3423e2e63d621c293d44e8cba",
@@ -1266,22 +1266,22 @@
     "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
   },
   "prop--encre-noire.jpg": {
-    "sha256": "30b0313b132d1ef9c77a22f3379a77d184f0cdc69f8e0b1fa1f4c34d49e805b7",
-    "source": "fabriquée par ImageMagick ; dérivée de prop--encre-noire.neutre.jpg",
-    "licence": "CC0-1.0",
+    "sha256": "18911a3ce5a0751df62ebace0562c5245f26a56a0d51c1189af8f07c1abc5d71",
+    "source": "https://ambientcg.com/view?id=PaintedWood005 (PaintedWood005_1K-JPG.zip : PaintedWood005_1K-JPG_Color.jpg) ; dérivée de prop--encre-noire.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#1a140e ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--encre-noire.neutre.jpg": {
-    "sha256": "e04fb31dd8639ed38530df41b8bf8286240b08c147e987358c5c6abfa3e35fce",
-    "source": "fabriquée par ImageMagick, sans image source",
-    "licence": "CC0-1.0",
-    "traitement": "ImageMagick : -size 1024x1024 -seed 4809 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile ( +clone -blur 0x40 -auto-level ) -compose SoftLight -composite -compose Over -auto-level +level 45%,100% -blur 0x6 -auto-level +level 82%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+    "sha256": "a5bd4b2ee9a8b965991a8a669408bd5085828cb6a749f617a6339469c302bdbe",
+    "source": "https://ambientcg.com/view?id=PaintedWood005 (PaintedWood005_1K-JPG.zip : PaintedWood005_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 60%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--encre-noire.normale.jpg": {
-    "sha256": "54cb420d05ab53763b5412ea6bd15cf6d9f7580c11a2aae19677259cee4582da",
-    "source": "fabriquée par ImageMagick ; dérivée de prop--encre-noire.neutre.jpg",
-    "licence": "CC0-1.0",
-    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+    "sha256": "68b404c6a2abcea091b0e59339bbd84f542f6c0bde3165b9f87253ae4770267e",
+    "source": "https://ambientcg.com/view?id=PaintedWood005 (PaintedWood005_1K-JPG.zip : PaintedWood005_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 88"
   },
   "prop--cire-a-cacheter.jpg": {
     "sha256": "1a9f2c52bacd631eec656caaf5784bc8ccf890b581ede1a5d5a3c5bfb9b6688b",
@@ -1319,11 +1319,47 @@
     "licence": "CC0-1.0",
     "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
   },
+  "prop--couenne.neutre.jpg": {
+    "sha256": "643fe724a27caf3f5ef9653956e7677ea09f64b40ea38f3a357a3180730c497e",
+    "source": "https://ambientcg.com/view?id=Leather033A (Leather033A_1K-JPG.zip : Leather033A_1K-JPG_Color.jpg) ; dérivée de prop--cuir-tanne.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace Gray -auto-level +level 66%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--couenne.jpg": {
+    "sha256": "6443b252a569d85057c575e649276127a10c5681960c79d126ca414a98ee4bf1",
+    "source": "https://ambientcg.com/view?id=Leather033A (Leather033A_1K-JPG.zip : Leather033A_1K-JPG_Color.jpg) ; dérivée de prop--couenne.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#cda18a ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--toison.neutre.jpg": {
+    "sha256": "369b78e8fe8fede50131d5a306fa00e02bde96e9ddccecd7023534304d4b4c37",
+    "source": "fabriquée par ImageMagick, sans image source ; dérivée de prop--fourrure.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -auto-level +level 62%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--toison.jpg": {
+    "sha256": "97c712e889ef3ce09c6cb8859cf1477bf9287e0eb406ff7009bb653b53f6072e",
+    "source": "fabriquée par ImageMagick, sans image source ; dérivée de prop--toison.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#f4efe5 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--biere.neutre.jpg": {
+    "sha256": "ce23880799dcdd02a68138bb641de79577e63d294d5b9d1ff59a0ff881ee0418",
+    "source": "fabriquée par ImageMagick, sans image source ; dérivée de prop--eau-dormante.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -auto-level +level 80%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--biere.jpg": {
+    "sha256": "607f3c40297c23cf0955b661695889f7cf1dac29d07112380cbff9fd78382b0e",
+    "source": "fabriquée par ImageMagick, sans image source ; dérivée de prop--biere.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#2e1809 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
   "prop--eau-dormante.jpg": {
-    "sha256": "9879742508bc14688197e99576ea760e83adababa9f7f3a46e4de6c7ba688858",
+    "sha256": "d06f40898f29341e9cbe9e37ae651b4fb9c1d96c07e41ef513d8bd1b6159939d",
     "source": "fabriquée par ImageMagick ; dérivée de prop--eau-dormante.neutre.jpg",
     "licence": "CC0-1.0",
-    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#2f4a57 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#2c3835 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--eau-dormante.neutre.jpg": {
     "sha256": "5cac2969a0706a8750ed070b26471dcf622291bc682d0824e93df410e5e7cfa3",
@@ -1660,24 +1696,6 @@
     "licence": "CC0-1.0 (https://polyhaven.com/license)",
     "traitement": "ImageMagick : -resize 512x512! -strip -quality 90",
     "sha256": "cbc9d5be37e9c8fa58eeccd2a90798343862d7ed904b5852a0bed70d0cddbc20"
-  },
-  "stone.webp": {
-    "source": "https://polyhaven.com/a/old_stone_wall_02 (old_stone_wall_02_diff_2k.jpg) ; octets du prototype d'Ubersreik, dist/assets/stone.webp",
-    "licence": "CC0-1.0 (https://polyhaven.com/license)",
-    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 86 method 5",
-    "sha256": "5c991cb0a7658a89dc27d85ce3c6cac5fa6734abe200b7afe228e243812f9e8e"
-  },
-  "stoneN.webp": {
-    "source": "https://polyhaven.com/a/old_stone_wall_02 (old_stone_wall_02_nor_gl_2k.jpg) ; octets du prototype d'Ubersreik, dist/assets/stoneN.webp",
-    "licence": "CC0-1.0 (https://polyhaven.com/license)",
-    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 87 method 5",
-    "sha256": "39352477f7f4cb0897ac26f4ee84ab1529485240fa160506b803b16cf8aba80e"
-  },
-  "stoneA.webp": {
-    "source": "https://polyhaven.com/a/old_stone_wall_02 (old_stone_wall_02_arm_1k.jpg) ; octets du prototype d'Ubersreik, dist/assets/stoneA.webp",
-    "licence": "CC0-1.0 (https://polyhaven.com/license)",
-    "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 512x512 LANCZOS, WebP qualité 87 method 5",
-    "sha256": "85acdc973114e01523d20ce097d14d78f04db5f7ca7e9124322e079a85ec94d0"
   },
   "brick.webp": {
     "source": "https://polyhaven.com/a/castle_brick_01 (castle_brick_01_diff_2k.jpg) ; octets du prototype d'Ubersreik, dist/assets/brick.webp",
@@ -2034,40 +2052,40 @@
     "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 512x512 tile:mpr:t -strip -quality 90"
   },
   "prop--bois-blond.jpg": {
-    "sha256": "e80a6e2ec23c4b41f29f8de3a07b906ddc8b9c1fc09dfc3a9dd668d9d6d430d2",
-    "source": "https://ambientcg.com/view?id=Planks037A (Planks037A_1K-JPG.zip : Planks037A_1K-JPG_Color.jpg) ; dérivée de prop--bois-blond.neutre.jpg",
+    "sha256": "578a474407d435df3afbeadca93cee89dec0276686fabfd98fda74d0652e9185",
+    "source": "https://ambientcg.com/view?id=Wood048 (Wood048_1K-JPG.zip : Wood048_1K-JPG_Color.jpg) ; dérivée de prop--bois-blond.neutre.jpg",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#a8845a ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--bois-blond.neutre.jpg": {
-    "sha256": "52c79785b34a5a33ed3fb69c36bbdf6f6b94138ad3f4d07787b3c676a2849c85",
-    "source": "https://ambientcg.com/view?id=Planks037A (Planks037A_1K-JPG.zip : Planks037A_1K-JPG_Color.jpg) ; dérivée de prop--bois-chene.jpg",
+    "sha256": "988dbcb7c2d8efed17dedcf9d0cb0fc75832fde317484094ce228150d6600b59",
+    "source": "https://ambientcg.com/view?id=Wood048 (Wood048_1K-JPG.zip : Wood048_1K-JPG_Color.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 30%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--bois-blond.normale.jpg": {
-    "sha256": "7c85634a0d3755408b56160539747b8734a91d8accf57e3951bb231aab762f3e",
-    "source": "https://ambientcg.com/view?id=Planks037A (Planks037A_1K-JPG.zip : Planks037A_1K-JPG_NormalGL.jpg)",
+    "sha256": "65d2be4f69ec455948c29f1e1d1ded0ebf5a5791bebf5dd18039987c9d0de1ff",
+    "source": "https://ambientcg.com/view?id=Wood048 (Wood048_1K-JPG.zip : Wood048_1K-JPG_NormalGL.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 88"
   },
   "prop--noyer.jpg": {
-    "sha256": "d11ab619e13c6ee03d69a9241de15d33282483aee46fd51f3de774e24a80f77f",
-    "source": "https://ambientcg.com/view?id=Planks037A (Planks037A_1K-JPG.zip : Planks037A_1K-JPG_Color.jpg) ; dérivée de prop--noyer.neutre.jpg",
+    "sha256": "91f5c33913e9245609056572d126bfa8b0a07d00193fec266f5e05e955ef3225",
+    "source": "https://ambientcg.com/view?id=Wood066 (Wood066_1K-JPG.zip : Wood066_1K-JPG_Color.jpg) ; dérivée de prop--noyer.neutre.jpg",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#6e4a2c ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--noyer.neutre.jpg": {
-    "sha256": "52c79785b34a5a33ed3fb69c36bbdf6f6b94138ad3f4d07787b3c676a2849c85",
-    "source": "https://ambientcg.com/view?id=Planks037A (Planks037A_1K-JPG.zip : Planks037A_1K-JPG_Color.jpg) ; dérivée de prop--bois-chene.jpg",
+    "sha256": "b578a0d75ac40ddcd281737a271dd3e55e71fd7c146bc0ccd0f3749f0fa1aaca",
+    "source": "https://ambientcg.com/view?id=Wood066 (Wood066_1K-JPG.zip : Wood066_1K-JPG_Color.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 35%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--noyer.normale.jpg": {
-    "sha256": "7c85634a0d3755408b56160539747b8734a91d8accf57e3951bb231aab762f3e",
-    "source": "https://ambientcg.com/view?id=Planks037A (Planks037A_1K-JPG.zip : Planks037A_1K-JPG_NormalGL.jpg)",
+    "sha256": "4e73095b5016e6efbc88b7d07fc395cef7a89779627968c429117f6dd6075463",
+    "source": "https://ambientcg.com/view?id=Wood066 (Wood066_1K-JPG.zip : Wood066_1K-JPG_NormalGL.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 88"
   },
   "prop--toile-ecarlate.jpg": {
     "sha256": "241710fc878ff8abcb398a400ca9ba3a4b2036361bef05edd62d49233ac65b1e",
@@ -2104,6 +2122,24 @@
     "source": "https://ambientcg.com/view?id=Rock030 (Rock030_1K-JPG.zip : Rock030_1K-JPG_NormalGL.jpg) ; dérivée de prop--pierre-atre.normale.jpg",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -resize 512x512! ( -size 512x512 xc:#8080ff ) -compose blend -define compose:args=70,30 -composite -strip -quality 90"
+  },
+  "prop--granit-taille.jpg": {
+    "sha256": "d55d9b015d6a7a5016c679ceec75a777e14aee24f36b701b041f1cf8269745d4",
+    "source": "https://ambientcg.com/view?id=Granite002B (Granite002B_1K-JPG.zip : Granite002B_1K-JPG_Color.jpg) ; dérivée de prop--granit-taille.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#5d5a54 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--granit-taille.neutre.jpg": {
+    "sha256": "57e71c884871ccdbd22d54bbdd5c267e033ced602b8c6c5050b7685c0f05d833",
+    "source": "https://ambientcg.com/view?id=Granite002B (Granite002B_1K-JPG.zip : Granite002B_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace Gray -auto-level +level 58%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--granit-taille.normale.jpg": {
+    "sha256": "da3f68282534b130bc6f06fd670c2e8408a90a2bfe2abf2cc45ceb7b64e7b279",
+    "source": "https://ambientcg.com/view?id=Granite002B (Granite002B_1K-JPG.zip : Granite002B_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
   },
   "prop--bronze-antique.jpg": {
     "sha256": "33ea4a786cf4ba89b97659a9717bba07086d63b513628094d2bfe2e4b8825cc8",
@@ -2214,22 +2250,22 @@
     "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
   },
   "prop--bois-blanchi.jpg": {
-    "sha256": "4a29e9c14ff9492aaa10f8eccaf8aeda6b1a194f0321f6f8a033ab9f5b51df00",
-    "source": "fabriquée par ImageMagick ; dérivée de prop--bois-blanchi.neutre.jpg",
-    "licence": "CC0-1.0",
+    "sha256": "e73b5afa7b187c2c31509e63a8aecb87b4af32fef5feb17be00265cd9a989c79",
+    "source": "https://ambientcg.com/view?id=Wood061 (Wood061_1K-JPG.zip : Wood061_1K-JPG_Color.jpg) ; dérivée de prop--bois-blanchi.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#e0cd9f ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--bois-blanchi.neutre.jpg": {
-    "sha256": "8b392f046f66805dae40d90dcf1e612be7d5ffd51e5f7d681aeebbca16c121ba",
-    "source": "fabriquée par ImageMagick, sans image source",
-    "licence": "CC0-1.0",
-    "traitement": "ImageMagick : -size 1024x1024 -seed 4904 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -motion-blur 0x34+0 -blur 0x1 -auto-level +level 42%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+    "sha256": "15b1d393de718803ebedb1aabec9fec9313b88d60aa047a9d0b5214e0024907e",
+    "source": "https://ambientcg.com/view?id=Wood061 (Wood061_1K-JPG.zip : Wood061_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 30%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--bois-blanchi.normale.jpg": {
-    "sha256": "1eeea12f4b346c932b4fd6f8b4c99fee4524d1a6954595b7102c68aa16fe31a9",
-    "source": "fabriquée par ImageMagick ; dérivée de prop--bois-blanchi.neutre.jpg",
-    "licence": "CC0-1.0",
-    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+    "sha256": "9681043c5cfe7a9d87240cc17d035d347c826b911d42917c41953c75326835e4",
+    "source": "https://ambientcg.com/view?id=Wood061 (Wood061_1K-JPG.zip : Wood061_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 88"
   },
   "prop--pigment-rouille.jpg": {
     "sha256": "4702da2deefceef9ab6f6b6214e3420b43b6986bb106de08c1952afd953edae6",
@@ -2286,22 +2322,22 @@
     "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
   },
   "prop--bois-grise.jpg": {
-    "sha256": "4f82484e092bb79a2bf9a2503585f10e2c2196e0aa567cf4d34ec90a00f7f2ff",
-    "source": "fabriquée par ImageMagick ; dérivée de prop--bois-grise.neutre.jpg",
-    "licence": "CC0-1.0",
+    "sha256": "782532bc24156931deab0ffe705ed205c4c3ccb2fe1fd026c39abaa6e28e2491",
+    "source": "https://ambientcg.com/view?id=Wood062 (Wood062_1K-JPG.zip : Wood062_1K-JPG_Color.jpg) ; dérivée de prop--bois-grise.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#988f7c ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--bois-grise.neutre.jpg": {
-    "sha256": "4b87a7afd28952b5bffa056f409f4d1f0fb1a2c300777e30ebd33bd4eb690a75",
-    "source": "fabriquée par ImageMagick, sans image source",
-    "licence": "CC0-1.0",
-    "traitement": "ImageMagick : -size 1024x1024 -seed 4930 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile -motion-blur 0x60+90 -blur 0x1 -auto-level +level 36%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+    "sha256": "1e8a4c5b56f6ae02a5400bc5846dc9064e177316ab61af6aac95f62d02f6b9a9",
+    "source": "https://ambientcg.com/view?id=Wood062 (Wood062_1K-JPG.zip : Wood062_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 40%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--bois-grise.normale.jpg": {
-    "sha256": "435887ea67da14014b05cf2b8f9b74a6f44f813217d22f6b01e6c96f599bd130",
-    "source": "fabriquée par ImageMagick ; dérivée de prop--bois-grise.neutre.jpg",
-    "licence": "CC0-1.0",
-    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+    "sha256": "5479d21774816bc238d47394375be5c34ef4e461625de6c61576c8fe2c207f31",
+    "source": "https://ambientcg.com/view?id=Wood062 (Wood062_1K-JPG.zip : Wood062_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 88"
   },
   "prop--pigment-suie.jpg": {
     "sha256": "fd8434a4652deda53784188bf99e69b768cbe0ad43c2e26397e43ca20b71a458",
@@ -2338,5 +2374,107 @@
     "source": "fabriquée par ImageMagick ; dérivée de prop--pelage-blanc.neutre.jpg",
     "licence": "CC0-1.0",
     "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#e2dccd ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--ramure-d-if.neutre.jpg": {
+    "sha256": "4fe20292bce9edea2cab76ff9584b1e14aaebf1dffff738858332b7ba944f1ef",
+    "source": "https://ambientcg.com/view?id=Moss002 (Moss002_1K-JPG.zip : Moss002_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--ramure-d-if.normale.jpg": {
+    "sha256": "35ee252388879f7fea89ea152edee919019bb8116e86e25f42b6adae5253268b",
+    "source": "https://ambientcg.com/view?id=Moss002 (Moss002_1K-JPG.zip : Moss002_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
+  },
+  "prop--ramure-d-if.jpg": {
+    "sha256": "ba7600f87fe839612de68a2575e08f1111cab0a894de6de027e8bdb91cc119b9",
+    "source": "https://ambientcg.com/view?id=Moss002 (Moss002_1K-JPG.zip : Moss002_1K-JPG_Color.jpg) ; dérivée de prop--ramure-d-if.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#2b4230 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--terreau.neutre.jpg": {
+    "sha256": "f9e5e00f7fdf400810754dea8fa9bcd0817573b92f05ba72e5f68f5427327a56",
+    "source": "https://polyhaven.com/a/clay_plaster (clay_plaster_diff_1k.jpg, Amal Kumar) ; dérivée de prop--terre-battue.jpg",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--terreau.normale.jpg": {
+    "sha256": "36e2c1d37ac22739f800b1c4b86dc8f86b0046a0b984890d0fabb3b9615cb204",
+    "source": "https://polyhaven.com/a/clay_plaster (clay_plaster_nor_gl_1k.jpg, Amal Kumar)",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
+  },
+  "prop--terreau.jpg": {
+    "sha256": "9aa4aa083cc2c6145a3ccd2663d2617dfedf8967aacc10bc3a0043105c5c318e",
+    "source": "https://polyhaven.com/a/clay_plaster (clay_plaster_diff_1k.jpg, Amal Kumar) ; dérivée de prop--terreau.neutre.jpg",
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#4a3524 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--couenne.normale.jpg": {
+    "sha256": "46e457d2306ee97176a5cc9ad7b5af94747a2cf46c41378cb4e954a80e74dc88",
+    "source": "https://ambientcg.com/view?id=Leather033A (Leather033A_1K-JPG.zip : Leather033A_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 512x512 tile:mpr:t -strip -quality 90"
+  },
+  "prop--toison.normale.jpg": {
+    "sha256": "e1f63ecb91ec069848eddd8bb8bc91566dc50ef90fbca36f57895acc2f6f515c",
+    "source": "https://ambientcg.com/view?id=Fabric068 (Fabric068_1K-JPG.zip : Fabric068_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 1024x1024 tile:mpr:t -strip -quality 90"
+  },
+  "prop--biere.normale.jpg": {
+    "sha256": "1097cf76da983b8d7d3a4c1564afd0e6710970de798fd239a586713c02ec64ce",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--eau-dormante.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "prop--vapeur.jpg": {
+    "sha256": "7aea841ba0c1a9057c3c5adeffd215410ffc0418960e5c8a4ef8aae8b43b2a7b",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--vapeur.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#c9c1b4 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--vapeur.neutre.jpg": {
+    "sha256": "5cac2969a0706a8750ed070b26471dcf622291bc682d0824e93df410e5e7cfa3",
+    "source": "fabriquée par ImageMagick, sans image source",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -size 1024x1024 -seed 4809 xc:gray50 +noise Random -colorspace Gray -virtual-pixel tile ( +clone -blur 0x40 -auto-level ) -compose SoftLight -composite -compose Over -auto-level +level 45%,100% -blur 0x28 -auto-level -function Sinusoid 2,0 -auto-level +level 86%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--vapeur.normale.jpg": {
+    "sha256": "1097cf76da983b8d7d3a4c1564afd0e6710970de798fd239a586713c02ec64ce",
+    "source": "fabriquée par ImageMagick ; dérivée de prop--eau-dormante.neutre.jpg",
+    "licence": "CC0-1.0",
+    "traitement": "ImageMagick : -colorspace Gray -resize 512x512! -virtual-pixel tile -define convolve:bias=50% -define convolve:scale=25% ( -clone 0 -morphology Convolve Sobel:0 ) ( -clone 0 -morphology Convolve Sobel:90 ) ( -clone 0 -fill white -colorize 100 ) -delete 0 -set colorspace sRGB -combine -strip -quality 90"
+  },
+  "appareil--moellons.neutre.jpg": {
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "sha256": "f53885825c902232b226183c00527a9f387ff5f7424cc002eb4c225cdbe8038c",
+    "source": "https://polyhaven.com/a/rock_wall_08 (rock_wall_08_diff_1k.jpg, Amal Kumar)",
+    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 40%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "appareil--moellons.normale.jpg": {
+    "licence": "CC0-1.0 (https://polyhaven.com/license)",
+    "sha256": "c1342a97278e2bf7c084c394f89b9d83f33c34a8c6a81c1ccc0c322ebc1306df",
+    "source": "https://polyhaven.com/a/rock_wall_08 (rock_wall_08_nor_gl_1k.jpg, Amal Kumar)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 90"
+  },
+  "prop--charbon.normale.jpg": {
+    "sha256": "da3f68282534b130bc6f06fd670c2e8408a90a2bfe2abf2cc45ceb7b64e7b279",
+    "source": "https://ambientcg.com/view?id=Granite002B (Granite002B_1K-JPG.zip : Granite002B_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
+  },
+  "prop--charbon.neutre.jpg": {
+    "sha256": "57e71c884871ccdbd22d54bbdd5c267e033ced602b8c6c5050b7685c0f05d833",
+    "source": "https://ambientcg.com/view?id=Granite002B (Granite002B_1K-JPG.zip : Granite002B_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace Gray -auto-level +level 58%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--charbon.jpg": {
+    "source": "https://ambientcg.com/view?id=Granite002B (Granite002B_1K-JPG.zip : Granite002B_1K-JPG_Color.jpg) ; dérivée de prop--charbon.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#24211f ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0",
+    "sha256": "e4ed4c1952c0c4bab11561703340d684b4b6cb41a7cb73cf36a80d4324a75cf5"
   }
 }

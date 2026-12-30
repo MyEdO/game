@@ -1,0 +1,13 @@
+{
+  "model": "decor--trone-de-la-douairiere.glb",
+  "model_sha256": "b615afcbf0f646805078dda4eb7d250bf0c78abb1d69188d0f471219d26f2aca",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

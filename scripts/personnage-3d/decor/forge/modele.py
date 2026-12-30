@@ -52,15 +52,16 @@ def baquet(D, G, pieces, a):
     for rang in B["cercles"]:
         c, _, large = rond(G.primitives[rang])
         cercle(fer, "z", c, rayon(c.z) + B["cercle"] / 2, large, B["cercle"], 2 * B["douves"], "fer")
-    rougi, (large, plat, long) = pave(G.primitives[B["rougi"]])
-    lame, (_, _, reste) = pave(G.primitives[B["lame"]])
-    raccord = lame - HAUT * (reste / 2)
-    droit = ((0.0, 1.0, 1.0, 0.3), (1.0, 1.0, 1.0, 0.3))
-    profilee(pieces["rougi"], rougi - HAUT * (long / 2 + e), raccord, (large / 2, plat / 2), droit, "rougi")
-    profilee(pieces["acier"], raccord, lame + HAUT * (reste / 2), (large / 2, plat / 2), droit, "acier")
-    piece(pieces["laiton"], G.primitives[B["garde"]], D["ARETE"], "laiton")
-    tourne(pieces["cuir"], G.primitives[B["poignee"]], ((0.0, 0.9), (0.5, 1.0), (1.0, 0.8)), 8, "cuir")
-    tourne(pieces["laiton"], G.primitives[B["pommeau"]], ((0.0, 0.5), (0.3, 1.0), (0.7, 1.0), (1.0, 0.5)), 8, "laiton")
+    # les outils du forgeron posés en travers du bord : la pince et sa barre rougie, le puisoir qui trempe
+    pose, (lx, ly, _) = pave(G.primitives[B["outils"]])
+    cote = lambda x, y, z=0.0: pose + X * (lx * x) + Y * (ly * y) + HAUT * z
+    pince(fer, cote(-0.49, 0.3), cote(0.2, 0.12), Y, 0.011, 0.045, 0.7)
+    planche(fer, cote(0.1, 0.13), cote(0.36, 0.05), Y, HAUT, 0.016, 0.009, 0.003, "fer")
+    planche(pieces["rougi"], cote(0.36, 0.05), cote(0.5, 0.01), Y, HAUT, 0.0155, 0.0085, 0.003, "rougi")
+    manche, cuiller = cote(0.42, -0.42, 0.008), cote(-0.02, -0.3, -0.03)
+    tournee(bois, manche, cuiller.lerp(manche, 0.25), HAUT, Y, 0.014, ((0.0, 0.8), (0.15, 1.0), (1.0, 0.7)), 8, MAT)
+    fil(fer, cuiller.lerp(manche, 0.32), cuiller, 0.006, 6, "fer")
+    tournee(fer, cuiller - HAUT * 0.05, cuiller + HAUT * 0.012, X, Y, 0.062, ((0.0, 0.5), (0.35, 0.9), (1.0, 1.0)), 14, "fer")
 
 
 def meule(D, G, pieces, a):

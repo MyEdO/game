@@ -1,0 +1,13 @@
+{
+  "model": "decor--houblon-pendu.glb",
+  "model_sha256": "470b73b8c3313b13f8e49a38bec369e82a757d650a6882a6fba359e37fba82c9",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

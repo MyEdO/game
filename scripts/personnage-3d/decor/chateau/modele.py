@@ -518,15 +518,42 @@ def carte_au_mur(g):
     g.b("papier", 0, f, z0, 1.9, .02, z1 - z0)
     for s in (-1, 1):
         g.b("bois", s * .98, f + .01, z0 - .08, .08, .07, z1 - z0 + .16, .01); g.b("bois", 0, f + .01, (z0 - .08) if s < 0 else z1, 1.88, .066, .08, .01)
-    plan = lambda pts, mat, e=.004: g.plaque(mat, [(x, f + .01, 1.65 + z) for x, z in pts], (0, 1, 0), e, .001)
-    plan([(-.2, .64), (-.1, .64), (.02, .3), (-.06, 0), (.08, -.3), (.1, -.64), (0, -.64), (-.02, -.3), (-.16, 0), (-.08, .3)], "email")
-    for x, z, r in ((-.7, .4, .14), (.7, .42, .18), (.72, -.44, .16), (-.68, -.42, .12), (.45, .1, .08)):
-        plan([(x + r * math.cos(t) * 1.3, z + r * math.sin(t)) for t in (2 * math.pi * k / 9 for k in range(9))], "vegetal")
-    g.tube("noir", [(.38 * math.cos(t) - .02, f + .016, 1.65 + .34 * math.sin(t)) for t in (2 * math.pi * k / 16 for k in range(17))], .007, 4)
-    for p in (((-.9, .1), (-.4, .04)), ((.36, .05), (.9, .2)), ((.2, -.28), (.5, -.6))):
-        g.tube("noir", [(x, f + .015, 1.65 + z) for x, z in p], .004, 3)
-    for x, z in ((-.24, .16), (-.1, -.12), (.2, .2), (.22, -.1), (-.6, .06), (.6, .12)):
-        g.t("rouge", x, f + .012, 1.65 + z, [(0, .006), (.02, .02), (.035, .014)], 7, "f")
+    au = lambda x, z, d=.012: (x, f + d, 1.65 + z)
+    plan = lambda pts, mat, e=.003, d=.01: g.plaque(mat, [au(x, z, d) for x, z in pts], (0, 1, 0), e, .0006)
+    trait = lambda pts, r=.0035, mat="noir": g.tube(mat, [au(x, z) for x, z in pts], r, 4)
+    cours = lambda z: .06 * math.sin(4.2 * z + .6) + .035 * math.sin(9 * z)
+    # la rivière et ses rives, ses deux îles
+    zs = [-.645 + 1.29 * k / 22 for k in range(23)]; large = lambda z: .055 + .02 * math.sin(6 * z + 1)
+    plan([(cours(z) - large(z), z) for z in zs] + [(cours(z) + large(z), z) for z in reversed(zs)], "email")
+    for c in (-1, 1): trait([(cours(z) + c * large(z), z) for z in zs], .003)
+    for z, l in ((.16, .06), (-.13, .045)): plan([(cours(z) + .018 * math.cos(t), z + l * math.sin(t)) for t in (2 * math.pi * k / 10 for k in range(10))], "papier", .004)
+    # l'enceinte, ses tours, ses portes, et les îlots de maisons entre ses rues
+    mur = lambda t: (.4 * (1 + .07 * math.sin(3 * t + 1)) * math.cos(t), .37 * (1 + .06 * math.sin(2 * t)) * math.sin(t))
+    trait([mur(2 * math.pi * k / 40) for k in range(41)], .0065)
+    for k in range(14):
+        x, z = mur(2 * math.pi * k / 14); plan([(x + .017 * math.cos(t), z + .017 * math.sin(t)) for t in (2 * math.pi * i / 8 for i in range(8))], "noir", .006)
+    for i in range(-8, 9):
+        for j in range(-8, 9):
+            x, z = .046 * i + .012 * math.sin(3 * j), .043 * j + .01 * math.sin(2 * i)
+            if (x / .36) ** 2 + (z / .33) ** 2 > .86 or abs(x - cours(z)) < large(z) + .024 or i % 4 == 1 and j % 3 == 0: continue
+            u, v, w = g.a.uniform(.011, .018), g.a.uniform(.009, .015), g.a.uniform(-.5, .5)
+            plan([(x + a * math.cos(w) - b * math.sin(w), z + a * math.sin(w) + b * math.cos(w)) for a, b in ((-u, -v), (u, -v), (u, v), (-u, v))], ("rouge", "bois", "rouge", "noir")[g.a.randrange(4)], .003)
+    # les routes, les bois, les collines, les champs
+    for pts in (((-.94, .12), (-.8, .07), (-.62, .09), (-.41, .02)), ((.41, .06), (.58, .1), (.72, .06), (.94, .17)), ((.27, -.29), (.38, -.42), (.52, -.47), (.62, -.64)), ((-.25, .31), (-.36, .45), (-.34, .64))): trait(pts, .0045, "bois")
+    for x, z, n in ((-.72, .42, 15), (.7, .43, 17), (.76, -.33, 12), (-.66, -.3, 9)):
+        for k in range(n):
+            t, r = 2.4 * k, .034 * math.sqrt(k); a, b = x + 1.35 * r * math.cos(t), z + r * math.sin(t)
+            trait([(a, b - .028), (a, b)], .0025); plan([(a - .015, b - .008), (a + .015, b - .008), (a + .009, b + .012), (a, b + .026), (a - .009, b + .012)], "vegetal", .004)
+    for x, z in ((-.82, -.02), (-.7, -.05), (.58, -.1), (.7, -.07), (.86, .0)): trait([(x + .055 * math.cos(t), z + .04 * math.sin(t)) for t in (math.pi * k / 7 for k in range(8))], .003)
+    # la rose des vents, le cartouche et l'échelle
+    for k in range(8):
+        t, l = 2 * math.pi * k / 8, (.085, .045)[k % 2]; c, d = math.cos(t), math.sin(t)
+        plan([(.8 + l * c, -.53 + l * d), (.8 - .013 * d, -.53 + .013 * c), (.8 + .013 * d, -.53 - .013 * c)], ("rouge", "noir")[k % 2], .003 + .001 * (k % 2))
+    trait([(-.93, -.62), (-.45, -.62), (-.45, -.47), (-.93, -.47), (-.93, -.62)], .004)
+    for z, l in ((-.51, .36), (-.54, .3), (-.57, .4)): trait([(-.69 - l / 2 + l * k / 24, z + .007 * math.sin(k * 2.3)) for k in range(25)], .0025)
+    trait([(-.94, -.64), (.94, -.64), (.94, .64), (-.94, .64), (-.94, -.64)], .003)
+    for x, z in ((-.24, .16), (-.12, -.12), (.2, .2), (.24, -.1), (-.6, .06), (.6, .12)):
+        g.t("rouge", x, f + .012, 1.65 + z, [(0, .003), (.018, .003), (.02, .01), (.03, .012), (.036, .006)], 9, "f")
 
 
 def trophee_de_cerf(g):
@@ -537,16 +564,20 @@ def trophee_de_cerf(g):
 
 def malles_et_draps(g):
     """Des meubles sous leurs draps, une malle sanglée, un cadre retourné contre elle : ce qu'une famille chassée a laissé."""
-    def housse(x, f, lx, lf, profil, plis=20):
-        """Un drap sur un meuble : des anneaux de la tête au sol."""
-        anneaux = []
+    def housse(x, f, lx, lf, profil, plis=13):
+        """Un drap sur un meuble : des anneaux de la tête au sol, ses plis en gouttières qui s'ouvrent vers le bas."""
+        anneaux, n, s = [], plis * 6, g.a.uniform(0, 6)
         for z, k, creux in profil:
-            anneaux.append([P(x + lx / 2 * k * max(-1, min(1, 1.25 * math.cos(t))) * (1 + creux * (j % 2)), f + lf / 2 * k * max(-1, min(1, 1.25 * math.sin(t))) * (1 + creux * (j % 2)), z)
-                            for j, t in enumerate(2 * math.pi * j / plis for j in range(plis))])
+            rang = []
+            for t in (2 * math.pi * j / n for j in range(n)):
+                c, d = math.cos(t), math.sin(t); r = (abs(c) ** 5 + abs(d) ** 5) ** -.2
+                o = 1 + creux * (.6 * math.sin(plis * t + s + .5 * math.sin(3 * t)) + .4 * math.sin(2 * plis * t + 2 * s)) - creux * .4
+                rang.append(P(x + lx / 2 * k * r * c * o, f + lf / 2 * k * r * d * o, z + (.012 * math.sin(4 * t + s) if z else 0)))
+            anneaux.append(rang)
         coque(g.m["drap"], anneaux, "drap")
-    housse(-.75, -.1, .82, .8, ((0, 1, .1), (.3, .95, .06), (.62, .9, .02), (.66, .8, 0)))
-    housse(-.75, -.4, .8, .3, ((.6, 1, .04), (1.02, .95, .02), (1.12, .8, 0)))
-    housse(.3, -.3, .9, .5, ((0, 1.02, .08), (.7, .96, .04), (1.55, .92, .01), (1.62, .8, 0)))
+    housse(-.75, -.1, .82, .8, ((0, 1.04, .13), (.12, 1, .1), (.35, .96, .06), (.58, .93, .02), (.64, .9, .006), (.665, .8, 0), (.668, .3, 0)))
+    housse(-.75, -.4, .8, .3, ((.6, 1, .06), (.85, .97, .04), (1.05, .95, .015), (1.11, .88, 0), (1.12, .4, 0)))
+    housse(.3, -.3, .9, .5, ((0, 1.05, .12), (.15, 1, .09), (.7, .96, .06), (1.25, .94, .03), (1.54, .92, .008), (1.6, .84, 0), (1.615, .3, 0)))
     g.coffre(.55, .32, 0, .9, .5, .5)
     for s in (-.24, .24):
         g.nappe("cuir", [[(.55 + s - .03, .58, .02), (.55 + s + .03, .58, .02)], [(.55 + s - .03, .585, .33), (.55 + s + .03, .585, .33)], [(.55 + s - .03, .5, .47), (.55 + s + .03, .5, .47)], [(.55 + s - .03, .32, .515), (.55 + s + .03, .32, .515)]], (0, .01, .006))
@@ -1109,13 +1140,13 @@ def banc_a_la_comete(g):
 
 def autel_de_saint_arnold(g):
     """L'autel de la chapelle, d'après son illustration : un bloc aux arcades aveugles, sa table moulurée, un linge effrangé, le livre ouvert et les cierges."""
-    g.b("granit", 0, 0, 0, 1.9, .86, .1, .02); g.b("granit", 0, 0, .1, 1.7, .68, .74, .02); g.b("granit", 0, 0, .84, 1.86, .8, .06, .02); g.t("granit", -.96, 0, .95, [(0, .07), (1.92, .07)], 12, "x"); g.b("granit", 0, 0, .9, 2.0, .88, .09, .03)
+    g.b("granit", 0, 0, 0, 1.9, .86, .1, .02); g.b("granit", 0, -.04, .1, 1.7, .6, .74, .02); g.b("granit", 0, 0, .84, 1.86, .8, .06, .02); g.t("granit", -.96, 0, .95, [(0, .07), (1.92, .07)], 12, "x"); g.b("granit", 0, 0, .9, 2.0, .88, .09, .03)
     for k in range(6):
         x = -.68 + k * .272
         if k in (1, 2):
             continue
-        g.plaque("ombre", [(x - .09, .342, .2), (x + .09, .342, .2), (x + .09, .342, .56), (x, .342, .74), (x - .09, .342, .56)], (0, 1, 0), .006, .002)
         for s in (-1, 1):
+            g.plaque("granit", [(x + s * .1, .26, .1), (x + s * .136, .26, .1), (x + s * .136, .26, .84), (x, .26, .84), (x, .26, .76), (x + s * .1, .26, .56)], (0, 1, 0), .08, .006)
             g.fil("granit", (x + s * .115, .345, .18), (x + s * .115, .345, .57), .02, 6); g.fil("granit", (x + s * .115, .345, .57), (x, .345, .78), .02, 6)
     n = 6
     g.nappe("drap", [[(-.6 + .5 * j / n, f, z + (.03 * (j % 2) if z < .4 else 0)) for j in range(n + 1)] for f, z in ((-.4, 1.0), (.0, 1.0), (.455, 1.0), (.47, .9), (.465, .62), (.47, .36))], (0, .008, .008))

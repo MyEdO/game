@@ -33,7 +33,7 @@ MATERIAUX = {
     "garde-corps-a-chaines": {"fer": ("metal", "fer-noirci")},
 }
 
-BUDGET_TRIANGLES = {"bitte-d-amarrage": 500, "grue-de-quai": 1500, "pilotis": 600, "pieux-d-amarrage": 900,
+BUDGET_TRIANGLES = {"bitte-d-amarrage": 1300, "grue-de-quai": 1500, "pilotis": 1200, "pieux-d-amarrage": 1800,
                     "epave-engloutie": 1700, "garde-corps-a-chaines": 2400}
 
 ANGLE_LISSE = {"bois": 40, "corde": 50, "toile": 60, "fer": 40}
@@ -51,7 +51,7 @@ ARETE = 0.08
 # `barre` : le profil de la traverse (`geometrie.profile`) ; `glene` : ses tours, le rayon du creux entre deux
 # (fraction du sien).
 BITTE = {
-    "pieu": 0, "tete": 1, "traverse": 2, "glene": 3, "cotes": 10,
+    "pieu": 0, "tete": 1, "traverse": 2, "glene": 3, "cotes": 24,
     "fut": ((0.0, 1.0), (0.90, 0.96), (1.0, 0.90)),
     "chapeau": ((0.0, 0.72), (0.25, 1.0), (0.70, 1.0), (1.0, 0.76)), "ancrage": 0.3,
     "barre": ((0.0, 0.70, 0.70, 0.25), (0.04, 1.0, 1.0, 0.30), (0.96, 1.0, 1.0, 0.30), (1.0, 0.70, 0.70, 0.25)),
@@ -83,7 +83,7 @@ GRUE = {
 # Pilotis : rangs des pieux, de la moise, de la glène et de la frette dans la recette. `fut` : profil d'un pieu
 # (`geometrie.tourne`) ; `tours` de la glène et rayon du creux entre deux ; `cercle` : profil de la frette.
 PILOTIS = {
-    "pieux": (0, 1, 2), "moise": 3, "glene": 4, "frette": 5, "cotes": 10,
+    "pieux": (0, 1, 2), "moise": 3, "glene": 4, "frette": 5, "cotes": 18,
     "fut": ((0.0, 1.0), (0.90, 0.95), (0.97, 0.86), (1.0, 0.62)),
     "tours": (3, 0.86), "cercle": ((0.0, 0.96), (0.12, 1.0), (0.88, 1.0), (1.0, 0.96)),
 }
@@ -91,7 +91,7 @@ PILOTIS = {
 # Pieux d'amarrage, en mètres : `pieux` (x, y au pied, x, y en tête, hauteur), leur `rayon` ; `glene` : sa hauteur, sa
 # longueur, son rayon ; `fond` : celui du lit.
 PIEUX = {"fond": -4.0, "pieux": ((-0.62, -0.34, -0.2, -0.1, 0.95), (0.6, -0.3, 0.19, -0.1, 0.62), (0.02, 0.62, 0.0, 0.2, 0.36)), "rayon": 0.17,
-         "fut": ((0.0, 1.0), (0.93, 0.9), (0.97, 0.84), (1.0, 0.6)), "cotes": 9, "glene": (-0.42, 0.42, 0.46), "tours": (4, 0.9)}
+         "fut": ((0.0, 1.0), (0.93, 0.9), (0.97, 0.84), (1.0, 0.6)), "cotes": 18, "glene": (-0.42, 0.42, 0.46), "tours": (4, 0.9)}
 
 # Épave, en mètres : `mat` : pied, tête, rayon ; `vergue` : ses deux bouts, son rayon ; `lambeau` : ses points sous la
 # vergue (part de sa longueur, chute) ; `etai` : la corde qui en pend ; `membrures` : leurs places sur x et leur sortie ;

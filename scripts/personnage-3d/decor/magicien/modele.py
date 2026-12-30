@@ -427,7 +427,7 @@ def table_de_copiste(g):
         g.bougie(x, -.2, .77, h, .015)
 
 
-def panier_de_rouleaux(g):
+def panier_de_parchemins(g):
     """Un grand panier d'où dépassent les parchemins roulés."""
     panier(g, 0, 0, 0, .27, .42, n=14); g.tore("ble", "z", 0, 0, .42, .262, .02, (16, 5))
     for k in range(13):

@@ -109,6 +109,7 @@ const doc = document(
   {
     searchable: z.boolean().optional(),
     conduit: z.boolean().optional(),
+    pend: z.literal(true).optional(),
     solid: z.boolean().optional(),
     opaque: z.boolean().optional(),
     cover: deckCoverSchema.optional(),
@@ -121,6 +122,7 @@ const doc = document(
     profondeurM: z.number().positive().optional(),
     /** DPG 26 l.41-47 */
     objet: ref('trapping').optional(),
+    vehicule: ref('vehicle').optional(),
     volume: propVolumeRecipeSchema,
     seatSlots: z.array(propSeatSlotSchema).optional(),
     svg: z.string().optional(),
@@ -128,6 +130,7 @@ const doc = document(
   {
     searchable: { label: 'Fouillable', hint: 'L’éditeur pré-arme l’action « fouiller » à la pose du décor' },
     conduit: { label: 'Conduit de cheminée', hint: 'Le foyer monte une souche au toit qui couvre sa case, à l’aplomb du mur auquel il s’adosse' },
+    pend: { label: 'Pend au plafond', hint: 'Dans une maison, le haut du décor tient au plafond de sa pièce, quelle qu’en soit la hauteur' },
     solid: { label: 'Bloque le passage', hint: 'Empêche de marcher sur la case (combat et exploration)' },
     opaque: { label: 'Bloque la vue', hint: 'Coupe la ligne de vue (LdV)' },
     cover: { label: 'Couvert', hint: 'Degré de couvert offert (imparfaite/moyenne/totale)' },
@@ -136,6 +139,7 @@ const doc = document(
     corruptionExposure: { label: 'Influence corruptrice', hint: 'Degré d’Exposition à la Corruption de qui commence son tour sur ce décor ou à son contact' },
     profondeurM: { label: 'Profondeur sous le sol', hint: 'Jusqu’où le décor plonge sous le sol de sa case, en mètres : pieu battu, épave ou tour dans l’eau' },
     objet: { label: 'Objet montré', hint: 'L’objet que ce décor est, posé dans la scène : son aura et ses runes s’y jouent' },
+    vehicule: { label: 'Véhicule remisé', hint: 'Le véhicule que ce décor est, sans son attelage ni son équipage : il en prend le modèle' },
     volume: { label: 'Recette volumique', hint: 'Primitives (caisse/cylindre/prisme) composant le rendu volumique du décor — cotes en mètres' },
     seatSlots: { label: 'Places assises', hint: 'Ancres, orientation et case d’abord des places offertes par le décor' },
     svg: {

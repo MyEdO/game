@@ -4,7 +4,7 @@ primitives de sa recette (`gabarit.py`), dans son repère (x à l'est, le front 
 Aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la primitive qui la porte (son rang
 dans la recette).
 
-- `bac-de-trempe` : un baquet rond de douves, évasé, cerclé de fer ; l'eau ; une lame qui y trempe, son bas rougi.
+- `bac-de-trempe` : un baquet rond de douves, évasé, cerclé de fer ; l'eau ; en travers du bord, une pince et sa barre rougie, un puisoir.
 - `meule-de-remouleur` : une meule de grès sur son axe, un bâti à quatre pieds, une auge dessous, une manivelle.
 - `outils-muraux` : deux tasseaux au mur ; deux marteaux, deux pinces, une lime, un fer à cheval.
 - `presentoir-de-lames` : un meuble à trois panneaux, un pupitre de drap, sept lames et leurs manches.
@@ -18,15 +18,14 @@ FER = {"fer": ("metal", "fer-noirci")}
 ACIER = {"acier": ("metal2", "acier-battu")}
 PIERRE = {"pierre": ("corps", "pierre-atre")}
 MATERIAUX = {
-    "bac-de-trempe": {**BOIS, **FER, **ACIER, "eau": ("accent", "eau-dormante"), "rougi": ("accent", "braises"),
-                      "laiton": ("metal", "laiton-dore"), "cuir": ("cuir", "cuir-tanne")},
+    "bac-de-trempe": {**BOIS, **FER, "eau": ("accent", "eau-dormante"), "rougi": ("accent", "braises")},
     "meule-de-remouleur": {**PIERRE, **BOIS, **FER},
     "outils-muraux": {**BOIS, **FER, **ACIER},
     "presentoir-de-lames": {**BOIS, **ACIER, "drap": ("accent", "toile-rouge"), "laiton": ("metal", "laiton-dore")},
     "bas-fourneau": {**PIERRE, "braises": ("accent", "braises")},
 }
 
-BUDGET_TRIANGLES = {"bac-de-trempe": 1800, "meule-de-remouleur": 1600, "outils-muraux": 1400,
+BUDGET_TRIANGLES = {"bac-de-trempe": 2400, "meule-de-remouleur": 1600, "outils-muraux": 1400,
                     "presentoir-de-lames": 1900, "bas-fourneau": 6000}
 
 ANGLE_LISSE = {"pierre": 30, "bois": 24, "fer": 35, "acier": 30, "laiton": 40, "drap": 30, "eau": 30, "rougi": 30,
@@ -41,10 +40,10 @@ ARETE = 0.006
 TAILLE = {"joint": 0.03, "arete": 0.08, "parement": (0.0, 0.06)}
 """La taille des moellons du fourneau, en fractions de leur demi-hauteur (`geometrie.moellon`)."""
 
-# Baquet : rangs des trois étages de la cuve (du pied au bord), des cercles, de l'eau, de la lame (bas rougi, haut), de
-# sa garde, de sa poignée et de son pommeau ; `douves`, leur nombre ; `joint`, écart entre deux (part de leur pas) ;
+# Baquet : rangs des trois étages de la cuve (du pied au bord), des cercles, de l'eau, des outils posés en
+# travers ; `douves`, leur nombre ; `joint`, écart entre deux (part de leur pas) ;
 # `paroi`, épaisseur d'une douve, et `cercle`, celle d'un cercle (m) ; `fond`, hauteur du fond (m).
-BAQUET = {"cuve": (0, 1, 2), "cercles": (3, 4), "eau": 5, "rougi": 6, "lame": 7, "garde": 8, "poignee": 9, "pommeau": 10,
+BAQUET = {"cuve": (0, 1, 2), "cercles": (3, 4), "eau": 5, "outils": 6,
           "douves": 16, "joint": 0.004, "paroi": 0.035, "cercle": 0.012, "fond": 0.05}
 
 # Meule : `profil` tourné (part de la largeur, part du rayon) ; `cotes` ; `auge`, épaisseur d'une planche (m).

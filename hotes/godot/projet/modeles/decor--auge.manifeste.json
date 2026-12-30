@@ -9,13 +9,43 @@
   },
   "surfaces": [
     {
-      "nom": "pierre",
+      "nom": "granit",
       "palette": "corps",
       "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "eau",
+      "palette": "vitre",
+      "matiere": "prop--eau-dormante"
+    },
+    {
+      "nom": "ble",
+      "palette": "cuir",
+      "matiere": "prop--paille"
+    },
+    {
+      "nom": "vegetal",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "pvert",
+      "palette": "vegetal",
+      "matiere": "prop--pigment-vert"
+    },
+    {
+      "nom": "ocre",
+      "palette": "cuir",
+      "matiere": "prop--toile-orange"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
     }
   ],
   "glb": {
-    "sha256": "35c8ce9509e4b7f3a2e8a7880d7ce3fbec36387a5186485b4366cd2cab9d8153",
-    "octets": 5104
+    "sha256": "e388527b4372c6ea1ceaf4b4b32a4adfbfddb45ee40dc7e4f48380f7b0c78d11",
+    "octets": 138944
   }
 }

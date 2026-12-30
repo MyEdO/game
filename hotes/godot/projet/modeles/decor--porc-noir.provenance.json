@@ -1,0 +1,13 @@
+{
+  "model": "decor--porc-noir.glb",
+  "model_sha256": "b68bd99716ef596413083979b18e47919e75b3cefe029f046554088e48b55983",
+  "importe_le": "2026-12-30",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -1,0 +1,13 @@
+{
+  "model": "decor--tombe-au-portique.glb",
+  "model_sha256": "52090f6da88ddc5fc3036f4fa3774766aa4896e593e66299c6f7dfd4e045011a",
+  "importe_le": "2026-12-30",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -42,7 +42,7 @@ def if_taille(D, G, pieces, a):
     tournee(pieces["terre"], motte - HAUT * (haut / 2), motte + HAUT * (haut / 2), X, Y, rayon * 0.98, ((0.0, 1.0), (0.6, 0.94), (1.0, 0.6)), I["cotes"], "terre")
     haut, k = I["haut"], I["cotes"]
     anneaux = [[autour(X, Y, 2 * math.pi * j / k) * (r * a.uniform(*I["taille"])) + HAUT * (haut * t) for j in range(k)] for t, r in I["profil"]]
-    coque(pieces["feuillage"], anneaux, "feuillage", HAUT * haut)
+    coque(pieces["aiguilles"], anneaux, "aiguilles", HAUT * haut)
 
 
 def massif(D, G, pieces, a):

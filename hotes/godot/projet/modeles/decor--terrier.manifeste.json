@@ -12,15 +12,10 @@
       "nom": "terre",
       "palette": "corps",
       "matiere": "prop--terre-battue"
-    },
-    {
-      "nom": "ombre",
-      "palette": "accent",
-      "matiere": "prop--ombre"
     }
   ],
   "glb": {
-    "sha256": "9666f1d00037a237681fd2618912f1b4e3fa4f71a70418e1c07b22faf24bd09b",
-    "octets": 43636
+    "sha256": "c388e3d508d831efed4ad5f872af5553609efd6aae75b6b150b55dfbcd49e989",
+    "octets": 42824
   }
 }

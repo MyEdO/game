@@ -5,7 +5,7 @@ repère normal à un axe, le point d'une boîte de la recette compté en demi-c�
 plan à un angle, les normales d'une tangente, le point d'un chemin à une hauteur, la courbe lissée par des points, le
 facteur d'un relief, l'anneau régulier, la section bosselée et la coque close d'une suite d'anneaux ; les pièces que
 les familles partagent
-(coque bosselée, pièce fuselée et bête, pièce équarrie, planche, planche rampante, pièce profilée, son profil de poteau à chanfreins arrêtés
+(coque bosselée, pièce fuselée, bête et peau soudée, pièce équarrie, planche, planche rampante, pièce profilée, son profil de poteau à chanfreins arrêtés
 et la pièce profilée dans une boîte de la recette, pièce tournée, son profil droit, le fil droit et la pièce tournée
 dans un cylindre de la recette, prolongée dans ses voisines, étoffe froncée et le point de sa surface, pièce ronde
 courbée, feuille en lame, cheville et ses cotes, clou, anneau plat de section rectangulaire, chaîne pendue, bougie sur
@@ -16,6 +16,7 @@ famille, avec ses nœuds par matériau et la construction d'un décor dont les n
 import math
 
 import bmesh
+import bpy
 from mathutils import Vector
 
 import habillage
@@ -211,6 +212,38 @@ def bete(m, lieu, demi, B, mat):
             fuselee(m, [lieu((x, cote * y, z)) for (x, y, z), _, _ in stations],
                     [(ru * demi, rv * demi) for _, ru, rv in stations], B["cotes"], mat,
                     pointe and lieu((pointe[0], cote * pointe[1], pointe[2])))
+
+
+def adoucie(stations, pas=4):
+    """Les `stations` [(position, rayon, rayon)] d'une pièce fuselée, resserrées `pas` fois sur la courbe lisse qui passe
+    par chacune (Catmull-Rom)."""
+    fil = [(*p, ru, rv) for p, ru, rv in stations]
+    if len(fil) < 3:
+        return stations
+    bords = [fil[0], *fil, fil[-1]]
+    lisses = [tuple((2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) / 2
+                    for a, b, c, d in zip(*bords[i:i + 4])) for i in range(len(fil) - 1) for t in (k / pas for k in range(pas))]
+    return [(q[:3], max(q[3], 1e-3), max(q[4], 1e-3)) for q in (*lisses, fil[-1])]
+
+
+def souder(m, maillon):
+    """Fond les pièces de la maille `m`, d'un seul matériau, en une peau sans couture, remaillée au pas `maillon` (m)
+    puis adoucie."""
+    source = bpy.data.meshes.new("peau")
+    source.from_pydata(m.v, [], m.f)
+    o = bpy.data.objects.new("peau", source)
+    bpy.context.scene.collection.objects.link(o)
+    peau = o.modifiers.new("peau", "REMESH")
+    peau.mode, peau.voxel_size = "VOXEL", maillon
+    lisse = o.modifiers.new("lisse", "SMOOTH")
+    lisse.factor, lisse.iterations = 0.5, 4
+    bpy.context.view_layer.update()
+    fondue = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+    m.v = [tuple(s.co) for s in fondue.vertices]
+    m.f = [list(p.vertices) for p in fondue.polygons]
+    m.m, m.uv = [m.m[0]] * len(m.f), [None] * len(m.f)
+    bpy.data.objects.remove(o)
+    bpy.data.meshes.remove(source)
 
 
 def octogone(c, u, v, du, dv, chanfrein):

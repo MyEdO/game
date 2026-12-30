@@ -12,7 +12,7 @@ DECORS = {
     "bat-flanc": ("bois clair fer cuir corde", 9000),
     "ratelier-et-mangeoire": ("bois fer ble vegetal", 16000),
     "porte-selles": ("bois cuir brun fer laiton rouge laine", 18000),
-    "brouette-a-fumier": ("bois fer ble ombre", 12000),
+    "brouette-a-fumier": ("bois fer ble terreau", 12000),
     "chaise-d-hocheim": ("bois velours laiton laine rouge acier cuir", 14000),
     "estrade-des-piloris": ("bois clair fer vegetal rouge", 24000),
 }

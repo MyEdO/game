@@ -14,8 +14,8 @@ from geometrie import (ANGLES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, apothem
                        cap, clou, coque, fil, froncee, fuselee, onde, pave, profile, rond, tourne, tournee)
 from maille import tube
 
-DECORS = ("epouvantail", "haie-vive", "tronc-couche", "tas-de-bois", "bruyere", "oie", "poule", "meule-de-foin",
-          "tas-de-fumier", "linge-tendu", "filet", "corbeaux", "tas-de-charbon", "gibier-pendu", "affut-de-chasse",
+DECORS = ("epouvantail", "haie-vive", "tronc-couche", "tas-de-bois", "bruyere", 
+          "linge-tendu", "filet", "corbeaux", "tas-de-charbon", "gibier-pendu", "affut-de-chasse",
           "carre-de-ble", "rang-de-choux")
 
 
@@ -38,6 +38,18 @@ def grume(pieces, debut, fin, u, w, rayon, E, a):
         centre = bout.lerp(autre, epais)
         tranche = [centre.lerp(p, part) for p in anneau]
         coque(pieces[MAT], [[p + (bout - centre) for p in tranche], [p + (centre - bout) for p in tranche]], MAT)
+
+
+def quartier(pieces, debut, fin, u, w, rayon, Q, a):
+    """Une bûche fendue de `debut` à `fin`, le milieu de sa section sur leur axe, d'après `Q` : ses deux faces de bois, son écorce."""
+    ouverture, tourne, r = math.radians(a.uniform(*Q["ouverture"])), a.uniform(0, 2 * math.pi), rayon * Q["rayon"]
+    autour = [tourne + ouverture * (k / Q["pas"] - 1 / 2) for k in range(Q["pas"] + 1)]
+    coeur = -(u * math.cos(tourne) + w * math.sin(tourne)) * (r * 0.55)
+    arc = lambda part: [coeur + (u * math.cos(t) + w * math.sin(t)) * (r * part) for t in autour]
+    coque(pieces[MAT], [[bout + p for p in (coeur, *arc(1 - Q["ecorce"]))] for bout in (debut, fin)], MAT)
+    peau = [*arc(1.0), *arc(1 - Q["ecorce"] * 1.05)[::-1]]
+    recul = (fin - debut) * 0.004
+    coque(pieces["ecorce"], [[bout + p for p in peau] for bout in (debut + recul, fin - recul)], "ecorce")
 
 
 def couchee(primitive):
@@ -107,7 +119,7 @@ def tronc(D, G, pieces, a):
 
 
 def bucher(D, G, pieces, a):
-    """Un tas de bois d'après `BUCHER` : bûches cordées en quinconce, piquets, bûche tombée."""
+    """Un tas de bois d'après `BUCHER` : bûches rondes ou fendues cordées en quinconce, piquets, bûche tombée."""
     B = D["BUCHER"]
     c, (lx, ly, lz) = pave(G.primitives[B["pile"]])
     demi = lx / B["par_rang"] / 2
@@ -116,7 +128,11 @@ def bucher(D, G, pieces, a):
         for k in range(B["par_rang"] - rang % 2):
             axe = Vector((c.x - lx / 2 + demi * (2 * k + 1 + rang % 2), c.y, z))
             debut, fin = (axe + Y * (cote * ly / 2 * (1 - a.uniform(*B["retrait"]))) for cote in COTES)
-            grume(pieces, debut, fin, HAUT, X, demi * a.uniform(*B["rayon"]), D["BUCHE"], a)
+            rayon = demi * a.uniform(*B["rayon"])
+            if a.random() < B["fendues"]:
+                quartier(pieces, debut, fin, HAUT, X, rayon, B["quartier"], a)
+            else:
+                grume(pieces, debut, fin, HAUT, X, rayon, D["BUCHE"], a)
     for rang in B["piquets"]:
         profile(pieces[MAT], G.primitives[rang], "h", POTEAU, MAT)
     grume(pieces, *couchee(G.primitives[B["buche"]]), D["BUCHE"], a)
@@ -194,26 +210,6 @@ def oiseau(corps, pieces, O):
             clou(pieces["os"], lieu((x, cote * y, z)), Y * cote, (1.0, 1.0), rayon * r_oeil, "os")
 
 
-def meule(D, G, pieces, a):
-    """Une meule de foin d'après `MEULE` : meule en ruche à jupes dentelées, perche."""
-    M, F = D["MEULE"], D["MEULE"]["foin"]
-    assises = []
-    for rang in M["assises"]:
-        assise = G.primitives[rang]
-        c, _, haut = rond(assise)
-        assises.append((c - HAUT * (haut / 2), apotheme(assise), haut))
-    section = bosselee(a, X, Y, F["cotes"], F["bosse"])
-    anneaux = []
-    for (rang, part), garde, frange in F["profil"]:
-        pied, rayon, haut = assises[rang]
-        anneaux.append([p - HAUT * (haut * frange * a.uniform(*F["dentelure"]))
-                        for p in section(pied + HAUT * (haut * part), rayon * garde)])
-    pied, _, haut = assises[F["pointe"][0]]
-    coque(pieces["paille"], anneaux, "paille", pied + HAUT * (haut * F["pointe"][1]))
-    profil, ancrage, cotes = M["fut"]
-    tourne(pieces[MAT], G.primitives[M["perche"]], profil, cotes, MAT, (ancrage, 0.0))
-
-
 def tas(D, G, m, rangs, enfonces, a, mat):
     """Des mottes de terre (`TERREAU`) l'une sur l'autre, une par cylindre de `rangs` de la recette, chacune descendue de
     la part `enfonces` de sa hauteur dans celle qui la porte."""
@@ -222,23 +218,6 @@ def tas(D, G, m, rangs, enfonces, a, mat):
         c, _, haut = rond(assise)
         motte(m, a, c - HAUT * (haut / 2 + haut * enfonce), (apotheme(assise), apotheme(assise), haut * (1 + enfonce)),
               D["TERREAU"], mat)
-
-
-def fumier(D, G, pieces, a):
-    """Un tas de fumier d'après `FUMIER` : deux mottes de terre, litière de paille et ses brins."""
-    F, paille = D["FUMIER"], pieces["paille"]
-    bas, sous = F["enfonce"]
-    tas(D, G, pieces["terre"], F["mottes"], (0.0, bas), a, "terre")
-    litiere = G.primitives[F["litiere"]]
-    c, _, haut = rond(litiere)
-    rayon = apotheme(litiere)
-    motte(paille, a, c - HAUT * (haut / 2 + haut * sous), (rayon, rayon, haut * (1 + sous)), F["paillis"], "paille")
-    B = F["brins"]
-    for _ in range(B["nombre"]):
-        milieu = c + cap(a.uniform(0, 360)) * (rayon * B["portee"] * math.sqrt(a.random()))
-        demi = cap(a.uniform(0, 360)) * (rayon * a.uniform(*B["long"]))
-        leve = HAUT * (demi.length * a.uniform(*B["leve"]))
-        fil(paille, milieu - demi - leve, milieu + demi + leve, rayon * B["rayon"], B["cotes"], "paille")
 
 
 def etendoir(D, G, pieces, L, a):
@@ -311,9 +290,11 @@ def charbon(D, G, pieces, a):
             dehors, monte = cap(a.uniform(0, 360)), a.uniform(enfonce / (1 + enfonce), profil[-1][0])
             (h0, r0), (h1, r1) = next(z for z in zip(profil, profil[1:]) if monte <= z[1][0])
             large = r0 + (r1 - r0) * (monte - h0) / (h1 - h0)
-            clou(m, c + HAUT * (haut / 2 - total * (1 - monte)) + dehors * (rayon * large),
-                 (dehors * (1 - monte) + HAUT * (monte + B["leve"])).normalized(), B["bloc"],
-                 rayon * a.uniform(*B["grosseur"]) / B["reduit"] ** rang, "charbon")
+            taille = rayon * a.uniform(*B["grosseur"]) / B["reduit"] ** rang
+            pose = c + HAUT * (haut / 2 - total * (1 - monte)) + dehors * (rayon * large)
+            fil_ = Vector((a.uniform(-1, 1), a.uniform(-1, 1), a.uniform(-0.5, 0.5))).normalized() * taille
+            fuselee(m, [pose + fil_ * t for t in (-1, -0.35, 0.45, 1)],
+                    [(taille * k * a.uniform(0.75, 1.1), taille * k * a.uniform(0.7, 1.0)) for k in (0.5, 0.9, 0.8, 0.4)], 5, "charbon")
 
 
 def gibier(D, G, pieces, a):
@@ -401,16 +382,27 @@ def choux(D, G, pieces, a):
         c, _, haut = rond(pied)
         rayon, sol = apotheme(pied), c - HAUT * (haut / 2)
         motte(m, a, sol, (rayon * C["pomme"], rayon * C["pomme"], haut), C["tete"], "feuillage")
-        for k in range(C["feuilles"]):
-            angle = 360 * (k + a.uniform(-0.2, 0.2)) / C["feuilles"]
-            dehors, travers = cap(angle), cap(angle + 90) * (rayon * C["large"])
-            creux, bout = sol + dehors * (rayon * 0.45) + HAUT * (haut * 0.1), sol + dehors * rayon + HAUT * (haut * a.uniform(*C["retombee"]))
-            ventre = creux.lerp(bout, 0.6) - HAUT * (haut * C["galbe"])
-            coque(m, [[creux - travers * 0.4, creux + travers * 0.4, ventre + travers, ventre - travers]], "feuillage", bout)
+        for couronne in C["couronnes"]:
+            for k in range(couronne["feuilles"]):
+                feuille(m, a, sol, 360 * (k + couronne["decalage"] + a.uniform(-0.15, 0.15)) / couronne["feuilles"], (rayon, haut), couronne)
+
+
+def feuille(m, a, pied, angle, taille, C):
+    """Une feuille de chou d'après la couronne `C`, à `angle` autour de `pied` : ses sections en gouttière, de la côte à
+    la pointe, leurs rives frisées ; `taille` : le rayon et la hauteur du chou."""
+    rayon, haut = taille
+    dehors, travers = cap(angle), cap(angle + 90)
+    pousse = a.uniform(*C["pousse"])
+    sections = []
+    for loin, monte, large, creux in C["nervure"]:
+        axe = pied + dehors * (rayon * loin) + HAUT * (haut * monte * pousse)
+        gauche, droite = (axe + travers * (cote * rayon * large) + HAUT * (haut * creux * a.uniform(*C["frise"])) for cote in (-1, 1))
+        sections.append([gauche, axe, droite, axe - HAUT * (haut * C["epais"]) - dehors * (rayon * C["epais"])])
+    coque(m, sections, "feuillage")
 
 
 BATIR = {"epouvantail": epouvantail, "haie-vive": haie, "tronc-couche": tronc, "tas-de-bois": bucher,
-         "bruyere": bruyere, "oie": oiseaux, "poule": oiseaux, "corbeaux": oiseaux, "meule-de-foin": meule, "tas-de-fumier": fumier,
+         "bruyere": bruyere, "corbeaux": oiseaux,
          "linge-tendu": linge, "filet": filet, "tas-de-charbon": charbon, "gibier-pendu": gibier,
          "affut-de-chasse": affut, "carre-de-ble": ble, "rang-de-choux": choux}
 

@@ -1,0 +1,13 @@
+{
+  "model": "decor--foyer-des-ancetres.glb",
+  "model_sha256": "dfac7e8af24a4db8568fd7b9f68ff17aebe0adda73da6e71d191d6e7e2e4fca4",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

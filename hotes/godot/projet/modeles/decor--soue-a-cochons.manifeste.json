@@ -17,15 +17,10 @@
       "nom": "paille",
       "palette": "vegetal",
       "matiere": "prop--paille"
-    },
-    {
-      "nom": "ombre",
-      "palette": "accent",
-      "matiere": "prop--ombre"
     }
   ],
   "glb": {
-    "sha256": "d836c42a8fa0cfbb8a2911a595c47f03b0151b856253d9de22136264fc8f16cb",
-    "octets": 186328
+    "sha256": "ef02934b628f50093b330a86a9b3e6a25e2c8591498483f7ccbaf6fbac6d9818",
+    "octets": 186276
   }
 }

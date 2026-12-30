@@ -501,11 +501,11 @@ describe('materials.json, domaine `prop` — les matières du décor', () => {
   it('porte les matières du décor, en couleur hexadécimale et sans émission', () => {
     expect(matieresDe('prop').map((m) => m.id)).toEqual([
       'bois-chene', 'noyer', 'bois-blond', 'pierre-atre', 'fer-noirci', 'braises', 'prop-ardoise', 'toile-rouge', 'laiton-dore',
-      'albatre', 'gres-blond', 'feuillage', 'bois-mort', 'os', 'sang-repandu', 'eau-dormante', 'paille', 'toile-ecrue', 'toile-de-jute', 'toile-orange', 'toile-bleu-vert', 'toile-bleue', 'toile-ecarlate',
-      'toile-chaos', 'pierre-chaos', 'rune-chaos', 'ombre', 'terre-battue', 'roseau', 'soie', 'ecaille',
+      'albatre', 'gres-blond', 'granit-taille', 'feuillage', 'ramure-d-if', 'bois-mort', 'os', 'sang-repandu', 'eau-dormante', 'biere', 'paille', 'toile-ecrue', 'toile-de-jute', 'toile-orange', 'toile-bleu-vert', 'toile-bleue', 'toile-ecarlate',
+      'toile-chaos', 'pierre-chaos', 'rune-chaos', 'ombre', 'terre-battue', 'terreau', 'charbon', 'roseau', 'soie', 'ecaille',
       'chapeau-rouge', 'drap-terne', 'peau-morte', 'corde', 'cuir-tanne',
       'laine', 'fourrure', 'pelage-blanc', 'acier-battu', 'argenterie', 'mailles', 'verre', 'verre-opaque', 'verre-bouteille-vert', 'verre-bouteille-ambre', 'papier', 'cire', 'cire-ambree', 'cire-a-cacheter', 'encre-noire', 'brique', 'croute', 'terre-cuite',
-      'chitine', 'petale', 'petale-rouge', 'petale-jaune', 'petale-bleu', 'petale-violet', 'petale-rose', 'pigment-bleu', 'pigment-or', 'pigment-vert', 'pigment-gris', 'pigment-suie', 'pigment-rouille', 'pigment-brun', 'bois-blanchi', 'bois-grise', 'toile-peinte', 'crin', 'corne', 'chevelure', 'chair-champignon', 'massette',
+      'chitine', 'petale', 'petale-rouge', 'petale-jaune', 'petale-bleu', 'petale-violet', 'petale-rose', 'vapeur', 'toison', 'couenne', 'pigment-bleu', 'pigment-or', 'pigment-vert', 'pigment-gris', 'pigment-suie', 'pigment-rouille', 'pigment-brun', 'bois-blanchi', 'bois-grise', 'toile-peinte', 'crin', 'corne', 'chevelure', 'chair-champignon', 'massette',
       'ecorce', 'ecorce-hetre', 'ecorce-pin',
       'cuivre', 'bronze-antique', 'bronze-poli', 'bronze-patine', 'or-fin', 'plume', 'osier', 'emaille', 'velours', 'fer-rouille', 'cuir-use',
       'malepierre',
