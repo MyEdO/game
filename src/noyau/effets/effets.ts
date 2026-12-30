@@ -1722,7 +1722,7 @@ export function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Object
     }
     if (o.secret) continue;
     const tour = s.tourDeCampagne;
-    const objectif = { id: o.id, nom: o.titre ?? o.texte };
+    const objectif = { id: o.id, nom: o.titre ?? o.texte.replace(/\.$/, '') };
     const porteur = o.porteur ? { porteur: designeLePorteur(s, o.porteur) } : {};
     if (!tour) get().ecrireAuJournal(entreeDePiste({ genre: 'objectif', issue: echoue ? 'echoue' : 'accompli', objectif, ...porteur }), idDuPorteur(o.porteur));
     else get().ecrireAuJournal({ sorte: 'tour', fait: echoue ? { genre: 'objectif-echoue', numero: tour.numero, objectif, ...porteur }

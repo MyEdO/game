@@ -595,7 +595,7 @@
     "etapes": [
      {
       "id": "une-carte-en-main",
-      "desc": "Un membre de la compagnie porte une carte de Huatl.",
+      "desc": "Se procurer une carte de Huatl.",
       "when": {
        "kind": "hasItem",
        "objet": {
@@ -112947,6 +112947,84 @@
      "creature": {
       "id": "orc-sauvage"
      }
+    },
+    {
+     "id": "orc-au-feu-1",
+     "kind": "personnage",
+     "pos": {
+      "x": 11,
+      "y": 9
+     },
+     "label": "Orc sauvage",
+     "facing": "E",
+     "creature": {
+      "id": "orc-sauvage"
+     }
+    },
+    {
+     "id": "orc-au-feu-2",
+     "kind": "personnage",
+     "pos": {
+      "x": 12,
+      "y": 10
+     },
+     "label": "Orc sauvage",
+     "facing": "N",
+     "creature": {
+      "id": "orc-sauvage"
+     }
+    },
+    {
+     "id": "orc-au-feu-3",
+     "kind": "personnage",
+     "pos": {
+      "x": 9,
+      "y": 8
+     },
+     "label": "Orc sauvage",
+     "facing": "O",
+     "creature": {
+      "id": "orc-sauvage"
+     }
+    },
+    {
+     "id": "orc-au-feu-4",
+     "kind": "personnage",
+     "pos": {
+      "x": 7,
+      "y": 8
+     },
+     "label": "Orc sauvage",
+     "facing": "E",
+     "creature": {
+      "id": "orc-sauvage"
+     }
+    },
+    {
+     "id": "orc-au-feu-5",
+     "kind": "personnage",
+     "pos": {
+      "x": 8,
+      "y": 7
+     },
+     "label": "Orc sauvage",
+     "facing": "S",
+     "creature": {
+      "id": "orc-sauvage"
+     }
+    },
+    {
+     "id": "chef-du-camp",
+     "kind": "personnage",
+     "pos": {
+      "x": 14,
+      "y": 9
+     },
+     "label": "Chef orc",
+     "facing": "O",
+     "creature": {
+      "id": "chef-orc-sauvage"
+     }
     }
    ],
    "dialogues": [
@@ -112958,18 +113036,18 @@
      "nodes": [
       {
        "id": "accueil",
-       "desc": "*Deux Orcs peints en bleu gardent le sentier. Ils ne vous ont pas encore vus. Derrière eux, vous en comptez une quinzaine autour des feux.*",
+       "desc": "*Deux Orcs peints en bleu gardent le sentier. Ils ne vous ont pas encore vus. Derrière eux, cinq autres mangent autour des feux avec leur chef.*",
        "choix": [
         {
          "id": "r1",
          "label": "Les attaquer.",
-         "note": "Deux Orcs contre vous",
+         "note": "Huit Orcs contre vous",
          "flow": {
           "kind": "effet",
           "effet": {
            "type": "startCombat",
            "encounter": {
-            "id": "les-guetteurs"
+            "id": "le-camp"
            }
           }
          }
@@ -112981,9 +113059,77 @@
        ]
       }
      ]
+    },
+    {
+     "id": "camp-en-alerte",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Un Orc lève la tête et vous voit. Il pousse un hurlement. Tous les autres attrapent leur hache.*",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "Se battre.",
+         "note": "Huit Orcs contre vous",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "startCombat",
+           "encounter": {
+            "id": "le-camp"
+           }
+          }
+         }
+        },
+        {
+         "id": "r2",
+         "label": "Courir vers la jungle.",
+         "note": "Vous ressortez du camp",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "transition",
+           "scene": {
+            "id": "skeggi-camp-des-orcs"
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
     }
    ],
-   "triggers": [],
+   "triggers": [
+    {
+     "id": "dans-le-camp",
+     "rect": {
+      "x": 4,
+      "y": 4,
+      "w": 18,
+      "h": 8
+     },
+     "when": {
+      "kind": "flag",
+      "expr": "!camp_des_orcs_battu"
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "startDialogue",
+       "dialogue": {
+        "id": "camp-en-alerte"
+       },
+       "speakerId": {
+        "id": "orc-au-feu-1"
+       }
+      }
+     }
+    }
+   ],
    "encounters": [
     {
      "id": "rencontre",
@@ -112993,7 +113139,7 @@
      }
     },
     {
-     "id": "les-guetteurs",
+     "id": "le-camp",
      "members": [
       {
        "entityId": {
@@ -113004,20 +113150,62 @@
        "entityId": {
         "id": "guetteur-orc-2"
        }
+      },
+      {
+       "entityId": {
+        "id": "orc-au-feu-1"
+       }
+      },
+      {
+       "entityId": {
+        "id": "orc-au-feu-2"
+       }
+      },
+      {
+       "entityId": {
+        "id": "orc-au-feu-3"
+       }
+      },
+      {
+       "entityId": {
+        "id": "orc-au-feu-4"
+       }
+      },
+      {
+       "entityId": {
+        "id": "orc-au-feu-5"
+       }
+      },
+      {
+       "entityId": {
+        "id": "chef-du-camp"
+       }
       }
      ],
      "onVictory": {
-      "kind": "effet",
-      "effet": {
-       "type": "ops",
-       "on": "groupe",
-       "ops": [
-        {
-         "op": "px",
-         "amount": 25
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 50
+          }
+         ]
         }
-       ]
-      }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "camp_des_orcs_battu"
+        }
+       }
+      ]
      }
     }
    ],

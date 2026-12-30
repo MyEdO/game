@@ -3,9 +3,10 @@
 import { describe, expect, it } from 'vitest';
 import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
+import { enScene } from '../../../src/hote/enScene';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { partie } from '../skeggi';
-import { rechargerAvec, type Ouverte } from './skeggi.testkit';
+import { leGroupeALaTour, rechargerAvec, type Ouverte } from './skeggi.testkit';
 
 const ORCS = 'orcs-sauvages-de-lustrie';
 const CAMP = 'camp-des-orcs';
@@ -47,4 +48,21 @@ describe('les Orcs sauvages (MyEdO/game#7820)', () => {
       x.partie.fermer();
     }
   }, 120_000);
+
+  it('qui s’avance entre les feux est vu : il se bat contre tout le camp, ou ressort par où il est entré', () => {
+    const x = leGroupeALaTour();
+    try {
+      const s = () => x.partie.etat();
+      const { scene } = s().worldMap!.places.find((p) => p.id === CAMP)!;
+      x.partie.entrer({ scene: s().campaignDoc!.scenes.find((c) => c.id === scene.id)! });
+      const entree = s().partyPos;
+      for (let y = entree.y - 1; y >= 11; y--) s().deplacerLeGroupe({ x: 12, y });
+      const { reponses } = enScene(s())!.conversation!;
+      expect(reponses.map((r) => r.marques.map((m) => m.genre))).toEqual([['combat'], []]);
+      x.partie.envoyer(reponses[1].jeu as never);
+      expect([enScene(s())!.conversation, s().battle, s().partyPos]).toEqual([null, null, entree]);
+    } finally {
+      x.partie.fermer();
+    }
+  }, 60_000);
 });

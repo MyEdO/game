@@ -211,7 +211,7 @@ function reponseEnScene(s: Partie, r: ReponseDuNoyau, cat: Catalogue): ReponseEn
       ...(r.gages ? [{ genre: 'prix' as const, texte: t('ecran.enScene.parSemaine', { prix: argentEnMots(r.gages) }) }] : []),
       ...(r.combat ? [{ genre: 'combat' as const, texte: t('ecran.enScene.combat') }] : []),
     ],
-    note: [r.note, ...(r.combat?.avis ? [t(`prevision.${r.combat.avis}`)] : [])].filter(Boolean).join(' ') || null,
+    note: r.combat?.avis ? [r.note?.replace(/[^.!?…]$/, '$&.'), t(`prevision.${r.combat.avis}`)].filter(Boolean).join(' ') : r.note || null,
     refus: humanizeRefus(r.refus ?? null, cat),
     jeu: { type: r.geste.verbe, args: r.geste.args },
   };

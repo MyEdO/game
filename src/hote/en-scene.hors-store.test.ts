@@ -277,20 +277,21 @@ describe('la conversation', () => {
   });
 
   it('la réponse qui mène au combat dit ce qu’il vaut, à la force des adversaires en vue ; un guetteur caché ne se compte pas (MyEdO/game#8041)', () => {
-    const avis = (heros: number, brutes: number, cachees = 0) => {
+    const avis = (heros: number, brutes: number, cachees = 0, note?: string) => {
       const ids = Array.from({ length: brutes + cachees }, (_, i) => `brute${i}`);
       const banc = enConversation(auPort(Array.from({ length: heros }, (_, i) => `h${i}`), (port) => {
         const menacer = structuredClone(DIALOGUE);
-        menacer.nodes[0].choix = [{ id: 'frapper', label: 'Frapper.', flow: effet({ type: 'startCombat', encounter: { id: 'rixe' } } as unknown as Effect) }] as never;
+        menacer.nodes[0].choix = [{ id: 'frapper', label: 'Frapper.', ...(note ? { note } : {}), flow: effet({ type: 'startCombat', encounter: { id: 'rixe' } } as unknown as Effect) }] as never;
         port.dialogues = [menacer] as unknown as Scene['dialogues'];
         port.entities.push(...ids.map((id, i) => ({ id, kind: 'personnage', pos: { x: i, y: 6 }, creature: { id: 'humain' }, ...(i < brutes ? {} : { combat: { hiddenUntilCombat: true } }) }) as unknown as SceneEntity));
         port.encounters = [{ id: 'rixe', members: ids.map((id) => ({ entityId: { id } })) }] as unknown as Scene['encounters'];
       }));
-      const [{ marques, note }] = enScene(partie(banc))!.conversation!.reponses;
-      expect(marques.map((m) => m.genre)).toEqual(['combat']);
-      return note;
+      const [reponse] = enScene(partie(banc))!.conversation!.reponses;
+      expect(reponse.marques.map((m) => m.genre)).toEqual(['combat']);
+      return reponse.note;
     };
     expect([avis(4, 1), avis(1, 4), avis(1, 0, 4)]).toEqual([t('prevision.largement'), t('prevision.perdu'), null]);
+    expect([avis(4, 1, 0, 'Une brute'), avis(1, 0, 4, 'Personne')]).toEqual([`Une brute. ${t('prevision.largement')}`, 'Personne']);
   });
 
   it.each(['4e', '5e'] as const)('annonce le seuil du dé qui tombera, sa Difficulté comptée (%s)', (coeur) => {
