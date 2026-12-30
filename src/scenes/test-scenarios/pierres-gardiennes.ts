@@ -3,7 +3,9 @@ import { t } from '../../i18n';
 import { buildScene } from '../../noyau/mapSpec';
 import { flowFromEffects } from '../../noyau/monde/flow';
 import type { Scene } from '../../noyau/monde/scene';
-import { boostSkill, lanceuse } from './_casters';
+import { garanti } from '../../lib/garanti';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { addTalents, boostSkill, lanceuse } from './_casters';
 import type { TestScenario } from './_shared';
 
 /** Les Rituels d'un lieu : une pierre gardienne sur une ligne de force artificielle, et une idole inanimée. VDM 02 l.414-426, l.546-600 ; LSS 55 l.29-41 */
@@ -50,6 +52,9 @@ export const scenario: TestScenario = {
   construire: (idNeuf, cat) => {
     const morwen = lanceuse(idNeuf, 'morwen', 'Morwen (Nécromancie)', 'necromancie', ['creer-une-propriete-de-pierre-gardienne', 'graver-une-pierre-d-ogham', 'corrompre-une-pierre-gardienne'], cat);
     boostSkill(morwen, { id: 'resistance' }, 'endurance', 30, cat);
+    boostSkill(morwen, { id: 'art', spec: 'gravure' }, 'dexterite', 60, cat);
+    addTalents(morwen, [{ id: 'lire-ecrire' }], cat);
+    morwen.items = [...morwen.items ?? [], garanti(itemFromTrappingById('bloc-de-granite', idNeuf, undefined, undefined, cat), 'bloc-de-granite', 'objet')];
     return { party: [morwen], scene: construireScene(cat) };
   },
 };

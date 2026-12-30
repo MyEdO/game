@@ -50,6 +50,7 @@ export const magie = {
   'incantation.dr.vent': 'Vent : {vent}',
   'incantation.dr.resistance': 'Résistance à la Magie de la cible',
   'incantation.dr.isole': 'Seul de son peuple',
+  'incantation.dr.recherches': 'Recherches du Rituel',
   'incantation.dr.foule': '{n} × {groupe}',
   'incantation.avantage.foule': 'Au milieu des siens',
   'incantation.dr.sansMalepierre': 'Sans malepierre',

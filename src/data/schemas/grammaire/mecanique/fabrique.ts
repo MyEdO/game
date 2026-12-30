@@ -323,6 +323,7 @@ function refuserLesOptions(options: { id: string; parmi?: SourceDOptions; when?:
   const source = options[derniere]?.parmi?.de;
   if (source === 'objetsPerdus') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : le groupe peut n’avoir rien perdu.' });
   if (source === 'personnesConnues') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : le groupe peut ne connaître personne de tel.' });
+  if (source === 'creatures') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : aucune telle créature n’est peut-être là.' });
   if (source === 'lieuxAuPhenomene') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : la carte peut n’avoir aucun tel lieu.' });
   if (source === 'navireDuGroupe') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : le groupe peut n’avoir aucun navire.' });
   if (options[derniere]?.parmi?.de === 'rangees' && options[derniere].parmi.portees) ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : la cible peut ne porter aucune de ces rangées.' });
@@ -334,11 +335,18 @@ function refuserLesOptions(options: { id: string; parmi?: SourceDOptions; when?:
 
 /** Le livre des Atouts et des Défauts qu'une option propose : ceux d'une arme, ou de tout objet. LDB 60 ; LDB 62 */
 const sousTypeDOptionSchema = enumNomme({ arme: 'd’arme', objet: 'd’objet' });
+/** Les créatures d'un Groupe : ses fiches du bestiaire, ou celles que le lanceur a devant lui (`presentes`), à `rangeM` mètres au plus. VDM 02 l.565-638, l.716-732 */
+export const creaturesDuGroupeSchema = nommerChamps(z.strictObject({
+  de: z.literal('creatures'), groupe: ref('groupe'), presentes: z.literal(true).optional(), rangeM: formuleSansTirageSchema.optional(),
+}).refine((c) => c.rangeM === undefined || c.presentes, { path: ['rangeM'], message: 'une distance ne se mesure qu’à une créature présente (« presentes »).' }), {
+  de: { label: 'source' }, groupe: { label: 'Groupe' }, presentes: { label: 'présentes', hint: 'Vide : les fiches du bestiaire' }, rangeM: { label: 'à tant de mètres au plus', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+});
 /** Ce qu'une option propose, lu au catalogue et sur la cible (`deployerLesOptions`, `engine/optionsDuChoix.ts`) : une option
  *  par entrée, dont l'id remplit le gabarit `ARG_TEMPLATE` de ses effets, ou la spécialisation `choix` de son `grantTalent`.
  *  `defauts` : ceux de l'arme tenue par la cible, de la `matiere` dite ; `objets` : les objets inanimés sans magie, hors des Groupes `sauf` ; `objetsDeLaCible` : les siens, sans magie, en métal ou non (`metal`), qui portent ou non une Qualité (`avec`, `sans`), ou ceux d'un état (`enEtat`), magiques compris.
  *  LDB 48 l.134, l.446 ; VDM 03 l.480-497 ; VDM 05 l.411, l.502-508 ; VDM 09 l.447 */
 const sourceDOptionsSchema = z.discriminatedUnion('de', [
+  variante('Créatures d’un Groupe', creaturesDuGroupeSchema),
   variante('Atouts', nommerChamps(z.strictObject({ de: z.literal('atouts'), subType: sousTypeDOptionSchema }), { de: { label: 'source' }, subType: { label: 'genre' } })),
   variante('Défauts de l’arme tenue', nommerChamps(z.strictObject({ de: z.literal('defauts'), subType: sousTypeDOptionSchema, matiere: cibleObjetSchema.shape.matiere }), { de: { label: 'source' }, subType: { label: 'genre' }, matiere: { label: 'matière de l’arme', hint: 'Vide : toutes' } })),
   variante('Compétences de la cible', nommerChamps(z.strictObject({ de: z.literal('competences') }), { de: { label: 'source' } })),

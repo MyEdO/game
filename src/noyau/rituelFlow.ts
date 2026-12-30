@@ -31,24 +31,33 @@ import { effectiveCastingNumber, type CastingNumberMod } from '../engine/casting
 import { effetsDesAttributs } from '../engine/domainAttributes';
 import { flowLitLaCondition, spellOps, type Flow } from '../engine/flowCore';
 import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
-import type { IssueDeTest } from '../engine/issueDeTest';
 import { nomDe } from '../engine/nom';
 import { idDuCatalogue, possessionLabel, profilDeLaBete, type Possession } from '../engine/possession';
 import { sansEffetEnJeu, traitLisible } from '../engine/traits/dispatch';
-import type { Combatant, ItemInstance } from '../engine/types';
+import type { CharKey, Combatant, ItemInstance } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { refusDeFocalisation } from './refusDeFocalisation';
 import { magieDuLieu, sceneDuLieu } from './magieDuLieu';
-import { payerLePrix, refusDuPrix, resoudreLePrix, type PrixResolu } from './bourseFlow';
+import { payerLePrix, refusDuPrix, resoudreLePrix, type ObjetsDuPrix, type PrixResolu } from './bourseFlow';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { drainPendingLog } from './effets/journal';
 import { MAIN_RENDUE } from './effets/marche';
 import { refusDeLaBranche } from './effets/branches';
 import { castSpell, conditionTenue, etapeDeFocalisation, refusDuLancer } from './combat/incantation';
-import { effectiveSpellOf } from './combat/surincantation';
+import { auNiDuRituel, effectiveSpellOf, sousLeRituel } from './combat/surincantation';
+import type { JeuAvecCatalogue } from './combat/arme';
+import { hebergerLePnjGarde } from './combatPlacement';
+import { jetDuPorteurSeul } from './effets/testEtendu';
+import { creaturesPresentes } from './faitsDuLieu';
+import { presentsConnus } from './visionDuGroupe';
+import { objetsVisables } from '../engine/items/usure';
+import { fichesDuGroupe } from '../engine/optionsDuChoix';
+import { caracDuCombattant, lectureDuProfil, valeurSansTirage, type Referent } from '../engine/formule';
+import { peutTenter, refusNePeutTenter } from '../engine/skills';
 import { runCombatFlow } from './combat/triggeredTest';
+import type { ContexteDOps } from '../engine/ops/contexte';
 import { emitCombatEvent } from './combatEvents';
 import { journaliser } from './combatLog';
 import { alliesDuHeros } from './compagnies';
@@ -60,6 +69,7 @@ import { actorIn, ecrireLePorteur, porteurParId, possessionEnJeu } from './monde
 import { laBeteHorsRencontre } from './monde/spawn';
 import { depenserDesActivites } from './opsDIntermede';
 import type { CascadeStep } from './pendings/cascade';
+import type { TestEtendu } from './pendings/testEtendu';
 import type { Cloture, Suite } from './pendings/cloture';
 import type { FamilierDuRituel, RituelEnCours } from './pendings/incantation';
 import { roundsDeFocalisationAttendus } from './progresEtendu';
@@ -70,9 +80,53 @@ import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
 
 type EtatDuRituel = Jeu & Partial<CatalogueDeLaPartie>;
 
-/** Les composants du Rituel `sort`, en prix que paie son lanceur `lanceur`. VDM 02 l.385 */
-const composantsDuRituel = (s: Jeu, lanceur: Combatant, sort: SpellData): PrixResolu =>
-  resoudreLePrix(s, { montant: { brass: 0 }, objets: sort.ritual?.composants ?? [], payeur: 'heros' }, lanceur.id);
+/** Les composants du Rituel `sort`, en prix que paie son lanceur `lanceur` ; les pièces d'une créature sont celles de l'espèce
+ *  `espece`. VDM 02 l.385, l.720 */
+function composantsDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellData, espece?: string): PrixResolu {
+  const prix = resoudreLePrix(s, { montant: { brass: 0 }, objets: sort.ritual?.composants ?? [], payeur: 'heros' }, lanceur.id);
+  const deLEspece = (o: ObjetsDuPrix): boolean => espece !== undefined && o.spec === undefined && entreeDe('trappings', o.objet, catalogueDu(s))?.specsSource === 'creatures';
+  return { ...prix, objets: prix.objets.map((o) => (deLEspece(o) ? { ...o, spec: espece } : o)) };
+}
+
+/** Le NI que la créature de référent `ref` donne au Rituel `sort` : sa Force tient lieu de toute Caractéristique qu'elle n'a pas.
+ *  VDM 02 l.567, l.620, l.718 ; LDB 85 l.142 */
+function niDeLaCreature(sort: SpellData, ref: Referent, cat: Catalogue): number | undefined {
+  const formule = sort.ritual?.cnFrom;
+  const porte = (k: CharKey): CharKey => (ref.carac(k) ? k : 'force');
+  return formule === undefined ? undefined : valeurSansTirage(formule, { ...ref, carac: (k) => ref.carac(porte(k)), bonusDe: (k) => ref.bonusDe(porte(k)) }, cat);
+}
+
+/** Une créature qu'un Rituel peut prendre : sa clé, son nom, son `espece` (`creatures.json`) et le NI qu'elle lui donne. */
+interface CreatureOfferte { id: string; label: string; espece?: string; cn?: number }
+
+/** Les créatures parmi lesquelles `lanceur` choisit celle du Rituel `sort` (`ritual.creature`) : des fiches du bestiaire, ou celles
+ *  qu'il a devant lui. VDM 02 l.571, l.620, l.722 */
+function creaturesDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellData): CreatureOfferte[] {
+  const cat = catalogueDu(s), source = sort.ritual?.creature;
+  if (!source) return [];
+  if (source.presentes) return creaturesPresentes(s, source, lanceur).map((c) => ({ id: c.id, label: nomDe(c), espece: c.creatureId, cn: niDeLaCreature(sort, caracDuCombattant(c, cat), cat) }));
+  return fichesDuGroupe(source.groupe.id, cat).map(({ id, label, char }) =>
+    ({ id, label, espece: id, cn: niDeLaCreature(sort, { ...lectureDuProfil((k) => char[k] ?? 0), blessuresMax: () => char.B ?? 0 }, cat) }));
+}
+
+/** Le Rituel `rituel` sur la créature `c` : une présente en est la cible, une fiche l'argument de ses effets. VDM 02 l.571, l.620 */
+const surLaCreature = (rituel: RituelEnCours, sort: SpellData, { id, espece, cn }: CreatureOfferte): RituelEnCours =>
+  ({ ...rituel, ...(sort.ritual?.creature?.presentes ? { cibleId: id } : {}), creature: espece ?? id, ...(cn === undefined ? {} : { cn }) });
+
+/** Le corps que vise le Rituel `rituel` : un porteur en jeu, ou la créature présente qu'il a choisie, hébergée tant qu'il en joue un
+ *  temps. VDM 02 l.571, l.722 */
+function corpsDuRituel(get: Get, set: Set, rituel: RituelEnCours): Combatant | undefined {
+  const present = porteurParId(get(), rituel.cibleId) ?? presentsConnus(get()).find((c) => c.id === rituel.cibleId);
+  if (!present || rituel.creature === undefined || rituel.cibleId === rituel.lanceurId) return present;
+  return present.dead ? undefined : hebergerLePnjGarde(get, set, get().scene?.id, present);
+}
+
+/** Les objets de `lanceur` que le Rituel `sort` peut viser (`cibleObjet`). VDM 02 l.734-744 */
+const objetsDuRituel = (lanceur: Combatant, sort: SpellData, cat: Catalogue) => (sort.cibleObjet ? objetsVisables(lanceur, sort.cibleObjet, cat) : []);
+
+/** L'objet que vise le Rituel `rituel` est-il encore à `lanceur` ? */
+const objetPerdu = (lanceur: Combatant, sort: SpellData, { objet }: RituelEnCours, cat: Catalogue): boolean =>
+  objet !== undefined && !objetsDuRituel(lanceur, sort, cat).some((o) => o.uid === objet);
 
 /** Le Trait dont le Rituel `sort` lie la bête qu'il vise (op `lierLaBete`). ADE3 70 l.23 */
 const traitDuLien = (sort: SpellData): string | undefined =>
@@ -158,6 +212,14 @@ function auSite(s: EtatDuRituel, { lanceurId, activite, site }: Pick<RituelEnCou
   return { ...s, interlude: { ...s.interlude, perHero: { ...s.interlude.perHero, [lanceurId]: { ...st, site: site === undefined ? undefined : { activite, id: site } } } } };
 }
 
+/** L'état `s` où se juge le lancement du Rituel `rituel` : hors d'une Activité, aucun interlude ne l'aide ni ne lui prête de lieu.
+ *  VDM 02 l.539, l.769-777 */
+const pourLeLancement = (s: EtatDuRituel, rituel: Pick<RituelEnCours, 'lanceurId' | 'activite' | 'site'>): JeuAvecCatalogue =>
+  ({ ...(rituel.activite === undefined ? { ...s, scene: sceneDuLieu(s), interlude: null } : auSite(s, rituel)), catalogue: catalogueDu(s) });
+
+/** Écrit à l'interlude le site où le lanceur accomplit le Rituel `rituel`, ou l'en retire (`fini`). VDM 02 l.775 */
+const tenirLeSite = (set: Set, rituel: RituelEnCours, fini?: true): void => set((s) => (rituel.site === undefined ? {} : { interlude: auSite(s, fini ? { ...rituel, site: undefined } : rituel).interlude }));
+
 /** Les sites utiles au Rituel `rituel` de `lanceur`, le NI le plus bas d'abord : ceux qui remplissent sa Condition ; quand elle tient
  *  partout, ceux qui changent son NI. VDM 02 l.541, l.775 */
 function sitesUtiles(s: EtatDuRituel, lanceur: Combatant, cible: Combatant, sort: SpellData, rituel: RituelEnCours) {
@@ -178,7 +240,7 @@ export function refusDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
   const nomme = { sort: { id: sort.id } };
   if (s.battle) return { motif: 'rituelEnCombat', ...nomme };
   if (isOutOfAction(lanceur, cat)) return { motif: 'unableToAct' };
-  if (sort.cn == null) return { motif: 'rituelNoFormula', ...nomme };
+  if (sort.cn == null && sort.ritual?.cnFrom === undefined) return { motif: 'rituelNoFormula', ...nomme };
   if (!canCastFromGrimoire(lanceur, sort, cat) && !sortsConnus(lanceur, cat).includes(sort.id)) return { motif: 'rituelNonAppris', ...nomme };
   if (!rituelJouable(sort)) return { motif: 'rituelNonJouable', ...nomme };
   if ((sort.ritual?.familier || sort.ritual?.beteEnHarmonie) && possessionEnJeu(s, lanceur.id)) return { motif: 'rituelDUnFamilier', ...nomme, qui: nomDe(lanceur) };
@@ -186,10 +248,15 @@ export function refusDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
   if ('refus' in visee) return visee.refus;
   if (sort.ritual?.familier && !domainesDuRituel(lanceur, sort, cat).length) return { motif: 'rituelSansFamilier', ...nomme, qui: nomDe(lanceur) };
   if (!eligibleTalent(lanceur, sort, cat) && !talentSuspenduDuSort(lanceur, sort, cat) && !sortsOuverts(lanceur, cat).some((o) => o.spell === sort.id)) return { motif: 'rituelHorsDomaine', ...nomme, qui: nomDe(lanceur) };
-  const rituel = rituelNeuf(lanceur, visee.cible, sort, activite, cat);
+  const creatures = creaturesDuRituel(s, lanceur, sort);
+  if (sort.ritual?.creature && !creatures.length) return { motif: 'rituelSansCreature', ...nomme, qui: nomDe(lanceur) };
+  const rituel = { ...rituelNeuf(lanceur, visee.cible, sort, activite, cat), ...(creatures[0]?.cn === undefined ? {} : { cn: creatures[0].cn }) };
   const site = sitesUtiles(s, lanceur, visee.cible, sort, rituel)[0]?.site.id;
-  return refusDuLancer({ ...auSite(s, { ...rituel, site }), catalogue: cat }, lanceur, visee.cible, sort)
-    ?? refusDuPrix(s, composantsDuRituel(s, lanceur, sort))
+  const impossible = sort.ritual?.prealables?.find(({ test }) => !peutTenter(lanceur, { skill: test.skill }, cat));
+  if (impossible) return refusNePeutTenter(lanceur, { skill: impossible.test.skill });
+  const composants = creatures.length ? creatures.map((c) => refusDuPrix(s, composantsDuRituel(s, lanceur, sort, c.espece))) : [refusDuPrix(s, composantsDuRituel(s, lanceur, sort))];
+  return refusDuLancer(pourLeLancement(s, { ...rituel, site }), lanceur, visee.cible, auNiDuRituel(sort, rituel))
+    ?? (composants.includes(null) ? null : composants[0])
     ?? refusDeLaBranche(sort.ritual?.sacrifice, lanceur, alliesDuHeros(s, lanceur.id), cat, tarifSupplementaire(s, lanceur, sort)?.sacrifices);
 }
 
@@ -250,25 +317,42 @@ export function ouvrirLeRituel(get: Get, set: Set, lanceur: Combatant, sort: Spe
   choisirAvantDePayer(get, set, lanceur, sort, rituelNeuf(lanceur, visee.cible, sort, opts.activite, get().catalogue));
 }
 
+/** Le Rituel `sort` tel que le lit `lanceur` : à son grimoire, au NI de sa créature. VDM 02 l.369, l.567 */
+const sortLu = (lanceur: Combatant, sort: SpellData, rituel: RituelEnCours, cat: Catalogue) =>
+  garanti(effectiveSpellOf({ spellId: sort.id, rituel, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur, sort.id)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, cat), sort.id, 'Rituel');
+
 /** Le NI du Rituel `sort` de `lanceur` sous les choix déjà faits de `rituel`. VDM 02 l.501-541, l.777 */
 function niDesChoix(etat: EtatDuRituel, lanceur: Combatant, sort: SpellData, rituel: RituelEnCours): number {
   const s = auSite(etat, rituel);
-  return garanti(niSansFocalisation(garanti(effectiveSpellOf({ spellId: sort.id, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur, sort.id)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, catalogueDu(s)), sort.id, 'Rituel'), lanceur, magieDuLieu(s, lanceur), catalogueDu(s), niModsDuRituel(s, lanceur, sort, rituel.activite !== undefined, rituel)), sort.id, 'NI du Rituel');
+  return garanti(niSansFocalisation(sortLu(lanceur, sort, rituel, catalogueDu(s)), lanceur, magieDuLieu(s, lanceur), catalogueDu(s), niModsDuRituel(s, lanceur, sort, rituel.activite !== undefined, rituel)), sort.id, 'NI du Rituel');
 }
 
-/** Pose le prochain choix du Rituel `rituel` : le site de son Activité, la catégorie de son familier, son Domaine, son réceptacle, puis ses Traits. Un
- *  choix à une seule issue se fait sans se poser ; sans choix, le Rituel commence. Y renoncer ne coûte rien.
- *  VDM 02 l.497-533, l.775 ; VDM 13 l.203-210, l.384 */
+/** Pose le prochain choix du Rituel `rituel` : sa créature, l'objet qu'il vise, le site de son Activité, la catégorie de son familier, son Domaine, ses
+ *  recherches, son réceptacle, puis ses Traits. Un choix à une seule issue se fait sans se poser ; sans choix, le Rituel commence. Y renoncer ne coûte rien.
+ *  VDM 02 l.497-533, l.571, l.620, l.636, l.744, l.775 ; VDM 13 l.203-210, l.384 */
 function choisirAvantDePayer(get: Get, set: Set, lanceur: Combatant, sort: SpellData, rituel: RituelEnCours): void {
   const { catalogue: cat } = get();
   const pris = structuredClone(rituel);
   const { familier } = pris;
   const ni = (f?: Partial<FamilierDuRituel>): number => niDesChoix(get(), lanceur, sort, f && familier ? { ...pris, familier: { ...familier, ...f } } : pris);
-  const poser = (kind: 'siteDuRituel' | 'categorieDuRituel' | 'domaineDuRituel' | 'receptacleDuRituel' | 'traitsDuRituel', options: ChoiceSpec['options']): void => ouvrirLeChoix(get, set, pris, {
-    kind, label: t(`step.${kind}`, { sort: dataLabel(sort.label), ni: ni() }), defaultChoice: options[0].key,
+  const poser = (kind: 'creatureDuRituel' | 'objetDuRituel' | 'rechercheDuRituel' | 'siteDuRituel' | 'categorieDuRituel' | 'domaineDuRituel' | 'receptacleDuRituel' | 'traitsDuRituel', options: ChoiceSpec['options']): void => ouvrirLeChoix(get, set, pris, {
+    kind, label: kind === 'creatureDuRituel' ? t('step.creatureDuRituel', { sort: dataLabel(sort.label) }) : t(`step.${kind}`, { sort: dataLabel(sort.label), ni: ni() }), defaultChoice: (options.find((o) => !o.refus) ?? options[0]).key,
     options: [...options, { key: 'renoncer', label: t('opt.renoncer') }],
   });
 
+  if (sort.ritual?.creature && pris.creature === undefined) {
+    const offertes = creaturesDuRituel(get(), lanceur, sort);
+    if (offertes.length !== 1) return poser('creatureDuRituel', offertes.map((c) => {
+      const refus = refusDuPrix(get(), composantsDuRituel(get(), lanceur, sort, c.espece));
+      return { key: c.id, label: dataLabel(c.label), detail: t('opt.rituel.ni', { ni: niDesChoix(get(), lanceur, sort, surLaCreature(pris, sort, c)) }), ...(refus ? { refus } : {}) };
+    }));
+    Object.assign(pris, surLaCreature(pris, sort, offertes[0]));
+  }
+  if (sort.cibleObjet && pris.objet === undefined) {
+    const objets = objetsDuRituel(lanceur, sort, cat);
+    if (objets.length > 1) return poser('objetDuRituel', objets.map((o) => ({ key: o.uid, label: dataLabel(o.label) })));
+    pris.objet = objets[0]?.uid;
+  }
   if (pris.site === undefined) {
     const sites = sitesUtiles(get(), lanceur, porteurParId(get(), pris.cibleId) ?? lanceur, sort, pris);
     if (sites.length > 1) return poser('siteDuRituel', sites.map((x) => ({ key: x.site.id, label: dataLabel(x.site.label), detail: t('opt.rituel.ni', { ni: x.ni }) })));
@@ -285,6 +369,12 @@ function choisirAvantDePayer(get: Get, set: Set, lanceur: Combatant, sort: Spell
     if (admis.length > 1) return poser('domaineDuRituel', admis.map((id) => ({ key: id, label: dataLabel(refLabel('domains', { id }, undefined, cat)) })));
     if (admis.length) pris.domaine = admis[0];
   }
+  const { recherches } = sort.ritual ?? {};
+  if (recherches && pris.activite !== undefined) pris.recherches = recherches.drMax;
+  if (recherches && (pris.recherches ?? 0) < recherches.drMax) return poser('rechercheDuRituel', [
+    { key: 'commencer', label: t('opt.rituel.commencer'), detail: t('opt.rituel.dr', { dr: pris.recherches ?? 0 }) },
+    { key: 'rechercher', label: t('opt.rituel.rechercher'), detail: t('opt.rituel.dr.max', { dr: recherches.drMax }), ...(peutTenter(lanceur, { skill: recherches.test.skill }, cat) ? {} : { refus: refusNePeutTenter(lanceur, { skill: recherches.test.skill }) }) },
+  ]);
   if (!familier) return commencerLeRituel(get, set, lanceur, sort, pris);
 
   if (familier.receptacle === undefined || (familier.receptacle !== null && !lanceur.items?.some((i) => i.uid === familier.receptacle && !i.destroyed))) {
@@ -337,18 +427,18 @@ const avecLeTrait = (pris: readonly TraitDuRituel[], trait: TraitDuRituel): Trai
 const viderLaFocalisation = (set: Set, lanceur: Combatant): void => set((s) => ecrireLePorteur(s, lanceur.id, (c) => ({ ...c, focus: undefined })));
 
 /** Paie le début du Rituel `rituel`, ses choix faits : son Activité, à son site, sa réserve de Focalisation vidée, ses composants, son
- *  réceptacle, puis chacun de ses sacrifices ; ses heures de préparation, que l'Activité comprend, puis sa boucle suivent.
+ *  réceptacle, puis chacun de ses sacrifices ; ses Tests préalables, ses heures de préparation, que l'Activité comprend, puis sa boucle suivent.
  *  VDM 02 l.385-389, l.507-513, l.543, l.777 */
 function commencerLeRituel(get: Get, set: Set, lanceur: Combatant, sort: SpellData, choisi: RituelEnCours): void {
   const { catalogue: cat } = get();
-  const { activite, site } = choisi;
+  const { activite } = choisi;
   const rituel = { ...choisi, lieu: sceneDuLieu(get())?.id, niMods: niModsDuRituel(auSite(get(), choisi), lanceur, sort, activite !== undefined, choisi) };
-  const { sacrifice, heuresDePreparation } = sort.ritual ?? {};
+  const { sacrifice } = sort.ritual ?? {};
   const n = tarifSupplementaire(get(), lanceur, sort)?.sacrifices ?? 1;
   const source = { entite: { kind: 'sort' as const, id: sort.id } };
-  if (activite !== undefined) depenserDesActivites(get, set, lanceur.id, garanti(entreeDe('activities', activite, cat), activite, 'Activité du Rituel'), { site: site === undefined ? undefined : { activite, id: site } });
+  if (activite !== undefined) depenserDesActivites(get, set, lanceur.id, garanti(entreeDe('activities', activite, cat), activite, 'Activité du Rituel'));
   viderLaFocalisation(set, lanceur);
-  payerLePrix(get, set, composantsDuRituel(get(), lanceur, sort), source);
+  payerLePrix(get, set, composantsDuRituel(get(), lanceur, sort, rituel.creature), source);
   const receptacle = rituel.familier?.receptacle;
   if (receptacle) {
     const payeur = structuredClone(garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'));
@@ -358,13 +448,13 @@ function commencerLeRituel(get: Get, set: Set, lanceur: Combatant, sort: SpellDa
     get().ecrireAuJournal(faits);
   }
   jouerPuis(get, set, garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), sort,
-    sacrifice && { kind: 'sequence', etapes: Array<Flow>(n).fill(sacrifice) }, [{ verbe: 'poursuivreLeRituel', rituel, etape: heuresDePreparation && activite === undefined ? 'preparation' : 'tour' }]);
+    sacrifice && { kind: 'sequence', etapes: Array<Flow>(n).fill(sacrifice) }, [{ verbe: 'poursuivreLeRituel', rituel, etape: 'prealable' }]);
 }
 
 /** Joue le Flow `flow` d'un temps du Rituel `sort` de `lanceur` sur `cible`, puis `suite`, du bon côté de ce qu'il a ouvert (`cloturer`). */
-function jouerPuis(get: Get, set: Set, lanceur: Combatant, sort: SpellData, flow: Flow | undefined, suite: Suite, cible: Combatant = lanceur, issue?: IssueDeTest): void {
+function jouerPuis(get: Get, set: Set, lanceur: Combatant, sort: SpellData, flow: Flow | undefined, suite: Suite, cible: Combatant = lanceur, opsCtx?: ContexteDOps): void {
   const avant = comptePorteursDeSuite(get());
-  if (flow) runCombatFlow({ get, set, target: cible, caster: lanceur, label: sort.label, ...(issue ? { opsCtx: { issue } } : {}) }, flow);
+  if (flow) runCombatFlow({ get, set, target: cible, caster: lanceur, label: sort.label, ...(opsCtx ? { opsCtx } : {}) }, flow);
   journaliser(get, set, drainPendingLog(get, set).map((e) => e.entree), 'sort', { actorId: lanceur.id });
   cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, suite);
 }
@@ -382,7 +472,7 @@ function ouvrirLeTour(get: Get, set: Set, lanceur: Combatant, cible: Combatant, 
   const env = magieDuLieu(get(), lanceur);
   const focaliser = refusDeFocalisation(lanceur, lu, cat);
   const incanter: RaisonDuRefus | null = rituel.grimoire && !canCastFromGrimoire(lanceur, sort, cat)
-    ? { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: sort.id } } : refusDuLancer(get(), lanceur, cible, sort);
+    ? { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: sort.id } } : refusDuLancer(pourLeLancement(get(), rituel), lanceur, cible, auNiDuRituel(sort, rituel));
   const [ni, dr] = [garanti(niSansFocalisation(lu, lanceur, env, cat, rituel.niMods), sort.id, 'NI du Rituel'), lanceur.focus?.dr ?? 0];
   const avance = !focaliser && dr < ni && roundsDeFocalisationAttendus(lanceur, lu, { env, niMods: rituel.niMods }, cat) !== null;
   const site = siteDuRituel(rituel, cat);
@@ -401,22 +491,49 @@ function ouvrirLeTour(get: Get, set: Set, lanceur: Combatant, cible: Combatant, 
 /** Le lanceur a-t-il quitté la scène où il a commencé le Rituel `rituel` ? Valeur maison, #6925 */
 const lieuQuitte = (s: Jeu, rituel: RituelEnCours): boolean => sceneDuLieu(s)?.id !== rituel.lieu;
 
+/** Le Rituel `rituel` n'a pas lieu : un Test préalable manqué, ou ce qu'il exige perdu avant son premier tour. VDM 02 l.594 */
+function renoncerAvantLeDebut(get: Get, set: Set, lanceur: Combatant, rituel: RituelEnCours): void {
+  journaliser(get, set, [entreeDeRefus({ motif: 'rituelPrealableManque', sort: { id: rituel.sort }, qui: nomDe(lanceur) })], 'sort', { actorId: lanceur.id });
+}
+
+type PrealableDuRituel = NonNullable<NonNullable<SpellData['ritual']>['prealables']>[number];
+
+/** Ouvre au seul `lanceur` un Test d'avant le Rituel `sort`, étendu sous `drCible`, simple sans lui, que conclut l'issue `kind`. VDM 02 l.571, l.594, l.636 */
+function ouvrirUnTest(get: Get, lanceur: Combatant, sort: SpellData, { test, drCible, tentativesMax }: PrealableDuRituel & Pick<TestEtendu, 'tentativesMax'>, kind: (typeof ISSUES_DE_TEST_ETENDU)[number], rituel: RituelEnCours): void {
+  const { catalogue: cat, ouvrirLeTestEtendu } = get();
+  ouvrirLeTestEtendu({
+    jet: jetDuPorteurSeul(lanceur, test, cat), label: dataLabel(sort.label), drCible: drCible ?? 0, tentativesMax: drCible === undefined ? 1 : tentativesMax,
+    outcome: { kind, meta: { rituel } },
+  });
+}
+
 /** Le Rituel reprend à l'étape `c.etape` ; son lanceur hors d'état (`isOutOfAction` : valeur maison, #6925), son lieu quitté
  *  (`lieuQuitte`) ou sa cible perdue le fait échouer, une Focalisation refusée rouvre son tour. L'échec vide sa Focalisation et joue ses
  *  conséquences. VDM 02 l.129-141, l.391 */
 function poursuivreLeRituel(get: Get, set: Set, c: Extract<Cloture, { verbe: 'poursuivreLeRituel' }>): void {
   const { rituel } = c;
   const { catalogue: cat } = get();
+  if (c.etape === 'fin') return tenirLeSite(set, rituel, true);
   const lanceur = actorIn(get(), rituel.lanceurId);
-  if (!lanceur) return;
+  if (!lanceur) return tenirLeSite(set, rituel, true);
   const sort = garanti(entreeDe('spells', rituel.sort, cat), rituel.sort, 'Rituel');
-  const cible = porteurParId(get(), rituel.cibleId);
-  if (c.etape === 'echec' || !cible || isOutOfAction(lanceur, cat) || lieuQuitte(get(), rituel)) {
+  if (c.etape === 'choix') return choisirAvantDePayer(get, set, lanceur, sort, rituel);
+  const cible = corpsDuRituel(get, set, rituel);
+  const perdu = !cible || isOutOfAction(lanceur, cat) || lieuQuitte(get(), rituel) || objetPerdu(lanceur, sort, rituel, cat);
+  if (c.etape === 'prealable') {
+    if (perdu) return renoncerAvantLeDebut(get, set, lanceur, rituel);
+    const prealable = sort.ritual?.prealables?.[rituel.prealables ?? 0];
+    if (prealable) return ouvrirUnTest(get, lanceur, sort, prealable, 'prealableDuRituel', rituel);
+    return poursuivreLeRituel(get, set, { ...c, etape: sort.ritual?.heuresDePreparation && rituel.activite === undefined ? 'preparation' : 'tour' });
+  }
+  tenirLeSite(set, rituel);
+  if (c.etape === 'echec' || perdu) {
     const attributs = effetsDesAttributs(lanceur, { ...sort, ...(rituel.domaine ? { domain: { id: rituel.domaine } } : {}) }, cat);
     viderLaFocalisation(set, lanceur);
     journaliser(get, set, [entreeDIncantation(lanceur, sort, { genre: 'rituelEchoue' })], 'sort', { actorId: lanceur.id });
     emitCombatEvent('onRituelRompu', { get, set, battle: get().battle, self: garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), attributs, sink: (entree) => journaliser(get, set, [entree], 'sort', { actorId: lanceur.id }) });
-    return jouerPuis(get, set, garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), sort, sort.echec, [], cible, c.issue);
+    return jouerPuis(get, set, garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), sort, sort.echec && sousLeRituel(sort.echec, rituel),
+      [{ verbe: 'poursuivreLeRituel', rituel, etape: 'fin' }], cible ?? lanceur, { ...(c.issue ? { issue: c.issue } : {}), ...(rituel.objet !== undefined ? { objet: rituel.objet } : {}) });
   }
   if (c.etape === 'preparation') {
     const de = dieStep({
@@ -427,7 +544,7 @@ function poursuivreLeRituel(get: Get, set: Set, c: Extract<Cloture, { verbe: 'po
     if (de) openSequence(get, set, { title: t('step.rituel'), icon: 'mecanique/invocation', purpose: 'combat', steps: [de] });
     return;
   }
-  const lu = garanti(effectiveSpellOf({ spellId: sort.id, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur, sort.id)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, cat), sort.id, 'Rituel');
+  const lu = sortLu(lanceur, sort, rituel, cat);
   if (c.etape === 'tour' || refusDeFocalisation(lanceur, lu, cat)) return ouvrirLeTour(get, set, lanceur, cible, sort, lu, rituel);
   const step = etapeDeFocalisation(get, lanceur, lu, { rituel });
   if (step) openSequence(get, set, { title: t('step.rituel'), icon: 'mecanique/invocation', purpose: 'combat', steps: [step] });
@@ -456,8 +573,26 @@ const changerDeTrait = surUnChoix((rituel, cle, sort) => {
   return choisirLeFamilier(rituel, { traits: avecLeTrait(rituel.familier?.traits ?? [], trait) });
 });
 
+/** « Commencer » rejuge le Rituel sur l'état du moment : refusé, il se clôt sans rien coûter ; son réceptacle parti, il se
+ *  rechoisit. VDM 02 l.497-533 */
+function commencerSiPermis(get: Get, set: Set, step: CascadeStep, lanceur: Combatant): { applique?: EntreeDuJournal[] } {
+  const { rituel, sort } = rituelDeLEtape(get, step);
+  const { catalogue: cat } = get();
+  const refus = (rituel.activite === undefined ? null : refusDeLActivite(get(), lanceur.id, garanti(entreeDe('activities', rituel.activite, cat), rituel.activite, 'Activité du Rituel')))
+    ?? refusDuRituel(get(), lanceur, sort, sort.ritual?.creature ? undefined : rituel.cibleId, rituel.activite)
+    ?? refusDuPrix(get(), composantsDuRituel(get(), lanceur, sort, rituel.creature));
+  if (refus) return { applique: [entreeDeRefus(refus)] };
+  const receptacle = rituel.familier?.receptacle;
+  if (receptacle && !lanceur.items?.some((i) => i.uid === receptacle && !i.destroyed)) choisirAvantDePayer(get, set, lanceur, sort, rituel);
+  else commencerLeRituel(get, set, lanceur, sort, rituel);
+  return {};
+}
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['tourDuRituel', 'preparationDuRituel', 'siteDuRituel', 'categorieDuRituel', 'domaineDuRituel', 'receptacleDuRituel', 'traitsDuRituel'] as const;
+export const GENRES_D_ETAPE = ['tourDuRituel', 'preparationDuRituel', 'creatureDuRituel', 'objetDuRituel', 'rechercheDuRituel', 'siteDuRituel', 'categorieDuRituel', 'domaineDuRituel', 'receptacleDuRituel', 'traitsDuRituel'] as const;
+
+/** Les issues de Test étendu que ce module déclare (table `issuesDeTestEtendu`). */
+export const ISSUES_DE_TEST_ETENDU = ['prealableDuRituel', 'rechercheDuRituel'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -468,10 +603,10 @@ export const TABLES = {
       if (!lanceur) return {};
       const { rituel, sort } = rituelDeLEtape(get, step);
       const { catalogue: cat } = get();
-      const cible = porteurParId(get(), rituel.cibleId);
+      const cible = corpsDuRituel(get, set, rituel);
       const reprendre = (etape: 'tour' | 'echec') => poursuivreLeRituel(get, set, { verbe: 'poursuivreLeRituel', rituel, etape });
       if (step.chosen === 'renoncer' || !cible) reprendre('echec');
-      else if (isOutOfAction(lanceur, cat) || lieuQuitte(get(), rituel) || (step.chosen === 'incanter' ? (rituel.grimoire && !canCastFromGrimoire(lanceur, sort, cat)) || refusDuLancer(get(), lanceur, cible, sort) : refusDeFocalisation(lanceur, sort, cat))) reprendre('tour');
+      else if (isOutOfAction(lanceur, cat) || lieuQuitte(get(), rituel) || objetPerdu(lanceur, sort, rituel, cat) || (step.chosen === 'incanter' ? (rituel.grimoire && !canCastFromGrimoire(lanceur, sort, cat)) || refusDuLancer(pourLeLancement(get(), rituel), lanceur, cible, auNiDuRituel(sort, rituel)) : refusDeFocalisation(lanceur, sortLu(lanceur, sort, rituel, cat), cat))) reprendre('tour');
       else if (step.chosen === 'incanter') castSpell(get, set, lanceur, cible, rituel.sort, null, undefined, rituel);
       else jouerPuis(get, set, lanceur, sort, sort.ritual?.chaqueRound, [{ verbe: 'poursuivreLeRituel', rituel, etape: 'focalisation' }]);
       return {};
@@ -482,24 +617,44 @@ export const TABLES = {
       cloturer(get, set, undefined, [{ verbe: 'avancerHorloge', minutes: (step.de?.result?.total ?? 0) * 60 }, { verbe: 'poursuivreLeRituel', rituel, etape: 'tour' }]);
       return {};
     },
+    creatureDuRituel: (get, set, step, lanceur) => {
+      const { rituel, sort } = rituelDeLEtape(get, step);
+      const choisie = lanceur && creaturesDuRituel(get(), lanceur, sort).find((c) => c.id === step.chosen);
+      if (lanceur && step.chosen !== 'renoncer') choisirAvantDePayer(get, set, lanceur, sort, choisie ? surLaCreature(rituel, sort, choisie) : rituel);
+      return {};
+    },
+    objetDuRituel: surUnChoix((rituel, cle) => ({ ...rituel, objet: cle })),
+    rechercheDuRituel: (get, set, step, lanceur) => {
+      if (step.chosen === 'renoncer' || !lanceur) return {};
+      const { rituel, sort } = rituelDeLEtape(get, step);
+      if (step.chosen !== 'rechercher') return commencerSiPermis(get, set, step, lanceur);
+      const { test, drMax: drCible } = garanti(sort.ritual?.recherches, sort.id, 'recherches du Rituel');
+      ouvrirUnTest(get, lanceur, sort, { test, drCible, tentativesMax: 1 }, 'rechercheDuRituel', rituel);
+      return {};
+    },
     siteDuRituel: surUnChoix((rituel, cle) => ({ ...rituel, site: cle })),
     categorieDuRituel: surUnChoix((rituel, cle) => choisirLeFamilier(rituel, { creature: cle as Categorie })),
     domaineDuRituel: surUnChoix((rituel, cle) => ({ ...rituel, domaine: cle as Domaine })),
     receptacleDuRituel: surUnChoix((rituel, cle) => choisirLeFamilier(rituel, { receptacle: cle === IDEE ? null : cle })),
-    /** « Commencer » rejuge le Rituel sur l'état du moment : refusé, il se clôt sans rien coûter ; son réceptacle parti, il se
-     *  rechoisit. VDM 02 l.497-533 */
     traitsDuRituel: (get, set, step, lanceur) => {
       if (step.chosen !== 'commencer' || !lanceur) return changerDeTrait(get, set, step, lanceur);
-      const { rituel, sort } = rituelDeLEtape(get, step);
-      const { catalogue: cat } = get();
-      const refus = (rituel.activite === undefined ? null : refusDeLActivite(get(), lanceur.id, garanti(entreeDe('activities', rituel.activite, cat), rituel.activite, 'Activité du Rituel')))
-        ?? refusDuRituel(get(), lanceur, sort, rituel.cibleId, rituel.activite);
-      if (refus) return { applique: [entreeDeRefus(refus)] };
-      const receptacle = rituel.familier?.receptacle;
-      if (receptacle && !lanceur.items?.some((i) => i.uid === receptacle && !i.destroyed)) choisirAvantDePayer(get, set, lanceur, sort, rituel);
-      else commencerLeRituel(get, set, lanceur, sort, rituel);
-      return {};
+      return commencerSiPermis(get, set, step, lanceur);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  issuesDeTestEtendu: {
+    prealableDuRituel: (get, set, { outcome }, atteint) => {
+      const rituel = garanti(outcome?.meta?.rituel, 'prealableDuRituel', 'Rituel du Test');
+      const lanceur = actorIn(get(), rituel.lanceurId);
+      if (!lanceur) return;
+      if (atteint) poursuivreLeRituel(get, set, { verbe: 'poursuivreLeRituel', rituel: { ...rituel, prealables: (rituel.prealables ?? 0) + 1 }, etape: 'prealable' });
+      else renoncerAvantLeDebut(get, set, lanceur, rituel);
+    },
+    rechercheDuRituel: (get, set, { outcome, total }) => {
+      const rituel = garanti(outcome?.meta?.rituel, 'rechercheDuRituel', 'Rituel du Test');
+      const { drMax, minutes } = garanti(entreeDe('spells', rituel.sort, get().catalogue)?.ritual?.recherches, rituel.sort, 'recherches du Rituel');
+      const recherches = Math.min(drMax, (rituel.recherches ?? 0) + Math.max(0, total));
+      cloturer(get, set, undefined, [{ verbe: 'avancerHorloge', minutes }, { verbe: 'poursuivreLeRituel', rituel: { ...rituel, recherches }, etape: 'choix' }]);
+    },
+  } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
   clotures: { poursuivreLeRituel },
 } satisfies FragmentDeTables;

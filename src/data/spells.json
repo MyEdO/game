@@ -65810,16 +65810,6 @@
         }
       }
     },
-    "conditionDeLancement": {
-      "kind": "phenomene",
-      "est": [
-        "pierre-gardienne-attraction",
-        "pierre-gardienne-refraction",
-        "pierre-gardienne-attenuation",
-        "pierre-gardienne-isolation",
-        "pierre-gardienne-amplification"
-      ]
-    },
     "maison": "Valeur maison : la propriété corrompue cesse quand naît ce qui la remplace ; l’Atténuation et l’Isolation, que le livre ne date pas (VDM 14 l.226-227), se corrompent aussitôt, et le lanceur choisit la nature de la Corruption environnementale (VDM 14 l.41). Les sorciers de Saphery (VDM 02 l.426) envoient au responsable d’une ligne artificielle coupée un chef de patrouille et trois frères des Fils d’Asuryan, hauts elfes pisteurs du bestiaire, 14 + 2d10 jours plus tard. #6925",
     "echec": {
       "kind": "sequence",
@@ -66943,13 +66933,42 @@
       "domains": [
         "mort"
       ],
-      "cnFrom": "Force Mentale de l'entité",
+      "cnFrom": {
+        "charOf": "force-mentale"
+      },
+      "creature": {
+        "de": "creatures",
+        "groupe": {
+          "id": "mort-vivant"
+        },
+        "presentes": true
+      },
       "xp": 400,
       "components": "Aucun, mais le lanceur a besoin d'outils pour créer la gravure.",
       "conditions": "Avant d'entamer le Rituel, le Sorcier doit graver un symbole de faux croisées pointant vers le bas au-dessus de l'entrée d'une tombe, d'une grotte, d'une guérite ou de tout autre portail. Cette action exige un Test étendu d'**Art (Gravure) Intermédiaire (+0)** totalisant 20 DR. Une créature morte-vivante qu'il cherche à anéantir doit se trouver au-delà du portail.",
       "sacrifices": "Lors de chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Calme Accessible (+20)** ou subir 1 Dégât qui ne peut pas être réduit par le Bonus d'Endurance ou les PA.",
-      "consequences": "Le Rituel échoue et l'entité prend conscience des efforts pour la réprimer."
-    }
+      "consequences": "Le Rituel échoue et l'entité prend conscience des efforts pour la réprimer.",
+      "prealables": [
+        {
+          "test": {
+            "skill": {
+              "id": "art",
+              "spec": "gravure"
+            },
+            "difficulty": "intermediaire"
+          },
+          "drCible": 20
+        }
+      ]
+    },
+    "conditionDeLancement": {
+      "kind": "hasItem",
+      "objet": {
+        "id": "outils-professionnels-graveur"
+      },
+      "portee": "compagnie"
+    },
+    "maison": "Valeur maison (#6925) : le NI d’une créature sans Force Mentale est sa Force, comme l’entend le Trait Fabriqué (LDB 85 l.142)."
   },
   {
     "id": "graver-une-pierre-d-ogham",
@@ -67082,12 +67101,44 @@
             ]
           }
         }
-      }
+      },
+      "composants": [
+        {
+          "objet": {
+            "id": "bloc-de-granite"
+          },
+          "count": 1
+        }
+      ],
+      "prealables": [
+        {
+          "test": {
+            "skill": {
+              "id": "langue",
+              "spec": "magick"
+            },
+            "difficulty": "complexe"
+          }
+        },
+        {
+          "test": {
+            "skill": {
+              "id": "art",
+              "spec": "gravure"
+            },
+            "difficulty": "accessible"
+          }
+        }
+      ]
     },
     "maison": "Valeur maison : dans un cercle d’oghams, dont chaque pierre n’a qu’une propriété (VDM 14 l.187), la pierre neuve donne la sienne à tout le cercle, à la place de l’ancienne. #6925",
     "echec": {
       "kind": "sequence",
       "etapes": []
+    },
+    "conditionDeLancement": {
+      "kind": "talent",
+      "id": "lire-ecrire"
     }
   },
   {
@@ -67256,13 +67307,33 @@
       "domains": [
         "demonologie"
       ],
-      "cnFrom": "Force Mentale du démon",
+      "cnFrom": {
+        "charOf": "force-mentale"
+      },
+      "creature": {
+        "de": "creatures",
+        "groupe": {
+          "id": "demon"
+        }
+      },
       "xp": 400,
       "components": "Les limites du bon goût freinent toute discussion sur les composants. Les démons ne prêtent généralement pas attention aux mortels, sauf si ceux-ci connaissent au moins l'un de leurs noms. Durant le Rituel, l'invocateur doit également provoquer un carnage, des souffrances ou des morts considérables.",
       "conditions": "L'invocateur doit lancer le Sort *Octogramme* (voir **WFJDR**, page 256) avant d'entamer le rituel.",
       "sacrifices": "À chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou perdre définitivement 1 point de Force ou d'Endurance (déterminé aléatoirement).",
-      "consequences": "Le démon s'aperçoit qu'un mortel a essayé de l'invoquer. Sa réaction dépendra du démon en question, mais la plupart d'entre eux trouvent que de telles intrusions dans leur intimité constituent un sérieux affront."
-    }
+      "consequences": "Le démon s'aperçoit qu'un mortel a essayé de l'invoquer. Sa réaction dépendra du démon en question, mais la plupart d'entre eux trouvent que de telles intrusions dans leur intimité constituent un sérieux affront.",
+      "recherches": {
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "demonologie"
+          },
+          "difficulty": "intermediaire"
+        },
+        "drMax": 3,
+        "minutes": 60
+      }
+    },
+    "maison": "Valeurs maison (#6925) : une recherche prend une heure et un Test de Savoir (Démonologie) Intermédiaire, dont les DR s’ajoutent jusqu’aux +3 du livre ; la semaine d’une Activité les donne tous. Le NI d’un démon sans Force Mentale est sa Force."
   },
   {
     "id": "invocation-de-l-elementaire-incarne-de-la-mort",
@@ -68078,12 +68149,32 @@
       "domains": [
         "bete"
       ],
-      "cnFrom": "égal aux Points de Blessure de la Bête",
+      "cnFrom": {
+        "blessuresMax": true
+      },
+      "creature": {
+        "de": "creatures",
+        "groupe": {
+          "id": "monstres"
+        },
+        "presentes": true,
+        "rangeM": {
+          "charOf": "force-mentale"
+        }
+      },
       "xp": 400,
       "components": "Le crâne ou la peau de la même espèce que la bête à lier.",
       "conditions": "L'antre habité d'une bête appropriée doit se trouver dans (Force Mentale) mètres du lanceur.",
       "sacrifices": "Lors de chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou recevoir un État *Exténué*.",
-      "consequences": "La bête devient immédiatement consciente que quelqu'un a essayé de l'asservir à sa volonté et se considère sérieusement menacée."
+      "consequences": "La bête devient immédiatement consciente que quelqu'un a essayé de l'asservir à sa volonté et se considère sérieusement menacée.",
+      "composants": [
+        {
+          "objet": {
+            "id": "pieces-de-creature"
+          },
+          "count": 1
+        }
+      ]
     }
   },
   {
@@ -68096,6 +68187,12 @@
     "range": null,
     "target": null,
     "duration": null,
+    "cibleObjet": {
+      "dans": "possessions",
+      "enEtat": {
+        "id": "receptacle"
+      }
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "02",
@@ -68112,18 +68209,11 @@
     },
     "effects": {
       "kind": "choix",
-      "invite": "Quel esprit lier, et à quel réceptacle ?",
+      "invite": "Quel esprit lier à la pierre de pouvoir ?",
       "options": [
         {
           "id": "elementaire",
           "label": "Élémentaire mineur",
-          "parmi": {
-            "de": "objetsDeLaCible",
-            "enEtat": {
-              "id": "receptacle"
-            },
-            "enc": 99
-          },
           "flow": {
             "kind": "effet",
             "effet": {
@@ -68137,8 +68227,7 @@
                   },
                   "esprit": {
                     "id": "elementaire-petite"
-                  },
-                  "objet": "$arg"
+                  }
                 }
               ]
             }
@@ -68147,13 +68236,6 @@
         {
           "id": "demon",
           "label": "Démon mineur",
-          "parmi": {
-            "de": "objetsDeLaCible",
-            "enEtat": {
-              "id": "receptacle"
-            },
-            "enc": 99
-          },
           "flow": {
             "kind": "effet",
             "effet": {
@@ -68167,8 +68249,7 @@
                   },
                   "esprit": {
                     "id": "demons-mineurs-profil-generique"
-                  },
-                  "objet": "$arg"
+                  }
                 }
               ]
             }
@@ -68177,13 +68258,6 @@
         {
           "id": "ame",
           "label": "Âme",
-          "parmi": {
-            "de": "objetsDeLaCible",
-            "enEtat": {
-              "id": "receptacle"
-            },
-            "enc": 99
-          },
           "flow": {
             "kind": "effet",
             "effet": {
@@ -68197,16 +68271,11 @@
                   },
                   "esprit": {
                     "id": "fantome"
-                  },
-                  "objet": "$arg"
+                  }
                 }
               ]
             }
           }
-        },
-        {
-          "id": "aucun",
-          "label": "Aucun réceptacle"
         }
       ]
     },
@@ -68256,7 +68325,11 @@
         }
       ]
     },
-    "maison": "Le réceptacle est une plante enchantée du lanceur (HEPG 37 l.13) ; l’élémentaire mineur est le Petit élémentaire, le démon mineur le profil générique, l’âme un Fantôme. Valeurs maison révisables (#6255)."
+    "maison": "Le réceptacle est une plante enchantée du lanceur (HEPG 37 l.13) ; l’élémentaire mineur est le Petit élémentaire, le démon mineur le profil générique, l’âme un Fantôme. Valeurs maison révisables (#6255).",
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
+    }
   },
   {
     "id": "materialiser-le-marais-vivant",

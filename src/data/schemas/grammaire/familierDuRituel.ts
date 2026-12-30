@@ -1,5 +1,5 @@
 /**
- * CE QUE DÉCLARE UN RITUEL : son NI selon le lieu (`spells.json › ritual.niMods`), le familier qu'il crée (#7465), ses choix et
+ * CE QUE DÉCLARE UN RITUEL : son NI selon le lieu (`spells.json › ritual.niMods`), ses Tests d'avant (`ritual.prealables`, `ritual.recherches`), le familier qu'il crée (#7465), ses choix et
  * leurs modificateurs du NI (`ritual.familier`), dans l'ordre où ils s'appliquent. VDM 02 l.497-541
  *
  * Structures du domaine (`structureDuDomaine`) : chacune n'a qu'un def.
@@ -10,6 +10,8 @@ import { listeSansCle } from './liste-sans-cle';
 import { ref } from './ref';
 import { traitInstanceSchema } from './reference';
 import { castingNumberModSchema } from './valeurs/incantation';
+import { cibleEtendueSchema } from './valeurs/plages';
+import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { structureDuDomaine } from './interne/domaine';
 
 const TICKET = 7465;
@@ -22,6 +24,26 @@ export const niSousConditionSchema = <C extends z.ZodType>(condition: C) => stru
   when: { label: 'Condition' },
   modificateur: { label: 'Seuil d’incantation' },
 }), { raison: 'le NI d’un Rituel selon le lieu où il s’accomplit : seul un Rituel le compose', ticket: 6925 });
+
+/** Un Test que son lanceur réussit avant le premier tour d'un Rituel, étendu sous `drCible`. VDM 02 l.571, l.594 */
+export const prealableDuRituelSchema = structureDuDomaine(nommerChamps(porteurDeTestFixe(z.strictObject({
+  test: testFixeSchema,
+  drCible: cibleEtendueSchema.shape.drCible.optional(),
+}), 'skill', 'difficulty'), {
+  test: { label: 'Test' },
+  drCible: { label: 'DR à atteindre', hint: 'Vide : un Test simple' },
+}), { raison: 'le Test exigé avant un Rituel : seul un Rituel le compose', ticket: 6925 });
+
+/** Les recherches d'avant un Rituel : un Test par essai de `minutes`, dont les DR, `drMax` au plus, s'ajoutent à ceux du Rituel. VDM 02 l.636 */
+export const recherchesDuRituelSchema = structureDuDomaine(nommerChamps(porteurDeTestFixe(z.strictObject({
+  test: testFixeSchema,
+  drMax: z.number().int().positive(),
+  minutes: z.number().int().positive(),
+}), 'skill', 'difficulty'), {
+  test: { label: 'Test' },
+  drMax: { label: 'DR ajoutés au plus' },
+  minutes: { label: 'Durée d’un essai, en minutes' },
+}), { raison: 'les recherches qui aident un Rituel : seul un Rituel les compose', ticket: 6925 });
 
 /** Le tarif d'un familier supplémentaire. VDM 02 l.513 */
 const supplementaireSchema = structureDuDomaine(nommerChamps(z.strictObject({

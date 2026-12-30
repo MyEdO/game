@@ -227,7 +227,7 @@ import {
   viseAutrui,
   type SpellSight,
 } from './ciblesDeSurincantation';
-import { effectiveSpellOf, choixDuLanceur, castOvercastAxes, formeDuMoteur, surincantationFermee, optionsEnTrop } from './surincantation';
+import { auNiDuRituel, effectiveSpellOf, choixDuLanceur, castOvercastAxes, formeDuMoteur, surincantationFermee, optionsEnTrop } from './surincantation';
 import { etapeDeProtection } from './protection';
 import { aUneActionADonner, DISSIPATION_KIND, FOCALISATION_KIND, jetNaturelDeFocalisation, sortDeLaFocalisation } from './etapes';
 import { zonesDuSort, poseVoisine } from './zoneDuSort';
@@ -642,7 +642,8 @@ export function castSpell(
   libre?: true,
   gardeFranchie = false,
 ) {
-  const spell = resolveSpell(spellId, get().catalogue);
+  const imprime = resolveSpell(spellId, get().catalogue);
+  const spell = imprime && auNiDuRituel(imprime, rituel);
   if (!spell) {
     castRefused(get, set, caster, { motif: 'sortAbsent', id: spellId });
     return;
@@ -660,7 +661,7 @@ export function castSpell(
   const option = optionDeDepart(get(), caster, target, sortARegler({ spellId: spell.id, ...support, ...domaineDuMoteur }, get().catalogue) ?? spell);
   ouvrirLIncantation(get, set, caster, {
     casterId: caster.id, targetId: target.id, spellId: spell.id, missile: toucheParLIncantation(sortAuSupport(get(), caster, spell, supportUid)),
-    result: null, ...domaineDuMoteur, ...option, ...support, ...formeParDefaut(caster, spellEffectOps(spell.effects), get().catalogue), ...(rituel ? { rituel } : {}), ...(libre ? { libre } : {}),
+    result: null, ...domaineDuMoteur, ...option, ...support, ...formeParDefaut(caster, spellEffectOps(spell.effects), get().catalogue), ...(rituel ? { rituel, ...(rituel.objet !== undefined ? { objetsVises: { [target.id]: rituel.objet } } : {}) } : {}), ...(libre ? { libre } : {}),
   });
   // Le moteur jette pour le lanceur qu'il conduit ; sa validation, comme celle de tout lanceur, laisse passer le Contre-sort devant.
   // Une étape tenue (ennemi `groupOwner`, héros en Auto-combat) montre alors son jet ; non tenue, elle se joue d'office

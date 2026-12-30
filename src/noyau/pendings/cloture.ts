@@ -168,8 +168,8 @@ export type Cloture =
    *  (`combat/finDeCombat.completeFlee`). CRB 035 l.57 */
   | { verbe: 'completerLaFuite'; moverId: string; foeId: string; brises: number }
   /** Le Rituel `rituel` à l'étape qui suit : un tour de sa boucle, son Test de Focalisation, ou ses
-   *  conséquences (`rituelFlow.poursuivreLeRituel`), qui lisent l'`issue` du Test d'Incantation ; `preparation` : ses heures d'avant le premier tour. VDM 02 l.129-141, l.391, l.543 */
-  | { verbe: 'poursuivreLeRituel'; rituel: RituelEnCours; etape: 'preparation' | 'tour' | 'focalisation' | 'echec'; issue?: IssueDeTest }
+   *  conséquences (`rituelFlow.poursuivreLeRituel`), qui lisent l'`issue` du Test d'Incantation ; `choix` : ceux d'avant son paiement ; `prealable` : son prochain Test préalable ; `preparation` : ses heures d'avant le premier tour ; `fin` : il quitte son site. VDM 02 l.129-141, l.391, l.543 */
+  | { verbe: 'poursuivreLeRituel'; rituel: RituelEnCours; etape: 'choix' | 'prealable' | 'preparation' | 'tour' | 'focalisation' | 'echec' | 'fin'; issue?: IssueDeTest }
   /** Le dénouement de la poursuite d'une scène : la rencontre `encounter` s'ouvre aux poursuivis rejoints. LDB 15 l.94 */
   | { verbe: 'ouvrirLaRencontre'; encounter: string; verdict: VerdictDePoursuite }
   /** L'op `summon` hostile que `casterId` a subie hors de la rencontre, une fois son geste résolu (`summonFlow.ts`). LDB 40 l.73, l.84 */

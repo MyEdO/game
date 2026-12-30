@@ -79,7 +79,7 @@ const withReduced = (value: unknown, reduced: number | undefined): unknown =>
 
 /** Ce qu'il faut savoir du Sort `s` pour le lancer : les faits de sa fiche, dans son ordre. MyEdO/game#7945 */
 export const faitsDeLancement = (s: EntreeDuDataset<'spells'>, cat: Catalogue): Record<'ni' | 'portee' | 'cible' | 'duree', CodexFact | null> => ({
-  ni: fact('NI', s.parts ? s.parts.map((p) => `${p.cn} (${refLabelAuCatalogue('domains', p, undefined, cat)})`).join(', ') : withReduced(s.cn ?? s.ritual?.cnFrom, s.ritual?.reduced?.cn)),
+  ni: fact('NI', s.parts ? s.parts.map((p) => `${p.cn} (${refLabelAuCatalogue('domains', p, undefined, cat)})`).join(', ') : withReduced(s.cn ?? (s.ritual?.cnFrom === undefined ? null : tr('codex.fiche.niDeLaCreature', { formule: humanizeFormula(s.ritual.cnFrom, cat) })), s.ritual?.reduced?.cn)),
   portee: fact(tr('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null),
   cible: fact(tr('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null),
   duree: fact(tr('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration, cat) : null),

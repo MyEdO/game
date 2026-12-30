@@ -9,6 +9,7 @@ import { nommerChamps, variante } from '../../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
+import { listeSansCle } from '../../grammaire/liste-sans-cle';
 import { perSLSchema } from '../../grammaire/valeurs/plages';
 import { formuleSansTirageSchema } from '../../grammaire/valeurs/formules';
 import { enumNomme, coeurSchema } from '../../grammaire/valeurs/enums';
@@ -35,7 +36,8 @@ import {
 import { hitLocationSchema } from '../../grammaire/valeurs/armure';
 import { spellDurationSchema } from '../../grammaire/valeurs/plages';
 import { CIBLE_D_APPARTENANCE } from '../../grammaire/sousListes';
-import { familierDuRituelSchema, niSousConditionSchema } from '../../grammaire/familierDuRituel';
+import { creaturesDuGroupeSchema } from '../../grammaire/mecanique/fabrique';
+import { familierDuRituelSchema, niSousConditionSchema, prealableDuRituelSchema, recherchesDuRituelSchema } from '../../grammaire/familierDuRituel';
 import { spellOps } from '../../../../engine/flowCore';
 import { avecUnBienDeLaCibleSchema } from '../../grammaire/sort';
 
@@ -61,8 +63,10 @@ const ritualSchema = nommerChamps(z.strictObject({
   type: z.string(),
   /** VDM 02 l.414 ; LDB 50 ; LDB 47 l.309 */
   domains: refs('domain'),
-  /** VDM 02 l.620 */
-  cnFrom: z.string().optional(),
+  /** Le NI lu sur la créature du Rituel (`creature`). VDM 02 l.567, l.620, l.718 */
+  cnFrom: formuleSansTirageSchema.optional(),
+  /** La créature que vise ou nomme le Rituel, choisie avant tout paiement. VDM 02 l.571, l.620, l.722 */
+  creature: creaturesDuGroupeSchema.optional(),
   /** VDM 02 l.383 */
   xp: z.number(),
   /** VDM 02 l.398 */
@@ -95,6 +99,9 @@ const ritualSchema = nommerChamps(z.strictObject({
   /** Les modificateurs du NI là où leur Condition tient, au début du Rituel. VDM 02 l.541, l.738 */
   niMods: z.array(niSousConditionSchema(conditionDeLancementSchema)).min(1).optional(),
   familier: familierDuRituelSchema.optional(),
+  /** Joués dans l'ordre après le paiement. VDM 02 l.571, l.594 */
+  prealables: listeSansCle(z.array(prealableDuRituelSchema).min(1)).optional(),
+  recherches: recherchesDuRituelSchema.optional(),
   /** VDM 02 l.385 */
   composants: objetsDuPrixSchema.optional(),
   /** VDM 02 l.389 */
@@ -106,7 +113,8 @@ const ritualSchema = nommerChamps(z.strictObject({
 }), {
   type: { label: 'Type' },
   domains: { label: 'Domaines' },
-  cnFrom: { label: 'Seuil d’incantation d’origine' },
+  cnFrom: { label: 'Seuil d’incantation lu sur la créature', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+  creature: { label: 'Créature du Rituel' },
   xp: { label: 'Points d’Expérience' },
   reduced: { label: 'Réduit' },
   components: { label: 'Composants' },
@@ -117,6 +125,8 @@ const ritualSchema = nommerChamps(z.strictObject({
   niParBeteLiee: { label: 'Modificateur du NI par bête déjà liée' },
   niMods: { label: 'Modificateurs du NI selon le lieu' },
   familier: { label: 'Familier créé', hint: 'Choix du Rituel qui crée un familier, posés avant tout paiement' },
+  prealables: { label: 'Tests préalables', hint: 'Manqué, l’un d’eux arrête le Rituel sans ses conséquences' },
+  recherches: { label: 'Recherches préalables' },
   composants: { label: 'Composants consommés' },
   sacrifice: { label: 'Sacrifice au début' },
   heuresDePreparation: { label: 'Heures de préparation', hint: 'Passées avant le premier tour, hors d’une Activité' },
@@ -312,6 +322,9 @@ const doc = document(
         const { ritual, descRef } = v as { ritual?: z.output<typeof ritualSchema>; descRef?: unknown };
         for (const rubrique of ['components', 'conditions', 'sacrifices', 'consequences'] as const) {
           if (ritual && ritual[rubrique] === undefined && descRef === undefined) ctx.addIssue({ code: 'custom', path: ['ritual', rubrique], message: 'une rubrique ne manque qu’au Rituel que rend son « descRef ».' });
+        }
+        if (ritual?.cnFrom !== undefined && (ritual.creature === undefined || (v as { cn?: unknown }).cn !== null)) {
+          ctx.addIssue({ code: 'custom', path: ['ritual', 'cnFrom'], message: 'un NI lu sur la créature exige cette créature (« creature ») et aucun NI chiffré (« cn »).' });
         }
         if (ritual?.niParBeteLiee && opsRetenues(e.effects, (n) => n.op === 'lierLaBete').next().done) {
           ctx.addIssue({ code: 'custom', path: ['ritual', 'niParBeteLiee'], message: 'le NI par bête déjà liée exige l’op « lierLaBete » qui nomme le Trait du lien.' });
