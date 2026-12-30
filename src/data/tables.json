@@ -1553,8 +1553,12 @@
         "label": "Magie mineure",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Magie mineure."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "mineure"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1564,8 +1568,12 @@
         "label": "Magie des Arcanes",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Magie des Arcanes."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "arcane"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1575,8 +1583,12 @@
         "label": "Domaine de la Bête",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Bête."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "bete"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1586,8 +1598,12 @@
         "label": "Domaine de la Mort",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Mort."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "mort"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1597,8 +1613,12 @@
         "label": "Domaine du Feu",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine du Feu."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "feu"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1608,8 +1628,12 @@
         "label": "Domaine des Cieux",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine des Cieux."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "cieux"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1619,8 +1643,12 @@
         "label": "Domaine du Métal",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine du Métal."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "metal"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1630,8 +1658,12 @@
         "label": "Domaine de la Vie",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Vie."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "vie"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1641,8 +1673,12 @@
         "label": "Domaine de la Lumière",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Lumière."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "lumiere"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1652,8 +1688,12 @@
         "label": "Domaine des Ombres",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine des Ombres."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "ombres"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1663,8 +1703,12 @@
         "label": "Domaine de la Magie naturelle",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Magie naturelle."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "magie-naturelle"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1674,8 +1718,12 @@
         "label": "Domaine de la Sorcellerie",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Sorcellerie."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "sorcellerie"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1685,8 +1733,12 @@
         "label": "Domaine de la Démonologie",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Démonologie."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "demonologie"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1696,8 +1748,12 @@
         "label": "Domaine de la Nécromancie",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Nécromancie."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "necromancie"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1707,8 +1763,12 @@
         "label": "Domaine de Slaanesh",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de Slaanesh."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "slaanesh"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1718,8 +1778,12 @@
         "label": "Domaine de Tzeentch",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de Tzeentch."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "tzeentch"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },

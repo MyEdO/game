@@ -1234,7 +1234,7 @@ const APPLIERS = {
     if (!step.result.success) return {};
     const mode = step.meta?.exposureMode as import('../data').WaterExposureMode;
     const source = step.meta?.exposureSource as string | undefined;
-    return { insert: etapesDExpositionHydrique(effectTargets(get(), 'groupe'), { mode, source }, 'fleuveExposition', get().catalogue) };
+    return { insert: etapesDExpositionHydrique(get, effectTargets(get(), 'groupe'), { mode, source }, 'fleuveExposition') };
   },
   /** Le Test réussi rend les commandes, les rames à la godille (`apresLaReparation`). MSRC 07 l.78-86, l.115 */
   fleuveReparationDeCommande: (get, set, step) => {

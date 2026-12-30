@@ -50,7 +50,14 @@ import {
   pickAttackWeaponList,
   tropCourteDuBord,
 } from '../mount';
-import { distanceDeCombat, lineOfSightCover, pointVise, corpsInterposes, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
+import {
+  distanceDeCombat,
+  lineOfSightCover,
+  pointVise,
+  corpsInterposes,
+  makeLosMemo,
+  pointDeVueDe,
+} from '../monde/lineOfSight';
 import type { PointDeVue } from '../monde/lineOfSight';
 import {
   couvertContreLeCoup,

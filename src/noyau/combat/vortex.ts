@@ -30,7 +30,7 @@ import { t } from '../../i18n';
 import { bus, EVT } from '../bus';
 import { changerLesZones } from '../effets/echeances';
 import { revealPurpose } from '../effets/journal';
-import { collapseStructure } from './critique';
+import { collapseStructure } from './critiqueDeStructure';
 import { domaineDe } from './incantation';
 import { toucherLesCouverts } from './sortSurCible';
 import { eprouverLApproche } from './tourPilote';

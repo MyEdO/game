@@ -5,7 +5,7 @@
  * d'une écriture du Compendium (`confirmerLaTransaction`, `src/hote/compendium.ts`).
  */
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { versionDeLaBibliotheque } from '../data/versionDataset';
+import { bibliothequeAuSeed, versionDeLaBibliotheque } from '../data/versionDataset';
 import { coeurDeLaComposition, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import {
   composerLaComposition,
@@ -62,7 +62,7 @@ export function composerLeJeu(composition: CompositionAJuger): Catalogue {
   return retenu([...base, modifications, livre, regles], () => {
     const jugees = jugeesSurLaBibliotheque(base, () => memoParIdentite(() => memoParIdentite(() => new Set<string>())))(modifications)(livre);
     const cle = `${coeur}${regles}`;
-    const partages = bibliotheque === BIBLIOTHEQUE && versionDeLaBibliotheque() === 0 ? jugementsPartages() : null;
+    const partages = bibliotheque === BIBLIOTHEQUE && bibliothequeAuSeed() ? jugementsPartages() : null;
     const clePartagee = (): string => JSON.stringify([cle, modifications, livre]);
     if (!aJuger() || jugees.has(cle) || partages?.deja(clePartagee())) return composerSansJuger(bibliotheque, composition, direLaVO);
     const composee = composerLaComposition(bibliotheque, composition, direLaVO);

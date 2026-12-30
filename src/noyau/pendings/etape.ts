@@ -56,7 +56,7 @@ import type {
 } from './cloture';
 import type { ColonnesDeMutation, PendingMutationStep, PendingMiscastStep, PendingBladeTrap, PendingDeuxJets } from './incident';
 import type { CorruptionDue, CoupALocaliser, CritiqueSansTouche, IllusionDeCritique, RevealEntry, PendingDeviation, PendingCritSeverity } from './critique';
-import type { BordeeAJouer, CritiqueDeStructureDu, TirAuHasardDu, TirsDeBordee } from './coup';
+import type { BordeeAJouer, CritiqueDeStructureDu, DebrisDus, TirAuHasardDu, TirsDeBordee } from './coup';
 import type { EtapeDeVortex, PendingAmorti, QueueDuCoup, RenvoiDuCoup, PendingWardSave, PendingAbsorption, PendingCasseDArme } from './suiteDuCoup';
 import type { SoinDeclare, SoinJoue } from './soin';
 import type { DefenseDue } from './defense';
@@ -104,6 +104,7 @@ export interface CascadeStepMeta {
     | { compagnie: IdDeCompagnie; proie: IdDeCompagnie }
     | CritiqueSansTouche
     | CritiqueDeStructureDu
+    | DebrisDus
     | CoutChiffre
     | readonly DeclarationDeContreSort[]
     | DeDeNaissance
@@ -271,6 +272,8 @@ export interface CascadeStepMeta {
   tirDeBatterie?: BordeeAJouer;
   /** Le Critique que l'étape tire sur la Structure. AA 10 l.112-127 */
   critiqueDeStructure?: CritiqueDeStructureDu;
+  /** Le coup de la rangée `rangee` que l'étape `debrisDeStructure` inflige à l'un des `candidats`. AA 10 l.120 */
+  debris?: DebrisDus;
   /** Le tir dont le dé `victimeDuTir` désigne la victime. LDB 14 l.106, l.116 ; CRB 036 l.203 */
   tirAuHasard?: TirAuHasardDu;
   /** La Charge que l'étape fait attendre : renverser ou écarter, la réponse d'une créature, la cible au bout. AA 09 l.86-90 */

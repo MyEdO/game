@@ -32,7 +32,8 @@ import { traitArgSkeleton } from '../../engine/traits/dispatch';
 import { effectsSection, passiveSection } from './describe';
 import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { CrewTarget, ShipCrewHit } from '../../data/schemas/catalogue/shipCriticals';
-import { type FlowTest, spellOps } from '../../engine/flowCore';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import { type FlowTest, type FlowTestNode, spellOps } from '../../engine/flowCore';
 import { familleDEnginSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { isEchangeable } from '../../engine/cargo';
 import { avecSigne } from '../../lib/avecSigne';
@@ -373,15 +374,18 @@ export interface CodexCategorySpec {
 export const epreuveDite = (sujet: SujetDuJet, difficulty: Difficulty, cat: Catalogue): string =>
   [testSkillLabelAuCatalogue(sujet, cat), libelleDeDifficulte(difficulty, coeurDeLaPartie(cat))].join(' ');
 
-/** Sections Codex d'un coup aux gens d'un véhicule, titrées `titre` : qui il touche, son Test, puis ses conséquences. */
-export function sectionsDuCoup(titre: string, coup: ShipCrewHit, cat: Catalogue) {
+/** Sections Codex d'un coup aux gens d'un véhicule, titrées `titre` (`sectionsDuCoupA`). */
+export const sectionsDuCoup = (titre: string, coup: ShipCrewHit, cat: Catalogue) => sectionsDuCoupA(titre, crewTargetLabel(coup.crewTarget, cat), coup, cat);
+
+/** Sections Codex d'un coup, titrées `titre` : la `cible` qu'il touche, son Test, puis ses conséquences. */
+export function sectionsDuCoupA(titre: string, cible: string, coup: { test?: FlowTestNode; ops?: GameOp[] }, cat: Catalogue) {
   const jet: FlowTest | undefined = coup.test?.test;
   // lecture déclarée : la fiche décrit le Test tel que la donnée l'authore
   const difficulte = jet?.difficulty;
   const sujet = jet && (testSkillLabelAuCatalogue(jet, cat) ?? '');
   const rows: CodexRow[] = [
     { t: 'kv', k: tr('codex.fiche.jet'), v: jet ? `${sujet}${difficulte ? ` ${libelleDeDifficulte(difficulte, coeurDeLaPartie(cat))}` : ''}` : tr('codex.fiche.automatiqueAucunTest') },
-    { t: 'kv', k: tr('codex.fiche.cible'), v: crewTargetLabel(coup.crewTarget, cat) },
+    { t: 'kv', k: tr('codex.fiche.cible'), v: cible },
   ];
   return [
     { title: titre, layout: 'list' as const, rows },

@@ -299,9 +299,10 @@ export const OPS_DE_BLESSURES = {
     const declares = desDeclaresDe(o, target, ctx);
     const de = lecteurDe(rang, declares);
     // Hauteur ENTIÈRE (nid-de-pie) : aucun dé n'est DÉCLARÉ, la Formule donne le nombre telle quelle.
-    const metres = declares.some((d) => d.champ === 'hauteur')
+    const metres = 'appui' in o.hauteur ? ctx.onPerteDAppui?.(target) ?? 0 : declares.some((d) => d.champ === 'hauteur')
       ? de('hauteur')
       : nombreParDR('metres' in o.hauteur ? { ...o.hauteur, count: hauteur } : { count: hauteur }, sujets, ctx);
+    if ('appui' in o.hauteur && metres <= 0) return;
     if (ctx.onChute?.(target, metres)) return;
     const pertes: Applique = [];
     const martyr = ctx.martyrDe?.(target);

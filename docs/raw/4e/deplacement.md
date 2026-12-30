@@ -180,6 +180,10 @@ Ces règles s'appliquent en et hors combat.
   `extenueSupplementaire` d'`encumbranceTiers.json`).
 - Plafond journalier de marche forcée : **non défini par le canon** (paramétrable en jeu : 10 h/j
   par défaut).
+- **Qui la subit** : tout voyageur, « un groupe peut voyager l'équivalent de 6 heures par jour sans avoir besoin de
+  Tests de Résistance » (LDB 51 l.195), sans exception pour qui va en selle ou en voiture ; LDB 10 l.931 nomme
+  les Tests de Résistance d'une longue chevauchée. À bord d'un bateau, dont les voyages sont « souvent faciles et peut-être
+  même relaxants » (LDB 51 l.167), ou d'un aéronef, personne : valeur `maison`. MyEdO/game#6409
 
 ### Barges et courant
 
@@ -845,7 +849,8 @@ de Chevaucher, ni d’une égalité entre les deux cavaliers : autant de valeurs
 `maison` du palier 3 d'`encumbranceTiers.json`.
 
 **Fatigue du Voyage** : États *Exténué* accumulés à la **fin d'une journée de voyage**, annulés
-uniquement par un long repos. LDB 61 l.47-48.
+uniquement par un long repos. LDB 61 l.47-48. Elle frappe dans les mêmes modes que la
+[marche forcée](#marche-forcée-au-delà-de-6-hj). MyEdO/game#6409
 
 **Cumul avec marche forcée** : LDB 61 l.33
 

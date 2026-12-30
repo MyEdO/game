@@ -84,7 +84,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'critiqueDeNavire': return e.critique.marin !== undefined ? e.critique.marin : e.critique.rangee.id;
     case 'tour': return 'compagnie' in e.fait ? e.fait.compagnie.nom : 'lieu' in e.fait ? e.fait.lieu.nom : 'route' in e.fait ? e.fait.route.map((l) => l.nom).join(' ') : '';
     case 'effondrementDeStructure': return e.structure;
-    case 'chuteDeLaPasserelle': return e.nom;
+    case 'chuteDeLaPasserelle': case 'pieceTombee': return e.nom;
     case 'grappin': return 'nom' in e.fait ? e.fait.nom : 'coque' in e.fait ? e.fait.coque : '';
     case 'ravitaillementEchange': case 'etatDuLieu': return e.lieu;
     case 'enfant': return `${e.mere} ${e.pere}`;

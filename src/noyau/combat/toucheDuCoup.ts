@@ -333,8 +333,8 @@ function signalerLeCoup(get: Get, set: SetFn, coup: {
     const delinquant = inBattleId(battle, id ?? undefined);
     if (delinquant) enfilerAuJournal(get, set, jouerLeDelit(get, set, delinquant), delinquant.id);
   }
-  const { attackerDetail: attaque } = echangeDevie(res) ?? res;
-  if (attaque) log.push(...evLines(jouerLIssueDuTest(get, attacker, { issue: issueDeTest(hasActiveFlag(attacker, 'maladresseIgnoree') ? ECHEC_SANS_JET : attaque, { gagne: attaque.success, net: attaque.sl, maladroit }, cat), de: attaque.roll, jet: { porteur: attacker.id, teste: attackTestOf(attacker, weapon, weapon.type, { cat }) }, set }), 'etat', attacker.id));
+  const { attackerDetail: attaque, defenderDetail: defense, hit } = echangeDevie(res) ?? res;
+  if (attaque) log.push(...evLines(jouerLIssueDuTest(get, attacker, { issue: issueDeTest(hasActiveFlag(attacker, 'maladresseIgnoree') ? ECHEC_SANS_JET : attaque, { gagne: attaque.success, net: attaque.sl, maladroit }, cat), de: attaque.roll, jet: { porteur: attacker.id, teste: attackTestOf(attacker, weapon, weapon.type, { cat }) }, ...(defense?.mode ? { oppose: hit ? 'gagne' as const : 'perdu' as const } : {}), set }), 'etat', attacker.id));
   log.push(...evLines(issueDeLaDefense(get, set, opposant, res), 'etat', opposant.id));
 }
 

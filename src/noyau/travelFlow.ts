@@ -4,8 +4,7 @@
  * RAW (section « Voyage » du LDB, fichier source `51 - Magie du Chaos.md`) :
  *  - vitesse = Déplacement en km/h, le plus lent du groupe à pied (LDB 51 l.193) ; diligence M6 / barge M8
  *    (LDB 51 l.180-189, prix par km par passager — débités AVANT le départ) ;
- *  - marche forcée, à pied, au cœur de sa règle (`testDeRegle`) : LDB 51 l.195 ;
- *  - fatigue d'Encombrement par journée de voyage à pied (`applyTravelFatigue`) : LDB 61 l.46-48 ; CRB 085 l.51 ;
+ *  - marche forcée et fatigue d'Encombrement (`fatigueDeLaRoute`) : LDB 51 l.195 ; LDB 61 l.33, l.46-48 ; CRB 085 l.51 ;
  *  - rencontres du jour (LDB 51 l.208 ; CRB 076 l.183) : le dé de cadence du Cœur, rencontre sur `perilDie` (défaut 8,
  *    paramétrable, 0 = off), tirée sur les tables du jour du Cœur à son lieu (`rencontresDeVoyage.ts`) ; en PLUS,
  *    péripéties d'AUTEUR par route (probabilité par jour + Effects d'éditeur).
@@ -42,7 +41,7 @@ import { DE_DIX } from '../engine/dice';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { garanti } from '../lib/garanti';
 import { buildAuthorPerilSteps } from './authorPerils';
-import { preparerLEntretienQuotidien } from './horloge';
+import { etapesDuBilan, preparerLEntretienQuotidien } from './horloge';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { etapesDeContagion } from './contagion';
 import { calculerLesTestsDExposition, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
@@ -51,7 +50,7 @@ import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 /** Id du protocole de reprise de la route et du fleuve (effets DIFFÉRÉS dans `travelPlan.interrupt`). */
 export const PERIL_DIFFERE = 'voyage-differe';
 import { nightBands } from './nightBands';
-import { etapesDeLaMarche, ouvrirLeRepos, placesOfKind, sceneLieu, routeLieu } from './restFlow';
+import { etapesDeLaMarche, ouvrirLeRepos, type OpenRestOpts, placesOfKind, sceneLieu, routeLieu } from './restFlow';
 import type { Jeu } from './etat';
 import type { IdDeClasseDePassage } from './designations';
 import { laisserLesSedentaires, repasPayes } from './gages';
@@ -61,6 +60,14 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { laBeteEnJeu, meneurDuMonde, porteurParId, possessionEnJeu } from './monde/combatants';
 import { emettreLeDeplacement } from './combatPlacement';
 import { touchActors } from './combatOrParty';
+import {
+  addTravelHoursToday,
+  AUCUNE_MARCHE,
+  fatigueDeLaRoute,
+  hoursTravelledToday,
+  routeDuJourFaite,
+  travelDayBudget,
+} from './routeDuJour';
 import {
   cadreDuGroupe,
   accosteEnToutLieu,
@@ -89,7 +96,6 @@ import {
   travelSpeed,
   transportCost,
   classeRetenue,
-  applyTravelFatigue,
   vehicleTravel,
   travelPlanCalc,
   type TravelPlanCalc,
@@ -111,7 +117,7 @@ import { applyLeafOps } from './effets/ops';
 import { revealPurpose } from './effets/journal';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { getTestPolicy } from '../engine/testPolicy';
 import { peutTenter, refusPersonneNePeutTenter, testValue } from '../engine/skills';
@@ -170,6 +176,7 @@ import {
   ecrireLEtatDEtape,
   etapeSuivanteAtteinte,
   etatInitialDEtape,
+  fatigueSesVoyageurs,
   finDEtapeAtteinte,
   joursANourrir,
   maladiesAuDepart,
@@ -308,6 +315,8 @@ export interface TravelPlan {
   kmDone: number;
   /** Interrompu par une péripétie (combat/transition) — reprise via `reprendreLeVoyage`. */
   interrupted: boolean;
+  /** La halte de nuit que l'interruption a fait attendre (`ouvrirLeRepos`), que `reprendreLeVoyage` ouvre. MyEdO/game#6190 */
+  halteDue?: OpenRestOpts;
   /** ORDRES permanents du trajet (couche `voyageCadence`), à terre, en mer et au fleuve : cadence COMMANDÉE (le
    *  pilote du jour joue tout jet d'office) ou JOUR-PAR-JOUR (une fenêtre par jet), lue par `traverseeCommandee` ;
    *  absents, jour par jour. */
@@ -451,56 +460,6 @@ export function maxHoursPerDay(map: WorldMap | null): number {
  *  de la carte). EDOC 07 l.142 */
 export const MOUNT_MAX_HOURS = 12;
 
-/** Les heures de voyage déjà faites un jour, à pied, en selle et en véhicule (absentes : aucune), et si sa marche forcée est testée. */
-export type MarcheDuJour = Omit<Jeu['travelDayHours'], 'day'>;
-
-/** La marche d'un jour sans voyage : aucune heure à pied ni à cheval. */
-const AUCUNE_MARCHE: MarcheDuJour = { foot: 0, mount: 0, marched: false };
-
-/** Heures de voyage DÉJÀ parcourues le jour calendaire COURANT (accumulateur unique, `store.travelDayHours`)
- *  — le budget RAW de 6 h se compte PAR JOUR, jamais par trajet (#340). Un franchissement de jour remet à
- *  zéro (la clé `day` ne correspond plus). Lu par le flux ET par l'estimation d'avant départ (`WorldMapView`). */
-export function hoursTravelledToday(st: Pick<Jeu, 'gameTime' | 'travelDayHours'>): MarcheDuJour {
-  const today = dayIndex(st.gameTime);
-  const acc = st.travelDayHours;
-  return acc && acc.day === today ? acc : AUCUNE_MARCHE;
-}
-
-/** Les heures de route du jour, dans tous les modes : le groupe voyage 6 heures par jour. LDB 51 l.195 ; #4827 */
-const heuresDeRoute = (prior: MarcheDuJour): number => prior.foot + prior.mount + (prior.roule ?? 0);
-
-/** Heures de route qu'il RESTE au jour courant (LDB 51 l.195) : l'allure choisie `hoursPerDay` moins les heures déjà
- *  parcourues aujourd'hui, quel qu'en soit le mode. Lu par le flux (`runTravelDays`, `partirEnVoyage`) ET par l'estimation
- *  de la carte. */
-export function travelDayBudget(hoursPerDay: number, prior: MarcheDuJour): number {
-  return Math.max(0, hoursPerDay - heuresDeRoute(prior));
-}
-
-/** La route du jour est FAITE : plus une heure de budget (LDB 51 l.195) — le départ attend l'aube.
- *  Lu par la porte de `partirEnVoyage` ET par le panneau de départ de la carte, avant le clic. */
-export function routeDuJourFaite(hoursPerDay: number, prior: MarcheDuJour): boolean {
-  return travelDayBudget(hoursPerDay, prior) < 1e-9;
-}
-
-/** La marche du jour calendaire `dayKey` : la sienne si l'accumulateur est à ce jour, sinon aucune. */
-function marcheDuJour(get: Get, dayKey: number): MarcheDuJour {
-  const acc = get().travelDayHours;
-  return acc && acc.day === dayKey ? acc : AUCUNE_MARCHE;
-}
-
-/** Ajoute `hours` faites en `mode` au budget du jour calendaire `dayKey` — clé stable pour que la
- *  progression compte sur le jour de l'EFFORT même si le bloc enjambe minuit (#340). */
-function addTravelHoursToday(get: Get, set: Set, dayKey: number, mode: TravelMode, hours: number): void {
-  const prior = marcheDuJour(get, dayKey);
-  const part = mode === 'pied' ? { foot: prior.foot + hours } : mode === 'monture' ? { mount: prior.mount + hours } : { roule: (prior.roule ?? 0) + hours };
-  set({ travelDayHours: { ...prior, day: dayKey, ...part } });
-}
-
-/** Marque la marche forcée du jour `dayKey` comme TESTÉE (un seul Test de Résistance/jour, LDB 51 l.195). */
-function markMarchedToday(get: Get, set: Set, dayKey: number): void {
-  set({ travelDayHours: { ...marcheDuJour(get, dayKey), day: dayKey, marched: true } });
-}
-
 /** Un départ terrestre/fluvial est-il BLOQUÉ par la porte d'heure maison (#340) ? Vrai si la règle est
  *  active ET l'heure courante n'est pas dans le créneau aube→crépuscule. La mer est exemptée en amont. */
 function departureGated(get: Get): boolean {
@@ -604,7 +563,7 @@ export function vivresDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageu
   const passagers = passagersDuTrajet(s, voyageurs);
   const aNourrir = joursANourrir({ worldMap: map, catalogue: cat }, passagers, [{ route, jours, etapes }]);
   if (route.inns || repasPayes(s) || aNourrir === 0) return null;
-  const nourris = nourrisAuSite(map, [{ route: route.id }], passagers, { marcheForcee: mode === 'pied' && heures > baseHoursPerDay(map), partout: true }, cat);
+  const nourris = nourrisAuSite(map, [{ route: route.id }], passagers, { marcheForcee: fatigueSesVoyageurs(mode, cat) && heures > baseHoursPerDay(map), partout: true }, cat);
   const tenus = joursALaTable(passagers, cat, nourris) + jours - aNourrir;
   return Number.isFinite(tenus) ? tenus : null;
 }
@@ -914,9 +873,10 @@ export function reprendreLeVoyage(get: Get, set: Set): void {
   const possede = vehiculeDuGroupeEnRoute(get());
   const rendue = possede && coqueDuVehicule(possede, get().catalogue);
   if (rendue) vehicle = { ...rendue, camp: 'groupe' };
-  set({ travelPlan: { ...plan, interrupted: false, recap: undefined, ...logClos, ...(vehicle ? { vehicle } : {}) }, worldMapOpen: false, travelRecap: null, ...(possede ? { party: prendreLesStations(get(), possede) } : {}) });
+  set({ travelPlan: { ...plan, interrupted: false, halteDue: undefined, recap: undefined, ...logClos, ...(vehicle ? { vehicle } : {}) }, worldMapOpen: false, travelRecap: null, ...(possede ? { party: prendreLesStations(get(), possede) } : {}) });
   finirAPied(get, set);
   log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'reprise' })]);
+  if (plan.halteDue) return ouvrirLeRepos(get, set, plan.halteDue);
   // Mer (#275 Ronde 2 cran 3, Décision c) : `runSeaDay` ne ré-entre dans AUCUNE FSM — si une cascade de
   // voyage vit ENCORE (suspendue derrière le combat qui vient de finir), son garde de tête est un no-op
   // (l'arbitre la remontre) ; sinon elle enchaîne le jour suivant (`buildSeaDayCascade`).
@@ -943,6 +903,16 @@ export function finishRecap(get: Get, set: Set, recap: TravelRecap | null | unde
   if (parties.length) log(get, set, parties);
 }
 
+/** La halte `opts` d'un voyage interrompu attend sa reprise (`TravelPlan.halteDue`), et le récapitulatif du segment se clôt ; faux,
+ *  rien n'attend. MyEdO/game#6190 */
+export function faireAttendreLaHalte(get: Get, set: Set, opts: OpenRestOpts): boolean {
+  const { travelPlan } = get();
+  if (!opts.travelHalt || !travelPlan?.interrupted) return false;
+  set({ travelPlan: { ...travelPlan, halteDue: opts } });
+  finishRecap(get, set, segmentDuVoyage(travelPlan, []), 'interrupted');
+  return true;
+}
+
 /** La vitesse (km/h) du trajet en cours, telle que le groupe la tient aujourd'hui : l'Encombrement et les États du moment à pied,
  *  l'allure et les Incidents de la veille en selle ou à l'attelage, l'état et le rythme de la machine. EDOC 07 l.280 ; EW 16 l.35-41 */
 export function vitesseDuTrajet(s: Jeu & CatalogueDeLaPartie): number {
@@ -958,7 +928,6 @@ export function vitesseDuTrajet(s: Jeu & CatalogueDeLaPartie): number {
 /** Boucle jour par jour jusqu'à l'arrivée (ou l'interruption par une péripétie). */
 function runTravelDays(get: Get, set: Set): void {
   const worldMap = get().worldMap!;
-  const base = baseHoursPerDay(worldMap);
   // Récapitulatif du SEGMENT (audit M4) — depuis le départ, ou depuis la reprise.
   const plan0 = get().travelPlan;
   // SEGMENT courant seulement — les journées passées ont été lues à leur halte du soir.
@@ -1069,29 +1038,11 @@ function runTravelDays(get: Get, set: Set): void {
     };
     recap?.days.push(recapDay);
 
-    // Fin de journée de route À PIED : fatigue d'Encombrement (non-jetée) + recensement des héros en MARCHE FORCÉE
-    // au cœur de sa règle (LDB 51 l.195 ; LDB 61 l.35-48 ; CRB 085 l.51). Le JET de marche forcée est DIFFÉRÉ : s'il y a une halte de
-    // nuit, il ouvre la cascade influençable de la nuit ; sinon (arrivée/interruption) il est roulé
-    // d'office ici (pas de halte où le présenter).
-    const dayLines: EntreeDuJournal[] = [];
-    const marchHeroes: string[] = [];
-    if (plan.mode === 'pied') {
-      // Décision sur le CUMUL du jour (prior + ce bloc), pas sur ce seul trajet (#340) : la fatigue
-      // d'Encombrement s'applique quand le jour franchit le seuil des heures de base (une fois/jour) ;
-      // la marche forcée (LDB 51 l.195) recense les héros dès que le cumul dépasse la base, une seule fois par
-      // jour calendaire (`marched`) — un seul Test de Résistance par jour, quel que soit le nombre de trajets.
-      const totalFoot = prior.foot + hoursToday;
-      const crossedFatigue = prior.foot < base - 1e-9 && totalFoot >= base - 1e-9;
-      const overBudget = heuresDeRoute(prior) + hoursToday > base + 1e-9 && !prior.marched && !!entreeOfferteDe('regles', 'temps-de-voyage', get().catalogue);
-      for (const h of party) {
-        if (h.dead || h.outOfRencontre) continue;
-        if (crossedFatigue) { const fatigue = applyTravelFatigue(h, get().catalogue); dayLines.push(...fatigue); recapDay.lines.push(...recapDe(fatigue)); }
-        if (overBudget) marchHeroes.push(h.id);
-      }
-      if (overBudget && marchHeroes.length) markMarchedToday(get, set, today0);
-      if (dayLines.length) set({ party: [...party] });
-    }
-    log(get, set, dayLines);
+    // Le jet de marche forcée est DIFFÉRÉ : la halte l'ouvre dans la cascade de la nuit, l'arrivée ou l'interruption le
+    // joue à la clôture du jour.
+    const { applique: surcharge, marchHeroes } = fatigueDeLaRoute(get, set, today0, plan.mode, prior, hoursToday);
+    recapDay.lines.push(...recapDe(surcharge));
+    log(get, set, surcharge);
 
     // EDOC 07 l.142-174 ; #340
     const enRoute = plan.mode === 'monture' ? partyMounts(party, get().possessions, get().catalogue)
@@ -1120,10 +1071,12 @@ function runTravelDays(get: Get, set: Set): void {
   }
 }
 
-/** Reprise au MATIN après la halte de nuit, à la sortie du bilan de la fenêtre `repos`. */
+/** Reprise au MATIN après la halte de nuit, à la sortie du bilan de la fenêtre `repos` ; un combat né de la nuit interrompt le
+ *  voyage. MyEdO/game#6190 */
 export function continueTravelAfterNight(get: Get, set: Set): void {
   const plan = get().travelPlan;
-  if (!plan || plan.interrupted || get().battle) return;
+  if (!plan || plan.interrupted) return;
+  if (get().battle) return void set({ travelPlan: { ...plan, interrupted: true } });
   if (plan.sea) { runSeaDay(get, set); return; } // traversée maritime : la journée suivante est navale
   if (plan.river) { runRiverDays(get, set); return; } // descente fluviale : la journée suivante est fluviale
   if (plan.air) { runAirDays(get, set); return; }
@@ -1281,6 +1234,13 @@ function meteoQuiTient(plan: TravelPlan): Pick<TravelRecapDay, 'weather'> {
   return weather ? { weather } : {};
 }
 
+/** `etapes`, tenues à la scène en cours (`CascadeStep.sceneDeLEtape`) : le groupe qui la quitte ne les joue pas. #4115 ;
+ *  MyEdO/game#6190 */
+const dansLaScene = (get: Get, etapes: BuiltCascadeStep[]): BuiltCascadeStep[] => {
+  const sceneDeLEtape = get().scene?.id;
+  return sceneDeLEtape === undefined ? etapes : etapes.map((e) => ({ ...e, sceneDeLEtape }));
+};
+
 /**
  * Construit les ÉTAPES influençables du JOUR terrestre (cascade `purpose:'travelDay'`) — la MISE EN
  * SCÈNE des jets du jour, dans l'ORDRE de résolution RAW (l.10) : les Étapes EDOC que le jour ouvre ou clôt
@@ -1292,12 +1252,12 @@ function meteoQuiTient(plan: TravelPlan): Pick<TravelRecapDay, 'weather'> {
 function buildTravelDayCascade(
   get: Get, set: Set, route: MapRoute, marchHeroes: string[], kmFin: number | undefined, sante: BuiltCascadeStep[] = [],
 ): CascadeStep[] {
-  const steps = kmFin === undefined ? [] : [...sante, ...etapesDuJour(get, 'groupe', kmFin)];
+  const steps = kmFin === undefined ? [] : [...sante, ...dansLaScene(get, etapesDuJour(get, 'groupe', kmFin))];
 
   // Les péripéties d'AUTEUR (une étape de MONDE par péril), puis les rencontres du jour (`rencontresDuJour`) :
   // un dé de MONDE à table, que le siège qui possède l'environnement POSE ou voit passer. LDB 51 l.208 ; CRB 076 l.183
   steps.push(...buildAuthorPerilSteps(get, route, PERIL_DIFFERE));
-  steps.push(...rencontresDuJour(get, route, 'route-peripetie'));
+  steps.push(...dansLaScene(get, rencontresDuJour(get, route, 'route-peripetie')));
 
   // Contexte du jour relu par la clôture (arrivée/halte, recalculée depuis `plan.kmDone` — posé avant
   // le build sur le chemin synchrone, ou par la chaîne `rythmeForceATerre` sur le chemin différé).
@@ -1561,13 +1521,15 @@ function avancerAvecExposition(get: Get, set: Set, duree: number, trajet: Trajet
 export function finirLaChaine(get: Get, set: Set, result: NonNullable<LandDayContext['forcedPaceResult']>, lines: EntreeDuJournal[]) {
   const plan = get().travelPlan;
   const land = plan?.land;
-  const applique: Applique = lines;
-  if (!plan || !land) return { applique };
-  set({ travelPlan: { ...plan, land: { ...land, forcedPaceResult: result } } });
+  if (!plan || !land) return { applique: lines };
+  const jour = dayIndex(get().gameTime);
+  const { applique: surcharge, marchHeroes } = fatigueDeLaRoute(get, set, jour, plan.mode, hoursTravelledToday(get()), result.hours);
+  const applique: Applique = [...lines, ...surcharge];
+  set({ travelPlan: { ...plan, land: { ...land, marchHeroes, forcedPaceResult: result } } });
   const etapes = etapesDuJour(get, 'groupe', Math.min(plan.km, plan.kmDone + result.km));
-  addTravelHoursToday(get, set, dayIndex(get().gameTime), vehiculeDuGroupeEnRoute(get()) ? 'monture' : plan.mode, result.hours);
+  addTravelHoursToday(get, set, jour, vehiculeDuGroupeEnRoute(get()) ? 'monture' : plan.mode, result.hours);
   const sante = avancerLeTrajet(get, Math.round(result.hours * 60));
-  return { applique, insert: [...sante, ...etapes] };
+  return { applique, insert: [...sante, ...dansLaScene(get, etapes)] };
 }
 
 /** Le trajet terrestre en cours prend `heures` de retard, un jour sans elles : autant de route de plus à l'horloge, dont les Tests
@@ -1664,7 +1626,10 @@ export const TABLES = {
           return;
         }
         case 'horloge': return { insert: avancerAvecExposition(get, set, minutes, trajet) };
-        case 'jour': return { insert: preparerLEntretienQuotidien(get, set, minutes).steps };
+        case 'jour': {
+          const { steps, log } = preparerLEntretienQuotidien(get, set, minutes);
+          return { insert: [...etapesDuBilan(get, log), ...steps] };
+        }
         default: return reserveEpuisee(get()) && checkPartyWiped(get, set) ? undefined : { insert: avancerLeTrajet(get, minutes, trajet) };
       }
     },

@@ -56,7 +56,10 @@ describe('composerLeJeu — la composition d’un jeu sur la bibliothèque de l�
     const avant = jugementsPartages(), dossier = mkdtempSync(join(tmpdir(), 'jugements-'));
     const { deja, retenir } = jugementsSurDisque(dossier);
     const vues: boolean[] = [];
-    partagerLesJugements({ deja: (cle) => (vues.push(deja(cle)), vues.at(-1)!), retenir });
+    partagerLesJugements({ deja(cle) {
+        vues.push(deja(cle));
+        return vues[vues.length - 1];
+      }, retenir });
     try {
       for (const _ of [1, 2]) composerLeJeu({ regles: {}, livre: { ...LIVRE_A_UN_GROUPE } });
       expect(vues).toEqual([false, true]);

@@ -903,10 +903,10 @@ describe('exposition hydrique de la descente (MSRC 16 l.5-13) — dé d’auteur
     expect(chance.participants[chance.cursor].kind, 'le dé d’auteur est joué par le siège du monde (#1426)').toBe('fleuveExpositionTirage');
     expect(chance.purpose, 'purpose dédié : sa clôture reprend la fin du jour (#344)').toBe('riverExposure');
     avanceEtapeCascade(get);
-    // Le dé réussi insère dans SA cascade un Test d'Exposition par héros : une seule clôture pour le dé et ses Tests.
+    // Le dé réussi insère dans SA cascade la bande des Tests d'Exposition, une rangée par héros.
     const pc = get().pendingCascade;
     expect(pc?.purpose).toBe('riverExposure');
-    expect(pc?.participants.slice(pc.cursor).map((s) => s.kind)).toEqual(get().party.filter((h) => !h.dead).map(() => 'fleuveExposition'));
+    expect(pc?.participants.slice(pc.cursor).map((s) => [s.kind, s.participants?.map((r) => r.id)])).toEqual([['fleuveExposition', get().party.filter((h) => !h.dead).map((h) => h.id)]]);
     expect(lignesDeResistance(), 'la fenêtre montre les dés : le journal ne les redit pas').toEqual([]);
   });
 

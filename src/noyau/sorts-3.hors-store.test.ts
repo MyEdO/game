@@ -33,7 +33,7 @@ import { presencesRevelees } from './revelation';
 import { fireTriggers, type TriggerCtx } from './triggeredEffects';
 import { yeuxDe } from './visionState';
 import { carteEcrite } from './worldMap';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { gestesDesEffets } from '../engine/gesteOffert';
@@ -51,6 +51,8 @@ import { incomingTestLines } from '../engine/ops/passifs';
 import { apercoit } from '../engine/perception';
 import { psychImmuneToFrom } from '../engine/psychology';
 import { testValue } from '../engine/skills';
+import { sortsConnus } from '../engine/sortsDuPnj';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
@@ -58,6 +60,7 @@ import { texteAuJournal } from '../hote/journal';
 import { expositionsDues } from './corruptionFlow';
 import { PASSE } from './laissezPasser.testkit';
 
+const cat4 = catalogueDuBanc();
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
 const FM = 40;
@@ -527,5 +530,66 @@ describe('ce que le livre borne', () => {
     jouer(b, 'e', [{ op: 'removeCondition', id: { id: 'empetre' }, all: true }]);
     finDuRound(b, 61);
     expect(tenu()[1]).toBe(false);
+  });
+});
+
+describe('Incantateur hasardeux (VDM 15 l.191-212)', () => {
+  const scribe = () => pion('scribe', 'ennemis', 9, { traits: [{ id: 'incantateur-hasardeux' }] } as Partial<Combatant>);
+  const domaines = (b: Banc) => (lu(b, 'scribe').traits ?? []).flatMap((t) => (t.id === 'lanceur-de-sorts' ? [t.arg] : []));
+  const sortsDe = (b: Banc) => sortsConnus(lu(b, 'scribe'), cat(b)).map((id) => entreeDe('spells', id, cat(b))!);
+  const attaquer = (b: Banc, de: number) => evenement(b, 'scribe', 'onAttacked', { victim: lu(b, 'mage') }, de);
+
+  it('ne connaît aucun Sort tant que nul ne l’attaque, puis ceux du type tiré', () => {
+    const b = ouvrir('4e', [mage(), scribe()]);
+    finDuRound(b);
+    expect([domaines(b), sortsDe(b)]).toEqual([[], []]);
+    attaquer(b, 23);
+    expect(domaines(b)).toEqual(['feu']);
+    expect(sortsDe(b).length).toBeGreaterThan(0);
+    expect(sortsDe(b).filter((s) => s.domain?.id !== 'feu' && !entreeDe('domains', 'feu', cat(b))!.extraSpells?.includes(s.id)).map((s) => s.id)).toEqual([]);
+  });
+  it('tire une fois par Round, et le type tiré au suivant prend la place du premier', () => {
+    const b = ouvrir('4e', [mage(), scribe()]);
+    attaquer(b, 23);
+    attaquer(b, 75);
+    expect(domaines(b)).toEqual(['feu']);
+    finDuRound(b);
+    attaquer(b, 75);
+    expect(domaines(b)).toEqual(['slaanesh']);
+  });
+  it('perd le type tiré à la fin de son prochain Tour', () => {
+    const b = ouvrir('4e', [mage(), scribe()]);
+    attaquer(b, 23);
+    ouvrirLeTour(b, 'scribe');
+    expect(domaines(b)).toEqual(['feu']);
+    ouvrirLeTourSuivant(b, 'scribe', 'mage');
+    expect(domaines(b)).toEqual([]);
+  });
+  it.each([[3, (s: EntreeDuDataset<'spells'>) => s.famille === 'mineure'], [8, (s: EntreeDuDataset<'spells'>) => s.famille === 'arcane' && s.commun === true]] as const)('un %i ouvre toute une liste hors des Domaines', (de, admis) => {
+    const b = ouvrir('4e', [mage(), scribe()]);
+    attaquer(b, de);
+    expect(sortsDe(b).length).toBeGreaterThan(5);
+    expect(sortsDe(b).filter((s) => !admis(s)).map((s) => s.id)).toEqual([]);
+  });
+});
+
+describe('L’Épée ardente de Rhuin (LDB 48 l.274 ; VDM 10 l.385)', () => {
+  const armee = (id: string): Combatant => {
+    const c = mage({ items: [{ ...itemFromTrappingById(id, idsDeTest)!, equipped: true }] });
+    recomputeLoadout(c, cat4);
+    return c;
+  };
+  const enchantee = (b: Banc) => lu(b, 'mage').weapons.filter((w) => w.qualities.some((q) => q.id === 'magique')).map((w) => ({ damage: w.damage, percutante: w.qualities.some((q) => q.id === 'percutante') }));
+  it.each(COEURS)('l’épée tenue frappe à Dégâts 6, Percutante, le temps du Sort (%s)', (c) => {
+    const b = ouvrir(c, [armee('epee'), loin()]);
+    lancer(b, 'l-epee-ardente-de-rhuin');
+    expect(enchantee(b)).toEqual([{ damage: { plusBF: true, flat: 6 }, percutante: true }]);
+    for (let round = 0; round < FM / 10; round++) finDuRound(b);
+    expect(enchantee(b)).toEqual([]);
+  });
+  it('sans épée en main, il n’enchante rien', () => {
+    const b = ouvrir('4e', [armee('hache-naine'), loin()]);
+    lancer(b, 'l-epee-ardente-de-rhuin');
+    expect(enchantee(b)).toEqual([]);
   });
 });

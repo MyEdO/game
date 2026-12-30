@@ -4494,13 +4494,27 @@
     "type": "stakes",
     "label": "Critique de Structure",
     "cascade": "combat",
-    "template": "Un d100 sur les Coups Critiques contre une Structure : la ligne tirée dit les Blessures encaissées par la Structure et ce que l’impact fait subir à qui s’y trouve ; un Effondrement la met à 0 Blessure.",
+    "template": "Un d100 sur les Coups Critiques contre une Structure : la ligne tirée dit les Blessures encaissées par la Structure et ce que l’impact fait subir à qui s’y trouve ou s’y abrite ; à l’Effondrement, elle s’écroule, et ses Blessures restantes font les Dégâts de qui était dessus.",
     "form": "descripteur",
     "entryCategory": "structureCriticals",
     "source": {
       "book": "aux-armes",
       "page": 121,
       "note": "AA 10 l.114"
+    }
+  },
+  {
+    "id": "structure-coup-aux-siens",
+    "type": "stakes",
+    "label": "Critique de Structure — coup à qui s’y tient",
+    "cascade": "combat",
+    "template": "Échec : ce que la ligne tirée fait subir à qui se tient sur la Structure.",
+    "form": "descripteur",
+    "entryCategory": "structureCriticals",
+    "source": {
+      "book": "aux-armes",
+      "page": 121,
+      "note": "AA 10 l.116-127"
     }
   },
   {
