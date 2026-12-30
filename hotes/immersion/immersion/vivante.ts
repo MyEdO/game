@@ -28,7 +28,7 @@ export interface Immersion extends Lieu, MondeMonte {
   taille: ResizeObserver;
   tampon: Vector2;
   respirer: Respirer;
-  instantFixe?: InstantDuCiel;
+  instantFixe: InstantDuCiel;
   jouee: Lieu['scene3d'];
   espace: ReturnType<typeof espaceDeLaScene>;
   demonte: boolean;
@@ -51,4 +51,4 @@ export interface Immersion extends Lieu, MondeMonte {
 }
 
 export const visible = (im: Immersion) => !im.demonte && im.racine.isConnected && im.racine.clientWidth > 0 && im.racine.clientHeight > 0;
-export const instantDuCiel = (im: Immersion) => im.ville ? im.ville.climat() : im.instantFixe!;
+export const instantDuCiel = (im: Immersion) => im.reglages.climat?.() ?? im.instantFixe;

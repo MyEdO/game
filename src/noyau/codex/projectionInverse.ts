@@ -51,6 +51,17 @@ function estDirecte(path: readonly PropertyKey[]): boolean {
   return path.length === profondeur || (path.length === profondeur + 1 && path[profondeur] === 'id');
 }
 
+/** L'opération dont la charge, ou un élément de sa charge, est la réf au chemin `path` ; aucune pour une opération qu'une autre porte. */
+function operationDe(donnees: unknown, path: readonly PropertyKey[]): string | undefined {
+  const charge = path.length - (typeof path[path.length - 2] === 'number' ? 3 : 2);
+  if (path[path.length - 1] !== 'id' || typeof path[charge] !== 'string' || typeof path[charge - 1] !== 'number') return undefined;
+  const portees = path.slice(0, charge).flatMap((_, i) => {
+    const op = auChemin(donnees, [...path.slice(0, i + 1), 'op']);
+    return typeof op === 'string' ? [op] : [];
+  });
+  return portees.length === 1 && auChemin(donnees, [...path.slice(0, charge), 'op']) === portees[0] ? portees[0] : undefined;
+}
+
 // Sur la forme disque, la clé garde l'ordre des propriétés et distingue les valeurs lues par le parse.
 function estFideleAuJson(valeur: unknown): boolean {
   if (valeur === null) return true;
@@ -111,7 +122,7 @@ export function projeterInversesCodex(schema: z.ZodType, entrees: readonly unkno
   const ciblesParEntree = donnees.map(() => new Map<string, Cible[]>());
   for (const { path, type, parCle } of jugerSousCatalogue(cat, () => reperesDuParse(projection.schema, donnees))) {
     if (type.startsWith('local:')) continue;
-    const [rang, champ, element, charge, cle] = path;
+    const [rang, champ, element] = path;
     if (typeof rang !== 'number' || typeof champ !== 'string') continue;
     const publication = champs.get(champ);
     if (!publication || (publication !== true && 'cle' in publication)) continue;
@@ -119,14 +130,10 @@ export function projeterInversesCodex(schema: z.ZodType, entrees: readonly unkno
     if (typeof id !== 'string') continue;
     const cible: Cible = { type: type as TypeEntite, id };
     if (publication !== true) {
-      if ('operations' in publication) {
-        const [suite, reste] = typeof cle === 'number' ? [path[5], 6] : [cle, 5];
-        if (parCle || path.length !== reste || typeof element !== 'number' || typeof charge !== 'string' || suite !== 'id') continue;
-        const op = auChemin(donnees, [rang, champ, element, 'op']);
-        if (typeof op !== 'string' || publication.operations[op] !== type) continue;
-      } else {
-        if (publication.type && publication.type !== type) continue;
-        if (publication.portee === 'directe' && !estDirecte(path.slice(1))) continue;
+      const op = publication.operations && !parCle ? operationDe(donnees, path) : undefined;
+      if (op === undefined || publication.operations?.[op] !== type) {
+        if (publication.type ? publication.type !== type : publication.operations) continue;
+        if ('portee' in publication && publication.portee === 'directe' && !estDirecte(path.slice(1))) continue;
         if (publication.detail) cible.detail = publication.detail;
       }
     }

@@ -2,7 +2,7 @@
  *  camp le porte, qu'il gise au sol ou qu'un décor le garde. DPG 34 l.289 */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDeLaCible } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { metalOuGemmeSchema, type MetalOuGemme } from '../data/schemas/grammaire/valeurs/armure';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
@@ -39,7 +39,7 @@ function chercheusesDe(s: Etat): Chercheuse[] {
   return sourcesDesAuras(s.battle?.combatants ?? s.party, objetsPoses(s.scene, s.objetsAuSol, cat), cat).flatMap(({ de, porteur: sien, auras, objets }) => {
     const porteur = sien ?? meneur, centre = sien && de === sien ? caseDuRegard(s, sien) : de.pos;
     return !porteur || !centre ? [] : [...auras, ...objets.flat()].flatMap(({ aura, src, rangeM }) => aura.passive.flatMap((op) => (op.op === 'sentinelle' && op.metalOuGemme && src
-      ? [{ rune: refLabel(src.category, { id: src.id }, undefined, cat), matiere: metalOuGemmeSchema.parse(op.metalOuGemme), metres: rangeM, centre, porteur }] : [])));
+      ? [{ rune: libelleDeLaCible(src, cat), matiere: metalOuGemmeSchema.parse(op.metalOuGemme), metres: rangeM, centre, porteur }] : [])));
   });
 }
 

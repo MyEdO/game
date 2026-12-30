@@ -981,7 +981,9 @@
     "chant-des-profondeurs": "**À chaque Round**, chacun à 20 mètres fait un **Test de Calme Complexe (−10)**, ou il est envoûté : Sans défense, il ne peut plus que marcher vers la chanteuse.",
     "simple-chanteuse": "Appelée par *Maîtresse des profondeurs*, elle ne bouge pas et n'attaque pas.",
     "chanteuse-guidee": "Son lanceur la fait bouger, à Mouvement 6. Elle n'attaque pas.",
-    "morsure-du-crane-pourpre": "- **Qui est blessé, puis *Empoisonné*** : **Test de Calme Accessible (+20)**, ou 1 Point de Corruption.\n- **Un chaman des Gobelins des forêts** prend les Dégâts et teste contre le poison. *Empoisonné* ou non, il gagne **2d10** en Focalisation et en Langue (Magick) pendant 2d10 heures, et peut relancer la table des Incantations Imparfaites de la Waaagh!."
+    "morsure-du-crane-pourpre": "- **Qui est blessé, puis *Empoisonné*** : **Test de Calme Accessible (+20)**, ou 1 Point de Corruption.\n- **Un chaman des Gobelins des forêts** prend les Dégâts et teste contre le poison. *Empoisonné* ou non, il gagne **2d10** en Focalisation et en Langue (Magick) pendant 2d10 heures, et peut relancer la table des Incantations Imparfaites de la Waaagh!.",
+    "event-d-urgence": "Quand une purge de la chaudière réussit, toutes les créatures à moins de 3 mètres du véhicule, dessus compris mais pas dedans, subissent **1d10 Dégâts**, moins leur Bonus d'Endurance. L'armure ne compte pas.",
+    "autodestruction": "Par une Action à la chaudière, passe un **Test de Métier (Ingénieur) Intermédiaire (+0)**. Réussi, elle explose aussitôt, comme au pire incident du tank. Tous ceux à moins de 3 mètres du véhicule en subissent aussi les Dégâts."
   },
   "maneuvers": {
     "s-essuyer-les-yeux": "Un linge sur les yeux retire les États *Aveuglé* de l'*Écoulement oculaire* pendant 3 Rounds. Ils reviennent ensuite, un par Round.",
@@ -999,6 +1001,7 @@
     "toux-du-charancon": "Toux tenace due aux mites du foin, du blé ou de la farine. La menthe calme, rien ne guérit sûrement.",
     "mal-de-mer": "Au début d'un voyage en mer, puis par gros temps seulement. Les elfes ne l'ont jamais.",
     "mal-de-mer-temporaire": "Au début d'un voyage en mer, puis par gros temps seulement. Les elfes ne l'ont jamais.",
+    "mal-des-montagnes": "Il prend ceux qui montent trop haut sans y être habitués, et cesse dès qu'ils redescendent. Les ogres, les nains et les animaux des montagnes ne l'ont jamais.\n\n**Comment on l'attrape :** **Test de Résistance Intermédiaire (+0)** raté en altitude.",
     "fievre-des-eaux-noires": "Des jours de fièvre par à-coups, des pustules, et une urine sombre et douloureuse.\n\n**Comment on l'attrape :** **Test de Résistance Facile (+40)** raté après avoir bu une eau infectée.",
     "fievre-cataleptique": "Brève et souvent mortelle : une fièvre violente qui raidit les muscles.\n\n**Comment on l'attrape :** **Test de Résistance Intermédiaire (+0)** raté après la morsure d'un animal infecté, le plus souvent une chauve-souris sanguinaire.",
     "pourriture-necrotique-du-pied": "Des champignons rongent les pieds mal lavés, jusqu'à la perte du pied. La *Gangrène* touche les jambes.\n\n**Comment on l'attrape :** après une semaine dans les marais ou la jungle de Lustrie, **Test de Survie en extérieur Intermédiaire (+0)** raté. Seuls ceux à sang chaud.",
@@ -4636,7 +4639,11 @@
     "char-de-sang-froid": "Un char elfe noir tiré par des Sang-froids. C'est le plus souvent un cadeau de Malerion à un chevalier ou un noble dévoué. Ses bêtes ont mauvais caractère et s'arrêtent parfois net au pire moment.",
     "moissonneur-funeste": "Un navire hérissé de flèches, qu'un drake des mers tire comme un char. Il n'a aucune arme : c'est la bête qui attaque les navires ennemis. Ils chassent souvent en groupe, avec des bêtes de la même portée.",
     "forteresse-de-mort": "Un château posé sur le dos d'un dragon des mers. Elle porte trois balistes faucheuses : une à bâbord, une à tribord, une à l'arrière. Si le dragon meurt, elle coule avec lui.",
-    "avant-coureur": "Un petit bateau couvert, tiré par un jeune drake des mers. Il sert à passer d'un navire à l'autre ou à débarquer."
+    "avant-coureur": "Un petit bateau couvert, tiré par un jeune drake des mers. Il sert à passer d'un navire à l'autre ou à débarquer.",
+    "tank-deliverance": "La configuration du *Deliverance* : un canon à vapeur, un lance-vapeur en tourelle, et une *Chaudière d'appoint* attelée derrière lui.\n\nPour le reste, il se mène, se sert et casse comme le *Tank à vapeur au triple canon feu d'enfer*.",
+    "tank-implacable": "La configuration de l'*Implacable* : un *Toit ouvert* et un mortier à vapeur, qui tire en cloche.\n\nPour le reste, il se mène, se sert et casse comme le *Tank à vapeur au triple canon feu d'enfer*.",
+    "tank-von-zeppel": "La configuration du *Von Zeppel* : une *Plate-forme de combat* sur la coque, à la place de la tourelle.\n\nPour le reste, il se mène, se sert et casse comme le *Tank à vapeur au triple canon feu d'enfer*.",
+    "tank-miragliano": "La configuration du *Miragliano* : une *Bague Bazalgette* tient la place de la tourelle.\n\nPour le reste, il se mène, se sert et casse comme le *Tank à vapeur au triple canon feu d'enfer*."
   },
   "siegeEngines": {
     "canon-barbe-de-bronze": "Un canon nain, commandé au clan Barbe-de-Bronze.",
@@ -4649,7 +4656,8 @@
     "baliste-faucheuse": "La baliste des navires et des remparts elfes noirs. Elle lâche au choix une grêle de traits ou un seul, bien plus puissant.",
     "faucheuse-celeste": "Une faucheuse plus petite, montée sur les tours pour abattre les dragons, les aigles géants et les griffons.",
     "serre-d-aigle": "Une baliste elfique en forme de rapace, qui accélère ses traits par magie. Elle tire au choix un trait de la taille d'un javelot ou tout un chargeur de petits traits.",
-    "oeil-d-aigle": "Une petite Serre d'Aigle, sans la volée. Les équipages de chars volants l'aiment pour sa taille et sa puissance."
+    "oeil-d-aigle": "Une petite Serre d'Aigle, sans la volée. Les équipages de chars volants l'aiment pour sa taille et sa puissance.",
+    "fusillade-de-bazalgette": "Vingt-quatre arquebuses en cercles, tirées en quelques secondes par une manivelle. La recharger est très long."
   },
   "especes": {
     "nains-karaz-a-karak": "La capitale naine, au cœur de la gloire du Royaume Éternel. Ses aventuriers se disent représentants du Haut Roi et jurent avec lui de réparer chaque tort du Grand Livre des Rancunes.",
@@ -4686,7 +4694,18 @@
     "balancier": "Un flotteur qui stabilise un petit bateau.",
     "peinture-de-camouflage": "Des couleurs neutres, qui fondent l'engin dans le ciel. Elles valent pour lui et pour ceux qu'il porte.",
     "faux-de-roues": "Des lames fixées aux essieux d'un char. Son choc n'est plus *Inoffensif* et devient *Percutant*. **+2 DR** quand tu réussis à piétiner un ennemi.",
-    "bete-captive": "Une bête marine porte ou tire le navire. Tous les Tests de manœuvre se font en Dressage, au lieu de Voile ou de Ramer. Si elle meurt, le navire ne bouge plus."
+    "bete-captive": "Une bête marine porte ou tire le navire. Tous les Tests de manœuvre se font en Dressage, au lieu de Voile ou de Ramer. Si elle meurt, le navire ne bouge plus.",
+    "canon-a-vapeur-de-tank": "Il remplace le triple canon feu d'enfer du tank.",
+    "mortier-de-tank": "Il remplace le triple canon feu d'enfer. Il tire en cloche : le tank doit avoir un *Toit ouvert*.",
+    "proue-renforcee": "Un bélier massif, à la place du triple canon feu d'enfer. **+10 en Endurance**, et l'éperonnage passe à **+12** en Dégâts.",
+    "pierriers-de-tank": "Deux pierriers sur les flancs d'un tank à *Toit ouvert*. Ils visent partout, ne coûtent aucun Point de Vapeur et laissent l'arme principale en place.",
+    "bague-bazalgette": "Vingt-quatre arquebuses en cercles, tirées d'un tour de manivelle. Elle remplace le lance-vapeur de la tourelle.",
+    "tourelle-otee": "Le tank perd sa tourelle et le lance-vapeur qu'elle porte. Il y a une place de moins dedans, une de plus dessus.",
+    "plate-forme-de-tank": "Un rempart autour du toit, à la place de la tourelle. Ceux qui s'y tiennent ont un abri lourd (−30 pour les viser). Au corps à corps contre un ennemi à pied, il leur faut une arme d'Allonge Longue ou plus, qui frappe alors à **+20**.",
+    "toit-ouvert": "Le tank n'a plus ni toit ni tourelle : **−20 en Endurance et en Blessures**. On peut viser son équipage, qui garde un abri lourd (−30). Il peut porter un mortier et des pierriers.",
+    "event-d-urgence": "La vapeur de trop sort par les flancs. Chaque purge réussie ébouillante tous ceux à moins de 3 mètres du tank, dessus compris, sauf ceux du dedans.",
+    "chaudiere-d-appoint": "Un second chariot, attelé derrière le tank, porte une réserve d'eau. **+5 à la Pression maximale**, mais la vitesse est divisée par deux, en combat comme en voyage. Viser la chaudière ne coûte plus −20.",
+    "autodestruction": "De quoi faire sauter le tank plutôt que le laisser prendre, depuis la chaudière."
   },
   "creatureTemplates": {
     "capitaine-corsaire": "Le maître d'un navire de pillards. Il tient son équipage par la peur et la promesse du butin. Un échec peut lui valoir une mutinerie.",

@@ -22,8 +22,8 @@ import { tirage } from './jardin';
 
 /** Ce qu'un terrain (`terrains.json`) fait pousser et peindre : un pré, un chemin que les roues creusent, une nappe entre ses rives, une terre
  *  battue. */
-export type NatureDuSol = 'pre' | 'chemin' | 'nappe' | 'terre';
-export const NATURES: Readonly<Record<string, NatureDuSol | undefined>> = { herbe: 'pre', route: 'chemin', eau: 'nappe', terre: 'terre' };
+export type NatureDuSol = 'pre' | 'chemin' | 'nappe' | 'terre' | 'boue';
+export const NATURES: Readonly<Record<string, NatureDuSol | undefined>> = { herbe: 'pre', route: 'chemin', eau: 'nappe', terre: 'terre', boue: 'boue' };
 
 /** Les deux couronnes de touffes autour de l'œil : leur maille (m), leur portée (m), leur largeur et leur hauteur (m). */
 const COURONNES = [{ mailleM: 0.42, deM: 0, aM: 28, largeurM: 0.72, hauteurM: 0.62 }, { mailleM: 1.35, deM: 24, aM: 120, largeurM: 2.1, hauteurM: 0.72 }] as const;
@@ -84,8 +84,19 @@ function planteDeLaRive(x: number, z: number, bordM: number, sort: number): Retu
   return bordM < RIVE_M / 2 && sort < 0.7 ? { plante: 'gazon', taille: 0.6 + 0.5 * sort } : null;
 }
 
+/** À moins (m) d'un mur, dehors, une touffe le traverserait ; dedans, `murM` vaut zéro. */
+const MUR_M = 0.3;
+/** La touffe que le sol `sol` porte au point `x`, `z` du relevé, à `bordM` de sa limite et `murM` du mur le plus proche ; aucune dans une maison. */
+export function touffeAu(sol: NatureDuSol | undefined, { x, z, bordM, murM, sort }: { x: number; z: number; bordM: number; murM: number; sort: number }): ReturnType<typeof planteAu> {
+  if (murM < MUR_M) return null;
+  if (sol === 'pre') return planteAu(x, z, bordM, murM, sort);
+  if (sol === 'chemin') return planteDuChemin(x, z, bordM, sort);
+  if (sol === 'nappe') return planteDeLaRive(x, z, bordM, sort);
+  return sol === 'terre' ? planteDeLaTerre(x, z, bordM, murM, sort) : null;
+}
+
 /** Les cailloux : leur maille et leur portée (m), et la chance qu'une maille en porte un, au pré, sur un chemin, sur une rive, sur la terre battue. */
-const CAILLOUX = { mailleM: 0.62, aM: 45, pre: 0.012, chemin: 0.3, nappe: 0.75, terre: 0.05 };
+const CAILLOUX = { mailleM: 0.62, aM: 45, pre: 0.012, chemin: 0.3, nappe: 0.75, terre: 0.05, boue: 0 };
 
 /** La planche des plantes, une par colonne, découpées à l'alpha. */
 function planche(): CanvasTexture {
@@ -233,9 +244,7 @@ export function prairie(champ: ChampDuSol, altitude: (x: number, z: number) => n
       for (let j = Math.ceil((z0 - portee) / mailleM); j * mailleM < z0 + portee; j++) for (let i = Math.ceil((x0 - portee) / mailleM); i * mailleM < x0 + portee; i++) {
         const x = (i + hasard(i, j, 5) - 0.5) * mailleM, z = (j + hasard(i, j, 6) - 0.5) * mailleM, d = Math.hypot(x - x0, z - z0);
         if (d > portee || d < pres || n >= maillage.instanceMatrix.count) continue;
-        const t = texelDe(x, z), sort = hasard(i, j, 7), sol = natures[champ.rangs[t]], bordM = champ.bords[t];
-        const touffe = sol === 'pre' ? planteAu(x, z, bordM, champ.distances[t], sort) : sol === 'chemin' ? planteDuChemin(x, z, bordM, sort) : sol === 'nappe' ? planteDeLaRive(x, z, bordM, sort)
-          : sol === 'terre' ? planteDeLaTerre(x, z, bordM, champ.distances[t], sort) : null;
+        const t = texelDe(x, z), touffe = touffeAu(natures[champ.rangs[t]], { x, z, bordM: champ.bords[t], murM: champ.distances[t], sort: hasard(i, j, 7) });
         if (!touffe) continue;
         const { plante, taille } = touffe, cap = 2 * Math.PI * hasard(i, j, 8), l = largeurM * (0.75 + 0.5 * hasard(i, j, 9)) * Math.min(1, 0.2 + 0.95 * taille), h = hauteurM * taille * HAUTEURS[plante], [cs, sn] = [l * Math.cos(cap), l * Math.sin(cap)];
         m.set([cs, 0, -sn, 0, 0, h, 0, 0, sn, 0, cs, 0, x - origine.x, altitude(x, z) - 0.03, z - origine.z, 1], 16 * n);

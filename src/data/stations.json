@@ -361,6 +361,30 @@
     }
   },
   {
+    "id": "tourelle",
+    "type": "stations",
+    "label": "Tourelle",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 24,
+      "note": "EW 19 l.5-9"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "using-steam-tank-weapons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "8ac994cb27852abc"
+        }
+      ]
+    }
+  },
+  {
     "id": "trappe",
     "type": "stations",
     "label": "Trappe",

@@ -1,5 +1,15 @@
 [
   {
+    "id": "navires",
+    "type": "merchantFamilies",
+    "label": "Navires",
+    "match": {
+      "unites": [
+        "navire"
+      ]
+    }
+  },
+  {
     "id": "melee",
     "type": "merchantFamilies",
     "label": "Armes de mêlée",
@@ -47,7 +57,21 @@
     "label": "Montures & véhicules",
     "nomCourt": "Montures",
     "match": {
-      "uniteVendue": true
+      "unites": [
+        "bete",
+        "vehicule-terrestre"
+      ]
+    }
+  },
+  {
+    "id": "engins",
+    "type": "merchantFamilies",
+    "label": "Engins de siège",
+    "nomCourt": "Engins",
+    "match": {
+      "unites": [
+        "engin"
+      ]
     }
   },
   {

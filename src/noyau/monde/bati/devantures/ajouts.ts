@@ -1,5 +1,7 @@
 /** Les `ajouts` d'un côté, posés à son repère (conception V2a-1 E3-D § 3.1, § 3.2, § 3.5). */
 import type { Emprise } from '../../scene';
+import { niveauDeLaCabane } from '../../../../data/schemas/grammaire/encombrementDesAjouts';
+import { poserAbri } from '../abri';
 import type { AtelierDeBati } from '../atelier';
 import { poserBanniere } from '../bannieres';
 import type { MaisonMarchande } from '../comble';
@@ -8,6 +10,7 @@ import { poserGuichet } from '../guichet';
 import { couleur, lotDe, type Plan } from '../lot';
 import { poserMascaron } from '../mascaron';
 import { porteAPoser } from '../modelesDePorte';
+import { poserPasserelle } from '../passerelle';
 import { poserPassageCouvert } from '../passageCouvert';
 import { poserPortail } from '../portail';
 import { poserPorteDeCharge } from '../porteDeCharge';
@@ -32,16 +35,18 @@ export function poserLesAjouts(poste: PosteDesDevantures, ajouts: readonly NonNu
   const { face, box, panel } = atelier;
   const { sansFenetres, fenetres, auvents } = maison;
   for (const ajout of ajouts) {
-    placer?.('y' in ajout ? ajout.y : 0, ajout.type === 'boite' ? ajout.acces?.niveau : undefined);
+    placer?.('y' in ajout ? ajout.y : 0, ajout.type === 'boite' ? ajout.acces?.niveau : ajout.type === 'passerelle' ? ajout.niveau : undefined);
     if (ajout.type === 'boite') box(ajout.x, ajout.y, ajout.z, ajout.w, ajout.h, ajout.d, ajout.matiere, couleur(ajout.couleur));
     else if (ajout.type === 'porteDeFacade') menuiserie.porteDeFacade(ajout.modele, porteAPoser(ajout));
     else if (ajout.type === 'portail') poserPortail(atelier, ajout, h);
     else if (ajout.type === 'mascaron') poserMascaron(atelier, ajout);
-    else if (ajout.type === 'applique') appliques.applique(ajout.modele, { ...ajout, pierre: couleur(maison.pierre), toit: couleur(maison.couleurDuToit) });
+    else if (ajout.type === 'applique') appliques.applique(ajout.modele, { ...ajout, pierre: couleur(maison.pierre), toit: couleur(maison.couleurDuToit), enduit: couleur(maison.enduit) });
     else if (ajout.type === 'etai') appliques.etai(ajout);
-    else if (ajout.type === 'cabane') appliques.cabane(ajout);
+    else if (ajout.type === 'cabane') atelier.horsDuMur(() => appliques.cabane({ ...ajout, y: niveauDeLaCabane(ajout, maison.story) * maison.story, ...(maison.ossatureBois === 'mortar' && { enduit: couleur(maison.enduit) }) }));
     else if (ajout.type === 'traverse') appliques.traverse(ajout);
     else if (ajout.type === 'echafaudage') atelier.horsDuMur(() => poserEchafaudage(atelier, ajout));
+    else if (ajout.type === 'abri') atelier.horsDuMur(() => poserAbri(atelier, ajout));
+    else if (ajout.type === 'passerelle') atelier.horsDuMur(() => poserPasserelle(atelier, ajout, ajout.niveau * maison.story + (ajout.sureleveM ?? 0), maison.delabrement));
     else if (ajout.type === 'porteDeCharge') poserPorteDeCharge(atelier, ajout);
     else if (ajout.type === 'guichet') poserGuichet(atelier, ajout);
     else if (ajout.type === 'passageCouvert') atelier.horsDuMur(() => poserPassageCouvert(atelier, menuiserie, maison, ajout));

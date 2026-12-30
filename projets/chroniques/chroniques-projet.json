@@ -94257,6 +94257,13 @@
       "label": "Tableau d’annonces"
      },
      {
+      "id": "chantier-spee",
+      "kind": {
+       "id": "chantier"
+      },
+      "label": "Chantier naval Spee"
+     },
+     {
       "id": "donjon-mundsen",
       "kind": {
        "id": "prison"
@@ -95282,6 +95289,13 @@
        "id": "tableau-d-annonces"
       },
       "label": "Tableau d’annonces"
+     },
+     {
+      "id": "chantier",
+      "kind": {
+       "id": "chantier"
+      },
+      "label": "Constructeurs de bateaux"
      }
     ],
     "presenceDuGuet": 0,
@@ -95492,6 +95506,13 @@
        "id": "tableau-d-annonces"
       },
       "label": "Tableau d’annonces"
+     },
+     {
+      "id": "constructeurs-de-bateaux",
+      "kind": {
+       "id": "chantier"
+      },
+      "label": "Guilde des Constructeurs de bateaux et des Accastilleurs"
      },
      {
       "id": "gangs-du-baron",

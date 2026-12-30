@@ -3,8 +3,9 @@
  * plein cintre, et ce qu'un modèle (`MODELES_DE_FENETRE`, `data/schemas/grammaire/bati.ts`) bâtit autour. MyEdO/game#7652
  */
 import type { ModeleDeFenetre, ModeleDeVitrail, VoletsDeFenetre } from '../../../data/schemas/grammaire/bati';
-import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
-import { poseDesBardeaux } from './garnitures';
+import { LUEUR, patine, type AtelierDeBati, type PointDeBati } from './atelier';
+import { estVeillee, etatDeFenetre, poseDesRuines, voletEnRuine, type Delabrement } from './fenetresEnRuine';
+import { poseDesBardeaux, poseDesChandelles } from './garnitures';
 import { menuiserieDeVantail } from './modelesDePorte';
 
 const BOIS = 0x875b3e, SOMBRE = 0x523726, PALE = 0xc6ac88, BLONDE = 0xe8dcc0, OR = 0xc28b46, ARDOISE = 0x4c6a68;
@@ -24,11 +25,18 @@ export const fenetreDuRez = (modele?: ModeleDeFenetre) => modele === 'breteche' 
 /** Pose une fenêtre de centre (`x`, `y`) au plan `z`, son `paint` aux volets, bâtie selon `modele`. */
 export type PoseDeFenetre = (x: number, y: number, z: number, w: number, h: number, paint: number, seed: number, volets: VoletsDeFenetre | undefined, modele?: ModeleDeFenetre) => void;
 
-export function poseDesFenetres(atelier: AtelierDeBati) {
+/** Les fenêtres d'un atelier ; `delabrementDe`, l'usure de la maison qui les porte, et `estGrillee`, si des barreaux gardent le point (`x`, `y`) de son côté. */
+export function poseDesFenetres(atelier: AtelierDeBati, delabrementDe: (emprise: string) => Delabrement | undefined, estGrillee: (x: number, y: number) => boolean = () => false) {
   const { box, face, panel } = atelier;
   const bardeaux = poseDesBardeaux(atelier), { bloc } = menuiserieDeVantail(atelier);
   const rod = (a: PointDeBati, b: PointDeBati, w: number, d: number, color = BOIS, mat = 'ash') => atelier.rod(a, b, w, d, color, mat);
 
+  const ruiner = poseDesRuines(atelier), veiller = poseDesChandelles(atelier);
+  /** Le délabrement de la maison de la fenêtre (`x`, `y`), et son état. */
+  const ruineDe = (x: number, y: number, seed: number) => {
+    const degre = delabrementDe(atelier.emprise);
+    return degre && { degre, ...etatDeFenetre(degre, atelier.emprise, x, y, seed), ...(estGrillee(x, y) && { etat: 'eclairee' as const }) };
+  };
   /** Ce que chaque modèle bâtit autour de sa fenêtre ; rend le plan où elle se pose. */
   const ENTOURAGES: Readonly<Record<ModeleDeFenetre, (x: number, y: number, z: number, w: number, h: number, paint: number, seed: number) => number>> = {
     abritee(x, y, z, w, h, _paint, seed) {
@@ -100,15 +108,15 @@ export function poseDesFenetres(atelier: AtelierDeBati) {
     },
   };
 
-  function vitreCintree(a: number, b: number, front: number, radius: number, wh: number, glow: number, timber: number) {
+  function vitreCintree(a: number, b: number, front: number, radius: number, wh: number, glow: number, timber: number, verre = 'lattice') {
     const spring = b + wh - radius;
-    panel('lattice', glow, a, b, front + 0.065, radius * 2, spring - b, 1, 1 - radius / wh);
+    panel(verre, glow, a, b, front + 0.065, radius * 2, spring - b, 1, 1 - radius / wh);
     const p = (angle: number, r: number, d: number): PointDeBati => [a + r * cos(angle), spring + r * sin(angle), front + d];
     const N = 7;
     for (let f = 0; f < N; f++) {
       const A = (f * PI) / N, B = ((f + 1) * PI) / N;
       const paneTop: PointDeBati[] = [p(A, radius, 0.065), p(B, radius, 0.065), [a, spring, front + 0.065]];
-      face('lattice', glow, paneTop, 1, 1, 0, 0, paneTop.map(([X, Y]) => [0.5 + (X - a) / (radius * 2), (Y - b) / wh]));
+      face(verre, glow, paneTop, 1, 1, 0, 0, paneTop.map(([X, Y]) => [0.5 + (X - a) / (radius * 2), (Y - b) / wh]));
       face('ash', timber, [p(A, radius, 0.129), p(B, radius, 0.129), p(B, radius + 0.105, 0.129), p(A, radius + 0.105, 0.129)], 0.132, 0.071);
       face('ash', SOMBRE, [p(A, radius, 0.04), p(B, radius, 0.04), p(B, radius, 0.129), p(A, radius, 0.129)], 0.105, 0.071);
     }
@@ -119,23 +127,29 @@ export function poseDesFenetres(atelier: AtelierDeBati) {
   function fenetreCintree(x: number, y: number, z: number, w: number, h: number, paint: number, seed: number, volets: VoletsDeFenetre | undefined, modele?: ModeleDeFenetre) {
     if (modele) z = ENTOURAGES[modele](x, y, z, w, h, paint, seed);
     const rayon = w / 2, bas = y - h / 2, jambage = h - rayon, milieu = bas + jambage / 2;
-    vitreCintree(x, bas, z + 0.053, rayon, h, couleurDeVitre(seed), paint);
+    const ruine = ruineDe(x, y, seed);
+    const veillee = estVeillee(ruine?.etat, seed);
+    if (veillee) veiller(x, bas, z);
+    vitreCintree(x, bas, z + 0.053, rayon, h, couleurDeVitre(seed), paint, veillee ? LUEUR : 'lattice');
+    if (ruine) ruiner(ruine.etat, ruine.graine, x, milieu, z, w, jambage);
     for (const s of COTES) {
       box(x + s * (rayon + 0.045), milieu, z + 0.142, 0.112, jambage + 0.119, 0.169, 'ash', paint);
       box(x, milieu + s * jambage / 2, z + 0.142, w + 0.18, 0.094, 0.16, 'ash', paint);
     }
     box(x, milieu, z + 0.167, 0.078, jambage, 0.111, 'ash', paint);
-    appuiEtVolets(x, milieu, z, w, jambage, paint, seed, modele === 'breteche' ? undefined : volets, rayon);
+    appuiEtVolets(x, milieu, z, w, jambage, paint, seed, modele === 'breteche' ? undefined : volets, ruine, rayon);
   }
 
   function windowAt(x: number, y: number, z: number, w: number, h: number, paint: number, seed: number, volets: VoletsDeFenetre | undefined, modele?: ModeleDeFenetre) {
     if (modele) z = ENTOURAGES[modele](x, y, z, w, h, paint, seed);
-    const t = w / 2, l = h / 2;
+    const t = w / 2, l = h / 2, ruine = ruineDe(x, y, seed), veillee = estVeillee(ruine?.etat, seed);
+    if (ruine) ruiner(ruine.etat, ruine.graine, x, y, z, w, h);
     box(x, y, z + 0.04, w + 0.21, h + 2 * DEBORD_LINTEAU, 0.12, 'ash', SOMBRE);
-    const n = Math.max(1, Math.round(w / 0.78)), step = w / n;
+    const n = Math.max(1, Math.round(w / 0.78)), step = w / n, sienne = seed % n;
+    if (veillee) veiller(x - t + step * (sienne + 0.5), y - l, z);
     for (let i = 0; i < n; i++) {
       const u = x - t + step * (i + 0.5);
-      panel('lattice', couleurDeVitre(seed), u, y - l, z + 0.118, step, h);
+      panel(veillee && Math.abs(i - sienne) < 2 ? LUEUR : 'lattice', couleurDeVitre(seed), u, y - l, z + 0.118, step, h, 1, 1, i - sienne);
       if (i) box(u - step * 0.5, y, z + 0.167, 0.078, h + 0.08, 0.111, 'ash', BOIS);
     }
     for (const s of COTES) {
@@ -144,7 +158,7 @@ export function poseDesFenetres(atelier: AtelierDeBati) {
       box(x, y + l * s, z + 0.21, w + 0.186, 0.032, 0.062, 'ash', 0xb08a5e);
     }
     box(x, y + 0.166 * h, z + 0.139, w + 0.04, 0.066, 0.132, 'ash', SOMBRE);
-    appuiEtVolets(x, y, z, w, h, paint, seed, modele === 'breteche' ? undefined : volets);
+    appuiEtVolets(x, y, z, w, h, paint, seed, modele === 'breteche' ? undefined : volets, ruine);
   }
 
   /** Un vitrail de centre (`x`, `y`) dans son cadre de pierre : une seule vitre, dont le dessin se lit dans ses UV, en largeurs de baie, sous zéro pour une rose. */
@@ -173,16 +187,22 @@ export function poseDesFenetres(atelier: AtelierDeBati) {
   }
 
   /** L'appui d'une fenêtre et ses `volets` : clos, ils se rabattent sur la baie, jusqu'à l'arc de rayon `cintre` qui la couvre. */
-  function appuiEtVolets(x: number, y: number, z: number, w: number, h: number, paint: number, seed: number, volets?: VoletsDeFenetre, cintre = 0) {
+  function appuiEtVolets(x: number, y: number, z: number, w: number, h: number, paint: number, seed: number, volets: VoletsDeFenetre | undefined, ruine: ReturnType<typeof ruineDe>, cintre = 0) {
     const t = w / 2, l = h / 2, clos = volets === 'clos';
-    box(x, y - l - 0.11, z + 0.132, w + 2 * DEBORD_APPUI, 0.142, 0.456, 'stone', PALE);
-    box(x, y - l - RETOMBEE, z + 0.106, w + 0.286, EPAISSEUR, 0.323, 'stone', 0xd9c4a4);
-    if (!volets) return;
+    if (ruine) rod([x - t - 0.14, y - l - 0.12, z + 0.12], [x + t + 0.14, y - l - 0.1 - 0.05 * sin(seed), z + 0.12], 0.09, 0.3, SOMBRE, 'worn');
+    else {
+      box(x, y - l - 0.11, z + 0.132, w + 2 * DEBORD_APPUI, 0.142, 0.456, 'stone', PALE);
+      box(x, y - l - RETOMBEE, z + 0.106, w + 0.286, EPAISSEUR, 0.323, 'stone', 0xd9c4a4);
+    }
+    if (!volets || (ruine && ruine.etat === 'barricadee')) return;
     for (const s of COTES) {
+      const volet = ruine && !clos ? voletEnRuine(ruine.degre, ruine.graine, s) : { absent: false, pend: 0 };
+      if (volet.absent) continue;
+      const penche = sin(volet.pend), droit = cos(volet.pend), gond = l - 0.148;
       const theta = 0.15 + 0.36 * (0.5 + 0.5 * sin(seed * 19 + s * 1.7)), breadth = clos ? t + 0.06 : Math.min(t + 0.05, 0.65);
       const point = (u: number, v: number, o = 0): PointDeBati => clos ? [x + s * (t + 0.067 - u), y + v, z + 0.262 + o] : [
-        x + s * (t + 0.067 + u * cos(theta) - o * sin(theta)),
-        y + v,
+        x + s * (t + 0.067 + (u * droit + (v - gond) * penche) * cos(theta) - o * sin(theta)),
+        y + gond + (v - gond) * droit - u * penche,
         z + 0.15 + u * sin(theta) + o * cos(theta),
       ];
       const haut = (u: number) => l + (clos && cintre ? sqrt(Math.max(0, cintre ** 2 - (t + 0.067 - u) ** 2)) : 0);

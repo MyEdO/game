@@ -22,6 +22,7 @@ import { piedsDuTalus } from './couronnes';
 import { bouchesDesTourelles, poserLesTourelles, toitureDuLogis } from './tourelles';
 import { poserLesCheminees } from './cheminees';
 import { batirLaCharpente } from './charpente';
+import { equarrir } from './equarrir';
 import { releverLesVitres } from './vitres';
 import { silhouettesDe } from './silhouette';
 import { portailsDesClotures, poserClotures } from './clotures';
@@ -42,13 +43,25 @@ export function sceneDuVolume(scene: Scene): Scene {
 const PART_D_USURE = { legere: 0.4, forte: 1 };
 /** L'usure du dehors d'une maison marchande, si elle en porte une. */
 function usureDe({ batisseur: b }: NonNullable<Scene['emprises']>[number]): UsureDuBati | undefined {
-  if (b?.type !== 'maisonMarchande' || !(b.suie || b.mousse)) return undefined;
-  return { suie: b.suie ? PART_D_USURE[b.suie] : 0, mousse: b.mousse ? PART_D_USURE[b.mousse] : 0, h: b.h };
+  if (b?.type !== 'maisonMarchande' || !(b.suie || b.mousse || b.delabrement)) return undefined;
+  return { suie: b.suie ? PART_D_USURE[b.suie] : 0, mousse: b.mousse ? PART_D_USURE[b.mousse] : 0, delabrement: b.delabrement ? PART_D_USURE[b.delabrement] : 0, h: b.h };
 }
-/** Salit les pièces rattachées à une maison, ou à l'ouvrage `porteurDe` cette maison. */
-function salir(pieces: readonly PieceDeBati[], { emprises = [] }: Scene, porteurDe = (id: string) => id) {
-  const usures = new Map(emprises.map((e) => [porteurDe(e.id), usureDe(e)]));
+/** Salit les pièces rattachées à une maison ou à sa travée. */
+function salir(pieces: readonly PieceDeBati[], { emprises = [] }: Scene) {
+  const usures = new Map(emprises.flatMap((e) => [e.id, traveeDe(e.id)].map((id) => [id, usureDe(e)])));
   for (const p of pieces) p.usure = usures.get(p.emprise);
+}
+
+/** Dit à chaque porte le délabrement de sa maison. */
+function delabrerLesPortes(portes: readonly PorteDuBati[], { emprises = [] }: Scene) {
+  const usures = new Map(emprises.map((e) => [e.id, usureDe(e)?.delabrement]));
+  for (const p of portes) { const delabrement = usures.get(p.emprise); if (delabrement) p.delabrement = delabrement; }
+}
+
+/** Vieillit le dedans d'une maison délabrée comme son dehors, à l'abri de la suie et de la mousse. */
+function vieillirLeDedans(pieces: readonly PieceDeBati[], { emprises = [] }: Scene) {
+  const usures = new Map(emprises.map((e) => [e.id, usureDe(e)]));
+  for (const p of pieces) if (p.dedans) { const u = usures.get(p.emprise); p.usure = u?.delabrement ? { ...u, suie: 0, mousse: 0 } : undefined; }
 }
 
 /** Les étapes d'`atelierDuMorceau`, dont `avancer` reçoit la part faite. */
@@ -59,9 +72,9 @@ export function atelierDuMonde(scene: Scene, decors: DecorsDuBati) {
   return reunirLeBati(morceauxDuBati(scene, decors).map((morceau) => atelierDuMorceau(morceau)));
 }
 
-/** Ce que la marche, le regard et les portes lisent du bâti de `scene`, sans un lot (`releverLeMorceau`). */
-export function releverLeBati(scene: Scene, decors: DecorsDuBati): BatiDUnMorceau {
-  return reunirLeBati(morceauxDuBati(scene, decors).map((morceau) => releverLeMorceau(batirLeMorceau(morceau))));
+/** Ce que la marche, le regard et les portes lisent du bâti de `scene`, sans un lot (`releverLeMorceau`) ; le dedans et les cheminées des seules maisons `seules`, si on les dit. */
+export function releverLeBati(scene: Scene, decors: DecorsDuBati, seules?: ReadonlySet<string>): BatiDUnMorceau {
+  return reunirLeBati(morceauxDuBati(scene, decors).map((morceau) => releverLeMorceau(batirLeMorceau(morceau, undefined, seules))));
 }
 
 /** Le bâti de tous les `morceaux` d'une scène. */
@@ -76,10 +89,15 @@ export function reunirLeBati(morceaux: readonly BatiDUnMorceau[]): BatiDUnMorcea
 }
 export type BatiDUnMorceau = ReturnType<typeof atelierDuMorceau>;
 
+/** Le délabrement de chaque maison de `scene`. */
+const delabrementDans = (scene: Scene) => {
+  const parMaison = new Map((scene.emprises ?? []).map(({ id, batisseur: b }) => [id, b?.type === 'maisonMarchande' ? b.delabrement : undefined]));
+  return (emprise: string) => parMaison.get(emprise);
+};
 const PORTE_AU_LOIN = 0xdfbf9c;
 /** Les murs et les toits des maisons de `scene`, et leurs devantures si `habiller` ; sinon, la seule baie de leurs fenêtres et de leurs portes. */
 function batirLesMaisons(scene: Scene, habiller: boolean) {
-  const atelier = atelierDeBati(), toiture = roofscape(atelier), devanture = devantures(atelier), tracees = emprisesAuxEntreesTracees(scene);
+  const atelier = atelierDeBati(), toiture = roofscape(atelier), devanture = devantures(atelier, delabrementDans(scene)), tracees = emprisesAuxEntreesTracees(scene);
   for (const e of scene.emprises ?? []) {
     const b = e.batisseur;
     if (b?.type !== 'maisonMarchande') continue;
@@ -116,51 +134,58 @@ function batirLeDehors(scene: Scene) {
   return dehors;
 }
 
-/** La silhouette d'un morceau, vue de loin : ses murs, ses toits et ses vitres, ni devanture ni dedans, au niveau que leur
- *  donnent les `portes` de la scène. */
-export function ebaucheDuMorceau([scene, , enFace, voisines]: MorceauDeBati, portes: readonly PorteDuBati[]): LotDeBati[] {
+/** La silhouette d'un morceau, vue de loin : ses murs, ses toits et ses vitres, éclairées de ses `feux`, ni devanture ni dedans, au
+ *  niveau que leur donnent les `portes` de la scène. */
+export function ebaucheDuMorceau([scene, , enFace, voisines]: MorceauDeBati, portes: readonly PorteDuBati[], feux: BatiDUnMorceau['feux']): LotDeBati[] {
   const { atelier, toiture } = batirLesMaisons(scene, false), dehors = batirLeDehors(scene), vis = escaliersDuBati(scene, portes, dehors);
   const { travees, ...ronde } = tracerRondes(scene, vis, enFace), sienne = (id: string) => !voisines?.has(id);
   poserOuvragesFluviaux(dehors, scene, { ...ronde, travees: travees.filter((t) => sienne(t.emprise)) });
   salir(atelier.pieces, scene);
-  salir(dehors.pieces, scene, traveeDe);
-  const emprises = emprisesDuBati(scene);
+  salir(dehors.pieces, scene);
+  const emprises = emprisesDuBati(scene), chandelles = feux.filter(({ ton }) => ton === 'chandelle').map(({ foyer }) => foyer);
   const penchees = silhouettesDe({ ...scene, emprises: scene.emprises?.filter(({ batisseur: b }) => b?.type === 'maisonMarchande' && b.devers) }, []);
-  const pieces = [...atelier.pieces, ...toiture.souches.flatMap((s) => s.dessiner().pieces), ...dehors.pieces]
-    .filter((p) => sienne(p.emprise) && porteeDe(p) === 'loin').map(penchees.piece).map((p) => ({ ...p, tranche: 0, faces: facesAuLoin(p, emprises.get(p.emprise)).flatMap((f) => (f.mat === 'baie' ? vitreAuLoin(f, p, emprises.get(p.emprise)) : f)) }));
-  return dessiner(pieces, scene, portes, () => 'loin');
+  const souches = toiture.souches.flatMap((s) => s.dessiner().pieces);
+  salir(souches, scene);
+  const pieces = [...atelier.pieces, ...souches, ...dehors.pieces]
+    .filter((p) => sienne(p.emprise) && porteeDe(p) === 'loin').map(penchees.piece).map((p) => ({ ...p, tranche: 0, faces: facesAuLoin(p, emprises.get(p.emprise)).flatMap((f) => (f.mat === 'baie' ? vitreAuLoin(f, p, emprises.get(p.emprise), chandelles) : f)) }));
+  return dessiner(pieces, (p) => p, scene, portes, () => 'loin');
 }
 
-/** Les lots des `pieces` d'une scène, à leur altitude. */
-function dessiner(pieces: readonly PieceDeBati[], scene: Scene, portes: readonly PorteDuBati[], portee: typeof porteeDe): LotDeBati[] {
+function* finies(pieces: readonly PieceDeBati[], finir: (p: PieceDeBati) => PieceDeBati) {
+  for (const p of pieces) yield finir(p);
+}
+/** Les lots des `pieces` d'une scène, chacune à son altitude au sortir de `finir`. */
+function dessiner(pieces: readonly PieceDeBati[], finir: (p: PieceDeBati) => PieceDeBati, scene: Scene, portes: readonly PorteDuBati[], portee: typeof porteeDe): LotDeBati[] {
   const altitude = altitudeDeLaScene(scene, portes);
-  return flush(altitude ? leverLesPieces(pieces, altitude, scene) : pieces, scene.origineDuReleve ?? { x: 0, z: 0 }, portee);
+  return flush(altitude ? leverLesPieces(pieces, finir, altitude, scene) : finies(pieces, finir), scene.origineDuReleve ?? { x: 0, z: 0 }, portee);
 }
 
 /** Le bâti d'un morceau. Ni catalogue en entrée ni fonction en sortie : il se calcule dans un fil de fond
  *  (`hotes/immersion/batiEnFond.ts`) et passe d'un fil à l'autre. */
 export function atelierDuMorceau(morceau: MorceauDeBati, avancer?: (part: number) => void) {
-  const { pieces, seuils, ...bati } = batirLeMorceau(morceau, avancer), lots = dessiner(pieces(), morceau[0], seuils, porteeDe);
+  const { pieces, finir, seuils, ...bati } = batirLeMorceau(morceau, avancer), lots = dessiner(pieces, finir, morceau[0], seuils, porteeDe);
   avancer?.(1);
   return { lots, ...bati };
 }
 /** Un morceau préparé d'avance : `releve`, ce que la marche, le regard et les portes lisent de toute une ville ; et ses deux
  *  dessins, de loin et de près. */
 export function preparerLeMorceau(morceau: MorceauDeBati): { releve: BatiDUnMorceau; ebauche: DessinDeMorceau; detail: DessinDeMorceau } {
-  const bati = batirLeMorceau(morceau), { pieces, seuils, portes } = bati;
+  const bati = batirLeMorceau(morceau), { pieces, finir, seuils, portes } = bati;
   return {
     releve: releverLeMorceau(bati),
-    ebauche: { lots: ebaucheDuMorceau(morceau, seuils), vantaux: [] },
-    detail: { lots: dessiner(pieces(), morceau[0], seuils, porteeDe), vantaux: portes.flatMap(({ id, vantail }) => (vantail ? [[id, vantail]] : [])) },
+    ebauche: { lots: ebaucheDuMorceau(morceau, seuils, bati.feux), vantaux: [] },
+    detail: { lots: dessiner(pieces, finir, morceau[0], seuils, porteeDe), vantaux: portes.flatMap(({ id, vantail }) => (vantail ? [[id, vantail]] : [])) },
   };
 }
 /** Le relevé du morceau bâti `bati` : ni lot, ni vantail de ses portes. */
-function releverLeMorceau({ pieces: _pieces, seuils: _seuils, portes, ...bati }: ReturnType<typeof batirLeMorceau>): BatiDUnMorceau {
+function releverLeMorceau({ pieces: _pieces, finir: _finir, seuils: _seuils, portes, ...bati }: ReturnType<typeof batirLeMorceau>): BatiDUnMorceau {
   return { ...bati, portes: portes.map(({ vantail: _vantail, ...porte }) => porte), lots: [] };
 }
 
-function batirLeMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avancer?: (part: number) => void) {
+function batirLeMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avancer?: (part: number) => void, seules?: ReadonlySet<string>) {
   const sienne = (id: string) => !voisines?.has(id);
+  /** Le dedans et la cheminée d'une maison ne changent rien à sa voisine. */
+  const entiere = ({ emprise: id }: { emprise: string }) => sienne(id) && (!seules || seules.has(id));
   const marchandes = (scene.emprises ?? []).filter((e) => e.batisseur?.type === 'maisonMarchande');
   let faites = 0;
   const etape = <T>(resultat: T): T => {
@@ -172,15 +197,17 @@ function batirLeMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avance
   etape(null);
   // `masonry` (`city.js`)
   const angles = etape(reglerLesAngles(atelier.pieces, scene));
+  // Un vantail se dessine avec sa porte, sale comme son mur.
+  salir(angles.pieces, scene);
   const portes = etape(portesDuBati(scene, angles.pieces, decors.auSol));
   const croisees = etape(poserLesCroisees(angles.pieces, scene, atelier, menuiserie, portes));
   const dehors = batirLeDehors(scene);
   const vis = etape(escaliersDuBati(scene, portes, dehors));
   const contours = emprisesDuBati(scene), vitres = releverLesVitres(croisees.pieces, contours);
-  const { batiments, plans, tourelles, sansAcces } = etape(dedansDesMaisons(scene, portes, { vitres, souches: toiture.souches }));
+  const { batiments, plans, tourelles, sansAcces } = etape(dedansDesMaisons(scene, portes, { vitres, souches: toiture.souches, entiere }));
   const escaliers = [...vis, ...tourelles];
   const debutDuDedans = dehors.pieces.length;
-  plans.forEach((plan, i) => batirLeDedans(dehors, plan, batiments[i].emprises[0]));
+  plans.forEach((plan, i) => batirLeDedans(dehors, plan, batiments[i].emprises[0], delabrementDans(scene)(batiments[i].emprises[0])));
   for (const e of marchandes) if (e.batisseur?.type === 'maisonMarchande' && e.batisseur.charpente) batirLaCharpente(dehors, e.id, lotDe(e, scene));
   for (const p of dehors.pieces.slice(debutDuDedans)) p.dedans = true;
   const cages = plans.flatMap(({ ascenseurs }, i) => ascenseurs.map((l) => ({ l, emprise: batiments[i].emprises[0] })));
@@ -195,22 +222,27 @@ function batirLeMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avance
   const pieces = etape(ouvrirLeBati(scene, exterieur, portes, vis, tourelles, ronde.baies, plans));
   const siennes = { ...ronde, travees: ronde.travees.filter((t) => sienne(t.emprise)) };
   const { solsFluviaux, courtines, pleins } = poserOuvragesFluviaux(dehors, scene, siennes);
-  salir(dehors.pieces, scene, traveeDe);
+  salir(dehors.pieces, scene);
+  vieillirLeDedans(dehors.pieces, scene);
   for (const { id, batisseur: b } of scene.emprises ?? []) if (b?.type === 'maisonMarchande' && b.talus && sienne(id))
     courtines.push(...piedsDuTalus(b.talus, contours.get(id)!.anneau).map((pied) => pied.map(([x, y]) => ({ x, y }))));
   const portails = portailsDesClotures(scene, dehors);
   for (const p of dehors.pieces) pieces.push(p);
-  const { conduits, cheminees: sorties } = etape(poserLesCheminees(scene, decors, toiture.souches, pieces, portes, escaliers, plans));
+  const avantLesCheminees = pieces.length;
+  const { conduits, cheminees: sorties } = etape(poserLesCheminees(scene, decors, toiture.souches.filter(entiere), pieces, portes, escaliers, plans));
+  salir(pieces.slice(avantLesCheminees), scene);
   const silhouettes = silhouettesDe(scene, conduits);
   const cheminees = [...sorties.filter((c) => sienne(c.emprise)).map((c) => silhouettes.point(c.emprise, c.bouche)), ...marchandes.filter((e) => sienne(e.id)).flatMap((e) => bouchesDesTourelles(e, scene))];
   const feux = [...atelier.feux, ...dehors.feux].filter((f) => sienne(f.emprise)).map(({ emprise, foyer, ton }) => ({ foyer: silhouettes.point(emprise, foyer), ton }));
-  portes.push(...portails, ...hersesDesPassages(siennes), ...plans.flatMap((plan, i) => portesDuDedans(plan, batiments[i].emprises[0])));
+  const usureDansLaScene = (id: string) => { const e = scene.emprises?.find((x) => x.id === id); return e && usureDe(e); };
+  portes.push(...portails, ...hersesDesPassages(siennes), ...plans.flatMap((plan, i) => portesDuDedans(plan, batiments[i].emprises[0], usureDansLaScene(batiments[i].emprises[0]))));
+  delabrerLesPortes(portes, scene);
   const siens = <T extends { emprise: string }>(liste: readonly T[]) => liste.filter((x) => sienne(x.emprise));
-  const ici = batiments.map((b) => sienne(b.emprises[0]));
+  const ici = batiments.map((b, i) => ({ ...b, plan: plans[i] })).filter((b) => sienne(b.emprises[0]));
   return {
-    /** Les pièces à dessiner, chacune dans sa silhouette : le relevé ne les demande pas. */
-    pieces: () => pieces.filter((p) => sienne(p.emprise)).map(silhouettes.piece), seuils: portes, cheminees, feux, portes: siens(portes), escaliers: siens(escaliers), conduits: [...siens([...conduits, ...cages.map(({ l, emprise }) => pleinDeLaCage(l, emprise))]), ...pleins], solsFluviaux, courtines,
-    batiments: batiments.filter((_, i) => ici[i]), plans: [...plans.filter((_, i) => ici[i]), ...tours], sansAcces: siens(sansAcces),
+    /** Les pièces à dessiner ; `finir` donne à chacune sa silhouette. */
+    pieces: siens(pieces), finir: (p: PieceDeBati) => silhouettes.piece(p.usure?.delabrement === 1 && !p.vantail ? equarrir(p) : p), seuils: portes, cheminees, feux, portes: siens(portes), escaliers: siens(escaliers), conduits: [...siens([...conduits, ...cages.map(({ l, emprise }) => pleinDeLaCage(l, emprise))]), ...pleins], solsFluviaux, courtines,
+    batiments: ici, plans: [...ici.map((b) => b.plan), ...tours], sansAcces: siens(sansAcces),
     vitres: new Map([...vitres].filter(([id]) => sienne(id))),
   };
 }
