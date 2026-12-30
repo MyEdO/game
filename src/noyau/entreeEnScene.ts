@@ -187,6 +187,8 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       battle: null,
       campaignSceneId: target.id,
       enSceneDepuis: s.travelPlan ? null : s.gameTime,
+      // La scène de la route quittée, le voyage s'interrompt : `reprendreLeVoyage` le finira. MyEdO/game#6190
+      ...(s.travelPlan && s.scene?.id !== target.id ? { travelPlan: { ...s.travelPlan, interrupted: true } } : {}),
     }));
     poserLesInvocations();
     if (sortis.length) get().ecrireAuJournal(sortis);

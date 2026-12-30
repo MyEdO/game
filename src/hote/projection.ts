@@ -20,7 +20,7 @@ import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { listeEt, t } from '../i18n';
 import { texteDeLaRevelation } from './journalDesRevelations';
-import { nomDuCamp } from './nomDuCamp';
+import { banniereDe, banniereDuCombattant, campDuPersonnage, campEnVue, type Banniere, type CampEnVue } from './campDuCombattant';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import type { PlayerText } from '../i18n/playerText';
 import { avecSigne } from '../lib/avecSigne';
@@ -85,14 +85,9 @@ import {
   armedIntentPortee,
   porteesDuTour,
   tileFromKey,
-  bandeDe,
   blocDuCamp,
   blocDuGroupe,
   blocEnTete,
-  campDesigne,
-  campsPresents,
-  type CampDeLaRencontre,
-  type Camp,
   type IssueDuCamp,
   issueEnVue,
   capEnCombat,
@@ -131,7 +126,6 @@ import {
   toutesLesAretesDeLaScene,
   dessinsDesAretes,
   masqueDuRegard,
-  campOf,
   casesDuGroupe,
   coquesDeLaScene,
   provenanceDesNavires,
@@ -223,6 +217,7 @@ import {
   dessinDeLEmbleme,
   dessinDuCorps,
   dessinDeLaTete,
+  humeurDeLaTenue,
   dessinDeLaCoiffure,
   dessinDeLaPiece,
   porteesDeLaTenueDeRace,
@@ -230,6 +225,7 @@ import {
   type DessinDuCorps,
   type DessinDeLaTete,
   type DessinDeLaCoiffure,
+  type Humeur,
   type DessinDeLaPiece,
   type SilhouetteDeLaRace,
   COUCHES_DE_PAYSAGE,
@@ -376,9 +372,6 @@ export function etiquetteAuNiveau(l: Pick<LieuMisEnPage, 'etiquette' | 'appariti
 export function marqueAuNiveau(plan: Pick<PlanMisEnPage, 'echelleSansNom'>, l: Pick<LieuMisEnPage, 'symbole' | 'apparition'>, niveau: number): { symbole: string; echelle: number } | null {
   return l.symbole ? { symbole: l.symbole, echelle: montreAuNiveau(l, niveau) ? 1 : plan.echelleSansNom } : null;
 }
-
-/** Un camp par les yeux de qui la bataille se voit : le sien et ses alliés (`groupe`), tout camp qui s'y bat contre lui (`ennemis`), ou `neutre`. */
-export type CampEnVue = 'groupe' | 'ennemis' | 'neutre';
 
 /** Un combattant projeté ; `camp` se lit du camp du groupe (`campEnVue`). */
 export interface CombattantProjete {
@@ -819,18 +812,25 @@ export const dessinDuCorpsPorte = (forme: FormeDuCombattant | null | undefined):
 
 /** La tête que porte une portée, à peindre par l'hôte : son dessin, l'allure et le corps dessiné de sa race, et le dessin
  *  de chaque coiffure portée. */
-export type TeteDessinee = DessinDeLaTete & Omit<SilhouetteDeLaRace, 'coiffures'> & { coiffures: DessinDeLaCoiffure[] };
+export type TeteDessinee = DessinDeLaTete & Omit<SilhouetteDeLaRace, 'coiffures'> & { coiffures: DessinDeLaCoiffure[]; humeur?: Humeur };
+
+/** Les coiffures que porte la portée `portee`, dessinées, hors celle que sa race porte en commun. */
+export const coiffuresDessineesPortees = (portee: PorteeDeComposition | null | undefined): DessinDeLaCoiffure[] =>
+  (portee?.portees ?? []).flatMap(({ cle }) => (cle.champ === 'coiffure' ? [dessinDeLaCoiffure(cle)] : []));
 
 /** La tête que porte la portée `portee` (`dessinDeLaTete`), sous la silhouette de sa race de rendu, dont la tête porte
  *  l'id (`silhouetteDeLaRace`), coiffée de la coiffure de sa race pour son sexe puis de chaque coiffure qu'elle porte,
- *  chacune une fois (`dessinDeLaCoiffure`) ; aucune sans tête. MyEdO/game#6432 #6464 */
+ *  chacune une fois (`dessinDeLaCoiffure`), à l'humeur de sa tenue ; aucune sans tête. MyEdO/game#6432 #6464 */
 export function teteDessineePortee(portee: PorteeDeComposition | null | undefined): TeteDessinee | undefined {
   const tete = portee?.portees.find(({ cle }) => cle.champ === 'tete');
   if (!portee || !tete) return undefined;
   const { coiffures, ...silhouette } = silhouetteDeLaRace(tete.cle);
   const deLaRace = coiffures[portee.sex]?.id;
-  const portees = portee.portees.flatMap(({ cle }) => (cle.champ === 'coiffure' ? [cle.id] : []));
-  return { ...dessinDeLaTete(tete.cle, undefined, portee.sex), ...silhouette, coiffures: [...new Set([...(deLaRace ? [deLaRace] : []), ...portees])].map((id) => dessinDeLaCoiffure({ id })) };
+  const portees = coiffuresDessineesPortees(portee);
+  const commune = deLaRace && dessinDeLaCoiffure({ id: deLaRace });
+  const tenue = portee.portees.find(({ par }) => par?.type === 'tenue')?.par?.id, humeur = tenue === undefined ? undefined : humeurDeLaTenue(tenue);
+  const remplacee = !commune || portees.some(({ auVisage }) => auVisage === commune.auVisage);
+  return { ...dessinDeLaTete(tete.cle, undefined, portee.sex), ...silhouette, ...(humeur && { humeur }), coiffures: [...(remplacee ? [] : [commune]), ...portees] };
 }
 
 /** Les pièces que porte la portée `portee` sur son pion, chacune dessinée (`dessinDeLaPiece`), dans l'ordre de la
@@ -857,23 +857,6 @@ export function apparenceEnVue(etat: Parameters<typeof capEnCombat>[0] & { battl
   const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
   return { ...apparenceDuCombattant(c, cat, !!etat.battle), vue: vehicule && vueDuVehicule(vehicule, cat) };
 }
-
-/** Le camp courant du combattant `c` (`campOf`) par les yeux de qui la bataille se voit (`blocDuGroupe`) : `groupe` s'il en est. MyEdO/game#6358 */
-export const campEnVue = (etat: Parameters<typeof blocDuGroupe>[0], c: Parameters<typeof campOf>[0]): CampEnVue => {
-  const camp = campOf(c);
-  return camp === 'neutre' ? camp : camp === blocDuGroupe(etat) ? 'groupe' : 'ennemis';
-};
-
-/** Un camp et le nom qui le dit à l'écran (`nomDuCamp`). */
-export interface Banniere { camp: CampDeLaRencontre; nom: string }
-/** La bannière du camp `camp` dans la bataille de `etat` : quand elle oppose plus de deux camps, un seul adversaire ne se dit que
- *  par sa relation. MyEdO/game#5210 */
-export function banniereDe({ battle }: Pick<EtatPourLaProjection, 'battle'>, camp: Camp): Banniere | null {
-  return battle && camp !== 'neutre' && campsPresents(battle).length > 2 ? { camp, nom: nomDuCamp(campDesigne(battle, camp)) } : null;
-}
-
-/** La bannière du camp nommé où compte le combattant `c` (`bandeDe`, `banniereDe`). MyEdO/game#5210 */
-export const banniereDuCombattant = (etat: Pick<EtatPourLaProjection, 'battle'>, c: Parameters<typeof bandeDe>[0]): Banniere | null => banniereDe(etat, bandeDe(c));
 
 /** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur
  *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre ; `nom` : celui que le groupe lui connaît. #4860 ; #7465 */
@@ -935,12 +918,9 @@ export function combattantsTries(etat: EtatPourLaProjection): CombattantProjete[
 export function plateauEnVue(etat: EtatPourLaProjection): CombattantProjete[] {
   if (etat.battle) return etat.battle.combatants.filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, undefined));
   const meneur = etat.scene && meneurDuMonde(etat);
-  const adversaires = new Set((etat.scene?.encounters ?? []).flatMap((r) => (r.members ?? []).flatMap((m) => (m.camp === 'groupe' ? [] : [m.entityId.id]))));
   const gens = entitesConnues(etat).flatMap(({ genre, id, pos }): CombattantProjete[] => {
     const c = genre === 'personnage' ? pnjDeSceneEnVue(etat, id) : undefined;
-    if (!c) return [];
-    const vu = combattant(etat, c, undefined);
-    return [{ ...vu, camp: vu.camp === 'ennemis' && !adversaires.has(id) ? 'neutre' : vu.camp, pos }];
+    return c ? [{ ...combattant(etat, c, undefined), camp: campDuPersonnage(etat, c, id), pos }] : [];
   });
   const { x, y, z = 0 } = etat.partyPos;
   const passants = interlocuteursEnScene(etat).map(({ heros: chef, nom, pos }): CombattantProjete => ({ ...combattant(etat, chef, undefined, nomEnVue(etat, chef.id) ?? nom), pos: [pos.x, pos.y, pos.z ?? 0] }));

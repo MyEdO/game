@@ -64,6 +64,17 @@ export function versionDeLaBibliotheque(): number {
   return ecritures - ecrituresDeRegles;
 }
 
+/** `versionDeLaBibliotheque` à la dernière pose du seed (`resetData`). */
+let versionDuSeed = 0;
+
+/** Marque la bibliothèque comme revenue au seed. */
+export function marquerLeSeed(): void {
+  versionDuSeed = versionDeLaBibliotheque();
+}
+
+/** La bibliothèque porte-t-elle le seed, sans écriture depuis sa dernière pose ? */
+export const bibliothequeAuSeed = (): boolean => versionDeLaBibliotheque() === versionDuSeed;
+
 /**
  * Mémo d'une valeur DÉRIVÉE d'un dataset, invalidé par sa version — le NOYAU partagé de tout index
  * vivant (`indexParId`/`indexParChamp`, `src/data/index.ts`) et de toute vue dérivée (`TRAITS`,

@@ -67,6 +67,7 @@ import { jouerLaFeuille } from './feuille';
 import { ouvrirLeTestDuFlow, brancheDeLEtape, jouerLeTestOppose } from './branches';
 import { ccDuPorteurDuFlow, serieDuVote } from './flux';
 import { ouvrirLaRecolte } from './appliquer';
+import { ouvrirLeTestDeChacun } from './testEtendu';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'effetDe', DE_DU_TEST_SOCIAL, 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'echeanceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
@@ -95,7 +96,7 @@ function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
 }
 
 /** Les issues de Test étendu que ce module déclare (table `issuesDeTestEtendu`). */
-export const ISSUES_DE_TEST_ETENDU = ['opsDuPorteur'] as const;
+export const ISSUES_DE_TEST_ETENDU = ['opsDuPorteur', 'testDeChacun'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -103,6 +104,13 @@ export const TABLES = {
     /** Les ops de `extendedTest.reussite`, sur celui qui l'a mené. HEPG 47 l.59 */
     opsDuPorteur: (get, set, p, done) => {
       if (done) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: String(p.outcome?.meta?.heroId), ops: p.outcome?.meta?.operationsDe as GameOp[] }], undefined, p.label));
+    },
+    /** Le héros suivant jette le sien ; au dernier, l'échec de l'un d'eux joue celui de l'op (`echec`), sur lui. LRC 093 l.61 */
+    testDeChacun: (get, set, p, done) => {
+      const { op, heros, reste, echoue = done ? undefined : heros } = garanti(p.outcome?.meta?.testDeChacun, p.label, 'Test étendu de chacun');
+      if (ouvrirLeTestDeChacun(get, op, reste, echoue) && echoue && op.echec) {
+        jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: echoue, ops: [...op.echec] }], undefined, p.label));
+      }
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
   famillesTirables: [tablesDeLOperation, tableDesMaladiesDeLEau],

@@ -23,11 +23,12 @@ const humain = (portees: Element[], autres: Partial<Portee> = {}): Apparence => 
   forme: { echelle: 1 },
 });
 
-/** Le début du dessin d'un poing. */
-const POING = 'M-2.3,-1.9Q-2.2,-2.7';
-/** Chaque poing de `svg`, dans l'ordre du dessin : où il commence, où il se tient, et s'il porte des griffes. */
-const poingsDe = (svg: string) => [...svg.matchAll(new RegExp(`<g transform="translate\\((-?[\\d.]+),(-?[\\d.]+)\\) rotate\\((-?[\\d.]+)\\) scale\\([\\d.]+\\)"><path d="${POING}.*?</g>(<path d="[^"]*" stroke="#15100c" stroke-width="1" )?`, 'g'))]
-  .map((m) => ({ index: m.index, x: +m[1], y: +m[2], pente: +m[3], griffu: m[4] !== undefined }));
+/** Le début du contour d'une main, ouverte ou fermée, de chair puis d'os, et celui de ses griffes. */
+const D_OS = ['M-4,0L-.6,-1.9', 'L-1.4,-2.9H'], OUVERTES = ['M-4.4,-1.8C', D_OS[0]!], MAIN = [...OUVERTES, 'Q-2.6,-3.8 .4,-4.1L', 'M-1.4,-3.7C', D_OS[1]!], GRIFFES = ['M4.4,-2.2Q', 'M3.3,-3.6Q'];
+/** Chaque main de `svg`, dans l'ordre du dessin : où il commence, où il se tient, et s'il porte des griffes. */
+const poingsDe = (svg: string) => [...svg.matchAll(new RegExp(`<g transform="translate\\((-?[\\d.]+),(-?[\\d.]+)\\) rotate\\((-?[\\d.]+)\\) scale\\(-?[\\d.]+,-?[\\d.]+\\)">((?:<path [^>]*>)+)</g>`, 'g'))]
+  .filter((m) => MAIN.some((d) => m[4].includes(d)))
+  .map((m) => ({ index: m.index, x: +m[1], y: +m[2], pente: +m[3], griffu: GRIFFES.some((d) => m[4].includes(`d="${d}`)), os: D_OS.some((d) => m[4].includes(d)), ferme: !OUVERTES.some((d) => m[4].includes(d)) }));
 /** Où `svg` pose l'arme de dessin `dessin`, de combien elle penche, et à quelle échelle. */
 const armePortee = (svg: string, dessin: string) => {
   const index = svg.indexOf(dessin);
@@ -38,6 +39,29 @@ const armePortee = (svg: string, dessin: string) => {
 const poseDuTemoin = (svg: string, temoin: string) => new RegExp(`<path d="([^"]*)" data-temoin="${temoin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`).exec(svg)?.[1];
 
 describe('figurines depuis l’apparence de l’hôte', () => {
+  it('élargit un corps gros et amincit un corps décharné, à la même hauteur', () => {
+    const largeur = (build: number) => {
+      const svg = figurine(humain([], { build }), 'groupe'), i = svg.indexOf('data-piece="torse"');
+      return Math.max(...[...svg.slice(i < 0 ? 0 : i).matchAll(/[ MCQL](-?[\d.]+),(-?[\d.]+)/g)].filter(([, , y]) => +y! < -34 && +y! > -42).map(([, x]) => Math.abs(+x!)));
+    };
+    expect(largeur(1)).toBeGreaterThan(largeur(0.5));
+    expect(largeur(0)).toBeLessThan(largeur(0.5));
+    const taille = (build: number) => hauteurDeLaFigurine(humain([], { build }));
+    expect(taille(1)).toBeCloseTo(taille(0), 0);
+  });
+
+  it('donne un double menton à un gros, pas à un homme de carrure ordinaire', () => {
+    const menton = (build: number) => figurine({ ...humain([{ cle: { champ: 'tete', id: 'humain' }, label: 'Tête' }], { build }), deFace: true }, 'groupe').includes('d="M-5.2,5Q');
+    expect([0, 0.5, 1].map(menton)).toEqual([false, false, true]);
+  });
+
+  it('grandit un porteur de haute taille par les jambes plus que par la tête', () => {
+    const [grand, petit] = [1.15, 0.85].map((stature) => humain([{ cle: { champ: 'tete', id: 'humain' }, label: 'Tête' }], { stature }));
+    expect(hauteurDeLaFigurine(grand)).toBeGreaterThan(hauteurDeLaFigurine(petit));
+    const part = (a: Apparence) => -teteDeLaFigurine(a, 'groupe')[1] / hauteurDeLaFigurine(a);
+    expect(part(grand)).toBeGreaterThan(part(petit));
+  });
+
   it('serre une arme à deux mains de ses deux poings, chacun sur elle, une arme à une main d’un seul', () => {
     const lance = (mains: 1 | 2): Element => ({ cle: { champ: 'apparence', id: 'hache_naine', racine: 'hache' }, label: 'Hache', point: 'main', mains });
     /** De combien chaque poing s'écarte de l'axe de l'arme. */
@@ -68,6 +92,13 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     expect(figurine(humain([{ cle: { champ: 'tete', id: 'orc' }, label: 'Tête' }, epee]), 'groupe')).toContain(dessinDArme('epee', { forme: 'epee', modele: 'epee', facture }));
   });
 
+  it('dessine le marteau de Sigmar de son propre dessin, tenu comme un marteau d’une main', () => {
+    const marteau: Element = { cle: { champ: 'apparence', id: 'marteau_de_sigmar', racine: 'marteau_guerre' }, label: 'Marteau de Sigmar', point: 'main', mains: 1 };
+    const [sien, ordinaire] = ['marteau_de_sigmar', 'marteau_guerre'].map((modele) => dessinDArme('marteau', { forme: 'marteau_guerre', modele, mains: 1 }));
+    expect(sien).not.toBe(ordinaire);
+    expect(figurine(humain([marteau]), 'groupe')).toContain(sien);
+  });
+
   it('dessine chaque corps du plan de bestiaire de sa propre ligne de garde-robe, sans en nommer aucun (#6433)', () => {
     const corps = collectionDuCatalogue('planDeBestiaire', catalogueDuProcessus()).flatMap((e) => (e.corps ? [e.corps.id] : []));
     expect(corps.length, 'le plan porte des corps').toBeGreaterThan(0);
@@ -88,7 +119,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
 
     it('se peint de son dessin dans le repère de la figurine, sous les couleurs de sa palette', () => {
       const pion = figurine(creature, 'ennemis');
-      expect(pion).toContain(`<svg x="-50" y="-130" width="100" height="150" xmlns="http://www.w3.org/2000/svg" viewBox="-50 -130 100 150"><path d="${trace}"`);
+      expect(pion).toContain(`<svg x="-50" y="-130" width="100" height="150" overflow="visible" xmlns="http://www.w3.org/2000/svg" viewBox="-50 -130 100 150"><path d="${trace}"`);
       expect(pion).toContain('--fourrure:#446655;--fourrure-ombre:#30473c');
       expect(pion).toContain('scale(-1,1) scale(1.2)');
     });
@@ -115,18 +146,20 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       for (const { id } of tetes) expect(figurine(humain([tete(id)]), 'groupe'), id).toContain(deTroisQuarts(dessinDeLaTete({ id }).svg));
     });
 
-    it('coiffe chaque sexe de la coiffure de sa race, et de celle de sa tenue', () => {
-      const barbe = dessinDe('barbe-longue');
-      const nain = figurine(humain([tete('nain'), coiffure('crete')]), 'groupe');
-      expect(nain).toContain(barbe);
-      expect(nain).toContain(dessinDe('crete'));
-      expect(figurine(humain([tete('nain'), coiffure('crete')], { sex: 'F' }), 'groupe')).not.toContain(barbe);
-      expect(figurine(humain([tete('humain')]), 'groupe')).not.toContain(barbe);
+    it('donne une barbe au nain qui n’en porte pas, garde celle de sa tenue, et coiffe la naine sans barbe', () => {
+      const barbes = ['barbe-tressee', 'barbe-fourchue', 'barbe-en-cascade'].map(dessinDe), portees = (svg: string) => barbes.filter((d) => svg.includes(d));
+      const nain = (...plus: Element[]) => figurine({ ...humain([tete('nain'), ...plus]), id: 'grim' }, 'groupe');
+      expect(nain(coiffure('crete'))).toContain(dessinDe('crete'));
+      expect(portees(nain(coiffure('crete'))), 'une barbe avec sa crête').toHaveLength(1);
+      expect(nain(coiffure('barbe-longue'))).toContain(dessinDe('barbe-longue'));
+      expect(portees(nain(coiffure('barbe-longue'))), 'la barbe de sa tenue, seule').toEqual([]);
+      expect(portees(figurine({ ...humain([tete('nain')], { sex: 'F' }), id: 'grim' }, 'groupe'))).toEqual([]);
+      expect(portees(figurine({ ...humain([tete('humain')]), id: 'grim' }, 'groupe'))).toEqual([]);
     });
 
     it('une coiffure rase ôte la couleur des cheveux de la tête, et d’elle seule', () => {
       const palette = { cheveux: '#aa5511' };
-      const rasee = '<g style="--cheveux:initial;--cheveux-ombre:initial">';
+      const rasee = '<g style="--cheveux:initial;--cheveux-ombre:initial;--cheveux-contour:initial">';
       const tueur = figurine(humain([tete('humain'), coiffure('crete')], { palette }), 'groupe');
       expect(tueur).toContain(`${rasee}${deTroisQuarts(dessinDeLaTete({ id: 'humain' }).svg)}</g>`);
       expect(tueur).toContain('--cheveux:#aa5511');
@@ -135,12 +168,13 @@ describe('figurines depuis l’apparence de l’hôte', () => {
 
     it('s’élève jusqu’au plus haut de sa tête et de ses coiffures dessinées, ou de sa coiffe, et cadre son buste dessus', () => {
       const coiffures = gardeRobe.filter((e) => e.kind === 'coiffure' && e.svg !== undefined);
+      const taille = (id: string) => ({ nain: 1.1, halfling: 1.38, gnome: 1.1 })[id] ?? 0.94;
       for (const { id } of gardeRobe.filter((e) => e.kind === 'tete')) {
         for (const c of [undefined, ...coiffures]) {
           const pion = humain([tete(id), ...(c ? [coiffure(c.id)] : [])]);
           const portee = teteDessineePortee(pion.portee)!;
           const sommet = Math.min(portee.sommet, ...portee.coiffures.flatMap(({ sommet: s }) => (s === undefined ? [] : [s])));
-          expect(hauteurDeLaFigurine(pion), `${id} ${c?.id ?? 'nue'}`).toBeCloseTo(-(teteDeLaFigurine(pion, 'groupe')[1] + 0.94 * sommet));
+          expect(hauteurDeLaFigurine(pion), `${id} ${c?.id ?? 'nue'}`).toBeCloseTo(-(teteDeLaFigurine(pion, 'groupe')[1] + taille(id) * sommet));
           expect(Number(/viewBox="[-\d.]+ ([-\d.]+)/.exec(buste(pion, 'groupe'))![1]), `${id} ${c?.id ?? 'nue'}`).toBeLessThan(-hauteurDeLaFigurine(pion));
         }
       }
@@ -162,7 +196,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       const pion = figurine(petit, 'groupe');
       expect(pion).toContain('scale(0.5)');
       expect(pion).toContain('<g transform="scale(1,0.5)">');
-      expect(pion).toContain('scale(1.88)');
+      expect(pion).toContain('scale(1.88,1.88)');
     });
 
     it('allonge les bras depuis l’épaule, l’arme suivant le poing à sa taille', () => {
@@ -335,6 +369,12 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       expect(pion(race(allure), [porte('manches-fixes')])).toMatch(new RegExp(`(fill|stroke)="${TEINTE_FIXE}"`));
     });
 
+    it('les mains d’un squelette sont d’os, celles des autres allures de chair', () => {
+      const ossements = (allure: typeof ALLURES[number], portees: Element[]) => poingsDe(pion(race(allure), portees)).map(({ os }) => os);
+      const arme: Element = { cle: { champ: 'apparence', id: 'epee' }, label: 'Épée', point: 'main', mains: 1 };
+      expect(ALLURES.map((allure) => [...ossements(allure, []), ...ossements(allure, [arme])].every((os) => os === (allure === 'os')))).toEqual(ALLURES.map(() => true));
+    });
+
     it('une brute porte la coupe brute des épaules d’une pièce d’armure, une allure sans coupe sa coupe debout (#6485)', () => {
       const epaulieres = porte('epaulieres');
       expect([COUPE.bruteEpaules, COUPE.epaules].map((t) => pion(race('brute'), [epaulieres]).includes(t)), 'la coupe brute, pas la coupe debout').toEqual([true, false]);
@@ -405,7 +445,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     const fig = (d: string) => doc('-50 -130 100 150', d), tete = (d: string) => doc('-20 -30 40 60', d);
     const T = {
       dessous: 'M1,-40L2,-41', dessus: 'M3,-40L4,-41', jambes: 'M5,-10L6,-11', dos: 'M7,-50L8,-51', propre: 'M9,-40L10,-41',
-      cimier: 'M0,-5L1,-6', plumet: 'M0,-10L1,-12', insigne: 'M-4,-46L-5,-47', visage: 'M0,0L1,1', meche: 'M0,-8L2,-9',
+      cape: 'M7,0L8,0', botte: 'M5,-3L6,-3', cimier: 'M0,-5L1,-6', plumet: 'M0,-10L1,-12', insigne: 'M-4,-46L-5,-47', crochet: 'M0,3L1,9', visage: 'M0,0L1,1', meche: 'M0,-8L2,-9',
     };
     const id = (nom: string) => `piece-${nom}-des-figures` as Id<'gardeRobe', 'piece'>;
     const ligne = (nom: string, champs: Omit<LigneDeGardeRobe<'piece'>, 'type' | 'id' | 'kind' | 'label' | 'categorie'>) =>
@@ -415,6 +455,8 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       ligne('dessus', { rang: 60, dessins: { torse: fig(T.dessus) } }),
       ligne('jambes', { rang: 5, dessins: { jambes: fig(T.jambes) } }),
       ligne('dos', { rang: 10, dessins: { dos: fig(T.dos) } }),
+      ligne('cape', { rang: 10, dessins: { dos: fig(T.cape) } }),
+      ligne('soleret', { rang: 10, dessins: { jambes: fig(T.botte) } }),
       ligne('cimier', { rang: 20, dessins: { tete: tete(T.cimier) }, sommet: -6, points: { cimier: { x: 2, y: -3 } } }),
       ligne('plumet', { rang: 30, pose: 'cimier' as const, dessins: { tete: tete(T.plumet) }, sommet: -20 }),
       ligne('manches', { rang: 40, couvreLeTorse: true, manches: 'vet2' }),
@@ -423,6 +465,10 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       { type: 'garde-robe', id: 'tete-des-figures' as Id<'gardeRobe', 'tete'>, kind: 'tete', label: 'Tête de test', sommet: -20, svg: doc('-20 -30 40 40', T.visage) },
       { type: 'garde-robe', id: 'coiffure-des-figures' as Id<'gardeRobe', 'coiffure'>, kind: 'coiffure', label: 'Coiffure de test', sommet: -10, svg: tete(T.meche) },
       { type: 'garde-robe', id: 'variante-nue-des-figures' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante nue', piece: { id: id('dessus') } } as LigneDeGardeRobe<'variante'>,
+      { type: 'garde-robe', id: 'variante-ferree-des-figures' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante ferrée', piece: { id: id('soleret') }, dessins: { jambes: fig(T.botte) }, cacheDuCorps: 'pieds' } as LigneDeGardeRobe<'variante'>,
+      { type: 'garde-robe', id: 'variante-pilon-des-figures' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante au pilon', piece: { id: id('soleret') }, dessins: { jambes: fig(T.botte) }, cacheDuCorps: 'jambe-gauche' } as LigneDeGardeRobe<'variante'>,
+      ligne('crochet', { rang: 90, emplacement: { id: 'main_libre' }, dessins: { main: fig(T.crochet) }, geste: 'bas', prise: 'moignon' }),
+      ligne('gourdin', { rang: 90, emplacement: { id: 'main_libre' }, dessins: { main: fig(T.crochet) }, geste: 'bas', prise: 'poing' }),
       { type: 'garde-robe', id: 'variante-dessinee-des-figures' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante dessinée', piece: { id: id('dessus') }, dessins: { torse: fig(T.propre) } } as LigneDeGardeRobe<'variante'>,
     ]);
     poserLeDataset('raceAppearance', (livre) => [...livre, { type: 'raceAppearance', id: 'tete-des-figures', label: 'Race de test', gabarit: { id: 'moyen' } }]);
@@ -441,6 +487,35 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       const dessinee = figurine(humain([variante('dessinee')]), 'groupe');
       expect(dessinee).toContain(T.propre);
       expect(dessinee).not.toContain(T.dessus);
+    });
+
+    it('une cape s’arrête à la même hauteur du sol sur des jambes courtes ou longues', () => {
+      const bas = [0.5, 1, 1.4].map((legs) => {
+        const porteur = { ...humain([piece('cape')], { facteurs: { sl: 1, st: 1, legs, arms: 1, head: 1 } }), deFace: true };
+        const [, y] = poseDuTemoin(figurine(porteur, 'groupe'), T.cape)!.match(/-?[\d.]+/g)!.map(Number);
+        return y! + teteDeLaFigurine(porteur, 'groupe')[1];
+      });
+      bas.forEach((y) => expect(Math.abs(y - bas[1]!), 'à une demi-unité près').toBeLessThan(0.5));
+    });
+
+    it('une chaussure de métal cache les pieds du corps, et elle seule', () => {
+      const ferree: Element = { cle: { champ: 'piece', id: 'variante-ferree-des-figures', racine: id('soleret') }, label: 'ferrée' };
+      expect([[ferree], [piece('soleret')]].map((p) => figurine(humain(p), 'groupe').includes('url(#f-sans-pieds)'))).toEqual([true, false]);
+    });
+
+    it('un pilon ôte la jambe gauche du corps sous le genou', () => {
+      const pilon: Element = { cle: { champ: 'piece', id: 'variante-pilon-des-figures', racine: id('soleret') }, label: 'au pilon' };
+      expect(figurine(humain([pilon]), 'groupe')).toContain('url(#f-sans-jambe-gauche)');
+    });
+
+    it('un crochet tient lieu de main, là où un objet au poing laisse les deux', () => {
+      const mains = (nom: string) => { const svg = figurine({ ...humain([piece(nom)]), deFace: true }, 'groupe'); expect(svg).toContain(T.crochet); return poingsDe(svg).length; };
+      expect([mains('crochet'), mains('gourdin')]).toEqual([1, 2]);
+    });
+
+    it('le socle grandit avec un porteur plus grand qu’un homme, et ne rétrécit pas sous un petit', () => {
+      const socle = (sl: number) => /<g( transform="scale\([\d.]+\)")?><ellipse cx="7" cy="7"/.exec(figurine(humain([], { facteurs: { sl, st: 1, legs: 1, arms: 1, head: 1 } }), 'groupe'))?.[1];
+      expect([socle(0.7), socle(1), socle(1.5)]).toEqual([undefined, undefined, ' transform="scale(1.5)"']);
     });
 
     it('dessine les pièces de la tête par-dessus la tête et ses coiffures', () => {
@@ -494,8 +569,8 @@ describe('figurines depuis l’apparence de l’hôte', () => {
 describe('les traits et la pose d’un porteur', () => {
   const epee: Element = { cle: { champ: 'apparence', id: 'epee' }, label: 'Épée', point: 'main', mains: 1 };
   const dague: Element = { cle: { champ: 'apparence', id: 'dague' }, label: 'Dague', point: 'secondaire', mains: 1 };
-  const gens = (id: string, portees: Element[] = [], autres: { deFace?: boolean } = {}) =>
-    ({ ...humain([{ cle: { champ: 'tete', id: 'humain' }, label: 'Tête' }, ...portees], { palette: { cheveux: '#3a2a1a' } }), id: id as CombattantProjete['id'], ...autres });
+  const gens = (id: string, portees: Element[] = [], autres: { deFace?: boolean } = {}, espece = 'humain') =>
+    ({ ...humain([{ cle: { champ: 'tete', id: espece }, label: 'Tête' }, ...portees], { palette: { cheveux: '#3a2a1a' } }), id: id as CombattantProjete['id'], ...autres });
   const IDS = Array.from({ length: 24 }, (_, i) => `porteur-${i}`);
 
   it('un porteur garde ses traits d’un dessin à l’autre, et tous ne se ressemblent pas', () => {
@@ -514,6 +589,16 @@ describe('les traits et la pose d’un porteur', () => {
     }
   });
 
+  it.each([['hache', 'hache'], ['marteau', 'marteau_guerre'], ['massue', 'massue']] as const)('campé de face, nul ne lève à bout de bras la tête d’une arme lourde : %s contre l’épaule, pendue, ou au sol sous les deux mains', (arme, id) => {
+    const tenues = IDS.map((porteur) => {
+      const svg = figurine(gens(porteur, [{ cle: { champ: 'apparence', id }, label: id, point: 'main', mains: 1 }], { deFace: true }), 'groupe');
+      const mains = poingsDe(svg), { x, pente } = armePortee(svg, dessinDArme(arme, { forme: id, modele: id, mains: 1 }));
+      expect(pente < 10 || pente > 120, `${porteur} : ${pente}`).toBe(true);
+      return pente === 180 && mains.every((m) => Math.abs(m.x - x) < 3) ? 'plantee' : pente > 120 ? 'pendue' : 'epaulee';
+    });
+    expect(new Set(tenues)).toEqual(new Set(['plantee', 'pendue', 'epaulee']));
+  });
+
   it('campé de face, une arme ne passe jamais sous le sol', () => {
     for (const id of IDS) {
       const arme = armePortee(figurine(gens(id, [epee], { deFace: true }), 'groupe'), dessinDArme('epee', { forme: 'epee', modele: 'epee' }));
@@ -522,19 +607,62 @@ describe('les traits et la pose d’un porteur', () => {
     }
   });
 
-  it.each([['hache', 'grande_hache'], ['marteau', 'marteau_guerre'], ['grande-epee', 'zweihander'], ['arbalete', 'arbalete'], ['fusil', 'arquebuse'], ['lance', 'demi_lance'], ['hallebarde', 'hallebarde'], ['baton', 'baton']] as const)(
+  it.each([['hache', 'grande_hache'], ['marteau', 'marteau_guerre'], ['epee', 'epee'], ['grande-epee', 'zweihander'], ['arbalete', 'arbalete'], ['fusil', 'arquebuse'], ['lance', 'demi_lance'], ['hallebarde', 'hallebarde'], ['baton', 'baton']] as const)(
     'campé de face, tient des deux poings l’arme à deux mains %s, le pied d’une hampe au sol', (arme, id) => {
       const svg = figurine(gens('porteur', [{ cle: { champ: 'apparence', id }, label: id, point: 'main', mains: 2 }], { deFace: true }), 'groupe');
       const { x, y, pente, echelle } = armePortee(svg, dessinDArme(arme, { forme: id, modele: id, mains: 2 })), r = (pente * Math.PI) / 180;
       const poings = poingsDe(svg);
       expect(poings).toHaveLength(2);
       for (const p of poings) expect((p.x - x) * Math.cos(r) + (p.y - y) * Math.sin(r), 'sur l’axe de l’arme').toBeCloseTo(0, 1);
-      expect(Math.hypot(poings[0].x - poings[1].x, poings[0].y - poings[1].y)).toBeGreaterThan(8);
+      expect(Math.hypot(poings[0].x - poings[1].x, poings[0].y - poings[1].y)).toBeGreaterThan(5.5);
+      /** Le bas de la garde d'une épée, depuis sa poignée ; un poing en couvre 3,6 au-dessus de son centre. */
+      const garde = arme === 'epee' ? 4 : arme === 'grande-epee' ? 11 : undefined;
+      if (garde !== undefined) for (const p of poings) expect(((p.x - x) * Math.sin(r) - (p.y - y) * Math.cos(r)) / echelle, 'sous la garde').toBeLessThan(garde - 3);
       if (arme === 'lance' || arme === 'hallebarde' || arme === 'baton') {
         const leve = +(/data-piece="arme-droite"[^>]*><g transform="translate\(0,(-?[\d.]+)\)"/.exec(svg)?.[1] ?? 0);
         expect(y + leve + 40 * echelle * Math.cos(r)).toBeCloseTo(0, 0);
       }
     });
+
+  it.each([['epee', 1], ['epee', 2], ['dague', 1], ['masse', 1], ['arc', 1], ['arbalete', 1], ['arbalete', 2], ['zweihander', 2], ['grande_hache', 2], ['hallebarde', 1], ['hallebarde', 2]] as const)('campé de face, chaque main serrée sur l’arme %s à %i main(s) la tient en travers de son avant-bras, son poignet du côté du coude, son pouce en haut', (id, mains) => {
+    for (const espece of ['humain', 'orc', 'skaven']) for (const porteur of IDS.slice(0, 12)) {
+      const svg = figurine(gens(porteur, [{ cle: { champ: 'apparence', id }, label: id, point: 'main', mains }], { deFace: true }, espece), 'groupe');
+      const pivot = (piece: string) => (/data-pivot="(-?[\d.]+),(-?[\d.]+)"/.exec(svg.slice(svg.indexOf(`data-piece="${piece}"`)))!).slice(1).map(Number);
+      for (const cote of poingsDe(svg).filter(({ ferme }) => ferme).length === 2 ? ['gauche', 'droite'] : ['droite']) {
+        const [coude, main] = [pivot(`avant-bras-${cote}`), pivot(`main-${cote}`)];
+        const dessin = svg.slice(svg.indexOf(`data-piece="main-${cote}"`)), ou = `${espece} ${porteur}, main ${cote}`;
+        const [, pente, sx] = /rotate\((-?[\d.]+)\) scale\((-?[\d.]+),/.exec(dessin)!.map(Number);
+        const [, ax, ay, bx, by] = /<path d="M(-?[\d.]+),(-?[\d.]+)Q-2\.6,-3\.[48][^"]*?(-?[\d.]+),(-?[\d.]+)Z"/.exec(dessin)!.map(Number);
+        const r = (pente * Math.PI) / 180, [x, y] = [((ax + bx) / 2) * Math.sign(sx), (ay + by) / 2];
+        const [vx, vy, cx, cy] = [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r), coude[0] - main[0], coude[1] - main[1]];
+        expect((vx * cx + vy * cy) / (Math.hypot(vx, vy) * Math.hypot(cx, cy)), ou).toBeGreaterThan(0.98);
+        /** L'angle entre l'avant-bras et ce que serre la main, du côté du pouce. */
+        const angle = (Math.acos((-cx * Math.sin(r) + cy * Math.cos(r)) / Math.hypot(cx, cy)) * 180) / Math.PI;
+        expect(angle, ou).toBeGreaterThan(44);
+        expect(angle, ou).toBeLessThan(122);
+      }
+    }
+  });
+
+  it('campé de face, une main vide a le pouce du côté du corps', () => {
+    for (const porteur of IDS) {
+      const svg = figurine(gens(porteur, [], { deFace: true }), 'groupe');
+      for (const [cote, sens] of [['gauche', 1], ['droite', -1]] as const) {
+        const [, axe, , sy] = /rotate\((-?[\d.]+)\) scale\((-?[\d.]+),(-?[\d.]+)\)/.exec(svg.slice(svg.indexOf(`data-piece="main-${cote}"`)))!.map(Number);
+        const r = (axe * Math.PI) / 180;
+        /** Le pouce est au-dessus de la main dans son repère : où il va à l'écran, et combien il monte. */
+        const [x, y] = [Math.sign(sy) * Math.sin(r), -Math.sign(sy) * Math.cos(r)];
+        expect(x * sens - y, `${porteur}, main ${cote}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('un objet dans chaque main, la droite lâchant le sien pour une arme', () => {
+    const objet = (id: string): Element => ({ cle: { champ: 'piece', id }, label: id });
+    const trace = (id: string) => /<path d="([^"]+)"/.exec(gardeRobe.flatMap((l) => (l.kind === 'piece' && l.id === id && l.dessins?.main ? [l.dessins.main] : []))[0])![1];
+    const tient = (portees: Element[], face: boolean) => ['sebile-en-main', 'bequille'].map((id) => figurine(gens('mendiant', [objet('sebile-en-main'), objet('bequille'), ...portees], { deFace: face }), 'groupe').includes(`d="${trace(id)}"`));
+    for (const face of [true, false]) expect([tient([], face), tient([epee], face)]).toEqual([[true, true], [true, false]]);
+  });
 
   it('campé de face, chaque pièce nomme celle qui la porte et le point où elle tourne ; un pion n’en a aucune', () => {
     const svg = figurine(gens('porteur', [epee], { deFace: true }), 'groupe');

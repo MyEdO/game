@@ -45,6 +45,19 @@ async function partir(page, quartier) {
   await page.locator(`${CITE} [data-id="sortir"]`).click()
   await page.locator(CITE).waitFor({ state: 'hidden' })
 }
+/** Fait sortir la bande de `page`, de son camp, vers le premier quartier voisin où la carte annonce un combat. */
+async function attaquer(page) {
+  await page.locator(ORDRES).click()
+  const sortir = page.locator(`${CITE} [data-id="sortir"]`)
+  for (const quartier of await page.locator(`${SCENE} .gs-quartier.offert > .gs-plaque`).all()) {
+    await quartier.click()
+    if (!await sortir.filter({ hasText: 'Combat' }).count()) continue
+    await sortir.click()
+    await page.locator(CITE).waitFor({ state: 'hidden' })
+    return
+  }
+  throw new Error('aucun quartier voisin n’annonce de combat')
+}
 /** Le siège de la page à la table en ligne, sa bande sans survivant ou sa campagne finie. */
 const FINI = `${JOUEUR} .siege[aria-current]:has-text("Sans semaine à jouer"):visible`
 /** Le siège de la page quand une autre bande de joueur tient la semaine du lieu. */
@@ -134,9 +147,21 @@ async function toutTient(page, quoi) {
  *  chaque passage. */
 const tirerSous = (contexte, graine) => contexte.addInitScript((g) => { let n = g; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647 }, graine)
 
-/** La page neuve, son écran titre posé, que `jouer` mène ; aucune erreur de page. */
+/** Retient dans `requetesSynchrones` ce que les pages de `contexte` demandent en se figeant (`complement/completer.ts`). */
+const compterLesSynchrones = (contexte) => contexte.addInitScript(() => {
+  window.requetesSynchrones = []
+  const ouvrir = XMLHttpRequest.prototype.open
+  XMLHttpRequest.prototype.open = function (...demande) {
+    if (demande[2] === false) window.requetesSynchrones.push(String(demande[1]))
+    return ouvrir.apply(this, demande)
+  }
+})
+
+/** La page neuve, son écran titre posé sans aucune requête synchrone (MyEdO/game#7977), que `jouer` mène ; aucune erreur de page. */
 async function partie(jouer) {
-  const page = await pageServie(navigateur, { sortie: racine, origine, erreurs, avant: (contexte) => tirerSous(contexte, GRAINE) }, [1280, 720], {}, '[data-piece="entrees"]')
+  const avant = async (contexte) => { await tirerSous(contexte, GRAINE); await compterLesSynchrones(contexte) }
+  const page = await pageServie(navigateur, { sortie: racine, origine, erreurs, avant }, [1280, 720], {}, '[data-piece="entrees"]')
+  assert.deepEqual(await page.evaluate(() => window.requetesSynchrones), [], 'l’écran titre attend des compléments')
   page.setDefaultTimeout(60_000)
   const clic = async (selecteur) => {
     await page.locator(selecteur).first().click()
@@ -405,6 +430,10 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
       await menerALaScene(page)
       await partir(page, quartier)
     },
+    attaquer: async () => {
+      await menerALaScene(page)
+      await attaquer(page)
+    },
     ordonner: async () => {
       await menerALaScene(page)
       if (!await page.locator(ORDRES).count()) return
@@ -430,15 +459,19 @@ async function chacunLaSienne(joueurs) {
   }
 }
 
-/** Répond au tour chez chacun jusqu'à la bataille de `combattant`. */
+/** Répond au tour chez chacun jusqu'à la bataille de `combattant` ; faux si sa semaine s'achève sans elle : la bande qui tenait le lieu en
+ *  est partie avant lui. */
 async function menerJusquAuCombat(combattant, ...autres) {
   const combat = combattant.page.locator(`${JOUEUR} .combat:visible`)
+  const suite = combattant.page.locator(`${SUITE}, ${SCENE} [data-fouille-lue]:visible`)
   for (const limite = Date.now() + 600_000; Date.now() < limite && !await combat.count();) {
+    if (await combattant.page.locator(`${SCENE} [data-bilan-lu]:visible`).count()) return false
     for (const { page } of autres) await repondre(page)
-    if (await combattant.page.locator(SUITE).count()) await combattant.page.locator(SUITE).first().click({ timeout: 2_000 }).catch(() => {})
+    if (await suite.count()) await suite.first().click({ timeout: 2_000 }).catch(() => {})
     await combattant.page.waitForTimeout(250)
   }
-  await combat.waitFor()
+  assert.ok(await combat.count(), `${combattant.nom} attend sa bataille`)
+  return true
 }
 
 /** Presse sur l'écran de combat de `page` ce qu'un joueur qui se bat presserait : sa fenêtre, sinon, au tour d'un des siens, un ennemi
@@ -535,7 +568,7 @@ async function enLigne() {
     // Anna attaque un quartier de l'IA : sa bataille se joue chez elle, l'hôte à la table.
     await anna.partir(QUARTIER)
     await marc.ordonner()
-    await menerJusquAuCombat(anna, marc, carl)
+    assert.ok(await menerJusquAuCombat(anna, marc, carl), `${QUARTIER} n’est plus gardée`)
     await anna.photo('affaire-chez-anna')
     await marc.attendre('Règle une affaire de la semaine')
     await marc.ecran('affaire-vue-de-l-hote')
@@ -543,10 +576,14 @@ async function enLigne() {
     await chacunLaSienne([[marc, deMarc], [anna, dAnna], [carl, deCarl]])
 
     // Carl attaque à son tour, et part au milieu de sa bataille : le monde la finit.
-    await carl.partir('L’Amphithéâtre')
-    await anna.ordonner()
-    await marc.ordonner()
-    await menerJusquAuCombat(carl, marc, anna)
+    let semaine = 2
+    for (;; semaine++) {
+      await carl.attaquer()
+      await anna.ordonner()
+      await marc.ordonner()
+      if (await menerJusquAuCombat(carl, marc, anna)) break
+      await finirLeTour(marc, anna, carl)
+    }
     await carl.fermer()
     const confier = 'Confier Carl à l’ordinateur'
     await marc.page.locator(`${JOUEUR} .gestes-de-la-table`).getByRole('button', { name: confier }).waitFor()
@@ -559,11 +596,11 @@ async function enLigne() {
     const [hote, invite] = [await ouvrir('Anna', chezAnna), await ouvrir('Marc', chezMarc)]
     await hote.clic('[data-piece="entrees"] [data-id="salon"]')
     await hote.page.locator('[data-en-ligne="reprendre"]').waitFor()
-    assert.match(await hote.dit(), /Anna, Marc et Carl, semaine 3/)
+    assert.ok((await hote.dit()).includes(`Anna, Marc et Carl, semaine ${semaine + 1}`))
     await hote.photo('reprise-au-titre')
     await hote.clic('[data-en-ligne="reprendre"]')
     const nouveau = await hote.heberger()
-    await hote.attendre('Semaine 3')
+    await hote.attendre(`Semaine ${semaine + 1}`)
     await hote.ecran('reprise-table')
     // Une bande défaite depuis n'a plus de siège à reprendre : la table le dit à son joueur, et la semaine se joue sans lui.
     const attendu = await hote.page.locator(`${JOUEUR} .siege`).filter({ hasText: 'Marc' }).count() > 0
@@ -607,7 +644,7 @@ async function duel() {
     await marc.page.locator(`${JOUEUR} .siege.pret`).nth(1).waitFor()
     await marc.presser('Entrer dans la cité')
     for (const j of joueurs) await j.partir('La porte Sud')
-    await Promise.all([menerJusquAuCombat(marc), menerJusquAuCombat(anna)])
+    assert.deepEqual(await Promise.all([menerJusquAuCombat(marc), menerJusquAuCombat(anna)]), [true, true])
     // Au même instant, chacun a les siens et un ennemi sous les yeux.
     await seBattreJusqua(joueurs, (page) => page.evaluate(() => {
       const ecran = [...document.querySelectorAll('.combat-ecran')].find((e) => e.getClientRects().length)

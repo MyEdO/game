@@ -30,6 +30,7 @@ import {
 import { exposureShelterFromTent, exposureTestCount } from '../../engine/exposure';
 import type { ExposureKind, ExposureSeverity } from '../../engine/exposure';
 import { groupeAPoudre } from '../../engine/weaponGroup';
+import { inBattleId } from '../monde/combatants';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { effrayerDuBruit } from './entreeDansLAura';
 import type { EntreeDuJournal } from '../../engine/journal';

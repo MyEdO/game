@@ -57,13 +57,13 @@ export function jouerLesDeclencheursDuCombat(get: Get, set: SetFn, mobile: Comba
   return jouerLesDeclencheurs(get, set, entres, get().party.some((h) => h.id === mobile.id) ? { heroId: mobile.id } : undefined);
 }
 
-/** Joue les évènements de la rencontre dus à l'ouverture du Round `round` (`BattleState.auRound`), chacun une fois, sous sa
- *  condition ; sans Round, un évènement est dû quand elle tient. MyEdO/game#5211 ; MyEdO/game#5275 */
+/** Joue les évènements de la rencontre dus à l'ouverture du Round `round` (`BattleState.auRound`), sous sa condition, chacun une
+ *  fois ou à chaque Round (`chaqueRound`) ; sans Round, un évènement est dû quand elle tient. MyEdO/game#5211 ; MyEdO/game#5275 ; LRC 093 l.55 */
 export function jouerLesEvenementsDuRound(get: Get, set: SetFn, round: number): void {
   const { battle, catalogue } = get();
   const dus = battle?.auRound?.filter((e) => (e.round === undefined ? evalCondition(e.when!, conditionCtxDe(get()), catalogue) : e.round <= round)) ?? [];
   if (!battle || !dus.length) return;
-  set({ battle: { ...battle, auRound: battle.auRound!.filter((e) => !dus.includes(e)) } });
+  set({ battle: { ...battle, auRound: battle.auRound!.filter((e) => e.chaqueRound || !dus.includes(e)) } });
   jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: dus.map(({ round: r, when, flow }): Flow => (when && r !== undefined ? { kind: 'si', condition: when, alors: flow } : flow)) }));
 }
 

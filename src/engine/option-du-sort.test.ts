@@ -157,8 +157,8 @@ describe('Une seule clause d’option par Sort (LDB 47 l.17)', () => {
   it('des Dégâts par DR exigent un Projectile et l’option', () => {
     const vide = { kind: 'sequence', etapes: [] };
     const damageParDR = { every: 2, amount: 2, de: 'option' };
-    expect(lire(vide, { missile: true, damageParDR })).toEqual([]);
+    expect(lire(vide, { missile: true, damage: 0, damageParDR })).toEqual([]);
     expect(lire(vide, { damageParDR })).toEqual([expect.stringContaining('Projectile magique')]);
-    expect(lire(vide, { missile: true, damageParDR: { every: 2, amount: 2 } })).toEqual([expect.stringContaining('Projectile magique')]);
+    expect(lire(vide, { missile: true, damage: 0, damageParDR: { every: 2, amount: 2 } })).toEqual([expect.stringContaining('Projectile magique')]);
   });
 });

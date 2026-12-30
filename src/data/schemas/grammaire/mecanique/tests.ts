@@ -650,14 +650,14 @@ function exigerDuTest(...champs: readonly ChampExigibleDuTest[]) {
 
 /** Le `porteur` dont le Test FIXE (`testFixeSchema`) exige les `champs` (`exigerDuTest`), sa sortie resserrée d'autant
  *  (`JetFixe`, `engine/flowCore.ts`) : le prédicat ne se joue que sur un porteur sans faute. Le porteur est un nœud qui
- *  compose `testFixeSchema` sous `test`, ou l'entrée d'un document (`affinerEntree`) dont le schéma le compose. */
+ *  compose `testFixeSchema` sous `test`, facultatif s'il le déclare tel, ou l'entrée d'un document (`affinerEntree`) dont le schéma le compose. */
 export function porteurDeTestFixe<S extends z.ZodType<object>, const K extends ChampExigibleDuTest>(porteur: S, ...champs: readonly K[]) {
   type Sortie = z.output<S>;
-  type Test = z.output<typeof testFixeSchema>;
+  type Exige = Required<Pick<z.output<typeof testFixeSchema>, K>>;
   const fixe = porteur.superRefine(exigerDuTest(...champs)).refine(
-    (v: Sortie): v is Sortie & { test: Required<Pick<Test, K>> } => {
+    (v: Sortie): v is Sortie & (Sortie extends { test: unknown } ? { test: Exige } : { test?: Exige }) => {
       const test: unknown = Reflect.get(v, 'test');
-      return estObjet(test) && champs.every((c) => test[c] !== undefined);
+      return test === undefined || estObjet(test) && champs.every((c) => test[c] !== undefined);
     },
     { when: (p) => p.issues.length === 0 },
   );
@@ -684,8 +684,9 @@ function declarerTestFixe<N extends z.ZodType>(porteur: N, champs: readonly Cham
 export const declarationDeTestFixe = (noeud: unknown): TestFixe | undefined =>
   typeof noeud === 'object' && noeud !== null ? TESTS_FIXES.get(noeud) : undefined;
 
-/** Ce qui déplace un vortex à son Tableau de mouvements (`deplacementDuVortex`) : sa distance et son Test de trajectoire. VDM 02 l.78-82 */
-export const deplacementDuVortexSchema = structureDuDomaine(marquerProduit(nommerChamps(porteurDeTestFixe(z.strictObject({ distance: diceSpecSchema, test: testFixeSchema }), 'difficulty'), {
+/** Ce qui déplace un vortex à son Tableau de mouvements (`deplacementDuVortex`) : sa distance et son Test de trajectoire ; sans Test,
+ *  il part toujours vers le cap choisi. VDM 02 l.78-82 ; LRCC 23 l.171 */
+export const deplacementDuVortexSchema = structureDuDomaine(marquerProduit(nommerChamps(porteurDeTestFixe(z.strictObject({ distance: diceSpecSchema, test: testFixeSchema.optional() }), 'difficulty'), {
   distance: { label: 'distance de chaque déplacement (m)' }, test: { label: 'Test de trajectoire' },
 }), 'deplacementDuVortexSchema', 'deplacement'), { raison: 'le déplacement des vortex, que seul leur Tableau de mouvements porte', ticket: 5725 });
 

@@ -11,12 +11,12 @@ import { t } from '../../src/i18n';
 import {
   dureeDesEffets,
   fermerLeCombat,
-  gisant,
   ouvrirLeCombat,
   pionsDu,
   poserLePas,
   type CombatDuProjet,
 } from './ecranDeCombat';
+import { gisant } from './pionCouche';
 import { combatOuvert } from './combatALEcran';
 import { ECHELLE_DES_FIGURINES, ouvertureDuPlateau, poserALEchelle, TETE } from './plateau';
 import { TH, TW } from '../../src/geometry/iso';
