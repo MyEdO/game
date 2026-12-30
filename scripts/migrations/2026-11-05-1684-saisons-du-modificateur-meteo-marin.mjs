@@ -13,9 +13,9 @@
  * FORME ASSERTÉE SUR LE RÉSULTAT : `seasonMod` ne porte que `saisons` et `source`, et `saisons` porte
  * un nombre par saison. Rejouée, elle trouve `saisons` déjà posé et n'écrit rien. Tout écart (saison
  * présente aux deux niveaux, clé inconnue, valeur non numérique, document non canonique) est un ARRÊT
- * nominatif (exit 1), AUCUNE écriture.
+ * nominatif (exit 1), AUCUNE écriture. Un document absent est toléré (doctrine #3080).
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
@@ -25,6 +25,11 @@ const FICHIER = join(ROOT, 'src/data/sea-weather.json');
 
 /** Les colonnes de `parSaison`, dans son ordre. */
 const SAISONS = ['printemps', 'ete', 'automne', 'hiver'];
+
+if (!existsSync(FICHIER)) {
+  console.log('migration 1684 : sea-weather.json absent, rien à faire.');
+  process.exit(0);
+}
 
 const arrets = [];
 const brut = readFileSync(FICHIER, 'utf8');

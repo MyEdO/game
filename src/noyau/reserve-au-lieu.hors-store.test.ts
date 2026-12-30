@@ -878,7 +878,7 @@ describe('le camp dâ€™une compagnie au monde (plan 2026-12-03-tour-de-campagne Â
     const banc = bancAuLieu([campeurA('temoin', 40)], [campeurA('dehors', 30, { wounds: blessuresDeBase(12, 3) })]);
     const s0 = banc.getState();
     banc.setState({
-      ...avecLaPosition(s0, null), scene: { ...arena({ id: 'scene-de-halte', label: 'scene-de-halte' }), weather: { id: 'pluie' } },
+      ...avecLaPosition(s0, null), scene: { ...arena({ id: 'scene-de-halte', label: 'scene-de-halte' }), meteo: { temps: { id: 'pluie' } } },
       travelPlan: { routeId: 'route', fromPlaceId: LIEU, toPlaceId: AUTRE_LIEU, mode: 'pied', hoursPerDay: 8, km: 100, kmDone: 10, diseasesAtStart: [], interrupted: false },
     });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });

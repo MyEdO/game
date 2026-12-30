@@ -598,7 +598,7 @@ export interface ConditionInstance {
   critiquesLies?: string[];
   /** Rangs des seuls pions natifs qui ont leur propre suite. CRB 038 l.111+114+117+132 */
   pionsLies?: (ConditionLocks & {
-    rang: number; jusquA?: number; roundsLeft?: number; main?: Main; critiqueId?: string; deverrouillerSeulement?: true;
+    rang: number; jusquA?: number; minutesADater?: number; roundsLeft?: number; main?: Main; critiqueId?: string; deverrouillerSeulement?: true;
     /** L'occurrence de la Blessure critique qui l'a posé (`OpsCtx.regenerable`) ; sans suite propre. */
     regenerable?: string;
     /** Uid de l'arme qui tient ce pion : elle ne frappe pas tant qu'il dure (`refusDeLArmeSansCible`). LDB 62 l.258 ; CRB 086 l.238 ; CRB 042 l.79 */
@@ -640,10 +640,11 @@ export interface ConditionInstance {
   /** Le prochain retrait de cet État ne joue pas : posé au gain chez un porteur dont un Trait le diffère
    *  (op `retraitDiffere`), consommé par la porte de retrait (`retirerLEtat`). CRB 115 l.62 */
   retraitDiffere?: true;
-  /** Échéance d'HORLOGE (minute `gameTime`) d'un État non cumulable à durée en heures/minutes (Belladone : sommeil
-   *  « 1d10 + 4 heures », LDB 72 l.18) — posée par `poserLEtat` à durée `{ depuis, minutes }` (op `condition.durationHours`),
-   *  purgée par `purgeClockEffects` (upkeep, à chaque avance d'horloge). Exclusif de `roundsLeft`. */
+  /** Échéance d'HORLOGE (minute `gameTime`) d'un État non cumulable à durée en heures/minutes, posée par `poserLEtat` (op
+   *  `condition.durationHours`), purgée par `purgeClockEffects`. Exclusif de `roundsLeft`. LDB 72 l.18 */
   untilTime?: number;
+  /** Minutes d'horloge posées sans l'heure, comme sur un pion lié ; `daterLesDurees` les date. CRB 042 l.95 */
+  minutesADater?: number;
   /** Durée de RENCONTRE : l'État tombe à la clôture du combat (`carryOverState`) ou à l'Aide médicale
    *  (`releaseConditionLocks`), et ne se retire pas autrement ; une pose sans durée l'efface. Exclusif de `roundsLeft`
    *  et `untilTime`. LDB 18 l.53 ; arbitrage #4948 */
@@ -2621,14 +2622,9 @@ export interface Combatant {
   tache?: { etat: string; rounds: number };
   /** Le pointage raté de l'arme `arme` (`uid`) : ce qu'il retire à son prochain tir. DPG 27 l.133 */
   pointage?: { arme: string; mod: number };
-  /** Temps du lieu sous lequel ce combattant agit (EDOC 8 l.82, #341) : posé à l'ouverture du combat
-   *  (`meteoDuLieu`, `stampEnvWeatherAtCombatStart`). SEULE source du canal « Tests physiques » (`weatherTestMods`,
-   *  lu par attack/defenseModifiers) — jamais recâblée par surface. Transitoire (non persistée hors combat). */
-  envWeather?: import('./travelStages').Weather;
-  /** Précipitations du jour de mer sous lesquelles ce combattant agit (MDG 13 l.185, #1936) : posées à
-   *  l'ouverture d'un combat survenant pendant un voyage maritime. SEULE source du canal
-   *  `precipitationTestMods` en combat. Transitoire (non persistée hors combat). */
-  envPrecipitation?: string;
+  /** Le ciel que subit ce combattant (`meteoDuLieu`), posé à l'ouverture du combat (`estamperLeCiel`) : la source des lignes de météo
+   *  de ses Tests (`lignesDuCiel`). EDOC 08 l.82 ; MDG 13 l.185 */
+  ciel?: import('./ciel').Ciel;
   /** Adversaires avec qui ce combattant est Engagé en mêlée (LDB 13 l.169-171).
    *  Relationnel et symétrique ; purgé par paire en fin de Round si aucune attaque échangée. */
   engagedWith?: string[];

@@ -19,7 +19,7 @@ import { applyEffects } from './effets/effets';
 import { imposerLesD100 } from './battleRng.testkit';
 import { applierDe } from './cascade';
 import { shipboardSouls } from './registresDuBord';
-import { dailyWaterLitres } from '../engine/seaWeather';
+import { dailyWaterLitres } from '../engine/navigationAuVent';
 import { feedFromMeal, noterLeRepas } from '../engine/provisions';
 import { duskMinute, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
 import type { Id } from '../data/schemas/grammaire/ref';

@@ -4,7 +4,7 @@
  * `CrewAssignment[]` que la manœuvre attend. Partagé par TOUS les Tests d'équipage (manœuvre,
  * batterie, perception…) — un seul endroit assigne les marins aux postes.
  */
-import { cielAlentour, tempsSubiPar } from './meteoDuLieu';
+import { cielAlentour, cielSubiPar, type EtatDeLaMeteo, meteoDuLieu } from './meteoDuLieu';
 import {
   entreeDeGeste,
   entreeDeRefus,
@@ -19,7 +19,11 @@ import { journaliser } from './combatLog';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import {
+  refCouvre,
+  type RefDesignee,
+  type Id,
+} from '../data/schemas/grammaire/ref';
 import {
   crewRoleValue,
   competencesDuRole,
@@ -48,7 +52,14 @@ import { navireVise } from './navireOps';
 import { tonDuFait } from './recapLine';
 import { cadenceAutoCombat } from '../engine/cadence';
 import type { DiceSpec } from '../engine/dice';
-import { type BattleState, type CampaignVessel, type EtatDeJeu, type EtatObserve, type Jeu, type PosteDInscrit, type PosteDuBord } from './etat';
+import {
+  type BattleState,
+  type CampaignVessel,
+  type EtatObserve,
+  type Jeu,
+  type PosteDInscrit,
+  type PosteDuBord,
+} from './etat';
 import { perdreUnHomme } from './garde';
 import { nombreDHommes } from '../engine/effectifs';
 import type { NightEntry } from './restFlow';
@@ -63,7 +74,7 @@ import { espacesDEquipageOccupes, postesRecrutables, type CarrierStateSlice } fr
 import { exposedCrew, occupantsExposes, propulsionAvarieeDuNavire, remorqueDuBord, tireLaCoque, type PropulsionEnVigueur } from '../engine/shipCritical';
 import { propulsionsDuNavire, type PropulsionDuNavire } from '../engine/shipBuild';
 import { autonomieDeLaCale, estUnAeronef } from '../engine/airNavigation';
-import { windAspect, windEffect, windForces, type WindAspect, type WindDirection, type WindEffectCell } from '../engine/seaWeather';
+import { windAspect, windEffect, windForces, type WindAspect, type WindDirection, type WindEffectCell, VENT_DOMINANT } from '../engine/navigationAuVent';
 import { brasDeLEquipage, knownShanties } from '../engine/combatFeatures/dispatch';
 import { peutTenter, type SujetContextualise } from '../engine/skills';
 import { maxBy } from '../engine/pick';
@@ -212,13 +223,13 @@ export function effetDuVentDuJour(hull: Combatant, { heading, weather, windFrom 
 /** L'effet d'un vent de force `duJour` et d'allure `aspect` sur la coque `hull`, à son gréement et sous ses effets actifs (op `vent`) :
  *  les crans changent la force du jour, une force imposée la remplace, un vent favorable ne retranche rien.
  *  MDG 13 l.261-285 ; MDG 11 l.225 ; LDB 42 l.60. PUR. */
-function effetDuVentSur(hull: Combatant, duJour: string | undefined, aspect: WindAspect, cat: Catalogue): WindEffectCell {
+function effetDuVentSur(hull: Combatant, duJour: Id<'forceDeVent'> | undefined, aspect: WindAspect, cat: Catalogue): WindEffectCell {
   const traits = hullNavalTraits(hull, cat);
   const rigging = shipHasNavalTrait(traits, 'greement-de-course') ? 'greement' : shipHasNavalTrait(traits, 'clinfoc') ? 'clinfoc' : 'none';
   const vents = ventsDesEffets(hull, cat);
   const forces = windForces(cat);
   const crans = vents.reduce((n, o) => n + (o.cran ?? 0), 0);
-  const force = vents.reduce<string | undefined>((id, o) => o.force?.id ?? id, undefined)
+  const force = vents.reduce<Id<'forceDeVent'> | undefined>((id, o) => o.force?.id ?? id, undefined)
     ?? (duJour === undefined ? undefined : forces[Math.min(forces.length - 1, Math.max(0, forces.indexOf(duJour) + crans))]);
   const cell = force === undefined ? {} : windEffect(force, aspect, rigging, cat);
   return vents.some((o) => o.favorable) ? { pctSail: Math.max(0, cell.pctSail ?? 0), pctOther: Math.max(0, cell.pctOther ?? 0) } : cell;
@@ -229,21 +240,20 @@ const ventsDesEffets = (hull: Combatant, cat: Catalogue) => navalPassiveOps(hull
 /** Le cap de la rencontre dans la rose des vents ; oblique, il n'y figure pas. MDG 13 l.261-269 */
 const CAP_AU_VENT: Partial<Record<Dir8, WindDirection>> = { N: 'nord', S: 'sud', E: 'est', O: 'ouest' };
 
-/** Le vent que subit la coque `ship` (`effetDuVentSur`) : celui du jour de mer autour d'elle (`cielAlentour`), à son cap de la rencontre ou du trajet, un cap
- *  oblique le prenant de côté (valeur maison) ; sans jour de mer, celui que ses effets actifs lui donnent, `undefined`
- *  sans eux. MDG 13 l.261-285 ; HEPG 46 l.135. PUR. */
+/** Le vent que subit la coque `ship` (`effetDuVentSur`) : celui du lieu (`meteoDuLieu`) autour d'elle (`cielAlentour`), à son cap de la rencontre ou du
+ *  trajet, un cap oblique le prenant de côté (valeur maison), le vent dominant hors d'un jour de mer ; sans vent ni cap, celui que ses
+ *  effets actifs lui donnent, `undefined` sans eux. MDG 13 l.252-285 ; HEPG 46 l.135. PUR. */
 export function ventSurLaCoque(s: EtatDuVent, ship: Combatant): WindEffectCell | undefined {
   const { travelPlan, catalogue: cat } = s;
-  const { weather: duJour, windFrom, heading } = travelPlan?.sea ?? {};
-  if (!duJour || !windFrom || !heading) return ventsDesEffets(ship, cat).length ? effetDuVentSur(ship, undefined, 'arriere', cat) : undefined;
-  const weather = { ...duJour, vent: cielAlentour(s, ship, 'vent', duJour.vent) };
-  if (!inBattleId(s.battle ?? null, ship.id)) return effetDuVentDuJour(ship, { heading, weather, windFrom }, cat);
-  const cap = capEnCombat(s, ship.id);
+  const { windFrom = VENT_DOMINANT, heading } = travelPlan?.sea ?? {};
+  const { vent } = meteoDuLieu(s);
+  const cap = inBattleId(s.battle ?? null, ship.id) && capEnCombat(s, ship.id);
   const auVent = cap ? CAP_AU_VENT[cap] : heading;
-  return effetDuVentSur(ship, weather.vent, auVent ? windAspect(auVent, windFrom) : 'lateral', cat);
+  if (!vent || (!cap && !heading)) return ventsDesEffets(ship, cat).length ? effetDuVentSur(ship, undefined, 'arriere', cat) : undefined;
+  return effetDuVentSur(ship, cielAlentour(s, ship, 'vent', vent), auVent ? windAspect(auVent, windFrom) : 'lateral', cat);
 }
 
-type EtatDuVent = Pick<JeuDuNoyau, 'travelPlan' | 'catalogue'> & Partial<Pick<JeuDuNoyau, 'battle' | 'scene' | 'facing'>>;
+export type EtatDuVent = EtatDeLaMeteo & Pick<JeuDuNoyau, 'catalogue'> & Partial<Pick<JeuDuNoyau, 'battle' | 'facing'>>;
 
 /** La propulsion en vigueur de la coque `ship` sur sa voie (`voieEnVigueur`), que le schéma de véhicule garantit à un
  *  navire. Le navire de campagne en mer garde celle du jour (`modeToday`), en vol celle qui marche (`AirVoyageState.propulsion`)
@@ -401,12 +411,12 @@ function avecLEquipage(vessel: CampaignVessel, equipage: CampaignVessel['porteur
   };
 }
 
-/** Le porteur vivant `h` à sa propre fiche (héros, bête), sous le temps qu'il subit dans `s` (`tempsSubiPar`) : sa rangée de Résistance, sa Contraction, l'écriture de son état. */
+/** Le porteur vivant `h` à sa propre fiche (héros, bête), sous le temps qu'il subit dans `s` (`cielSubiPar`) : sa rangée de Résistance, sa Contraction, l'écriture de son état. */
 const porteurAFiche = (h: Combatant, ecrire: () => void, s: Jeu & CatalogueDeLaPartie): PorteurABord => ({
   id: h.id,
   porteur: h,
   rangee: { actor: h, ligne: { test: RESISTANCE } },
-  contraction: (diseaseId, sujet) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, tempsSubiPar(s, h.id), s.catalogue, sujet) }),
+  contraction: (diseaseId, sujet) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, cielSubiPar(s, h.id), s.catalogue, sujet) }),
   ecrire,
 });
 
@@ -552,7 +562,7 @@ export function dureeDeChanson(sl: number): number {
 /** LE titulaire du rôle `roleId` parmi l'équipage `crew` du navire `ship`, hors de tout Test : le meilleur (`crewRoleValue`)
  *  de ceux qui le tiennent (`shipDefaultRoles`) au type de Test dont il est le rôle essentiel, à défaut au premier type
  *  qui l'admet. MDG 14 l.11, l.17-32 */
-export function titulaireDuRole(get: Get<Pick<EtatDeJeu, 'travelPlan' | 'vessel'> & CatalogueDeLaPartie>, ship: Combatant, crew: Combatant[], roleId: string): Combatant | undefined {
+export function titulaireDuRole(get: () => Pick<JeuDuNoyau, 'vessel'> & EtatDuVent, ship: Combatant, crew: Combatant[], roleId: string): Combatant | undefined {
   const { catalogue } = get();
   const role = entreeDe('crewRoles', roleId, catalogue);
   const types = collectionDuCatalogue('crewTestTypes', catalogue);

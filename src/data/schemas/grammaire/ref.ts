@@ -153,14 +153,13 @@ export const TYPES = {
   problemeDeVehicule: { espace: 'problemes-vehicule.json#entries', catalogue: 'problèmes de véhicule' },
   tourbillon: { espace: 'sea-perils.json#tourbillons', catalogue: 'tourbillons' },
   detroit: { espace: 'sea-perils.json#detroits', catalogue: 'Détroits' },
-  // MDG 13 l.170 : les axes d'une rangée de la météo marine et d'une op `meteoImposee` résolvent AU PARSE.
-  seaPrecipitation: { espace: 'sea-weather.json#precipitations', catalogue: 'précipitations en mer' },
-  // MDG 13 l.226-242 : la visibilité d'un jour de mer et celle d'une scène (`Scene.visibilite`).
-  visibilite: { espace: 'sea-weather.json#visibilites', catalogue: 'visibilités' },
-  seaWind: { espace: 'sea-weather.json#vents', catalogue: 'forces de vent en mer' },
-  // EDOC 08 l.52-59 : le temps qu'il fait en un lieu (`Scene.weather`).
+  // MDG 13 l.170, l.187-242 : les axes d'un ciel écrit (`cielEcritSchema`) résolvent AU PARSE.
+  precipitation: { espace: 'weather.json#precipitations', catalogue: 'précipitations' },
+  visibilite: { espace: 'weather.json#visibilites', catalogue: 'visibilités' },
+  forceDeVent: { espace: 'weather.json#vents', catalogue: 'forces de vent' },
+  // EDOC 08 l.52-59 : le temps qu'il fait en un lieu (`Scene.meteo`).
   weatherCondition: { espace: 'weather.json#conditions', catalogue: 'conditions météo' },
-  // MDG 13 l.202-224 ; EDOC 08 l.90 : la température d'une rangée de la météo marine et d'une condition de météo.
+  // MDG 13 l.202-224 ; EDOC 08 l.90 : la température d'un ciel et d'une condition de météo.
   temperature: { espace: 'weather.json#temperatures', catalogue: 'températures' },
   // EDOC 08 l.52-59 ; Lustria 83 l.21 : les saisons dont un profil de voyage tire la météo d'Étape.
   saisonDeMeteo: { espace: 'weather.json#saisons', catalogue: 'saisons de météo' },
@@ -743,6 +742,9 @@ export function idDe<T extends TypeEntite, S extends SousListe | undefined = und
 export function idDe<T extends TypeEntite, S extends SousListe | undefined = undefined>(type: T, sousListe?: S, options?: { readonly portee?: PorteeLocale; readonly nue?: true }): z.ZodType<Id<T, S>, string> {
   return feuilleDId(type, sousListe, options?.portee, true);
 }
+
+/** L'id d'une entrée du type `T` là où sa propre collection le déclare : une chaîne au type de son vocabulaire. */
+export const idPropre = <T extends TypeEntite>(_type: T) => z.string() as unknown as z.ZodType<Id<T>, string>;
 
 /** Le site d'une feuille d'id, tel que l'écrit son appel : il désigne son espace (`idsDesignes`). */
 function siteDeFeuille(type: TypeEntite, sousListe: SousListe | undefined, portee: PorteeLocale | undefined): string {

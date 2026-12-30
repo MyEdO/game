@@ -29,8 +29,8 @@ const catalogue = catalogueDeTest({
     qualities: [], price: { gold: 0, silver: 0, brass: 1200 }, source, damage: { plusBF: true, flat: 4 },
   }],
   'calendarMonths.json': MOIS_DE_FIXTURE,
-  'weather.json': { id: 'weather', type: 'weather', label: 'Météo de fixture', physicalTestChars: [], conditions: [], temperatures: [],
-    saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]) },
+  'weather.json': { id: 'weather', type: 'weather', label: 'Météo de fixture', physicalTestChars: [], conditions: [], temperatures: [], precipitations: [], visibilites: [], vents: [],
+    saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, temps: { id: 'beau' } }]) },
   'merchants.json': [{ id: 'artisan-de-fixture', type: 'merchants', label: 'Artisan de fixture', categorie: { categories: ['melee'] }, resaleRate: 0.5, bargainSkill: 45 }],
 });
 

@@ -67,7 +67,7 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
   }));
   const coque = blessuresDeCoqueARestaurer(v, cat);
   const vehicule = coqueDuNavireDeCampagne(s.travelPlan, v), plongeur = plongeurEnMer(s);
-  const navigation = () => ({ travelPlan: s.travelPlan, vessel: v, catalogue: cat });
+  const navigation = () => ({ ...s, vessel: v, catalogue: cat });
   const immobile = vehicule ? avarieImmobilisante(navigation, vehicule) : null;
   const journee = semaine || !vehicule ? [] : testsDeLaJournee(v.infestation, coque.missing > 0, immobile !== null).flatMap(({ test, enjeu }) => {
     const role = roles.find((r) => r.id === entreeDe('crewTestTypes', test, cat)?.essential.id);

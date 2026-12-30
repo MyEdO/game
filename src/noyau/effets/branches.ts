@@ -17,8 +17,7 @@ import type { IssueDeTest } from '../../engine/issueDeTest';
 import { contexteDeQuiSOppose, resoudreFlowTest } from '../../engine/decisionDuTest';
 import { sourceCombattant } from '../../engine/psychology';
 import { objetsAPerdre, objetsAPrix } from '../../engine/items/inventaire';
-import { activeSeaPrecipitation } from '../voyageEnMer/journal';
-import { tempsSubiPar } from '../meteoDuLieu';
+import { cielSubiPar } from '../meteoDuLieu';
 import { maxBy } from '../../engine/pick';
 import { groupesDe, groupMatch } from '../../engine/groups';
 import {
@@ -243,7 +242,6 @@ export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, choix: Extract<Flow, {
 export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur?: PorteurDuFlow, { enFace, opposed, ...subis }: ModificateursDuTest & { enFace?: Combatant; opposed?: CascadeStepMeta['opposed'] } = { mods: [], modsDR: [], sources: [], enFace: ficheDeLInterlocuteur(get()) }): boolean {
   const cat = get().catalogue;
   const parmi = testeursAdmis(groupe, node.test, cc, cat);
-  const pont = activeSeaPrecipitation(get);
   const s = get();
   const whenHolds = conditionsTenues(s);
   const voies = voiesDuTestDeFlux(node.test, cc.monde?.savoirs() ?? []);
@@ -252,15 +250,15 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
     if (!decision.joue) return [];
     const apports = lignesDuJeteur(node.test, actor, cc, cat, s.battle);
     const { skill, characteristic, value, ...situation } = testEnSituation(node.test, decision.sujet, cc, enFace);
-    const temps = tempsSubiPar(s, actor.id);
+    const ciel = cielSubiPar(s, actor.id);
     const surLeDR = [...subis.modsDR, ...apports.surLeDR];
-    const commun = { whenHolds, pont, surLaCible: [...subis.mods, ...apports.surLaCible] };
+    const commun = { whenHolds, surLaCible: [...subis.mods, ...apports.surLaCible] };
     return [{
       actor, difficulty: decision.difficulty, ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),
       ...(voies.length > 1 ? {
         voies: voies.map(({ difficulty, ...test }) => ({ test, ...(difficulty ? { difficulty } : {}) })),
-        ligne: { ...situation, ...commun, temps: () => temps, sources: () => subis.sources, surLeDR: () => surLeDR },
-      } : { ligne: { ...commun, test: { ...situation, skill, characteristic, value }, temps, sources: subis.sources, surLeDR } }),
+        ligne: { ...situation, ...commun, ciel: () => ciel, sources: () => subis.sources, surLeDR: () => surLeDR },
+      } : { ligne: { ...commun, test: { ...situation, skill, characteristic, value }, ciel, sources: subis.sources, surLeDR } }),
     }];
   });
   if (!porteurs.length) return false;
@@ -356,7 +354,7 @@ export function jouerLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { ki
   const skillLabel = testSkillLabel(node.test, cat) ?? label;
   const etape = monoStep({
     id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: skillLabel,
-    actor: hero, ligne: { test: testEnSituation(node.test, decision.sujet, siennes, rival), whenHolds, temps: tempsSubiPar(get(), hero.id), ...subis }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: enjeuDuTestDeScene(node.test, porteur, cat),
+    actor: hero, ligne: { test: testEnSituation(node.test, decision.sujet, siennes, rival), whenHolds, ciel: cielSubiPar(get(), hero.id), ...subis }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: enjeuDuTestDeScene(node.test, porteur, cat),
     ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),
     meta: { ...metaDeBranche(node, label, porteur), opposed },
   }, cat);

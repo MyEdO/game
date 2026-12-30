@@ -55,8 +55,8 @@ import { estNavire, metresParPoint, procedureDeLaVoie, voieEnVigueur } from '../
 import { riverDriftKm } from '../engine/riverNavigation';
 import { membresExposes } from './registresDuBord';
 import { navigationDuNavire, propulsionEnJeu, ventSurLaCoque, withCrewActed } from './shipCrew';
+import { windAdjustedM, type WindEffectCell } from '../engine/navigationAuVent';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
-import { windAdjustedM, type WindEffectCell } from '../engine/seaWeather';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant } from '../engine/types';

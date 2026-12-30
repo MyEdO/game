@@ -44,8 +44,9 @@ export const ACCUEIL = {
 /** Le geste local qui ouvre le menu de la partie, que la page écoute. */
 export const OUVRIR_LE_MENU = 'menu';
 
-/** Les dessins `d`, l'objet peint devant l'icône au trait. */
-const enPeinture = <D extends Pick<DessinsDeLHote, 'icone' | 'objet'>>(d: D): D => ({ ...d, icone: (id: string) => { const svg = d.objet?.(id); return svg ? { svg } : d.icone(id); } });
+/** Les dessins `d`, l'objet peint devant l'icône au trait ; ceux que l'hôte tire à la demande ne se lisent pas ici. */
+const enPeinture = <D extends Pick<DessinsDeLHote, 'icone' | 'objet'>>(d: D): D =>
+  Object.create(d, { icone: { value: (id: string) => { const svg = d.objet?.(id); return svg ? { svg } : d.icone(id); } } }) as D;
 
 /** Le rond qui ouvre le menu de la partie (`partie.menu` : son nom, son dessin), au coin de la page : le geste local
  *  `OUVRIR_LE_MENU` ; à sa gauche, les `pages` que l'écran ouvre. */
