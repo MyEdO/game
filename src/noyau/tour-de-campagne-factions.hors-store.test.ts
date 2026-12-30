@@ -442,6 +442,23 @@ describe('les levées (MyEdO/game#5959)', () => {
     }
   });
 
+  it('les véhicules du profil vont au premier membre : le chariot le suit, le navire l’attend à quai au lieu de la levée (MyEdO/game#8024)', () => {
+    const { reglageDuTour } = jeuDeLevee(JEU_D_UN_JOUR.reglageDuTour!, 1, 1);
+    const o = lancerSur(carteDesRefuges(), { ...jeuAuxProfils({ sedentaires: { ...SEDENTAIRES, vehicules: ['charrette', 'cogue'] } }), reglageDuTour });
+    try {
+      resoudreAuSiege(o);
+      const s = o.partie.etat();
+      const levee = s.compagnies.find((c) => c.label === 'Levée de la ligue')!;
+      const [chef] = effectifDeLaCompagnie(s, levee.id);
+      expect(s.possessions.filter((p) => p.ownerId === chef.id).map((p) => [p.nature, p.location])).toEqual([
+        ['vehicule', { kind: 'avec-son-proprietaire' }],
+        ['navire', { kind: 'au-lieu', ref: { lieu: levee.position!.lieu } }],
+      ]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('un rythme d’une semaine compte la semaine du calendrier : sur `joursParSemaine` tours d’un jour, la levée tombe au seul tour qui franchit un multiple de `minutesParSemaine` (MyEdO/game#7091)', () => {
     const o = lancerSur(carteDesRefuges(), jeuDeLevee(JEU_D_UN_JOUR.reglageDuTour!, { semaines: 1 }, 100));
     try {

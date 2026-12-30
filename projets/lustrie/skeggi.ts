@@ -20,10 +20,21 @@ const surLeHeros = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops',
 const PECULE = surLeHeros({ op: 'money', montant: { brass: { times: { of: { sum: [2, { dr: true }] }, facteur: PA_PER_CO } } } });
 const auService = (skill: object) => ({ kind: 'test', test: { skill, difficulty: 'intermediaire' }, reussite: PECULE, echec: { kind: 'sequence', etapes: [] } });
 
-/** Le livre de Skeggi : ses peuples (`PEUPLES_DE_SKEGGI`), et le service du thrall, qui se bat pour son sterk ou endure,
+/** Le plan du marin de drakkar, qui apprend d'abord la voile du knarr : ses Compétences offertes par la carrière de Marin dans les deux éditions, niveau
+ *  par niveau (careerLevels.json `marin-1` à `-4`, `marin-5e-1` à `-4`). MDG 12 l.94 ; valeur d'adaptation MyEdO/game#8024 */
+const PLAN_DU_MARIN = {
+  id: 'marin-de-drakkar', type: 'plans-de-carriere', label: 'Marin de drakkar', maison: 'plan du marin de drakkar des équipages de Skeggi et de Port Reaver, MyEdO/game#8024', carriere: { id: 'marin' },
+  talents: {},
+  skills: { 1: [{ id: 'voile', spec: 'drakkar' }, { id: 'ramer' }, { id: 'corps-a-corps', spec: 'bagarre' }], 2: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'esquive' }], 3: [{ id: 'commandement' }], 4: [{ id: 'orientation' }] },
+  characteristics: { 1: ['agilite', 'dexterite'], 2: ['capacite-de-combat'], 3: ['initiative'], 4: ['intelligence'] },
+  equipement: { 1: [{ id: 'arme-simple' }, { id: 'ration' }, { id: 'ration' }, { id: 'ration' }], 2: [{ id: 'plastron-de-cuir' }] },
+} as const;
+
+/** Le livre de Skeggi : ses peuples (`PEUPLES_DE_SKEGGI`), le plan de ses marins (`PLAN_DU_MARIN`), et le service du thrall, qui se bat pour son sterk ou endure,
  *  et gagne de quoi se racheter. Valeur d'adaptation MyEdO/game#7658 */
 const LIVRE_DE_SKEGGI = {
   'especesCrb.json': PEUPLES_DE_SKEGGI,
+  'plans-de-carriere.json': [PLAN_DU_MARIN],
   'activities.json': [{
     id: 'servir-le-sterk', type: 'activities', label: 'Servir le sterk', icon: 'repos/chope', contexts: ['interlude'],
     source: { book: 'lustria', page: 41 }, maison: 'Le livre montre les thralls des jakkers sans dire qu’ils gagnent quoi que ce soit : deux couronnes d’or pour une semaine réussie, et une de plus par DR, sur les dix de la liberté.',
@@ -44,6 +55,9 @@ type Recrue = Profils[string]['recrues'][number];
  *  Statut (`richesseDeLEngagement`). */
 const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere'], or = 0): Recrue[] =>
   Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: or, silver: 0, brass: 0 } } }));
+
+/** `n` marins de drakkar (`PLAN_DU_MARIN`), 50 PX chacun, de quoi savoir la voile. Valeur d'adaptation MyEdO/game#8024 */
+const marins = (n: number): Recrue[] => Array.from({ length: n }, () => ({ carriere: 'marin', plan: 'marin-de-drakkar', budget: { px: 50, argent: { gold: 0, silver: 0, brass: 0 } } }));
 
 /** `n` recrues de la créature `ref` du bestiaire. */
 const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche']['ref']): Recrue[] =>
@@ -87,6 +101,14 @@ const PROFILS_DES_ELFES_NOIRS: Profils = {
   'corsaires-de-karond-kar': profil({ explorer: 1, chasser: 0.6, detrousser: 0.4, defendre: 0.2 }, [...creatures(6, 'elfe-noir'), ...creatures(1, 'elfe-noir-de-haute-naissance'), ...recrues(1, 'medecin', 2)], undefined, [], { portee: 40, jours: 32, rapportMin: 1 }),
 };
 
+/** Les équipages de la côte, chacun à bord de son knarr (Lustria 86 l.52, l.72) : trois marins de Skeggi, qui servent et portent les commandes des ports du
+ *  sud ; quatre pirates de Port Reaver (Lustria 23 l.7), qui guettent la route de la mer et gardent leur port, un des leurs remplacé toutes les quatre
+ *  semaines. Valeur d'adaptation MyEdO/game#8024 */
+const PROFILS_DES_EQUIPAGES: Profils = {
+  'marins-marchands': { ...profil({ servir: 1, defendre: 0.2 }, marins(3), undefined, [], { portee: 340 }), vehicules: ['knarr'] },
+  'equipage-de-pirates': { ...profil({ detrousser: 1, defendre: 0.3 }, marins(4), undefined, [], { portee: 340, jours: 32 }), vehicules: ['knarr'] },
+};
+
 /** Les profils, un par puissance : la garnison de la Dodvakt, quatre marins (Lustria 17 l.61) ; la bande du sterk, six
  *  jakkers, le moins qu'en compte une bande (Lustria 18 l.11) ; le négociant de la Playa, seul à son comptoir, à 40 couronnes d'or de plus, la plus haute Value d'une prise
  *  (Lustria 85 l.7, l.17) ; le sterk de la tour, seul à la sienne ; la compagnie de trois Défricheurs (Lustria 82 l.386) et de
@@ -110,6 +132,7 @@ const PROFILS: Profils = {
   ...PROFILS_DES_LEZARDS,
   ...PROFILS_DES_ORCS,
   ...PROFILS_DES_ELFES_NOIRS,
+  ...PROFILS_DES_EQUIPAGES,
 };
 
 /** La levée des navires de chaque semaine (Lustria 04 l.7) : une compagnie de chacune des deux factions de Défricheurs
@@ -122,9 +145,10 @@ const PROFILS: Profils = {
  *  patrouille du camp des Skinks par mois de quatre semaines, au plafond d'une compagnie d'Hexoatl (Lustria 17 l.31 ;
  *  Lustria 65 l.19) ; une bande du camp des Orcs sauvages toutes les huit semaines, au plafond d'une (Lustria 78 l.9) ;
  *  une bande d'Elfes noirs à leur anse toutes les dix semaines, au plafond d'une (Lustria 39 l.13) ;
+ *  un équipage de marins de Skeggi à la Playa toutes les deux semaines, au plafond de deux, un de pirates à Port Reaver toutes les quatre, au plafond d'un (Lustria 23 l.7) ;
  *  la garnison de la Dodvakt, perdue, relevée à la Palissade toutes les quatre semaines (Lustria 18 l.13).
  *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7129, MyEdO/game#7007, MyEdO/game#7210, MyEdO/game#7467,
- *  MyEdO/game#7770, MyEdO/game#7820, MyEdO/game#8011, MyEdO/game#8019 */
+ *  MyEdO/game#7770, MyEdO/game#7820, MyEdO/game#8011, MyEdO/game#8019, MyEdO/game#8024 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Les Défricheurs du Cap', rythme: { semaines: 1 }, plafond: 2 },
   'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Les Défricheurs de la Baie', rythme: { semaines: 1 }, plafond: 2 },
@@ -134,6 +158,8 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'reseau-skink-d-hexoatl': { profil: 'patrouille-de-skinks', label: 'La patrouille de Skinks', rythme: { semaines: 4 }, plafond: 1 },
   'orcs-sauvages-de-lustrie': { profil: 'bande-d-orcs-sauvages', label: 'La bande d’Orcs sauvages', rythme: { semaines: 8 }, plafond: 1 },
   'elfes-noirs-de-karond-kar': { profil: 'corsaires-de-karond-kar', label: 'Les corsaires de Karond Kar', rythme: { semaines: 10 }, plafond: 1 },
+  'marins-de-skeggi': { profil: 'marins-marchands', label: 'Les marins de Skeggi', rythme: { semaines: 2 }, plafond: 2 },
+  'pirates-de-port-reaver': { profil: 'equipage-de-pirates', label: 'Les pirates de Port Reaver', rythme: { semaines: 4 }, plafond: 1 },
   'deserteurs': {
     profil: 'deserteur', label: 'Le déserteur', rythme: { semaines: 1 }, plafond: 1, transfugeDe: 'bande-du-sterk',
     puis: [{ op: 'mandat', vivant: { brass: 1200 }, poseur: { id: 'bande-du-sterk' } }],

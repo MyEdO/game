@@ -80,7 +80,7 @@ describe('les ports du sud', () => {
       expect(lances(), 'sans navire, aucune commande').toBe(0);
       parler('skeggi-playa', 'torgeir', 'r1', 'r3');
       parler('skeggi-playa', 'torgeir', 'r4', 'r1', 'r1');
-      const [navire] = s().possessions.filter((p) => p.nature === 'navire');
+      const [navire] = s().possessions.filter((p) => p.nature === 'navire' && s().party.some((h) => h.id === p.ownerId));
       expect(navire).toMatchObject({ vehicleId: KNARR, location: { kind: 'au-lieu', ref: { lieu: 'playa' } } });
       expect(refusDuPort(s())).toBeNull();
 

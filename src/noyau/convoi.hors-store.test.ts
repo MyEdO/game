@@ -112,6 +112,20 @@ describe('la cargaison d’une compagnie', () => {
     expect(besoinsDuConvoi(g(), id, true).find(({ def }) => def.convoi!.mesure === 'equipage')).toMatchObject({ requis: mains });
   });
 
+  it('à flot, la cale à quai prend ce que les sacs laissent, et tout l’équipage escorte (MDG 12 l.21-37)', () => {
+    const id = ouvrir(0);
+    livrer(id);
+    charger('m2', ...ballots(20));
+    for (const m of ['m1', 'm2']) banc.setState((s) => ecrireActeur(s, m, (h) => ({ ...h, skills: [] })));
+    const dEscorte = (aFlot: boolean) => garanti(besoinsDuConvoi(g(), id, aFlot).find(({ def }) => def.convoi!.mesure === 'valeur'), 'valeur', 'poste de convoi');
+    const excedent = cargaisonDe(g(), id)!.excedent;
+    expect(excedent).toBeGreaterThan(0);
+    expect(cargaisonDe(g(), id, true)!.excedent, 'sans navire').toBe(excedent);
+    banc.setState({ possessions: [{ uid: 'nef', ownerId: 'm1', nature: 'navire', vehicleId: 'cogue', jauges: {}, location: { kind: 'au-lieu', ref: { lieu: HALLE } }, items: [] }] });
+    expect([cargaisonDe(g(), id)!.excedent, cargaisonDe(g(), id, true)!.excedent]).toEqual([excedent, 0]);
+    expect([false, true].map((aFlot) => dEscorte(aFlot).qui.length)).toEqual([0, membres(id).length]);
+  });
+
   it('un porteur pour dix points de trop, un conducteur par véhicule, un garde pour une part de valeur, deux pour quatre, trois pour neuf (LDB 75 l.17-23)', () => {
     const cat = g().catalogue;
     const requis = (excedent: number, valeur: number, vehicules = 0, porteurs = 0) => besoinsDeLaCargaison({ enc: 1, vers: [], excedent, porteurs, valeur, vehicules, equipage: 0 }, [], cat).map(({ def, requis: n }) => [def.convoi!.mesure, n]);

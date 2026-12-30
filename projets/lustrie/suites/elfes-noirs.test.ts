@@ -33,8 +33,8 @@ it('à l’échéance, l’anse débarque une bande de six corsaires, de leur ch
     expect(autres).toEqual([]);
     expect(bande.position?.lieu).toBe(ANSE);
     const gens = effectifDeLaCompagnie(x.partie.etat(), bande.id);
-    expect(gens.map((h) => h.creatureId)).toEqual([...Array(6).fill('elfe-noir'), 'elfe-noir-de-haute-naissance', undefined]);
-    expect(gens[7].skills?.map((k) => k.id)).toContain('guerison');
+    expect(gens.map((h) => h.creatureId ?? '').sort()).toEqual(['', ...Array(6).fill('elfe-noir'), 'elfe-noir-de-haute-naissance']);
+    expect(gens.find((h) => h.creatureId === undefined)?.skills?.map((k) => k.id)).toContain('guerison');
     for (let i = 0; i < 3 && bandes(x)[0]?.position?.lieu === ANSE; i++) jouerUnTour(x);
     expect(bandes(x)[0]?.position?.lieu).not.toBe(ANSE);
   } finally {

@@ -9,13 +9,14 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { encDeLObjet } from '../engine/qualities/dispatch';
 import { maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
 import { valeurDeLObjet } from '../engine/items/inventaire';
-import { cargoTotalEnc, valeurDeLaCargaison, type CargoLot } from '../engine/cargo';
+import { cargoTotalEnc, carrierFreeEnc, valeurDeLaCargaison, type CargoLot } from '../engine/cargo';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import { refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { bulkCarriers, landBulkCarriers, partyLandPossessions } from './carriers';
+import { bulkCarriers, landBulkCarriers, partyLandPossessions, porteurAQuai } from './carriers';
+import { bateauxAQuai } from './bateauDuVoyage';
 import { membresDebout, porteurDeLaCompagnie, vueDeLaCompagnie } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
@@ -70,9 +71,13 @@ function equipageManquant(s: Jeu, id: IdDeCompagnie, cat: Catalogue): number {
   return vessel?.cargo?.length ? Math.max(0, effectifNominal(vessel, cat) - nombreDInscrits(vessel)) : 0;
 }
 
+/** La place libre des cales que la compagnie `id` a à quai (`bateauxAQuai`). PUR. MDG 12 l.21-37 */
+const placeEnCale = (s: Jeu, id: IdDeCompagnie, cat: Catalogue): number =>
+  bateauxAQuai(s, id).reduce((n, p) => n + Math.max(0, carrierFreeEnc(porteurAQuai(vueDeLaCompagnie(s, id), p, cat))), 0);
+
 /** La cargaison d'une compagnie, ses ballots à livrer et ses lots de vrac : son Encombrement, dans un sac ou non, sa valeur en sous de cuivre,
  *  les lieux qui attendent ses ballots, ce que ceux-ci et ses véhicules à porteurs font dépasser de la place de tous les
- *  sacs ensemble (`excedent`), les bras qui manquent à ces véhicules (`porteurs`), ceux que ses lots chargent et qu'un
+ *  sacs ensemble, et à flot de ses cales (`excedent`), les bras qui manquent à ces véhicules (`porteurs`), ceux que ses lots chargent et qu'un
  *  attelage tire, et l'équipage que demande sa cale. */
 export interface Cargaison { enc: number; valeur: number; vers: IdDeLieu[]; excedent: number; porteurs: number; vehicules: number; equipage: number }
 
@@ -90,7 +95,7 @@ export function cargaisonDe(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompa
     enc: ballots.reduce((n, i) => n + encDeLObjet(i, cat), 0) + cargoTotalEnc(lots),
     valeur: Math.round(ballots.reduce((n, i) => n + valeurDeLObjet(i, cat), 0)) + valeurDeLaCargaison(lots),
     vers: ballots.length ? [...new Set(livraisons.map(({ vers }) => vers))] : [],
-    excedent: ballots.length || charge ? Math.max(0, membres.reduce((n, h) => n + totalEncumbrance(h, cat) - maxEncumbrance(h, cat), charge)) : 0,
+    excedent: ballots.length || charge ? Math.max(0, membres.reduce((n, h) => n + totalEncumbrance(h, cat) - maxEncumbrance(h, cat), charge) - (aFlot ? placeEnCale(s, id, cat) : 0)) : 0,
     porteurs: Math.max(0, porteurs - membres.length),
     vehicules: atteles,
     equipage: aFlot ? equipageManquant(s, id, cat) : 0,
@@ -110,13 +115,14 @@ const REQUIS: Record<NonNullable<ActivityDef['convoi']>['mesure'], (c: Cargaison
 };
 
 /** Ce que demande la cargaison `c` portée par `membres`, poste après poste (contexte `convoi`, `REQUIS`), et ceux d'entre eux
- *  qui le tiennent : qui a appris la Compétence de son Test ; personne pour l'excédent, que tous les sacs laissent. PUR.
- *  LDB 75 l.17-23 */
-export const besoinsDeLaCargaison = (c: Cargaison, membres: readonly Combatant[], cat: Catalogue): BesoinDuConvoi[] =>
+ *  qui le tiennent : qui a appris la Compétence de son Test ; à flot, tout l'équipage pour l'escorte ; personne pour l'excédent, que tous les sacs
+ *  laissent. PUR. LDB 75 l.17-23 ; valeur maison MyEdO/game#8024 */
+export const besoinsDeLaCargaison = (c: Cargaison, membres: readonly Combatant[], cat: Catalogue, aFlot = false): BesoinDuConvoi[] =>
   activitiesFor('convoi', cat).flatMap((def): BesoinDuConvoi[] => {
     if (!def.convoi) return [];
-    const requis = REQUIS[def.convoi.mesure](c, def.convoi.part);
-    const qui = def.convoi.mesure === 'excedent' ? [] : membres.filter((h) => (def.tests ?? []).some((o) => 'skill' in o && o.skill && hasSkillAdvance(h, o.skill, cat)));
+    const { mesure, part } = def.convoi;
+    const requis = REQUIS[mesure](c, part);
+    const qui = mesure === 'excedent' ? [] : aFlot && mesure === 'valeur' ? [...membres] : membres.filter((h) => (def.tests ?? []).some((o) => 'skill' in o && o.skill && hasSkillAdvance(h, o.skill, cat)));
     return requis > 0 ? [{ def, requis, qui }] : [];
   });
 
@@ -124,7 +130,7 @@ export const besoinsDeLaCargaison = (c: Cargaison, membres: readonly Combatant[]
  *  cargaison. PUR. MyEdO/game#7625 */
 export function besoinsDuConvoi(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, aFlot = false): BesoinDuConvoi[] {
   const c = cargaisonDe(s, id, aFlot);
-  return c ? besoinsDeLaCargaison(c, membresDebout(s, id), catalogueDu(s)) : [];
+  return c ? besoinsDeLaCargaison(c, membresDebout(s, id), catalogueDu(s), aFlot) : [];
 }
 
 /** L'Encombrement que la compagnie `id` porterait encore sans qu'un de ses membres dépasse le sien. PUR. LDB 61 l.5 */

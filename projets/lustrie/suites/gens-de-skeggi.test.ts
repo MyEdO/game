@@ -123,7 +123,7 @@ describe('les gens de Skeggi', () => {
     const lieu = PAQUET.worldMap!.places.find((p) => p.id === 'cast-away')!;
     const bourse = () => toBrass(bourseDeLaCompagnie(s(), s().compagnieDuGroupe));
     const reponses = () => enScene(s())!.conversation!.reponses.map((r) => r.id);
-    const bateau = () => s().possessions.find((p) => p.nature === 'navire')!;
+    const bateau = () => s().possessions.filter((p) => p.nature === 'navire').find((p) => s().party.some((h) => h.id === p.ownerId))!;
     flow({ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }, { op: 'money', montant: { brass: 4800 } }] });
     parler('cast-away-salle', 'rameuse');
     expect(reponses()).not.toContain('r-abime');

@@ -45,7 +45,7 @@ import { journaliser, avecLeTour } from './journal';
  *  son profil et selon `o` (`creerUneCompagnie`, `OptionsDeCreationDeCompagnie`), posée à son lieu et ralliée à sa faction
  *  (`rallierAuLieu`), engagée à son effectif (`engagerLEffectifDeDepart`) ou formée du seul héros `transfuge`, pris où il
  *  est (`remettreALaCompagnie`), les engins et les véhicules de son profil à son premier membre
- *  (`ProfilDeCompagnie.engins`, MyEdO/game#7632 ; `vehicules`, MyEdO/game#7625),
+ *  (`ProfilDeCompagnie.engins`, MyEdO/game#7632 ; `vehicules`, MyEdO/game#7625), ses navires à quai (MyEdO/game#8024),
  *  puis logée à son lieu (`logerLaCompagnieASonLieu`). `louee` : elle se loue, avec ses `hommes`, son contrat finit dans
  *  `franche` semaines, 0 : elle est libre, sans faction ; son premier membre en est le capitaine (MyEdO/game#7860). Geste
  *  UNIQUE de la pose de départ et de la levée. MyEdO/game#5959 */
@@ -62,7 +62,10 @@ function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil
     const { engins = [], vehicules = [] } = get().profilsDeCompagnie[profil];
     const aLui = { ownerId: chef.id, location: { kind: 'avec-son-proprietaire' as const }, items: [] };
     for (const engin of engins) ajouterLaPossession(get, set, possessionNeuve({ id: engin, type: 'engin' }, aLui, get().gameTime, get().catalogue));
-    for (const vehicule of vehicules) ajouterLaPossession(get, set, possessionNeuve({ id: vehicule, type: 'vehicle' }, aLui, get().gameTime, get().catalogue));
+    for (const vehicule of vehicules) {
+      const neuve = possessionNeuve({ id: vehicule, type: 'vehicle' }, aLui, get().gameTime, get().catalogue);
+      ajouterLaPossession(get, set, neuve.nature === 'navire' ? { ...neuve, location: { kind: 'au-lieu', ref: { lieu } } } : neuve);
+    }
   }
   logerLaCompagnieASonLieu(get, set, id);
   return id;

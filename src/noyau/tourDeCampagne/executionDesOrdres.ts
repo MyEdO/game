@@ -61,7 +61,7 @@ import { departDeLaFaction, departsDe } from './departs';
 import { ordreDeLIA, contratsRetenus } from './forces';
 import { TENIR } from './reglage';
 import { refusDOrdonner, faitMarcher, marcheTenable, marcheOrdonnee, marcheDuTour } from './ordres';
-import { recruter } from './intendance';
+import { partAFlot, recruter } from './intendance';
 import { objetsCherches, previsionsDeLIA, cheminDuNegoce } from './conduite';
 import { rejoindreLesHommes } from './compagnies';
 import { rencontreAuxDesDuMonde } from './rencontre';
@@ -117,15 +117,15 @@ export function* donnerLesOrdresDeLIA(get: Get, set: Set): Generator<void, void>
 
 /** À un lieu où elle recrute (`lieuDeRecrutement`), la compagnie `id` plus nombreuse que l'effectif de son profil, sans compter qui lui est détaché, se sépare de ses
  *  gens à gages (`Combatant.gages`), du dernier engagé au premier (`laisserPartirLeHeros`) : ceux dont le départ n'emporte rien de
- *  sa cargaison (`cargaisonDe`), n'ajoute aucun besoin à son convoi (`besoinsDuConvoi`) et ne la prive d'aucun poste de son profil
+ *  sa cargaison (`cargaisonDe`), n'ajoute aucun besoin à son convoi (`besoinsDuConvoi`), `aFlot` ou non, et ne la prive d'aucun poste de son profil
  *  (`ordres.postes`), hors de qui porte une prise à grief. Valeur maison du tour. LDB 75 l.5 ; MyEdO/game#7625 */
-function seSeparerDesBras(get: Get, set: Set, id: IdDeCompagnie, lieu: IdDeLieu): void {
+function seSeparerDesBras(get: Get, set: Set, id: IdDeCompagnie, lieu: IdDeLieu, aFlot: boolean): void {
   const { pilotage } = compagnieParId(get(), id)!;
   const { effectif, ordres } = garanti(get().profilsDeCompagnie[pilotage!.profil], id, 'profil de la compagnie');
   if (lieuDeRecrutement(get(), lieu) === undefined) return;
   const siens = () => effectifDeLaCompagnie(get(), id).filter((h) => !h.dead && h.gages?.detacheDe === undefined);
   const charge = (s: Jeu & CatalogueDeLaPartie) => cargaisonDe(s, id, true)?.enc ?? 0;
-  const manquants = (s: Jeu & CatalogueDeLaPartie) => besoinsDuConvoi(s, id).reduce((n, { requis, qui }) => n + Math.max(0, requis - qui.length), 0);
+  const manquants = (s: Jeu & CatalogueDeLaPartie) => besoinsDuConvoi(s, id, aFlot).reduce((n, { requis, qui }) => n + Math.max(0, requis - qui.length), 0);
   const tenus = (s: Jeu & CatalogueDeLaPartie) => (ordres?.postes ?? []).filter(({ poste, valeur }) =>
     membresDebout(s, id).some((h) => valeurAuPoste(h, { poste: { activite: poste }, valeur }, s.catalogue) !== null)).length;
   for (const { id: heros, gages, items } of siens().reverse()) {
@@ -150,7 +150,7 @@ function donnerLOrdreDeLIA(get: Get, set: Set, id: IdDeCompagnie, quittes: IdDeL
   const prevu = voulu.verbe === 'deplacer' && quittes.includes(voulu.vers.lieu) ? TENIR : voulu;
   if (refusDOrdonner(s, id, prevu) !== null) return false;
   const { lieu } = garanti(compagnie.position, id, 'lieu de la compagnie ordonnée');
-  if (!prete) seSeparerDesBras(get, set, id, lieu);
+  if (!prete) seSeparerDesBras(get, set, id, lieu, !!motif && partAFlot(s, id, lieu, motif));
   const marche = faitMarcher(prevu);
   const attend = !prete && motif?.but !== 'replier' && recruter(get, set, id, lieu, marche ? motif : undefined);
   const ordre = attend && marche ? TENIR : prevu;

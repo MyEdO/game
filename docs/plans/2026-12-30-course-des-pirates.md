@@ -81,3 +81,7 @@ Tirage de 20 000 courses de deux knarrs aux mêmes nombres, la Manœuvre des deu
 ## Preuve
 
 `embuscade.hors-store.test.ts` : le guet refusé sans navire, sans marin, offert avec ; la proie sur son navire et le passager ; la course gagnée, perdue, à égalité, par un bord sans marin ; la prise de ce que la cale porte, le navire gardé par qui cède et pris, vide ou chargé, à qui est battu ; un seul demi-tour ; le joueur battu garde son navire ; la course de Chroniques aux mêmes nombres (tests présents). `convoi.hors-store.test.ts` : dix lances en cale n'appellent ni porteur ni garde, et le marchand part à trois. `projets/lustrie/suites/ports.test.ts` : une partie qui guette à Port Reaver, prend les lances du marchand et les vend ; le contrat rempli par le joueur. Mesure de cinq parties de quarante tours : contrats livrés par mer, courses, issues, manches par course.
+
+## Mesure du lot B
+
+Cinq parties de Skeggi de quarante tours (graines 1 à 5), l'IA seule. Un équipage de marins au plafond : dix embuscades en mer, trois évitées, quatre détroussements, trois abordages ; dépouillé de sa bourse, l'équipage n'avance plus la caution des lances et la mer se vide. Le plafond passe à deux équipages : dix-sept embuscades, cinq évitées, six détroussements, six abordages, au moins une course menée à son terme dans chaque partie.

@@ -125521,7 +125521,8 @@
     },
     "presences": [
      "defricheurs-du-cap",
-     "defricheurs-de-la-baie"
+     "defricheurs-de-la-baie",
+     "marins-de-skeggi"
     ],
     "compagnies": [
      {
@@ -125543,6 +125544,13 @@
       "profil": "compagnie-de-defricheurs",
       "faction": {
        "id": "defricheurs-de-la-baie"
+      }
+     },
+     {
+      "label": "Les marins de Skeggi",
+      "profil": "marins-marchands",
+      "faction": {
+       "id": "marins-de-skeggi"
       }
      }
     ],
@@ -126991,12 +126999,41 @@
       "label": "Les mules de Sabine"
      }
     ],
+    "presences": [
+     "pirates-de-port-reaver"
+    ],
+    "compagnies": [
+     {
+      "label": "Les pirates de Port Reaver",
+      "profil": "equipage-de-pirates",
+      "faction": {
+       "id": "pirates-de-port-reaver"
+      }
+     }
+    ],
     "region": {
      "id": "cote-des-colons"
     },
     "when": {
-     "kind": "flag",
-     "expr": "ports_du_sud_connus"
+     "kind": "any",
+     "of": [
+      {
+       "kind": "flag",
+       "expr": "ports_du_sud_connus"
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "marins-de-skeggi"
+       }
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "pirates-de-port-reaver"
+       }
+      }
+     ]
     },
     "prose": "Port Reaver, a few hundred miles south, is another place one might try such things, but it is a pirate port under pirate law. The Captain-in-Chief is always a retired pirate, and he rules with the harsh law of the sea. Vessels not flying pirate colours are turned away or sunk on sight.",
     "source": {
@@ -127044,8 +127081,25 @@
      "id": "cote-des-colons"
     },
     "when": {
-     "kind": "flag",
-     "expr": "ports_du_sud_connus"
+     "kind": "any",
+     "of": [
+      {
+       "kind": "flag",
+       "expr": "ports_du_sud_connus"
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "marins-de-skeggi"
+       }
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "pirates-de-port-reaver"
+       }
+      }
+     ]
     },
     "prose": "Swamptown was founded by a group of disaffected refugees from Port Reaver trying to establish a better expression of what is called 'seaborne justice'. This is a romanticised idea of the old pirate codes, where justice was meted out by a ship court and jury, each man took a share of the prize, and no man but the elected captain could stand above another. They chose a swampland where they grow hops and hemp and try to build a more perfect union between man and nature.",
     "source": {
@@ -127733,8 +127787,25 @@
      "id": "cote-des-colons"
     },
     "when": {
-     "kind": "flag",
-     "expr": "ports_du_sud_connus"
+     "kind": "any",
+     "of": [
+      {
+       "kind": "flag",
+       "expr": "ports_du_sud_connus"
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "marins-de-skeggi"
+       }
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "pirates-de-port-reaver"
+       }
+      }
+     ]
     },
     "refus": {
      "texte": "Vous ne savez pas encore quels bateaux descendent vers le sud."
@@ -127776,8 +127847,25 @@
      "id": "cote-des-colons"
     },
     "when": {
-     "kind": "flag",
-     "expr": "ports_du_sud_connus"
+     "kind": "any",
+     "of": [
+      {
+       "kind": "flag",
+       "expr": "ports_du_sud_connus"
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "marins-de-skeggi"
+       }
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "pirates-de-port-reaver"
+       }
+      }
+     ]
     },
     "refus": {
      "texte": "Vous ne savez pas encore quels bateaux descendent vers le sud."
