@@ -17,7 +17,14 @@ import {
 } from './clockHooks';
 import { persistHullWounds } from './voyageEnMer/coque';
 import { touchActors } from './combatOrParty';
-import { daterLesPosesSansHeure, garderPourLeBilan, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn, vivreLesMaladiesDuPas } from './entretien/horloge';
+import {
+  daterLesPosesSansHeure,
+  garderPourLeBilan,
+  purgerLHorlogeAuRound,
+  purgeSurAvanceDHorloge,
+  vieillirAuNouvelAn,
+  vivreLesMaladiesDuPas,
+} from './entretien/horloge';
 import { enfilerLEntretien, type DeferredUpkeepTest } from './entretien/tests';
 import { prochaineAubeDuCamp } from './entretien/journee';
 import { runDailyUpkeep } from './upkeep';
