@@ -543,8 +543,8 @@ const NOMMES = [
   'reussite|echec|maladresse',
   // L'écran qu'ouvre l'effet `ouvrirLEtablissement` (`defs-scenes/effets.ts`). MyEdO/game#5476
   'repos|rumeurs|boutique|marche|port',
-  // `modeDeToucheSchema` (#6163) : le mode de touche qu'une action ou un Talent arme. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.191, l.195
-  'repousse|battement|desarmement|coupBas',
+  // `modeDeToucheSchema` (#6163) : le mode de touche qu'une action ou un Talent arme. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.191, l.195 ; LDB 10 l.1012
+  'repousse|battement|desarmement|coupBas|renversement',
   // `degatsEnPlusSchema.quand` et `localisationViseeSchema.sansPenaliteSi` : CRB 021 l.9, l.71, l.101, l.175, l.632
   'charge|visee|avantage',
   // `blessureCritique.entree` : la Blessure critique qu'une règle nomme. AA 10 l.397

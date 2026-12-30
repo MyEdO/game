@@ -705,7 +705,7 @@ export function monterLesVagues(s: Jeu & CatalogueDeLaPartie, battle: BattleStat
       entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire: { id: hull.id, nom: navire }, restant: r.restant - montes.length }),
     );
   }
-  return { entrants, journal: lines };
+  return { entrants, lignes: lines };
 }
 
 /** La jauge `jauge` du navire de campagne `ship` varie de `delta` : son fait `jauge`, et le palier atteint quand il change,

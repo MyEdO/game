@@ -17,5 +17,5 @@ export function balayerLesNavires(get: Get, battle: BattleState): RenfortsEntres
     ...(scene ? [monterLesVagues(get(), battle, scene), releverLesGensDuBord(get, battle, scene)] : []),
     battle.round >= (battle.scenario?.reserve?.auRound ?? Infinity) ? faireEntrerLaReserve(get, battle) : SANS_RENFORT,
   ];
-  return { entrants: entrees.flatMap((e) => e.entrants), journal: [...entrees.flatMap((e) => e.journal), ...resolveShipUnits(battle.combatants, catalogue)] };
+  return { entrants: entrees.flatMap((e) => e.entrants), lignes: [...entrees.flatMap((e) => e.lignes), ...resolveShipUnits(battle.combatants, catalogue)] };
 }

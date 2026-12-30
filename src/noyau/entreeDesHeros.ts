@@ -99,8 +99,8 @@ export function betesDesHeros(s: JeuDuNoyau, heros: readonly Combatant[], enBata
 }
 
 /** Les renforts qu'un balayage inscrit à la bataille (`prendrePart`), et ce qu'en dit le journal. */
-export interface RenfortsEntres { readonly entrants: readonly string[]; readonly journal: readonly EntreeDuJournal[] }
-export const SANS_RENFORT: RenfortsEntres = { entrants: [], journal: [] };
+export interface RenfortsEntres { readonly entrants: readonly string[]; readonly lignes: readonly EntreeDuJournal[] }
+export const SANS_RENFORT: RenfortsEntres = { entrants: [], lignes: [] };
 
 /** Fait entrer la réserve du camp qui l'attend encore (`reserveDuCamp`), par son départ :
  *  formée comme à l'ouverture du combat hors de toute empreinte en bataille, avec les bêtes d'une réserve du groupe,
@@ -128,6 +128,6 @@ export function faireEntrerLaReserve(get: Get, battle: BattleState): RenfortsEnt
   for (const c of heros) if (c.pos) s.orienterSelonLeChemin(c.id, [c.pos, reserve.cible]);
   return {
     entrants: entrants.map((c) => c.id),
-    journal: [...sortie, entreeDeJalon({ flux: 'combat', moment: 'reserve', camp: campDesigne(battle, reserve.camp), membres: heros.map((c) => ({ id: c.id, nom: nomDe(c) })) })],
+    lignes: [...sortie, entreeDeJalon({ flux: 'combat', moment: 'reserve', camp: campDesigne(battle, reserve.camp), membres: heros.map((c) => ({ id: c.id, nom: nomDe(c) })) })],
   };
 }

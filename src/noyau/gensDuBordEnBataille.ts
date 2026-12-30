@@ -67,7 +67,7 @@ export function releverLesGensDuBord(get: Get, battle: BattleState, scene: Scene
   const navire = { id: coque.id, nom: nomDe(coque) };
   return {
     entrants: corps.map((c) => c.id),
-    journal: [
+    lignes: [
       ...corps.map((c) => entreeEnPresence(c, 'renfort', { libelle: navire.nom })),
       entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire, restant: coque.reserveDAbordage!.restant }),
     ],

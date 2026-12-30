@@ -1017,7 +1017,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   if (scene) verser(evacuerLesVehicules(battle, scene, { idNeuf: get().forgerUnId, catalogue: get().catalogue }));
   if (accorderLOrdreDesAppareils(get, set)) balaye = true;
   const renforts = balayerLesNavires(get, battle);
-  verser(renforts.journal);
+  verser(renforts.lignes);
   // Reddition à seuil de dommage (#215) : une cible sous le seuil de son objectif `woundsThreshold` sort du combat.
   verser(resolveSurrenderThreshold(battle, battle.victoryCondition, get().catalogue));
   // Les lignes de grappin rompues, et l'échappée. MSRC 14 l.161
@@ -1034,7 +1034,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     const b = get().battle!;
     // MDG 13 l.419 ; MDG 15 l.141, l.147 ; MSRC 14 l.163-165
     const navires = balayerLesNavires(get, b);
-    journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines([...navires.journal], 'detail')] });
+    journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines([...navires.lignes], 'detail')] });
     bus.emit(EVT.SCENE_DIRTY);
     accueillirLesRenforts(get, set, navires.entrants);
   }

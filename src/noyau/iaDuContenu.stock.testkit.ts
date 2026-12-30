@@ -501,6 +501,7 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       remontee: 'situationAbsente',
       'renoncement-frappe': 'interface',
       'renoncement-zone': 'interface',
+      'renverser-l-avantage': 'autreCoeur',
       'retour-zone': 'interface',
       'sangle-tranchee': 'situationAbsente',
       'secours-a-la-coque': 'situationAbsente',
