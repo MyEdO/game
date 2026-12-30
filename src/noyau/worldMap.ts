@@ -670,6 +670,26 @@ export function profilDeVoyageOu(carte: WorldMap | null | undefined, ou: OuSurLa
 export const profilDeVoyageDeLaRoute = (carte: WorldMap | null | undefined, route: string, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'profilsDeVoyage'> =>
   profilDeVoyageOu(carte, { route }, cat);
 
+/** Ce que le profil de voyage de la route `route` joue hors des routes (`enPleineNature`), prise à travers champs ou non
+ *  (`contourne`), sous la règle optionnelle `voyage-en-pleine-nature` ; `undefined` sur une route tracée. PUR. DSLF 108 l.10 */
+export function enPleineNature(carte: WorldMap | null | undefined, route: string, contourne: boolean | undefined, cat: Catalogue): EntreeDuDataset<'profilsDeVoyage'>['enPleineNature'] {
+  if (!regle('voyage-en-pleine-nature', cat) || !(contourne || carte?.routes.find((r) => r.id === route)?.horsPiste)) return undefined;
+  return profilDeVoyageDeLaRoute(carte, route, cat).enPleineNature;
+}
+
+/** Le profil de voyage `profil` hors des routes : ses Activités (`enPleineNature`), sans le Test au départ. */
+const profilHorsDesRoutes = memoParIdentite((profil: EntreeDuDataset<'profilsDeVoyage'>): EntreeDuDataset<'profilsDeVoyage'> => {
+  const activites = profil.enPleineNature?.activites;
+  return { ...profil, orientation: undefined, ...(activites ? { activites: activites.route } : {}) };
+});
+
+/** Le profil de voyage d'un trajet sur la route `route`, prise à travers champs ou non (`contourne`) : celui de la route, ou ce
+ *  qu'il joue hors des routes (`enPleineNature`, `profilHorsDesRoutes`). PUR. DSLF 108 l.5 ; DSLF 118 l.23 */
+export function profilDuTrajet(carte: WorldMap | null | undefined, route: string, contourne: boolean | undefined, cat: Catalogue): EntreeDuDataset<'profilsDeVoyage'> {
+  const profil = profilDeVoyageDeLaRoute(carte, route, cat);
+  return enPleineNature(carte, route, contourne, cat) ? profilHorsDesRoutes(profil) : profil;
+}
+
 /** La saison d'Étape de la route `route` à l'horloge du jeu : celle de son profil de voyage, aux milieux de sa région
  *  (`saisonDuProfil`, `milieuxDe`). EDOC 08 l.50 ; Lustria 83 l.21 ; LSS 35 l.13 */
 export function saisonDeLaRoute({ worldMap, gameTime }: Pick<EtatDeJeu, 'worldMap' | 'gameTime'>, route: string, cat: Catalogue): SaisonDeMeteo {
@@ -1114,6 +1134,7 @@ import { collectionDuCatalogue, entreeDe, entreeDeLaCollection, regle, type Cata
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { memoParIdentite } from '../lib/memoParIdentite';
 
 /** Identité de campagne pour la bibliothèque (#766) — PLATE à la racine du document depuis #1467
  *  L1b, posée par l'enveloppe de `document()` depuis #1552. Le trio `id`/`label`/`versionContenu`

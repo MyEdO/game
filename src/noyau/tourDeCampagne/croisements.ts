@@ -10,8 +10,8 @@ import { cranEntre, estAllieDe, relationsDe } from '../../engine/factions';
 import type { Attitude } from '../../data/schemas/grammaire/faction';
 import { reclame } from '../griefs';
 import { compagnieParId, enLice, hommesDebout, membresDebout } from '../compagnies';
-import { estTenueParUnSiege, tenuParUnHumain } from '../sieges';
-import { deEnPleineNature, rencontresEnPleineNature } from '../rencontresDeVoyage';
+import { estTenueParUnSiege } from '../sieges';
+import { affronteLaPleineNature, deEnPleineNature, rencontresEnPleineNature } from '../rencontresDeVoyage';
 import { designeLaRoute, designeLeLieu, enVille, type MapRoute } from '../worldMap';
 import { baseHoursPerDay, etapesDuJour, seuilDEtape, seuilPasse } from '../travelFlow';
 import { marcheursDe, minuteDeMarche, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
@@ -198,11 +198,11 @@ function croisement(a: TrajetDuTour, b: TrajetDuTour, fin: number): number | nul
 /** La fin du tour de `s` : son début et la durée du réglage (`dureeDuTour`) au catalogue de la partie. */
 export const finDuTour = (s: Jeu & Partial<CatalogueDeLaPartie>): number => s.tourDeCampagne!.debut + dureeDuTour(s.reglageDuTour!, catalogueDu(s));
 
-/** La route où le trajet `tr` de la compagnie `id`, qu'un joueur commande ou tient (`tenuParUnHumain`), rencontre les périls de la
- *  pleine nature (`rencontresEnPleineNature`) ; `undefined` ailleurs, et pour une compagnie que l'IA pilote (`Compagnie.pilotage`), valeur maison du tour. PUR. DSLF 113 l.5 */
+/** La route où le trajet `tr` de la compagnie `id` rencontre les périls de la pleine nature (`rencontresEnPleineNature`,
+ *  `affronteLaPleineNature`) ; `undefined` ailleurs. PUR. DSLF 113 l.5 */
 function routeEnPleineNature(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, tr: TrajetDuTour): MapRoute | undefined {
   const route = s.worldMap?.routes.find((r) => r.id === tr.route);
-  return route && (!compagnieParId(s, id)?.pilotage || tenuParUnHumain(s, id)) && rencontresEnPleineNature(s.worldMap, route, tr.contourne, catalogueDu(s)) ? route : undefined;
+  return route && affronteLaPleineNature(s, { compagnie: id }) && rencontresEnPleineNature(s.worldMap, route, tr.contourne, catalogueDu(s)) ? route : undefined;
 }
 
 /** Les tranches non jugées (rang au moins `tranchesJugees`) du trajet de la compagnie `id` au tour de `s`, à pied

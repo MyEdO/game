@@ -20,7 +20,7 @@ import type {
 import type { Formula } from './ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Prix, stageOutcomeSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
-import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type FlowTest } from './flowCore';
+import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type Flow, type FlowTest } from './flowCore';
 import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
 import { bestSkilledOption, cleDuTeste, contexteDesEtats, peutTenter, refusNePeutTenter, testeDeLaCle, testValue } from './skills';
@@ -136,7 +136,7 @@ export type BattleOutcome = NonNullable<OutcomeBand['battle']>[number];
 /** Issue de portée Étape d'une Activité de voyage, interprétée par la boucle de voyage :
  *  `suppressExposure` EDOC 08 l.141, `gatherInfo` l.153, `noSurprise` l.157, `mapMade` l.161,
  *  `reverseToken` l.172, `countsAsRest` l.176, `campCare` l.180, `abri` Lustria 83 l.72, `rencontreInversee`
- *  Lustria 83 l.80. */
+ *  Lustria 83 l.80, `routeTrouvee` DSLF 118 l.23, `pasDouble` DSLF 118 l.11. */
 export type StageOutcome = (typeof stageOutcomeSchema.options)[number];
 
 /**
@@ -411,13 +411,14 @@ export function activitiesFor(context: ActivityContext, cat: Catalogue = catalog
   return collectionDuCatalogue('activities', cat).filter((a) => a.contexts.includes(context) && !a.blocked && ouvertParSaRegle(a, cat));
 }
 
-/** Les Activités de voyage (`activitiesFor`) qu'offre l'un des `profils` : celles qu'il nomme, toutes s'il n'en nomme aucune ;
+/** Les Activités de voyage (`activitiesFor`) qu'offre l'un des `profils` : celles qu'il nomme, toutes s'il n'en nomme aucune, hors
+ *  celles dont l'issue vaut au bilan (`issueDuBilan`) ;
  *  hors celles que le temps `temps` de l'Étape ferme, ou les seules qu'il admet. PUR. EDOC 08 l.131 ; LSS 36 l.7, l.39 ;
  *  Lustria 83 l.60, l.68 */
 export function activitesDeVoyage(profils: readonly Pick<ProfilDeVoyage, 'activites'>[], cat: Catalogue, temps?: Weather): ActivityDef[] {
   const { activitesFermees: fermees = [], activitesSeules: seules } = temps === undefined ? {} : weatherCondition(temps, cat);
   const nommee = (ids: readonly string[], id: string): boolean => ids.includes(id);
-  return activitiesFor('voyage', cat).filter(({ id }) => profils.some(({ activites }) => !activites || nommee(activites, id)) && !nommee(fermees, id) && (!seules || nommee(seules, id)));
+  return activitiesFor('voyage', cat).filter((def) => profils.some(({ activites }) => (activites ? nommee(activites, def.id) : !issueDuBilan(def))) && !nommee(fermees, def.id) && (!seules || nommee(seules, def.id)));
 }
 
 /** Issue STRUCTURÉE d'une Activité de voyage tenue par l'acteur DÉSIGNÉ au poste (`applyTravelActivityResult`)
@@ -434,6 +435,8 @@ export interface TravelActivityResult {
   success: boolean;
   /** Effets mécaniques (GameOp) à passer à `applyOps` : `reussite` sur réussite, puis les bandes `issues` du jet. */
   ops: GameOp[];
+  /** Les conséquences des bandes `issues` du jet, que l'appelant joue. DSLF 118 */
+  consequences?: Flow[];
   /** Issue de portée Étape, interprétée par la boucle de voyage. */
   stageOutcome?: StageOutcome;
   /** Échec du Test d'Activité → État Exténué pour CET acteur (EDOC 8 l.133). */
@@ -582,7 +585,7 @@ export function refusCandidatActivite(actor: Combatant, def: ActivityDef, cat: C
 
 /** Issue d'une Activité de voyage à partir d'un JET DÉJÀ résolu par la cascade : `success`/`sl` viennent
  *  de l'étape. `roll==null` (Activité sans Test) → issue directe (Récupérer), sauf spec FERMÉE (`refus`).
- *  Les ops des bandes `issues` que `matchOutcomes` retient pour le jet suivent celles d'`reussite`.
+ *  Les ops des bandes `issues` que `matchOutcomes` retient pour le jet suivent celles d'`reussite` ; leurs conséquences sont rendues.
  *  Un Test que le héros ne peut pas tenter (`EchecSansJet`) est un échec : ni dé ni cible, conséquence
  *  d'échec (LDB 09 l.30 ; #2588 Q1). PUR. */
 export function applyTravelActivityResult(
@@ -608,6 +611,8 @@ export function applyTravelActivityResult(
   out.success = issue.reussi;
   const bandes = matchOutcomes(def, { issue, roll: jet.roll ?? null }, cat);
   out.ops = [...(issue.reussi ? (def.reussite ?? []) : []), ...bandes.flatMap((o) => o.ops ?? [])];
+  const consequences = bandes.flatMap((o) => o.consequence ?? []);
+  if (consequences.length) out.consequences = consequences;
   out.stageOutcome = bandes.find((o) => o.stageOutcome)?.stageOutcome ?? def.stageOutcome;
   out.extenue = !issue.reussi && !!def.failExtenue;
   return out;
@@ -619,8 +624,10 @@ export function applyTravelActivityResult(
  *  - `gate` : un SEUL succès suffit à dispenser/protéger tout le groupe (Plein air, Aux aguets, Trouver un abri) ;
  *  - `spend` : DR à répartir sur chaque succès, porteur conservé (Monter un camp) ;
  *  - `extended` : Test ÉTENDU, chaque jet compte, réussi ou non (Établir des cartes, EDOC 8 l.161 ; LDB 12 l.170-185) ;
- *  - `revers` : un SEUL échec qui la porte la vaut à tout le groupe (guet raté, Lustria 83 l.80). */
-export type StageOutcomeAgg = 'gate' | 'spend' | 'extended' | 'revers';
+ *  - `revers` : un SEUL échec qui la porte la vaut à tout le groupe (guet raté, Lustria 83 l.80) ;
+ *  - `meilleur` : la meilleure issue de l'Étape vaut seule, réussie ou non (Naviguer, DSLF 118 l.23) ;
+ *  - `unanime` : elle ne vaut que si tous les voyageurs la tiennent, réussie ou non (Hâte, DSLF 118 l.11). */
+export type StageOutcomeAgg = 'gate' | 'spend' | 'extended' | 'revers' | 'meilleur' | 'unanime';
 
 /** Mode d'agrégation de chaque issue d'Activité ; `null` : l'issue revient à chaque titulaire, à la résolution de son
  *  poste. EDOC 08 l.153, l.172, l.176 */
@@ -631,9 +638,18 @@ export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg | null> = {
   campCare: 'spend',
   mapMade: 'extended',
   rencontreInversee: 'revers',
+  routeTrouvee: 'meilleur',
+  pasDouble: 'unanime',
   countsAsRest: null,
   reverseToken: null,
   gatherInfo: null,
+};
+
+/** L'agrégation d'une issue que le bilan de l'Étape retient une fois pour tous ses voyageurs, au lieu de la donner à son titulaire ;
+ *  `undefined` pour toute autre. PUR. DSLF 118 l.11, l.23 */
+export const issueDuBilan = ({ stageOutcome }: { stageOutcome?: StageOutcome }): 'meilleur' | 'unanime' | undefined => {
+  const mode = stageOutcome && STAGE_OUTCOME_AGG[stageOutcome];
+  return mode === 'meilleur' || mode === 'unanime' ? mode : undefined;
 };
 
 /** Poste tenu par un héros : l'Activité, et ce qui la précise, la compétence choisie (Pratiquer une Compétence) ou le
@@ -664,19 +680,32 @@ export interface StageAggregation {
   /** Jets d'un Test ÉTENDU par issue, dans l'ordre, réussis ou non, chacun avec son auteur et son Activité — ex.
    *  `mapMade` ; cumulés par `extendedTestSteps` (LDB 12 l.170-185). */
   etendus: Partial<Record<StageOutcome, JetDEtendu[]>>;
+  /** Le résultat retenu de chaque issue de bilan (`issueDuBilan`) : le meilleur, ou le premier de ceux que tous tiennent. */
+  retenus: Partial<Record<StageOutcome, TravelActivityResult>>;
 }
 
-/** Agrège les issues des Activités d'une Étape selon `STAGE_OUTCOME_AGG`. Hors Test étendu, un échec
- *  n'apporte pas l'issue (mais a déjà donné l'Exténué via `result.extenue`). PUR. */
-export function aggregateActivityOutcomes(results: TravelActivityResult[]): StageAggregation {
+/** Agrège les issues des Activités d'une Étape selon `STAGE_OUTCOME_AGG`, tenues par ses `voyageurs` (leurs ids). Hors Test étendu
+ *  et issue de bilan, un échec n'apporte pas l'issue (mais a déjà donné l'Exténué via `result.extenue`). PUR. */
+export function aggregateActivityOutcomes(results: TravelActivityResult[], voyageurs: readonly string[] = []): StageAggregation {
   const gates = new Set<StageOutcome>();
   const aRepartir: StageAggregation['aRepartir'] = {};
   const etendus: StageAggregation['etendus'] = {};
+  const retenus: StageAggregation['retenus'] = {};
   for (const r of results) {
     if (!r.stageOutcome) continue;
     const mode = STAGE_OUTCOME_AGG[r.stageOutcome];
     if (mode === 'extended') {
       if (r.roll != null) (etendus[r.stageOutcome] ??= []).push({ actorId: r.actorId, activityId: r.activityId, success: r.success, sl: r.sl, roll: r.roll });
+      continue;
+    }
+    if (mode === 'meilleur') {
+      const tenu = retenus[r.stageOutcome];
+      if (!tenu || (r.success === tenu.success ? r.sl > tenu.sl : r.success)) retenus[r.stageOutcome] = r;
+      continue;
+    }
+    if (mode === 'unanime') {
+      const tenants = new Set(results.flatMap((x) => (x.stageOutcome === r.stageOutcome ? [x.actorId] : [])));
+      if (voyageurs.length && voyageurs.every((id) => tenants.has(id))) retenus[r.stageOutcome] ??= r;
       continue;
     }
     if (mode === 'revers') {
@@ -691,8 +720,13 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[]): Stag
         break;
     }
   }
-  return { gates: [...gates], aRepartir, etendus };
+  return { gates: [...gates], aRepartir, etendus, retenus };
 }
+
+/** Ce que vaut à l'Étape l'Activité `def` que nul ne tient : la conséquence de sa bande d'échec au plus bas DR ; aucune sans. PUR.
+ *  DSLF 118 l.23, l.49 */
+export const pireConsequence = (def: Pick<ActivityDef, 'issues'>): Flow | undefined =>
+  maxBy((def.issues ?? []).filter((b) => b.on === 'echec' && b.consequence), (b) => -(b.drMax ?? Infinity))?.item.consequence;
 
 /** Un guet réussi veille-t-il parmi les `results` de l'Étape ? EDOC 08 l.157 ; LSS 36 l.21 */
 export const guetVeille = (results: TravelActivityResult[]): boolean => aggregateActivityOutcomes(results).gates.includes('noSurprise');
@@ -702,11 +736,11 @@ export const abriTrouve = (results: TravelActivityResult[]): boolean => aggregat
 
 // ── Rôle de marche PERSISTANT : « les mêmes tiennent toujours le même poste » ────────────────────
 
-/** Parmi les `activites` offertes (`activitesDeVoyage`) à Test fixe (hors compétence libre / sans Test), la meilleure que
+/** Parmi les `activites` offertes (`activitesDeVoyage`) à Test fixe (hors compétence libre, sans Test, ou issue de bilan, `issueDuBilan`), la meilleure que
  *  `hero` peut TENTER (`bestSkilledOption`, first-max) et dont l'accès lui est ouvert (`refusCandidatActivite`), avec sa
  *  valeur ; `null` si aucune n'est tentable. LDB 09 l.30. PUR. */
 export const meilleureActivite = (hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue) =>
-  bestSkilledOption(hero, activites.filter((d) => !d.freeSkill && d.tests?.length && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat);
+  bestSkilledOption(hero, activites.filter((d) => !d.freeSkill && !issueDuBilan(d) && d.tests?.length && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat);
 
 /** La cible qu'atteint `hero` au Test de l'Activité `def` : le plus haut dé qui la réussit (`seuilModule`), les modificateurs
  *  de DR de ses effets, de ses États et de ses passifs comptés (`drDesEffets`, `drDuPorteur`) ; 0 quand il ne peut pas la
@@ -778,6 +812,18 @@ function fourrageursInferes(heros: readonly Combatant[], activites: readonly Act
   return partent;
 }
 
+/** Ceux de `heros` qui tiennent d'office une Activité dont la meilleure issue vaut pour tous (`issueDuBilan`), hors de celles que
+ *  `tenues` nomme : chacune à qui la réussit le mieux (`cibleAtteinte`), une par héros. PUR. DSLF 118 l.23 */
+function guidesInferes(heros: readonly Combatant[], activites: readonly ActivityDef[], tenues: ReadonlySet<string>, cat: Catalogue): Map<string, string> {
+  const guides = new Map<string, string>();
+  for (const def of activites) {
+    if (issueDuBilan(def) !== 'meilleur' || tenues.has(def.id)) continue;
+    const guide = maxBy(heros.filter((h) => !guides.has(h.id) && !refusCandidatActivite(h, def, cat)), (h) => cibleAtteinte(h, def, cat))?.item;
+    if (guide) guides.set(guide.id, def.id);
+  }
+  return guides;
+}
+
 /** Une Activité est TENUE quand, à compétence LIBRE, la Compétence pratiquée est nommée et offerte par
  *  sa liste (`competenceOfferte`, EDOC 8 l.172) — sinon ni Test, ni issue. SOURCE UNIQUE du prédicat, lue
  *  par `travelActivitySpec` et `postingTenu`. PUR. */
@@ -803,7 +849,7 @@ export function posteEpingle(hero: Combatant, activites: readonly ActivityDef[],
 }
 
 /** Assignation d'Étape initialisée depuis les RÔLES persistants, parmi les `activites` offertes : chaque héros tient son `travelRole`,
- *  ou son rôle inféré : un fourrage tant que `bouches` restent à nourrir, celles que nourrissent les rôles tenus déduites
+ *  ou son rôle inféré : guider les autres (`guidesInferes`), un fourrage tant que `bouches` restent à nourrir, celles que nourrissent les rôles tenus déduites
  *  (`fourrageursInferes`), sinon le sien au mieux (`defaultTravelRole`). C'est la copie de départ d'un trajet (surchargeable par
  *  poste/par Étape) — un voyage normal = 0 clic d'assignation. PUR. */
 export function stageAssignmentFromRoles(party: Combatant[], activites: readonly ActivityDef[], cat: Catalogue, bouches = 0): Record<string, StagePosting> {
@@ -813,10 +859,12 @@ export function stageAssignmentFromRoles(party: Combatant[], activites: readonly
     return poste ? [[h.id, poste] as const] : [];
   }));
   const tenues = bouches && [...epingles.values()].reduce((n, p) => n + bouchesNourries(activityById(p.activityId, cat), cat), 0);
-  const fourrageurs = fourrageursInferes(party.filter((h) => !epingles.has(h.id)), activites, bouches - tenues, cat);
+  const libres = party.filter((h) => !epingles.has(h.id));
+  const guides = guidesInferes(libres, activites, new Set([...epingles.values()].map((p) => p.activityId)), cat);
+  const fourrageurs = fourrageursInferes(libres.filter((h) => !guides.has(h.id)), activites, bouches - tenues, cat);
   for (const hero of party) {
     const pin = epingles.get(hero.id);
-    const inferred = pin ? null : fourrageurs.get(hero.id) ?? defaultTravelRole(hero, activites, cat);
+    const inferred = pin ? null : guides.get(hero.id) ?? fourrageurs.get(hero.id) ?? defaultTravelRole(hero, activites, cat);
     const posting = pin ?? (inferred ? { activityId: inferred } : null);
     if (posting && postingTenu(posting, cat)) out[hero.id] = posting;
   }

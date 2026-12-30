@@ -231,6 +231,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   depotsRestreints: 'Dépôts bancaires restreints (intermède)',
   activitesDuGroupe: 'Activités dépensées par le groupe (intermède)',
   meteoDuProchainJet: 'Modificateur du prochain jet de Météo (voyage)',
+  evenementDu: 'Événement de voyage dû à l’Étape suivante (voyage)',
   etapes: 'Nombre d’Étapes du trajet (voyage)',
   vivresGates: 'Vivres gâtés (voyage)',
   activiteDeVoyageSupplementaire: 'Activité de voyage supplémentaire (voyage)',

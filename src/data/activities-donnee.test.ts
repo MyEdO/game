@@ -13,6 +13,7 @@ import type { SLTier } from '../engine/tests';
 import {
   ACTIVITIES,
   byId,
+  profilsDeVoyage,
   regles,
 } from './index';
 import { rangeesDesSites } from './schemas/catalogue/sites';
@@ -59,9 +60,10 @@ describe('catalogue d’Activités livré', () => {
     }
   });
 
-  it('chaque Activité de voyage à Test inflige un État à chaque palier d’échec, par `failExtenue` ou par ses bandes ; une Activité sans Test, aucun ; EDOC 08 l.133 ; Lustria 83 l.66, l.76', () => {
+  it('chaque Activité de voyage à Test inflige un État à chaque palier d’échec, par `failExtenue` ou par ses bandes, hors celles de la pleine nature ; une Activité sans Test, aucun ; EDOC 08 l.133 ; Lustria 83 l.66, l.76', () => {
     const paliers = ['minime', 'normal', 'impressionnant', 'stupefiant'] satisfies SLTier[];
-    for (const a of activitiesFor('voyage')) {
+    const horsDesRoutes = new Set<string>(profilsDeVoyage.flatMap((p) => p.enPleineNature?.activites?.route ?? []));
+    for (const a of activitiesFor('voyage').filter(({ id }) => !horsDesRoutes.has(id))) {
       const hasTest = (a.tests?.length ?? 0) > 0 || (a.freeSkill?.length ?? 0) > 0;
       if (!hasTest) expect(a.failExtenue, a.id).toBeUndefined();
       else if (!a.failExtenue) expect(paliers.filter((p) => !a.issues?.some((o) => o.on === 'echec' && o.palier === p && o.ops?.some((op) => op.op === 'condition'))), a.id).toEqual([]);

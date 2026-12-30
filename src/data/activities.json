@@ -12793,7 +12793,7 @@
   {
     "id": "hate",
     "type": "activities",
-    "label": "Hâte",
+    "label": "Se hâter",
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "118",
@@ -12829,19 +12829,35 @@
       {
         "genre": "regle",
         "titre": "",
-        "effet": "La distance de l’étape double."
+        "effet": "Si tous les voyageurs se hâtent, l’Étape couvre le double de distance : une Étape de moins."
       },
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "l’Activité de camp commence avec un État Exténué."
+        "effet": "un État Exténué."
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
-    }
+    "failExtenue": true,
+    "stageOutcome": "pasDouble",
+    "issues": [
+      {
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "etapes",
+                "n": -1
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "DSLF 118 l.11 : l’État Exténué que le livre donne au début de l’Activité de camp vient à la fin de l’Étape. Une Étape où un seul ne se hâte pas ne double rien."
   },
   {
     "id": "naviguer",
@@ -12882,29 +12898,181 @@
       {
         "genre": "palier",
         "titre": "+3 DR ou plus",
-        "effet": "une étape de moins."
+        "effet": "un raccourci : une Étape de moins."
       },
       {
         "genre": "palier",
         "titre": "+0 à +2",
-        "effet": "l’étape est franchie."
+        "effet": "l’Étape est franchie."
       },
       {
         "genre": "palier",
         "titre": "−0 à −2",
-        "effet": "une étape de plus et un Événement de voyage."
+        "effet": "une Étape de plus, et un événement du terrain à l’Étape suivante."
       },
       {
         "genre": "palier",
         "titre": "−3 ou moins",
-        "effet": "perdu, une étape de plus, un Événement de voyage, et −3 DR aux Navigations suivantes."
+        "effet": "de plus, le groupe est égaré : −3 DR pour Naviguer jusqu’à la prochaine réussite."
+      },
+      {
+        "genre": "regle",
+        "titre": "Personne à la boussole",
+        "effet": "le pire de ces résultats, sauf à une Étape où tous se hâtent."
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
-    }
+    "stageOutcome": "routeTrouvee",
+    "issues": [
+      {
+        "on": "reussite",
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "effetDurable",
+            "id": "egare-hors-des-routes"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "egare-hors-des-routes"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "on": "reussite",
+        "drMin": 3,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "etapes",
+                "n": -1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "echec",
+        "drMin": -2,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "etapes",
+                "n": 1
+              },
+              {
+                "op": "evenementDu"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "echec",
+        "drMax": -3,
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "etapes",
+                    "n": 1
+                  },
+                  {
+                    "op": "evenementDu"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "effetDurable",
+                "id": "egare-hors-des-routes"
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "effetsDeclenches",
+                      "effet": "egare-hors-des-routes",
+                      "effects": [
+                        {
+                          "trigger": "onFinDuVoyage",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "effet": "egare-hors-des-routes"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ],
+                      "pourLaProchaineAventure": "jusquALaFin"
+                    },
+                    {
+                      "op": "effetDurable",
+                      "effet": "egare-hors-des-routes",
+                      "sansEcheance": true,
+                      "passive": [
+                        {
+                          "op": "testMod",
+                          "amount": -3,
+                          "unite": "dr",
+                          "when": {
+                            "kind": "testDActivite",
+                            "activite": {
+                              "id": "naviguer"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "maison": "DSLF 118 l.23 veut un navigateur à chaque Étape « in order to avoid becoming lost » sans dire ce que coûte son absence : la dernière ligne de sa table. L’égarement finit avec le voyage. Ni l’habitué du pays (+3 DR), ni la qualité d’une carte ou d’un journal (+3, −1 à −3 DR), ni le ciel dégagé (+1 DR), ni la double Activité (+1 DR) ne sont joués : le jeu ne connaît pas les premiers, et l’Activité de camp n’existe pas encore."
   },
   {
     "id": "eclairer",
@@ -12955,52 +13123,472 @@
     }
   },
   {
-    "id": "suivre-une-piste",
+    "id": "cueillir-en-pleine-nature",
     "type": "activities",
-    "label": "Suivre une piste",
+    "label": "Cueillir",
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "118",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "track-endeavour",
+          "sec": "forage-endeavour",
           "secOcc": 1,
           "b0": 0,
           "b1": 0,
-          "sum": "ce4fccb85f0832ed"
+          "sum": "ced89870935d037d"
         }
       ]
     },
     "source": {
       "book": "deft-steps-light-fingers",
-      "page": 126,
-      "note": "DSLF 118 l.65"
+      "page": 125,
+      "note": "DSLF 118 l.7"
     },
-    "icon": "action/viser",
+    "icon": "action/consommer",
     "contexts": [
       "voyage"
     ],
     "tests": [
       {
         "skill": {
-          "id": "pistage"
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "savoir",
+          "spec": "herbes"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "issues": [
+      {
+        "on": "maladresse",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empoisonne"
+            },
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "weatherMod": {
+      "sec": -10
+    },
+    "resolver": "forage",
+    "fourrage": "recherche",
+    "rule": {
+      "id": "trouver-de-la-nourriture",
+      "type": "regle"
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "de quoi nourrir 1 personne, +1 par DR — autant de rations, chacune à qui en porte le moins."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien de trouvé."
+      },
+      {
+        "genre": "echecCritique",
+        "titre": "Maladresse",
+        "effet": "une mauvaise cueillette : un État Empoisonné."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé."
+          },
+          {
+            "genre": "echecCritique",
+            "titre": "Maladresse",
+            "effet": "une mauvaise cueillette : un État Empoisonné."
+          }
+        ]
+      }
+    ],
+    "maison": "DSLF 118 l.7-15 nourrit une personne (cueillette) ou deux (chasse, pêche) par DR ; le rendement joué est celui de la règle « Trouver de la nourriture et des herbes » (LDB 09 l.562-564, CRB 030 l.25-27), le même pour toutes les façons de se nourrir en route. Une Maladresse n’empoisonne que celui qui cueille, qui goûte sa récolte. Sécheresse : EDOC 08 l.68."
+  },
+  {
+    "id": "chasser-en-pleine-nature",
+    "type": "activities",
+    "label": "Chasser ou pêcher",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "118",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunt-or-fish-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a93b7758247290b3"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 125,
+      "note": "DSLF 118 l.15"
+    },
+    "icon": "action/tirer",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "weatherMod": {
+      "sec": -10
+    },
+    "resolver": "forage",
+    "fourrage": "chasse",
+    "rule": {
+      "id": "trouver-de-la-nourriture",
+      "type": "regle"
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "de quoi nourrir 2 personnes, +2 par DR — autant de rations, chacune à qui en porte le moins."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien de trouvé."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-court"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-long"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-elfique"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-d-empathie-sanglante"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "lance"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "lance-de-fortune"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "grande-lance"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "canne-a-peche"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "filet-de-peche"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "hamecon"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut un arc, une lance, une canne à pêche, un filet de pêche ou des hameçons pour chasser ou pêcher.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 131
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé."
+          }
+        ]
+      }
+    ],
+    "maison": "DSLF 118 l.7-15 nourrit une personne (cueillette) ou deux (chasse, pêche) par DR ; le rendement joué est celui de la règle « Trouver de la nourriture et des herbes » (LDB 09 l.562-564, CRB 030 l.25-27), le même pour toutes les façons de se nourrir en route. L’arme ou l’engin de pêche exigé : LDB 09 l.562. Sécheresse : EDOC 08 l.68."
+  },
+  {
+    "id": "cartographier-en-pleine-nature",
+    "type": "activities",
+    "label": "Cartographier le trajet",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "118",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "map-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "323de7f3ca8cfe50"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 126,
+      "note": "DSLF 118 l.55"
+    },
+    "icon": "expedition/cartographie",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "cartographe"
         },
         "difficulty": "accessible"
+      },
+      {
+        "skill": {
+          "id": "art",
+          "spec": "dessin"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "issues": [
+      {
+        "on": "reussite",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "etape-cartographiee",
+                "durationHours": 36,
+                "passive": [
+                  {
+                    "op": "testMod",
+                    "amount": 1,
+                    "unite": "dr",
+                    "when": {
+                      "kind": "testDActivite",
+                      "activite": {
+                        "id": "naviguer"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "extended": {
+      "reussiteParEtape": true,
+      "acheve": [
+        {
+          "op": "giveTrapping",
+          "objet": {
+            "id": "carte"
+          }
+        }
+      ]
+    },
+    "stageOutcome": "mapMade",
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test à chaque Étape",
+        "effet": "la carte s’achève quand le Test est réussi à chaque Étape du trajet."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "+1 DR à qui navigue à l’Étape suivante."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Le bonus à la Navigation de l’Étape suivante dure un jour et demi : l’Étape est un jour. La carte se revend au prix d’une carte ; ni sa vente par Étape couverte ni le tracé soigné (DSLF 118 l.57) ne sont joués."
+  },
+  {
+    "id": "chercher-de-l-eau-en-pleine-nature",
+    "type": "activities",
+    "label": "Chercher de l’eau",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "118",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "water-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cc44bc634bb95134"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 126,
+      "note": "DSLF 118 l.69"
+    },
+    "icon": "objet/tonneau",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "reussite": [
+      {
+        "op": "vivresAssures",
+        "eauSeule": true,
+        "durationDays": 1
+      }
+    ],
+    "issues": [
+      {
+        "on": "maladresse",
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "activite",
+                "kind": "chercher-de-l-eau-en-pleine-nature"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "exposeDisease",
+                  "disease": {
+                    "id": "flux-sanglant"
+                  }
+                }
+              ]
+            }
+          }
+        }
       }
     ],
     "stake": [
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "le groupe suit la piste de sa proie, qui peut s’y opposer par la Discrétion (Rurale) si elle se sait suivie."
+        "effet": "tout le groupe a de l’eau pour 1 jour."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "pas d’eau."
+      },
+      {
+        "genre": "echecCritique",
+        "titre": "Maladresse",
+        "effet": "une eau souillée : Test de Perception Intermédiaire, ou tout le groupe risque le Flux sanglant."
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
-    }
+    "maison": "DSLF 118 l.69 remplit les réserves de toute l’expédition sans dire pour combien de temps : un jour, celui de l’Étape."
   },
   {
     "id": "cuisiner",

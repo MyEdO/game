@@ -158,8 +158,8 @@ export function routesDe(s: Jeu, id: IdDeCompagnie, heuresParJour?: number) {
   const tronconDepuis = memoParValeur((ici: IdDeLieu) => memoParIdentite((route: MapRoute): TronconPaye => {
     const vers = otherEnd(route, ici);
     const mode = modeDeLIA(s, id, route, ici, heuresParJour, aPied);
-    const { plan, passage, peages, etapes } = devisDeMarche(s, id, route, ici, mode, heuresParJour, aPied);
-    return { route, mode, vers, jours: marcheSurLeChamp(s, id, route, vers) ? 0 : garanti(plan, route.id, 'plan de la route ouverte').days, passage: passage?.cost ? toBrass(passage.cost) : 0, peages, etapes };
+    const { plan, passage, peages, etapes, contourne } = devisDeMarche(s, id, route, ici, mode, heuresParJour, aPied);
+    return { route, mode, vers, jours: marcheSurLeChamp(s, id, route, vers) ? 0 : garanti(plan, route.id, 'plan de la route ouverte').days, passage: passage?.cost ? toBrass(passage.cost) : 0, peages, etapes, contourne };
   }));
   return (depuis: IdDeLieu) => {
     const atteints = distancesDepuis(depuis, (l) => arcsDesRoutes(ouvertes(l), l, (r) => r.km));

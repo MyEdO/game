@@ -4,7 +4,7 @@
  * et d'où il achète ce qui manque aux étals de son lieu (`emplettesDesPreparatifs`), puis part. Elle se lit et se joue
  * comme les compagnies de l'IA s'équipent (`tourDeCampagne/`).
  */
-import { activitesDeVoyage, refusCandidatActivite, type ActivityDef } from '../engine/activities';
+import { activitesDeVoyage, activityById, refusCandidatActivite, type ActivityDef } from '../engine/activities';
 import { catalogEntryOf } from '../engine/articles';
 import { refKey } from '../engine/careerSlots';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -65,7 +65,7 @@ import { type OrdreDeCampagne } from './tourDeCampagne/etat';
 import { devisDeTrajet, refusDeDepart, type OptionsDeDepart } from './travelFlow';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { marcheursDe, postesDeLaRoute } from './voyageursDuTrajet';
-import { lieuDuGroupe, otherEnd, placeById, profilDeVoyageDeLaRoute, routesCliquables, saisonDeLaRoute, type MapRoute } from './worldMap';
+import { lieuDuGroupe, otherEnd, placeById, profilDeVoyageDeLaRoute, profilDuTrajet, routesCliquables, saisonDeLaRoute, type MapRoute } from './worldMap';
 
 /** Le départ que le groupe prépare : sa première route, son mode de voyage, et le lieu où il mène au-delà d'elle ; absent :
  *  l'autre bout de la route ; `poste` : le poste à pourvoir qu'il y cherche, `gages` : ce que son affiche en offre, en sous de
@@ -93,14 +93,14 @@ const quiPart = (s: Jeu): VoyageursDuTrajet => (s.tourDeCampagne ? { compagnie: 
 
 /** Le tronçon de la route `route` depuis `depuis` en `mode`, à son devis (`devisDeTrajet`) ; aucun sans plan. */
 function tronconDe(s: EtatDuDepart, route: MapRoute, depuis: IdDeLieu, mode: TravelMode, opts: Conduite = {}): TronconPaye[] {
-  const { plan, passage, peages, etapes } = devisDeTrajet(s, quiPart(s), route, depuis, mode, opts);
-  return plan ? [{ route, mode, vers: otherEnd(route, depuis), jours: plan.days, passage: passage?.cost ? toBrass(passage.cost) : 0, peages, etapes }] : [];
+  const { plan, passage, peages, etapes, contourne } = devisDeTrajet(s, quiPart(s), route, depuis, mode, opts);
+  return plan ? [{ route, mode, vers: otherEnd(route, depuis), jours: plan.days, passage: passage?.cost ? toBrass(passage.cost) : 0, peages, etapes, contourne }] : [];
 }
 
 /** Le départ en préparation, lu sur la carte : sa première route, le lieu qu'elle quitte, celui où le départ mène, par le
  *  chemin de sa compagnie au-delà d'elle (`cheminVers`), et ses prévisions, le retour compris quand il se reprend du bout ; `null` sans préparation, ou quand le groupe n'en tient plus le
  *  départ. */
-function departLu(s: EtatDuDepart): { route: MapRoute; mode: TravelMode; depuis: IdDeLieu; vers: IdDeLieu; voyageurs: VoyageursDuTrajet; aller: number; previsions: PrevisionsDeTrajet } | null {
+function departLu(s: EtatDuDepart): { route: MapRoute; mode: TravelMode; depuis: IdDeLieu; vers: IdDeLieu; contourne: boolean; voyageurs: VoyageursDuTrajet; aller: number; previsions: PrevisionsDeTrajet } | null {
   const ici = lieuDuGroupe(s);
   const route = s.preparation && s.worldMap?.routes.find((r) => r.id === s.preparation!.route);
   if (!route || !ici || !routesCliquables(s.worldMap!, ici.id, conditionCtxDe(s)).some((r) => r.route.id === route.id)) return null;
@@ -114,7 +114,7 @@ function departLu(s: EtatDuDepart): { route: MapRoute; mode: TravelMode; depuis:
   const revient = routesCliquables(s.worldMap!, bout, conditionCtxDe(s)).some((r) => r.route.id === route.id);
   const retour = vers !== bout ? cheminVers(s, s.compagnieDuGroupe, vers, ici.id, undefined) : revient ? tronconDe(s, route, vers, mode, conduite) : [];
   const voyageurs = quiPart(s);
-  return { route, mode, depuis: ici.id, vers, voyageurs, aller: [...premier, ...suite].reduce((n, x) => n + x.jours, 0), previsions: previsionsDeTrajet(s, voyageurs, { aller: [...premier, ...suite], sejour: joursDuTour(s), retour }) };
+  return { route, mode, depuis: ici.id, vers, contourne: !!premier[0].contourne, voyageurs, aller: [...premier, ...suite].reduce((n, x) => n + x.jours, 0), previsions: previsionsDeTrajet(s, voyageurs, { aller: [...premier, ...suite], sejour: joursDuTour(s), retour }) };
 }
 
 /** Un lieu lointain que la compagnie du groupe peut gagner d'ici en préparant son départ : son nom, sa distance, les jours
@@ -254,18 +254,18 @@ function voiesNommees(voies: Preparatif['voies']): Preparatif['voies'] {
   return simples.length ? simples : voies;
 }
 
-/** Les postes de la route `route` : trouver la route, ceux que tiennent les voyageurs (`postesDeLaRoute`), et ceux que tous
+/** Les postes de la route `route`, prise à travers champs ou non (`contourne`) : trouver la route, ceux que tiennent les voyageurs (`postesDeLaRoute`), et ceux que tous
  *  ne peuvent pas tenter, l'objet exigé mis à part, avec ceux d'entre eux qui le peuvent, puis ceux de son convoi
  *  (`besoinsDuConvoi`), sa cale comprise `aFlot`. EDOC 08 l.27, l.131 ; LDB 75 l.17-23 */
-function postesEnVue(s: EtatDuDepart, voyageurs: VoyageursDuTrajet, route: MapRoute, aNourrir: number, aFlot: boolean): PosteEnVue[] {
+function postesEnVue(s: EtatDuDepart, voyageurs: VoyageursDuTrajet, route: MapRoute, contourne: boolean, aNourrir: number, aFlot: boolean): PosteEnVue[] {
   const cat = catalogueDu(s);
   const membres = marcheursDe(s, voyageurs).filter((h) => !h.dead);
-  const profil = profilDeVoyageDeLaRoute(s.worldMap, route.id, cat);
+  const profil = profilDuTrajet(s.worldMap, route.id, contourne, cat);
   const nomDe = (id: string) => garanti(membres.find((h) => h.id === id), id, 'voyageur du poste').label;
   const { savoirs } = trajetEnLecture(s.worldMap, route.id);
   const guides = testsAuDepart(profil).map((test) => testeurPrevu({ membres }, voiesDuTestDeFlux(test, savoirs).map((voie) => ({ test: voie })), cat));
-  const avecVivres = postesDeLaRoute(s, voyageurs, route.id, 0) ?? {};
-  const postes = postesDeLaRoute(s, voyageurs, route.id, aNourrir) ?? {};
+  const avecVivres = postesDeLaRoute(s, voyageurs, route.id, contourne, 0) ?? {};
+  const postes = postesDeLaRoute(s, voyageurs, route.id, contourne, aNourrir) ?? {};
   const poste = (def: ActivityDef): PosteEnVue[] => {
     const qui = Object.keys(postes).filter((id) => postes[id].activityId === def.id);
     const capables = membres.filter((h) => { const refus = refusCandidatActivite(h, def, cat); return refus === undefined || refus.motif === 'accesReserve'; });
@@ -346,11 +346,9 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
   const etals = etalsDuLieu(s, s.compagnieDuGroupe);
   const ailleurs = etalsDAilleurs(s, lu.depuis);
   const manquants = previsions.preparatifs.filter((p) => p.present < p.requis);
-  const profil = profilDeVoyageDeLaRoute(s.worldMap, route.id, cat);
-  const activites = new Map(activitesDeVoyage([profil], cat).map((def) => [def.id, def]));
   const enVue = (p: Preparatif): PreparatifEnVue => {
     const manque = p.present < p.requis;
-    const def = p.activite === undefined ? undefined : garanti(activites.get(p.activite), p.activite, 'Activité de la route');
+    const def = p.activite === undefined ? undefined : garanti(activityById(p.activite, cat), p.activite, 'Activité de la route');
     const { emplettes, reste, refus } = manque ? achatDe(s, voyageurs, previsions, [p], () => etals) : { emplettes: [], reste: [p], refus: null };
     const vendues = p.voies.filter((voie) => voie.every((o) => clesDe(o).some((cle) => etals.some(({ lignes }) => lignes.some((l) => l.id === cle && l.refus === null)))));
     return {
@@ -369,10 +367,10 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
   const { min, max, pas } = bornesDeLEpargne(s);
   return {
     vers: garanti(placeById(s.worldMap!, vers), vers, 'destination du départ').label,
-    profil: profil.label, saison: saisonDeLaRoute(s, route.id, cat).label,
+    profil: profilDeVoyageDeLaRoute(s.worldMap, route.id, cat).label, saison: saisonDeLaRoute(s, route.id, cat).label,
     aller: lu.aller, jours: previsions.jours, allerRetour: previsions.allerRetour, bouches,
     preparatifs: previsions.preparatifs.map(enVue),
-    postes: postesEnVue(s, voyageurs, route, previsions.aNourrir, aFlot),
+    postes: postesEnVue(s, voyageurs, route, lu.contourne, previsions.aNourrir, aFlot),
     cargaison: cargaison && { enc: cargaison.enc, valeur: fromBrass(cargaison.valeur), vers: cargaison.vers.map((l) => garanti(placeById(s.worldMap!, l), l, 'lieu de la livraison').label) },
     recrutement: recrutementEnVue(s, vers),
     vivres: vivres ? { jours: Math.floor(vivres.present / bouches), sur: previsions.aNourrir } : null,
