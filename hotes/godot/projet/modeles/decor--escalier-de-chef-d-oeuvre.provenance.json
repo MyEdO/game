@@ -1,0 +1,13 @@
+{
+  "model": "decor--escalier-de-chef-d-oeuvre.glb",
+  "model_sha256": "1e31f9dd4a2069597762ce295bfd5fae8102baa6edec6d40f618bf12dc511b8d",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

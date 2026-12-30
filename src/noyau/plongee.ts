@@ -1,7 +1,7 @@
 /**
  * LA PLONGÉE D'UN VÉHICULE : l'ordre de plonger ou de remonter, qui prend effet en fin de Round, la remontée qu'un effet
- * force, l'équipage qui sent venir la limite de la coque, et la plongée d'une traversée, par pas de dix minutes.
- * DPG 30 l.107-119 ; #7491
+ * force, l'équipage qui sent venir la limite de la coque, et la plongée d'une traversée, par pas de dix minutes, celle du navire ou
+ * d'une coque qu'il porte et met à l'eau. DPG 30 l.107-119 ; MDG 04 l.142-150 ; #7491
  */
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -19,6 +19,7 @@ import { tireSousLEau } from '../engine/weaponGroup';
 import { DIR8_ORDER, DIR8_DELTA } from '../geometry/dir8';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { t } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
 import { accueilDuMonde, pushStep } from './cascade';
@@ -30,7 +31,7 @@ import { refuserGeste } from './refusVisible';
 import { estAmarree } from './grappins';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { equipageApte, inBattleId } from './monde/combatants';
-import { footprintN, footprintTiles, footprintsOverlap } from './monde/footprint';
+import { footprintChebyshev, footprintN, footprintTiles, footprintsOverlap } from './monde/footprint';
 import { tileAt, type Scene } from './monde/scene';
 import { eauxDeLaPlongee, motifDeSeparation, poserLAltitude, shipOfCrew, translaterFormation } from './monde/shipPostes';
 import type { CascadeStep } from './pendings/cascade';
@@ -41,6 +42,9 @@ import { navigationDuNavire, propulsionEnJeu } from './shipCrew';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { avancerLeTrajet } from './travelFlow';
+import { coqueDuVehicule, type VehiculePossede } from './attelage';
+import { vivantsABord } from './triggeredEffects';
+import { possessionLaOuEstLeGroupe } from './compagnies';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['limiteALaBarre', 'limiteALaMachine', 'choixDeRemonter', 'plongeeEnMer'] as const;
@@ -50,9 +54,15 @@ const PAS_DE_PLONGEE = 10;
 
 type Etat = Pick<Jeu, 'battle' | 'scene'> & Partial<CatalogueDeLaPartie>;
 
-/** La coque que mène `active`, elle-même ou celle qui le porte, si son véhicule plonge. DPG 30 l.107 */
+/** Le véhicule `vehicleId` n'avance-t-il par aucune de ses propulsions : un câble le tient ? MDG 04 l.142-150 */
+const tenuParUnCable = (vehicleId: string | undefined, cat: Catalogue): boolean => !!entreeDe('vehicles', vehicleId, cat)?.propulsions?.every(({ m }) => m === 0);
+
+/** La coque que mène `active`, elle-même ou celle qui le porte, si son véhicule plonge ; sinon celle de son camp que la sienne touche et
+ *  descend au bout de son câble (`tenuParUnCable`, valeur maison). DPG 30 l.107 ; MDG 04 l.142-150 */
 export function coqueQuiPlonge(battle: Pick<BattleState, 'combatants'>, active: Combatant, cat: Catalogue): Combatant | undefined {
-  const coque = [active, shipOfCrew(battle.combatants, active.id)].find((c) => c && isVehicle(c) && voieDePlongee(c.creatureId, cat));
+  const bord = [active, shipOfCrew(battle.combatants, active.id)].filter((c) => !!c && isVehicle(c)), plonge = (c: Combatant | undefined) => !!c && !!voieDePlongee(c.creatureId, cat);
+  const coque = bord.find(plonge) ?? battle.combatants.find((c) => isVehicle(c) && plonge(c) && tenuParUnCable(c.creatureId, cat)
+    && bord.some((b) => b?.pos && c.pos && footprintChebyshev(b.pos, footprintN(b, cat), c.pos, footprintN(c, cat)) <= 1));
   return coque && campOf(coque) === campOf(active) ? coque : undefined;
 }
 
@@ -97,7 +107,7 @@ export function changerDeProfondeur(get: Get, set: SetFn, coque: Combatant, pied
     if (scene) seFairePlace(battle!, scene, coque);
   } else {
     poserLAltitude([], coque, pieds);
-    persistHullWounds(get, set);
+    persistHullWounds(get, set, coque);
   }
   set(touchActors(get()));
   bus.emit(EVT.SCENE_DIRTY);
@@ -144,10 +154,9 @@ export function veutPlonger(s: Jeu & Partial<CatalogueDeLaPartie>, coque: Combat
 
 // ── L'équipage sent venir la limite ──────────────────────────────────────────────────────────────
 
-/** L'équipage apte de `coque` : son bord en bataille, le groupe en route. */
+/** L'équipage apte de `coque` : ses gens (`vivantsABord`), de son camp. */
 const quiSentLaLimite = (get: Get, coque: Combatant): Combatant[] => {
-  const { battle, party } = get();
-  return equipageApte(inBattleId(battle, coque.id) ? battle!.combatants.filter((c) => coque.crewIds?.includes(c.id) && campOf(c) === campOf(coque)) : party);
+  return equipageApte(vivantsABord(get(), coque, get().catalogue).filter((c) => campOf(c) === campOf(coque)));
 };
 
 /** Le Test de la barre, puis celui de la machine, avant que la coque n'ait le sien à jouer. DPG 30 l.119 */
@@ -170,7 +179,7 @@ function sentirLaLimite(get: Get, set: SetFn, coque: Combatant): void {
 }
 
 const coqueDeLEtape = (get: Get, step: CascadeStep): Combatant | undefined =>
-  inBattleId(get().battle, String(step.meta?.hullId)) ?? [get().travelPlan?.vehicle].find((c) => c?.id === step.meta?.hullId);
+  inBattleId(get().battle, String(step.meta?.hullId)) ?? [get().travelPlan?.vehicle, get().travelPlan?.aLEau].find((c) => c?.id === step.meta?.hullId);
 
 /** Les deux Tests réussis disent la limite et offrent de remonter avant le premier Test de la coque. DPG 30 l.119 */
 function choixDeRemonter(get: Get, coque: Combatant, qui: string): BuiltCascadeStep | undefined {
@@ -187,35 +196,79 @@ function choixDeRemonter(get: Get, coque: Combatant, qui: string): BuiltCascadeS
 
 // ── En mer, par pas de dix minutes ───────────────────────────────────────────────────────────────
 
-/** Ce qui empêche le navire de campagne de plonger en route ; `null` : la fenêtre de plongée s'ouvre. DPG 30 l.107 */
-export function refusDePlongerEnMer(s: Pick<Jeu, 'battle' | 'travelPlan' | 'vessel' | 'pendingCascade'> & Partial<CatalogueDeLaPartie>): RaisonDuRefus | null {
-  const coque = coqueDuNavireDeCampagne(s.travelPlan, s.vessel);
-  if (!coque || !s.travelPlan?.sea || !voieDePlongee(coque.creatureId, catalogueDu(s))) return { motif: 'plongeeHorsDeLaMer' };
+/** Le véhicule qui plonge que le groupe a avec lui sur le navire de campagne, sa coque encore entière. MDG 04 l.142-150 */
+const plongeurEmbarque = (s: EtatDePlongee, cat: Catalogue): VehiculePossede | undefined => s.possessions.find((p): p is VehiculePossede =>
+  p.nature === 'vehicule' && !p.destroyed && !!voieDePlongee(p.vehicleId, cat) && p.wounds?.current !== 0 && possessionLaOuEstLeGroupe(s, p));
+
+/** Ce qui plonge en mer : le navire de campagne, sinon la coque qu'il a mise à l'eau, sinon le véhicule qu'il porte (`plongeurEmbarque`) ;
+ *  `null` : rien ne plonge. DPG 30 l.107 ; MDG 04 l.142-150 */
+export function plongeurEnMer(s: EtatDePlongee): { coque: Combatant } | { embarque: VehiculePossede } | null {
+  const cat = catalogueDu(s), navire = coqueDuNavireDeCampagne(s.travelPlan, s.vessel);
+  if (!navire || !s.travelPlan?.sea) return null;
+  const coque = voieDePlongee(navire.creatureId, cat) ? navire : s.travelPlan.aLEau;
+  const embarque = coque ? undefined : plongeurEmbarque(s, cat);
+  return coque ? { coque } : embarque ? { embarque } : null;
+}
+
+type EtatDePlongee = Pick<Jeu, 'travelPlan' | 'vessel' | 'possessions' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>;
+
+/** Ce qui empêche le groupe de plonger en route (`plongeurEnMer`) ; `null` : la fenêtre de plongée s'ouvre. DPG 30 l.107 */
+export function refusDePlongerEnMer(s: EtatDePlongee & Pick<Jeu, 'battle' | 'pendingCascade'>): RaisonDuRefus | null {
+  if (!plongeurEnMer(s)) return { motif: 'plongeeHorsDeLaMer' };
   return s.battle || s.pendingCascade ? { motif: 'mainTenue' } : null;
 }
 
-/** Le choix du prochain pas : descendre, tenir sa profondeur, ou remonter. DPG 30 l.107-119 */
+/** Met à l'eau le véhicule embarqué `p` : ceux du groupe qui sont en état y montent, à ses places. MDG 04 l.142-150 */
+function mettreALEau(get: Get, set: SetFn, p: VehiculePossede): Combatant {
+  const { catalogue, party } = get(), plan = garanti(get().travelPlan, p.uid, 'traversée de la plongée');
+  const aLEau: Combatant = { ...garanti(coqueDuVehicule(p, catalogue), p.uid, 'coque à mettre à l’eau'), kind: 'heros', crewIds: equipageApte(party).slice(0, placesDe(p.vehicleId, catalogue)).map((h) => h.id) };
+  set({ travelPlan: { ...plan, aLEau } });
+  return aLEau;
+}
+
+const placesDe = (vehicleId: string | undefined, cat: Catalogue): number => entreeDe('vehicles', vehicleId, cat)?.bords?.reduce((n, b) => n + b.places, 0) ?? Infinity;
+
+/** Hisse à bord la coque mise à l'eau, dans l'état qu'elle a (`persistHullWounds`). MDG 04 l.142-150 */
+function hisserABord(get: Get, set: SetFn, coque: Combatant): void {
+  persistHullWounds(get, set, coque);
+  const { aLEau: _hissee, ...plan } = garanti(get().travelPlan, coque.id, 'traversée de la plongée');
+  set({ travelPlan: plan });
+}
+
+/** À la surface, ceux du groupe qui montent dans la coque mise à l'eau ou en descendent, au choix du joueur, à ses places. MDG 04 l.142-150 */
+function embarquements(get: Get, coque: Combatant): { key: string; label: PlayerText }[] {
+  const { travelPlan, party, catalogue } = get(), abord = coque.crewIds ?? [];
+  if (coque !== travelPlan?.aLEau || coque.altitude) return [];
+  return equipageApte(party).flatMap((h) => (abord.includes(h.id) || abord.length < placesDe(coque.creatureId, catalogue)
+    ? [{ key: CLE_DE_MEMBRE + h.id, label: t(abord.includes(h.id) ? 'plongee.descendDeBord' : 'plongee.monteABord', { qui: nomDe(h), coque: nomDe(coque) }) }] : []));
+}
+
+const CLE_DE_MEMBRE = 'membre/';
+
+/** Le choix du prochain pas : descendre, tenir sa profondeur, ou remonter ; et qui s'y tient (`embarquements`). DPG 30 l.107-119 */
 function etapeDePlongee(get: Get, coque: Combatant): BuiltCascadeStep | undefined {
   const { catalogue, party } = get();
   const altitude = coque.altitude ?? 0, minutes = PAS_DE_PLONGEE;
-  const qui = (equipageApte(party)[0] ?? party[0]).id;
+  const qui = (equipageApte(party)[0] ?? party[0]).id, mise = coque === get().travelPlan?.aLEau;
   return choiceStep({
     id: idDansLaSequence(get, 'plongeeEnMer'), kind: 'plongeeEnMer', icon: 'action/tenir-la-barre', actorId: qui, meta: { hullId: coque.id },
     label: altitude < 0 ? t('plongee.profondeur', { pieds: -altitude }) : t('plongee.enSurface'),
     options: [
-      { key: 'plonger', label: t('plongee.descendre', { pieds: -profondeurSuivante(coque, catalogue) }), detail: t('plongee.pas', { minutes }) },
-      ...(altitude < 0 ? [{ key: 'rester', label: t('plongee.rester'), detail: t('plongee.pas', { minutes }) }] : []),
-      { key: 'remonter', label: t(altitude < 0 ? 'plongee.remonter' : 'plongee.resterEnSurface') },
+      ...(mise && !coque.crewIds?.length ? [] : [{ key: 'plonger', label: t('plongee.descendre', { pieds: -profondeurSuivante(coque, catalogue) }), detail: t(mise ? 'plongee.pasAuFond' : 'plongee.pas', { minutes }) }]),
+      ...embarquements(get, coque),
+      ...(altitude < 0 ? [{ key: 'rester', label: t('plongee.rester'), detail: t(mise ? 'plongee.pasAuFond' : 'plongee.pas', { minutes }) }] : []),
+      { key: 'remonter', label: t(altitude < 0 ? 'plongee.remonter' : mise ? 'plongee.hisser' : 'plongee.resterEnSurface') },
     ],
     defaultChoice: 'remonter',
   });
 }
 
-/** Ouvre la plongée du navire de campagne en route (`etapeDePlongee`). */
+/** Ouvre la plongée en route (`etapeDePlongee`) de ce qui plonge (`plongeurEnMer`). */
 function plongerEnMer(get: Get, set: SetFn): void {
   const refus = refusDePlongerEnMer(get());
   if (refus) return void refuserGeste(get, set, refus);
-  const step = etapeDePlongee(get, garanti(coqueDuNavireDeCampagne(get().travelPlan, get().vessel), 'plongee', 'coque du trajet'));
+  const plongeur = garanti(plongeurEnMer(get()), 'plongee', 'coque qui plonge');
+  const step = etapeDePlongee(get, 'coque' in plongeur ? plongeur.coque : mettreALEau(get, set, plongeur.embarque));
   if (step) ouvrirLEtape(get, set, step, t('plongee.titre'));
 }
 
@@ -254,7 +307,18 @@ export const TABLES = {
     plongeeEnMer: (get, set, step) => {
       const coque = coqueDeLEtape(get, step);
       if (!step.chosen || !coque) return;
-      if (step.chosen === 'remonter') return { applique: forcerLaRemontee(get, set, coque) };
+      if (step.chosen.startsWith(CLE_DE_MEMBRE)) {
+        const id = step.chosen.slice(CLE_DE_MEMBRE.length), abord = coque.crewIds ?? [];
+        coque.crewIds = abord.includes(id) ? abord.filter((x) => x !== id) : [...abord, id];
+        set({ travelPlan: { ...garanti(get().travelPlan, coque.id, 'traversée de la plongée') } });
+        const suite = etapeDePlongee(get, coque);
+        return suite && { insert: [suite] };
+      }
+      if (step.chosen === 'remonter') {
+        const applique = forcerLaRemontee(get, set, coque);
+        if (coque === get().travelPlan?.aLEau) hisserABord(get, set, coque);
+        return { applique };
+      }
       const applique = step.chosen === 'plonger' ? changerDeProfondeur(get, set, coque, profondeurSuivante(coque, get().catalogue)) : [];
       const suite = etapeDePlongee(get, coque);
       return { applique, insert: [...faireUnPas(get, set, coque), ...(suite ? [suite] : [])] };

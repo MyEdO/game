@@ -1,0 +1,13 @@
+{
+  "model": "decor--table-de-la-reine.glb",
+  "model_sha256": "08e41fc587c54fd6bd1952949273d08e57ab97ba99ef3e7ed359ff33f124f233",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

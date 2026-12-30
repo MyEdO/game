@@ -31,7 +31,7 @@ import { emptyScene, type Scene } from './monde/scene';
 import { lieuxDuNegoce, negocier } from './negoceDesCompagnies';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { effectifNominal } from './shipCrew';
-import type { WorldMap } from './worldMap';
+import type { MapRoute, WorldMap } from './worldMap';
 
 const HALLE = lieuDeTest('halle');
 const FLORISSANT = lieuDeTest('florissant');
@@ -162,14 +162,31 @@ describe('la cargaison prise par une bande', () => {
 });
 
 describe('le négoce d’une compagnie de l’IA', () => {
-  const gratuit = () => 0;
+  const par = (cout: number, ...routes: unknown[]) => () => ({ cout, routes: routes as MapRoute[] });
+  const gratuit = par(0);
 
   it('elle achète où le lieu produit ce qu’elle revend plus cher ailleurs, sa route payée ; hors de sa bourse ou de profit, nulle part', () => {
     const id = ouvrir();
     expect(lieuxDuNegoce(g(), id, HALLE, LIEUX, gratuit)).toEqual([HALLE]);
-    expect(lieuxDuNegoce(g(), id, HALLE, LIEUX, () => 1_000_000), 'la route mange le profit').toEqual([]);
+    expect(lieuxDuNegoce(g(), id, HALLE, LIEUX, par(1_000_000)), 'la route mange le profit').toEqual([]);
     const pauvres = ouvrir(1);
     expect(lieuxDuNegoce(g(), pauvres, HALLE, LIEUX, gratuit), 'sans de quoi payer le lot minimal').toEqual([]);
+  });
+
+  it('son navire à quai est une cale : il se charge comme un chariot, et ne mène ses lots que par l’eau (MSRC 13 l.127-160 ; MDG 12 l.21-37)', () => {
+    const id = ouvrir();
+    const mer = { id: 'mer', voie: { id: 'maritime' }, modes: ['mer'] }, piste = { id: 'piste', modes: ['pied'] };
+    const aQuai = (lieu: string) => banc.setState({ possessions: [{ uid: 'nef', ownerId: 'm1', nature: 'navire', vehicleId: 'cogue', jauges: {}, location: { kind: 'au-lieu', ref: { lieu: lieuDeTest(lieu) } }, items: [] }] });
+    aQuai(PAUVRE);
+    expect(lieuxDuNegoce(g(), id, HALLE, LIEUX, gratuit), 'à quai ailleurs, il ne porte rien').toEqual([]);
+    aQuai(HALLE);
+    expect(lieuxDuNegoce(g(), id, HALLE, LIEUX, par(0, mer, piste)), 'un bout de piste l’arrête').toEqual([]);
+    expect(lieuxDuNegoce(g(), id, HALLE, LIEUX, par(0, mer))).toEqual([HALLE]);
+    lesDesA(5, 1, () => negocier(g, id, LIEUX, par(0, mer)));
+    expect(garanti(g().possessions[0], 'nef', 'navire').cargo).toEqual([expect.objectContaining({ cargoId: 'metal' })]);
+    expect([cargaisonDe(g(), id), cargaisonDe(g(), id, true)], 'elle ne part qu’à flot').toEqual([null, expect.objectContaining({ vehicules: 0 })]);
+    expect(lieuxDuNegoce(g(), id, HALLE, LIEUX, par(0, mer))).toEqual([FLORISSANT]);
+    expect(lieuxDuNegoce(g(), id, HALLE, LIEUX, par(0, piste))).toEqual([]);
   });
 
   it('la bourse d’un membre à gages n’y compte pas, sous la règle : ni affaire en vue, ni achat à la halle (MyEdO/game#7875)', () => {

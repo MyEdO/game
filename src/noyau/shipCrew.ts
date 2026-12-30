@@ -59,6 +59,7 @@ import {
   type CampaignVessel,
   type Compagnie,
   type EtatDeJeu,
+  type EtatObserve,
   type Jeu,
   type PosteDInscrit,
   type PosteDuBord,
@@ -75,7 +76,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { SHIP_SIZE_ORDER, estNavire, hullShipSize, voieEnVigueur, profilNavalDe } from '../engine/coque';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { espacesDEquipageOccupes, postesRecrutables, type CarrierStateSlice } from './carriers';
-import { exposedCrew, occupantsExposes, propulsionAvarieeDuNavire, tireLaCoque, type PropulsionEnVigueur } from '../engine/shipCritical';
+import { exposedCrew, occupantsExposes, propulsionAvarieeDuNavire, remorqueDuBord, tireLaCoque, type PropulsionEnVigueur } from '../engine/shipCritical';
 import { propulsionsDuNavire, type PropulsionDuNavire } from '../engine/shipBuild';
 import { autonomieDeLaCale, estUnAeronef } from '../engine/airNavigation';
 import { windAspect, windEffect, windForces, type WindAspect, type WindDirection, type WindEffectCell } from '../engine/seaWeather';
@@ -125,7 +126,8 @@ import { faireEntrerLaReserve } from './entreeDesHeros';
 import { provenanceDesNavires } from './planDeNavire';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { avecLesDus } from './maladiesALaPorte';
-import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
+import { applyContraction, type PorteurDeMaladies } from '../engine/disease';
+import { expositionSansObjet } from '../engine/expositionDeMaladie';
 import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
 import { inscritAuRole, WORLD_STEP_OWNER, type BatchParticipant, type CascadeStep } from './pendings/cascade';
@@ -248,7 +250,8 @@ type EtatDuVent = Pick<JeuDuNoyau, 'travelPlan' | 'catalogue'> & Partial<Pick<Je
 
 /** La propulsion en vigueur de la coque `ship` sur sa voie (`voieEnVigueur`), que le schéma de véhicule garantit à un
  *  navire. Le navire de campagne en mer garde celle du jour (`modeToday`), en vol celle qui marche (`AirVoyageState.propulsion`)
- *  tant que sa cale la nourrit ; encalminé (`ventSurLaCoque`) ou la soute vide, il passe à sa propulsion suivante. MSRC 07 l.11-17 ; MDG 13 l.17-24,
+ *  tant que sa cale la nourrit ; encalminé (`ventSurLaCoque`) ou la soute vide, il passe à sa propulsion suivante, et encalminé sans
+ *  autre qu'à voiles, à sa remorque (`remorqueDuBord`). MSRC 07 l.11-17 ; MDG 13 l.17-24,
  *  l.296-298, l.715-718, l.751-756 ; EER 014 l.43 */
 export function propulsionEnJeu(get: () => Pick<JeuDuNoyau, 'vessel'> & EtatDuVent, ship: Combatant): PropulsionEnVigueur {
   const { travelPlan, vessel, catalogue: cat } = get();
@@ -256,12 +259,14 @@ export function propulsionEnJeu(get: () => Pick<JeuDuNoyau, 'vessel'> & EtatDuVe
   const { sea, air } = enTrajet ?? {};
   const aSec = ({ carburant }: PropulsionDuNavire) => !!air && !!carburant?.cargo && autonomieDeLaCale(carburant, air.minutesDeMarche, vessel?.cargo) < 1;
   const enMarche = propulsionsDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), cat).find((p) => p.propulsion.id === air?.propulsion);
-  const encalmine = ventSurLaCoque(get(), ship)?.encalmine;
-  return garanti(
+  const vent = ventSurLaCoque(get(), ship);
+  const enVigueur = garanti(
     propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), ship, sea?.modeToday ?? (enMarche && !aSec(enMarche) ? enMarche.propulsion.id : undefined), cat,
-      (p) => (!!encalmine && p.propulsion.vent === 'voiles') || aSec(p)),
+      (p) => (!!vent?.encalmine && p.propulsion.vent === 'voiles') || aSec(p)),
     ship.creatureId, 'propulsion du navire',
   );
+  const remorque = remorqueDuBord(ship, enVigueur, vent, cat);
+  return remorque ? { ...enVigueur, competence: remorque.competence, remorque } : enVigueur;
 }
 
 /** Compétence de Navigation de la coque `ship` (`propulsionEnJeu`). MSRC 07 l.11-17 ; MDG 13 l.18-19. */
@@ -470,11 +475,11 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
  *  quand le porteur (`porteursDeMaladies`) ne la doit plus (`expositionSansObjet`), sinon il contracte sur échec ; puis
  *  son état s'écrit. Rend la contraction ; rien sans porteur ni dé. LDB 20 l.25 ; MDG 14 l.208-209 ; CRB 039 l.29, l.201 */
 export function contracterABord(
-  get: Get, set: SetFn, row: BatchParticipant, diseaseId: string, jour: number, opts?: { instant?: boolean },
+  get: Get, set: SetFn, row: BatchParticipant, diseaseId: string, jour: number, { retenue, ...opts }: { instant?: boolean; retenue?: boolean } = {},
 ): Applique {
   const aLui = porteursDeMaladies(get, set).find((p) => p.id === row.id);
   if (!aLui || !row.result) return [];
-  const sans = expositionSansObjet(aLui.porteur, diseaseId, jour, get().catalogue);
+  const sans = expositionSansObjet(aLui.porteur, diseaseId, jour, get().catalogue, retenue);
   if (sans) return [entreeDeSansObjet(nomDe(aLui.porteur), sans)];
   const { success } = row.result;
   return avecLesDus(get, set, (ouvrir) => {
@@ -588,7 +593,7 @@ function rolesDAutorite(cat: Catalogue): string[] {
 /** Les passifs que les paliers des jauges du navire de campagne donnent aux titulaires de ses rôles, par id de marin : ceux de
  *  l'équipage de sa coque en combat, sinon ceux du groupe s'il est avec le navire (`navireAmarreAilleurs`). MDG 14 l.181,
  *  l.187-202 */
-export function passifsDesRolesABord(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
+export function passifsDesRolesABord(s: EtatObserve & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
   const { vessel, battle } = s;
   const catalogue = catalogueDu(s);
   const parRole = passifsDesRoles('navire', vessel?.jauges, catalogue);

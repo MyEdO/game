@@ -87,6 +87,8 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
+  // `interruptible` d'une op `delayed` (#5336) : ce que son interruption perd. LDB 43 l.20, l.97
+  'priere|soin',
   // `sujetDeNouvelleSchema` : ce dont parle qui raconte des nouvelles. MyEdO/game#7917
   'places|routes|travail',
   // `abimeDuBateauSchema` : ce que le voyage a abîmé d'un bateau, et ce qu'une Activité en répare. Lustria 83 l.96
@@ -331,8 +333,8 @@ const NOMMES = [
   'bonus|malus',
   'boule|griffon',
   // `familleDEnginSchema` (#4574) : la famille d'un engin que lit `removeShipPoste`. MDG 12 l.387, l.395
-  // `reparationDeCritique.lieu` : où une avarie de coque se répare. MDG 13 l.731, l.735
-  'caleSeche',
+  // `reparationDeCritique.lieu` : où une avarie de coque se répare. MDG 13 l.731, l.735 ; EDOC 07 l.351
+  'caleSeche|atelier',
   'camp|lanceur',
   'canon|pierrier',
   'capacite-de-combat|capacite-de-tir',
@@ -442,7 +444,7 @@ const NOMMES = [
   // `testType` d'un `skillDRBonus` : tous les Tests d'équipage (MDG 14 l.189, l.200).
   'tous',
   'tous|unSuffit|pourSoi|compter',
-  'tous|un|attelageCompris',
+  'tous|un|unOuChargement|attelageCompris',
   'intermedeOuTrahison|prochainRegain',
   'intermediaire|complexe|difficile|tresDifficile',
   'interruption|corruption',
@@ -787,6 +789,8 @@ const NOMMES = [
   'aBord|attelage',
   'choc',
   'sonBord',
+  // `pourChaque.who.near` : autour du véhicule où l'auteur est à bord. EW 20 l.66, l.76
+  'sonVehicule',
   'engages',
   // `choix.par` et `suspendreLObjet.parmi`. ADE2 02 l.808 ; Lustria 53 l.73 ; VDM 10 l.452
   'cible',
@@ -853,10 +857,10 @@ const NOMMES = [
   'ouverts|clos',
   'lancette|rose',
   'comedie|tragedie',
-  'ancre|crane|toile|cordage|barreaux|planches|vitreBrisee|lierre|breche|fissure|levage|feuillage|lys|tronc|guirlande|contrefort|colonne|arcature|arcade|fronton|comete|ailes|voile|corne|echauguette|meurtriere',
+  'ancre|crane|toile|cordage|barreaux|planches|porteCondamnee|vitreBrisee|lierre|breche|clayonnage|trou|fissure|levage|feuillage|lys|tronc|guirlande|contrefort|colonne|arcature|arcade|fronton|comete|ailes|voile|corne|echauguette|tourelle|meurtriere',
   'poutre|corde|linge',
   'potence|applique',
-  'ronde|cage|fleuron',
+  'ronde|cage|fleuron|falot',
   'moulure|fronton|volutes',
   'pointe|queueDAronde|effrangee',
   'complet|bas',
@@ -871,7 +875,7 @@ const NOMMES = [
   'rural|urbain|sauvage',
   's-accrocher',
   // `modeleDePorteSchema`, `modeleDePortailSchema` (#7260) : les dessins des portes et des grandes portes du bâti.
-  'cintree|linteau|coupee|vitree|panneaux|cloutee|naine|fortune',
+  'cintree|linteau|coupee|vitree|panneaux|cloutee|naine|fortune|defoncee',
   'lames|croix|panneaux|ferree',
   // Op `bienDeLEntreprise` : le geste d'un Événement sur un bien. ADE3 09 l.19, l.27, l.91, l.131
   'voler|degrader|ameliorer|acquerir',
@@ -900,7 +904,7 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'arriere|cote|contraire',
   'auberge|maison|camp',
   'aucun|retard|quart-de-tour|demi-tour',
-  'bete|vehicule-terrestre|engin',
+  'bete|vehicule-terrestre|navire|engin',
   'bout-portant|courte|moyenne|longue|extreme',
   'brasPrincipal|random',
   'classe|relais|compagnie|peage|patrouille',

@@ -22,7 +22,7 @@ import { attaqueDeCle } from '../../engine/creatureAttacks';
 import type { CreatureAttack } from '../../engine/creatureAttacks';
 import { consumeActiveFlag, hasActiveFlag } from '../../engine/activeFlags';
 import { auteurDeLaCause } from '../../engine/fortune';
-import { incidentDeTir, estATirer } from '../../engine/oups';
+import { incidentDeTir, estATirer, testMaladroit } from '../../engine/oups';
 import type { Maladresse } from '../../engine/oups';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
@@ -43,7 +43,7 @@ import { poserLeDelai, resolveManeuver, avantageDebite, offreDeManoeuvre } from 
 import { pushChoice } from '../rollSeam';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { estLeCoupDe } from './critique';
-import { applyOups, testMaladroit, defenderFumbled } from './oups';
+import { applyOups, defenderFumbled } from './oups';
 import { checkBattleOver } from './finDeCombat';
 import { attackerFumbled } from './focalisation';
 import { servirLeTir, suivreLaManoeuvreOfferte } from './gratuites';
@@ -68,7 +68,7 @@ export function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arm
   return applyOups(get, set, porteur, arme, maladresse, new Map(), suivant) === MAIN_RENDUE;
 }
 
-/** La Qualité chargée de `objet` qui annule une Maladresse ou un raté. DPG 34 l.383 */
+/** La Qualité connue et chargée de `objet` qui annule une Maladresse ou un raté. DPG 34 l.383 */
 export const annulationDeMaladresse = (s: Jeu & CatalogueDeLaPartie, objet: ItemInstance): OpChargee<'maladresseEvitable'> | undefined =>
   opChargeeDesQualites(objet, resolveQualities(objet, s.catalogue), 'maladresseEvitable', s.gameTime);
 

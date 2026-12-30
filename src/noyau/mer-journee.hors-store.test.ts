@@ -245,9 +245,9 @@ describe('le jour de mer clos porte la cause de sa Progression dans son chrome, 
   beforeEach(freshState);
 
   /** Le jour dont l'état naval passe par `poser`, joué jusqu'à la halte du soir ; rend son relevé. */
-  function jourClos(poser: (sea: SeaVoyageState) => Partial<SeaVoyageState>) {
+  function jourClos(poser: (sea: SeaVoyageState) => Partial<SeaVoyageState>, upgrades?: { id: string }[]) {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
-    set({ travelPlan: { ...plan, kmDone: 100, sea: { ...plan.sea!, ...poser(plan.sea!) } } });
+    set({ travelPlan: { ...plan, ...(upgrades ? { vehicle: { ...plan.vehicle!, upgrades } } : {}), kmDone: 100, sea: { ...plan.sea!, ...poser(plan.sea!) } } });
     runSeaDay(get, set);
     for (let i = 0; i < 80 && get().pendingCascade && !get().pendingRest; i++) stepCascade();
     expect(get().pendingRest, 'prémisse : le jour se clôt sur la halte').toBeTruthy();
@@ -261,6 +261,14 @@ describe('le jour de mer clos porte la cause de sa Progression dans son chrome, 
     const jour = jourClos((sea) => ({ weather: { ...sea.weather!, vent: 'calme-plat' } }));
     expect(jour.sea!.progression).toEqual({ cause: 'encalmine', derive: Math.round(seaMilesPerDay(3, true, 0, get().catalogue)) });
     expect(jour.kmTo).toBe(jour.kmFrom);
+  });
+
+  it('encalminé, son embarcation de bord le remorque au Mouvement 1 (MDG 13 l.299)', () => {
+    const jour = jourClos((sea) => ({ weather: { ...sea.weather!, vent: 'calme-plat' } }), [{ id: 'embarcation-de-bord' }]);
+    expect(jour.sea!.progression).toEqual({ cause: 'remorque' });
+    const [avance, aUn] = [jour.kmTo - jour.kmFrom, seaMilesPerDay(1, true, 0, get().catalogue)];
+    expect(avance).toBeGreaterThan(0);
+    expect(Math.abs(avance / aUn - 1), 'dix pour cent par DR, du Mouvement 1').toBeLessThan(1);
   });
 
   it('affalé sous un vent de face : la cause porte la dérive et le vent, et le jour recule d’autant (C8-b)', () => {

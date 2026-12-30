@@ -124,6 +124,7 @@ import {
   type FaitDuPret,
   type IssueDeMaladie,
   type IssueDObjet,
+  type QualitesApprises,
   type MitigationDesBlessures,
   type ObjetTenu,
   type OpAppliquee,
@@ -297,6 +298,10 @@ export interface DetailDObjet {
   estimation?: { min: number; max: number };
   /** `meprise` : les Particularités soupçonnées à tort. ADE II 04 l.51-52 */
   soupcons?: readonly { id: string }[];
+  /** `identifiee`, `reconnues`, `magique` : les Qualités découvertes. ADE II 04 l.47-52 ; LDB 10 l.336 */
+  apprises?: QualitesApprises;
+  /** `evaluee` : l'objet reste non identifié. LDB 59 l.41 */
+  inconnu?: true;
 }
 
 /**

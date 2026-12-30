@@ -63,7 +63,7 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   /** Les engins de siège avec lesquels la compagnie est posée ou levée (`poserUneCompagnie`, `noyau/tourDeCampagne/levees.ts`) ;
    *  absent : aucun. MyEdO/game#7632 */
   engins?: readonly IdDuJeu<'engin', L>[];
-  /** Les véhicules avec lesquels elle l'est aussi, où charger ses cargaisons ; absent : aucun. MyEdO/game#7625 */
+  /** Les véhicules et les navires avec lesquels elle l'est aussi, où charger ses cargaisons ; absent : aucun. MyEdO/game#7625 */
   vehicules?: readonly IdDuJeu<'vehicle', L>[];
   /** Les soldats que la compagnie mobilise en nombre à sa pose, de la garnison de son lieu (`mobiliserLaTroupe`,
    *  `noyau/garde.ts`), à côté de ses recrues ; absent : aucun. MyEdO/game#7672 */

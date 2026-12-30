@@ -287,6 +287,14 @@ const JUSTICE_DE_SKEGGI = {
   },
 } as NonNullable<ContenuDUnJeu['composition']['modifications']>['effectTables'];
 
+/** Le Lieu de divertissement de Skeggi se trouve être une taverne, dont le comptoir sert à boire. Lustria 86 l.19, l.86 */
+const TAVERNE_DE_COLONIE: NonNullable<ContenuDUnJeu['composition']['modifications']>['lieuxServices'] = {
+  'lieu-de-divertissement': {
+    merchantArchetype: { id: 'taverniere' },
+    offres: [{ id: 'entrer', flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran: 'boutique' } }, temps: { minutes: 0 } }],
+  },
+};
+
 /** Un groupe de quatre, le héros du joueur et ceux qui s'engagent auprès de lui en route, aucun contenu de projet, aucune succession de patron, une réserve, où le héros se détache auprès d'une
  *  compagnie (valeur d'adaptation MyEdO/game#7015), une richesse de départ de 20 couronnes
  *  d'or par compagnie que mène le jeu (Lustria 18 l.19 ; valeur d'adaptation MyEdO/game#7016), les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, le livre de Skeggi (`LIVRE_DE_SKEGGI`) et sa justice (`JUSTICE_DE_SKEGGI`), ses textes courts (`TEXTES_COURTS`), avec le voyage par
@@ -301,7 +309,7 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { proseVO: 'enClair', regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'caractere-des-compagnons': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true, 'nouveau-monde-prix': 50, 'mort-heroique': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: { ...JUSTICE_DE_SKEGGI, ...CARACTERES_DE_SKEGGI }, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } },
+  composition: { proseVO: 'enClair', regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'caractere-des-compagnons': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true, 'nouveau-monde-prix': 50, 'mort-heroique': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: { ...JUSTICE_DE_SKEGGI, ...CARACTERES_DE_SKEGGI }, lieuxServices: TAVERNE_DE_COLONIE, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } },
   tailleDuGroupe: 4,
   campagnes: [paquet],
   scenarios: [],

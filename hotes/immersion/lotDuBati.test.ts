@@ -5,7 +5,7 @@ import { maillageDuLot } from './lotDuBati';
 it('un lot envoyé à la carte graphique rend sa mémoire, et garde ce que son dessin demande', async () => {
   const { geometry: g } = await maillageDuLot({
     tranche: 0, portee: 'loin', mat: 'oak', positions: Float32Array.of(0, 0, 0, 2, 0, 0, 0, 2, 0), normales: new Int8Array(12), couleurs: new Uint16Array(9),
-    uv: new Float32Array(6), usures: new Uint8Array(6), indices: Uint16Array.of(0, 1, 2),
+    uv: new Float32Array(6), usures: new Uint8Array(12), indices: Uint16Array.of(0, 1, 2),
   }, () => Promise.resolve(new MeshBasicMaterial()));
   const attributs = [...Object.values(g.attributes) as BufferAttribute[], g.index!];
   expect(attributs).toHaveLength(6);

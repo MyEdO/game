@@ -1,0 +1,13 @@
+{
+  "model": "decor--natte-rapiecee.glb",
+  "model_sha256": "5092d0a09489c2b0e8898902ad9bf84a001756e65459dafc184880ba488d0522",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

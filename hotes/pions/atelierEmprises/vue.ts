@@ -77,7 +77,8 @@ export function tracerFond(atelier: Atelier) {
     }
     return `<g data-batiment="${esc(e.id)}">${murs ? `<polygon points="${chemin(e.contour)}"${style}/>` : ''}${portail}${cheminToit || coiffes ? `<path d="${cheminToit}${coiffes}"/>` : ''}</g>`;
   }).join('');
-  atelier.calques.innerHTML = etages.join('') + sols.join('') + references;
+  const fond = etages.join('') + sols.join('') + references;
+  if (fond !== atelier.fondTrace) atelier.calques.innerHTML = atelier.fondTrace = fond;
 }
 export function cadrer(atelier: Atelier) {
   const debut = versPlan(atelier, { x: 0, y: 0 });

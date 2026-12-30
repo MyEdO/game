@@ -504,6 +504,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   jouerLInspecteur(avecBatiment, out, ['valeur/batiments']);
   const meuble = ['locaux', 'pieces', 'passages'].reduce((x, liste) => presser(x, premierBouton(x, `valeur/batiments/0/${liste}/ajouter`)), avecBatiment);
   jouerLesVariantes(meuble, 'valeur/batiments/0/passages/0/type', out);
+  jouerLInspecteur(jouer(meuble, gesteDuChoix(meuble, 'valeur/batiments/0/passages/0/battant', (v) => v === 'ferme')), out, ['valeur/batiments/0/pieces/0/', 'valeur/batiments/0/passages/0/']);
   identifierChaque(meuble, out);
   identifierChaque(jouer(meuble, gesteDuChoix(meuble, 'valeur/batiments/0/passages/0/type', (v) => estObjet(v) && v.type === 'volee')), out);
   const aubergiste = consigner(consigner(presser(s, 'scene/repos/auberge'), 'scene/repos/couchage/repas/retirer', ['rest'], out), 'scene/repos/couchage/ajouter/repas', ['rest'], out);

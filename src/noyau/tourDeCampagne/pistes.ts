@@ -6,7 +6,7 @@ import { maxBy } from '../../engine/pick';
 import { dayIndex } from '../../engine/clock';
 import { compagnieParId, avecLaRouteFinie } from '../compagnies';
 import { estTenueParUnSiege } from '../sieges';
-import { estHabite, otherEnd, placeById } from '../worldMap';
+import { estHabite, otherEnd, placeById, routeEnMer } from '../worldMap';
 import { declareArrivalDiseases, emettreLaFinDuVoyage, etapesDuJour, vitesseAPied, travelArrivalCare } from '../travelFlow';
 import { heuresDuJour, minuteDeMarche, trajetDEtape } from '../voyageursDuTrajet';
 import { openSequence } from '../rollSeam';
@@ -20,8 +20,8 @@ import { jugerLaPiste, ouvrirLaPiste, pisterEnSecret } from '../pistage';
 import { avecLeTour } from './journal';
 import { OCCUPER_LE_TOUR } from './reglage';
 import type { PisteDuTrajet } from './etat';
-import { routesDepuis, modeDeLIA } from './conduite';
-import { modesDeLaCompagnie } from './marche';
+import { routesDepuis, faconDeLIA } from './conduite';
+import { faconsDeLaCompagnie } from './marche';
 import { marcheOrdonnee, marcheDuTour } from './ordres';
 import { prendreLaRoute, entrerAuLieu } from './executionDesOrdres';
 import type { embuscadesDuTour } from './croisements';
@@ -64,13 +64,13 @@ function pisteVers(s: Jeu, id: IdDeCompagnie, proie: IdDeCompagnie): PisteDuTraj
 }
 
 /** La compagnie `id` prend la première route de la piste `piste` à l'heure qu'il est, comme un autre départ (`prendreLaRoute`), au mode de l'IA
- *  (`modeDeLIA`), les suivantes gardées à son trajet ; la dernière arrive après la proie. Finie, ou sa route fermée, elle reste où elle est. MyEdO/game#7875 */
+ *  (`faconDeLIA`), les suivantes gardées à son trajet ; la dernière arrive après la proie. Finie, ou sa route fermée, elle reste où elle est. MyEdO/game#7875 */
 function poursuivreLaPiste(get: Get, set: Set, id: IdDeCompagnie, { routes: [route, ...routes], apres }: PisteDuTrajet, origine: number): void {
   const s = get();
   const ici = compagnieParId(s, id)?.position?.lieu;
   const voie = s.worldMap?.routes.find((r) => r.id === route);
-  if (!voie || ici === undefined || !modesDeLaCompagnie(s, id, voie, ici).length) return;
-  const ordre = { verbe: 'deplacer' as const, route: voie.id, vers: { lieu: otherEnd(voie, ici) }, mode: modeDeLIA(s, id, voie, ici, undefined, vitesseAPied(s, { compagnie: id })) };
+  if (!voie || ici === undefined || !faconsDeLaCompagnie(s, id, voie, ici).length) return;
+  const ordre = { verbe: 'deplacer' as const, route: voie.id, vers: { lieu: otherEnd(voie, ici) }, ...faconDeLIA(s, id, voie, ici, undefined, vitesseAPied(s, { compagnie: id })) };
   const ordonnee = garanti(marcheOrdonnee(s, id, ordre), id, 'marche de la piste');
   const { depart: _debut, arrivee: _prevue, ...marche } = marcheDuTour(s, id, ordonnee);
   const depart = s.gameTime;
@@ -126,8 +126,9 @@ export function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
   avecLeTour(set, (tour) => ({ ...tour, trajets: sansLaCompagnie(tour.trajets, id) }));
   set((etat: Jeu) => avecLaRouteFinie(etat, id, trajet.route, trajet.arrivee, heuresDuJour(trajet, dayIndex(trajet.arrivee - 1))));
   if (trajet.bateau) {
-    amarrerLeBateau(set, trajet.bateau, { kind: 'au-lieu', ref: trajet.vers });
     const { worldMap, catalogue } = get();
+    const route = garanti(worldMap!.routes.find((r) => r.id === trajet.route), trajet.route, 'route du trajet fini');
+    amarrerLeBateau(set, trajet.bateau, { kind: 'au-lieu', ref: trajet.vers }, routeEnMer(route, catalogue) ? route.km : undefined);
     if (estHabite(worldMap, garanti(placeById(worldMap!, trajet.vers.lieu), trajet.vers.lieu, 'lieu d’arrivée'), catalogue)) lacherLeRafistolage(get, set, trajet.bateau);
   }
   entrerAuLieu(get, set, id, trajet.vers, trajet.faitDuDepart);

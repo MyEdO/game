@@ -8,7 +8,7 @@
  * l'interlude composent. ADE3 06 ; ADE3 07 ; ADE3 08 ; ADE3 09
  */
 import type { RaisonDuRefus } from '../engine/journal';
-import type { Jeu } from './etat';
+import type { Jeu, EtatObserve } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeHeros } from './designations';
@@ -354,7 +354,7 @@ export function passifsDuPersonnel(s: EtatDeLAtelier): Map<string, PassiveMod[]>
 }
 
 /** Ce que lisent les avantages d'une Entreprise : elle, où se tient chaque héros, et si un interlude court. */
-export type EtatDesAvantages = EtatDeLAtelier & Pick<Jeu, 'interlude' | 'travelPlan' | 'tourDeCampagne'>;
+export type EtatDesAvantages = EtatDeLAtelier & Pick<EtatObserve, 'interlude' | 'travelPlan' | 'tourDeCampagne'>;
 
 const ETENDUES: readonly EtendueDeRegion[] = etendueDeRegionSchema.options;
 

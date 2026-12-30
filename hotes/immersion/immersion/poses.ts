@@ -1,23 +1,28 @@
 /** Les kits et les décors servis, posés en groupes d'instances. */
 import {
   type AreteDessinee,
+  type Jeu,
   type JeuDuNoyau,
   type PoseDeDecor,
+  type Pt,
   type SourceDeLumiere,
   angleDuDecor,
+  carreDeLaDistanceAuSegment,
   cleDInstance,
   type currentSeason,
+  dansLeContour,
 } from '../../../src/noyau/index';
+import { boiteDe } from '../../../src/geometry/indexDeBoites';
 import type { Servis, SurfaceDeKit, Ville } from './contrat';
-import { Box3, Euler, Group, InstancedMesh, Matrix4, Mesh, type MeshStandardMaterial, type Object3D, Quaternion, TextureLoader, Vector3 } from 'three';
+import { Box3, Color, Euler, Group, InstancedMesh, Matrix4, Mesh, type MeshStandardMaterial, type Object3D, Quaternion, TextureLoader, Vector3 } from 'three';
 import { poseDUneCoque, posesDesVehicules } from '../vehicules';
-import { imagesDuKit, matiereDuKit, texturesServies } from '../matieres';
+import { imagesDuKit, matiereDuKit, salir, texturesServies } from '../matieres';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { noeudsCachesSelon, paletteSelon } from '../../../src/lib/variantesDeModele';
 import { noeudDeLaPiece, poseDeLaPiece, uvDeLaPiece } from '../aretes';
 import { estTournant } from '../rouages';
 import { eclairerLaMatiere } from '../flammes';
-import { ENERGIE_EN_THREE } from '../lumiere';
+import { type Abri, ENERGIE_EN_THREE } from '../lumiere';
 
 /** La coque d'un véhicule seule, son origine à l'origine. */
 export async function coqueSeule(definition: string, cat: JeuDuNoyau['catalogue'], servis: Servis) {
@@ -46,18 +51,30 @@ export interface GroupeDePoses {
   couleurDuFeu?: string;
   /** Sous un toit : le ciel ne se mire pas dans l'eau du décor. */
   abrite?: boolean;
+  /** Chez une maison délabrée : ses matières ont noirci comme elle. */
+  vieilli?: boolean;
   vehicules?: { id: string; definition: string }[];
 }
 
+/** Vrai d'un point, en cases, sous une maison très délabrée ou devant elle. */
+export function pauvreteDe(emprises: NonNullable<NonNullable<Jeu['scene']>['emprises']>, mpc: number): (p: Pt) => boolean {
+  const devant = 3 / mpc, maisons = emprises.flatMap((e) => (e.batisseur?.type === 'maisonMarchande' && e.batisseur.delabrement === 'forte' ? [{ contour: e.contour, boite: boiteDe(e.contour) }] : []));
+  return (p) => maisons.some(({ contour, boite: { x0, x1, y0, y1 } }) => p.x > x0 - devant && p.x < x1 + devant && p.y > y0 - devant && p.y < y1 + devant
+    && (dansLeContour(p, contour) || contour.some((a, i) => carreDeLaDistanceAuSegment(p, a, contour[(i + 1) % contour.length]) < devant * devant)));
+}
+
+/** Ce que la crasse et la fumée laissent de la couleur d'un décor vieilli. */
+const VIEILLI = new Color(0.46, 0.42, 0.38);
+
 /** Un décor rigide garde le repère du GLB. Son origine est l'ancre de sa recette au pied du décor. */
-export async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], saison: ReturnType<typeof currentSeason>, mpc: number, servis: Servis, sousUnToit: (p: { x: number; y: number }) => boolean, sources: readonly SourceDeLumiere[]) {
+export async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], saison: ReturnType<typeof currentSeason>, mpc: number, servis: Servis, abriDe: (p: Pt, hM: number) => Abri, sources: readonly SourceDeLumiere[], pauvre: (p: Pt) => boolean) {
   const couleurs = new Map(sources.map((s) => [s.cle, s.couleur]));
-  const parProp = new Map<string, Map<string, Pick<GroupeDePoses, 'couleurDuFeu' | 'abrite' | 'poses'>>>();
+  const parProp = new Map<string, Map<string, Pick<GroupeDePoses, 'couleurDuFeu' | 'abrite' | 'vieilli' | 'poses'>>>();
   for (const { prop, ancre, piedM, cap, biaisDeg, echelle = 1, luminaire, entId } of posesDuMonde) {
     if (!servis.decors.has(prop)) continue;
     const etats = parProp.get(prop) ?? parProp.set(prop, new Map()).get(prop)!;
     const couleurDuFeu = luminaire && entId !== undefined ? couleurs.get(`posee/${entId}`) : undefined;
-    const etat = { couleurDuFeu, abrite: sousUnToit(ancre) }, cle = JSON.stringify(etat);
+    const etat = { couleurDuFeu, abrite: abriDe(ancre, piedM) !== 'ciel', vieilli: pauvre(ancre) }, cle = JSON.stringify(etat);
     const { poses } = etats.get(cle) ?? etats.set(cle, { ...etat, poses: [] }).get(cle)!;
     poses.push(new Matrix4().makeRotationY(-angleDuDecor({ facing: cap, biaisDeg })).scale(new Vector3(echelle, echelle, echelle)).setPosition(ancre.x * mpc, piedM, ancre.y * mpc));
   }
@@ -147,7 +164,7 @@ export async function instancier(monde: Group, groupes: GroupeDePoses[], fichier
 const MIROIR = 0.3;
 
 /** Les matières du manifeste, recolorées par arête ou par saison. Les décors gardent leurs UV ou reçoivent un motif métrique. */
-async function peindre({ racine, surfaces, arete, palette, caches, couleurDuFeu, abrite }: GroupeDePoses, fichiers: ReadonlySet<string>, lire: ReturnType<typeof texturesServies>) {
+async function peindre({ racine, surfaces, arete, palette, caches, couleurDuFeu, abrite, vieilli }: GroupeDePoses, fichiers: ReadonlySet<string>, lire: ReturnType<typeof texturesServies>) {
   const piece = racine.clone();
   const garde = arete?.garde;
   const parNom = new Map(surfaces.map((s) => [s.nom, s]));
@@ -181,6 +198,10 @@ async function peindre({ racine, surfaces, arete, palette, caches, couleurDuFeu,
       else if (abrite && peinte.roughness < MIROIR) {
         peinte.envMapIntensity = 0.1;
         refletantes.push(peinte);
+      }
+      if (vieilli && !emissifs.has(m)) {
+        peinte.color.multiply(VIEILLI);
+        salir(peinte);
       }
       if (emissifs.has(m)) eclairerLaMatiere(peinte, couleurDuFeu, ENERGIE_EN_THREE);
       return peinte;

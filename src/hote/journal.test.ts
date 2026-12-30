@@ -1022,9 +1022,9 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
     ['planque perdue', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: -1 }), `Cobaye — la planque a été découverte : ${M} perdus !`],
     ['Mécénat perdu', entreeDeFait(heros(), { ...depot, depot: 'mecenat', valeur: -1 }), `Cobaye perd son investissement de mécène (${M}).`],
     ['argent à la clôture', { sorte: 'differe', echeance: 'cloture', fait: { genre: 'argent', ...sur, valeur: 240 }, nom: fixtureText('Cobaye') },
-      `À la clôture de l’interlude : Cobaye gagne ${argentEnMots(fromBrass(240))} (Effet).`],
+      `À la clôture de l’interlude : Cobaye gagne ${argentEnMots(fromBrass(240))}.`],
     ['objet au prochain interlude', { sorte: 'differe', echeance: 'prochainInterlude', fait: { genre: 'possession', ...sur, objet: { custom: fixtureText('Épée du banc') }, valeur: 1 }, nom: fixtureText('Cobaye') },
-      'Au prochain interlude : Cobaye obtient Épée du banc (Effet).'],
+      'Au prochain interlude : Cobaye obtient Épée du banc.'],
     ['reconstitution dans 3 jours', { sorte: 'differe', echeance: { jours: 3 }, fait: { genre: 'presence', ...sur, raison: 'reconstitution', valeur: 1 }, nom: fixtureText('Cobaye') },
       'Dans 3 jours : Cobaye se reconstitue (Effet).'],
     ['appel qui attend la prochaine scène', { sorte: 'differe', echeance: 'prochaineScene', fait: { genre: 'presence', ...sur, raison: 'invocation', valeur: 1 }, nom: fixtureText('Démonette'), source: { libelle: fixtureText('Interférences') } },
@@ -1103,7 +1103,7 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
       const entite = entiteDeLaCause(cause);
       expect(a).toEqual([{ sorte: 'fait', nom: 'Cobaye', fait: { genre: 'mort', cible: 'h', camp: 'groupe', cause: genre, valeur: -1 }, ...(entite ? { source: { entite } } : {}) }]);
       expect(c).toMatchObject({ dead: true, deces: cause });
-      expect(redigerLEntree(a[0]!)).toBe(t(`journal.mort.${genre}`, { name: 'Cobaye', src: entite ? libelleDeLEntite(entite) : t('op.nature.effet') }));
+      expect(redigerLEntree(a[0]!)).toBe(t(`journal.mort.${genre}`, { name: 'Cobaye', src: entite ? t('op.frag.source', { src: libelleDeLEntite(entite) }) : '' }));
     });
   }
 
@@ -1475,7 +1475,6 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['arrivée en vol', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Altdorf'), eaux: 'air' }, '— Atterrissage à Altdorf —'],
     ['arrivée par la mer', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer' }, '— Accostage à Marienburg —'],
     ['arrivée par la mer, traversée rapide', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer', jours: 2 }, '— Accostage à Marienburg (traversée rapide, 2 jour(s)) —'],
-    ['voyage achevé par le naufrage', { flux: 'voyage', moment: 'naufrage' }, "— Le voyage fluvial s'achève dans le naufrage —"],
     ['voyage achevé par l’écrasement (EER 014 l.109)', { flux: 'voyage', moment: 'ecrasement', lieu: lieu('Nuln') }, '— L’appareil est perdu : le groupe gagne Nuln à pied —'],
     ['voyage achevé par l’écrasement, hors carte', { flux: 'voyage', moment: 'ecrasement', lieu: null }, '— L’appareil est perdu : le voyage s’arrête là —'],
     ['naufrage, ouverture', { flux: 'naufrage', moment: 'ouverture' }, '— NAUFRAGE —'],

@@ -34,6 +34,10 @@ export const SUJETS = Object.freeze({
   'src/scenes/villes/interieurs-2.test.ts': VILLES,
   'src/scenes/villes/interieurs-3.test.ts': VILLES,
   'src/scenes/villes/interieurs-4.test.ts': VILLES,
+  'src/scenes/villes/interieurs-5.test.ts': VILLES,
+  'src/scenes/villes/interieurs-6.test.ts': VILLES,
+  'src/scenes/villes/interieurs-7.test.ts': VILLES,
+  'src/scenes/villes/interieurs-8.test.ts': VILLES,
   'projets/ubersreik/suites/visite.test.ts': ['projets/ubersreik/', 'hotes/immersion/', 'hotes/pions/immersion'],
 })
 

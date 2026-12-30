@@ -1,0 +1,13 @@
+{
+  "model": "decor--sanctuaire-aux-des.glb",
+  "model_sha256": "18731a015bef2c95486799418db4a3b5931008dd2de394cd9d47d2d02c4f3d2f",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

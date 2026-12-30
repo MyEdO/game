@@ -12,7 +12,8 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { conditionCtxDe, bourseDeLaCotisation } from './bourseFlow';
 import { jouerPourLIA } from './cascade';
-import { landBulkCarriers } from './carriers';
+import { suitLaRoute } from './bateauDuVoyage';
+import { bulkCarriers } from './carriers';
 import { vueDeLaCompagnie } from './compagnies';
 import { lotsDe } from './convoi';
 import type { IdDeCompagnie } from './designations';
@@ -21,24 +22,39 @@ import type { Get } from './flowTypes';
 import { devisDAchatDeCargaison, venteAttendue } from './landMarketFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
-import { marcheDuLieu, placeById } from './worldMap';
+import { marcheDuLieu, placeById, type MapRoute } from './worldMap';
 
-/** Ce que coûte d'aller d'un lieu à un autre, en sous de cuivre : ses passages et ses péages au devis du joueur. */
-export type FraisDeRoute = (depuis: IdDeLieu, vers: IdDeLieu) => number;
+/** Le chemin d'un lieu à un autre : ses routes, et ce qu'il coûte en sous de cuivre, ses passages et ses péages au devis du joueur. */
+export type CheminDuNegoce = (depuis: IdDeLieu, vers: IdDeLieu) => { cout: number; routes: readonly MapRoute[] };
+
+/** Un porteur et les lots qu'il tient, ou qu'il tiendrait. */
+type Charge = Pick<CargoCarrier, 'id' | 'cargo'>;
+
+/** Les porteurs de vrac que la compagnie `id` a là où elle se tient (`bulkCarriers`). PUR. */
+const porteursDe = (s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): CargoCarrier[] => bulkCarriers(vueDeLaCompagnie(s, id), s.catalogue);
+
+/** Les porteurs `charges` prennent-ils toutes les `routes` : un bateau ne va que sur l'eau (`suitLaRoute`). PUR. */
+const suivent = (s: Jeu & CatalogueDeLaPartie, charges: readonly Charge[], routes: readonly MapRoute[]): boolean => charges.every(({ id }) => {
+  const p = s.possessions.find((x) => x.uid === id);
+  return p?.nature !== 'navire' || routes.every((r) => suitLaRoute(p.vehicleId, r, s.catalogue));
+});
 
 /** Une vente à venir : le lieu, et ce qu'elle rapporte une fois sa route payée, en sous de cuivre. */
 interface VenteAuLoin { vers: IdDeLieu; net: number }
 
-/** La meilleure vente des lots `lots` de la compagnie `id`, tenus au lieu `depuis`, parmi les `lieux` : au plus haut produit
+const SUR_PLACE: ReturnType<CheminDuNegoce> = { cout: 0, routes: [] };
+
+/** La meilleure vente des lots des porteurs `charges` de la compagnie `id`, tenus au lieu `depuis`, parmi les `lieux` où ils vont (`suivent`) : au plus haut produit
  *  net pesé par la chance d'y trouver acheteur (`venteAttendue`) ; `undefined` : aucun ne couvre `cout`, ce que les lots coûtent encore, et la
  *  route. PUR. MSRC 13 l.146-156 */
-function meilleureVente(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lots: readonly CargoLot[], depuis: IdDeLieu, lieux: readonly IdDeLieu[], frais: FraisDeRoute, cout = 0): VenteAuLoin | undefined {
-  const vue = vueDeLaCompagnie(s, id);
+function meilleureVente(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, charges: readonly Charge[], depuis: IdDeLieu, lieux: readonly IdDeLieu[], chemin: CheminDuNegoce, cout = 0): VenteAuLoin | undefined {
+  const vue = vueDeLaCompagnie(s, id), ctx = conditionCtxDe(vue);
   return lieux.flatMap((vers): (VenteAuLoin & { espere: number })[] => {
-    const ventes = lots.flatMap((l) => venteAttendue(vue, vers, l, s.catalogue) ?? []);
+    const ventes = charges.flatMap((c) => c.cargo).flatMap((l) => venteAttendue(vue, ctx, vers, l, s.catalogue) ?? []);
     const brut = ventes.reduce((n, v) => n + v.prix, 0) - cout;
     if (brut <= 0) return [];
-    const route = vers === depuis ? 0 : frais(depuis, vers);
+    const { cout: route, routes } = vers === depuis ? SUR_PLACE : chemin(depuis, vers);
+    if (!suivent(s, charges, routes)) return [];
     const net = brut - route;
     return net > 0 ? [{ vers, net, espere: ventes.reduce((n, v) => n + v.prix * v.chance / 100, 0) - route }] : [];
   }).sort((a, b) => b.espere - a.espere)[0];
@@ -50,39 +66,40 @@ const lotAchete = (s: Jeu, lieu: IdDeLieu, cargoId: string, enc: number, basePri
 
 /** Le porteur le plus libre de la compagnie `id`, s'il charge le lot minimal (`minCargoEnc`). PUR. MSRC 13 l.131 */
 function chargeur(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): CargoCarrier | undefined {
-  const [libre] = landBulkCarriers(vueDeLaCompagnie(s, id), s.catalogue).sort((a, b) => carrierFreeEnc(b) - carrierFreeEnc(a));
+  const [libre] = porteursDe(s, id).sort((a, b) => carrierFreeEnc(b) - carrierFreeEnc(a));
   return libre && carrierFreeEnc(libre) >= minCargoEnc(s.catalogue) ? libre : undefined;
 }
 
 /** Les lieux où la compagnie `id` a une affaire de cargaison parmi les `lieux` : chargée, celui de sa `meilleureVente` ;
- *  sinon, avec où charger, ceux dont la halle vend, au dé moyen et sans surcoût de lot partiel, un produit du lieu que sa bourse
+ *  sinon, avec où charger, ceux où son porteur va (`suivent`) et dont la halle vend, au dé moyen et sans surcoût de lot partiel, un produit du lieu que sa bourse
  *  paie et qu'elle revend ailleurs plus cher, ses deux routes payées ; l'offre tirée sur place dit si l'affaire se fait. PUR. MSRC 13 l.24-42, l.146-156 ; MyEdO/game#7625 */
-export function lieuxDuNegoce(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depuis: IdDeLieu, lieux: readonly IdDeLieu[], frais: FraisDeRoute): IdDeLieu[] {
+export function lieuxDuNegoce(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depuis: IdDeLieu, lieux: readonly IdDeLieu[], chemin: CheminDuNegoce): IdDeLieu[] {
   const cat = s.catalogue;
-  const lots = lotsDe(s, id, cat);
-  if (lots.length) return [meilleureVente(s, id, lots, depuis, lieux, frais)?.vers ?? []].flat();
+  const charges = porteursDe(s, id).filter((c) => c.cargo.length);
+  if (charges.length) return [meilleureVente(s, id, charges, depuis, lieux, chemin)?.vers ?? []].flat();
   const porteur = chargeur(s, id);
   if (!porteur) return [];
   const bourse = toBrass(bourseDeLaCotisation(vueDeLaCompagnie(s, id)));
   const saison = currentSeason(s.gameTime, cat);
+  const ctx = conditionCtxDe(s);
   return lieux.filter((lieu) => {
     const place = placeById(s.worldMap!, lieu);
-    const marche = place && marcheDuLieu(place, conditionCtxDe(s));
-    return marche?.produits.some((produit) => {
+    const marche = place && marcheDuLieu(place, ctx);
+    const { cout: route, routes } = lieu === depuis ? SUR_PLACE : chemin(depuis, lieu);
+    return suivent(s, [porteur], routes) && marche?.produits.some((produit) => {
       const cargo = findCargoById(produit, cat);
       if (!cargo) return false;
       const { enc: offerte, basePrice } = offreAttendue(cargo, saison, marche, cat);
       const enc = Math.min(carrierFreeEnc(porteur), offerte, Math.floor(bourse / (basePrice * PA_PER_CO)));
       const achat = Math.round(enc * basePrice * PA_PER_CO);
-      const brut = lieu === depuis ? achat : achat + frais(depuis, lieu);
-      return enc >= minCargoEnc(cat) && meilleureVente(s, id, [lotAchete(s, lieu, cargo.id, enc, basePrice)], lieu, lieux, frais, brut) !== undefined;
+      return enc >= minCargoEnc(cat) && meilleureVente(s, id, [{ id: porteur.id, cargo: [lotAchete(s, lieu, cargo.id, enc, basePrice)] }], lieu, lieux, chemin, achat + route) !== undefined;
     });
   });
 }
 
 /** L'achat que la compagnie `id` fait à la halle ouverte : l'offre qu'elle revend le mieux au-dessus de son prix, à
  *  l'Encombrement que son porteur et sa bourse admettent ; `undefined` : aucune. PUR. MSRC 13 l.127-131 */
-function achatALaHalle(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieux: readonly IdDeLieu[], frais: FraisDeRoute): { offre: string; porteur: string; enc: number } | undefined {
+function achatALaHalle(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieux: readonly IdDeLieu[], chemin: CheminDuNegoce): { offre: string; porteur: string; enc: number } | undefined {
   const halle = s.landMarket;
   const porteur = chargeur(s, id);
   if (!halle || !porteur) return undefined;
@@ -92,7 +109,7 @@ function achatALaHalle(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieux: r
     const abordable = Math.floor(bourse / (o.basePrice * PA_PER_CO * (1 + partialSurchargePct(s.catalogue) / 100)));
     const devis = Math.round(entier.estimationGold * PA_PER_CO) > bourse ? devisDAchatDeCargaison(s, porteur.id, o.id, Math.min(entier.enc, abordable), s.catalogue) : entier;
     if (devis.refus) return [];
-    const vente = meilleureVente(s, id, [lotAchete(s, halle.placeId, o.cargoId, devis.enc, o.basePrice)], halle.placeId, lieux, frais, Math.round(devis.estimationGold * PA_PER_CO));
+    const vente = meilleureVente(s, id, [{ id: porteur.id, cargo: [lotAchete(s, halle.placeId, o.cargoId, devis.enc, o.basePrice)] }], halle.placeId, lieux, chemin, Math.round(devis.estimationGold * PA_PER_CO));
     return vente ? [{ offre: o.id, porteur: porteur.id, enc: devis.enc, net: vente.net }] : [];
   }).sort((a, b) => b.net - a.net)[0];
 }
@@ -100,11 +117,11 @@ function achatALaHalle(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieux: r
 /** La compagnie `id` fait ses affaires à la halle de son lieu, par les verbes du joueur : elle y vend ses lots, puis achète ce
  *  qu'elle revendra (`achatALaHalle`). Un geste de l'IA (`jouerPourLIA`) par affaire, qui rend ses Tests avant la
  *  suivante. MSRC 13 l.22-160 ; MyEdO/game#7625 */
-export function negocier(get: Get, id: IdDeCompagnie, lieux: readonly IdDeLieu[], frais: FraisDeRoute): void {
+export function negocier(get: Get, id: IdDeCompagnie, lieux: readonly IdDeLieu[], chemin: CheminDuNegoce): void {
   const geste = (affaire: (actions: ActionsDuNoyau) => void) => jouerPourLIA(get, WORLD_STEP_OWNER, affaire);
   geste((actions) => actions.ouvrirLeMarche(id));
-  for (const { uid } of lotsDe(get(), id, get().catalogue)) geste((actions) => actions.fenetreChoisir('marcheDeTerre', 'vendre', uid));
-  const achat = achatALaHalle(get(), id, lieux, frais);
+  for (const { uid } of lotsDe(get(), id, get().catalogue, true)) geste((actions) => actions.fenetreChoisir('marcheDeTerre', 'vendre', uid));
+  const achat = achatALaHalle(get(), id, lieux, chemin);
   if (achat) {
     geste((actions) => {
       actions.fenetreChoisir('marcheDeTerre', 'offre', achat.offre);

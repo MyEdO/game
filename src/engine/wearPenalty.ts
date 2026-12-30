@@ -7,7 +7,7 @@
 import { Combatant } from './types';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PassiveMod } from './ops/passifs';
-import type { CodexTarget } from './ruleRefs';
+import { tuSi, type CodexTarget } from './ruleRefs';
 import { passifsDeLaFiche, resolveQualities } from './qualities/dispatch';
 import { isWearable } from './items/port';
 import { visiereEstOuverte } from './items/mecanisme';
@@ -70,7 +70,7 @@ export function penalitesEnVigueur(c: PorteurDePieces, cat: Catalogue = catalogu
       const unite = p.dr !== undefined || enDR ? 'dr' : 'pourcent';
       const value = sousLArtisanat(p.dr ?? (enDR ? drDuPourcentage(p.value!) : p.value!), unite, modulations);
       // La pièce portée nomme la ligne du jet ; une pièce sans fiche se nomme par son libellé.
-      return value ? [{ competence: p.skill, value, unite, label: piece.label, ...(piece.trappingId ? { src: { category: 'trappings', id: piece.trappingId } } : {}) }] : [];
+      return value ? [{ competence: p.skill, value, unite, label: piece.label, ...(piece.trappingId ? { src: tuSi(piece.nomTu !== undefined, { category: 'trappings', id: piece.trappingId }) } : {}) }] : [];
     });
     out.push(...enVigueur(propres));
     for (const p of enVigueur(duGroupe)) {

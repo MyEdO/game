@@ -5,7 +5,7 @@ import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { RaisonDuRefus } from '../../engine/journal';
 import type { WorldMap, MapRoute } from '../worldMap';
 import { noeudDe } from '../../engine/factions';
-import { compagnieParId } from '../compagnies';
+import { compagnieParId, effectifDeLaCompagnie } from '../compagnies';
 import {
   arcsDesRoutes,
   distancesDepuis,
@@ -27,6 +27,7 @@ import { refusDAcces } from '../../engine/flowCore';
 import { garanti } from '../../lib/garanti';
 import { surfaceTientLaMain } from '../modalArbiter';
 import { catalogueDu } from '../../engine/catalogueDu';
+import { surFichesFigees } from '../../engine/fichesFigees';
 import { peutRejoindreSonLieu } from '../garde';
 import { APPROCHES, refusDApprocher, seApproche } from '../approches';
 import type { Approche } from '../approches';
@@ -35,10 +36,9 @@ import { peutAssaillir } from '../placeAssiegee';
 import { refusSansPisteur, seSuit } from '../pistage';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { OrdreDeCampagne, TrajetDuTour } from './etat';
-import { bateauxDeLaRoute } from '../bateauDuVoyage';
 import type { OrdreDuCamp } from './marche';
 import { cheminVers } from './conduite';
-import { devisDeMarche, refusDeLaMarche, routesOuvertes, modesDeLaCompagnie } from './marche';
+import { devisDeMarche, refusDeLaMarche, routesOuvertes, faconsDeLaCompagnie } from './marche';
 import { TENIR, TRAVAILLER, REJOINDRE, ASSAILLIR } from './reglage';
 import { aUnMembreVivant } from './presence';
 
@@ -124,7 +124,7 @@ export function ordresDuCamp(s: Jeu, c: Compagnie): OrdreDeCampagne[] {
 
 /** Les ordres que la compagnie `compagnie` peut recevoir : tenir, travailler (`travailOffert`), rejoindre les hommes de son lieu (`peutRejoindreSonLieu`), guetter chaque route ouverte de son lieu qui
  *  se guette (`seGuette`), approcher une place (`ordresDApprocher`), pister chaque compagnie qu'elle peut suivre (`seSuit`), et voyager par chaque route ouverte de son
- *  lieu (`routesOuvertes`) à chacun de ses modes (`modesDeLaCompagnie`), l'allure absente, et sur chacun de ses bateaux qui part (`bateauxDeLaRoute`) ; d'un camp (`ReglageDuTour.depuisLeCamp`), à la place des ordres de la route, ceux de sa portée (`ordresDuCamp`), et tenir seul hors de lui. */
+ *  lieu (`routesOuvertes`) de chaque façon (`faconsDeLaCompagnie`), l'allure absente ; d'un camp (`ReglageDuTour.depuisLeCamp`), à la place des ordres de la route, ceux de sa portée (`ordresDuCamp`), et tenir seul hors de lui. */
 export function ordresPossibles(s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampagne[] {
   const c = compagnieParId(s, compagnie);
   const lieu = c?.position?.lieu;
@@ -134,12 +134,8 @@ export function ordresPossibles(s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampag
   const camp = campDe(s, c!);
   if (camp !== undefined) return camp === lieu ? [...surPlace, ...ordresDuCamp(s, c!)] : [TENIR];
   const routes = routesOuvertes(s, compagnie)(lieu);
-  const enBateau = routesConnues(s.worldMap!, lieu, conditionCtxDe(s, compagnie)).flatMap((r) => bateauxDeLaRoute(s, compagnie, r)
-    .filter((b) => refusDeLaMarche(s, compagnie, r, lieu, b.vehicleId, undefined, undefined, b.uid) === null)
-    .map((b): OrdreDeCampagne => ({ verbe: 'deplacer', route: r.id, vers: { lieu: otherEnd(r, lieu) }, mode: b.vehicleId, bateau: b.uid })));
-  return [...surPlace, ...routes.filter((r) => seGuette(s, r)).map((r): OrdreDeCampagne => ({ verbe: 'embusquer', route: r.id })), ...ordresDApprocher(s, c!, lieu, routes), ...routes.flatMap((r) => modesDeLaCompagnie(s, compagnie, r, lieu)
-    .map((mode): OrdreDeCampagne => ({ verbe: 'deplacer', route: r.id, vers: { lieu: otherEnd(r, lieu) }, mode }))),
-  ...enBateau];
+  return [...surPlace, ...routes.filter((r) => seGuette(s, r)).map((r): OrdreDeCampagne => ({ verbe: 'embusquer', route: r.id })), ...ordresDApprocher(s, c!, lieu, routes), ...routes.flatMap((r) => faconsDeLaCompagnie(s, compagnie, r, lieu)
+    .map((facon): OrdreDeCampagne => ({ verbe: 'deplacer', route: r.id, vers: { lieu: otherEnd(r, lieu) }, ...facon })))];
 }
 
 /** Les ordres `a` et `b` sont-ils le même : même verbe, pour un guet même route ou même lieu, pour une approche, une sortie ou un camp même lieu, pour une piste même proie, et pour une marche, même route vers le même lieu au même mode, sur le même bateau ;
@@ -163,7 +159,10 @@ export const allureRefusee = (heures: number, carte: WorldMap | null): boolean =
  *  qu'elle est retenue au travail (`retenueAuTravail`), guet d'une vaincue (`Compagnie.vaincue`), approche déjà
  *  tentée ou sans éclaireur (`refusDApprocher`), piste sans pisteur (`refusSansPisteur`), allure refusée (`allureRefusee`), marche refusée par une route connue de son lieu (`routesCliquables`, son accès réservé d'abord, puis
  *  `refusDeLaMarche`, passage compris), sortie refusée par le premier pas vers son lieu (`refusDeSortir`), ou ordre hors de l'offre (`ordresPossibles`) ; `null` : l'ordre est donné. PUR. MyEdO/game#7147 */
-export function refusDOrdonner(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RaisonDuRefus | null {
+export const refusDOrdonner = (s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RaisonDuRefus | null =>
+  surFichesFigees(effectifDeLaCompagnie(s, compagnie), () => jugerLOrdre(s, compagnie, ordre));
+
+function jugerLOrdre(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RaisonDuRefus | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
   if (s.battle) return { motif: 'tourApresLeCombat' };

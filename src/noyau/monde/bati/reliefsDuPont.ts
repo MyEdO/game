@@ -50,11 +50,11 @@ export function clef(t: Tailleur, cote: number, s: number, hauteur: number) {
   const { bloc, dalle, relief, ruban } = ciseau(t, cote, s, hauteur - 5.9, 8.2, 1.25);
   bloc(0, 2.52, -0.092, 3.52, 4.08, 0.835, 0x44484a);
   bloc(0, 2.48, 0.343, 3.084, 4.027, 0.158, JOINT, 'flat');
-  const lueurs = 14;
-  for (let i = 0; i < lueurs; i++) {
-    const v = 0.542 + (3.99 * i) / lueurs, V = v + 3.99 / lueurs, l = 0.5 - 0.5 * cos(PI * Math.min(1, (i / lueurs) * 1.21));
+  const lames = 14;
+  for (let i = 0; i < lames; i++) {
+    const v = 0.542 + (3.99 * i) / lames, V = v + 3.99 / lames, l = 0.5 - 0.5 * cos(PI * Math.min(1, (i / lames) * 1.21));
     const c = Math.round(44 + 113 * l) * 65536 + Math.round(34 + 72 * l) * 256 + Math.round(26 + 28 * l);
-    dalle([[-1.408, v, 0.441], [1.408, v, 0.441], [1.408, V, 0.441], [-1.408, V, 0.441]], c, 'glow');
+    dalle([[-1.408, v, 0.441], [1.408, v, 0.441], [1.408, V, 0.441], [-1.408, V, 0.441]], c, 'iron');
   }
   dalle([[-1.74, 0, 1.022], [1.74, 0, 1.022], [1.74, 0.44, 1.06], [-1.74, 0.44, 1.06]], ARDOISE, 'stone');
   dalle([[-1.74, 0, 1.022], [-1.74, 0.36, -0.81], [1.74, 0.36, -0.81], [1.74, 0, 1.022]], OMBRE, 'stone');
@@ -142,7 +142,7 @@ export function pilastre(t: Tailleur, cote: number, s: number, h: number) {
   const a = h - 0.133, b = a - 1.228, y = Math.max(0.82, b - 3.15);
   bloc(0, (a + 0.267) / 2, 0.077, 1.455, a - 0.267, 0.58, 0x535c55);
   bloc(0, (a + y) / 2, 0.383, 1.345, a - y, 0.088, 0x2d3334, 'flat');
-  bloc(0, a - 0.681, 0.444, 1.221, 1.355, 0.067, 0x946735, 'glow');
+  bloc(0, a - 0.681, 0.444, 1.221, 1.355, 0.067, 0x946735, 'iron');
   relief([[-0.574, y], [0.574, y], [0.574, b - 0.247], [0.381, b], [-0.381, b], [-0.574, b - 0.247]], 0.424, 0.709, 0.096, 0x737b77, 0x3f4541, GRANIT, 'stone');
   relief([[-0.361, y + 0.146], [0.361, y + 0.146], [0.361, b - 0.579], [0, b - 0.239], [-0.361, b - 0.579]], 0.715, 0.744, 0.087, OMBRE, 0x282e2c, GRANIT);
   for (const f of DEUX) {
@@ -168,7 +168,7 @@ export function pilastre(t: Tailleur, cote: number, s: number, h: number) {
   }
 }
 
-/** Un treillis tressé dans son losange, centré à la hauteur `y` : ses mailles luisent, couchées d'un côté puis de l'autre. */
+/** Un treillis tressé dans son losange, centré à la hauteur `y` : ses mailles dorées, couchées d'un côté puis de l'autre. */
 export function treillis(t: Tailleur, cote: number, s: number, y: number) {
   const { dalle, relief } = ciseau(t, cote, s, y, 7.72);
   const w = 1.55, h = 2.45, pas = 0.36, losange = (k: number): Coin[] => [[0, -h * k], [w * k, -h * 0.2 * k], [w * k, h * 0.2 * k], [0, h * k], [-w * k, h * 0.2 * k], [-w * k, -h * 0.2 * k]];
@@ -178,16 +178,6 @@ export function treillis(t: Tailleur, cote: number, s: number, y: number) {
     const u = (i + j) * pas, v = (i - j) * pas;
     if (Math.abs(u) > w - 0.2 || Math.abs(v) > h * (1 - 0.8 * Math.abs(u) / w) - 0.22) continue;
     const g = (i + j) % 2 ? 1 : -1, L = 0.17, e = 0.066;
-    dalle([[u - L - e * g, v - L * g + e, 0.19], [u - L + e * g, v - L * g - e, 0.19], [u + L + e * g, v + L * g - e, 0.19], [u + L - e * g, v + L * g + e, 0.19]], [0xffd07a, 0xf0a544, 0xffbe5e][(i * i + j + 9) % 3], 'glow');
+    dalle([[u - L - e * g, v - L * g + e, 0.19], [u - L + e * g, v - L * g - e, 0.19], [u + L + e * g, v + L * g - e, 0.19], [u + L - e * g, v + L * g + e, 0.19]], [0xffd07a, 0xf0a544, 0xffbe5e][(i * i + j + 9) % 3], 'iron');
   }
-}
-
-/** Une fenêtre à deux jours étroits sous un arc à pans, son pied à la hauteur `y`. */
-export function fenetreGeminee(t: Tailleur, cote: number, s: number, y: number) {
-  const { dalle, bloc, relief } = ciseau(t, cote, s, y, 7.7);
-  const arc = (w: number, bas: number, haut: number): Coin[] => [[-w, bas], [w, bas], [w, haut - w * 0.8], [w * 0.5, haut], [-w * 0.5, haut], [-w, haut - w * 0.8]];
-  relief(arc(0.82, -0.12, 2.02), 0, 0.2, 0.09, ARDOISE, 0x3c4447, GRANIT, 'stone');
-  dalle(arc(0.62, 0.04, 1.84).map(([u, v]) => [u, v, 0.215]), JOINT);
-  for (const f of DEUX) dalle(arc(0.17, 0.2, 1.5).map(([u, v]) => [u + f * 0.25, v, 0.23]), f > 0 ? 0xffe0a0 : 0xffcf86, 'glow');
-  bloc(0, -0.16, 0.18, 1.9, 0.2, 0.5, GRANIT);
 }

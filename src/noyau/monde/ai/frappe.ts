@@ -12,13 +12,13 @@ import { distancesDeMarcheVers, manhattan, Pt, tileKey, tileFromKey, type Distan
 import { distanceEntre } from '../../../engine/grid';
 import { corpsDe, distanceAuSol, distanceDeContact } from '../footprint';
 import { occupants } from '../combatGeometry';
-import { sourcesDeMonture } from '../../mount';
+import { mountedAttackMods, sourcesDeMonture } from '../../mount';
 import { surnombreDeLAttaque } from '../../combat/surnombre';
 import { foyersDeLaCoque, gestesDExtinction, intensiteDuFoyer } from '../../../engine/feuDeCoque';
 import { shipOfCrew } from '../shipPostes';
 import type { TrappingResolver } from '../../../data/schemas/trappings.types';
 import { expectedDamage } from '../aiSpellValue';
-import { finite, type OptionsDeLaFrappe } from '../chanceDeToucher';
+import { blessuresDeLIncident, finite, type OptionsDeLaFrappe } from '../chanceDeToucher';
 import { findTrappingById } from '../../../data';
 import { inattaquable } from '../../../engine/conditions';
 import { detourneDe, reachTiles } from '../../../engine/engagement';
@@ -128,18 +128,22 @@ interface ContexteDeLaFrappe {
   resolveTrapping: TrappingResolver;
 }
 /** Les modificateurs que lit l'estimation de la frappe de `attaquant` sur `cible` : au tir à `tir.dist` cases, sinon
- *  en mêlée, Surnombre compris (LDB 14 l.110) ; ce que sa monture donne à l'attaquant (CRB 032 l.55). */
-export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus()): OptionsDeLaFrappe {
+ *  en mêlée, Surnombre compris (LDB 14 l.110) ; ce que sa monture donne à l'attaquant (CRB 032 l.55), et d'attaquer porté ou
+ *  de viser qui l'est (`mountedAttackMods`). */
+export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus()): OptionsDeLaFrappe {
   const monture = sourcesDeMonture(ctx.combattants, attaquant);
-  if (tir) return { kind: 'distance', monture, distanceTiles: tir.dist, metresPerTile: sceneMetresPerTile(ctx.scene), resolveTrapping: ctx.resolveTrapping };
+  const porte = mountedAttackMods({ combatants: [...ctx.combattants] }, attaquant, cible, arme, cat);
+  if (tir) return { kind: 'distance', monture, env: porte, distanceTiles: tir.dist, metresPerTile: sceneMetresPerTile(ctx.scene), resolveTrapping: ctx.resolveTrapping };
   const mod = surnombreDeLAttaque(ctx.scene, ctx.combattants, attaquant, cible, cat);
-  return { kind: 'melee', monture, env: mod ? [mod] : undefined };
+  return { kind: 'melee', monture, env: mod ? [mod, ...porte] : porte };
 }
 /** Les Blessures espérées de la frappe d'`arme` de `attaquant` sur `cible` (`expectedDamage`, `optionsDeLaFrappe`).
  *  L'estimation de la frappe que porte l'IA, à sa décision, à sa Frénésie et à la 2ᵉ frappe que joue la machine ;
- *  `gratuite` : celle d'une attaque gratuite ou supplémentaire ; `nue` : sans ses effets à la touche. */
+ *  `gratuite` : celle d'une attaque gratuite ou supplémentaire ; `nue` : sans ses effets à la touche. Un tir en retranche ce
+ *  que ses Incidents coûtent au tireur (`blessuresDeLIncident`). LDB 14 l.34 */
 export function degatsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus(), gratuite?: true, nue?: true): number {
-  return finite(expectedDamage(attaquant, cible, arme, { ...optionsDeLaFrappe(ctx, attaquant, cible, tir, cat), gratuite, nue }, cat), 0);
+  const options = { ...optionsDeLaFrappe(ctx, attaquant, cible, arme, tir, cat), gratuite, nue };
+  return finite(expectedDamage(attaquant, cible, arme, options, cat), 0) - blessuresDeLIncident(attaquant, cible, arme, options, cat);
 }
 /** Les Blessures espérées de la frappe que porte `action` (mêlée, tir), l'attaquant posé en `depuis` (sa case à
  *  défaut), à l'arme de la décision (`weaponUid`, sinon la première de mêlée ou de tir) ; 0 pour une action sans

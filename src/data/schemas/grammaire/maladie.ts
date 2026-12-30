@@ -16,7 +16,7 @@ import { idDe, ref, refs } from './ref';
 import { executeesDe } from './mecanique/opsRecursives';
 import { hasConditionSchema } from './mecanique/conditions';
 import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
-import { estOpDuCycleCertain } from '../../../engine/opsDuCycleCertain';
+import { estOpDuCycleCertain, estTirageDuCycle } from '../../../engine/opsDuCycleCertain';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Durée d'une maladie : un délai, ou jusqu'à son traitement. MSR 08 l.74 ; LDB 20 l.13 */
@@ -111,9 +111,30 @@ export const prolongationSchema = structureDuDomaine(nommerChamps(z.strictObject
   evitable: { label: 'Évitable', hint: 'Un remède aux suites l’épargne' },
   ops: { label: 'Opérations' },
 }).superRefine((v, ctx) => {
-  if (!v.ops.every(estOpDuCycleCertain)) ctx.addIssue({ code: 'custom', path: ['ops'], message: 'une prolongation n’applique que des ops de conséquence certaine.' });
+  if (!v.ops.every((op) => estOpDuCycleCertain(op) || estTirageDuCycle(op))) ctx.addIssue({ code: 'custom', path: ['ops'], message: 'une prolongation n’applique que des ops de conséquence certaine, ou en tire une au dé (`rollTable`).' });
 }), {
   raison: 'ce que coûte la prolongation d’une maladie, que seul le document des maladies compose', ticket: 7495,
+});
+
+/** Une source d'exposition à une maladie qui se teste une fois, à la fin de chaque jour : un malade dès tant de symptômes, qui
+ *  y expose ceux qui partagent sa vie, ou des créatures ; chacune décale la Difficulté de contraction. LRCC 65 l.59-66 */
+export const sourceDExpositionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  symptomes: z.number().int().min(1).optional(),
+  creatures: refs('creature', { min: 1 }).optional(),
+  difficultyShift: z.number().int(),
+}), {
+  symptomes: { label: 'Malade à tant de symptômes', hint: 'Au moins' },
+  creatures: { label: 'Créatures' },
+  difficultyShift: { label: 'Crans de Difficulté', hint: 'Positif : plus facile que la Difficulté de contraction' },
+}).refine((s) => (s.symptomes === undefined) !== (s.creatures === undefined), { message: 'Une source est un malade ou des créatures, l’un des deux.' }), {
+  raison: 'une source d’exposition quotidienne à une maladie, que seul le document des maladies compose', ticket: 3040,
+});
+
+/** Ce qu'un Point de Destin fait à une maladie : en éviter la contraction, puis retarder son échéance. LRCC 65 l.84 */
+export const destinDeMaladieSchema = structureDuDomaine(nommerChamps(z.strictObject({ moisDeRetard: z.number().int().min(1) }), {
+  moisDeRetard: { label: 'Mois de retard', hint: 'Ce dont un Point dépensé après l’infection repousse le prochain Test de fin de Durée' },
+}), {
+  raison: 'le Point de Destin dépensé contre une maladie, que seul le document des maladies compose', ticket: 3040,
 });
 
 /** La lassitude d'un vivre : mangé seul plus de `apresJours` jours de suite, sa chance de rendre malade. SYL 16 l.72 */

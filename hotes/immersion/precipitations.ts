@@ -37,11 +37,11 @@ const CHUTE = `
     vec3 axe = mat3(viewMatrix) * normalize(vitesse);
     vec2 sens = length(axe.xy) > .001 ? normalize(axe.xy) : vec2(0., -1.);
     vec3 travers = vec3(sens.y, -sens.x, 0.);
-    vec3 bout = travers * (position.x * taille.x) + mix(axe, vec3(sens, 0.), flocon) * (position.y * taille.y);
+    vec3 bout = travers * (position.x * taille.x * mix(.2, 1., flocon)) + mix(axe, vec3(sens, 0.), flocon) * (position.y * taille.y);
     vec3 p = site + bout * mat3(viewMatrix);
     abri = (versAbri * vec4(p, 1.)).xyz * .5 + .5;
     coin = position.xy * 2.;
-    fondu = (1. - smoothstep(.41, .5, length(ecart) / largeur)) * smoothstep(.2, .8, distance(site, cameraPosition));
+    fondu = (1. - smoothstep(.41, .5, length(ecart) / largeur)) * smoothstep(1., 4., distance(site, cameraPosition));
     gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
   }
 `;

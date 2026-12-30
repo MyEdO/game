@@ -5,7 +5,7 @@ import type { IdDeLieu } from '../../lib/idDeLieu';
 import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
 import type { ButDeCampagne } from '../../engine/journal';
 import { cranEntre, memeVille, relationsDe } from '../../engine/factions';
-import { compagnieParId, effectifDeLaCompagnie, enLice, estUnLieuDeSaFaction, hommesDebout, membresARefaire } from '../compagnies';
+import { compagnieParId, effectifDeLaCompagnie, enLice, herosPlaces, estUnLieuDeSaFaction, hommesDebout, membresARefaire } from '../compagnies';
 import { arcsDesRoutes, distancesDepuis, otherEnd, placeById, villeDuLieu } from '../worldMap';
 import type { MapRoute } from '../worldMap';
 import { nourrieAuLieu, retenueAuTravail, sansLeSou } from '../travailDesCompagnies';
@@ -17,6 +17,7 @@ import { gabaritDObjet } from '../../engine/items/gabarit';
 import { trappingDuCatalogue } from '../../engine/items/naissance';
 import type { OffreDEtablissement } from '../../data/schemas/grammaire/offre';
 import { garanti } from '../../lib/garanti';
+import { surFichesFigees } from '../../engine/fichesFigees';
 import { tableTotale } from '../../lib/tableTotale';
 import { montantAuSoldeDeLObjectif } from '../effets/objectifs';
 import { acheteurDesPrises } from '../merchantFlow';
@@ -42,10 +43,10 @@ import { seRallie, guetATenir, proieDuGrief } from './croisements';
 import { tenanteDuLieu, aPrendre, aSaPlaceAuLieu, aUnMembreDebout } from './presence';
 import {
   lieuxDesChasses,
-  fraisDeRoute,
+  cheminDuNegoce,
   objetsCherches,
   tenuParUnHostile,
-  modeDeLIA,
+  faconDeLIA,
   lieuxDuGrief,
   conduiteDuQuand,
   BUTS_DU_CAMP,
@@ -165,7 +166,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
   explorer: (s, c, lieux, forces) => (s.reglageDuTour?.fouille ? (campDe(s, c) === undefined ? [] : lieux.filter((l) => l !== c.position?.lieu && !forces.compagnies.has(l) && !forces.gardes.has(l) && seFouilleALaBataille(s, l)))
     : lieux.filter((l) => siteAFouiller(s, garanti(placeById(s.worldMap!, l), l, 'lieu candidat')))),
   commercer: (s, c, lieux) => {
-    const negoce = c.position ? lieuxDuNegoce(s, c.id, c.position.lieu, lieux, fraisDeRoute(s, c)) : [];
+    const negoce = c.position ? lieuxDuNegoce(s, c.id, c.position.lieu, lieux, cheminDuNegoce(s, c)) : [];
     return lieux.filter((l) => negoce.includes(l) || (campDe(s, c) !== l && acheteurDesPrises(s, c.id, l) !== undefined));
   },
   servir: (s, c, lieux) => {
@@ -201,7 +202,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
  *  (`CANDIDATS`) ; sans motif de leur part, ceux de son profil
  *  (`butsDe`) ; sans motif d'eux non plus, le dernier `recours` de `defendre` à son poids de profil, ses places sans
  *  menace comprises (`CANDIDATS`). Un repli n'entre dans aucun lieu
- *  à compagnie hostile (`forcesHostiles`), de compagnie ou de garde, ni en chemin ni au bout ; le mode du premier pas est celui de `modeDeLIA`. Le
+ *  à compagnie hostile (`forcesHostiles`), de compagnie ou de garde, ni en chemin ni au bout ; le mode du premier pas est celui de `faconDeLIA`. Le
  *  motif gardé de la compagnie (`Compagnie.pilotage.motif`) entre au choix comme le candidat déjà choisi : à poids positif,
  *  sa cible encore candidate de son but et autre que son lieu, il est son motif. Son expédition visitée
  *  (`Compagnie.pilotage.expedition`) la replie comme une vaincue, son site sorti de ses candidats. L'équipe attachée à une ville (`attacheDeLEquipe`) n'a de candidats que là. Levée pour un grief au
@@ -217,7 +218,10 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
  *  lieux `quittes` ce tour-ci, son motif gardé. D'un camp (`campDe`), ses candidats sont lui et les lieux à sa portée où l'on sort (`lieuxAPortee`, `BUTS_DU_CAMP`), et elle y sort d'un trait. Aucun dé.
  *  PUR. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6081, MyEdO/game#6112, MyEdO/game#7013, MyEdO/game#7014,
  *  MyEdO/game#6501, MyEdO/game#7020, MyEdO/game#7113, MyEdO/game#7129, MyEdO/game#7147, MyEdO/game#7216, MyEdO/game#7224 */
-export function ordreDeLIA(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quittes: readonly IdDeLieu[] = []): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
+export const ordreDeLIA = (monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quittes: readonly IdDeLieu[] = []): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } =>
+  surFichesFigees(herosPlaces(monde), () => choisirLOrdre(monde, id, quittes));
+
+function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quittes: readonly IdDeLieu[]): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
   const s = mondeVuPar(monde, id);
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
@@ -245,12 +249,7 @@ export function ordreDeLIA(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, 
   const visitee = expedition?.visitee === true;
   const aPied = vitesseAPied(s, { compagnie: id });
   const ouvertes = routesOuvertes(s, id, aPied);
-  const arcsLus = new Map<IdDeLieu, ReturnType<typeof arcsDesRoutes>>();
-  const arcs = (l: IdDeLieu) => {
-    const lus = arcsLus.get(l) ?? arcsDesRoutes(ouvertes(l), l, (r) => r.km);
-    arcsLus.set(l, lus);
-    return lus;
-  };
+  const arcs = (l: IdDeLieu) => arcsDesRoutes(ouvertes(l), l, (r) => r.km);
   const attache = attacheDeLEquipe(s, c!);
   const villes = { villeDuLieu: (l: IdDeLieu) => villeDuLieu(s.worldMap, l) };
   const portee = campDe(s, c!) === undefined ? undefined : new Set([depart, ...lieuxAPortee(s, c!, conditionCtxDe(s, id)).filter(seParcourt).map((p) => p.id)]);
@@ -260,7 +259,7 @@ export function ordreDeLIA(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, 
   };
   type Chemins = ReturnType<typeof chemins>;
   const marcher = (pas: MapRoute, vers: IdDeLieu): OrdreDeCampagne => (portee ? { verbe: 'sortir', lieu: vers }
-    : { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, mode: modeDeLIA(s, id, pas, depart, ordres.heuresParJour, aPied), ...(ordres.heuresParJour === undefined ? {} : { heuresParJour: ordres.heuresParJour }) });
+    : { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, ...faconDeLIA(s, id, pas, depart, ordres.heuresParJour, aPied), ...(ordres.heuresParJour === undefined ? {} : { heuresParJour: ordres.heuresParJour }) });
   if (c!.sert !== undefined && suit) {
     const ou = monde.tourDeCampagne?.trajets[c!.sert]?.vers.lieu ?? compagnieParId(monde, c!.sert)?.position?.lieu;
     const sien = ou === depart ? monde.tourDeCampagne?.ordres[c!.sert] : undefined;

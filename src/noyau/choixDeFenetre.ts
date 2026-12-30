@@ -146,7 +146,7 @@ import { seatOwns } from './sieges';
 import type { IdDeGroupe, IdDeHeros, IdDeRangee } from './designations';
 import { catalogEntryOf } from '../engine/articles';
 import {
-  BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, betesDuRayon, refusDeJugerLeDressage, ficheDeLArticle, contexteDAchat, coutDeReparation, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
+  BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, betesDuRayon, refusDeJugerLeDressage, ficheDeLArticle, contexteDAchat, coutDeReparation, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer, unitesDeLEtal,
   articlesAuRabaisDIntermede, lignesDAchat, optionsDeTroc, titulairesDuRabaisDIntermede, refusDeMarchandage, refusDuPayeur, refusDeRecherche, refusDeRefusDuMarche, destinatairesDesAchats, refusDuBienDeTroc, sellRefusal, type MerchantState, type ModeDeMarche,
 } from './merchantFlow';
 import { ouvragesALEchoppe, pieceEnCours, refusDeLaPiece } from './pieceAuComptoir';
@@ -172,7 +172,17 @@ import { FORMULES_DES_MARCHES, devisDeLAchat, type FenetreDuMarche } from './car
 import { bulkCarriers, vueDuMarche } from './carriers';
 import { carrierFreeEnc, nomDeLaCargaison, type CargoLot } from '../engine/cargo';
 import { affichesLues, gestesAupresDesCompagnies, peutSOffrir, type GesteAupresDUneCompagnie } from './compagnieRejointe';
-import { afficheDuDepart, bornesDeLEpargne, candidatsDuDepart, epargneDuGroupe, postesARecruter, preparatifsAAcheter, TOUT } from './preparerLeDepart';
+import {
+  afficheDuDepart,
+  bornesDeLEpargne,
+  candidatsDuDepart,
+  epargneDuGroupe,
+  modeChoisi,
+  modesDuDepart,
+  postesARecruter,
+  preparatifsAAcheter,
+  TOUT,
+} from './preparerLeDepart';
 import { gestesDeRumeur, type GesteDeRumeur } from './passageDesRumeurs';
 import { entreesDuLieu, refusDEntrerAuPoint, refusDeJouerLaCompagnie } from './lieuFlow';
 import { gestesOfferts } from './creation/vueDeLaCreation';
@@ -260,18 +270,21 @@ const activiteChoisie = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
 const article = (id: string, cat: Catalogue): ValeurDuReglage => ouverte(id, garanti(catalogEntryOf(id, cat), id, 'article du marchand').label);
 /** La seule valeur d'un geste qui vide (`axe`) tant que `plein` : `true`. */
 const vider = (axe: 'viderLePanier' | 'viderLaVente', plein: (m: MerchantState) => boolean) => reglage('marchand', axe, (s) => (s.merchant && plein(s.merchant) ? [ouverte(true, libelleDuChoix('marchand', axe))] : []));
-/** Chaque objet d'un membre de la compagnie de l'échoppe ouverte (MyEdO/game#5251 ; MyEdO/game#5214) que `retenu` garde, fermé par la raison de `refus`. */
+/** Chaque objet d'un membre de la compagnie de l'échoppe ouverte (MyEdO/game#5251 ; MyEdO/game#5214) que `retenu` garde, fermé par la raison de `refus` ; et chaque unité que son étal reprend, au lot ou hors de lui selon `unitesAuLot`. */
 const objetsALEchoppe = (
   axe: AxeDe<'marchand'>,
   retenu: (it: ItemInstance, m: MerchantState, resolveTrapping: TrappingResolver, cat: Catalogue) => boolean,
   refus: (it: ItemInstance, resolveTrapping: TrappingResolver, visite: { s: Jeu; m: MerchantState }, cat: Catalogue) => RaisonDuRefus | null = () => null,
+  unitesAuLot?: boolean,
 ) => reglage('marchand', axe, (s, _pid, cat) => {
   const m = s.merchant;
   if (!m) return [];
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
-  return effectifDeLaCompagnie(s, m.compagnie).flatMap((h) => (h.items ?? [])
+  const unites = unitesAuLot === undefined ? [] : unitesDeLEtal(s, m, cat).filter(({ bien }) => enVente(m, bien.uid) === unitesAuLot);
+  return [...effectifDeLaCompagnie(s, m.compagnie).flatMap((h) => (h.items ?? [])
     .filter((it) => retenu(it, m, resolveTrapping, cat))
-    .map((it) => ouverte(it.uid, itemLabel(it, cat), refus(it, resolveTrapping, { s, m }, cat))));
+    .map((it) => ouverte(it.uid, itemLabel(it, cat), refus(it, resolveTrapping, { s, m }, cat)))),
+  ...unites.map(({ bien, refus: raison }) => ouverte(bien.uid, possessionLabel(bien, cat), unitesAuLot ? null : raison && { motif: 'sellRefused', raison }))];
 });
 /** Les valeurs du choix `axe` de l'échoppe ouverte `m` (`valeurs`), et sa valeur courante. */
 const aLEchoppe = (axe: AxeDe<'marchand'>, valeurs: (s: Jeu, m: MerchantState, cat: Catalogue) => readonly ValeurDuReglage[], courant?: (s: Jeu) => ValeurDuReglage['valeur']) =>
@@ -279,7 +292,7 @@ const aLEchoppe = (axe: AxeDe<'marchand'>, valeurs: (s: Jeu, m: MerchantState, c
 /** Le côté `mode` d'un marché, fermé par `refus`. */
 const duMarche = (mode: ModeDeMarche, refus: RaisonDuRefus | null): ValeurDuReglage => ouverte(mode, garanti(libelleDuLitteral(mode), mode, 'côté du marché'), refus);
 const baissesDe = (m: MerchantState, it: ItemInstance): number => m.sellHalvings?.[it.uid] ?? 0;
-const enVente = (m: MerchantState, it: ItemInstance): boolean => (m.sellCart ?? []).some((c) => c.uid === it.uid);
+const enVente = (m: MerchantState, uid: string): boolean => (m.sellCart ?? []).some((c) => c.uid === uid);
 /** Le héros `pid` d'une rangée, hors de toute rangée tout héros : un héros du groupe. */
 const duGroupe = (s: Jeu, pid: IdDeHeros | undefined): boolean => pid === undefined || s.party.some((h) => h.id === pid);
 /** Ce qui empêche de remettre une ligne de butin au héros `pid` de la rangée (`refusDeLuiDestinerLeButin`) ; `null` : rien. */
@@ -708,11 +721,11 @@ export const OUVERTS_DU_CHOIX = {
     oterDuPanier: reglage('marchand', 'oterDuPanier', (s, _pid, cat) => (s.merchant?.cart ?? []).map((c) => article(c.id, cat))),
     retirerDuPanier: reglage('marchand', 'retirerDuPanier', (s, _pid, cat) => (s.merchant?.cart ?? []).map((c) => article(c.id, cat))),
     viderLePanier: vider('viderLePanier', (m) => m.cart.length > 0),
-    ajouterALaVente: objetsALEchoppe('ajouterALaVente', (it, m) => !enVente(m, it), (it, resolveTrapping, visite, cat) => {
+    ajouterALaVente: objetsALEchoppe('ajouterALaVente', (it, m) => !enVente(m, it.uid), (it, resolveTrapping, visite, cat) => {
       const raison = sellRefusal(it, resolveTrapping, visite, cat);
       return raison && { motif: 'sellRefused', raison };
-    }),
-    retirerDeLaVente: objetsALEchoppe('retirerDeLaVente', (it, m) => enVente(m, it)),
+    }, false),
+    retirerDeLaVente: objetsALEchoppe('retirerDeLaVente', (it, m) => enVente(m, it.uid), undefined, true),
     viderLaVente: vider('viderLaVente', (m) => !!m.sellCart?.length),
     baisserLePrix: objetsALEchoppe('baisserLePrix',
       (it, m, resolveTrapping, cat) => sellRefusal(it, resolveTrapping, undefined, cat) === null && baissesDe(m, it) < BAISSES_DE_PRIX_MAX, sellRefusal),
@@ -1040,6 +1053,7 @@ export const OUVERTS_DU_CHOIX = {
       const achetables = preparatifsAAcheter({ ...s, catalogue: cat });
       return achetables.length ? [...achetables.map((p) => ouverte(p.id, p.objets[0])), ouverte(TOUT, garanti(libelleDuLitteral(TOUT), TOUT, 'libellé du tout'))] : [];
     }),
+    mode: reglage('preparatifs', 'mode', (s, _pid, cat) => modesDuDepart({ ...s, catalogue: cat }).map((m) => ouverte(m.id, m.mode.nom, m.refus)), (s, _pid, cat) => modeChoisi({ ...s, catalogue: cat })?.id ?? null),
     poste: reglage('preparatifs', 'poste', (s, _pid, cat) => [
       ouverte(null, garanti(libelleDuLitteral(null), 'aucun', 'libellé d’aucun')), ...postesARecruter({ ...s, catalogue: cat }).map((p) => ouverte(p.id, p.nom)),
     ], (s) => s.preparation?.poste ?? null),

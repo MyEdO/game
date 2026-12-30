@@ -68,7 +68,7 @@ import {
   type ActorView,
 } from './flowCore';
 import { valeurSansTirage } from './formule';
-import { REGLE_DU_STATUT, type CodexTarget } from './ruleRefs';
+import { REGLE_DU_STATUT, type CibleEnVue } from './ruleRefs';
 import { ligneDeRegle, premiereLigne, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
 import { coteDesStatuts, ecartDeStatuts, statutPourLInterlocuteur, type IssueDeReaction } from './social';
 import { castingKindOf, introduitAupres } from './combatFeatures/dispatch';
@@ -251,7 +251,7 @@ function modificateursDeSituation(c: Combatant, sujet: SujetContextualise, cat: 
 }
 
 /** La fiche d'une formule qui lit un réglage : la règle optionnelle qu'elle nomme. */
-function regleDuModificateur(mod: FormuleSansTirage): CodexTarget | undefined {
+function regleDuModificateur(mod: FormuleSansTirage): CibleEnVue | undefined {
   return typeof mod === 'object' && 'rule' in mod ? { category: 'reglesOptionnelles', id: mod.rule } : undefined;
 }
 

@@ -50,7 +50,11 @@ const pieceSchema = nommerChamps(z.strictObject({
   commune: z.literal(true).optional(),
   vides: z.array(contourDuReleveSchema).optional(),
   dehors: z.literal(true).optional(),
-}).refine((p) => !(p.local && p.commune), { path: ['commune'], message: 'Une pièce commune n’appartient à aucun local.' }), {
+  voute: z.literal(true).optional(),
+  releveM: z.number().min(-1.5).max(1.5).optional(),
+}).refine((p) => !(p.local && p.commune), { path: ['commune'], message: 'Une pièce commune n’appartient à aucun local.' })
+  .refine((p) => !p.voute || (p.niveau < 0 && !p.dehors), { path: ['voute'], message: 'Seule une pièce de cave est voûtée.' })
+  .refine((p) => !p.releveM || (!p.dehors && p.niveau >= (p.releveM < 0 ? 1 : 0)), { path: ['releveM'], message: 'Le plancher d’une cave ou d’une pièce du dehors reste à son niveau ; celui du rez-de-chaussée ne s’abaisse pas.' }), {
   id: { label: 'identifiant', texte: { regime: 'technique' } },
   label: { label: 'libellé', texte: { regime: 'designation' } },
   niveau: { label: 'niveau, 0 au rez-de-chaussée, -1 à la cave' },
@@ -59,6 +63,8 @@ const pieceSchema = nommerChamps(z.strictObject({
   commune: { label: 'partie commune' },
   vides: { label: 'vides du plancher' },
   dehors: { label: 'à l’extérieur' },
+  voute: { label: 'voûtée de pierre' },
+  releveM: { label: 'plancher relevé de son étage, en mètres, ou abaissé s’il est négatif', neuve: 0.4 },
 });
 
 /** Deux pièces voisines, ou une seule : son bord vers ce qui n'est à aucune. */
@@ -81,9 +87,11 @@ const libellesDuPercement = {
 const passageSchema = z.discriminatedUnion('type', [
   variante('Porte ou ouverture', nommerChamps(z.strictObject({
     type: z.literal('baie'), ...percement, battant: enumNomme({ ferme: 'Fermé au départ', ouvert: 'Ouvert au départ' }).optional(),
-    ascenseur: z.literal(true).optional(),
-  }).refine((p) => !p.ascenseur || p.niveau > 0, { path: ['ascenseur'], message: 'Un ascenseur monte de la rue à un étage.' }), {
+    ascenseur: z.literal(true).optional(), derobee: ref(PIECES).optional(),
+  }).refine((p) => !p.ascenseur || p.niveau > 0, { path: ['ascenseur'], message: 'Un ascenseur monte de la rue à un étage.' })
+    .refine((p) => !p.derobee || !!p.battant, { path: ['derobee'], message: 'Une porte dérobée a un battant.' }), {
     ...libellesDuPercement, battant: { label: 'battant' }, ascenseur: { label: 'desservi de la rue par un ascenseur' },
+    derobee: { label: 'dérobée derrière une bibliothèque, pour qui est dans cette pièce' },
   })),
   variante('Volée d’escalier', nommerChamps(z.strictObject({
     type: z.literal('volee'), id: identifiant, niveau: z.number().int().min(-1),

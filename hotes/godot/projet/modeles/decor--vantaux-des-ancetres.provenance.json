@@ -1,0 +1,13 @@
+{
+  "model": "decor--vantaux-des-ancetres.glb",
+  "model_sha256": "b8884e9de97d8142fa77d8f31ea8c1405e4f54a718e307cb0b1d9a2ec7d8ac04",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

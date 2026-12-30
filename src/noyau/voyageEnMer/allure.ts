@@ -36,6 +36,7 @@ export function buildForcePaceStep(get: Get, set: Set): BuiltCascadeStep | undef
   const sea = plan.sea!;
   if (!sea.forcePace || sea.paceToday != null) return undefined;
   const propulsion = propulsionEnJeu(get, plan.vehicle!);
+  if (propulsion.remorque) return undefined;
   const diff = forcePaceDifficulty(sea.forcePace, propulsion.propulsion);
   if (!diff) return undefined;
   const refus = forcePaceRefus(get().party, propulsion.competence, get().catalogue);

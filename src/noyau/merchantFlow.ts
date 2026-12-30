@@ -10,7 +10,8 @@ import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import { essaiPour } from '../engine/items/charge';
 import { contexteDeNaissanceDObjet, trappingDuCatalogue, ficheDObjetPorte, objetDuDestinataire } from '../engine/items/naissance';
-import { itemFromTrappingRef, prixDeFicheDeLObjet, objetTenu, revelerLObjet, objetDuTrapping, kindOf } from '../engine/items/gabarit';
+import { itemFromTrappingRef, prixDeFicheDeLObjet, objetTenu, objetDuTrapping, kindOf } from '../engine/items/gabarit';
+import { detecterLObjet, exclureLaMagie, jaugerLObjet, porteUneAura, resteAApprendre, telQueSu } from '../engine/items/connaissance';
 import { avecObjet } from '../engine/items/reception';
 import { prixListeDeLObjet, partRestante, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
@@ -35,6 +36,7 @@ import {
   faitDePossession,
   faitDePrix,
   objetPossede,
+  quiSApprennent,
   type Applique,
   type ConnaissanceDObjet,
   type ObjetPossede,
@@ -148,6 +150,7 @@ import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import type { ContrepartieDeMarchandage, OpposantDeMarchandage } from './pendings/test';
 import type { LootGear } from './pendings/butin';
+import { ligneApprise, objetsDeLaLigne } from './effets/butin';
 import { etapeDeMarchandage, jetDeLOpposant, marchandeurDuGroupe, oppositionDuMarchand, oppositionEnvers, VAINQUEUR_DU_GROUPE } from './negoceDeCargaison';
 import { ecrireLeGrimoire, jetsDeLIdentite } from '../engine/grimoire';
 import { desDuMJMontres, ouvrirLeLot, tirerALaGraine, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
@@ -168,10 +171,8 @@ import {
 } from './worldMap';
 import { echoppesAchetables, echoppesDuLieu, refusDeLOffreDuService, refusDuService, type Echoppe, type EchoppeAchetable } from './lieuFlow';
 import { coutDesMateriaux, facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments, type EtatDuMarche } from './opsDIntermede';
-import { ajouterLaPossession } from './possessionsFlow';
-import { possessionNeuve } from '../engine/possessionGrants';
 import { traitsDeDressage } from '../engine/possession';
-import { resoudreLeDressage } from './dressageDInterlude';
+import { cederLesUnites, livrerLUnite, refusDeLUniteAuLieu, unitesAVendre, type UniteAVendre } from './commerceDesUnites';
 import { refuserGeste } from './refusVisible';
 import { fenetreDuJeu } from './combatAuto';
 
@@ -875,7 +876,7 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
   // Guilde (crafting) ne les concerne pas.
   const unitCat: CatalogItem[] = (rayon ? [] : arch.unitKinds ?? []).flatMap((kind) => unitIdsOfKind(kind, cat)).flatMap((id) => {
     const entry = catalogEntryOf(id, cat);
-    if (!entry?.unit) return [];
+    if (!entry?.unit || refusDeLUniteAuLieu(s, id, compagnie)) return [];
     return [{ id, label: entry.label, availability: entry.availability }];
   });
   const routesFavorables = modificateursDuMarche(s, positionDuMarche(s, compagnie)).some((effet) => effet.disponibiliteNonExotique);
@@ -1179,18 +1180,6 @@ function quitterLeMarchand(get: Get, set: Set): void {
   if (repartirLesAchats(get, set)) set({ merchant: null });
 }
 
-/** Livre l'UNITÉ `unit` achetée ou commandée (#619, #760) à `ownerId`, qu'elle suit : sa Possession, puis les Traits que
- *  la vente lui a déjà appris (`purchase.dresse`), leur dé ouvert dans la fenêtre `purpose`. Rend son uid et ce qu'elle a
- *  appris sans dé. ADE3 69 l.13 */
-export function livrerLUnite(get: Get, set: Set, unit: UniteVendue, ownerId: string, purpose: Parameters<typeof resoudreLeDressage>[4]): { uid: string; appris: EntreeDuJournal[] } {
-  const commun = { ownerId, location: { kind: 'avec-son-proprietaire' } as const, items: [] };
-  const type = ({ bete: 'creature', 'vehicule-terrestre': 'vehicle', engin: 'engin' } as const)[unit.kind];
-  const uid = ajouterLaPossession(get, set, { ...possessionNeuve({ id: unit.id, type }, commun, get().gameTime, get().catalogue), ...(unit.kind === 'bete' && unit.jeune ? { jeune: true } : {}) });
-  const proprietaire = garanti(membreParId(get(), ownerId), ownerId, 'propriétaire de l’unité livrée');
-  const dresse = unit.kind === 'bete' ? entreeDe('creatures', unit.id, get().catalogue)?.purchase?.dresse ?? [] : [];
-  return { uid, appris: dresse.flatMap((disciplineId) => resoudreLeDressage(get, set, proprietaire, { animalUid: uid, disciplineId }, purpose)) };
-}
-
 /** Ce qui refuse de refuser le marché `mode` de l'échoppe `m` : aucun marché négocié de ce côté ; `null` : il se
  *  refuse. */
 export function refusDeRefusDuMarche(m: MerchantState, mode: ModeDeMarche): RaisonDuRefus | null {
@@ -1430,8 +1419,9 @@ function valeurNette(item: ItemInstance, fiche: TrappingData | undefined, cat: C
   return (fiche?.valeurDeRevente && typeof fiche.price === 'object' ? fiche.price : null);
 }
 
-/** Le prix d'un objet du catalogue à sa qualité et à sa version de Taille, au facteur `facteur`, en sous de cuivre. */
-const prixDeLObjetPorte = (item: ItemInstance, fiche: TrappingData | undefined, facteur: number, cat: Catalogue): number => {
+/** Le prix d'un objet du catalogue à sa qualité, telle que le groupe la connaît, et à sa version de Taille, au facteur `facteur`, en sous de cuivre. */
+const prixDeLObjetPorte = (porte: ItemInstance, fiche: TrappingData | undefined, facteur: number, cat: Catalogue): number => {
+  const item = telQueSu(porte);
   const prix = fiche && prixDeLaFiche({ price: prixDeFicheDeLObjet(item, fiche, cat), qualities: item.qualities }, facteur * partRestante(item, cat) * facteurDePrixDeLObjet(item, cat), cat);
   return prix ? toBrass(prix) + Math.round(matieresEmployees(item, cat).reduce((n, m) => n + m.prix, 0) * facteur) : 0;
 };
@@ -1549,7 +1539,7 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
  *  passe de Disponibilité l'objet PRÉ-VALUÉ (cote de la fiche ou `item.valeurDeMarche` : pièces de créature récoltées ZI, Carte marine
  *  MDG 15 l.289 « une carte qui peut être reproduite et vendue ») — elle porte sa propre valeur. Une pièce que son
  *  mécanisme retient ne se vend pas (`refusDOter`), ni l'équipement propre d'un franc-tireur
- *  (`ItemInstance.propreAuFranc`), ni, à une visite, sa Bourse (`estIncessible`) ou le bien d'un homme de main (`refusDePrendreALHomme`). */
+ *  (`ItemInstance.propreAuFranc`), ni un artefact que nul ne sait nommer (`ItemInstance.nomTu`), ni, à une visite, sa Bourse (`estIncessible`) ou le bien d'un homme de main (`refusDePrendreALHomme`). */
 export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolver, visite?: CotationDeLaVisite, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const retenu = refusDOter(item, cat);
   if (retenu) return retenu;
@@ -1558,6 +1548,7 @@ export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolve
   if (item.propreAuFranc || (porteur && estIncessible(porteur, item, cat))) return { motif: 'objetIncessible', objet: dataLabel(item.label) };
   const aLui = visite && porteur && refusDePrendreALHomme(visite.s, porteur, [item]);
   if (aLui) return aLui;
+  if (item.nomTu !== undefined) return outOfTradeReason(item.label);
   if (visite && acheteurDeLEtal(visite.s, visite.m, cat)?.exclusif && facteurDePreference(visite.s, visite.m, t, cat) === 1) return { motif: 'preneurSansInteret', objet: dataLabel(itemLabel(item, cat)) };
   if (t && !valeurNette(item, t, cat) && !isTradable(t.availability)) return outOfTradeReason(t.label);
   const reconnue = visite && t && refusDeLaReplique(item, t, visite.m, cat);
@@ -1801,6 +1792,9 @@ function refusDeLaContrepartie(contrepartie: ReturnType<typeof contrepartieDeLEt
   return contrepartie && (!contrepartie.receveur || insolvable) ? { motif: 'contrepartieInsolvable', compagnie: dataLabel(contrepartie.compagnie.nom), montant } : null;
 }
 
+/** Les unités de la compagnie de la visite `m` que son étal reprend (`unitesAVendre`), au marché conclu (`facteurDeVente`). PUR. */
+export const unitesDeLEtal = (s: Jeu, m: MerchantState, cat: Catalogue): UniteAVendre[] => unitesAVendre(s, m, effectifDeLaCompagnie(s, m.compagnie), facteurDeVente(m), cat);
+
 /** Une instance du panier de vente chez son porteur, avec son gain (`sellGain`) et son refus (`sellRefusal`). */
 export interface LigneDeVente { hero: Combatant; it: ItemInstance; gain: Money; refus: RaisonDuRefus | null }
 
@@ -1809,20 +1803,22 @@ export interface LigneDeVente { hero: Combatant; it: ItemInstance; gain: Money; 
  *  (`contrepartieDeLEtal`) ne paie pas ce total de la cotisation qu'elle débite (`refusDuMontant`). MyEdO/game#7016 */
 export function devisDeVente(
   m: MerchantState, s: Jeu, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(),
-): { lignes: LigneDeVente[]; total: Money; refus: RaisonDuRefus | null } {
+): { lignes: LigneDeVente[]; unites: UniteAVendre[]; total: Money; refus: RaisonDuRefus | null } {
   const lignes = (m.sellCart ?? []).flatMap((c): LigneDeVente[] => {
     const hero = membreParId(s, c.heroId);
     const it = hero?.items?.find((i) => i.uid === c.uid);
     return hero && it ? [{ hero, it, gain: sellGain(it, m, resolveTrapping, s, cat), refus: sellRefusal(it, resolveTrapping, { s, m }, cat) }] : [];
   });
-  const total = lignes.reduce((acc, l) => (l.refus ? acc : moneyAdd(acc, l.gain)), fromBrass(0));
+  const unites = unitesDeLEtal(s, m, cat).filter((u) => m.sellCart?.some((c) => c.uid === u.bien.uid));
+  const total = [...lignes, ...unites].reduce((acc, l) => (l.refus ? acc : moneyAdd(acc, l.gain)), fromBrass(0));
   const contrepartie = contrepartieDeLEtal(s, m);
   return {
     lignes,
+    unites,
     total,
-    refus: lignes.some((l) => !l.refus)
+    refus: [...lignes, ...unites].some((l) => !l.refus)
       ? refusDeLaContrepartie(contrepartie, total, !!contrepartie && refusDuMontant(s, total, cotisationDeLaCompagnie(s, contrepartie.compagnie.id)) !== null)
-      : lignes.find((l) => sellRefusal(l.it, resolveTrapping, undefined, cat) === null)?.refus ?? { motif: 'rienAVendre' },
+      : (lignes.find((l) => sellRefusal(l.it, resolveTrapping, undefined, cat) === null) ?? unites[0])?.refus ?? { motif: 'rienAVendre' },
   };
 }
 
@@ -1869,7 +1865,8 @@ function vendreLeLot(get: Get, set: Set): void {
   const vendues = devis.lignes.filter((l) => !l.refus);
   const gainByHero: Record<string, Money> = {};
   const enCommun = regle('solde-des-hommes-de-main', cat);
-  for (const l of vendues) {
+  const unites = devis.unites.filter((u) => !u.refus);
+  for (const l of [...vendues, ...unites]) {
     const parts = enCommun || francTireur(l.hero, cat) ? partsDuGain(s, l.gain, cotisationDeLaCompagnie(s, m.compagnie, entiteDuMarchand(s, m)?.merchant?.portee)) : { [l.hero.id]: l.gain };
     for (const [heroId, part] of Object.entries(parts)) if (toBrass(part) > 0) gainByHero[heroId] = moneyAdd(gainByHero[heroId] ?? fromBrass(0), part);
   }
@@ -1891,6 +1888,7 @@ function vendreLeLot(get: Get, set: Set): void {
     const retrait = removeSold(get(), vendues, faits, source, cat);
     set((e) => ({ merchant: e.merchant ? { ...e.merchant, sellCart: [], bargainSellUsed: true } : e.merchant, ...retrait }));
   }
+  faits.push(...cederLesUnites(get, set, unites, contrepartie?.receveur, source));
   for (const [heroId, g] of Object.entries(gainByHero)) {
     if (contrepartie) {
       const debits = garanti(payerUnHerosDeLaCompagnie(get, set, contrepartie.compagnie.id, heroId, g, 'achat'), heroId, 'vente payée (`devisDeVente`)');
@@ -1912,9 +1910,9 @@ function vendreLeLot(get: Get, set: Set): void {
  *  (ADE3 22 l.27), au prix des matériaux du lieu (LSS 41 l.101) — SOURCE UNIQUE lue par `reparerLObjet` et l'écran du
  *  marchand. */
 export function coutDeReparation(s: EtatDuMarche, item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), pour?: Combatant): Money {
-  const trapping = ficheDObjetPorte(item, resolveTrapping);
-  const fiche = trapping ?? catalogEntryOf(item.trappingId ?? '', cat);
-  return fromBrass(coutDesMateriaux(s, itemRepairCostBrass(item, fiche ? listedBrassOf(fiche, cat) * facteurDePrixDeLObjet(item, cat) : 0, cat, pour)));
+  const fiche = ficheDObjetPorte(item, resolveTrapping) ?? catalogEntryOf(item.trappingId ?? '', cat);
+  const su = telQueSu(item);
+  return fromBrass(coutDesMateriaux(s, itemRepairCostBrass(item, fiche && item.nomTu === undefined ? listedBrassOf(fiche, cat) * facteurDePrixDeLObjet(su, cat) : 0, cat, pour)));
 }
 
 /** Qui paie le travail d'un artisan pour l'objet de `hero` à l'étal de la visite `m` : lui, ou la cotisation de sa compagnie s'il tient sa
@@ -2116,17 +2114,12 @@ function openAppraise(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigneDeButin,
 /** Ce qu'évalue `evaluerLObjet` : l'objet qu'un héros porte (`objetDUnMembre`), sinon la ligne d'un butin encore en fenêtre
  *  (`butin` puis `victoire`) ; sa cible ouverte (`openAppraise`) et ce que lisent ses refus. `null` : l'uid ne désigne ni
  *  l'un ni l'autre. */
-function cibleAEvaluer(s: Jeu, uid: string, cat: Catalogue): { target: Parameters<typeof patchAppraiseTarget>[2]; cible: CibleDEvaluation; fiche?: TrappingData; objet?: ItemInstance } | null {
-  const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
+function cibleAEvaluer(s: Jeu & CatalogueDeLaPartie, uid: string, cat: Catalogue): { target: Parameters<typeof patchAppraiseTarget>[2]; cible: CibleDEvaluation; objet: ItemInstance } | null {
   const item = objetDUnMembre(s, uid)?.item;
-  if (item) return { target: { itemUid: uid }, cible: item, fiche: ficheDObjetPorte(item, resolveTrapping), objet: item };
+  if (item) return { target: { itemUid: uid }, cible: { ...item, label: itemLabel(item, cat) }, objet: item };
   for (const scope of ['butin', 'victoire'] as const) {
     const ligne = ligneDuButin(s, scope, uid);
-    if (ligne?.transfert) return { target: { gear: { scope, uid } }, cible: cibleDeLaLigne(ligne), fiche: ficheDObjetPorte(ligne.transfert.lot[0], resolveTrapping), objet: ligne.transfert.lot[0] };
-    if (ligne) {
-      const id = ligne.effect.objet?.id;
-      return { target: { gear: { scope, uid } }, cible: cibleDeLaLigne(ligne), fiche: id ? resolveTrapping(id) : undefined };
-    }
+    if (ligne) return { target: { gear: { scope, uid } }, cible: cibleDeLaLigne(ligne), objet: objetsDeLaLigne(s, ligne)[0] };
   }
   return null;
 }
@@ -2171,7 +2164,7 @@ const ligneDuButin = (s: Jeu, scope: 'butin' | 'victoire', uid: string) => (scop
 
 /** Patch la cible de l'Évaluation/Détection — objet porté par un héros (`objetDUnMembre`) ou ligne de butin en fenêtre. */
 function patchAppraiseTarget(get: Get, set: Set, pa: { itemUid?: string; gear?: { scope: 'butin' | 'victoire'; uid: IdDeLigneDeButin } },
-  { detecteur, revele, ...patch }: { revele?: true; magicKnown?: boolean; detecteur?: readonly string[]; appraiseTriedDay?: number }): void {
+  { detecteur, apprendre = () => {}, ...patch }: { apprendre?: (it: ItemInstance) => void; magicKnown?: boolean; detecteur?: readonly string[]; appraiseTriedDay?: number }): void {
   /** La Détection tentée par chaque participant de `detecteur` s'ajoute à la liste de sa cible. LDB 10 l.336 */
   const avecDetecteur = (cible: { detectTriedBy?: string[] }) => (detecteur ? { detectTriedBy: [...(cible.detectTriedBy ?? []), ...detecteur] } : {});
   if (pa.gear) {
@@ -2182,16 +2175,13 @@ function patchAppraiseTarget(get: Get, set: Set, pa: { itemUid?: string; gear?: 
       if (!bucket?.gear?.some((g) => g.uid === uid)) return {};
       const gear = bucket.gear.map((g) => {
         if (g.uid !== uid) return g;
-        const magic = g.magic || !!patch.magicKnown;
         if (g.transfert) {
           const [objet, ...contenu] = g.transfert.lot;
           const tete = { ...objet, ...patch, ...avecDetecteur(objet) };
-          if (revele) revelerLObjet(tete);
-          return { ...g, magic, transfert: { ...g.transfert, lot: [tete, ...contenu] } };
+          apprendre(tete);
+          return { ...g, label: itemLabel(tete, get().catalogue), transfert: { ...g.transfert, lot: [tete, ...contenu] } };
         }
-        const effect = { ...g.effect, ...patch, ...avecDetecteur(g.effect) };
-        if (revele) revelerLObjet(effect);
-        return { ...g, magic, effect };
+        return ligneApprise({ ...s, catalogue: get().catalogue }, { ...g, effect: { ...g.effect, ...patch, ...avecDetecteur(g.effect) } }, apprendre);
       });
       return { [key]: { ...bucket, gear } } as PatchDeFlux;
     });
@@ -2199,54 +2189,49 @@ function patchAppraiseTarget(get: Get, set: Set, pa: { itemUid?: string; gear?: 
   }
   const porteur = pa.itemUid === undefined ? undefined : objetDUnMembre(get(), pa.itemUid)?.heros;
   if (!porteur) return;
-  set((s) => ecrireActeur(s, porteur.id, (h) => {
-    const clone: Combatant = structuredClone(h);
-    const it = clone.items?.find((i) => i.uid === pa.itemUid);
-    if (it) {
-      Object.assign(it, patch, avecDetecteur(it));
-      if (revele) revelerLObjet(it);
-    }
-    return clone;
-  }));
+  set((s) => ecrireLExemplaire(s, porteur.id, pa.itemUid!, (it) => {
+    Object.assign(it, patch, avecDetecteur(it));
+    apprendre(it);
+  }, get().catalogue));
 }
-
-/** L'objet `item` porte-t-il une aura que la Détection d'artefact sent : non identifié, ou magie déjà connue.
- *  LDB 10 l.336 */
-export const porteUneAura = (item: Pick<ItemInstance, 'identified' | 'magicKnown'>): boolean => item.identified === false || !!item.magicKnown;
 
 /** L'application de l'Évaluation jetée `step` (LDB 59 l.41) ou de la Détection d'artefact (LDB 10 l.336) sur sa cible
  *  `evaluee` : ce qu'elle écrit, et ce que le jeteur en apprend. */
-function acquitterLEvaluation(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }, evaluee: NonNullable<ReturnType<typeof cibleAEvaluer>>): Applique {
-  const { target, cible, fiche, objet } = evaluee;
+function acquitterLEvaluation(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }, { target, objet }: NonNullable<ReturnType<typeof cibleAEvaluer>>): Applique {
+  const cat = get().catalogue;
+  const fiche = ficheDObjetPorte(objet, objetDuNarratif(get().campaignNarratif, cat));
   const qui = garanti(step.actorId ? membreParId(get(), step.actorId) : undefined, step.actorId, 'jeteur de l’Évaluation');
-  const designe: ObjetTenu = objet ? objetTenu(objet) : { id: fiche?.id ?? garanti(target.gear, undefined, 'ligne de butin évaluée').uid, nom: dataLabel(cible.label) };
-  const apprend = (x: ConnaissanceDObjet): Applique => [entreeDeFait(qui, faitDeConnaissance(qui, designe, x))];
+  const su = structuredClone(objet);
+  const apprend = (x: ConnaissanceDObjet): Applique => [entreeDeFait(qui, faitDeConnaissance(qui, objetTenu(su), x))];
   const { success, sl } = step.result;
   const etrangere = success ? [] : subirLEnergieEtrangere(get, set, qui, [fiche?.energie?.id]);
   if (step.meta?.mode === 'detection') {
-    // Qualités MAGIQUES de la cible : sur une ligne de butin on les connaît (effet) ; sur un objet
-    // porté, l'ajout est fondu dans `qualities` → on compte 1 règle (cas du butin du jeu).
-    const line = target.gear ? ligneDuButin(get(), target.gear.scope, target.gear.uid) : undefined;
-    const porte = target.itemUid ? objetDUnMembre(get(), target.itemUid)?.item : undefined;
-    const isMagic = line ? line.magic : !!porte && porteUneAura(porte);
-    const rules = line?.effect ? (line.effect.qualities?.length ?? (line.effect.identified === false ? 1 : 0)) : 1;
     const detecteur = participantsDuJet(step);
-    if (!success || !isMagic) {
+    if (!success) {
       patchAppraiseTarget(get, set, target, { detecteur });
-      return success ? apprend({ issue: 'sansAura', valeur: 0 }) : etrangere;
+      return etrangere;
     }
-    // LDB 10 l.336
-    const allKnown = sl >= Math.max(1, rules);
-    patchAppraiseTarget(get, set, target, { detecteur, magicKnown: true, ...(allKnown ? { revele: true } : {}) });
-    return apprend(allKnown ? { issue: 'identifiee', valeur: 1, magie: true } : { issue: 'magique', valeur: 1 });
+    if (!porteUneAura(objet, cat)) {
+      patchAppraiseTarget(get, set, target, { detecteur, apprendre: exclureLaMagie });
+      return apprend({ issue: 'sansAura', valeur: 0 });
+    }
+    const detecter = (it: ItemInstance) => detecterLObjet(it, sl, cat); // LDB 10 l.336
+    patchAppraiseTarget(get, set, target, { detecteur, magicKnown: true, apprendre: detecter });
+    detecter(su);
+    return apprend(resteAApprendre(su) ? { issue: 'magique', valeur: 1, ...quiSApprennent(su.qualities.filter((q, i) => objet.qualities[i].tue && !q.tue)) } : { issue: 'identifiee', valeur: 1, magie: true });
   }
+  const evalueLe = { appraiseTriedDay: dayIndex(get().gameTime) };
   if (!success) {
     // LDB 12 l.94
-    if (sl < 0) patchAppraiseTarget(get, set, target, { appraiseTriedDay: dayIndex(get().gameTime) });
+    if (sl < 0) patchAppraiseTarget(get, set, target, evalueLe);
     return etrangere;
   }
-  patchAppraiseTarget(get, set, target, { revele: true });
-  const truePriceBrass = fiche ? listedBrassOf(fiche, get().catalogue) * (objet ? facteurDePrixDeLObjet(objet, get().catalogue) : 1) : 0;
+  const jauger = (it: ItemInstance) => jaugerLObjet(it, cat);
+  jauger(su);
+  const inconnu = su.identified === false;
+  patchAppraiseTarget(get, set, target, { apprendre: jauger, ...(inconnu ? evalueLe : {}) });
+  if (inconnu) return apprend({ issue: 'evaluee', valeur: 1, inconnu: true });
+  const truePriceBrass = fiche ? listedBrassOf(fiche, cat) * facteurDePrixDeLObjet(objet, cat) : 0;
   if (truePriceBrass <= 0) return apprend({ issue: 'evaluee', valeur: 1 });
   return apprend({ issue: 'evaluee', valeur: 1, estimation: appraiseEstimate((fiche?.availability ?? null) as Parameters<typeof appraiseEstimate>[0], truePriceBrass) });
 }
@@ -2344,7 +2329,7 @@ export function choixDuMarchand(get: Get, set: Set) {
       oterDuPanier: (id) => ecrire((m) => ({ cart: m.cart.map((c) => (c.id === id ? enMoins(c) : c)).filter((c) => c.qty > 0) })),
       retirerDuPanier: (id) => ecrire((m) => ({ cart: m.cart.filter((c) => c.id !== id) })),
       viderLePanier: () => ecrire(() => ({ cart: [] })),
-      ajouterALaVente: (uid) => ecrire((m) => ({ sellCart: [...(m.sellCart ?? []), { uid, heroId: garanti(porteurDeLObjet(get(), uid), uid, 'porteur de l’objet vendu') }] })),
+      ajouterALaVente: (uid) => ecrire((m) => ({ sellCart: [...(m.sellCart ?? []), { uid, heroId: garanti(porteurDeLObjet(get(), uid) ?? unitesDeLEtal(get(), m, get().catalogue).find(({ bien }) => bien.uid === uid)?.hero.id, uid, 'porteur du bien vendu') }] })),
       retirerDeLaVente: (uid) => ecrire((m) => ({ sellCart: (m.sellCart ?? []).filter((c) => c.uid !== uid) })),
       viderLaVente: () => ecrire(() => ({ sellCart: [] })),
       baisserLePrix: (uid) => baisses(uid, 1),

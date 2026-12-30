@@ -13,7 +13,9 @@ import {
 import type { OpDeLOccupant } from '../../engine/ops/contexte';
 import { qualitesQuiServent } from '../../engine/pieceDArmure';
 import { effectivelyHostile } from '../../engine/relations';
-import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT, type Combatant, type ItemInstance } from '../../engine/types';
+import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT, effectRef, type Combatant, type ItemInstance } from '../../engine/types';
+import { sourceDeSaQualite } from '../../engine/qualities/dispatch';
+import { libelleDeLEntite } from '../codex/mots/noms';
 import type { NomDeDonnee } from '../../i18n/playerText';
 import { tableTotale } from '../../lib/tableTotale';
 import { castTargetBlock } from './incantation';
@@ -55,7 +57,7 @@ function tenterLEmprise(get: Get, it: ItemInstance, qualite: string, nom: NomDeD
   else if (it.emprise && it.emprise.jusquA <= now) delete it.emprise;
   return [
     { sorte: 'jet', camp: campDuJet(nom, { teste, difficulte: op.difficulty }, jet), reussi: jet.success },
-    ...(jet.success ? [entreeDeDonnee({ category: 'qualities', id: qualite }, { nature: 'occupantEnMain', bruit: op.bruit })] : []),
+    ...(jet.success ? [entreeDeDonnee(effectRef({ source: sourceDeSaQualite(it, qualite, get().catalogue) })!, { nature: 'occupantEnMain', bruit: op.bruit })] : []),
   ];
 }
 
@@ -87,7 +89,7 @@ export function jouerLOccupant(get: Get, set: Set, porteur: Combatant, op: OpDeL
   const cat = get().catalogue;
   return (porteur.items ?? []).flatMap((it) => {
     if (!qualitesQuiServent(porteur, it, cat).some((q) => q.id === qualite)) return [];
-    const nom = dataLabel(entreeDe('qualities', qualite, cat)?.label, qualite);
+    const nom = dataLabel(libelleDeLEntite(sourceDeSaQualite(it, qualite, cat), cat));
     return op.op === 'empriseDeLOccupant' ? tenterLEmprise(get, it, qualite, nom, op, now) : essayerUnSort(get, set, porteur, it, nom, op, now, cat);
   });
 }

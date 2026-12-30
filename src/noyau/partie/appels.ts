@@ -15,6 +15,7 @@ import type { JeuDuNoyau } from '../machinerieDuNoyau';
 import { rattraperLesInstructionsDeDestinee } from '../instructionDeDestinee';
 import type { IssueDIntention } from '../intentionsDeSiege';
 import { testJeteEnVue, testsJetesMasques } from '../jetsEnVue';
+import { sourcesDesSoinsTenus } from '../effets/soins';
 import { cleDeLaMarque, marquesDuCombattant, type PerteDuTour } from '../marquesDesEtats';
 import { porteurParId } from '../monde/combatants';
 import { detientLAutoriteDuJeu } from '../netOwnership';
@@ -176,7 +177,7 @@ export function fermer(a: AppelsDeLaPartie): void {
 function marquesPortees(etat: JeuDuNoyau): MarquesParPorteur {
   const cat = catalogueDu(etat);
   const ids = new Set([...(etat.battle?.combatants ?? []), ...etat.party].map((c) => c.id));
-  return new Map([...ids].map((id) => [id, new Map(marquesDuCombattant(garanti(porteurParId(etat, id), id, 'porteur des marques'), etat.battle, (autre) => porteurParId(etat, autre), cat).map((m) => [
+  return new Map([...ids].map((id) => [id, new Map(marquesDuCombattant(garanti(porteurParId(etat, id), id, 'porteur des marques'), etat.battle, (autre) => porteurParId(etat, autre), cat, sourcesDesSoinsTenus(etat, id)).map((m) => [
     cleDeLaMarque(m),
     { type: 'marqueGagnee' as const, porteur: id, marque: m.id, perte: m.perte },
   ]))]));
@@ -205,14 +206,15 @@ function vusParLeGroupe(a: AppelsDeLaPartie, evenements: Evenement[]): Evenement
 /** Ce que le jeu achève de lui-même à la fin d'un appel. */
 function acheverLAppel({ proprietaire: { get, set } }: AppelsDeLaPartie): void {
   const autorite = detientLAutoriteDuJeu(get());
+  if (!travailEnCours(get)) {
+    if (autorite) franchirLesEtapesSansSiege(get, set);
+    acheverLesEffetsSansEtat(get, set);
+    constaterLesMisesHorsDeCombat(get, set);
+    jouerLesAppelsEnAttente(get, set);
+    relireLesConditionsDEtat(get, set);
+    rattraperLesInstructionsDeDestinee(get(), set);
+  }
   if (autorite) quitterLesBateauxPerdus(get, set);
-  if (travailEnCours(get)) return;
-  if (autorite) franchirLesEtapesSansSiege(get, set);
-  acheverLesEffetsSansEtat(get, set);
-  constaterLesMisesHorsDeCombat(get, set);
-  jouerLesAppelsEnAttente(get, set);
-  relireLesConditionsDEtat(get, set);
-  rattraperLesInstructionsDeDestinee(get(), set);
 }
 
 /** Un appel qui lève ne retire que les événements et les lignes venus après son entrée. */

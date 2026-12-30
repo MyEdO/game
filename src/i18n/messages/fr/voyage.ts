@@ -127,6 +127,7 @@ export const voyage = {
   'recap.mer.cause.manqueDeBras': "Progression au plancher de Manque de bras : aucun membre d'équipage apte.",
   'recap.mer.cause.avaries': 'Les avaries du gréement empêchent le navire de se déplacer.',
   'recap.mer.cause.echoue': "Le navire reste échoué : aucune progression tant qu'il n'est pas dégagé.",
+  'recap.mer.cause.remorque': 'Encalminé, une embarcation de bord remorque le navire à la rame.',
   'recap.mer.cause.encalmine.ancre': "Encalminé, l'ancre est jetée.",
   'recap.mer.cause.encalmine.derive': "Encalminé, le courant entraîne le navire de {derive} milles, sans rien gagner sur la route.",
   'recap.mer.cause.affale.ancre': "Livré au vent, le navire a jeté l'ancre en attendant l'accalmie.",
