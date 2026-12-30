@@ -29,7 +29,10 @@ function enBande(faction: Bande, hommes: number | 'tout', metier?: string, stock
 /** La bande de trois de la faction `faction`, sa partie reprise la bourse à ce que rend `reste` de ce que sa semaine coûte, en sous. */
 function sansLeSou(faction: Bande, reste: (cout: number) => number): Page {
   const stockage = stockageEnMemoire(), duGroupe = { ...JEU, id: `${JEU.id}-joueur` };
-  const cout = sousDuTexte(enBande(faction, 2, undefined, stockage).$(dans('.gs-bourse small'))!.textContent!);
+  const neuve = enBande(faction, 2, undefined, stockage);
+  presser('r');
+  const cout = ceQueLaSemaineCoute(neuve);
+  presser('Escape');
   const o = partie.recharger(lireLaSauvegarde(stockage, duGroupe, AUTO_SLOT)!);
   changer(o.partie, ({ party }) => ({ party: party.map((h, i) => ({ ...h, items: h.items!.map((o) => (o.trappingId === BOURSE_TRAPPING_ID ? { ...o, money: { gold: 0, silver: 0, brass: i ? 0 : reste(cout) } } : o)) })) }));
   ecrireLaSauvegarde(stockage, duGroupe, AUTO_SLOT, partie.sauver(o, '2026-01-01T00:00:00.000Z'));
@@ -45,6 +48,8 @@ const sousDuTexte = (texte: string): number => {
   const [, co, p, s] = /(?:(\d+)\sCO\s?)?(?:(\d+)\/(\d+|–))?$/.exec(texte.trim())!;
   return (Number(co ?? 0) * 20 + Number(p ?? 0)) * 12 + (s && s !== '–' ? Number(s) : 0);
 };
+/** Ce que la page préremplie de la semaine, ouverte sur `p`, annonce qu'elle coûte, en sous. */
+const ceQueLaSemaineCoute = (p: Page): number => sousDuTexte(p.$(dans('.gs-bourse small'))!.textContent!.split(' · ')[0]);
 /** Les comptes du bilan : ce que la bourse tenait, ses mouvements, ce qu'il en reste, en sous. */
 const comptes = (p: Page) => p.tous(dans('.gs-comptes tr')).map((tr) => ({ nom: tr.querySelector('th')!.textContent!, sous: (tr.classList.contains('depense') ? -1 : 1) * sousDuTexte(tr.querySelector('td')!.textContent!) }));
 /** Joue ce qui demande le joueur jusqu'au bilan ; rend ce que ces fenêtres ont montré. */
@@ -85,7 +90,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     p.clic(dans('.gs-panneau [data-semaine-membres]'));
     const tenue = p.$(dans('.gs-panneau .tenu b'))!.textContent;
     p.cliquer(mission('Apprentissage particulier'));
-    expect([mission('Apprentissage particulier').getAttribute('aria-disabled'), mission('Apprentissage particulier').dataset.bulle]).toEqual(['true', expect.stringMatching(/PX insuffisants/)]);
+    expect([mission('Apprentissage particulier').getAttribute('aria-disabled'), mission('Apprentissage particulier').dataset.bulle]).toEqual(['true', expect.stringMatching(/^Il faut \d+ PX$/)]);
     expect([p.$(dans('.gs-panneau .tenu b'))!.textContent, groupes().length], 'sa mission lui reste').toEqual([tenue, 1]);
     p.cliquer(mission('Dernières nouvelles'));
     expect(groupes().map((g) => g.querySelectorAll('.gs-rond').length).sort(), 'il quitte le groupe').toEqual([1, combien - 1]);
@@ -102,7 +107,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     const avant = p.gardee()!;
     presser('r');
     expect(missions(p), 'nul sans mission').not.toContain('Se reposer');
-    const annonce = p.$(dans('.gs-bourse small'))!.textContent!;
+    const annonce = ceQueLaSemaineCoute(p);
     presser('Enter');
     const vues = jusquAuBilan(p);
     expect(vues.filter((x) => /Entretien|Événement|Activité/.test(x)), 'nulle fenêtre d’entretien, d’événement ni d’Activité').toEqual([]);
@@ -110,7 +115,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     const lignes = comptes(p), [lundi, ...suite] = lignes, reste = suite.pop()!;
     expect([lundi, reste.nom]).toEqual([{ nom: 'En bourse lundi', sous: bourse(avant) }, 'Il vous reste']);
     expect(suite.some((l) => l.nom.startsWith('Gages d')), 'la solde des hommes').toBe(true);
-    expect(-suite.filter((l) => /^(Gages d|Repas et coucher$)/.test(l.nom)).reduce((n, l) => n + l.sous, 0), 'ce que la page annonçait').toBe(sousDuTexte(annonce.split(' · ')[0]));
+    expect(-suite.filter((l) => /^(Gages d|Repas et coucher$)/.test(l.nom)).reduce((n, l) => n + l.sous, 0), 'ce que la page annonçait').toBe(annonce);
     expect(suite.reduce((n, l) => n + l.sous, lundi.sous)).toBe(reste.sous);
     expect(p.tous(dans('.gs-vecu :is(.gs-essai, .gs-ligne)')).length, 'ce que chacun a vécu').toBeGreaterThan(0);
     p.clic(dans('[data-bilan-lu]'));

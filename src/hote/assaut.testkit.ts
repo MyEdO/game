@@ -26,11 +26,11 @@ export function jouerUnAssaut({ contenu, ouvrir, sauver, recharger }: PartieDeCa
   const ici = { lieu };
   const [assaillants, defenseurs] = enPresence.map((camp) => camp.map((c) => c.id));
   save.data.compagnies = save.data.compagnies!.map((c) => ([...assaillants, ...defenseurs].includes(c.id) ? { ...c, position: ici } : c));
-  const fait = save.data.lignesAuJournal, tour = save.data.tourDeCampagne!;
-  const dits = enPresence.map((camp) => camp.map((c) => ({ id: c.id, nom: c.label })));
-  save.data.faitsDuTour = [...save.data.faitsDuTour, { rang: fait, fait: { genre: 'rencontre', numero: tour.numero, camps: [dits[0], dits[1]], lieu: { id: lieu, nom: lieu } } }];
-  save.data.lignesAuJournal = fait + 1;
-  save.data.tourDeCampagne = { ...tour, graine, rencontres: [{ lieu: ici, camps: [assaillants, defenseurs], fait }] };
+  const { tourDeCampagne, lignesAuJournal: rang } = save.data;
+  const [attaque, defense] = enPresence.map((camp) => camp.map((c) => ({ id: c.id, nom: c.label })));
+  save.data.faitsDuTour = [...save.data.faitsDuTour, { rang, fait: { genre: 'rencontre', numero: tourDeCampagne!.numero, lieu: { id: lieu, nom: lieu }, camps: [attaque, defense] } }];
+  save.data.lignesAuJournal = rang + 1;
+  save.data.tourDeCampagne = { ...tourDeCampagne!, graine, rencontres: [{ lieu: ici, camps: [assaillants, defenseurs], fait: rang }] };
   const o = recharger(save);
   const derivee = ouvrirLaRencontre(o, contenu);
   try {
