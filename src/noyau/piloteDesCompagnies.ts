@@ -59,8 +59,9 @@ import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { creerLaCompagnie, laisserPartirLeHeros, optionsDuMembre, refusComposition, type OptionsDeRecrutement } from './partyFlow';
 import { hommesAMobiliser, mobiliser, mobiliserLaTroupe } from './garde';
 
-/** Un tour de compagnie se joue-t-il sur `s` : hors combat, étal fermé, aucune fenêtre qui tienne la main. */
-const tourJouable = (s: Jeu): boolean => !s.battle && !s.merchant && !surfaceTientLaMain(s);
+/** Un tour de compagnie se joue-t-il sur `s` : hors combat, étal fermé, aucune fenêtre qui tienne la main hors l'écran du lieu, où le
+ *  joueur attend le tour. MyEdO/game#7989 */
+const tourJouable = (s: Jeu): boolean => !s.battle && !s.merchant && !surfaceTientLaMain(s, 'ecranDuLieu');
 
 /** Un geste du pilote au nom de l'acteur `acteurId`, qui ne tient que les verbes du joueur ; rend son refus, sinon
  *  `null` (`jouerPourLIA`). */

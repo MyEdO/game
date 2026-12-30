@@ -7,6 +7,7 @@ export const ville = {
   'relache.desertion': 'chaque marin déserte sur {seuil} ou moins au d100',
   // L'écran d'un hôte qui dessine la partie (`src/hote/ecran/`) : le panneau du combat.
   'recrutement.propose': '{compagnie} {compagnie:cherche|cherchent} {metier} à {lieu} et {compagnie:propose|proposent} au groupe de partir avec {compagnie:elle|eux}.',
+  'recrutement.caractere': 'Caractère du chef',
   'recrutement.metier': 'Métier du candidat',
   'recrutement.present': 'Un candidat se présente',
   'recrutement.lien': '{un} et {autre} se connaissent déjà. {lien}.',

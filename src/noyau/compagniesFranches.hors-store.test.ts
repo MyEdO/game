@@ -40,9 +40,9 @@ interface Chiens {
   chez?: string; lieu?: string; hommes?: number; or?: number; semaines?: number; loyaute?: number; faction?: string; tenants?: Record<string, string | null>; patch?: (c: Compagnie, s: Jeu) => Partial<Compagnie>;
   profil?: string; regles?: Record<string, boolean>; garnisons?: Record<string, ReturnType<typeof garnison>>;
 }
-/** Le groupe en A, le meneur riche de `or` couronnes, et des mercenaires, `c0` à leur tête, à son lieu ou à `lieu`. */
+/** Le groupe en A, le meneur riche de `or` couronnes et d'un mois de vivres, et des mercenaires, `c0` à leur tête, à son lieu ou à `lieu`. */
 function avecDesChiens({ chez, lieu = A, hommes = 10, or = 200, semaines = 4, loyaute, faction, tenants = {}, patch, regles, profil = 'chiens', garnisons = { [D]: garnison(5) } }: Chiens = {}) {
-  const o = partie(garnisons, { sous: TOURS, tenants: tenants as never, regles: { ...REGLES, ...regles }, party: [withBourseMoney(heros('meneur', 40, [], { career: 'apothicaire' as never, careerLevel: 1 }), fromBrass(or * 240), idsDeTest)] });
+  const o = partie(garnisons, { sous: TOURS, tenants: tenants as never, regles: { ...REGLES, ...regles }, party: [withBourseMoney(heros('meneur', 40, Array.from({ length: 30 }, () => 'ration'), { career: 'apothicaire' as never, careerLevel: 1 }), fromBrass(or * 240), idsDeTest)] });
   jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupeDe(o) }, vers: { lieu: { id: A } } } as never, ...(faction ? [{ op: 'changerDeFaction', compagnie: { id: groupeDe(o) }, faction: { id: faction } } as never] : []));
   const id = poserSous(o, 'Chiens', noms(3, 'c'), lieu, chez ?? null, profil);
   const r = rouverteAuLieu(o, (s) => {

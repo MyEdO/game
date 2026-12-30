@@ -126,6 +126,13 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect(lire()).toEqual([1, t0 + 2 * PERIODE]);
   });
 
+  it('l’écran du lieu ouvert laisse la compagnie jouer son tour et suivre son plan (MyEdO/game#7989)', () => {
+    const { banc, g, t0, membres, dernierTour } = ouvrir();
+    banc.setState({ lieuOuvert: true });
+    g().avancerLeTemps(2 * PERIODE);
+    expect([fiches(membres()), dernierTour(), endurance(membres()[0]) > 0]).toEqual([[['soldat', PLAN_A], ['chasseur', PLAN_B]], t0 + 2 * PERIODE, true]);
+  });
+
   it('une recrue dont la carrière n’est plus offerte depuis l’ouverture ne bloque pas la suivante', () => {
     const regle = { 'creation-chevaucheur-de-blaireau': true };
     const profil: ProfilDeCompagnie<Livre> = { ...PROFIL, effectif: 1, recrues: [{ ...recrue(OUVERTE_PAR_SA_REGLE, PLAN_A), espece: undefined, plan: undefined }, { ...recrue('chasseur', PLAN_B), plan: undefined }] };
