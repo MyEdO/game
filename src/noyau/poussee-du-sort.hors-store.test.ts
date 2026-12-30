@@ -59,12 +59,12 @@ const PLAN = [
 
 function ouvrirLeCombat(...autres: Combatant[]) {
   const lanceur = combattantDeTest({
-    id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 2, y: 4 },
+    id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 2, y: 4 },
     characteristics: { intelligence: 50, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }],
     spells: [REPOUSSE.id, PROJETTE.id, BOUSCULE.id, PROJETTE_SUR_TABLE.id],
   });
-  const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 4, y: 4 }, characteristics: { endurance: 20 } });
+  const cible = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', pos: { x: 4, y: 4 }, characteristics: { endurance: 20 } });
   const participants = [lanceur, cible, ...autres];
   const order = participants.map((c) => c.id);
   const battle: BattleState = {
@@ -142,7 +142,7 @@ describe('Poussée d’un Sort (op push, crochet du walker de combat)', () => {
   });
 
   it('un personnage sur le chemin arrête la poussée et inflige les Dégâts d’impact (VDM 07 l.465)', () => {
-    const obstacle = combattantDeTest({ id: 'obstacle', label: 'Obstacle', kind: 'ennemi', pos: { x: 6, y: 4 } });
+    const obstacle = combattantDeTest({ id: 'obstacle', label: 'Obstacle', camp: 'ennemis', pos: { x: 6, y: 4 } });
     const { banc, lanceur, cible } = ouvrirLeCombat(obstacle);
     const avant = cible().wounds.current;
     lancer(banc, lanceur.id, BOUSCULE.id);

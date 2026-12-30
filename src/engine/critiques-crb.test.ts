@@ -10,7 +10,7 @@ import type { Weapon } from './types';
 
 const livre = { ...AUX_ARMES_DE_TEST, 'reglesOptionnelles.json': REGLES_DES_FLUX };
 const cat = composer(livre, { coeur: '5e', regles: {} });
-const victime = combattantDeTest({ kind: 'heros' });
+const victime = combattantDeTest({ camp: 'groupe' });
 
 describe('Blessures critiques du coup', () => {
   it.each([

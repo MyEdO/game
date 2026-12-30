@@ -11,6 +11,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, type Compagnie, type Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { poserLeGroupe } from './marcheDuGroupe';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import {
@@ -601,7 +602,7 @@ function marchandageDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, sens: SensDu
   const issue = sansMarchander(porteur);
   const decision = decisionDeLaPrise(s, id, sens, issue);
   const annulable = sens === 'achat' ? {} : { remplacement: [etapeDeConclusion(s, OFFRE_VENTE_CHOIX, { ...id }, issue, garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit'))] };
-  return etapeDeMarchandage(s, marchandeursDe(s, id), genre, priseDuService(s, id).libelle, combatStakeRef(genre, undefined, cat), meta, annulable, cat);
+  return etapeDeMarchandage(s, marchandeursDe(s, id), genre, dataLabel(priseDuService(s, id).libelle), combatStakeRef(genre, undefined, cat), meta, annulable, cat);
 }
 
 // Le prix écrit de l’offre de l’établissement, avant le jet de Marchandage.
@@ -651,7 +652,7 @@ function ouvrirLeNegoceDeLaPrise(get: Get, set: Set, id: IdentiteDeLaPrise, sens
   const plein = garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit');
   ouvrirLeChoixDeNegoce(get, set, sens === 'achat'
     ? etapeDAchat(OFFRE_ACHAT_CHOIX, marchandeur, { ...id, ...opposition }, plein)
-    : etapeDeConclusion(get(), OFFRE_VENTE_CHOIX, { ...id }, issue, plein, opposition), prise.libelle);
+    : etapeDeConclusion(get(), OFFRE_VENTE_CHOIX, { ...id }, issue, plein, opposition), dataLabel(prise.libelle));
 }
 
 /** Rouvre l'écran du lieu où se tient le groupe, hors trajet ; prend l'offre d'un établissement du lieu
@@ -747,6 +748,8 @@ export function sortiesDuLieu(get: Get, set: Set) {
       const logis = c && campDe(get(), c) === ici.id ? logisDuCamp(get(), c)?.scene : undefined;
       if (logis) return get().quitterLaScene(logis.id);
       get().quitterLaScene(ici.scene.id, ici.entry, ici.entry === undefined ? entreeAuLieu(get(), ici.scene.id) : undefined);
+      // Le groupe qui arrive se pose dans la scène du lieu et joue les déclencheurs de sa case, comme au départ de la partie.
+      poserLeGroupe(get, set, get().partyPos);
     },
   } satisfies Partial<SortiesDeFenetre>;
 }

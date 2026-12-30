@@ -46,7 +46,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: a }); });
 /** Un héros unique, porteur (ou non) de Fuite !, de Mouvement fixé à 4 comme l'adversaire. */
 function hero(withTalent: boolean): Combatant {
   const h = combattantDeTest({
-    id: 'alix', label: 'Alix', kind: 'heros', movement: 4,
+    id: 'alix', label: 'Alix', camp: 'groupe', movement: 4,
     talents: withTalent ? [{ talentId: 'fuite', times: 1 }] : [],
   });
   banc.setState({ party: [h] });

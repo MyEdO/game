@@ -43,7 +43,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true }); }
 
 /** Hallor : haut elfe, Bonus de Force Mentale 8, Haute Magie de niveau 2. HEPG 39 l.17 */
 const hallor = (champs: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
-  id: 'w', label: 'Hallor', kind: 'heros', species: 'hauts-elfes', groups: ['elfe'], characteristics: { 'force-mentale': 80, intelligence: 40, sociabilite: 40 },
+  id: 'w', label: 'Hallor', camp: 'groupe', species: 'hauts-elfes', groups: ['elfe'], characteristics: { 'force-mentale': 80, intelligence: 40, sociabilite: 40 },
   talents: [...arcanes(...VENTS), { talentId: HAUTE, times: 2 }], skills: [focalisation(HAUTE, 10), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }],
   spells: [DEFORGEAGE], fortune: 1, fate: 1, ...champs,
 });
@@ -82,13 +82,13 @@ describe('surmenage magique (HEPG 39 l.13-17)', () => {
     expect([bloque(), w().fortune, w().fate]).toEqual([false, 0, 1]);
   });
 
-  it('un double est définitif ; seul le Destin le rachète', () => {
+  it('un double est définitif ; seul le Destin le rachète, et la réserve de Chance le suit (LDB 17 l.7)', () => {
     surmener(30, 11);
     expect(bloque()).toBe(true);
     entretenirA(g().gameTime + 4000 * MINUTES_PER_DAY);
     expect(bloque()).toBe(true);
     surmener(30, 11, 'oui');
-    expect([bloque(), w().fortune, w().fate]).toEqual([false, 1, 0]);
+    expect([bloque(), w().fortune, w().fate]).toEqual([false, 0, 0]);
   });
 
   it('sans Chance, le rachat ne se paie pas', () => {
@@ -104,8 +104,8 @@ describe('surmenage magique (HEPG 39 l.13-17)', () => {
   });
 
   it('le moteur borne ses dépenses à la franchise', () => {
-    const lanceur = (groups: string[]) => hallor({ groups, species: undefined, kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x: 0, y: 0 }, characteristics: { 'force-mentale': 20, intelligence: 40 } });
-    const cibles = [1, 2, 3, 4].map((x) => combattantDeTest({ id: `h${x}`, label: `H${x}`, kind: 'heros', pos: { x, y: 0 }, armour: { tete: 6, brasG: 6, brasD: 6, corps: 6, jambeG: 6, jambeD: 6 } }));
+    const lanceur = (groups: string[]) => hallor({ groups, species: undefined, camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, pos: { x: 0, y: 0 }, characteristics: { 'force-mentale': 20, intelligence: 40 } });
+    const cibles = [1, 2, 3, 4].map((x) => combattantDeTest({ id: `h${x}`, label: `H${x}`, camp: 'groupe', pos: { x, y: 0 }, armour: { tete: 6, brasG: 6, brasD: 6, corps: 6, jambeG: 6, jambeD: 6 } }));
     const res: CastResult = { cast: true, sl: drFixe(17), niRequired: 9, roll: 1, target: 95, isCritical: false, isFumble: false };
     const cible = (groups: string[]) => aiOvercastPlan(null, lanceur(groups), { targetId: 'h1' }, { ...sort(DEFORGEAGE), surincantation: undefined }, res, cibles, undefined, undefined, cat()).overcast?.targets;
     expect([cible(['hommes-lezards']), cible(['elfe'])]).toEqual([3, 1]);
@@ -132,7 +132,7 @@ describe('Marque arcanique d’un Sort de Haute Magie (HEPG 41 l.21)', () => {
 
 describe('Talents et prix', () => {
   it('Béni d’Isha refuse en nommant chaque condition manquante (HEPG 35 l.37-57)', () => {
-    const profane = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', species: 'humains-reiklander', groups: ['humain'], characteristics: { 'force-mentale': 40 } });
+    const profane = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', species: 'humains-reiklander', groups: ['humain'], characteristics: { 'force-mentale': 40 } });
     const refus = refusDAcquerirLeTalent(profane, 'beni-d-isha', undefined, cat());
     expect(refus).toMatchObject({ motif: 'progressionRefusee', raison: { motif: 'conditionsManquantes' } });
     const manque = (refus as { raison: { manque: { kind: string; spec?: string }[] } }).raison.manque;
@@ -148,7 +148,7 @@ describe('Talents et prix', () => {
     expect(spellCost(mage, sort('apotheose'), cat())).toBe(200);
     expect(spellCost({ ...mage, spells: [DEFORGEAGE] }, sort('apotheose'), cat())).toBe(200);
     expect(spellCost({ ...mage, spells: [DEFORGEAGE, 'drain-de-magie'] }, sort('apotheose'), cat())).toBe(400);
-    const humain = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', species: 'humains-reiklander', characteristics: { intelligence: 30 }, talents: arcanes('feu') });
+    const humain = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', species: 'humains-reiklander', characteristics: { intelligence: 30 }, talents: arcanes('feu') });
     expect(spellCost(humain, sort('carreau'), cat())).toBe(100);
   });
 
@@ -214,7 +214,7 @@ describe('incantation et Focalisation', () => {
 describe('petits sorts elfiques et Sorts à deux Vents (HEPG 36 ; HEPG 37)', () => {
   /** Hallor lance `id` sur `cible`, l'incantation réussie, le Test du lanceur au dé `de`. */
   function lancer(id: string, cible: SurchargeDeCombattant, de: number, choix = 'non') {
-    banc.setState({ party: [hallor({ spells: [id], talents: [...arcanes(...VENTS), { talentId: 'magie-mineure', times: 1 }] }), combattantDeTest({ id: 'cible', label: 'Cible', kind: 'heros', ...cible })] });
+    banc.setState({ party: [hallor({ spells: [id], talents: [...arcanes(...VENTS), { talentId: 'magie-mineure', times: 1 }] }), combattantDeTest({ id: 'cible', label: 'Cible', camp: 'groupe', ...cible })] });
     g().incanterLeSort('w', id, 'cible');
     jeterLIncantation(g());
     const pc = incantationEnCours(g())!;

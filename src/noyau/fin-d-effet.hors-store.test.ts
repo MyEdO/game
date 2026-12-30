@@ -16,7 +16,7 @@ import type { Flow } from '../engine/flowCore';
 import { fixtureText } from '../i18n/fixtureText';
 
 const T0 = 8 * 60;
-const heros = () => combattantDeTest({ id: 'h', label: 'H', kind: 'heros' });
+const heros = () => combattantDeTest({ id: 'h', label: 'H', camp: 'groupe' });
 
 describe('la purge d’horloge dit la fin de chaque contrecoup et de chaque effet échu (#6926)', () => {
   it('C5 : le contrecoup puis l’effet, chacun par sa fin', () => {
@@ -61,7 +61,7 @@ describe('l’ouverture de l’interlude dit la fin des effets et des contrecoup
 
   it('le héros de la réserve d’une autre compagnie y perd aussi les siens (Lustria 83 l.123-126)', () => {
     const banc = ouvrirLeBanc();
-    const r = combattantDeTest({ id: 'r', label: 'R', kind: 'heros' });
+    const r = combattantDeTest({ id: 'r', label: 'R', camp: 'groupe' });
     r.activeEffects = [{ label: 'Présage (fixture)', bonus: 0, duration: { scale: 'adventure' } }];
     banc.setState({ party: [heros()], compagnies: [{ id: 'c1', label: 'C1', position: null, reserve: [{ heros: r }] }] } as never);
     expect(purgeAdventureEffects(banc.getState, banc.setState)).toEqual([FIN(r, 'Présage (fixture)')]);
@@ -70,7 +70,7 @@ describe('l’ouverture de l’interlude dit la fin des effets et des contrecoup
 
   it('un héros en réserve du groupe la connaît aussi', () => {
     const banc = ouvrirLeBanc();
-    const garde = combattantDeTest({ id: 'garde', label: 'Garde', kind: 'heros', activeEffects: [{ label: 'Réputation (fixture)', passive: [{ op: 'statusMod', amount: 1 }], bonus: 0, duration: { scale: 'adventure' } }] });
+    const garde = combattantDeTest({ id: 'garde', label: 'Garde', camp: 'groupe', activeEffects: [{ label: 'Réputation (fixture)', passive: [{ op: 'statusMod', amount: 1 }], bonus: 0, duration: { scale: 'adventure' } }] });
     banc.setState((s) => ({ party: [heros()], compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, reserve: [{ heros: garde, lieu: null }] } : c)) }));
     expect(purgeAdventureEffects(banc.getState, banc.setState)).toEqual([FIN(garde, 'Réputation (fixture)')]);
     expect(reserveDuGroupe(banc.getState()).map(({ heros: h }) => h.activeEffects ?? [])).toEqual([[]]);

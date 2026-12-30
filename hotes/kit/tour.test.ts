@@ -197,7 +197,6 @@ describe('la fenêtre de combat du kit', () => {
     expect(de('cheval').map((b) => [b.getAttribute('aria-disabled'), b.dataset.bulle])).toEqual([['true', 'Trop lourd'], [null, 'Mener']]);
     expect([de('coffre')[0].dataset.element, de('coffre')[0].dataset.id]).toEqual(['choix', 'offre/ramassage/coffre']);
     expect([...page({ pressee: 'offre/ramassage/coffre' }).querySelectorAll<HTMLElement>('#liste [data-jeu]')].map((e) => e.dataset.id)).toEqual(['dague', 'fiole']);
-    expect(page({ enScene: true }).querySelector('.pastilles-entite')).toBeNull();
   });
 
   it('la borne du round suivant ne se pose qu’au pied de ses rangs `suite/` : sans eux, l’ordre n’a pas de borne', () => {

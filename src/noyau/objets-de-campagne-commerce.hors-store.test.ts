@@ -20,7 +20,7 @@ const prothese = objetDeCampagne({ ...findTrappingById('fausse-jambe')!, id: 'ja
 
 function jouer(...objets: (typeof bien)[]) {
   const hero = combattantDeTest({
-    id: 'h', label: 'H', kind: 'heros', items: [], xp: 300,
+    id: 'h', label: 'H', camp: 'groupe', items: [], xp: 300,
     skills: [{ id: 'evaluation', characteristic: 'intelligence', advances: 10 }],
   });
   const { get, set, ouvrir } = armurierDuRelais(hero, { ...emptyNarratif(), objets });

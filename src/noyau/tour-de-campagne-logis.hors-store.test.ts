@@ -1,7 +1,7 @@
 /** Le logement et le travail des compagnies. LDB 66 l.12-16 ; LDB 08 l.105-112 */
 import { describe, expect, it } from 'vitest';
 import type { JeuOuvert, PartieAuGroupe } from '../hote/partie';
-import { GUILDE } from '../engine/factionsDeTest.testkit';
+import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { lireSave, snapshotSave } from './persistance/save';
 import { compagnieParId, effectifDeLaCompagnie, reserveDuHeros } from './compagnies';
 import { withBourseMoney } from '../engine/bourse';
@@ -10,6 +10,8 @@ import { dayIndex, joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { semaineCourante } from '../engine/gages';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { sansLeSou } from './travailDesCompagnies';
+import { logementDuLieu } from './lieuDeLaReserve';
+import { placeById } from './worldMap';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { faitsDe } from '../engine/faits';
@@ -44,6 +46,13 @@ const carteAAuberge = (ou: string, depart: boolean): WorldMap => {
 /** La carte `carte`, chacune de ses routes au fil d'un fleuve, en bateau de fixture seulement. */
 const enBarge = (carte: WorldMap): WorldMap => ({ ...carte, routes: carte.routes.map((r) => ({ ...r, modes: [BATEAU], voie: { id: 'fluvial' } })) });
 
+/** Le jeu dont le tour d'un jour résume ses rencontres. */
+const jeuResume = jeu({ ...REGLAGE, duree: MINUTES_PER_DAY, rencontres: 'resumees' });
+
+/** La carte `carte`, son lieu `lieu` sans tenant. */
+const sansTenant = (carte: WorldMap, lieu: string): WorldMap =>
+  ({ ...carte, places: carte.places.map(({ tenant, ...p }) => (p.id === lieu || !tenant ? p : { ...p, tenant })) });
+
 /** Le premier membre de la compagnie `c` de la partie `o`. */
 const premierMembre = (o: PartieAuGroupe, c: string): string => effectifDeLaCompagnie(o.partie.etat(), c)[0].id;
 
@@ -66,8 +75,8 @@ describe('la compagnie pilotée loge où elle s’arrête (MyEdO/game#5906, LDB 
   });
 
   // LDB 51 l.178 : en bateau, le passage de 12 km au pont, 2 sous de cuivre par km.
-  it.each([['à pied', (carte: WorldMap) => carte, 0], ['en bateau', enBarge, 12 * 2]] as const)('arrivée %s à un lieu à auberge, elle y loge dès la minute de son arrivée : la nuit qui suit y est payée et dormie, et tenant, elle y reste (MyEdO/game#6083)', (_, route, passage) => {
-    const o = lancerSur(route(carteAAuberge(Y, false)), JEU_D_UN_JOUR);
+  it.each([['à pied', (carte: WorldMap) => carte, 0], ['en bateau', enBarge, 12 * 2]] as const)('arrivée %s à un lieu à auberge que nul ne tient, elle y loge dès la minute de son arrivée : la nuit qui suit y est payée et dormie, et tenant, elle y reste (MyEdO/game#6083)', (_, route, passage) => {
+    const o = lancerSur(route(sansTenant(carteAAuberge(Y, false), Y)), JEU_D_UN_JOUR);
     const c = poser(o, 'Guilde', 'ga', X, GUILDE);
     const r = rouvertAvec(o, aSous(100), JEU_D_UN_JOUR);
     try {
@@ -118,6 +127,43 @@ const guildeDe = (o: PartieAuGroupe): { c: string; m: string } => {
   const c = garanti(o.partie.etat().compagnies.find((x) => x.label === 'Guilde'), 'Guilde', 'compagnie de départ').id;
   return { c, m: premierMembre(o, c) };
 };
+
+describe('nul ne loge chez l’ennemi (MyEdO/game#6364)', () => {
+  it.each([
+    ['à l’auberge', carteDuTravail(false), { lieu: X, etablissement: AUBERGE_PAYANTE }],
+    ['chez l’habitant', { ...carteSansAuberge(), places: carteSansAuberge().places.map(({ compagnies: _c, ...p }) => p) }, { lieu: X }],
+  ] as const)('%s d’un lieu de sa faction, elle loge ; la même place tenue par un hostile ne la loge pas, et elle n’y est pas « sans le sou »', (_ou, carte, logement) => {
+    for (const [faction, attendu] of [[GUILDE, logement], [LIGUE, undefined]] as const) {
+      const o = lancerSur({ ...carte, places: carte.places.map((p) => (p.id === X ? { ...p, tenant: { faction: { id: faction } } } : p)) }, JEU_D_UN_JOUR);
+      const r = rouvertAvec({ partie: (poser(o, 'Guilde', 'ga', X, GUILDE), o.partie) }, aSous(0), JEU_D_UN_JOUR);
+      try {
+        const s = r.partie.etat();
+        const c = garanti(s.compagnies.find((x) => x.label === 'Guilde'), 'Guilde', 'compagnie').id;
+        expect(logementDuLieu(s, placeById(s.worldMap!, X)!, c), faction).toEqual(attendu);
+        expect(sansLeSou(s, c), faction).toBe(attendu !== undefined);
+      } finally {
+        r.partie.fermer();
+      }
+    }
+  });
+
+  it('entrée chez l’ennemi, elle n’y loge pas avant de l’avoir pris ; le lieu pris la loge, et met dehors la compagnie qu’il logeait', () => {
+    const carte = carteAAuberge(Y, false);
+    const o = lancerSur({ ...carte, places: carte.places.map((p) => ({ ...p, taille: 2 })) }, jeuResume);
+    const guilde = poserSous(o, 'Guilde', ['ga', 'gb', 'gc'], X, GUILDE, 'conquerants');
+    const ligue = poser(o, 'Ligue', 'la', Y, LIGUE);
+    const r = rouvertAvec(o, aSous(240), jeuResume);
+    try {
+      resoudreAuSiege(r);
+      expect(faitsDuTour(r).some((f) => f.genre === 'prise' && f.lieu.id === Y), 'Y pris').toBe(true);
+      const loges = (c: string) => garanti(compagnieParId(r.partie.etat(), c), c, 'compagnie').reserve.filter((m) => !m.heros.dead).map((m) => m.lieu?.noeud);
+      expect(new Set(loges(guilde).map((l) => l?.lieu)), 'le vainqueur logé').toEqual(new Set([Y]));
+      if (compagnieParId(r.partie.etat(), ligue)) expect(loges(ligue).filter((l) => l !== undefined), 'le vaincu dehors').toEqual([]);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+});
 
 describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, LDB 08 l.105-112)', () => {
   it('fauchée en agglomération, sans cible, elle tient et se met au travail à la semaine courante ; sa semaine au travail ne paie aucune nuit, la loge et la crédite de ses Revenus ; la save la rouvre au travail (MyEdO/game#6083)', () => {

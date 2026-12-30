@@ -124,7 +124,7 @@ const carteNaufrage: WorldMap = {
 function enPleineTraversee(flags: Record<string, boolean> = {}): void {
   const plan: TravelPlan = {
     routeId: 'rmer', fromPlaceId: lieuDeTest('pa'), toPlaceId: lieuDeTest('pb'), mode: 'mer',
-    hoursPerDay: 6, km: 100, kmDone: 50, interrupted: false,
+    hoursPerDay: 6, km: 100, kmDone: 50, diseasesAtStart: [], interrupted: false,
   };
   set({
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 2),

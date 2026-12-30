@@ -47,7 +47,7 @@ function seq(...values: number[]): RNG {
 
 const cible = (E = 30): Combatant =>
   (blessuresSurLeProfil({
-    id: 't', name: 'Cible', label: 'Cible', kind: 'ennemi',
+    id: 't', name: 'Cible', label: 'Cible', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: E, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12, 0),
     conditions: [], skills: [], traumas: [], critEntriesSuffered: [], bodyShape: 'humanoide',
@@ -288,6 +288,21 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
       { genre: 'sequelle', cible: 't', camp: campOf(c), fiches: [{ fiche: 'oeil-perdu', unites: 1 }], localisation: 'tete', forme: 'humanoide', valeur: 1 },
       { genre: 'sequelle', cible: 't', camp: campOf(c), fiches: [{ fiche: 'cecite', unites: 1 }], localisation: 'tete', forme: 'humanoide', valeur: 1, cumul: { nombre: 2, de: 'oeil-perdu' } },
     ]);
+  });
+
+  it('un borgne qui perd les deux yeux n’en a perdu que deux', () => {
+    const c = cible(30);
+    for (const unites of [1, 2]) applyOps(c, [{ op: 'amputer', sequels: ['oeil-perdu'], unites, localisation: 'tete' }], { auteurId: null, idNeuf: idsDeTest });
+    expect(c.traumas!.find((t) => t.traumaId === 'oeil-perdu')!.count).toBe(2);
+  });
+
+  it('op `amputer` `cicatrisee` : la séquelle, sans la plaie à soigner', () => {
+    const perdues = (cicatrisee: boolean) => {
+      const c = cible(30);
+      applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], localisation: 'brasD', ...(cicatrisee ? { cicatrisee } : {}) }], { auteurId: null, idNeuf: idsDeTest });
+      return c.traumas!.map((t) => t.traumaId);
+    };
+    expect([perdues(false), perdues(true)]).toEqual([['amputation-plaie', 'main-bras-ampute'], ['main-bras-ampute']]);
   });
 
   // LDB 18 l.239

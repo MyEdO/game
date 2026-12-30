@@ -55,8 +55,8 @@ let E: Combatant;
 const g = () => banc.getState();
 const cat = () => g().catalogue;
 
-function de(id: string, kind: 'heros' | 'ennemi', x: number, y: number): Combatant {
-  const c = combattantDeTest({ id, label: id, kind, pos: { x, y }, movement: 4, characteristics: { 'capacite-de-combat': 60, agilite: 50, initiative: 40, endurance: 30, force: 30, 'force-mentale': 30, sociabilite: 30 }, weapons: [], groups: ['elfe', 'elfe-noir'], fortune: 2 } as never);
+function de(id: string, camp: 'groupe' | 'ennemis', x: number, y: number): Combatant {
+  const c = combattantDeTest({ id, label: id, camp, pos: { x, y }, movement: 4, characteristics: { 'capacite-de-combat': 60, agilite: 50, initiative: 40, endurance: 30, force: 30, 'force-mentale': 30, sociabilite: 30 }, weapons: [], groups: ['elfe', 'elfe-noir'], fortune: 2 } as never);
   c.items = [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: `arme-${id}`, equipped: true, hand: 'main' } as never];
   recomputeLoadout(c, cat());
   c.wounds = blessuresDeBase(200, 200, c);
@@ -65,7 +65,7 @@ function de(id: string, kind: 'heros' | 'ennemi', x: number, y: number): Combata
 /** H, fidèle de Khaine et maître de `dons`, au contact de E, le tour à H. */
 function dresser(dons: string[], coeur: '4e' | '5e' = '5e'): void {
   banc = ouvrirLeBanc({ catalogue: coeur === '5e' ? composer(BIBLIOTHEQUE, { regles: { ...SANS_DEROUTE, yenlui: true }, coeur }) : catalogueDuBanc({ ...SANS_DEROUTE, yenlui: true }), cadence: 'manuel' });
-  [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
+  [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5)];
   H.talents = [{ talentId: 'dons-de-khaine', times: 1 }];
   H.traits = dons.map((id) => ({ id }));
   E.characteristics = { ...E.characteristics, 'capacite-de-combat': 1, agilite: 1 };
@@ -136,7 +136,7 @@ describe('l’ouverture par le sang', () => {
   it('un coup mortel ajoute 2 DR, et ouvre seul le Tourment éternel', () => {
     const essai = (mortel: boolean) => {
       dresser(['dard-de-khaine', 'tourment-eternel-de-khaine']);
-      const F = de('F', 'ennemi', 5, 6);
+      const F = de('F', 'ennemis', 5, 6);
       banc.setState({ battle: { ...g().battle!, combatants: [...g().battle!.combatants, F], order: ['H', 'E', 'F'], baseOrder: ['H', 'E', 'F'] } });
       frapper(mortel);
       const ouvertes = offertes().filter(([, r]) => r === null).map(([n]) => n);
@@ -150,8 +150,8 @@ describe('l’ouverture par le sang', () => {
 describe('la mise à mort ouvre par la seule Compétence de Corps à corps', () => {
   it.each([['en mêlée', true], ['au tir', false], ['d’un sort', false]] as const)('%s : %s', (voie, compte) => {
     dresser(['tourment-eternel-de-khaine']);
-    const F = de('F', 'ennemi', 5, 6);
-    const reste = de('R', 'ennemi', 12, 12);
+    const F = de('F', 'ennemis', 5, 6);
+    const reste = de('R', 'ennemis', 12, 12);
     banc.setState({ battle: { ...g().battle!, combatants: [H, E, F, reste], order: ['H', 'E', 'F', 'R'], baseOrder: ['H', 'E', 'F', 'R'] } });
     frapper();
     const h = reluDans(g, H);
@@ -212,7 +212,7 @@ describe('ce que donne chaque Don', () => {
     /** H crie au contact de E, Engagé avec LOIN hors de portée d'arme ; LIBRE, voisin, n'est pas Engagé. */
     const crier = (calme: number, preparer: () => void = () => {}): void => {
       dresser(['cri-de-guerre-de-khaine']);
-      const [loin, libre] = [de(LOIN, 'ennemi', 12, 5), de(LIBRE, 'ennemi', 5, 6)];
+      const [loin, libre] = [de(LOIN, 'ennemis', 12, 5), de(LIBRE, 'ennemis', 5, 6)];
       const tous = [H, E, loin, libre];
       H.engagedWith = ['E', LOIN]; loin.engagedWith = ['H'];
       banc.setState({ battle: { ...g().battle!, combatants: tous, order: tous.map((c) => c.id), baseOrder: tous.map((c) => c.id) } });
@@ -241,7 +241,7 @@ describe('ce que donne chaque Don', () => {
     });
     it('crié par un ennemi qui paie sa Chance, il ouvre le Test de chaque héros à portée, l’un après l’autre', () => {
       dresser([]);
-      const F = de('F', 'heros', 6, 6);
+      const F = de('F', 'groupe', 6, 6);
       F.engagedWith = ['E']; E.engagedWith = ['H', 'F']; E.fortune = 1;
       banc.setState({ party: [H, F], battle: { ...g().battle!, combatants: [H, E, F], order: ['H', 'E', 'F'], baseOrder: ['H', 'E', 'F'] } });
       jouerLaManoeuvre(g, banc.setState, PASSE, reluDans(g, E), { def: entreeDe('maneuvers', 'cri-de-guerre-de-khaine', cat())!, indice: 0 }, null, 0, reluDans(g, E));
@@ -256,7 +256,7 @@ describe('ce que donne chaque Don', () => {
   });
   it('Tourment éternel : un point de Chance gagné', () => {
     dresser(['tourment-eternel-de-khaine']);
-    const F = de('F', 'ennemi', 5, 6);
+    const F = de('F', 'ennemis', 5, 6);
     banc.setState({ battle: { ...g().battle!, combatants: [...g().battle!.combatants, F], order: ['H', 'E', 'F'], baseOrder: ['H', 'E', 'F'] } });
     reluDans(g, H).fortune = 1;
     frapper(true);
@@ -339,7 +339,7 @@ it.each([[1, ['toucher-de-khaine'], 0, 2], [0, [], 0, 0]] as const)('en 4e, l’
 
 it.each(['H', 'F'] as const)('l’IA désigne au contact celui que la Main de Khaine surprend le mieux : %s', (faible) => {
   dresser([]);
-  const F = de('F', 'heros', 6, 6);
+  const F = de('F', 'groupe', 6, 6);
   for (const c of [H, F]) { c.characteristics = { ...c.characteristics, 'capacite-de-combat': 1, agilite: 1, 'force-mentale': c.id === faible ? 5 : 95 }; c.aiControlled = true; c.engagedWith = ['E']; }
   E.talents = [{ talentId: 'dons-de-khaine', times: 1 }];
   E.traits = [{ id: 'main-de-khaine' }];

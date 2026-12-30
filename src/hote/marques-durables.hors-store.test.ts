@@ -23,6 +23,7 @@ import { marquesEnVue } from './projection';
 import { texteDeLaMarque } from './journal';
 import { avanceEtapeCascade, draineEtapes } from '../noyau/cascade.testkit';
 import { lancerLAttaque } from '../noyau/attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const STUPIDE = 'stupide-de-la-fixture-5876';
 const ENGOURDI = 'engourdi-de-la-fixture-5876';
@@ -79,8 +80,8 @@ const entites = (id: string) => (marquesEnVue(g(), [{ id }])[id] ?? []).map((m) 
 function duel(): { H: Combatant; E: Combatant } {
   ouvrirLeCombat(banc, testScene(), [heroDuDuel()], 'enc-mutants');
   const b = g().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const [E, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
   for (const m of autres) m.dead = true;
   H.pos = { x: 1, y: 1 };
   E.pos = { x: 9, y: 9 };
@@ -141,7 +142,7 @@ describe('#5876 — les marques durables d’un combattant, sur ses cas canoniqu
     const { H, E } = duel();
     banc.setState({ battle: { ...g().battle!, turn: g().battle!.order.indexOf(E.id) } });
     deDeCombat(5);
-    ouvrirLEtape(g, banc.setState, etapeDeFrenesie(g, E)!, 'Frénésie');
+    ouvrirLEtape(g, banc.setState, etapeDeFrenesie(g, E)!, fixtureText('Frénésie'));
     banc.abandonner();
     const marques = () => (marquesEnVue(g(), [{ id: E.id }])[E.id] ?? []).map((m) => [m.id, m.couleur]);
     expect(marques()).toEqual([[{ kind: 'psychologie', id: 'frenesie' }, TEINTE_DE_LA_FRENESIE]]);
@@ -152,7 +153,7 @@ describe('#5876 — les marques durables d’un combattant, sur ses cas canoniqu
 
   it('le sorcier qui focalise porte sa Focalisation à la teinte du Domaine de son sort', () => {
     const mage = combattantDeTest({
-      id: 'mage', kind: 'heros', label: 'Mage', wounds: blessuresDeBase(12), spells: [SORT], characteristics: { 'force-mentale': 80 },
+      id: 'mage', camp: 'groupe', label: 'Mage', wounds: blessuresDeBase(12), spells: [SORT], characteristics: { 'force-mentale': 80 },
       skills: [{ id: 'focalisation', advances: 20, characteristic: 'force-mentale' }] as never,
     });
     banc.setState({ party: [mage] });

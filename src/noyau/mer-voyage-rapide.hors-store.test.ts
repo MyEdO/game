@@ -540,7 +540,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     it('en mer détaillée 5e, les Rounds de la fiche gardée précèdent la récupération à bord', () => {
       banc.recomposer(composer(livreDe(get().catalogue), { coeur: '5e', regles: { 'maladie-mode': 'off' } }));
       const fiche = combattantDeTest({
-        id: 'agonisant', kind: 'pnj', progression: '5e', fate: 0, wounds: blessuresDeBase(12, 5),
+        id: 'agonisant', camp: 'neutre', progression: '5e', fate: 0, wounds: blessuresDeBase(12, 5),
         criticalWounds: 4, roundsAvantMortParCritiques: 2, conditions: [{ id: COND.inconscient, value: 1 }],
       });
       const h = get().party[0];
@@ -709,7 +709,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
     const verole = maladieAuxDes('verole-urticante', rng, heuresAvantSymptomes === 0
       ? { incubation: 'instant', duration: enJours(1) }
       : { incubation: enJours(1), duration: enJours(121 / MINUTES_PER_DAY) })!;
-    const equipage = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros' as const, diseases: [verole] };
+    const equipage = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), camp: 'groupe' as const, diseases: [verole] };
     ecouler(equipage, MINUTES_PER_DAY - (heuresAvantSymptomes * 60 || 121), auxDes(rng));
     delete verole.vecueJusqua;
     set({

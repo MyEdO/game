@@ -28,7 +28,7 @@ export const FICHE_DE_TEST: PorteurDeFiche = { statblock: { type: 'statblock', c
 /** Le combattant `over` sans ses Blessures : `over.characteristics` surcharge le profil. */
 function sansBlessuresDeTest(over: Omit<SurchargeDeCombattant, 'wounds'> = {}): Omit<Combatant, 'wounds'> {
   return {
-    id: 'c', label: 'Combattant de test', kind: 'pnj',
+    id: 'c', label: 'Combattant de test', camp: 'neutre',
     movement: 4, advantage: ELAN_NUL,
     armour: tableTotale(LOCALISATIONS_DE_COUP, () => 0),
     skills: [], talents: [], weapons: [], traits: [], conditions: [], activeEffects: [], liveTraits: [],

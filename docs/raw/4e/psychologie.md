@@ -8,6 +8,7 @@
 - [Vue d'ensemble](#vue-densemble)
 - [Test de Psychologie — principe général](#test-de-psychologie--principe-général)
 - [L'accueil d'un lieu selon le Statut (We Don't Serve Your Kind)](#laccueil-dun-lieu-selon-le-statut-we-dont-serve-your-kind)
+- [L'allégeance d'un groupe entre deux camps](#lallégeance-dun-groupe-entre-deux-camps)
 - [Traits Psychologiques courants](#traits-psychologiques-courants)
   - [Animosité (Cible)](#animosité-cible)
   - [Peur (Indice)](#peur-indice)
@@ -169,6 +170,41 @@ Omissions : le Statut d'une « situation » (l.23), dont rien en jeu ne porte la
 
 **Voir aussi** : [Animosité](#animosité-cible), [Haine](#haine-cible), [Préjugé](#préjugé-cible), Statut ([`carrieres.md`](carrieres.md#statut))
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologiel-accueil-d-un-lieu-selon-le-statut-we-don-t-serve-your-kind)
+
+---
+
+## L'allégeance d'un groupe entre deux camps
+
+### Règle
+
+#### Être perçu comme d'un camp › Le score du groupe
+
+- Le groupe a **un seul score**, entre deux camps. Il monte quand il défend ouvertement les intérêts sigmarites, et descend quand il défend ceux des Ulricains. (EER 007 l.226)
+- Le camp est **politique**, pas religieux : Middenheim, le Middenland et Talabheim d'un côté ; l'Ostland, le Reikland, Averheim et Nuln de l'autre. (EER 007 l.228)
+- Un groupe qui a vécu la campagne depuis son début commence à **−2**. (EER 007 l.230)
+- Le score modifie **tous les Tests de Sociabilité** du groupe, selon le camp de la personne en face. (EER 007 l.226)
+
+Table : EER 007 l.234-240
+
+### Preuves
+
+> « S'ils se montrent ouvertement militants, cela fait monter ou descendre leur score dans le tableau ci-dessous. Selon à quel point les Personnages sont perçus comme militants, ils appliquent des modificateurs aux Tests de Sociabilité basés sur ce tableau. » — `EER 007 l.226`
+
+> « Si les Personnages ont suivi l'intrigue de L'Ennemi Intérieur plus ou moins telle qu'elle est écrite, ils commencent avec un score de –2 » — `EER 007 l.230`
+
+Le score est la jauge `allegeance` (`src/data/jauges.json`), de porteur `campagne` ; l'op `jaugeDeCampagne` la déplace, et la Condition du même nom lit son palier. Valeurs maison, révisables (#7486) :
+- L'interlocuteur se juge au camp qu'il laisse voir (`groupesPercus`) : un camp dissimulé ne compte pas.
+- « Neutres » désigne toute personne qui n'est d'aucun des quatre camps du tableau.
+- Sans personne en face, aucun modificateur.
+
+Ce que chaque acte déplace n'est pas chiffré par le livre : c'est une valeur de la campagne.
+
+**Sources RAW** :
+- `EER 007 l.222-230` — ce que mesure le score, ses camps, son départ
+- `EER 007 l.232-240` — les cinq rangées et leurs modificateurs
+
+**Voir aussi** : [Suivre la réputation](intrigue.md#suivre-la-réputation-tracking-reputation)
+**Implémente :** [État calculé](../implemente.generated.md#4epsychologiel-allegeance-d-un-groupe-entre-deux-camps)
 
 ---
 

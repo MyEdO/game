@@ -19,13 +19,10 @@ import { relitLaBataille, runCombatHooks, type CombatHookCtx } from './combatHoo
 import { inBattleId } from './monde/combatants';
 import { applyTriggeredEffects, fireTriggers, type TriggerCtx } from './triggeredEffects';
 import type { EffectTrigger, TriggeredEffect } from '../engine/flowCore';
-import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
 
 export interface CombatEventCtx extends Omit<CombatHookCtx, 'battle'> {
   battle: BattleState | null;
-  /** Entités recevant l'événement comme trigger de DONNÉES (défaut : `self` seul, sinon aucune). */
-  audience?: Combatant[];
   /** Contexte transmis aux triggers de données (victim/woundsDealt/location/attackKind/rng…). `set` est
    *  injecté depuis `ctx.set` (routage cadence-aware des Tests de trigger). */
   triggerCtx?: Omit<TriggerCtx, 'set'>;

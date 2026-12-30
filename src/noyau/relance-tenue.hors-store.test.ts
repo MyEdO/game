@@ -32,11 +32,11 @@ type Flux = 'attaque' | 'defense' | 'incantation';
 
 function lice(op: Omit<Extract<GameOp, { op: 'relanceTenue' }>, 'op'> | undefined, coeur: '4e' | '5e' = '4e') {
   const heros = combattantDeTest({
-    id: 'h', label: 'Porteur', kind: 'heros', pos: { x: 2, y: 4 }, fortune: 3, wounds: blessuresDeBase(20), characteristics: { 'capacite-de-combat': 50, agilite: 50, intelligence: 50 },
+    id: 'h', label: 'Porteur', camp: 'groupe', pos: { x: 2, y: 4 }, fortune: 3, wounds: blessuresDeBase(20), characteristics: { 'capacite-de-combat': 50, agilite: 50, intelligence: 50 },
     weapons: [EPEE] as never, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }], spells: [SORT.id],
   });
   if (op) applyOps(heros, [{ op: 'relanceTenue', ...op }], { idNeuf: idsDeTest, auteurId: null });
-  const cible = combattantDeTest({ id: 'c', label: 'Cible', kind: 'ennemi', pos: { x: 3, y: 4 }, wounds: blessuresDeBase(40), characteristics: { 'capacite-de-combat': 50 }, weapons: [EPEE] as never });
+  const cible = combattantDeTest({ id: 'c', label: 'Cible', camp: 'ennemis', pos: { x: 3, y: 4 }, wounds: blessuresDeBase(40), characteristics: { 'capacite-de-combat': 50 }, weapons: [EPEE] as never });
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: composerLeJeu({ regles: {}, coeur }) });
   const order = ['h', 'c'];
   const battle = { combatants: [heros, cible], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;

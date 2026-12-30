@@ -208,9 +208,9 @@ export function reglagesEnScene(f: FicheOuverte, onglets: readonly [OngletDAteli
 }
 
 /** Un membre d'une rencontre, dont on regarde la fiche ; `camp`, celui qu'il rejoint d'un geste. */
-export interface MembreRegarde extends Personnage { nombre: number; enFace: 'ennemi' | 'allie'; lire: (objet?: string) => FicheLue }
+export interface MembreRegarde extends Personnage { nombre: number; enFace: 'groupe' | 'ennemis'; lire: (objet?: string) => FicheLue }
 export const membreEnScene = (m: MembreRegarde, lue: FicheLue, regard: Regard): VueDuPersonnage => ({
   sorte: 'fiche', nom: `${m.nom}${m.nombre > 1 ? ` ×${m.nombre}` : ''}`, ...sousLeNom(m), fiche: ficheEnVue(lue, regard),
-  outils: [{ nom: `Passer chez les ${m.enFace === 'allie' ? 'alliés' : 'adversaires'}`, attrs: `data-a="passerEnFace" data-k="${m.enFace}" data-id="${esc(m.id)}"` }],
+  outils: [{ nom: `Passer chez les ${m.enFace === 'groupe' ? 'alliés' : 'adversaires'}`, attrs: `data-a="passerEnFace" data-k="${m.enFace}" data-id="${esc(m.id)}"` }],
   appel: { nom: 'Revenir à la rencontre', attrs: 'data-a="quitterLaFiche"' },
 });

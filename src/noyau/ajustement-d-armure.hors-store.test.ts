@@ -48,7 +48,7 @@ const objet = (id: string, plus: Partial<ItemInstance> = {}, cat = LDB): ItemIns
 function apresEssai(piece: ItemInstance, { catalogue = LDB, essai = 5 } = {}) {
   const banc = ouvrirLeBanc({ graine: 7, desFixes: true, catalogue });
   const heros = (id: string, items: ItemInstance[], plus: Partial<Combatant> = {}): Combatant => {
-    const h = combattantDeTest({ id, label: id, kind: 'heros', items, ...plus });
+    const h = combattantDeTest({ id, label: id, camp: 'groupe', items, ...plus });
     recomputeLoadout(h, catalogue);
     return h;
   };

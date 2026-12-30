@@ -72,6 +72,17 @@ const sansTraitAussiFacultatif = ({ profil: e, chemin }: FormeDuProfil, ctx: z.R
   });
 };
 
+/** Refuse deux valeurs d'une même Compétence désignée ; deux emplacements au choix sont deux Compétences. #6798 */
+const sansCompetenceEnDouble = ({ profil: e, chemin }: FormeDuProfil, ctx: z.RefinementCtx): void => {
+  const vues = new Set<string>();
+  ((e.skills ?? []) as readonly { id: string; spec?: string; choix?: unknown }[]).forEach(({ id, spec, choix }, rang) => {
+    if (choix) return;
+    const cle = JSON.stringify([id, spec]);
+    if (vues.has(cle)) ctx.addIssue({ code: 'custom', path: [...chemin, 'skills', rang], message: `${String(e.id)} : la Compétence « ${[id, spec].filter(Boolean).join(' · ')} » est écrite deux fois.` });
+    vues.add(cle);
+  });
+};
+
 type ProfilJuge = { readonly id: string; readonly source: { readonly book: string } } & Readonly<Record<'traits' | 'talents' | 'skills', readonly { readonly id: string }[]>>;
 
 /** Refuse une créature qui porte un Talent ou une Compétence qu'un de ses Traits ou de ses Talents exclut (`incompatible`) au
@@ -290,7 +301,7 @@ const doc = document(
       affinerAvecCatalogues(entree.refine((e): e is { appearance: { species: string } } => estObjet(e.appearance) && typeof e.appearance.species === 'string', {
         path: ['appearance', 'species'],
         error: (iss) => `${estObjet(iss.input) ? String(iss.input.id) : ''} : statbloc sans \`appearance.species\` — son espèce range son corps au plan de bestiaire (planDeBestiaire.json).`,
-      }).superRefine((e, ctx) => formesDuProfil(e).forEach((forme) => sansTraitAussiFacultatif(forme, ctx))).superRefine(provenancesExigees), (lire) => {
+      }).superRefine((e, ctx) => formesDuProfil(e).forEach((forme) => { sansTraitAussiFacultatif(forme, ctx); sansCompetenceEnDouble(forme, ctx); })).superRefine(provenancesExigees), (lire) => {
         const jugeLaRecolte = raffineLaRecolte(lire);
         const jugesDuProfil = [raffineLesIncompatibilites(lire), raffineLArmureDecrite(lire)];
         return (e, ctx) => {

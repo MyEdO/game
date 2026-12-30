@@ -26,23 +26,23 @@ const cles = (id: string, ...options: string[]) => options.map((o) => `spells:${
 export const MORT_VIVANT = { traits: [{ id: 'mort-vivant' }] } as Partial<Combatant>;
 
 /** Un lanceur aux Bonus de 4 (3 en Force Mentale) en (2, 4) et les combattants `autres`, cases de 2 m. */
-export function auCombat(...autres: { id: string; x: number; kind?: Combatant['kind']; plus?: Partial<Combatant> }[]) {
+export function auCombat(...autres: { id: string; x: number; camp?: Combatant['camp']; plus?: Partial<Combatant> }[]) {
   const lanceur = combattantDeTest({
-    id: 'l', label: 'L', kind: 'heros', pos: { x: 2, y: 4 }, wounds: blessuresDeBase(40),
+    id: 'l', label: 'L', camp: 'groupe', pos: { x: 2, y: 4 }, wounds: blessuresDeBase(40),
     characteristics: { intelligence: 40, 'force-mentale': 30, sociabilite: 40, initiative: 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 45 }, { id: 'priere', characteristic: 'sociabilite', advances: 45 }, { id: 'corps-a-corps', spec: 'bagarre', characteristic: 'capacite-de-combat', advances: 60 }],
     talents: ['morr', 'sigmar', 'rhya', 'taal', 'ranald', 'shallya', 'handrich', 'solkan'].map((spec) => ({ talentId: 'invocation', spec, times: 1 })),
     spells: CAT['spells.json'].map((s) => s.id),
   } as Partial<Combatant>);
-  const combatants = [lanceur, ...autres.map(({ id, x, kind = 'ennemi', plus }) =>
-    combattantDeTest({ id, label: id, kind, pos: { x, y: 4 }, wounds: blessuresDeBase(60), ...plus }))];
+  const combatants = [lanceur, ...autres.map(({ id, x, camp = 'ennemis', plus }) =>
+    combattantDeTest({ id, label: id, camp, pos: { x, y: 4 }, wounds: blessuresDeBase(60), ...plus }))];
   const order = combatants.map((c) => c.id);
   const battle: BattleState = {
     combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true });
-  banc.setState({ mode: 'battle', scene: { ...emptyScene('options'), metresPerTile: 2 }, battle, party: combatants.filter((c) => c.kind === 'heros'), net: { ...banc.getState().net, gmSeat: 0 } });
+  banc.setState({ mode: 'battle', scene: { ...emptyScene('options'), metresPerTile: 2 }, battle, party: combatants.filter((c) => c.camp === 'groupe'), net: { ...banc.getState().net, gmSeat: 0 } });
   const qui = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
   return { banc, qui };
 }
@@ -134,9 +134,9 @@ export function verifierLOffre(id: string, options: readonly [string, number, nu
 
 const jet: CastResult = { cast: true, sl: drFixe(4), niRequired: 0, roll: 10, target: 85, isCritical: false, isFumble: false };
 /** Un combattant posé en (`x`, 0). */
-export const pose = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}) => combattantDeTest({ id, label: id, kind, pos: { x, y: 0 }, wounds: blessuresDeBase(20), ...plus });
+export const pose = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}) => combattantDeTest({ id, label: id, camp, pos: { x, y: 0 }, wounds: blessuresDeBase(20), ...plus });
 /** Le lanceur du moteur, en (0, 0). */
-export const IA = () => pose('ia', 'ennemi', 0, { characteristics: { sociabilite: 20, 'force-mentale': 40, intelligence: 40 } } as Partial<Combatant>);
+export const IA = () => pose('ia', 'ennemis', 0, { characteristics: { sociabilite: 20, 'force-mentale': 40, intelligence: 40 } } as Partial<Combatant>);
 /** Le plan de Surincantation du moteur `ia` pour `id`, à 4 DR. */
 export const plan = (id: string, cibleId: string, pool: Combatant[], enZone?: { x: number; y: number }, ia = IA()) => {
   return aiOvercastPlan(null, ia, { targetId: cibleId, ...(enZone ? { zone: { center: null, autoCenter: enZone } } : {}) }, sort(id), jet, [ia, ...pool]);

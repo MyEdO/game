@@ -100,7 +100,7 @@ describe('la scène du trajet est celle du navire (#5155)', () => {
     expect(enSceneDepuis).toBe(depart);
     expect(pontPrincipal(scene!, 'navire', catalogue)).toContainEqual(expect.objectContaining({ x: partyPos.x, y: partyPos.y, z: partyPos.z ?? 0 }));
     expect(aBord().length).toBe(15);
-    for (const e of aBord()) expect(ficheDuPnjDeScene(get(), e.id, null), e.id).toMatchObject({ id: e.id, label: role('mousse'), kind: 'pnj' });
+    for (const e of aBord()) expect(ficheDuPnjDeScene(get(), e.id, null), e.id).toMatchObject({ id: e.id, label: role('mousse') });
     const cases = aBord().map((e) => `${e.pos.x},${e.pos.y},${e.z ?? 0}`);
     expect(new Set(cases).size, 'chacun sa case').toBe(cases.length);
   });
@@ -223,7 +223,7 @@ describe('un membre du bord tiré au sort subit toute la feuille de l’événem
 
 describe('à l’abordage, l’équipage embauché se bat sur notre pont (MDG 13 l.419)', () => {
   const notres = () => Object.keys(get().battle?.gensDuBord ?? {}).map((id) => garanti(inBattleId(get().battle, id), id, 'marin au combat'));
-  const hostiles = () => get().battle!.combatants.filter((c) => c.kind === 'ennemi' && !isInanimate(c));
+  const hostiles = () => get().battle!.combatants.filter((c) => c.camp === 'ennemis' && !isInanimate(c));
   const tomber = (corps: readonly Combatant[]) => { for (const c of corps) c.dead = true; };
   const aborder = (crew: CampaignVessel['crew'] = [{ role: 'mousse', count: 7 }], vehicleId = 'cogue', regles?: Parameters<typeof catalogueDuBanc>[0], shipRef = 'cogue') => {
     auLarge(navire({ crew, vehicleId }), regles);
@@ -240,7 +240,7 @@ describe('à l’abordage, l’équipage embauché se bat sur notre pont (MDG 13
     expect(notres()).toHaveLength(vague());
     for (const c of notres()) {
       expect(connus.has(c.id), c.id).toBe(true);
-      expect(c).toMatchObject({ kind: 'heros', aiControlled: true, label: expect.stringContaining(role('mousse')) });
+      expect(c).toMatchObject({ camp: 'groupe', aiControlled: true, label: expect.stringContaining(role('mousse')) });
       expect(pontPrincipal(scene!, coque().id, catalogue)).toContainEqual(expect.objectContaining({ x: c.pos!.x, y: c.pos!.y, z: c.pos!.z ?? 0 }));
     }
     expect(aBord(), 'nul n’est à la fois au combat et dans le décor').toEqual([]);
@@ -277,15 +277,34 @@ describe('à l’abordage, l’équipage embauché se bat sur notre pont (MDG 13
   it('la relève monte quand la vague est tombée ; la défaite attend le dernier marin', async () => {
     aborder();
     await ouvrir();
-    tomber(get().party.map((h) => inBattleId(get().battle, h.id)!));
+    expect(coque().reserveDAbordage).toEqual({ vague: vague(), restant: 7 - vague() });
     tomber(notres());
     expect(checkBattleOver(get, set)).toBe(false);
     expect(notres()).toHaveLength(7);
     expect(notres().filter((c) => !isOutOfAction(c))).toHaveLength(7 - vague());
+    expect(coque().reserveDAbordage!.restant).toBe(0);
     for (const c of [...notres(), ...hostiles()]) expect(c.pos!.h, c.id).toBe(heightAt(get().scene!, c.pos!.x, c.pos!.y, c.pos!.z ?? 0));
+    tomber(get().party.map((h) => inBattleId(get().battle, h.id)!));
     tomber(notres());
     expect(checkBattleOver(get, set)).toBe(true);
-    expect(get().battle!.over).toBe('defaite');
+    expect(get().battle!.over?.groupe).toBe('defaite');
+  });
+
+  it('plus de la moitié des siens perdus, ceux d’en bas comptés, le groupe fuit et sa relève ne monte plus (MSRC 14 l.165)', async () => {
+    aborder([{ role: 'mousse', count: 2 * vague() }]);
+    await ouvrir();
+    const heros = get().party.map((h) => inBattleId(get().battle, h.id)!);
+    const moitie = (2 * vague() + heros.length) / 2;
+    expect(vague(), 'prémisse : une vague n’est pas la moitié des siens').toBeLessThanOrEqual(moitie);
+    tomber(notres());
+    expect(checkBattleOver(get, set)).toBe(false);
+    const releve = notres().filter((c) => !isOutOfAction(c));
+    expect(releve).toHaveLength(vague());
+    expect(2 * vague() - 1, 'prémisse : plus de la moitié').toBeGreaterThan(moitie);
+    tomber(releve.slice(1));
+    expect(checkBattleOver(get, set)).toBe(true);
+    expect(releve[0].exitReason).toBe('fuite');
+    expect(notres()).toHaveLength(2 * vague());
   });
 
   it('au terme du combat, les morts quittent le registre, les blessés y gardent leurs Blessures, et le groupe revient à son bord', async () => {
@@ -298,7 +317,7 @@ describe('à l’abordage, l’équipage embauché se bat sur notre pont (MDG 13
     tomber(hostiles());
     expect(checkBattleOver(get, set)).toBe(true);
     draineCascade(get);
-    expect(get().battle!.over).toBe('victoire');
+    expect(get().battle!.over?.groupe).toBe('victoire');
     expect(nombreDInscrits(get().vessel!)).toBe(6);
     expect(blessuresDuBord(get())).toEqual([3]);
     expect(faitsDe(get().journal).filter((f) => f.genre === 'equipage')).toEqual([expect.objectContaining({ raison: 'mort', valeur: -1 })]);

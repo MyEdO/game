@@ -169,7 +169,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
 
   it('soumission : pillage pirate-pillage-pct (100 %) de la cale puis insère le choix du tribut ; livrer retire un marin', () => {
     expect(Number(regle('pirate-pillage-pct', get().catalogue))).toBe(100);
-    startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
+    startCascade(get, set, { title: fixtureText('Cogue pirate'), purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'soumettre', 'merPiratesSommation');
     get().jetValider('cascade');
     // Cale VIDÉE (100 %) + étape de tribut insérée.
@@ -190,7 +190,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
 
   it('tribut entre plusieurs postes : le dé des inscrits désigne le marin livré, retiré quand il tombe (#7587)', () => {
     set((s) => ({ vessel: { ...s.vessel!, crew: [{ role: 'mousse', count: 3 }, { role: 'navigateur', count: 2 }] } as never }));
-    startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
+    startCascade(get, set, { title: fixtureText('Cogue pirate'), purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'soumettre', 'merPiratesSommation');
     get().jetValider('cascade');
     get().jetRegler('cascade', 'choix', 'livrer', 'merPiratesTribut');
@@ -206,7 +206,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
       vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [] } as never,
       travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], heading: 'est', weather: { vent: 'brise-fraiche', visibilite: 'degage' }, windFrom: 'ouest', boarding: { shipRef: 'cogue', crewRef: 'humain', count: 25, label: 'La Dent de Manann' } } } as never,
     } as never);
-    startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
+    startCascade(get, set, { title: fixtureText('Cogue pirate'), purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'soumettre', 'merPiratesSommation');
     get().jetValider('cascade');
     expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: 'La Dent de Manann', raison: { motif: 'pillageSansCargaison' } }]);
@@ -219,7 +219,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
       vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest(), cargo: [] } as never,
       travelPlan: { interrupted: true, vehicle: coque('barge-fluviale'), sea: { lines: [], heading: 'est', weather: { vent: 'brise-fraiche', visibilite: 'degage' }, windFrom: 'ouest', boarding: { shipRef: 'cogue', crewRef: 'humain', chefRef: 'jaego-roth', count: 25, label: 'Cogue pirate' } } } as never,
     } as never);
-    startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
+    startCascade(get, set, { title: fixtureText('Cogue pirate'), purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'soumettre', 'merPiratesSommation');
     get().jetValider('cascade');
     const crewBefore = get().vessel!.crew;
@@ -228,7 +228,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     expect(get().vessel!.crew).toEqual(crewBefore); // refuser ne sacrifie aucun marin
     const battle = get().battle!;
     expect(battle).toBeTruthy();
-    expect(battle.combatants.some((c) => c.kind === 'ennemi' && c.wounds.current > 0)).toBe(true);
+    expect(battle.combatants.some((c) => c.camp === 'ennemis' && c.wounds.current > 0)).toBe(true);
     // Deux coques bord à bord : la cogue ennemie + la coque de campagne (ralliée au camp allié).
     expect(battle.combatants.filter((c) => c.creatureId === 'cogue').length).toBe(1);
     expect(battle.combatants.filter((c) => c.creatureId === 'barge-fluviale').length).toBe(1);
@@ -240,7 +240,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
 
   it('fuir → la poursuite porte le navire hostile posé par `openPirateHail`, à son M de conception (Cogue : M 5, MDG 12)', () => {
     set({ travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], heading: 'est', weather: { vent: 'brise-fraiche', visibilite: 'degage' }, windFrom: 'ouest', boarding: { shipRef: 'cogue', crewRef: 'humain', count: 25, label: 'La Dent de Manann' } } } as never } as never);
-    startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
+    startCascade(get, set, { title: fixtureText('Cogue pirate'), purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'fuir', 'merPiratesSommation');
     get().jetValider('cascade');
     expect(get().travelPlan!.sea!.crisis).toMatchObject({ kind: 'poursuite', label: 'La Dent de Manann', foeM: 5 });
@@ -253,7 +253,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     for (const [chefRef, attendu] of cas) {
       expect(attendu).toBeDefined();
       set({ travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], heading: 'est', weather: { vent: 'brise-fraiche', visibilite: 'degage' }, windFrom: 'ouest', boarding: { shipRef: 'cogue', crewRef: 'humain', ...(chefRef ? { chefRef } : {}), count: 25, label: 'La Dent de Manann' } } } as never } as never);
-      startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
+      startCascade(get, set, { title: fixtureText('Cogue pirate'), purpose: 'test', steps: [hailStep()] });
       get().jetRegler('cascade', 'choix', 'fuir', 'merPiratesSommation');
       get().jetValider('cascade');
       expect(get().travelPlan!.sea!.crisis).toMatchObject({ kind: 'poursuite', foeSkill: attendu });
@@ -262,7 +262,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
 
   it('fuir sans navire hostile en vue : erreur nommée, jamais un pirate au nom inventé (#1906)', () => {
     set({ travelPlan: { interrupted: true, sea: { lines: [], heading: 'est', weather: { vent: 'brise-fraiche', visibilite: 'degage' }, windFrom: 'ouest' } } as never } as never);
-    startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
+    startCascade(get, set, { title: fixtureText('Cogue pirate'), purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'fuir', 'merPiratesSommation');
     expect(() => get().jetValider('cascade')).toThrow(/navire hostile en vue.*merPiratesSommation/);
   });
@@ -272,7 +272,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
       vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest(), cargo: [] } as never,
       travelPlan: { interrupted: true, vehicle: coque('barge-fluviale'), sea: { lines: [], heading: 'est', weather: { vent: 'brise-fraiche', visibilite: 'degage' }, windFrom: 'ouest', boarding: { shipRef: 'cogue', crewRef: 'humain', chefRef: 'jaego-roth', count: 25, label: 'Cogue pirate' } } } as never,
     } as never);
-    startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
+    startCascade(get, set, { title: fixtureText('Cogue pirate'), purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'combattre', 'merPiratesSommation');
     get().jetValider('cascade');
     const battle = get().battle!;
@@ -287,7 +287,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
       travelPlan: { interrupted: true, sea: { lines: [] } } as never, // pas de `boarding` dérivable
       journal: [],
     } as never);
-    startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
+    startCascade(get, set, { title: fixtureText('Cogue pirate'), purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'combattre', 'merPiratesSommation');
     expect(() => get().jetValider('cascade')).toThrow(/navire hostile en vue.*abordage/);
     expect(get().battle).toBeNull();

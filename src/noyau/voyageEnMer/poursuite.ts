@@ -209,7 +209,7 @@ export function navireHostileEnVue(get: Get, set: Set, coque: Combatant, o: Extr
 function openPirateHail(get: Get, set: Set, b: SeaBoarding, fouille: boolean): void {
   patchSea(get, set, { boarding: b });
   openChoice(get, set, {
-    title: b.label, icon: 'nautique/vent', purpose: 'test',
+    title: dataLabel(b.label), icon: 'nautique/vent', purpose: 'test',
     id: 'merPiratesSommation', kind: 'merPiratesSommation', actorId: seaDecider(get), label: dataLabel(b.label),
     defaultChoice: 'fuir',
     options: [

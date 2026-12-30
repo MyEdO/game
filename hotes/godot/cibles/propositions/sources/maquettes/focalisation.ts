@@ -53,7 +53,7 @@ export default {
   etats: [
     AVANT_LE_DE,
     focaliser('focalisation', [20, 4], '+4', 4, 'Focalisation : 4/7 DR.', null, FOCALISE),
-    focaliser('focalisation-atteinte', [30, 1], '+3', 7, 'Focalisation complète — le NI du Sort est atteint.', 0, 'Ilyanwe la Voilée a focalisé assez de magie pour lancer Dôme (NI 0).'),
+    focaliser('focalisation-atteinte', [30, 1], '+3', 7, 'Focalisation complète — le NI du Sort est atteint.', 0, 'Ilyanwe la Voilée a focalisé assez de magie pour lancer Dôme.'),
     // LDB 46 l.136
     focaliser('focalisation-critique', [30, 3], '+3', 3, 'Dôme est lançable au prochain Round (NI 0) !', 1, 'Ilyanwe la Voilée — Focalisation CRITIQUE : Dôme est lançable au prochain Round (NI 0) !', true),
   ],

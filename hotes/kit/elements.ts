@@ -85,13 +85,15 @@ export const elementsDeLaPlace = <Z extends string>(p: { zone: Z; ids?: readonly
 
 /** Les dessins que l'hôte tient, par id : le tracé d'une icône (`picto`), le `<svg>` d'un fond, celui d'un paysage de
  *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette, `moyen` sur une carte de choix, `grand` au rang de l'actif, `maitre` en tête de la barre, `affiche` en tête d'une fiche, aux tailles de `portrait` ; `choisi`, celui qui a la main ou dont la fiche est lue), sa `figurine` en pied, tournée vers la droite ou `versLaGauche`, les symboles des plans (`MotifsDuProjet`), les emblèmes de la garde-robe
- *  et le cadre de leur décor ; `table` : ce qui lit en table un bloc de la prose d'un livre. */
+ *  et le cadre de leur décor ; `objet` : la peinture en couleurs d'une icône ou du dessin d'un sort, `arme` : celle de l'arme que tient un combattant, absentes quand rien ne les peint ; `table` : ce qui lit en table un bloc de la prose d'un livre. */
 export interface DessinsDeLHote {
   icone: (id: string) => DessinDIcone;
   fond: (id: string) => string;
   paysage: (couches: readonly string[]) => string;
   portrait: (combattant: string, taille?: NonNullable<Parameters<typeof portraitDuKit>[2]>['taille'], choisi?: boolean) => string;
   figurine?: (combattant: string, versLaGauche?: boolean) => string;
+  objet?: (id: string) => string | undefined;
+  arme?: (combattant: string) => string | undefined;
   pnj?: (role: RoleDuDecor, enPied?: boolean) => string;
   motifs: MotifsDuProjet & { emblemes?: Readonly<Record<string, string>> };
   decor: { largeur: number; hauteur: number };

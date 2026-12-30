@@ -37,12 +37,12 @@ const catalogue = composer(documents, { coeur: '5e', regles: { 'combat-mort-subi
 
 function saigne(id: string, pb: number, pions: number) {
   return blesseDeTest(pb, {
-    id, kind: 'heros', progression: '5e', fate: 0, characteristics: { endurance: 30 },
+    id, camp: 'groupe', progression: '5e', fate: 0, characteristics: { endurance: 30 },
     conditions: [{ id: COND.hemorragique, value: pions, sourceId: 'source' }],
   });
 }
 
-function groupe(h: Combatant, autre = combattantDeTest({ id: 'autre', kind: 'heros' })) {
+function groupe(h: Combatant, autre = combattantDeTest({ id: 'autre', camp: 'groupe' })) {
   const banc = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
   banc.setState({ party: [h, autre], battle: null });
   const get = banc.getState;
@@ -91,7 +91,7 @@ describe('Hors combat, l’entretien des Rounds au cœur 5e', () => {
   });
 
   it('à zéro sans Hémorragique, 30 Rounds ne posent ni ne font regagner l’Inconscient (CRB 038 l.9)', () => {
-    const { journal, avancer, porteur } = groupe(blesseDeTest(0, { id: 'h', kind: 'heros', progression: '5e', fate: 0, characteristics: { endurance: 30 } }));
+    const { journal, avancer, porteur } = groupe(blesseDeTest(0, { id: 'h', camp: 'groupe', progression: '5e', fate: 0, characteristics: { endurance: 30 } }));
     const reactions: string[] = [];
     const precedent = setConditionGainedHook((c, id, faits) => {
       if (id === COND.inconscient) reactions.push(c.id);
@@ -109,7 +109,7 @@ describe('Hors combat, l’entretien des Rounds au cœur 5e', () => {
 
   it.each([{ lots: [3] }, { lots: [2, 1] }, { lots: [1, 1, 1] }, { lots: [8] }])(
     'à PB positifs, sans effet périodique, le décès est unique au troisième Round (lots $lots)', ({ lots }) => {
-      const h = blesseDeTest(5, { id: 'h', kind: 'heros', progression: '5e', fate: 0, criticalWounds: 4, characteristics: { endurance: 30 } });
+      const h = blesseDeTest(5, { id: 'h', camp: 'groupe', progression: '5e', fate: 0, criticalWounds: 4, characteristics: { endurance: 30 } });
       poserLEtat(h, COND.inconscient, 1, catalogue, { auteur: 'source', pose: { causeDInconscience: 'attaque' } });
       const { get, journal, avancer, porteur } = groupe(h);
       let ecoules = 0;

@@ -72,7 +72,7 @@ const heroInParty = (h: Combatant): boolean => !h.dead && !h.outOfRencontre;
 /** Construit le porteur `CargoCarrier` d'une Possession de bât/véhicule (capacité déjà résolue), situé par
  *  `porteurLocalise`. */
 function possessionCarrier(s: Pick<CarrierStateSlice, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, p: Possession, capacity: number, cat: Catalogue): CargoCarrier {
-  return { ...porteurLocalise(s, { kind: 'possession', possession: p }), label: possessionLabel(p, cat), hull: 'jambes', capacity, discreteEnc: 0, cargo: p.cargo ?? [] };
+  return { ...porteurLocalise(s, { nature: 'possession', possession: p }), label: possessionLabel(p, cat), hull: 'jambes', capacity, discreteEnc: 0, cargo: p.cargo ?? [] };
 }
 
 /** Possessions terrestres intactes qui suivent un propriétaire engagé au groupe (`avec-son-proprietaire`). */

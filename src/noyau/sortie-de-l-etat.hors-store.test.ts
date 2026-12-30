@@ -26,7 +26,7 @@ import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { initialNet, type Jeu } from './etat';
 import { intentAllowedFor } from './netOwnership';
 
-const heros = (id: string, p: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id, kind: 'heros', wounds: blessuresDeBase(20), ...p });
+const heros = (id: string, p: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id, camp: 'groupe', wounds: blessuresDeBase(20), ...p });
 const empoisonne = (id: string, pions = 1, p: Partial<Combatant> = {}): Combatant => heros(id, { conditions: [{ id: 'empoisonne', value: pions }], ...p });
 const soigneur = (id: string): Combatant => heros(id, { skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] });
 

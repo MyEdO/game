@@ -74,7 +74,7 @@ const parchemin = (spec: string, langue?: string): ItemInstance => ({ ...itemFro
 /** Un héros d'Intelligence 30 qui lit, sans Talent de lanceur, porteur de `item`. */
 function lecteur(item: ItemInstance, { lit = true, magick = 60, id = 'lecteur' } = {}): Combatant {
   return combattantDeTest({
-    id, label: id, kind: 'heros', talents: lit ? [{ talentId: LIT, times: 1 }] : [], items: [item],
+    id, label: id, camp: 'groupe', talents: lit ? [{ talentId: LIT, times: 1 }] : [], items: [item],
     skills: magick ? [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: magick }] : [],
   });
 }
@@ -152,7 +152,7 @@ describe('le geste « lire »', () => {
   it('à la fiche : une cible par membre du groupe, aucune sans Sort écrit', () => {
     const p = parchemin(DU_TOUCHER);
     const h = lecteur(p);
-    const ami = combattantDeTest({ id: 'ami', kind: 'heros' });
+    const ami = combattantDeTest({ id: 'ami', camp: 'groupe' });
     banc.setState({ party: [h, ami] });
     expect(gestesDeLObjet(banc.getState(), h.id, p.uid)!.lire).toEqual({
       refus: null,
@@ -233,7 +233,7 @@ describe('la Résistance à la Magie contre un parchemin de Zone, en 5e (CRB 115
     if (critique) g().jetRegler('cascade', 'effetCritique', critique, idDeLIncantation(g()));
     return g;
   };
-  const ennemi = (id: string, x: number, over: Partial<Combatant> = {}) => combattantDeTest({ id, kind: 'ennemi', pos: { x, y: 5 }, ...over });
+  const ennemi = (id: string, x: number, over: Partial<Combatant> = {}) => combattantDeTest({ id, camp: 'ennemis', pos: { x, y: 5 }, ...over });
   /** La Nuée posée sur `e` ; rend si le Sort l’a touché. */
   const poser = (cible: Partial<Combatant>, de: number, critique?: CritChoice) => {
     const g = lireAuCombat(NUEE, 'lecteur', [ennemi('e', 12, cible)], de, critique);
@@ -268,7 +268,7 @@ describe('la Résistance à la Magie contre un parchemin de Zone, en 5e (CRB 115
     expect(incantationEnCours(g()), 'le lancement est clos').toBeNull();
     const { combatants, log } = g().battle!;
     return [
-      combatants.filter((c) => c.wounds.current < c.wounds.max && c.kind === 'ennemi').map((c) => c.id),
+      combatants.filter((c) => c.wounds.current < c.wounds.max && c.camp === 'ennemis').map((c) => c.id),
       log.some(({ entree }) => entree.sorte === 'incantation' && entree.issue.genre === 'echec'),
     ];
   };
@@ -285,7 +285,7 @@ describe('la Résistance à la Magie contre un parchemin de Zone, en 5e (CRB 115
 
 describe('le parchemin qu’une scène donne', () => {
   it('porte son Sort et sa langue', () => {
-    const h = combattantDeTest({ id: 'donataire', kind: 'heros' });
+    const h = combattantDeTest({ id: 'donataire', camp: 'groupe' });
     banc.setState({ party: [h] });
     applyEffects(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: PARCHEMIN, spec: SORT }, langue: DE_TOUS, heroId: h.id }] as never);
     expect(heros(h.id).items).toContainEqual(expect.objectContaining({ trappingId: PARCHEMIN, spec: SORT, langue: DE_TOUS }));

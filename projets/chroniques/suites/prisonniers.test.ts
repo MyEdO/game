@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-/** L'écran « Prisonniers » à la partie joueur : la plaque du lieu l'ouvre quand le groupe garde des captifs ; il en relâche, tente d'en enrôler, et rachète un des siens ;
- *  son retour rend le lieu. MyEdO/game#7707 */
+/** La page « Prisonniers » à la partie joueur : son outil l'ouvre quand le groupe garde des captifs ; il en relâche, tente d'en enrôler, et rachète un des siens ;
+ *  sa fermeture rend le lieu. MyEdO/game#7707 ; MyEdO/game#7801 */
 import { afterEach, expect, it } from 'vitest';
 import { partieJoueurA, recruterUnPretire } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
@@ -12,12 +12,12 @@ poserLEcranDeJsdom();
 afterEach(() => document.body.replaceChildren());
 const SAUVEGARDE = 'wfrp4.save.chroniques-joueur.auto';
 
-it('à Kemperbad, sans captif nulle plaque ; ceux du groupe s’enrôlent ou se relâchent, le sien se rachète', () => {
+it('à Kemperbad, sans captif nul outil ; ceux du groupe s’enrôlent ou se relâchent, le sien se rachète', () => {
   const stockage = stockageEnMemoire();
   const { page, $, clic } = partieJoueurA({ demarrer, partie }, 'Kemperbad', stockage);
   for (let n = 0; n < 2; n++) recruterUnPretire(page);
   clic('[data-geste=commencer]:enabled');
-  expect($('[data-page-du-lieu=garder]')).toBeNull();
+  expect($('[data-domaine=garder]')).toBeNull();
   page.remove();
 
   const save = JSON.parse(stockage.getItem(SAUVEGARDE)!);
@@ -36,19 +36,19 @@ it('à Kemperbad, sans captif nulle plaque ; ceux du groupe s’enrôlent ou se 
   const lu = (sel: string) => reprise.querySelector(sel)?.textContent ?? '';
   const presser = (sel: string) => {
     const e = reprise.querySelector<HTMLElement>(sel);
-    expect(e, `${sel} — ${lu('[data-piece=page]')}`).toBeTruthy();
+    expect(e, `${sel} — ${lu('.gs-domaine')}`).toBeTruthy();
     e!.click();
   };
   Array.from(reprise.querySelectorAll('button')).find((b) => b.textContent?.includes('Continuer'))!.click();
-  presser('[data-page-du-lieu=garder]');
-  expect(lu('[data-piece=page]')).toContain('Otto Krebs');
+  presser('[data-domaine=tenir]');
+  presser('[data-domaine=garder]');
+  expect(lu('.gs-domaine')).toContain('Otto Krebs');
   presser('[data-commerce-voie=enrolement]');
-  presser('[data-piece=page] [data-jeu*="enrolement"]:enabled');
+  presser('.gs-domaine [data-jeu*="enrolement"]');
   for (const geste of ['jetLancer', 'jetValider']) presser(`[data-jeu*="${geste}"]:enabled`);
-  expect(lu('[data-piece=page]'), 'enrôlé, il n’est plus à garder').not.toContain('Otto Krebs');
-  presser('[data-piece=page] [data-jeu*="racheterLeSien"]:enabled');
+  expect(lu('.gs-domaine'), 'enrôlé, il n’est plus à garder').not.toContain('Otto Krebs');
+  presser('.gs-domaine [data-jeu*="racheterLeSien"]');
   const { data } = JSON.parse(stockage.getItem(SAUVEGARDE)!);
   expect(data.detenus.filter((d: { heros: { id: string } }) => d.heros.id === pris.id), 'il est rentré').toEqual([]);
-  if (reprise.querySelector('[data-piece=retour]')) presser('[data-piece=retour]');
-  expect(reprise.querySelector('.lieu-ouvert')).toBeTruthy();
+  expect(reprise.querySelector('.gs-domaine'), 'sans captif, la page se ferme').toBeNull();
 }, 60000);

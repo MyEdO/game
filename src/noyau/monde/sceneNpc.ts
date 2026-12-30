@@ -202,6 +202,10 @@ export function pnjAuPreset(
   return preset && spawnEnemy({ presetCreature: preset.creature, presetId }, id, { x: 0, y: 0 }, des, { appearance: preset.apparence, resolveTrapping }, cat);
 }
 
+/** Le vendeur de billets du preset `presetId` du narratif, sur sa fiche. EDO 01 l.142 */
+export const vendeurAuPreset = (s: Pick<Jeu, 'campaignNarratif'> & CatalogueDeLaPartie, presetId: string): Combatant | undefined =>
+  pnjAuPreset(presetId, `vendeur-${presetId}`, presetDuNarratif(s.campaignNarratif), sourceSansDe, objetDuNarratif(s.campaignNarratif, s.catalogue), s.catalogue);
+
 /** La fiche que le DOCUMENT de `scene` donne au personnage `id` (`ficheDuPersonnage`), sans ce que la partie a écrit
  *  sur lui : l'éditeur, la validation et les lectures de libellé. `undefined` quand l'id ne désigne aucun `personnage`, ou
  *  un personnage sans fiche. */

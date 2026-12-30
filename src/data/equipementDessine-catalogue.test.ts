@@ -159,7 +159,7 @@ describe('armes dessinées — mains et candidats (#2948)', () => {
 describe('armes dessinées — armes rangées (#2948)', () => {
   const baliste = () => ({ ...hydratePoste({ engin: { id: 'baliste' } }, 'baliste', catalogueDuProcessus()).item, equipped: true });
   const heros = (...ids: string[]): Combatant => {
-    const c = porteur({ kind: 'heros', items: ids.map((id) => ({ ...porte(id), uid: id })) });
+    const c = porteur({ camp: 'groupe', items: ids.map((id) => ({ ...porte(id), uid: id })) });
     recomputeLoadout(c, catalogueDuProcessus());
     return c;
   };
@@ -188,7 +188,7 @@ describe('armes dessinées — armes rangées (#2948)', () => {
   });
 
   it('une baliste équipée (AA 10 l.179) n’entre dans aucun set : ni tenue, ni rangée', () => {
-    const c = porteur({ kind: 'heros', items: [{ ...porte('arme-simple'), uid: 'arme-simple' }, baliste()] });
+    const c = porteur({ camp: 'groupe', items: [{ ...porte('arme-simple'), uid: 'arme-simple' }, baliste()] });
     recomputeLoadout(c, catalogueDuProcessus());
     expect(c.loadouts!.map((lo) => lo.main)).toEqual(['arme-simple', undefined]);
     expect(tenues(c)).toEqual([['base', false]]);
@@ -197,7 +197,7 @@ describe('armes dessinées — armes rangées (#2948)', () => {
 
   it('un set inactif qui désigne une baliste (état de sauvegarde, sans recalcul) : la pièce n’est pas rangée', () => {
     const c = porteur({
-      kind: 'heros', items: [{ ...porte('arme-simple'), uid: 'arme-simple' }, baliste()],
+      camp: 'groupe', items: [{ ...porte('arme-simple'), uid: 'arme-simple' }, baliste()],
       loadouts: [{ id: 'a', main: 'arme-simple' }, { id: 'b', main: 'baliste' }], activeLoadoutId: 'a',
     });
     expect(rangees(c)).toEqual([['base', false]]);

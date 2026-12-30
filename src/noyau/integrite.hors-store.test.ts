@@ -60,7 +60,7 @@ const CAT = catalogueAvec({
 const EPEE = { label: 'epee', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], uid: 'epee', hand: 'main', hands: 1, reach: 'Moyenne' } as Weapon;
 const LOURDE = { ...EPEE, uid: 'lourde', qualities: [{ id: 'lourde-du-banc' }] } as unknown as Weapon;
 const mk = (id: string, x: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
-  id, label: id, kind: 'heros', pos: { x, y: 0 }, movement: 4, weapons: [EPEE], wounds: blessuresDeBase(30),
+  id, label: id, camp: 'groupe', pos: { x, y: 0 }, movement: 4, weapons: [EPEE], wounds: blessuresDeBase(30),
   characteristics: { 'capacite-de-combat': 40, agilite: 40, endurance: 40, intelligence: 40 }, ...over,
 });
 const COTE = 12;
@@ -79,7 +79,7 @@ function ouvrirSous(cadence: Cadence, score: number | null, ...combattants: Comb
   const ids = combattants.map((c) => c.id);
   const battle = { combatants: combattants, order: ids, baseOrder: ids, turn: 0, round: 1, acted: false, action: null, movementUsed: 0,
     movedPreAction: false, reachable: new Map(), log: [], over: null, zones: [] } as unknown as BattleState;
-  banc.setState({ scene: egout(score), mode: 'battle', party: combattants.filter((c) => c.kind === 'heros'), pendingCascade: null, battle });
+  banc.setState({ scene: egout(score), mode: 'battle', party: combattants.filter((c) => c.camp === 'groupe'), pendingCascade: null, battle });
   const de = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
   return {
     banc, de, score: () => banc.getState().scene!.integrite?.score,
@@ -97,7 +97,7 @@ const creusent = (...ids: string[]): PoseDe => (_etape, rangee) => (rangee ? (id
 
 describe('ce qu’un geste fait du lieu (LSS 38 l.96-98)', () => {
   it('le score s’ajoute au d100 : usée, la voûte passe au palier suivant ; au dernier, elle s’éboule', () => {
-    const { score, risquer, de } = ouvrir(0, mk('h', 1), mk('e', 8, { kind: 'ennemi', aiControlled: true }));
+    const { score, risquer, de } = ouvrir(0, mk('h', 1), mk('e', 8, { camp: 'ennemis', aiControlled: true }));
     risquer('secousse', 50);
     expect(score(), '50 + 0 : première colonne').toBe(10);
     risquer('secousse', 40);
@@ -145,7 +145,7 @@ describe('ce qu’un geste fait du lieu (LSS 38 l.96-98)', () => {
 
 describe('les gestes du combat qui risquent le lieu (LSS 38 l.106-114)', () => {
   const frapper = (arme: Weapon, d100: number) => {
-    const c = ouvrir(0, mk('a', 1, { weapons: [arme] }), mk('d', 2, { kind: 'ennemi', aiControlled: true }));
+    const c = ouvrir(0, mk('a', 1, { weapons: [arme] }), mk('d', 2, { camp: 'ennemis', aiControlled: true }));
     des(d100, 50, 50, 50, 90);
     const { weapon, res } = resolveAttack(c.banc.getState, c.de('a'), c.de('d'), arme, jeterLeD100)!;
     des(90);
@@ -185,7 +185,7 @@ describe('les gestes du combat qui risquent le lieu (LSS 38 l.106-114)', () => {
 
 describe('l’éboulement (LSS 38 l.100)', () => {
   it('tombe sur l’auteur et ceux du rayon, qui esquivent ; pas au-delà', () => {
-    const { banc, risquer, de } = ouvrir(10, mk('h', 1), mk('v', 2), mk('loin', 6), mk('e', 0, { kind: 'ennemi', aiControlled: true, characteristics: { agilite: 1 } }));
+    const { banc, risquer, de } = ouvrir(10, mk('h', 1), mk('v', 2), mk('loin', 6), mk('e', 0, { camp: 'ennemis', aiControlled: true, characteristics: { agilite: 1 } }));
     risquer('secousse', 80);
     const poser: PoseDe = (_etape, rangee) => (rangee?.id === 'h' ? 1 : 96);
     draineCascade(banc.getState, 20, poser);
@@ -195,7 +195,7 @@ describe('l’éboulement (LSS 38 l.100)', () => {
 
 describe('l’effondrement (LSS 38 l.102-106)', () => {
   it('blesse et couche tous les combattants ; leurs DR réunis les dégagent, le combat continue', () => {
-    const { banc, risquer, de } = ouvrir(10, mk('h', 1), mk('v', 9), mk('e', 5, { kind: 'ennemi', aiControlled: true }));
+    const { banc, risquer, de } = ouvrir(10, mk('h', 1), mk('v', 9), mk('e', 5, { camp: 'ennemis', aiControlled: true }));
     risquer('secousse', 100);
     const bande = avanceJusquAuGenre(banc.getState, 'perilDegagement');
     expect([['h', 'v', 'e'].map((id) => perdues(de(id))), ['h', 'v', 'e'].map((id) => hasCondition(de(id), A_TERRE, CAT))]).toEqual([[7, 7, 7], [true, true, true]]);
@@ -215,7 +215,7 @@ describe('l’effondrement (LSS 38 l.102-106)', () => {
   });
 
   it('manqué, il étouffe les ensevelis ; à qui a du Destin, sa fenêtre s’ouvre', () => {
-    const { banc, risquer, de } = ouvrir(10, mk('h', 1), mk('v', 9, { fate: 1 }), mk('e', 5, { kind: 'ennemi', aiControlled: true, characteristics: { endurance: 1 } }));
+    const { banc, risquer, de } = ouvrir(10, mk('h', 1), mk('v', 9, { fate: 1 }), mk('e', 5, { camp: 'ennemis', aiControlled: true, characteristics: { endurance: 1 } }));
     risquer('secousse', 100);
     draineCascade(banc.getState, 20, creusent());
     expect([!!de('h').dead, !!de('e').dead, !!de('v').dead]).toEqual([true, true, false]);
@@ -223,7 +223,7 @@ describe('l’effondrement (LSS 38 l.102-106)', () => {
   });
 
   it('un Point de Destin, quand le plafond tombe, met à l’abri : ni blessé ni enseveli', () => {
-    const { banc, risquer, de } = ouvrir(10, mk('h', 1, { fate: 2 }), mk('v', 3), mk('e', 5, { kind: 'ennemi', aiControlled: true }));
+    const { banc, risquer, de } = ouvrir(10, mk('h', 1, { fate: 2 }), mk('v', 3), mk('e', 5, { camp: 'ennemis', aiControlled: true }));
     risquer('secousse', 100);
     expect(avanceJusquAuGenre(banc.getState, 'perilFuite').actorId).toBe('h');
     avanceEtapeCascade(banc.getState, undefined, () => 'oui');
@@ -234,7 +234,7 @@ describe('l’effondrement (LSS 38 l.102-106)', () => {
 
   /** MUTATION : `surfaceDuChoix` égal à `surfaceOf` (`noyau/rollSeam.ts`) — rouge en Rapide. */
   it.each([['rapide', 'perilFuite'], ['auto', undefined]] as const)('cadence %s : la fuite au Destin attend le joueur, sauf en Auto (#7854)', (cadence, attendu) => {
-    const { banc, de } = ouvrirSous(cadence, 10, mk('h', 1, { fate: 2 }), mk('v', 3), mk('e', 5, { kind: 'ennemi', aiControlled: true }));
+    const { banc, de } = ouvrirSous(cadence, 10, mk('h', 1, { fate: 2 }), mk('v', 3), mk('e', 5, { camp: 'ennemis', aiControlled: true }));
     des(100);
     const vues = new Set<string>();
     const fin = banc.subscribe((s) => s.pendingCascade?.participants.forEach((p) => vues.add(p.kind)));

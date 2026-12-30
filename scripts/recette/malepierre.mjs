@@ -36,7 +36,7 @@ const JOUEUR = '.joueur-de-campagne:not([hidden])'
 const LANCER = `${JOUEUR} [data-id="commencer"]`
 /** La scène où vit la bande, son geste qui ouvre la carte de sa semaine, et cette carte. */
 const SCENE = `${JOUEUR} .grande-scene:not([hidden])`
-const ORDRES = `${SCENE} .gs-carte[data-ouvrir="carte"]:visible`
+const ORDRES = `${SCENE} .gs-carte[data-ouvrir="carte"]:not([data-quartier]):visible`
 const CITE = `${SCENE} .gs-cite`
 /** Fait sortir la bande de `page`, de son camp, dans le quartier `quartier`. */
 async function partir(page, quartier) {
@@ -61,9 +61,9 @@ const SUITE = [`${JOUEUR} .vue [data-jeu*='"attaquer"']:not(.armee):visible`, `$
 /** Une ligne du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
 const CARTE = `${JOUEUR} .vue .gs-fenetre .gs-ligne[data-jeu]:visible`
 
-/** Le geste qui passe la semaine, celui qui ferme le bilan, la fouille ou le moment lus, et celui d'une fenêtre qui n'attend que d'être fermée. */
+/** Le geste qui passe la semaine, celui qui ferme le bilan, la fouille ou le moment lus, ou ramène au camp la bande entrée dans le quartier pris, et celui d'une fenêtre qui n'attend que d'être fermée. */
 const SEMAINE = `${SCENE} [data-semaine-passer]:not([aria-disabled="true"]):visible`
-const LUE = `${SCENE} :is([data-bilan-lu], [data-fouille-lue], [data-moment-lu]):visible`
+const LUE = `${SCENE} :is([data-bilan-lu], [data-fouille-lue], [data-moment-lu], .gs-de-la-semaine [data-jeu*="passerChezSoi"]):visible`
 const FERMER = `${JOUEUR} .vue [data-jeu*="fenetreFermer"]:enabled:visible`
 
 /** Le geste qui joue d'un coup toute la bande de Tests ouverte. */
@@ -79,7 +79,7 @@ const navigateur = await lancerSousLesPolices()
  *  vue, deux textes l'un sur l'autre. */
 const debordements = (page) => page.evaluate(() => {
   const fixe = document.querySelector('.scene-fixe.entiere')
-  const scene = fixe ?? [...document.querySelectorAll('.gs-ecran')].findLast((e) => e.getClientRects().length)
+  const scene = fixe ?? [...document.querySelectorAll('.gs-ecran, .gs-cite')].findLast((e) => e.getClientRects().length)
   if (!scene) return ['aucun écran entier']
   const k = fixe ? scene.getBoundingClientRect().width / 1280 : 1, jeu = 1.5
   const maux = []
@@ -95,8 +95,7 @@ const debordements = (page) => page.evaluate(() => {
     const marche = document.createTreeWalker(cadre, NodeFilter.SHOW_TEXT)
     for (let n = marche.nextNode(); n; n = marche.nextNode()) {
       const e = n.parentElement
-      if (!n.data.trim() || e.closest('svg, .hors-vue')) continue
-      if ([...function* () { for (let p = e; p !== scene; p = p.parentElement) yield p }()].some((p) => getComputedStyle(p).opacity === '0')) continue
+      if (!n.data.trim() || e.closest('svg, .hors-vue') || !e.checkVisibility({ opacityProperty: true })) continue
       const etendue = document.createRange()
       etendue.selectNodeContents(n)
       if (!etendue.getClientRects().length) continue
@@ -237,6 +236,16 @@ async function entrer(page, clic, par) {
   await page.locator('[data-piece="entrees"]').waitFor({ state: 'hidden' })
 }
 
+/** Fonde la bande de la faction `faction` : sa semaine 0 passée si elle est `due`, au niveau conseillé, les bulles du guide tues. MyEdO/game#5215 */
+async function fonderLaBande(page, clic, faction, due) {
+  await clic(`${JOUEUR} [data-id="faction/${faction}"]`)
+  await clic(`${JOUEUR} .fonder [data-id="choisir/${faction}"]`)
+  if (due) await clic('.gs-guide [data-guide="passer"]')
+  await toutTient(page, 'le choix du niveau')
+  await clic(`${JOUEUR} [data-geste="jouer-au-niveau"]`)
+  await clic('.gs-guide [data-guide="passer"]')
+}
+
 async function campagne(page, clic) {
   await reglerLaCadence(clic, 'auto')
   await entrer(page, clic, 'jouer')
@@ -249,9 +258,11 @@ async function campagne(page, clic) {
   }
   await clic(`${JOUEUR} [data-id="faction/bande-de-mordheim"]`)
   await clic(`${JOUEUR} .fonder [data-id="choisir/bande-de-mordheim"]`)
+  await toutTient(page, 'la carte de la semaine 0')
+  await clic('.gs-guide [data-guide="passer"]')
+  await page.locator(`${JOUEUR} [data-geste="jouer-au-niveau"]`).waitFor()
   await page.keyboard.press('Escape')
-  await clic(`${JOUEUR} [data-id="faction/${FACTION}"]`)
-  await clic(`${JOUEUR} .fonder [data-id="choisir/${FACTION}"]`)
+  await fonderLaBande(page, clic, FACTION, false)
   assert.equal(await page.locator(LANCER).count(), 0, 'sans chef, la cité ne s’offre pas')
   await toutTient(page, 'les chefs')
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
@@ -271,7 +282,7 @@ async function campagne(page, clic) {
 
 /** Ce qui se couvre au pied de la scène de `page`, un portrait, un geste, une sortie, ou sort de la fenêtre. */
 const chevauchements = (page) => page.evaluate(() => {
-  const boites = ['.gs-membre', '.gs-lieu h1', '.gs-lieu p', '.gs-lieu .gs-outil', '.gs-sortie'].flatMap((sel) => [...document.querySelectorAll(`.grande-scene:not([hidden]) ${sel}`)])
+  const boites = ['.gs-membre', '.gs-lieu h1', '.gs-lieu p', '.gs-lieu .gs-icone', '.gs-sortie'].flatMap((sel) => [...document.querySelectorAll(`.grande-scene:not([hidden]) ${sel}`)])
     .map((e) => ({ dit: e.textContent.trim(), r: e.getBoundingClientRect() }))
   const mord = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
   return boites.flatMap((a, i) => [
@@ -284,8 +295,7 @@ const chevauchements = (page) => page.evaluate(() => {
  *  couvrent. MyEdO/game#7875 */
 async function frise(page, clic) {
   await entrer(page, clic, 'jouer')
-  await clic(`${JOUEUR} [data-id="faction/${FACTION}"]`)
-  await clic(`${JOUEUR} .fonder [data-id="choisir/${FACTION}"]`)
+  await fonderLaBande(page, clic, FACTION, true)
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
   await engagerJusqua(page, 15)
   await clic(`${LANCER}:not([aria-disabled="true"])`)
@@ -438,16 +448,16 @@ const seBattre = (page, tour) => page.evaluate(({ fenetres, passer, tour }) => {
   if (!ecran) return tour
   const un = (sel) => ecran.querySelector(sel)
   const fenetre = fenetres.map(un).find(Boolean)
-  const actif = un('.pion.actif.camp-heros'), fin = un('.main [data-id="fin-de-tour"]:enabled')
+  const actif = un('.pion.actif.camp-groupe'), fin = un('.main [data-id="fin-de-tour"]:enabled')
   if (fenetre || !actif || !fin) {
     (fenetre ?? document.querySelector(passer))?.click()
     return tour
   }
   const cle = `${un('#round')?.textContent}/${actif.dataset.id}`
   const n = tour.cle === cle ? tour.n + 1 : 0
-  const cible = un('.pion.ciblable:not(.camp-heros)[data-jeu]')
+  const cible = un('.pion.ciblable:not(.camp-groupe)[data-jeu]')
   const ou = (pion) => { const { x, y } = JSON.parse(pion.dataset.jeu).args[0]; return [x, y] }
-  const ennemis = [...ecran.querySelectorAll('.pion:not(.camp-heros)[data-jeu]')].map(ou)
+  const ennemis = [...ecran.querySelectorAll('.pion:not(.camp-groupe)[data-jeu]')].map(ou)
   const loin = ([x, y]) => Math.min(...ennemis.map(([a, b]) => Math.hypot(a - x, b - y)))
   const pas = () => [...ecran.querySelectorAll('.case.jouable[data-jeu]')].map((c) => [c, loin(c.dataset.cle.split(',').map(Number))])
     .filter(([, d]) => d < loin(ou(actif))).sort(([, a], [, b]) => a - b)[0]?.[0]
@@ -603,7 +613,7 @@ async function duel() {
       const ecran = [...document.querySelectorAll('.combat-ecran')].find((e) => e.getClientRects().length)
       if (!ecran) throw new Error('la bataille a fini sans que les deux joueurs se voient')
       const vus = (sel) => [...ecran.querySelectorAll(sel)].filter((p) => { const { x, y } = p.getBoundingClientRect(); return x > 300 && x < 950 && y > 100 && y < 600 })
-      return vus('.pion:not(.camp-heros)').length > 0 && vus('.pion.camp-heros').length > 0
+      return vus('.pion:not(.camp-groupe)').length > 0 && vus('.pion.camp-groupe').length > 0
     }))
     await Promise.all([marc.photo('bataille-hote'), anna.photo('bataille-invite')])
 

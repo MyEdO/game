@@ -41,7 +41,7 @@ describe('le Sort d’un parchemin trouvé', () => {
   });
   it('le premier jet donne le Domaine, le second le Niveau, le tirage un Sort de ce Niveau', () => {
     const tirer = (des: number[]) => {
-      const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
+      const c = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe' });
       const suite = [...des];
       opsAuxFaces(c, [{ op: 'rollTable', table: { id: TABLE } }] as never, { idNeuf: () => 'neuf', auteurId: null, catalogue: CAT }, () => garanti(suite.shift(), 'dé', 'dé de trop'));
       return c.items?.map((i) => i.spec);
@@ -49,7 +49,7 @@ describe('le Sort d’un parchemin trouvé', () => {
     expect([tirer([10, 20, 2]), tirer([10, 90]), tirer([90, 20])]).toEqual([['ni-5-bis'], ['ni-3'], ['autre-domaine']]);
   });
   it('chaque jet se demande une fois le précédent tombé, puis le parchemin naît du Sort désigné', () => {
-    const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
+    const c = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe' });
     const op = { op: 'giveTrapping', objet: { id: 'parchemin-de-test' }, sortTire: { table: { id: TABLE } } } as never;
     const contexte = (des: Record<string, number>) => ({ idNeuf: () => 'neuf', auteurId: null, catalogue: CAT, des: new Map(Object.entries(des)) }) as never;
     const demandes = (des: Record<string, number>) => demandesDeDes([op], c, contexte(des)).map((d) => [d.cle, d.spec.sides]);
@@ -71,7 +71,7 @@ describe('l’objet que donne une rangée est celui que la suite de ses ops qual
     ] } as never],
   });
   it('la Malédiction tirée à +40 frappe l’objet neuf, pas celui que le héros portait', () => {
-    const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
+    const c = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe' });
     let n = 0;
     const ctx = { idNeuf: () => `it-${(n += 1)}`, auteurId: null, resolveTrapping: undefined, catalogue: CHAINE } as never;
     const donner = { op: 'giveTrapping', objet: { id: 'baton-de-test' } };

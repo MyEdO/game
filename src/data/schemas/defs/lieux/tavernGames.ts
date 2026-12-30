@@ -59,6 +59,8 @@ const doc = document(
     avantage: z.boolean().optional(),
     /** Un jeu d'esprit, ni de pur hasard ni d'adresse du corps : ses Tests sont au contexte `jeuDEsprit`. DSLF 019 l.43 */
     esprit: z.literal(true).optional(),
+    /** Un jeu de cartes. NADJ 16 l.86, l.135 */
+    cartes: z.literal(true).optional(),
     /** Effets PAR MANCHE en `GameOp[]` (Bras de fer l.34 : +1 Avantage au vainqueur du tour,
      *  +1 Exténué tous les (Bonus d'Endurance) tours) — `SequenceParams.rounds`. */
     roundOps: nommerChamps(z.strictObject({
@@ -265,6 +267,7 @@ const doc = document(
     drBonus: { label: 'Bonus de Caractéristique', hint: 'Bonus de la Caractéristique ajouté au DR de chaque manche' },
     avantage: { label: 'Avantage en jeu', hint: 'L’Avantage se gagne et se perd par manche, aux règles habituelles' },
     esprit: { label: 'Jeu d’esprit', hint: 'Ni de pur hasard, ni d’adresse du corps' },
+    cartes: { label: 'Jeu de cartes' },
     roundOps: { label: 'Effets par manche', hint: 'Effets mécaniques appliqués au vainqueur de la manche, et par usure' },
     team: { label: 'Effectif d’équipe', hint: 'Effectif requis par camp, complété de figurants si incomplet' },
     roundShape: { label: 'Forme du tour', hint: 'Structure d’un tour : équipe, lanceur unique, mise ou volée' },

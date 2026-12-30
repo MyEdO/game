@@ -87,7 +87,7 @@ const PLANCHER = { w: 14, h: 6, coque: { x: 1, y: 3 }, groupe: { x: 6, y: 3 } };
  *  ennemis nagent le long de ses flancs (`leLongDuBord`) jusqu'à ce que l'appelant les place. */
 function sceneDuPont(coque: CoqueDuPont, label: string, rencontre: RencontreDuPont, cat: Catalogue, hostile?: AuthoredEnemy): Scene {
   const aPonts = estUnNavireAPonts(coque.ref, cat);
-  const allie: AuthoredEnemy = { vehicule: { id: coque.ref }, pos: { x: 0, y: 0 }, side: 'allie', label: coque.nom, navireDeCampagne: coque.navireDeCampagne };
+  const allie: AuthoredEnemy = { vehicule: { id: coque.ref }, pos: { x: 0, y: 0 }, camp: 'groupe', label: coque.nom, navireDeCampagne: coque.navireDeCampagne };
   const sien = aPonts ? poserAuCoin(coque.ref, { x: 0, y: 0 }, cat) : { ...PLANCHER, pos: PLANCHER.coque };
   const leur = hostile?.vehicule ? poserAuCoin(hostile.vehicule.id, { x: 0, y: 0 }, cat) : { w: 0, h: 0, pos: { x: 0, y: 0 } };
   const nageurs = rencontre.ennemis.filter((e) => e !== hostile);

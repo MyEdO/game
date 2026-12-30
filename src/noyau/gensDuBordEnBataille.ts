@@ -5,8 +5,8 @@
  */
 import type { Combatant } from '../engine/types';
 import { isOutOfAction } from '../engine/conditions';
-import type { EntreeDuJournal } from '../engine/journal';
 import { entreeEnPresence, type Applique } from '../engine/faits';
+import { entreeDeCompte } from '../engine/journal';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { BattleState, Jeu, PosteDuBord } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
@@ -16,7 +16,10 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { isMerScene, type Scene } from './monde/scene';
 import { poserLAltitude } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
-import { inscrireEnBataille } from './summonFlow';
+import { aFuiLeCombat } from './objectifDeBataille';
+import { bandeDe } from '../engine/relations';
+import { prendrePart } from './summonFlow';
+import { SANS_RENFORT, type RenfortsEntres } from './entreeDesHeros';
 import { membreDuBord, membresExposes, type EtatDuBord, type MembreEmbarque } from './registresDuBord';
 import { sourceDeLaGraine } from './rollSeam';
 import { placesSurLePont } from './voyageEnMer/bord';
@@ -34,32 +37,41 @@ function releve(s: EtatDuBord & Pick<Jeu, 'pnjsHeberges'>): MembreEmbarque[] {
   return [...valides].sort((a, b) => (rang(a) === rang(b) ? 0 : rang(b) - rang(a)));
 }
 
-/** La vague des gens du bord qui monte sur le pont de la `coque` de campagne, posée parmi `enPlace` (`placesSurLePont`) ; elle les compte à son équipage. Rend leurs corps et leurs
- *  postes d'entrée. */
+/** La vague des gens du bord qui monte sur le pont de la `coque` de campagne, posée parmi `enPlace` (`placesSurLePont`) ; elle les compte à son équipage, et ceux qui attendent en bas à sa
+ *  réserve (`Combatant.reserveDAbordage`). Rend leurs corps et leurs postes d'entrée. */
 export function vagueDuBord(s: Parameters<typeof membreDuBord>[0] & Parameters<typeof releve>[0], scene: Scene, coque: Combatant, enPlace: Pick<BattleState, 'combatants' | 'zones'>, cat: Catalogue): { corps: Combatant[]; postes: Record<string, PosteDuBord> } {
-  const vague = releve(s).slice(0, Math.max(1, Math.round(regle('abordage-taille-de-vague', cat))));
+  const valides = releve(s), taille = Math.max(1, Math.round(regle('abordage-taille-de-vague', cat)));
+  const vague = valides.slice(0, taille);
   if (isMerScene(scene) || !vague.length) return { corps: [], postes: {} };
-  const corps = vague.map(({ id, poste }): Combatant => ({ ...membreDuBord(s, poste, id, sourceDeLaGraine), kind: 'heros', aiControlled: true }));
+  const corps = vague.map(({ id, poste }): Combatant => ({ ...membreDuBord(s, poste, id, sourceDeLaGraine), camp: 'groupe', aiControlled: true }));
   const cases = placesSurLePont(scene, enPlace, coque, corps.length, corps[0], cat);
   const montes = corps.slice(0, cases.length);
   montes.forEach((c, i) => placeCombatant(c, scene, cases[i], cat));
   coque.crewIds = [...(coque.crewIds ?? []), ...montes.map((c) => c.id)];
+  coque.reserveDAbordage = { vague: taille, restant: valides.length - montes.length };
   return { corps: montes, postes: Object.fromEntries(montes.map((c, i) => [c.id, vague[i].poste])) };
 }
 
 /** La relève des gens du bord : la vague suivante s'inscrit à `battle`, quand tous ceux qui sont montés sont hors de combat et que
- *  la coque tient. Mute EN PLACE, rend le journal. */
-export function releverLesGensDuBord(get: Get, battle: BattleState, scene: Scene): EntreeDuJournal[] {
+ *  la coque tient, sauf si le groupe a fui (`aFuiLeCombat`). Mute EN PLACE, rend les montés et le journal. */
+export function releverLesGensDuBord(get: Get, battle: BattleState, scene: Scene): RenfortsEntres {
   const { vessel, catalogue: cat } = get();
   const coque = battle.combatants.find((c) => estLeNavireDeCampagne(c, vessel));
   const montes = Object.keys(battle.gensDuBord ?? {});
-  if (!coque || !montes.length || isOutOfAction(coque, cat) || !montes.every((id) => { const c = inBattleId(battle, id); return !c || isOutOfAction(c, cat); })) return [];
+  if (!coque || !montes.length || isOutOfAction(coque, cat) || aFuiLeCombat(get(), battle, bandeDe(coque), cat) || !montes.every((id) => { const c = inBattleId(battle, id); return !c || isOutOfAction(c, cat); })) return SANS_RENFORT;
   const { corps, postes } = vagueDuBord({ ...get(), battle }, scene, coque, battle, cat);
-  if (!corps.length) return [];
+  if (!corps.length) return SANS_RENFORT;
   battle.gensDuBord = { ...battle.gensDuBord, ...postes };
-  for (const c of corps) inscrireEnBataille(battle, c, coque.id);
+  prendrePart(battle, corps);
   poserLAltitude(battle.combatants, coque, coque.altitude ?? 0);
-  return corps.map((c) => entreeEnPresence(c, 'renfort', { libelle: nomDe(coque) }));
+  const navire = { id: coque.id, nom: nomDe(coque) };
+  return {
+    entrants: corps.map((c) => c.id),
+    journal: [
+      ...corps.map((c) => entreeEnPresence(c, 'renfort', { libelle: navire.nom })),
+      entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire, restant: coque.reserveDAbordage!.restant }),
+    ],
+  };
 }
 
 /** Ceux du bord montés au combat et mis hors d'état : ils manquent à l'effectif. */

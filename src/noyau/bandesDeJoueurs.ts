@@ -130,9 +130,9 @@ export function sansBandeAuGroupe(s: Jeu): Jeu {
 
 /** Le joueur du groupe n'a plus de bande (`sansBandeAuGroupe`), hors de toute scène ; son journal lui reste. MyEdO/game#5325 */
 function laisserLeGroupe(get: Get, set: Set): void {
-  const { net, party, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, placesDAmbition, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees } = sansBandeAuGroupe(get());
+  const { net, party, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, placesDAmbition, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees, jauges } = sansBandeAuGroupe(get());
   set({
-    net, party, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, placesDAmbition, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees,
+    net, party, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, placesDAmbition, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees, jauges,
     enSceneDepuis: null, lieuOuvert: false,
   });
 }

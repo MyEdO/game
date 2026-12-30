@@ -46,7 +46,7 @@ const poser = (flag: string): Effect => ({ type: 'setFlag', flag, value: true })
 /** L'état d'un héros en salle, devant un levier qu'on ne tire qu'une fois (`unique`) si `levier` ; la sauvegarde
  *  refuse ce levier sans décor du catalogue. */
 function enSalle(levier: boolean): EtatDeJeu {
-  const porteur = combattantDeTest({ id: 'g', kind: 'heros' });
+  const porteur = combattantDeTest({ id: 'g', camp: 'groupe' });
   const banc = ouvrirLeBanc({ catalogue: cat, etat: { tailleDuGroupe: 1, party: [porteur] } });
   banc.getState().creerLaCompagnie('Bande');
   const scene = emptyScene('salle', 6, 6, cat);

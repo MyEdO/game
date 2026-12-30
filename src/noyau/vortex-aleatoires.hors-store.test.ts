@@ -51,11 +51,11 @@ const SORTS = [GLOBE, TORNADE, CENDRE, MAGMA, VENTS];
 
 /** Le lanceur en (10,10), BFM 4 : sa Zone d'Effet a 8 m de diamètre, un rayon de 2 cases à 2 m. */
 const heros = (id: string, x: number, y: number): Combatant => combattantDeTest({
-  id, label: id, kind: 'heros', pos: { x, y }, characteristics: { intelligence: 50, 'force-mentale': 40, endurance: 20 },
+  id, label: id, camp: 'groupe', pos: { x, y }, characteristics: { intelligence: 50, 'force-mentale': 40, endurance: 20 },
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }], spells: SORTS,
 });
 const ennemi = (id: string, x: number, y: number, champs: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y }, characteristics: { endurance: 20, 'force-mentale': 20 }, ...champs });
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y }, characteristics: { endurance: 20, 'force-mentale': 20 }, ...champs });
 
 function ouvrirLeCombat(...autres: Combatant[]) {
   const lanceur = heros('lanceur', 10, 10);
@@ -789,7 +789,7 @@ describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 05 l.30
     expect(lu('statufie').activeEffects?.some((e) => e.noBreath)).toBe(true);
     expect([!!lu('statufie').loseNextAction, !!lu('statufie').loseNextMovement]).toEqual([true, true]);
     lu('statufie').loseNextAction = lu('statufie').loseNextMovement = undefined;
-    fireRoundStartTriggers(banc.getState, banc.setState, () => {});
+    fireRoundStartTriggers(banc.getState, banc.setState, () => {}, 1);
     expect([!!lu('statufie').loseNextAction, !!lu('statufie').loseNextMovement]).toEqual([true, true]);
   });
 

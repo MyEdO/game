@@ -17,7 +17,7 @@ it('l’agrégation de voyage fait tirer la Rencontre au dé authoré', () => {
     ...bibliothequeDe(cat), regles: cat.composition.regles,
     'tables.json': cat['tables.json']!.map((t) => (t.kind === 'tiree' && t.id === 'rencontres-positives' ? { ...t, die: { n: 1, sides: 6 } } : t)),
   }));
-  banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros' })], worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never, travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { h: { activityId: 'etablir-cartes' } } } as never });
+  banc.setState({ party: [combattantDeTest({ id: 'h', camp: 'groupe' })], worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never, travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { h: { activityId: 'etablir-cartes' } } } as never });
   const steps = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0);
   banc.getState().travelPlan!.stage!.results.push({ activityId: 'etablir-cartes', actorId: 'h', roll: 1, sl: 4, success: true, ops: [], extenue: false });
   const agg = steps.find((step) => step.kind === 'etapeBilan')!;
@@ -30,7 +30,7 @@ it('l’agrégation de voyage fait tirer la Rencontre au dé authoré', () => {
 
 it('un guet lourdement raté inverse le dé de la Rencontre de l’Étape ; Lustria 83 l.80', () => {
   const banc = ouvrirLeBanc();
-  banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros' })], worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never, travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { h: { activityId: 'rester-aux-aguets' } } } as never });
+  banc.setState({ party: [combattantDeTest({ id: 'h', camp: 'groupe' })], worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never, travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { h: { activityId: 'rester-aux-aguets' } } } as never });
   const agg = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0).find((step) => step.kind === 'etapeBilan')!;
   banc.getState().travelPlan!.stage!.results.push({ activityId: 'guet', actorId: 'h', roll: 95, sl: -5, success: false, ops: [], extenue: true, stageOutcome: 'rencontreInversee' });
   const table = TABLES.appliers.etapeBilan(banc.getState, banc.setState, agg)?.insert?.find((step) => step.kind === 'rencontreDeVoyage')?.table;
@@ -42,7 +42,7 @@ it('un guet lourdement raté inverse le dé de la Rencontre de l’Étape ; Lust
 
 it('un d10 n’a ni dizaines ni unités à échanger : le guet raté laisse son dé à la Rencontre ; Lustria 83 l.80', () => {
   const banc = ouvrirLeBanc();
-  banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros' })] });
+  banc.setState({ party: [combattantDeTest({ id: 'h', camp: 'groupe' })] });
   const table = (sides: number) => ({ ...banc.getState().catalogue['tables.json']!.find((x) => x.id === 'rencontres-positives')!, die: { n: 1, sides } }) as never;
   const inverse = (sides: number) => etapeDeRencontre(banc.getState, 'groupe', [table(sides)], 'r', true)?.table?.inverse;
   expect([inverse(100), inverse(10)]).toEqual([true, undefined]);
@@ -55,7 +55,7 @@ it('une Rencontre de voyage est une rencontre : elle rouvre au soin le voyageur 
     ...bibliothequeDe(cat), regles: cat.composition.regles,
     'tables.json': cat['tables.json']!.map((x) => (x.id === 'rencontres-positives' ? { ...x, entries: [{ id: 'calme-de-fixture', label: 'Calme', min: 1, max: 100, ops: [] }] } : x)),
   }));
-  banc.setState({ party: [{ ...combattantDeTest({ id: 'h', kind: 'heros' }), soinRencontreUtilise: true }] });
+  banc.setState({ party: [{ ...combattantDeTest({ id: 'h', camp: 'groupe' }), soinRencontreUtilise: true }] });
   const table = entreeDe('effectTables', 'rencontres-positives', banc.getState().catalogue)!;
   const etape = etapeDeRencontre(banc.getState, 'groupe', [table], 'r')!;
   RENCONTRES.appliers.rencontreDeVoyage(banc.getState, banc.setState, { ...etape, table: { ...etape.table!, result: rollTableStep(etape.table!, battleRng()) } });
@@ -65,7 +65,7 @@ it('une Rencontre de voyage est une rencontre : elle rouvre au soin le voyageur 
 it('sur l’eau, plusieurs tables valent : le référent choisit, et des dés du monde jetés d’office tirent celle du lieu ; Lustria 83 l.131, MyEdO/game#7967', () => {
   const banc = ouvrirLeBanc();
   const cat = banc.getState().catalogue;
-  banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros' })] });
+  banc.setState({ party: [combattantDeTest({ id: 'h', camp: 'groupe' })] });
   const bateau = cat['vehicles.json']!.find((v) => v.voies[0]?.voie.id === 'fluvial')!.id;
   expect([lieuDeLaRoute({}, cat), lieuDeLaRoute({}, cat, bateau)]).toEqual(['route', 'riviere']);
   const partout = cat['tables.json']!.find((x) => x.id === 'rencontres-positives')!;

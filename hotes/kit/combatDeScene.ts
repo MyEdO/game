@@ -1,0 +1,140 @@
+/**
+ * LE COMBAT EN SCÈNE (MyEdO/game#7801) : le champ en plein écran ; en tête l'ordre du tour, au pied la console de l'actif : son attaque,
+ * ses six emplacements rapides, un seul bouton pour ses autres gestes, et la fin de son tour, en médaillons peints. Les zones sont celles du tour du
+ * kit (`tour.ts`) ; chaînes HTML que dessine `combatDeScene.css`.
+ */
+import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
+import type { Bouton, Choix, Entite, Jauge, Ligne, Puce } from '../../src/hote/elements';
+import { designe, gesteDuBouton, texteSurvole, type DessinsDeLHote } from './elements';
+import { apercuDe, bulle, croix, esc, picto } from './kit';
+import { gesteDuBoutonDeScene, jaugeDeScene, ligneDeScene, panneauDeScene } from './piecesDeScene';
+import { apercuDeLaCible, etatEnSceau, MOTS_DU_COMBAT } from './tour';
+
+type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
+type Offre = Bouton | Choix;
+
+/** L'id de la liste des autres gestes, ouverte comme celle d'une offre à plusieurs candidats. */
+const AUTRES = 'autres-gestes';
+/** Les places des offres que cette liste range, dans son ordre ; l'attaque a son médaillon. */
+const PLACES_DES_AUTRES = ['action', 'champ', 'situation', 'gestes'] as const;
+const ICONES = { attaque: 'action/attaquer', journal: 'navigation/journal', autres: 'interface/ajouter', fin: 'interface/fin-du-tour', fermer: 'interface/fermer' } as const;
+
+const fermee = (o: Offre): boolean => o.refus !== null;
+const armee = (o: Offre): boolean => ('valeurs' in o ? o.valeurs.some((b) => b.presse) : o.presse);
+const attrsDe = (o: Offre): string => ('valeurs' in o ? `${designe(o.type, o.id)}${fermee(o) ? ' aria-disabled="true"' : ''}` : gesteDuBouton(o));
+const visageDe = (e: Entite) => e.elements.find((x) => x.type === 'portrait');
+const vieDe = (e: Entite) => e.elements.find((x) => x.type === 'jauge');
+
+/** L'icône `id` peinte, au trait quand l'hôte ne la peint pas. */
+const peinte = (id: string, d: DessinsDeLHote): string => d.objet?.(id) ?? picto(d.icone(id), 24);
+/** Ce que dessine une offre : son sort, sinon son action ; rien sans l'un ni l'autre. */
+const dessinDe = (o: Offre, d: DessinsDeLHote): string => ('dessin' in o && o.dessin && d.objet?.(o.dessin)) || (o.icone ? peinte(o.icone, d) : '');
+
+/** Un geste en médaillon : son objet peint, son nom dessous ; ce que `dit` sa bulle au survol ou à l'appui long. */
+const geste = (dessin: string, nom: string, attrs: string, { tenu = false, dit = null }: { tenu?: boolean; dit?: string | null } = {}): string =>
+  `<button type="button" class="gs-geste${tenu ? ' tenu' : ''}" aria-label="${esc(nom)}" aria-pressed="${tenu}"${dit === null ? '' : ` data-bulle="${esc(dit)}"`} ${attrs}><i class="gs-medaillon">${dessin}</i><span>${esc(nom)}</span></button>`;
+
+const comptee = ({ courant, max }: Jauge): string => `${courant} / ${max}`;
+
+/** Un rang de l'ordre du tour : son visage, sa vie et ses États ; son nom au survol, sa vie comptée sous l'actif. */
+function rang(e: Entite, d: DessinsDeLHote, pressee: string | undefined): string {
+  const visage = visageDe(e), vie = vieDe(e);
+  const etats = (e.etats ?? []).map((p) => etatEnSceau(p, d, pressee)).join('');
+  const actif = e.ton === 'alerte';
+  return `<div ${designe('entite', e.id, e.ton)} data-entite data-bulle="${esc([e.nom, vie && comptee(vie)].filter(Boolean).join(' · '))}" class="rang${actif ? ' actif' : ''}">${visage ? d.portrait(visage.combattant, 'moyen', actif) : ''}${vie ? `${jaugeDeScene(vie.courant, vie.max)}${actif ? `<small>${esc(comptee(vie))}</small>` : ''}` : ''}${etats ? `<div class="gs-portes">${etats}</div>` : ''}</div>`;
+}
+
+/** La fin du tour, ou le geste qui en tient la place : pleine quand l'actif a joué, sous la bulle qui la demande encore (`combat.avis`). */
+function fin(z: Zones, jouee: boolean, d: DessinsDeLHote): string {
+  const b = z['combat.offres']?.flatMap((c) => c.valeurs).find((x) => x.place === 'fin');
+  if (!b) return '';
+  const avis = z['combat.avis']?.find((l) => l.id === 'finDeTourArmee');
+  return `<div id="fin"${jouee ? ' class="pleine"' : ''}><button type="button" ${gesteDuBouton(b)}${b.refus ?? b.detail ? ` data-bulle="${esc(b.refus ?? b.detail)}"` : ''} data-touche="F"><i class="gs-medaillon">${peinte(ICONES.fin, d)}<kbd class="gs-touche">F</kbd></i><span>${esc(b.libelle)}</span></button>${avis ? bulle(esc(avis.texte)) : ''}</div>`;
+}
+
+/** Le journal ouvert : une rubrique par round, le dernier en bas. */
+function journalEntier(titre: string, lignes: readonly Ligne[], d: DessinsDeLHote): string {
+  const corps = lignes.map((l, k) => (l.ton === 'alerte' ? `<h3>${texteSurvole(l)}</h3>` : `<p data-texte="journal ${k}">${esc(l.texte)}</p>`)).join('');
+  return `<div class="gs-chronique" data-piece="journal-entier">${panneauDeScene({ titre, corps: `<div class="defile au-pied">${corps}</div>` }, d)}</div>`;
+}
+
+/** La tête du combat : le round et son objectif, l'ordre du tour de l'actif au dernier, les deux dernières lignes du journal, qui
+ *  s'ouvre entier (`pressee` vaut son id). */
+export function teteDeScene(z: Zones, d: DessinsDeLHote, { pressee }: { pressee?: string } = {}): string {
+  const tour = z['combat.tour']?.[0]?.tour, objectif = z['combat.tour']?.find((l) => l.id === 'objectif');
+  const rangs = (z['combat.ordre'] ?? []).filter((r): r is Entite => r.type === 'entite' && !r.id.startsWith('suite/')).reverse();
+  const titre = z['journal.titre']?.[0], lignes = z['journal.lignes'] ?? [], ouvert = titre !== undefined && pressee === titre.id;
+  return `<div class="gs-chrome gs-combat">
+    <div class="gs-tete-du-combat">${tour ? `<h2 id="round">${esc(MOTS_DU_COMBAT.round(tour.round))}</h2>` : ''}${rangs.length ? `<div class="gs-ordre" data-piece="ordre">${rangs.map((r) => rang(r, d, pressee)).join('')}</div>` : ''}</div>
+    ${objectif ? `<p class="gs-objectif"${objectif.detail ? ` data-bulle="${esc(objectif.detail)}"` : ''}>${esc(objectif.texte)}</p>` : ''}
+    ${titre ? `<div class="gs-journal" data-piece="journal"><button type="button" class="gs-icone" ${designe('entite', titre.id)} aria-label="${esc(titre.nom)}" aria-pressed="${ouvert}" data-bulle="${esc(titre.nom)}">${peinte(ICONES.journal, d)}</button>${ouvert ? '' : lignes.map((l) => `<p>${texteSurvole(l)}</p>`).join('')}</div>` : ''}
+    ${fin(z, false, d)}${ouvert ? journalEntier(titre.nom, lignes, d) : ''}</div>`;
+}
+
+/** Ce qui reste à l'actif : son Action, ses pas ou ce qu'il recharge, son Avantage, sa Détermination, ses États, que joue l'offre qui s'y ancre. */
+function reste(actif: Entite, surLesEtats: ReadonlyMap<string, Bouton>, d: DessinsDeLHote, pressee: string | undefined): string {
+  const puce = (id: string) => actif.elements.find((e): e is Puce => e.type === 'puce' && e.id === id);
+  const pas = actif.elements.find((e): e is Entite => e.type === 'entite' && e.id === 'mouvement');
+  const jetons = pas?.elements.filter((e) => e.type === 'puce') ?? [], pleins = jetons.filter((e) => e.ton === 'reussite').length;
+  const libre = pas?.elements.find((e): e is Ligne => e.type === 'ligne' && e.id === 'reste');
+  const action = puce('action'), avantage = puce('avantage'), { charge } = actif;
+  const jeton = (nom: string, valeur: string, attrs = '') => `<span class="jeton"${attrs}>${esc(nom)}${valeur ? ` <b>${esc(valeur)}</b>` : ''}</span>`;
+  return [
+    action ? jeton(`${action.libelle} ${action.valeur ?? ''}`, '', action.ton === 'reussite' ? '' : ' data-jouee') : '',
+    charge ? jeton(charge.libelle, comptee(charge)) : jetons.length ? jeton('', MOTS_DU_COMBAT.cases(pleins)) : libre ? jeton('', libre.texte) : '',
+    avantage && avantage.valeur !== '0' ? jeton(avantage.libelle, avantage.valeur ?? '', apercuDe(avantage.apercu)) : '',
+    ...(actif.reserves ?? []).filter((p) => p.id === 'reserve/resolve' && p.valeur !== '0').map((p) => jeton(p.libelle, p.valeur ?? '')),
+    ...actif.elements.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('etat/')).map((p) => etatEnSceau(p, d, pressee, surLesEtats.has(p.id) ? gesteDuBouton(surLesEtats.get(p.id)!) : '')),
+  ].join('');
+}
+
+/** Un emplacement rapide : son dessin, sa touche et son nom, ce qu'il fait au survol ou à l'appui long ; vide, une alvéole creuse qui s'ouvre pour se garnir. */
+const rapide = (e: Bouton | Ligne, k: number, garnie: string | undefined, d: DessinsDeLHote): string => {
+  const touche = `<kbd class="gs-touche">${k + 1}</kbd>`, ouverte = e.id === garnie;
+  const dedans = e.type === 'bouton'
+    ? geste(`${dessinDe(e, d)}${touche}`, e.libelle, gesteDuBouton(e), { tenu: e.presse || ouverte, dit: [e.refus ?? (e.detail === e.libelle ? null : e.detail), MOTS_DU_COMBAT.changer].filter(Boolean).join('\n') })
+    : `<button type="button" class="gs-medaillon vide${ouverte ? ' tenu' : ''}" ${designe('ligne', e.id)} data-a="garnir" aria-label="${esc(MOTS_DU_COMBAT.libre(k + 1))}" data-bulle="${esc(MOTS_DU_COMBAT.garnir)}"></button>`;
+  return `<div class="case-r" data-menu="${esc(e.id)}">${dedans}</div>`;
+};
+
+/** La liste ouverte au-dessus de la console, sa croix qui la referme (`fermer`). */
+const liste = (titre: string, corps: string, fermer: string, d: DessinsDeLHote): string => `<div class="gs-liste" data-piece="liste">${panneauDeScene({ titre, corps }, d)}${croix(d.icone(ICONES.fermer), fermer, 'petit')}</div>`;
+
+/** Ce qu'on range dans un emplacement rapide ; ce qui ne se joue pas à cet instant s'y range quand même. MyEdO/game#7778 */
+const garnitureDeScene = (g: Entite, d: DessinsDeLHote): string => {
+  const poser = (b: Bouton) => ligneDeScene({ ...gesteDuBoutonDeScene({ ...b, refus: null }), tete: dessinDe(b, d), tenue: b.presse, dit: [b.refus, b.detail].filter(Boolean).join('\n') || null });
+  return liste(g.nom, g.elements.map((e) => (e.type === 'bouton' ? poser(e)
+    : e.type === 'choix' || e.type === 'liste' ? `<h3>${esc(e.libelle)}</h3>${e.valeurs.map(poser).join('')}`
+      : e.type === 'ligne' ? `<p>${esc(e.texte)}</p>` : '')).join(''), `data-a="garnir" data-id="${esc(g.id)}"`, d);
+};
+
+/** Le tour de l'actif : la console au pied, la liste que `pressee` ouvre ou la `garniture` d'un emplacement au-dessus d'elle, l'aperçu
+ *  de la cible visée, et le `refus` du dernier geste, la `consigne` de celui qui attend ou le nom de celui que l'actif tient. Qui n'a rien à offrir, l'adversaire, ne montre que son nom et sa vie. */
+export function tourDeScene(z: Zones, d: DessinsDeLHote, { pressee, garniture, refus, consigne }: { pressee?: string; garniture?: Entite; refus?: string | null; consigne?: string | null } = {}): string {
+  const actif = z['combat.actif']?.[0];
+  const offres = (z['combat.offres'] ?? []).flatMap((c): Offre[] => (c.place ? [c] : c.valeurs.filter((b) => b.place !== 'fin')));
+  const aLaPlace = (p: string) => offres.filter((o) => o.place === p);
+  const attaque = aLaPlace('action').find((o) => o.icone === ICONES.attaque);
+  const autres = PLACES_DES_AUTRES.flatMap(aLaPlace).filter((o) => o !== attaque).sort((a, b) => Number(fermee(a)) - Number(fermee(b)));
+  const surLesEtats = new Map(aLaPlace('etat').flatMap((o) => ('valeurs' in o ? o.valeurs : [o]).map((b) => [`etat/${b.sur}`, b] as const)));
+  const jouee = actif?.elements.some((e) => e.type === 'puce' && e.id === 'action' && e.ton !== 'reussite') ?? false;
+  const cases = z['combat.rapides'] ?? [], vie = actif && vieDe(actif), cible = z['combat.apercu']?.[0]?.page, visage = actif && visageDe(actif);
+  const enMedaillon = (o: Offre, dessin = dessinDe(o, d)) => geste(dessin, o.libelle, attrsDe(o), { tenu: armee(o) || o.id === pressee, dit: o.refus });
+  const aCote = [
+    ...(autres.length ? [geste(peinte(ICONES.autres, d), MOTS_DU_COMBAT.gestes, designe('choix', AUTRES), { tenu: pressee === AUTRES || (autres.some(armee) && !cases.some((e) => e.type === 'bouton' && e.presse)) })] : []),
+    ...aLaPlace('outils').filter((o) => !fermee(o)).map((o) => enMedaillon(o)),
+  ].join('');
+  const ouverte = offres.find((o): o is Choix => 'valeurs' in o && o.id === pressee);
+  const pied = actif ? `<div data-piece="socle" class="gs-console${offres.length ? '' : ' adverse'}">
+    <div class="gs-actif"><h2${actif.ton === 'echec' ? ' class="ennemi"' : ''}>${esc(actif.nom)}</h2><div class="gs-reste">${offres.length ? reste(actif, surLesEtats, d, pressee) : vie ? `<span class="jeton">${esc(comptee(vie))}</span>` : ''}</div></div>
+    ${attaque ? `<div class="gs-attaque">${enMedaillon(attaque, (visage && d.arme?.(visage.combattant)) ?? dessinDe(attaque, d))}</div>` : ''}${cases.length ? `<div class="gs-rapides">${cases.map((e, k) => rapide(e, k, garniture?.id, d)).join('')}</div>` : ''}${aCote ? `<nav class="gs-gestes-du-tour">${aCote}</nav>` : ''}${fin(z, jouee, d)}</div>` : fin(z, false, d);
+  const tenue = [...cases, ...offres.flatMap((o) => ('valeurs' in o ? o.valeurs : [o]))].find((b) => b.type === 'bouton' && b.presse);
+  const dit = refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : consigne || tenue ? `<p class="gs-dit" role="status">${esc(consigne || (tenue as Bouton).libelle)}</p>` : '';
+  return `<div class="gs-chrome gs-combat">${cible ? apercuDeLaCible(cible) : ''}${dit}${garniture ? garnitureDeScene(garniture, d)
+    : pressee === AUTRES ? liste(MOTS_DU_COMBAT.gestes, `<div class="gs-autres">${autres.map((o) => enMedaillon(o)).join('')}</div>`, designe('choix', AUTRES), d)
+      : ouverte ? liste(ouverte.page?.nom ?? ouverte.libelle, ouverte.valeurs.map((b) => {
+        const stock = b.page?.elements.find((e): e is Puce => e.type === 'puce' && e.id === 'nombre');
+        return ligneDeScene({ ...gesteDuBoutonDeScene(b), tete: dessinDe(b, d), dit: b.detail, tenue: b.presse, marques: stock ? `<em>${esc(stock.libelle)}</em>` : undefined });
+      }).join(''), designe(ouverte.type, ouverte.id), d) : ''}${pied}</div>`;
+}

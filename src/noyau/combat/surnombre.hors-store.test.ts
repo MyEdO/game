@@ -17,10 +17,10 @@ const CAT_4E = catalogueAvec({}, { regles: {} });
 const CAT_5E = catalogueAvec({}, { regles: {}, coeur: '5e' });
 const CŒURS = [['4e', CAT_4E], ['5e', CAT_5E]] as const;
 
-const etre = (id: string, kind: Combatant['kind'], over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind, size: 'moyenne', ...over });
-const heros = (id: string, over: Partial<Combatant> = {}) => etre(id, 'heros', over);
-const ennemi = (id: string, over: Partial<Combatant> = {}) => etre(id, 'ennemi', over);
+const etre = (id: string, camp: Combatant['camp'], over: Partial<Combatant> = {}): Combatant =>
+  combattantDeTest({ id, label: id, camp, size: 'moyenne', ...over });
+const heros = (id: string, over: Partial<Combatant> = {}) => etre(id, 'groupe', over);
+const ennemi = (id: string, over: Partial<Combatant> = {}) => etre(id, 'ennemis', over);
 const ko = { wounds: { current: 0, max: 10 }, dead: true } as Partial<Combatant>;
 const deuxContreUn = (cat: Catalogue) => ({ attaquants: 2, defenseurs: 1, mod: ligneDeRegle('superiorite-numerique', 'deux-contre-un', undefined, cat) });
 
@@ -59,7 +59,7 @@ describe.each(CŒURS)('au cœur %s, le Surnombre subi compte les adversaires Eng
   it('les camps Engagés se comptent séparément (LDB 14 l.110)', () => {
     const h = heros('H');
     const e = ennemi('E');
-    const neutre = etre('N', 'pnj');
+    const neutre = etre('N', 'neutre');
     engage(h, e);
     engage(h, neutre);
     expect(surnombreSubi([h, e, neutre], h, cat)).toBeNull();

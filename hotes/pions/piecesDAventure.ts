@@ -20,7 +20,7 @@ interface Vie { current: number; max: number }
 export const vieDuMembre = (vie: Vie) => mesureDesBlessures(Math.max(0, vie.current), vie.max);
 
 export function portraitDuMembre(buste: string, taille: 'petit' | 'moyen' | 'grand' | 'affiche', voie?: { signe: string; nom: string }, nomme = false) {
-  return portrait(buste, 'heros', { taille, voie: voie?.signe ? { signe: voie.signe, nom: nomme ? voie.nom : undefined } : undefined });
+  return portrait(buste, 'groupe', { taille, voie: voie?.signe ? { signe: voie.signe, nom: nomme ? voie.nom : undefined } : undefined });
 }
 
 interface CarteDuMembre {

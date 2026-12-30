@@ -60,7 +60,15 @@ import {
   type Weapon,
   type IssueDeDefaut,
 } from '../engine/types';
-import { caracInitiale, charModLines, effectiveArmourAt, effectiveChar, forceDuPorteur, malusDAgiliteDEncombrement } from '../engine/characteristics';
+import {
+  caracInitiale,
+  caracteristiqueAbsente,
+  charModLines,
+  effectiveArmourAt,
+  effectiveChar,
+  forceDuPorteur,
+  malusDAgiliteDEncombrement,
+} from '../engine/characteristics';
 import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
 import { estNavire, isVehicle } from '../engine/coque';
 import { CARACTERISTIQUE_D_OBJET } from '../engine/inanimate';
@@ -84,6 +92,7 @@ import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { isHeld, isWeaponActive, objetSourceDeLArme } from '../engine/weaponLoad';
 import { attackTestOf } from '../engine/combat';
 import { profilDArme, type ProfilDArme } from '../engine/weaponStats';
+import { profilDuPorteur } from '../engine/statblock';
 import { qualitesDeLArmeEtDeSonObjet, raisonDuSommeil, resolveQualities, uneMagieDort } from '../engine/qualities/dispatch';
 import { refKey } from '../engine/careerSlots';
 import { traitLisible } from '../engine/traits/dispatch';
@@ -91,8 +100,8 @@ import type { Money } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { sortDesigne } from '../engine/grimoire';
 import {
-  careerLabelFor,
   charAbr,
+  metierDe,
   qualityRefLabel,
   cibleEnVue,
   libelleDeLaCible,
@@ -115,9 +124,9 @@ import { cleDeLaCible } from '../engine/cibleDesignee';
 /** Ce qui change une valeur de la fiche, nommé : la charge, un effet, un État. */
 export interface ModificateurDeLaFiche { libelle: string; valeur: number }
 
-/** Une Caractéristique : son abréviation, son nom, sa valeur effective (`effectiveChar`), son initiale, les points
+/** Une Caractéristique : son abréviation, son nom, sa valeur effective (`effectiveChar`, `null` sans elle : `caracteristiqueAbsente`), son initiale, les points
  *  d'Augmentation qui s'y ajoutent (`charAdvances`), et ce qui la change (`charModLines`). LDB 07 l.45 ; CRB 045 l.15 */
-export interface CaracteristiqueDeLaFiche { cle: CharKey; abrege: string; libelle: string; valeur: number; initiale: number; augmentations: number; modificateurs: ModificateurDeLaFiche[] }
+export interface CaracteristiqueDeLaFiche { cle: CharKey; abrege: string; libelle: string; valeur: number | null; initiale: number; augmentations: number; modificateurs: ModificateurDeLaFiche[] }
 
 /** Ce que la fiche nomme d'une entrée du Codex : son nom tel que le joueur le lit, et l'entrée qu'il désigne, instance
  *  comprise (`cibleDuCodex`), `null` sans entrée au Codex. */
@@ -258,6 +267,8 @@ export interface FicheDuPorteur {
   /** La source du profil dont le porteur est l'instance (`sourceRefLabel`), renvoyée à son livre, `null` sans profil
    *  sourcé (un héros, un statbloc d'auteur). */
   source: Renvoyable | null;
+  /** Ce que le livre dit du profil dont il est l'instance (`profilDuPorteur`), en Markdown ; `null` sans texte. #2206 */
+  desc: string | null;
   /** La créature du bestiaire que désigne le porteur (`porteurDeFiche.ref`), `null` sans elle (un héros, un preset,
    *  un statbloc d'auteur). */
   profil: Renvoyable | null;
@@ -268,6 +279,12 @@ function sourceDuProfil(c: Combatant, cat: Catalogue): SourceRef | undefined {
   const p = c.porteurDeFiche;
   if (p?.presetCreature) return p.presetCreature.source;
   return p?.ref === undefined ? undefined : entreeDe('creatures', p.ref, cat)?.source;
+}
+
+/** Ce que dit de son espèce ou de lui le profil dont `c` est l'instance (`FicheDuPorteur.desc`). */
+function descriptionDuProfil(c: Combatant, cat: Catalogue): string | null {
+  const profil = profilDuPorteur(c.porteurDeFiche, cat);
+  return (profil && 'desc' in profil && profil.desc) || null;
 }
 
 /** Les sorts connus de `c`, sous les Domaines où il les retient (`sortDesigne`), qui sont des prières (`priere`) ou n'en sont pas (`isPrayerFamily`). */
@@ -317,7 +334,7 @@ const aUneFiche = (c: Combatant | undefined): c is Combatant => !!c && !isEngin(
 const enTeteDuCombattant = (c: Combatant, nom: PlayerText, cat: Catalogue): EnTeteDeFiche => ({
   id: c.id,
   nom,
-  carriere: c.career ? instance('careers', c.career, careerLabelFor(c, cat), cat) : null,
+  carriere: c.career ? instance('careers', c.career, metierDe(c, cat)!, cat) : null,
   blessures: [c.wounds.current, c.wounds.max],
   etats: c.conditions.map((e) => ({ id: e.id, valeur: e.value })),
 });
@@ -549,7 +566,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     chargeSurLeMouvement: chargeSurLeMouvement(c, cat),
     chargeSurLAgilite: malusDAgiliteDEncombrement(c, cat),
     caracteristiques: CHAR_KEYS.filter((cle) => !isVehicle(c) || cle === CARACTERISTIQUE_D_OBJET).map((cle) => {
-      return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle, cat), initiale: caracInitiale(c, cle, cat), augmentations: c.charAdvances?.[cle] ?? 0,
+      return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: caracteristiqueAbsente(c, cle, cat) ? null : effectiveChar(c, cle, cat), initiale: caracInitiale(c, cle, cat), augmentations: c.charAdvances?.[cle] ?? 0,
         // Les Traits et les Talents acquis sont déjà dans l'initiale (`caracDeProfil`).
         modificateurs: charModLines(c, cle, cat).filter((l) => l.ref?.category !== 'traits' && !(l.ref?.category === 'talents' && c.talents.some((x) => x.talentId === l.ref?.id))).map((l) => ({ libelle: l.label, valeur: l.value })) };
     }),
@@ -583,6 +600,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     possessions,
     mentions: mentionsParNature(c.mentions ?? []).map(({ nature, titre, mentions }) => ({ nature, titre, mentions: mentions.map((m) => ({ libelle: m.label, nombre: m.nombre })) })),
     source: source ? instance('books', source.book, sourceRefLabel(source, cat), cat) : null,
+    desc: descriptionDuProfil(c, cat),
     profil: creature ? renvoyable('creatures', creature.id, creature.label, cat) : null,
   };
 }

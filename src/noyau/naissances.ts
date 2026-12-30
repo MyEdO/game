@@ -5,6 +5,7 @@
  * fait naître, juste avant lui, et ses faces vont à la suite du flux ; de même la bande d'une embuscade, à son entrée, et la
  * bête qui naît en Personnage, une fois ses choix faits.
  */
+import type { PlayerText } from '../i18n/playerText';
 import type { Combatant } from '../engine/types';
 import type { SourceDeDes } from '../engine/dice';
 import type { Get, Set } from './flowTypes';
@@ -97,7 +98,7 @@ function etapesDeLaNaissance(get: Get, sujet: SujetDeNaissance, faces: ReadonlyM
 
 /** Fait tomber les dés d'`etapes` sur place, ou les arrête au siège du monde quand il les fixe (`attendUnVraiChoix`) :
  *  les étapes jouées, `undefined` quand l'une d'elles attend. */
-const faireTomber = (get: Get, set: Set, etapes: BuiltCascadeStep[], title: string): CascadeStep[] | undefined =>
+const faireTomber = (get: Get, set: Set, etapes: BuiltCascadeStep[], title: PlayerText): CascadeStep[] | undefined =>
   runCascadeImmediate(get, set, etapes, { title, purpose: 'sequence', rowSurface: 'tirages', arret: 'vraisChoix' });
 
 /** Fait naître les PNJ de la scène du groupe à sa première entrée (`Jeu.scenesNees`), ceux que rien ne garde encore : leurs
@@ -121,7 +122,7 @@ export function faireNaitre(get: Get, set: Set, sceneId: string, entites: readon
 export function ouvrirLaNaissanceDeLaBete(get: Get, set: Set, uid: string): void {
   conclure(get, set, { bete: uid }, new Map(), false, []);
   const etapes = etapesDeLaNaissance(get, { bete: uid }, new Map());
-  if (etapes.length) faireTomber(get, set, etapes, possessionLabel(garanti(beteDe(get, uid), uid, 'bête acquise'), get().catalogue));
+  if (etapes.length) faireTomber(get, set, etapes, dataLabel(possessionLabel(garanti(beteDe(get, uid), uid, 'bête acquise'), get().catalogue)));
 }
 
 /** Tire les dés que demandent les fiches des individus de `sujet`, sa bande ou sa bête, puis joue `suite` à leurs faces : aussitôt quand ils

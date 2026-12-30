@@ -63,13 +63,13 @@ const auteurDuDelit = (s: Jeu, c: Compagnie): Combatant | undefined => {
 };
 
 /** Les vaincus du tour qu'une faction de justice (`factions.justice`) arrête : les membres vivants de chaque compagnie de
- *  l'IA à délits (`delitsDe`), ou du joueur, d'un camp battu par une de ses compagnies, ou par la garde d'un lieu qu'elle tient
+ *  l'IA à délits (`delitsDe`), ou du joueur, d'un camp battu, à la fin de la rencontre, par une de ses compagnies, ou par la garde d'un lieu qu'elle tient
  *  (`factionDuTenant`), lus des faits du tour. DSLF 085 l.5, l.11 */
 function gestesDArrestation(s: Jeu & CatalogueDeLaPartie): GesteDeJustice[] {
   const { numero } = s.tourDeCampagne!;
   const factionDuLieu = (id: string) => s.worldMap!.places.flatMap((p) => (p.id === id ? [factionDuTenant(s, p.id)] : []))[0];
   return s.faitsDuTour.flatMap(({ fait }) => {
-    if (fait.genre !== 'issue' || fait.numero !== numero || !fait.vainqueurs) return [];
+    if (fait.genre !== 'issue' || fait.numero !== numero || !fait.vainqueurs || fait.vaincus) return [];
     const { vainqueurs } = fait;
     const rencontre = s.faitsDuTour.find((f) => f.rang === fait.origine)?.fait;
     if (rencontre?.genre !== 'rencontre') return [];

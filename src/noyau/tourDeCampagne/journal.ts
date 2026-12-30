@@ -26,6 +26,14 @@ export const ouDeLaRencontre = (r: OuDeLaRencontre): OuDeLaRencontre => ('lieu' 
 /** Écrit le fait du tour `fait` au journal du noyau, en entrée de sorte `tour`, et rend son rang (`EtatDeJeu.faitsDuTour`). */
 export const journaliser = (get: Get, fait: FaitDuTour): number => get().ecrireAuJournal({ sorte: 'tour', fait });
 
+/** Dit au monde de `get` les objectifs révélés (`objectif-revele`) des faits `faits` d'une partie dérivée, sauf ceux que ses faits du tour portent : la
+ *  révélation est à tous, où qu'elle se joue. MyEdO/game#5278 */
+export function direLesRevelations(get: Get, faits: readonly FaitDuTour[]): void {
+  for (const fait of faits) {
+    if (fait.genre === 'objectif-revele' && !get().faitsDuTour.some(({ fait: dit }) => dit.genre === fait.genre && dit.numero === fait.numero && dit.objectif.id === fait.objectif.id && dit.porteur?.id === fait.porteur?.id)) journaliser(get, fait);
+  }
+}
+
 /** Les ids des membres morts de l'effectif des compagnies de `s` (`effectifDeLaCompagnie`). */
 export const mortsDesCompagnies = (s: EtatDesCompagnies): ReadonlySet<string> =>
   new Set(s.compagnies.flatMap((c) => effectifDeLaCompagnie(s, c.id).flatMap((h) => (h.dead ? [h.id] : []))));

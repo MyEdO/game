@@ -27,7 +27,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
 const expositions = (spec: string, jours: number) => {
   const baton = { ...itemFromTrappingById(BATON, idsDeTest, undefined, undefined, CAT)!, spec };
-  const h = combattantDeTest({ id: 'porteur', kind: 'heros', items: [baton], loadouts: [{ id: 'l', main: baton.uid }], activeLoadoutId: 'l' });
+  const h = combattantDeTest({ id: 'porteur', camp: 'groupe', items: [baton], loadouts: [{ id: 'l', main: baton.uid }], activeLoadoutId: 'l' });
   recomputeLoadout(h, CAT);
   banc.setState({ party: [h], gameTime: 8 * 60, battle: null, pendingCascade: null });
   return Array.from({ length: jours }).flatMap(() => {

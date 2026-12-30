@@ -40,7 +40,7 @@ const sous = (...ajouts: GroupData[]): Catalogue => catalogueDeTest({
 const cat = sous();
 
 const mk = (o: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
-  id: 'c', label: 'c', kind: 'ennemi', characteristics: { 'force-mentale': 35 },
+  id: 'c', label: 'c', camp: 'ennemis', characteristics: { 'force-mentale': 35 },
   psychState: [], psychTraits: [], groups: [], wounds: blessuresDeBase(10), ...o,
 });
 

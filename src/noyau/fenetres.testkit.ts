@@ -38,7 +38,7 @@ export const fenetresDuJeu = (temoin: CascadeStep): readonly Fenetre[] => {
   // L'étape-jet à issues (`MonoSpec.issues`) : ses issues hors du défaut, rendues par `fenetreDuJeu`.
   const options = [{ key: 'a', label: t('cargo.conclureLeMarche') }, { key: 'b', label: t('cargo.refuserLeMarche') }];
   const aIssues: CascadeStep = { id: 'etape', kind: cleDeFixture('note'), teste: TESTE_DE_TEST, difficulty: 'intermediaire', rollLabel: 'Marchandage', target: 50, result: evaluateTest(1, cibleDuTest(50)), options, defaultChoice: 'a' };
-  const issues = fenetreDuJeu({ ...ETAT, pendingCascade: { title: 'Témoin', purpose: 'test', cursor: 0, seq: 1, participants: [aIssues] } } as Jeu)!;
+  const issues = fenetreDuJeu({ ...ETAT, pendingCascade: { title: t('jet.test'), purpose: 'test', cursor: 0, seq: 1, participants: [aIssues] } } as Jeu)!;
   return [
     ...MODALES.map((d) => ({ nom: `modale ${d.key}`, cle: d.key, gestes: gestesDeLaFenetre(d), declaree: d.verbes, pid: true })),
     ...(HORS_MODAL as readonly HorsModalDef[]).filter((d) => d.tientLaMain).map((d) => ({ nom: `hors modale ${d.key}`, cle: d.key, gestes: gestesDeLaFenetre(d), declaree: d.verbes, pid: true })),

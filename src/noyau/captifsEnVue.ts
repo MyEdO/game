@@ -7,7 +7,7 @@ import { enceinteDuLieu } from './constructionsDuLieu';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { RaisonDuRefus } from '../engine/journal';
-import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { metierDe, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine } from '../engine/clock';
@@ -36,7 +36,7 @@ type Partie = Jeu & CatalogueDeLaPartie;
 
 const geste = (verbe: GesteDuNoyau['verbe'], args: unknown[], refus: RaisonDuRefus | null): GesteFermable => ({ geste: { verbe, args } as GesteDuNoyau, refus });
 
-/** Le captif `c` tel qu'on le lit : qui il est, qui sont les siens, depuis quand et où on le tient, ce qu'il vaut en sous, et la `prime` d'un mandat du lieu. */
+/** Le captif `c` tel qu'on le lit : qui il est, qui sont les siens, sa créature et sa carrière, depuis quand et où on le tient, ce qu'il vaut en sous, et la `prime` d'un mandat du lieu. */
 function vu(s: Partie, c: Captif) {
   const cat = catalogueDu(s);
   const heros = c.detenu?.heros;
@@ -44,8 +44,8 @@ function vu(s: Partie, c: Captif) {
   const gardien = c.gardien === undefined ? undefined : compagnieParId(s, c.gardien);
   const faction = factionGardienne(s, c);
   return {
-    id: c.id, nom: c.nom ?? null, nombre: c.nombre,
-    metier: heros?.career ? refLabel('careers', { id: heros.career }, undefined, cat) : profil === undefined ? null : refLabel('creatures', { id: profil }, undefined, cat),
+    id: c.id, nom: c.nom ?? null, nombre: c.nombre, profil, carriere: heros?.career,
+    metier: heros?.career ? metierDe(heros, cat) : profil === undefined ? null : refLabel('creatures', { id: profil }, undefined, cat),
     siens: c.faction === undefined ? heros ? dataLabel(compagnieParId(s, c.detenu!.compagnie)!.label) : null : refLabel('factions', { id: c.faction }, undefined, cat),
     lieu: placeById(s.worldMap!, c.lieu)?.label ?? c.lieu, commandait: c.lot?.chef ? { poste: c.lot.chef.poste, lieu: placeById(s.worldMap!, c.lot.chef.lieu)?.label ?? c.lot.chef.lieu } : null,
     gardien: gardien ? dataLabel(gardien.label) : faction === undefined ? null : refLabel('factions', { id: faction }, undefined, cat),

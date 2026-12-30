@@ -29,8 +29,8 @@ import { incantationPosee } from './incantation.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const mk = (id: string, kind: Combatant['kind'] = 'heros'): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, kind,
+const mk = (id: string, camp: Combatant['camp'] = 'groupe'): Combatant => (blessuresSurLeProfil({
+  id, name: id, label: id, camp,
   characteristics: { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 30, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 30, sociabilite: 40 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], traumas: [],
   resilience: 3, fortune: 2, weapons: [], items: [],
@@ -49,7 +49,7 @@ const P = <T,>(k: string): T => (banc.getState() as unknown as Record<string, T>
 
 beforeEach(() => {
   // Le héros A a Int 30 + 15 Augmentations = Niveau de Compétence 45 en Langue (Magick).
-  const A = mk('A'), E = mk('E', 'ennemi');
+  const A = mk('A'), E = mk('E', 'ennemis');
   banc.setState({
     party: [A],
     battle: { combatants: [A, E], log: [], order: ['A', 'E'], turn: 0, round: 1 } as never,

@@ -135,7 +135,7 @@ describe('Consommable — un Test que son buveur ne joue pas', () => {
       echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'agilite', mod: -10 }] } },
     };
     const refus = (size: SizeCategory) => {
-      const buveur = combattantDeTest({ id: 'h', kind: 'heros', size });
+      const buveur = combattantDeTest({ id: 'h', camp: 'groupe', size });
       const etat = { ...ouvrirLeBanc({ etat: { party: [buveur] } }).getState(), catalogue };
       return refusDeConsommer(etat, buveur, { uid: 'p', label: 'Fiole', qualities: [], kind: 'misc', enc: 0, equipped: false } satisfies ItemInstance, poison);
     };
