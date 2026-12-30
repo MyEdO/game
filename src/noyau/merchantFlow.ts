@@ -170,7 +170,7 @@ import { coutDesMateriaux, facteurDuPrixDesAliments, modificateursDuMarche, refu
 import { ajouterLaPossession } from './possessionsFlow';
 import { possessionNeuve } from '../engine/possessionGrants';
 import { traitsDeDressage } from '../engine/possession';
-import { resoudreLeDressage } from './dressageDInterlude';
+import { resoudreLeDressage } from './dressage';
 import { refuserGeste } from './refusVisible';
 import { fenetreDuJeu } from './combatAuto';
 

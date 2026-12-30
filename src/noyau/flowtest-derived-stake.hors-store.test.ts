@@ -52,7 +52,7 @@ import {
 import { avecLEtablissement } from './lieuFlow';
 import { avecLePorteurDeLOffre } from './interactionsDExploration';
 import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
-import { consequenceDeLaRangee } from './verdictsDInterlude/tirage';
+import { consequenceDeLaRangee } from './rangeesDeTable';
 import { flowDeLActivite } from './verdictsDInterlude/cibles';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { scanFlowTestEngineRoll, siteLabel } from '../../scripts/guards/lib/flowTestEngineRoll.mjs';

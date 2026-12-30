@@ -21,7 +21,7 @@ import { compagnieDeLaPlace, hoteDe, placeDuHeros, possessionLaOuEstLeGroupe } f
 import { pushDie, stepDetail } from './rollSeam';
 import type { CibleDeDressage } from './verdictsDInterlude/confirmation';
 
-export type EtatDesBetesDInterlude = Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
+export type EtatDesBetes = Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
 
 type BetePossedee = Extract<Possession, { nature: 'bete' }>;
 
@@ -40,7 +40,7 @@ export const specialisationDeLaBete = (bete: BetePossedee, catalogue: Catalogue 
 
 /** Les bêtes du héros `h` là où est le groupe ; sous `auFamilier`, celles dont l'espèce entreprend des Activités
  *  (`activitesDuFamilier`), les familiers créés. VDM 02 l.787-790 ; VDM 13 l.528 */
-export function animauxDuHeros(s: EtatDesBetesDInterlude & Partial<CatalogueDeLaPartie>, h: Pick<Combatant, 'id'>, { auFamilier = false } = {}): BetePossedee[] {
+export function animauxDuHeros(s: EtatDesBetes & Partial<CatalogueDeLaPartie>, h: Pick<Combatant, 'id'>, { auFamilier = false } = {}): BetePossedee[] {
   return s.possessions.filter((p): p is BetePossedee =>
     p.nature === 'bete' && p.ownerId === h.id && possessionLaOuEstLeGroupe(s, p)
     && (!auFamilier || entreeDe('species', p.corps?.species, catalogueDu(s))?.activitesDuFamilier !== undefined));
@@ -59,7 +59,7 @@ export function disciplinesLibres(bete: BetePossedee, cat: Catalogue, propre?: s
  *  (`voiesParGroupe`), si le héros y réussit d'office (`dOffice`), et les disciplines qui lui restent, la seule de cette
  *  voie sans Spécialisation, une discipline de chasse à ses seules Spécialisations. LDB 23 l.130 ; LDB 85 l.100-118 ;
  *  CRB 048 l.49 ; CRB 115 l.334-354 ; ADE3 70 l.5 ; DSLF 126 l.45 ; DSLF 127 l.33 */
-export function ciblesDeDressage(s: EtatDesBetesDInterlude, h: Combatant, def: Pick<ActivityDef, 'voiesParGroupe'>) {
+export function ciblesDeDressage(s: EtatDesBetes, h: Combatant, def: Pick<ActivityDef, 'voiesParGroupe'>) {
   const cat = catalogueDuProcessus();
   return animauxDuHeros(s, h).flatMap((bete) => {
     const spec = specialisationDeLaBete(bete, cat);
@@ -71,7 +71,7 @@ export function ciblesDeDressage(s: EtatDesBetesDInterlude, h: Combatant, def: P
   });
 }
 
-function disciplineDisponible(s: EtatDesBetesDInterlude, h: Combatant, { animalUid, disciplineId }: CibleDeDressage) {
+function disciplineDisponible(s: EtatDesBetes, h: Combatant, { animalUid, disciplineId }: CibleDeDressage) {
   const bete = s.possessions.find((p): p is BetePossedee => p.uid === animalUid && p.nature === 'bete' && !p.destroyed && p.ownerId === h.id);
   const discipline = disciplinesDeDressage().find((d) => d.id === disciplineId);
   return bete && discipline && sApprend(discipline, new Set(profilDeLaBete(bete).traits.map((t) => t.id))) ? { bete, discipline } : undefined;
