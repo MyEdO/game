@@ -444,7 +444,7 @@ const NOMMES = [
   'toujours|competenceAvancee',
   // `testType` d'un `skillDRBonus` : tous les Tests d'équipage (MDG 14 l.189, l.200).
   'tous',
-  // `testEtenduEnRoute.par` : qui tente le Test étendu. DSLF 113 l.54 ; DSLF 114 l.33-83
+  // `testEtenduEnRoute.par` : qui tente le Test étendu. DSLF 113 l.54 ; DSLF 114 l.33-75
   'chacun|groupe',
   'tous|unSuffit|pourSoi|compter|premierEchec',
   'tous|un|unOuChargement|attelageCompris',

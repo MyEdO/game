@@ -1,6 +1,6 @@
 /**
  * CE QUE LE CAMP LAISSE, HORS DES ROUTES, AU TOUR DE CAMPAGNE (MyEdO/game#8014) : la compagnie qu'un joueur tient cuisine, mange cru,
- * piège, tient son journal et passe un jour de repos comme le groupe. DSLF 117 l.13 ; DSLF 118 l.55 ; DSLF 119 l.7-57
+ * piège, tient son journal et passe un jour de repos comme le groupe. DSLF 117 l.13 ; DSLF 118 l.55 ; DSLF 119 l.7-55
  */
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
@@ -73,7 +73,7 @@ describe('la compagnie du tour cuisine, DSLF 119 l.7-21', () => {
   });
 });
 
-describe('elle piège, DSLF 119 l.51-57', () => {
+describe('elle piège, DSLF 119 l.45-49', () => {
   const PIEGEAGE = [{ id: 'piegeage', characteristic: 'dexterite', advances: 10 } as SkillInstance];
   it.each([['réussi', 10, 3, false], ['critique, le double', 11, 6, false], ['manqué', 65, 0, false], ['à la Maladresse, un prédateur vient', 99, 0, true]] as const)('%s', (_, de, prises, bete) => {
     const c = enMarche(['naviguer', A_L_EAU], { objets: [{ trappingId: 'piege-a-animaux' }], avancees: PIEGEAGE });

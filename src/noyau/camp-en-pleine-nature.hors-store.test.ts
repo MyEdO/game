@@ -1,6 +1,6 @@
 /**
  * CE QUE LE CAMP LAISSE, HORS DES ROUTES (MyEdO/game#8014), joué par le groupe : la cuisine et sa table, le cru qui rend malade, les
- * pièges du matin, le journal du trajet, la nuit d'un camp joué et celle du jour de repos. DSLF 117 l.13 ; DSLF 118 l.55 ; DSLF 119 l.7-57
+ * pièges du matin, le journal du trajet, la nuit d'un camp joué et celle du jour de repos. DSLF 117 l.13 ; DSLF 118 l.55 ; DSLF 119 l.7-55
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { setCadence } from '../engine/cadence';
@@ -98,7 +98,7 @@ describe('le cru au repas, DSLF 117 l.13 ; DSLF 119 l.9', () => {
   });
 });
 
-describe('Piéger autour du camp, DSLF 119 l.51-57', () => {
+describe('Piéger autour du camp, DSLF 119 l.45-49', () => {
   const PIEGEAGE = [{ id: 'piegeage', characteristic: 'dexterite', advances: 10 } as SkillInstance];
   /** Karl tend ses pièges au dé `de` ; les rations du soir, puis celles du lendemain. */
   const pieger = (de: number) => {

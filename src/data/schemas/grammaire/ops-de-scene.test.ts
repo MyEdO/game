@@ -99,7 +99,7 @@ describe('#5663 — une op de navire n’est exprimable que là où `appliquerAu
   });
 });
 
-describe('`aLaVictoireEnRoute` attend la bande de l’Effet qui la précède — DSLF 114 l.6-83', () => {
+describe('`aLaVictoireEnRoute` attend la bande de l’Effet qui la précède — DSLF 114 l.6-75', () => {
   const suite = (flow: unknown) => ({ op: 'aLaVictoireEnRoute', flow });
   it('seule dans sa feuille, sur un Flow sans Test : admise', () => {
     expect(fautes(effectSchema, feuille([suite(effet([JOUEE], 'heros'))], 'groupe'))).toEqual([]);
