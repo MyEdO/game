@@ -566,10 +566,10 @@ export const flowTestAJeteurSchema = testDeDonnee(
 const chacunSchema = enumNomme({ tous: 'réussi si tous réussissent', unSuffit: 'réussi si un seul réussit', pourSoi: 'chacun pour soi', compter: 'réussi si tous réussissent, la suite au nombre de réussites' });
 const champsDuTestDeChacun = { chacun: chacunSchema.optional() };
 const metaDuTestDeChacun: MetaDesChamps<typeof champsDuTestDeChacun> = { chacun: { label: 'chaque héros fait le Test' } };
-/** Les champs qu'un Test que chaque héros fait (`chacun`) exclut : le jeteur choisi, ce que lui seul regarde et ce qui s'oppose. */
+/** Les champs qu'un Test que chaque héros fait (`chacun`) exclut : le jeteur choisi et ce que lui seul regarde. */
 function borneLeTestDeChacun(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
   if (v.chacun === undefined) return;
-  for (const champ of ['testeur', 'regarde', 'opposed'])
+  for (const champ of ['testeur', 'regarde'])
     if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test que chaque héros fait : \`chacun\` exclut \`${champ}\`.` });
 }
 

@@ -38,7 +38,7 @@ import { optionPrise } from '../noeudDeChoix';
 import type { OptionPortee } from '../noeudDeChoix';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { nomDe } from '../../engine/nom';
-import { alliesDuHeros } from '../compagnies';
+import { alliesDuHeros, membreParId } from '../compagnies';
 import { donnerAuxAutresBandes } from '../bandesDeJoueurs';
 import { entreeDeConsequencePerdue, entreeDeSansObjet } from '../../engine/journal';
 import { WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, tableDesMaladiesDeLEau, appliquerLExpositionHydrique, appliquerLaMaladieDeLEau } from './exposition';
@@ -64,7 +64,7 @@ import { porteeDeLOpDuMonde } from './opsDuMonde';
 import { jouerLesClotures } from './suites';
 import { makeEffectEnv } from './environnement';
 import { jouerLaFeuille } from './feuille';
-import { ouvrirLeTestDuFlow, brancheDeLEtape, ouvrirLeTestOppose } from './branches';
+import { ouvrirLeTestDuFlow, brancheDeLEtape, jouerLeTestOppose } from './branches';
 import { ccDuPorteurDuFlow, serieDuVote } from './flux';
 import { ouvrirLaRecolte } from './appliquer';
 
@@ -347,6 +347,6 @@ export const TABLES = {
     donnerAuxAutresBandes: (_get, set, c) => donnerAuxAutresBandes(set, c.avant),
     effetsProgrammes: (get, set, c) => jouerEffetsProgrammes(get, set, c.restants),
     reprendreFlow: (get, set, c) => jouerFlowEntier(runFlow(get, set, c.flow, c.label, c.porteur, c.issue)),
-    opposerLeRival: (get, set, { noeud, label, porteur, rival, faces }) => { ouvrirLeTestOppose(get, set, noeud, label, ccDuPorteurDuFlow(get, porteur), porteur, { rival, faces }); },
+    opposerLeRival: (get, set, { noeud, label, porteur, heros, rival, faces }) => { jouerLeTestOppose(get, set, noeud, label, ccDuPorteurDuFlow(get, porteur), heros.flatMap((id) => membreParId(get(), id) ?? []), porteur, { id: rival, faces }); },
   },
 } satisfies FragmentDeTables;

@@ -178,7 +178,7 @@ describe('l’Impératrice Écarlate (EDO 01 l.200-241)', () => {
       draineCascade(banc.getState); vi.restoreAllMocks();
       if (!get().battle!.over) { franchirLeRound(banc, []); lancerLeRoundDu(banc); }
     }
-    expect(get().battle!.over).toBe('victoire');
+    expect(get().battle!.over?.groupe).toBe('victoire');
     get().fenetreFermer('victoire');
     expect(dialogue()).toBe('edo-ch1-phillipe-pris');
     expect(bourse()).toBe(argent + 96);
