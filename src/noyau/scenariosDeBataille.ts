@@ -149,7 +149,7 @@ function evenementDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camps: unk
   const { graine, numero } = garanti(s.tourDeCampagne, 'tourDeCampagne', 'tour de la rencontre');
   const tirage = seedStream(hash32('evenement-de-bataille', graine, numero, ...clesDeLaRencontre(r)));
   if (tirage() * 100 >= reglage.chance) return undefined;
-  const { annonce, flow } = tirerAuPoids(reglage.liste, tirage);
+  const { annonce, flow } = structuredClone(tirerAuPoids(reglage.liste, tirage)); // #2097
   return { round: nombreTire(reglage.auRound, tirage), annonce, flow };
 }
 
