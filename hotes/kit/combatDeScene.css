@@ -187,7 +187,7 @@
 .en-scene .combat-ecran .annonce-du-coup { top: 160px; max-width: calc(100% - 32px); }
 
 /* la vie d'un des vôtres, du vert de vos pages ; celle de l'adversaire garde son rouge */
-.en-scene :is(.pion.camp-heros .pv-fig > i, #ordre .rang:has(.portrait.heros) .jauge.cire > i) { background: var(--gs-vive); }
+.en-scene :is(.pion.camp-groupe .pv-fig > i, #ordre .rang:has(.portrait.groupe) .jauge.cire > i) { background: var(--gs-vive); }
 
 /* le dé se lit au bord de l'écran : ceux qui se battent restent à côté */
 @media (min-width: 900px) and (orientation: landscape) {

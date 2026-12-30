@@ -130,7 +130,7 @@ describe('les objets gravés des dotations (DPG 20 l.275, l.413, l.476, l.514, l
         loadouts: [{ id: 'main', main: objetTenu('hache-naine'), secondaire: objetTenu('bouclier') }] as Combatant['loadouts'], activeLoadoutId: 'main',
       };
       recomputeLoadout(h, cat);
-      const e = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60) });
+      const e = combattantDeTest({ id: 'e', camp: 'ennemis', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60) });
       const banc = ouvrirLeBanc({ catalogue: cat });
       const order = [h.id, e.id];
       banc.setState({

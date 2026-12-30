@@ -453,7 +453,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
   const combattre = (d: PartieOuverte, fouille: string, recus: readonly ResultatDeLAppel[]) => {
     const resultat = envoyerAuSiege(d, 'affronterLaGarde', fouille);
     expect(resultat.issue, 'le combat engagé').toBe('appliquee');
-    const engages = d.partie.etat().battle!.combatants.map((x) => x.kind).sort();
+    const engages = d.partie.etat().battle!.combatants.map((x) => x.camp).sort();
     const { issue } = jouerLeCombat(d, [d.lancement, ...recus, resultat], { choisir: choisirSansJoueur });
     draineCascade(() => d.partie.etat());
     return { issue, engages };
@@ -582,7 +582,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
         draineCascade(() => d.partie.etat());
         envoyerAuSiege(d, 'affronterLaGarde', FOUILLES.poursuite);
         const battle = d.partie.etat().battle!;
-        garanti(jeuBranche(), 'jeu', 'partie branchée').set({ battle: { ...battle, over }, pendingCascade: null });
+        garanti(jeuBranche(), 'jeu', 'partie branchée').set({ battle: { ...battle, over: { groupe: over } }, pendingCascade: null });
         envoyerAuSiege(d, 'fenetreFermer', over);
         expect(poursuitesEnVue(d.partie.etat()).map((p) => p.activite)).toEqual(restent);
         return null;

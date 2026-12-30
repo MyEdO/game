@@ -23,7 +23,7 @@ const get = () => banc.getState();
 function partie(gameId: string) {
   const a = tousLesHerosDeScenario(idsDeTest)[0] as Combatant;
   banc.setState({ battle: null, party: [a], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
-  get().jouerALaTaverne(a.id, { gameId, opponent: { kind: 'profil', id: 'humain' } });
+  get().jouerALaTaverne(a.id, { gameId, opponent: { nature: 'profil', id: 'humain' } });
   tomberLesDes(get); // la pièce de monnaie des fléchettes, l.97
   const board = sequenceBoardOf(get);
   expect(board, `${gameId} : un tableau de marque`).not.toBeNull();

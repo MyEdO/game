@@ -31,6 +31,7 @@ import { champsDeLIntrigue, controleDeLaMethode, META_DE_L_INTRIGUE, type Defini
 import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { champAdapteDe, champsProse, proseNommee } from '../grammaire/prose';
 import {
+  campSchema,
   availabilitySchema,
   enumNomme,
   exposureLevelSchema,
@@ -258,6 +259,11 @@ const rencontreDeStartCombat = controlerSousPortee(ref(RENCONTRES_DE_LA_SCENE), 
 });
 
 export const startCombatSchema = nommerChamps(z.strictObject({ type: z.literal('startCombat'), encounter: rencontreDeStartCombat }), { type: { label: "type"  }, encounter: { label: "rencontre" , texte: { regime: "technique"} } });
+
+/** `camp` quitte ses alliés, puis s'allie au bloc de `avec`, ou se bat seul. MyEdO/game#5275 */
+export const changerDeBlocSchema = nommerChamps(z.strictObject({ type: z.literal('changerDeBloc'), camp: campSchema, avec: campSchema.optional() }).superRefine((e, ctx) => {
+  if (e.avec === e.camp) ctx.addIssue({ code: 'custom', path: ['avec'], message: 'un camp ne s’allie pas à lui-même' });
+}), { type: { label: 'type' }, camp: { label: 'camp' }, avec: { label: 'nouvel allié', hint: 'Absent : il se bat seul' } });
 
 /** Combat de masse / Puissance de Bataille : ouvre l'écran de bataille sur le
  *  `MassBattleSpec` AUTHORÉ (armées, Rounds prévus, situations de Scènes par Round, rencontres des
@@ -911,6 +917,7 @@ export type Effect =
   | z.infer<typeof giveTrappingSchema>
   | z.infer<typeof givePossessionSchema>
   | z.infer<typeof startCombatSchema>
+  | z.infer<typeof changerDeBlocSchema>
   | z.infer<typeof startMassBattleSchema>
   | z.infer<typeof transitionSchema>
   | z.infer<typeof transitionBackSchema>
@@ -992,6 +999,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     giveTrappingSchema,
     givePossessionSchema,
     startCombatSchema,
+    changerDeBlocSchema,
     startMassBattleSchema,
     transitionSchema,
     transitionBackSchema,
@@ -1168,6 +1176,7 @@ nommerEffet(openWorldMapSchema, "Ouvrir la carte du monde");
 nommerEffet(setVesselSchema, "Doter le groupe d’un navire");
 nommerEffet(adjustVesselSchema, "Ajuster le navire");
 nommerEffet(startCombatSchema, "Démarrer un combat");
+nommerEffet(changerDeBlocSchema, "Nouer ou rompre une alliance");
 nommerEffet(startPursuitSchema, "Poursuite terrestre");
 nommerEffet(startMassBattleSchema, "Combat de masse");
 nommerEffet(openMerchantSchema, "Ouvrir une boutique");

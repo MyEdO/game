@@ -35,8 +35,8 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     enemies.slice(1).forEach((e) => (e.dead = true));
     const E = enemies[0];
     H.pos = { x: 10, y: 10 }; H.size = 'moyenne';
@@ -399,7 +399,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.traits = [{ id: 'morsure', value: 14 }]; poserLElan(E, 5); E.important = true;
     E.characteristics['capacite-de-combat'] = 30; E.wounds = blessuresDeBase(40, 40, E);
     projeterLesEtats(H, []); H.aiControlled = true; // l'IA défend le héros, comme en rencontre jouée
-    const T = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
+    const T = banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis' && c.id !== E.id)!;
     T.dead = false; T.pos = { x: 30, y: 30 }; // un allié debout : la mise hors de combat de E ne clôt pas le combat
     imposerLesD100(95, 11, 54, 95, 99, 99, 99, 99, 99, 99);
     const suspendu = aiCreatureFreeAttacks(banc.getState, E);

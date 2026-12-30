@@ -60,25 +60,25 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const CHARS = (CT = 75) =>
   ({ 'capacite-de-combat': 30, 'capacite-de-tir': CT, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 });
 
-const mkActor = (id: string, kind: 'heros' | 'pnj' | 'ennemi', pos: { x: number; y: number }, CT = 75): Combatant =>
+const mkActor = (id: string, camp: 'groupe' | 'neutre' | 'ennemis', pos: { x: number; y: number }, CT = 75): Combatant =>
   combattantDeTest({
-    id, label: id, kind, characteristics: CHARS(CT),
+    id, label: id, camp, characteristics: CHARS(CT),
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos,
   });
 
 const mkCrewman = (id: string, alive = true): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'pnj', conditions: [], weapons: [], skills: [], talents: [], characteristics: CHARS(30) as never,
+  combattantDeTest({ id, label: id, camp: 'neutre', conditions: [], weapons: [], skills: [], talents: [], characteristics: CHARS(30) as never,
     dead: !alive, wounds: blessuresDeBase(5, alive ? 5 : 0) });
 
 const mkEnemyTarget = (id: string, x: number, y: number, E = 30, wounds = 60): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
     characteristics: { ...CHARS(0), endurance: E }, wounds: blessuresDeBase(wounds), advantage: elanFixe(0),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } });
 
 /** Emplacement AU SOL : une SceneEntity NON-navire qui PORTE la pièce (`postes`). */
 const mkEmplacement = (poste: ShipPoste, pos = { x: 5, y: 5 }): Combatant =>
-  combattantDeTest({ id: 'emplacement', label: 'Affût de baliste', kind: 'ennemi', pos, conditions: [], weapons: [],
+  combattantDeTest({ id: 'emplacement', label: 'Affût de baliste', camp: 'ennemis', pos, conditions: [], weapons: [],
     inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] }); // affût RAW-pur (AA 10 l.136-193) : 0 Blessure, immune
 
 const mkPoste = (engineId: string, crewIds: string[] = [], side?: FireArc): ShipPoste =>
@@ -109,7 +109,7 @@ it('le premier chargement de la pièce capture une munition compatible du catalo
     const poste = hydratePoste({
       engin: { id: 'baliste' }, munitions: { 'carreau-de-baliste': 1, 'carreau-nain-norse': 1 },
     }, 'poste-du-catalogue', origine);
-    const chef = mkActor('chef', 'pnj', { x: 5, y: 6 });
+    const chef = mkActor('chef', 'neutre', { x: 5, y: 6 });
     serveAtPoste(PASSE, chef, poste, [chef], cat);
     expect(poste).toMatchObject({ loaded: true, loadedAmmoUid: `poste-du-catalogue-${munition}` });
     expect(chef.weapons).toHaveLength(1);
@@ -117,7 +117,7 @@ it('le premier chargement de la pièce capture une munition compatible du catalo
 });
 
 describe('(A) Disponibilité — « Servir cette pièce » est offerte à TOUT combattant adjacent (kind-agnostique)', () => {
-  it.each(['heros', 'pnj', 'ennemi'] as const)('un %s adjacent à un emplacement non servi → action disponible', (kind) => {
+  it.each(['groupe', 'neutre', 'ennemis'] as const)('un combattant du camp %s adjacent à un emplacement non servi → action disponible', (kind) => {
     const poste = mkPoste('baliste');
     const actor = mkActor('actor', kind, { x: 5, y: 6 });
     const list = servablePostes(banc.getState().scene, actor, [mkEmplacement(poste), actor]);
@@ -127,15 +127,15 @@ describe('(A) Disponibilité — « Servir cette pièce » est offerte à TOUT c
 
   it('ADJACENCE — un combattant NON adjacent à l’emplacement → action indisponible', () => {
     const poste = mkPoste('baliste');
-    const far = mkActor('far', 'heros', { x: 5, y: 10 }); // 5 cases au sud de l'emplacement (5,5)
+    const far = mkActor('far', 'groupe', { x: 5, y: 10 }); // 5 cases au sud de l'emplacement (5,5)
     expect(servablePostes(banc.getState().scene, far, [mkEmplacement(poste), far])).toHaveLength(0);
   });
 
   it('POSTE SERVI — reste REJOIGNABLE en renfort (Arme d’équipe) ; pas re-offert à un membre déjà de l’équipage', () => {
     const poste = mkPoste('baliste', ['chef']);
     const emplacement = mkEmplacement(poste);
-    const chef = mkActor('chef', 'pnj', { x: 5, y: 6 });
-    const other = mkActor('other', 'heros', { x: 6, y: 5 });
+    const chef = mkActor('chef', 'neutre', { x: 5, y: 6 });
+    const other = mkActor('other', 'groupe', { x: 6, y: 5 });
     const all = [emplacement, chef, other];
     applyShipPostes(all); // chef devient le servant (mannedPoste posé)
     expect(isPosteManned(poste, all)).toBe(true);
@@ -148,7 +148,7 @@ describe('(A) Disponibilité — « Servir cette pièce » est offerte à TOUT c
 // (B) SERVICE — `serveAtPoste` : devient chef (crewIds[0]) + `mannedPoste` + arme de siège octroyée. PUR.
 // ───────────────────────────────────────────────────────────────────────────────────────────────
 describe('(B) Service — `serveAtPoste` rend chef tout combattant (mannedPoste, crewIds[0], arme dérivée)', () => {
-  it.each(['heros', 'pnj', 'ennemi'] as const)('un %s sert : mannedPoste + tête d’équipage + baliste dans weapons', (kind) => {
+  it.each(['groupe', 'neutre', 'ennemis'] as const)('un combattant du camp %s sert : mannedPoste + tête d’équipage + baliste dans weapons', (kind) => {
     const poste = mkPoste('baliste', ['s1']); // s1 présent mais ne sert pas → poste non servi
     const actor = mkActor('gunner', kind, { x: 5, y: 6 });
     serveAtPoste(PASSE, actor, poste, [actor]); // s1 absent de la liste → non servi → devient CHEF
@@ -162,7 +162,7 @@ describe('(B) Service — `serveAtPoste` rend chef tout combattant (mannedPoste,
   it('le chef servant peut TIRER la pièce (firedWeapon → resolveAttack, seed fixe)', () => {
     seedBattleRng(1);
     const poste = mkPoste('baliste', ['s1']);
-    const gunner = mkActor('gunner', 'heros', { x: 5, y: 5 }, 80);
+    const gunner = mkActor('gunner', 'groupe', { x: 5, y: 5 }, 80);
     gunner.skills = [{ id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir', advances: 0 }] as never;
     const s1 = mkCrewman('s1');
     s1.skills = [{ id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir', advances: 0 }] as never; // équipe COMPLÈTE et qualifiée
@@ -186,8 +186,8 @@ describe('(C) Release — « Quitter la pièce » libère le poste pour un autre
   it('Quitter → mannedPoste retiré, id hors crewIds, arme retirée, re-servable par un autre', () => {
     const poste = mkPoste('baliste');
     const emplacement = mkEmplacement(poste);
-    const chef = mkActor('chef', 'heros', { x: 5, y: 6 });
-    const other = mkActor('other', 'ennemi', { x: 6, y: 5 });
+    const chef = mkActor('chef', 'groupe', { x: 5, y: 6 });
+    const other = mkActor('other', 'ennemis', { x: 6, y: 5 });
     const all = [emplacement, chef, other];
 
     serveAtPoste(PASSE, chef, poste, all);
@@ -209,7 +209,7 @@ describe('(C) Release — « Quitter la pièce » libère le poste pour un autre
 describe('(D) Affordance joueur — store `servirLePoste` / `quitterLePoste`', () => {
   const setup = (mannedByActive = false) => {
     const poste = mkPoste('baliste', mannedByActive ? [] : ['s1']);
-    const hero = mkActor('hero', 'heros', { x: 5, y: 6 }, 80);
+    const hero = mkActor('hero', 'groupe', { x: 5, y: 6 }, 80);
     const s1 = mkCrewman('s1');
     const emplacement = mkEmplacement(poste);
     if (mannedByActive) serveAtPoste(PASSE, hero, poste, [emplacement, hero, s1]);
@@ -275,13 +275,13 @@ describe('(E) Affordance IA — un combattant IA adjacent PEUT servir', () => {
 
   it('`servablePostes` voit le poste pour un ENNEMI adjacent (énumération kind-agnostique)', () => {
     const poste = mkPoste('baliste');
-    const enemy = mkActor('e', 'ennemi', { x: 5, y: 6 });
+    const enemy = mkActor('e', 'ennemis', { x: 5, y: 6 });
     expect(servablePostes(banc.getState().scene, enemy, [mkEmplacement(poste), enemy])).toHaveLength(1);
   });
 
   it('`buildAiInput` surface les postes servables dans l’entrée de décision IA', () => {
     const poste = mkPoste('baliste');
-    const enemy = mkActor('e', 'ennemi', { x: 5, y: 6 });
+    const enemy = mkActor('e', 'ennemis', { x: 5, y: 6 });
     const all = [mkEmplacement(poste), enemy, mkEnemyTarget('hero', 1, 1)];
     // (le « hero » ici est juste un combattant adverse pour peupler la scène — kind enemy ne gêne pas buildAiInput)
     banc.setState({
@@ -293,10 +293,10 @@ describe('(E) Affordance IA — un combattant IA adjacent PEUT servir', () => {
   });
 
   it('`chooseEnemyAction` PEUT retourner `manPoste` (faute d’attaque/approche jouable)', () => {
-    const enemy = mkActor('e', 'ennemi', { x: 5, y: 6 });
+    const enemy = mkActor('e', 'ennemis', { x: 5, y: 6 });
     enemy.movement = 0; // immobile → aucune approche ; sans arme → aucune attaque
     const far = mkEnemyTarget('hero', 1, 1);
-    far.kind = 'heros' as never;
+    far.camp = 'groupe' as never;
     const action = chooseEnemyAction(input(enemy, [far], { servablePostes: [{ hullId: 'emplacement', posteUid: 'baliste-x' }] }));
     expect(action.kind).toBe('servirLePoste');
     expect(action).toMatchObject({ hullId: 'emplacement', posteUid: 'baliste-x' });
@@ -304,11 +304,11 @@ describe('(E) Affordance IA — un combattant IA adjacent PEUT servir', () => {
 
   it('le tour de l’IA prend la pièce sans dépenser l’Action, puis re-décide (LDB 13 l.106, arbitrage #3595)', () => {
     const poste = mkPoste('baliste');
-    const enemy = mkActor('e', 'ennemi', { x: 5, y: 6 });
+    const enemy = mkActor('e', 'ennemis', { x: 5, y: 6 });
     enemy.movement = 0; // immobile → aucune approche
     enemy.weapons = [unarmedWeapon()]; // à mains nues → aucune attaque à portée
     const hero = mkEnemyTarget('hero', 5, 10);
-    hero.kind = 'heros' as never;
+    hero.camp = 'groupe' as never;
     hero.weapons = [unarmedWeapon()];
     const all = [mkEmplacement(poste), enemy, hero];
     banc.setState({
@@ -322,10 +322,10 @@ describe('(E) Affordance IA — un combattant IA adjacent PEUT servir', () => {
   });
 
   it('sans poste servable, le même ennemi immobile/désarmé passe la main (pas de candidat fantôme)', () => {
-    const enemy = mkActor('e', 'ennemi', { x: 5, y: 6 });
+    const enemy = mkActor('e', 'ennemis', { x: 5, y: 6 });
     enemy.movement = 0;
     const far = mkEnemyTarget('hero', 1, 1);
-    far.kind = 'heros' as never;
+    far.camp = 'groupe' as never;
     expect(chooseEnemyAction(input(enemy, [far])).kind).toBe('fin');
   });
 });
@@ -341,8 +341,8 @@ describe('(F) Équipe — REJOINDRE une pièce servie en renfort (chef = seul ti
 
   it('(a) un 2e adjacent REJOINT en SUPPORT : appendu APRÈS le chef, mannedPoste posé, mais SANS arme de tir', () => {
     const poste = mkPoste('baliste');
-    const chef = mkActor('chef', 'heros', { x: 5, y: 6 });
-    const renfort = mkActor('renfort', 'heros', { x: 6, y: 5 });
+    const chef = mkActor('chef', 'groupe', { x: 5, y: 6 });
+    const renfort = mkActor('renfort', 'groupe', { x: 6, y: 5 });
     const all = [mkEmplacement(poste), chef, renfort];
     serveAtPoste(PASSE, chef, poste, all); // pièce NON servie → CHEF
     expect(poste.crewIds).toEqual(['chef']);
@@ -358,8 +358,8 @@ describe('(F) Équipe — REJOINDRE une pièce servie en renfort (chef = seul ti
 
   it('(b) effectif ≥ Indice → le chef tire NET (recharge normale) ; en sous-nombre → pénalité (recharge ×2)', () => {
     const poste = mkPoste('baliste'); // Arme d'équipe 2, Recharge 3
-    const chef = mkActor('chef', 'heros', { x: 5, y: 6 }); chef.skills = arb();
-    const renfort = mkActor('renfort', 'heros', { x: 6, y: 5 }); renfort.skills = arb();
+    const chef = mkActor('chef', 'groupe', { x: 5, y: 6 }); chef.skills = arb();
+    const renfort = mkActor('renfort', 'groupe', { x: 6, y: 5 }); renfort.skills = arb();
     const cible = mkEnemyTarget('cible', 9, 6);
     const all = [mkEmplacement(poste), chef, renfort, cible];
     serveAtPoste(PASSE, chef, poste, all); // chef
@@ -377,8 +377,8 @@ describe('(F) Équipe — REJOINDRE une pièce servie en renfort (chef = seul ti
 
   it('(c) SEUL le chef (crewIds[0]) se voit offrir l’option de tir « Servir … » ; le support, non', () => {
     const poste = mkPoste('baliste');
-    const chef = mkActor('chef', 'heros', { x: 5, y: 6 });
-    const renfort = mkActor('renfort', 'heros', { x: 6, y: 5 });
+    const chef = mkActor('chef', 'groupe', { x: 5, y: 6 });
+    const renfort = mkActor('renfort', 'groupe', { x: 6, y: 5 });
     const all = [mkEmplacement(poste), chef, renfort];
     serveAtPoste(PASSE, chef, poste, all);
     serveAtPoste(PASSE, renfort, poste, all);
@@ -391,8 +391,8 @@ describe('(F) Équipe — REJOINDRE une pièce servie en renfort (chef = seul ti
 
   it('(d) SUCCESSION — si le chef quitte alors qu’un support reste, ce dernier devient chef (arme + crewIds[0])', () => {
     const poste = mkPoste('baliste');
-    const chef = mkActor('chef', 'heros', { x: 5, y: 6 });
-    const renfort = mkActor('renfort', 'heros', { x: 6, y: 5 });
+    const chef = mkActor('chef', 'groupe', { x: 5, y: 6 });
+    const renfort = mkActor('renfort', 'groupe', { x: 6, y: 5 });
     const all = [mkEmplacement(poste), chef, renfort];
     serveAtPoste(PASSE, chef, poste, all);
     serveAtPoste(PASSE, renfort, poste, all);
@@ -411,8 +411,8 @@ describe('(G) Token — `serveTargetPoste` + clic-pièce rejoignent l’équipe 
   it('serveTargetPoste : pièce adjacente servable → son poste ; déjà servant ou non adjacent → undefined', () => {
     const poste = mkPoste('baliste');
     const hull = mkEmplacement(poste, { x: 5, y: 5 });
-    const hero = mkActor('hero', 'heros', { x: 5, y: 6 });
-    const far = mkActor('far', 'heros', { x: 5, y: 12 });
+    const hero = mkActor('hero', 'groupe', { x: 5, y: 6 });
+    const far = mkActor('far', 'groupe', { x: 5, y: 12 });
     const all = [hull, hero, far];
     expect(serveTargetPoste(banc.getState().scene, hero, hull, all)?.item.uid).toBe(poste.item.uid);
     expect(serveTargetPoste(banc.getState().scene, far, hull, all)).toBeUndefined(); // non adjacent
@@ -427,7 +427,7 @@ describe('(G) Token — `serveTargetPoste` + clic-pièce rejoignent l’équipe 
     hullA.id = 'hullA';
     const hullB = mkEmplacement(posteB, { x: 7, y: 6 });
     hullB.id = 'hullB';
-    const hero = mkActor('hero', 'heros', { x: 6, y: 6 }, 80); // adjacent aux DEUX
+    const hero = mkActor('hero', 'groupe', { x: 6, y: 6 }, 80); // adjacent aux DEUX
     banc.setState({
       battle: { combatants: [hullA, hullB, hero], order: ['hero', 'hullA', 'hullB'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
       party: [hero], facing: {}, scene: groundScene() as never,
@@ -443,7 +443,7 @@ describe('(G) Token — `serveTargetPoste` + clic-pièce rejoignent l’équipe 
   it('cliquerLaCase sur la pièce sert le héros actif (clic-token = action « Servir », via ATTACK_MODE)', () => {
     const poste = mkPoste('baliste');
     const hull = mkEmplacement(poste, { x: 5, y: 5 });
-    const hero = mkActor('hero', 'heros', { x: 5, y: 6 }, 80);
+    const hero = mkActor('hero', 'groupe', { x: 5, y: 6 }, 80);
     banc.setState({
       battle: { combatants: [hull, hero], order: ['hero', 'emplacement'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
       party: [hero], facing: {}, scene: groundScene() as never,
@@ -467,8 +467,8 @@ describe('(H) Qualification — seul l’équipage avec la Projectiles du Groupe
 
   it('chef QUALIFIÉ (Arbalète) compte (=1) ; +1 renfort qualifié → effectif 2 (=Indice, plus de sous-effectif)', () => {
     const poste = mkPoste('baliste'); // baliste = Groupe Arbalète, Arme d'équipe 2
-    const chef = mkActor('chef', 'pnj', { x: 5, y: 6 }); chef.skills = proj('arbalete');
-    const renfort = mkActor('renfort', 'pnj', { x: 6, y: 5 }); renfort.skills = proj('arbalete');
+    const chef = mkActor('chef', 'neutre', { x: 5, y: 6 }); chef.skills = proj('arbalete');
+    const renfort = mkActor('renfort', 'neutre', { x: 6, y: 5 }); renfort.skills = proj('arbalete');
     const all = [mkEmplacement(poste), chef, renfort];
     serveAtPoste(PASSE, chef, poste, all);
     expect(servingCrewPresent(chef, all)).toBe(1); // chef seul, qualifié → effectif 1/2
@@ -478,8 +478,8 @@ describe('(H) Qualification — seul l’équipage avec la Projectiles du Groupe
 
   it('renfort NON qualifié (Arc sur une baliste-Arbalète) → occupe la pièce mais N’augmente PAS l’effectif (Exemple 1, AA 10 l.253)', () => {
     const poste = mkPoste('baliste');
-    const chef = mkActor('chef', 'pnj', { x: 5, y: 6 }); chef.skills = proj('arbalete');
-    const archer = mkActor('archer', 'pnj', { x: 6, y: 5 }); archer.skills = proj('arc'); // mauvais Groupe
+    const chef = mkActor('chef', 'neutre', { x: 5, y: 6 }); chef.skills = proj('arbalete');
+    const archer = mkActor('archer', 'neutre', { x: 6, y: 5 }); archer.skills = proj('arc'); // mauvais Groupe
     const all = [mkEmplacement(poste), chef, archer];
     serveAtPoste(PASSE, chef, poste, all);
     serveAtPoste(PASSE, archer, poste, all); // rejoint en support…
@@ -492,7 +492,7 @@ describe('(H) Qualification — seul l’équipage avec la Projectiles du Groupe
 
   it('chef NON qualifié (Arc seul) → effectif 0 malgré un chef présent (le cas « Chef + 0 effectif » à expliquer)', () => {
     const poste = mkPoste('baliste');
-    const chef = mkActor('chef', 'pnj', { x: 5, y: 6 }); chef.skills = proj('arc');
+    const chef = mkActor('chef', 'neutre', { x: 5, y: 6 }); chef.skills = proj('arc');
     const all = [mkEmplacement(poste), chef];
     serveAtPoste(PASSE, chef, poste, all);
     expect(isPosteManned(poste, all)).toBe(true); // pièce « occupée »…
@@ -501,8 +501,8 @@ describe('(H) Qualification — seul l’équipage avec la Projectiles du Groupe
 
   it('isCrewQualified — feedback « Servir » du héros actif : vrai avec la Projectiles du Groupe, faux sinon', () => {
     const poste = mkPoste('baliste');
-    const qualifie = mkActor('q', 'heros', { x: 5, y: 6 }); qualifie.skills = proj('arbalete');
-    const profane = mkActor('p', 'heros', { x: 5, y: 6 }); profane.skills = proj('arc');
+    const qualifie = mkActor('q', 'groupe', { x: 5, y: 6 }); qualifie.skills = proj('arbalete');
+    const profane = mkActor('p', 'groupe', { x: 5, y: 6 }); profane.skills = proj('arc');
     expect(isCrewQualified(qualifie, poste)).toBe(true);
     expect(isCrewQualified(profane, poste)).toBe(false);
   });

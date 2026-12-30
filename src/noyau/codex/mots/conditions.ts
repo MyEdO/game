@@ -27,7 +27,7 @@ import { seuilDuPalier } from '../../../engine/tests';
 import { getTestPolicy } from '../../../engine/testPolicy';
 import { assertNever, humanizeFormula, nombreEtParDR, plural } from './nombres';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
-import { attackKindSchema, environnementDeSceneSchema, ouvrageSchema } from '../../../data/schemas/grammaire/valeurs/enums';
+import { attackKindSchema, campSchema, environnementDeSceneSchema, ouvrageSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { armeAdverseSchema, marqueurDeGroupeSchema } from '../../../data/schemas/grammaire/valeurs/armure';
 import { libelleDElan } from '../../../engine/elan';
 import { stageOutcomeSchema } from '../../../data/schemas/grammaire/mecanique/valeursDOp';
@@ -47,7 +47,8 @@ export const distanceEnMots = (distance: number, echelle?: Echelle): PlayerText 
  *  libellés d'atelier (« adversaire (camp ≠) »). */
 const REL_PLAYER: Record<Relation | Camp, string> = {
   soi: 'lui-même', allie: 'un allié', adversaire: 'un adversaire',
-  groupe: 'un membre du groupe', neutre: 'un neutre', hostile: 'un ennemi',
+  groupe: 'un membre du groupe', neutre: 'un neutre', ennemis: 'un ennemi',
+  'camp-3': 'un membre du troisième camp', 'camp-4': 'un membre du quatrième camp', 'camp-5': 'un membre du cinquième camp', 'camp-6': 'un membre du sixième camp',
 };
 
 /** L'objet `id` et l'article indéfini de son `accord`. */
@@ -244,6 +245,8 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       return t(neg ? 'codex.c.testDActivite.gibier.non' : 'codex.c.testDActivite.gibier', { activite, gibier, terrain });
     }
     case 'roundDeCombat': return t(neg ? 'codex.c.roundDeCombat.non' : 'codex.c.roundDeCombat');
+    case 'forceDuCamp': return t(neg ? 'codex.c.forceDuCamp.non' : 'codex.c.forceDuCamp', { camp: libelleDeValeur(campSchema, c.camp), n: c.atOrBelowPercent });
+    case 'lieuTenu': return t(neg ? 'codex.c.lieuTenu.non' : 'codex.c.lieuTenu', { camp: libelleDeValeur(campSchema, c.camp), zone: c.zone.id, n: c.rounds });
     case 'surLesEaux': return t(neg ? 'codex.c.surLesEaux.non' : 'codex.c.surLesEaux', { eaux: c.voie ? t('codex.c.surLesEaux.voie', { voie: refLabel('voiesDeDeplacement', c.voie, undefined, cat).toLowerCase() }) : t('codex.c.surLesEaux.toutes'), connues: c.connues ? t('codex.c.surLesEaux.connues') : '' });
     case 'nearestFoe': return t('codex.c.nearestFoe', { op: opWord(c.op, neg), distance: distanceEnMots(c.value, { metresParUnite: sceneMetresPerTile(null) }) });
     case 'capability': return `${t(neg ? 'codex.c.capability.non' : 'codex.c.capability', { qui: who(c.who), id: libelleDeValeur(capaciteDeCombatSchema, c.id) })}${c.value != null ? ` (${c.op ?? '>='} ${c.value})` : ''}`;

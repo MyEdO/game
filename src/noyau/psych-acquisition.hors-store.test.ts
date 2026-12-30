@@ -47,7 +47,7 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endu
 
 const hero = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id: 'h1', name: 'Hardi', kind: 'heros', characteristics: CHARS,
+    id: 'h1', name: 'Hardi', camp: 'groupe', characteristics: CHARS,
     wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [], fate: 2,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -72,7 +72,7 @@ function survivre(de: number): void {
 }
 
 /** Le tueur `e1`, aux Groupes déclarés `groups`. */
-const adversaire = (groups: string[]) => hero({ id: 'e1', label: 'Brigand de Reikland', kind: 'ennemi', fate: 0, groups } as Partial<Combatant>);
+const adversaire = (groups: string[]) => hero({ id: 'e1', label: 'Brigand de Reikland', camp: 'ennemis', fate: 0, groups } as Partial<Combatant>);
 
 describe('#62 — Animosité & Haine sur dépense de Destin (choix `destin.issue`)', () => {
   beforeEach(() => { reglerLAcquisition(true); });
@@ -232,7 +232,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir en combat (bande `psychologieDeCom
     const step = bandeRatee(foe, ['h1']);
     return { h: porteur('h1'), entrees: step.participants![0].outcome?.map((l) => l.entree) ?? [] };
   };
-  const source = (groups: string[]) => hero({ id: 'e1', label: 'Spectre', kind: 'ennemi', fate: 0, groups } as Partial<Combatant>);
+  const source = (groups: string[]) => hero({ id: 'e1', label: 'Spectre', camp: 'ennemis', fate: 0, groups } as Partial<Combatant>);
 
   it('une seule cause : Phobie sur l’id de Groupe, son fait au journal, Terreurs vidées', () => {
     const { h, entrees } = terreurRatee(source(['mort-vivant']), [{ brise: 2, groupes: ['mort-vivant'] }]);
@@ -264,7 +264,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir en combat (bande `psychologieDeCom
   });
 
   it('les Groupes PERÇUS de la source : un Trait dissimulé ne se mémorise pas', () => {
-    const { h } = terreurRatee(hero({ id: 'e1', label: 'Spectre', kind: 'ennemi', fate: 0, groups: ['mort-vivant'], traits: [{ id: 'demoniaque', hidden: true }] } as Partial<Combatant>), []);
+    const { h } = terreurRatee(hero({ id: 'e1', label: 'Spectre', camp: 'ennemis', fate: 0, groups: ['mort-vivant'], traits: [{ id: 'demoniaque', hidden: true }] } as Partial<Combatant>), []);
     expect(h().terreursSubies).toEqual([{ brise: 2, groupes: ['mort-vivant'] }]);
   });
 
@@ -278,7 +278,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir en combat (bande `psychologieDeCom
         ? { ...q, capabilities: { ...q.capabilities, grantGroups } }
         : q),
     }));
-    const spectre = hero({ id: 'e1', label: 'Spectre', kind: 'ennemi', fate: 0, traits: [{ id: 'demoniaque' }], groups: [] } as Partial<Combatant>);
+    const spectre = hero({ id: 'e1', label: 'Spectre', camp: 'ennemis', fate: 0, traits: [{ id: 'demoniaque' }], groups: [] } as Partial<Combatant>);
     const { h } = terreurRatee(spectre, [{ brise: 2, groupes: ['mort-vivant'] }]);
     expect(h().psychTraits).toEqual([{ type: 'phobie', cible: ciblePsy.groupe('mort-vivant') }]);
     expect(h().terreursSubies).toEqual([]);
@@ -301,7 +301,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir en combat (bande `psychologieDeCom
   });
 
   it('la mémoire se vide dès l’étape poussée : une 2ᵉ Terreur avant le choix compte pour la suivante', () => {
-    const [spectre, rat] = [source(['mort-vivant']), hero({ id: 'e2', label: 'Rat géant', kind: 'ennemi', fate: 0, groups: ['skaven'] } as Partial<Combatant>)];
+    const [spectre, rat] = [source(['mort-vivant']), hero({ id: 'e2', label: 'Rat géant', camp: 'ennemis', fate: 0, groups: ['skaven'] } as Partial<Combatant>)];
     setBattle([hero({ label: 'Hardi', terreursSubies: [{ brise: 1, groupes: ['skaven'] }, { brise: 1, groupes: ['skaven'] }] }), spectre, rat], null);
     const h = porteur('h1');
     bandeRatee(spectre, ['h1']);

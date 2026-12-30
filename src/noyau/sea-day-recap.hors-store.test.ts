@@ -104,7 +104,7 @@ it.each([
   expect(interrompu.sea!.lines.filter(estLaPanne)).toHaveLength(vapeur ? 1 : 0);
   expect(pvAuCombat.map((e) => e.d?.roll)).toEqual(vapeur ? [55, 1] : []);
 
-  set({ battle: { ...combat!, combatants: combat!.combatants.map((c) => c.kind === 'ennemi' ? { ...c, dead: true } : c) } });
+  set({ battle: { ...combat!, combatants: combat!.combatants.map((c) => c.camp === 'ennemis' ? { ...c, dead: true } : c) } });
   checkBattleOver(get, set);
   expect(get().pendingVictory).toBeTruthy();
   get().fenetreFermer('victoire');

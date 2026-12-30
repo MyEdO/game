@@ -49,7 +49,7 @@ const CAT = catalogueDeTest({
 } as never as LivreDeTest);
 
 const lanceur = (talents: readonly [string, string?, number?][], spells: readonly string[] = [], plus: object = {}): Combatant => combattantDeTest({
-  id: 'l', label: 'Lanceur', kind: 'heros', characteristics: { intelligence: 42, 'force-mentale': 35 },
+  id: 'l', label: 'Lanceur', camp: 'groupe', characteristics: { intelligence: 42, 'force-mentale': 35 },
   talents: talents.map(([talentId, spec, times = 1]) => ({ talentId, times, ...(spec ? { spec } : {}) })), spells: [...spells], ...plus,
 } as never);
 const donnee = (id: string) => garanti(CAT['spells.json'].find((s) => s.id === id), id, 'sort') as Parameters<typeof prixDuSort>[1];

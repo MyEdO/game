@@ -105,7 +105,7 @@ describe('rederiveCastSL — +1 DR sur une incantation figée', () => {
 
 describe('survivreParLeDestin — « Meurs un autre jour » émet chaque mutation en fait (LDB 17 l.31 ; LDB 16 l.105 ; #4574)', () => {
   const heros = (restantes: number, conditions: Combatant['conditions']) =>
-    combattantDeTest({ id: 'h', kind: 'heros', fate: 2, wounds: blessuresDeBase(10, restantes), conditions });
+    combattantDeTest({ id: 'h', camp: 'groupe', fate: 2, wounds: blessuresDeBase(10, restantes), conditions });
   const survivre = (c: Combatant, enRencontre: boolean) => {
     const a: Applique = [];
     expect(survivreParLeDestin(c, null, enRencontre, a)).toBe(true);

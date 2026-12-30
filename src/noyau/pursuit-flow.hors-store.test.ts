@@ -68,8 +68,8 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); });
 
 function heroes() {
-  const a = combattantDeTest({ id: 'alix', label: 'Alix', kind: 'heros', characteristics: { agilite: 43, force: 62 } });
-  const b = combattantDeTest({ id: 'brun', label: 'Brun', kind: 'heros', characteristics: { agilite: 46 } });
+  const a = combattantDeTest({ id: 'alix', label: 'Alix', camp: 'groupe', characteristics: { agilite: 43, force: 62 } });
+  const b = combattantDeTest({ id: 'brun', label: 'Brun', camp: 'groupe', characteristics: { agilite: 46 } });
   banc.setState({ party: [a, b] });
   return [a, b];
 }
@@ -112,7 +112,7 @@ describe('Poursuite terrestre (#95)', () => {
   it.each([
     ['escaped', [], []], ['caught', [], ['a', 'b']], ['escaped', [{ id: 'b', face: 'foe-1' }], ['b']], ['escaped', [{ id: 'b' }], []],
   ] as const)('issue %s, laissés %j : %j subissent le rattrapage de la fuite sans rencontre (LDB 15 l.94 ; Salzenmund 65 l.66)', (issue, laisses, blesses) => {
-    const heros = ['a', 'b'].map((id) => combattantDeTest({ id, label: id, kind: 'heros' }));
+    const heros = ['a', 'b'].map((id) => combattantDeTest({ id, label: id, camp: 'groupe' }));
     const avant = heros.map((h) => h.wounds.current);
     banc.setState({ party: heros });
     const { chargeUtile } = poursuiteEnCours(banc.getState(), { foes: [{ label: fixtureText('Cavalier') }] });

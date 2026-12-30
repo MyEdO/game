@@ -121,8 +121,8 @@ describe('Identité', () => {
     const [garde] = gardes();
     expect(garde.entite.label).toBe(nom);
     expect(galerie(racine).find((b) => b.getAttribute('aria-current') === 'true')!.textContent).toContain(nom);
-    const r = rencontreComposee('Duel', [[garde.entite, 'allie'], [{ ...garde.entite, id: `${garde.entite.id}-adverse` }, 'ennemi']]);
-    const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, { allie: true, ennemi: false });
+    const r = rencontreComposee('Duel', [[garde.entite, 'groupe'], [{ ...garde.entite, id: `${garde.entite.id}-adverse` }, 'ennemis']]);
+    const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, { groupe: true, ennemis: false });
     try {
       expect(partie.partie.etat().battle!.combatants.map((c) => c.label)).toEqual([`${nom} 1`, `${nom} 2`]);
     } finally {

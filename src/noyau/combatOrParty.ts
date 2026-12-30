@@ -84,7 +84,7 @@ type Vents = BattleState['windsOfMagic'];
 /** Les Vents où `pc` se lance : ceux du combat, sinon ceux que ce lancement a tirés, lus de tous.
  *  LDB 46 l.179-189 ; ADE II 04 l.181 */
 export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<IncantationEnCours, 'vents'> | null): Vents {
-  return s.battle?.windsOfMagic ?? (pc?.vents && { ...pc.vents, connusDe: ['groupe', 'neutre', 'hostile'] });
+  return s.battle?.windsOfMagic ?? (pc?.vents && { ...pc.vents, connusDe: ['groupe', 'neutre', 'ennemis'] });
 }
 
 /** `lanceur` est-il à portée d'un porteur dont l'objet attire les Vents (op `ventsSurLesSorts`), lui-même compris ; hors

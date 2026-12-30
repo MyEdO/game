@@ -11,7 +11,8 @@ import { hash32, seedStream, tirerAuPoids } from '../lib/hash';
 import { compagnieParId, membresDebout, tenantDeLaCompagnie } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
-import { introductionDuScenario, nombreDArrivees, type CampDeLaRencontre } from './objectifDeBataille';
+import type { CampDeLaRencontre } from '../engine/relations';
+import { introductionDuScenario, nombreDArrivees } from './objectifDeBataille';
 import { tientDebout } from './monde/combatGeometry';
 import type { Pt } from './monde/path';
 import type { RectDeCases } from '../data/schemas/grammaire/valeurs/plan';
@@ -73,7 +74,7 @@ export interface ScenarioTire { scenario: ScenarioDeBataille; defenseur: 0 | 1; 
  *  leurs porteurs, les lieux à fouiller, et la réserve d'un camp, ses membres et le Round où elle entre. */
 export interface PoseDuScenario {
   label: string;
-  annonce: Record<CampDeLaRencontre, string>;
+  annonce: Partial<Record<CampDeLaRencontre, string>>;
   objets: ObjetTire[];
   exposition?: ExposureLevel;
   aFouiller: string[];
@@ -193,7 +194,7 @@ function objectifDuScenario({ scenario: { fin }, defenseur, lieux }: ScenarioTir
 }
 
 /** La phrase du scénario `tire` à chaque camp de la rencontre, à son rôle. */
-function annonceDe({ scenario: { annonce }, defenseur, nombres }: ScenarioTire): PoseDuScenario['annonce'] {
+function annonceDe({ scenario: { annonce }, defenseur, nombres }: ScenarioTire): Record<'groupe' | 'ennemis', string> {
   const [groupe, ennemis] = ([0, 1] as const).map((camp) => interpolate(defenseur === camp ? annonce.defense : annonce.attaque, nombres && { nombre: nombres[camp] }));
   return { groupe, ennemis };
 }

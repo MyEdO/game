@@ -88,15 +88,15 @@ const gestes = (depuis = 0) => g().battle!.log.slice(depuis).flatMap((l) => {
 const action = (id: string): EffectSource => ({ kind: 'action', id });
 
 const combattant = (over: Partial<Combatant> & { id: string }): Combatant => combattantDeTest({
-  kind: 'heros', label: over.id, conditions: [], skills: [], wounds: blessuresDeBase(12), psychState: [], engagedWith: [], ...over,
+  camp: 'groupe', label: over.id, conditions: [], skills: [], wounds: blessuresDeBase(12), psychState: [], engagedWith: [], ...over,
 });
 
 /** Le duel de fixture ouvert au banc, le héros et l'ennemi au contact. */
 function duel(): { H: Combatant; E: Combatant } {
   ouvrirLeCombat(banc, testScene(), [heroDuDuel()], 'enc-mutants');
   const b = g().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const [E, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
   for (const m of autres) m.dead = true;
   H.pos = { x: 4, y: 4 };
   E.pos = { x: 5, y: 4 };
@@ -126,7 +126,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     seedBattleRng(1);
     const arme = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never;
     const src = combattant({ id: 'h', pos: { x: 9, y: 9 }, weapons: arme });
-    const foe = combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, weapons: arme, conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] as never });
+    const foe = combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, weapons: arme, conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] as never });
     poser(banc, [foe, src], 'e');
     runEnemyAI(g, banc.setState, 'e');
     banc.abandonner();
@@ -137,8 +137,8 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     seedBattleRng(1);
     const arme = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never;
     const h = combattant({ id: 'h', pos: { x: 10, y: 10 }, weapons: arme });
-    const e = combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, weapons: arme });
-    const m = combattant({ id: 'm', kind: 'ennemi', pos: { x: 6, y: 5 }, traits: [{ id: MONTURE }], mountable: true });
+    const e = combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, weapons: arme });
+    const m = combattant({ id: 'm', camp: 'ennemis', pos: { x: 6, y: 5 }, traits: [{ id: MONTURE }], mountable: true });
     poser(banc, [e, m, h], 'e');
     runEnemyAI(g, banc.setState, 'e');
     banc.abandonner();
@@ -149,7 +149,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     setCadence('auto');
     seedBattleRng(1);
     const h = combattant({ id: 'h', pos: { x: 5, y: 5 }, characteristics: { 'force-mentale': 1 } as never, psychState: [{ type: 'peur', sourceId: 'e', indice: 2, calmeDR: 0 }] });
-    const e = combattant({ id: 'e', kind: 'ennemi', pos: { x: 6, y: 5 } });
+    const e = combattant({ id: 'e', camp: 'ennemis', pos: { x: 6, y: 5 } });
     poser(banc, [h, e], 'e');
     approachFearTrigger(g, banc.setState, e, { x: 9, y: 5 });
     // Le jet et sa conséquence nomment chacun la Peur.
@@ -159,7 +159,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
   it('en cadence manuelle, la Peur d’approche d’un héros, jouée dans sa fenêtre, nomme sa Psychologie', () => {
     seedBattleRng(1);
     const h = combattant({ id: 'h', pos: { x: 5, y: 5 }, characteristics: { 'force-mentale': 1 } as never, psychState: [{ type: 'peur', sourceId: 'e', indice: 2, calmeDR: 0 }] });
-    const e = combattant({ id: 'e', kind: 'ennemi', pos: { x: 6, y: 5 } });
+    const e = combattant({ id: 'e', camp: 'ennemis', pos: { x: 6, y: 5 } });
     poser(banc, [h, e], 'e');
     approachFearTrigger(g, banc.setState, e, { x: 9, y: 5 });
     expect(g().battle!.log, 'aucune ligne avant la fenêtre').toEqual([]);
@@ -170,7 +170,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
   });
 
   it('l’entrée en Frénésie de l’IA nomme la Frénésie sur son jet et sur sa pose', () => {
-    poser(banc, [combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 } }), combattant({ id: 'h', pos: { x: 6, y: 5 } })], 'e');
+    poser(banc, [combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 } }), combattant({ id: 'h', pos: { x: 6, y: 5 } })], 'e');
     deDeCombat(5);
     ouvrirLEtape(g, banc.setState, etapeDeFrenesie(g, g().battle!.combatants.find((c) => c.id === 'e')!)!, 'Frénésie');
     expect(gestes(), 'le jet et la pose de la Frénésie').toEqual([['e', action('frenesie')], ['e', action('frenesie')]]);
@@ -178,7 +178,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
 
   it('au tour de l’IA, la recharge nomme le rechargement sur son jet et sur son cumul', () => {
     const arbalete = [{ uid: 'arb', label: 'Arbalète', type: 'distance', subType: 'Arbalète', damage: { plusBF: false, flat: 9 }, range: 100, qualities: [{ id: 'recharge', value: 3 }], reload: 3, loaded: false, reloadProgress: 0 }] as never;
-    poser(banc, [combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, weapons: arbalete, items: CARREAUX }), combattant({ id: 'h', pos: { x: 9, y: 9 } })], 'e');
+    poser(banc, [combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, weapons: arbalete, items: CARREAUX }), combattant({ id: 'h', pos: { x: 9, y: 9 } })], 'e');
     deDeCombat(5);
     runEnemyAI(g, banc.setState, 'e');
     banc.abandonner();
@@ -187,7 +187,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
 
   it('au tour de l’IA, Distraire nomme l’action `distraire` sur son jet (LDB 10 l.364)', () => {
     const arme = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never;
-    const e = combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, weapons: arme, talents: [{ talentId: DISTRAIRE, times: 1 }] as never, skills: [{ id: 'athletisme', advances: 0 }] as never });
+    const e = combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, weapons: arme, talents: [{ talentId: DISTRAIRE, times: 1 }] as never, skills: [{ id: 'athletisme', advances: 0 }] as never });
     const h = combattant({ id: 'h', pos: { x: 6, y: 5 }, weapons: arme, advantage: elanFixe(2) });
     poser(banc, [e, h], 'e');
     deDeCombat(5);
@@ -200,7 +200,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
   it('la dissipation de l’IA nomme la dissipation sur son jet et sur son cumul', () => {
     const langue = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }] as never;
     const maudit = combattant({ id: 'h', pos: { x: 9, y: 9 }, activeEffects: [{ label: 'Malédiction', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 9 }, spell: { spellId: 'malefice', ni: 9, casterId: 'x', label: 'Maléfice' } }] as never });
-    poser(banc, [combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, skills: langue, talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] as never }), maudit], 'e');
+    poser(banc, [combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, skills: langue, talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] as never }), maudit], 'e');
     deDeCombat(5);
     const e = g().battle!.combatants.find((c) => c.id === 'e')!;
     ouvrirLEtape(g, banc.setState, ouvertureDeLaDissipation(g, e, { spellId: 'malefice', casterId: 'x', ni: 9, label: 'Maléfice' } as never)!, 'Dissipation');
@@ -270,7 +270,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
   const cout = () => [g().battle!.acted, g().battle!.movementUsed];
 
   it('la Frénésie paie l’Action', () => {
-    poser(banc, [combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 } }), combattant({ id: 'h', pos: { x: 6, y: 5 } })], 'e');
+    poser(banc, [combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 } }), combattant({ id: 'h', pos: { x: 6, y: 5 } })], 'e');
     deDeCombat(5);
     ouvrirLEtape(g, banc.setState, etapeDeFrenesie(g, g().battle!.combatants.find((c) => c.id === 'e')!)!, 'Frénésie');
     draineCascade(g, 5);
@@ -279,7 +279,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
 
   it('la dissipation paie l’Action', () => {
     const langue = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }] as never;
-    poser(banc, [combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, skills: langue, talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] as never }), combattant({ id: 'h', pos: { x: 9, y: 9 } })], 'e');
+    poser(banc, [combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, skills: langue, talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] as never }), combattant({ id: 'h', pos: { x: 9, y: 9 } })], 'e');
     deDeCombat(5);
     const e = g().battle!.combatants.find((c) => c.id === 'e')!;
     ouvrirLEtape(g, banc.setState, ouvertureDeLaDissipation(g, e, { spellId: 'malefice', casterId: 'x', ni: 9, label: 'Maléfice' } as never)!, 'Dissipation');
@@ -289,7 +289,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
 
   it('la recharge paie l’Action', () => {
     const arbalete = [{ uid: 'arb', label: 'Arbalète', type: 'distance', subType: 'Arbalète', damage: { plusBF: false, flat: 9 }, range: 100, qualities: [{ id: 'recharge', value: 3 }], reload: 3, loaded: false, reloadProgress: 0 }] as never;
-    poser(banc, [combattant({ id: 'h', pos: { x: 5, y: 5 }, weapons: arbalete, items: CARREAUX }), combattant({ id: 'e', kind: 'ennemi', pos: { x: 9, y: 9 } })], 'h');
+    poser(banc, [combattant({ id: 'h', pos: { x: 5, y: 5 }, weapons: arbalete, items: CARREAUX }), combattant({ id: 'e', camp: 'ennemis', pos: { x: 9, y: 9 } })], 'h');
     deDeCombat(5);
     g().rechargerLArme('arb');
     draineCascade(g, 5);
@@ -297,7 +297,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
   });
 
   it('la libération d’un État paie l’Action', () => {
-    poser(banc, [combattant({ id: 'h', pos: { x: 5, y: 5 }, conditions: [{ id: 'empetre', value: 1 }] as never }), combattant({ id: 'e', kind: 'ennemi', pos: { x: 9, y: 9 } })], 'h');
+    poser(banc, [combattant({ id: 'h', pos: { x: 5, y: 5 }, conditions: [{ id: 'empetre', value: 1 }] as never }), combattant({ id: 'e', camp: 'ennemis', pos: { x: 9, y: 9 } })], 'h');
     deDeCombat(5);
     g().seRemettre('h', 'empetre');
     draineCascade(g, 5);
@@ -305,7 +305,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
   });
 
   it('Distraire paie le Mouvement, l’Action reste', () => {
-    poser(banc, [combattant({ id: 'h', pos: { x: 5, y: 5 }, talents: [{ talentId: DISTRAIRE, times: 1 }] as never, skills: [{ id: 'athletisme', advances: 0 }] as never }), combattant({ id: 'e', kind: 'ennemi', pos: { x: 6, y: 5 }, weapons: arme })], 'h');
+    poser(banc, [combattant({ id: 'h', pos: { x: 5, y: 5 }, talents: [{ talentId: DISTRAIRE, times: 1 }] as never, skills: [{ id: 'athletisme', advances: 0 }] as never }), combattant({ id: 'e', camp: 'ennemis', pos: { x: 6, y: 5 }, weapons: arme })], 'h');
     deDeCombat(5);
     g().tenterDeDistraire('e');
     draineCascade(g, 5);

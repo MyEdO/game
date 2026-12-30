@@ -27,8 +27,8 @@ const SONNE_AOE: SpellData = {
 const castable = (): CastableSpell => ({ id: SONNE_AOE.id, data: SONNE_AOE, range: 20, shape: { area: { kind: 'disque', rayon: 3 } }, landProb: () => 1, focusState: 'none' });
 const scene = emptyScene('scene-test', 20, 20);
 const PROFIL = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, agilite: 30, initiative: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as const;
-function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant {
-  const c = combattantDeTest({ id, label: id, kind, pos, wounds: blessuresDeBase(12), characteristics: PROFIL,
+function mk(id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant {
+  const c = combattantDeTest({ id, label: id, camp, pos, wounds: blessuresDeBase(12), characteristics: PROFIL,
     items: [{ ...itemFromTrappingById('epee', idsDeTest)!, equipped: true }] });
   recomputeLoadout(c);
   return c;
@@ -39,25 +39,25 @@ function input(enemy: Combatant, heroes: Combatant[], squad: Combatant[]): Enemy
 
 describe('IA — tir ami d’une ZdE de contrôle', () => {
   it('spellTargetHarm compte l’ÉTAT infligé (pas seulement les dégâts) : > 0 pour une ZdE de contrôle', () => {
-    const caster = mk('c', 'ennemi', { x: 0, y: 0 });
-    const target = mk('t', 'heros', { x: 1, y: 0 });
+    const caster = mk('c', 'ennemis', { x: 0, y: 0 });
+    const target = mk('t', 'groupe', { x: 1, y: 0 });
     expect(spellTargetHarm(caster, target, SONNE_AOE)).toBeGreaterThan(0); // l'étourdissement pèse
   });
 
   it('NE lance PAS la ZdE si elle prend plus d’alliés que d’ennemis (auto-nuke évité)', () => {
-    const caster = mk('e', 'ennemi', { x: 5, y: 5 });
-    const foe = mk('h', 'heros', { x: 10, y: 10 });           // 1 ennemi
-    const a1 = mk('a1', 'ennemi', { x: 10, y: 9 });           // 2 alliés DANS le rayon de l'unique centre (la cible)
-    const a2 = mk('a2', 'ennemi', { x: 9, y: 10 });
+    const caster = mk('e', 'ennemis', { x: 5, y: 5 });
+    const foe = mk('h', 'groupe', { x: 10, y: 10 });           // 1 ennemi
+    const a1 = mk('a1', 'ennemis', { x: 10, y: 9 });           // 2 alliés DANS le rayon de l'unique centre (la cible)
+    const a2 = mk('a2', 'ennemis', { x: 9, y: 10 });
     const action = chooseEnemyAction(input(caster, [foe], [a1, a2]));
     expect(action.kind).not.toBe('incantationDeZone'); // 1 ennemi vs 2 alliés sonnés → net < 0 → pas de ZdE
   });
 
   it('lance la ZdE quand elle ne touche QUE des ennemis (aucun allié dans le rayon)', () => {
-    const caster = mk('e', 'ennemi', { x: 5, y: 5 });
-    const f1 = mk('h1', 'heros', { x: 10, y: 10 });
-    const f2 = mk('h2', 'heros', { x: 10, y: 11 });           // 2 ennemis groupés, alliés ailleurs
-    const ally = mk('a', 'ennemi', { x: 5, y: 6 });            // allié LOIN du rayon
+    const caster = mk('e', 'ennemis', { x: 5, y: 5 });
+    const f1 = mk('h1', 'groupe', { x: 10, y: 10 });
+    const f2 = mk('h2', 'groupe', { x: 10, y: 11 });           // 2 ennemis groupés, alliés ailleurs
+    const ally = mk('a', 'ennemis', { x: 5, y: 6 });            // allié LOIN du rayon
     const action = chooseEnemyAction(input(caster, [f1, f2], [ally]));
     expect(action.kind).toBe('incantationDeZone');
   });

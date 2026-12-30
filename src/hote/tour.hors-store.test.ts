@@ -725,7 +725,7 @@ describe('le scénario d’une rencontre, à l’ouverture de sa partie dérivé
     ouverte([{ id: 'surprise', label: 'Surprise de fixture', annonce: { attaque: 'Vous frappez.', defense: 'Vous tenez.' }, situations: ['tenu', 'libre'], poids: 1, reserve: { auRound: 2 } }], (derivee) => {
       const { scenario, combatants, bandes } = derivee.partie.etat().battle!;
       const { camp, compagnies: [{ membres }] } = scenario!.reserve!;
-      expect([membres.length, combatants.length, bandes![camp === 'groupe' ? 'groupe' : 'hostile']!.effectif.length]).toEqual([2, 8, 5]);
+      expect([membres.length, combatants.length, bandes![camp === 'groupe' ? 'groupe' : 'ennemis']!.effectif.length]).toEqual([2, 8, 5]);
       expect(combatants.some((c) => membres.includes(c.id))).toBe(false);
       const { issue, pas } = jouerLeCombat(derivee, [derivee.lancement]);
       expect(issue).not.toBe('impasse');

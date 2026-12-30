@@ -87,11 +87,11 @@
 #rapides .serre span{max-width:49px}
 
 /* l'adversaire agit : l'ordre et le meuble passent au fer, tout ce qui se presse se ferme */
-#ordre .rang.actif:has(>.portrait.ennemi) .nom-propre{color:#f6b9a6}
+#ordre .rang.actif:has(>.portrait.ennemis) .nom-propre{color:var(--nom-ennemi)}
 #ordre .rang.lu .nom{color:#f6ead0}
 #barre.adverse .outil span{color:var(--eteint)}
 #barre.adverse .ruban{filter:grayscale(.85) brightness(.62)}
-#actif-portrait:has(>.portrait.ennemi)~#actif-nom .nom-propre{color:#f6b9a6}
+#actif-portrait:has(>.portrait.ennemis)~#actif-nom .nom-propre{color:var(--nom-ennemi)}
 
 /* le journal entier */
 #journal-entier .filet{margin:0 0 6px}

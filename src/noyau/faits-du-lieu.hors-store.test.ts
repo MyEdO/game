@@ -45,7 +45,7 @@ const bataille = (...combatants: Combatant[]): EtatDeJeu['battle'] => {
   const order = combatants.map((c) => c.id);
   return { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as EtatDeJeu['battle'];
 };
-const corps = (id: string, x: number, champs: Partial<Combatant> = {}, kind: Combatant['kind'] = 'heros'): Combatant => combattantDeTest({ id, label: id, kind, pos: { x, y: 0 }, ...champs } as never);
+const corps = (id: string, x: number, champs: Partial<Combatant> = {}, kind: Combatant['camp'] = 'groupe'): Combatant => combattantDeTest({ id, label: id, kind, pos: { x, y: 0 }, ...champs } as never);
 const dehors = (champs: Partial<Scene> = {}): Scene => ({ ...emptyScene('scene-du-lieu'), ambiance: 'exterieur', ...champs });
 const MIDI = 12 * 60;
 const lu = (banc: Banc, id: string): Combatant => actorIn(banc.getState(), id)!;
@@ -53,7 +53,7 @@ const lu = (banc: Banc, id: string): Combatant => actorIn(banc.getState(), id)!;
 /** La cible du sort gagne-t-elle la Force que `condition` garde, là où l'état la met ? */
 function lance(condition: Condition, etat: Partial<EtatDeJeu> = {}, cible: Partial<Combatant> = {}): boolean {
   const banc = ouvrirLeBanc({ catalogue: sousLe(condition) });
-  banc.setState({ mode: 'battle', scene: dehors(), gameTime: MIDI, lightLevel: 0, party: [], journal: [], battle: bataille(corps('mage', 0), corps('cible', 1, cible, 'ennemi')), ...etat });
+  banc.setState({ mode: 'battle', scene: dehors(), gameTime: MIDI, lightLevel: 0, party: [], journal: [], battle: bataille(corps('mage', 0), corps('cible', 1, cible, 'ennemis')), ...etat });
   const avant = effectiveChar(lu(banc, 'cible'), 'force', banc.getState().catalogue);
   applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'mage'), [lu(banc, 'cible')], entreeDe('spells', SORT, banc.getState().catalogue)!, { cast: true, roll: 30, target: 70, sl: drFixe(0), base: 40, isCritical: false, isFumble: false } as never, false);
   return effectiveChar(lu(banc, 'cible'), 'force', banc.getState().catalogue) === avant + 30;
@@ -108,7 +108,7 @@ describe('op `tantQue` : ce que le lieu tient, le lieu le retire', () => {
   }
 
   it('+20 Discrétion en pénombre, perdu en pleine lumière, rendu à la pénombre, pour tout camp', () => {
-    for (const kind of ['heros', 'ennemi'] as const) {
+    for (const kind of ['groupe', 'ennemis'] as const) {
       const nu = discretion(corps('c', 0, {}, kind));
       const banc = enCombat(0.2, ensorcele(corps('c', 0, {}, kind), discret));
       const parcours = [0.2, 1, 0.2].map((lightLevel) => { banc.setState({ lightLevel }); return discretion(lu(banc, 'c')) - nu; });

@@ -38,8 +38,8 @@ import { bordeeDeLIA } from './equipageEnCombat.testkit';
 
 const CARACS = { 'capacite-de-combat': 30, 'capacite-de-tir': 60, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 40, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 const NU = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
-const membre = (id: string, kind: Combatant['kind'], x: number, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind, characteristics: { ...CARACS }, wounds: blessuresDeBase(40), advantage: elanFixe(0), conditions: [],
+const membre = (id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant> = {}): Combatant =>
+  combattantDeTest({ id, label: id, camp, characteristics: { ...CARACS }, wounds: blessuresDeBase(40), advantage: elanFixe(0), conditions: [],
     skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }, { id: 'projectiles', spec: 'ingenierie', characteristic: 'capacite-de-tir', advances: 0 }, { id: 'metier', spec: 'ingenierie', characteristic: 'dexterite', advances: 0 }],
     talents: [], weapons: [], armour: { ...NU }, movement: 4, pos: { x, y: 5 }, ...over });
 const terrain = (): Scene => ({ ...emptyScene('s', 40, 40), metresPerTile: 2 });
@@ -51,9 +51,9 @@ function servir(engin: string, catalogue: Catalogue = catalogueDuBanc(), distanc
   banc = ouvrirLeBanc({ catalogue });
   const servants = ['chef', 's1', 's2', 's3', 's4'];
   const poste = hydratePoste({ engin: { id: engin }, crewIds: servants, munitions: { 'boulet-et-poudre': 5 }, selectedAmmo: { id: 'boulet-et-poudre' } }, 'piece', catalogue);
-  const equipe = servants.map((id, i) => membre(id, i === 0 ? 'heros' : 'pnj', 5 - i));
-  const affut = combattantDeTest({ id: 'affut', label: 'Affût', kind: 'pnj', pos: { x: 5, y: 6 }, conditions: [], weapons: [], inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] });
-  const cible = membre('cible', 'ennemi', 5 + distance);
+  const equipe = servants.map((id, i) => membre(id, i === 0 ? 'groupe' : 'neutre', 5 - i));
+  const affut = combattantDeTest({ id: 'affut', label: 'Affût', camp: 'neutre', pos: { x: 5, y: 6 }, conditions: [], weapons: [], inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] });
+  const cible = membre('cible', 'ennemis', 5 + distance);
   const combatants = [affut, ...equipe, cible];
   applyShipPostes(combatants);
   banc.setState({ scene: terrain(), gameTime: 0, party: [equipe[0]], battle: { combatants, order: ['chef', 'cible'], turn: 0, round: 1, log: [], acted: false, movementUsed: 0, movedPreAction: false, loadoutSwapped: false, reachable: new Map() } as never });
@@ -225,7 +225,7 @@ describe('tir indirect (DPG 27 l.38, l.54 ; AA 10 l.169, l.171)', () => {
   function tir(engin: string, { mur = false, guetteurs = 0, augmentation = 5 } = {}) {
     const { vif, arme } = servir(engin);
     const b = banc.getState().battle!;
-    const guetteur = (_: unknown, i: number) => { const g = membre(`guetteur-${i}`, 'heros', 14); return { ...g, pos: { x: 14, y: 6 + i }, skills: ['poudre-noire', 'catapulte'].map((spec) => ({ id: 'projectiles', spec, characteristic: 'capacite-de-tir' as const, advances: augmentation })) }; };
+    const guetteur = (_: unknown, i: number) => { const g = membre(`guetteur-${i}`, 'groupe', 14); return { ...g, pos: { x: 14, y: 6 + i }, skills: ['poudre-noire', 'catapulte'].map((spec) => ({ id: 'projectiles', spec, characteristic: 'capacite-de-tir' as const, advances: augmentation })) }; };
     banc.setState({
       ...(mur ? { scene: { ...terrain(), walls: Array.from({ length: 40 }, (_, y) => ({ x: 10, y, side: 'E' as const })) } } : {}),
       battle: { ...b, combatants: [...b.combatants, ...Array.from({ length: guetteurs }, guetteur)] },
@@ -281,7 +281,7 @@ const g = () => banc.getState();
 const de = (id: string): Combatant => g().battle!.combatants.find((c) => c.id === id)!;
 const perdues = (id: string): number => de(id).wounds.max - de(id).wounds.current;
 const pieces = (): ShipPoste[] => de('nef').postes!;
-const marin = (id: string, kind: Combatant['kind'], x: number): Combatant => membre(id, kind, x, {
+const marin = (id: string, kind: Combatant['camp'], x: number): Combatant => membre(id, kind, x, {
   characteristics: { ...CARACS, 'capacite-de-tir': 40 }, wounds: blessuresDeBase(60),
   skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }, { id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 60 }] });
 const coque = (id: string, over: Partial<Combatant>): Combatant => combattantDeTest({
@@ -289,18 +289,18 @@ const coque = (id: string, over: Partial<Combatant>): Combatant => combattantDeT
 const briseur = (over: Partial<AuthoredShipPoste> = {}): AuthoredShipPoste => ({
   engin: { id: 'canon-briseur' }, side: 'tribord', crewIds: ['chef', 'aide'], munitions: { 'boulet-et-poudre': 5, 'mitraille-et-poudre': 5 }, ...over } as AuthoredShipPoste);
 
-interface Monture { postes: AuthoredShipPoste[]; cases: number; metres?: number; camp?: 'heros' | 'ennemi' }
+interface Monture { postes: AuthoredShipPoste[]; cases: number; metres?: number; camp?: 'groupe' | 'ennemis' }
 /** La nef et ses pièces au travers d'une cible à `cases` cases de `metres` mètres. */
-function monter({ postes, cases, metres = 2, camp = 'heros' }: Monture): void {
+function monter({ postes, cases, metres = 2, camp = 'groupe' }: Monture): void {
   const cat = g().catalogue;
   const equipage = ['chef', 'aide', 'mousse'];
   const marins = equipage.map((id) => marin(id, camp, 5));
-  const nef = coque('nef', { kind: camp, crewIds: equipage, pos: { x: 5, y: 5 }, postes: postes.map((p, i) => hydratePoste(p, `nef-poste-${i}`, cat)) });
-  const cible = coque('cible', { kind: camp === 'heros' ? 'ennemi' : 'heros', pos: { x: 5 + cases, y: 5 }, crewIds: ['vigie'] });
+  const nef = coque('nef', { camp, crewIds: equipage, pos: { x: 5, y: 5 }, postes: postes.map((p, i) => hydratePoste(p, `nef-poste-${i}`, cat)) });
+  const cible = coque('cible', { camp: camp === 'groupe' ? 'ennemis' : 'groupe', pos: { x: 5 + cases, y: 5 }, crewIds: ['vigie'] });
   for (const poste of nef.postes!) { const chef = marins.find((m) => m.id === poste.crewIds?.[0]); if (chef) serveChef(chef, poste, cat); }
   banc.setState({
     scene: { ...emptyScene('mer', 120, 12), metresPerTile: metres }, party: [], facing: { nef: 'N', cible: 'N' }, refus: null, pendingCascade: null, suspendedCascades: [],
-    battle: { combatants: [nef, ...marins, cible, marin('vigie', cible.kind, 5 + cases)], order: ['nef', 'cible'], turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false, action: 'bordee' } as never,
+    battle: { combatants: [nef, ...marins, cible, marin('vigie', cible.camp, 5 + cases)], order: ['nef', 'cible'], turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false, action: 'bordee' } as never,
   });
 }
 
@@ -342,7 +342,7 @@ describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 
   });
 
   it('l’IA de la coque fait feu dans la bande du joueur, et approche au-delà', () => {
-    const tour = (cases: number) => { monter({ postes: [briseur()], cases, camp: 'ennemi' }); runEnemyAI(banc.getState, banc.setState, 'nef'); return { chargee: pieces()[0].loaded, cap: capEnCombat(g(), 'nef') }; };
+    const tour = (cases: number) => { monter({ postes: [briseur()], cases, camp: 'ennemis' }); runEnemyAI(banc.getState, banc.setState, 'nef'); return { chargee: pieces()[0].loaded, cap: capEnCombat(g(), 'nef') }; };
     expect(tour(89), '178 m : bande Extrême').toEqual({ chargee: false, cap: 'N' });
     expect(tour(91), '182 m : au-delà, elle vire vers la cible').toEqual({ chargee: true, cap: 'E' });
   });

@@ -215,11 +215,11 @@ export interface TargetingMode {
   affordance?(get: Get<Jeu>, active: Combatant, target: Combatant): HoverTargeting;
   candidates?(get: Get<Jeu>, active: Combatant): Combatant[];
   /** Les `candidates` de ce mode sont-ils PEINTS en anneaux sur le terrain quand il tient le ciblage,
-   *  et de quelle TEINTE ? `'ami'` = la cible élue est un allié (anneau vert : Soin) ; `'hostile'` =
+   *  et de quelle TEINTE ? `'ami'` = la cible élue est un allié (anneau vert : Soin) ; `'ennemis'` =
    *  un adversaire. Absent = ce mode ne peint aucun anneau de candidat (l'attaque en mode neutre a les
    *  siens, `validTargets` ; Dissiper n'en peint pas). SÉMANTIQUE D'AFFICHAGE déclarée au
    *  mode : le peintre ne connaît aucun id. */
-  anneauCandidats?: 'ami' | 'hostile';
+  anneauCandidats?: 'ami' | 'ennemis';
   commitCombatant?(get: Get, set: Set, active: Combatant, id: string, opts?: BattleClickOpts): void;
   /** Ce clic-token, sur CETTE cible, n'ouvre-t-il qu'un CHOIX D'ÉCRAN — le paramètre borné qui reste
    *  à demander — sans rien commettre au jeu ? PUR. Vrai = le geste se joue ENTIER chez l'ÉMETTEUR :
@@ -939,7 +939,7 @@ const DISPEL_MODE = {
   },
 } satisfies TargetingMode;
 const OVERCAST_MODE = {
-  id: 'surincantation', label: 'Surincantation', consigne: 'consigne.surincantation', affordance: overcastAffordance, anneauCandidats: 'hostile',
+  id: 'surincantation', label: 'Surincantation', consigne: 'consigne.surincantation', affordance: overcastAffordance, anneauCandidats: 'ennemis',
   candidates: (get) => {
     const s: Jeu & Partial<CatalogueDeLaPartie> = get();
     const pc = incantationEnCours(s);
@@ -963,17 +963,17 @@ const OVERCAST_MODE = {
 const adversairesEnOption = (get: Get<Jeu>): Combatant[] =>
   (designationOuverte(get())?.options ?? []).flatMap((o) => { const c = inBattleId(get().battle, o.key); return c ? [c] : []; });
 const CLEAVE_MODE = {
-  id: 'frappeMortelle', label: 'Frappe Mortelle', consigne: 'consigne.frappeMortelle', affordance: cleaveAffordance, anneauCandidats: 'hostile',
+  id: 'frappeMortelle', label: 'Frappe Mortelle', consigne: 'consigne.frappeMortelle', affordance: cleaveAffordance, anneauCandidats: 'ennemis',
   candidates: (get) => ciblesDuBalayage(get()),
   commitCombatant: (get, _set, _active, id) => { get().frapperEnBalayage(id); },
 } satisfies TargetingMode;
 const DUAL_MODE = {
-  id: 'deuxArmes', label: 'Des deux armes', consigne: 'consigne.deuxArmes', affordance: dualAffordance, anneauCandidats: 'hostile',
+  id: 'deuxArmes', label: 'Des deux armes', consigne: 'consigne.deuxArmes', affordance: dualAffordance, anneauCandidats: 'ennemis',
   candidates: (get) => ciblesDeLaDoubleFrappe(get()),
   commitCombatant: (get, _set, _active, id) => { get().frapperDeLaSecondeArme(id); },
 } satisfies TargetingMode;
 const DESIGNATION_MODE = {
-  id: 'designation', label: 'Adversaire à désigner', consigne: 'consigne.designation', anneauCandidats: 'hostile',
+  id: 'designation', label: 'Adversaire à désigner', consigne: 'consigne.designation', anneauCandidats: 'ennemis',
   affordance: (get, _active, target) => (adversairesEnOption(get).some((c) => c.id === target.id) ? { kind: 'ok', line: 'dashed', title: 'Désigner', base: 0, mod: 0, dmg: null } : { kind: 'none' }),
   candidates: (get) => adversairesEnOption(get),
   commitCombatant: (get, _set, _active, id) => {

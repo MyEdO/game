@@ -118,11 +118,19 @@ export const gisant = (c: CombattantProjete): boolean => !c.sorti && c.horsDActi
  *  son porteur (`MarqueDEtat.couche`) ? */
 export const seCouche = (c: CombattantProjete, marques: Pas['marques'][string] = []): boolean => !c.sorti && (gisant(c) || marques.some((m) => m.couche));
 
+/** Les camps qu'un pion a pris (`poserLeCamp`). */
+const CLASSES_DU_CAMP = /^(?:camp-(?:groupe|ennemis|neutre)|du-.+)$/;
+/** Pose sur le pion `el` le camp de `c` et sa bannière, à la place de ceux qu'il portait. MyEdO/game#5275 */
+function poserLeCamp(el: HTMLElement, c: CombattantProjete): void {
+  el.classList.remove(...[...el.classList].filter((x) => CLASSES_DU_CAMP.test(x)));
+  el.classList.add(`camp-${c.camp}`, ...(c.banniere ? [`du-${c.banniere.camp}`] : []));
+}
+
 /** Pose sur le pion `el` la figurine de `c`, ou son jeton si le monde le porte, redessinée quand change ce dont elle se dessine. */
 function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean): void {
   const source = parLeMonde ? jeton(c) : JSON.stringify([c.camp, c.portee, c.forme, c.vue]);
   if (sourcesDesFigurines.get(el) === source) return;
-  const dessin = parLeMonde ? source : figurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
+  const dessin = parLeMonde ? source : figurine(c, c.camp);
   const svg = el.querySelector(':scope > svg.figurine');
   if (svg) svg.outerHTML = dessin;
   else el.insertAdjacentHTML('afterbegin', dessin);
@@ -139,7 +147,7 @@ const FLECHE_DE_LA_CORDE = 0.06;
 function poserLaCorde(el: HTMLElement, c: CombattantProjete, lanceur: Point | null): void {
   el.querySelector(':scope > svg.corde')?.remove();
   if (!lanceur) return;
-  const [ax, ay] = teteDeLaFigurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
+  const [ax, ay] = teteDeLaFigurine(c, c.camp);
   const [bx, by] = [lanceur[0] + MAINS_DU_LANCEUR[0], lanceur[1] + MAINS_DU_LANCEUR[1]];
   const milieu = [(ax + bx) / 2, (ay + by) / 2 + Math.hypot(bx - ax, by - ay) * FLECHE_DE_LA_CORDE];
   const d = [`M${ax},${ay}`, `Q${milieu}`, `${bx},${by}`].join(' ');
@@ -275,9 +283,10 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
     if (!el) {
       el = document.createElement('div');
       el.dataset.id = c.id;
-      el.className = `pion camp-${c.camp}`;
+      el.className = 'pion';
       calque.append(el);
     }
+    poserLeCamp(el, c);
     poserLaFigurine(el, c, pas.terrain.parLeMonde.includes(c.id));
     const [x, y, z] = c.pos!;
     const place = placeDuPion(plateau, x, y, c.empreinte, z, c.rayonM);
@@ -291,11 +300,11 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
     el.classList.toggle('gisant', gisant(c));
     el.classList.toggle('inapercu', c.inapercu !== null);
     el.classList.toggle('couche', seCouche(c, pas.marques[c.id]));
-    el.style.setProperty('--gisant', poseGisante(c.camp === 'heros' ? 1 : -1));
+    el.style.setProperty('--gisant', poseGisante(c.camp === 'groupe' ? 1 : -1));
     el.classList.toggle('sorti', c.sorti);
     el.classList.toggle('sans-blessures', c.pb[1] === 0 || (pas.terrain.parLeMonde.includes(c.id) && c.pb[0] === c.pb[1]));
     el.classList.toggle('actif', c.id === pas.actif);
-    el.dataset.bulle = c.nom;
+    el.dataset.bulle = c.banniere ? `${c.nom} · ${c.banniere.nom}` : c.nom;
     el.style.setProperty('--haut', `${hauteurDeLaFigurine(c) + 14}px`);
     if (!el.querySelector('.pv-fig')) el.insertAdjacentHTML('beforeend', '<span class="pv-fig"><i></i></span>');
     el.querySelector<HTMLElement>('.pv-fig i')!.style.width = `${(100 * Math.max(0, c.pb[0])) / Math.max(1, c.pb[1])}%`;
@@ -413,7 +422,8 @@ const $ = <T extends HTMLElement>(sel: string): T => {
 interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme' | 'vue'> {
   id: string;
   label: string;
-  camp: 'heros' | 'ennemi';
+  camp: CombattantProjete['camp'];
+  sien?: NonNullable<CombattantProjete['banniere']>['camp'];
   pv: number;
   max: number;
   x: number;
@@ -427,17 +437,17 @@ interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme' | 'vu
 /** Les pions du plateau d'un pas, du camp des héros ou de leurs adversaires. */
 function pionsDuPlateau(p: Pas): PionDuPlateau[] {
   return pionsDu(p).map((c) => ({
-    id: c.id, label: c.nom, camp: c.camp === 'heros' ? 'heros' : 'ennemi', pv: Math.max(0, c.pb[0]), max: c.pb[1],
+    id: c.id, label: c.nom, camp: c.camp, sien: c.banniere?.camp, pv: Math.max(0, c.pb[0]), max: c.pb[1],
     x: c.pos![0], y: c.pos![1], z: c.pos![2], hors: gisant(c), couche: seCouche(c, p.marques[c.id]), portee: c.portee, forme: c.forme, vue: c.vue,
   }));
 }
 
-/** Ce que l'écran de combat annonce d'un coup d'arme porté sur une figure de son propre camp (`allie`), `null` pour tout autre
+/** Ce que l'écran de combat annonce d'un coup d'arme porté sur une figure de son propre camp (`Coup.allie`), `null` pour tout autre
  *  coup : le fait (`flash`, s'il touche), et pour ruban la ligne rédigée de ce coup, seule à en dire la cause (tir
  *  dévié…). */
-export function annonceDuCoupSurUnAllie(c: Coup, allie: boolean): { flash: string | null; ruban: string } | null {
+export function annonceDuCoupSurUnAllie(c: Coup): { flash: string | null; ruban: string } | null {
   const ruban = c.coup && redigerLEntree(c.coup);
-  if (!allie || c.genre === 'spell' || c.de === c.vers || !ruban) return null;
+  if (!c.allie || c.genre === 'spell' || c.de === c.vers || !ruban) return null;
   return { flash: c.touche ? 'Touche un allié !' : null, ruban };
 }
 
@@ -576,7 +586,7 @@ function cadrerLePlateau(cadrePlateau: HTMLElement, { cadrage: { x, y }, recul }
   const champ = cadrePlateau.parentElement!, gauche = gaucheCouverte(champ);
   const entier = { largeur: champ.clientWidth - gauche, hauteur: champ.clientHeight }, vu = { ...entier, hauteur: basDegage(champ) }, bornes = { loin: recul.ouverture / ECHELLE_DES_FIGURINES, pres: PLUS_PRES };
   const pieds = (pions: string) => [...cadrePlateau.querySelectorAll<HTMLElement>(`.pions > ${pions}`)].map(piedDe);
-  const tous = ouvertureDuPlateau(pieds('.pion'), entier, bornes), groupe = pieds('.pion.camp-heros');
+  const tous = ouvertureDuPlateau(pieds('.pion'), entier, bornes), groupe = pieds('.pion.camp-groupe');
   const k = zoom.cadrer(tous.k);
   const tient = tous.emprise.largeur * k <= vu.largeur && tous.emprise.hauteur * k <= vu.hauteur;
   const { emprise } = tient || !groupe.length ? tous : ouvertureDuPlateau(groupe, vu, bornes);
@@ -995,7 +1005,7 @@ function pointSous(ev: MouseEvent): { x: number; y: number } {
 /** Montre ce que vise `ev` au sol du tour : le chemin, la zone, ou l'approche de l'adversaire sous lui ; son clic le joue. */
 function viserLeSol(ev: MouseEvent | null) {
   const r = enCours!, champ = $('.champ-de-bataille'), libre = plateau!.libre!;
-  const pion = ev && (ev.target as Element).closest<HTMLElement>('.pion.camp-ennemi:not(.gisant)');
+  const pion = ev && (ev.target as Element).closest<HTMLElement>('.pion.camp-ennemis:not(.gisant)');
   let visee: ViseeDuSol | null = null;
   r.vise = ev && pointSous(ev);
   if (r.tour && r.vise && !(ev!.target as Element).closest('.porte-du-tour, .pastilles-entite')) visee = r.tour.viser(r.vise, libre.coupe());
@@ -1490,9 +1500,8 @@ function jouerLesEffets(effets: readonly Effet[]) {
 function annoncerLesCoupsSurUnAllie(coups: readonly Coup[]) {
   for (const c of coups) {
     const de = figureDe(c.de);
-    const vers = figureDe(c.vers);
-    if (!de || !vers) continue;
-    const annonce = annonceDuCoupSurUnAllie(c, de.classList.contains('camp-ennemi') === vers.classList.contains('camp-ennemi'));
+    if (!de || !figureDe(c.vers)) continue;
+    const annonce = annonceDuCoupSurUnAllie(c);
     if (!annonce) continue;
     if (annonce.flash) flotter(de, annonce.flash, 'sur-allie');
     $('.annonce-du-coup').innerHTML = ruban(esc(annonce.ruban));
@@ -1502,7 +1511,7 @@ function annoncerLesCoupsSurUnAllie(coups: readonly Coup[]) {
 /** Le pied et la tête de la figure d'un pion dans sa boîte, couchés avec elle (`coucher`) : là où se posent les marques
  *  de ses États. */
 function piedEtTete(q: PionDuPlateau): { pied: Point; tete: Point } {
-  const sens = q.camp === 'heros' ? 1 : -1;
+  const sens = q.camp === 'groupe' ? 1 : -1;
   const [pied, tete] = ([[0, 0], teteDeLaFigurine(q, q.camp)] as Point[]).map((pt) => (q.couche ? coucher(pt, sens) : pt));
   return { pied: [PIED_DU_PION[0] + pied[0], PIED_DU_PION[1] + pied[1]], tete: [PIED_DU_PION[0] + tete[0], PIED_DU_PION[1] + tete[1]] };
 }
@@ -1558,7 +1567,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
   $('.annonce-du-coup').replaceChildren();
   if (r.vivant) {
     const rang = p['combat.ordre'].find((e): e is Entite => e.type === 'entite' && e.id === `ordre/${p.actif}`);
-    const annonce = actif ? `${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${actif.label}` : '';
+    const annonce = actif ? `${actif.camp === 'groupe' ? 'Au tour de' : 'Tour adverse :'} ${actif.label}` : '';
     const offres = offresDuDeroule();
     $('.attente-du-tour').innerHTML = rang || offres.length ? `<div class="scene-fixe">${tourDeCombat({
       'combat.actif': rang ? [rang] : [],
@@ -1592,7 +1601,7 @@ function dessinsDuPas(p: Pas): DessinsDeLHote {
     ...DESSINS_DE_L_ISSUE,
     portrait: (id, taille, choisi) => {
       const q = pions.get(id);
-      return q ? portrait(buste(q, q.camp), q.camp, { taille, choisi }) : '';
+      return q ? portrait(buste(q, q.camp), q.camp, { taille, choisi, sien: q.sien }) : '';
     },
   };
 }

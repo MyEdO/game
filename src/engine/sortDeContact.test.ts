@@ -10,9 +10,9 @@ const regle = (contactDeLAllie: boolean) => catalogueDeTest({
 });
 const ALLIE_TOUCHE = regle(true);
 const ALLIE_ACQUIS = regle(false);
-const L = combattantDeTest({ id: 'l', kind: 'heros' });
-const allie = combattantDeTest({ id: 'a', kind: 'heros' });
-const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi' });
+const L = combattantDeTest({ id: 'l', camp: 'groupe' });
+const allie = combattantDeTest({ id: 'a', camp: 'groupe' });
+const ennemi = combattantDeTest({ id: 'e', camp: 'ennemis' });
 const contact: SortDeContact = { range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, famille: 'arcane' };
 
 describe('testDuContact', () => {

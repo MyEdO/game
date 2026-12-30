@@ -62,7 +62,7 @@ import {
 import type { StageOutcome } from './activities';
 import type { Status } from './money';
 import { memeLancer, type BodyShape, type CharKey, type Combatant, type ContexteDeTest, type Difficulty, type EffectSource, type HitLocation } from './types';
-import { relationBetween, type Camp } from './relations';
+import { relationBetween, type Camp, type CampDeLaRencontre } from './relations';
 import { abattusVises, type Abattu } from './abattus';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estOpAChoix } from './opAChoix';
@@ -505,6 +505,9 @@ export interface ConditionCtx {
   activiteDuTest?: ActiviteDuTest;
   /** Le Test courant se joue-t-il pendant un Round de combat — lu par la Condition `roundDeCombat`. */
   roundDeCombat?: boolean;
+  /** La bataille en cours : la part, en pour cent, de l'effectif d'un camp encore au combat, et les Rounds de suite où il tient une
+   *  zone — lues par `forceDuCamp` et `lieuTenu`. MyEdO/game#5210 ; MyEdO/game#5275 */
+  camps?: { force: (camp: CampDeLaRencontre) => number | undefined; tenue: (camp: CampDeLaRencontre, zone: string) => number };
   /** La voie d'eau où navigue le porteur du Test, et s'il en a le Savoir — lues par la Condition `surLesEaux` ; `undefined` :
    *  il n'est sur aucune. */
   eaux?: () => { voie: string; connues: boolean } | undefined;
@@ -868,6 +871,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       && (cond.gibier === undefined || ctx.activiteDuTest.gibier === cond.gibier?.id)
       && (cond.milieux === undefined || trouveDans(ctx.activiteDuTest.milieux, cond.milieux, cat));
     case 'roundDeCombat': return !!ctx.roundDeCombat;
+    case 'forceDuCamp': return ctx.camps?.force(cond.camp) !== undefined && ctx.camps.force(cond.camp)! <= cond.atOrBelowPercent;
+    case 'lieuTenu': return (ctx.camps?.tenue(cond.camp, cond.zone.id) ?? 0) >= cond.rounds;
     case 'surLesEaux': {
       const eaux = ctx.eaux?.();
       return !!eaux && (!cond.voie || eaux.voie === cond.voie.id) && (!cond.connues || eaux.connues);
@@ -880,7 +885,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'relation': {
       const a = ctx[cond.who];
       if (!a) return false;
-      if (cond.is === 'groupe' || cond.is === 'neutre' || cond.is === 'hostile') return a.camp === cond.is; // camp ABSOLU
+      if (cond.is === 'groupe' || cond.is === 'neutre' || cond.is === 'ennemis') return a.camp === cond.is; // camp ABSOLU
       const other = cond.who === 'caster' ? ctx.target : ctx.caster; // RELATIF à l'autre acteur
       return !!other && relationBetween(a, other) === cond.is;
     }

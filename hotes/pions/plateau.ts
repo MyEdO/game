@@ -1063,9 +1063,6 @@ const COTES_DE_CASE: readonly [number, number, [number, number], [number, number
 /** Le corps du nom d'un but, en pixels. */
 const CORPS_DU_NOM = 19;
 
-/** La teinte d'un but au sol, à son camp (`TerrainEnVue.buts`), ou tenu par aucun. */
-const TEINTES_DES_BUTS = { groupe: '#6fa8d8', ennemis: '#d4604c', aucun: '#efe2bd' } as const;
-
 /** Le plateau du terrain `terrain`, sur son hors-carte. */
 export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   const { w, h } = terrain;
@@ -1135,18 +1132,18 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     const k = echelleDuDecor(e.id);
     return [[cx + (e.dessin.miroir ? -x - largeur : x) * k, cy + y * k - Math.max(0, e.piedM) * pixelsParMetre, largeur * k, hauteur * k]];
   });
-  for (const { cases, camp, nom } of terrain.buts) {
+  for (const { cases, camp, banniere, nom } of terrain.buts) {
     const du = new Set(cases.map(([x, y]) => `${x},${y}`));
-    const teinte = TEINTES_DES_BUTS[camp ?? 'aucun'];
+    const teinte = `var(--but-${camp ?? 'aucun'})`, sien = banniere ? ` du-${banniere.camp}` : '';
     for (const [x, y, z] of cases) {
       const hautM = Math.max(0, terrain.hauteursParCouche[z][y * w + x]);
       const bord = COTES_DE_CASE.filter(([vx, vy]) => !du.has(`${x + vx},${y + vy}`))
         .map(([, , a, b]) => `M${pt(projete(x + a[0], y + a[1], hautM))}L${pt(projete(x + b[0], y + b[1], hautM))}`).join('');
-      buts += `<g class="but" data-camp="${camp ?? ''}" data-cle="${cleDeLaCase(x, y, z)}" pointer-events="none"><path d="${diamondPath(x, y, dims)}" transform="translate(0,${-hautM * pixelsParMetre})" fill="${teinte}" fill-opacity=".2"/>${bord && `<path d="${bord}" fill="none" stroke="${teinte}" stroke-width="4" stroke-opacity=".9"/>`}</g>`;
+      buts += `<g class="but${sien}" data-camp="${camp ?? ''}" data-cle="${cleDeLaCase(x, y, z)}" pointer-events="none"><path d="${diamondPath(x, y, dims)}" transform="translate(0,${-hautM * pixelsParMetre})" fill="${teinte}" fill-opacity=".2"/>${bord && `<path d="${bord}" fill="none" stroke="${teinte}" stroke-width="4" stroke-opacity=".9"/>`}</g>`;
     }
     if (nom !== null && cases.length) {
       const [mx, my] = placeDuNom(nom, cases.map(([x, y, z]) => projete(x, y, Math.max(0, terrain.hauteursParCouche[z][y * w + x]))), cadresDesDecors());
-      noms += `<text class="nom-du-but" x="${mx}" y="${my}" text-anchor="middle" font-size="${CORPS_DU_NOM}" fill="${teinte}" stroke="#120d08" stroke-width="5" paint-order="stroke" pointer-events="none">${esc(nom)}</text>`;
+      noms += `<text class="nom-du-but${sien}" x="${mx}" y="${my}" text-anchor="middle" font-size="${CORPS_DU_NOM}" fill="${teinte}" stroke="#120d08" stroke-width="5" paint-order="stroke" pointer-events="none">${esc(nom)}</text>`;
     }
   }
   const [x0, y0, x1, y1] = [zone.x - 0.5, zone.y - 0.5, zone.x + zone.w - 0.5, zone.y + zone.h - 0.5];

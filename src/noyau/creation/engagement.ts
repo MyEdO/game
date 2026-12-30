@@ -273,7 +273,7 @@ export function herosDeLEngagement(h: HerosABatir, idNeuf: FabriqueDId, cat: Cat
     const edition = editionDeLEngagement(h, cat);
     const ne = ficheDeLEngage(h.fiche, h.id, sourceAuxFaces(new Map(Object.entries(h.faces))).des, cat);
     return {
-      ...ne, ...(francTireur(ne, cat) && { items: ne.items?.map((i) => ({ ...i, propreAuFranc: true as const })) }), kind: 'heros',
+      ...ne, ...(francTireur(ne, cat) && { items: ne.items?.map((i) => ({ ...i, propreAuFranc: true as const })) }), camp: 'groupe',
       ...(edition === '5e' ? { progression: edition } : {}),
     };
   }

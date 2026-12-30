@@ -12,7 +12,7 @@ import {
   sousTitreDOffice,
   carrieresOuvertes,
   dEspece,
-  type Equipe,
+  type CampDeLAtelier,
   especesDeCreation,
   etapeFermee,
   faconPJ,
@@ -71,7 +71,7 @@ export interface Etat {
   /** Ce que dit le dernier combat de chaque rencontre, par son nom (MyEdO/game#5817, MyEdO/game#6541). */
   bilans: Map<string, BilanDeLaRencontre>;
   /** Les camps d'une rencontre jouée que dirige le joueur (MyEdO/game#6541). */
-  aLaMain: Record<Equipe, boolean>;
+  aLaMain: Record<CampDeLAtelier, boolean>;
   /** Les rangs choisis dans Mes personnages, absents hors de la sélection. */
   choisis?: Set<number>;
   message: string;

@@ -9,7 +9,7 @@ import type { ItemInstance } from '../engine/types';
 
 /** Ce qu'un héros reçoit d'un tirage de la table racine, et ce que le journal en dit. */
 function trouver(rng: RNG, idNeuf = idsDeTest): { objets: ItemInstance[]; journal: string } {
-  const c = combattantDeTest({ id: 'trouveur', kind: 'heros', items: [] });
+  const c = combattantDeTest({ id: 'trouveur', camp: 'groupe', items: [] });
   const lignes = opsAuxDes(c, [{ op: 'rollTable', table: { id: 'artefacts-magiques' } }], { auteurId: null, idNeuf, now: 0 }, rng);
   return { objets: c.items ?? [], journal: JSON.stringify(lignes) };
 }

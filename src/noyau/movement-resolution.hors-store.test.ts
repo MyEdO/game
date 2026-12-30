@@ -19,11 +19,11 @@ function setup() {
   banc.getState().lancerLeCombat('enc-mutants');
   banc.getState().fenetreValider('debutDuRound');
   const battle = banc.getState().battle!;
-  const active = battle.combatants.find((combatant) => combatant.kind === 'heros')!;
+  const active = battle.combatants.find((combatant) => combatant.camp === 'groupe')!;
   active.pos = { x: 6, y: 10 };
   active.engagedWith = [];
   let enemyX = 20;
-  for (const enemy of battle.combatants.filter((combatant) => combatant.kind === 'ennemi')) {
+  for (const enemy of battle.combatants.filter((combatant) => combatant.camp === 'ennemis')) {
     enemy.pos = { x: enemyX++, y: 20 };
   }
   banc.setState({
@@ -60,7 +60,7 @@ describe('résolution canonique du déplacement', () => {
 
   it('retourne la raison du même gate qui bloque le déplacement', () => {
     const active = setup();
-    setEngaged(active, banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi')!);
+    setEngaged(active, banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis')!);
     const result = resolveMovement(banc.getState, { x: active.pos!.x - 1, y: active.pos!.y });
     expect(result).toEqual({ status: 'bloque', reason: 'engage' });
   });
@@ -105,7 +105,7 @@ describe('résolution canonique du déplacement', () => {
 
   it('la priorité Désengagement ouvre son flux sans intention de déplacement', () => {
     const active = setup();
-    const enemy = banc.getState().battle!.combatants.find((combatant) => combatant.kind === 'ennemi')!;
+    const enemy = banc.getState().battle!.combatants.find((combatant) => combatant.camp === 'ennemis')!;
     enemy.pos = { x: active.pos!.x + 1, y: active.pos!.y };
     active.engagedWith = [enemy.id];
     enemy.engagedWith = [active.id];

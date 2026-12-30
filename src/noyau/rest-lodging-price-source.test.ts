@@ -98,7 +98,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
     ['bourg', 7.25, 2],
     ['bourg', 0, 2],
   ] as const)('tarife et débite la même note de repos depuis %s pour le prix de repas %s', (lieu, prixAuteur, facteur) => {
-    const h = withBourseMoney(combattantDeTest({ id: 'mara', kind: 'heros' }), fromBrass(240), idsDeTest);
+    const h = withBourseMoney(combattantDeTest({ id: 'mara', camp: 'groupe' }), fromBrass(240), idsDeTest);
     const banc = ouvrirLeBanc({ catalogue: sousLeLivreDuRepos(), etat: {
       party: [h], scene: emptyScene(lieu, 2, 2), ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest(lieu) }),
       worldMap: carteEcrite({
@@ -135,7 +135,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
     [undefined, 0, 0],
   ] as const)('tarife le repas sur une route de %s (prix de départ %s, prix de halte %s)', (region, prix, prixRepas) => {
     const bourg = emptyScene('bourg', 2, 2);
-    const h = withBourseMoney(combattantDeTest({ id: 'mara', kind: 'heros' }), fromBrass(240), idsDeTest);
+    const h = withBourseMoney(combattantDeTest({ id: 'mara', camp: 'groupe' }), fromBrass(240), idsDeTest);
     const route = {
       id: 'route', a: { id: lieuDeTest('depart') }, b: { id: lieuDeTest('arrivee') }, km: 24, modes: ['pied' as const],
       inns: true, ...(region === undefined ? {} : { region: { id: region } }),
@@ -175,7 +175,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
 
   it.each([false, true])('en région inconnue le repos reste ouvert (repas gratuit : %s)', (gratuit) => {
     const ration = itemFromTrappingById('ration', idsDeTest)!;
-    const h = withBourseMoney(combattantDeTest({ id: 'mara', kind: 'heros', items: [ration] }), fromBrass(240), idsDeTest);
+    const h = withBourseMoney(combattantDeTest({ id: 'mara', camp: 'groupe', items: [ration] }), fromBrass(240), idsDeTest);
     const banc = ouvrirLeBanc({ catalogue: sousLeLivreDuRepos(), etat: {
       party: [h], scene: emptyScene('sans-region', 2, 2),
       modificateursDuMarcheDIntermede: [RECOLTE_AU_REIKLAND],
@@ -217,7 +217,7 @@ describe('La nuit d’auberge sous le Catalogue de la partie', () => {
 
   it.each(['offre de nuit', 'établissement du lieu'] as const)('lit les services, la note et le réveil de A et B depuis une %s', (ouverture) => {
     const scene = emptyScene('halte', 2, 2);
-    const h = combattantDeTest({ id: 'mara', kind: 'heros' });
+    const h = combattantDeTest({ id: 'mara', camp: 'groupe' });
     const avecBourse = (brass: number) => withBourseMoney(h, fromBrass(brass), idsDeTest);
     const etatAvantLaNuit = { party: [avecBourse(50)], gameTime: 30, lastUpkeepDay: 0, derniereAubeDeLaReserve: 0, pendingCascade: null };
     const cible = ouvrirLeBanc({ etat: {

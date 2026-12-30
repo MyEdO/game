@@ -184,7 +184,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
           return { type: 'fenetreChoisir', args: ['batailleDeMasse', 'scene', melee] } as never;
         },
       }, (e) => {
-        if (e.battle) vus[0] = e.battle.combatants.map((c) => c.kind).sort();
+        if (e.battle) vus[0] = e.battle.combatants.map((c) => c.camp).sort();
         if (e.massBattle?.resolvedScenes.length) vus[1] = [...e.massBattle.resolvedScenes, e.scene!.id === scene];
         return null;
       });

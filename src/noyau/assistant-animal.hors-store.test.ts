@@ -297,7 +297,7 @@ describe('le Contre-sort', () => {
   /** Un ennemi lance Carreau sur le maître ; le jet tombé, l'hôte cède la main au Contre-sort. */
   const subirLeCarreau = (maitre: Combatant) => {
     const { battle } = g();
-    const ennemi = battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const ennemi = battle!.combatants.find((c) => c.camp === 'ennemis')!;
     Object.assign(ennemi, { skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }], spells: ['carreau'], pos: { ...lu(maitre.id).pos!, y: lu(maitre.id).pos!.y + 2 } });
     ennemi.characteristics.intelligence = 40;
     imposerLesD100(31);

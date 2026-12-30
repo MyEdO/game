@@ -32,9 +32,9 @@ const CAT = catalogueDuProcessus();
 const CIBLES = ['c1', 'c2', 'c3'];
 
 /** Un lanceur et trois combattants à sa portée ; `lancer` joue l'incantation réussie de `id` sur `surQui`. */
-function auCombat({ lanceurEn = 'heros', ciblesEn = 'ennemi', groupes = [], siege = 0 }: { lanceurEn?: 'heros' | 'ennemi'; ciblesEn?: 'heros' | 'ennemi'; groupes?: string[]; siege?: number | null } = {}) {
-  const lanceur = combattantDeTest({ id: 'l', label: 'L', kind: lanceurEn, pos: { x: 4, y: 4, z: 0 }, characteristics: { 'force-mentale': 80, intelligence: 40, sociabilite: 40 }, wounds: blessuresDeBase(60) });
-  const cibles = CIBLES.map((id, i) => combattantDeTest({ id, label: id.toUpperCase(), kind: ciblesEn, groups: groupes, pos: { x: 3 + i, y: 5, z: 0 }, wounds: blessuresDeBase(60) } as Partial<Combatant>));
+function auCombat({ lanceurEn = 'groupe', ciblesEn = 'ennemis', groupes = [], siege = 0 }: { lanceurEn?: 'groupe' | 'ennemis'; ciblesEn?: 'groupe' | 'ennemis'; groupes?: string[]; siege?: number | null } = {}) {
+  const lanceur = combattantDeTest({ id: 'l', label: 'L', camp: lanceurEn, pos: { x: 4, y: 4, z: 0 }, characteristics: { 'force-mentale': 80, intelligence: 40, sociabilite: 40 }, wounds: blessuresDeBase(60) });
+  const cibles = CIBLES.map((id, i) => combattantDeTest({ id, label: id.toUpperCase(), camp: ciblesEn, groups: groupes, pos: { x: 3 + i, y: 5, z: 0 }, wounds: blessuresDeBase(60) } as Partial<Combatant>));
   const tous = [lanceur, ...cibles];
   for (const c of tous) { c.items = [{ ...itemFromTrappingById('epee', idsDeTest, undefined, undefined, CAT)!, equipped: true }]; recomputeLoadout(c, CAT); }
   const order = tous.map((c) => c.id);
@@ -43,7 +43,7 @@ function auCombat({ lanceurEn = 'heros', ciblesEn = 'ennemi', groupes = [], sieg
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true });
-  banc.setState({ mode: 'battle', scene: { ...emptyScene('repartition'), metresPerTile: 2 }, battle, party: tous.filter((c) => c.kind === 'heros'), net: { ...banc.getState().net, gmSeat: siege ?? undefined } });
+  banc.setState({ mode: 'battle', scene: { ...emptyScene('repartition'), metresPerTile: 2 }, battle, party: tous.filter((c) => c.camp === 'groupe'), net: { ...banc.getState().net, gmSeat: siege ?? undefined } });
   const qui = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
   const etape = () => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]; };
   const designations = () => { while (etape() && etape()!.kind !== 'cibleRepartie') avanceEtapeCascade(banc.getState); return etape(); };
@@ -57,7 +57,7 @@ function auCombat({ lanceurEn = 'heros', ciblesEn = 'ennemi', groupes = [], sieg
 }
 const etats = (qui: (id: string) => Combatant, etat: string) => CIBLES.map((id) => stacks(qui(id), etat));
 const indice = (c: Combatant) => (c.traits ?? []).filter((t) => t.id === 'protection').map((t) => t.value);
-const PEAUX_VERTES: Parameters<typeof auCombat>[0] = { ciblesEn: 'heros', groupes: ['orcs'] };
+const PEAUX_VERTES: Parameters<typeof auCombat>[0] = { ciblesEn: 'groupe', groupes: ['orcs'] };
 
 describe('Geyser : un État Sonné par tranche de +2 DR, sur les cibles de son choix (VDM 06 l.427)', () => {
   it.each([
@@ -91,7 +91,7 @@ describe('Geyser : un État Sonné par tranche de +2 DR, sur les cibles de son c
 
 describe('Destin de Bjuna : une cible de plus par tranche de +2 DR, chacune une seule fois (VDM 09 l.339)', () => {
   it('à +4 DR, deux cibles distinctes font le Test de Force Mentale, et elles seules', () => {
-    const { banc, designer, designations, lancer, etape } = auCombat({ ciblesEn: 'heros' });
+    const { banc, designer, designations, lancer, etape } = auCombat({ ciblesEn: 'groupe' });
     lancer('destin-de-bjuna', CIBLES, 12, 4);
     designer('c1');
     const testes: (string | undefined)[] = [];
@@ -163,7 +163,7 @@ describe('Qui désigne', () => {
   });
 
   it('un ennemi lance : il désigne sans fenêtre, ses adversaires tour à tour, jamais son camp', () => {
-    const { qui, designations, lancer } = auCombat({ lanceurEn: 'ennemi', ciblesEn: 'heros', siege: null });
+    const { qui, designations, lancer } = auCombat({ lanceurEn: 'ennemis', ciblesEn: 'groupe', siege: null });
     lancer('geyser', ['c1', 'c2', 'l'], 12, 4);
     expect(designations()).toBeUndefined();
     expect(etats(qui, 'sonne')).toEqual([1, 1, 0]);
@@ -171,14 +171,14 @@ describe('Qui désigne', () => {
   });
 
   it('un ennemi dont toutes les cibles sont de son camp ne désigne personne', () => {
-    const { qui, designations, lancer } = auCombat({ lanceurEn: 'ennemi', ciblesEn: 'ennemi', siege: null });
+    const { qui, designations, lancer } = auCombat({ lanceurEn: 'ennemis', ciblesEn: 'ennemis', siege: null });
     lancer('geyser', CIBLES, 12, 4);
     expect(designations()).toBeUndefined();
     expect(etats(qui, 'sonne')).toEqual([0, 0, 0]);
   });
 
   it('l’IA compte le Sonné de Geyser par désignation, pas par cible', () => {
-    const { qui } = auCombat({ lanceurEn: 'ennemi', ciblesEn: 'heros' });
+    const { qui } = auCombat({ lanceurEn: 'ennemis', ciblesEn: 'groupe' });
     const geyser = entreeDe('spells', 'geyser', CAT)!;
     const valeur = (covered: string[], drDOption: number) => spellActionValue(qui('l'), geyser, { kind: 'area', covered: covered.map(qui) }, { landProb: 1, refEnemy: null, horizon: 3, catalogue: CAT, drDOption });
     const sonne = harmOfOps(qui('l'), qui('c1'), [{ op: 'condition', id: { id: 'sonne' } }], CAT, undefined);

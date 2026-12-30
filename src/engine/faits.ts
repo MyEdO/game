@@ -656,32 +656,32 @@ export function gainsSommes(faits: readonly FaitApplique[]): (FaitDePossession |
 
 /** Le fait d'objet `issue` sur la pièce d'armure à la Localisation `objet.armure` de `cible`, ou sur son objet tenu
  *  `objet`, à qui elle a rendu `pa` points ; une pièce d'armure ne se lâche pas. */
-export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: { armure: HitLocation }, issue: 'usee' | 'brisee' | 'epargnee'): FaitDObjet;
-export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: IssueDObjet): FaitDObjet;
-export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: 'reparee', pa?: number): FaitDObjet;
-export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: 'ajustee', pa?: number, suite?: { reste?: number; pour?: PlayerText }): FaitDObjet;
-export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: { armure: HitLocation } | ObjetTenu, issue: IssueDObjet | 'reparee' | 'ajustee', pa?: number, suite: { reste?: number; pour?: PlayerText } = {}): FaitDObjet {
+export function faitDObjet(cible: Pick<Combatant, 'id' | 'camp' | 'bodyShape'>, objet: { armure: HitLocation }, issue: 'usee' | 'brisee' | 'epargnee'): FaitDObjet;
+export function faitDObjet(cible: Pick<Combatant, 'id' | 'camp' | 'bodyShape'>, objet: ObjetTenu, issue: IssueDObjet): FaitDObjet;
+export function faitDObjet(cible: Pick<Combatant, 'id' | 'camp' | 'bodyShape'>, objet: ObjetTenu, issue: 'reparee', pa?: number): FaitDObjet;
+export function faitDObjet(cible: Pick<Combatant, 'id' | 'camp' | 'bodyShape'>, objet: ObjetTenu, issue: 'ajustee', pa?: number, suite?: { reste?: number; pour?: PlayerText }): FaitDObjet;
+export function faitDObjet(cible: Pick<Combatant, 'id' | 'camp' | 'bodyShape'>, objet: { armure: HitLocation } | ObjetTenu, issue: IssueDObjet | 'reparee' | 'ajustee', pa?: number, suite: { reste?: number; pour?: PlayerText } = {}): FaitDObjet {
   const forme = 'armure' in objet && cible.bodyShape ? { forme: cible.bodyShape } : {};
   const valeur = issue === 'reparee' || issue === 'ajustee' ? 1 : issue === 'usee' || issue === 'brisee' || issue === 'perdue' ? -1 : 0;
   return { genre: 'objet', cible: cible.id, camp: campOf(cible), objet, ...forme, valeur, issue, ...(pa === undefined ? {} : { pa }), ...suite } as FaitDObjet;
 }
 
 /** Le fait de la pièce d'armure `objet` de `cible` qu'un dé menace à `lieu`. ADE3 27 l.21 */
-export const faitDePieceMenacee = (cible: Pick<Combatant, 'id' | 'kind'>, objet: ObjetTenu & { uid: string }, lieu: HitLocation): FaitDObjet =>
+export const faitDePieceMenacee = (cible: Pick<Combatant, 'id' | 'camp'>, objet: ObjetTenu & { uid: string }, lieu: HitLocation): FaitDObjet =>
   ({ genre: 'objet', cible: cible.id, camp: campOf(cible), objet, lieu, issue: 'menacee', valeur: 0 });
 
 /** Le fait d'objet de ce que `cible` apprend de `objet`. */
-export const faitDeConnaissance = (cible: Pick<Combatant, 'id' | 'kind'>, objet: ObjetTenu, appris: ConnaissanceDObjet): FaitDObjet =>
+export const faitDeConnaissance = (cible: Pick<Combatant, 'id' | 'camp'>, objet: ObjetTenu, appris: ConnaissanceDObjet): FaitDObjet =>
   ({ genre: 'objet', cible: cible.id, camp: campOf(cible), objet, ...appris });
 
 /** Le fait de prix de `valeur` points de pourcentage (signée) dans le sens `sens`, marchandé par `cible`, du `prix`
  *  avant Marchandage au prix conclu s'il en porte un. */
-export const faitDePrix = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, sens: SensDuPrix, prix?: FaitDePrix['prix']): FaitDePrix =>
+export const faitDePrix = (cible: Pick<Combatant, 'id' | 'camp'>, valeur: number, sens: SensDuPrix, prix?: FaitDePrix['prix']): FaitDePrix =>
   ({ genre: 'prix', cible: cible.id, camp: campOf(cible), valeur, sens, ...(prix ? { prix } : {}) });
 
 /** Le fait de possession de `valeur` unités (signée) du bien `objet` sur `cible`, qui en détient `total` après lui quand
  *  le fait le dit. */
-export const faitDePossession = (cible: Pick<Combatant, 'id' | 'kind'>, objet: ObjetPossede, valeur: number, total?: number): FaitDePossession =>
+export const faitDePossession = (cible: Pick<Combatant, 'id' | 'camp'>, objet: ObjetPossede, valeur: number, total?: number): FaitDePossession =>
   ({ genre: 'possession', cible: cible.id, camp: campOf(cible), objet, valeur, ...(total !== undefined ? { total } : {}) });
 
 /** Le bien qu'est l'instance `it` : son trapping, sa spécialisation dite, ou son profil personnalisé, par son libellé à la
@@ -692,53 +692,53 @@ export const objetPossede = (it: Pick<ItemInstance, 'trappingId' | 'label' | 'sp
     : { custom: dataLabel(it.label) });
 
 /** Le fait d'argent de `valeur` sous de cuivre (signée) sur `cible`. */
-export const faitDArgent = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDArgent =>
+export const faitDArgent = (cible: Pick<Combatant, 'id' | 'camp'>, valeur: number): FaitDArgent =>
   ({ genre: 'argent', cible: cible.id, camp: campOf(cible), valeur });
 
 /** Le fait de `valeur` PX (signée) reçus par `cible`. */
-export const faitDePx = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDePx => ({ genre: 'px', cible: cible.id, camp: campOf(cible), valeur });
+export const faitDePx = (cible: Pick<Combatant, 'id' | 'camp'>, valeur: number): FaitDePx => ({ genre: 'px', cible: cible.id, camp: campOf(cible), valeur });
 
 /** Le fait de la progression `acquis` acquise par `cible`, hors de sa carrière quand `horsCarriere`. */
-export const faitDAcquis = (cible: Pick<Combatant, 'id' | 'kind'>, acquis: Acquis, horsCarriere: boolean): FaitDAcquis =>
+export const faitDAcquis = (cible: Pick<Combatant, 'id' | 'camp'>, acquis: Acquis, horsCarriere: boolean): FaitDAcquis =>
   ({ genre: 'acquis', cible: cible.id, camp: campOf(cible), valeur: 1, acquis, ...(horsCarriere ? { horsCarriere: true } : {}) });
 
 /** Le fait de la chute de `metres` de `cible`, depuis la table de hauteur `table` quand elle en vient. */
-export const faitDeChute = (cible: Pick<Combatant, 'id' | 'kind'>, metres: number, table?: { id: string }): FaitDeChute =>
+export const faitDeChute = (cible: Pick<Combatant, 'id' | 'camp'>, metres: number, table?: { id: string }): FaitDeChute =>
   ({ genre: 'chute', cible: cible.id, camp: campOf(cible), valeur: metres, ...(table ? { table } : {}) });
 
 /** Le fait des Dégâts de `cible` que `pretre` reçoit à sa place. */
-export const faitDeMartyr = (cible: Pick<Combatant, 'id' | 'kind'>, pretre: Combatant): FaitDeMartyr =>
+export const faitDeMartyr = (cible: Pick<Combatant, 'id' | 'camp'>, pretre: Combatant): FaitDeMartyr =>
   ({ genre: 'martyr', cible: cible.id, camp: campOf(cible), pretre: nomDe(pretre), valeur: 0 });
 
 /** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ `depart`. */
-export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: CauseDuDepart): FaitDeGages =>
+export const faitDeGages = (cible: Pick<Combatant, 'id' | 'camp'>, valeur: number, depart?: CauseDuDepart): FaitDeGages =>
   ({ genre: 'gages', cible: cible.id, camp: campOf(cible), valeur, ...(depart ? { depart } : {}) });
 
 /** Le fait de jauge `jauge` de `cible` : `valeur` (signée, jamais 0) jusqu'à `total`, sous le `facteur` qui a joué et
  *  vers la `bande` atteinte. */
-export const faitDeJauge = (cible: Pick<Combatant, 'id' | 'kind'>, jauge: FaitDeJauge['jauge'], valeur: number, total: number, detail: Pick<FaitDeJauge, 'facteur' | 'bande'> = {}): FaitDeJauge =>
+export const faitDeJauge = (cible: Pick<Combatant, 'id' | 'camp'>, jauge: FaitDeJauge['jauge'], valeur: number, total: number, detail: Pick<FaitDeJauge, 'facteur' | 'bande'> = {}): FaitDeJauge =>
   ({ genre: 'jauge', cible: cible.id, camp: campOf(cible), jauge, valeur, total, ...detail });
 
 /** Le fait d'équipage de `cible` (la coque) pour la `raison` : `valeur` marins entrés (+) ou sortis (−), l'`effectif`
  *  à bord et `nominal` après le fait, le `role` visé et la `solde` hebdomadaire quand le fait les dit. */
-export const faitDEquipage = (cible: Pick<Combatant, 'id' | 'kind'>, raison: RaisonDEquipage, valeur: number, effectif: number, nominal: number, detail: Pick<FaitDEquipage, 'role' | 'solde' | 'jusqua'> = {}): FaitDEquipage =>
+export const faitDEquipage = (cible: Pick<Combatant, 'id' | 'camp'>, raison: RaisonDEquipage, valeur: number, effectif: number, nominal: number, detail: Pick<FaitDEquipage, 'role' | 'solde' | 'jusqua'> = {}): FaitDEquipage =>
   ({ genre: 'equipage', cible: cible.id, camp: campOf(cible), raison, valeur, effectif, nominal, ...detail });
 
 /** Le fait de chargement `contenu` de `cible` : `valeur` (signée, jamais 0) jusqu'à `total`, sur la cargaison `objet` et
  *  la Possession `porteur` quand le fait les dit. */
-export const faitDeChargement = (cible: Pick<Combatant, 'id' | 'kind'>, contenu: FaitDeChargement['contenu'], valeur: number, total: number, detail: Pick<FaitDeChargement, 'objet' | 'porteur'> = {}): FaitDeChargement =>
+export const faitDeChargement = (cible: Pick<Combatant, 'id' | 'camp'>, contenu: FaitDeChargement['contenu'], valeur: number, total: number, detail: Pick<FaitDeChargement, 'objet' | 'porteur'> = {}): FaitDeChargement =>
   ({ genre: 'chargement', cible: cible.id, camp: campOf(cible), contenu, ...detail, valeur, total });
 
 /** Le fait de l'Amélioration `amelioration` (`navalTraits`) installée sur `cible` (la coque), en `valeur` unités. */
-export const faitDAmelioration = (cible: Pick<Combatant, 'id' | 'kind'>, amelioration: Designe, valeur: number): FaitDAmelioration =>
+export const faitDAmelioration = (cible: Pick<Combatant, 'id' | 'camp'>, amelioration: Designe, valeur: number): FaitDAmelioration =>
   ({ genre: 'amelioration', cible: cible.id, camp: campOf(cible), amelioration, valeur });
 
 /** Le fait de logement de `cible` pour la prise `prise` : `valeur` sous de cuivre (négative) payés, ou son départ impayé. */
-export const faitDeLogement = (cible: Pick<Combatant, 'id' | 'kind'>, prise: FaitDeLogement['prise'], valeur: number, depart?: true): FaitDeLogement =>
+export const faitDeLogement = (cible: Pick<Combatant, 'id' | 'camp'>, prise: FaitDeLogement['prise'], valeur: number, depart?: true): FaitDeLogement =>
   ({ genre: 'logement', cible: cible.id, camp: campOf(cible), valeur, prise, ...(depart ? { depart } : {}) });
 
 /** Le fait de privation `issue` de `cible` pour le besoin `besoin`. */
-export const faitDePrivation = (cible: Pick<Combatant, 'id' | 'kind'>, besoin: 'faim' | 'soif', issue: IssueDePrivation): Extract<FaitDePrivation, { besoin: 'faim' | 'soif' }> =>
+export const faitDePrivation = (cible: Pick<Combatant, 'id' | 'camp'>, besoin: 'faim' | 'soif', issue: IssueDePrivation): Extract<FaitDePrivation, { besoin: 'faim' | 'soif' }> =>
   ({ genre: 'privation', cible: cible.id, camp: campOf(cible), besoin, ...issue });
 
 export type NatureDEffet = 'effet' | 'metamorphose' | 'mutation' | 'contrecoup' | 'lumiere' | 'sequelle';

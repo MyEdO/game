@@ -147,7 +147,7 @@ export { critiquesEnVigueur, entreeDuCritiqueDeNavire, estRafistole } from '../e
 export type { CritiqueDuNavire } from '../engine/shipCritical';
 export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL, sizeGap } from '../engine/size';
-export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
+export type { IncidentDuCoup, IssueDuCamp, IssuesDesCamps, ToucheDuCoup } from '../engine/combat';
 export { strandingPenalty } from '../engine/seaPerils';
 export {
   libelleDuTeste,
@@ -351,7 +351,7 @@ export { encombrementDHabillage, estHabillageDeMur } from '../data/schemas/gramm
 export { PARTS_RELIEF } from '../data/schemas/materials.types';
 export type { Cadence } from '../engine/cadence';
 export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engine/fabriqueDId';
-export { campOf, type Equipe } from '../engine/relations';
+export { bandeDe, campOf, CAMPS_ADVERSES, type Camp, type CampDeLaRencontre, type Equipe } from '../engine/relations';
 export {
   OPTIONAL_RULES,
   memesRegles,
@@ -812,7 +812,10 @@ export {
   porteurEnVue,
   visionDuMonde,
 } from './visionDuGroupe';
-export { campDuGroupe } from './visionState';
+export { blocDuGroupe, campDuGroupe, issueEnVue, pertesEnVue } from './visionState';
+export { blocDuCamp, blocsDe, campDesigne, campsALEntree, campsDuBloc, campsPresents } from './blocs';
+export type { CampDesigne, IssueDUnCamp } from '../engine/journal';
+export type { PertesDuMembre } from './pendings/echeances';
 export { marquesDuCombattant, type MarqueDEtat } from './marquesDesEtats';
 export { fxDuLieu, meteoSurLesBandes, voilesDuLieu, type FxDuLieu } from './monde/meteo';
 export { meteoDuLieu, type MeteoDuLieu } from './meteoDuLieu';
@@ -1205,7 +1208,7 @@ export {
   mondeOuvertPar,
 } from './partieDeLaBande';
 export { lotDeLObjet } from './monde/carrier';
-export { butsAuSol, lieuxTenus, objetsDuScenarioPortes, type ButAuSol } from './objectifDeBataille';
+export { blocEnTete, butsAuSol, lieuxTenus, objetsDuScenarioPortes, type ButAuSol } from './objectifDeBataille';
 export { poseDuScenario, scenarioDeLaRencontre, sceneDuScenario } from './scenariosDeBataille';
 export { sceneAuteurDuRegistre, sceneDuLieu, sceneDuRegistre } from './monde/registreDesScenes';
 export { desFixes } from '../engine/fixedDie';

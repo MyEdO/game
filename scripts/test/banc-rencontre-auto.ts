@@ -18,7 +18,7 @@ function mesurerLaBataille(graine: number): void {
   const groupe = Array.from({ length: EFFECTIF }, (_, i) => {
     const id = `h${i + 1}`;
     const combattant = combattantDeTest({
-      id, label: id, kind: 'heros',
+      id, label: id, camp: 'groupe',
       characteristics: { 'capacite-de-combat': 60, 'capacite-de-tir': 60, endurance: 40, force: 40 },
       fate: 2,
       items: [{
@@ -57,8 +57,8 @@ function mesurerLaBataille(graine: number): void {
   try {
     const combattants = o.partie.etat().battle?.combatants ?? [];
     equal(combattants.length, 2 * EFFECTIF, 'effectif total');
-    equal(combattants.filter((c) => c.kind === 'heros').length, EFFECTIF, 'effectif des héros');
-    equal(combattants.filter((c) => c.kind === 'ennemi').length, EFFECTIF, 'effectif des ennemis');
+    equal(combattants.filter((c) => c.camp === 'groupe').length, EFFECTIF, 'effectif des héros');
+    equal(combattants.filter((c) => c.camp === 'ennemis').length, EFFECTIF, 'effectif des ennemis');
     deepEqual(combattants.filter((c) => footprintN(c) !== 1).map((c) => c.id), [], 'empreintes hors d’une case');
     deepEqual(combattants.filter((c) => !c.weapons.some(estUneVraieArme)).map((c) => c.id), [], 'combattants sans arme');
     const places = combattants.flatMap(({ pos }) => pos ? [`${pos.x},${pos.y},${pos.z ?? 0}`] : []);

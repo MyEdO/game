@@ -16,7 +16,6 @@ import type { OptionalDeScene } from '../../data/schemas/defs-scenes/scene';
 import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
 import type { SkillRefDesignee } from '../../data';
 import type { Dir8 } from '../../geometry/dir8';
-import type { ThreatTier } from '../../engine/advantagePool';
 
 /** Un ennemi authoré NOMME sa fiche (`AuMoinsUnPorteurDeFiche`, #1882) : son corps (`creature`, `vehicule`, `engin`),
  *  `statblock`, `presetId` (`narratif.presetsPnj`, #671) ou `heros` (#5704), recopiés tels quels sur la `SceneEntity`, avec
@@ -31,10 +30,10 @@ export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrier
   facing?: Dir8;
   label?: string;
   anim?: SceneEntity['anim'];
-  /** Camp au spawn (défaut 'ennemi'). */
-  side?: 'ennemi' | 'allie';
+  /** Camp où il se bat (défaut `ennemis`). */
+  camp?: EncounterMember['camp'];
   navireDeCampagne?: boolean;
-  /** PNJ allié piloté par l'IA (avec `side:'allie'`) : agit seul, le joueur ne le micro-gère pas. */
+  /** PNJ allié piloté par l'IA (avec `camp: 'groupe'`) : agit seul, le joueur ne le micro-gère pas. */
   ai?: boolean;
   /** Monture rideable. */
   mount?: boolean;
@@ -71,18 +70,18 @@ export interface AuthoredEncounter {
   id: string;
   enemies: AuthoredEnemy[];
   /** Camp pris en embuscade (Test de Surprise opposé, LDB 13). */
-  surprise?: 'groupe' | 'ennemis';
+  surprise?: EncounterDef['surprise'];
   onVictory?: FlowDeScene;
   /** Cf. `EncounterDef.auRound`. */
   auRound?: EncounterDef['auRound'];
   /** Invisibles en exploration jusqu'au combat (embuscade visuelle). Défaut : false (visibles). */
   hidden?: boolean;
   /** Avantage initial — Manœuvrabilité (AA 11 l.53-65), cf. `EncounterDef.maneuverability`. */
-  maneuverability?: 'groupe' | 'ennemis';
+  maneuverability?: EncounterDef['maneuverability'];
   /** Avantage initial — Menace (AA 11 l.53-65), cf. `EncounterDef.threat`. */
-  threat?: { camp: 'groupe' | 'ennemis'; tier: ThreatTier };
+  threat?: EncounterDef['threat'];
   /** Avantage initial — Terrain (AA 11 l.53-65), cf. `EncounterDef.terrain`. */
-  terrain?: { camp: 'groupe' | 'ennemis'; heavy?: boolean };
+  terrain?: EncounterDef['terrain'];
   /** Objectif de victoire (#197), cf. `EncounterDef.victoryCondition`. Absent = `allEnemiesDead`. */
   victoryCondition?: VictoryCondition;
   /** Cf. `EncounterDef.siege`. */
@@ -142,7 +141,7 @@ export function buildEncounter(a: AuthoredEncounter): BuiltEncounter {
   });
   const members: EncounterMember[] = a.enemies.map((e, i) => {
     const m: EncounterMember = { entityId: { id: ids[i] } };
-    if (e.side) m.side = e.side;
+    if (e.camp) m.camp = e.camp;
     if (e.navireDeCampagne) m.navireDeCampagne = true;
     if (e.ai) m.ai = e.ai;
     if (e.mount) m.mount = e.mount;

@@ -34,7 +34,7 @@ const refermee = () => !g().battle || !!g().battle!.over;
 function boire(id: string): Combatant[] {
   banc = ouvrirLeBanc({ catalogue: cat });
   const heros = ['buveur', 'proche', 'loin'].map((nom) => {
-    const c = combattantDeTest({ id: nom, label: nom, kind: 'heros', wounds: blessuresDeBase(60), items: [itemFromTrappingById('epee', idsDeTest, undefined, undefined, cat)!, ...(nom === 'buveur' ? [{ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: 'potion' }] : [])] });
+    const c = combattantDeTest({ id: nom, label: nom, camp: 'groupe', wounds: blessuresDeBase(60), items: [itemFromTrappingById('epee', idsDeTest, undefined, undefined, cat)!, ...(nom === 'buveur' ? [{ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: 'potion' }] : [])] });
     c.characteristics = { ...c.characteristics, 'capacite-de-combat': 60, force: 40, 'force-mentale': 30 };
     recomputeLoadout(c, cat);
     return c;

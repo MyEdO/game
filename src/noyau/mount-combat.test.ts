@@ -39,7 +39,7 @@ const CAT_4E: Catalogue = catalogueAvec(PORTEURS, { regles: {} });
 const CAT_5E: Catalogue = catalogueAvec(PORTEURS, JEU_DE_TEST_5E.composition);
 
 const mk = (id: string, size: SizeCategory, extra: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind: 'heros', size, movement: 4, characteristics: { force: 30, endurance: 30, agilite: 40 }, talents: [], traits: [], items: [], weapons: [], wounds: blessuresDeBase(10), conditions: [], ...extra })) as unknown as Combatant;
+  (blessuresSurLeProfil({ id, name: id, label: id, camp: 'groupe', size, movement: 4, characteristics: { force: 30, endurance: 30, agilite: 40 }, talents: [], traits: [], items: [], weapons: [], wounds: blessuresDeBase(10), conditions: [], ...extra })) as unknown as Combatant;
 const battle = (cs: Combatant[]): BattleState => ({ combatants: cs }) as unknown as BattleState;
 const arme = (label: string, over: Partial<Weapon>): Weapon => ({ label, type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hand: 'main', hands: 1, ...over }) as Weapon;
 const LANCE_DE_CAVALERIE = arme('Lance du banc', { subType: 'cavalerie', reach: 'Longue' });

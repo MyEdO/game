@@ -61,7 +61,7 @@ const DU_CHAOS = sortEnCombat('du-chaos', RIEN, { famille: 'chaos', ...INSTANT }
 
 const SORTS = [DU_CHAOS, AUTOUR, ENTRAVE, MARCHE, PERTE_AU_TOUR, PORTES, POUSSE, SPASME, VIDE, HANTE, RAGE, CIEL, CHARME, NAPPE, OUVERT, DON];
 const ouvrir = (cible: SurchargeDeCombattant = {}, autres: Combatant[] = [], lanceur: SurchargeDeCombattant = {}) => ouvrirLeCombatDeSorts(SORTS, cible, autres, { lanceur });
-const temoin = (id: string, x: number, y = 6, champs: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y }, ...champs });
+const temoin = (id: string, x: number, y = 6, champs: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y }, ...champs });
 const a = (c: Combatant, etat: string) => c.conditions.some((x) => x.id === etat);
 const perdues = (c: Combatant) => c.wounds.max - c.wounds.current;
 
@@ -78,7 +78,7 @@ describe('Autour de la cible (TOS 28 l.180)', () => {
 describe('Le Tour qui s’ouvre (TOS 28 l.89, l.107)', () => {
   poserLesSorts(...SORTS);
   const commeSienne = (jouer: (banc: Banc) => void, s = ENTRAVE) => {
-    const { banc, acteur } = ouvrir({ kind: 'heros' }, [temoin('autre', 1, 1)]);
+    const { banc, acteur } = ouvrir({ camp: 'groupe' }, [temoin('autre', 1, 1)]);
     incanterEnCombat(banc, s);
     ouvrirLeTourSuivant(banc, 'lanceur', 'cible');
     jouer(banc);
@@ -132,7 +132,7 @@ describe('Les portes jumelles (TOS 28 l.27-33)', () => {
   const EPEE = { weapons: [{ uid: 'epee', label: 'Épée', type: 'melee' as const, damage: { flat: 6, plusBF: false }, qualities: [] }] };
   /** Les cases x du passant, au Mouvement `movement`, d'une porte ouverte en `porte` à sa proie. */
   const parcours = (depuis: number, proie: number, movement: number, porte = 14): number[] => {
-    const { banc, acteur } = ouvrir({ pos: { x: porte, y: 6 } }, [temoin('passant', depuis, 6, { movement, ...EPEE }), temoin('proie', proie, 6, { kind: 'heros' })], { kind: 'ennemi', pos: { x: 2, y: 6 } });
+    const { banc, acteur } = ouvrir({ pos: { x: porte, y: 6 } }, [temoin('passant', depuis, 6, { movement, ...EPEE }), temoin('proie', proie, 6, { camp: 'groupe' })], { camp: 'ennemis', pos: { x: 2, y: 6 } });
     banc.setState({ scene: { ...emptyScene('large', 40, 12), metresPerTile: 2 } });
     incanterEnCombat(banc, PORTES);
     const { battle } = banc.getState();
@@ -188,13 +188,13 @@ describe('La frappe à la ronde (TOS 28 l.73)', () => {
 describe('L’acquis perdu (TOS 28 l.115-117)', () => {
   poserLesSorts(...SORTS);
   it('la Compétence tombe à sa Caractéristique, le lanceur joueur pouvant l’acheter, un autre la recevant', () => {
-    const jouer = (kind: 'heros' | 'ennemi') => {
-      const { banc, acteur } = ouvrir({ kind: kind === 'heros' ? 'ennemi' : 'heros', skills: [{ id: 'escalade', characteristic: 'force', advances: 12 }] }, [], { kind });
+    const jouer = (camp: 'groupe' | 'ennemis') => {
+      const { banc, acteur } = ouvrir({ camp: camp === 'groupe' ? 'ennemis' : 'groupe', skills: [{ id: 'escalade', characteristic: 'force', advances: 12 }] }, [], { camp });
       incanterEnCombat(banc, VIDE);
       const avances = (id: string) => acteur(id).skills.find((s) => s.id === 'escalade')?.advances ?? 0;
       return [avances('cible'), avances('lanceur'), (acteur('lanceur').activeEffects ?? []).flatMap((e) => e.passive ?? []).map((o) => o.op)];
     };
-    expect([jouer('heros'), jouer('ennemi')]).toEqual([[0, 0, ['grantCareerSkill']], [0, 12, []]]);
+    expect([jouer('groupe'), jouer('ennemis')]).toEqual([[0, 0, ['grantCareerSkill']], [0, 12, []]]);
   });
 });
 

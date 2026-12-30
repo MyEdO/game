@@ -89,7 +89,7 @@ describe('mutateurs de loadout (purs)', () => {
   const w = (uid: string, name: string, p: Partial<ItemInstance> = {}): ItemInstance =>
     ({ uid, label: name, kind: 'melee', qualities: [], enc: 1, equipped: true, hands: 1, ...p } as ItemInstance);
   const hero = (items: ItemInstance[]): Combatant =>
-    ({ id: 'h', label: 'H', kind: 'heros', items, loadouts: [], activeLoadoutId: undefined } as unknown as Combatant);
+    ({ id: 'h', label: 'H', camp: 'groupe', items, loadouts: [], activeLoadoutId: undefined } as unknown as Combatant);
 
   it('loadoutCreate ajoute un loadout vide et le rend actif', () => {
     const c = hero([w('e', 'Epee')]);
@@ -176,7 +176,7 @@ describe('isOffHandEligible (LDB 14 l.138 — main secondaire)', () => {
 
 describe('activeLoadout', () => {
   const base = (over: Partial<Combatant>): Combatant =>
-    ({ id: 'h', label: 'H', kind: 'heros', items: [], ...over } as unknown as Combatant);
+    ({ id: 'h', label: 'H', camp: 'groupe', items: [], ...over } as unknown as Combatant);
 
   it('aucun loadout → null (chemin legacy)', () => {
     expect(activeLoadout(base({}))).toBeNull();
@@ -193,7 +193,7 @@ describe('activeLoadout', () => {
 
 describe('recomputeLoadout piloté par loadout', () => {
   const heroWith = (items: ItemInstance[], lo?: { loadouts: any[]; activeLoadoutId: string }): Combatant =>
-    (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items,
+    (blessuresSurLeProfil({ id: 'h', label: 'H', camp: 'groupe', characteristics: { force: 30, endurance: 30 } as any, items,
        talents: [], skills: [], conditions: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), ...lo }) as unknown as Combatant);
   const w = (uid: string, name: string, p: Partial<ItemInstance> = {}): ItemInstance =>
     ({ uid, label: name, kind: 'melee', qualities: [], enc: 1, equipped: true, ...p } as ItemInstance);
@@ -236,7 +236,7 @@ describe('recomputeLoadout piloté par loadout', () => {
 
 describe('warMachineResolveChar (DÉRIVÉ, via recomputeLoadout) — bélier → Force (ADE II 8 l.233)', () => {
   const heroWith = (items: ItemInstance[], lo?: { loadouts: any[]; activeLoadoutId: string }): Combatant =>
-    (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items,
+    (blessuresSurLeProfil({ id: 'h', label: 'H', camp: 'groupe', characteristics: { force: 30, endurance: 30 } as any, items,
        talents: [], skills: [], conditions: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), ...lo }) as unknown as Combatant);
   const w = (uid: string, name: string, p: Partial<ItemInstance> = {}): ItemInstance =>
     ({ uid, label: name, kind: 'melee', qualities: [], enc: 1, equipped: true, ...p } as ItemInstance);
@@ -265,7 +265,7 @@ describe('warMachineResolveChar (DÉRIVÉ, via recomputeLoadout) — bélier →
 
 describe('machine de guerre (capacité `posteServi` — ADE II 8 l.233) : jamais en loadout SOLO', () => {
   const heroWith = (items: ItemInstance[], lo?: { loadouts: any[]; activeLoadoutId: string }): Combatant =>
-    (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items,
+    (blessuresSurLeProfil({ id: 'h', label: 'H', camp: 'groupe', characteristics: { force: 30, endurance: 30 } as any, items,
        talents: [], skills: [], conditions: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), ...lo }) as unknown as Combatant);
 
   it('item hors `armes-de-siege` mais portant une Qualité `posteServi` : même veto (non-régression sur les armes ordinaires)', () => {
@@ -287,7 +287,7 @@ describe('ensureDefaultLoadout', () => {
   const w = (uid: string, name: string, p: Partial<ItemInstance> = {}): ItemInstance =>
     ({ uid, label: name, kind: 'melee', qualities: [], enc: 1, equipped: true, damage: { plusBF: true, flat: 4 }, ...p } as ItemInstance);
   const hero = (items: ItemInstance[]): Combatant =>
-    ({ id: 'h', label: 'H', kind: 'heros', items } as unknown as Combatant);
+    ({ id: 'h', label: 'H', camp: 'groupe', items } as unknown as Combatant);
 
   it('crée « Set I » = meilleure arme de mêlée en main, bouclier en secondaire', () => {
     const c = hero([
@@ -583,7 +583,7 @@ const mutationAP = (id: string, amount: number, noDeviation?: boolean): Mutation
 /** LDB 85 l.325, l.447 ; LDB 63 l.19 ; LDB 62 l.135 */
 describe('endommagerLEquipementPorte — toutes les Armures et Armes portées subissent 1 Dégât', () => {
   const porteur = (items: ItemInstance[], main?: string, off?: string): Combatant => {
-    const c = (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items, armour: emptyArmour(),
+    const c = (blessuresSurLeProfil({ id: 'h', label: 'H', camp: 'groupe', characteristics: { force: 30, endurance: 30 } as any, items, armour: emptyArmour(),
       talents: [], skills: [], conditions: [], wounds: blessuresDeBase(10), advantage: elanFixe(0),
       loadouts: [{ id: 'l1', name: 'set', main, secondaire: off }], activeLoadoutId: 'l1' }) as unknown as Combatant);
     recomputeLoadout(c, CAT);
@@ -677,7 +677,7 @@ describe('endommagerLEquipementPorte — toutes les Armures et Armes portées su
 /** LDB 63 l.19, l.30 ; EDO App.2 l.196 */
 describe('damageArmour — armure dérivée d’un héros sans pièce à la Localisation', () => {
   const heros = (mutations: Mutation[]): Combatant => {
-    const c = (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items: [], armour: emptyArmour(),
+    const c = (blessuresSurLeProfil({ id: 'h', label: 'H', camp: 'groupe', characteristics: { force: 30, endurance: 30 } as any, items: [], armour: emptyArmour(),
       talents: [], skills: [], conditions: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), mutations }) as unknown as Combatant);
     recomputeLoadout(c, CAT);
     return c;
@@ -769,7 +769,7 @@ describe('lacherLArme — idempotent sur les Mains nues', () => {
   it('tientUneArme([Mains nues]) est faux, et deux lâchers rendent [Mains nues]', () => {
     expect(tientUneArme([unarmedWeapon(undefined, CAT)])).toBe(false);
     const epee = { uid: 'sb-1', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
-    const c = { id: 'e', kind: 'ennemi', items: [], weapons: [epee] } as unknown as Combatant;
+    const c = { id: 'e', camp: 'ennemis', items: [], weapons: [epee] } as unknown as Combatant;
     lacherLArme(c, epee, CAT);
     lacherLArme(c, epee, CAT);
     expect(c.weapons.map((w) => w.label)).toEqual(['Mains nues']);
@@ -779,7 +779,7 @@ describe('lacherLArme — idempotent sur les Mains nues', () => {
 /** LDB 62 : la Portée d'une arme de jet est BF × N ; la munition sélectionnée la module. */
 describe('porteeDeTir — la Portée de l’arme aux mains de SON tireur', () => {
   const tireur = (items: Combatant['items']): Combatant => blessuresSurLeProfil({
-    id: 'h', label: 'T', kind: 'heros',
+    id: 'h', label: 'T', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: emptyArmour(), skills: [], talents: [], movement: 4, items,

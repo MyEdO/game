@@ -32,7 +32,7 @@ const estOuvert = (s: Jeu): boolean => !!s.battle?.scenario && s.battle.round ==
 
 /** `c` se place-t-il lui-même : debout sur le plateau, ni en selle, ni monté, ni à son poste sur une pièce ou un véhicule. */
 const sePlace = (c: Combatant, tous: readonly Combatant[]): boolean =>
-  !!c.pos && (c.kind === 'heros' || c.kind === 'ennemi') && !isOutOfAction(c) && !isVehicle(c) && !c.mountId && !c.riderId && !tous.some((x) => x.crewIds?.includes(c.id));
+  !!c.pos && c.camp !== 'neutre' && !isOutOfAction(c) && !isVehicle(c) && !c.mountId && !c.riderId && !tous.some((x) => x.crewIds?.includes(c.id));
 
 /** Ceux que le siège qui décide place encore à leur bord ; aucun hors du déploiement. PUR. */
 export const combattantsAPlacer = (s: Jeu): string[] =>
@@ -45,7 +45,7 @@ export function casesDuDeploiement(s: EnJeu, id: string): Pt[] {
   if (!battle || !scene || !c?.pos || !combattantsAPlacer(s).includes(id)) return [];
   const cat = catalogueDu(s), n = footprintN(c), z = c.pos.z ?? 0;
   const enc = garanti(scene.encounters.find((e) => e.adversaire), scene.id, 'rencontre à deux camps');
-  const bande = bordsDuDeploiement(scene, enc, PROFONDEUR)[c.kind === 'heros' ? 0 : 1];
+  const bande = bordsDuDeploiement(scene, enc, PROFONDEUR)[c.camp === 'groupe' ? 0 : 1];
   const debout = tientDebout(scene, c.pos, occupied(scene, battle, c, cat), cat);
   return Array.from({ length: bande.w * bande.h }, (_, i) => ({ x: bande.x + (i % bande.w), y: bande.y + Math.floor(i / bande.w), z }))
     .filter((p) => footprintTiles(p, n).every((t) => t.x < bande.x + bande.w && t.y < bande.y + bande.h && debout(t.x, t.y, z)));

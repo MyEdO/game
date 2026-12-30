@@ -37,7 +37,7 @@ describe('le dessin des créatures livrées', () => {
     const cat = catalogueDuProcessus();
     const especes = collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation);
     const fautives = especes.flatMap((espece) => {
-      const palette = porteeDuCombattant(combattantDeTest({ kind: 'heros', species: espece.id }), cat)?.palette ?? {};
+      const palette = porteeDuCombattant(combattantDeTest({ camp: 'groupe', species: espece.id }), cat)?.palette ?? {};
       const manque = (['peau', 'cheveux', 'yeux'] as const).filter((slot) => palette[slot] === undefined);
       return manque.length ? [`${espece.id} (${espece.refChar.id}) : ${manque.join(', ')}`] : [];
     });

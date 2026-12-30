@@ -72,7 +72,7 @@ beforeEach(() => {
 afterEach(() => { expect(banc.getState().sequence).toBeNull(); });
 
 const caracteristiques = (over: Partial<Combatant['characteristics']>): Combatant['characteristics'] => ({ ...combattantDeTest({ id: 'x' }).characteristics, ...over });
-const heros = (id: string, over: Partial<Combatant> = {}) => combattantDeTest({ id, label: id, kind: 'heros', movement: 4, characteristics: caracteristiques({ agilite: 45, force: 45 }), ...over });
+const heros = (id: string, over: Partial<Combatant> = {}) => combattantDeTest({ id, label: id, camp: 'groupe', movement: 4, characteristics: caracteristiques({ agilite: 45, force: 45 }), ...over });
 const adversaireDe = (id: string, movement = 4, agilite = 45) => adversaireDeCourse(id, id, movement, agilite);
 
 interface Joue { etapes: CascadeStep[]; facteurs?: readonly FacteurDePoursuite[]; requis?: number; franchis?: number; issue?: string }

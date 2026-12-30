@@ -36,7 +36,7 @@ const CAT: Record<'4e' | '5e', Catalogue> = {
 const MARTEAU: Weapon = { uid: 'marteau', label: 'marteau', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [{ id: ASSOMMANTE }], hand: 'main', hands: 1 };
 /** Endurance 30 : Bonus d'Endurance 3. */
 const combattant = (id: string, x: number, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, kind: 'ennemi', camp: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x, y: 0 }, size: 'moyenne', wounds: blessuresDeBase(30), ...over } as Partial<Combatant>);
+  combattantDeTest({ id, camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, pos: { x, y: 0 }, size: 'moyenne', wounds: blessuresDeBase(30), ...over } as Partial<Combatant>);
 
 describe('Assommante sous 5e : Tête et Blessures ≥ Bonus d’Endurance → Sonné, sans Test (CRB 086 l.262)', () => {
   let banc: Banc;

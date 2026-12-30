@@ -111,8 +111,8 @@ function setup() {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
   enemies.slice(1).forEach((e) => (e.dead = true));
   const E = enemies[0];
   H.pos = { x: 10, y: 10 };
@@ -264,7 +264,7 @@ function zoneDuSort(s: Sort, tiles: Pt[]): BattleZone {
 const gardee = (test: FlowTest, z: BattleZone): BattleZone => ({ ...z, onCross: { kind: 'test', test, reussite: EMPTY_FLOW, echec: z.onCross ?? EMPTY_FLOW } });
 
 /** Le combattant `id` sur `pos`, porteur de `traits`. */
-const creature = (id: string, pos: Pt, traits: Combatant['traits']): Combatant => combattantDeTest({ id, kind: 'ennemi', pos, traits, wounds: blessuresDeBase(20) });
+const creature = (id: string, pos: Pt, traits: Combatant['traits']): Combatant => combattantDeTest({ id, camp: 'ennemis', pos, traits, wounds: blessuresDeBase(20) });
 const immuniseAuDomaine = (pos: Pt) => creature('immunise', pos, immunites('feu', FLAMBOYANCE.id));
 const exposeAuDomaine = (pos: Pt) => creature('expose', pos, immunites('poison'));
 
@@ -331,7 +331,7 @@ type CatalogueDeCoup = ReturnType<typeof jeu>;
 
 const carcasse = (cat: CatalogueDeCoup, id = 'c', quoi = 'carcasse-de-vache'): Combatant =>
   spawnEnemy({ presetCreature: entreeDe('creatures', quoi, cat)!, presetId: quoi }, id, { x: 11, y: 10 }, sourceDeLaGraine, undefined, cat);
-const attaquant = () => combattantDeTest({ id: 'a', label: 'A', kind: 'heros', pos: { x: 10, y: 10 } });
+const attaquant = () => combattantDeTest({ id: 'a', label: 'A', camp: 'groupe', pos: { x: 10, y: 10 } });
 const objet = (id: string, cat: CatalogueDeCoup, forme?: string) => {
   const o = itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!;
   if (forme) expect(choisirApparenceDObjet(o, forme, findTrappingById, cat)).toBe(true);
@@ -416,8 +416,8 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
 
   it('la même lance blesse une créature sans cette Immunité', () => {
     const cat = jeu(coeur);
-    expect(coup(arme('lance', cat), combattantDeTest({ id: 'b', kind: 'ennemi' }), cat)).toMatchObject({ hit: true, issue: { genre: 'touche' } });
-    expect(coup(arme('lance', cat), combattantDeTest({ id: 'b', kind: 'ennemi' }), cat).woundsLost).toBeGreaterThan(0);
+    expect(coup(arme('lance', cat), combattantDeTest({ id: 'b', camp: 'ennemis' }), cat)).toMatchObject({ hit: true, issue: { genre: 'touche' } });
+    expect(coup(arme('lance', cat), combattantDeTest({ id: 'b', camp: 'ennemis' }), cat).woundsLost).toBeGreaterThan(0);
   });
 
   it('une aire Empaleuse épargne les carcasses, le dit, et blesse leur voisin (LDB 62 l.254 ; CRB 086 l.212)', () => {

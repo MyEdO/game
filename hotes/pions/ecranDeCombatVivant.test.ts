@@ -108,7 +108,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       const rangs = cibles().flatMap((c) => { const r = t.racine.querySelector<HTMLElement>(`#ordre [data-id="ordre/${c.dataset.id}"]`); return r ? [[r.dataset.jeu, c.dataset.jeu]] : []; });
       expect(rangs.length, 'une cible au moins attend son tour').toBeGreaterThan(0);
       for (const [rang, pion] of rangs) expect(rang).toBe(pion);
-      expect(t.racine.querySelectorAll('.pion.camp-heros[data-jeu]:not(.ciblable)')).toHaveLength(0);
+      expect(t.racine.querySelectorAll('.pion.camp-groupe[data-jeu]:not(.ciblable)')).toHaveLength(0);
       expect(t.racine.querySelectorAll('#ordre [data-jeu]')).toHaveLength(rangs.length);
     } finally {
       t.fermer();
@@ -294,7 +294,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       cliquer(offreDe(t, COFFRE).querySelector('button')!);
       const objets = [...t.racine.querySelectorAll<HTMLElement>('.main #liste [data-jeu]')];
       expect(objets.map((e) => e.textContent)).toEqual(['Dague', expect.stringMatching(/^Fiole d’huile/)]);
-      const portes = () => t.etat().battle!.combatants.filter((c) => c.kind === 'heros').flatMap((c) => c.items ?? []).length;
+      const portes = () => t.etat().battle!.combatants.filter((c) => c.camp === 'groupe').flatMap((c) => c.items ?? []).length;
       const avant = portes();
       cliquer(objets[0]);
       vi.runAllTimers();
@@ -417,7 +417,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     const t = ouvrir('manuel');
     try {
       vi.runAllTimers();
-      for (let n = 0; n < 5 && !t.racine.querySelector('.pion.actif.camp-heros'); n++) {
+      for (let n = 0; n < 5 && !t.racine.querySelector('.pion.actif.camp-groupe'); n++) {
         presserLaFenetre(t.racine);
         vi.runAllTimers();
       }

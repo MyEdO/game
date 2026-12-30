@@ -68,12 +68,12 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
   /** Le siège `siege` joue le verbe `type` par la porte des intentions d'un siège. */
   const auSiegeN = (o: PartieAuGroupe, siege: number, type: string, args: unknown[] = []) => o.partie.envoyer({ type, args, siege } as never);
 
-  type Kind = Combatant['kind'];
-  /** La matrice de tenue : `kind` du membre au combat, compagnie attribuée au siège 1 ou non, `gmSeat` nul ou 2, porteur le
+  type Kind = Combatant['camp'];
+  /** La matrice de tenue : camp du membre au combat, compagnie attribuée au siège 1 ou non, `gmSeat` nul ou 2, porteur le
    *  membre ou sa possession. MyEdO/game#6358 */
-  const MATRICE = (['heros', 'ennemi'] as const).flatMap((kind) => [false, true].flatMap((attribuee) =>
+  const MATRICE = (['groupe', 'ennemis'] as const).flatMap((camp) => [false, true].flatMap((attribuee) =>
     ([null, 2] as const).flatMap((gmSeat) => (['membre', 'possession'] as const).map((porteur) =>
-      [`${kind}, ${attribuee ? 'au siège 1' : 'non attribuée'}, gmSeat ${gmSeat ?? 'nul'}, ${porteur}`, kind, attribuee, gmSeat, porteur] as const))));
+      [`${camp}, ${attribuee ? 'au siège 1' : 'non attribuée'}, gmSeat ${gmSeat ?? 'nul'}, ${porteur}`, camp, attribuee, gmSeat, porteur] as const))));
 
   it.each(MATRICE)('tenue : %s', (_cas, kind: Kind, attribuee, gmSeat, porteur) => {
     const { o, h } = partieDuTour();
@@ -84,14 +84,14 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       const monture = o.partie.etat().ajouterLaPossession({ ownerId: 'h1', nature: 'vehicule', vehicleId: 'vehicule-de-test', location: { kind: 'avec-son-proprietaire' }, items: [] });
       const errants = { compagnie: h, membres: ['h1'] };
       const autres = { compagnie: rivaux, membres: ['r1'] };
-      o.partie.entrer({ scene: sceneDu(D), combat: { rencontre: REGLAGE.rencontre, camps: kind === 'heros' ? { groupe: [errants], adverses: [autres] } : { groupe: [autres], adverses: [errants] } } });
+      o.partie.entrer({ scene: sceneDu(D), combat: { rencontre: REGLAGE.rencontre, camps: kind === 'groupe' ? { groupe: [errants], adverses: [autres] } : { groupe: [autres], adverses: [errants] } } });
       const s = o.partie.etat();
       const membre = garanti(actorIn(s, 'h1'), 'h1', 'membre au combat');
       const id = porteur === 'membre' ? 'h1' : monture;
       const attendu = attribuee ? 1 : gmSeat ?? 0;
-      expect({ kind: membre.kind, siegeDe: siegeDe(s, id), seatOwns: [0, 1, 2].filter((x) => seatOwns(s, x, id)), ownsLocal: ownsLocal(s, id), jetSurfaced: jetSurfaced(s, membre), aiDriven: aiDriven(s, membre) }).toEqual({
+      expect({ kind: membre.camp, siegeDe: siegeDe(s, id), seatOwns: [0, 1, 2].filter((x) => seatOwns(s, x, id)), ownsLocal: ownsLocal(s, id), jetSurfaced: jetSurfaced(s, membre), aiDriven: aiDriven(s, membre) }).toEqual({
         kind, siegeDe: attendu, seatOwns: [attendu], ownsLocal: attendu === s.net.mySeat,
-        jetSurfaced: kind === 'heros' || attribuee || gmSeat !== null, aiDriven: kind === 'heros' || attribuee || gmSeat === null,
+        jetSurfaced: kind === 'groupe' || attribuee || gmSeat !== null, aiDriven: kind === 'groupe' || attribuee || gmSeat === null,
       });
     } finally {
       o.partie.fermer();
@@ -248,7 +248,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       expect([seule.camps, autres], 'Carl, hostile aux deux, attend').toEqual([[[anna], [bruno]], []]);
       const combat = { rencontre: REGLAGE.rencontre, camps: { groupe: [{ compagnie: anna, membres: ['a1'] }], adverses: [{ compagnie: bruno, membres: ['b1'] }] } };
       o.partie.entrer({ scene: sceneDu(C), combat });
-      expect(o.partie.etat().battle!.combatants.map((c) => [c.id, c.kind])).toEqual([['a1', 'heros'], ['b1', 'ennemi']]);
+      expect(o.partie.etat().battle!.combatants.map((c) => [c.id, c.camp])).toEqual([['a1', 'heros'], ['b1', 'ennemi']]);
     } finally {
       o.partie.fermer();
     }

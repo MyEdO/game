@@ -112,7 +112,7 @@ export interface EnemyTurnInput {
   enemy: Combatant;
   /** Héros encore en action (vivants), tous avec `pos`. */
   heroes: Combatant[];
-  /** Combattants en action de tout `kind` que vise une Cible à pulsion d'attaque de l'ennemi (`ciblesDePulsion`,
+  /** Combattants en action de tout camp que vise une Cible à pulsion d'attaque de l'ennemi (`ciblesDePulsion`,
    *  `engine/psychology.ts`) : ils rejoignent ses viviers de cible. ABSENT = aucun. #3045 */
   ciblesDePulsion?: Combatant[];
   /** Un État de l'acteur, ou de la monture qui partage son tour, lui impose de fuir (`doitFuir`). LDB 16 l.52 ; AA 09 l.63 */

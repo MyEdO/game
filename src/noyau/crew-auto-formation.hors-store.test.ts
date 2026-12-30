@@ -30,11 +30,11 @@ function makeScene(): Scene {
       id: ENC_ID,
       enemies: [
         {
-          engin: { id: 'belier-ade2' }, pos: HULL_POS, facing: HEADING, side: 'allie',
+          engin: { id: 'belier-ade2' }, pos: HULL_POS, facing: HEADING, camp: 'groupe',
           postes: [{ engin: { id: 'belier-ade2' }, crewIds: [IDS[1], IDS[2]] }],
         },
-        { creature: { id: 'brute' }, pos: HULL_POS, side: 'allie', ai: true }, // SANS position propre (== coque)
-        { creature: { id: 'brute' }, pos: AUTHORED_POS, side: 'allie', ai: true }, // position AUTHORÉE distincte
+        { creature: { id: 'brute' }, pos: HULL_POS, camp: 'groupe', ai: true }, // SANS position propre (== coque)
+        { creature: { id: 'brute' }, pos: AUTHORED_POS, camp: 'groupe', ai: true }, // position AUTHORÉE distincte
       ],
     }],
   });

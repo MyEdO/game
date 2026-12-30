@@ -55,7 +55,7 @@ export const focalisation = (spec: string, advances: number): Combatant['skills'
 
 /** Un mage haut elfe `w` des Domaines A (Focalisation à 60) et B (à 50), Langue (Magick) à 80. */
 export const mageDeDeuxDomaines = (champs: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
-  id: 'w', label: 'W', kind: 'heros', species: 'hauts-elfes', characteristics: { 'force-mentale': 40, intelligence: 40 },
+  id: 'w', label: 'W', camp: 'groupe', species: 'hauts-elfes', characteristics: { 'force-mentale': 40, intelligence: 40 },
   talents: arcanes(DOMAINE_A.id, DOMAINE_B.id),
   skills: [focalisation(DOMAINE_A.id, 20), focalisation(DOMAINE_B.id, 10), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }],
   spells: [], ...champs,

@@ -39,7 +39,7 @@ const CAT = catalogueAvec({
 function monter(careerLevel: number, spells: string[], over: SurchargeDeCombattant = {}): Banc {
   const points = careerLevel * 5;
   const heros = combattantDeTest({
-    id: HEROS, label: HEROS, kind: 'heros', species: 'nains', career: etude, careerLevel, xp: 5000, spells,
+    id: HEROS, label: HEROS, camp: 'groupe', species: 'nains', career: etude, careerLevel, xp: 5000, spells,
     charAdvances: tableTotale(CHAR_KEYS, () => points),
     skills: livre['skills.json'].map((s) => ({ id: s.id, characteristic: s.characteristic, advances: points })),
     talents: [...livre['careerLevels.json'].map((n) => ({ talentId: talentDe(n.id), times: 1 })), { talentId: 'magie-mineure', times: 1 }], ...over,

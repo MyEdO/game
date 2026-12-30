@@ -115,7 +115,7 @@ const cat = catalogueDeTest({
 
 function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'h', label: 'Cobaye', kind: 'heros',
+    id: 'h', label: 'Cobaye', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 45, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 38, sociabilite: 30 },
     wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -176,7 +176,7 @@ describe('corruptionExposure ramenée à rien par l’abri : le fait de Corrupti
   });
 
   it('qui ne reçoit pas la Corruption : rien n’est dit', () => {
-    expect(exposer(combattantDeTest({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, activeEffects: ABRI }))).toEqual([]);
+    expect(exposer(combattantDeTest({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, activeEffects: ABRI }))).toEqual([]);
   });
 });
 
@@ -702,10 +702,10 @@ describe('applyOps — opérations unitaires', () => {
 
     // L'op `disarm` est l'entrée DONNÉE de `items.lacherLArme` : l'arme TENUE se lit dans `c.weapons`.
     it('statbloc (armes sans objet) : l’épée quitte les mains, les Mains nues la remplacent, le journal la nomme', () => {
-      const c = hero({ kind: 'ennemi', items: [], weapons: [{ uid: 'sb-epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as Weapon] });
+      const c = hero({ camp: 'ennemis', items: [], weapons: [{ uid: 'sb-epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as Weapon] });
       const lines = applyOps(c, [{ op: 'disarm' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, location: 'brasD' });
       expect(c.weapons.map(isUnarmed)).toEqual([true]);
-      expect(faitsDe(lines), 'le statbloc n’a plus l’épée : le fait la nomme à sa naissance').toEqual([{ genre: 'objet', cible: c.id, camp: 'hostile', objet: { id: 'sb-epee', nom: 'Épée' }, valeur: 0, issue: 'lachee' }]);
+      expect(faitsDe(lines), 'le statbloc n’a plus l’épée : le fait la nomme à sa naissance').toEqual([{ genre: 'objet', cible: c.id, camp: 'ennemis', objet: { id: 'sb-epee', nom: 'Épée' }, valeur: 0, issue: 'lachee' }]);
     });
 
     it('héros à DEUX sets tenant la même lame : aucun set ne la référence plus, elle reste lâchée après recomputeLoadout', () => {
@@ -1154,7 +1154,7 @@ describe('loseTurn — le tour perdu garde sa cause, l’entité qui joue les op
 
 describe('op `narrative` : une entrée `narration`, la prose de la donnée telle quelle (#4574)', () => {
   it('la prose seule, puis la prose et le nombre tiré, entier de son dé, sans aucune ligne', () => {
-    const c = combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros' });
+    const c = combattantDeTest({ id: 'h', label: 'Cobaye', camp: 'groupe' });
     const ctx = { auteurId: null, idNeuf: idsDeTest };
     expect(applyOps(c, [{ op: 'narrative', texte: 'Une prose d’auteur.' }], ctx)).toEqual([{ sorte: 'narration', texte: 'Une prose d’auteur.' }]);
     for (let graine = 1; graine <= 10; graine++) {

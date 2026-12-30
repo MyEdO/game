@@ -223,7 +223,7 @@ export interface RegimeDeBord {
 export type MaladiesDuPorteur = Pick<Combatant, 'diseases' | 'maladiesSurvecues' | 'protectionsDeMaladie' | 'finsDeSymptome' | 'regimeDeBord'>;
 
 /** Le porteur d'une maladie, nommé par `nomDe` (#4017) : un combattant, ou l'équipage collectif à son id de monde. */
-export type PorteurDeMaladies = MaladiesDuPorteur & Pick<Combatant, 'id' | 'label' | 'kind'>;
+export type PorteurDeMaladies = MaladiesDuPorteur & Pick<Combatant, 'id' | 'label' | 'camp'>;
 
 const indexDesMaladies = memoParIdentite((cat: Catalogue): Record<string, EntreeDuDataset<'maladies'>> => Object.fromEntries(
   collectionDuCatalogue('maladies', cat).map((m) => [m.id, m]),

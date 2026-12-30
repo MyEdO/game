@@ -220,7 +220,7 @@ function riverHull(vessel: Jeu['vessel'], ficheDeRoute: VehicleData, voie: strin
   const navire = profilDeCampagne ? vessel : undefined;
   const coque = vehicleCombatant(profilDeCampagne ?? ficheDeRoute, navire?.uid, voie, cat);
   if (!coque) return null;
-  coque.kind = 'heros';
+  coque.camp = 'groupe';
   if (navire) {
     lierLaCoqueDeCampagne(coque, navire);
     coque.label = nomDuNavire(navire, cat);

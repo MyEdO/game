@@ -61,7 +61,7 @@ function aLEcran(montre = true) {
     ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, bourse: { argent: { gold: 2, silver: 0, brass: 0 }, precision: null }, outils: [], equipe: enScene(etat())!.equipe.map((m) => ({ ...m, attrs: '' })), pied: [], mener: null, fenetre, nouvelles: [], trouvaille: null, fouille: null, refus: null, chapitre: null, metier: null, choix: null, changer: null }, chemin);
   };
   if (montre) montrer(2);
-  const meneur = () => { const el = racine.querySelector<HTMLElement>('.pion.camp-heros')!; return [parseFloat(el.style.left), el.classList.contains('marche')] as const; };
+  const meneur = () => { const el = racine.querySelector<HTMLElement>('.pion.camp-groupe')!; return [parseFloat(el.style.left), el.classList.contains('marche')] as const; };
   return { racine, ecran, montrer, meneur, clics, quitter: () => vie.abort() };
 }
 
@@ -242,7 +242,7 @@ it('une partie reprise s’ouvre sur sa page, sans scène montrée encore ; ferm
 
 it('au bout d’un voyage, la page se pose devant le lieu où l’on arrive ; la scène rendue y remet le groupe (#7976)', () => {
   const { racine, ecran, montrer } = aLEcran();
-  const groupe = () => racine.querySelectorAll('.pion.camp-heros').length;
+  const groupe = () => racine.querySelectorAll('.pion.camp-groupe').length;
   const parti = groupe();
   ecran.enFond({ compagnie: page }, { decor: emptyScene('ruine', 6, 6), catalogue: catalogueDuBanc() });
   expect([racine.classList.contains('en-fond'), groupe(), racine.querySelectorAll('.gs-sortie').length]).toEqual([true, 0, 0]);

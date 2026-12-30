@@ -62,7 +62,7 @@ describe('L’Arène — Tireur d’élite, « un cran plus facile » (NADJ 16 l
     const a = heros(0, true);
     const b = heros(1, false);
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'arene', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'arene', opponent: { nature: 'heros', id: b.id } });
     expect((get().sequence!.chargeUtile as TavernPayload).specials, 'figés à l’ouverture, au seul siège qui a le Talent')
       .toEqual({ [a.id]: [expect.objectContaining({ effet: 'cran', hasTalent: 'tireur-d-elite', steps: 1 })] });
 
@@ -88,7 +88,7 @@ describe('Manche opposée contre la salle — la Difficulté du challenger ne s�
     banc.recomposer(composer({ ...bibliothequeDe(cat), 'tavernGames.json': jeux }, cat.composition));
     const a = heros(0, true);
     banc.setState({ party: [a] });
-    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { nature: 'profil', id: 'humain' } });
     const [challenger, habitue] = get().pendingCascade!.participants[0].participants!;
     expect(challenger.difficulty, 'le challenger, un cran plus facile').toBe('facile');
     expect(habitue.difficulty, 'l’habitué, sans le Talent').toBe('accessible');

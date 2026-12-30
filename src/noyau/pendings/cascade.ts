@@ -1,10 +1,11 @@
+import type { CampDeLaRencontre } from '../../engine/relations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { IconId } from '../../data/schemas/icons';
 import type { Difficulty, LigneDeDR } from '../../engine/types';
 import type { DiceSpec } from '../../engine/dice';
 import type { EntreeDuJournal, RefusNonTentable } from '../../engine/journal';
 import type { EchecSansJet, JetPose, CibleMesuree } from '../../engine/tests';
-import type { ModLine, IssueDuGroupe } from '../../engine/combat';
+import type { ModLine, IssuesDesCamps } from '../../engine/combat';
 import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
 import type { RecapLine } from '../recapLine';
 import type { FaitApplique } from '../../engine/faits';
@@ -312,7 +313,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
   repriseDuRound?: { round: number; lignes: EntreeDuJournal[]; apres?: string };
   /** Phase d'Initiative d'une ouverture de combat : à sa clôture, l'ordre se calcule et l'ouverture reprend, la Surprise
    *  `surprise` comprise (`ouverture.reprendreLOuverture`). LDB 13 l.31 ; CRB 033 l.29 */
-  ouvertureDuCombat?: { surprise?: 'groupe' | 'ennemis' };
+  ouvertureDuCombat?: { surprise?: { surpris: CampDeLaRencontre; embusque: CampDeLaRencontre } };
   /** Relance de l'Initiative au Round `round` : à sa clôture, l'ordre se calcule, ou suit son départage s'il est déjà posé
    *  (`ordonnee`), et le Round reprend (`combat/passageDuTour.reprendreLaRelance`). LDB 13 l.43 */
   relanceDInitiative?: { round: number; ordonnee?: true };
@@ -322,7 +323,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
   /** Cascade de FIN DE COMBAT (Tests de maladie et `influences-corruptrices` des héros survivants, LDB 18/19/20)
    *  ouverte AVANT l'écran de fin : à sa fermeture, le store enchaîne sur `finishCombatEnd` (writeback
    *  + écran de victoire/défaite) au lieu de reprendre l'IA, sur l'issue qu'elle porte. */
-  combatEndBoundary?: IssueDuGroupe;
+  combatEndBoundary?: IssuesDesCamps;
   /** Cascade de DÉFENSE à une MANŒUVRE de zone IA (Souffle/Vomi/Regard/Étreinte/Langue, LDB 85) : chaque
    *  héros ciblé y jette sa réaction INFLUENÇABLE. À la fermeture, le store REPREND le tour de la créature
    *  `attackerId` (attaques gratuites restantes puis avance) au lieu du `resumeSuspendedAI` générique. */

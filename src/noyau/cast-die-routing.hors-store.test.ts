@@ -20,7 +20,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *  2. le plancher de DR d'un Test OPPOSÉ (LDB 17 l.68 : « S'il s'agit d'un Test opposé, vous l'emportez
  *     avec au moins DR +1 ») se mesure contre l'incantation FIGÉE — `castT.sl + 1`.
  */
-const mk = (id: string, kind: Combatant['kind'] = 'heros'): Combatant => (blessuresSurLeProfil({
+const mk = (id: string, kind: Combatant['camp'] = 'groupe'): Combatant => (blessuresSurLeProfil({
   id, name: id, label: id, kind,
   characteristics: { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], traumas: [],
@@ -37,7 +37,7 @@ const CHOISI = 11; // ≤ cible (45) : le dé de l'exemple Salundra (LDB 17 l.70
 const heroResilience = (id: string) => banc.getState().party.find((h) => h.id === id)!.resilience;
 
 beforeEach(() => {
-  const A = mk('A'), B = mk('B'), E = mk('E', 'ennemi');
+  const A = mk('A'), B = mk('B'), E = mk('E', 'ennemis');
   banc.setState({
     party: [A, B],
     battle: { combatants: [A, B, E], log: [], order: ['A', 'B', 'E'], turn: 0, round: 1 } as never,

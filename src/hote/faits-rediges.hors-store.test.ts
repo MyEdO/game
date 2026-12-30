@@ -127,7 +127,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() });
     banc.setState({ party: [combattantDeTest({ id: 'h', label: 'Cobaye' }), combattantDeTest({ id: 'sans-gain', label: 'Autre' })] });
     const bien: FaitApplique = { genre: 'possession', ...sur, objet: { custom: fixtureText('Babiole') }, valeur: 2 };
-    const journal = [fait({ genre: 'argent', ...sur, valeur: 250 }), fait(bien), fait({ genre: 'argent', ...sur, valeur: -30 }), fait({ ...bien, cible: 'etranger', camp: 'hostile' })]
+    const journal = [fait({ genre: 'argent', ...sur, valeur: 250 }), fait(bien), fait({ genre: 'argent', ...sur, valeur: -30 }), fait({ ...bien, cible: 'etranger', camp: 'ennemis' })]
       .map((entree) => ({ de: 'journal' as const, entree, heure: 0 }));
     const gains = gainsDuGroupe(banc.getState(), journal);
     expect(gains.map((e) => [e.id, e.nom, e.elements.map((x) => x.type)])).toEqual([['gains/h', 'Cobaye', ['puce', 'puce']]]);
@@ -146,7 +146,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
     }));
     const catalogue = banc.getState().catalogue;
     const ctx: OpsCtx = { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 3, label: fixtureText('Métamorphose du banc'), catalogue };
-    const a = applyOps(combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros' }), [{ op: 'polymorph', creatures: [idDeFixtureSousCatalogue('creature', 'bete-du-banc', undefined, catalogue)], remplace: ['force'] }], ctx);
+    const a = applyOps(combattantDeTest({ id: 'h', label: 'Cobaye', camp: 'groupe' }), [{ op: 'polymorph', creatures: [idDeFixtureSousCatalogue('creature', 'bete-du-banc', undefined, catalogue)], remplace: ['force'] }], ctx);
     expect(a.every((e) => e.sorte === 'fait')).toBe(true);
     expect(redigerLEntree(a[a.length - 1])).toBe('Cobaye se métamorphose en Bête du banc (Force) pendant 3 Rounds (Métamorphose du banc).');
   });
@@ -195,7 +195,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
   it('le ton d’un fait d’objet suit le camp qui le subit : l’hostile qui lâche est une réussite, le groupe qui s’use un échec, l’objet sans changement neutre', () => {
     const epee = { id: 'epee', nom: fixtureText('Épée') };
     expect([
-      tonDeLEntree(fait({ genre: 'objet', cible: 'o', camp: 'hostile', objet: epee, valeur: 0, issue: 'lachee' })),
+      tonDeLEntree(fait({ genre: 'objet', cible: 'o', camp: 'ennemis', objet: epee, valeur: 0, issue: 'lachee' })),
       tonDeLEntree(fait({ genre: 'objet', ...sur, objet: { armure: 'corps' }, valeur: -1, issue: 'usee' })),
       tonDeLEntree(fait({ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'intacte' })),
     ]).toEqual(['reussite', 'echec', 'neutre']);
@@ -266,7 +266,7 @@ function pucesDesFaits(faitsDe: (lui: { cible: string; camp: 'groupe' }) => Fait
   const catalogue = catalogueDeLaPartie([]);
   const { partie } = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'dome', { graine: 7 }), () => {});
   try {
-    const heros = partie.etat().battle!.combatants.find((c) => c.kind === 'heros')!;
+    const heros = partie.etat().battle!.combatants.find((c) => c.camp === 'groupe')!;
     const etape = revealToStep({ kind: 'incantationImparfaite', title: fixtureText('Révélation'), lines: [], subjectId: heros.id }, 0, { faits: faitsDe({ cible: heros.id, camp: 'groupe' }) });
     const etat: Jeu = { ...partie.etat(), pendingCascade: { title: fixtureText('Effet'), icon: 'journal/information', purpose: 'combat', cursor: 0, participants: [etape], seq: 1 } };
     const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];

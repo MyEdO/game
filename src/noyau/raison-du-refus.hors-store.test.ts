@@ -320,6 +320,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   bordeeNoArc: [{ navire: MULE, cote: 'babord' }],
   tirHorsArc: [{ arme: DAGUE, cote: 'babord' }],
   enCombat: [{ effet: 'startMassBattle' }],
+  horsCombat: [{ effet: 'changerDeBloc' }],
   regleEteinte: [{ regle: { id: 'interlude-actif' } }],
   leveeAuPlafond: [{ faction: { id: 'main-pourpre' } }],
   poseurAbsent: [{ faction: { id: 'main-pourpre' } }],
@@ -516,8 +517,8 @@ describe('la cascade sans fenêtre trace le refus d’une ligne non tentable en 
   });
 
   it('bande : la rangée non tentable donne `refus`, la rangée tentable son `jet`, aucune `ligne`', () => {
-    const ko = combattantDeTest({ id: 'ko', label: 'Otto', kind: 'heros', ...INCONSCIENT });
-    const ok = combattantDeTest({ id: 'ok', label: 'Lise', kind: 'heros' });
+    const ko = combattantDeTest({ id: 'ko', label: 'Otto', camp: 'groupe', ...INCONSCIENT });
+    const ok = combattantDeTest({ id: 'ok', label: 'Lise', camp: 'groupe' });
     banc.setState({ party: [ko, ok], journal: [], pendingCascade: null, battle: null });
     const ligne = (c: Combatant, refus?: ReturnType<typeof refusNePeutTenter>) =>
       ({ difficulty: 'intermediaire' as const, teste: TESTE_DE_TEST, id: c.id, interactive: true, result: null, ...rollStep({ actor: c, test: TESTE_DE_TEST, difficulty: 'intermediaire', ...(refus ? { refus } : {}) }) });
@@ -532,7 +533,7 @@ describe('la cascade sans fenêtre trace le refus d’une ligne non tentable en 
   });
 
   it('mono : l’étape non tentable d’un porteur qu’aucun siège ne tient, validée d’office, donne son entrée `refus`', () => {
-    const ko = combattantDeTest({ id: 'ko', label: 'Otto', kind: 'pnj', ...INCONSCIENT });
+    const ko = combattantDeTest({ id: 'ko', label: 'Otto', camp: 'neutre', ...INCONSCIENT });
     banc.setState({ party: [], journal: [], pendingCascade: null, battle: null });
     const refus = refusNePeutTenter(ko, { skill: { id: 'ragot' } });
     const step = monoStep({
@@ -547,7 +548,7 @@ describe('la cascade sans fenêtre trace le refus d’une ligne non tentable en 
 });
 
 describe('un Effet ou un flux refusé écrit au journal sa raison typée, jamais une chaîne', () => {
-  const MIRA = combattantDeTest({ id: 'mira', label: 'Mira', kind: 'heros' });
+  const MIRA = combattantDeTest({ id: 'mira', label: 'Mira', camp: 'groupe' });
   const poserLeGroupe = () =>
     banc.setState({ party: [MIRA], journal: [], battle: null, scene: emptyScene('vide', 6, 6, banc.getState().catalogue), pendingCascade: null });
 
@@ -598,7 +599,7 @@ describe('un Effet ou un flux refusé écrit au journal sa raison typée, jamais
 });
 
 describe('le verdict d’ouverture d’un Effet rend sa raison typée', () => {
-  const MORT = combattantDeTest({ id: 'mort', label: 'Otto', kind: 'heros', dead: true });
+  const MORT = combattantDeTest({ id: 'mort', label: 'Otto', camp: 'groupe', dead: true });
   const etat = () => banc.getState();
 
   it('`refusDeLInterlude` : règle éteinte, combat, interlude ouvert, aucun héros vivant', () => {
@@ -632,7 +633,7 @@ describe('le verdict d’ouverture d’un Effet rend sa raison typée', () => {
 
 describe('la composition du groupe, la table et l’engagement rendent leur raison typée', () => {
   const etat = () => banc.getState();
-  const HEROS = combattantDeTest({ id: 'hilda', label: 'Hilda', kind: 'heros' });
+  const HEROS = combattantDeTest({ id: 'hilda', label: 'Hilda', camp: 'groupe' });
 
   it('`refusDeLancer` : invité, groupe vide ; `refusComposition` : combat ; `refusDeMettreEnReserve` : héros hors du groupe', () => {
     expect([
@@ -691,7 +692,7 @@ describe('la composition du groupe, la table et l’engagement rendent leur rais
 const refusAttribution = (net: Jeu['net']) => refusDAttribuerLeHeros(net, [], 'absent', 0);
 
 describe('les verdicts d’offre du registre rendent leur raison typée', () => {
-  const LANCEUR = { id: 'mage', label: 'Hilda', kind: 'heros' as const };
+  const LANCEUR = { id: 'mage', label: 'Hilda', camp: 'groupe' as const };
   const FOCALISATION = { id: 'focalisation', advances: 10, characteristic: 'force-mentale' as const };
 
   it('`refusDeFocalisation` : sort non focalisable, Focalisation non maîtrisée, Focalisation bloquée, sinon rien', () => {
@@ -755,8 +756,8 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
 });
 
 describe('la barre et les offres du registre rendent leur raison typée', () => {
-  const HEROS = { id: 'h', label: 'Hilda', kind: 'heros' as const };
-  const ENNEMI = { id: 'e', label: 'Gorbad', kind: 'ennemi' as const };
+  const HEROS = { id: 'h', label: 'Hilda', camp: 'groupe' as const };
+  const ENNEMI = { id: 'e', label: 'Gorbad', camp: 'ennemis' as const };
 
   it('`etatDeLaBarre` : personne n’agit, l’actif n’est pas piloté, une fenêtre tient la main', () => {
     const [heros, ennemi] = [combattantDeTest(HEROS), combattantDeTest(ENNEMI)];
@@ -801,8 +802,8 @@ describe('le tir, l’attaque et les postures de tir rendent leur raison typée'
   const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 
   it('`heldGroundStanceBlock` : l’arme qui ne tire pas, l’arsenal sans tir, le Mouvement entamé, rien à céder', () => {
-    const heros = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', weapons: [ARC] });
-    poserLeCombat(banc, [heros, combattantDeTest({ id: 'e', kind: 'ennemi' })], heros.id);
+    const heros = combattantDeTest({ id: 'h', label: 'Hilda', camp: 'groupe', weapons: [ARC] });
+    poserLeCombat(banc, [heros, combattantDeTest({ id: 'e', camp: 'ennemis' })], heros.id);
     const battle = banc.getState().battle!;
     expect([
       heldGroundStanceBlock(battle, heros, 2, EPEE),
@@ -813,8 +814,8 @@ describe('le tir, l’attaque et les postures de tir rendent leur raison typée'
   });
 
   it('`firedAttackBlock` : l’arme à Recharge vide, puis les armes à distance bannies de la rencontre', () => {
-    const heros = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [{ ...ARC, reload: 1 } as Weapon] });
-    const cible = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 4, y: 0 } });
+    const heros = combattantDeTest({ id: 'h', label: 'Hilda', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [{ ...ARC, reload: 1 } as Weapon] });
+    const cible = combattantDeTest({ id: 'e', camp: 'ennemis', pos: { x: 4, y: 0 } });
     poserLeCombat(banc, [heros, cible], heros.id);
     const vide = firedAttackBlock(banc.getState, heros, cible, ARC.uid);
     banc.setState({ battle: { ...banc.getState().battle!, banRanged: true } });
@@ -829,8 +830,8 @@ describe('les refus du tour, de l’Empoignade et de l’attaque rendent leur ra
   const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 
   it('le tour : l’Action dépensée, le set changé, déjà Engagé ; l’Empoignade : hors de prise, puis la prise déjà résolue', () => {
-    const heros = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [EPEE] });
-    const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const heros = combattantDeTest({ id: 'h', label: 'Hilda', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [EPEE] });
+    const ennemi = combattantDeTest({ id: 'e', camp: 'ennemis', pos: { x: 1, y: 0 } });
     poserLeCombat(banc, [heros, ennemi], heros.id);
     const battle = banc.getState().battle!;
     const libre = [refusActionDepensee(battle), refusSetDejaChange(battle), refusEngage(battle.combatants, heros), refusDEmpoignade(null, battle, heros, ennemi, undefined)];
@@ -845,8 +846,8 @@ describe('les refus du tour, de l’Empoignade et de l’attaque rendent leur ra
   });
 
   it('`refusDAttaque` : la cible hors d’Allonge sans Charge armée, nommée ; la Charge armée l’ouvre', () => {
-    const heros = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [EPEE] });
-    const ennemi = combattantDeTest({ id: 'e', label: 'Gobelin', kind: 'ennemi', pos: { x: 3, y: 0 } });
+    const heros = combattantDeTest({ id: 'h', label: 'Hilda', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [EPEE] });
+    const ennemi = combattantDeTest({ id: 'e', label: 'Gobelin', camp: 'ennemis', pos: { x: 3, y: 0 } });
     poserLeCombat(banc, [heros, ennemi], heros.id);
     const s = banc.getState();
     const option = garanti(selectedAttackOption(s.scene, heros, s.battle!, s.catalogue), heros.id, 'attaque d’arme');

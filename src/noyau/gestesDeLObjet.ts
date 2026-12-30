@@ -144,21 +144,21 @@ export function gestesDeLObjet(
   porteurId: string, uid: string, setId?: string,
 ): GestesDeLObjet | null {
   const porteur = resolveCarrier(s, porteurId);
-  const items = !porteur ? [] : porteur.kind === 'heros' ? (porteur.hero.items ?? []) : porteur.possession.items;
+  const items = !porteur ? [] : porteur.nature === 'heros' ? (porteur.hero.items ?? []) : porteur.possession.items;
   const it = items.find((i) => i.uid === uid);
   if (!porteur || !it) return null;
   const verrou = refusDInventaire(s);
   const cat = catalogueDu(s);
   const sur = (verbe: GesteDuNoyau['verbe'], args: unknown[], refus: RaisonDuRefus | null = null): GesteFermable => ({ geste: { verbe, args }, refus: verrou ?? refus });
-  const hero = porteur.kind === 'heros' ? porteur.hero : null;
+  const hero = porteur.nature === 'heros' ? porteur.hero : null;
   const resoudre = objetDuNarratif(s.campaignNarratif, cat);
   const consommable = consommableDe(it, resoudre, cat);
   const usage = flowDUsage(it, resoudre, cat);
   const contenants = it.container || it.inside ? [] : items.filter((i) => i.container && canStow({ items }, it, i.uid, cat));
   const ici = porteurLocalise(s, porteur);
   const porteurs: Carrier[] = [
-    ...herosHorsScene(s).filter((h) => h.id !== porteurId).map((h): Carrier => ({ kind: 'heros', hero: h })),
-    ...s.possessions.filter((p) => p.uid !== porteurId && !p.destroyed).map((p): Carrier => ({ kind: 'possession', possession: p })),
+    ...herosHorsScene(s).filter((h) => h.id !== porteurId).map((h): Carrier => ({ nature: 'heros', hero: h })),
+    ...s.possessions.filter((p) => p.uid !== porteurId && !p.destroyed).map((p): Carrier => ({ nature: 'possession', possession: p })),
   ].filter((c) => carriersColocated(ici, porteurLocalise(s, c)));
   const loadouts = hero?.loadouts ?? [];
   const set = hero && (it.kind === 'melee' || it.kind === 'distance')
@@ -196,9 +196,9 @@ export function gestesDeLObjet(
   const vierge = hero && ecritureSur(it, cat);
   const aAchever = hero && it.ebauche ? entreeDe('spells', it.spec, cat) : undefined;
   const inscription = hero && aAchever ? gesteDIncantation(s, hero.id, aAchever.id, hero.id, uid) : null;
-  const lot = lotDeLObjet((porteur.kind === 'heros' ? porteur.hero : porteur.possession).items ?? [], uid);
+  const lot = lotDeLObjet((porteur.nature === 'heros' ? porteur.hero : porteur.possession).items ?? [], uid);
   return {
-    porter: seMetEnUsage(it, resoudre, cat) ? { ...sur('equiperLObjet', [uid, !it.equipped], (hero && refusDEquiperLHomme(s, hero, [it])) ?? (it.equipped ? retenu : porteur.kind === 'heros' ? refusDePorter(porteur.hero, uid, cat) : refusDePorterDeLaPossession(porteur.possession, it, cat))), porte: it.equipped } : null,
+    porter: seMetEnUsage(it, resoudre, cat) ? { ...sur('equiperLObjet', [uid, !it.equipped], (hero && refusDEquiperLHomme(s, hero, [it])) ?? (it.equipped ? retenu : porteur.nature === 'heros' ? refusDePorter(porteur.hero, uid, cat) : refusDePorterDeLaPossession(porteur.possession, it, cat))), porte: it.equipped } : null,
     mains: set ? { set: set.id, main: main('main'), secondaire: main('secondaire') } : null,
     ranger: contenants.length ? { refus: verrou ?? retenu, choix: contenants.map((c) => ({ cible: c, libelle: itemLabel(c, cat), geste: { verbe: 'rangerLObjet', args: [uid, c.uid] } })) } : null,
     verser: hero && attendUnPoison(it, resoudre) ? { refus: verrou ?? refusDeVerser(hero, it, undefined, resoudre), choix: dosesAVerser(hero, it, resoudre).map((d) => ({ cible: d, libelle: itemLabel(d, cat), geste: { verbe: 'verserLaDose', args: [uid, d.uid] } })) } : null,
@@ -206,7 +206,7 @@ export function gestesDeLObjet(
     nourrir: hero && it.identified !== false && entretienDeLObjet(it, cat) ? { ...sur('nourrirLObjet', [uid, !it.aNourrir]), nourri: it.aNourrir === true } : null,
     liberer: hero && it.identified !== false && occupantDeLObjet(it, cat) ? sur('libererLOccupant', [uid], refusHorsDEtatDAgir(hero, cat)) : null,
     sortir: it.inside ? sur('rangerLObjet', [uid, null]) : null,
-    donner: porteurs.length ? { refus: verrou ?? retenu ?? (hero && estIncessible(hero, it, cat) ? { motif: 'objetIncessible', objet: dataLabel(itemLabel(it, cat)) } : null) ?? (hero && refusDePrendreALHomme(s, hero, lot)), choix: porteurs.map((c) => ({ cible: c, libelle: nomDuPorteur(c, cat), ...sur('transmettreLObjet', [uid, c.kind === 'heros' ? c.hero.id : c.possession.uid], c.kind === 'heros' ? refusDEquiperLHomme(s, c.hero, lot) : null) })) } : null,
+    donner: porteurs.length ? { refus: verrou ?? retenu ?? (hero && estIncessible(hero, it, cat) ? { motif: 'objetIncessible', objet: dataLabel(itemLabel(it, cat)) } : null) ?? (hero && refusDePrendreALHomme(s, hero, lot)), choix: porteurs.map((c) => ({ cible: c, libelle: nomDuPorteur(c, cat), ...sur('transmettreLObjet', [uid, c.nature === 'heros' ? c.hero.id : c.possession.uid], c.nature === 'heros' ? refusDEquiperLHomme(s, c.hero, lot) : null) })) } : null,
     poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDePoser(s, uid) },
     utiliser: !hero ? null : prisme ? { refus: verrou, choix: prisme.map((u) => ({ cible: u.voie, libelle: libelleDeValeur(refractionDObjetSchema.shape.voie, u.voie), ...sur('poserLePrisme', [uid, u.voie], refusDeRefracter(s, hero, u)) })) }
       : consommable ? utiliser(hero, consommable) : usage && testDeSoinDe(usage) ? { ...sur('ouvrirLeMedecin', [], refusDeSoins(s)), depece: false } : null,

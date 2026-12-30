@@ -46,7 +46,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
 describe('finalizeBattle — writeback de la bête possédée (#618, #4804)', () => {
   function rencontre(blessures?: number) {
-    const W = combattantDeTest({ id: 'heros-de-la-fixture', kind: 'heros', label: 'W' });
+    const W = combattantDeTest({ id: 'heros-de-la-fixture', camp: 'groupe', label: 'W' });
     banc.setState({ party: [W] });
     banc.getState().lancerLaScene(testScene());
     const possedee: Possession = {
@@ -57,7 +57,7 @@ describe('finalizeBattle — writeback de la bête possédée (#618, #4804)', ()
     banc.setState({ possessions: [possedee] });
     banc.getState().lancerLeCombat('enc-mutants');
     const bete = inBattleId(banc.getState().battle!, 'pos-1')!;
-    expect(bete.kind, 'prémisse : la bête entre en rencontre').toBe('heros');
+    expect(bete.camp, 'prémisse : la bête entre en rencontre').toBe('heros');
     return bete;
   }
   const possession = () => banc.getState().possessions.find((x) => x.uid === 'pos-1');

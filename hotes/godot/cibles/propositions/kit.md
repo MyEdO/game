@@ -507,7 +507,7 @@ pictogramme tant que la classe n'est pas renommée `.compteur`.
   `rangDePas` (l.71), le grain et le `clouer` de `monter` (l.97-101). Restent : `gauche`, la grille (`A`, `B`, `P`,
   `losange`), `rang`, `borne`, `vieux` / `neuf` / `borneJ`, `SYSTEME`, `mesure`, `ETATS`, `etatPorte`, `JETONS`,
   `jetons`, `pas`, `meuble`, `vise`, `RESERVES`, réécrits sur les pièces du kit.
-- **`combat/combat.css`** : retirer `.ruban` (l.5), `.portrait.ennemi` (l.8-9), `.borne .disque` (l.34-35), `.pas`
+- **`combat/combat.css`** : retirer `.ruban` (l.5), `.portrait.ennemis` (l.8-9), `.borne .disque` (l.34-35), `.pas`
   (l.50-53), `.sceau` (l.57), `.plaque` et ses états (l.63-66, 141-142), `.outil` (l.68-69, 112-115), les tailles de
   `.bouton-rond` (l.73, 77, 79, 85), `@font-face Lineale` et `.lineale` (l.133-134), `.orne` (l.219-221), `.medaillon`
   et `.anneau` (l.223-225), les tailles de portrait des rangs (l.20, 27, 32) et leurs halos (l.27, 137, 139). Restent
@@ -518,7 +518,7 @@ pictogramme tant que la classe n'est pas renommée `.compteur`.
   (l.113-117), `titre` (l.119), `segments`, `ouiNon` (l.137-138), le grain de `monter` (l.141-146). Restent : `radial`,
   `lueur`, `coeur`, `rims`, `sapin`, `perso`, `flammes`, `toile`, `fermer`.
 - **`lieux-et-nuit/commun.css`** : retirer `#grain` (l.2), `.cadre>.fond.bois` (l.4), `.lin` (l.5), `.ruban` (l.6-7),
-  `.portrait.pnj`, `.portrait.choisi` (l.16-17), `.sceau` (l.19), `.pst` (l.20-21), `.plaque` et ses états (l.24-31),
+  `.portrait.neutre`, `.portrait.choisi` (l.16-17), `.sceau` (l.19), `.pst` (l.20-21), `.plaque` et ses états (l.24-31),
   `#titre` et `.medaillon` (l.34-41), les tailles contextuelles de portrait, de médaillon et de rond (`.heros`,
   `#coins`, `.poste`, `.onglet`, `.jouera .pst`), `.page .filet` (l.111), `.jauge` (l.139-141), `.oui-non`,
   `.reglette`, `.segments` (l.144-164). Restent `#recit`, `#bandeau`, `.heros`, `#coins` (placement), `.poste`,

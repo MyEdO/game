@@ -49,7 +49,7 @@ const toutFerme = tableTotale(VERBES_DE_JET, () => 'sansJet' as const);
 
 /** Une incantation ratée qu'une étape de choix devance au curseur (`passerDevant`). */
 function incantationHorsDuCurseur(): void {
-  const w = combattantDeTest({ id: 'w', label: 'Sorcier', kind: 'heros', fortune: 2, spells: [SORT.id] });
+  const w = combattantDeTest({ id: 'w', label: 'Sorcier', camp: 'groupe', fortune: 2, spells: [SORT.id] });
   banc.setState({ party: [w], battle: null, pendingCascade: null });
   ouvrirLIncantation(g, banc.setState, g().party[0], { casterId: w.id, targetId: w.id, spellId: SORT.id, missile: false, result: null });
   reglerLIncantation(banc.setState, { result: { cast: false, roll: 95, target: 40, sl: drFixe(-5), isCritical: false, isFumble: false } });
@@ -87,8 +87,8 @@ describe('#6586 — un hôte hors du curseur ferme tous les verbes de son flux',
 
 describe('#6586 — un hôte dans une séquence suspendue n’a pas la main', () => {
   it('défense lancée, séquence de combat suspendue par un Test : ses verbes se ferment, la défense attend la reprise', () => {
-    const e = combattantDeTest({ id: 'e', label: 'e', kind: 'ennemi', characteristics: chars, weapons: [epee], pos: { x: 1, y: 0 } });
-    const h = combattantDeTest({ id: 'h', label: 'h', kind: 'heros', characteristics: chars, weapons: [epee], pos: { x: 0, y: 0 } });
+    const e = combattantDeTest({ id: 'e', label: 'e', camp: 'ennemis', characteristics: chars, weapons: [epee], pos: { x: 1, y: 0 } });
+    const h = combattantDeTest({ id: 'h', label: 'h', camp: 'groupe', characteristics: chars, weapons: [epee], pos: { x: 0, y: 0 } });
     const battle = { combatants: [e, h], order: ['e', 'h'], baseOrder: ['e', 'h'], turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
     banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingCascade: null, suspendedCascades: [] });
@@ -114,8 +114,8 @@ const touche = (): AttackResult => ({ hit: true, cleave: true, attackerRoll: 10,
 describe('#6586 — une étape-hôte au curseur reste jouable', () => {
   it('balayage : la frappe posée sur l’offre au curseur se lance, une offre suivante poussée derrière elle', () => {
     seedBattleRng(7);
-    const h = combattantDeTest({ id: 'h', label: 'h', kind: 'heros', size: 'enorme', characteristics: chars, weapons: [epee], pos: { x: 1, y: 1 }, engagedWith: [] });
-    const ennemis = (['e1', 'e2', 'e3'] as const).map((id, i) => combattantDeTest({ id, label: id, kind: 'ennemi', characteristics: { 'capacite-de-combat': 5, agilite: 5 }, weapons: [epee], pos: [{ x: 2, y: 1 }, { x: 1, y: 2 }, { x: 0, y: 1 }][i], engagedWith: [] }));
+    const h = combattantDeTest({ id: 'h', label: 'h', camp: 'groupe', size: 'enorme', characteristics: chars, weapons: [epee], pos: { x: 1, y: 1 }, engagedWith: [] });
+    const ennemis = (['e1', 'e2', 'e3'] as const).map((id, i) => combattantDeTest({ id, label: id, camp: 'ennemis', characteristics: { 'capacite-de-combat': 5, agilite: 5 }, weapons: [epee], pos: [{ x: 2, y: 1 }, { x: 1, y: 2 }, { x: 0, y: 1 }][i], engagedWith: [] }));
     const combatants = [h, ...ennemis];
     const battle = { combatants, order: combatants.map((c) => c.id), baseOrder: combatants.map((c) => c.id), turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
@@ -124,7 +124,7 @@ describe('#6586 — une étape-hôte au curseur reste jouable', () => {
     reglerLAttaque(banc.getState, banc.setState, { passe: PASSE,  result: touche(), defenseEnv: { parade: [], esquive: [] } });
     g().jetValider('cascade');
     expect(g().pendingCleave?.attackerId, 'prémisse : le balayage est ouvert').toBe('h');
-    const cible = g().battle!.combatants.find((c) => c.kind === 'ennemi' && !g().pendingCleave!.hitIds.includes(c.id))!;
+    const cible = g().battle!.combatants.find((c) => c.camp === 'ennemis' && !g().pendingCleave!.hitIds.includes(c.id))!;
     g().frapperEnBalayage(cible.id);
     // L'offre de frappe suivante, poussée derrière la frappe au curseur comme la pousse `reconcilierLOffre`.
     pushStep(banc.setState, (index) => displayStep({ id: `attack-jet-${index}`, kind: 'jetDAttaque', actorId: 'h', label: fixtureText('Frappe suivante') }), 'combat');
@@ -141,7 +141,7 @@ describe('#6586 — rangée de bande opposée : le DR de réussite du porteur', 
   const rangee = (): BatchParticipant => ({ id: 'r', teste: TESTE_DE_TEST, difficulty: 'intermediaire', base: 50, target: 50, result: null });
   /** L'issue du dé `de` de la rangée, dont le porteur ajoute `bonus` DR à ses réussites. */
   const issue = (bonus: number, de: number) => {
-    banc.setState({ party: [combattantDeTest({ id: 'r', label: 'r', kind: 'heros', activeEffects: [{ label: 'Œil vif', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ characteristic: 'capacite-de-combat', bonus, surReussite: true }] }] as never })] });
+    banc.setState({ party: [combattantDeTest({ id: 'r', label: 'r', camp: 'groupe', activeEffects: [{ label: 'Œil vif', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ characteristic: 'capacite-de-combat', bonus, surReussite: true }] }] as never })] });
     return rollBatchParticipant(rangee(), deFixe(de), { aT });
   };
   const aT = evaluateTest(30, cibleDuTest(50), 50);
@@ -172,7 +172,7 @@ describe('#6586 — rangée de bande opposée : le DR de réussite du porteur', 
 
 describe('#6586 — étape de choix annulable', () => {
   it('« Annuler » valide le choix sans voie et pose son remplacement derrière lui', () => {
-    const h = combattantDeTest({ id: 'h', label: 'h', kind: 'heros' });
+    const h = combattantDeTest({ id: 'h', label: 'h', camp: 'groupe' });
     banc.setState({ party: [h], battle: null, pendingCascade: null });
     const suite = displayStep({ id: 'suite', kind: KIND_CHOIX, actorId: h.id, label: fixtureText('Suite') })!;
     const choix = choiceStep({ id: 'choix', kind: KIND_CHOIX, label: fixtureText('Choix'), actorId: h.id, options: [{ key: 'a', label: fixtureText('A') }], annulable: { remplacement: [suite] } })!;

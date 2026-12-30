@@ -31,18 +31,18 @@ import type { Combatant, Weapon } from '../engine/types';
 type Coeur = '4e' | '5e';
 const PV = 60;
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
-const pion = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(PV), ...plus,
+const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(PV), ...plus,
   characteristics: { 'force-mentale': 40, intelligence: 40, force: 30, endurance: 30, initiative: 40, ...plus.characteristics },
 } as Partial<Combatant>);
 
 /** Un mage au contact d'un ennemi, un troisième au loin, en combat. */
-function ouvrir(coeur: Coeur = '4e', mage: Partial<Combatant> = {}, ennemi: Partial<Combatant> = {}, autres: Combatant[] = [pion('loin', 'ennemi', 29)]): Banc {
+function ouvrir(coeur: Coeur = '4e', mage: Partial<Combatant> = {}, ennemi: Partial<Combatant> = {}, autres: Combatant[] = [pion('loin', 'ennemis', 29)]): Banc {
   const banc = ouvrirLeBanc({ catalogue: coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc(SANS_DEROUTE), ...(coeur === '5e' ? { jeu: JEU_DE_TEST_5E } : {}), desFixes: true });
-  const tous = [pion('mage', 'heros', 5, mage), pion('e', 'ennemi', 6, ennemi), ...autres];
+  const tous = [pion('mage', 'groupe', 5, mage), pion('e', 'ennemis', 6, ennemi), ...autres];
   const order = tous.map((c) => c.id);
   banc.setState({
-    mode: 'battle', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1 }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 }, party: tous.filter((c) => c.kind === 'heros'),
+    mode: 'battle', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1 }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 }, party: tous.filter((c) => c.camp === 'groupe'),
     battle: { ...etatDeTourNeuf(), combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null },
   });
   return banc;
@@ -210,7 +210,7 @@ describe('Capuche vengeresse (VDM 11 l.288)', () => {
     expect(jouer(b, arme({ damage: { plusBF: false, flat: 2 } } as Partial<Weapon>), 12)).toEqual({ tests: 1, perdues: { mage: 0, e: 3, loin: 0 } });
   });
   it('le coup renvoyé qui abattrait un héros lui ouvre sa sauvegarde du Destin (VDM 11 l.288)', () => {
-    const b = vetu([pion('voisin', 'heros', 7, { fate: 1, wounds: { ...blessuresDeBase(PV), current: 1 }, species: 'humains-reiklander' }), pion('loin', 'ennemi', 20)], { pos: { x: 25, y: 5 } });
+    const b = vetu([pion('voisin', 'groupe', 7, { fate: 1, wounds: { ...blessuresDeBase(PV), current: 1 }, species: 'humains-reiklander' }), pion('loin', 'ennemis', 20)], { pos: { x: 25, y: 5 } });
     jouer(b, arme({ type: 'distance', damage: { plusBF: false, flat: 2 } } as Partial<Weapon>), 12);
     expect(lu(b, 'voisin').wounds.current).toBe(0);
   });
@@ -224,8 +224,8 @@ describe('Capuche vengeresse (VDM 11 l.288)', () => {
   it('un tir part sur un corps à 2 m ou moins ; personne, il est perdu', () => {
     const tir = arme({ type: 'distance', damage: { plusBF: false, flat: 2 } } as Partial<Weapon>);
     const loin = { pos: { x: 25, y: 5 } };
-    expect(jouer(vetu([pion('voisin', 'ennemi', 7), pion('loin', 'ennemi', 8)], loin), tir, 12)).toEqual({ tests: 1, perdues: { mage: 0, e: 0, voisin: 3, loin: 0 } });
-    expect(jouer(vetu([pion('voisin', 'ennemi', 7), pion('loin', 'ennemi', 4)], loin), tir, 12), 'le dé désigne le corps').toEqual({ tests: 1, perdues: { mage: 0, e: 0, voisin: 3, loin: 0 } });
-    expect(jouer(vetu([pion('loin', 'ennemi', 8)], loin), tir, 12)).toEqual({ tests: 1, perdues: { mage: 0, e: 0, loin: 0 } });
+    expect(jouer(vetu([pion('voisin', 'ennemis', 7), pion('loin', 'ennemis', 8)], loin), tir, 12)).toEqual({ tests: 1, perdues: { mage: 0, e: 0, voisin: 3, loin: 0 } });
+    expect(jouer(vetu([pion('voisin', 'ennemis', 7), pion('loin', 'ennemis', 4)], loin), tir, 12), 'le dé désigne le corps').toEqual({ tests: 1, perdues: { mage: 0, e: 0, voisin: 3, loin: 0 } });
+    expect(jouer(vetu([pion('loin', 'ennemis', 8)], loin), tir, 12)).toEqual({ tests: 1, perdues: { mage: 0, e: 0, loin: 0 } });
   });
 });

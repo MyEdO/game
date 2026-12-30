@@ -30,7 +30,7 @@ import {
   type RaisonDuRefus,
   entreeDeDonnee,
 } from '../engine/journal';
-import type { IssueDuGroupe } from '../engine/combat';
+import type { IssueDuCamp } from '../engine/combat';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Flow } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
@@ -72,7 +72,7 @@ import { inanimateCombatant } from '../engine/inanimate';
 import { applyOps } from '../engine/ops';
 import { bonus, effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { catalogueDu } from '../engine/catalogueDu';
-import { campOf, type Equipe } from '../engine/relations';
+import { adverseAuGroupe, campOf, type Equipe } from '../engine/relations';
 import { jouerLeFlowDeLaCompagnie } from './effets/effets';
 import { jouerLesClotures } from './effets/suites';
 import { emitCombatEvent } from './combatEvents';
@@ -955,7 +955,7 @@ function startBattleCombat(get: Get, set: Set, scene: ActivityDef): void {
 export function massBattleTrackHit(get: Get, set: Set, attacker: Combatant, target: Combatant): void {
   const mb = get().massBattle;
   if (!mb?.combatScene) return;
-  if (campOf(attacker) !== 'groupe' || campOf(target) !== 'hostile' || isStructure(target)) return;
+  if (campOf(attacker) !== 'groupe' || !adverseAuGroupe(campOf(target)) || isStructure(target)) return;
   const cs = mb.combatScene;
   const hitters = cs.hitters.includes(attacker.id) ? cs.hitters : [...cs.hitters, attacker.id];
   set({ massBattle: { ...mb, combatScene: { ...cs, hits: cs.hits + 1, hitters } } });
@@ -963,7 +963,7 @@ export function massBattleTrackHit(get: Get, set: Set, attacker: Combatant, targ
 
 /** Reprise après une Scène de COMBAT (appelée par la sortie de la victoire et de la défaite) : applique la
  *  réduction/malus de Puissance selon l'issue, puis revient à la vue de bataille. */
-export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcome: IssueDuGroupe = 'victoire'): void {
+export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcome: IssueDuCamp = 'victoire'): void {
   const mb = get().massBattle;
   if (!mb?.combatScene) return;
   const cat = get().catalogue;

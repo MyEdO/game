@@ -20,7 +20,7 @@ const objet = (id: string, reste = {}) => ({ ...garanti(itemFromTrappingById(id,
 /** Anna, `sous` sous de cuivre et de quoi vendre ; Bern, qui a l'œil et le bras d'un archer. */
 function auComptoir(sous = 24000, jeu = catalogueDuBanc) {
   const banc = ouvrirLeBanc({ catalogue: jeu({ 'commande-au-comptoir': true }) });
-  const membre = (id: string, over = {}) => combattantDeTest({ id, label: id, kind: 'heros', loadouts: [{ id: 'mains' }], items: [], ...over });
+  const membre = (id: string, over = {}) => combattantDeTest({ id, label: id, camp: 'groupe', loadouts: [{ id: 'mains' }], items: [], ...over });
   banc.setState({
     party: [
       withBourseMoney(membre('Anna', { items: [objet('dague'), objet('epee', { uid: 'usee', damageTaken: 1 })] }), fromBrass(sous), idsDeTest),

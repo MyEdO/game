@@ -41,7 +41,7 @@ const livre = {
 const crb = composer(livre, { coeur: '5e', regles: {} });
 const ldb = composer(livre, { coeur: '4e', regles: {} });
 const aa = composer({ ...livre, ...AUX_ARMES_DE_TEST }, { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } });
-const blesse = (criticalWounds = 5, pb = 2) => blesseDeTest(pb, { kind: 'heros', id: 'h', criticalWounds, characteristics: { endurance: 30 } });
+const blesse = (criticalWounds = 5, pb = 2) => blesseDeTest(pb, { camp: 'groupe', id: 'h', criticalWounds, characteristics: { endurance: 30 } });
 const ctx = { catalogue: crb, auteurId: null, idNeuf: idsDeTest };
 function assommer(c: Combatant, origine: Pick<OpsCtx, 'origineDuCoup' | 'source'> = { origineDuCoup: 'critique' }, catalogue: Catalogue = crb) {
   applyOps(c, [{ op: 'condition', id: { id: COND.inconscient } }], { ...ctx, ...origine, catalogue });

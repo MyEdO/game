@@ -21,9 +21,9 @@ const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, f
 it('au 5e, la Maladresse d’un tir dévié dit le 91 du Test joué, pas le 19 de la touche', () => {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
   const { getState, setState } = banc;
-  const mk = (id: string, x: number, over: Parameters<typeof combattantDeTest>[0]) => combattantDeTest({ id, kind: 'heros', pos: { x, y: 0 }, weapons: [{ ...MELEE, uid: `epee-${id}` }], ...over });
+  const mk = (id: string, x: number, over: Parameters<typeof combattantDeTest>[0]) => combattantDeTest({ id, camp: 'groupe', pos: { x, y: 0 }, weapons: [{ ...MELEE, uid: `epee-${id}` }], ...over });
   const A = mk('A', 0, { weapons: [ARC], skills: [{ id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 25 }] });
-  const B = mk('B', 6, { kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, engagedWith: ['C'] });
+  const B = mk('B', 6, { camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, engagedWith: ['C'] });
   const C = mk('C', 7, { engagedWith: ['B'] });
   poser(banc, [A, B, C], A.id);
   openAttackCascade(getState, setState, { attackerId: A.id, targetId: B.id, location: null, result: null, weaponUid: ARC.uid, tirImmobile: true }, 'Attaque', 'action/attaquer');

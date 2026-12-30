@@ -105,7 +105,7 @@ const CATALOGUE = catalogueAvec({
   ] as never,
 }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
-const heros = (id: string) => withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros' }), fromBrass(BOURSE), idsDeTest);
+const heros = (id: string) => withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe' }), fromBrass(BOURSE), idsDeTest);
 
 interface Monte { rangee?: Rangee; puis?: number; niveau?: number; marques?: object[]; dernierCout?: number; ici?: typeof VILLE; groupe?: string[]; choix?: 'oui' | 'non'; test?: number; mort?: boolean; genre?: string }
 

@@ -352,10 +352,10 @@ export function rencontres(s: SessionDEdition, ent: Scene['entities'][number]): 
       return choix(id, t('ecran.editeur.rencontre', { id: enc.id }), [
         boutonDEdition(`${id}/enrole`, t('ecran.editeur.rencontre.enrole'), membre({ enrole: !m }), !!m),
         ...(m ? [
-          boutonDEdition(`${id}/ennemi`, t('ecran.editeur.rencontre.ennemi'), membre({ camp: 'ennemi' }), m.side !== 'allie'),
-          boutonDEdition(`${id}/allie`, t('ecran.editeur.rencontre.allie'), membre({ camp: 'allie' }), m.side === 'allie'),
+          boutonDEdition(`${id}/ennemis`, t('ecran.editeur.rencontre.ennemis'), membre({ camp: 'ennemis' }), m.camp !== 'groupe'),
+          boutonDEdition(`${id}/groupe`, t('ecran.editeur.rencontre.groupe'), membre({ camp: 'groupe' }), m.camp === 'groupe'),
         ] : []),
-        ...(m?.side === 'allie' ? [boutonDEdition(`${id}/ia`, t('ecran.editeur.rencontre.ia'), membre({ ia: !m.ai }), !!m.ai)] : []),
+        ...(m?.camp === 'groupe' ? [boutonDEdition(`${id}/ia`, t('ecran.editeur.rencontre.ia'), membre({ ia: !m.ai }), !!m.ai)] : []),
       ]);
     }),
     boutonDEdition('rencontre/neuve', t('ecran.editeur.rencontre.neuve'), { geste: 'membre', patch: { rencontre: null, enrole: true } }),

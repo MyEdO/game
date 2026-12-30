@@ -39,7 +39,7 @@ function enCombat(pose: (h: Combatant) => void): Combatant {
   banc.getState().lancerLeCombat('enc-mutants');
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
-  const h = banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!;
+  const h = banc.getState().battle!.combatants.find((c) => c.camp === 'groupe')!;
   pose(h);
   return h;
 }

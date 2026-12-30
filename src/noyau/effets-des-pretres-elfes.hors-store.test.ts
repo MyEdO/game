@@ -58,11 +58,11 @@ const SORTS = [BRUME, MEMOIRE, ESPRITS, PURETE, DARDS];
 poserLesSorts(...SORTS);
 
 const lanceur = (champs: SurchargeDeCombattant = {}) => combattantDeTest({
-  id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 6, y: 6 }, wounds: blessuresDeBase(60), characteristics: { intelligence: 50, sociabilite: 50, 'force-mentale': 40 },
+  id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 6, y: 6 }, wounds: blessuresDeBase(60), characteristics: { intelligence: 50, sociabilite: 50, 'force-mentale': 40 },
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }, { id: 'langue', spec: 'eltharin', characteristic: 'intelligence', advances: 5 }, { id: 'savoir', spec: 'histoire', characteristic: 'intelligence', advances: 5 }],
   spells: SORTS.map((s) => s.id), ...champs,
 });
-const pion = (id: string, x: number, champs: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y: 6 }, wounds: blessuresDeBase(60), ...champs });
+const pion = (id: string, x: number, champs: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y: 6 }, wounds: blessuresDeBase(60), ...champs });
 const porter = (c: Combatant, ...ops: object[]): Combatant => { applyOps(c, ops as GameOp[], { auteurId: null, idNeuf: idsDeTest, label: 'Fixture' }); return c; };
 
 function combattre(...combatants: Combatant[]) {
@@ -72,7 +72,7 @@ function combattre(...combatants: Combatant[]) {
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true });
-  banc.setState({ mode: 'battle', scene: { ...emptyScene('pretres-elfes'), metresPerTile: 2 }, battle, party: combatants.filter((c) => c.kind === 'heros'), net: { ...banc.getState().net, gmSeat: 0 } });
+  banc.setState({ mode: 'battle', scene: { ...emptyScene('pretres-elfes'), metresPerTile: 2 }, battle, party: combatants.filter((c) => c.camp === 'groupe'), net: { ...banc.getState().net, gmSeat: 0 } });
   const acteur = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
   /** `id` va en `x` et y traverse les zones. */
   const aller = (id: string, x: number) => { const c = acteur(id), depart = c.pos!; c.pos = { x, y: 6 }; applyZoneCrossings(banc.getState, banc.setState, c, depart, [c.pos]); };

@@ -57,7 +57,7 @@ describe('les buts au sol de l’objectif (MyEdO/game#5215)', () => {
   it('le nom s’écrit hors des décors du lieu, au plus haut de l’écran ; sans case libre, au plus haut', () => {
     const y = (decors: TerrainEnVue['decors']) => {
       const el = document.createElement('div');
-      el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 1, h: 8, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 1, h: 8 }, aretes: [], motifs: {}, decors, lueurs: [], horsCarte: SANS_SOL, buts: [{ cases: [[0, 0, 0], [0, 7, 0]], camp: null, nom: 'Puits' }], cases: Array.from({ length: 8 }, () => ({ terrain: 'sol', teintes: ['#888', '#777'] as [string, string], bati: false, hauteurM: 0, vue: 2 as const })) })).svg;
+      el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 1, h: 8, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 1, h: 8 }, aretes: [], motifs: {}, decors, lueurs: [], horsCarte: SANS_SOL, buts: [{ cases: [[0, 0, 0], [0, 7, 0]], camp: null, banniere: null, nom: 'Puits' }], cases: Array.from({ length: 8 }, () => ({ terrain: 'sol', teintes: ['#888', '#777'] as [string, string], bati: false, hauteurM: 0, vue: 2 as const })) })).svg;
       return Number(el.querySelector('.nom-du-but')!.getAttribute('y'));
     };
     const decor = (cy: number) => ({ id: `d${cy}`, pos: [0, cy], piedM: 0, faces: null, navire: null, dessin: { svg: '<svg viewBox="-40 -60 80 70"></svg>', miroir: false, ancre: [0, cy] } }) as unknown as TerrainEnVue['decors'][number];
@@ -71,7 +71,7 @@ describe('les buts au sol de l’objectif (MyEdO/game#5215)', () => {
       el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 4, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 4, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL, buts, cases: Array.from({ length: 4 }, (_, x) => ({ terrain: 'sol', teintes: ['#888', '#777'] as [string, string], bati: false, hauteurM: x === 1 ? 1 : 0, vue: 2 as const })) })).svg;
       return el;
     };
-    const el = dessine([{ cases: [[0, 0, 0], [1, 0, 0]], camp: 'groupe', nom: 'Le <puits>' }, { cases: [[3, 0, 0]], camp: null, nom: null }]);
+    const el = dessine([{ cases: [[0, 0, 0], [1, 0, 0]], camp: 'groupe', banniere: null, nom: 'Le <puits>' }, { cases: [[3, 0, 0]], camp: null, banniere: null, nom: null }]);
     const marques = [...el.querySelectorAll<SVGElement>('.but')];
     expect(marques.map((m) => [m.dataset.cle, m.dataset.camp]).sort()).toEqual([['0,0', 'groupe'], ['1,0', 'groupe'], ['3,0', '']]);
     const cotes = (cle: string) => marques.find((m) => m.dataset.cle === cle)!.lastElementChild!.getAttribute('d')!.split('M').length - 1;

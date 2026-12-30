@@ -63,16 +63,16 @@ function apres(sort: (typeof SORTS)[number], { cible, autres, ...reste }: Ouvert
   const vues = incanterEnCombat(monde.banc, sort, geste);
   return { ...monde, vues, lanceur: monde.acteur('lanceur'), visee: monde.acteur('cible') };
 }
-const pion = (id: string, champs: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, kind: 'ennemi', wounds: blessuresDeBase(60), ...champs });
+const pion = (id: string, champs: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, camp: 'ennemis', wounds: blessuresDeBase(60), ...champs });
 const aTerre = (c: Combatant) => (c.conditions ?? []).some((e) => e.id === 'a-terre');
 poserLesSorts(...SORTS);
 
 describe('Une alliée envoûtée est menée par le siège du lanceur (TT 11 l.136)', () => {
-  const ALLIEE: Ouverture = { cible: { kind: 'heros', aiControlled: true } };
+  const ALLIEE: Ouverture = { cible: { camp: 'groupe', aiControlled: true } };
   it('le temps du Sort : le siège du lanceur la tient, elle ne change pas de camp', () => {
     const { banc, acteur } = apres(ENVOUTE, ALLIEE);
     const jeu = banc.getState;
-    const tenue = () => [aiDriven(jeu(), acteur('cible')), tenuParUnHumain(jeu(), 'cible'), siegeDe(jeu(), 'cible') === siegeDe(jeu(), 'lanceur'), acteur('cible').kind];
+    const tenue = () => [aiDriven(jeu(), acteur('cible')), tenuParUnHumain(jeu(), 'cible'), siegeDe(jeu(), 'cible') === siegeDe(jeu(), 'lanceur'), acteur('cible').camp];
     banc.setState((s) => ({ net: { ...s.net, ownership: { ...s.net.ownership, lanceur: 3 } } }));
     expect(siegeDe(jeu(), 'cible')).toBe(3);
     banc.setState((s) => ({ net: { ...s.net, ownership: {} } }));

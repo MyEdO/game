@@ -37,6 +37,7 @@ import { hashSeed, type DiceSpec } from './dice';
 import { competencesDeBase } from './skills';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { estUnHeros } from './relations';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -594,7 +595,7 @@ export function ecrireLesGrimoires(c: Combatant, cat: Catalogue = catalogueDuPro
   const domaine = casterTalents(c, cat).find((t) => t.kind === 'arcane' && t.spec)?.spec;
   for (const it of vierges) {
     const fixe = jetsDeLIdentite(`${c.id}:${it.uid}`);
-    const ecrits = domaine ? sortsTires(domaine, fixe, cat) : c.kind === 'heros' ? [] : contenuDeGrimoire(fixe, cat);
+    const ecrits = domaine ? sortsTires(domaine, fixe, cat) : estUnHeros(c) ? [] : contenuDeGrimoire(fixe, cat);
     if (ecrits?.length) it.sortsEcrits = ecrits;
   }
 }

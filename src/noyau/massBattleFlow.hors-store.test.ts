@@ -230,7 +230,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeBataille }); });
 
 const groupeDeBataille = () => [
   combattantDeTest({
-    id: 'soldat-du-banc', label: 'Soldat', kind: 'heros',
+    id: 'soldat-du-banc', label: 'Soldat', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 32, 'capacite-de-tir': 25, force: 35, endurance: 37, initiative: 35,
       agilite: 34, intelligence: 33, sociabilite: 23 },
     skills: [
@@ -240,7 +240,7 @@ const groupeDeBataille = () => [
     ],
   }),
   combattantDeTest({
-    id: 'chasseur-du-banc', label: 'Chasseur', kind: 'heros',
+    id: 'chasseur-du-banc', label: 'Chasseur', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 49, 'capacite-de-tir': 42, endurance: 36, initiative: 50, agilite: 44,
       intelligence: 44, sociabilite: 30 },
     skills: [
@@ -733,7 +733,7 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
       ],
     });
     const cinquieme = composer(bibliothequeDe(quatrieme), { ...quatrieme.composition, coeur: '5e' });
-    const pilote = combattantDeTest({ id: 'pilote', kind: 'heros', characteristics: { initiative: 65 } });
+    const pilote = combattantDeTest({ id: 'pilote', camp: 'groupe', characteristics: { initiative: 65 } });
     function survolAvec(catalogue: Catalogue): number {
       banc.recomposer(catalogue);
       start({ puissanceEnnemie: 50, situations: [[id]] }, [pilote], { interludeLeft: 0 });
@@ -859,9 +859,9 @@ describe('Scène de COMBAT — touches ET kills (l.139)', () => {
     auRound();
     const mb = mbState();
     banc.setState({ massBattle: { ...mb, combatScene: { sceneId: 'charge', hits: 0, hitters: [] } } });
-    const hero = { id: 'h1', kind: 'heros', bodyShape: 'biped' } as unknown as Combatant;
-    const foe = { id: 'e1', kind: 'ennemi', bodyShape: 'biped' } as unknown as Combatant;
-    const other = { id: 'h2', kind: 'heros', bodyShape: 'biped' } as unknown as Combatant;
+    const hero = { id: 'h1', camp: 'groupe', bodyShape: 'biped' } as unknown as Combatant;
+    const foe = { id: 'e1', camp: 'ennemis', bodyShape: 'biped' } as unknown as Combatant;
+    const other = { id: 'h2', camp: 'groupe', bodyShape: 'biped' } as unknown as Combatant;
     const g = banc.getState; const s = banc.setState;
     massBattleTrackHit(g, s, hero, foe);
     massBattleTrackHit(g, s, hero, foe);
@@ -925,7 +925,7 @@ describe('Duel (l.225) — vraie Scène de combat + intervention', () => {
     const mb = mbState();
     banc.setState({
       massBattle: { ...mb, combatScene: { sceneId: 'duel', hits: 2, hitters: ['h1'] } },
-      mode: 'battle', battle: { over: 'defaite', combatants: [] } as any,
+      mode: 'battle', battle: { over: { groupe: 'defaite' }, combatants: [] } as any,
     });
     banc.getState().fenetreFermer('repli');
     const after = mbState();
@@ -947,7 +947,7 @@ describe('Duel (l.225) — vraie Scène de combat + intervention', () => {
     poserLEtat(h, 'inconscient', 1, banc.getState().catalogue, { auteur: null });
     banc.setState({
       massBattle: { ...mb, combatScene: { sceneId: 'duel', hits: 2, hitters: [h.id] } },
-      mode: 'battle', battle: { over: 'defaite', combatants: [] } as any,
+      mode: 'battle', battle: { over: { groupe: 'defaite' }, combatants: [] } as any,
     });
     const entrees = capterLesEntrees(banc);
     banc.getState().fenetreFermer('repli');
@@ -977,7 +977,7 @@ describe('combat tactique d’une bataille de masse (#4235)', () => {
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'duel');
 
     const { battle, massBattle, screen } = banc.getState();
-    expect(battle?.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.creatureId)).toEqual(['troll']);
+    expect(battle?.combatants.filter((c) => c.camp === 'ennemis').map((c) => c.creatureId)).toEqual(['troll']);
     expect(massBattle?.combatScene?.sceneId).toBe('duel');
     expect(screen).toBe('campaign');
   });
@@ -1015,7 +1015,7 @@ describe('jalons de la bataille de masse (C18, #7051)', () => {
     expect(jalonsDe(victoire)).toEqual([entreeDeJalon({ flux: 'sceneDeBataille', moment: 'cloture', scene: DUEL, issue: 'victoire', touches: 3, neutralises: 2 })]);
     banc.setState({
       massBattle: { ...mbState(), combatScene: { sceneId: 'duel', hits: 3, hitters: ['h1'] } },
-      mode: 'battle', battle: { over: 'defaite', combatants: [] } as any,
+      mode: 'battle', battle: { over: { groupe: 'defaite' }, combatants: [] } as any,
     });
     const defaite = capterLesEntrees(banc);
     banc.getState().fenetreFermer('repli');
@@ -1057,7 +1057,7 @@ describe('Percée (l.173) — vraie Scène de COMBAT + enchaînement sur DÉFAIT
     const mb = mbState();
     banc.setState({
       massBattle: { ...mb, combatScene: { sceneId: 'percee', hits: 1, hitters: ['h1'] } },
-      mode: 'battle', battle: { over: 'defaite', combatants: [] } as any,
+      mode: 'battle', battle: { over: { groupe: 'defaite' }, combatants: [] } as any,
     });
     banc.getState().fenetreFermer('repli');
     expect(mbState().imposed).toContain('charge');
@@ -1963,7 +1963,7 @@ describe('C18 — les jalons d’une bataille de masse (#7051)', () => {
     auRound();
     banc.setState({
       massBattle: { ...mbState(), combatScene: { sceneId: 'percee', hits: 1, hitters: ['h1'] } },
-      mode: 'battle', battle: { over: 'defaite', combatants: [] } as any,
+      mode: 'battle', battle: { over: { groupe: 'defaite' }, combatants: [] } as any,
     });
     const entrees = capterLesEntrees(banc);
     banc.getState().fenetreFermer('repli');

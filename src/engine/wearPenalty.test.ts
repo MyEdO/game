@@ -60,7 +60,7 @@ const piece = (penalitesDePort: Penalite[], qualities: QualityInstance[] = [], s
 
 function mkWearer(...items: ItemInstance[]): Combatant {
   return combattantDeTest({
-    id: 'h', label: 'A', kind: 'heros',
+    id: 'h', label: 'A', camp: 'groupe',
     characteristics: { initiative: 40, agilite: 40, sociabilite: 40 },
     items,
   });
@@ -122,12 +122,12 @@ describe('pénalités de port au cœur 5e (CRB 087 l.15, l.79, l.85)', () => {
 describe('testValue + port d’armure', () => {
   const coiffe: ItemInstance = { uid: 'a', label: 'Coiffe de mailles', kind: 'armor', qualities: [], penalitesDePort: [port('perception', -10)], enc: 2, equipped: true };
   it('testValue soustrait la pénalité de Perception d’une coiffe équipée', () => {
-    const c = combattantDeTest({ kind: 'heros', characteristics: { initiative: 40 }, items: [coiffe] });
+    const c = combattantDeTest({ camp: 'groupe', characteristics: { initiative: 40 }, items: [coiffe] });
     expect(testValue(c, { skill: { id: 'perception' } }, undefined, cat)).toBe(30);
   });
   it('la porte du Test de groupe propose le héros non armuré pour un Test de Perception', () => {
-    const armure = combattantDeTest({ id: 'arm', kind: 'heros', characteristics: { initiative: 45 }, items: [coiffe] });
-    const leste = combattantDeTest({ id: 'leste', kind: 'heros', characteristics: { initiative: 40 } });
+    const armure = combattantDeTest({ id: 'arm', camp: 'groupe', characteristics: { initiative: 45 }, items: [coiffe] });
+    const leste = combattantDeTest({ id: 'leste', camp: 'groupe', characteristics: { initiative: 40 } });
     expect(candidatsDuGroupe([armure, leste], { skill: { id: 'perception' } }, {}, cat)!.propose.actor.id).toBe('leste');
   });
 });

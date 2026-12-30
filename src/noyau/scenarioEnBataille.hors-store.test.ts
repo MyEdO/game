@@ -14,7 +14,7 @@ import { engage } from './creation/engagement.testkit';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { franchirLeTour } from './combat/passageDuTour';
 import { runEnemyAI } from './combat/tourDeLIA';
-import { membresDe } from './deroute';
+import { membresDe } from './blocs';
 import { buildScene } from './mapSpec';
 import { pursuitOf } from './pursuitFlow';
 import type { Scene, VictoryCondition } from './monde/scene';
@@ -54,7 +54,7 @@ function ouverte(pose: Partial<PoseDuScenario>, victoryCondition?: VictoryCondit
       const [entityId, [objet]] = Object.entries(get().objetsAuSol)[0];
       const b = get().battle!;
       banc.setState({ battle: { ...b, turn: b.order.indexOf(id), acted: false, movementUsed: 0 } });
-      if (de(id).kind === 'heros') get().ramasserLObjet(entityId, objet.uid);
+      if (de(id).camp === 'groupe') get().ramasserLObjet(entityId, objet.uid);
       else runEnemyAI(get, banc.setState, id);
     },
     /** Ces combattants sortis en fuyant, leurs poursuivants semés. */
@@ -153,7 +153,7 @@ describe('la réserve d’un camp (MyEdO/game#5215)', () => {
     const rangs = get().battle!.order.map((id) => de(id).initiative!);
     expect([rangs.length, rangs]).toEqual([get().battle!.combatants.length, [...rangs].sort((a, b) => b - a)]);
     for (const id of ['c3', 'c4']) {
-      expect(de(id).kind).toBe('ennemi');
+      expect(de(id).camp).toBe('ennemis');
       expect(Math.abs(de(id).pos!.x - 21)).toBeLessThanOrEqual(3);
       expect(de(id).conditions.map((c) => c.id)).not.toContain('surpris');
       expect(de(id).weapons.length).toBeGreaterThan(0);
@@ -170,13 +170,13 @@ describe('la réserve d’un camp (MyEdO/game#5215)', () => {
     expect(juger()).toBeNull();
     get().battle!.round = 2;
     expect(juger()).toBeNull();
-    expect([enBataille(get, GROUPE), de('b3').kind]).toEqual([[true, true, true, true], 'heros']);
+    expect([enBataille(get, GROUPE), de('b3').camp]).toEqual([[true, true, true, true], 'groupe']);
   });
 
   it('elle compte à l’effectif de la déroute ; la bande en fuite ne l’attend plus', () => {
     const { get, de, juger, banc } = ouverte(RESERVE);
-    expect(get().battle!.bandes!.hostile!.effectif).toEqual(ADVERSES);
-    expect(membresDe(get().battle!, 'hostile').map((c) => c.id)).toEqual(['c1', 'c2']);
+    expect(get().battle!.bandes!.ennemis!.effectif).toEqual(ADVERSES);
+    expect(membresDe(get().battle!, 'ennemis').map((c) => c.id)).toEqual(['c1', 'c2']);
     for (const id of ['c1', 'c2']) sortirDeLaRencontre(de(id), 'fuite', null, [], cat);
     banc.setState({ battle: { ...get().battle! } });
     expect(juger()).toBe('victoire');
@@ -199,7 +199,7 @@ describe('un camp anéanti ne gagne rien (MyEdO/game#5215)', () => {
       banc.setState({ battle: { ...b, round: 6, turn: b.order.length - 1 } });
       franchirLeTour(get, banc.setState);
       draineCascade(get);
-      expect([de('b1').dead, get().battle!.round, get().battle!.over, get().battle!.raison]).toEqual([true, 7, 'defaite', { genre: 'elimination' }]);
+      expect([de('b1').dead, get().battle!.round, get().battle!.over?.groupe, get().battle!.raison]).toEqual([true, 7, 'defaite', { genre: 'elimination' }]);
     }
   });
 

@@ -146,7 +146,7 @@ describe('#5214 — la tenue des compagnies de l’IA', () => {
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: 1 } });
     entrerDansLaSceneConstruite(g, { scene: arene(), combat: { rencontre: 'duel', camps: { adverses: [{ compagnie: bande, membres: [membre.id] }] } } });
     const enCombat = g().battle?.combatants.find((c) => c.id === membre.id);
-    expect([enCombat?.kind, compagnieParId(g(), bande)?.pilotage !== undefined]).toEqual(['ennemi', true]);
+    expect([enCombat?.camp, compagnieParId(g(), bande)?.pilotage !== undefined]).toEqual(['ennemi', true]);
     expect([aiDriven(g(), enCombat!), jetSurfaced(g(), enCombat!)]).toEqual([true, false]);
     expect([0, 1].filter((siege) => intentAllowedFor(g(), siege, 'depenserLaDetermination', [membre.id, 'ignorerLesCritiques'])), 'sa Détermination').toEqual([]);
   });

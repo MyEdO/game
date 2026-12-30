@@ -6,7 +6,7 @@ import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 const hero = (id: string, current: number): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'heros', dead: false, wounds: blessuresDeBase(20, current) });
+  combattantDeTest({ id, label: id, camp: 'groupe', dead: false, wounds: blessuresDeBase(20, current) });
 
 describe('EffectOp hors combat (Effect `ops` : wounds / condition — vocabulaire des sorts)', () => {
   it('wounds on=groupe : chaque héros vivant perd `amount` PB', () => {

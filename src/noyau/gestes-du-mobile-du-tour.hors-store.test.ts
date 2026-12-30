@@ -32,8 +32,8 @@ function auBordDuTablier() {
   g().fenetreValider('debutDuRound');
   const scene = pontVitrine.construire(idsDeTest, g().catalogue).scene;
   const b = g().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  b.combatants.filter((c) => c.camp === 'ennemis').forEach((e) => (e.dead = true));
   H.engagedWith = [];
   placeCombatant(H, scene, { x: 7, y: 6, z: 1 });
   banc.setState({ scene, journal: [], refus: null });
@@ -60,7 +60,7 @@ describe('gestesDuMobileDuTour — le bord du tablier en combat (#5217)', () => 
   it('hors du tour du héros : aucune offre', () => {
     auBordDuTablier();
     const b = g().battle!;
-    banc.setState({ battle: { ...b, turn: b.order.findIndex((id) => b.combatants.find((c) => c.id === id)!.kind === 'ennemi') } });
+    banc.setState({ battle: { ...b, turn: b.order.findIndex((id) => b.combatants.find((c) => c.id === id)!.camp === 'ennemis') } });
     expect(gestesDuMobileDuTour(g())).toEqual([]);
   });
 
@@ -96,8 +96,8 @@ describe('le haut d’une échelle : la chute à dessein ET la descente en escal
     g().fenetreValider('debutDuRound');
     const scene = plateauALEchelle();
     const b = g().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    b.combatants.filter((c) => c.camp === 'ennemis').forEach((e) => (e.dead = true));
     H.engagedWith = [];
     placeCombatant(H, scene, { x: 2, y: 0, z: 0 });
     banc.setState({ scene, journal: [], refus: null });

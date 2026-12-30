@@ -23,7 +23,6 @@ import { entreeDeFait } from '../../engine/faits';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { nomDe } from '../../engine/nom';
 import { inversionsDeLArme } from '../../engine/qualities/dispatch';
-import { campDeNature } from '../../engine/relations';
 import type { TestDesigne } from '../../engine/skills';
 import { effetAgissant } from '../../engine/suspension';
 import { TestOutcome } from '../../engine/testOutcome';
@@ -279,7 +278,7 @@ export function refusDAnnulerLAttaque(s: Jeu, pa: AttaqueDue): RaisonDuRefus | n
   if (pa.dualSecond) return { motif: 'secondCoupImpose' };
   if (pa.suite) return { motif: 'coupEngage' };
   const attaquant = inBattleId(s.battle, pa.attackerId);
-  if (attaquant && campDeNature(attaquant) === 'groupe' && effetAgissant(attaquant, 'allegeance')) return { motif: 'pasLaMain', qui: nomDe(attaquant) };
+  if (attaquant && attaquant.camp === 'groupe' && effetAgissant(attaquant, 'allegeance')) return { motif: 'pasLaMain', qui: nomDe(attaquant) };
   if (pa.fromCharge && (!pa.chargeUndo || attaquant?.approcheEprouvee)) return { motif: 'chargeEngagee' };
   return null;
 }

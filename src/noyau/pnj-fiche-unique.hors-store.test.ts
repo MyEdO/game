@@ -51,7 +51,7 @@ describe('#1882 — un PNJ, une fiche, UN nom', () => {
     const taverne = sceneNpc(get().scene, 'gerta', presetPnjById, sourceDeLaGraine, undefined, get().catalogue)!;
     expect(combat.label).toBe('Gerta la Rusée');
     expect(taverne.label).toBe(combat.label);
-    jouerALaTaverne(get, set, get().party[0].id, { gameId: 'dominos', opponent: { kind: 'pnj', id: 'gerta' } });
+    jouerALaTaverne(get, set, get().party[0].id, { gameId: 'dominos', opponent: { nature: 'pnj', id: 'gerta' } });
     expect(activeSequence<{ opponentName: string }>(get)!.chargeUtile.opponentName).toBe(combat.label);
   });
 
@@ -99,7 +99,7 @@ describe('#1882 — réf. de personnage MORTE : aucun mannequin, nulle part', ()
   it('taverne : le PNJ n’est pas offert, et la partie ne s’ouvre pas contre lui', () => {
     pose([MORT]);
     expect(tavernNpcOffers(get().scene, presetPnjById, undefined, get().catalogue)).toEqual([]);
-    jouerALaTaverne(get, set, get().party[0].id, { gameId: 'dominos', opponent: { kind: 'pnj', id: 'fantome' } });
+    jouerALaTaverne(get, set, get().party[0].id, { gameId: 'dominos', opponent: { nature: 'pnj', id: 'fantome' } });
     expect(activeSequence(get)).toBeFalsy();
   });
 

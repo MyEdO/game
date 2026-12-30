@@ -15,6 +15,7 @@ import {
   type MsgKey,
 } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
+import { nomDuCamp } from './nomDuCamp';
 import { garanti } from '../lib/garanti';
 import {
   CHAR_KEYS,
@@ -105,6 +106,8 @@ import {
   allureLabel,
   libelleDeDistance,
   type JalonDeFlux,
+  type CampDesigne,
+  type IssueDUnCamp,
   type Piste,
   libelleDeLEvenement,
   seaWeatherLabel,
@@ -378,6 +381,13 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
   }
 }
 
+/** Le mot des phrases qui tutoient deux camps, le groupe et son adversaire ; tout autre se nomme. */
+const motDuCamp = ({ camp, nom }: CampDesigne): 'groupe' | 'ennemis' | 'nomme' => (camp === 'groupe' ? camp : camp === 'ennemis' && nom === undefined ? camp : 'nomme');
+
+/** L'issue `issue` du groupe, puis celle de chaque autre camp d'une bataille à plus de deux camps. */
+const avecLesCamps = (issue: string, camps: readonly IssueDUnCamp[] = []): string => (camps.length
+  ? t('journal.jalon.combat.camps', { issue, camps: camps.filter((c) => c.camp !== 'groupe').map((c) => t(`journal.jalon.combat.camp.${c.issue}`, { camp: nomDuCamp(c) })).join(', ') }) : issue);
+
 /** La phrase du jalon de flux `j`. */
 export function texteDuJalon(j: JalonDeFlux): string {
   switch (j.flux) {
@@ -385,10 +395,11 @@ export function texteDuJalon(j: JalonDeFlux): string {
       switch (j.moment) {
         case 'ouverture': return t('journal.jalon.combat.ouverture');
         case 'round': return t('journal.jalon.combat.round', { round: j.round });
-        case 'cloture': return t(`journal.jalon.combat.cloture.${j.issue}`);
-        case 'reserve': return t(`journal.jalon.combat.reserve.${j.camp}`, { noms: listeEt(j.membres.map((m) => m.nom)) });
+        case 'cloture': return avecLesCamps(t(`journal.jalon.combat.cloture.${j.issue}`), j.camps);
+        case 'alliance': case 'rupture': return t(`journal.jalon.combat.${j.moment}`, { camps: listeEt([j.camp, ...j.avec].map(nomDuCamp)) });
+        case 'reserve': return t(`journal.jalon.combat.reserve.${motDuCamp(j.camp)}`, { camp: nomDuCamp(j.camp), noms: listeEt(j.membres.map((m) => m.nom)) });
         case 'bilan': return [
-          t(`journal.jalon.combat.bilan.${j.issue}`, { adversaires: listeEt(j.adversaires.map(nomEtNombre)) }),
+          avecLesCamps(t(`journal.jalon.combat.bilan.${j.issue}`, { adversaires: listeEt(j.adversaires.map(nomEtNombre)) }), j.camps),
           ...(j.horsDeCombat.length ? [t('journal.jalon.combat.bilan.horsDeCombat', { noms: listeEt(j.horsDeCombat.map((h) => h.nom)) })] : []),
           ...(j.morts.length ? [t('journal.jalon.combat.bilan.morts', { noms: listeEt(j.morts.map((h) => h.nom)) })] : []),
         ].join(' ');
@@ -559,8 +570,9 @@ export function texteDuCompte(c: CompteDeFlux): string {
       }
     case 'combat':
       switch (c.quoi) {
-        case 'reserveAlimentee': return t(`journal.compte.combat.reserveAlimentee.${c.camp}`, { name: c.par.nom, n: c.n, s: pluriel(c.n), total: c.total });
-        case 'domination': return t(`journal.compte.combat.domination.${c.camp}.${c.pris ? 'pris' : 'gagne'}`, { ...c.reserves });
+        case 'domination': return t(`journal.compte.combat.domination.${motDuCamp(c.camp)}.${c.pris ? 'pris' : 'gagne'}`, {
+          camp: nomDuCamp(c.camp), faible: t(`journal.compte.combat.domination.reserve.${motDuCamp(c.faible)}`, { camp: nomDuCamp(c.faible) }), reserve: c.reserve, reste: c.reste,
+        });
         case 'reserveDAbordage': return t('journal.compte.combat.reserveDAbordage', { navire: c.navire.nom, restant: c.restant });
         default: { const jamais: never = c; return jamais; }
       }

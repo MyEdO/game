@@ -132,6 +132,8 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       return id === undefined ? undefined : { kind, activite: { id } };
     }
     case 'roundDeCombat': return { kind: 'roundDeCombat' };
+    case 'forceDuCamp': return cond.kind === kind ? cond : { kind, camp: 'ennemis', atOrBelowPercent: 50 };
+    case 'lieuTenu': return cond.kind === kind ? cond : { kind, camp: 'groupe', zone: { id: '' }, rounds: 1 };
     case 'surLesEaux': return cond.kind === kind ? cond : { kind };
     case 'nearestFoe': return cond.kind === 'nearestFoe' ? cond : { kind: 'nearestFoe', op: '<=', value: 3 };
     case 'capability': return cond.kind === 'capability' ? cond : { kind: 'capability', who: ACTEUR, id: 'braveheart', op: '>=', value: 1 };

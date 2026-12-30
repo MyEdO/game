@@ -228,7 +228,7 @@ describe('un combattant de rencontre occupe SON EMPREINTE, pas seulement son anc
       id: 'ogre', kind: 'personnage', label: 'Ogre', pos,
       statblock: { type: 'statblock', label: 'Ogre', char: { B: 10 }, ...(size ? { size } : {}) },
     });
-    s.encounters.push({ id: 'renc', members: [{ entityId: { id: 'ogre' }, side: 'ennemi' }] });
+    s.encounters.push({ id: 'renc', members: [{ entityId: { id: 'ogre' }, camp: 'ennemis' }] });
     return s;
   }
 

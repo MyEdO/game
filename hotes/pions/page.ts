@@ -6,7 +6,15 @@
  * de la page (`installerLaPage`) : ses préférences, les textures du kit, ses survols, son signalement
  * (`installerLeSignalement`), puis, à chaque vue rendue, son glossaire et sa scène posée à l'écran.
  */
-import { apparenceDuCombattant, campEnVue, combattantDeLEcran, dessinDuPaysage } from '../../src/hote/projection';
+import {
+  apparenceDuCombattant,
+  banniereDuCombattant,
+  campEnVue,
+  type Banniere,
+  type CampEnVue,
+  combattantDeLEcran,
+  dessinDuPaysage,
+} from '../../src/hote/projection';
 import { motifsDesPlans } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { chargerLesPreferences } from '../../src/hote/preferences';
@@ -38,7 +46,7 @@ const figurant: NonNullable<DessinsDeLHote['pnj']> = (role, enPied) => {
   const connu = figurants.get(cle);
   if (connu) return connu;
   const a = garanti(pionDeCarriere(role).apparence, role, 'figurant du décor');
-  const dessin = enPied ? figurine(a, 'heros') : portrait(buste(a, 'heros'), 'pnj');
+  const dessin = enPied ? figurine(a, 'groupe') : portrait(buste(a, 'groupe'), 'neutre');
   figurants.set(cle, dessin);
   return dessin;
 };
@@ -53,12 +61,12 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
   paysage: dessinDuPaysage,
   portrait: (id, taille, choisi) => {
     const c = garanti(horsPartie(id) ?? combattantDeLEcran(etat(), id), id, 'combattant d’un portrait');
-    const camp = campEnVue(etat(), c) === 'heros' ? 'heros' : 'ennemi';
-    return portrait(buste(apparenceDuCombattant(c, undefined, !!etat().battle), camp), camp, { taille, choisi });
+    const camp = campEnVue(etat(), c);
+    return portrait(buste(apparenceDuCombattant(c, undefined, !!etat().battle), camp), camp, { taille, choisi, sien: banniereDuCombattant(etat(), c)?.camp });
   },
   figurine: (id, versLaGauche) => {
     const c = garanti(horsPartie(id) ?? combattantDeLEcran(etat(), id), id, 'combattant d’une figurine');
-    return figurine({ ...apparenceDuCombattant(c, undefined, !!etat().battle), deFace: versLaGauche !== undefined }, versLaGauche ?? campEnVue(etat(), c) !== 'heros' ? 'ennemi' : 'heros');
+    return figurine({ ...apparenceDuCombattant(c, undefined, !!etat().battle), deFace: versLaGauche !== undefined }, versLaGauche ?? campEnVue(etat(), c) !== 'groupe' ? 'ennemis' : 'groupe');
   },
   pnj: figurant,
   get motifs() { return motifsDesPlans(); },
@@ -70,14 +78,14 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
 export const dessinsSansPartie = (): DessinsDeLHote => dessinsDeLaPage(() => { throw new Error('écran hors de la partie : aucun combattant à dessiner'); });
 
 /** Ce que montre un personnage hors d'une partie, sous un id que lui seul porte sur la page. */
-export interface FigureDAtelier extends Pick<ReturnType<typeof apparenceDuCombattant>, 'portee' | 'forme'> { id: string; camp: 'heros' | 'ennemi' }
+export interface FigureDAtelier extends Pick<ReturnType<typeof apparenceDuCombattant>, 'portee' | 'forme'> { id: string; camp: CampEnVue; sien?: Banniere['camp'] }
 /** Les dessins `dessins`, chaque personnage à sa figure parmi `figures` ; rien de celui qui n'en a pas. */
 export function dessinsAuxFigures(figures: readonly FigureDAtelier[], dessins: DessinsDeLHote): DessinsDeLHote {
   const parId = new Map(figures.map((f) => [f.id, f]));
   return {
     ...dessins,
-    portrait: (id, taille) => { const f = parId.get(id); return f ? portrait(buste(f, f.camp), f.camp, { taille }) : ''; },
-    figurine: (id, versLaGauche) => { const f = parId.get(id); return f ? figurine(f, versLaGauche ? 'ennemi' : 'heros') : ''; },
+    portrait: (id, taille) => { const f = parId.get(id); return f ? portrait(buste(f, f.camp), f.camp, { taille, sien: f.sien }) : ''; },
+    figurine: (id, versLaGauche) => { const f = parId.get(id); return f ? figurine(f, versLaGauche ? 'ennemis' : 'groupe') : ''; },
   };
 }
 

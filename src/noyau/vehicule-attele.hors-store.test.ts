@@ -108,7 +108,7 @@ function lancer({ conducteur = 'heros', betes = BETES.map((id) => bete(id)), typ
   const siens = [voiture([conducteur === 'heros' ? h.id : 'cocher', ...betes.map((b) => b.id)], type, ameliorations), ...betes, ...(conducteur === 'cocher' ? [homme('cocher', 5, 10, station)] : [])];
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [...siens, homme('adversaire', 38, 22), ...autres],
-    encounters: [{ id: 'e', members: [...siens.map((e) => ({ entityId: { id: e.id }, ...(allies ? { side: 'allie' as const } : {}) })), { entityId: { id: 'adversaire' } }, ...autres.filter((e) => e.kind === 'personnage').map((e) => ({ entityId: { id: e.id } }))] }],
+    encounters: [{ id: 'e', members: [...siens.map((e) => ({ entityId: { id: e.id }, ...(allies ? { camp: 'groupe' as const } : {}) })), { entityId: { id: 'adversaire' } }, ...autres.filter((e) => e.kind === 'personnage').map((e) => ({ entityId: { id: e.id } }))] }],
     ...plus,
   } as never, cat()));
   g().lancerLeCombat('e', undefined, { noSurprise: true });
@@ -333,10 +333,10 @@ describe('qui a un tour, qui tient son camp', () => {
     lancer({ conducteur: 'cocher', allies: false });
     expect(BETES.map((id) => g().battle!.order.includes(id))).toEqual([false, false, false, false]);
     for (const id of ['cocher', 'adversaire']) tomber(id);
-    expect(BETES.some((id) => tientSonCamp(g(), lu(id), 'hostile', cat()))).toBe(false);
+    expect(BETES.some((id) => tientSonCamp(g(), lu(id), 'ennemis', cat()))).toBe(false);
     checkBattleOver(banc.getState, banc.setState);
     draineCascade(g);
-    expect(g().battle?.over ?? 'victoire').toBe('victoire');
+    expect(g().battle?.over?.groupe ?? 'victoire').toBe('victoire');
   });
 
   it('un cheval dressé pour la guerre a son tour, sans descendre ni prendre une autre station', () => {

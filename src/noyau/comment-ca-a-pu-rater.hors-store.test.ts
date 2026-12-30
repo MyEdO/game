@@ -216,7 +216,7 @@ describe('« Comment ça a pu rater ? » ne dépend pas du chemin du Critique : 
 /** Deux héros blindés, H et T, face au lanceur E (Diction instinctive : aucune Imparfaite, LDB 46 l.32). */
 function deuxHerosBlindes() {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
-  const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'heros');
+  const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'groupe');
   E.talents = [...E.talents, { talentId: 'diction-instinctive', times: 1 }];
   for (const c of [H, T!]) blinde(c);
   return { banc, H, E, T: T! };
@@ -258,7 +258,7 @@ describe('« Comment ça a pu rater ? » sur le Critique d’un Sort à Dégâts
 describe('« Comment ça a pu rater ? » : un lien vers un combattant tombé dans l’échange n’est pas rétabli (LDB 13 l.169-171)', () => {
   it('Engagé à E et à T, T hors de combat avant `eviter` : seul E↔H revient, aucun lien unilatéral', () => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
-    const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel()] }, 'enc-mutants', 'ennemi');
+    const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel()] }, 'enc-mutants', 'ennemis');
     setEngaged(H, E);
     setEngaged(H, T!);
     H.wounds.current = 1;
@@ -496,7 +496,7 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
 
   it('l’Exposition d’un coup précédent et celle d’un autre porteur restent', () => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDeCibleInconsciente('mort-auto', REGLES) });
-    const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'heros');
+    const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'groupe');
     H.wounds.current = 12;
     const dUnAutreCoup = [[T!.id, 'mineure'], [H.id, 'mineure']];
     frapper(banc, E, T!, [10, 90], MALEPIERRE);
@@ -509,7 +509,7 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
 
   it.each([['eviter', false], ['survivre', true]] as const)('l’Exposition que le coup impose à un voisin de sa victime : %s', (issue, due) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(REGLES) });
-    const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'heros');
+    const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'groupe');
     H.wounds.current = 1;
     const effet = { trigger: 'onHit', on: { near: 'victime', radiusM: 100, centreCompris: true }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } } };
     coupLetal(banc, H, E, { ...MELEE, onHitEffects: [effet] } as Weapon);

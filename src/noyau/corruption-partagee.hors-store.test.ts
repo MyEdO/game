@@ -240,9 +240,9 @@ describe('la fin de rencontre partage l’Exposition (LDB 19 l.27 ; ADE3 70 l.47
     g().lancerLeCombat('enc-mutants');
     g().fenetreValider('debutDuRound');
     banc.abandonner();
-    const ennemis = g().battle!.combatants.filter((c) => c.kind === 'ennemi');
+    const ennemis = g().battle!.combatants.filter((c) => c.camp === 'ennemis');
     ennemis[0].traits = [{ id: 'corruption', arg: 'mineure' }];
-    openCombatEndCascade(banc.getState, banc.setState, 'victoire');
+    openCombatEndCascade(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     return (g().pendingCascade?.participants ?? []).filter((e) => e.kind === 'expositionALaCorruption')
       .flatMap((e) => e.participants?.map((r) => r.id) ?? [e.actorId]).sort();
   };

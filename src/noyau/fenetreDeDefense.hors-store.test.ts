@@ -26,8 +26,8 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 const g = () => banc.getState();
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 40 };
-const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, weapons: Weapon[], over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, weapons: Weapon[], over: Partial<Combatant> = {}): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons, advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, ...over }) as unknown as Combatant);
 const epee: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'ep', qualities: [] } as unknown as Weapon;
@@ -47,8 +47,8 @@ function poserLaBataille(ennemi: Combatant, heros: Combatant): void {
  *  l'ennemi a Peur du héros, qui possède Intimidation : la Parade, l'Esquive et la réaction sociale s'offrent. */
 function ouvrirLaDefense(): void {
   seedBattleRng(7);
-  const ennemi = mk('e', 'ennemi', { x: 1, y: 0 }, [rapiere], { psychState: [{ type: 'peur', sourceId: 'h', calmeDR: 0 }] } as Partial<Combatant>);
-  const heros = mk('h', 'heros', { x: 0, y: 0 }, [epee], { skills: [{ id: 'intimidation', advances: 15, characteristic: 'force' }] } as Partial<Combatant>);
+  const ennemi = mk('e', 'ennemis', { x: 1, y: 0 }, [rapiere], { psychState: [{ type: 'peur', sourceId: 'h', calmeDR: 0 }] } as Partial<Combatant>);
+  const heros = mk('h', 'groupe', { x: 0, y: 0 }, [epee], { skills: [{ id: 'intimidation', advances: 15, characteristic: 'force' }] } as Partial<Combatant>);
   poserLaBataille(ennemi, heros);
   openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ra' }, 'Attaque', 'action/attaquer');
   lancerLAttaque(g());
@@ -101,8 +101,8 @@ it.each<[string, Catalogue, ModeDeDefenseArmee, { genre: string; unite?: string;
 ])('l’issue du coup manqué dit le gain du défenseur d’après ses faits, %s (LDB 13 l.123 ; CRB 037 l.11)', (_nom, catalogue, mode, attendue) => {
   banc.recomposer(catalogue);
   seedBattleRng(7);
-  const ennemi = mk('e', 'ennemi', { x: 1, y: 0 }, [epee]);
-  const heros = mk('h', 'heros', { x: 0, y: 0 }, [epee]);
+  const ennemi = mk('e', 'ennemis', { x: 1, y: 0 }, [epee]);
+  const heros = mk('h', 'groupe', { x: 0, y: 0 }, [epee]);
   poserLaBataille(ennemi, heros);
   openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ep' }, 'Attaque', 'action/attaquer');
   lancerLAttaque(g());
@@ -122,8 +122,8 @@ it.each<[string, ModeDeDefenseArmee, boolean, number, number, string, string]>([
   ['Esquive gagnée', 'esquive', false, 80, 10, 'rateEtAvantage', 'esquive'],
 ])('le genre de l’issue ne dit la défense que si elle l’emporte : %s (LDB 12 l.160 ; EERC 030 l.39)', (_nom, mode, coupe, attaque, defense, issue, genre) => {
   seedBattleRng(7);
-  const ennemi = mk('e', 'ennemi', { x: 1, y: 0 }, [epee]);
-  const heros = mk('h', 'heros', { x: 0, y: 0 }, [epee], coupe ? { traits: [{ id: 'coupee-en-deux' }] } as Partial<Combatant> : {});
+  const ennemi = mk('e', 'ennemis', { x: 1, y: 0 }, [epee]);
+  const heros = mk('h', 'groupe', { x: 0, y: 0 }, [epee], coupe ? { traits: [{ id: 'coupee-en-deux' }] } as Partial<Combatant> : {});
   poserLaBataille(ennemi, heros);
   openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ep' }, 'Attaque', 'action/attaquer');
   lancerLAttaque(g());

@@ -67,9 +67,9 @@ export function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
   const fenetre = jouables(main, `[data-zone^="fenetre."] .plaque.armee[data-jeu], ${GESTE_DU_RECIT}, ${EN_AVANT}`)[0] ?? jouables(main, '[data-zone="fenetre.gestes"] [data-jeu]')[0]
     ?? jouables(main, '#jet :is([data-place^="fenetre/carte-"], [data-element="choix"]) [data-jeu]:not([aria-pressed="true"])')[0];
   if (fenetre) return (m.compte.fenetre++, fenetre);
-  const actif = pions.querySelector<HTMLElement>('.pion.actif.camp-heros');
+  const actif = pions.querySelector<HTMLElement>('.pion.actif.camp-groupe');
   const fin = jouables(main, '[data-id="fin-de-tour"]')[0];
-  const cible = jouables(pions, '.pion.ciblable:not(.camp-heros)[data-jeu]')[0] ?? jouables(pions, '.pion.ciblable[data-jeu]')[0];
+  const cible = jouables(pions, '.pion.ciblable:not(.camp-groupe)[data-jeu]')[0] ?? jouables(pions, '.pion.ciblable[data-jeu]')[0];
   if (!actif || !(fin ?? cible)) return null;
   const cle = `${racine.querySelector('#round')?.textContent}/${actif.dataset.id}`;
   if (m.cle !== cle) Object.assign(m, { cle, etape: 0, vers: null, essais: 0 });
@@ -86,7 +86,7 @@ export function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
         break;
       case 2: {
         if (!actif.dataset.jeu) break;
-        const ennemis = [...pions.querySelectorAll<HTMLElement>('.pion:not(.camp-heros):not(.gisant)[data-jeu]')].map(caseDu);
+        const ennemis = [...pions.querySelectorAll<HTMLElement>('.pion:not(.camp-groupe):not(.gisant)[data-jeu]')].map(caseDu);
         const buts = ennemis.length ? ennemis : [milieuDuPlateau(plateau)];
         // À égalité de cases, viser au plus droit pour couper la route d'un ennemi qui fuit.
         const proche = (c: string, directe = false) => Math.min(...buts.map((e) => distance(c, e, directe)));

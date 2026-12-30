@@ -28,7 +28,6 @@
  *                    (`assertAuthoredIds`) + schéma de scène (`validerFormeVivante(sceneSchema, …)`) —
  *                    fail-fast, une fois zones/plancher réel connus.
  */
-import type { Equipe } from '../engine/relations';
 import type {
   Scene,
   SceneEntity,
@@ -67,7 +66,6 @@ import { estAbsent, terrainAbsent } from './monde/terrain';
 import { planStairFlight, applyStairFlight } from './stairFlight';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { FireArc } from '../engine/types';
-import type { ThreatTier } from '../engine/advantagePool';
 import type { Dir8 } from '../geometry/dir8';
 import { parseAsciiRows, parseWalledAscii, scanMarkers, walledRowsOf } from './monde/asciiMap';
 import { buildEncounter, type AuthoredEnemy } from './monde/encounterAuthoring';
@@ -144,7 +142,7 @@ export type ReliefSpec =
 
 /** Enrôle l'entité posée par un marqueur bind dans la rencontre `enc` (côté/IA/monture) — l'id étant
  *  GÉNÉRÉ à la pose (positions venant de l'ASCII), c'est le SEUL moyen de l'ajouter au roster. */
-export type BindMember = { enc: string; side?: Equipe; ai?: boolean; mount?: boolean };
+export type BindMember = { enc: string; camp?: EncounterMember['camp']; ai?: boolean; mount?: boolean };
 
 /** Une liaison de marqueur ASCII → pose. `'heroStart'` (départ héros), `{entry}` (point d'entrée),
  *  `{emplacement}` (poste d'artillerie), ou un TEMPLATE partiel de `SceneEntity` (posé par `pasteEntity`). */
@@ -165,7 +163,11 @@ export interface EncounterSpec {
   id: string;
   enemies?: AuthoredEnemy[];
   members?: EncounterMember[];
-  surprise?: 'groupe' | 'ennemis';
+  surprise?: EncounterDef['surprise'];
+  /** Cf. `EncounterDef.embuscade`. */
+  embuscade?: EncounterDef['embuscade'];
+  /** Cf. `EncounterDef.camps`. */
+  camps?: EncounterDef['camps'];
   onVictory?: FlowDeScene;
   /** Cf. `EncounterDef.auRound`. */
   auRound?: EncounterDef['auRound'];
@@ -173,11 +175,11 @@ export interface EncounterSpec {
    *  sur les entités enrôlées via `enemies`. Défaut false (visibles, RAW). */
   hidden?: boolean;
   /** Avantage initial — Manœuvrabilité (AA 11 l.53-65), cf. `EncounterDef.maneuverability`. */
-  maneuverability?: 'groupe' | 'ennemis';
+  maneuverability?: EncounterDef['maneuverability'];
   /** Avantage initial — Menace (AA 11 l.53-65), cf. `EncounterDef.threat`. */
-  threat?: { camp: 'groupe' | 'ennemis'; tier: ThreatTier };
+  threat?: EncounterDef['threat'];
   /** Avantage initial — Terrain (AA 11 l.53-65), cf. `EncounterDef.terrain`. */
-  terrain?: { camp: 'groupe' | 'ennemis'; heavy?: boolean };
+  terrain?: EncounterDef['terrain'];
   /** Objectif de victoire (#197), cf. `EncounterDef.victoryCondition`. Absent = `allEnemiesDead`. */
   victoryCondition?: VictoryCondition;
   /** Cf. `EncounterDef.siege`. */
@@ -841,8 +843,8 @@ function poserLesMurs(scene: Scene, spec: MapSpec, murs: readonly WallSpec[], ca
 
 /** Un combattant posé par un marqueur, et la rencontre qu'il rejoint. */
 interface Enrole { enc: string; member: EncounterMember }
-const enroler = (id: string, { enc, side, ai, mount }: BindMember): Enrole =>
-  ({ enc, member: { entityId: { id }, ...(side ? { side } : {}), ...(ai ? { ai } : {}), ...(mount ? { mount } : {}) } });
+const enroler = (id: string, { enc, camp, ai, mount }: BindMember): Enrole =>
+  ({ enc, member: { entityId: { id }, ...(camp ? { camp } : {}), ...(ai ? { ai } : {}), ...(mount ? { mount } : {}) } });
 
 /** Pose ce que `bind` attache au marqueur `pos`, étage `etage`, et inscrit à `enroles` le combattant qui en naît. */
 function lierUnMarqueur(s: Scene, bind: BindSpec, pos: Pt, etage: number, enroles: Enrole[], cat: Catalogue): Scene {
@@ -944,12 +946,13 @@ function poserLesZones(scene: Scene, spec: MapSpec): Scene {
 function poserLesRencontres(s: Scene, spec: MapSpec, enroles: readonly Enrole[]): Scene {
   const entities = [...s.entities], encounters: EncounterDef[] = [];
   const enrolesDe = (id: string) => enroles.filter((b) => b.enc === id).map((b) => b.member);
-  for (const { members = [], grappins, deroute, enemies = [], ...e } of spec.encounters ?? []) {
+  for (const { members = [], grappins, deroute, camps, embuscade, enemies = [], ...e } of spec.encounters ?? []) {
     const built = buildEncounter({ ...e, enemies });
     entities.push(...built.entities);
     encounters.push({
       ...built.encounter, members: [...(built.encounter.members ?? []), ...members, ...enrolesDe(e.id)],
       ...(grappins ? { grappins } : {}), ...(deroute ? { deroute } : {}),
+      ...(camps ? { camps } : {}), ...(embuscade ? { embuscade } : {}),
     });
   }
   const declarees = new Set(encounters.map((e) => e.id));

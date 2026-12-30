@@ -42,7 +42,7 @@ const ID = 'heros';
 const { carriere: CARRIERE, talent: TALENT } = poserLaCarriereDeTest('progression');
 
 /** Un héros au modèle 5e, au niveau 1 de la carrière de fixture `CARRIERE`, à `xp` PX. */
-const heros = (xp: number, items: ItemInstance[] = []): Combatant => combattantDeTest({ id: ID, label: 'Héros', kind: 'heros', career: CARRIERE, careerLevel: 1, xp, progression: '5e', pos: { x: 1, y: 1 }, items });
+const heros = (xp: number, items: ItemInstance[] = []): Combatant => combattantDeTest({ id: ID, label: 'Héros', camp: 'groupe', career: CARRIERE, careerLevel: 1, xp, progression: '5e', pos: { x: 1, y: 1 }, items });
 
 /** Un sorcier tiré, ses deux premiers sorts connus, à 60 PX. */
 function sorcier(): Combatant {

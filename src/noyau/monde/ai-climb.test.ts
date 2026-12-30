@@ -26,9 +26,9 @@ function cliffScene(): Scene {
   return s;
 }
 
-function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number; h?: number }, opts: Partial<Combatant> = {}): Combatant {
+function mk(id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number; h?: number }, opts: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id, label: id, kind, pos, wounds: blessuresDeBase(10), weapons: [MELEE],
+    id, label: id, camp, pos, wounds: blessuresDeBase(10), weapons: [MELEE],
     characteristics: {} as never, advantage: elanFixe(0), conditions: [], armour: {} as never, skills: [], talents: [], movement: 4,
     ...opts,
   }) as Combatant;
@@ -39,31 +39,31 @@ function input(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnIn
 }
 
 describe("IA — Grimpant exploite les cases atteignables par-delà la falaise", () => {
-  const enemy = mk('e', 'ennemi', { x: 2, y: 4, h: 0 }, { traits: [{ id: 'grimpant' }] });
-  const hero = mk('h', 'heros', { x: 2, y: 0, h: 4 });
+  const enemy = mk('e', 'ennemis', { x: 2, y: 4, h: 0 }, { traits: [{ id: 'grimpant' }] });
+  const hero = mk('h', 'groupe', { x: 2, y: 0, h: 4 });
 
   it('SANS traverse : la route passe par le geste d’escalade (`franchirLArete`), l’approche vise le pied de la falaise', () => {
     expect(chooseEnemyAction(input(enemy, [hero], { movement: 4 }))).toEqual({ kind: 'deplacement', to: { x: 2, y: 2 }, thenTargetId: 'h' });
   });
 
   it('SANS traverse, au pied de la falaise : l’IA joue le geste d’escalade vers le plateau', () => {
-    expect(chooseEnemyAction(input(mk('e', 'ennemi', { x: 2, y: 2, h: 0 }), [hero], { movement: 4 })))
+    expect(chooseEnemyAction(input(mk('e', 'ennemis', { x: 2, y: 2, h: 0 }), [hero], { movement: 4 })))
       .toEqual({ kind: 'franchir', vers: { x: 2, y: 1, z: 0 }, geste: 'escalade', thenTargetId: 'h' });
   });
 
   it('sous une Prière imposée, seule l’escalade sans Test reste ouverte : le Grimpant la joue, un autre non (LDB 40 l.71 ; LDB 85 l.162)', () => {
     const impose = { activeEffects: [{ label: 'Pénitence', bonus: 0, duration: { scale: 'rounds', left: 1 }, prayerForAction: true }] } as Partial<Combatant>;
-    const auPied = (traits: Combatant['traits']) => chooseEnemyAction(input(mk('e', 'ennemi', { x: 2, y: 2, h: 0 }, { ...impose, traits }), [hero], { movement: 4 })).kind;
+    const auPied = (traits: Combatant['traits']) => chooseEnemyAction(input(mk('e', 'ennemis', { x: 2, y: 2, h: 0 }, { ...impose, traits }), [hero], { movement: 4 })).kind;
     expect([auPied([{ id: 'grimpant' }]), auPied([])]).toEqual(['franchir', expect.not.stringMatching('franchir')]);
   });
 
   it('SANS traverse, au haut de la falaise : l’IA descend en escalade, jamais par la chute que l’arête offre aussi (#6634)', () => {
-    expect(chooseEnemyAction(input(mk('e', 'ennemi', { x: 2, y: 1, h: 4 }), [mk('h', 'heros', { x: 2, y: 4, h: 0 })], { movement: 4 })))
+    expect(chooseEnemyAction(input(mk('e', 'ennemis', { x: 2, y: 1, h: 4 }), [mk('h', 'groupe', { x: 2, y: 4, h: 0 })], { movement: 4 })))
       .toEqual({ kind: 'franchir', vers: { x: 2, y: 2, z: 0 }, geste: 'escalade', thenTargetId: 'h' });
   });
 
   it('SANS traverse, la cible hors de vue : l’IA joue aussi le geste d’escalade qui raccourcit sa route (#6932)', () => {
-    expect(chooseEnemyAction(input(mk('e', 'ennemi', { x: 2, y: 1, h: 4 }), [mk('h', 'heros', { x: 2, y: 4, h: 0 })], { movement: 4, perceived: () => new Set() })))
+    expect(chooseEnemyAction(input(mk('e', 'ennemis', { x: 2, y: 1, h: 4 }), [mk('h', 'groupe', { x: 2, y: 4, h: 0 })], { movement: 4, perceived: () => new Set() })))
       .toEqual({ kind: 'franchir', vers: { x: 2, y: 2, z: 0 }, geste: 'escalade', thenTargetId: 'h' });
   });
 

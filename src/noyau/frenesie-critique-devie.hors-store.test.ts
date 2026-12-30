@@ -50,7 +50,7 @@ function monte() {
   if (g().pendingRoundStart) g().fenetreValider('debutDuRound');
   nePeutPasDifferer(applyEffects(g, banc.setState, [{ type: 'ops', on: 'heros', heroId: H, ops: [opPsy.pose('frenesie')] }]), 'frenesie-critique-devie');
   banc.setState({ battle: { ...g().battle!, ...etatDeTourNeuf(), turn: g().battle!.order.indexOf(H) } });
-  const foes = g().battle!.combatants.filter((c) => c.kind !== 'heros');
+  const foes = g().battle!.combatants.filter((c) => c.camp !== 'groupe');
   const gob = foes.find((f) => f.id === 'enemy-enc-entrainement-3')!;
   const man = foes.find((f) => f.id === 'enemy-enc-entrainement-0')!;
   const hero = relu(H);

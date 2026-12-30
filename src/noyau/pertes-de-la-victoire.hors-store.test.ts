@@ -16,7 +16,7 @@ const sequelle = (uid: string, traumaId?: string): Trauma => ({ uid, label: `Sé
 describe('#5742 — les pertes de la victoire', () => {
   it('une entrée par membre touché, dans l’ordre du groupe ; un critique d’avant la bataille n’en est pas une, ni la séquelle sans fiche d’un critique déjà compté', () => {
     const banc = ouvrirLeBanc({ desFixes: true });
-    const membre = (id: string, over: Partial<Combatant> = {}) => combattantDeTest({ id, label: id, kind: 'heros', ...over });
+    const membre = (id: string, over: Partial<Combatant> = {}) => combattantDeTest({ id, label: id, camp: 'groupe', ...over });
     const avant = { critEntriesSuffered: ['critique-ancien'], traumas: [sequelle('t-ancienne', FICHE)] };
     const groupe = [membre('tombe'), membre('blesse', avant), membre('assomme'), membre('epargne', avant)];
     // L'état de fin de bataille, posé sur les combattants que `finalizeBattle` reporte au groupe.
@@ -25,11 +25,11 @@ describe('#5742 — les pertes de la victoire', () => {
       { ...structuredClone(groupe[1]), critEntriesSuffered: ['critique-ancien', 'critique-a', 'critique-a'], traumas: [sequelle('t-ancienne', FICHE), sequelle('t-neuve', FICHE), sequelle('t-du-critique')] },
       { ...structuredClone(groupe[2]), conditions: [{ id: COND.inconscient, value: 1 }] },
       structuredClone(groupe[3]),
-      combattantDeTest({ id: 'vaincu', label: 'Vaincu', kind: 'ennemi', dead: true }),
+      combattantDeTest({ id: 'vaincu', label: 'Vaincu', camp: 'ennemis', dead: true }),
     ];
     // Un héros d'une autre compagnie, dressé en adversaire : ses pertes sont celles du camp vaincu.
     const adverse = membre('adverse');
-    enBataille.push({ ...structuredClone(adverse), kind: 'ennemi', dead: true, critEntriesSuffered: ['critique-a'] });
+    enBataille.push({ ...structuredClone(adverse), camp: 'ennemis', dead: true, critEntriesSuffered: ['critique-a'] });
     const ordre = enBataille.map((c) => c.id);
     banc.setState({
       scene: emptyScene('arene', 12, 12),

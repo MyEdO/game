@@ -37,7 +37,7 @@ const REGLE: JeuDeRegles = { 'conserver-les-apparences': true };
 const rations = (n: number) => Array.from({ length: n }, (_, i) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid: `r${i}`, enc: 0 }));
 
 const heros = (id: string, tier: StatusTier, standing: number, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'heros', ...carriereAuStatut(tier, standing), items: rations(60), ...over });
+  combattantDeTest({ id, label: id, camp: 'groupe', ...carriereAuStatut(tier, standing), items: rations(60), ...over });
 
 /** Un banc à la règle `regles` sous le cœur `coeur`, le groupe `party` au jour 0 de la semaine 0, aucun jour encore
  *  entretenu. */

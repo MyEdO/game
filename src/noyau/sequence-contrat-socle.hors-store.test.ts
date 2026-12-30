@@ -905,8 +905,8 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const [E, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
     autres.forEach((e) => (e.dead = true));
     E.spells = [sort];
     H.pos = { x: 10, y: 10 }; E.pos = { x: 14, y: 10 };
@@ -1071,8 +1071,8 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const [E, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
     autres.forEach((e) => (e.dead = true));
     H.pos = { x: 10, y: 10 }; E.pos = { x: 11, y: 10 };
     H.wounds = blessuresDeBase(40, 40, H); E.wounds = blessuresDeBase(40, 40, E);
@@ -1273,7 +1273,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 3 });
       H.fortune = 0; H.pos = { x: 0, y: 0 };
       const E: Combatant = JSON.parse(JSON.stringify(H));
-      E.id = 'ennemi-tir'; E.label = 'Gobelin'; E.kind = 'ennemi';
+      E.id = 'ennemi-tir'; E.label = 'Gobelin'; E.camp = 'ennemis';
       E.pos = defendu ? { x: 1, y: 0 } : { x: 3, y: 0 };
       E.wounds = blessuresDeBase(99, 99, E);
       if (suspendu) E.traits = [{ id: 'demoniaque', value: 8 }] as never;

@@ -12,7 +12,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Occupant } from '../data/schemas/grammaire/passage';
 import { garanti } from '../lib/garanti';
 import { isOutOfAction } from '../engine/conditions';
-import { campOf } from '../engine/relations';
+import { adverseAuGroupe, campOf } from '../engine/relations';
 import { DIR8_DELTA, type Dir8 } from '../geometry/dir8';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -42,7 +42,7 @@ const sourceDeLAlea = (id: string): EffectSource => ({ kind: 'aleaDeBataille', i
 /** Ce que le facteur réserve à `c` : les lignes qui le visent, sur sa bande s'il en a une. ADE II 08 l.311-322 */
 function lignesDeLAlea(s: EtatDeLAlea & Pick<Jeu, 'battle' | 'scene'>, c: Combatant): { rangee: HazardRow; lignes: readonly Occupant[] } | undefined {
   const pese = aleaQuiPese(s);
-  if (!pese?.rangee.occupants || (pese.alea.ennemiSeul && campOf(c) !== 'hostile')) return undefined;
+  if (!pese?.rangee.occupants || (pese.alea.ennemiSeul && !adverseAuGroupe(campOf(c)))) return undefined;
   const cat = catalogueDu(s);
   if (pese.rangee.bande) {
     const bande = s.battle?.zones?.find((z) => z.source?.kind === 'aleaDeBataille');
@@ -78,7 +78,7 @@ export function bandeDeLAlea(s: EtatDeLAlea, scene: Scene, combatants: readonly 
   const rangee = aleaQuiPese(s)?.rangee;
   if (!rangee?.bande || isIndoor(scene)) return [];
   const milieu = (hostiles: boolean): { x: number; y: number } | undefined => {
-    const places = combatants.flatMap((c) => (c.pos && (campOf(c) === 'hostile') === hostiles ? [c.pos] : []));
+    const places = combatants.flatMap((c) => (c.pos && adverseAuGroupe(campOf(c)) === hostiles ? [c.pos] : []));
     const moyenne = (axe: 'x' | 'y') => places.reduce((somme, p) => somme + p[axe], 0) / places.length;
     return places.length ? { x: moyenne('x'), y: moyenne('y') } : undefined;
   };

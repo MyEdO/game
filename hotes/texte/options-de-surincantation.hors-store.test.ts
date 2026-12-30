@@ -21,7 +21,7 @@ describe('options de Surincantation à l’hôte texte', () => {
   poserLesSorts(SORT);
 
   it('la vue nomme chaque option, son coût, son effet et la liste qu’elle pose', () => {
-    const lanceur = combattantDeTest({ id: 'l', label: 'L', kind: 'heros' });
+    const lanceur = combattantDeTest({ id: 'l', label: 'L', camp: 'groupe' });
     const banc = ouvrirLeBanc({ etat: { party: [lanceur] } });
     ouvrirLIncantation(banc.getState, banc.setState, lanceur, { casterId: 'l', targetId: 'l', spellId: SORT.id, missile: false,
       result: { cast: true, roll: 10, target: 60, sl: drFixe(5), isCritical: false, isFumble: false } });

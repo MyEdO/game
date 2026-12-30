@@ -92,7 +92,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       const avant = releves(herosPlaces(s0));
       const entree = partie.entrer({ scene: lisiere(), combat: { rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres }] } } });
       const combattants = partie.etat().battle!.combatants;
-      expect(membres.map((id) => combattants.find((c) => c.id === id)?.kind), 'un membre n’entre pas en camp ennemi').toEqual(membres.map(() => 'ennemi'));
+      expect(membres.map((id) => combattants.find((c) => c.id === id)?.camp), 'un membre n’entre pas en camp ennemi').toEqual(membres.map(() => 'ennemi'));
       let acteursDeFin: (Combatant | undefined)[][] = [];
       const issue = jouerLaRencontre(o, [o.lancement, entree], { ecouter: () => {
         const e = partie.etat();
@@ -119,7 +119,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     expect([etat.party.map((h) => h.id), effectifDeLaCompagnie(etat, o.bande).map((h) => h.id), effectifDeLaCompagnie(etat, o.candidats).map((h) => h.id)])
       .toEqual([ids(TAILLE, 'b'), ids(TAILLE, 'b'), ids(TAILLE, 'c')]);
     const places = herosPlaces(etat);
-    expect(places.map((h) => h.kind), 'un héros revient dans son camp de rencontre').toEqual(places.map(() => 'heros'));
+    expect(places.map((h) => h.camp), 'un héros revient dans son camp de rencontre').toEqual(places.map(() => 'heros'));
     expect(new Set(places.map((h) => h.id)).size, 'un héros a deux places').toBe(2 * TAILLE);
     expect(releves(places)).toEqual(attendus);
   }, 60_000);
@@ -225,7 +225,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       const objets = (id: string) => structuredClone(placeDuHeros(partie.etat(), id)!.heros.items);
       const avant = objets('x1');
       const entree = partie.entrer({ scene: lisiere(), combat: { rencontre: 'bataille', camps: { groupe: [fort], adverses: [faible] } } });
-      const camps = Object.fromEntries(partie.etat().battle!.combatants.map((c) => [c.id, c.kind]));
+      const camps = Object.fromEntries(partie.etat().battle!.combatants.map((c) => [c.id, c.camp]));
       expect(camps, 'chaque camp de sa réserve').toEqual({ ...tableTotale(fort.membres, () => 'heros'), x1: 'ennemi' });
       const issue = jouerLaRencontre({ partie, jetons: tenueDesJetons(partie) }, [entree]);
       expect(issue.issue, 'l’issue au camp du groupe').toBe('victoire');
@@ -270,7 +270,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       partie.entrer({ scene: lisiere(), combat: { rencontre: 'bataille', camps: { groupe: [fort], adverses: [faible] } } });
       const { battle, partyPos } = partie.etat();
       const ancre = scene.entryPoints!.adverse;
-      const formes = battle!.combatants.map((c) => [c.id, c.kind, chebyshev(c.pos!, partyPos) < chebyshev(c.pos!, ancre) ? 'depart' : 'ancre']);
+      const formes = battle!.combatants.map((c) => [c.id, c.camp, chebyshev(c.pos!, partyPos) < chebyshev(c.pos!, ancre) ? 'depart' : 'ancre']);
       expect(formes, 'le camp du groupe au départ de la scène, l’adverse à l’ancre').toEqual([['f1', 'heros', 'depart'], ['f2', 'heros', 'depart'], ['x1', 'ennemi', 'ancre']]);
     } finally {
       partie.fermer();

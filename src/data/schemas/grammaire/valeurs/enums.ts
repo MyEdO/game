@@ -2,7 +2,7 @@ import { listeSansCle } from '../liste-sans-cle';
 import { nommerChamps, nommerNoeud } from '../meta';
 import { tableTotale } from '../../../../lib/tableTotale';
 import type { Dir8 } from '../../../../geometry/dir8';
-import type { Equipe } from '../../../../engine/relations';
+import type { CampDeLaRencontre, Equipe } from '../../../../engine/relations';
 import { z } from 'zod';
 import type { SLTier } from '../../../../engine/tests';
 import type { Amateur, ContexteDeTest, Availability, TestedAvailability } from '../../../../engine/types';
@@ -393,3 +393,8 @@ export type PreparationId = z.infer<typeof preparationSchema>;
 export const NATURES_D_INFLUENCE = TESTS_DE_REGLE['influences-corruptrices'];
 export type NatureDInfluence = (typeof NATURES_D_INFLUENCE)[number];
 export const natureDInfluenceSchema = enumNomme(tableTotale(NATURES_D_INFLUENCE, (n) => n));
+
+/** Camp d'un membre/d'une circonstance de rencontre. MyEdO/game#5210 */
+export const campSchema = enumNomme({
+  groupe: 'le groupe', ennemis: 'les ennemis', 'camp-3': 'troisième camp', 'camp-4': 'quatrième camp', 'camp-5': 'cinquième camp', 'camp-6': 'sixième camp',
+} satisfies Record<CampDeLaRencontre, string>);

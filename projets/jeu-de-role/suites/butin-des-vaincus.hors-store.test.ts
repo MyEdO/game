@@ -30,7 +30,7 @@ describe('le butin des vaincus des rencontres livrées (#7468)', () => {
     poserLeGroupe(s, banc.setState, { x: 26, y: 10 });
     const { combatants, butinDesVaincus } = s().battle!;
     expect(butinDesVaincus).toBe(true);
-    expect(combatants.filter((c) => campOf(c) === 'hostile').flatMap((c) => (c.items ?? []).map((i) => i.trappingId))).toEqual(['arc', 'veste-de-cuir', 'epee-batarde', 'veste-de-cuir']);
+    expect(combatants.filter((c) => campOf(c) === 'ennemis').flatMap((c) => (c.items ?? []).map((i) => i.trappingId))).toEqual(['arc', 'veste-de-cuir', 'epee-batarde', 'veste-de-cuir']);
   });
 
   it.each(ARMURES)('%s, %s : l’armure de %s s’attribue à la victoire, puis s’essaie au premier port', (campagne, sceneId, porteur, armure) => {
@@ -53,7 +53,7 @@ describe('le butin des vaincus des rencontres livrées (#7468)', () => {
       franchirLeRound(banc, []);
       lancerLeRoundDu(banc);
     }
-    expect([isOutOfAction(combattant(porteur)), s().battle!.over]).toEqual([true, 'victoire']);
+    expect([isOutOfAction(combattant(porteur)), s().battle!.over?.groupe]).toEqual([true, 'victoire']);
     const ligne = garanti(s().pendingVictory?.gear?.find((g) => g.transfert?.porteur === porteur && g.transfert.lot[0].trappingId === armure), armure, 'ligne de butin');
     s().fenetreChoisir('victoire', 'ligne', ligne.uid, receveur);
     s().fenetreFermer('victoire');

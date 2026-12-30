@@ -4,7 +4,7 @@ import type { IdDeCompagnie, IdDeRoute } from '../designations';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
-import type { IssueDuGroupe } from '../../engine/combat';
+import type { IssueDuCamp } from '../../engine/combat';
 import type { Possession } from '../../engine/possession';
 import type { Combatant } from '../../engine/types';
 import type { SaveGame } from '../persistance/save';
@@ -153,7 +153,7 @@ export type RapportDeRencontre = OuDeLaRencontre & {
    *  pas de l'affaire. MyEdO/game#5325 */
   bande?: BandeRendue;
 } & ({
-  issue: IssueDuGroupe | 'impasse';
+  issue: IssueDuCamp | 'impasse';
   compagnies: Compagnie[];
   enfuis: readonly string[];
   /** Les minuteries de la partie, hors de celles du groupe rendu. MyEdO/game#6358 */
@@ -497,7 +497,7 @@ export function restituer(get: Get, set: Set, r: Extract<RencontreDuTour, { camp
   const mouvements = griefsDuMonde(s).flatMap(({ objet, grief, porteur, compagnie }) => {
     const vers = compagnie !== undefined && vaincu.includes(compagnie) && grief.lese !== undefined ? receveur(grief.lese) : undefined;
     const de = vers && resolveCarrier(s, porteur);
-    return de ? [{ de: porteur, vers: vers.id, lot: lotDeLObjet(de.kind === 'heros' ? de.hero.items ?? [] : de.possession.items, objet.uid) }] : [];
+    return de ? [{ de: porteur, vers: vers.id, lot: lotDeLObjet(de.nature === 'heros' ? de.hero.items ?? [] : de.possession.items, objet.uid) }] : [];
   });
   if (!mouvements.length) return;
   const { patch, faits } = patchDuTransfert(s, mouvements, catalogueDu(s), { libelle: t('bourse.source.restitution') });

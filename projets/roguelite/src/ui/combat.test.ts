@@ -21,13 +21,13 @@ describe('l’écran de combat annonce un coup porté sur son propre camp', () =
     expect(coup).toMatchObject({ genre: 'distance', touche: true });
     const victime = issue.pas.flatMap((x) => x.plateau).find((q) => q.id === coup.vers)!.nom;
     expect(coup.coup?.incidents, 'la cause du coup est un incident typé').toContainEqual({ genre: 'tirDevieDansLaMelee' });
-    expect(annonceDuCoupSurUnAllie(coup, true)?.ruban).toContain(t('cf.touchePerdueEnMelee', { name: victime }));
+    expect(annonceDuCoupSurUnAllie(coup)?.ruban).toContain(t('cf.touchePerdueEnMelee', { name: victime }));
   });
 
   it('deux gobelins qui se battent : l’écran de combat rend le coup tel que le noyau le journalise, sans cause que le noyau ne porte pas', () => {
     const issue = combattreEnAuto(groupe(), ['gobelin', 'gobelin'], 1, composerLeJeu(JEU_DU_ROGUELITE.composition));
     const coups = coupsSurUnAllie(issue);
     expect(coups.length).toBeGreaterThan(0);
-    for (const c of coups) expect(annonceDuCoupSurUnAllie(c, true)).toEqual({ flash: c.touche ? 'Touche un allié !' : null, ruban: redigerLEntree(c.coup!) });
+    for (const c of coups) expect(annonceDuCoupSurUnAllie(c)).toEqual({ flash: c.touche ? 'Touche un allié !' : null, ruban: redigerLEntree(c.coup!) });
   });
 });

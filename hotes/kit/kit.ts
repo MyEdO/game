@@ -28,12 +28,12 @@ export const picto = (dessin: DessinDIcone, taille = 22, couleur = '', trait = T
   `<svg width="${taille}" height="${taille}" viewBox="0 0 24 24" aria-hidden="true"${couleur ? ` style="color:${couleur}"` : ''}${dessin.trace === undefined ? '' : ` ${PEINTURE_DU_PICTO} stroke-width="${trait}"`} data-primitive="picto">${dessin.trace ?? dessin.svg}</svg>`;
 
 /** Ce que montre un portrait : un `heros` ou une `esquisse` en laiton, un `ennemi` ou un `pnj` en fer, une place `libre`. */
-export type Camp = 'heros' | 'ennemi' | 'pnj' | 'esquisse' | 'libre';
+export type Camp = 'groupe' | 'ennemis' | 'neutre' | 'esquisse' | 'libre';
 
 /** Le cadre de portrait du kit autour d'un buste (un `<svg>` complet ; d'une place libre, son pictogramme), à sa `taille` ;
- *  `choisi` : le halo de qui agit ; `classe` : un état du projet (`hors`). `voie` : le signe de la spécialisation et son nom éventuel. */
-export const portrait = (buste: string, camp: Camp, { taille = 'moyen', classe = '', choisi = false, voie }: { voie?: { signe: string; nom?: string }; taille?: 'menu' | 'petit' | 'moyen' | 'grand' | 'maitre' | 'affiche'; classe?: string; choisi?: boolean } = {}): string =>
-  `<div class="portrait ${camp === 'libre' ? 'fer vide' : `${camp === 'heros' || camp === 'esquisse' ? 'laiton' : 'fer'} ${camp}`} ${taille}${choisi ? ' choisi' : ''} ${classe}" data-primitive="portrait"><div>${buste}</div>${voie ? `<span class="voie-au-portrait">${voie.signe}${voie.nom ? `<b>${esc(voie.nom)}</b>` : ''}</span>` : ''}</div>`;
+ *  `choisi` : le halo de qui agit ; `sien` : le camp nommé où il se bat, à sa teinte (`camps.css`) ; `classe` : un état du projet (`hors`). `voie` : le signe de la spécialisation et son nom éventuel. */
+export const portrait = (buste: string, camp: Camp, { taille = 'moyen', classe = '', choisi = false, sien, voie }: { sien?: string; voie?: { signe: string; nom?: string }; taille?: 'menu' | 'petit' | 'moyen' | 'grand' | 'maitre' | 'affiche'; classe?: string; choisi?: boolean } = {}): string =>
+  `<div class="portrait ${camp === 'libre' ? 'fer vide' : `${camp === 'groupe' || camp === 'esquisse' ? 'laiton' : 'fer'} ${camp}${sien ? ` du-${sien}` : ''}`} ${taille}${choisi ? ' choisi' : ''} ${classe}" data-primitive="portrait"><div>${buste}</div>${voie ? `<span class="voie-au-portrait">${voie.signe}${voie.nom ? `<b>${esc(voie.nom)}</b>` : ''}</span>` : ''}</div>`;
 
 /** Les textures de bois et de parchemin, posées en variables CSS (`--tex-bois`, `--tex-parchemin`). */
 export function poserLesTextures(): void {

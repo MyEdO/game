@@ -65,7 +65,7 @@ describe('Flèche Vif Frisson (ADE I 08 l.80)', () => {
   function tirer(choix: string | null) {
     const banc = ouvrirLeBanc();
     const { H, E } = heroFaceAUnEnnemi(banc, { ...testScene(), metresPerTile: 1 });
-    const autres = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi' && c.id !== E.id);
+    const autres = banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis' && c.id !== E.id);
     E.pos = { x: 15, y: 10 }; E.engagedWith = [];
     const voisin = autres[0];
     voisin.dead = undefined; voisin.pos = { x: 16, y: 10 };

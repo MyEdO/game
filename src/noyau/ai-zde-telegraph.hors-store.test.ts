@@ -49,7 +49,7 @@ describe('ZdE ennemie — télégraphe visuel actorAoe (pose pendant le télégr
   function setupAiAreaCaster() {
     // Lanceur IA fort (DR ≥ NI du sort d'un seul jet), deux héros COLLÉS → un centre couvre les deux.
     const e = spawnEnemy({ ref: 'humain' }, 'caster', { x: 5, y: 5 }, sourceDeLaGraine);
-    e.kind = 'ennemi';
+    e.camp = 'ennemis';
     e.characteristics.intelligence = 70; e.characteristics['force-mentale'] = 70;
     e.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 } as never];
     const spell = PROJECTILE_DE_ZONE; // Projectile magique à ZdE

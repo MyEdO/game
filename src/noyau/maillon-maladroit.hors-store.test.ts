@@ -27,12 +27,12 @@ const ARMURE_NULLE = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD:
 /** Le PNJ Énorme au contact de deux héros Brisés, à son tour. */
 function auContact(): { pnj: Combatant; h1: Combatant; h2: Combatant } {
   const pnj = combattantDeTest({
-    id: 'pnj', label: 'Loup', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, size: 'enorme', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(200),
+    id: 'pnj', label: 'Loup', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, size: 'enorme', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(200),
     characteristics: { 'capacite-de-combat': 80 },
     weapons: [{ label: 'Crocs', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], uid: 'crocs' }],
   });
   const heros = (id: string, pos: { x: number; y: number }) => combattantDeTest({
-    id, label: id, kind: 'heros', size: 'moyenne', pos, wounds: blessuresDeBase(200), armour: ARMURE_NULLE,
+    id, label: id, camp: 'groupe', size: 'moyenne', pos, wounds: blessuresDeBase(200), armour: ARMURE_NULLE,
     conditions: [{ id: 'brise', value: 1 }], characteristics: { 'capacite-de-combat': 5, agilite: 5 },
   });
   const [h1, h2] = [heros('h1', { x: 0, y: 0 }), heros('h2', { x: 1, y: 1 })];

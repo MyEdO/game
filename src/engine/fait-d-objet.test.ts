@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { faitDObjet, type FaitDObjet } from './faits';
 import { fixtureText } from '../i18n/fixtureText';
 
-const cible = { id: 'h', kind: 'heros' } as const;
+const cible = { id: 'h', camp: 'groupe' } as const;
 
 /** La forme du fait : l'objet tenu admet toute issue, la pièce d'armure ni le lâcher ni une issue sans changement. */
 const temoinsDuFaitDObjet: FaitDObjet[] = [
@@ -21,10 +21,10 @@ void temoinsDuFaitDObjet;
 
 describe('le fait `objet`', () => {
   it('la pièce d’armure porte la silhouette de sa cible, qui nomme sa Localisation ; l’objet tenu n’en porte aucune', () => {
-    const loup = { id: 'l', kind: 'ennemi', bodyShape: 'quadrupede' } as const;
+    const loup = { id: 'l', camp: 'ennemis', bodyShape: 'quadrupede' } as const;
     expect([faitDObjet(loup, { armure: 'brasG' }, 'usee'), faitDObjet(loup, { id: 'croc', nom: fixtureText('Croc') }, 'lachee')]).toEqual([
-      { genre: 'objet', cible: 'l', camp: 'hostile', objet: { armure: 'brasG' }, forme: 'quadrupede', valeur: -1, issue: 'usee' },
-      { genre: 'objet', cible: 'l', camp: 'hostile', objet: { id: 'croc', nom: 'Croc' }, valeur: 0, issue: 'lachee' },
+      { genre: 'objet', cible: 'l', camp: 'ennemis', objet: { armure: 'brasG' }, forme: 'quadrupede', valeur: -1, issue: 'usee' },
+      { genre: 'objet', cible: 'l', camp: 'ennemis', objet: { id: 'croc', nom: 'Croc' }, valeur: 0, issue: 'lachee' },
     ]);
   });
 

@@ -297,7 +297,7 @@ it('dit ce qui s’ôte avec la doublure, et offre d’ouvrir puis de fermer la 
   const catalogue = catalogueDuBanc({ 'armures-ade3': true });
   const { getState, setState } = ouvrirLeBanc({ catalogue });
   const porte = (id: string) => ({ ...garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogue), id, 'objet de test'), uid: id, equipped: true });
-  setState({ party: [combattantDeTest({ id: 'h', kind: 'heros', items: ['doublure', 'brassards', 'armet'].map(porte) })], scene: emptyScene('place', 4, 4), partyPos: { x: 1, y: 1 } });
+  setState({ party: [combattantDeTest({ id: 'h', camp: 'groupe', items: ['doublure', 'brassards', 'armet'].map(porte) })], scene: emptyScene('place', 4, 4), partyPos: { x: 1, y: 1 } });
   const dossier = (objet: string) => {
     const s = getState();
     const p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });

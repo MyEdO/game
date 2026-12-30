@@ -29,8 +29,14 @@ const NOMS: Noms = {
   domaine: (x) => (x.type === 'chasser' ? 'terresGardees' : 'domain'),
   largeur: (x) => (x.type === 'partiesDuChantier' ? 'longueurM' : 'largeurM'),
 };
-/** Le nom du jour du texte d'un Talent qui prédit une mort, que la version 7 a aussi écrit en spécialisation. MyEdO/game#1621 */
-const NOMS_DE_LA_VERSION_7: Noms = { spec: (x) => (typeof x.id === 'string' && entreeDe('talents', x.id, catalogue())?.destinee ? 'prediction' : 'spec') };
+/** Le nom du jour des champs que la version 7 a aussi écrits sous l'ancien : le texte d'un Talent qui prédit une mort
+ *  (MyEdO/game#1621), le camp d'un membre de rencontre (MyEdO/game#5210). */
+const NOMS_DE_LA_VERSION_7: Noms = {
+  spec: (x) => (typeof x.id === 'string' && entreeDe('talents', x.id, catalogue())?.destinee ? 'prediction' : 'spec'),
+  side: (x) => (estObjet(x.entityId) ? 'camp' : 'side'),
+};
+/** Le camp du jour de chaque côté d'un membre de rencontre. MyEdO/game#5210 */
+const CAMPS: Readonly<Record<string, string>> = { allie: 'groupe', ennemi: 'ennemis' };
 /** Le nom du jour de chaque champ du brouillon. */
 const NOMS_DU_BROUILLON: Noms = { eyes: 'yeux', hair: 'cheveux' };
 
@@ -40,7 +46,8 @@ function renomme(v: unknown, noms: Noms): unknown {
   if (!estObjet(v)) return v;
   return Object.fromEntries(Object.entries(v).map(([k, x]) => {
     const nom = Object.prototype.hasOwnProperty.call(noms, k) ? noms[k] : k;
-    return [typeof nom === 'function' ? nom(v) : nom, renomme(x, noms)];
+    const duJour = typeof nom === 'function' ? nom(v) : nom;
+    return [duJour, k === 'side' && duJour === 'camp' ? CAMPS[String(x)] ?? x : renomme(x, noms)];
   }));
 }
 

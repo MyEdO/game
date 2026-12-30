@@ -6,9 +6,7 @@
 import { graineDerivee } from '../engine/dice';
 import type { RaisonDuRefus } from '../engine/journal';
 import { ELAN_NUL } from '../engine/elan';
-import type { AttackResult, IssueDuGroupe, RollBreakdown } from '../engine/combat';
-import { partiDebout } from '../engine/conditions';
-import { campOf } from '../engine/relations';
+import type { AttackResult, RollBreakdown } from '../engine/combat';
 import type { TestResult } from '../engine/tests';
 import { blessuresPosees } from '../engine/characteristics';
 import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type ArmourPoints, type Characteristics, type Combatant } from '../engine/types';
@@ -118,7 +116,7 @@ function partieDerivee(source: Monde, compagnie: IdDeCompagnie, portee: (c: Comp
  *  mort ou sorti de la rencontre ; ni sa case ni sa fiche. PUR. MyEdO/game#6358 */
 function horsDeVue(vue: Jeu, c: Combatant): Combatant {
   const nu: Omit<Combatant, 'wounds'> = {
-    id: c.id, kind: c.kind, label: nomDejaVu(vue, c.id) ?? t('vision.horsDeVue'), ...(c.dead ? { dead: true } : {}), ...(c.outOfRencontre ? { outOfRencontre: true } : {}),
+    id: c.id, camp: c.camp, label: nomDejaVu(vue, c.id) ?? t('vision.horsDeVue'), ...(c.dead ? { dead: true } : {}), ...(c.outOfRencontre ? { outOfRencontre: true } : {}),
     characteristics: tableTotale(CHAR_KEYS, () => 0) as Characteristics, armour: tableTotale(LOCALISATIONS_DE_COUP, () => 0) as ArmourPoints,
     weapons: [], skills: [], talents: [], movement: 0, advantage: ELAN_NUL, conditions: [],
   };
@@ -150,7 +148,7 @@ function batailleEnVue(vue: Jeu, battle: BattleState, caches: ReadonlySet<string
       ? { reachable: new Map(), preview: null, moveSnapshot: null, action: null, selectedSpellId: null, selectedAttack: undefined, tourEnCours: undefined }
       : {}),
     ...(scenario ? { scenario: scenarioEnVue(scenario, siennes) } : {}),
-    ...(bandes && tus.size ? { bandes: Object.fromEntries(Object.entries(bandes).map(([camp, b]) => [camp, { ...b, effectif: b.effectif.filter((id) => !tus.has(id)) }])) } : {}),
+    ...(bandes && tus.size ? { bandes: Object.fromEntries(Object.entries(bandes).map(([camp, b]) => [camp, { ...b!, effectif: b!.effectif.filter((id) => !tus.has(id)) }])) } : {}),
     ...(zones ? { zones: zones.map((z) => ({ ...z, tiles: z.tiles.filter(caseDeZoneEnVue(vue)) })) } : {}),
     ...(lumieres.length ? { lumieres } : {}),
   };
@@ -168,23 +166,18 @@ function sequenceEnVue(pc: PendingCascade, caches: ReadonlySet<string>, montree:
   return { ...pc, participants: pc.participants.map(etape) };
 }
 
-/** L'issue `issue` du groupe, lue par le camp adverse : sa victoire, ou sa fuite si l'un des siens est parti debout. PUR. */
-function issueAdverse(issue: IssueDuGroupe, battle: BattleState): IssueDuGroupe {
-  if (issue !== 'victoire') return 'victoire';
-  return battle.combatants.some((c) => campOf(c) === 'hostile' && partiDebout(c)) ? 'fuite' : 'defaite';
-}
-
-/** La fin de la bataille `battle` de `partie`, lue par le siège `siege` du camp de `vue` : son issue, ses pertes, le butin du seul
- *  vainqueur, et chez l'autre la sortie de son propre écran (`BattleState.sortie`). PUR. MyEdO/game#6358 */
+/** La fin de la bataille `battle` de `partie`, lue par le siège `siege` du camp de `vue` : les pertes de son seul camp, le butin du
+ *  camp vainqueur qui le reçoit, et chez l'autre la sortie de son propre écran (`BattleState.sortie`). PUR. MyEdO/game#6358 */
 function finEnVue(partie: Jeu, vue: Jeu, battle: BattleState, siege: number): Pick<Jeu, 'battle' | 'pendingVictory'> {
   const { pendingVictory } = partie;
   if (!battle.over) return { battle, pendingVictory };
-  const { pertesAdverses, ...lue } = battle;
-  const over = campDuGroupe(vue) === 'groupe' ? battle.over : issueAdverse(battle.over, partie.battle!);
-  const sortie = pendingVictory && over !== 'victoire' ? { porteur: garanti(vue.party[0], siege, 'membre de la bande').id, faite: !!pendingVictory.readyBySeat?.[siege] } : undefined;
+  const camp = campDuGroupe(vue);
+  const recoit = !!pendingVictory && camp !== 'neutre' && battle.over[camp] === 'victoire';
+  const siennes = camp === 'neutre' ? undefined : battle.pertes?.[camp];
+  const sortie = pendingVictory && !recoit ? { porteur: garanti(vue.party[0], siege, 'membre de la bande').id, faite: !!pendingVictory.readyBySeat?.[siege] } : undefined;
   return {
-    battle: { ...lue, over, ...(over === battle.over ? {} : { pertes: pertesAdverses }), ...(sortie ? { sortie } : {}) },
-    pendingVictory: over === 'victoire' ? pendingVictory : null,
+    battle: { ...battle, pertes: { groupe: [], ...(siennes ? { [camp]: siennes } : {}) }, ...(sortie ? { sortie } : {}) },
+    pendingVictory: recoit ? pendingVictory : null,
   };
 }
 

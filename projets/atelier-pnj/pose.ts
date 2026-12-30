@@ -4,24 +4,24 @@
  *  se colle donc à une case d'ancrage, d'où l'on rejoint l'autre camp, et se retire une fois ses copies posées.
  *  MyEdO/game#6553 */
 import { chebyshev, editer, premiereCaseEnAnneaux, sceneEnJeu, startOf, tientDebout } from '../../src/noyau';
-import { auNomFixe, sceneEditee, type Equipe, type SceneEntity, type SessionDEdition } from './atelier';
+import { auNomFixe, sceneEditee, type CampDeLAtelier, type SceneEntity, type SessionDEdition } from './atelier';
 
 /** Un PNJ à poser, et combien de fois. */
 export interface APoser { entite: SceneEntity; fois: number }
 type Case = { x: number; y: number };
 /** Où poser : la case d'ancrage, sur la couche éditée de la session et dans la rencontre `combat`, des PNJ du camp
  *  `camp`. */
-export type Ancrage = (s: SessionDEdition, combat: string | null, camp: Equipe) => Case | undefined;
+export type Ancrage = (s: SessionDEdition, combat: string | null, camp: CampDeLAtelier) => Case | undefined;
 
 /** Les cases dont `s` montre les personnages de l'autre camp que `camp` dans la rencontre `combat`, chacune à son étage. */
-function autreCamp(s: SessionDEdition, combat: string | null, camp: Equipe): (Case & { z?: number })[] {
+function autreCamp(s: SessionDEdition, combat: string | null, camp: CampDeLAtelier): (Case & { z?: number })[] {
   const scene = sceneEditee(s);
-  const autres = (scene.encounters.find((r) => r.id === combat)?.members ?? []).filter((m) => (m.side ?? 'ennemi') !== camp);
+  const autres = (scene.encounters.find((r) => r.id === combat)?.members ?? []).filter((m) => (m.camp ?? 'ennemis') !== camp);
   return scene.entities.filter((e) => autres.some((m) => m.entityId.id === e.id)).map((e) => ({ ...e.pos, ...(e.z ? { z: e.z } : {}) }));
 }
 
 /** L'autre camp (`autreCamp`), ou, sans lui, le départ des héros. */
-function enFace(s: SessionDEdition, combat: string | null, camp: Equipe): (Case & { z?: number })[] {
+function enFace(s: SessionDEdition, combat: string | null, camp: CampDeLAtelier): (Case & { z?: number })[] {
   const cases = autreCamp(s, combat, camp);
   const depart = startOf(sceneEditee(s));
   return cases.length ? cases : depart ? [depart] : [];
@@ -37,7 +37,7 @@ export const faceALAutreCamp: Ancrage = (s, combat, camp) => {
   const vue = sceneEnJeu(sceneEditee(s), s.catalogue);
   const portee = Math.max(vue.dimensions.w, vue.dimensions.h);
   const depart = startOf(sceneEditee(s));
-  if (camp === 'allie' && depart && (depart.z ?? 0) === s.z) {
+  if (camp === 'groupe' && depart && (depart.z ?? 0) === s.z) {
     const tient = tientDebout(vue, depart, new Set(), s.catalogue);
     const autres = autreCamp(s, combat, camp);
     const auDepart = premiereCaseEnAnneaux(depart, 0, portee, (x, y) => tient(x, y, s.z) && autres.every((p) => chebyshev({ x, y }, p) >= ECART));
@@ -46,7 +46,7 @@ export const faceALAutreCamp: Ancrage = (s, combat, camp) => {
   const face = enFace(s, combat, camp).map((p) => ({ p, tient: tientDebout(vue, p, new Set(), s.catalogue) }));
   const ecarts = [...Array.from({ length: ECART }, (_, i) => ECART - i), ...Array.from({ length: Math.max(0, portee - ECART) }, (_, i) => ECART + 1 + i)];
   for (const ecart of ecarts) for (const { p, tient } of face) {
-    const deSonCote = (x: number, y: number): Case => (camp === 'allie' ? { x, y: 2 * p.y - y } : { x: 2 * p.x - x, y });
+    const deSonCote = (x: number, y: number): Case => (camp === 'groupe' ? { x, y: 2 * p.y - y } : { x: 2 * p.x - x, y });
     const trouvee = premiereCaseEnAnneaux(p, ecart, ecart, (x, y) => {
       const c = deSonCote(x, y);
       return tient(c.x, c.y, s.z) && face.every((f) => chebyshev(c, f.p) >= ecart);
@@ -66,7 +66,7 @@ export const auCoinNordOuest: Ancrage = (s, combat, camp) => {
 
 /** Les couches où poser le camp `camp` dans `s`, ponts des navires compris : d'abord les plus proches de l'étage de
  *  l'autre camp (`enFace`). */
-function etagesDuCamp(s: SessionDEdition, combat: string | null, camp: Equipe): number[] {
+function etagesDuCamp(s: SessionDEdition, combat: string | null, camp: CampDeLAtelier): number[] {
   const depuis = enFace(s, combat, camp)[0]?.z ?? 0;
   return sceneEnJeu(sceneEditee(s), s.catalogue).layers.map((l) => l.z).sort((a, b) => Math.abs(a - depuis) - Math.abs(b - depuis));
 }
@@ -75,7 +75,7 @@ function etagesDuCamp(s: SessionDEdition, combat: string | null, camp: Equipe): 
  *  `combat`, née de la pose si elle est `null`, une couche pleine laissant la suite à la
  *  prochaine (`etagesDuCamp`) ; les ids posés, la rencontre, et le refus de chaque pose manquée. Un PNJ dont aucun
  *  exemplaire ne tient laisse la session telle quelle. */
-export function poser(s: SessionDEdition, aPoser: readonly APoser[], { combat, camp, ancrage }: { combat: string | null; camp: Equipe; ancrage: Ancrage }): { session: SessionDEdition; combat: string | null; ids: string[]; refus: string[] } {
+export function poser(s: SessionDEdition, aPoser: readonly APoser[], { combat, camp, ancrage }: { combat: string | null; camp: CampDeLAtelier; ancrage: Ancrage }): { session: SessionDEdition; combat: string | null; ids: string[]; refus: string[] } {
   let session = s;
   let rencontre = combat;
   const ids: string[] = [];
@@ -96,7 +96,7 @@ export function poser(s: SessionDEdition, aPoser: readonly APoser[], { combat, c
 }
 
 /** `poser` d'un seul PNJ, son modèle collé à la case `ancre`. */
-function poserUnPnj(s: SessionDEdition, { entite, fois }: APoser, combat: string | null, camp: Equipe, ancre: Case | undefined): { session: SessionDEdition; combat: string | null; ids: string[] } {
+function poserUnPnj(s: SessionDEdition, { entite, fois }: APoser, combat: string | null, camp: CampDeLAtelier, ancre: Case | undefined): { session: SessionDEdition; combat: string | null; ids: string[] } {
   const manquee = { session: s, combat, ids: [] };
   if (!ancre) return manquee;
   const pointee = (['appui', 'relache'] as const).reduce((x, geste) => editer(x, { geste, point: { case: ancre, f: ancre } }), s);
@@ -105,7 +105,7 @@ function poserUnPnj(s: SessionDEdition, { entite, fois }: APoser, combat: string
   const modele = { sorte: 'entite', id: collee.sel.id } as const;
   let session = editer(collee, { geste: 'membre', patch: { rencontre: combat, enrole: true } });
   const enrolee = sceneEditee(session).encounters.find((r) => r.members?.some((m) => m.entityId.id === modele.id))!.id;
-  if (camp === 'allie') session = editer(session, { geste: 'membre', patch: { rencontre: enrolee, camp } });
+  if (camp === 'groupe') session = editer(session, { geste: 'membre', patch: { rencontre: enrolee, camp } });
   const ids: string[] = [];
   while (ids.length < fois) {
     const copiee = editer(session, { geste: 'dupliquer' });

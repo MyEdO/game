@@ -6,7 +6,7 @@
  */
 import {
   catalogueDu, cleDuGeste, findCritEntrySuffered, fenetreDuJeu, formatMoney, herosPlaces, iconeDeLObjet, itemsEncumbrance, libelleDeSequelle, lignesPareilles,
-  maxEncumbrance, nomEnVue, objetsDeLaLigne, termeDUneBande, totalEncumbrance, traumaFicheById, VERBE_DE_CHOIX, VERBE_DE_SORTIE, VERBE_DE_VALIDATION, type Catalogue, type GesteDuJeu, type Jeu,
+  issueEnVue, maxEncumbrance, nomEnVue, objetsDeLaLigne, pertesEnVue, termeDUneBande, totalEncumbrance, traumaFicheById, VERBE_DE_CHOIX, VERBE_DE_SORTIE, VERBE_DE_VALIDATION, type Catalogue, type GesteDuJeu, type Jeu, type PertesDuMembre,
 } from '../noyau/index';
 import { garanti } from '../lib/garanti';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
@@ -35,7 +35,6 @@ type FenetreDeFin = (typeof FENETRES_DE_FIN)[number];
 const estUneFin = (cle: string | undefined): cle is FenetreDeFin => FENETRES_DE_FIN.some((f) => f === cle);
 
 type Victoire = NonNullable<Jeu['pendingVictory']>;
-type PertesDuMembre = NonNullable<NonNullable<Jeu['battle']>['pertes']>[number];
 type Perte = PertesDuMembre['pertes'][number];
 
 /** La suite d'une fin autre que la victoire, sous sa bannière. */
@@ -116,14 +115,14 @@ function vaincus(v: Victoire, depecer: Element | undefined): Element[] {
 function sortDeLaCompagnie(etat: Jeu, cle: keyof typeof SUITES): string {
   const sang = premierSang(etat);
   if (sang.length) return sang.join(' ');
-  if (cle === 'repli' && etat.battle?.over === 'fuite') return t('fenetre.repli.fuite.suite');
+  if (cle === 'repli' && issueEnVue(etat) === 'fuite') return t('fenetre.repli.fuite.suite');
   return t(cle === 'defaite' && etat.party.every((h) => h.dead) ? 'fenetre.defaite.sansSurvivant' : SUITES[cle]);
 }
 
 /** La suite de la défaite ou de la fuite `cle` : le sort de la compagnie, puis ce qu'elle y a perdu (`battle.pertes`), les
  *  tués, les hors de combat, et les critiques et séquelles des survivants. MyEdO/game#6891 */
 function suiteDeLaPerte(etat: Jeu, cle: 'defaite' | 'fuite'): string {
-  const pertes = etat.battle?.pertes ?? [];
+  const pertes = pertesEnVue(etat);
   const nom = (m: PertesDuMembre) => garanti(nomEnVue(etat, m.heroId), m.heroId, 'membre de la perte');
   const touches = (genre: Perte['genre']) => pertes.filter((m) => m.pertes.some((p) => p.genre === genre));
   const tues = touches('mort'), horsDeCombat = touches('horsDeCombat');
@@ -147,7 +146,7 @@ export function recitDeLaFenetre(etat: Jeu): ZonesDuRecit | null {
   const ouvert = (g: GesteDuJeu) => gestes.find((x) => x.cle === cleDuGeste(g) && x.ouvert);
   const fermer = ouvert({ verbe: VERBE_DE_SORTIE, fenetre: cle });
   const geste = fermer ? elementsDesGestes([fermer]).filter((e): e is Bouton => e.type === 'bouton') : [];
-  const pertes = (etat.battle?.pertes ?? []).map((m): Entite => ({
+  const pertes = (pertesEnVue(etat)).map((m): Entite => ({
     type: 'entite', id: `perte/${m.heroId}`, ton: 'echec', nom: garanti(nomEnVue(etat, m.heroId), m.heroId, 'membre de la perte'),
     elements: m.pertes.map((p, i) => ligneDeLaPerte(p, i)),
   }));
@@ -241,7 +240,7 @@ export function recitEnScene(etat: Jeu & { catalogue?: Catalogue }): RecitEnScen
   const cle = fenetreDuJeu(etat)?.cle;
   const dit = recitDeLaFenetre(etat);
   if (!dit || !estUneFin(cle)) return null;
-  const pertes = (etat.battle?.pertes ?? []).map((m) => {
+  const pertes = (pertesEnVue(etat)).map((m) => {
     const mort = m.pertes.filter((p) => p.genre === 'mort');
     return { id: m.heroId, nom: garanti(nomEnVue(etat, m.heroId), m.heroId, 'membre de la perte'), mort: mort.length > 0, maux: (mort.length ? mort : m.pertes).map((p, i) => ligneDeLaPerte(p, i).texte) };
   });

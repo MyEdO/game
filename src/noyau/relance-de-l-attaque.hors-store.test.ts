@@ -60,9 +60,9 @@ const ENDURANT = { ...combattantDeTest({}).characteristics, endurance: 60 };
  *  siens sont les ennemis du héros `B`, aucune attaque ouverte. */
 function attaqueOuverte(arme: Weapon, cases: number, defenseur: Partial<Combatant> = {}, { aTrois, dansLeTas, siege, machine, catalogue, tireur }: { tireur?: Partial<Combatant>; aTrois?: boolean; dansLeTas?: boolean; siege?: boolean; machine?: boolean; catalogue?: Catalogue } = {}) {
   const banc = ouvrirLeBanc(catalogue && { catalogue });
-  const [siens, autre] = machine ? ['ennemi', 'heros'] as const : ['heros', 'ennemi'] as const;
-  const mk = (id: string, kind: Combatant['kind'], x: number, over: Partial<Combatant>) =>
-    combattantDeTest({ id, kind, ...(kind === 'ennemi' ? { porteurDeFiche: FICHE_DE_TEST } : {}), pos: { x, y: 0 }, weapons: [{ ...MELEE, uid: `epee-${id}` }], ...over });
+  const [siens, autre] = machine ? ['ennemis', 'groupe'] as const : ['groupe', 'ennemis'] as const;
+  const mk = (id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant>) =>
+    combattantDeTest({ id, camp, ...(camp === 'ennemis' ? { porteurDeFiche: FICHE_DE_TEST } : {}), pos: { x, y: 0 }, weapons: [{ ...MELEE, uid: `epee-${id}` }], ...over });
   const A = mk('A', siens, 0, { weapons: [arme], fortune: 3, resilience: 1, skills: [{ id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 25 }], ...tireur });
   const B = mk('B', autre, cases, { engagedWith: aTrois ? ['C', 'D'] : ['C'], ...defenseur });
   const C = mk('C', siens, cases + 1, { engagedWith: ['B'], characteristics: ENDURANT });
@@ -448,8 +448,8 @@ describe.each([['du siège', false], ['de la machine', true]] as const)('un tir 
     const bouclier: Weapon = { ...MELEE, uid: 'bouclier', trappingId: 'bouclier', shield: true, qualities: [{ id: 'protectrice', value: 2 }] };
     const { banc, lu, clore } = defendre(60, { weapons: [bouclier], talents: [{ talentId: 'porte-bouclier', times: 1 }] }, undefined, 6);
     reglerLaPartie('combat-aa-avantage-groupe', true);
-    const camp = machine ? 'allies' : 'adversaires';
-    banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { allies: 0, adversaires: 0, [camp]: 3 } } }));
+    const camp = machine ? 'groupe' : 'ennemis';
+    banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { groupe: 0, ennemis: 0, [camp]: 3 } } }));
     banc.getState().jetRegler('cascade', 'porteBouclier', 'repousser', idDeLaDefense(banc.getState()));
     expect(jetee(banc, 29), 'prémisse').toMatchObject({ hit: false, parryWeapon: { uid: 'bouclier' } });
     lu('A').pos = { x: 2, y: 0 };
@@ -621,17 +621,17 @@ describe('dans le tas, réussi par le seul bonus, à 0 DR (LDB 14 l.106)', () =>
 
 describe('la défense d’un coup se joue une fois, jamais au coup suivant qui dévie (LDB 14 l.116 ; CRB 036 l.72)', () => {
   afterEach(() => { vi.restoreAllMocks(); });
-  const mk = (id: string, kind: Combatant['kind'], x: number, over: Partial<Combatant>) =>
-    combattantDeTest({ id, kind, ...(kind === 'ennemi' ? { porteurDeFiche: FICHE_DE_TEST } : {}), pos: { x, y: 0 }, characteristics: ENDURANT, weapons: [{ ...MELEE, uid: `epee-${id}` }], ...over });
+  const mk = (id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant>) =>
+    combattantDeTest({ id, camp, ...(camp === 'ennemis' ? { porteurDeFiche: FICHE_DE_TEST } : {}), pos: { x, y: 0 }, characteristics: ENDURANT, weapons: [{ ...MELEE, uid: `epee-${id}` }], ...over });
   const comptes = (banc: ReturnType<typeof attaqueOuverte>) => [auJournal(banc, '"circonstance":"enDefense"'), auJournal(banc, 'tirDevieDansLaMelee')];
 
   it('au 4e, la seconde frappe de la machine', () => {
     const banc = ouvrirLeBanc();
     const pistolet: Weapon = { label: 'Pistolet', type: 'distance', damage: { plusBF: false, flat: 6 }, range: 20, uid: 'pistolet', hand: 'secondaire', hands: 1, qualities: [{ id: 'pistolet' }] };
     poser(banc, [
-      mk('A', 'heros', 0, { aiControlled: true, engagedWith: ['B'], characteristics: { ...ENDURANT, 'capacite-de-combat': 95, 'capacite-de-tir': 95 }, weapons: [{ ...MELEE, uid: 'arme', hand: 'main', hands: 1 }, pistolet] }),
-      mk('B', 'ennemi', 1, { engagedWith: ['A'], characteristics: { ...ENDURANT, endurance: 95 } }),
-      mk('E', 'ennemi', 6, { engagedWith: ['D'], characteristics: { ...ENDURANT, endurance: 5 } }), mk('D', 'heros', 7, { engagedWith: ['E'] }),
+      mk('A', 'groupe', 0, { aiControlled: true, engagedWith: ['B'], characteristics: { ...ENDURANT, 'capacite-de-combat': 95, 'capacite-de-tir': 95 }, weapons: [{ ...MELEE, uid: 'arme', hand: 'main', hands: 1 }, pistolet] }),
+      mk('B', 'ennemis', 1, { engagedWith: ['A'], characteristics: { ...ENDURANT, endurance: 95 } }),
+      mk('E', 'ennemis', 6, { engagedWith: ['D'], characteristics: { ...ENDURANT, endurance: 5 } }), mk('D', 'groupe', 7, { engagedWith: ['E'] }),
     ], 'A');
     imposerLesD100(17, 11);
     openAttackCascade(banc.getState, banc.setState, { attackerId: 'A', targetId: 'B', location: null, result: null, weaponUid: 'arme', dualMode: true }, 'Attaque', 'action/attaquer');
@@ -642,9 +642,9 @@ describe('la défense d’un coup se joue une fois, jamais au coup suivant qui d
   it('au 5e, le second projectile de la volée', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
     poser(banc, [
-      mk('A', 'heros', 0, { engagedWith: ['B'], weapons: [{ ...ARC, qualities: [{ id: VOLEE }] }], skills: [{ id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 25 }] }),
-      mk('B', 'ennemi', 1, { engagedWith: ['A'], weapons: [bouclierDeFixture(2)], characteristics: { ...ENDURANT, 'capacite-de-combat': 70, agilite: 10 } }),
-      mk('E', 'ennemi', 6, { engagedWith: ['D'] }), mk('D', 'heros', 7, { engagedWith: ['E'] }),
+      mk('A', 'groupe', 0, { engagedWith: ['B'], weapons: [{ ...ARC, qualities: [{ id: VOLEE }] }], skills: [{ id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 25 }] }),
+      mk('B', 'ennemis', 1, { engagedWith: ['A'], weapons: [bouclierDeFixture(2)], characteristics: { ...ENDURANT, 'capacite-de-combat': 70, agilite: 10 } }),
+      mk('E', 'ennemis', 6, { engagedWith: ['D'] }), mk('D', 'groupe', 7, { engagedWith: ['E'] }),
     ], 'A');
     openAttackCascade(banc.getState, banc.setState, { attackerId: 'A', targetId: 'B', location: null, result: null, weaponUid: 'arme', tirImmobile: true }, 'Attaque', 'action/attaquer');
     imposerLesD100(98, 11);

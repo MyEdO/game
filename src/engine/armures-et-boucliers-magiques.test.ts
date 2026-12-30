@@ -29,7 +29,7 @@ const objet = (id: string, ...qualites: string[]): ItemInstance => {
   return { ...o, equipped: true, qualities: [...o.qualities, ...qualites.map((q) => ({ id: q }))] };
 };
 const porteur = (...items: ItemInstance[]): Combatant => {
-  const c = combattantDeTest({ id: 'porteur', kind: 'heros', items });
+  const c = combattantDeTest({ id: 'porteur', camp: 'groupe', items });
   recomputeLoadout(c);
   return c;
 };

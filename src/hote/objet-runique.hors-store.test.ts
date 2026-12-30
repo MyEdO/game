@@ -13,7 +13,7 @@ import { projeter } from './projection';
 
 /** Les lignes de rune de la fiche de chacun des `items`. */
 function lignesDeRune(items: ItemInstance[]) {
-  const s = ouvrirLeBanc({ etat: { party: [combattantDeTest({ id: 'h', kind: 'heros', items })], screen: 'campaign' } }).getState();
+  const s = ouvrirLeBanc({ etat: { party: [combattantDeTest({ id: 'h', camp: 'groupe', items })], screen: 'campaign' } }).getState();
   const p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
   return items.map((i) => zonesDeLEcran(s, p, fenetreADessiner(s), { fiche: { porteur: 'h', objet: i.uid } }, null, [])['fiche.objet'][0].elements.filter((e) => e.id.startsWith('rune/')));
 }

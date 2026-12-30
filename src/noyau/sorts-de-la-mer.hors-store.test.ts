@@ -48,11 +48,11 @@ import { detourneDe } from '../engine/engagement';
 import { incantationEnCours } from './etapeDIncantation';
 
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
-const pion = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { force: 50, 'force-mentale': 40, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
+const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { force: 50, 'force-mentale': 40, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
 } as Partial<Combatant>);
-const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'heros', 5, { talents: [{ talentId: 'invocation', times: 1 }] as never, ...plus });
-const coque = (plus: object = {}) => combattantDeTest({ id: 'nef', label: 'nef', kind: 'heros', bodyShape: 'vehicule', creatureId: 'cogue', pos: { x: 9, y: 5 }, conditions: [], weapons: [], navireDeCampagneUid: 'n', ...plus } as Partial<Combatant>);
+const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, { talents: [{ talentId: 'invocation', times: 1 }] as never, ...plus });
+const coque = (plus: object = {}) => combattantDeTest({ id: 'nef', label: 'nef', camp: 'groupe', bodyShape: 'vehicule', creatureId: 'cogue', pos: { x: 9, y: 5 }, conditions: [], weapons: [], navireDeCampagneUid: 'n', ...plus } as Partial<Combatant>);
 const HUMEUR = 'humeur-de-manann';
 
 /** Le navire de campagne à l'Humeur `humeur`, `tous` au combat ou, sans adversaire, le groupe à son bord. */
@@ -61,7 +61,7 @@ function enMer(tous: Combatant[], humeur = 0, enCombat = false): Banc {
   const order = tous.map((c) => c.id);
   banc.setState({
     mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1 }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 },
-    party: tous.filter((c) => c.kind === 'heros' && !c.creatureId),
+    party: tous.filter((c) => c.camp === 'groupe' && !c.creatureId),
     vessel: { uid: 'n', vehicleId: 'cogue', jauges: { [HUMEUR]: { score: humeur } }, crew: [] } as never, travelPlan: { vehicle: coque() } as never,
     battle: enCombat ? { ...etatDeTourNeuf(), combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } : null,
   });
@@ -108,14 +108,14 @@ describe('l’Humeur de Manann', () => {
   });
 
   it.each([[-1, 'n', 12], [0, 'n', 10], [-1, 'autre', 10]])('Malédiction de la mer : Humeur %i, coque « %s », un humain du bord subit %i', (score, uid, degats) => {
-    const b = enMer([mage(), coque({ navireDeCampagneUid: uid }), pion('marin', 'heros', 9), pion('gob', 'heros', 9, { groups: ['peau-verte'] as never }), pion('loin', 'ennemi', 29)], score, true);
+    const b = enMer([mage(), coque({ navireDeCampagneUid: uid }), pion('marin', 'groupe', 9), pion('gob', 'groupe', 9, { groups: ['peau-verte'] as never }), pion('loin', 'ennemis', 29)], score, true);
     lancer(b, 'malediction-de-la-mer', { sur: ['nef'] });
     const subis = (id: string) => degatsReduits(lu(b, id), 10, { types: [], magique: false, provenance: 'melee' }, cat(b)).degats;
     expect([subis('marin'), subis('gob'), subis('mage')]).toEqual([degats, 12, 10]);
   });
 
   it('l’albatros tué, le Moral perd 1d10, l’Humeur 2d10, et la coque peut couler', () => {
-    const b = enMer([mage(), coque(), pion('loin', 'ennemi', 29)], 0, true);
+    const b = enMer([mage(), coque(), pion('loin', 'ennemis', 29)], 0, true);
     const hull = () => lu(b, 'nef');
     const auteur = lu(b, 'mage');
     lesDesA(4, 50, () => {
@@ -143,7 +143,7 @@ describe('l’Humeur de Manann', () => {
     b.setState((s) => ({ scene: { ...s.scene!, entities: [...s.scene!.entities, { id: 'brute', kind: 'personnage', creature: { id: 'loup' }, pos: { x: 20, y: 5 } } as never], encounters: [{ id: 'enc', members: [{ entityId: { id: 'brute' } }] }] as never } }));
     b.getState().lancerLeCombat('enc');
     const oiseau = b.getState().battle!.combatants.find((c) => c.id === vole[0])!, moral = () => scoreDuMoral(b.getState().vessel!.jauges, cat(b)), avant = moral();
-    expect(oiseau.kind).toBe('heros');
+    expect(oiseau.camp).toBe('groupe');
     lesDesA(4, 50, () => {
       applyOps(oiseau, [{ op: 'kill' }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat(b) });
       constaterLesMisesHorsDeCombat(b.getState, b.setState);
@@ -182,8 +182,8 @@ describe('l’Humeur de Manann', () => {
 describe('le Bourbier vivant', () => {
   /** Le mage au large jette le Bourbier à `dr` DR sur la coque où sert `marin` ; un Test réussi au dé 1 fait 8 DR. */
   const embourber = (creatureId: string, dr: number) => {
-    const marin = pion('marin', 'heros', 9, { skills: [{ id: 'voile', characteristic: 'force', advances: 30 }, { id: 'ramer', characteristic: 'force', advances: 30 }] as never });
-    const b = enMer([marin, mage(), coque({ creatureId, crewIds: ['marin'] }), pion('loin', 'ennemi', 29)], 0, true);
+    const marin = pion('marin', 'groupe', 9, { skills: [{ id: 'voile', characteristic: 'force', advances: 30 }, { id: 'ramer', characteristic: 'force', advances: 30 }] as never });
+    const b = enMer([marin, mage(), coque({ creatureId, crewIds: ['marin'] }), pion('loin', 'ennemis', 29)], 0, true);
     lancer(b, 'bourbier-vivant', { sur: ['nef'], dr });
     b.setState((s) => ({ battle: { ...s.battle!, ...etatDeTourNeuf() } }));
     return b;
@@ -196,7 +196,7 @@ describe('le Bourbier vivant', () => {
     draineCascade(b.getState, 40);
   });
   it.each(['cogue', 'galere-de-guerre'])('« %s » : l’équipage seul coupe les algues, un Test par Round, jusqu’au BFM + DR du lancer', (creatureId) => {
-    const libre = enlisee(enMer([mage(), coque({ creatureId }), pion('loin', 'ennemi', 29)], 0, true));
+    const libre = enlisee(enMer([mage(), coque({ creatureId }), pion('loin', 'ennemis', 29)], 0, true));
     const b = embourber(creatureId, 5);
     expect([enlisee(b), offre(b, 'mage'), offre(b)?.refus]).toEqual([[libre[0] - 3, libre[1] - 2], undefined, null]);
     couper(b, 1);
@@ -277,7 +277,7 @@ describe('les Tourbillons en combat naval', () => {
 });
 
 describe('les Détroits et les Tourbillons en voyage', () => {
-  const HEROS = pion('barreur', 'heros', 1, { skills: [{ id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 30 }] as never, characteristics: { agilite: 30, sociabilite: 40 } as never, talents: [{ talentId: 'invocation', spec: 'manann', times: 1 }] as never });
+  const HEROS = pion('barreur', 'groupe', 1, { skills: [{ id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 30 }] as never, characteristics: { agilite: 30, sociabilite: 40 } as never, talents: [{ talentId: 'invocation', spec: 'manann', times: 1 }] as never });
   const partir = (detroit?: Pick<MapRoute, 'detroit' | 'courantDuDetroit'>, kmDone = 0, fast = false) => {
     const route = { ...carteDeMer.routes[0], ...detroit };
     const b = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), graine: 4, desFixes: true, etat: {
@@ -336,7 +336,7 @@ describe('les Détroits et les Tourbillons en voyage', () => {
 });
 
 describe('la mer de Mathlann', () => {
-  const nef = (vehicule: string) => combattantDeTest({ id: 'nef', label: 'nef', kind: 'heros', bodyShape: 'vehicule', creatureId: vehicule, pos: { x: 9, y: 5 }, conditions: [], weapons: [] } as Partial<Combatant>);
+  const nef = (vehicule: string) => combattantDeTest({ id: 'nef', label: 'nef', camp: 'groupe', bodyShape: 'vehicule', creatureId: vehicule, pos: { x: 9, y: 5 }, conditions: [], weapons: [] } as Partial<Combatant>);
   it('les mâts d’un navire sont ceux de sa fiche, sinon ceux que dresse son plan (HEPG 46 l.149)', () => {
     expect(['barge-fluviale', 'cogue', 'loup-imperial'].map((id) => matsDuNavire(nef(id), catalogueDuBanc()))).toEqual([1, 1, 3]);
   });
@@ -353,7 +353,7 @@ describe('la mer de Mathlann', () => {
   });
 
   it('Vague scélérate : dix Dégâts sous elle et cinq sur son chemin ; le Test raté emporte au plus loin dans l’eau (HCVM p.503)', () => {
-    const b = joue.ouvrir('4e', [joue.mage(), joue.pion('chemin', 'ennemi', 12), joue.pion('dessous', 'ennemi', 22), joue.pion('ecart', 'ennemi', 12, { pos: { x: 12, y: 0 } }), joue.loin()], true, rive(4));
+    const b = joue.ouvrir('4e', [joue.mage(), joue.pion('chemin', 'ennemis', 12), joue.pion('dessous', 'ennemis', 22), joue.pion('ecart', 'ennemis', 12, { pos: { x: 12, y: 0 } }), joue.loin()], true, rive(4));
     const avant = joue.lu(b, 'dessous').wounds.current;
     lesDesA(5, 99, () => joue.lancer(b, 'vague-scelerate', { sur: ['dessous'], centre: { x: 22, y: 5 }, rayon: 4, dr: 6, de: 99 }));
     const perdues = (id: string) => avant - joue.lu(b, id).wounds.current;
@@ -363,14 +363,14 @@ describe('la mer de Mathlann', () => {
   });
 
   it.each([[true, false], [false, true]])('Poumons d’eau, un seau en main : %s, la cible étouffe à l’air : %s (Lustria 35 l.113)', (seau, etouffe) => {
-    const b = joue.ouvrir('4e', [joue.mage(), joue.pion('noye', 'ennemi', 7, seau ? { items: [{ uid: 's', trappingId: 'seau', label: 'Seau', qty: 1, qualities: [] }] as never } : {}), joue.loin()]);
+    const b = joue.ouvrir('4e', [joue.mage(), joue.pion('noye', 'ennemis', 7, seau ? { items: [{ uid: 's', trappingId: 'seau', label: 'Seau', qty: 1, qualities: [] }] as never } : {}), joue.loin()]);
     joue.lancer(b, 'poumons-d-eau', { sur: ['noye'] });
     expect(suffocationAuRound(joue.lu(b, 'noye'), cat(b))).toBe(etouffe);
   });
 
   it('Poumons marins à +4 DR : l’air noie la cible, sinon l’eau lui est respirable (HEPG 46 l.229)', () => {
     const suffoque = (options: string[]) => {
-      const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), joue.pion('a', 'ennemi', 7), joue.loin()]);
+      const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), joue.pion('a', 'ennemis', 7), joue.loin()]);
       joue.lancer(b, 'poumons-marins', { sur: ['a'], prises: options });
       return suffocationAuRound(joue.lu(b, 'a'), cat(b));
     };
@@ -378,13 +378,13 @@ describe('la mer de Mathlann', () => {
   });
 
   it.each([['monstre', { groups: ['monstres-marins'] }, true], ['homme', {}, false]] as const)('Brume de Mathlann : « %s » se vise, l’option prise : %s (HEPG 46 l.191)', (id, plus, admis) => {
-    const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), joue.pion(id, 'ennemi', 7, plus as never), joue.loin()]);
+    const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), joue.pion(id, 'ennemis', 7, plus as never), joue.loin()]);
     const spell = effectiveSpellOf({ spellId: 'brume-de-mathlann' } as never, joue.lu(b, 'mage'), cat(b))!;
     expect(refusDeLaCibleNommee(b.getState(), joue.lu(b, 'mage'), spell, joue.lu(b, id)) === null).toBe(admis);
   });
 
   it.each([['barge-fluviale', 0, 2], ['caraque', 0, 0], ['caraque', 2, 2]] as const)('Armure de Mathlann à +6 DR sur « %s », %i DR d’échelle : l’équipage gagne %i PA, contre les tirs seuls (HEPG 46 l.155)', (vehicule, option, n) => {
-    const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), nef(vehicule), joue.pion('marin', 'heros', 9), joue.pion('nageur', 'heros', 15), joue.loin()]);
+    const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), nef(vehicule), joue.pion('marin', 'groupe', 9), joue.pion('nageur', 'groupe', 15), joue.loin()]);
     const pa = (id: string, type: 'melee' | 'distance') => effectiveArmourAt(joue.lu(b, id), 'corps', cat(b), { type });
     joue.lancer(b, 'armure-de-mathlann', { sur: ['nef'], option, prises: ['dr-6'] });
     b.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants] } }));
@@ -421,18 +421,18 @@ describe('la mer de Mathlann', () => {
     expect(wyrm()).toBeUndefined();
     joue.finDuRound(b);
     if (!wyrm()) joue.finDuRound(b);
-    expect([wyrm()?.kind, wyrm()?.traits?.some((t) => t.id === 'creature-marine')]).toEqual([camp, true]);
+    expect([wyrm()?.camp, wyrm()?.traits?.some((t) => t.id === 'creature-marine')]).toEqual([camp, true]);
     for (let i = 0; i < 6; i++) joue.finDuRound(b);
     expect(!!wyrm()).toBe(demeure);
   });
 
   it('Lien avec les poissons : la bête amie se laisse monter, l’hostile se détourne (HEPG 46 l.99)', () => {
     const MARINE = { traits: [{ id: 'creature-marine' }], size: 'grande' } as unknown as Partial<Combatant>;
-    const b = joue.ouvrir('4e', [joue.mage(), joue.pion('amie', 'heros', 6, MARINE), joue.pion('hostile', 'ennemi', 9, MARINE), joue.loin()]);
+    const b = joue.ouvrir('4e', [joue.mage(), joue.pion('amie', 'groupe', 6, MARINE), joue.pion('ennemis', 'ennemis', 9, MARINE), joue.loin()]);
     const montables = () => { const s = b.getState(); return mountablesNear(s, s.battle!, s.scene, joue.lu(b, 'mage')).map((m) => m.id); };
     expect(montables()).toEqual([]);
     joue.lancer(b, 'lien-avec-les-poissons', { sur: ['amie'] });
-    joue.lancer(b, 'lien-avec-les-poissons', { sur: ['hostile'] });
-    expect([montables(), detourneDe(joue.lu(b, 'hostile'), joue.lu(b, 'mage'), b.getState().battle!.combatants)]).toEqual([['amie'], true]);
+    joue.lancer(b, 'lien-avec-les-poissons', { sur: ['ennemis'] });
+    expect([montables(), detourneDe(joue.lu(b, 'ennemis'), joue.lu(b, 'mage'), b.getState().battle!.combatants)]).toEqual([['amie'], true]);
   });
 });

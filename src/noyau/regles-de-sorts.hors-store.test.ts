@@ -93,7 +93,7 @@ describe('Déchirer l’Aethyr', () => {
   it('à chaque fin de Round un démon du Domaine passe le portail, un de plus par +5 DR, sans pilote ni Instable', () => {
     const un = ouvrir(0);
     finDuRound(un);
-    expect(venus(un).map((c) => [c.creatureId, c.kind, c.aiControlled, c.summon!.expiresAtRound])).toEqual([['porte-peste-de-nurgle', 'heros', true, undefined]]);
+    expect(venus(un).map((c) => [c.creatureId, c.camp, c.aiControlled, c.summon!.expiresAtRound])).toEqual([['porte-peste-de-nurgle', 'heros', true, undefined]]);
     expect(venus(un)[0].activeEffects?.some((e) => e.suppressedSource?.id === 'instable')).toBe(true);
     const deux = ouvrir(5);
     finDuRound(deux);
@@ -121,7 +121,7 @@ describe('Déchirer l’Aethyr', () => {
   it('l’Incantation ratée ouvre le portail à des démons hostiles d’une divinité rivale', () => {
     const combat = ouvrir(0, 99);
     finDuRound(combat);
-    expect(venus(combat).map((c) => [c.creatureId, c.kind])).toEqual([['horreur-rose', 'ennemi']]);
+    expect(venus(combat).map((c) => [c.creatureId, c.camp])).toEqual([['horreur-rose', 'ennemi']]);
   });
 });
 
@@ -357,7 +357,7 @@ describe('Bête indomptée', () => {
   });
   it('Paniquée : elle attaque la créature qu’elle heurte', () => {
     const versElle = rangee(4).map((op) => (op.op === 'push' ? { ...op, direction: 'versLePlusProche' as const } : op));
-    const combat = auCombat({ id: 'c', x: 10 }, { id: 'v', x: 12, kind: 'heros' });
+    const combat = auCombat({ id: 'c', x: 10 }, { id: 'v', x: 12, camp: 'groupe' });
     mainsNuesSiDesarme(combat.qui('c'), combat.qui('c').weapons, false, CAT);
     expect(coupEnCours(jouer(combat, versElle).banc.getState())).toBe(true);
   });
@@ -366,12 +366,12 @@ describe('Bête indomptée', () => {
     combat.qui('c').riderId = 'v';
     combat.qui('v').mountId = 'c';
     jouer(combat, opsDeLAnimal().filter((op) => op.op !== 'aLAutreEnSelle'));
-    expect([stacks(combat.qui('c'), 'brise'), campOf(combat.qui('c')), combat.qui('v').mountId]).toEqual([1, 'hostile', 'c']);
+    expect([stacks(combat.qui('c'), 'brise'), campOf(combat.qui('c')), combat.qui('v').mountId]).toEqual([1, 'ennemis', 'c']);
     dissipateSpell([combat.qui('c')], 'bete-indomptee', 'l', [], CAT);
     expect(stacks(combat.qui('c'), 'brise')).toBe(0);
   });
   it.each([[false, true, 0], [true, false, 1]])('dissipée avant la fin de la rencontre : %s ; perdue : %s', (dissipee, perdue, restantes) => {
-    const combat = auCombat({ id: 'c', x: 10, kind: 'heros' });
+    const combat = auCombat({ id: 'c', x: 10, camp: 'groupe' });
     const { getState, setState } = combat.banc;
     setState({
       possessions: [{ uid: 'c', nature: 'bete', ownerId: 'l', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'mule' } }],

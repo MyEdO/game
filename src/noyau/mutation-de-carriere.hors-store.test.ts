@@ -54,7 +54,7 @@ const CATALOGUE = catalogueAvec({
 function bancDuHeros(career: string, careerHistory?: Record<string, number>): Banc {
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   const h = combattantDeTest({
-    id: 'h', kind: 'heros', species: HUMAIN, career, careerLevel: 1, xp: 1000, ...(careerHistory ? { careerHistory } : {}),
+    id: 'h', camp: 'groupe', species: HUMAIN, career, careerLevel: 1, xp: 1000, ...(careerHistory ? { careerHistory } : {}),
     charAdvances: tableTotale(CARACTERISTIQUES_DU_N1, () => 5),
     skills: COMPETENCES.map(({ id }) => ({ id, characteristic: skillCharacteristicById(id, CATALOGUE), advances: 5 })), talents: [{ talentId: 'infatigable', times: 1 }],
   });
@@ -90,7 +90,7 @@ describe('la mutation à l’entrée d’un Niveau de carrière (EDOC 13 l.143)'
     const r = heros(banc);
     const fm = bonus(effectiveChar(r, 'force-mentale', CATALOGUE));
     banc.setState({
-      party: [combattantDeTest({ id: 'g', kind: 'heros', species: HUMAIN })],
+      party: [combattantDeTest({ id: 'g', camp: 'groupe', species: HUMAIN })],
       compagnies: [...banc.getState().compagnies, {
         id: 'compagnie-pilotee', label: 'Compagnie pilotée', ...place, reserve: [{ heros: r, lieu: null }],
         pilotage: { profil: 'profil-de-fixture', dernierTour: 0 },

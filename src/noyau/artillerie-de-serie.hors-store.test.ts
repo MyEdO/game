@@ -37,8 +37,8 @@ it.each([['navire-aigle', 'E', 3], ['cogue-de-fixture', 'O', 2]] as const)('la b
   const banc = ouvrirLeBanc({ catalogue: cat });
   seedBattleRng(7);
   const servir = [{ id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir' as const, advances: 40 }, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir' as const, advances: 40 }];
-  const marins = ['m1', 'm2'].map((id) => combattantDeTest({ id, label: id, kind: 'heros', wounds: blessuresDeBase(12), skills: servir, pos: { x: 5, y: 5 } }));
-  const nous = { ...navire(vehicule, { crewIds: ['m1', 'm2'] }), kind: 'heros' as const };
+  const marins = ['m1', 'm2'].map((id) => combattantDeTest({ id, label: id, camp: 'groupe', wounds: blessuresDeBase(12), skills: servir, pos: { x: 5, y: 5 } }));
+  const nous = { ...navire(vehicule, { crewIds: ['m1', 'm2'] }), camp: 'groupe' as const };
   const eux = { ...spawnEnemy({ vehicule: 'knarr' }, 'cible', { x: vehicule === 'navire-aigle' ? 5 : 9, y: vehicule === 'navire-aigle' ? 9 : 5 }, sourceDeLaGraine, undefined, cat) };
   banc.setState({ battle: { combatants: [nous, ...marins, eux], order: ['nav'], turn: 0, round: 1, acted: false, log: [] } as never, party: marins, facing: { nav: cap }, scene: { ...testScene(), metresPerTile: 10 } });
   banc.getState().ouvrirLaBordee('nav', 'cible');

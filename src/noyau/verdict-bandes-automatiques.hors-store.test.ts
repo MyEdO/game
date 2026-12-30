@@ -102,7 +102,7 @@ describe('Taverne : le lancer de volée relit le verdict du d100 (NADJ 16 l.70)'
     const a = tousLesHerosDeScenario(idsDeTest)[0] as Combatant;
     a.characteristics = { ...a.characteristics, 'capacite-de-tir': 95 };
     banc.setState({ battle: null, party: [a], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
-    get().jouerALaTaverne(a.id, { gameId: 'arene', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'arene', opponent: { nature: 'profil', id: 'humain' } });
     let pc = get().pendingCascade!;
     const vise = pc.participants[pc.cursor];
     get().jetRegler('cascade', 'choix', '0', vise.id); // le nez : Très facile (+60)

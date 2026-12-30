@@ -24,7 +24,7 @@ const lesion = (traumaId: string, location: HitLocation = 'tete', complement: Pa
   ({ traumaId, location, crb: true, atteinte: entreeDe('traumas', traumaId, cat)?.effetCrb?.atteinte, label: 'Séquelle témoin', ...complement });
 
 function bancDe(...traumas: SequelleNeuve[]) {
-  const h = combattantDeTest({ id: 'temoin', kind: 'heros', traumas: avecSequelles([], traumas) });
+  const h = combattantDeTest({ id: 'temoin', camp: 'groupe', traumas: avecSequelles([], traumas) });
   const banc = ouvrirLeBanc({ catalogue: cat });
   banc.setState({ battle: null, party: [h] });
   const jet = (teste: CeQueTeste, de = 42, seuil = cible) => jeterLeDe({ porteur: h.id, teste }, de, seuil, undefined, policy, cat);
@@ -110,7 +110,7 @@ it.each([['oeil-perdu', 1, -5], ['oeil-perdu', 2, -10], ['oreille-perdue', 1, -5
   '%s ×%i : %i à tout Test de Sociabilité sous le LDB, la règle du CRB sous la 5e', (id, nombre, malus) => {
     const ecartDeLaCible = (catalogue: typeof cat, test: CeQueTeste) => {
       const cibleDe = (perdus: number) => {
-        const h = combattantDeTest({ id: 'temoin', kind: 'heros', traumas: avecSequelles([], Array.from({ length: perdus }, () => permanentAmputations([id], 'tete', 1, catalogue)).flat()) });
+        const h = combattantDeTest({ id: 'temoin', camp: 'groupe', traumas: avecSequelles([], Array.from({ length: perdus }, () => permanentAmputations([id], 'tete', 1, catalogue)).flat()) });
         consolidateAmputations(h, catalogue);
         return rollLine({ actor: h, test, difficulty: 'intermediaire' }, catalogue).target;
       };

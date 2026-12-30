@@ -102,6 +102,7 @@ import {
   type Faute,
   type FicheDuPorteur,
   type ParcoursDeCarriere,
+  type Camp,
   type RNG,
   type Scene,
   type SceneEntity,
@@ -123,7 +124,6 @@ export {
   sceneEditee,
   type CharKey,
   type CodexItem,
-  type Equipe,
   type Faute,
   type CreatorDraft,
   type FicheDuPorteur,
@@ -133,6 +133,9 @@ export {
   type SceneEntity,
   type SessionDEdition,
 } from '../../src/noyau';
+
+/** Les deux camps d'une rencontre de l'atelier. */
+export type CampDeLAtelier = Extract<Camp, 'groupe' | 'ennemis'>;
 
 /** Ce que l'atelier déclare à la partie de ses rencontres (`ouvrirLeLancement`) : aucun groupe à engager
  *  au-delà du minimum qu'exige une partie, aucun contenu de projet, sa composition sans règle maison, les peuples du
@@ -492,7 +495,7 @@ export const figureDuPersonnage = memoParIdentite((ent: SceneEntity) => {
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return undefined;
   const { portee, forme } = apparenceDuCombattant(c, catalogue());
-  return { portee, forme, camp: 'heros' as const };
+  return { portee, forme, camp: 'groupe' as const };
 });
 
 /** Les fautes de l'entité `ent` sous le catalogue de l'atelier (`fautesDeLEntite`). */

@@ -48,7 +48,7 @@ beforeEach(() => {
 });
 
 const combattant = (over: Partial<Combatant> & { id: string }): Combatant => combattantDeTest({
-  kind: 'heros', label: over.id, conditions: [], skills: [], wounds: blessuresDeBase(12), psychState: [], engagedWith: [], ...over,
+  camp: 'groupe', label: over.id, conditions: [], skills: [], wounds: blessuresDeBase(12), psychState: [], engagedWith: [], ...over,
 });
 const cadavre = (id: string, x: number): Combatant => combattant({ id, pos: { x, y: 5 }, dead: true, mortNotifiee: true, slainNotified: true });
 const vivant = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
@@ -56,7 +56,7 @@ const vivant = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
 /** Le combat posé : l'Affamé `e` joue, `h` debout loin de lui, et `autres` posés. */
 function poser(autres: Combatant[], affame: Partial<Combatant> = {}): void {
   const combatants = [
-    combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, traits: [{ id: AFFAME }], ...affame }),
+    combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, traits: [{ id: AFFAME }], ...affame }),
     combattant({ id: 'h', pos: { x: 11, y: 11 } }),
     ...autres,
   ];
