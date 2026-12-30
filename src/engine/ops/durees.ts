@@ -170,6 +170,7 @@ export const OPS_DE_LA_DUREE = {
         absorber(applyOps(target, [{ op: 'incantationImparfaite', gravite: 'majeure' }], imbrique()));
         continue;
       }
+      if (r.consequence && !marque) throw new Error(`rollTable : la conséquence de la rangée « ${r.id} » ne se joue pas ici.`);
       if (marque) (target.activeEffects ??= []).push({ ...marque, bonus: 0, duration: { scale: 'permanent' } });
       absorber(applyOps(target, r.ops, imbrique({ ...marque, rolled, des: sousVueDesDes(ctx.des, cleDeDe(rang, champ)), ...(o.table && o.sansMunitions ? { sansMunitions: true } : {}), ...(o.table && o.nonIdentifie ? { nonIdentifie: true } : {}) })));
       // VDM 04 l.168

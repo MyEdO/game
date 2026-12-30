@@ -14491,7 +14491,27 @@
         "dr": 1,
         "saisons": 1,
         "voie": "magie"
-      }
+      },
+      "deterioration": {
+        "mineure": {
+          "id": "vdm-deterioration-mineure"
+        },
+        "moderee": {
+          "id": "vdm-deterioration-moderee"
+        },
+        "majeure": {
+          "id": "vdm-deterioration-majeure"
+        },
+        "extreme": {
+          "id": "vdm-deterioration-extreme"
+        }
+      },
+      "appliquees": [
+        "cataplasme",
+        "onguent",
+        "onguent-partiel",
+        "enduit"
+      ]
     }
   },
   {

@@ -20,6 +20,8 @@ const doc = document(
     aLAbri: z.literal(true).optional(),
     sansFlamme: z.literal(true).optional(),
     empeche: refs('etatDObjet', { min: 1 }).optional(),
+    /** VDM 12 l.424 */
+    tourne: z.literal(true).optional(),
     /** VDM 12 l.427-432 */
     reparation: z.number().int().min(1).max(100).optional(),
     /** VDM 12 l.391 */
@@ -32,6 +34,7 @@ const doc = document(
     aLAbri: { label: 'À l’abri du temps', hint: 'Ni la pluie, ni la grêle, ni le vent ne l’endommagent' },
     sansFlamme: { label: 'Flamme éteinte', hint: 'L’objet porté n’éclaire plus ni ne brûle' },
     empeche: { label: 'Refuse les états', hint: 'Ceux que l’objet ne peut plus prendre' },
+    tourne: { label: 'Potion gâtée', hint: 'Bue, la potion se détériore à coup sûr' },
     reparation: { label: 'Réparation (%)', hint: 'Présente : l’objet est hors d’usage jusqu’à ce qu’un artisan le répare, à cette part de son prix' },
     defautARabais: { label: 'Défaut d’une réparation à moitié prix', hint: 'Absent : l’objet ne se répare pas à moitié prix' },
   },

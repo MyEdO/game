@@ -235,6 +235,8 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   rangee: z.string().min(1).optional(),
   /** Les modificateurs de Test de la rangée `rangee` au signe contraire, à la place de ceux qu'elle a posés. VDM 03 l.485 */
   inverse: z.literal(true).optional(),
+  /** VDM 12 l.297 */
+  differentes: z.number().int().min(2).optional(),
   /** Un tirage tombé sur l'une des `rangees` se rejoue une fois, son modificateur augmenté de `mod`, ADE II 04 l.112 ; ou
    *  `auChoix` : qui le subit peut rejouer tout tirage une fois, le second tient, DSLF 022 l.5 */
   relance: z.union([
@@ -247,7 +249,7 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
     const table = entreeDe('effectTables', o.table.id, catalogue());
     if (!table) return;
     // #5650
-    if (table.entries.some((r) => (r.consequence !== undefined && !(o.memoriser === 'marque' && r.consequence.kind === 'test')) || r.ops.some(estOpDuMonde))) ctx.addIssue({
+    if (table.nature !== 'deterioration' && table.entries.some((r) => (r.consequence !== undefined && !(o.memoriser === 'marque' && r.consequence.kind === 'test')) || r.ops.some(estOpDuMonde))) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: '« rollTable » ne joue que les opérations de ses rangées : cette table porte une op du monde ou une conséquence autre que le Test d’une Marque.',
     });
     if (neFinitPas(o.table.id, catalogue())) ctx.addIssue({
@@ -278,7 +280,7 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   diviseur: { label: 'diviseur du dé' },
   sansMunitions: { label: 'Sans les munitions' },
   nonIdentifie: { label: 'objets non identifiés' },
-  rangee: { label: 'rangée choisie', texte: { regime: 'technique' } },
+  differentes: { label: 'rangées différentes', hint: 'Le nombre de tirages, chacun sur une autre rangée' }, rangee: { label: 'rangée choisie', texte: { regime: 'technique' } },
   inverse: { label: 'au signe contraire' },
   relance: { label: 'relance' },
 });

@@ -234,7 +234,8 @@
       "book": "vents-de-la-magie",
       "page": 161,
       "note": "VDM 12 l.424"
-    }
+    },
+    "tourne": true
   },
   {
     "id": "verre-brise",

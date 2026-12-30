@@ -19,6 +19,7 @@ import { MODELES_DE_PROGRESSION } from '../../../../engine/modeleDeProgression';
 import { dir8Schema, enumNomme } from '../../grammaire/valeurs/enums';
 import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { maisonSchema } from '../../grammaire/valeurs/source';
+import { flowDeConsommableSchema } from '../../grammaire/mecanique/usages';
 import { obstacleDePoursuiteSchema } from '../../grammaire/valeurs/poursuite';
 import { plageOuverteSchema } from '../../grammaire/valeurs/plages';
 import { estUneFaute, ref, refs } from '../../grammaire/ref';
@@ -44,6 +45,9 @@ const opsDeRangee = executeesDe(mecaniqueDe({ 'grantTrait.choix': 'admis', 'gran
 const conseqDeScene = mecaniqueDe(REGIMES_DE_SCENE).flow;
 const conseqDuMonde = mecaniqueDe(REGIMES_DU_MONDE).flow;
 
+/** Ce que devient l'effet voulu de la potion gâtée. VDM 12 l.187, l.281 */
+const effetVouluSchema = enumNomme({ perdu: 'Perdu', garde: 'Gardé' });
+
 /** Ce que fait un vortex à la rangée tirée du Tableau de mouvements : un cap de la grille, sur place, ou sa disparition.
  *  VDM 02 l.84-97 */
 export const mouvementDeVortexSchema = z.union([dir8Schema, enumNomme({ immobile: 'Ne bouge pas', disparition: 'Disparaît' })]);
@@ -59,13 +63,13 @@ export const mouvementDeVortexSchema = z.union([dir8Schema, enumNomme({ immobile
  *  `maison`, la raison des valeurs que ses ops et sa conséquence posent là où le livre laisse la main au MJ (AGENTS.md
  *  règle 7). */
 function rangeeDeConsequence<C extends z.ZodType>(conseq: C) {
-  const champsDeRangee = { ...plageOuverteSchema.shape, id: z.string().optional(), label: z.string().optional(), ops: opsDeRangee, consequence: conseq.optional(), obstacle: obstacleDePoursuiteSchema.optional(), enGeole: evenementEnGeoleSchema.optional(), pourTous: z.literal(true).optional(), gagne: z.literal(true).optional(), mouvementDuVortex: mouvementDeVortexSchema.optional(), conscience: conscienceSchema.optional(), foisLeRevenu: z.partialRecord(graviteSchema, z.number().int().positive()).optional(), maison: maisonSchema.optional() };
+  const champsDeRangee = { ...plageOuverteSchema.shape, id: z.string().optional(), label: z.string().optional(), ops: opsDeRangee, consequence: conseq.optional(), obstacle: obstacleDePoursuiteSchema.optional(), enGeole: evenementEnGeoleSchema.optional(), pourTous: z.literal(true).optional(), gagne: z.literal(true).optional(), mouvementDuVortex: mouvementDeVortexSchema.optional(), conscience: conscienceSchema.optional(), foisLeRevenu: z.partialRecord(graviteSchema, z.number().int().positive()).optional(), effetVoulu: effetVouluSchema.optional(), maison: maisonSchema.optional() };
   const rangeeAdressee = proseAdressable(z.strictObject(champsDeRangee), { type: 'tables', exigeProse: false, porteurs: ['descRef'] }) as unknown as
     z.ZodObject<typeof champsDeRangee & ReturnType<typeof champsProse>, z.core.$strict>;
   return nommerChamps(rangeeAdressee.refine(({ ops }) => ops.length === 1 || !ops.some((op) => op.op === 'grantTrait' && op.choix), {
     path: ['ops'],
     message: 'L’octroi d’un Trait avec un choix est la seule opération de sa rangée.',
-  }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), id: { label: 'identifiant' }, label: { label: 'Libellé' }, ...META_PROSE, ops: { label: 'Opérations' }, consequence: { label: 'Conséquence' }, obstacle: { label: 'Obstacle de poursuite' }, enGeole: { label: 'En prison' }, pourTous: { label: 'Conséquence pour tous' }, gagne: { label: 'Le feu gagne une autre partie' }, mouvementDuVortex: { label: 'Mouvement du vortex' }, conscience: { label: 'Conscience professionnelle' }, foisLeRevenu: { label: 'Prix, en fois le revenu', hint: 'Par gravité de ce qu’on demande ; une gravité absente se refuse' }, maison: { label: 'Arbitrage maison' } });
+  }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), id: { label: 'identifiant' }, label: { label: 'Libellé' }, ...META_PROSE, ops: { label: 'Opérations' }, consequence: { label: 'Conséquence' }, obstacle: { label: 'Obstacle de poursuite' }, enGeole: { label: 'En prison' }, pourTous: { label: 'Conséquence pour tous' }, gagne: { label: 'Le feu gagne une autre partie' }, mouvementDuVortex: { label: 'Mouvement du vortex' }, conscience: { label: 'Conscience professionnelle' }, foisLeRevenu: { label: 'Prix, en fois le revenu', hint: 'Par gravité de ce qu’on demande ; une gravité absente se refuse' }, effetVoulu: { label: 'Effet voulu', hint: 'Ce que devient l’effet de la potion ; absent, le risque en décide' }, maison: { label: 'Arbitrage maison' } });
 }
 
 /** La rangée d'une table de `tables.json` : sa conséquence dans la famille de scène, restreinte hors rencontre (`formeDeLaNature`). */
@@ -114,15 +118,17 @@ const formeDeLAccueil = (entree: z.ZodType<unknown>) => entree.superRefine((vale
  *  (`categorie`), et la famille de scène de ses conséquences ; toute autre, ni l'un ni l'autre, et la famille du monde.
  *  EDOC 08 l.182-233 ; LDB 51 l.208 ; CRB 076 l.183 ; Lustria 83 l.108, l.131 */
 const formeDeLaNature = (entree: z.ZodType<unknown>) => entree.superRefine((valeur, ctx) => {
-  const table = valeur as { nature?: string; lieu?: unknown; categorie?: unknown; entries: readonly { consequence?: unknown }[] };
+  const table = valeur as { nature?: string; lieu?: unknown; categorie?: unknown; entries: readonly { consequence?: unknown; effetVoulu?: unknown }[] };
   if (table.nature === 'rencontre') return;
+  const famille = table.nature === 'deterioration' ? flowDeConsommableSchema : conseqDuMonde;
   for (const champ of ['lieu', 'categorie'] as const) {
     if (table[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `« ${champ} » n’appartient qu’à une table de rencontre (nature « rencontre »).` });
   }
-  table.entries.forEach(({ consequence }, i) => {
-    const jugee = consequence === undefined ? undefined : conseqDuMonde.safeParse(consequence);
+  table.entries.forEach(({ consequence, effetVoulu }, i) => {
+    if (effetVoulu !== undefined && table.nature !== 'deterioration') ctx.addIssue({ code: 'custom', path: ['entries', i, 'effetVoulu'], message: '« effetVoulu » n’appartient qu’à une table de détérioration (nature « deterioration »).' });
+    const jugee = consequence === undefined ? undefined : famille.safeParse(consequence);
     if (jugee && !jugee.success && jugee.error.issues.some(estUneFaute))
-      ctx.addIssue({ code: 'custom', path: ['entries', i, 'consequence'], message: 'Hors d’une table de rencontre, la conséquence d’une rangée se joue dans la famille du monde : aucune op de navire, attaque subie ni op différée.' });
+      ctx.addIssue({ code: 'custom', path: ['entries', i, 'consequence'], message: table.nature === 'deterioration' ? 'La conséquence d’une détérioration se joue comme l’usage d’un consommable.' : 'Hors d’une table de rencontre, la conséquence d’une rangée se joue dans la famille du monde : aucune op de navire, attaque subie ni op différée.' });
   });
 });
 
@@ -149,6 +155,7 @@ const doc = document(
   // La table qu'un héros peut tirer à la place (`auChoix`), quand sa Condition est vraie pour lui (`tablesOffertes`). ADE3 09 l.5
   // La nature `rencontre`, son lieu et sa catégorie (`formeDeLaNature`). EDOC 08 l.186 ; CRB 076 l.183 ; Lustria 83 l.131
   // La nature `accueil` (`formeDeLAccueil`). GMB 33 l.27-31
+  // La nature `deterioration`. VDM 12 l.205-262
   {
     kind: enumNomme({ tiree: 'Tirée au dé', parValeur: 'Lue par une valeur' }),
     borneHauteOuverte: z.boolean().optional(), borneBasseOuverte: z.boolean().optional(), stake: catalogStakeSchema.optional(),
@@ -160,7 +167,7 @@ const doc = document(
     /** La table que le groupe tire une fois l'interlude, après les Événements de ses héros, quand `quand` est vrai au lieu du groupe ;
      *  son dé, au solde des Ambitions de `modDesAmbitions.sortes` depuis le dernier interlude, dans sa `borne`. LSS 48 l.39-48 */
     tirageDuGroupe: tirageDuGroupeSchema.optional(),
-    nature: enumNomme({ rencontre: 'Rencontre de voyage', accueil: 'Accueil selon le Statut' }).optional(),
+    nature: enumNomme({ rencontre: 'Rencontre de voyage', accueil: 'Accueil selon le Statut', deterioration: 'Détérioration d’une potion' }).optional(),
     lieu: ref('milieu').optional(),
     categorie: enumNomme({ positives: 'Positives', fortuites: 'Fortuites', dangereuses: 'Dangereuses' }).optional(),
     deplacement: deplacementDuVortexSchema.optional(),

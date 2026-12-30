@@ -286,6 +286,10 @@ export const brassageDePotionSchema = structureDuDomaine(nommerChamps(z.strictOb
   drDuLaboratoire: z.number().int().positive(),
   risque: risqueDeCuveeSchema,
   sansCuvee: sansCuveeSchema,
+  /** VDM 12 l.205-262 */
+  deterioration: z.record(instabiliteSchema, ref('table', undefined, 'tiree')),
+  /** VDM 12 l.155, l.460 */
+  appliquees: z.array(preparationSchema).min(1),
 }).refine((r) => r.voies.some((v) => v.id === r.sansCuvee.voie), { path: ['sansCuvee', 'voie'], message: 'La voie d’une potion sans cuvée est l’une des voies du brassage.' }), {
   voies: { label: 'Voies' },
   activites: { label: 'Temps en Activités' },
@@ -296,6 +300,8 @@ export const brassageDePotionSchema = structureDuDomaine(nommerChamps(z.strictOb
   drDuLaboratoire: { label: 'DR du laboratoire', hint: 'En plus pour chaque Atout de l’atelier, en moins pour chaque Défaut' },
   risque: { label: 'Risque de la potion bue' },
   sansCuvee: { label: 'Sans cuvée', hint: 'Ce que vaut une potion achetée ou trouvée' },
+  deterioration: { label: 'Tables de détérioration', hint: 'Par Instabilité de la potion' },
+  appliquees: { label: 'Préparations appliquées', hint: 'Celles qui ne s’avalent pas : leur usage ne se détériore pas' },
 }), admissionDuBrassage('les règles du brassage : seule leur fiche de `regles.json` les déclare'));
 
 /** Les règles du brassage (`brassageDePotionSchema`), et l'une de ses voies. */
