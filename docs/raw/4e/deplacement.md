@@ -686,6 +686,7 @@ Endommagé (pas) ou Accident (plus vite). EDOC 07 l.282-286.
 
 **Endommagé** : ne peut rouler qu'au pas jusqu'à réparation (Métier Charpentier/Charron). Si forcé
 plus vite : Cassé après 1d10 rounds. EDOC 07 l.278-280.
+
 **Lecture du jeu**, maison et révisable (#6882). En combat et en poursuite, le conducteur choisit de forcer l'allure ; le
 dé des 1d10 rounds se lance au premier départ au-delà du pas (`vehicule-force`, `src/data/etats.json`), et le véhicule casse
 à l'échéance, en route comprise. En voyage, il tient le pas jusqu'à la réparation (`vehiculeAuPas`,
@@ -2315,11 +2316,6 @@ Réparation permanente : **Test de Métier (Constructeur de navires)** (ou **Mé
 - **Louvoyer** : Test de Navigation (+20). Raté : pas de bonus. (MSRC 07 l.39)
 - **Gréement** : Test de Navigation (+20). Raté : une Blessure Critique au gréement, et le bateau dérive au quart de sa vitesse, plus ou moins le vent, avec −20 en Navigation. (MSRC 07 l.41)
 
-**Lecture du jeu**, maison et révisable (#6880, #6881). « Dériver » vaut partout la note 2 : un quart de la vitesse et −10,
-gréement ou rames brisés compris (MSRC 07 l.78, l.82). Hors de contrôle, le −20 de la note 5 remplace ce −10 ; le pourcentage
-du vent au tableau s'ajoute aux 25 %, sans descendre sous 0, et celui d'un vent de côté, qui demande de louvoyer, ne compte
-pas (`navPenaltyMods`, `riverDriftKm`, `src/engine/riverNavigation.ts`).
-
 #### Avancer › Chavirer
 
 1. **Test de Navigation (+20)** pour rentrer la voile à temps. (MSRC 07 l.40)
@@ -2342,6 +2338,11 @@ pas (`navPenaltyMods`, `riverDriftKm`, `src/engine/riverNavigation.ts`).
 > « 5. Un Test de **Navigation Accessible (+20)** est nécessaire pour éviter que la voile et le gréement subissent des dégâts. Si le Test échoue, traitez le résultat comme un Coup Critique au gréement (voir plus bas). Le bateau dérive, hors de contrôle, à 25 % de sa vitesse normale, sans compter la force et la direction du vent qu'il faudra aussi ajouter. Les Tests de **Navigation** pour tenter de diriger le bateau subissent un malus de -20. » — `MSRC 07 l.41`
 
 Tableau des vents : `MSRC 07 l.25-33`.
+
+**Lecture du jeu**, maison et révisable (#6880, #6881). « Dériver » vaut partout la note 2 : un quart de la vitesse et −10,
+gréement ou rames brisés compris (MSRC 07 l.78, l.82). Hors de contrôle, le −20 de la note 5 remplace ce −10 ; le pourcentage
+du vent au tableau s'ajoute aux 25 %, sans descendre sous 0, et celui d'un vent de côté, qui demande de louvoyer, ne compte
+pas (`navPenaltyMods`, `riverDriftKm`, `src/engine/riverNavigation.ts`).
 
 ---
 
