@@ -62,7 +62,7 @@ function plan(cat: Catalogue, face: 'porteuse' | 'les-deux', lumiereVoisine = fa
 const CAUSE = 'regles/cible-dissimulee/obscurite';
 const obscurites = (sources: readonly LigneDeSource[] | undefined) => (sources ?? []).filter((l) => l.cause === CAUSE).map((l) => l.sens);
 const heros = (over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
-  id: 'a', label: 'A', kind: 'heros', skills: [{ id: 'perception', characteristic: 'initiative', advances: 5 }], ...over,
+  id: 'a', label: 'A', camp: 'groupe', skills: [{ id: 'perception', characteristic: 'initiative', advances: 5 }], ...over,
 });
 const lanterne = (cat: Catalogue) => ({ ...itemFromTrappingById('lanterne-du-banc', () => 'lanterne', undefined, undefined, cat)!, equipped: true });
 

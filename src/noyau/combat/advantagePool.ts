@@ -1,5 +1,5 @@
 /**
- * L'Avantage en combat, par la porte de l'élan (`engine/elan`) : celui du combattant, ou la réserve de son camp en
+ * L'Avantage en combat, par la porte de l'élan (`engine/elan`) : celui du combattant, ou la réserve de son bloc en
  * mode groupe (`BattleState.advantagePools`), projetée sur chaque combattant (`mirrorPools`). LDB 14 l.193-219 ;
  * AA 11.
  */
@@ -11,10 +11,11 @@ import type { CompteDesCritiques } from '../../engine/critical';
 import { isDoubleRoll } from '../../engine/tests';
 import type { AttaqueDue } from '../pendings/attaque';
 import { entreeDeFait, sourceDuLot, type FaitApplique, type FaitDAvantage } from '../../engine/faits';
-import { campOf } from '../../engine/relations';
+import type { CampDeLaRencontre } from '../../engine/relations';
+import { blocDuCamp, blocsDe, campDesigne, campsPresents } from '../blocs';
 import type { Get } from '../flowTypes';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import type { Jeu } from '../etat';
+import type { BattleState, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import {
   elanApresGain, elanApresPerte, elanDe, faitDElan, perdreLElan, peutGagnerLElan, plafondDElan, priveDElan, poserLElan, regleDElanJoue, testDeCorpsACorpsRate, type IssueDOppose, type RegleDElan,
@@ -24,17 +25,18 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { isOutOfAction } from '../../engine/conditions';
 import { estDistrait } from '../../engine/effetsActifs';
 import {
-  groupAdvantage, advantageCampOf, emptyPools, addToPool, mirrorPools, dominationTransfer,
-  initialAdvantagePools, type AdvantageCamp, type AdvantagePools, type InitialAdvantageCircumstances,
+  groupAdvantage, reserveOuVerse, reserveDuCombattant, effectifsParReserve, addToPool, mirrorPools, dominationTransfer,
+  initialAdvantagePools, type AdvantagePools,
 } from '../../engine/advantagePool';
 import { advantageTransferWeight, shieldAdvantageLevel, sourceDeLaCapacite } from '../../engine/combatFeatures/dispatch';
 import type { EncounterDef } from '../monde/scene';
 import { nomDe } from '../../engine/nom';
 import { entreeDeCompte, type EntreeDuCoup, type EntreeDuJournal } from '../../engine/journal';
+import { tableTotale } from '../../lib/tableTotale';
 
 /** Réserve courante de la bataille (créée à la volée si absente). */
 function poolsOf(battle: { advantagePools?: AdvantagePools }): AdvantagePools {
-  return (battle.advantagePools ??= emptyPools());
+  return (battle.advantagePools ??= { groupe: 0, ennemis: 0 });
 }
 
 /** Avantage DISPONIBLE pour dépense par `c` : en mode groupe, la réserve de SON camp (source de vérité) ;
@@ -42,12 +44,12 @@ function poolsOf(battle: { advantagePools?: AdvantagePools }): AdvantagePools {
  *  La monture privée d'élan n'en dépense pas. PUR : lit la bataille sans y créer de réserve. AA 09 l.57 */
 export function spendableAdvantage(battle: { advantagePools?: AdvantagePools } | null | undefined, c: Combatant): number {
   if (!groupAdvantage() || !battle) return elanDe(c);
-  return priveDElan(c) ? 0 : (battle.advantagePools ?? emptyPools())[advantageCampOf(c)];
+  return priveDElan(c) ? 0 : reserveDuCombattant(battle.advantagePools ?? {}, c);
 }
 
 /** La réserve des camps que lit un gain d'Avantage en mode groupe (copie), `null` hors de lui ou sans bataille. PUR. */
 function reserveDe(battle: { advantagePools?: AdvantagePools } | null | undefined): AdvantagePools | null {
-  return groupAdvantage() && battle ? { ...(battle.advantagePools ?? emptyPools()) } : null;
+  return groupAdvantage() && battle ? { ...battle.advantagePools } : null;
 }
 
 /** Le fait d'Avantage de `c` porté de `de` à `total`, `null` sans variation. */
@@ -60,7 +62,7 @@ function variation(c: Combatant, de: number, total: number, cat: Catalogue): Fai
  *  AA 13 l.51 ; CRB 021 l.199 ; LDB 14 l.197-198 ; AA 11 l.11-13. PUR. */
 function gainDeCamp(reserve: AdvantagePools | null, c: Combatant, avant: number, n: number, regle: RegleDElan, cat: Catalogue): FaitDAvantage | null {
   if (n <= 0 || !peutGagnerLElan(c, cat) || !regleDElanJoue(regle, cat)) return null;
-  if (reserve) return variation(c, reserve[advantageCampOf(c)], Math.max(0, reserve[advantageCampOf(c)] + n), cat);
+  if (reserve) return variation(c, reserveDuCombattant(reserve, c), reserveDuCombattant(reserve, c) + n, cat);
   return variation(c, avant, elanApresGain(avant, n, plafondDElan(c, cat), regle, c, cat), cat);
 }
 
@@ -73,7 +75,7 @@ export function appliquerLAvantage(get: Get, faits: readonly (FaitDAvantage | nu
     if (!f || !c) continue;
     if (groupAdvantage() && battle) {
       const pools = poolsOf(battle);
-      pools[advantageCampOf(c)] = f.total;
+      pools[reserveOuVerse(pools, c)] = f.total;
       mirrorPools(pools, battle.combatants);
     } else poserLElan(c, f.total);
   }
@@ -87,7 +89,8 @@ export function defaireLAvantage(get: Get, faits: readonly FaitDAvantage[], vict
   for (const f of faits) {
     const c = porteurs.find((p) => p.id === f.cible);
     if (!c || (enReserve ? !touche : touche === (f.cible === victime))) continue;
-    const avant = reserveDe(get().battle)?.[advantageCampOf(c)] ?? elanDe(c);
+    const reserve = reserveDe(get().battle);
+    const avant = reserve ? reserveDuCombattant(reserve, c) : elanDe(c);
     appliquerLAvantage(get, [{ ...f, total: Math.max(0, avant + (touche ? -f.valeur : f.valeur)) }], [c]);
   }
 }
@@ -149,9 +152,9 @@ export function avantageDuCoup(
     if (!f || (sansAvantage && f.cible === attaquant.id)) return;
     faits.push(f);
     if (e.reserve) {
-      e.reserve[advantageCampOf(f.cible === attaquant.id ? attaquant : cible)] = f.total;
-      e.attaquant = e.reserve[advantageCampOf(attaquant)];
-      e.cible = e.reserve[advantageCampOf(cible)];
+      e.reserve[reserveOuVerse(e.reserve, f.cible === attaquant.id ? attaquant : cible)] = f.total;
+      e.attaquant = reserveDuCombattant(e.reserve, attaquant);
+      e.cible = reserveDuCombattant(e.reserve, cible);
     } else if (f.cible === attaquant.id) e.attaquant = f.total;
     else e.cible = f.total;
   };
@@ -168,12 +171,12 @@ export function avantageDuCoup(
     if (volDUn) {
       const reserve = e.reserve;
       if (!reserve) return poser(gainDeCamp(null, gagnant, avantDe(gagnant), 1, regle, cat));
-      const de = advantageCampOf(perdant);
-      const vers = advantageCampOf(gagnant);
-      const gagner = (): void => poser(variation(gagnant, reserve[vers], elanApresGain(reserve[vers], 1, Number.POSITIVE_INFINITY, regle, gagnant, cat), cat));
-      if (reserve[de] > 0 && de !== vers) {
+      const de = reserveDuCombattant(reserve, perdant);
+      const memeReserve = reserveOuVerse(reserve, perdant) === reserveOuVerse(reserve, gagnant);
+      const gagner = (): void => poser(variation(gagnant, reserveDuCombattant(reserve, gagnant), elanApresGain(reserveDuCombattant(reserve, gagnant), 1, Number.POSITIVE_INFINITY, regle, gagnant, cat), cat));
+      if (de > 0 && !memeReserve) {
         return voler(volDUn, () => {
-          poser(variation(perdant, reserve[de], elanApresPerte(reserve[de], 1, 'opposeDeMeleePerdu', perdant, cat), cat));
+          poser(variation(perdant, de, elanApresPerte(de, 1, 'opposeDeMeleePerdu', perdant, cat), cat));
           gagner();
         });
       }
@@ -282,7 +285,7 @@ export function campSpend(get: Get, c: Combatant, n: number): FaitDAvantage | nu
   if (!groupAdvantage() || !battle) perdreLElan(c, n, 'contenu', catalogueDu(get()));
   else {
     const pools = poolsOf(battle);
-    pools[advantageCampOf(c)] = avantageApresDepense(get, c, n);
+    pools[reserveOuVerse(pools, c)] = avantageApresDepense(get, c, n);
     mirrorPools(pools, battle.combatants);
   }
   return variation(c, avant, spendableAdvantage(battle, c), catalogueDu(get()));
@@ -396,75 +399,38 @@ function campRestitue(get: Get, c: Combatant, n: number): void {
     return;
   }
   const pools = poolsOf(battle);
-  addToPool(pools, advantageCampOf(c), n);
+  addToPool(pools, reserveOuVerse(pools, c), n);
   mirrorPools(pools, battle.combatants);
-}
-
-/**
- * Réconcilie la réserve du camp de `c` avec son élan après une op qui l'a complété sans passer par
- * `campGain`/`campSpend` (`topUpAdvantage`), puis re-projette ; sans effet hors mode groupe. Idempotent. MDG 16 l.11
- */
-export function reconcileAdvantageToPool(get: Get, c: Combatant): void {
-  const battle = get().battle;
-  if (!groupAdvantage() || !battle || priveDElan(c)) return;
-  const pools = poolsOf(battle);
-  const camp = advantageCampOf(c);
-  if (elanDe(c) !== pools[camp]) {
-    pools[camp] = Math.max(0, elanDe(c));
-    mirrorPools(pools, battle.combatants);
-  }
-}
-
-/**
- * Fournisseur de `OpsCtx.onOpposingAdvantage` (`engine/ops/contexte.ts`), appelé par l'op `topUpAdvantage{feedOpposingPool}`
- * quand elle s'exécute : crédite de `n` la réserve du camp opposé à `c`, après y avoir réconcilié la réserve du camp de
- * `c` avec l'élan que l'op vient de compléter (`reconcileAdvantageToPool` passe après), re-projette et journalise ; sans
- * effet hors mode groupe. MDG 16 l.11-13 ; AA 11 l.11-13
- */
-export function creditOpposingAdvantage(get: Get, c: Combatant, n: number): EntreeDuJournal[] {
-  if (n <= 0) return [];
-  const battle = get().battle;
-  if (!groupAdvantage() || !battle) return [];
-  const pools = poolsOf(battle);
-  const own = advantageCampOf(c);
-  if (!priveDElan(c) && elanDe(c) !== pools[own]) pools[own] = Math.max(0, elanDe(c));
-  const opposing: AdvantageCamp = own === 'allies' ? 'adversaires' : 'allies';
-  addToPool(pools, opposing, n);
-  mirrorPools(pools, battle.combatants);
-  return [entreeDeCompte({ flux: 'combat', quoi: 'reserveAlimentee', par: { id: c.id, nom: nomDe(c) }, camp: opposing, n, total: pools[opposing] })];
 }
 
 /** Le transfert de domination de fin de Round, en mode groupe (`dominationTransfer`), pondéré par
  *  `advantageTransferWeight` ; mute les réserves, re-projette et rend son entrée de journal. AA 11 l.44 ; AA 13 l.43 */
-export function roundEndAdvantageTransfer(battle: { advantagePools?: AdvantagePools; combatants: Combatant[] }): EntreeDuJournal[] {
+export function roundEndAdvantageTransfer(battle: Pick<BattleState, 'advantagePools' | 'camps' | 'combatants'>): EntreeDuJournal[] {
   const pools = poolsOf(battle);
   const issue = dominationTransfer(pools, battle.combatants, (c) => !isOutOfAction(c), (c) => advantageTransferWeight(c));
   mirrorPools(pools, battle.combatants);
-  return issue ? [entreeDeCompte({ flux: 'combat', quoi: 'domination', camp: issue.dominant, pris: issue.pris, reserves: { ...pools } })] : [];
+  return issue ? [entreeDeCompte({
+    flux: 'combat', quoi: 'domination', camp: campDesigne(battle, issue.dominant), faible: campDesigne(battle, issue.faible), pris: issue.pris,
+    reserve: pools[issue.dominant] ?? 0, reste: pools[issue.faible] ?? 0,
+  })] : [];
 }
 
-/** Marqueurs de rencontre (AA 11 l.47-67) qui dérivent une circonstance d'Avantage initial — `EncounterDef`
- *  les porte en camp 'groupe'/'ennemis' (comme `surprise`) ; `startAdvantagePools` les convertit en `AdvantageCamp`. */
-type EncounterAdvantageMarkers = Pick<EncounterDef, 'maneuverability' | 'threat' | 'terrain'>;
+/** Les circonstances d'Avantage initial que la rencontre écrit, au camp qui en bénéficie, et ses camps. AA 11 l.47-67 */
+type CirconstancesDeRencontre = Pick<EncounterDef, 'maneuverability' | 'threat' | 'terrain'> & Pick<BattleState, 'camps'>;
 
-/** 'groupe'/'ennemis' (naming éditeur, cf. `EncounterDef.surprise`) → `AdvantageCamp` du moteur. */
-function markerCamp(side: 'groupe' | 'ennemis'): AdvantageCamp {
-  return side === 'groupe' ? 'allies' : 'adversaires';
-}
-
-/** Réserves de départ (AA 11 l.47-67). AUTO-dérivé de ce que le moteur/la rencontre connaissent au
- *  lancement : Surnombre (ratio de combattants actifs), Surprise (embuscade), et — via les marqueurs
- *  éditables de la rencontre (`EncounterDef.maneuverability`/`.threat`/`.terrain`) — Manœuvrabilité /
- *  Menace / Terrain. Marqueur absent → circonstance non applicable pour cette rencontre. */
-export function startAdvantagePools(all: Combatant[], doSurprise: boolean, markers?: EncounterAdvantageMarkers): AdvantagePools {
-  const allies = all.filter((c) => campOf(c) === 'groupe' && !isOutOfAction(c)).length;
-  const foes = all.filter((c) => campOf(c) !== 'groupe' && !isOutOfAction(c)).length;
-  const circ: InitialAdvantageCircumstances = {};
-  if (allies > foes && foes > 0) circ.outnumber = { camp: 'allies', ratio: allies / foes };
-  else if (foes > allies && allies > 0) circ.outnumber = { camp: 'adversaires', ratio: foes / allies };
-  if (doSurprise) circ.surprise = 'adversaires'; // l'embuscade de rencontre surprend le groupe (camp adverse)
-  if (markers?.maneuverability) circ.maneuverability = markerCamp(markers.maneuverability);
-  if (markers?.threat) circ.threat = { camp: markerCamp(markers.threat.camp), tier: markers.threat.tier };
-  if (markers?.terrain) circ.terrain = { camp: markerCamp(markers.terrain.camp), heavy: !!markers.terrain.heavy };
-  return initialAdvantagePools(circ);
+/** Les réserves de départ des blocs présents parmi `all` : le Surnombre du plus nombreux contre le second, la Surprise de l'embusqueur
+ *  `embusqueur`, et ce que la rencontre écrit (Manœuvrabilité, Menace, Terrain). AA 11 l.47-67 ; MyEdO/game#5210 */
+export function startAdvantagePools(all: Combatant[], embusqueur: CampDeLaRencontre | undefined, circonstances: CirconstancesDeRencontre = {}): AdvantagePools {
+  const { maneuverability, threat, terrain } = circonstances;
+  const bloc = (camp: CampDeLaRencontre): CampDeLaRencontre => blocDuCamp(circonstances, camp);
+  const blocs = blocsDe(circonstances, ['groupe', 'ennemis', ...campsPresents({ combatants: all })]);
+  const vides: AdvantagePools = tableTotale(blocs, () => 0);
+  const [premier, second] = [...effectifsParReserve(vides, all, (c) => !isOutOfAction(c))].sort(([, a], [, b]) => b - a);
+  return initialAdvantagePools(blocs, {
+    ...(second && premier[1] > second[1] ? { outnumber: { camp: premier[0], ratio: premier[1] / second[1] } } : {}),
+    ...(embusqueur ? { surprise: bloc(embusqueur) } : {}),
+    ...(maneuverability ? { maneuverability: bloc(maneuverability) } : {}),
+    ...(threat ? { threat: { camp: bloc(threat.camp), tier: threat.tier } } : {}),
+    ...(terrain ? { terrain: { camp: bloc(terrain.camp), heavy: !!terrain.heavy } } : {}),
+  });
 }

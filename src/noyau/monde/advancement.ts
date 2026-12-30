@@ -24,6 +24,7 @@ import {
   refKey,
   parseRefKey,
   candidatsDuSlot,
+  horsDuCulte,
   interditALEspece,
   talentMaxReached,
 } from '../../engine/careerSlots';
@@ -42,6 +43,8 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/sche
 import { careerLabelFor, displayLabelForSex, refLabel, sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
 import { entreesDeNiveau, niveauDuPorteur, premierNiveau, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
 import { careersForSpecies } from '../../data/schemas/catalogue/carrieresAleatoires';
+import { carriereDeLaFaction } from '../../engine/factions';
+import { factionDe } from '../../engine/groups';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import {
@@ -324,7 +327,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
       }
       const pris = slot.needsChoice ? prisParLesAutres(slot, [...sSlots, ...tSlots], designations) : undefined;
       const candidats = candidatsDuSlot(slot, cat);
-      const permis = candidats.filter((rk) => !interditALEspece(hero, 'talent', parseRefKey(rk), cat));
+      const permis = candidats.filter((rk) => !interditALEspece(hero, 'talent', parseRefKey(rk), cat) && !horsDuCulte(hero, parseRefKey(rk), cat));
       if (candidats.length && !permis.length) return [];
       const options = permis.filter((rk) => !pris?.has(rk)).map((rk): OptionDeTalent => {
         const { id, spec } = parseRefKey(rk);
@@ -354,7 +357,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     const ajoutes = talentsAjoutesALaCarriere(hero, cat);
     for (const [i, add] of [...ajoutes, ...talentsOuverts(hero, cat)].entries()) {
       const rk = refKey(add.id, add.spec);
-      if (interditALEspece(hero, 'talent', add, cat) || talents.some((r) => (r.talentId === add.id && memeSpecialisation(r.spec, add.spec)) || r.options?.some((o) => o.refKey === rk))) continue;
+      if (interditALEspece(hero, 'talent', add, cat) || horsDuCulte(hero, add, cat) || talents.some((r) => (r.talentId === add.id && memeSpecialisation(r.spec, add.spec)) || r.options?.some((o) => o.refKey === rk))) continue;
       const label = refLabel('talents', add, undefined, cat);
       const times = hero.talents.find((t) => t.talentId === add.id && memeSpecialisation(t.spec, add.spec))?.times ?? 0;
       const nextCost = coutDuTalent(hero, add.id, add.spec, cat);
@@ -431,10 +434,10 @@ export function changementVers(s: EtatDAvancement, hero: Combatant, vue: Advance
   };
 }
 
-/** Les autres carrières offertes à l'espèce du héros (`careersForSpecies`), rangées par Classe, au rang (`rangDEntree`) et au coût de leur premier niveau. */
+/** Les autres carrières offertes à l'espèce du héros (`careersForSpecies`) et à sa faction (`carriereDeLaFaction`), rangées par Classe, au rang (`rangDEntree`) et au coût de leur premier niveau. */
 export function autresCarrieres(s: EtatDAvancement, hero: Combatant, vue: AdvancementView) {
   const cat = catalogueDu(s);
-  const carrieres = careersForSpecies(entreeDe('species', hero.species, cat), true, cat);
+  const carrieres = careersForSpecies(entreeDe('species', hero.species, cat), true, cat).filter((c) => carriereDeLaFaction(c, factionDe(hero)));
   if (!vue.career) return [];
   return collectionDuCatalogue('classes', cat).flatMap((classe) => {
     const offres = carrieres.filter((c) => c.id !== vue.career && c.class.id === classe.id).map((c) => ({

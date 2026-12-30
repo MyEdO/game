@@ -231,6 +231,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'allie'
   | 'allies'
   | 'allumer'
+  | 'allure'
   | 'alors'
   | 'alterer'
   | 'alternative'

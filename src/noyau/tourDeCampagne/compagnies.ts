@@ -38,7 +38,7 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { nombreDHommes } from '../../engine/effectifs';
 import { rejoindreSonLieu, rentrerAuLieu } from '../garde';
 import { groupeVoitLaGarde } from '../renseignement';
-import { quitterLeLogement } from '../siegesDuTour';
+import { quitterLeLogement } from '../lieuDeLaReserve';
 import { delivrerLesCaptifsDe, verserLesRanconsDe } from '../prisonniers';
 import { lieuxDuGrief } from './conduite';
 import { idsDesMembres } from './rencontre';

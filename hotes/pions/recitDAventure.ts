@@ -69,7 +69,7 @@ export function epreuveEnPieces(x: Epreuve): string {
       ...(c ? [`<span class="reste"><b class="chiffres">de ${c.avant} à ${c.apres} / ${c.seuil}</b> Corruption</span>`] : []),
       ...v.marques.map((m) => `<span class="reste"><b>${esc(m)}</b></span>`),
     ].join('');
-    pieces += pieceDEpreuve('touche', v.buste ? portrait(v.buste, 'heros', { taille: 'moyen' }) : '', b ? 'Touché·e' : 'Marqué·e', `<span class="nom-propre moyen gothique">${esc(v.nom)}</span>${marques}`);
+    pieces += pieceDEpreuve('touche', v.buste ? portrait(v.buste, 'groupe', { taille: 'moyen' }) : '', b ? 'Touché·e' : 'Marqué·e', `<span class="nom-propre moyen gothique">${esc(v.nom)}</span>${marques}`);
   }
   if (x.bourse) pieces += pieceDEpreuve('bourse', '', esc(x.bourse.nom), `<span class="somme">${picto(icone('ressource/bourse'), 26)}<b class="chiffres">${esc(x.bourse.somme)}</b></span>`);
   return `<div class="recit epreuve"><div class="pieces-epreuve">${pieces}</div><p>${esc(x.dit)}</p></div>`;

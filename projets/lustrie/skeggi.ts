@@ -247,8 +247,8 @@ const SECOURS: ReglageDuTour['secours'] = {
  *  griefs (`REPONSES`) et les politiques (`POLITIQUES`) ; une rencontre de route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive
  *  du lac) ; une compagnie qui ne tient rien depuis 99 jours est oubliée (`oubli`) ; seize compagnies au plus à la fois (`compagniesAuPlus`, MyEdO/game#8005). Valeur d'adaptation MyEdO/game#7011,
  *  MyEdO/game#6501, MyEdO/game#7022, MyEdO/game#7129 ; ses
- *  dés et son entretien tombent sans fenêtre, et nul n'y reste à terre (`SECOURS`), MyEdO/game#7967 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', compagniesAuPlus: 16, levees: LEVEES, reponses: REPONSES, politiques: POLITIQUES, rencontres: 'resumees', oubli: 99, rendLaMain: true, trajets: 'locaux', entretienDOffice: true, desDuMondeDOffice: true, secours: SECOURS };
+ *  dés et son entretien tombent sans fenêtre, et nul n'y reste à terre (`SECOURS`), MyEdO/game#7967 ; le groupe n'y sait d'une autre bande que ce qu'il voit, éclaire ou file, MyEdO/game#7801 */
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', compagniesAuPlus: 16, levees: LEVEES, reponses: REPONSES, politiques: POLITIQUES, rencontres: 'resumees', oubli: 99, rendLaMain: true, trajets: 'locaux', entretienDOffice: true, desDuMondeDOffice: true, secours: SECOURS, vue: 'sur-place', eclaireurs: true, pistage: true };
 
 const enchaine = (jours: number) => ({ op: 'emprisonner', geole: 'poste', terme: { jours, puis: [{ op: 'liberer', auTerme: true }] } });
 

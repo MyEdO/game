@@ -36,7 +36,7 @@ function ouvrir() {
   // L'ordre du Round est tiré à l'Initiative : on se place au TOUR DU SOLDAT, celui que le joueur
   // exerce en recette (même patron que `42-belier-porte.hors-store.test`, dont la poussée exige l'actif chef).
   const b = banc.getState().battle!;
-  const soldat = b.combatants.find((c) => c.kind === 'heros' && !!c.mannedPoste)!;
+  const soldat = b.combatants.find((c) => c.camp === 'groupe' && !!c.mannedPoste)!;
   donnerUnTourNeuf(banc, soldat.id);
   return banc.getState();
 }
@@ -54,7 +54,7 @@ describe('Scénario « Pastilles d’entité » — le banc de recette de la zon
 
   it('Ramasser la dague du coffre : le combat dit le geste, le journal dit EXACTEMENT l’objet reçu', () => {
     const st = ouvrir();
-    const soldat = st.battle!.combatants.find((c) => c.kind === 'heros' && !!c.mannedPoste)!;
+    const soldat = st.battle!.combatants.find((c) => c.camp === 'groupe' && !!c.mannedPoste)!;
     const journal = capterLesEntrees(banc);
     banc.getState().ramasserLObjet('coffre-de-cour', 'fouiller:eff:0', soldat.id);
     const log = banc.getState().battle!.log;
@@ -66,7 +66,7 @@ describe('Scénario « Pastilles d’entité » — le banc de recette de la zon
   it('le Soldat ACTIF est chef du bélier, et les trois porteurs sont à UNE case (aucun pas requis)', () => {
     const st = ouvrir();
     const b = st.battle!;
-    const soldat = b.combatants.find((c) => c.kind === 'heros')!;
+    const soldat = b.combatants.find((c) => c.camp === 'groupe')!;
     expect(soldat.mannedPoste, 'le Soldat sert le bélier (chef de pièce)').toBeTruthy();
     expect(b.order, 'et il entre bien dans l’ordre du Round').toContain(soldat.id);
     const cheval = b.combatants.find((c) => c.mountable)!;

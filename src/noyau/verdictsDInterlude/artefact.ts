@@ -25,7 +25,7 @@ import { composantsDeLOuvrage, ouvrageDArtisanat, porteUnSort, viseUnGroupe, pri
 import type { ActivityDef, ComposantEssentiel } from '../../engine/activities';
 import { runesApprises, ouvrageDeRuneDe } from '../../engine/ouvrages';
 import { outOfTradeReason } from '../../engine/disponibilite';
-import { animauxDuHeros } from '../dressageDInterlude';
+import { animauxDuHeros } from '../dressage';
 import { refusDeBourse } from '../bourseFlow';
 import { garanti } from '../../lib/garanti';
 import { nomDe } from '../../engine/nom';

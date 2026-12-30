@@ -78,7 +78,7 @@ function coqueDuPont(get: Get): CoqueDuPont | null {
 function sceneDuPont(coque: CoqueDuPont, label: string, debut: string, rencontre: { id: string; ennemis: AuthoredEnemy[]; victoryCondition?: VictoryCondition }, cat: Catalogue): Scene {
   const metresPerTile = sceneMetresPerTile(undefined);
   const allie: AuthoredEnemy = {
-    vehicule: { id: coque.ref }, pos: { x: 3, y: 6 }, side: 'allie', label: coque.nom, navireDeCampagne: coque.navireDeCampagne,
+    vehicule: { id: coque.ref }, pos: { x: 3, y: 6 }, camp: 'groupe', label: coque.nom, navireDeCampagne: coque.navireDeCampagne,
   };
   const apparitions = [...rencontre.ennemis, allie].map((entite) => ({
     entite, ponts: rectangleDesPonts({ metresPerTile }, entite, cat),

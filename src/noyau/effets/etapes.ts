@@ -64,7 +64,7 @@ import { jouerLesClotures } from './suites';
 import { makeEffectEnv } from './environnement';
 import { jouerLaFeuille } from './feuille';
 import { ouvrirLeTestDuFlow, brancheDeLEtape, ouvrirLeTestOppose } from './branches';
-import { ccDuPorteurDuFlow } from './flux';
+import { ccDuPorteurDuFlow, serieDuVote } from './flux';
 import { ouvrirLaRecolte } from './appliquer';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
@@ -259,7 +259,7 @@ export const TABLES = {
       if (step.chosen === undefined) return;
       const meta = step.meta;
       if (!meta?.differeLaSuite) return { applique: [] };
-      const serie = step.id.slice(0, step.id.length - (step.actorId ?? '').length);
+      const serie = serieDuVote(step);
       const voix = sctx.steps.slice(0, sctx.index + 1).filter((x) => x.kind === 'volontaireDeFlux' && x.id.startsWith(serie));
       const offertes = meta.optionsDuChoix ?? [];
       if (meta.flowDeChacun) {

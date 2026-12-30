@@ -61,7 +61,7 @@ function jouer(plan: Record<string, ((round: number) => void) | undefined>): num
   for (let i = 0; i < 400 && g().battle && !g().battle!.over; i++) {
 
     const actif = activeCombatant(g().battle!);
-    if (actif?.kind === 'heros' && !g().pendingCascade) {
+    if (actif?.camp === 'groupe' && !g().pendingCascade) {
       plan[actif.id]?.(g().battle!.round);
       mener();
       g().terminerLeTour();
@@ -141,7 +141,7 @@ it('en trois Rounds, une Action par prêtre : chaque avertissement, son Péché,
     'Infraction (Shallya) : Frapper une victime sans défense. 3 Points de Péché à l’acte accompli.',
     'Infraction (Vieille Foi) : Blesser une bête hors légitime défense. 2 Points de Péché à l’acte accompli.',
   ]));
-  expect([fin, g().battle!.over, peches()]).toEqual([4, 'victoire', { sigmar: 0, shallya: 5, vieilleFoi: 2, morr: 2 }]);
+  expect([fin, g().battle!.over?.groupe, peches()]).toEqual([4, 'victoire', { sigmar: 0, shallya: 5, vieilleFoi: 2, morr: 2 }]);
 
   g().fenetreFermer('victoire');
   mener();

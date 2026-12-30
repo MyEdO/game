@@ -6,7 +6,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { effectiveChar } from './characteristics';
 import { effectiveMovement } from './encumbrance';
 import { endOfRound } from './conditions';
-import { liveMorphRef } from './polymorph';
+import { liveMorphRef } from './formeDEmprunt';
 import { hasTraitKey } from './traits/dispatch';
 import { findManeuverById } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -32,7 +32,7 @@ const HYBRIDE_ULRIC: GameOp[] = [
 ];
 
 /** Humain à 30 partout : né au maximum dérivé, 3 + 6 + 3 = 12 (`combattantDeTest`). */
-const human = (): Combatant => combattantDeTest({ id: 'u', label: 'Enfant d’Ulric', kind: 'ennemi', traits: [{ id: 'metamorphose' }] });
+const human = (): Combatant => combattantDeTest({ id: 'u', label: 'Enfant d’Ulric', camp: 'ennemis', traits: [{ id: 'metamorphose' }] });
 
 const TAG = 'ulric-hybride';
 

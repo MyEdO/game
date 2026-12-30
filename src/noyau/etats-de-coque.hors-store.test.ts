@@ -87,8 +87,8 @@ const scene = (): Scene => ({
   ],
   dialogues: [], triggers: [], flags: {},
   encounters: [{ id: 'enc', members: [
-    { entityId: { id: 'coque-ennemie' }, side: 'ennemi' },
-    { entityId: { id: 'coque-campagne' }, side: 'allie', navireDeCampagne: true },
+    { entityId: { id: 'coque-ennemie' }, camp: 'ennemis' },
+    { entityId: { id: 'coque-campagne' }, camp: 'groupe', navireDeCampagne: true },
   ] }],
 } as unknown as Scene);
 

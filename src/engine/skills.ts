@@ -4,6 +4,7 @@
  */
 import { competenceCouverte, specIsolee } from '../data/schemas/catalogue/ids';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import type { JetDeTest } from './tests';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import {
   Combatant,
@@ -30,7 +31,7 @@ import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type Entr
 import type { QuoiRefuse, RefusNonTentable } from './journal';
 import { itemCapability } from './capabilities';
 import { effectiveChar, bonusDe } from './characteristics';
-import { assistBonus, avecSource, type Cible } from './tests';
+import { assistBonus, avecSource, contexteDuJet, type Cible, type ContexteDuJet } from './tests';
 import {
   testStatePenalty,
   testStatePenaltyParts,
@@ -90,6 +91,7 @@ import {
   passifsPosesSur,
 } from './suspension';
 import { competencesTenues } from './competencesTenues';
+import { groupesPercus } from './groups';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
  *  règle ↔ compétence ↔ Caractéristique vit ENTIÈREMENT sur l'entrée de `skills.json`
@@ -150,7 +152,7 @@ export function reussiteDOfficeDe(c: Combatant, sujet: SujetDuJet, cat: Catalogu
 /** Le contexte où se juge la portée d'un État ou d'un effet sur le Test `sujet` de `c`, hors combat : lu par la valeur, ses
  *  composantes et ce que le combat en retire (`testStatePenalty`). LDB 16 l.13, l.105 ; DSLF 060 l.49 */
 export const contexteDesEtats = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue): EtatTestCtx =>
-  ({ ...porteeDuSujet(sujet), skill: sujet.skill, sense, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) });
+  ({ ...porteeDuSujet(sujet, cat), skill: sujet.skill, sense, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) });
 
 /** Le contexte où se jugent les modificateurs de la Caractéristique testée : celui des États, et si le Test est de déplacement. */
 const contexteDuNiveau = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue) =>
@@ -232,13 +234,15 @@ export function testValue(
 }
 
 /** Le contexte où se juge la Condition d'un modificateur de Test : le testeur `c`, l'interlocuteur du Test (`vsGroups`,
- *  `vsStatus`) et le monde du Test. LDB 08 l.57-83 */
+ *  `vsStatus`, `autrePartie`), absent d'un Test qui n'en a aucun, et le monde du Test. LDB 08 l.57-83 */
 export function contexteDuTesteur(c: Combatant, sujet: Pick<EtatTestCtx, 'vsGroups' | 'vsStatus' | 'monde' | 'autrePartie' | 'activite'>, cat: Catalogue, statut?: ActorView['statut']): ConditionCtx {
   const vue = garanti(buildActorView(c, cat), c.id, 'vue du testeur');
   if (statut && vue.statut) vue.statut = statut;
+  const { autrePartie, vsGroups, vsStatus } = sujet;
   return {
     flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde, activiteDuTest: sujet.activite,
-    interlocuteur: { ...(sujet.autrePartie !== undefined ? { id: sujet.autrePartie } : {}), groups: sujet.vsGroups ?? [], statut: sujet.vsStatus, ...(statut ? { prete: statut } : {}) },
+    ...(autrePartie !== undefined || vsGroups || vsStatus
+      ? { interlocuteur: { ...(autrePartie !== undefined ? { id: autrePartie } : {}), groups: vsGroups ?? [], statut: vsStatus, ...(statut ? { prete: statut } : {}) } } : {}),
   };
 }
 
@@ -247,7 +251,7 @@ export function contexteDuTesteur(c: Combatant, sujet: Pick<EtatTestCtx, 'vsGrou
  *  Lustria 83 l.17 */
 function modificateursDeSituation(c: Combatant, sujet: SujetContextualise, cat: Catalogue): ModLine[] {
   if (!sujet.modificateurs?.length) return [];
-  const cc = contexteDuTesteur(c, { ...sujet, autrePartie: sujet.adversaire?.id ?? sujet.autrePartie }, cat);
+  const cc = contexteDuTesteur(c, porteeDuSujet(sujet, cat), cat);
   return sujet.modificateurs
     .filter((m) => m.when === undefined || evalCondition(m.when, cc, cat))
     .map((m) => ({ label: m.label, value: valeurSansTirage(m.mod, c, cat), famille: 'jet' as const, ref: regleDuModificateur(m.mod) }));
@@ -272,10 +276,17 @@ export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { c
 /** Ce que les États et les effets lisent d'un Test, hors de ce qui le teste : la maladie et le Trait auxquels il résiste,
  *  son contexte, le Domaine d'une incantation, la menace qu'il écarte, et l'`adversaire`, la fiche face à qui il se joue. LDB 16 l.13 ; LDB 09 l.126 ; HEPG 16 l.42 */
 type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'vsCulte' | 'psychGroups' | 'domaine' | 'menace' | 'vsStatus' | 'competenceAdverse' | 'monde' | 'etat' | 'autrePartie'> & { adversaire?: Combatant };
-export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie, adversaire, vsStatus, competenceAdverse, monde, etat }: PorteeDuSujet): EtatTestCtx =>
-  ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie: adversaire?.id ?? autrePartie, vsStatus, competenceAdverse, monde, etat });
+/** Les Groupes de qui fait face au Test : ceux qu'il déclare (`vsGroups`), sinon ceux que laisse voir la fiche de l'`adversaire`. MDG 07 l.250 */
+export const groupesEnFace = ({ vsGroups, adversaire }: Pick<PorteeDuSujet, 'vsGroups' | 'adversaire'>, cat: Catalogue): readonly string[] | undefined =>
+  vsGroups ?? (adversaire && groupesPercus(adversaire, cat));
+export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie, adversaire, vsStatus, competenceAdverse, monde, etat }: PorteeDuSujet, cat: Catalogue): EtatTestCtx =>
+  ({ disease, contexte, psych, vsGroups: groupesEnFace({ vsGroups, adversaire }, cat), vsCulte, psychGroups, domaine, menace, autrePartie: adversaire?.id ?? autrePartie, vsStatus, competenceAdverse, monde, etat });
 
-export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'value'>;
+/** Le contexte du jet de Test que déclare `sujet`, qui lui fait face compris : les Groupes et l'id de son `adversaire`. LDB 21 l.19 */
+export const contexteDuSujet = (sujet: ContexteDuJet & Pick<PorteeDuSujet, 'adversaire'>, cat: Catalogue): ContexteDuJet =>
+  contexteDuJet({ ...sujet, vsGroups: groupesEnFace(sujet, cat), autrePartie: sujet.adversaire?.id ?? sujet.autrePartie });
+
+export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'value'> & Pick<JetDeTest, 'arme'>;
 
 /** Le membre de `membres` à la plus faible, à la meilleure, ou à la plus proche de la moyenne des valeurs de Test au
  *  `sujet` (`testValue`), selon `sens`, le premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.91, l.273 */
@@ -533,13 +544,14 @@ export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut
   const competence = garanti(test.skill, 'vsStatus', 'Compétence du Test').id;
   const sien = (devant: readonly string[]) => statutPourLInterlocuteur(testeur, competence, vis, cat, devant);
   const introduit = introduitAupres(testeur, competence, cat);
+  const vsGroups = groupesEnFace(test, cat);
   const ignoree = hasActiveFlag(testeur, 'penalitesDeStatutIgnorees');
   const parStatut = [sien, ...emprunts.map((statut) => () => statut)].map((statut) => {
-    const cc: ConditionCtx = { ...contexteDuTesteur(testeur, { ...test, autrePartie: test.adversaire?.id }, cat, statut), roundDeCombat: test.roundDeCombat };
+    const cc: ConditionCtx = { ...contexteDuTesteur(testeur, { ...test, vsGroups, autrePartie: test.adversaire?.id }, cat, statut), roundDeCombat: test.roundDeCombat };
     const lue = premiereLigne(REGLE_DU_STATUT, (r) => viseLaCompetence(r.skills, test)
       && (!r.mendicite || test.contexte === 'mendicite') && (r.when === undefined || evalCondition(r.when, cc, cat)), cat);
     const ligne = test.reaction === 'opinions-extremes' ? sousUneOpinionExtreme(lue, test, cat) : lue;
-    const compare = statut(test.vsGroups ?? []);
+    const compare = statut(vsGroups ?? []);
     const nommee = ligne && { ...ligne, label: t('social.ligneDeStatut', { rangee: ligne.label, cote: coteDesStatuts(compare, vis) }) };
     const source = ecartDeStatuts('echelon', compare, vis) < 0 ? introduit : undefined;
     return { lignes: [...(nommee ? [source ? sansPenalite(nommee) : nommee] : []), ...(source ? [source] : [])] };

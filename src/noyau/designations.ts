@@ -65,7 +65,7 @@ import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { NOUVEAU_CHANTIER, cleDeLOption } from './verdictsDInterlude/ouvrages';
 import { articlesACommander } from './verdictsDInterlude/inventions';
 import { traitsPsyChoisissables } from './verdictsDInterlude/cibles';
-import { disciplinesDeDressage } from './dressageDInterlude';
+import { disciplinesDeDressage } from './dressage';
 import {
   avecLaBataille,
   porteursDuGroupe,

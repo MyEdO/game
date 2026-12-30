@@ -10,8 +10,8 @@ import {
   CAREER_SKILLS_ADVANCED,
   niveauAcheve,
   seuilsDAchevement,
-  caracteristiqueInexistante,
 } from '../../engine/advancement';
+import { caracteristiqueInexistante } from '../../engine/caracteristiqueInexistante';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { bourseOf, withBourseMoney } from '../../engine/bourse';
 import { casesDuNiveau, couvre } from '../../engine/casesDeCarriere';
@@ -32,9 +32,8 @@ import { poolDuJoker } from '../../engine/character';
 import type { CharKey, Combatant, ItemInstance } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { carriereSousLEdition } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { bandesDe } from '../../data/schemas/catalogue/objets';
-import { charAbr, refLabel } from '../../data/schemas/catalogue/libelles';
+import { charAbr, planDesigne, refLabel } from '../../data/schemas/catalogue/libelles';
 import { levelsForCareer, ligneDuHeros, premierNiveau } from '../../data/schemas/catalogue/porteurs';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { objetDeCatalogueSchema, type ObjetDeCatalogue } from '../../data/schemas/grammaire/reference';
@@ -276,12 +275,10 @@ export function offreDAchat(s: Jeu, heroId: string, a: Exclude<AchatAuNoyau, Ach
   }
 }
 
-/** Le plan de carrière de `c` : celui que désigne `c.planDeCarriere` s'il vise sa carrière sous l'édition de la partie
- *  (`carriereSousLEdition`), sinon celui qui porte l'id de sa carrière (`plans-de-carriere.json`), le plan par défaut de
+/** Le plan de carrière de `c` : celui que désigne `c.planDeCarriere` (`planDesigne`), sinon celui qui porte l'id de sa carrière (`plans-de-carriere.json`), le plan par défaut de
  *  la carrière. #1816 */
 export function planDe(c: Pick<Combatant, 'career' | 'planDeCarriere'>, cat: Catalogue = catalogueDuProcessus()): PlanDeCarriere | undefined {
-  const designe = entreeDe('plansDeCarriere', c.planDeCarriere, cat);
-  return designe && carriereSousLEdition(designe.carriere.id, cat) === c.career ? designe : entreeDe('plansDeCarriere', c.career, cat);
+  return planDesigne(c, cat) ?? entreeDe('plansDeCarriere', c.career, cat);
 }
 
 /** Un pas d'un plan de carrière : son niveau de carrière, l'achat qu'il nomme et sa cible, le rang du Talent, 1 pour un

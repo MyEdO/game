@@ -7,6 +7,7 @@
  * Chaque table et chaque Activité se lit au catalogue de la partie (`catalogueDu`).
  * Lustria 84 l.9-51 ; Lustria 85 l.23-51 ; MyEdO/game#7014, MyEdO/game#6501, MyEdO/game#7442, MyEdO/game#5274.
  */
+import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -34,7 +35,8 @@ import { entreeDeDonnee, entreeDePiste, type EntreeDuJournal, type FaitDuTour, t
 import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
 import { testValue } from '../engine/skills';
-import { deDeLaTableTiree, findTableEntry, tableOuverte } from '../engine/tables';
+import { deDeLaTableTiree, facesDuDe, findTableEntry, tableOuverte } from '../engine/tables';
+import { opsDuPorteur } from '../engine/trauma';
 import { cibleDe, estJete, type EchecSansJet, type JetPose } from '../engine/tests';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type GriefDeLObjet, type ItemInstance } from '../engine/types';
 import { dire, t } from '../i18n';
@@ -78,6 +80,7 @@ import type { Scene } from './monde/scene';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { designeLeLieu, lieuDuGroupe, type EtatDuLieuDuGroupe, type MapPlace } from './worldMap';
 import { partagerLeGain } from './bourseFlow';
+import { recompenserLaCompagnie } from './piloteDesCompagnies';
 import type { Get, Set } from './flowTypes';
 import type { GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -168,6 +171,11 @@ function modificateurDeLaBataille(s: Pick<Jeu, 'reglageDuTour' | 'faitsDuTour'>,
   }).pop();
   return derniere ? s.reglageDuTour?.fouille?.vainqueur ?? 0 : 0;
 }
+
+/** Ce que les membres debout de la compagnie `compagnie` ajoutent au dé de la table de sites qu'elle ouvre (op passive
+ *  `decalageDeSite`). Salzenmund 65 l.44 */
+const decalageDuDeDeSite = (s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie): number =>
+  membresDebout(s, compagnie).flatMap((h) => opsDuPorteur(h, 'decalageDeSite', s.catalogue)).reduce((n, o) => n + o.mod, 0);
 
 /** Refus d'agir au site : le lieu qu'une autre bande joue (`refusDuLieuOccupe`), ou une fouille en cours de jet dans la
  *  cascade (`ETAPE_DE_FOUILLE` au curseur ou après) ; `null` : aucun. PUR. */
@@ -397,7 +405,7 @@ function resoudreLaFouille(
  *  dont le site ouvert passe le jour, la défense manquée comprise ; ou sa compagnie (`compagnieDeLaPlace`), celle du groupe
  *  comprise, quand l'IA la mène en visite (`visite`), dont la défense franchie mène à
  *  une fouille (`tenterAuSite`), la défense manquée et la fouille jetée au jour suivant (`jourDeVisite`), et l'Activité
- *  sans jet (`estJete`) finit la visite (`finirLaVisite`) (MyEdO/game#7014, MyEdO/game#7129). Rend `applique` et ce
+ *  sans jet (`estJete`) finit la visite (`finirLaVisite`), sa trouvaille payée (`ReglageDuTour.fouille`) (MyEdO/game#7014, MyEdO/game#7129). Rend `applique` et ce
  *  qu'elle y ajoute, déjà dit au journal avant la journée qu'elle ouvre (`dejaDites`, `cascade.ts`). */
 function finirLaFouille(get: Get, set: Set, { heros, activite, reussie, tentee, jete, avant, depuis, visite }: FouilleAFinir, applique: Applique): { applique: Applique; dejaDites?: true } {
   const def = garanti(activityById(activite, get().catalogue), activite, 'Activité de fouille');
@@ -407,7 +415,8 @@ function finirLaFouille(get: Get, set: Set, { heros, activite, reussie, tentee, 
   const etat = { ...enCours.etat, ...visite };
   const hero = garanti(placeDuHeros(get(), heros), heros, 'héros de la fouille').heros;
   const recus = (hero.items ?? []).filter((i) => !avant.objets.includes(i.uid));
-  const site = apresLeJour(etat, rangee, def, reussie, tentee, recus.length > 0 || bourseBrass(hero) > avant.laiton, get().catalogue);
+  const trouvaille = recus.length > 0 || bourseBrass(hero) > avant.laiton;
+  const site = apresLeJour(etat, rangee, def, reussie, tentee, trouvaille, get().catalogue);
   if (voyageurs === 'groupe') set({ site });
   let dit = applique;
   if (!def.defense) {
@@ -421,6 +430,8 @@ function finirLaFouille(get: Get, set: Set, { heros, activite, reussie, tentee, 
     return { applique: dit };
   }
   journaliser(get, set, dit, 'information', { actorId: heros });
+  const px = trouvaille && !def.defense ? get().reglageDuTour?.fouille?.trouvaille : undefined;
+  if (px) recompenserLaCompagnie(get, set, voyageurs.compagnie, px);
   if (!jete) finirLaVisite(set, voyageurs.compagnie, site);
   else if (def.defense && reussie) tenterAuSite(get, set, voyageurs.compagnie, fouillesOffertes(site, rangee, get().catalogue), site);
   else jourDeVisite(get, set, voyageurs.compagnie, site, rangee);
@@ -432,7 +443,7 @@ const visiteDeLEtape = ({ closes, vague, voieLibre, jour }: EtatDuSite): Cascade
 
 /** Le dé `etape` d'un site : `dOffice`, à la visite d'une compagnie, il tombe sur place, tenue par un siège ou non ; sinon dans sa
  *  fenêtre. MyEdO/game#7875 */
-function jouerALaVisite(get: Get, set: Set, etape: BuiltCascadeStep, title: string, dOffice: boolean): void {
+function jouerALaVisite(get: Get, set: Set, etape: BuiltCascadeStep, title: PlayerText, dOffice: boolean): void {
   if (dOffice) runCascadeImmediate(get, set, [etape], { title, purpose: 'test', arret: 'horsOrdres' });
   else openSequence(get, set, { title, icon: etape.icon ?? 'interface/rechercher', purpose: 'test', steps: [etape] });
 }
@@ -460,7 +471,7 @@ function tenterLaFouille(get: Get, set: Set, hero: Combatant, def: ActivityDef, 
     stake: stakeRef('activite', def.id, undefined, cat),
     meta: { activityId: def.id, differeLaSuite: true, ...(visite ? { visite: visiteDeLEtape(visite) } : {}) },
   }, cat);
-  if (etape) jouerALaVisite(get, set, etape, def.label, !!visite);
+  if (etape) jouerALaVisite(get, set, etape, dataLabel(def.label), !!visite);
 }
 
 /** La fouille `fouille` ouverte au héros du groupe (`tenterLaFouille`), puis ses jours passent au groupe.
@@ -474,17 +485,18 @@ function fouiller(get: Get, set: Set, hero: Combatant, fouille: string): void {
   }
 }
 
-/** La table de sites `table` ouverte au dé du monde, à l'étape `id` : sa rangée tirée, au modificateur `modificateur`,
- *  s'applique sous `meta` (`TABLES.appliers`). Lustria 84 l.11 */
-function ouvrirLaDecouverte(get: Get, set: Set, id: string, table: string | undefined, meta: CascadeStepMeta, modificateur = 0): void {
+/** La table de sites `table` ouverte au dé du monde, à l'étape `id` : sa rangée tirée, au modificateur `modificateur`
+ *  et à celui de la compagnie qui l'ouvre (`decalageDuDeDeSite`), s'applique sous `meta` (`TABLES.appliers`). Lustria 84 l.11 */
+function ouvrirLaDecouverte(get: Get, set: Set, id: string, table: string | undefined, meta: CascadeStepMeta & { compagnie?: IdDeCompagnie }, modificateur = 0): void {
   const { label } = garanti(entreeDe('tablesDeSites', table, get().catalogue), id, 'table de sites à tirer');
+  const mod = modificateur + decalageDuDeDeSite(get(), meta.compagnie ?? get().compagnieDuGroupe);
   const etape = tableStep({
     id, kind: ETAPE_DE_DECOUVERTE, label: dataLabel(label), icon: 'navigation/des', worldOwner: true,
-    table: { tableId: tableTirable(garanti(table, id, 'table de sites à tirer')), ...(modificateur ? { mod: modificateur } : {}) },
+    table: { tableId: tableTirable(garanti(table, id, 'table de sites à tirer')), ...(mod ? { mod } : {}) },
     stake: stakeRef('flux', 'site-decouverte', undefined, get().catalogue),
     meta,
   });
-  if (etape) jouerALaVisite(get, set, etape, label, meta.compagnie !== undefined);
+  if (etape) jouerALaVisite(get, set, etape, dataLabel(label), meta.compagnie !== undefined);
 }
 
 /** La rangée du site inconnu `ici` (`siteIci`) dont court une rumeur fausse (`rumeurSurLeSite`), sans dé : la première de sa table,
@@ -553,6 +565,26 @@ function jourDeVisite(get: Get, set: Set, compagnie: IdDeCompagnie, etat: EtatDu
 
 /** L'Exposition à la Corruption que la réussite de l'Activité `def` coûte à qui la joue. LDB 19 l.29 */
 const expositionDe = (def: ActivityDef) => def.reussite?.find((o) => o.op === 'corruptionExposure' && o.niveau !== undefined);
+
+/** Ce qui expose à la Corruption dans la fouille du lieu `lieu` par la compagnie `compagnie` : l'objet, et ses chances sur cent de tomber dessus sans bataille puis
+ *  victorieuse (`ReglageDuTour.fouille`) ; `null` : rien. PUR. Lustria 84 l.11 ; MyEdO/game#5215 */
+export interface PerilDeLaFouille { objet: Id<'trapping'>; sansBataille: number; victoire: number }
+export function perilDeLaFouille(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, compagnie: IdDeCompagnie): PerilDeLaFouille | null {
+  const table = seFouilleDOffice(s) ? entreeDe('tablesDeSites', lieu.site?.table?.id, s.catalogue) : undefined;
+  if (!table) return null;
+  const rangees = tableOuverte(table.entries), faces = facesDuDe(deDeLaTableTiree(table)), mod = decalageDuDeDeSite(s, compagnie);
+  const perils = rangees.map((r) => r.fouilles.flatMap((id) => {
+    const def = activityById(id, s.catalogue);
+    return def && expositionDe(def) ? def.reussite!.flatMap((o) => (o.op === 'giveTrapping' && o.objet && 'id' in o.objet ? [o.objet.id as Id<'trapping'>] : [])) : [];
+  }));
+  const objet = perils.flat()[0];
+  if (!objet) return null;
+  const chances = (bonus: number): number => {
+    const des = Array.from({ length: faces }, (_, k) => findTableEntry(rangees, k + 1 + mod + bonus));
+    return Math.round((100 * des.filter((r) => perils[rangees.indexOf(r)].length > 0).length) / faces);
+  };
+  return { objet, sansBataille: chances(0), victoire: chances(s.reglageDuTour!.fouille!.vainqueur) };
+}
 
 /** Les membres debout de la compagnie `compagnie` qui peuvent se risquer à l'Activité `def` (`seTenteAuSite`), le plus résistant à son Exposition d'abord, et sa `valeur` au
  *  Test `test` qu'elle lui coûte (`testDExposition`). PUR. LDB 19 l.29 ; valeur maison MyEdO/game#7875 */

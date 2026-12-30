@@ -96,7 +96,7 @@ describe('la coque du groupe coule dans un combat ouvert par la traversée : nau
     }]);
     ouvrirLeCombat(cadence, { sea: { forcedEventId: 'assaut-de-fixture' }, ia });
     expect(coqueDuGroupe().crewIds, 'le groupe est à bord').toEqual(get().party.map((h) => h.id));
-    const adverse = garanti(get().battle!.combatants.find((c) => c.kind === 'ennemi'), MONSTRE, 'monstre');
+    const adverse = garanti(get().battle!.combatants.find((c) => c.camp === 'ennemis'), MONSTRE, 'monstre');
     const { pos } = coqueDuGroupe();
     adverse.pos = { ...pos!, x: pos!.x + 2 };
     const [blesse] = get().party;
@@ -113,7 +113,7 @@ describe('la coque du groupe coule dans un combat ouvert par la traversée : nau
     const ennemis: AuthoredEnemy[] = [
       { vehicule: { id: 'cogue' }, pos: { x: 15, y: 5 }, crewIds: [canonnier], postes: [{ side: 'babord', engin: { id: 'baliste' }, munitions: { 'carreau-de-baliste': 10 }, selectedAmmo: { id: 'carreau-de-baliste' }, crewIds: [canonnier] }] },
       { statblock: { type: 'statblock', label: 'Canonnier', char: { 'capacite-de-combat': 30, 'capacite-de-tir': 60, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } }, pos: { x: 15, y: 4 } },
-      { vehicule: { id: 'cogue' }, side: 'allie', navireDeCampagne: true, pos: { x: 3, y: 5 } },
+      { vehicule: { id: 'cogue' }, camp: 'groupe', navireDeCampagne: true, pos: { x: 3, y: 5 } },
     ];
     const scene = avecRencontres({ ...emptyScene('ls-abordage', 24, 10), metresPerTile: 2 }, [{ id: 'enc-abordage', enemies: ennemis }]);
     const port = emptyScene('port-a', 2, 2);

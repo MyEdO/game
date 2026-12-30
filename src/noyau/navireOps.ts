@@ -590,7 +590,7 @@ export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { 
   // MDG 13 l.649
   const reparation = entreeDe('crewTestTypes', type, get().catalogue)?.steering ? reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, st.id) : undefined;
   startCascade(get, set, {
-    title: label, icon: 'voyage/ancre', purpose: 'test',
+    title: dataLabel(label), icon: 'voyage/ancre', purpose: 'test',
     steps: [{ ...st, ...(node.test.drRequis ? { requireSL: node.test.drRequis } : {}), meta: { ...st.meta, ...metaDeBranche(node, label, porteur) } }, ...(reparation ? [reparation] : [])],
   });
   return true;

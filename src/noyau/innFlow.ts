@@ -3,6 +3,7 @@
  * de son établissement (`recueillirLesRumeurs`), et que tentent à la clôture du tour les compagnies de l'IA qui explorent
  * (`allerAuxNouvelles`, MyEdO/game#7128). EDOC 08 l.133, l.149-153 ; MSRC 13 l.180
  */
+import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { activityById } from '../engine/activities';
 import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from '../engine/types';
@@ -47,7 +48,7 @@ function ouvrirLeRagot(get: Get, set: Set, difficulty: Difficulty | undefined, m
   openPartyTest(get, set, {
     skill: test.skill, sansSoutien: true,
     ...(typeof meta.compagnie === 'string' ? { membres: membresDebout(get(), meta.compagnie) } : {}),
-    actionLabel: def.label,
+    actionLabel: dataLabel(def.label),
     difficulty: difficulty ?? test.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('activite', ACTIVITY_ID, undefined, cat),
   }, INN_GOSSIP_KIND, meta);

@@ -33,8 +33,8 @@ const arme = (id: string): Weapon => itemFromTrappingById(id, idsDeTest)! as unk
 
 function duel(traits: TraitInstance[], deLAttaquant: TraitInstance[] = [], catalogue?: ReturnType<typeof catalogueDuJeu5e>) {
   const banc = ouvrirLeBanc({ desFixes: true, cadence: 'manuel', ...(catalogue ? { catalogue } : {}) });
-  const cible = blesseDeTest(12, { id: 'c', kind: 'heros', traits, pos: { x: 2, y: 1 } });
-  const attaquant = combattantDeTest({ id: 'a', kind: 'ennemi', important: true, porteurDeFiche: FICHE_DE_TEST, traits: deLAttaquant, pos: { x: 1, y: 1 } });
+  const cible = blesseDeTest(12, { id: 'c', camp: 'groupe', traits, pos: { x: 2, y: 1 } });
+  const attaquant = combattantDeTest({ id: 'a', camp: 'ennemis', important: true, porteurDeFiche: FICHE_DE_TEST, traits: deLAttaquant, pos: { x: 1, y: 1 } });
   const combatants = [attaquant, cible];
   banc.setState({ scene: emptyScene('duel'), party: [cible], mode: 'battle', battle: {
     combatants, order: ['a', 'c'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),

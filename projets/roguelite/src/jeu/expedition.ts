@@ -469,9 +469,9 @@ export function avancerEnAuto(e: PartieDuRoguelite): RecitDeSalle | null {
   const r = avancer(e);
   if (!r || !('solder' in r)) return r;
   const combat = jouerLeCombatDansLaPartie(e.session, r.entree);
-  const { issue } = combat;
-  if (issue === 'impasse') throw new Error('Le combat de la salle s’arrête en impasse.');
-  return r.solder({ ...combat, issue });
+  const { issue, issues } = combat;
+  if (issue === 'impasse' || !issues) throw new Error('Le combat de la salle s’arrête en impasse.');
+  return r.solder({ ...combat, issue, issues });
 }
 
 /** La salle courante est franchie : ses PX, la suivante ; le maître vaincu ramène le groupe au hameau. Sa journée passe

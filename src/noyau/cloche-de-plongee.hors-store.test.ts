@@ -192,7 +192,7 @@ describe('en bataille, au bout du câble', () => {
       { id: 'corsaire', kind: 'personnage', creature: { id: 'gobelin' }, pos: { x: 28, y: 28 } },
     ],
     encounters: [{ id: 'enc', members: [
-      { entityId: { id: 'navire' }, side: 'allie', navireDeCampagne: true }, { entityId: { id: 'cloche' }, side: 'allie' }, { entityId: { id: 'plongeur' }, side: 'allie' }, { entityId: { id: 'corsaire' }, side: 'ennemi' },
+      { entityId: { id: 'navire' }, camp: 'groupe', navireDeCampagne: true }, { entityId: { id: 'cloche' }, camp: 'groupe' }, { entityId: { id: 'plongeur' }, camp: 'groupe' }, { entityId: { id: 'corsaire' }, camp: 'ennemis' },
     ] }],
   });
   const lu = (id: string): Combatant => garanti(get().battle!.combatants.find((c) => c.id === id), id, 'combattant');

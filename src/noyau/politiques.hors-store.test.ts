@@ -30,7 +30,7 @@ const politiques = (p: PolitiqueDeFaction): ReglageDuTour => ({ ...REGLAGE, poli
 function banc(ou = E, jours = 1) {
   const b = ouvrirLeBanc({ catalogue: bibliothequeAvecLesFactions() });
   const bande = (id: string, faction: typeof GUILDE, lieu: typeof A): Compagnie =>
-    ({ id, label: id, faction, reserve: [{ heros: combattantDeTest({ id: `h-${id}`, kind: 'heros', label: id }), lieu: null }], position: { lieu }, richesseVersee: true, pilotage: { profil: 'conquerants', motif: { but: 'conquerir', cible: { lieu: B } } } }) as never;
+    ({ id, label: id, faction, reserve: [{ heros: combattantDeTest({ id: `h-${id}`, camp: 'groupe', label: id }), lieu: null }], position: { lieu }, richesseVersee: true, pilotage: { profil: 'conquerants', motif: { but: 'conquerir', cible: { lieu: B } } } }) as never;
   b.setState((s) => ({
     reglageDuTour: politiques(POLITIQUE), worldMap: carte(), campaignNarratif: NARRATIF, profilsDeCompagnie: { conquerants: CONQUERANTS },
     compagnies: [...s.compagnies, bande('guilde', GUILDE, A), bande('ligue', LIGUE, ou)], tourDeCampagne: premierTour(s.gameTime - jours * MINUTES_PER_DAY, 1),

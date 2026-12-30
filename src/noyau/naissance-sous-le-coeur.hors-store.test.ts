@@ -30,7 +30,7 @@ const C5 = composer(bibliothequeDe(C4), { regles: {}, coeur: '5e' });
 /** L'arme née sous `cat`, tenue en main par un tireur, jouée par l'encombrement, la portée de tir, les mains et le Groupe. */
 function jouee(cat: Catalogue) {
   const objet = itemFromTrappingById(ARME, idsDeTest, undefined, undefined, cat)!;
-  const tireur = combattantDeTest({ kind: 'heros', items: [objet] });
+  const tireur = combattantDeTest({ camp: 'groupe', items: [objet] });
   const arme = weaponFromItem(objet, 'main', undefined, undefined, cat);
   return {
     instance: { enc: objet.enc, range: objet.range, hands: objet.hands, subType: objet.subType },

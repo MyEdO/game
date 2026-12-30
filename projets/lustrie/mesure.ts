@@ -79,7 +79,7 @@ export function combatsEtBrasDeFer(s: EtatDeJeu & CatalogueDeLaPartie, factions:
     const ou = 'lieu' in fait ? { lieu: idDeLieuSchema.parse(fait.lieu.id) }
       : { route: s.worldMap!.routes.find((r) => [r.a.id, r.b.id].sort().join() === [fait.route[0].id, fait.route[1].id].sort().join())!.id };
     const enLaVille = enVille(s.worldMap, ou, s.catalogue);
-    const paires = new Set(fait.camps[0].flatMap((a) => fait.camps[1].map((b) => [faction(a.id), faction(b.id)].sort().join('|'))));
+    const paires = new Set(fait.camps.flatMap((camp, i) => fait.camps.slice(i + 1).flat().flatMap((b) => camp.map((a) => [faction(a.id), faction(b.id)].sort().join('|')))));
     for (const cle of paires) {
       const [x, y] = cle.split('|');
       const c = parPaire.get(cle) ?? { paire: [x, y] as const, enVille: 0, horsVille: 0 };

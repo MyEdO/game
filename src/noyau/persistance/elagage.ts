@@ -2,7 +2,7 @@
  * ÉLAGAGE d'un document PERSISTÉ (#1463 LD.1, #2995) — sauvegarde, roster, export de héros, règles maison du
  * stockage : ce qui nomme une règle optionnelle, un État, la Cible d'un Trait psychologique ou une entrée de dataset
  * (`CHAMPS_A_ENTREE`) hors du catalogue de la partie qui le reprend (`cat`, MyEdO/game#5081) est retiré, le reste se
- * charge, et les ids retirés sont rendus pour être NOMMÉS au joueur. Le document n'est jamais jeté pour une
+ * charge, et les ids retirés sont rendus (`RetraitsDElagage`), que l'hôte nomme au joueur (`hote/retraits.ts`). Le document n'est jamais jeté pour une
  * dérive du registre ; seul un changement de FORMAT le jette (`hote/sauvegardes.ts`, `hote/roster.ts`).
  *
  * SEUL juge de ce qui se refuse : `refusDesSurcharges` (`engine/policy`) pour les surcharges, `etatsPortesInconnus`
@@ -16,9 +16,6 @@ import { ciblesPsyInconnues, sansCiblesPsyInconnues } from '../../engine/psychol
 import type { Combatant, ConditionInstance } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type CleDeListe } from '../../data/schemas/catalogue/catalogue';
-import { DATASET_DE_L_ESPACE } from '../../data/schemas/_cles-de-dataset.generated';
-import { TYPES } from '../../data/schemas/grammaire/ref';
-import { t } from '../../i18n';
 import { lesChaines } from '../../lib/stockage';
 import type { Compagnie } from '../etat';
 import type { ProfilsDeCompagnie } from '../profilsDeCompagnie';
@@ -49,8 +46,9 @@ export interface RetraitsDElagage {
 /** Les champs du combattant qui portent l'id d'une entrée de dataset, et ce dataset. */
 const CHAMPS_A_ENTREE = { planDeCarriere: 'plansDeCarriere', aiDoctrine: 'doctrines', faction: 'factions' } as const satisfies Partial<Record<keyof Combatant, CleDeListe>>;
 type ChampAEntree = keyof typeof CHAMPS_A_ENTREE;
-type DatasetAEntree = (typeof CHAMPS_A_ENTREE)[ChampAEntree];
-const DATASETS_A_ENTREE: readonly DatasetAEntree[] = Object.values(CHAMPS_A_ENTREE);
+export type DatasetAEntree = (typeof CHAMPS_A_ENTREE)[ChampAEntree];
+/** Les datasets dont un combattant persisté porte l'id d'une entrée. */
+export const DATASETS_A_ENTREE: readonly DatasetAEntree[] = Object.values(CHAMPS_A_ENTREE);
 
 /** Un combattant persisté, tel qu'il arrive du stockage : ses États, ses Traits psychologiques et ses ids d'entrée de
  *  dataset sont lus sans être présumés. */
@@ -115,18 +113,3 @@ export function cumulerLesRetraits(a: RetraitsDElagage | null, b: RetraitsDElaga
 /** Rien n'a été retiré. */
 export const rienDElague = (r: RetraitsDElagage): boolean =>
   r.regles.length === 0 && r.etats.length === 0 && r.groupes.length === 0 && Object.keys(r.entrees).length === 0 && r.profils.length === 0;
-
-/** Le nom au joueur du catalogue `cle`, celui du type d'entité dont l'espace est porté par ce dataset (`TYPES`, `DATASET_DE_L_ESPACE`). */
-const nomDuCatalogue = (cle: DatasetAEntree): string =>
-  Object.values(TYPES).find((x) => DATASET_DE_L_ESPACE[x.espace]?.cle === cle)?.catalogue ?? cle;
-
-/** Les ids retirés, NOMMÉS pour le message au joueur : « règles optionnelles a, b ; États x ; … ». */
-export function nommerLesRetraits(r: RetraitsDElagage): string {
-  return [
-    ...(r.regles.length ? [t('elagage.regles', { ids: r.regles.join(', ') })] : []),
-    ...(r.etats.length ? [t('elagage.etats', { ids: r.etats.join(', ') })] : []),
-    ...(r.groupes.length ? [t('elagage.groupes', { ids: r.groupes.join(', ') })] : []),
-    ...DATASETS_A_ENTREE.flatMap((cle) => (r.entrees[cle]?.length ? [t('elagage.entrees', { catalogues: nomDuCatalogue(cle), ids: r.entrees[cle].join(', ') })] : [])),
-    ...(r.profils.length ? [t('elagage.profils', { ids: r.profils.join(', ') })] : []),
-  ].join(' ; ');
-}

@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { PartieAuGroupe } from '../hote/partie';
-import { zonesDesPrisonniers } from '../hote/prisonniers';
+import { puce } from '../hote/elements';
+import { garderEnScene } from '../hote/prisonniers';
 import { auSiege } from '../hote/geste.testkit';
 import { t } from '../i18n';
 import { CONFRERIE, GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
@@ -214,13 +215,13 @@ describe('ce que l’IA fait des captifs', () => {
         };
       });
     };
-    const note = (o: PartieAuGroupe) => zonesDesPrisonniers(etat(o), {});
+    const note = (o: PartieAuGroupe) => garderEnScene(etat(o), { service: 'siens' });
 
     it('n’en demande pas rançon, et le dit à qui attend le sien', () => {
       const o = chezLaConfrerie(1);
       fermer(o, () => {
         expect(captifsEnVue(etat(o))!.siens!.recours.sansRancon).toEqual({ vente: true, jours: 3 * 8 });
-        expect(JSON.stringify(note(o))).toContain(t('ecran.prisonniers.noteDesVendus', { jours: '24 jours' }));
+        expect(JSON.stringify(note(o))).toContain(JSON.stringify(puce('renvoi', t('ecran.prisonniers.venduDans'), '24 jours')));
         tour(o);
         expect([sorts(o), captifs(o).map((c) => c.rancon)]).toEqual([[], captifs(o).map(() => undefined)]);
         expect(captifs(o)).toHaveLength(4);

@@ -1,20 +1,16 @@
 /**
- * L'Avantage de groupe : deux réserves de camp, projetées sur l'élan de chaque combattant (`mirrorPools`), orchestrées
+ * L'Avantage de groupe : une réserve par bloc de camps, projetée sur l'élan de chaque combattant (`mirrorPools`), orchestrées
  * par `noyau/combat/advantagePool`. AA 11 l.3-67
  */
 import { poserLElan } from './elan';
-import { campOf } from './relations';
+import { adverseAuGroupe, campOf, type CampDeLaRencontre } from './relations';
 import type { Combatant } from './types';
 import { regle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueBranche, rule } from './policy';
+import { tableTotale } from '../lib/tableTotale';
 
-export type AdvantageCamp = 'allies' | 'adversaires';
-
-/** Les deux réserves d'Avantage de la bataille (AA 11 l.11). */
-export interface AdvantagePools {
-  allies: number;
-  adversaires: number;
-}
+/** Les réserves d'Avantage de la bataille, une par bloc qui se bat (`campOf`), dans leur ordre. AA 11 l.11 */
+export type AdvantagePools = Partial<Record<CampDeLaRencontre, number>>;
 
 /** AA 11 l.5 */
 export function groupAdvantage(cat?: Catalogue): boolean {
@@ -23,24 +19,23 @@ export function groupAdvantage(cat?: Catalogue): boolean {
   return cat === undefined ? rule('combat-aa-avantage-groupe') : regle('combat-aa-avantage-groupe', cat);
 }
 
-/** Réserve d'un combattant : le camp du groupe (`campOf`) → réserve des alliés ; tout autre, neutre compris → réserve
- *  des adversaires (AA 11 l.11-13). */
-export function advantageCampOf(c: Pick<Combatant, 'kind' | 'activeEffects'>): AdvantageCamp {
-  return campOf(c) === 'groupe' ? 'allies' : 'adversaires';
+/** Le bloc à la réserve de qui verse `c` : le sien (`campOf`) ; un neutre, le premier adverse au groupe. AA 11 l.11-13 */
+export function reserveOuVerse(pools: Readonly<AdvantagePools>, c: Pick<Combatant, 'camp' | 'bloc' | 'activeEffects'>): CampDeLaRencontre {
+  const bloc = campOf(c);
+  return bloc === 'neutre' ? (Object.keys(pools) as CampDeLaRencontre[]).find(adverseAuGroupe) ?? 'ennemis' : bloc;
 }
 
-export function emptyPools(): AdvantagePools {
-  return { allies: 0, adversaires: 0 };
+/** La réserve de `c`. */
+export const reserveDuCombattant = (pools: Readonly<AdvantagePools>, c: Pick<Combatant, 'camp' | 'bloc' | 'activeEffects'>): number => pools[reserveOuVerse(pools, c)] ?? 0;
+
+/** Ajoute (ou retire) `n` Avantages à la réserve du bloc `bloc`, jamais sous 0. */
+export function addToPool(pools: AdvantagePools, bloc: CampDeLaRencontre, n: number): void {
+  pools[bloc] = Math.max(0, (pools[bloc] ?? 0) + n);
 }
 
-/** Ajoute (ou retire) `n` Avantages à la réserve `camp`, jamais sous 0. */
-export function addToPool(pools: AdvantagePools, camp: AdvantageCamp, n: number): void {
-  pools[camp] = Math.max(0, pools[camp] + n);
-}
-
-/** Projette la réserve de son camp sur l'élan de chaque combattant de `combatants`. AA 11 l.11-13 */
+/** Projette la réserve de son bloc sur l'élan de chaque combattant de `combatants`. AA 11 l.11-13 */
 export function mirrorPools(pools: AdvantagePools, combatants: Combatant[]): void {
-  for (const c of combatants) poserLElan(c, pools[advantageCampOf(c)]);
+  for (const c of combatants) poserLElan(c, reserveDuCombattant(pools, c));
 }
 
 // ── Table d'Avantage initial (AA 11 l.51-65) ─────────────────────────────────────────────────────
@@ -53,15 +48,15 @@ const THREAT_ADVANTAGE: Record<ThreatTier, number> = { dangereuse: 1, tresDanger
 
 export interface InitialAdvantageCircumstances {
   /** Manœuvrabilité (monté, araignées dans les arbres…) : +2 au camp (AA 11 l.56). */
-  maneuverability?: AdvantageCamp;
+  maneuverability?: CampDeLaRencontre;
   /** Menace (ogre / manticore / dragon…) : +1/3/5 selon le palier (AA 11 l.57-59). */
-  threat?: { camp: AdvantageCamp; tier: ThreatTier };
+  threat?: { camp: CampDeLaRencontre; tier: ThreatTier };
   /** Surnombre (AA 11 l.60-62) : +1 (>×1), +2 (≥×2), +3 (≥×3) au camp le plus nombreux. */
-  outnumber?: { camp: AdvantageCamp; ratio: number };
+  outnumber?: { camp: CampDeLaRencontre; ratio: number };
   /** Surprise : un camp a déclenché un assaut inattendu → +2 (AA 11 l.63). */
-  surprise?: AdvantageCamp;
+  surprise?: CampDeLaRencontre;
   /** Terrain : couvert léger / position tenue = +1 ; couvert lourd / pont = +2 (AA 11 l.64-65). */
-  terrain?: { camp: AdvantageCamp; heavy: boolean };
+  terrain?: { camp: CampDeLaRencontre; heavy: boolean };
 }
 
 /** Avantage de Surnombre (AA 11 l.60-62) selon le ratio de combattants. */
@@ -72,10 +67,10 @@ export function outnumberAdvantage(ratio: number): number {
   return 0;
 }
 
-/** Réserves de départ selon le positionnement tactique initial (AA 11 l.47-67). Chaque circonstance
- *  crédite la réserve du camp qui en bénéficie. */
-export function initialAdvantagePools(circ: InitialAdvantageCircumstances): AdvantagePools {
-  const pools = emptyPools();
+/** Réserves de départ des blocs `blocs` selon le positionnement tactique initial (AA 11 l.47-67). Chaque circonstance
+ *  crédite la réserve du bloc qui en bénéficie. */
+export function initialAdvantagePools(blocs: readonly CampDeLaRencontre[], circ: InitialAdvantageCircumstances): AdvantagePools {
+  const pools: AdvantagePools = tableTotale(blocs, () => 0);
   if (circ.maneuverability) addToPool(pools, circ.maneuverability, 2);
   if (circ.threat) addToPool(pools, circ.threat.camp, THREAT_ADVANTAGE[circ.threat.tier]);
   if (circ.outnumber) addToPool(pools, circ.outnumber.camp, outnumberAdvantage(circ.outnumber.ratio));
@@ -86,32 +81,35 @@ export function initialAdvantagePools(circ: InitialAdvantageCircumstances): Adva
 
 // ── Transfert de fin de Round (AA 11 l.44) ───────────────────────────────────────────────────────
 
-/**
- * « PERDRE UN AVANTAGE » (AA 11 l.44) : à la fin du Round, le camp DOMINANT (le plus de combattants ;
- * à égalité, celui qui tient l'avantage tactique — non modélisable, on ne transfère pas) prend 1
- * Avantage à la réserve du camp défavorisé ; si celle-ci est vide, le dominant en gagne 1.
- *
- * `weightOf` pondère chaque combattant au décompte (Coude-à-coude variante AA « compte comme deux
- * combattants », AA 13 l.43) ; injecté par la couche state qui connaît les Talents. Mute `pools`.
- */
+/** Les combattants `combatants` que `active` retient, comptés à la réserve où chacun verse, au poids que `weightOf` leur donne. */
+export function effectifsParReserve(pools: Readonly<AdvantagePools>, combatants: readonly Combatant[], active: (c: Combatant) => boolean, weightOf: (c: Combatant) => number = () => 1): Map<CampDeLaRencontre, number> {
+  const comptes = new Map<CampDeLaRencontre, number>();
+  for (const c of combatants) if (active(c)) {
+    const bloc = reserveOuVerse(pools, c);
+    comptes.set(bloc, (comptes.get(bloc) ?? 0) + weightOf(c));
+  }
+  return comptes;
+}
+
+/** Le transfert d'Avantage de fin de Round : le bloc strictement le plus nombreux au combat en prend 1 à la réserve du moins
+ *  nombreux, la plus fournie à égalité, ou en gagne 1 si elle est vide ; personne à égalité de tête. `weightOf` pondère chaque
+ *  combattant (AA 13 l.43). Mute `pools`. AA 11 l.44 ; MyEdO/game#5210 */
 export function dominationTransfer(
   pools: AdvantagePools,
   combatants: Combatant[],
   active: (c: Combatant) => boolean,
   weightOf: (c: Combatant) => number,
-): { dominant: AdvantageCamp; pris: boolean } | null {
-  let allies = 0;
-  let adversaires = 0;
-  for (const c of combatants) {
-    if (!active(c)) continue;
-    if (advantageCampOf(c) === 'allies') allies += weightOf(c);
-    else adversaires += weightOf(c);
-  }
-  if (allies === adversaires) return null; // AA 11 l.44
-  const dominant: AdvantageCamp = allies > adversaires ? 'allies' : 'adversaires';
-  const weak: AdvantageCamp = dominant === 'allies' ? 'adversaires' : 'allies';
-  const pris = pools[weak] > 0;
-  if (pris) pools[weak] -= 1;
-  pools[dominant] += 1;
-  return { dominant, pris };
+): { dominant: CampDeLaRencontre; faible: CampDeLaRencontre; pris: boolean } | null {
+  const comptes = effectifsParReserve(pools, combatants, active, weightOf);
+  const effectif = (bloc: CampDeLaRencontre): number => comptes.get(bloc) ?? 0;
+  const blocs = [...new Set([...Object.keys(pools) as CampDeLaRencontre[], ...comptes.keys()])];
+  const [dominant, second] = [...blocs].sort((a, b) => effectif(b) - effectif(a));
+  if (dominant === undefined || effectif(dominant) === (second === undefined ? 0 : effectif(second))) return null;
+  const enLice = blocs.filter((bloc) => bloc !== dominant && (effectif(bloc) > 0 || blocs.length === 2));
+  const faible = enLice.sort((a, b) => effectif(a) - effectif(b) || (pools[b] ?? 0) - (pools[a] ?? 0))[0];
+  if (faible === undefined) return null;
+  const pris = (pools[faible] ?? 0) > 0;
+  if (pris) addToPool(pools, faible, -1);
+  addToPool(pools, dominant, 1);
+  return { dominant, faible, pris };
 }

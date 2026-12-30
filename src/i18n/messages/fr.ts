@@ -64,7 +64,7 @@ const parametres = {
   'parametre.poserLeCombattant.vers': 'Case',
   'parametre.armerLeMode.mode': 'Action à cibler',
   'parametre.deposerALaBanque.kind': 'Opération',
-  'parametre.jouerALaTaverne.kind': 'Type d’adversaire',
+  'parametre.jouerALaTaverne.nature': 'Type d’adversaire',
   'parametre.depenserLaDetermination.combattantId': 'Combattant',
   'parametre.depenserLaDetermination.option': 'Dépense',
   'parametre.cibleId': 'Cible',

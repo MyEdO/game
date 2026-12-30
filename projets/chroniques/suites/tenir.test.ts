@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** L'écran « Tenir un lieu » à la partie joueur : la plaque du lieu l'ouvre, un ordre s'y joue, son retour rend le lieu. MyEdO/game#7672 */
+/** La page « Tenir le lieu » à la partie joueur : son outil l'ouvre, un ordre s'y joue, sa fermeture rend le lieu. MyEdO/game#7672 ; MyEdO/game#7801 */
 import { afterEach, expect, it } from 'vitest';
 import { partieJoueurA, recruterUnPretire } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
@@ -16,10 +16,10 @@ it('le lieu d’un autre se lit ; chef de sa garnison, le groupe y lève des hom
   const { page, $, clic } = partieJoueurA({ demarrer, partie }, 'Grünburg', stockage);
   recruterUnPretire(page);
   clic('[data-geste=commencer]:enabled');
-  $('[data-page-du-lieu=tenir]')!.click();
-  expect($('[data-piece=page] .note.refus')?.textContent).toContain('ne commandent pas');
-  $('[data-piece=retour]')!.click();
-  expect($('.lieu-ouvert')).toBeTruthy();
+  $('[data-domaine=tenir]')!.click();
+  expect($('.gs-domaine .gs-appel')?.textContent).toContain('ne commandent pas');
+  $('.gs-domaine [data-touche="Échap"]')!.click();
+  expect($('.gs-domaine')).toBeNull();
   page.remove();
 
   const save = JSON.parse(stockage.getItem(SAUVEGARDE)!);
@@ -34,17 +34,19 @@ it('le lieu d’un autre se lit ; chef de sa garnison, le groupe y lève des hom
     e!.click();
   };
   Array.from(reprise.querySelectorAll('button')).find((b) => b.textContent?.includes('Continuer'))!.click();
-  presser('[data-page-du-lieu=tenir]');
-  const nombre = (sel: string) => Number(reprise.querySelector(`[data-commerce-choisi^="${sel}"] .nombre`)?.textContent);
+  presser('[data-domaine=tenir]');
+  const nombre = (sel: string) => parseInt(reprise.querySelector(`[data-commerce-choisi^="${sel}"] > small`)?.textContent ?? '0', 10);
   const avant = nombre('poste/garnison/');
-  presser('[data-piece=page] .combien [data-jeu]:last-of-type');
-  presser('[data-piece=page] [data-jeu*="affecterDesHommes"]:enabled');
+  const reglette = reprise.querySelector<HTMLInputElement>('.gs-combien input')!;
+  reglette.value = '2';
+  reglette.dispatchEvent(new Event('change', { bubbles: true }));
+  presser('.gs-domaine .gs-appel[data-jeu*="affecterDesHommes"]');
   expect([nombre('poste/garnison/'), nombre('rangs/')]).toEqual([avant - 2, 2]);
   presser('[data-commerce-service=chefs]');
-  presser('[data-jeu*="quitterLeCommandement"]:enabled');
+  presser('[data-jeu*="quitterLeCommandement"]');
   expect(reprise.querySelector('[data-jeu*="prendreLePoste"]')).toBeTruthy();
-  presser('[data-piece=retour] button, button[data-piece=retour], [data-piece=retour]');
-  expect(reprise.querySelector('.lieu-ouvert')).toBeTruthy();
+  presser('.gs-domaine [data-touche="Échap"]');
+  expect(reprise.querySelector('.gs-domaine')).toBeNull();
 }, 60000);
 
 it('seigneur d’Eilhart, bourg ouvert, le groupe y ordonne une palissade, la paie, et suit son chantier ; le lieu d’un autre montre ce qu’il a bâti (MyEdO/game#6075)', () => {
@@ -52,9 +54,9 @@ it('seigneur d’Eilhart, bourg ouvert, le groupe y ordonne une palissade, la pa
   const { page, $, clic } = partieJoueurA({ demarrer, partie }, 'Eilhart', stockage);
   recruterUnPretire(page);
   clic('[data-geste=commencer]:enabled');
-  $('[data-page-du-lieu=tenir]')!.click();
+  $('[data-domaine=tenir]')!.click();
   $('[data-commerce-service=constructions]')!.click();
-  expect($('[data-piece=page]')?.textContent, 'celui d’un autre se lit').toContain('Constructions');
+  expect($('.gs-domaine .gs-panneau h2')?.textContent, 'celui d’un autre se lit').toBe('Constructions');
   expect($('[data-jeu*="faireBatir"]')).toBeNull();
   page.remove();
 
@@ -69,16 +71,16 @@ it('seigneur d’Eilhart, bourg ouvert, le groupe y ordonne une palissade, la pa
   const lu = (sel: string) => reprise.querySelector(sel)?.textContent ?? '';
   const presser = (sel: string) => {
     const e = reprise.querySelector<HTMLElement>(sel);
-    expect(e, `${sel} — ${lu('[data-piece=page]')}`).toBeTruthy();
+    expect(e, `${sel} — ${lu('.gs-domaine')}`).toBeTruthy();
     e!.click();
   };
   Array.from(reprise.querySelectorAll('button')).find((b) => b.textContent?.includes('Continuer'))!.click();
-  presser('[data-page-du-lieu=tenir]');
+  presser('[data-domaine=tenir]');
   presser('[data-commerce-service=constructions]');
   presser('[data-commerce-choisi="sert/defense"]');
   presser('[data-commerce-voie=fortification]');
-  expect(lu('[data-piece=page]')).toContain('enceinte');
-  presser('[data-piece=page] [data-jeu*="faireBatir"]:enabled');
-  expect(lu('.commerce'), 'le chantier est ouvert').toContain('Avancement');
-  expect(reprise.querySelector('[data-piece=page] [data-jeu*="faireBatir"]:enabled'), 'un chantier à la fois').toBeNull();
+  expect(lu('.gs-domaine .gs-panneau')).toContain('enceinte');
+  presser('.gs-domaine .gs-appel[data-jeu*="faireBatir"]:enabled');
+  expect(lu('.gs-tenue'), 'le chantier est ouvert').toMatch(/Le chantierFortification.*Fini dans/u);
+  expect(reprise.querySelector('.gs-domaine [data-jeu*="faireBatir"]:enabled'), 'un chantier à la fois').toBeNull();
 }, 60000);

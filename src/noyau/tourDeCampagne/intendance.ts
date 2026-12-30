@@ -37,7 +37,8 @@ import { bateauxAQuai, bateauxDeLaRoute } from '../bateauDuVoyage';
 import { activitesDuSite } from '../sites';
 import { dire } from '../../i18n';
 import type { MotifDeLIA } from './etat';
-import { cheminVers, tenuParUnHostile, previsionsDeLIA, PART_DES_VIVRES } from './conduite';
+import { cheminVers, previsionsDeLIA, PART_DES_VIVRES } from './conduite';
+import { tenuParUnHostile } from './presence';
 import { joursDuTour, TRAVAILLER } from './reglage';
 import { refusDOrdonner } from './ordres';
 

@@ -52,7 +52,7 @@ import {
 import { avecLEtablissement } from './lieuFlow';
 import { avecLePorteurDeLOffre } from './interactionsDExploration';
 import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
-import { consequenceDeLaRangee } from './verdictsDInterlude/tirage';
+import { consequenceDeLaRangee } from './rangeesDeTable';
 import { flowDeLActivite } from './verdictsDInterlude/cibles';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { scanFlowTestEngineRoll, siteLabel } from '../../scripts/guards/lib/flowTestEngineRoll.mjs';
@@ -105,13 +105,13 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // `id`, que son producteur nomme (`consequenceDeLaRangee`, la suite que `jouerLaRangee` passe à `runFlow`). Celui qu'arme
   // la rangée d'une table tirée par un Sort s'enjeue au Sort, source de l'effet armé (PDTC 27 l.171).
   'tables.json': () => [
-    ...rangeesNommees().flatMap(({ rangee }) => noeudsTestDe(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
+    ...rangeesNommees().flatMap(({ rangee }) => testsJouesPar(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
     ...spells.flatMap((sort) => tablesTireesPar(sort.effects).flatMap((id) => findEffectTableById(id)?.entries ?? []).flatMap((r) => testsDesOps((r.ops ?? []) as GameOp[]))
       .map((n) => ({ entryId: sort.id, stake: withDerivedStake(n.test, { kind: 'sort', id: sort.id }).stake }))),
   ],
-  // `orientation` d'un profil de voyage (EDOC 08 l.27) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
+  // `orientation` et `arrivee` d'un profil de voyage (EDOC 08 l.27 ; EDOC 09 l.23) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
   // `etapeOrientation` (`travelPostes.ts`) le passe tel quel à `runFlow`.
-  'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => noeudsTestDe(p.orientation).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
+  'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => [p.orientation, p.arrivee].flatMap(noeudsTestDe).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
   // `siForcee.price` d'une séquelle de monte (EDOC 07 l.159) : le foyer est l'INCIDENT, que l'enjeu authoré nomme ;
   // `payerLePrixDuJour` (`journeeEnSelle.ts`) le passe tel quel à `routeTriggeredTest`.
   'incidents-monture.json': () => catalogueNaval['incidents-monture.json'].entries.flatMap((i) => noeudsTestDe(i.mount?.siForcee?.price).map((n) => ({ entryId: i.id, stake: n.test.stake }))),
@@ -189,12 +189,14 @@ interface TableauDIvresseLu {
 }
 
 /** Les nœuds `test` des effets déclenchés que les ops d'un Flow arment. */
-function testsArmesPar(f: Flow): Extract<Flow, { kind: 'test' }>[] {
-  return f.kind === 'effet' && f.effet.type === 'ops' ? testsDesOps(f.effet.ops as GameOp[]) : [];
-}
+const testsArmesPar = (f: Flow | undefined): NoeudTest[] =>
+  noeudsDe(f).flatMap((n) => (n.kind === 'effet' && n.effet.type === 'ops' ? testsDesOps(n.effet.ops as GameOp[]) : []));
+
+/** Les nœuds `test` d'un Flow, et ceux qu'il arme pour plus tard. */
+const testsJouesPar = (f: Flow | undefined): NoeudTest[] => [...noeudsTestDe(f), ...testsArmesPar(f)];
 
 /** Les nœuds `test` des effets déclenchés que `ops` arment. */
-const testsDesOps = (ops: readonly GameOp[]): Extract<Flow, { kind: 'test' }>[] =>
+const testsDesOps = (ops: readonly GameOp[]): NoeudTest[] =>
   ops.flatMap((o) => ('effects' in o && Array.isArray(o.effects) ? (o.effects as { flow: Flow }[]).flatMap((e) => noeudsTestDe(e.flow)) : []));
 
 /** Les ids des tables que tire une op `rollTable` sous `o`. */
@@ -205,21 +207,26 @@ function tablesTireesPar(o: unknown): string[] {
   return [...(op === 'rollTable' && table ? [table.id] : []), ...Object.values(o).flatMap(tablesTireesPar)];
 }
 
-/** Les nœuds `test` d'un Flow, dans l'ordre. */
-function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
+type NoeudTest = Extract<Flow, { kind: 'test' }>;
+
+/** Les nœuds d'un Flow, dans l'ordre. */
+function noeudsDe(f: Flow | undefined): Flow[] {
   if (!f) return [];
   switch (f.kind) {
-    case 'sequence': return f.etapes.flatMap(noeudsTestDe);
-    case 'si': return [...noeudsTestDe(f.alors), ...noeudsTestDe(f.sinon)];
-    case 'test': return [f, ...noeudsTestDe(f.reussite), ...noeudsTestDe(f.echec)];
-    case 'choix': return f.options.flatMap((o) => noeudsTestDe(o.flow));
-    case 'repartition': return noeudsTestDe(f.effects);
+    case 'sequence': return [f, ...f.etapes.flatMap(noeudsDe)];
+    case 'si': return [f, ...noeudsDe(f.alors), ...noeudsDe(f.sinon)];
+    case 'test': return [f, ...noeudsDe(f.reussite), ...noeudsDe(f.echec)];
+    case 'choix': return [f, ...f.options.flatMap((o) => noeudsDe(o.flow))];
+    case 'repartition': return [f, ...noeudsDe(f.effects)];
     case 'pourChaque':
-    case 'repeter': return noeudsTestDe(f.faire);
-    case 'quantite': return noeudsTestDe(f.puis);
-    case 'effet': return [];
+    case 'repeter': return [f, ...noeudsDe(f.faire)];
+    case 'quantite': return [f, ...noeudsDe(f.puis)];
+    case 'effet': return [f];
   }
 }
+
+/** Les nœuds `test` d'un Flow, dans l'ordre. */
+const noeudsTestDe = (f: Flow | undefined): NoeudTest[] => noeudsDe(f).filter((n): n is NoeudTest => n.kind === 'test');
 
 /** Les enjeux RÉELLEMENT posés par `lireCritiqueDeNavire` sur les nœuds `test` d'un jeu de Critiques de
  *  coque : un par rangée portant un coup à l'équipage ou à qui grimpe À ÉPREUVE (un coup CERTAIN — `ops`,
@@ -277,7 +284,7 @@ function enjeuxDesRangeesDeCritique(): { entryId: string; stake: StakeRef | unde
 const LIEU_NU = { monde: undefined, voyage: { travelPlan: null, vessel: null, battle: null, scene: null, catalogue: catalogueNaval }, entreesDuMonde: () => () => [], duCorps: (): FaitsDuLieu => ({ eclairage: undefined, eclairagesDuDecor: () => [], terrain: undefined, pleinAir: false, calculDHumeur: false, milieux: [], phenomenes: () => [], enEspaceClos: false, foeInLoS: false, hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity, regarde: () => false, jaugesDuBord: {} }) };
 
 const hero = (): Combatant => (blessuresSurLeProfil({
-  id: 'H1', label: 'Sonde', kind: 'heros',
+  id: 'H1', label: 'Sonde', camp: 'groupe',
   characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
   skills: [], talents: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],

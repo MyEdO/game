@@ -603,7 +603,7 @@ function marchandageDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, sens: SensDu
   const issue = sansMarchander(porteur);
   const decision = decisionDeLaPrise(s, id, sens, issue);
   const annulable = sens === 'achat' ? {} : { remplacement: [etapeDeConclusion(s, OFFRE_VENTE_CHOIX, { ...id }, issue, garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit'))] };
-  return etapeDeMarchandage(s, marchandeursDe(s, id), genre, priseDuService(s, id).libelle, combatStakeRef(genre, undefined, cat), meta, annulable, cat);
+  return etapeDeMarchandage(s, marchandeursDe(s, id), genre, dataLabel(priseDuService(s, id).libelle), combatStakeRef(genre, undefined, cat), meta, annulable, cat);
 }
 
 // Le prix écrit de l’offre de l’établissement, avant le jet de Marchandage.
@@ -653,7 +653,7 @@ function ouvrirLeNegoceDeLaPrise(get: Get, set: Set, id: IdentiteDeLaPrise, sens
   const plein = garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit');
   ouvrirLeChoixDeNegoce(get, set, sens === 'achat'
     ? etapeDAchat(OFFRE_ACHAT_CHOIX, marchandeur, { ...id, ...opposition }, plein)
-    : etapeDeConclusion(get(), OFFRE_VENTE_CHOIX, { ...id }, issue, plein, opposition), prise.libelle);
+    : etapeDeConclusion(get(), OFFRE_VENTE_CHOIX, { ...id }, issue, plein, opposition), dataLabel(prise.libelle));
 }
 
 /** Rouvre l'écran du lieu où se tient le groupe, hors trajet ; prend l'offre d'un établissement du lieu

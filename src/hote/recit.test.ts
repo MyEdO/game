@@ -29,9 +29,9 @@ const SEQUELLES: Trauma[] = [
   { uid: 't-neuve', traumaId: 'main-bras-ampute', label: fixtureText('Main/bras amputé'), location: 'brasD' },
   { uid: 't-du-critique', label: fixtureText('Nez cassé'), location: 'tete' },
 ];
-const membre = (id: string, over: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, kind: 'heros', ...over });
-const vaincu = (id: string, label: string) => combattantDeTest({ id, label, kind: 'ennemi', dead: true });
-const debout = (id: string, label: string) => combattantDeTest({ id, label, kind: 'ennemi' });
+const membre = (id: string, over: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, camp: 'groupe', ...over });
+const vaincu = (id: string, label: string) => combattantDeTest({ id, label, camp: 'ennemis', dead: true });
+const debout = (id: string, label: string) => combattantDeTest({ id, label, camp: 'ennemis' });
 
 /** La fin du combat du `groupe`, ses combattants en bataille `enBataille` (le groupe tel qu'il finit, puis ses
  *  adversaires), jouée par `checkBattleOver` sur le banc rendu ; `victoire` repose ce que la victoire rapporte. */
@@ -208,7 +208,7 @@ describe('recitDeLaFenetre : la défaite', () => {
 });
 
 describe('recitDeLIssue : l’issue figée', () => {
-  const issue = (i: IssueDuCombat['issue']): IssueDuCombat => ({ issue: i, bilan: [], pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: [], journal: [], faits: [] });
+  const issue = (i: IssueDuCombat['issue']): IssueDuCombat => ({ issue: i, issues: null, bilan: [], pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: [], journal: [], faits: [] });
   it.each([
     ['victoire', 'Victoire', 'reussite', 'La route est libre.'],
     ['defaite', 'Défaite', 'echec', null],

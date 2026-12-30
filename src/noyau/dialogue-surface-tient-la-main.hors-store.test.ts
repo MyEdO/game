@@ -35,7 +35,7 @@ const dlg: Dialogue = {
 function temoin(over: Partial<Jeu> = {}) {
   banc.setState({
     screen: 'campaign', mode: 'exploration', battle: null, scene: null, flags: {}, journal: [],
-    party: [combattantDeTest({ id: 'h', kind: 'heros' })], dialogueHistory: [], merchant: null, tavernGames: null,
+    party: [combattantDeTest({ id: 'h', camp: 'groupe' })], dialogueHistory: [], merchant: null, tavernGames: null,
     document: null, pendingLoot: null, pendingCascade: null, pendingLogQueue: [], pendingOrders: [],
     worldMapOpen: false, port: null, landMarket: null,
     dialogue: { dialogue: dlg, nodeId: 'n1', session: 1 },

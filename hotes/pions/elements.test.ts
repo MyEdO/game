@@ -89,7 +89,7 @@ function gestionDUnBien() {
  *  l'auberge du lieu, l'écran du lieu ouvert ; `etat` complète l'état de départ, `conditions` les États du héros. */
 function auBourg(etat: Partial<EtatDeJeu> = {}, conditions: Combatant['conditions'] = []): PartieDeLHote {
   const items = [objetDeTest('besace'), objetDeTest('dague'), objetDeTest('cape')];
-  const hero = withBourseMoney(combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', items, conditions }), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
+  const hero = withBourseMoney(combattantDeTest({ id: 'porteur', label: 'Porteur', camp: 'groupe', items, conditions }), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
   const scene = sceneDuColporteur();
   const partie = creerPartie({
     ...etatInitialDuJeu(), screen: 'campaign', party: [{ ...hero, pos: { x: 1, y: 1 } }], partyPos: { x: 1, y: 1 }, ...avecLaPosition(etatInitialDuJeu(), { lieu: LIEU }), scene, lieuOuvert: true,
@@ -375,7 +375,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const { carriere, talent } = poserLaCarriereDeTest('fiche-web');
 
     it('la fiche d’un héros : une Caractéristique pressée s’augmente au volet, une Compétence s’achète au bout de sa ligne, un Talent sous « À apprendre »', () => {
-      const heros = combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', career: carriere, careerLevel: 1, xp: 10_000, progression: '5e', pos: { x: 1, y: 1 } });
+      const heros = combattantDeTest({ id: 'porteur', label: 'Porteur', camp: 'groupe', career: carriere, careerLevel: 1, xp: 10_000, progression: '5e', pos: { x: 1, y: 1 } });
       const o = auBourg({ lieuOuvert: false, party: [heros] });
       const e = ecran(o);
       e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === heros.id && j.fiche.objet === undefined)[0]);
@@ -393,7 +393,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     });
 
     it('la fiche d’un héros au Compendium : une puce du profil s’ouvre au volet, d’où son entrée s’ouvre, un renvoi se suit, « Fermer » rend la fiche', () => {
-      const heros = combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', career: carriere, careerLevel: 1, pos: { x: 1, y: 1 } });
+      const heros = combattantDeTest({ id: 'porteur', label: 'Porteur', camp: 'groupe', career: carriere, careerLevel: 1, pos: { x: 1, y: 1 } });
       const e = ecran(auBourg({ lieuOuvert: false, party: [heros] }));
       const fiche = { fiche: { porteur: heros.id } };
       /** Le renvoi au Compendium que joue l'élément `el`. */

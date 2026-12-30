@@ -64,11 +64,11 @@ import { couperLaTrace } from '../lib/couperLaTrace';
 import { garanti } from '../lib/garanti';
 import { factionsPresentes, tenantDe } from '../engine/factions';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { careerLabelFor, metierDe } from '../data/schemas/catalogue/libelles';
+import { metierDe, nomDuMetier } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { compagnieParId, effectifDeLaCompagnie, estDetention, videeParLaMort } from './compagnies';
 import { rangsDeLaBande, type RangDuMembre } from './lieutenants';
-import { effectifEnVue, montreSesMembres, regardDe } from './vueDesBandes';
+import { effectifEnVue, estVoilee, montreSesMembres, regardDe } from './vueDesBandes';
 
 /** Un mode de voyage par son id, son nom et son dessin (`travelModeIcon`). */
 export interface ModeEnVue { id: TravelMode; nom: string; icone: IconId }
@@ -223,11 +223,12 @@ export interface CompagnieDuPlan {
  *  sauf si l'un de ses bouts n'y est que posé au bord (hors de `carte.places`) par une autre route que la sienne (`routes`) ;
  *  à ce lieu quand les deux bouts de son trajet y tombent, sinon à sa position (celle du groupe pour la compagnie du
  *  groupe, `lieuDuGroupe`) ; celle d'un groupe sans héros, une compagnie cachée (`Compagnie.cachee`) et une autre que la
- *  mort a vidée (`videeParLaMort`) n'y sont pas ; ni celles que la compagnie du groupe n'a jamais vues, une perdue de vue à son dernier
- *  lieu connu (`regardDe`, `ReglageDuTour.vue`, MyEdO/game#7875). PUR. */
+ *  mort a vidée (`videeParLaMort`) n'y sont pas ; ni celles que la compagnie d'un groupe qui a des héros n'a jamais vues, une perdue de vue à son dernier
+ *  lieu connu (`regardDe`, `estVoilee`, MyEdO/game#7875). PUR. */
 export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan, routes, carte }: Pick<ReturnType<typeof planDuCadre>, 'auPlan' | 'routes' | 'carte'>): CompagnieDuPlan[] {
   const cat = catalogueDu(s);
-  const voilee = s.reglageDuTour?.vue ? compagnieParId(s, s.compagnieDuGroupe) : undefined;
+  const duGroupe = compagnieParId(s, s.compagnieDuGroupe);
+  const voilee = duGroupe && s.party.length && estVoilee(s, duGroupe) ? duGroupe : undefined;
   const regard = voilee && regardDe(s, voilee);
   const piste = (c: Compagnie): Pick<CompagnieDuPlan, 'piste'> => {
     const offre = gesteDePister(s, s.compagnieDuGroupe, c);
@@ -239,7 +240,7 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan
     const vu = regard?.(c);
     if (vu && !vu.vue) {
       const lieu = vu.souvenir && auPlan(vu.souvenir.lieu);
-      return lieu ? [{ id: c.id, nom: c.label, faction, membres: [], effectif: vu.souvenir!.effectif, ...(vu.souvenir!.composition && { composition: vu.souvenir!.composition.map((id) => entreeDe('creatures', id, cat)?.label ?? careerLabelFor({ career: id }, cat)) }), ou: { lieu }, vueLe: vu.souvenir!.minute, ...piste(c) }] : [];
+      return lieu ? [{ id: c.id, nom: c.label, faction, membres: [], effectif: vu.souvenir!.effectif, ...(vu.souvenir!.composition && { composition: vu.souvenir!.composition.map((id) => nomDuMetier(id, cat)) }), ou: { lieu }, vueLe: vu.souvenir!.minute, ...piste(c) }] : [];
     }
     if (c.cachee || (c.id === s.compagnieDuGroupe ? !s.party.length : videeParLaMort(s, c.id))) return [];
     const montree = !voilee || montreSesMembres(s, voilee, c);

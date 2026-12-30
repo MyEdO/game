@@ -12,7 +12,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isMerScene } from '../monde/scene';
-import { insertByInitiative } from '../mount';
+import { insertByInitiative } from '../combatSetup';
 import { estMeneeParSonPilote } from '../airVoyageFlow';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { jouerLesFinsDEffet } from './triggeredTest';
@@ -98,12 +98,12 @@ export function sortirDeLOrdre(get: Get, set: SetFn, battle: BattleState, ids: R
 
 /** `id` entre dans l'ordre du Round de `battle` à son rang d'Initiative (`insertByInitiative`), le pointeur gardé sur l'actif ;
  *  sans effet s'il y est déjà. LDB 14 l.182 ; AA 09 l.116 */
-export function rentrerDansLOrdre(battle: BattleState, id: string): void {
+export function rentrerDansLOrdre(battle: BattleState, id: string, cat: Catalogue): void {
   if (battle.order.includes(id)) return;
   const actif = battle.order[battle.turn];
   const base = battle.baseOrder ?? battle.order;
-  battle.order = insertByInitiative(battle.order, battle.combatants, id);
-  battle.baseOrder = insertByInitiative(base, battle.combatants, id);
+  battle.order = insertByInitiative(battle.order, battle.combatants, id, cat);
+  battle.baseOrder = insertByInitiative(base, battle.combatants, id, cat);
   if (actif !== undefined) Object.assign(battle, pointeurDeplace(battle, actif, battle.order.indexOf(actif)));
 }
 
@@ -137,7 +137,7 @@ export function accorderLOrdreDesAppareils(get: Get, set: SetFn): boolean {
   const avant = battle.order;
   for (const c of battle.combatants) {
     if (c.id === battle.order[battle.turn] || !estUnAeronef(c.creatureId, cat) || isOutOfAction(c, cat)) continue;
-    if (!estMeneeParSonPilote(battle.combatants, c, isMerScene(scene), cat)) rentrerDansLOrdre(battle, c.id);
+    if (!estMeneeParSonPilote(battle.combatants, c, isMerScene(scene), cat)) rentrerDansLOrdre(battle, c.id, cat);
     else if (battle.order.includes(c.id)) sortirDeLOrdre(get, set, battle, new Set([c.id]));
   }
   return battle.order !== avant;

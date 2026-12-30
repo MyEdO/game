@@ -249,7 +249,7 @@ const ASSOCIE = 'associe';
 
 /** Le héros `id`, nourri, `brass` sous de cuivre en bourse, porteur de `items`, sa fiche complétée de `fiche`. */
 const heros = (id: string, brass: number, items: Combatant['items'] = [], fiche: Partial<Combatant> = {}): Combatant =>
-  nourri(withBourseMoney(combattantDeTest({ id, label: id === MENEUR ? 'Meneur' : 'Associé', kind: 'heros', items, ...fiche }), { gold: 0, silver: 0, brass }, idsDeTest, CAT));
+  nourri(withBourseMoney(combattantDeTest({ id, label: id === MENEUR ? 'Meneur' : 'Associé', camp: 'groupe', items, ...fiche }), { gold: 0, silver: 0, brass }, idsDeTest, CAT));
 
 /** Les entrées que chaque banc écrit à son journal, dès son ouverture (`capterLesEntrees`). */
 const JOURNAUX = new WeakMap<Banc, EntreeDuJournal[]>();

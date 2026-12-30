@@ -110,12 +110,12 @@ it('résout l’octroi de manœuvre et la règle du Type de Souffle depuis le m�
   const catA = livreDuSouffle(true);
   const catB = livreDuSouffle(false);
   const lire = (cat: typeof catA) => creatureAttacks(pose, cat).map(({ cle, bfInclus, def, label }) => ({
-    cle, bfInclus, fumee: def.fumee ?? false, label, manoeuvre: def.label, rendu: def.rendu?.id,
+    cle, bfInclus, fumee: def.fumee ?? null, label, manoeuvre: def.label, rendu: def.rendu?.id,
   }));
   const attendu = {
     cle: id, bfInclus: true, label: 'Respiration privée +8 (Brume privée)', manoeuvre: 'Souffle privé (Brume privée)', rendu,
   };
   expect([lire(catA), lire(catB), lire(catA)]).toEqual([
-    [{ ...attendu, fumee: true }], [{ ...attendu, fumee: false }], [{ ...attendu, fumee: true }],
+    [{ ...attendu, fumee: { id: type } }], [{ ...attendu, fumee: null }], [{ ...attendu, fumee: { id: type } }],
   ]);
 });

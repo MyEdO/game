@@ -70,7 +70,7 @@ describe('Portail vivant (EER 103 l.143)', () => {
   it.each([1, 10])('Test réussi, 1d10 = %i : autant de démons dans son camp et dans l’ordre du Round, l’Action prise', (n) => {
     const H = ouvrir(1, n);
     expect(demons(H)).toHaveLength(n);
-    expect(demons(H).every((d) => d.kind === 'heros' && g().battle!.order.includes(d.id))).toBe(true);
+    expect(demons(H).every((d) => d.camp === 'groupe' && g().battle!.order.includes(d.id))).toBe(true);
     expect(g().battle!.acted).toBe(true);
   });
 
@@ -86,6 +86,6 @@ describe('Portail vivant (EER 103 l.143)', () => {
     deDeCombat(1);
     jouerLeTourDeLIA(banc, H.id, E.id);
     draineCascade(g, 10);
-    expect(demons(E).map((d) => d.kind)).toEqual(['ennemi']);
+    expect(demons(E).map((d) => d.camp)).toEqual(['ennemis']);
   });
 });

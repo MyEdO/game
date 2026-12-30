@@ -65,6 +65,6 @@ describe('Scénario Abattre le dirigeable', () => {
     const mortel: PoseDe = (e) => (e.de?.spec.sides === 100 ? 100 : undefined);
     tirer(REPURGATEUR, PILOTE, 1, mortel);
     for (const cible of [PILOTE, ...TIREURS]) for (let i = 0; i < 4 && !g().battle!.over && !isOutOfAction(lu(cible), g().catalogue); i++) tirer(CHASSEUR, cible, 1, mortel);
-    expect(g().battle!.over).toBe('victoire');
+    expect(g().battle!.over?.groupe).toBe('victoire');
   });
 });

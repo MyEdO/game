@@ -21,12 +21,12 @@ import {
 } from '../compagnies';
 import { estTenueParUnSiege } from '../sieges';
 import { designeLeLieu } from '../worldMap';
-import { logerLaCompagnieASonLieu } from '../lieuDeLaReserve';
+import { logerLaCompagnieASonLieu, quitterLeLogement } from '../lieuDeLaReserve';
 import { quitterLeTravail, seMettreAuTravail } from '../travailDesCompagnies';
 import { faitsDuMouvement, payFromGroup } from '../bourseFlow';
 import { payerLesPeages } from '../travelFlow';
 import type { DevisDeTrajet } from '../travelFlow';
-import { etatInitialDEtape } from '../voyageursDuTrajet';
+import { etatInitialDEtape, maladiesAuDepart } from '../voyageursDuTrajet';
 import { travelModeLabels } from '../../engine/travel';
 import type { Money } from '../../engine/money';
 import { garanti } from '../../lib/garanti';
@@ -51,7 +51,7 @@ import { bandesVuesNotees } from '../vueDesBandes';
 import { eclaireurDeLIA } from '../eclaireurs';
 import { sEquiperDeSaBourse } from '../delegationDuPlan';
 import { tientSaBourse } from '../lieutenants';
-import { mettreLeSiege, quitterLeLogement } from '../siegesDuTour';
+import { mettreLeSiege } from '../siegesDuTour';
 import type { OrdreDeCampagne } from './etat';
 import { butsDe } from '../profilsDeCompagnie';
 import type { MarcheOrdonnee, MarcheDuTour } from './ordres';
@@ -316,7 +316,7 @@ export function prendreLaRoute(get: Get, set: Set, id: IdDeCompagnie, { passage,
   const { worldMap, tourDeCampagne } = get();
   const faitDuDepart = journaliser(get, { genre: 'depart', numero: tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(worldMap, marche.vers.lieu), mode: designeLeMode, arrivee, origine });
   const etat = etapes === undefined ? {} : etatInitialDEtape(get(), { compagnie: id }, route, etapes, garanti(plan, route, 'plan du trajet ordonné').days);
-  avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { ...marche, faitDuDepart, ...etat } } }));
+  avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { ...marche, faitDuDepart, diseasesAtStart: maladiesAuDepart(get(), { compagnie: id }), ...etat } } }));
 }
 
 /** La compagnie `id` part en expédition vers le site `site` (`Compagnie.pilotage.expedition`) : fait `expedition-partie`

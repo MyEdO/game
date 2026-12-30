@@ -35,7 +35,7 @@ it('Auto-combat : Fléchette connue, le Sorcier focalise Grands feux d’U’Zhu
   const b = banc.getState().battle!;
   banc.setState({ battle: {
     ...b,
-    combatants: b.combatants.filter((c) => c.kind === 'heros' || c.id === cible)
+    combatants: b.combatants.filter((c) => c.camp === 'groupe' || c.id === cible)
       .map((c) => (c.id === cible ? { ...c, movement: 0, wounds: blessuresDeBase(40, 40, c) } : c)),
     order: b.order.filter((id) => id === w.id || id === cible),
   } });

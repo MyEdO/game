@@ -61,7 +61,7 @@ function monter() {
   banc.getState().fenetreValider('debutDuRound');
   banc.getState().ensemencerLeTirage(2);
   const b = banc.getState().battle!;
-  const ennemis = b.combatants.filter((c) => c.kind === 'ennemi');
+  const ennemis = b.combatants.filter((c) => c.camp === 'ennemis');
   ennemis.slice(1).forEach((e) => (e.dead = true));
   const E = ennemis[0];
   const h = b.combatants.find((c) => c.label === 'H')!;

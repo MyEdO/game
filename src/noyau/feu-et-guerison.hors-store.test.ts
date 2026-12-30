@@ -64,8 +64,8 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
   function duel(...traits: string[]) {
     const catalogue = sous(coeur);
     const banc = ouvrirLeBanc({ desFixes: true, cadence: 'manuel', catalogue });
-    const cible = blesseDeTest(12, { id: 'c', kind: 'heros', traits: traits.map((id) => ({ id })), pos: { x: 2, y: 1 } });
-    const attaquant = combattantDeTest({ id: 'a', kind: 'ennemi', important: true, porteurDeFiche: FICHE_DE_TEST, pos: { x: 1, y: 1 } });
+    const cible = blesseDeTest(12, { id: 'c', camp: 'groupe', traits: traits.map((id) => ({ id })), pos: { x: 2, y: 1 } });
+    const attaquant = combattantDeTest({ id: 'a', camp: 'ennemis', important: true, porteurDeFiche: FICHE_DE_TEST, pos: { x: 1, y: 1 } });
     banc.setState({ scene: emptyScene('duel'), party: [cible], mode: 'battle', battle: {
       combatants: [attaquant, cible], order: ['a', 'c'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -219,8 +219,8 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
 
   it('la seule guérison : ni soin, ni Sort, ni repos, ni Détermination ; l’attaque nommée et le Trait excepté rendent', () => {
     const cat = sous(coeur);
-    const c = blesseDeTest(4, { id: 'c', kind: 'heros', traits: [{ id: 'assoiffe-de-test' }] });
-    const temoin = blesseDeTest(4, { id: 't', kind: 'heros' });
+    const c = blesseDeTest(4, { id: 'c', camp: 'groupe', traits: [{ id: 'assoiffe-de-test' }] });
+    const temoin = blesseDeTest(4, { id: 't', camp: 'groupe' });
     const reposer = (x: Combatant) => { applyRecoveryDay(x, { sl: 3, success: true }, [], cat, { journeesDeRepos: 1, ...(coeur === '5e' ? { blessuresARecuperer: 9 } : {}) }); return x.wounds.current; };
     expect(raisonDeModeDeSoin(c, 'blessures', cat)).toEqual({ motif: 'guerisonReservee' });
     expect(raisonDeModeDeSoin(temoin, 'blessures', cat)).toBeNull();

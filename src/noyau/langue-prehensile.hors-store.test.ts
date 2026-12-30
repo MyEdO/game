@@ -41,9 +41,9 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'traits.json': [TRAIT_ARME, TRAIT_LANGUE, MORT] as never, 'maneuvers.json': [LANGUE] as never }) }); });
 
 const CARS = { 'capacite-de-combat': 95, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
-const combattant = (id: string, kind: 'heros' | 'ennemi', x: number, over: Partial<Combatant> = {}): Combatant =>
+const combattant = (id: string, camp: 'groupe' | 'ennemis', x: number, over: Partial<Combatant> = {}): Combatant =>
   blessuresSurLeProfil({
-    id, label: id, kind, pos: { x, y: 5 }, size: 'moyenne', characteristics: CARS, wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [],
+    id, label: id, camp, pos: { x, y: 5 }, size: 'moyenne', characteristics: CARS, wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], traits: [], fortune: 0, resilience: 0, movement: 4, ...over,
   }) as Combatant;
 
@@ -52,7 +52,7 @@ function poser(porteur: Combatant, cible: Combatant): void {
   const order = [porteur.id, cible.id];
   seedBattleRng(1);
   banc.setState({
-    mode: 'battle', party: [porteur, cible].filter((c) => c.kind === 'heros'), scene: emptyScene('langue', 20, 10), pendingCascade: null,
+    mode: 'battle', party: [porteur, cible].filter((c) => c.camp === 'groupe'), scene: emptyScene('langue', 20, 10), pendingCascade: null,
     battle: { combatants: [porteur, cible], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], zones: [], over: null } as never,
   });
 }
@@ -78,46 +78,46 @@ const etape = () => banc.getState().pendingCascade?.participants.find((s) => s.k
 
 describe('Langue préhensile : la suite que la créature choisit après la touche (LDB 85 l.213 ; CRB 115 l.328)', () => {
   it('le héros porteur choisit : frapper (au contact, Trait Arme), garder, laisser partir ; frapper par défaut', () => {
-    toucher(combattant('h', 'heros', 4), combattant('e', 'ennemi', 5), true);
+    toucher(combattant('h', 'groupe', 4), combattant('e', 'ennemis', 5), true);
     expect([etape()?.options?.map((o) => o.key), etape()?.defaultChoice]).toEqual([['frapper', 'garder', 'relacher'], 'frapper']);
   });
 
   it('sans Trait Arme, ou hors de portée de corps à corps, la frappe n’est pas offerte', () => {
-    toucher(combattant('h', 'heros', 4), combattant('e', 'ennemi', 5), false);
+    toucher(combattant('h', 'groupe', 4), combattant('e', 'ennemis', 5), false);
     expect(etape()?.options?.map((o) => o.key)).toEqual(['garder', 'relacher']);
-    toucher(combattant('h', 'heros', 1), combattant('e', 'ennemi', 9), true);
+    toucher(combattant('h', 'groupe', 1), combattant('e', 'ennemis', 9), true);
     expect(etape()?.options?.map((o) => o.key)).toEqual(['garder', 'relacher']);
   });
 
   it('garder : la cible reste Empêtrée et l’Empoignade est posée', () => {
-    toucher(combattant('h', 'heros', 4), combattant('e', 'ennemi', 5), false);
+    toucher(combattant('h', 'groupe', 4), combattant('e', 'ennemis', 5), false);
     draineCascade(banc.getState, 5, undefined, () => 'garder');
     expect([empetre('e'), areGrappling(vif('h'), vif('e'))]).toEqual([1, true]);
   });
 
   it('laisser partir : le pion Empêtré de la langue est retiré, sans Empoignade', () => {
-    toucher(combattant('h', 'heros', 4), combattant('e', 'ennemi', 5), false);
+    toucher(combattant('h', 'groupe', 4), combattant('e', 'ennemis', 5), false);
     draineCascade(banc.getState, 5, undefined, () => 'relacher');
     expect([empetre('e'), areGrappling(vif('h'), vif('e'))]).toEqual([0, false]);
   });
 
   it('l’IA sans Trait Arme garde la cible', () => {
-    toucher(combattant('e', 'ennemi', 4), combattant('h', 'heros', 5), false);
+    toucher(combattant('e', 'ennemis', 4), combattant('h', 'groupe', 5), false);
     expect([etape(), empetre('h'), areGrappling(vif('e'), vif('h'))]).toEqual([undefined, 1, true]);
   });
 
   it.each([[['nain'], [30, 1, true]], [['humain'], [expect.any(Number), 0, false]]])('l’IA prêtre de Sigmar, devant %j : elle garde la cible que son dieu protège, sans la frapper (LDB 40 l.25-31)', (groups, attendu) => {
-    const cible = combattant('h', 'heros', 5, { groups } as never);
+    const cible = combattant('h', 'groupe', 5, { groups } as never);
     projeterLesEtats(cible, [{ id: 'surpris', value: 1 }]);
-    toucher(combattant('e', 'ennemi', 4, { talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }] as never }), cible, true);
+    toucher(combattant('e', 'ennemis', 4, { talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }] as never }), cible, true);
     draineCascade(banc.getState);
     expect([vif('h').wounds.current, empetre('h'), areGrappling(vif('e'), vif('h'))]).toEqual(attendu);
   });
 
   it('l’IA au contact frappe de son Arme la cible encore Empêtrée, puis la langue la relâche', () => {
-    const cible = combattant('h', 'heros', 5);
+    const cible = combattant('h', 'groupe', 5);
     projeterLesEtats(cible, [{ id: 'surpris', value: 1 }]);
-    toucher(combattant('e', 'ennemi', 4), cible, true);
+    toucher(combattant('e', 'ennemis', 4), cible, true);
     draineCascade(banc.getState);
     expect([vif('h').wounds.current < 30, empetre('h'), areGrappling(vif('e'), vif('h'))]).toEqual([true, 0, false]);
   });
@@ -128,22 +128,22 @@ describe('Langue préhensile : Portée, Ligne de Vue et proie entraînée (LDB 8
   const MESUREE = { ...LANGUE, range: { plus: 3, parTaille: { enorme: 12 } } } as ManeuverDef;
 
   it('la Portée se mesure depuis le porteur, l’ajout pris à sa Taille', () => {
-    poser(combattant('e', 'ennemi', 1), combattant('h', 'heros', 2));
+    poser(combattant('e', 'ennemis', 1), combattant('h', 'groupe', 2));
     expect(refus('e', 'h', MESUREE)).toBeNull();
-    poser(combattant('e', 'ennemi', 1), combattant('h', 'heros', 3));
+    poser(combattant('e', 'ennemis', 1), combattant('h', 'groupe', 3));
     expect(refus('e', 'h', MESUREE)).toBe('range');
-    poser(combattant('e', 'ennemi', 1, { size: 'enorme' }), combattant('h', 'heros', 7));
+    poser(combattant('e', 'ennemis', 1, { size: 'enorme' }), combattant('h', 'groupe', 7));
     expect(refus('e', 'h', MESUREE)).toBeNull();
   });
 
   it('la fumée qui coupe la Ligne de Vue écarte la cible', () => {
-    poser(combattant('e', 'ennemi', 1), combattant('h', 'heros', 5));
+    poser(combattant('e', 'ennemis', 1), combattant('h', 'groupe', 5));
     banc.setState({ battle: { ...banc.getState().battle!, zones: [{ label: 'Fumée', tiles: [{ x: 3, y: 4 }, { x: 3, y: 5 }, { x: 3, y: 6 }], duration: { scale: 'rounds', left: 2 }, blocksLoS: true }] } as never });
     expect(refus('e', 'h', LANGUE)).toBe('los');
   });
 
   it('le geste du joueur sur une cible hors de Portée est refusé', () => {
-    poser(combattant('h', 'heros', 1, { traits: [{ id: TRAIT_LANGUE.id, value: 3, range: 3 }], advantage: elanFixe(1) }), combattant('e', 'ennemi', 3));
+    poser(combattant('h', 'groupe', 1, { traits: [{ id: TRAIT_LANGUE.id, value: 3, range: 3 }], advantage: elanFixe(1) }), combattant('e', 'ennemis', 3));
     const offre = availableAttacks(banc.getState().scene, vif('h'), banc.getState().battle!, banc.getState().catalogue).find((o) => o.def?.id === LANGUE.id);
     expect(refusDAttaque(banc.getState, vif('h'), vif('e'), offre!, null, { approche: false })?.reason).toBe('range');
   });
@@ -154,9 +154,9 @@ describe('Langue préhensile : Portée, Ligne de Vue et proie entraînée (LDB 8
   });
 
   it('la proie plus petite est entraînée au contact ; Engagée sous `proieEngagee` seulement', () => {
-    toucher(combattant('e', 'ennemi', 1, { size: 'grande' }), combattant('h', 'heros', 6), false);
+    toucher(combattant('e', 'ennemis', 1, { size: 'grande' }), combattant('h', 'groupe', 6), false);
     expect([contact(), isEngagedWith(vif('e'), vif('h'))]).toEqual([1, false]);
-    toucher(combattant('e', 'ennemi', 1, { size: 'grande' }), combattant('h', 'heros', 6), false, { ...LANGUE, entraine: 'proieEngagee' } as ManeuverDef);
+    toucher(combattant('e', 'ennemis', 1, { size: 'grande' }), combattant('h', 'groupe', 6), false, { ...LANGUE, entraine: 'proieEngagee' } as ManeuverDef);
     expect([contact(), isEngagedWith(vif('e'), vif('h'))]).toEqual([1, true]);
   });
 });
@@ -169,13 +169,13 @@ describe('Cibles d’une manœuvre : vivantes seulement, rayon mesuré sur une c
   const assourdi = (id: string) => vif(id).conditions.some((c) => c.id === 'assourdi');
 
   it('une manœuvre qui ne vise que des vivantes écarte le Mort-vivant', () => {
-    poser(combattant('e', 'ennemi', 1), combattant('h', 'heros', 2, { traits: [{ id: MORT.id }] }));
+    poser(combattant('e', 'ennemis', 1), combattant('h', 'groupe', 2, { traits: [{ id: MORT.id }] }));
     expect([refus('e', 'h', { ...LANGUE, cibleVivante: true } as ManeuverDef), refus('e', 'h', LANGUE)]).toEqual(['interdite', null]);
   });
 
   it('le rayon est la valeur de la caractéristique du porteur, en mètres ; le Mort-vivant n’est pas touché', () => {
-    const porteur = combattant('e', 'ennemi', 1, { characteristics: { ...CARS, initiative: 10 } });
-    const dedans = combattant('h', 'heros', 6), dehors = combattant('l', 'heros', 9), mort = combattant('m', 'heros', 3, { traits: [{ id: MORT.id }] });
+    const porteur = combattant('e', 'ennemis', 1, { characteristics: { ...CARS, initiative: 10 } });
+    const dedans = combattant('h', 'groupe', 6), dehors = combattant('l', 'groupe', 9), mort = combattant('m', 'groupe', 3, { traits: [{ id: MORT.id }] });
     const order = [porteur.id, dedans.id, dehors.id, mort.id];
     banc.setState({
       mode: 'battle', party: [dedans, dehors, mort], scene: emptyScene('hurlement', 20, 10), pendingCascade: null,

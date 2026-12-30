@@ -13,7 +13,7 @@ import { cloturer, comptePorteursDeSuite } from '../effets/suites';
 import { jouerDesOps } from '../effets/ops';
 import { jouerFlowEntier, MAIN_RENDUE } from '../effets/marche';
 import { runFlow } from '../effets/effets';
-import { appliquerLeBonusDeDressage } from '../dressageDInterlude';
+import { appliquerLeBonusDeDressage } from '../dressage';
 import { appliquerLeChoixDeBete, appliquerLeTestDeBete } from '../incidentsDeBetes';
 import { jouerLaRangee } from '../rangeesDeTable';
 import { appliquerLeChoixDUnObjet, cumulerLOuvrage, ecrireLOuvrage, garderLesArtisans } from '../opsDIntermede';

@@ -186,7 +186,7 @@ const lieu = (id: typeof ICI, services: PlaceService[] = []): MapPlace => ({
  *  le groupe posé à `ou`, `bois` points de Bois de fixture au fret du comptoir. */
 function monter({ services = [], ou = ICI as typeof ICI | null, bois = 0, regle = false, ordre = 'derniere-batie' as Ordre }: { services?: PlaceService[]; ou?: typeof ICI | null; bois?: number; regle?: boolean; ordre?: Ordre } = {}): Banc {
   const cat = catalogue(regle, ordre);
-  const h = withBourseMoney(combattantDeTest({ id: 'colon', label: 'Colon', kind: 'heros' }), { gold: 20, silver: 0, brass: 0 }, idsDeTest, cat);
+  const h = withBourseMoney(combattantDeTest({ id: 'colon', label: 'Colon', camp: 'groupe' }), { gold: 20, silver: 0, brass: 0 }, idsDeTest, cat);
   const banc = ouvrirLeBanc({ catalogue: cat, graine: 3, desFixes: true, etat: { party: [h] } });
   banc.setState((s) => ({
     worldMap: { id: 'w', label: 'W', routes: [], places: [lieu(ICI, services), lieu(AILLEURS)] },

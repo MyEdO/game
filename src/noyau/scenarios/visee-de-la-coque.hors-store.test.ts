@@ -91,7 +91,7 @@ function combatContreLaCoque(pos: Case): { H: Combatant; coque: Combatant } {
   ouvrirLeCombat(banc, sceneALaBargeSeule(), [heroDuDuel()], 'enc-fluvial');
   const b = g().battle!;
   const coque = b.combatants.find((c) => c.id === BARGE_ENNEMIE)!;
-  const H = b.combatants.find((c) => c.kind === 'heros' && !c.aiControlled)!;
+  const H = b.combatants.find((c) => c.camp === 'groupe' && !c.aiControlled)!;
   for (const c of b.combatants) if (c !== H && c !== coque && c.id !== TIMONIER) c.dead = true;
   H.weapons = [ARC()];
   H.talents = [...(H.talents ?? []), { talentId: 'tir-rapide', times: 1 }];

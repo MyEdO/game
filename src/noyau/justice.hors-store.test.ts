@@ -426,7 +426,7 @@ describe('les prêts au tour de campagne', () => {
 
   it('au groupe, ce qui se rend au prêteur va à celui qui doit, où qu’il soit', () => {
     const { banc } = larronsEnA('m1');
-    banc.setState({ party: ['tete', 'queue'].map((id) => combattantDeTest({ id, kind: 'heros', label: id })) });
+    banc.setState({ party: ['tete', 'queue'].map((id) => combattantDeTest({ id, camp: 'groupe', label: id })) });
     jouer(banc, 'queue', PRET);
     jouer(banc, 'tete', { op: 'rembourser', montant: 60, pret: true });
     jouer(banc, 'tete', { op: 'refuserLePret', refus: 'interet' });

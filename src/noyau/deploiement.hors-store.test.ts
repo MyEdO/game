@@ -23,7 +23,7 @@ function ouverte(scenario: boolean) {
   const s = buildScene({ id: 'plateau', label: 'Plateau', size: [24, 12], terrain: 'herbe', heroStart: [2, 2], ambientLight: 'jour', entryPoints: { adverse: [21, 2] }, encounters: [{ id: 'duel' }] });
   get().lancerLaScene({ ...s, encounters: s.encounters.map((e) => ({ ...e, adversaire: { id: 'adverse' } })) });
   get().lancerLeCombat('duel', undefined, {
-    camps: { groupe: [{ compagnie: get().compagnieDuGroupe, membres: GROUPE }], adverses: [{ compagnie: candidats, membres: ADVERSES }] },
+    camps: { groupe: [{ compagnie: get().compagnieDuGroupe, membres: GROUPE }], adverses: [[{ compagnie: candidats, membres: ADVERSES }]] },
     ...(scenario ? { scenario: { label: 'Escarmouche', annonce: { groupe: 'Tenez.', ennemis: 'Tenez.' }, objets: [], aFouiller: [] } } : {}),
   });
   draineCascade(get);

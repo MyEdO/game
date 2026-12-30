@@ -462,16 +462,16 @@ describe('la rencontre de lieu se dénoue (MyEdO/game#6081)', () => {
     }
   });
 
-  it('les camps sont cohérents : aucun n’a de paire hostile, chaque compagnie du second est hostile à tout le premier ; la tierce hostile aux deux attend, la neutre n’entre pas', () => {
+  it('les camps sont cohérents : aucun n’a de paire hostile, chaque compagnie d’un camp est hostile à tous les autres ; la neutre n’entre pas', () => {
     const o = lancerSur(carte());
     const g1 = poser(o, 'Guilde 1', 'g1', E, GUILDE, false);
     const l1 = poser(o, 'Ligue', 'l1', E, LIGUE, false);
-    poser(o, 'Rivale', 'r1', E, RIVALE, false);
+    const r1 = poser(o, 'Rivale', 'r1', E, RIVALE, false);
     poser(o, 'Neutre', 'n1', E, NEUTRE, false);
     const g2 = poser(o, 'Guilde 2', 'g2', E, GUILDE, false);
     try {
       resoudreAuSiege(o);
-      expect(o.partie.etat().tourDeCampagne!.rencontres).toEqual([{ lieu: { lieu: E }, camps: [[g1, g2], [l1]], fait: expect.any(Number) }]);
+      expect(o.partie.etat().tourDeCampagne!.rencontres).toEqual([{ lieu: { lieu: E }, camps: [[g1, g2], [l1], [r1]], fait: expect.any(Number) }]);
     } finally {
       o.partie.fermer();
     }
