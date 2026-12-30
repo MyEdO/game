@@ -196,8 +196,8 @@ function auxSorts({ section }: Lue): Page {
   return { tete: '', corps: partie(MOTS.sorts, section('sorts')) + partie('Foi et prières', section('prieres')) };
 }
 
-function enProgression({ zones, scene, objet, porteur, section, ouvrir }: Lue): Page {
-  const parcours = section('parcours');
+function enProgression({ zones, scene, objet, porteur, section, ouvrir }: Lue, d: DessinsDeLHote): Page {
+  const parcours = section('parcours'), description = elementDe(section('description'), 'ligne', 'description');
   const etre = puces(porteur.elements).filter((p) => ['espece', 'carriere', 'conscience'].includes(p.id));
   const carriere = etre.some((p) => p.id === 'carriere') ? elementDe(parcours, 'entite', 'carriere') : undefined;
   const passage = carriere && elementDe(carriere.elements, 'entite', 'passage');
@@ -216,7 +216,7 @@ function enProgression({ zones, scene, objet, porteur, section, ouvrir }: Lue): 
   return {
     tete: carriere || etre.length ? `<div class="gs-carriere">${niveau ? `<p>${esc(niveau.texte)}</p>` : ''}${passage ? `${h3(passage.nom)}${scoresDeScene([...(px ? [{ valeur: px.valeur ?? '0', nom: MOTS.px }] : []), ...puces(passage.elements).map((c) => ({ valeur: c.valeur ?? '', nom: c.libelle }))], 1 + passage.elements.length)}` : ''}
       <div>${pucesDeScene(etre.map(puceDe))}${office ? outilsDeScene([gesteDe(office)]) : ''}</div></div>` : px ? `<p>${esc(px.valeur ?? '0')} ${MOTS.aDepenser}</p>` : '',
-    corps: achats.map(([titre, entrees]) => (entrees.length ? h3(titre) + liste(entrees) : '')).join('')
+    corps: (description ? prose([description.texte], 'description', { table: d.table }) : '') + achats.map(([titre, entrees]) => (entrees.length ? h3(titre) + liste(entrees) : '')).join('')
       + aLaSuite(partage) + aLaSuite(parcours.filter((e) => e.id !== 'carriere'))
       + ['caractere', 'enfants', 'notes'].map((id) => { const s = elementDe(zones['fiche.sections'], 'entite', `section/${id}`); return s ? aLaSuite([s]) : ''; }).join('') + aLaSuite(zones['fiche.source']),
   };

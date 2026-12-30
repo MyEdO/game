@@ -31,7 +31,7 @@ export const CARNET = {
 } as const satisfies Gabarit;
 
 /** Ce que le kit écrit lui-même au carnet. */
-const MOTS = {
+export const MOTS = {
   sous: 'Affaires, objectifs et ambitions',
   affaires: 'Affaires',
   epingles: 'Épinglés',
@@ -55,23 +55,27 @@ const MOTS = {
 };
 
 /** Les indices de l'affaire `a` (`indice/<id>`). */
-const indicesDe = (a: Entite) => a.elements.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('indice/'));
+export const indicesDe = (a: Entite) => a.elements.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('indice/'));
 /** Le bouton `id` parmi les éléments de `e`. */
-const boutonDe = (e: Entite, id: string) => e.elements.find((x): x is Bouton => x.type === 'bouton' && x.id === id);
+export const boutonDe = (e: Entite, id: string) => e.elements.find((x): x is Bouton => x.type === 'bouton' && x.id === id);
 /** Le texte de la ligne `id` parmi les éléments de `e`. */
-const texteDe = (e: Entite, id: string) => e.elements.find((x): x is Ligne => x.type === 'ligne' && x.id === id)?.texte;
+export const texteDe = (e: Entite, id: string) => e.elements.find((x): x is Ligne => x.type === 'ligne' && x.id === id)?.texte;
 
-/** Les lectures d'un indice, la dernière en tête : par stade, sa prose (`lecture/<stade>`) et le titre du document qu'il
- *  croise (`titre/<stade>`), dont la `page` porte le texte ; chacune titrée par son document, lue en paragraphes
- *  (`prose`), les précédentes atténuées sous leur rubrique. */
-function lectures(i: Entite): string {
+/** Les lectures d'un indice, la dernière en tête : par stade, le titre du document qu'il croise (`titre/<stade>`), sa prose
+ *  (`lecture/<stade>`) et le texte de ce document, que porte sa `page`. */
+export function lecturesDe(i: Entite): { titre: string | undefined; textes: (string | undefined)[] }[] {
   const lignes = i.elements.filter((e): e is Ligne => e.type === 'ligne' && /^(lecture|titre)\//.test(e.id));
-  const stades = [...new Set(lignes.map((l) => l.id.slice(l.id.indexOf('/') + 1)))];
-  const lues = stades.map((s, k) => {
+  return [...new Set(lignes.map((l) => l.id.slice(l.id.indexOf('/') + 1)))].map((s) => {
     const [lue, doc] = ['lecture', 'titre'].map((p) => lignes.find((l) => l.id === `${p}/${s}`));
-    const texte = doc?.page && texteDe(doc.page, 'texte');
-    return `<div class="lu${k ? ' attenue' : ''}">${doc ? `<div class="tete">${nom({ texte: esc(doc.texte) })}</div>` : ''}${prose([lue?.texte ?? '', texte ?? ''], 'lecture')}</div>`;
+    return { titre: doc?.texte, textes: [lue?.texte, doc?.page && texteDe(doc.page, 'texte')] };
   });
+}
+
+/** Les lectures d'un indice (`lecturesDe`), chacune titrée par son document, lue en paragraphes (`prose`), les précédentes
+ *  atténuées sous leur rubrique. */
+function lectures(i: Entite): string {
+  const lues = lecturesDe(i).map(({ titre: doc, textes }, k) =>
+    `<div class="lu${k ? ' attenue' : ''}">${doc === undefined ? '' : `<div class="tete">${nom({ texte: esc(doc) })}</div>`}${prose(textes.map((x) => x ?? ''), 'lecture')}</div>`);
   if (!lues.length) return '';
   return defile(`<div class="lectures"><div>${rubrique({ texte: MOTS.derniere })}${lues[0]}</div>${lues.length > 1 ? `<div>${rubrique({ texte: MOTS.precedentes })}${lues.slice(1).join('')}</div>` : ''}</div>`, { liste: true });
 }
@@ -85,7 +89,7 @@ function indice(i: Entite, d: DessinsDeLHote): string {
 }
 
 /** Les puces `p` de l'entrée `e`. */
-const pucesDe = (e: Entite) => e.elements.filter((x): x is Puce => x.type === 'puce');
+export const pucesDe = (e: Entite) => e.elements.filter((x): x is Puce => x.type === 'puce');
 
 /** Les puces valuées `puces`, en lignes libellé-valeur. */
 const enLignes = (puces: readonly Puce[]): string => puces.filter((p) => p.valeur !== null).map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), cle: p.id })).join('');
@@ -138,11 +142,11 @@ function objectif(o: Entite): string {
 }
 
 /** Les étapes (`etape/<id>`) d'une Ambition. */
-const etapesDe = (a: Entite) => a.elements.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('etape/'));
+export const etapesDe = (a: Entite) => a.elements.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('etape/'));
 /** La puce qui dit une étape franchie. */
-const franchie = (e: Entite) => pucesDe(e).find((p) => p.id === 'franchie');
+export const franchie = (e: Entite) => pucesDe(e).find((p) => p.id === 'franchie');
 /** L'Ambition `a` est accomplie. */
-const accomplie = (a: Entite) => pucesDe(a).some((p) => p.id === 'accomplie');
+export const accomplie = (a: Entite) => pucesDe(a).some((p) => p.id === 'accomplie');
 /** Les étapes d'une Ambition en liste cochée, la franchie à la coche (`interface/fait`), l'autre au losange, ou au
  *  geste qui la déclare (`declarer`) ; sans `etat`, l'étape seule. */
 const listeDesEtapes = (a: Entite, d: DessinsDeLHote, etat = true): string => `<div class="etapes">${etapesDe(a).map((e) => {
@@ -154,7 +158,7 @@ const listeDesEtapes = (a: Entite, d: DessinsDeLHote, etat = true): string => `<
 /** Les puces d'une Ambition ou d'un choix, en lignes libellé-valeur. */
 const termesDe = (e: Entite): string => enLignes(pucesDe(e));
 /** Le choix (`choix/<emplacement>`) que porte une Ambition tenue qui se change. */
-const choixDe = (a: Entite) => a.elements.find((e): e is Entite => e.type === 'entite' && e.id.startsWith('choix/'));
+export const choixDe = (a: Entite) => a.elements.find((e): e is Entite => e.type === 'entite' && e.id.startsWith('choix/'));
 
 /** La page d'une Ambition ouverte : son titre, son avancement (étapes franchies sur toutes, ou `accomplie`), la
  *  plaque qui ouvre le choix qu'elle porte (`choixDe`), fermée par sa raison (`refus`) sous le filet, son porteur et ce qu'elle rapporte, puis ses étapes
@@ -176,6 +180,17 @@ function choixDAmbition(c: Entite, d: DessinsDeLHote): string {
     const choisir = a.elements.filter((e): e is Bouton => e.type === 'bouton' && (e.id === 'choisir' || e.id.startsWith('choisir/')));
     return `<section class="bloc" ${designe('entite', a.id, a.ton)}><div class="tete">${nom({ texte: esc(a.nom), taille: 'grand' })}${choisir.map((b) => plaque(esc(b.libelle), gesteDuBouton(b), { taille: 'petite', armee: true })).join('')}</div>${termesDe(a)}${recit ? glose({ texte: esc(recit) }) : ''}${listeDesEtapes(a, d, false)}</section>`;
   }).join('')}</div>`, { liste: true })}</div>`;
+}
+
+/** L'entrée que tient `pressee`, son id ou celui du choix qu'elle porte ; sans elle, la première. */
+export const entreeOuverte = (entrees: readonly Entite[], pressee: string | undefined): Entite | undefined =>
+  entrees.find((a) => [a, choixDe(a)].some((e) => e?.id === pressee)) ?? entrees[0];
+
+/** Les entrées réussies, les manquées (`etat`) et celles qui courent encore. */
+export function issuesDe(entrees: readonly Entite[]): Record<'enCours' | 'reussis' | 'manques', Entite[]> {
+  const issue = (ton: Entite['ton']) => entrees.filter((a) => pucesDe(a).some((p) => p.id === 'etat' && p.ton === ton));
+  const [reussis, manques] = [issue('reussite'), issue('echec')];
+  return { enCours: entrees.filter((a) => !reussis.includes(a) && !manques.includes(a)), reussis, manques };
 }
 
 /** Une rubrique du rail et ses plaques, absente sans plaque ; sans `texte`, les plaques seules. */
@@ -203,21 +218,20 @@ export function annoncesDuService(service: Entite, ici: string): Pick<ZonesDeLEc
 export function carnet(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { pressee?: string; fermer?: true } = {}): string {
   const tete = z['carnet.titre']?.[0];
   const entrees = z['carnet.affaires'] ?? [];
-  const ouverte = entrees.find((a) => [a, choixDe(a)].some((e) => e?.id === o.pressee)) ?? entrees[0];
+  const ouverte = entreeOuverte(entrees, o.pressee);
   if (!tete || !ouverte) return '';
   const affaires = entrees.filter((a) => a.id.startsWith('affaire/'));
   const annonces = entrees.every((a) => a.id.startsWith('offre/'));
   const epingles = affaires.flatMap(indicesDe).filter((i) => boutonDe(i, 'epingle')?.presse).length;
   const engagements = (prefixe: string, icone: string, parmi = entrees) => parmi.filter((a) => a.id.startsWith(prefixe))
     .map((a) => plaque(esc(a.nom), presse(a, a === ouverte), { icone: d.icone(accomplie(a) ? 'interface/fait' : icone), armee: a === ouverte, gauche: true }));
-  const issue = (ton: Entite['ton']) => entrees.filter((a) => pucesDe(a).some((p) => p.id === 'etat' && p.ton === ton));
-  const [reussis, manques] = [issue('reussite'), issue('echec')];
+  const { enCours, reussis, manques } = issuesDe(entrees);
   const rail = [
     sousRubrique(MOTS.affaires, affaires.length ? [
       plaque(MOTS.epingles, '', { icone: d.icone('outil-de-carte/epingle'), prix: String(epingles) }),
       ...affaires.map((a) => plaque(esc(a.nom), presse(a, a === ouverte), { icone: d.icone('interface/oeil'), armee: a === ouverte, prix: String(indicesDe(a).length) })),
     ] : []),
-    sousRubrique(MOTS.objectifs, engagements('objectif/', 'fichier/document', entrees.filter((a) => !reussis.includes(a) && !manques.includes(a)))),
+    sousRubrique(MOTS.objectifs, engagements('objectif/', 'fichier/document', enCours)),
     sousRubrique(MOTS.ambitions, [...engagements('ambition/', 'interface/etoile'), ...engagements('choix/', 'interface/ajouter')]),
     sousRubrique(MOTS.rumeurs, engagements('rumeur/', 'journal/dialogue')),
     sousRubrique('', engagements('offre/', 'fichier/document')),

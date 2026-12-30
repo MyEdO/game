@@ -78,7 +78,7 @@ export function jetDeScene(z: Zones, question: string, d: DessinsDeLHote): strin
     + (reste.length ? `<div class="gs-pieces">${dessinerLesElements(reste, d)}</div>` : '');
 }
 
-export const paragraphes = (dits: readonly (string | null)[]): string => [...new Set(dits)].flatMap((x) => (x ? x.split('\n') : [])).map((x) => `<p>${enLigne(x)}</p>`).join('');
+export const paragraphes = (dits: readonly (string | null)[]): string => [...new Set(dits)].flatMap((x) => (x ? x.split(/\n+/) : [])).map((x) => `<p>${enLigne(x)}</p>`).join('');
 /** Les issues que la fenêtre annonce au `corps`. */
 export const enjeuxDe = (corps: readonly Element[]): Puce[] =>
   [...de(corps, 'puce').filter((p) => p.id.startsWith('terme/')), ...de(corps, 'entite').filter((e) => e.id === 'enjeu').flatMap((e) => de(e.elements, 'puce'))];

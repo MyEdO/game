@@ -66,8 +66,8 @@
 .gs-rangees b { display: block; font: 500 calc(27 * var(--u))/1.15 Alegreya, serif; }
 .gs-chrome .gs-rangees small { display: block; font-size: calc(21 * var(--u)); }
 .gs-chrome .gs-rangees .gs-puces { grid-column: 3; margin: 0; }
-.gs-chrome .gs-rangees .gs-puces:has(> button) { grid-column: 4; }
-.gs-rangees > li > em { grid-column: 5; }
+.gs-chrome .gs-rangees .gs-puces:has(> button) { grid-area: 2 / 2 / auto / -1; margin: 0 0 calc(10 * var(--u)); }
+.gs-rangees > li > em { grid-area: 1 / 5; }
 .gs-rangees em { min-width: calc(110 * var(--u)); text-align: right; font: 500 calc(34 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-or); }
 .gs-rangees .gs-puces em { min-width: 0; font: inherit; color: inherit; }
 .gs-rangees > li > em.echec { color: var(--gs-perte); }

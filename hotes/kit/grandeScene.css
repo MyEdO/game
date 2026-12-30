@@ -243,6 +243,13 @@
 .gs-compagnon > .gs-vie { flex: none; margin-top: calc(8 * var(--u)); }
 .grande-scene .gs-compagnon.gs-libre { border: 1px dashed var(--gs-rond); background: rgba(var(--gs-fond), .6); }
 .grande-scene .gs-compagnon.gs-libre > .gs-pied > svg.figurine { filter: brightness(0) !important; opacity: .5; }
+/* le carnet : ce que le groupe suit à gauche, ce qui est ouvert à côté, le lieu au-delà */
+.gs-carnet { grid-template-columns: calc(500 * var(--u)) minmax(0, calc(1040 * var(--u))) minmax(0, 1fr); }
+.gs-carnet > .gs-panneau:first-of-type { padding-top: 0; }
+.gs-carnet > .gs-panneau:first-of-type > .gs-lisere { display: none; }
+.gs-carnet .gs-corps section { margin-top: calc(20 * var(--u)); padding-top: calc(4 * var(--u)); border-top: 1px solid var(--gs-rond); }
+.gs-carnet .gs-corps section > :is(h3, h4, p, ul, table, .gs-puces, .gs-outils) { margin: calc(10 * var(--u)) calc(32 * var(--u)) 0; }
+.gs-carnet .gs-corps section > :is(p, ul, table) { font: max(16px, calc(22 * var(--u)))/1.42 Alegreya, serif; }
 /* une bande nombreuse : ses troupes, puis son chef et ses lieutenants */
 .gs-bande { min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) minmax(0, 1.3fr) / minmax(0, 1fr); gap: calc(16 * var(--u)); }
 .gs-troupes { display: flex; gap: calc(12 * var(--u)); min-height: 0; }
@@ -355,7 +362,7 @@ h3 + .gs-entrees { flex: none; max-height: none; }
 .gs-entrees > button > span { flex: 1; min-width: 0; overflow-wrap: break-word; }
 .gs-entrees > button > i { font: 400 max(14px, calc(16 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-entrees > button > b { min-width: 1.6em; text-align: right; font: 700 max(16px, calc(20 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-marque); white-space: nowrap; }
-.gs-entrees > .bon > b { color: var(--gs-vive); }
+:is(.gs-entrees > .bon > b, .gs-marques > .bon) { color: var(--gs-vive); }
 .grande-scene .gs-entrees > button:hover { background: var(--gs-survol); }
 .grande-scene .gs-entrees > [aria-pressed="true"] { background: var(--gs-choisi); color: var(--gs-or-vif); }
 .gs-avoirs { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(24 * var(--u)); align-items: center; }
@@ -487,6 +494,7 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-compteur:not(.court) > * { flex: 1 0 100%; }
   .gs-compteur:not(.court) > span > button { flex: 1; min-width: 0; }
   .gs-compagnie { grid-template: auto minmax(0, .8fr) minmax(0, 1fr) / minmax(0, 1fr); }
+  .gs-carnet { grid-template: auto minmax(0, .6fr) minmax(0, 1fr) / minmax(0, 1fr); }
   .gs-compagnie:has(.gs-troupe) { grid-template-rows: auto minmax(0, 1.15fr) minmax(0, 1fr); }
   .gs-semaine, .gs-bilan { display: flex; flex-direction: column; padding-bottom: 0; overflow: hidden auto; }
   :is(.gs-semaine, .gs-bilan) > *, .gs-cote > :is(.gs-panneau, .gs-pret) { flex: none; }

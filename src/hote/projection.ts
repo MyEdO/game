@@ -93,6 +93,7 @@ import {
   nomEnVue,
   porteurEnVue,
   pnjDeSceneEnVue,
+  ficheDeLInterlocuteur,
   porteParoleAuLieu,
   porteurParId,
   voyageEnVue,
@@ -770,13 +771,14 @@ const CREATURE_MONTREE = 'creature/';
 export const idDeCreatureMontree = (ref: string): string => `${CREATURE_MONTREE}${ref}`;
 
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
- *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`) ou un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
+ *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`), l'interlocuteur du dialogue (`ficheDeLInterlocuteur`) ou un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
  *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon qui s'offre au départ en préparation
  *  (`candidatsDuDepart`), sinon un pré-tiré du catalogue de la partie (`pretireDuCatalogue`) ou une de ses créatures (`idDeCreatureMontree`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   if (id.startsWith(CREATURE_MONTREE)) return creatureMontree(id.slice(CREATURE_MONTREE.length), id, catalogueDu(etat));
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
-  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+  const interlocuteur = ficheDeLInterlocuteur(etat);
+  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? (interlocuteur?.id === id ? interlocuteur : undefined) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
     ?? candidatsDuDepart({ ...etat, catalogue: catalogueDu(etat) }).find((c) => c.id === id)?.heros
     ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
@@ -884,14 +886,17 @@ export function combattantsTries(etat: EtatPourLaProjection): CombattantProjete[
 
 /** Le plateau, projeté sans actif (ni distance ni engagement) : en combat, les combattants en vue (`combattantEnVue`) dans
  *  l'ordre de la bataille ; en exploration, le meneur (`meneurDuMonde`) à la case du groupe, puis chaque personnage connu
- *  de la scène (`entitesConnues`) à la sienne, ceux à qui il y parle (`interlocuteursEnScene`), puis le reste du groupe
+ *  de la scène (`entitesConnues`) à la sienne, `pnj` qui n'est l'adversaire d'aucune de ses rencontres, ceux à qui il y parle (`interlocuteursEnScene`), puis le reste du groupe
  *  autour de lui (`compagnonsEnVue`). MyEdO/game#7827 */
 export function plateauEnVue(etat: EtatPourLaProjection): CombattantProjete[] {
   if (etat.battle) return etat.battle.combatants.filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, undefined));
   const meneur = etat.scene && meneurDuMonde(etat);
-  const gens = entitesConnues(etat).flatMap(({ genre, id, pos }) => {
+  const adversaires = new Set((etat.scene?.encounters ?? []).flatMap((r) => r.members.flatMap((m) => (m.side === 'allie' ? [] : [m.entityId.id]))));
+  const gens = entitesConnues(etat).flatMap(({ genre, id, pos }): CombattantProjete[] => {
     const c = genre === 'personnage' ? pnjDeSceneEnVue(etat, id) : undefined;
-    return c ? [{ ...combattant(etat, c, undefined), pos }] : [];
+    if (!c) return [];
+    const vu = combattant(etat, c, undefined);
+    return [{ ...vu, camp: vu.camp === 'ennemi' && !adversaires.has(id) ? 'pnj' : vu.camp, pos }];
   });
   const { x, y, z = 0 } = etat.partyPos;
   const passants = interlocuteursEnScene(etat).map(({ heros: chef, nom, pos }): CombattantProjete => ({ ...combattant(etat, chef, undefined, nomEnVue(etat, chef.id) ?? nom), pos: [pos.x, pos.y, pos.z ?? 0] }));
