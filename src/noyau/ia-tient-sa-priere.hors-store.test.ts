@@ -30,12 +30,12 @@ const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }
 /** Le prêtre et son allié blessé, menés par l'IA, le héros à la colonne `x` ; le tour est au prêtre. */
 function pose(x: number, lanceur: Partial<Combatant> = {}): Banc {
   const b = ouvrir('4e', [
-    pion('pretre', 'ennemi', 5, {
+    pion('pretre', 'ennemis', 5, {
       skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 50 }, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 50 }], talents: [{ talentId: 'invocation', times: 1 }],
       spells: [GRANDE.id], weapons: [EPEE], movement: 4, ...lanceur,
     } as unknown as Partial<Combatant>),
-    pion('blesse', 'ennemi', 6, { wounds: { ...blessuresDeBase(60), current: 10 }, conditions: [{ id: 'inconscient', value: 1 }] } as unknown as Partial<Combatant>),
-    pion('heros', 'heros', x, { weapons: [EPEE] } as unknown as Partial<Combatant>),
+    pion('blesse', 'ennemis', 6, { wounds: { ...blessuresDeBase(60), current: 10 }, conditions: [{ id: 'inconscient', value: 1 }] } as unknown as Partial<Combatant>),
+    pion('heros', 'groupe', x, { weapons: [EPEE] } as unknown as Partial<Combatant>),
   ]);
   deDeCombat(20);
   tourDe(b, 'pretre');
