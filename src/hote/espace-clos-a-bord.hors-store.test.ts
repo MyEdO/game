@@ -18,6 +18,7 @@ import { estUnEspaceClos } from '../noyau/monde/path';
 import { poserLesNavires } from '../noyau/planDeNavire';
 import { scenario } from '../scenes/test-scenarios/a-bord-de-la-caraque';
 import { PROJECTION_SANS_BORNE, projeter } from './projection';
+import { fixtureText } from '../i18n/fixtureText';
 
 const ENTREPONT = { x: 7, y: 2, z: 1 };
 const TALENT = [{ talentId: 'combattant-en-espace-clos', times: 1 }];
@@ -51,7 +52,7 @@ function closEnVue(etat: Jeu, qui: string): (number | undefined)[] {
 describe.each([['4e', catalogueDuBanc(), -20, [-20]], ['5e', catalogueDuJeu5e(), -2, []]] as const)('à la hallebarde dans l’entrepont de la caraque, au cœur %s', (_coeur, cat, attaque, parade) => {
   const attaquer = (talents: Combatant['talents']) => {
     const { banc, heros } = abord(cat, talents);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', location: null, result: null, weaponUid: heros.weapons[0].uid }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', location: null, result: null, weaponUid: heros.weapons[0].uid }, fixtureText('Attaque'), 'action/attaquer');
     return closEnVue(banc.getState(), 'h');
   };
   const parer = (talents: Combatant['talents']) => {

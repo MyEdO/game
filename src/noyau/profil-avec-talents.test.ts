@@ -9,7 +9,7 @@ import { ficheDuCombattant } from './ficheDuPorteur';
 import { creatureToCombatant } from './monde/spawn';
 import { valeurDuCombattant } from './valeurDuCombattant';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
-import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { prixDuTalent } from '../engine/advancement';
 import { arcaneDomainCap } from '../engine/careerSlots';
 import { caracDeProfil, caracInitiale, effectiveChar } from '../engine/characteristics';
@@ -106,8 +106,10 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
   });
 
   it('un « – » imprimé sous un Talent s’affiche « – »', () => {
-    const c = creature(cat);
-    expect(lignes({ ...c, characteristics: { ...c.characteristics, force: -5 } }).force).toBe('–');
+    const tir = 'capacite-de-tir';
+    expect(entreeDe('creatures', 'mule', cat)?.char[tir], 'le profil imprimé').toBeNull();
+    const c = autre({ creatureId: 'mule', characteristics: { [tir]: 0 }, talents: [{ talentId: plusCinq(tir), times: 1 }] });
+    expect(lignes(c)[tir]).toBe('–');
   });
 
   it('l’initiale d’un héros ôte ses Augmentations, pas son Talent', () => {

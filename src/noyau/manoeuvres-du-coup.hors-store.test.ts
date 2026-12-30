@@ -27,6 +27,7 @@ import { elementsDesGestes, type Choix } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];
@@ -56,7 +57,7 @@ function face(coeur: Coeur, trait: string, ecart: number, h: object = {}, e: obj
 const lui = (banc: Banc, id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const attaquer = (banc: Banc): void => {
   banc.setState({ battle: { ...banc.getState().battle!, turn: 0, acted: false }, pendingCascade: null });
-  openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', location: null, result: null }, 'Attaque', 'action/attaquer');
+  openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
 };
 const declarer = (banc: Banc): void => { banc.getState().jetRegler('cascade', 'manoeuvre', true, idDeLAttaque(banc.getState())); };
 const lancer = (banc: Banc, ...des: number[]) => {
@@ -149,7 +150,7 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
     const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'poste', cat(coeur));
     const banc = face(coeur, FANMARIS, 6, { ...VISE, mannedPoste: { ...poste, item: { ...poste.item, qualities: [...poste.item.qualities, { id: 'rune-maitresse-d-embrochement' }] } } }, { important: true });
     recomputeLoadout(lui(banc, 'h'));
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', weaponUid: 'poste', location: visee, result: null }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', weaponUid: 'poste', location: visee, result: null }, fixtureText('Attaque'), 'action/attaquer');
     banc.getState().jetRegler('cascade', 'imposerLeDe', true, idDeLAttaque(banc.getState()));
     declarer(banc);
     const res = lancer(banc, 97);

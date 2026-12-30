@@ -106,7 +106,7 @@ describe('le symptôme octroyé dans le noyau', () => {
         participants: [{ difficulty: 'accessible', teste: TESTE_DE_TEST, id: 'h', interactive: true, label: 'Résistance', base: 30, target: 30,
           meta: { source: POISON, symptom: POX.id, opsEchec: [{ op: 'condition', id: { id: 'sonne' } }] },
           result: { roll: 99, target: 30, sl: drFixe(-6), success: verdictFixe(false) } }] },
-    ], { title: 'Entretien', purpose: 'night' }) });
+    ], { title: fixtureText('Entretien'), purpose: 'night' }) });
     banc.getState().jetValider('cascade');
     expect(heros().conditions.map((e) => e.id)).toContain('sonne');
     expect(entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'sonne' ? [e.source?.entite] : []))).toContainEqual(POISON);

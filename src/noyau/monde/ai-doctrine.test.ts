@@ -17,8 +17,7 @@ import { chooseEnemyAction } from './ai';
 import type { EnemyTurnInput, CastableSpell } from './ai/contrat';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { doctrineDeTest } from './doctrinesDeTest.testkit';
-import { elaguerLePersiste, nommerLesRetraits } from '../persistance/elagage';
-import { t } from '../../i18n';
+import { elaguerLePersiste } from '../persistance/elagage';
 import { emptyScene } from './scene';
 import { directionDesCorps } from './footprint';
 import { isFlankOrRear } from './combatGeometry';
@@ -292,24 +291,19 @@ describe('Doctrines — les poids et le repli lus au catalogue changent le choix
 describe('Doctrines — élagage d’une doctrine inconnue au chargement', () => {
   poserLeDataset('doctrines', () => [NEUTRE]);
 
-  it('une doctrine hors du catalogue est retirée du porteur et nommée ; une doctrine connue reste', () => {
+  it('une doctrine hors du catalogue est retirée du porteur et rendue ; une doctrine connue reste', () => {
     const inconnue = mk('inconnue', 'ennemi', { x: 0, y: 0 }, { aiDoctrine: 'doctrine-hors-catalogue' as never });
     const connue = mk('connue', 'ennemi', { x: 0, y: 0 }, { aiDoctrine: NEUTRE.id });
     const { porteurs, retraits } = elaguerLePersiste({ porteurs: [inconnue, connue] });
     expect(porteurs.map((p) => p.aiDoctrine)).toEqual([undefined, NEUTRE.id]);
     expect('aiDoctrine' in porteurs[0]).toBe(false);
     expect(retraits).toEqual({ regles: [], etats: [], groupes: [], entrees: { doctrines: ['doctrine-hors-catalogue'] }, profils: [] });
-    expect(nommerLesRetraits(retraits)).toBe(t('elagage.entrees', { catalogues: 'doctrines de combat', ids: 'doctrine-hors-catalogue' }));
   });
 
-  it('une doctrine et un plan de carrière inconnus sont nommés chacun sous son catalogue', () => {
+  it('une doctrine et un plan de carrière inconnus sont rendus chacun sous son catalogue', () => {
     const porteur = mk('porteur', 'heros', { x: 0, y: 0 }, { aiDoctrine: 'doctrine-hors-catalogue' as never, planDeCarriere: 'plan-hors-catalogue' });
     const { retraits } = elaguerLePersiste({ porteurs: [porteur] });
     expect(retraits.entrees).toEqual({ doctrines: ['doctrine-hors-catalogue'], plansDeCarriere: ['plan-hors-catalogue'] });
-    expect(nommerLesRetraits(retraits)).toBe([
-      t('elagage.entrees', { catalogues: 'plans de carrière', ids: 'plan-hors-catalogue' }),
-      t('elagage.entrees', { catalogues: 'doctrines de combat', ids: 'doctrine-hors-catalogue' }),
-    ].join(' ; '));
   });
 });
 

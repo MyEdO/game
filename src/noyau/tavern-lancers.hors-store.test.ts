@@ -35,7 +35,6 @@ import {
   sequenceVolleyRounds,
   sequenceScoreOf,
   closeSequenceRound,
-  sequenceBoardOf,
   sequenceAbandonEtatOf,
 } from './sequenceCore';
 import { SEQUENCE_HARD_MAX_ROUNDS, type EtatDeFamille, type MancheClose } from './sequenceContract';
@@ -311,7 +310,7 @@ describe('Les fléchettes — le total EXACT, et le dépassement qui TERMINE LE 
     // manche se clôt donc dans la foulée. Ce que l'on mesure est ce qu'il en RESTE : le score n'a
     // pas bougé, et le héros rouvre au PREMIER lancer de la manche SUIVANTE (jamais à sa 2ᵉ
     // fléchette de celle-ci, qui aurait dû être lancée si le tour ne s'était pas terminé).
-    expect(sequenceBoardOf(get)?.camps[0].score, 'le lancer ne rapporte rien : 500, pas 520').toBe(500);
+    expect(get().sequence?.cumuls.joueur, 'le lancer ne rapporte rien : 500, pas 520').toBe(500);
     expect(volley().manche, 'la manche a été jouée jusqu’au bout et la suivante s’ouvre').toBe(2);
     expect(volley().jet, 'ses deux fléchettes restantes n’ont pas été lancées').toBe(1);
     expect(volley().seat).toBe(0);
@@ -389,23 +388,20 @@ describe('Les boules — la MEILLEURE boule décide, plafonnée à 6 DR (l.57)',
     expect(volley().gains.joueur).toEqual([0, 6]);
   });
 
-  it('PARTIE ENTIÈRE à graine réelle : elle conclut sans borne, et le score annoncé est celui du tableau', async () => {
+  it('PARTIE ENTIÈRE à graine réelle : elle conclut sans borne, et le score annoncé tient dans son plafond', async () => {
     const a = seul();
     get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
-    const vus: number[] = [];
+    let boules = 0;
     for (let i = 0; i < 60 && get().pendingCascade; i++) {
-      const board = sequenceBoardOf(get);
-      expect(board?.camps, 'le tableau de marque dit les deux camps').toHaveLength(2);
-      const cur = courant();
-      if (cur?.kind === 'taverneLancer') vus.push(board!.camps[0].score);
+      if (courant()?.kind === 'taverneLancer') boules++;
       avanceEtapeCascade(get);
       await tick();
     }
     const res = get().tavernGames!.result!;
     expect(get().sequence, 'la partie s’est close d’elle-même').toBeNull();
     expect(get().journal.some((e) => e.sorte === 'jalon' && e.jalon.flux === 'sequence'), 'aucune coupure par l’anti-boucle').toBe(false);
-    expect(vus.length, 'les trois boules du héros ont bien été jouées une à une').toBe(3);
-    expect(res.resultat.dr.joueur, 'le score final est le dernier montré au tableau').toBeGreaterThanOrEqual(0);
+    expect(boules, 'les trois boules du héros ont bien été jouées une à une').toBe(3);
+    expect(res.resultat.dr.joueur).toBeGreaterThanOrEqual(0);
     expect(res.resultat.dr.joueur).toBeLessThanOrEqual(6);
     expect(['joueur', 'adversaire', 'egalite']).toContain(res.resultat.winner);
   });

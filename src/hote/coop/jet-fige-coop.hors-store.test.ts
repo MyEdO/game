@@ -45,6 +45,7 @@ import { attaqueEnCours } from '../../noyau/combat/attaqueEnCours';
 import { lancerLAttaque } from '../../noyau/attaque.testkit';
 import { idDeLIncantation, jeterLIncantation } from '../../noyau/incantation.testkit';
 import { incantationEnCours } from '../../noyau/etapeDIncantation';
+import { fixtureText } from '../../i18n/fixtureText';
 
 const sorcierDeTest = () => herosDeScenario(idsDeTest, 'sorcier');
 
@@ -132,7 +133,7 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
       banc.setState({ travelPlan: { ...plan, interrupted: true } });
     }
     const { guest, chezLInvite } = table(banc, 'h');
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'e', targetId: 'h', location: null, result: null, weaponUid: arme.uid }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'e', targetId: 'h', location: null, result: null, weaponUid: arme.uid }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(banc.getState());
     const attaqueJouee = attaqueEnCours(banc.getState())!.result!.attackerDetail!;
     banc.getState().jetValider('cascade');

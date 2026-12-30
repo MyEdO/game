@@ -31,6 +31,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 60, uid: 'arme', qualities: [] };
 const EPEE: Weapon = { ...MELEE, uid: 'arme' };
@@ -69,7 +70,7 @@ function attaqueOuverte(arme: Weapon, cases: number, defenseur: Partial<Combatan
   const D = mk('D', siens, cases, { engagedWith: ['B'], pos: { x: cases, y: 1 } });
   poser(banc, aTrois ? [A, B, C, D] : [A, B, C], A.id);
   if (machine) return banc;
-  openAttackCascade(banc.getState, banc.setState, { attackerId: A.id, targetId: B.id, location: null, result: null, weaponUid: arme.uid, tirImmobile: true, ...(dansLeTas ? { dansLeTas } : {}), ...(siege ? { siege } : {}) }, 'Attaque', 'action/attaquer');
+  openAttackCascade(banc.getState, banc.setState, { attackerId: A.id, targetId: B.id, location: null, result: null, weaponUid: arme.uid, tirImmobile: true, ...(dansLeTas ? { dansLeTas } : {}), ...(siege ? { siege } : {}) }, fixtureText('Attaque'), 'action/attaquer');
   return banc;
 }
 
@@ -634,7 +635,7 @@ describe('la défense d’un coup se joue une fois, jamais au coup suivant qui d
       mk('E', 'ennemi', 6, { engagedWith: ['D'], characteristics: { ...ENDURANT, endurance: 5 } }), mk('D', 'heros', 7, { engagedWith: ['E'] }),
     ], 'A');
     imposerLesD100(17, 11);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'A', targetId: 'B', location: null, result: null, weaponUid: 'arme', dualMode: true }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'A', targetId: 'B', location: null, result: null, weaponUid: 'arme', dualMode: true }, fixtureText('Attaque'), 'action/attaquer');
     derouler(banc);
     expect(comptes(banc)).toEqual([1, 1]);
   });
@@ -646,7 +647,7 @@ describe('la défense d’un coup se joue une fois, jamais au coup suivant qui d
       mk('B', 'ennemi', 1, { engagedWith: ['A'], weapons: [bouclierDeFixture(2)], characteristics: { ...ENDURANT, 'capacite-de-combat': 70, agilite: 10 } }),
       mk('E', 'ennemi', 6, { engagedWith: ['D'] }), mk('D', 'heros', 7, { engagedWith: ['E'] }),
     ], 'A');
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'A', targetId: 'B', location: null, result: null, weaponUid: 'arme', tirImmobile: true }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'A', targetId: 'B', location: null, result: null, weaponUid: 'arme', tirImmobile: true }, fixtureText('Attaque'), 'action/attaquer');
     imposerLesD100(98, 11);
     lancerLAttaque(banc.getState());
     banc.getState().jetValider('cascade');

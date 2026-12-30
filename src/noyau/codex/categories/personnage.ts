@@ -40,6 +40,9 @@ import { type TableauDeCouleur, documentDeRace } from '../../../data/schemas/cat
 import { file as fichierDetails } from '../../../data/schemas/defs/personnages/details';
 import { rangeeDuSigne } from '../../../engine/creation';
 import { careerGrantSection, effectsSection, passiveSection, surincantationSection } from '../describe';
+import { sectionsDesFlows } from '../flowsDesChamps';
+import { file as fichierTalents } from '../../../data/schemas/defs/personnages/talents';
+import { file as fichierCarrieres } from '../../../data/schemas/defs/personnages/careers';
 import { fourchette } from '../../../engine/tables';
 import { opRows } from '../opRows';
 import { file as fichierCompetences } from '../../../data/schemas/defs/personnages/skills';
@@ -226,6 +229,7 @@ export const CATEGORIES_PERSONNAGE = {
         meta: facts(fact(tr('codex.fiche.classe'), className), fact(tr('codex.fiche.statut'), careerStatusRange(levels))),
         tabs: [
           ...(levelSections.length ? [{ title: tr('codex.fiche.progression'), sections: levelSections }] : []),
+          ...sections(...sectionsDesFlows(fichierCarrieres, c, ['avantLesRevenus', 'suiteDesRevenus'], cat)).map((s) => ({ title: s.title, sections: [s] })),
           ...reverseSections('careers', c.id, bibliotheque, cat).map((s) => ({ title: s.title, sections: [s] })), // Races y accédant
         ],
       }, cat);
@@ -379,6 +383,7 @@ export const CATEGORIES_PERSONNAGE = {
         passiveSection(e.aura && [{ op: 'aura', ...e.aura }], tr('codex.fiche.aura'), cat),
         effectsSection(e.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
         surincantationSection(e.surincantation?.groupes, ETATS_DU_CODEX, cat),
+        ...sectionsDesFlows(fichierTalents, e, ['offres'], cat),
         ...reverseSections('talents', e.id, bibliotheque, cat),
       ),
     }, cat)),

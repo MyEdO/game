@@ -11,15 +11,15 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { toBrass, fromBrass, formatMoney } from '../engine/money';
+import { toBrass } from '../engine/money';
 import { creditBourse } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
 import { deDeLaTableTiree } from '../engine/tables';
 import { formatDice } from '../engine/dice';
-import { resolveSequencePotTurn, sequenceAbandonEtatOf, sequenceAbandonOf, sequenceBoardOf } from './sequenceCore';
-import { tavernParams, potProchain } from './tavernFlow';
+import { activeSequence, resolveSequencePotTurn, sequenceAbandonEtatOf, sequenceAbandonOf } from './sequenceCore';
+import { tavernParams, potProchain, type TavernPayload } from './tavernFlow';
 import type { Combatant } from '../engine/types';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { tableSpec, tableStepNaturalRange } from './cascade';
@@ -438,7 +438,7 @@ describe('Al-zahr — la partie au store', () => {
     expect(tour.kind).toBe('tavernePotTour');
     get().jetImposerLeResultat('cascadeTirage', 7, tour.id);
     const pose = get().pendingCascade!.participants[get().pendingCascade!.cursor];
-    expect(pose.table!.result!.lines[0], 'la rafle est annoncée à l’écran du jet').toBe('la manche est remportée, le pot est raflé');
+    expect(pose.table!.result!.issueDuPot, 'la rafle est annoncée à l’écran du jet').toEqual({ wins: true });
     // 3) le journal dit le mouvement : la rafle, par la clôture seule (le lancer la tait).
     get().jetValider('cascade');
     expect(get().journal).toContainEqual({ sorte: 'compte', compte: { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'rafle', joueur: { id: a.id, nom: nomDe(a) }, montant: 300 } });
@@ -467,17 +467,17 @@ describe('Al-zahr — la partie au store', () => {
     const tour = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     get().jetImposerLeResultat('cascadeTirage', 12, tour.id); // même fourchette 7-15, cible NON atteinte
     const pose = get().pendingCascade!.participants[get().pendingCascade!.cursor];
-    expect(pose.table!.result!.lines[0]).toBe('raté : 12 devient le nombre cible du suivant');
+    expect(pose.table!.result!.issueDuPot).toEqual({ target: 12 });
   });
 
-  it('le tableau de marque montre le POT en jeu', () => {
+  it('le POT en jeu porte la mise de chaque joueur assis', () => {
     const a = tableDeJeu();
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     const cible = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     get().jetRegler('cascade', 'choix', '7', cible.id);
     get().jetValider('cascade');
-    const board = sequenceBoardOf(get);
-    expect(board?.pot).toBe(`Pot : ${formatMoney(fromBrass(300))}`);
-    expect(board?.camps).toHaveLength(3);
+    const partie = activeSequence<TavernPayload>(get)!.chargeUtile;
+    expect(partie.pot).toBe(300);
+    expect(partie.seats).toHaveLength(3);
   });
 });

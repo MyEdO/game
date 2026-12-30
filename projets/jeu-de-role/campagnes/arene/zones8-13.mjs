@@ -398,7 +398,7 @@ export function makeZone11() {
         id: 'enc-zone11',
         enemies: [
           { creature: { id: 'chamane-brey' }, pos: { x: 17, y: 3 }, spells: ['flechette', 'la-lance-d-ambre', 'serres-d-ambre'] },
-          { creature: { id: 'cultiste' }, pos: { x: 13, y: 10 }, spells: ['flechette'], optionals: [{ id: 'lanceur-de-sorts', arg: 'chaos' }] },
+          { creature: { id: 'cultiste' }, pos: { x: 13, y: 10 }, spells: ['flechette'], optionals: [{ id: 'lanceur-de-sorts', arg: 'tzeentch' }] },
           { creature: { id: 'cultiste' }, pos: { x: 21, y: 10 }, randomChars: true },
           { creature: { id: 'cultiste' }, pos: { x: 17, y: 12 }, randomChars: true },
           { creature: { id: 'mutant' }, pos: { x: 10, y: 6 } },

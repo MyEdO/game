@@ -21,7 +21,7 @@ import { ciblesTombees } from './faitsDOp';
 import { applyOps } from './ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { tableOuverte } from './tables';
-import { maximaDesReserves, valeurDeLaReserve, varierLaReserve } from './talentEffects';
+import { ecrireLaReserve, maximaDesReserves, valeurDeLaReserve } from './talentEffects';
 import { CHAR_KEYS, type Combatant } from './types';
 
 /** Une option de la création de personnage. */
@@ -128,7 +128,7 @@ function octroyer(hero: Combatant, prises: readonly PriseDOption[], garde: (op: 
 export function appliquerLesOptions(hero: Combatant, prises: readonly PriseDOption[], sansPoints: boolean, idNeuf: FabriqueDId, cat: Catalogue): void {
   if (!prises.length) return;
   for (const { rangee: { reserves }, option } of prises.flatMap((prise) => rangeesVecues(prise).map((rangee) => ({ ...prise, rangee })))) {
-    if (reserves?.plafond !== undefined) for (const r of reserveVarieeSchema.options) varierLaReserve(hero, r, Math.min(0, reserves.plafond - valeurDeLaReserve(hero, r)));
+    if (reserves?.plafond !== undefined) for (const r of reserveVarieeSchema.options) ecrireLaReserve(hero, r, Math.min(0, reserves.plafond - valeurDeLaReserve(hero, r)), cat);
     if (sansPoints && reserves?.sansSupplementaire) poser(hero, option, reserves.sansSupplementaire, undefined, idNeuf, cat);
   }
   octroyer(hero, prises, () => true, idNeuf, cat);

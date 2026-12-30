@@ -22,6 +22,7 @@ import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { defenseEnCours } from '../../noyau/combat/oppositionDuCoup';
 import { idDeLaDefense } from '../../noyau/defenseReactive.testkit';
+import { fixtureText } from '../../i18n/fixtureText';
 
 const NET = (mode: 'hote' | 'invite', mySeat: number): NetState => ({
   ...initialNet(), mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
@@ -75,7 +76,7 @@ describe('Défense et soin en coop : la même fenêtre des deux côtés', () => 
     seedBattleRng(7);
     combat(banc, [mk('e', 'ennemi', { x: 1, y: 0 }), mk('h', 'heros', { x: 0, y: 0 })], 0);
     const { guest, chezLInvite } = table(banc);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'e', targetId: 'h', location: null, result: null, weaponUid: 'ra' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'e', targetId: 'h', location: null, result: null, weaponUid: 'ra' }, fixtureText('Attaque'), 'action/attaquer');
     const vueHote = fenetreDeDefense(banc.getState());
     expect(vueHote?.reaction, 'chemin : la Défense du héros de l’invité s’ouvre chez l’hôte').toBeTruthy();
     expect(auMasque(fenetreDeDefense(chezLInvite()))).toEqual(auMasque(vueHote));

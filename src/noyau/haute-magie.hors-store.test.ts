@@ -82,13 +82,13 @@ describe('surmenage magique (HEPG 39 l.13-17)', () => {
     expect([bloque(), w().fortune, w().fate]).toEqual([false, 0, 1]);
   });
 
-  it('un double est définitif ; seul le Destin le rachète', () => {
+  it('un double est définitif ; seul le Destin le rachète, et la réserve de Chance le suit (LDB 17 l.7)', () => {
     surmener(30, 11);
     expect(bloque()).toBe(true);
     entretenirA(g().gameTime + 4000 * MINUTES_PER_DAY);
     expect(bloque()).toBe(true);
     surmener(30, 11, 'oui');
-    expect([bloque(), w().fortune, w().fate]).toEqual([false, 1, 0]);
+    expect([bloque(), w().fortune, w().fate]).toEqual([false, 0, 0]);
   });
 
   it('sans Chance, le rachat ne se paie pas', () => {

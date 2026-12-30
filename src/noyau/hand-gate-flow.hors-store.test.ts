@@ -18,6 +18,7 @@ import { faitsDe } from '../engine/faits';
 import { issuesDesTestsDe } from '../engine/journal.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -62,7 +63,7 @@ const etape = () => etapeDuGenre(banc.getState, 'mainEnsanglantee');
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 /** L'attaque de `attaquant` sur `cible`, déclarée à l'arme `weaponUid`. */
 const declarer = (attaquant: Combatant, cible: Combatant, weaponUid?: string) =>
-  openAttackCascade(banc.getState, banc.setState, { attackerId: attaquant.id, targetId: cible.id, location: null, result: null, weaponUid }, 'Attaque', 'action/attaquer');
+  openAttackCascade(banc.getState, banc.setState, { attackerId: attaquant.id, targetId: cible.id, location: null, result: null, weaponUid }, fixtureText('Attaque'), 'action/attaquer');
 /** L'étape de main courante, son d100 posé à `de`, puis validée. */
 const jeter = (de: number) => expect(avanceEtapeCascade(banc.getState, () => de)).toBe('mainEnsanglantee');
 

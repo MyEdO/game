@@ -15,6 +15,7 @@ import { fenetreDeDefense } from './fenetreDeDefense';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 50, hand: 'main', uid: 'arc', qualities: [] };
 const EPEE: Weapon = { ...MELEE, uid: 'epee', hand: 'main' };
@@ -30,7 +31,7 @@ function frapper(kind: 'heros' | 'ennemi', weapons: Weapon[]) {
   });
   poser(banc, [frappeur, defenseur], frappeur.id);
   imposerLesD100(20, 40);
-  openAttackCascade(banc.getState, banc.setState, { attackerId: frappeur.id, targetId: defenseur.id, location: null, result: null, weaponUid: 'lame' }, 'Attaque', 'action/attaquer');
+  openAttackCascade(banc.getState, banc.setState, { attackerId: frappeur.id, targetId: defenseur.id, location: null, result: null, weaponUid: 'lame' }, fixtureText('Attaque'), 'action/attaquer');
   if (camp === 'heros') lancerLAttaque(banc.getState());
   return banc;
 }

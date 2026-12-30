@@ -37,6 +37,7 @@ export const vocabulaireDuTag = (cat: Catalogue): VocabulaireDuTag => ({
   competence: (id) => entreeDe('skills', id, cat)?.label,
   carac: CHAR_LABELS,
   difficultes: libellesDesDifficultes(coeurDeLaPartie(cat)),
+  drCumule: (n) => t('jet.compteDR', { n }),
   monnaie: { formater: formatMoney, epeler: spellMoney },
 });
 

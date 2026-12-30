@@ -72,7 +72,7 @@ describe('Étape à TABLE — le tirage sur tableau, résolu en un site', () => 
 
   it('tirage NATUREL par les vraies coutures : le dé tombe dans SA fourchette, la ligne est affichée puis APPLIQUÉE', () => {
     banc.getState().ensemencerLeTirage(4);
-    startCascade(banc.getState, banc.setState, { title: 'Tirage', purpose: 'test', steps: [tableStep('t1')] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Tirage'), purpose: 'test', steps: [tableStep('t1')] });
     banc.getState().jetValider('cascade'); // pas encore tiré → no-op (la modale force d'abord le dé)
     expect(applied).toHaveLength(0);
     banc.getState().jetLancer('cascadeTirage', 't1');
@@ -88,14 +88,14 @@ describe('Étape à TABLE — le tirage sur tableau, résolu en un site', () => 
   });
 
   it('dé INJECTÉ (`forcedRoll`) : la ligne correspondante, aucun dé consommé', () => {
-    startCascade(banc.getState, banc.setState, { title: 'Tirage', purpose: 'test', steps: [tableStep('t1', { tableId: SYNTH, forcedRoll: 97 })] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Tirage'), purpose: 'test', steps: [tableStep('t1', { tableId: SYNTH, forcedRoll: 97 })] });
     banc.getState().jetLancer('cascadeTirage', 't1');
     const res = banc.getState().pendingCascade!.participants[0].table!.result!;
     expect(res).toMatchObject({ roll: 97, die: 97, id: 'haute' });
   });
 
   it('`mod` appliqué au dé AVANT le lookup (convention `rollTable`) : 48 + 10 = 58 → la ligne haute', () => {
-    startCascade(banc.getState, banc.setState, { title: 'Tirage', purpose: 'test', steps: [tableStep('t1', { tableId: SYNTH, forcedRoll: 48, mod: 10 })] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Tirage'), purpose: 'test', steps: [tableStep('t1', { tableId: SYNTH, forcedRoll: 48, mod: 10 })] });
     banc.getState().jetLancer('cascadeTirage', 't1');
     const res = banc.getState().pendingCascade!.participants[0].table!.result!;
     expect(res.roll).toBe(48); // le dé NATUREL reste lisible
@@ -105,7 +105,7 @@ describe('Étape à TABLE — le tirage sur tableau, résolu en un site', () => 
   });
 
   it('un dé déjà tiré ne se relance pas en douce (`jetLancer(\'cascadeTirage\')` idempotent sur l’étape résolue)', () => {
-    startCascade(banc.getState, banc.setState, { title: 'Tirage', purpose: 'test', steps: [tableStep('t1', { tableId: SYNTH, forcedRoll: 7 })] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Tirage'), purpose: 'test', steps: [tableStep('t1', { tableId: SYNTH, forcedRoll: 7 })] });
     banc.getState().jetLancer('cascadeTirage', 't1');
     banc.getState().jetLancer('cascadeTirage', 't1');
     expect(banc.getState().pendingCascade!.participants[0].table!.result).toMatchObject({ roll: 7, id: 'basse' });
@@ -113,7 +113,7 @@ describe('Étape à TABLE — le tirage sur tableau, résolu en un site', () => 
 
   it('les pilotes AUTOMATIQUES tirent la table par le même résolveur (« Tout lancer » et résolution immédiate)', () => {
     banc.getState().ensemencerLeTirage(11);
-    startCascade(banc.getState, banc.setState, { title: 'Tirage', purpose: 'test', steps: [tableStep('t1'), tableStep('t2')] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Tirage'), purpose: 'test', steps: [tableStep('t1'), tableStep('t2')] });
     banc.getState().jetLancer('cascade');
     expect(applied).toHaveLength(2);
     for (const a of applied) expect(a.id).toBe(a.die <= 50 ? 'basse' : 'haute');
@@ -185,7 +185,7 @@ describe('Étape à TABLE — le tirage sur tableau, résolu en un site', () => 
     const retiree = livrees[0];
     expect(tableStepDef(retiree.id), 'la table doit exister AVANT le retrait').toBeDefined();
     startCascade(banc.getState, banc.setState, {
-      title: 'Reprise', purpose: 'test',
+      title: fixtureText('Reprise'), purpose: 'test',
       steps: [{ ...tableStep('t1'), table: { tableId: retiree.id } }],
     });
     try {
@@ -217,7 +217,7 @@ describe('MODE TABLE — poser le dé d’une étape à table (option « Dés fi
     ({ id: 'tm', kind: cleDeFixture('tableModeSpy'), label: fixtureText('Tirage'), icon: 'navigation/des', table: { tableId: T, ...(mod != null ? { mod } : {}) }});
 
   const open = (mod?: number) =>
-    startCascade(banc.getState, banc.setState, { title: 'Tirage', purpose: 'test', steps: [step(mod)] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Tirage'), purpose: 'test', steps: [step(mod)] });
   const curStep = () => banc.getState().pendingCascade!.participants[0];
 
   beforeEach(() => {
@@ -296,7 +296,7 @@ describe('MODE TABLE — poser le dé d’une étape à table (option « Dés fi
       net: { mode: 'hote', mySeat: 0, roomCode: 'ABCD', seatNames: {}, presence: {}, ownership: { h1: 1 }, gmSeat: null } as never,
     });
     startCascade(banc.getState, banc.setState, {
-      title: 'Tirage', purpose: 'test',
+      title: fixtureText('Tirage'), purpose: 'test',
       steps: [{ ...step(), actorId: 'h1' }],
     });
     expect(intentAllowedFor(banc.getState(), 1, 'jetImposerLeResultat', ['cascadeTirage', 97, 'tm'])).toBe(true);
@@ -318,7 +318,7 @@ describe('MODE TABLE — poser le dé d’une étape à table (option « Dés fi
   /** Séquence de DEUX étapes à table : le curseur avance, donc l'étape 1 sort de sa fenêtre de pose. */
   const openTwo = () =>
     startCascade(banc.getState, banc.setState, {
-      title: 'Tirage', purpose: 'test',
+      title: fixtureText('Tirage'), purpose: 'test',
       steps: [{ ...step(), id: 's1', label: fixtureText('E1')}, { ...step(), id: 's2', label: fixtureText('E2')}],
     });
   const stepById = (id: string) => banc.getState().pendingCascade!.participants.find((x) => x.id === id)!;
@@ -388,7 +388,7 @@ describe('Étape à TABLE — l’enjeu DESCEND à la ligne jouée (#1117)', () 
   });
 
   it('pilote MODALE (`jetLancer(\'cascadeTirage\')`) : le renvoi vise la ligne RÉELLEMENT tirée', () => {
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [structureStep('s1', 40)] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [structureStep('s1', 40)] });
     banc.getState().jetLancer('cascadeTirage', 's1');
     const st = banc.getState().pendingCascade!.participants[0];
     expect(st.table!.result!.id).toBe(findTableEntry(tableDesCritiquesDeStructure(banc.getState().catalogue), 40).id);
@@ -396,7 +396,7 @@ describe('Étape à TABLE — l’enjeu DESCEND à la ligne jouée (#1117)', () 
   });
 
   it('pilote DÉ POSÉ (`jetImposerLeResultat(\'cascadeTirage\')`) : même descente, et un dé RE-posé re-descend', () => {
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [structureStep('s1')] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [structureStep('s1')] });
     banc.getState().jetImposerLeResultat('cascadeTirage', 10, 's1');
     const bas = banc.getState().pendingCascade!.participants[0];
     expect(ruleOf(bas)).toEqual({ category: 'structureCriticals', id: findTableEntry(tableDesCritiquesDeStructure(banc.getState().catalogue), 10).id });
@@ -407,7 +407,7 @@ describe('Étape à TABLE — l’enjeu DESCEND à la ligne jouée (#1117)', () 
   });
 
   it('pilotes AUTOMATIQUES (« Tout lancer » et résolution immédiate) descendent aussi', () => {
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [structureStep('s1', 85)] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [structureStep('s1', 85)] });
     banc.getState().jetLancer('cascade');
     const st = banc.getState().pendingCascade!.participants[0];
     expect(ruleOf(st)).toEqual({ category: 'structureCriticals', id: findTableEntry(tableDesCritiquesDeStructure(banc.getState().catalogue), 85).id });
@@ -421,7 +421,7 @@ describe('Étape à TABLE — l’enjeu DESCEND à la ligne jouée (#1117)', () 
       id: 'n1', kind: cleDeFixture('stakeSpy'), label: fixtureText('Neutre'), icon: 'navigation/des',
       table: { tableId: NEUTRE, forcedRoll: 50 }, stake: combatStakeRef('structure-critique'),
     };
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [st] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [st] });
     banc.getState().jetLancer('cascadeTirage', 'n1');
     const apres = banc.getState().pendingCascade!.participants[0];
     expect(apres.stake).not.toHaveProperty('key.entryId');
@@ -433,7 +433,7 @@ describe('Étape à TABLE — l’enjeu DESCEND à la ligne jouée (#1117)', () 
       id: 'm1', kind: cleDeFixture('stakeSpy'), label: fixtureText('Muette'), icon: 'navigation/des',
       table: { tableId: STRUCTURE_CRIT_TABLE, forcedRoll: 40 },
     };
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [st] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [st] });
     banc.getState().jetLancer('cascadeTirage', 'm1');
     expect(banc.getState().pendingCascade!.participants[0].stake).toBeUndefined();
   });

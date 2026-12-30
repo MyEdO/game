@@ -34,6 +34,7 @@ import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { oppositionEnCours } from './oppositionAuSort.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { incantationPosee, jeterLIncantation } from './incantation.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const FLECHE = sortDeTest('fleche-d-ombre-7464', { label: 'Flèche d’ombre', cn: 0, range: { kind: 'distance', value: 40, unite: 'm' },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' }, value: 1 }] } } });
@@ -76,7 +77,7 @@ const enJeu = (banc: Banc, id: string): Combatant => banc.getState().battle!.com
 const enFlammes = (c: Combatant): number => c.conditions.find((x) => x.id === 'en-flammes')?.value ?? 0;
 /** L'attaque de `a` sur `c` à l'arme `arme`, déclarée, jetée au dé `de` et appliquée. */
 function attaquer(banc: Banc, a: string, c: string, arme: Weapon, de: number, regler?: (banc: Banc) => void, location: HitLocation | null = 'corps'): AttackResult {
-  openAttackCascade(banc.getState, banc.setState, { attackerId: a, targetId: c, weaponUid: arme.uid, location, result: null }, 'Attaque', 'action/attaquer' as never);
+  openAttackCascade(banc.getState, banc.setState, { attackerId: a, targetId: c, weaponUid: arme.uid, location, result: null }, fixtureText('Attaque'), 'action/attaquer' as never);
   regler?.(banc);
   poserBattleRng(deDeLaPartie(desEnSuite([de], { ensuite: 50 })));
   lancerLAttaque(banc.getState());
@@ -163,7 +164,7 @@ describe('Fureur (DPG 34 l.45 ; LDB 10 l.765-773)', () => {
   });
   it('sans la rune, une arme seule n’offre pas les deux frappes', () => {
     const banc = duel([grave('epee')], { talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] });
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', weaponUid: 'epee', location: null, result: null }, 'Attaque', 'action/attaquer' as never);
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', weaponUid: 'epee', location: null, result: null }, fixtureText('Attaque'), 'action/attaquer' as never);
     expect(fenetreDAttaque(banc.getState())!.deuxArmes).toBeNull();
   });
   it('la ligne « Tests » du Talent compte aux deux armes, un DR par Niveau, et là seulement', () => {

@@ -22,6 +22,7 @@ import { donneeDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { codexLookupById } from './codex/registry';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -97,7 +98,7 @@ describe('Main ensanglantée : l’arme qui glisse est nommée au journal', () =
     const temoin = mk({ id: 'h', label: 'Témoin', kind: 'heros', pos: { x: 1, y: 1 } });
     banc.setState({ scene: emptyScene('scene-test'), battle: { combatants: [orque, temoin], log: [] } as never });
     deDeCombat(99);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'o', targetId: 'h', location: null, result: null }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'o', targetId: 'h', location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     const log = banc.getState().battle!.log;
     expect(log.map((e) => e.entree.sorte), 'le Test, puis sa conséquence').toEqual(['jet', 'fait']);
     expect(log[log.length - 1], 'le fait de l’arme lâchée est une conséquence du Test (#4911)').toMatchObject({ kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'objet', objet: { id: 's1', nom: 'Hachoir' }, issue: 'lachee' } } });

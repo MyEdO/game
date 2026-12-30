@@ -73,6 +73,7 @@ import {
 } from './monde/zones.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 type Sort = EntreeDuDataset<'spells'>;
 const SOURCE = { book: 'livre-de-test', page: 1 };
@@ -365,7 +366,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
     H.activeLoadoutId = 'l';
     recomputeLoadout(H, cat);
     H.characteristics['capacite-de-combat'] = 95;
-    openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     const avant = { alerte: fenetreDAttaque(banc.getState())!.sansEffet, ecran: corpsDeLaFenetre(), pb: vache.wounds.current };
     lancerLAttaque(banc.getState());
     for (let i = 0; i < 40 && !attaqueEnCours(banc.getState())!.result!.hit; i++) banc.getState().jetImposerLeResultat('cascade', 21, idDeLAttaque(banc.getState()));

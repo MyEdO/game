@@ -5,7 +5,7 @@
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import {
-  attackTestOf,
+  jetDAttaque,
   attaqueSansOpposition,
   defaultParryWeapon,
   defenseTestOf,
@@ -155,7 +155,7 @@ export function attaqueEnFace(s: Partie, p: DefenseDue): { porteur: string; ferm
       if (!attaquant) return null;
       const cat = catalogueDu(s);
       const mode = p.weapon.type === 'distance' ? 'distance' : 'melee';
-      return { ...p, atk: rejeter({ porteur: attaquant.id, teste: attackTestOf(attaquant, p.weapon, mode, { cat }), attaque: { mode, contre: p.defenderId } }, p.atk, cat) };
+      return { ...p, atk: rejeter({ ...jetDAttaque(attaquant, p.weapon, mode, cat), attaque: { mode, contre: p.defenderId } }, p.atk, cat) };
     },
   };
 }

@@ -223,7 +223,7 @@ describe('chaque Test joué dit son issue une fois, à sa clôture', () => {
   it('le Test combiné n’est réussi que si ses deux lectures le sont (LDB 12 l.206)', () => {
     const jouer = (cibleDePerception: number): number | undefined => {
       const h = seul({ motivation: 'plus-maline-que-les-autorites' });
-      startCascade(banc.getState, banc.setState, { title: 'Repérage', icon: 'navigation/des', purpose: 'test', steps: [{
+      startCascade(banc.getState, banc.setState, { title: fixtureText('Repérage'), icon: 'navigation/des', purpose: 'test', steps: [{
         id: 'reperage', kind: cleDeFixture('sonde-muette'), actorId: h.id, icon: 'navigation/des', label: fixtureText('Repérage'), teste: { skill: { id: 'discretion' } }, base: 70, target: 70, difficulty: 'intermediaire', rollLabel: 'Discrétion',
         second: { label: 'Perception', teste: { skill: { id: 'perception' } }, base: cibleDePerception, target: cibleDePerception, difficulty: 'intermediaire' },
         result: { roll: 52, target: 70, sl: drFixe(2), success: verdictFixe(true), secondeLecture: evaluateTest(52, cibleBrute({ roll: 52, target: cibleDePerception })) },

@@ -88,7 +88,7 @@ describe('chaque fenêtre que `fenetreDuJeu` peut rendre nomme ses verbes', () =
   });
 
   it('`fenetreDuJeu` rend le `pid` de la rangée due : l’étape-bande de cascade', () => {
-    const bande = fenetreDuJeu({ ...ETAT, pendingCascade: { title: 'Témoin', purpose: 'test', cursor: 0, seq: 1, participants: [ETAPE_TEMOIN] } });
+    const bande = fenetreDuJeu({ ...ETAT, pendingCascade: { title: fixtureText('Témoin'), purpose: 'test', cursor: 0, seq: 1, participants: [ETAPE_TEMOIN] } });
     expect(bande).toMatchObject({ cle: 'cascade', pid: 'rangee' });
     expect(bande!.gestes.map(cleDuGeste)).toEqual(expect.arrayContaining(['jetLancer@cascadeEnBande', 'jetValider@cascade']));
   });

@@ -39,6 +39,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -267,7 +268,7 @@ describe('Main ensanglantée (AA 07 l.117) : l’Action « des deux armes » ép
   /** L'attaque de `h` sur f1, déclarée, réglée ou non sur « des deux armes », et lancée. */
   const lancer = (hands: Main[], deuxArmes = true) => {
     setupBattle(gatedHero(hands));
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'f1', location: null, result: null, weaponUid: 'm' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'f1', location: null, result: null, weaponUid: 'm' }, fixtureText('Attaque'), 'action/attaquer');
     if (hands.includes('main')) { expect(etapeDeMain()?.meta?.mainGatee).toBe('main'); jeterLaMain(1); banc.jusquA((st) => !!attaqueEnCours(st)); }
     if (deuxArmes) g().jetRegler('cascade', 'deuxArmes', true, idDeLAttaque(g()));
     lancerLAttaque(g());
@@ -693,7 +694,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
     e.size = size;
     arene(e, objet('arme-simple', 'e1'), objet('dague', 'd2'), deuxArmes ? cibles.slice(0, 1) : cibles, 2);
     mettreLeMJ(banc);
-    openAttackCascade(g, banc.setState, { attackerId: 'e', targetId: 'h0', location: null, result: null, weaponUid: 'e1' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: 'e', targetId: 'h0', location: null, result: null, weaponUid: 'e1' }, fixtureText('Attaque'), 'action/attaquer');
     if (deuxArmes) g().jetRegler('cascade', 'deuxArmes', true, idDeLAttaque(g()));
     lancerLAttaque(g());
     if (!defenseEnCours(g())) g().jetValider('cascade');

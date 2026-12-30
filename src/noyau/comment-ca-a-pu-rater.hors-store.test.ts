@@ -107,8 +107,9 @@ describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le 
     expect(banc.getState().pendingFateSave).toBeNull();
     expect({ ...etatDuPorteur(H), fate: H.fate }).toEqual({ ...avant, fate: avant.fate - 1 });
     expect(H.dead).toBeFalsy();
-    expect(banc.getState().battle!.log.slice(l0).map((e) => e.entree), 'EXACTEMENT le Point de Destin sacrifié, nommé par son option').toEqual([
+    expect(banc.getState().battle!.log.slice(l0).map((e) => e.entree), 'EXACTEMENT le Point de Destin sacrifié et le Point de Chance qu’il contenait, nommés par son option (LDB 17 l.7)').toEqual([
       { sorte: 'fait', fait: { genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: avant.fate - 1 }, nom: nomDe(H), source: { libelle: t('journal.destin.eviter') } },
+      { sorte: 'fait', fait: { genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fortune', valeur: -1, total: avant.fate - 1 }, nom: nomDe(H), source: { libelle: t('journal.destin.eviter') } },
     ]);
   });
 
@@ -364,8 +365,8 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
     expect(etatDuPorteur(vivant(banc, H.id))).toEqual(avant);
   });
 
-  /** Tout ce que porte `c`, hors le Point de Destin dépensé. */
-  const entier = (c: Combatant) => ({ ...structuredClone(c), fate: null });
+  /** Tout ce que porte `c`, hors le Point de Destin dépensé et le Point de Chance qu'il contenait. LDB 17 l.7 */
+  const entier = (c: Combatant) => ({ ...structuredClone(c), fate: null, fortune: null });
 
   describe('la Maladresse du héros sur le coup que son Destin évite ne se joue pas (LDB 14 l.36 ; LDB 17 l.32)', () => {
     const ASSOMMANTE: Weapon = { ...MELEE, qualities: [{ id: 'assommante' }] };

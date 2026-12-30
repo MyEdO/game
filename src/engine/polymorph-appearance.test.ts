@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { applyOps } from './ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from './ops/contexte';
-import { liveMorphRef } from './polymorph';
+import { liveMorphRef } from './formeDEmprunt';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';

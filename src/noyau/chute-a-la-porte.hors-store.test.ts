@@ -49,6 +49,7 @@ import { jetsEnVue } from './jetsEnVue';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
 import { testOuvert } from './testDeScene.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -754,7 +755,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     const issue = applyEffectsLoot(banc.getState, banc.setState, [
       { type: 'fall', target: 'groupe', metres: 4 } as unknown as Effect,
       { type: 'giveTrapping', custom: 'Talisman-sonde' } as Effect,
-    ], 'Fouille');
+    ], fixtureText('Fouille'));
     expect(issue, 'le lot a rendu la main').toBe(MAIN_RENDUE);
     expect(banc.getState().pendingLoot, 'rien n’est offert devant le dé').toBeNull();
     poseLeDe(8);
@@ -771,7 +772,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
       { type: 'fall', target: 'groupe', metres: 4 } as unknown as Effect,
       effetDArgentDuGroupe({ gold: 1 }),
       { type: 'giveTrapping', custom: 'Talisman-sonde' } as Effect,
-    ], 'Fouille'));
+    ], fixtureText('Fouille')));
     poseLeDe(8);
     const s = banc.getState();
     expect({ titre: s.pendingLoot?.title, or: s.pendingLoot?.gold, gear: s.pendingLoot?.gear.map((g) => g.label) })
@@ -826,7 +827,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
       worldMap: { routes: [r] } as never, travelPlan: { routeId: 'r1' } as never,
     });
     openSequence(banc.getState, banc.setState, {
-      title: 'Périls', purpose: 'sequence', steps: buildAuthorPerilSteps(r, interruptId, banc.getState().scene?.id),
+      title: fixtureText('Périls'), purpose: 'sequence', steps: buildAuthorPerilSteps(r, interruptId, banc.getState().scene?.id),
     });
     banc.getState().ensemencerLeTirage(7);
   };
@@ -880,7 +881,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     });
     banc.getState().ensemencerLeTirage(7);
     const joues = runCascadeImmediate(banc.getState, banc.setState,
-      buildAuthorPerilSteps(r, cleDeFixture('terre'), banc.getState().scene?.id) as never, { title: 'Périls', purpose: 'sequence' })!;
+      buildAuthorPerilSteps(r, cleDeFixture('terre'), banc.getState().scene?.id) as never, { title: fixtureText('Périls'), purpose: 'sequence' })!;
     expect(joues.map((s) => s.kind)).toEqual(['perilDeScene', 'chuteDe', 'perilDeScene']);
     const j = banc.getState().journal;
     expect(j.findIndex((l) => texteRedige(l).includes('PERIL-2')))
@@ -921,7 +922,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     });
     banc.getState().ensemencerLeTirage(7);
     runCascadeImmediate(banc.getState, banc.setState,
-      buildAuthorPerilSteps(r, cleDeFixture('terre'), banc.getState().scene?.id) as never, { title: 'Périls', purpose: 'sequence' });
+      buildAuthorPerilSteps(r, cleDeFixture('terre'), banc.getState().scene?.id) as never, { title: fixtureText('Périls'), purpose: 'sequence' });
     const immediat = etatFinal();
 
     expect(interactif.pv, 'les deux chutes ont encaissé').toBeLessThan(190);
@@ -1154,14 +1155,14 @@ describe('(xiii) IDENTITÉ sous RÉENTRANCE : deux compteurs vivants, aucun id e
 
   beforeEach(() => { avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'x-pere': (get, set) => {
     fab(set, 'avant');
-    runCascadeImmediate(get, set, [{ id: 'INT', kind: 'x-imm', label: 'i' }] as never, { title: 'in', purpose: 'combat' });
+    runCascadeImmediate(get, set, [{ id: 'INT', kind: 'x-imm', label: 'i' }] as never, { title: fixtureText('in'), purpose: 'combat' });
     fab(set, 'apres');
     return {};
   }, 'x-imm': (_g, set) => { fab(set, 'imm'); return {}; }, 'x-note': (_g, _s, step) => { marque.push(`${step.id}/${step.label}`); return {}; } } }); });
 
   const monte = (): void => {
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [] } as never);
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [{ id: 'PERE', kind: 'x-pere', label: 'p' } as never] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [{ id: 'PERE', kind: 'x-pere', label: 'p' } as never] });
   };
 
   it('« Tout résoudre » : ids tous distincts, et la réentrance a bien joué son étape', () => {

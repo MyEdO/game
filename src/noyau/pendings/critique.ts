@@ -1,3 +1,4 @@
+import type { PlayerText } from '../../i18n/playerText';
 import type { HitLocation, Weapon, Combatant, EffectSource } from '../../engine/types';
 import type { Condition } from '../../engine/flowCore';
 import type { EntreeDuJournal, SourceDuFait } from '../../engine/journal';
@@ -20,7 +21,7 @@ import type { SuiteDeCoup, ToucheDeProjectile } from './coup';
  *  acquitte (pas de Chance). Le `kind` route le RENDU. */
 export interface RevealEntry {
   kind: 'incantationImparfaite' | 'critique' | 'round' | 'mutation' | 'effet' | 'entreeEnScene';
-  title: string;
+  title: PlayerText;
   dice?: number; // d100/d10 à afficher (le jet), si pertinent
   lines: EntreeDuJournal[]; // détail (résultat, effets)
   /** Entrée de zone : la scène dont `lines` porte le `startMessage` (#2206). */

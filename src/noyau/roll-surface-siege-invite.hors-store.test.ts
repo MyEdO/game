@@ -16,6 +16,7 @@ import type { Combatant } from '../engine/types';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const KIND = cleDeFixture('sonde-siege-invite');
 
@@ -31,7 +32,7 @@ const hero = (id: string, over: Partial<Combatant> = {}): Combatant =>
 const req = (actorId: string): RollRequest => ({
   stake: { authored: 'Le Test.' },
   side: { actorId },
-  actionLabel: 'Résistance',
+  actionLabel: fixtureText('Résistance'),
   test: { skill: { id: 'resistance' }, characteristic: 'endurance' },
   difficulty: 'intermediaire',
 });

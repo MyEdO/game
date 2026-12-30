@@ -45,6 +45,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { lancerLAttaque } from './attaque.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 import { jeterLIncantation } from './incantation.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const INCONNU = t('vision.horsDeVue');
 
@@ -226,7 +227,7 @@ describe('fenetreDAttaque.attente — l’attente de la Défense nomme sa cible 
     frappeur.pos = { ...voisine, z: cible.pos!.z };
     s.banc.setState({ net: { ...s.banc.getState().net, gmSeat: 0 }, battle: { ...b, turn: b.order.indexOf(frappeur.id), movementUsed: 0, movedPreAction: false, acted: false } });
     expect(combattantEnVue(s.banc.getState() as unknown as Jeu, cible), 'la cible garde sa vue').toBe(enVue);
-    openAttackCascade(s.banc.getState, s.banc.setState, { attackerId: frappeur.id, targetId: cible.id, location: null, result: null, weaponUid: arme.uid }, 'Attaque', 'action/attaquer');
+    openAttackCascade(s.banc.getState, s.banc.setState, { attackerId: frappeur.id, targetId: cible.id, location: null, result: null, weaponUid: arme.uid }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(s.banc.getState());
     return { attente: fenetreDAttaque(s.banc.getState() as unknown as Jeu)!.attente, nom: cible.label };
   }

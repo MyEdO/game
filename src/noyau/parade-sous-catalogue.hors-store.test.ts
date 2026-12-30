@@ -21,6 +21,7 @@ import { armeDefensiveAUneMain, gabaritDObjet, profilDArmeDuGabarit } from './in
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
 import { lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const regle = refDeRegle('main-secondaire');
 const ligneDeMainSecondaire = (lignes: ModLine[]) =>
@@ -89,7 +90,7 @@ function ouvrirLaDefense(banc: Banc, arme: Weapon, skills = competences): void {
   const g = banc.getState;
   openAttackCascade(g, banc.setState, {
     attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'attaque',
-  }, 'Attaque', 'action/attaquer');
+  }, fixtureText('Attaque'), 'action/attaquer');
   lancerLAttaque(g());
   g().jetValider('cascade');
   expect(defenseEnCours(g())?.defenderId).toBe(heros.id);

@@ -265,6 +265,17 @@ export const trappingChips = (title: string, items: TrappingRef[] | null | undef
 export const sections = (...xs: (CodexSection | null | undefined | false)[]): CodexSection[] =>
   xs.filter((s): s is CodexSection => !!s && s.rows.length > 0);
 
+/** Ce qu'une section dit de l'une de ses parties : le nom qui la sous-titre (vide, sans sous-titre), et ses rangées. */
+export interface Rubrique { readonly label: string; readonly de: readonly (CodexSection | null)[] }
+/** Une section aux rubriques nommées ; une rubrique sans rangée se tait. */
+export const sectionARubriques = (title: string, rubriques: readonly Rubrique[]): CodexSection => ({
+  title, layout: 'list',
+  rows: rubriques.flatMap(({ label, de }): CodexRow[] => {
+    const rows = sections(...de).flatMap((s) => s.rows);
+    return rows.length && label ? [{ t: 'sub', label }, ...rows] : rows;
+  }),
+});
+
 /** Sections INVERSES d'une entité (« Créatures ayant ce trait », « Carrières par rang », « Talents le
  *  conférant »…) dérivées de la brique relationnelle id-based (`relations.ts`). Chaque groupe = une
  *  section de chips cross-réf cliquables ; le détail (rang/facultatif/Bénédiction) = badge non cliquable.

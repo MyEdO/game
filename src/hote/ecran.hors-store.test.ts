@@ -671,7 +671,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     });
     const corps = (etat: Jeu) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
     const etape = choiceStep({ id: 'choix', kind: 'fleuveChoixDObstacle', actorId: 'pilote', label: 'Choix', options: [{ key: 'oui', label: 'Oui' }] } as never)!;
-    const elements = corps({ ...banc.getState(), pendingCascade: { title: 'Vol', icon: 'voyage/navire-a-voile', purpose: 'travelDay', cursor: 0, participants: [etape], seq: 1 } });
+    const elements = corps({ ...banc.getState(), pendingCascade: { title: fixtureText('Vol'), icon: 'voyage/navire-a-voile', purpose: 'travelDay', cursor: 0, participants: [etape], seq: 1 } });
     expect(elements.flatMap((e) => (e.type === 'ligne' && e.id.startsWith('air/') ? [e.texte] : []))).toEqual(deLAir.slice(-4).map(([texte]) => texte));
     const paysage = elements.find((e) => e.id === 'scene/paysage');
     expect(paysage?.type === 'paysage' && [paysage.voie, paysage.paysage.filter((c) => c.startsWith('equipage-'))]).toEqual(['air', []]);

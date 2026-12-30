@@ -39,7 +39,7 @@ import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/
 import { opsDuPorteur, passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { effetsAgissants, passifsPosesSur } from './suspension';
-import { retenirLeSort } from './grimoire';
+import { fixerLesSortsOfferts, retenirLeSort } from './grimoire';
 
 export {
   effectiveTalents,
@@ -68,6 +68,7 @@ export function talentCharBonusById(talentId: string, cat: Catalogue = catalogue
  * sont recalculées par l'appelant (fortuneMax / resolveMax).
  */
 export function applyTalentAcquisition(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): void {
+  fixerLesSortsOfferts(hero, { id: talentId, spec }, cat);
   // LDB 10 l.105-109 ; LDB 41 l.5 ; ADE3 53 l.13
   if (entreeDe('talents', talentId, cat)?.specsSource === 'cultBlessings' && spec) {
     const dieu = entreeDe('gods', spec, cat);
@@ -140,6 +141,13 @@ export const reserveALIA = (c: Combatant): boolean => c.kind !== 'heros' || !!c.
 /** La notion qu'un producteur fait varier (`reserveVarieeSchema`). CRB 116 l.35 */
 export type ReserveVariee = z.output<typeof reserveVarieeSchema>;
 
+/** Les Indices permanents, dont la perte réduit la réserve qu'ils bornent (`varierLIndice`). LDB 17 l.7 ; CRB 116 l.35 */
+const INDICES = ['fate', 'resilience', 'perteDeResilience'] as const satisfies readonly ReserveVariee[];
+export type IndiceVarie = (typeof INDICES)[number];
+/** Les réserves de Points qui fluctuent en jeu (`varierLaReserve`). LDB 17 l.17, l.53 */
+export type ReserveCourante = Exclude<ReserveVariee, IndiceVarie>;
+const estUnIndice = (reserve: ReserveVariee): reserve is IndiceVarie => (INDICES as readonly ReserveVariee[]).includes(reserve);
+
 /** Le champ qu'écrit la réserve `reserve` de `hero`. CRB 116 l.35 */
 const champVarie = (hero: Combatant, reserve: ReserveVariee): ChampDeReserve =>
   (reserve === 'fate' || reserve === 'fortune' ? reserve : modeleDe(hero).reserves[reserve]);
@@ -182,11 +190,39 @@ function regainPermis(hero: Combatant, reserve: ReserveVariee, cat: Catalogue): 
 
 /** Variation `delta` de la réserve `reserve` de `hero` (`ecrireLaReserve`), un regain au plus à `regainPermis` ; une perte
  *  entame d'abord les points que ses effets accordent. LDB 17 l.81 ; CRB 116 l.35 ; HEPG 49 l.45 ; RM 48 l.313 */
-export function varierLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve | null {
-  const fait = ecrireLaReserve(hero, reserve, delta > 0 ? Math.min(delta, regainPermis(hero, reserve, cat)) : delta, cat);
+export function varierLaReserve(hero: Combatant, reserve: ReserveCourante, delta: number, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve | null {
+  return ecrireEtEntamer(hero, reserve, delta > 0 ? Math.min(delta, regainPermis(hero, reserve, cat)) : delta, cat);
+}
+
+/** `ecrireLaReserve`, une perte entamant d'abord les points accordés. HEPG 49 l.45 */
+function ecrireEtEntamer(hero: Combatant, reserve: ReserveVariee, delta: number, cat: Catalogue): FaitDeReserve | null {
+  const fait = ecrireLaReserve(hero, reserve, delta, cat);
   if (fait && fait.valeur < 0) entamerLesPointsAccordes(hero, champVarie(hero, reserve), -fait.valeur);
   return fait;
 }
+
+/** Les Points de la réserve `champ` de `hero` que ses effets lui accordent encore (`POINTS_ACCORDES`). */
+const pointsAccordes = (hero: Combatant, champ: ChampDeReserve): number =>
+  reservesAccordees().reduce((s, [reserve, cle]) => (champVarie(hero, reserve) !== champ ? s : s + (hero.activeEffects ?? []).reduce((n, e) => n + (e[cle] ?? 0), 0)), 0);
+
+/** Variation `delta` de l'Indice `indice` de `hero` : son fait, puis, à la baisse, celui de chaque réserve que sa nouvelle
+ *  taille ne contient plus, hors les Points qu'un effet accorde. LDB 17 l.7 ; CRB 116 l.35 */
+export function varierLIndice(hero: Combatant, indice: IndiceVarie, delta: number, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve[] {
+  const avant = maximaDesReserves(hero, cat);
+  const fait = ecrireEtEntamer(hero, indice, delta, cat);
+  if (!fait) return [];
+  const reductions = (['fortune', 'determination'] as const).flatMap((reserve) => {
+    const champ = champVarie(hero, reserve) as Reserve;
+    const max = maximaDesReserves(hero, cat)[champ] ?? 0;
+    const perte = Math.min((avant[champ] ?? 0) - max, (hero[champ] ?? 0) - pointsAccordes(hero, champ) - max);
+    return perte > 0 ? ecrireLaReserve(hero, reserve, -perte, cat) ?? [] : [];
+  });
+  return [fait, ...reductions];
+}
+
+/** Variation `delta` de `reserve`, désignée par la donnée : un Indice (`varierLIndice`) ou une réserve (`varierLaReserve`). */
+export const varierCeQueDitLaDonnee = (hero: Combatant, reserve: ReserveVariee, delta: number, cat: Catalogue): FaitDeReserve[] =>
+  (estUnIndice(reserve) ? varierLIndice(hero, reserve, delta, cat) : [varierLaReserve(hero, reserve, delta, cat)].filter((f) => f !== null));
 
 /** Variation `delta` de la réserve `reserve` de `hero`, plancher 0, aucune hausse d'une réserve fermée (`reserveFermee`) ; le
  *  fait de la variation RÉELLE, `null` sans variation. LDB 17 ; CRB 116 l.35 ; RM 48 l.313 */
@@ -199,9 +235,6 @@ export function ecrireLaReserve(hero: Combatant, reserve: ReserveVariee, delta: 
   hero[champ] = total;
   return { genre: 'reserve', cible: hero.id, camp: campOf(hero), champ, valeur: total - avant, total };
 }
-
-/** Perte permanente d'un Point de Résilience, et son fait. LDB 17 l.7, l.63-68 ; CRB 116 l.35 */
-export const perdreUnPointDeResilience = (hero: Combatant): FaitDeReserve | null => varierLaReserve(hero, 'perteDeResilience', -1);
 
 /** La Résilience et la Détermination PROPRES de `hero` à afficher, `null` pour celle qui se lit sur le Destin ou la
  *  Fortune. CRB 116 l.35 */

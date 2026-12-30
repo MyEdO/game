@@ -19,7 +19,6 @@
  * Réservé aux tables qui activent l'option `jeux-de-taverne`.
  */
 import { accueilDuGroupe } from './accueil';
-import { avecSigne } from '../lib/avecSigne';
 import { libelleDeDifficulte, type Combatant, type Difficulty, type LigneDeSource } from '../engine/types';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { nomDe, nomOuAbsence } from '../engine/nom';
@@ -104,7 +103,6 @@ import {
   sequenceScoreOf,
   sequenceTableRow,
   resolveSequencePotTurn,
-  texteDeLIssueDuPot,
   resolveSequenceThrow,
   sequenceThrowGain,
   sequenceThrowRow,
@@ -116,7 +114,6 @@ import {
 import {
   SEQUENCE_PURPOSE,
   SEQUENCE_BORNE,
-  type SequenceBoard,
   type SequenceCloseCtx,
   type SequenceParams,
   type SequenceRound,
@@ -135,7 +132,6 @@ import {
 } from '../engine/sequenceVocab';
 import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
-import { nomEnVue } from './visionDuGroupe';
 import { acteurOuPnjDeScene, ficheDuPnjDeScene, pnjAuProfil, sceneNpc } from './monde/sceneNpc';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
@@ -146,7 +142,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { capaciteSurLaCompetence } from '../engine/combatFeatures/dispatch';
-import { stepDetail, stepFraction, stepPrecision, idDansLaSequence } from './rollSeam';
+import { stepDetail, idDansLaSequence } from './rollSeam';
 import type { PlayerText, SansMarqueNonAffichable } from '../i18n/playerText';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -344,7 +340,7 @@ export interface TavernPayload {
   /** MISE : mouvement de bourse de chaque HÉROS depuis le début de la partie (sous, signé) — versé
    *  aux bourses au dénouement. */
   net?: Record<string, number>;
-  /** MISE : manches remportées par joueur (tableau de marque). */
+  /** MISE : manches remportées par joueur. */
   gains?: Record<string, number>;
   /** VOLÉE : le passage en cours — qui lance, son rang de lancer, sa réserve, sa ligne, la manche. */
   volley?: TavernVolleyState;
@@ -588,7 +584,7 @@ function tavernRow(get: Get, p: TavernPayload, h: Combatant, game: TavernGame, c
   const second = combinedSecondRead(game, h, difficulty, 0, cat);
   const porteur = porteurDAvantage(get, p, h, h.id === p.challengerId ? CAMP_PLAYER : CAMP_OPPONENT);
   const surLaCible = avantageSurLaCible(opt, porteur, cat);
-  const enJeu = game.esprit ? { contexte: 'jeuDEsprit' as const } : seJoueEnOpposition(game) ? { contexte: 'oppose' as const } : {};
+  const enJeu = game.cartes ? { contexte: 'jeuDeCartes' as const } : game.esprit ? { contexte: 'jeuDEsprit' as const } : seJoueEnOpposition(game) ? { contexte: 'oppose' as const } : {};
   return surfaceRow(get, h.id, {
     id: h.id,
     label: testSkillLabel(test, cat) ?? game.label,
@@ -1282,17 +1278,12 @@ const tablesDePot = memoParIdentite((cat: Catalogue) => {
       label: jeu.label,
       die: deDeLaTableTiree(regles),
       rows: regles.rows.map((r) => ({ min: r.min, max: r.max, id: r.potEffectId, label: r.label })),
-      // L'ENCART de résultat (ce que le joueur lit juste après « Lancer ») dit l'ISSUE du lancer, pas
-      // la fourchette où il tombe : la cible est celle du TOUR, lue à la RÉSOLUTION via le contexte du
-      // tirage — jamais figée ici, à la déclaration. Même fonction que le journal (`texteDeLIssueDuPot`),
-      // donc une seule vérité ; sans contexte ni séquence, la fourchette reste le libellé.
-      lines: (total, ctx) => {
-        const plage = findTableEntry([...regles.rows], total);
-        const seq = ctx ? activeSequence<TavernPayload>(ctx.get) : null;
-        if (!seq || seq.chargeUtile.gameId !== jeu.id) return [plage.label];
-        const cible = seq.chargeUtile.target ?? regles.targetRange?.min ?? 0;
-        const { outcome } = resolveSequencePotTurn(seq.parametres, potTurnOf(seq.chargeUtile, total, cible));
-        return [texteDeLIssueDuPot(outcome) ?? plage.label];
+      lines: (total) => [findTableEntry([...regles.rows], total).label],
+      // La cible est celle du TOUR, lue à la RÉSOLUTION via le contexte du tirage, jamais figée à la déclaration.
+      issueDuPot: (total, ctx) => {
+        const seq = activeSequence<TavernPayload>(ctx.get);
+        if (!seq || seq.chargeUtile.gameId !== jeu.id) return undefined;
+        return resolveSequencePotTurn(seq.parametres, potTurnOf(seq.chargeUtile, total, seq.chargeUtile.target ?? regles.targetRange?.min ?? 0)).outcome;
       },
     });
   }
@@ -1425,7 +1416,7 @@ const miseEngagee = (p: TavernPayload): number => p.mises?.[p.challengerId] ?? p
 function enjeuDeLaPartie(game: TavernGame, p: TavernPayload, cat: Catalogue) {
   const mise = game.pot ? p.stakeBrass : miseEngagee(p);
   return combatStakeRef('taverne-partie', {
-    values: { jeu: game.label, adversaire: p.opponentName, mise: mise > 0 ? formatMoney(fromBrass(mise)) : 'aucune' },
+    values: { jeu: game.label, adversaire: p.opponentName, mise: mise > 0 ? formatMoney(fromBrass(mise)) : t('tavern.sansMise') },
   }, cat);
 }
 
@@ -1739,30 +1730,6 @@ function potSettle(
     { partie: { forme: 'pot', mise: p.stakeBrass }, abandon, verse: rendu });
 }
 
-/** TABLEAU DE MARQUE d'un jeu de MISE : le POT en jeu, et une ligne par joueur — manches remportées,
- *  bourse engagée pour les héros, et la marque de ceux qui ont quitté la manche. */
-function potBoard(game: TavernGame, p: TavernPayload): SequenceBoard {
-  const out = p.out ?? [];
-  return {
-    title: dataLabel(game.label),
-    pot: t('tavern.potEnJeu', { montant: formatMoney(fromBrass(p.pot ?? 0)) }),
-    camps: (p.seats ?? []).map((s) => {
-      const mouvement = p.net?.[s.id];
-      return {
-        id: s.id,
-        label: dataLabel(s.label),
-        score: p.gains?.[s.id] ?? 0,
-        ...(out.includes(s.id) ? { note: t('tavern.potSorti') } : {}),
-        ...(mouvement != null && !out.includes(s.id)
-          ? { note: t('tavern.potSolde', { montant: avecSigne(mouvement, (v) => formatMoney(fromBrass(v))) }) }
-          : {}),
-      };
-    }),
-    manche: p.manche ?? 1,
-    manches: potManches(game, p),
-  };
-}
-
 /** L'ÉGALITÉ QUI SE REMISE : chaque joueur remet sa mise ou abandonne (`potRemet`), puis la manche se rejoue. Un abandon
  *  donne la partie à l'autre ; deux, et chacun garde sa mise. NADJ 16 l.137 */
 function egaliteRemisee(ctx: SequenceCloseCtx<TavernPayload>, p: TavernPayload): SequenceVerdict<TavernPayload> {
@@ -1949,7 +1916,7 @@ function tavernSettle(get: Get, set: Set, seq: SequenceState<TavernPayload>, out
     return;
   }
   if (game.roundShape === 'volley' || game.sides?.length) {
-    // MANCHES ANNONCÉES = celles que le tableau de marque a montrées (« Manche 1/1 »), jamais les
+    // MANCHES ANNONCÉES = celles du passage de lancers, jamais les
     // tours internes de séquence : un lancer n'est pas une manche, et deux unités de narration pour
     // une seule partie, c'est une de trop.
     const manches = Math.max(plancher, (p.volley?.manche ?? 1) - (game.roundShape === 'volley' ? 1 : 0));
@@ -1959,107 +1926,12 @@ function tavernSettle(get: Get, set: Set, seq: SequenceState<TavernPayload>, out
     return;
   }
   const departage = p.last?.departage;
-  // TEST ÉTENDU : le total est le cumul de la séquence, celui du tableau de marque (LDB 12 l.174).
+  // TEST ÉTENDU : le total est le cumul de la séquence (LDB 12 l.174).
   const etendu = seq.parametres.target != null;
   const mien = etendu ? seq.cumuls[CAMP_PLAYER] ?? 0 : drJoueur;
   const sien = etendu ? seq.cumuls[CAMP_OPPONENT] ?? 0 : drAdversaire;
   finalizeTavernGame(get, set, game, p, challenger, { winner, dr: { joueur: mien, adversaire: sien }, rounds },
     { partie: etendu ? { forme: 'etendu' } : { forme: 'oppose', ...(departage ? { departage } : {}) }, abandon, verse });
-}
-
-/** TABLEAU DE MARQUE d'une partie EN COURS (affichage) : score par camp, cible, manche, phase. Une
- *  partie à manche UNIQUE sans cible n'a rien à montrer avant son verdict — pas de tableau.
- *  JEU D'ÉQUIPE : le score d'un camp est son compte de BUTS (l.119), et la note porte la SOMME de DR
- *  du dernier tour — c'est elle qui décide le but, elle se lit donc à côté. */
-function tavernBoard(get: Get, seq: SequenceState<TavernPayload>): SequenceBoard | undefined {
-  const p = seq.chargeUtile;
-  const { game, challenger } = partieEnCours(get, p, 'tableau de taverne');
-  const joueur = dataLabel(garanti(nomEnVue(get(), challenger.id), challenger.id, 'joueur de taverne'));
-  const ph = sequencePhaseOf(seq.parametres, seq.manche);
-  const phase = ph.total > 0 ? { manches: ph.total, phase: stepFraction(ph.phase, ph.count) } : {};
-  if (game.roundShape === 'pot') return potBoard(game, p);
-  // VOLÉE : le score d'un camp est ce que ses lancers lui ont acquis — la note dit où en est le
-  // passage (quel lancer, et ce qu'il reste à prendre quand la règle en tient une réserve).
-  if (game.roundShape === 'volley' && game.volley) {
-    const v = game.volley;
-    const st = p.volley;
-    const jauge = v.exact != null ? { target: v.exact } : {};
-    const note = st ? t('tavern.volleyNote', { n: st.jet, total: v.throws }) : undefined;
-    return {
-      title: dataLabel(game.label),
-      camps: [
-        { id: CAMP_PLAYER, label: joueur, score: volleyScore(seq, CAMP_PLAYER), ...jauge, ...(st?.seat === 0 && note ? { note } : {}) },
-        { id: CAMP_OPPONENT, label: dataLabel(p.opponentName), score: volleyScore(seq, CAMP_OPPONENT), ...jauge, ...(st?.seat === 1 && note ? { note } : {}) },
-      ],
-      manche: st?.manche ?? 1,
-      ...(v.manches != null ? { manches: v.manches } : {}),
-      ...(game.scoreUnit ? { unit: dataLabel(game.scoreUnit) } : {}),
-    };
-  }
-  // TEST COMBINÉ : le score d'un camp est son compte de MARQUES (l.90) — le PLUS BAS l'emporte, la
-  // jauge n'a donc pas de cible.
-  if (game.combined) {
-    const etat = p.combined;
-    const tourAvecEcheance = etat?.echeances?.length && !etat.efface;
-    return {
-      title: dataLabel(game.label),
-      camps: [
-        { id: CAMP_PLAYER, label: joueur, score: seq.cumuls[CAMP_PLAYER] ?? 0, note: t('tavern.cerevisNote') },
-        { id: CAMP_OPPONENT, label: dataLabel(p.opponentName), score: seq.cumuls[CAMP_OPPONENT] ?? 0 },
-      ],
-      manche: (etat?.tour ?? 1) - (tourAvecEcheance ? 1 : 0),
-      ...(game.combined.tours != null ? { manches: nombreDeToursCombines(game.combined) } : {}),
-      ...(game.scoreUnit ? { unit: dataLabel(game.scoreUnit) } : {}),
-    };
-  }
-  // CAMPS ASYMÉTRIQUES : le score d'un camp est ce qu'il a PRIS à l'autre, et sa cible la moitié des
-  // pièces d'en face (l.28) — « plus de la moitié », donc le premier entier au-dessus.
-  const camps = game.sides?.length ? sidesOf(game, p) : undefined;
-  if (camps) {
-    return {
-      title: dataLabel(game.label),
-      camps: [
-        { id: CAMP_PLAYER, label: stepPrecision(joueur, dataLabel(camps.mien.label)), score: seq.cumuls[CAMP_PLAYER] ?? 0, target: Math.floor(camps.sien.pieces / 2) + 1 },
-        { id: CAMP_OPPONENT, label: stepPrecision(dataLabel(p.opponentName), dataLabel(camps.sien.label)), score: seq.cumuls[CAMP_OPPONENT] ?? 0, target: Math.floor(camps.mien.pieces / 2) + 1 },
-      ],
-      manche: seq.manche,
-      ...(game.scoreUnit ? { unit: dataLabel(game.scoreUnit) } : {}),
-    };
-  }
-  // TORCHON : le score d'un camp EST son total de points (l.111) — aucun cumul, aucune cible.
-  if (game.roundShape === 'thrower') {
-    return {
-      title: dataLabel(game.label),
-      camps: [
-        { id: CAMP_PLAYER, label: t('tavern.campMien'), score: seq.cumuls[CAMP_PLAYER] ?? 0 },
-        { id: CAMP_OPPONENT, label: dataLabel(p.opponentName), score: seq.cumuls[CAMP_OPPONENT] ?? 0 },
-      ],
-      manche: seq.manche,
-      ...(p.throwers?.length ? { manches: p.throwers.length } : {}),
-    };
-  }
-  if (game.roundShape === 'team') {
-    const somme = (n: number | undefined): PlayerText => t('tavern.sommeTour', { n: n ?? 0 });
-    return {
-      title: dataLabel(game.label),
-      camps: [
-        { id: CAMP_PLAYER, label: t('tavern.campMien'), score: seq.cumuls[CAMP_PLAYER] ?? 0, note: somme(p.last?.dr.joueur) },
-        { id: CAMP_OPPONENT, label: dataLabel(p.opponentName), score: seq.cumuls[CAMP_OPPONENT] ?? 0, note: somme(p.last?.dr.adversaire) },
-      ],
-      manche: seq.manche,
-      ...phase,
-    };
-  }
-  if (seq.parametres.target == null && ph.total === 0) return undefined;
-  return {
-    title: dataLabel(game.label),
-    camps: [
-      { id: CAMP_PLAYER, label: joueur, score: seq.cumuls[CAMP_PLAYER] ?? 0, ...(seq.parametres.target != null ? { target: seq.parametres.target } : {}) },
-      { id: CAMP_OPPONENT, label: dataLabel(p.opponentName), score: seq.cumuls[CAMP_OPPONENT] ?? 0, ...(seq.parametres.target != null ? { target: seq.parametres.target } : {}) },
-    ],
-    manche: seq.manche,
-    ...phase,
-  };
 }
 
 /* ── LA VOLÉE : un PASSAGE de lancers en nombre fixe (famille 7 du socle) ────────────────────────
@@ -2069,7 +1941,7 @@ function tavernBoard(get: Get, seq: SequenceState<TavernPayload>): SequenceBoard
  * tienne, parce que la Difficulté du lancer suivant dépend de ce que celui-ci a produit (l.42) et
  * qu'un dépassement coupe le passage en cours de route (l.97).
  *
- * CE QUI VIT ICI : les deux lanceurs, l'ordre, les passages, le tableau de marque. CE QUI VIT AU
+ * CE QUI VIT ICI : les deux lanceurs, l'ordre, les passages. CE QUI VIT AU
  * SOCLE : ce que RAPPORTE un lancer (effets DÉCLARÉS, `resolveSequenceThrow`), ce qu'un gain
  * DEVIENT face à une cible exacte (`sequenceThrowGain`), la ligne que désigne la réserve
  * (`sequenceThrowRow`), et la formule de score d'un camp (famille 3, `sequenceScoreOf`).
@@ -2147,7 +2019,7 @@ function volleyRow(v: SequenceVolleyRules, st: TavernVolleyState): { row?: Seque
 
 /** SCORE VIVANT d'un camp : ce que ses passages CLOS lui ont acquis (l'ACCUMULATEUR du socle), plus
  *  la formule DÉCLARÉE (famille 3) appliquée aux gains du passage EN COURS. La MÊME grandeur décide le
- *  dépassement de la cible exacte, le tableau de marque et le vainqueur — il n'y a pas deux comptes. */
+ *  dépassement de la cible exacte et le vainqueur — il n'y a pas deux comptes. */
 function volleyScore(seq: SequenceState<TavernPayload>, camp: string): number {
   const p = seq.chargeUtile;
   return (seq.cumuls[camp] ?? 0) + sequenceScoreOf(seq.parametres.score?.[camp], p.volley?.gains?.[camp] ?? []);
@@ -2899,7 +2771,7 @@ export const TABLES = {
   ],
   sequences: {
     [TAVERN_SEQUENCE]: {
-      manche: tavernRound, clore: tavernClose, denouer: tavernSettle, tableau: tavernBoard,
+      manche: tavernRound, clore: tavernClose, denouer: tavernSettle,
       abandon: (seq, manche) => {
         const p = seq.chargeUtile;
         const abandon = { label: t('tavern.abandon'), title: t('tavern.abandonTitre'), issue: TAVERN_ABANDON };

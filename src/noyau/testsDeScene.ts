@@ -101,7 +101,7 @@ export function creerActionsDesTestsDeScene(get: Get, set: Set) {
         rows: rangeesDuTestEtendu(jet, { extendedDrTarget: drCible, extendedDrDone: total }),
         meta: { differeLaSuite: true, testEtendu: { ...reste, drCible, total, round: 1, rates: [], impliques: [] } },
       });
-      if (etape) openSequence(get, set, { title: label, icon: 'interface/cle', purpose: 'test', steps: [etape] });
+      if (etape) openSequence(get, set, { title: dataLabel(label), icon: 'interface/cle', purpose: 'test', steps: [etape] });
     },
     enfoncerLaPorte: ({ label, heroIds, ...porte }) => {
       const etape = buildBand(get, { ...bandeDeLaPorte(get, dataLabel(label), { ...porte, armes: {} }, heroIds, { differeLaSuite: true }), id: `${idDansLaSequence(get, 'enfoncer-la-porte', 'combat')}-1` });

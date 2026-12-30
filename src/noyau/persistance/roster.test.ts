@@ -6,8 +6,6 @@
 import { describe, it, expect } from 'vitest';
 import { ecrireLeRoster, idDeRosterDuHeros, lireLeRoster, rosterAvecLeHeros, rosterExport, rosterImport, type HerosDuRoster, type RosterEntry } from './roster';
 import { FORMAT_EXPORT_HEROS, FORMAT_ROSTER } from './formats.generated';
-import { nommerLesRetraits } from './elagage';
-import { t } from '../../i18n';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { buildHero, newDraft, withCareer, withSpecies } from '../creation/brouillon';
@@ -91,7 +89,6 @@ describe('roster — Trait psychologique à Cible hors de `groups.json` (#1463 L
     expect(lu?.heros.map((e) => e.hero.id), 'aucun héros perdu').toEqual(['h0', 'h1']);
     expect(lu?.heros[1].hero).toEqual(attendu);
     expect(lu?.retraits).toEqual({ regles: [], etats: [], groupes: [GROUPE_INCONNU], entrees: {}, profils: [] });
-    expect(nommerLesRetraits(lu!.retraits!)).toBe(t('elagage.groupes', { ids: GROUPE_INCONNU }));
     const importe = rosterImport(rosterExport(avecPsy([inconnu, connu])), cat);
     expect(importe.entry?.hero).toEqual(attendu);
     expect(importe.retraits).toEqual({ regles: [], etats: [], groupes: [GROUPE_INCONNU], entrees: {}, profils: [] });

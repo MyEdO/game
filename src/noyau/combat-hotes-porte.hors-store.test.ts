@@ -26,6 +26,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours, etapeDeLaDefense } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -110,7 +111,7 @@ describe('#1262 lot 5a — DÉFENSE : la fenêtre naît du pending, et va au si�
 
   it('interposition du chemin PILOTÉ (`openSurfacedDefense`) : l’attaque qu’aucun humain ne tient, jouée d’office (#3892), interpose la Défense du héros — étape au défenseur', () => {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword]);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
     expect(etapeDAttaque()!.committed, 'l’attaque a été lancée et validée par ses verbes').toBe(true);
     expect(defenseEnCours(banc.getState())).not.toBeNull();
     expect(etapeDeLaDefense(banc.getState())!.actorId).toBe(hero.id);
@@ -120,7 +121,7 @@ describe('#1262 lot 5a — DÉFENSE : la fenêtre naît du pending, et va au si�
 describe('#1262 lot 5a — ATTAQUE : l’étape porte son coup', () => {
   it('l’étape `attack-jet` porte le coup et l’ATTAQUANT', () => {
     const { hero, enemy } = setup({ x: 1, y: 0 }, [sword]);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: hero.id, targetId: enemy.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: hero.id, targetId: enemy.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
     expect(attaqueEnCours(banc.getState())).not.toBeNull();
     const st = etapeDAttaque()!;
     expect(st.id).toBe('attack-jet-0'); // id DÉRIVÉ du compteur de la séquence d'accueil (#1852)
@@ -130,7 +131,7 @@ describe('#1262 lot 5a — ATTAQUE : l’étape porte son coup', () => {
 
   it('COOP : l’attaque d’un héros de l’INVITÉ s’ouvre à SON siège', () => {
     const { hero, enemy } = setup({ x: 1, y: 0 }, [sword]);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: hero.id, targetId: enemy.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: hero.id, targetId: enemy.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
     expect(modalOwnerOf(banc.getState())).toBe(hero.id);
     expect(seatOwns(banc.getState(), 1, hero.id)).toBe(true);
   });

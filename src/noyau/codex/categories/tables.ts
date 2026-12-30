@@ -38,6 +38,9 @@ import { battleCondSchema, battleOutcomeScaleSchema, battleOutcomeTargetSchema, 
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
 import { opRows } from '../opRows';
 import { effectsSection, passiveSection, spellFlowSection } from '../describe';
+import { sectionsDesFlows } from '../flowsDesChamps';
+import { file as fichierGenerateurs } from '../../../data/schemas/defs/regles/generateurs';
+import { file as fichierMethodesDIntrigue } from '../../../data/schemas/defs/regles/methodes-d-intrigue';
 import { avecSigne } from '../../../lib/avecSigne';
 import { availabilitySchema, drunkennessOutcomeSchema, equipeSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { stageOutcomeSchema } from '../../../data/schemas/grammaire/mecanique/valeursDOp';
@@ -322,7 +325,7 @@ export const CATEGORIES_TABLES = {
       return rangeesDe<typeof ivresse>(tableau).map((e) => ({
         id: e.id, label: e.label, sub: bandeAuDe(de, e.min, e.max), desc: e.desc,
         meta: facts(fact(tr('codex.fiche.type'), libelleDeValeur(drunkennessOutcomeSchema, e.issue))),
-        sections: sections(passiveSection(e.ops, tr('codex.fiche.effet'), cat)),
+        sections: sections(passiveSection(e.ops, tr('codex.fiche.effet'), cat), ...sectionsDesFlows(ivresse.file, tableau, ['gueuleDeBois'], cat)),
       }));
     },
   },
@@ -378,12 +381,12 @@ export const CATEGORIES_TABLES = {
   generateurs: {
     label: 'codex.fiche.generateurs', genre: 'codex.genre.generateurs', group: 'tables',
     // Ce qui nomme le générateur, en références inverses. MyEdO/game#7489
-    build: (bibliotheque, cat) => collectionDuCatalogue('generateurs', cat).map((g) => depuisEnveloppe(g, { sections: sections(...reverseSections('generateurs', g.id, bibliotheque, cat)) }, cat)),
+    build: (bibliotheque, cat) => collectionDuCatalogue('generateurs', cat).map((g) => depuisEnveloppe(g, { sections: sections(...sectionsDesFlows(fichierGenerateurs, g, ['sortie'], cat), ...reverseSections('generateurs', g.id, bibliotheque, cat)) }, cat)),
   },
   methodesDIntrigue: {
     label: 'codex.fiche.methodesDIntrigue', genre: 'codex.genre.methodesDIntrigue', group: 'tables',
     // Ce qui nomme la méthode, en références inverses. HEPG 51
-    build: (bibliotheque, cat) => collectionDuCatalogue('methodesDIntrigue', cat).map((m) => depuisEnveloppe(m, { sections: sections(...reverseSections('methodesDIntrigue', m.id, bibliotheque, cat)) }, cat)),
+    build: (bibliotheque, cat) => collectionDuCatalogue('methodesDIntrigue', cat).map((m) => depuisEnveloppe(m, { sections: sections(...sectionsDesFlows(fichierMethodesDIntrigue, m, ['complications'], cat), ...reverseSections('methodesDIntrigue', m.id, bibliotheque, cat)) }, cat)),
   },
   // ── Tables & gabarits éditables (E3a) ─────────────────────────────────────────
   careerLevels: {
@@ -477,6 +480,8 @@ export const CATEGORIES_TABLES = {
         chips(tr('codex.fiche.testsAuChoixListe'), testsDeLActivite(a).flatMap((t) => (t.skill ? [idRefRow('skills', t.skill.id, t.skill.spec, undefined, cat)] : charRefRows([t.characteristic])))),
         chips(tr('codex.fiche.competenceLibre'), (a.freeSkill ?? []).map((s) => idRefRow('skills', s.id, s.spec, undefined, cat))),
         passiveSection(a.reussite, tr('codex.fiche.effetDeReussite'), cat),
+        spellFlowSection(a.flow, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat),
+        ...sectionsDesFlows(fichierActivites, a, ['ouvrage'], cat),
         outcomeBandsSection(a.issues, cat),
         regleChips(a.rule, cat),
       ),

@@ -24,6 +24,7 @@ import {
   refKey,
   parseRefKey,
   candidatsDuSlot,
+  horsDuCulte,
   interditALEspece,
   talentMaxReached,
 } from '../../engine/careerSlots';
@@ -319,7 +320,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
       }
       const pris = slot.needsChoice ? prisParLesAutres(slot, [...sSlots, ...tSlots], designations) : undefined;
       const candidats = candidatsDuSlot(slot, cat);
-      const permis = candidats.filter((rk) => !interditALEspece(hero, 'talent', parseRefKey(rk), cat));
+      const permis = candidats.filter((rk) => !interditALEspece(hero, 'talent', parseRefKey(rk), cat) && !horsDuCulte(hero, parseRefKey(rk), cat));
       if (candidats.length && !permis.length) return [];
       const options = permis.filter((rk) => !pris?.has(rk)).map((rk): OptionDeTalent => {
         const { id, spec } = parseRefKey(rk);
@@ -349,7 +350,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     const ajoutes = talentsAjoutesALaCarriere(hero, cat);
     for (const [i, add] of [...ajoutes, ...talentsOuverts(hero, cat)].entries()) {
       const rk = refKey(add.id, add.spec);
-      if (interditALEspece(hero, 'talent', add, cat) || talents.some((r) => (r.talentId === add.id && memeSpecialisation(r.spec, add.spec)) || r.options?.some((o) => o.refKey === rk))) continue;
+      if (interditALEspece(hero, 'talent', add, cat) || horsDuCulte(hero, add, cat) || talents.some((r) => (r.talentId === add.id && memeSpecialisation(r.spec, add.spec)) || r.options?.some((o) => o.refKey === rk))) continue;
       const label = refLabel('talents', add, undefined, cat);
       const times = hero.talents.find((t) => t.talentId === add.id && memeSpecialisation(t.spec, add.spec))?.times ?? 0;
       const nextCost = coutDuTalent(hero, add.id, add.spec, cat);

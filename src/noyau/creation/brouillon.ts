@@ -612,6 +612,13 @@ function tirageDeCarriereGarde(d: CreatorDraft, cat: Catalogue): 'premier' | 'tr
   if (n === JETS_DE_CARRIERE_A_BONUS && offert) return 'troisJets';
   return null;
 }
+/** La carrière du brouillon, gardée à la place de celle que ses jets donnent et qui borne son culte
+ *  (`talentALaPlaceDe`) ; `undefined` sinon. AA 05 l.137 */
+function culteDeLaSubstitution(d: CreatorDraft, cat: Catalogue): string | undefined {
+  const sp = draftSpecies(d, cat);
+  const tiree = !!sp && d.careerRolls.some((r) => offreDuJet(sp, r, cat)[0] === d.careerId);
+  return !tiree && tirageDeCarriereGarde(d, cat) && entreeDe('careers', d.careerId, cat)?.talentALaPlaceDe ? d.careerId ?? undefined : undefined;
+}
 /** Le gain du jet de carrière gardé. LDB 05 l.210-212 ; CRB 013 l.11-13 */
 export function gainDeCarriere(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): Gain {
   const garde = tirageDeCarriereGarde(d, cat);
@@ -1743,6 +1750,8 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
   ecrireLesGrimoires(hero, cat);
   const destinee = destineeDuBrouillon(d, cat)?.rangee;
   if (destinee) hero.destinee = { nature: 'table', rangee: destinee.id };
+  const culteBorne = culteDeLaSubstitution(d, cat);
+  if (culteBorne) hero.culteBorne = culteBorne;
   return hero;
 }
 

@@ -25,7 +25,7 @@ import { jouerALaTaverne, refusDAdversaire, refusDeJouer, tavernGameValue, taver
 import { creditBourse } from './bourseFlow';
 import { nomDe } from '../engine/nom';
 import { sceneNpc } from './monde/sceneNpc';
-import { activeSequence, sequenceBoardOf } from './sequenceCore';
+import { activeSequence, sequenceDefOf } from './sequenceCore';
 import { applierDe } from './cascade';
 import type { CascadeStep } from './pendings/cascade';
 import { applyEffects } from './effets/effets';
@@ -187,12 +187,12 @@ describe('#1906 — une partie REFUSÉE le dit à l’écran, jamais un retour m
     expect(get().refus?.raison).toEqual({ motif: 'adversaireAbsent', jeu: { id: 'dominos' } });
   });
 
-  it('socle : un challenger disparu en cours de séquence LÈVE, jamais un tableau muet', () => {
+  it('socle : un challenger disparu en cours de séquence LÈVE, jamais une manche muette', () => {
     jouerALaTaverne(get, set, get().party[0]!.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });
     const seq = activeSequence(get);
     expect(seq).not.toBeNull();
-    set({ sequence: { ...seq!, chargeUtile: { ...(seq!.chargeUtile as object), challengerId: 'heros-parti' } } } as never);
-    expect(() => sequenceBoardOf(get)).toThrow(/tableau de taverne — challenger/);
+    const orpheline = { ...seq!, chargeUtile: { ...(seq!.chargeUtile as object), challengerId: 'heros-parti' } };
+    expect(() => sequenceDefOf(orpheline)!.manche(get, orpheline)).toThrow(/manche de taverne — challenger/);
   });
 
   it('étape `taverneBoisson` sans lanceur : erreur nommée, jamais un id affiché pour nom', () => {

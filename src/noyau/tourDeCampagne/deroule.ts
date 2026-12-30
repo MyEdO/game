@@ -195,7 +195,7 @@ export function cloreApresLesBrasDeFer(get: Get, set: Set): void {
     });
   });
   const avant = comptePorteursDeSuite(get());
-  if (steps.length) openSequence(get, set, { title: garanti(entreeDe('regles', REGLE_DU_BRAS_DE_FER.id, cat), REGLE_DU_BRAS_DE_FER.id, 'règle du bras de fer').label, purpose: 'test', steps });
+  if (steps.length) openSequence(get, set, { title: dataLabel(garanti(entreeDe('regles', REGLE_DU_BRAS_DE_FER.id, cat), REGLE_DU_BRAS_DE_FER.id, 'règle du bras de fer').label), purpose: 'test', steps });
   cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'cloreApresLesRixes' }]);
 }
 

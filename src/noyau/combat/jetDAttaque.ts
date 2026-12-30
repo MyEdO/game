@@ -8,7 +8,7 @@ import { relanceContre } from '../../engine/activeFlags';
 import { catalogueDu } from '../../engine/catalogueDu';
 import {
   REDERIVATIONS,
-  attackTestOf,
+  jetDAttaque,
   deAuChoixContre,
   finishMelee,
   finishRanged,
@@ -24,11 +24,10 @@ import type { RaisonDuRefus } from '../../engine/journal';
 import { nomDe } from '../../engine/nom';
 import { inversionsDeLArme } from '../../engine/qualities/dispatch';
 import { campDeNature } from '../../engine/relations';
-import type { TestDesigne } from '../../engine/skills';
 import { effetAgissant } from '../../engine/suspension';
 import { TestOutcome } from '../../engine/testOutcome';
 import { getTestPolicy } from '../../engine/testPolicy';
-import { bestForcedRoll, bumpSL, cibleDe, forcedTR, jeterLeDe, type TestResult } from '../../engine/tests';
+import { bestForcedRoll, bumpSL, cibleDe, forcedTR, jeterLeDe, type JetDeTest, type TestResult } from '../../engine/tests';
 import { sommeDesModificateursDR, type Combatant, type Weapon } from '../../engine/types';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { garanti } from '../../lib/garanti';
@@ -91,8 +90,8 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
     // Test opposé : « vous l'emportez avec au moins DR +1 » (LDB 17 l.68) — cf. INVARIANT de `resolve`.
     floorSL: (p) => plancherOpposeForce(p.result?.defenderDetail?.sl ?? 0, false)
       - sommeDesModificateursDR(p.result?.attackerDetail?.modsDR),
-    teste: (s, p, actor) => { const t = actorIn(s, p.targetId); return actor && t ? testeDeLAttaque(s, p, actor, t) : undefined; },
-    contexte: (s, p) => { const t = actorIn(s, p.targetId); return t && p.weapon && relanceContre(t, p.weapon.type) ? { relanceOfferte: { apres: 'echec' } } : {}; },
+    teste: (s, p, actor) => { const t = actorIn(s, p.targetId); return actor && t ? jetDeLAttaque(s, p, actor, t).teste : undefined; },
+    contexte: (s, p) => { const t = actorIn(s, p.targetId); const actor = porteurParId(s, p.attackerId); return { ...(actor && t ? jetDeLAttaque(s, p, actor, t) : {}), ...(t && p.weapon && relanceContre(t, p.weapon.type) ? { relanceOfferte: { apres: 'echec' as const } } : {}) }; },
     jetRelance: 'attaque',
     auChoix: (s, p) => {
       const [attaquant, cible, cat] = [porteurParId(s, p.attackerId), actorIn(s, p.targetId), catalogueDu(s)];
@@ -114,7 +113,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
       // policy-aware), jamais le dé raté courant. Test opposé : « vous l'emportez avec au moins DR +1 ».
       const aDie = bestForcedRoll(ad.target);
       const minimum = plancherOpposeForce(defSL, false) - sommeDesModificateursDR(ad.modsDR);
-      const atk2 = forcedTR({ porteur: actor.id, teste: testeDeLAttaque(s, p, actor, target) }, aDie, cibleDe({ ...hydrateAttackTR(ad, get().catalogue), drDAvantage: undefined }), { plancher: minimum }, ad.nue);
+      const atk2 = forcedTR(jetDeLAttaque(s, p, actor, target), aDie, cibleDe({ ...hydrateAttackTR(ad, get().catalogue), drDAvantage: undefined }), { plancher: minimum }, ad.nue);
       return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, get().catalogue), s, actor, target, p, atk2, get().catalogue) };
     }
     return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, s.battle, actor, target, p, get().catalogue), jeterAuDe(get().catalogue));
@@ -128,7 +127,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
     const { attackerDetail } = p.result ?? {};
     if (!attackerDetail) return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(resolveTrapping, s.scene, s.battle, actor, target, p, cat), jeterAuDe(cat));
     const pose = hydrateAttackTR(attackerDetail, cat);
-    const jet = { porteur: actor.id, teste: testeDeLAttaque(s, p, actor, target) };
+    const jet = jetDeLAttaque(s, p, actor, target);
     const cible = cibleDe(pose);
     const atk2 = jeterLeDe(jet, jeterAuDe(cat)(jet, cible), cible, pose.base, undefined, cat);
     return { result: rederiveAttack(resolveTrapping, s, actor, target, { ...p, localisationAuPalier: undefined }, atk2, cat), localisationAuPalier: undefined, lieuDuCritique: undefined };
@@ -160,7 +159,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
       // la COMPÉTENCE réellement lancée, LDB 23 l.209 ; DPG 21 l.205
       const cat = catalogueDu(s);
       const parLArme = inversionsDeLArme(armeDuJet(s, p, actor, target), 'attaque', { attaquant: actor, cible: target }, cat).length > 0; // DPG 34 l.103
-      return { ...testeDeLAttaque(s, p, actor, target), parLArme, ...(p.tourbillon && paireTenue(actor, cat) ? { contexte: 'tourbillonADeuxArmes' as const } : {}) };
+      return { ...jetDeLAttaque(s, p, actor, target).teste, parLArme, ...(p.tourbillon && paireTenue(actor, cat) ? { contexte: 'tourbillonADeuxArmes' as const } : {}) };
     },
     current: (p, _p, s) => {
       const ad = p.result?.attackerDetail;
@@ -258,11 +257,12 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
     { fige: r.critLocation, ...provenance, emplacement: p.emplacement, catalogue: cat }, lieu, retenu, compo, dmgProxy);
 }
 
-/** Ce que teste l'attaque `p` de `actor` sur `target` : l'arme FIGÉE au jet fait foi, jamais un re-choix qui pourrait
+/** Le jet de l'attaque `p` de `actor` sur `target` : l'arme FIGÉE au jet fait foi, jamais un re-choix qui pourrait
  *  basculer mêlée/distance. Spécialisation comprise, LDB 23 l.209 */
-function testeDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: AttaqueDue, actor: Combatant, target: Combatant): TestDesigne {
+function jetDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: AttaqueDue, actor: Combatant, target: Combatant): ReturnType<typeof jetDAttaque> & Pick<JetDeTest, 'attaque'> {
   const weapon = armeDuJet(s, p, actor, target);
-  return attackTestOf(actor, weapon, weapon.type === 'distance' ? 'distance' : 'melee', { cat: catalogueDu(s) });
+  const mode = weapon.type === 'distance' ? 'distance' : 'melee';
+  return { ...jetDAttaque(actor, weapon, mode, catalogueDu(s)), attaque: { mode, contre: target.id, ...(p.location ? { visee: p.location } : {}) } };
 }
 
 /** L'arme du jet d'attaque `p` : celle qu'il a figée, sinon celle qu'il emploiera. */

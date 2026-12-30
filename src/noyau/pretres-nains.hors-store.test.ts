@@ -32,6 +32,7 @@ import { HORS_COMBAT } from './monde/planDuNiveau';
 import { emptyScene } from './monde/scene';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const cat = catalogueDuBanc();
 const [ORDINAIRE, MAITRESSE] = ['magie-des-runes', 'magie-des-runes-maitresses'];
@@ -137,7 +138,7 @@ describe('les objets gravés des dotations (DPG 20 l.275, l.413, l.476, l.514, l
         mode: 'battle', scene: { ...emptyScene('forge', 12, 4), metresPerTile: 1 }, party: [h], pendingCascade: null, suspendedCascades: [],
         battle: { combatants: [h, e], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
       });
-      openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, weaponUid: objetTenu(arme), location: 'corps', result: null }, 'Attaque', 'action/attaquer' as never);
+      openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, weaponUid: objetTenu(arme), location: 'corps', result: null }, fixtureText('Attaque'), 'action/attaquer' as never);
       poserBattleRng(deDeLaPartie(desEnSuite([12], { ensuite: 50 })));
       lancerLAttaque(banc.getState());
       const { damage } = attaqueEnCours(banc.getState())!.result!;

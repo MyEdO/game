@@ -36,6 +36,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import type { Jeu } from './etat';
 import { poserFicheDeTest, restaurerFiche } from '../engine/ficheDeTest.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 afterEach(() => { restaurerFiche(); });
 
@@ -164,7 +165,7 @@ describe('flux figés : la ligne posée à l’ouverture est celle que le résol
     const banc = ouvrirLeBanc();
     const h = heros('h', { handGates: ['main'] } as Partial<Combatant>);
     enCombat(banc, h);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'h', location: null, result: null } as never, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'h', location: null, result: null } as never, fixtureText('Attaque'), 'action/attaquer');
     const ligne = structuredClone(etapeCourante(banc.getState));
     expect(ligne.difficulty).toBe('accessible');
     exterue(banc, 'h');

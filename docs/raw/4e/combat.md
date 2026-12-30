@@ -3867,7 +3867,7 @@ Chaque entrée de créature suit ce gabarit (`LDB 76 l.38-45`) :
 
 - **Nom :** le nom de la créature.
 - **Description :** texte de présentation.
-- **Attributs :** les 12 Attributs (caractéristiques) de la créature, plus **B** (Blessures). Une caractéristique notée **–** (tiret) est **inexistante** chez cette créature (ex. l'Amibe n'a ni CT, ni I, ni Int, ni FM, ni Soc) ; un Test requis sur une caractéristique absente est traité selon le Trait qui régit la créature (cf. *Décérébré*, *Fabriqué*).
+- **Attributs :** les 12 Attributs (caractéristiques) de la créature, plus **B** (Blessures). Une caractéristique notée **–** (tiret) est **inexistante** chez cette créature (ex. l'Amibe n'a ni CT, ni I, ni Int, ni FM, ni Soc) ; le livre ne dit pas ce que devient un Test requis sur elle, hors des Traits qui le règlent (*Fabriqué*, *Décérébré*) : règle maison `test-caracteristique-inexistante`, il échoue d'office.
 - **Traits :** les Traits de créature que la créature **possède presque toujours** (ses Traits fixes).
 - **Facultatif :** Traits de créature courants que l'on **peut ajouter** si l'on crée sa propre version.
 
@@ -8464,7 +8464,7 @@ Huit faveurs de combat des fidèles de Khaine, qu'une blessure de mêlée ouvre.
 ### Schéma de profil et Traits standard de créature ⚠
 - Elfe Facultatif (LDB 77 l.46) : la source écrit « Résistance magique » mais le document normalise en « Résistance à la Magie » (nom canonique du trait dans LDB 85). Harmonisation défendable mais la LDB 77 dit bien « Résistance magique ».
 - Section 10 — lignes de profil abrégées : Horreur Rose, Horreur Bleue et Fhluger'Dagh ne montrent qu'une partie des 12 caractéristiques (ex. Horreur Rose : « M4 CC49 CT39 F49 E39 I69 Ag59 B17 » — Dex39 Int49 FM69 Soc19 omis). Les valeurs affichées sont exactes, mais les profils sont incomplets.
-- Note éditoriale sur le tiret (–) de caractéristique absente : l'affirmation « un Test requis sur une caractéristique absente est traité selon le Trait qui régit la créature (cf. Décérébré, Fabriqué) » est une inférence éditoriale — LDB 76 n'énonce pas cette règle sur la notation tiret ; elle découle de la lecture de Fabriqué (réussite auto) et Décérébré (jamais testé) pris séparément. Plausible, non inventé, mais non directement cité en LDB 76.
+- Tiret (–) de caractéristique absente : LDB 76 n'énonce rien du Test requis sur elle ; *Fabriqué* (réussite d'office) et *Décérébré* (jamais testé) règlent le leur. Le reste tient à la règle maison `test-caracteristique-inexistante` (MyEdO/game#5912).
 
 ### Traits d'attaque naturelle des créatures ❌
 - VENIN — mécanique inventée : le document décrit Venin comme «cible qui perd des PB → Test pour résister, sinon État Empoisonné» (tableau) et «La cible tente un Test (Résistance / Endurance) de Difficulté indiquée ; défaut = Intermédiaire (+0) ; en cas d'échec → État Empoisonné» (texte intégral). Le RAW (LDB 85 l.389-389) dit : «Quand elle inflige des Points de Blessure avec ses Attaques venimeuses, son adversaire subit un État Empoisonné. Si aucune Difficulté n'est indiquée pour résister au Venin, le Test est considéré comme Intermédiaire.» — l'État Empoisonné est infligé DIRECTEMENT ; la Difficulté gouverne le Test de Résistance de FIN DE ROUND pour retirer l'état (confirmé par AU1 04 l.24 : «qui nécessitent un Test de Résistance Intermédiaire (+0) pour les éliminer à la fin de chaque Round»). Aucun test de résistance initial n'existe dans le RAW.

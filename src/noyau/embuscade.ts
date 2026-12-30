@@ -93,7 +93,7 @@ export function tendreLEmbuscade(get: Get, set: SetFn, e: Embuscade): void {
   const s = get();
   const acte: ActeDEmbuscade = { ...e, acte: 'reperage' };
   openSequence(get, set, {
-    title: garanti(entreeDe('regles', 'embuscade-de-hors-la-loi', catalogueDu(s)), e.route, 'règle de l’embuscade').label, purpose: 'test',
+    title: dataLabel(garanti(entreeDe('regles', 'embuscade-de-hors-la-loi', catalogueDu(s)), e.route, 'règle de l’embuscade').label), purpose: 'test',
     steps: [
       etapeDeLEmbuscade(s, acte, 0, 'embuscade-de-hors-la-loi', 'reperer', e.proie, seul(s, e.proie, 'reperer', 'meilleur')),
       etapeDeLEmbuscade(s, acte, 1, 'embuscade-de-hors-la-loi', 'guetter', e.bande, seul(s, e.bande, 'guetter', 'plusFaible')),

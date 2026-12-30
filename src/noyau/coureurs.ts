@@ -18,7 +18,7 @@ import { campOf } from '../engine/relations';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import type { TestDesigne } from '../engine/skills';
 import { vehicleTravel } from '../engine/travel';
-import type { Combatant, Difficulty, LigneDeDR } from '../engine/types';
+import type { Combatant, ContexteDeTest, Difficulty, LigneDeDR } from '../engine/types';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
@@ -131,6 +131,9 @@ export const mouvementDeCourse = (s: JeuLu, h: Combatant, role: RoleDansLaPoursu
 /** `h` dans la course : la mêlée qu'il a quittée ne l'empêche pas d'y tenter ses Tests. LDB 15 l.88 */
 export const alaCourse = (h: Combatant): Combatant => ({ ...h, outOfRencontre: false });
 
+/** Le contexte des Tests de qui tient le rôle dans la poursuite. LDB 15 l.86-94 */
+export const CONTEXTE_DE_LA_COURSE = { fleeing: 'fuite', pursuing: 'poursuite' } as const satisfies Record<RoleDansLaPoursuite, ContexteDeTest>;
+
 /** La rangée du Test de Mouvement de `h`, au choix parmi `voies`, sinon de sa Compétence de Mouvement, ses Talents comptés au
  *  DR, avec ce que la manche y ajoute (`enPlus`). Le coureur qu'un siège tient (`jetSurfaced`) la joue ; tout autre, et chacun en cadence automatique, naît avec son
  *  résultat. LDB 15 l.92 ; CRB 032 l.81 */
@@ -139,7 +142,7 @@ export function rangeeDeCourse(s: JeuLu, h: Combatant, role: RoleDansLaPoursuite
 ): BatchParticipant {
   const cat = catalogueDu(s);
   const surLeDR = [...drDePoursuite(s, h, role, skill), ...enPlus];
-  const row = garanti(rangeeDuPorteur({ actor: alaCourse(h), voies: voies.map((test) => ({ test })), ligne: { surLeDR: () => surLeDR } }, difficulty, cat), h.id, 'rangée du coureur');
+  const row = garanti(rangeeDuPorteur({ actor: alaCourse(h), voies: voies.map((test) => ({ test })), ligne: { surLeDR: () => surLeDR, contexte: CONTEXTE_DE_LA_COURSE[role] } }, difficulty, cat), h.id, 'rangée du coureur');
   if (!cadenceAuto() && jetSurfaced(s, h)) return row;
   return { ...row, interactive: false, result: row.result ?? rangeeJetee(row, undefined, cat) };
 }

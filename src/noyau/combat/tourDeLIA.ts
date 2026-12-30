@@ -1,5 +1,6 @@
 /** Le tour d'un combattant que l'ordinateur mène. */
 
+import { t } from '../../i18n';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { type BattleState, type GesteDeSuite, type TourEnCours, cleDeTour, tourEnCoursDe } from '../etat';
 import type { Combatant } from '../../engine/types';
@@ -215,7 +216,7 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
           maybeRunEnemyTurn(get, set);
           return;
         }
-        openAttackCascade(get, set, geste.pa, 'Attaque', 'action/attaquer');
+        openAttackCascade(get, set, geste.pa, t('jet.attaque'), 'action/attaquer');
         maybeRunEnemyTurn(get, set); // le Test avant le coup, joué sur place, a pu y renoncer. AA 07 l.117
         return;
       }

@@ -121,14 +121,14 @@ describe.each(COEURS)('Souffle, cœur %s', (coeur) => {
   });
   it('la fumée couvre le trajet au 4e seulement : LDB 85 l.329 ; CRB 115 l.48', () => {
     const banc = combat(coeur, [pion('bete', 'ennemi', 5), pion('cible', 'heros', 15)]);
-    resolveManeuver(banc.getState, banc.setState, PASSE, relu(banc, 'bete'), { ...sansTest(banc), effects: [], fumee: true, roundsDeFumee: 2 }, 0, null, 0, relu(banc, 'cible'));
+    resolveManeuver(banc.getState, banc.setState, PASSE, relu(banc, 'bete'), { ...sansTest(banc), effects: [], fumee: { id: 'fumee' }, roundsDeFumee: 2 }, 0, null, 0, relu(banc, 'cible'));
     const cases = banc.getState().battle!.zones![0].tiles;
     expect([cases.some((c) => c.x === 14 && c.y === 5), cases.some((c) => c.x === 9 && c.y === 5)]).toEqual([true, coeur === '4e']);
   });
   it('la fumée et sa Suffocation valent pour l’IA, en perte sur les siens', () => {
     const banc = combat(coeur, [pion('bete', 'ennemi', 5), pion('cible', 'heros', 15), pion('melee', 'heros', 22, { pos: { x: 22, y: 10 } }), pion('ami', 'ennemi', 23, { pos: { x: 23, y: 10 } })]);
     const v = (cible: string, over: object) => valeurDeLaZone(banc.getState().scene, banc.getState().battle!, voileDuLieu(banc.getState(), relu(banc, 'bete')), banc.getState().possessions, relu(banc, 'bete'), { ...sansTest(banc), effects: [], ...over }, 0, relu(banc, cible), banc.getState().catalogue, faitsDuLieu(banc.getState))!;
-    const fumee = { fumee: true, roundsDeFumee: 2 };
+    const fumee = { fumee: { id: 'fumee' }, roundsDeFumee: 2 };
     expect(v('cible', {})).toBe(0);
     expect(v('cible', fumee)).toBeGreaterThan(0);
     expect(v('cible', { ...fumee, roundsDeFumee: 0 })).toBe(0);

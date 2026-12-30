@@ -39,6 +39,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { jeterLeD100 } from './battleRng.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -860,7 +861,7 @@ describe('Visibilité maritime du tir joué (MDG 13 l.233-242)', () => {
         attackerId: a.id, targetId: b.id, location: null, result: null,
         ...(geste === 'melee' ? {} : { weaponUid: arc.uid }),
       };
-      openAttackCascade(banc.getState, banc.setState, pending, 'Attaque', 'action/attaquer');
+      openAttackCascade(banc.getState, banc.setState, pending, fixtureText('Attaque'), 'action/attaquer');
     }
     const vue = fenetreDAttaque(banc.getState())?.jet;
     expect(vue && 'pending' in vue, 'la vraie fenêtre propose son jet').toBe(true);

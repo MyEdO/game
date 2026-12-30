@@ -27,6 +27,7 @@ import { deferredUpkeepSteps, etapesDuCamp } from './restFlow';
 import { openSequence, rollStep } from './rollSeam';
 import type { DeferredUpkeepTest } from './entretien/tests';
 import { TAILLES_DU_BANC } from '../engine/tailles.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const source = { book: 'core-rulebook-5e', page: 170 };
 /** LDB 10 l.139 ; CRB 021 l.620 */
@@ -145,7 +146,7 @@ describe('Brouet sous chaque cœur (LDB 10 l.139 ; CRB 021 l.620)', () => {
     const catalogue = sous(coeur);
     const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
     set({ party: [porteur()], battle: null, scene: null });
-    openSequence(get, set, { title: 'Camp', purpose: 'upkeep', steps: nightBands(etapesDuCamp(get().party, { day: 1, difficulte: 'accessible' }, get(), catalogue)) });
+    openSequence(get, set, { title: fixtureText('Camp'), purpose: 'upkeep', steps: nightBands(etapesDuCamp(get().party, { day: 1, difficulte: 'accessible' }, get(), catalogue)) });
     expect(draineCascade(get, 10, () => 99)).toContain('campement');
     return vivres(get().party[0], catalogue);
   };

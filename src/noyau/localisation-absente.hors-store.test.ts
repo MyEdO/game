@@ -43,6 +43,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];
@@ -129,7 +130,7 @@ function ouvrirLaFenetre(d: Duel): void {
   d.H.loadouts = [{ id: 'l', main: simple.uid }] as never;
   d.H.activeLoadoutId = 'l';
   recomputeLoadout(d.H, d.cat);
-  openAttackCascade(banc.getState, banc.setState, { attackerId: d.H.id, targetId: d.v.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+  openAttackCascade(banc.getState, banc.setState, { attackerId: d.H.id, targetId: d.v.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
 }
 const RATE = (lieu: string) => new RegExp(`touche .+ \\(${lieu}\\), mais cette Localisation est absente : le coup rate\\.`);
 const ECARTEE = 'la Blessure critique est écartée.';
