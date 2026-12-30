@@ -454,19 +454,82 @@ describe('à l’attelage (AA 10 l.328 ; EDOC 07 l.253-286)', () => {
     expect(banc.getState().travelPlan?.mode, 'le trajet finit à pied').toBe('pied');
   });
 
-  it('au pas, un élément cassé n’est pas un Accident ; Endommagé au départ, le véhicule va au pas (EDOC 07 l.276-284)', () => {
+  /** La diligence endommagée, au premier Round de sa course. */
+  const cocherEndommage = () => {
     cocher();
-    ecrire({ evasion: 13, auPas: ['a'] });
-    const vues = round({ dr: () => -7, adverse: () => -3, de: (e) => (e.table ? 85 : 1) });
+    poserLEtat(vehicule(), 'vehicule-endommage', 1, catalogue);
+    ecrire({ evasion: 40, positions: { a: 5, x: 0 } });
+    round({ dr: () => 0, adverse: () => -5 });
+    ecrire({ obstacles: [pose(REGLE.obstacles[0].id, 1000)] });
+  };
+  const vehicule = (): Combatant => garanti(banc.getState().travelPlan?.vehicle, 'diligence', 'véhicule du trajet');
+  const etats = () => vehicule().conditions.map((c) => [c.id, c.roundsLeft]);
+
+  it('au pas, un élément cassé n’est pas un Accident (EDOC 07 l.276-284)', () => {
+    cocherEndommage();
+    const vues = round({ dr: (e) => (e.kind === 'courseRound' ? -7 : 0), adverse: () => -3, de: (e) => (e.table ? 85 : 1) });
     expect(acteur('b').wounds.max - acteur('b').wounds.current, 'une Blessure à chaque occupant').toBe(1);
     expect(vues.filter((e) => e.kind === 'testDeclencheEnBande').map((e) => e.participants!.map((r) => [r.id, r.teste, r.difficulty])), 'le cocher seul tâche de ne pas tomber (EDOC 07 l.268)')
       .toEqual([[['a', { skill: { id: 'athletisme' } }, 'intermediaire']]]);
+  });
+
+  it('endommagé, il va au pas tant que son cocher ne choisit pas de le forcer, choix rouvert à chaque Round (EDOC 07 l.280)', () => {
+    cocherEndommage();
+    const avant = course().positions.a;
+    const [choix] = round({ adverse: () => -5 });
+    expect([choix.kind, choix.defaultChoice, choix.options?.map((o) => o.key)]).toEqual(['courseAllure', 'pas', ['pas', 'forcer']]);
+    expect(choix.options![1].label).toContain('1d10 Rounds');
+    expect([course().positions.a - avant, etats()]).toEqual([1, [['vehicule-endommage', undefined]]]);
+    expect(etape()?.kind).toBe('courseAllure');
+  });
+
+  it('forcé, il court à pleine vitesse et se brise au Round que dit le dé, sans plus rien demander (EDOC 07 l.280)', () => {
+    cocherEndommage();
+    const avant = course().positions.a;
+    const vues = round({ adverse: () => -5, de: (e) => (e.de?.spec.sides === 10 ? 2 : 1), choisir: (e) => (e.kind === 'courseAllure' ? 'forcer' : undefined) });
+    expect(genres(vues)[0]).toBe('courseAllure');
+    expect(course().positions.a - avant).toBe(2);
+    expect(etats()).toEqual([['vehicule-endommage', undefined], ['vehicule-force', 1]]);
+    const casse = round({ adverse: () => -5, de: 1 });
+    expect(genres(casse)).not.toContain('courseAllure');
+    expect(lances(casse), 'lancé plus vite que la marche, Cassé est un Accident (l.276)').toEqual(ACCIDENT);
+    expect([course().attelage, course().aPied]).toEqual([undefined, ['a', 'b']]);
+    expect(banc.getState().travelPlan?.mode, 'le trajet finit à pied').toBe('pied');
+  });
+
+  /** Les dés de monde d'un Round, dans l'ordre où ils tombent. */
+  const lances = (vues: CascadeStep[]) => vues.flatMap((e) => (e.table ? ['table'] : e.de ? [`${e.de.spec.n}d${e.de.spec.sides}`] : []));
+  /** Les dés d'un Accident : le véhicule et ses deux occupants. EDOC 07 l.266-268 */
+  const ACCIDENT = ['2d10', '2d10', '2d10'];
+  const FORCER = (e: CascadeStep) => (e.kind === 'courseAllure' ? 'forcer' : undefined);
+
+  it('le véhicule que son délai brise ne tire pas en plus le Problème de l’Échec Stupéfiant du même Round (EDOC 07 l.253, l.280)', () => {
+    cocherEndommage();
+    const vues = round({ dr: (e) => (e.kind === 'courseRound' ? -7 : 0), adverse: () => -3, de: 1, choisir: FORCER });
+    expect(genres(vues)).not.toContain('courseVehicule');
+    expect(lances(vues).filter((d) => d === '2d10')).toEqual(ACCIDENT);
+  });
+
+  it('semé avant l’échéance, le délai court encore en route, et le véhicule casse au pas (EDOC 07 l.274, l.280)', () => {
+    cocherEndommage();
+    ecrire({ evasion: 7 });
+    round({ adverse: () => -5, de: 9, choisir: FORCER });
+    expect([courseEnPointsOf(banc.getState()), etats()]).toEqual([undefined, [['vehicule-endommage', undefined], ['vehicule-force', 8]]]);
+    banc.setState({ battle: null } as never);
+    banc.getState().avancerLeTemps(10);
+    draineEtapes(banc.getState, 40, () => 1);
+    expect(etats().map(([id]) => id)).toContain('vehicule-hors-d-usage');
+    expect(banc.getState().travelPlan?.mode).toBe('pied');
+  });
+
+  it('les Rounds passés en route sortent du délai que garde le véhicule possédé (EDOC 07 l.280)', () => {
     cocher();
-    const { travelPlan } = banc.getState();
-    poserLEtat(travelPlan!.vehicle!, 'vehicule-endommage', 1, catalogue);
-    banc.setState({ sequence: null, pendingCascade: null } as never);
-    ouvrirLaPoursuite(banc.getState, banc.setState, { fuyards: [{ id: 'a' }, { id: 'b' }], poursuivants: [{ id: 'x' }], fiches: [adversaireDeCourse('x', 'x')], distance: 5, skill: 'conduite-d-attelage' });
-    expect(course().auPas).toEqual(['a']);
+    poserLEtat(vehicule(), 'vehicule-force', 1, catalogue, { duree: { roundsLeft: 8 } });
+    const possede = { uid: vehicule().id, ownerId: 'a', nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] } satisfies Possession;
+    banc.setState({ battle: null, possessions: [possede] });
+    banc.getState().avancerLeTemps(3);
+    expect(banc.getState().possessions).toMatchObject([{ conditions: [{ id: 'vehicule-force', roundsLeft: 5 }] }]);
+    expect(etats()).toEqual([['vehicule-force', 5]]);
   });
 
   it('chaque bête de l’attelage passe son Test de Résistance, et porte son Exténué au trajet (AA 10 l.381-383)', () => {

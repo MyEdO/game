@@ -159,7 +159,7 @@ describe('maladie d’une bête contractée en route, sous les Étapes de voyage
     const phase = (id: string) => maladies(b, 'mule').find((d) => d.id === id)?.phase;
     const enRoute: string[] = [];
     for (let i = 0; i < 400 && get().travelPlan; i++) {
-      if (get().pendingCascade) avanceEtapeCascade(get, () => 50);
+      if (get().pendingCascade) avanceEtapeCascade(get, () => 5);
       else if (get().pendingRest) get().fenetreValider('repos');
       else break;
       if (get().travelPlan) enRoute.push(`${phase(MALADIE)}/${phase(QUOTIDIENNE)}`);

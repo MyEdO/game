@@ -218,7 +218,7 @@ describe('#5474 — la save garde la faction d’une compagnie', () => {
     const pnj = (id: string, faction: string) => combattantDeTest({ id, camp: 'ennemis', faction: faction as Id<'faction'> });
     const texte = forgee((d) => {
       d.fichesDesPnj = [{ sceneId: 'place', fiche: pnj('garde', INCONNUE) }];
-      d.travelPlan = { vehicle: pnj('coche', INCONNUE) };
+      d.travelPlan = { vehicle: pnj('coche', INCONNUE), diseasesAtStart: [] };
       d.pnjsHeberges = [{ sceneId: 'place', fiche: pnj('sbire', GUILDE) }];
     });
     const lu = lue(texte);

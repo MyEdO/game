@@ -31,6 +31,8 @@ import {
   reglerLaReglette,
 } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
+import { apercuSurLaCible, chancesDeLaLigne } from '../../src/noyau';
+import { motsDuCombattant } from '../../src/hote/projection';
 import { retirerLaMain } from './mainDuJoueur';
 import { installerLaPage } from './page';
 import { TETE } from './plateau';
@@ -115,6 +117,22 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
+  it('le survol d’une cible dit les chances du coup, celles de sa fenêtre, sources d’Avantage comprises (MyEdO/game#5215)', () => {
+    const t = ouvrir('manuel');
+    const visee = () => t.racine.querySelector<HTMLElement>('.pion.ciblable[data-bulle*="% de réussir"]');
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || !!visee());
+      const id = visee()!.dataset.id!, etat = t.etat();
+      const sansVue = { ...etat, battle: { ...etat.battle!, combatants: etat.battle!.combatants.map((c) => (c.id === id ? { ...c, traumas: [{ uid: 'yeux', label: 'Yeux perdus', severity: 'majeur', location: 'tete', crb: true, atteinte: 'yeux', count: 2 }] } : c)) } } as typeof etat;
+      const { target, sources } = apercuSurLaCible(() => sansVue, id)!;
+      const chances = chancesDeLaLigne({ cible: target, jet: null, sources }, etat.catalogue)!;
+      expect(chances, 'prémisse : la source d’Avantage compte').toBeGreaterThan(target);
+      expect(motsDuCombattant(sansVue, id, true)).toContain(`${chances} % de réussir`);
+    } finally {
+      t.fermer();
+    }
+  });
+
   it('un geste armé sans cible dans le champ y amène la plus proche ; désarmé, il y ramène l’actif (MyEdO/game#7797)', () => {
     const CHAMP = 40;
     for (const cote of ['clientWidth', 'clientHeight'] as const) vi.spyOn(Element.prototype, cote, 'get').mockReturnValue(CHAMP);
@@ -135,6 +153,28 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
         attaque();
         vi.runAllTimers();
       }
+    } finally {
+      t.fermer();
+    }
+  });
+
+  it('la main posée pendant que le champ défile encore, l’actif finit au-dessus d’elle (MyEdO/game#5217)', () => {
+    const CHAMP = 400, MAIN = 150, RESTE = 100;
+    for (const cote of ['clientWidth', 'clientHeight'] as const) vi.spyOn(Element.prototype, cote, 'get').mockReturnValue(CHAMP);
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return this.matches('.main') ? new DOMRect(0, MAIN, CHAMP, CHAMP - MAIN) : new DOMRect(0, 0, CHAMP, CHAMP);
+    });
+    let arret = { left: 0, top: 0 };
+    vi.spyOn(Element.prototype, 'scrollTo').mockImplementation((vers) => { arret = vers as unknown as typeof arret; });
+    vi.spyOn(Element.prototype, 'scrollLeft', 'get').mockImplementation(() => arret.left);
+    vi.spyOn(Element.prototype, 'scrollTop', 'get').mockImplementation(() => arret.top + RESTE);
+    const t = ouvrir('manuel');
+    try {
+      jouerAuClic(t.ecran, () => !!t.racine.querySelector('.main #barre'));
+      const actif = t.racine.querySelector<HTMLElement>('.pion.actif')!;
+      const milieu = piedAuChamp(t.racine, actif.dataset.id!)[1] + RESTE - TETE / 2 * Number(t.racine.querySelector<HTMLElement>('.plateau-cadre')!.style.getPropertyValue('--k'));
+      expect(milieu).toBeGreaterThanOrEqual(0);
+      expect(milieu).toBeLessThanOrEqual(MAIN);
     } finally {
       t.fermer();
     }

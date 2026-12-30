@@ -734,6 +734,8 @@ export type EffectSourceKind =
   | 'jeuDeTaverne' | 'action' | 'domaine' | 'station' | 'dieu' | 'motivation' | 'ambition' | 'jauge' | 'optionDeCreation' | 'voieDeDeplacement' | 'phenomene'
   // Un facteur environnemental d'une bataille de masse. ADE II 08 l.311-322
   | 'aleaDeBataille'
+  // Ce qu'un plan de carrière donne à l'engagement (`aLEngagement`). MyEdO/game#5215
+  | 'planDeCarriere'
   // Une RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux (`miscastRowSource`). LDB 46 ; LDB 40
   | 'imparfaite';
 
@@ -746,7 +748,7 @@ export const CATEGORY_BY_SOURCE_KIND = {
   qualite: 'qualities', maladie: 'maladies', symptome: 'symptoms', mutation: 'mutations',
   etat: 'etats', psychologie: 'psychologies', manoeuvre: 'maneuvers', creature: 'creatures',
   activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', station: 'stations', dieu: 'gods', motivation: 'motivations', ambition: 'sortesDAmbition', jauge: 'jauges', optionDeCreation: 'optionsDeCreation', voieDeDeplacement: 'voiesDeDeplacement', phenomene: 'arcanePhenomena',
-  imparfaite: 'imparfaiteRows', aleaDeBataille: 'massBattleHazards',
+  imparfaite: 'imparfaiteRows', aleaDeBataille: 'massBattleHazards', planDeCarriere: 'plansDeCarriere',
 } as const satisfies Record<EffectSourceKind, string>;
 
 /**
@@ -2522,7 +2524,8 @@ export interface Combatant {
   corpsPerdu?: { jusqua?: number };
   /** Son âme est partie (op `consacrerLeCorps` d'`ame`) : rien ne le reconstitue. HEPG 42 l.201 */
   ameBannie?: true;
-  /** PNJ important : utilise le système complet de critiques au lieu de la Mort Subite. */
+  /** PNJ important, hors de la Mort Subite des figurants (`usesSuddenDeath`) ; `false` : un héros né de la création, figurant, que cette
+   *  règle atteint. LDB 18 l.46 ; MyEdO/game#5979 */
   important?: boolean;
   /** PNJ important, némésis du groupe (`gainDeLaVictoire`). LDB 14 l.207 */
   nemesis?: true;

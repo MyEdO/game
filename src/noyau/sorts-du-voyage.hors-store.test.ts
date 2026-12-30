@@ -17,6 +17,7 @@ import { emptyScene, type Scene } from './monde/scene';
 import { TABLES } from './rencontresDeVoyage';
 import { bandStep } from './rollSeam';
 import { finishRecap } from './travelFlow';
+import { arriverAuTerme } from './arriveeDuVoyage';
 import { fireTriggers } from './triggeredEffects';
 import { carteEcrite } from './worldMap';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -138,9 +139,9 @@ describe('Voie des terres sauvages', () => {
   });
   it('se perd à la rencontre et au bout du voyage, non à sa halte', () => {
     const fin = (evenement: (b: Banc) => void) => { const b = ouvrir([mage(), ami()]); lancer(b, V, ['mage'], 3); evenement(b); return [reserve(b), sous(b, V)]; };
-    const recap = (status: 'arrived' | 'interrupted') => (b: Banc) => finishRecap(b.getState, b.setState, { depart: 'bois', arrivee: 'bourg', route: 'chemin', mode: 'pied', status, km: 30, kmDone: 30, days: [] } as never, status);
-    expect(fin(recap('interrupted'))).toEqual([3, ['mage']]);
-    expect(fin(recap('arrived'))).toEqual([undefined, []]);
+    const halte = (b: Banc) => finishRecap(b.getState, b.setState, { depart: 'bois', arrivee: 'bourg', route: 'chemin', mode: 'pied', status: 'interrupted', km: 30, kmDone: 30, days: [] } as never, 'interrupted');
+    expect(fin(halte)).toEqual([3, ['mage']]);
+    expect(fin((b) => arriverAuTerme(b.getState, b.setState, CARTE.places[1], 'chemin'))).toEqual([undefined, []]);
     expect(fin((b) => {
       const table = collectionDuCatalogue('effectTables', b.getState().catalogue).find((x) => (x as { categorie?: string }).categorie)!, rangee = table.entries.find((e) => e.id && !e.consequence)!.id!;
       TABLES.appliers.rencontreRetenue(b.getState, b.setState, { id: 'x', chosen: rangee, meta: { table: table.id, rangees: [rangee], jets: [{ naturel: 1, effectif: 1 }] } } as never);

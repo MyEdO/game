@@ -16671,10 +16671,13 @@
                   "type": "ops",
                   "ops": [
                     {
-                      "op": "poserLaSequelle",
-                      "trauma": {
-                        "id": "cecite"
-                      }
+                      "op": "amputer",
+                      "sequels": [
+                        "oeil-perdu"
+                      ],
+                      "unites": 2,
+                      "localisation": "tete",
+                      "cicatrisee": true
                     }
                   ]
                 }

@@ -90,7 +90,7 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
   if (r.fouille && !(Number.isInteger(r.fouille.vainqueur) && r.fouille.vainqueur >= 0)) return { motif: 'modificateurDuSite' };
   const horsPoids = r.scenarios?.find(({ poids }) => !entier(poids));
   if (horsPoids) return { motif: 'scenarioPoidsNonEntier', scenario: horsPoids.id, poids: horsPoids.poids };
-  const terme = [...(r.victoire ?? []).map((p) => p.px), ...(r.combat ? [r.combat.survie, r.combat.antagoniste] : [])].map(refusDuTermeDeBareme).find((x) => x !== null);
+  const terme = [...(r.victoire ?? []).map((p) => p.px), ...[r.survie, r.prise, r.combat?.antagoniste, r.fouille?.trouvaille].flatMap((x) => x ?? [])].map(refusDuTermeDeBareme).find((x) => x !== null);
   if (terme) return terme;
   for (const [activite, { profil }] of reponsesDu(r)) {
     if (!entreeDe('activities', activite, catalogueDu(s))?.poursuite) return { motif: 'reponseActiviteInconnue', activite };
@@ -204,19 +204,20 @@ export function plateauDeLaRencontre(s: Jeu, r: RencontreDuTour): { scene: strin
   return { scene: combat.scene.id, rencontre: combat.encounter };
 }
 
-/** Ce qui distingue la rencontre `r` aux tirages d'un tour (`partieDeLaRencontre`, `scenarioDeLaRencontre`) : son lieu, ou sa route et sa
- *  minute, et le nombre des camps déjà vaincus quand d'autres se la disputent encore. PUR. */
+/** Ce qui distingue la rencontre `r` aux tirages d'un tour (`partieDeLaRencontre`, `scenarioDeLaRencontre`) : son lieu et les
+ *  compagnies de ses camps, ou sa route et sa minute, et le nombre des camps déjà vaincus quand d'autres se la disputent encore ; rien de ce que le
+ *  monde fait ailleurs. PUR. MyEdO/game#6316 ; MyEdO/game#7989 */
 export const clesDeLaRencontre = (r: Extract<RencontreDuTour, { camps: unknown }>): (string | number)[] =>
-  [...('lieu' in r ? [cleDuNoeud(r.lieu)] : ['en-chemin', r.route, r.minute]), ...(r.vaincus ? [r.vaincus.length] : [])];
+  [...('lieu' in r ? [cleDuNoeud(r.lieu), ...compagniesDe(r)] : ['en-chemin', r.route, r.minute]), ...(r.vaincus ? [r.vaincus.length] : [])];
 
 /** La partie dérivée de la première affaire en attente de `monde`, la partie d'une bande du monde
  *  (`partieDeLAffaire`) : sans détenu, ses seules compagnies de l'affaire, celle du groupe, et les équipes des repaires,
  *  que `sourdsALAppel` compte, sans position ; pour une rencontre, celle-ci entière avec le groupe engagé
- *  (`party`) quand elle est d'un camp, sinon vide, sans `party` et hors carte (MyEdO/game#5221, plan du lot B
+ *  (`party`) quand elle est d'un camp, sinon vide, sans `party`, sans fin en cours ni nuit manquée et hors carte (MyEdO/game#5221, plan du lot B
  *  § « Rencontre du groupe (G3) ») ; pour une rencontre en chemin, ses compagnies toutes sur la route, qui en guette une comprise (`embuscadesDuTour`) ; pour une visite, la compagnie en visite devient celle du groupe, ses membres vivants
  *  le groupe engagé et ses morts sa réserve, la compagnie du groupe du monde vide et hors carte, sans site ouvert
- *  (MyEdO/game#7015) ; aucun détenu ni l'effet de son terme (MyEdO/game#7658), les possessions de leurs membres (`membresDe`), son tour réduit à cette affaire, et le tirage du
- *  flux dérivé du tour à son lieu, à sa route et à sa minute, ou à la visite de sa compagnie (`fluxDerive`). PUR. */
+ *  (MyEdO/game#7015) ; aucun détenu ni l'effet de son terme (MyEdO/game#7658), les réputations de ses compagnies, les possessions de leurs membres (`membresDe`), son tour réduit à cette affaire, et le tirage du
+ *  flux dérivé du tour à la rencontre (`clesDeLaRencontre`), ou à la visite de sa compagnie (`fluxDerive`). PUR. */
 export function partieDeLaRencontre(monde: SaveGame): SaveGame {
   const { data } = monde;
   const tour = garanti(data.tourDeCampagne, 'tourDeCampagne', 'tour de la partie du monde');
@@ -237,7 +238,7 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
     ...monde,
     sceneLabel: nomDuLieuDe(data, rencontre),
     data: {
-      ...data, party, journal: [], reperesDuJournal: [], compagnies, compagnieDuGroupe, detenus: [], scheduledEffects: data.scheduledEffects.filter((e) => e.detenu === undefined),
+      ...data, party, journal: [], reperesDuJournal: [], compagnies, compagnieDuGroupe, detenus: [], reputations: deLaRencontre(data.reputations), ...(visite === undefined && !groupeEngage ? { finsTenues: {}, lastNightDay: data.lastUpkeepDay } : {}), scheduledEffects: data.scheduledEffects.filter((e) => e.detenu === undefined),
       possessions: data.possessions.filter((p) => membres.has(p.ownerId)),
       tourDeCampagne: { ...tour, ordres: deLaRencontre(tour.ordres), trajets: deLaRencontre(tour.trajets), rencontres: [rencontre] },
     },

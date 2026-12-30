@@ -216,6 +216,7 @@
 @media (max-width: 899px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
   .gs-chrome.gs-devant :is(small, em, p, dt, dd, .gs-corps > h3, footer h3, .gs-autres-jets > li, .gs-sous-titre, .gs-etat, .gs-gains span, .gs-autres-jets > li > span:not(.gs-rond), .gs-puces > *) { font-size: calc(28 * var(--u)); }
   .gs-fenetre:is(.affiche, .gs-moment) > .gs-panneau.gs-panneau > h2 { font-size: calc(48 * var(--u)); }
+  .gs-moment .gs-puces { justify-content: center; text-align: left; }
   .gs-chrome.gs-devant .gs-gains em { font-size: calc(30 * var(--u)); }
   .gs-chrome.gs-devant .gs-appel { min-height: calc(80 * var(--u)); }
 }

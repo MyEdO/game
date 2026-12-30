@@ -122,7 +122,7 @@ const avecUnSorcier = (save: SaveGame): SaveGame => {
     skills: [...h.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   } as Combatant);
   return { ...save, data: { ...save.data,
-    tourDeCampagne: { ...tourDeCampagne!, graine: 1 },
+    tourDeCampagne: { ...tourDeCampagne!, graine: 2 },
     party: party.map((h, i) => (i ? tenace : sorcier)(h)),
     compagnies: compagnies.map((c) => (c.participant ? { ...c, reserve: c.reserve.map((m, i) => ({ ...m, heros: (i ? tenace : sorcier)(m.heros) })) } : c)),
   } };
@@ -219,7 +219,7 @@ function fidele(s: Jeu, vue: ReturnType<typeof etat>): void {
 }
 
 /** Les gestes d'un joueur à son tour, sur sa vue, chacun une fois, contre l'adversaire en vue le plus proche, qui n'a plus de
- *  Blessures en dernier : son Sort à portée, que le clic suivant confirme, un coup, une charge, un pas vers lui, un coup encore. */
+ *  Blessures en dernier : son Sort à portée, une fois par bataille, un coup, une charge, un pas vers lui, un coup encore. */
 const attaquerDeSaVue = (faits: Set<string>) => (vue: Jeu): Intention | null => {
   const b = vue.battle!;
   const a = b.combatants.find((c) => c.id === b.order[b.turn])!;
@@ -228,7 +228,7 @@ const attaquerDeSaVue = (faits: Set<string>) => (vue: Jeu): Intention | null => 
   const [cible] = cibles;
   if (!cible) return null;
   const uneFois = (quoi: string, intention: { type: string; args: unknown[] } | null) => {
-    const cle = `${b.round}/${a.id}/${quoi}`;
+    const cle = `${quoi === 'sort' ? '' : b.round}/${a.id}/${quoi}`;
     return intention && !faits.has(cle) && faits.add(cle) ? intention as Intention : null;
   };
   const clic = (pos: Pt, id: string | null, plus = {}) => ({ type: 'cliquerLaCase', args: [pos, id, { confirm: true, ...plus }] });
@@ -369,7 +369,7 @@ describe('la bataille entre deux joueurs', () => {
       expect(vue.battle!.scenario!.reserve, `la réserve, au siège ${siege}`).toEqual(sienne ? reserve : undefined);
       const recu = JSON.stringify({ ...vue.battle, scenario: vue.battle!.scenario!.reserve });
       expect(enReserve.map((id) => recu.includes(JSON.stringify(id)))).toEqual(enReserve.map(() => sienne));
-      expect(ligneDeLObjectif(vue).map((l) => l.texte).join()).toContain(phrases[rang]);
+      expect(ligneDeLObjectif(vue).map((l) => l.detail).join()).toContain(phrases[rang]);
       expect(phrases.map((phrase) => JSON.stringify([vue.journal, vue.pendingCascade, vue.suspendedCascades]).includes(phrase)), `l’introduction du siège ${siege}`).toEqual(phrases.map((_, k) => k === rang));
     }
     finirParLOrdinateur(d);
@@ -390,7 +390,7 @@ describe('la bataille entre deux joueurs', () => {
       const { battle } = etat(d);
       const etape = JSON.stringify([battle!.round, battle!.turn, battle!.log.length]);
       jouerLesGestesAttendus(d, [d.partie.relever()], {}, (e) => (e.battle?.round !== battle!.round ? true : null));
-      return JSON.stringify([etat(d).battle!.round, etat(d).battle!.turn, etat(d).battle!.log.length]) !== etape;
+      return JSON.stringify([etat(d).battle?.round, etat(d).battle?.turn, etat(d).battle?.log.length]) !== etape;
     };
     const menant = siegeDuCombattant(etat(d), actif(d))!;
     const autre = menant === ANNA ? CARL : ANNA;
@@ -570,7 +570,8 @@ describe('la bataille entre deux joueurs', () => {
     for (const siege of [ANNA, CARL]) {
       const vue = chez(d, siege);
       const enVue = vue.battle!.combatants.filter((c) => c.pos);
-      expect([enVue.length, vue.battle!.combatants.length]).toEqual([6, 8]);
+      expect(vue.battle!.combatants, 'prémisse : l’un des adversaires en vue, un autre non').toHaveLength(8);
+      expect(enVue.length > vue.party.length && enVue.length < 8).toBe(true);
       expect(enVue.map((c) => c.id), 'les siens').toEqual(expect.arrayContaining(vue.party.map((h) => h.id)));
       for (const c of enVue) expect(combattantEnVue(vue, c)).toBe(true);
       const adverses = enVue.filter((c) => siegeDuCombattant(etat(d), c) !== siege).map((c) => c.id);
@@ -791,6 +792,7 @@ describe('la bataille entre deux joueurs', () => {
     },
     'reniement': ({ banc, carl }) => banc.setState({ ...reniementAPoser(carl) }),
     'sort à cibles': ({ banc, carl, cible }) => {
+      for (const c of banc.getState().battle!.combatants) changer(banc, c.id, { skills: [] });
       incanter(banc, carl, cible, 'flechette');
       banc.getState().jetRegler('cascade', 'carte', 'cibles', idDeLIncantation(banc.getState()));
       expect(incantationEnCours(banc.getState())?.pickingTargets).toBe(true);

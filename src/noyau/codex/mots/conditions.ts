@@ -232,6 +232,8 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'horsDeSonTerrain': return t(neg ? 'codex.c.horsDeSonTerrain.non' : 'codex.c.horsDeSonTerrain');
     case 'legitimeDefense': return t(neg ? 'codex.c.legitimeDefense.non' : 'codex.c.legitimeDefense');
     case 'etapeEnSaisonFroide': return t(neg ? 'codex.c.etapeEnSaisonFroide.non' : 'codex.c.etapeEnSaisonFroide');
+    case 'derniereEtape': return t(neg ? 'codex.c.derniereEtape.non' : 'codex.c.derniereEtape');
+    case 'activiteDEtape': return t(neg ? 'codex.c.activiteDEtape.non' : 'codex.c.activiteDEtape', { activite: refLabel('activities', c.activite, undefined, cat) });
     case 'issueDEtape': return t(neg ? 'codex.c.issueDEtape.non' : 'codex.c.issueDEtape', { issue: libelleDeValeur(stageOutcomeSchema, c.issue) });
     case 'allieAuContact': return t(neg ? 'codex.c.allieAuContact.non' : 'codex.c.allieAuContact', { tel: humanizeCondition(c.tel, etats, false, cat, auteur) });
     case 'testDAction': return t(neg ? 'codex.c.testDAction.non' : 'codex.c.testDAction', { action: refLabel('actions', c.action, undefined, cat) });

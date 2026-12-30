@@ -51,9 +51,9 @@ describe('la fenêtre d’un seul choix', () => {
     appuyer('Enter');
     expect(presses).toEqual([{ suite: [libre.jeu, VALIDER.jeu] }]);
   });
-  it('une valeur fermée dit sa raison et ne se joue pas', () => {
+  it('une valeur fermée dit sa raison au survol et ne se joue pas', () => {
     poser({ zones: zones({ 'fenetre.reglages': [choix({ ...attaquer, refus: 'Personne n’est en état.' }, passer)] }) });
-    expect([lignes()[0].querySelector('small')!.textContent, lignes()[0].dataset.jeu, appuyer('1', 'Digit1')]).toEqual(['Personne n’est en état.', undefined, false]);
+    expect([lignes()[0].dataset.bulle, lignes()[0].dataset.jeu, appuyer('1', 'Digit1')]).toEqual(['Personne n’est en état.', undefined, false]);
   });
 });
 

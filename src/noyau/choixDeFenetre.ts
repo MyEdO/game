@@ -60,7 +60,7 @@ import { matieresDeLObjet, qualitesDArtisanat } from '../data/schemas/catalogue/
 import { ciblePsyLue, libelleDeCible, libelleDePsy } from '../engine/psych/ciblage';
 import { possessionLabel, type Possession } from '../engine/possession';
 import type { SpellData } from '../data';
-import { animauxDuHeros, ciblesDeDressage } from './dressageDInterlude';
+import { animauxDuHeros, ciblesDeDressage } from './dressage';
 import { betesDuRituel, cibleDuRituel } from './rituelFlow';
 import {
   formatMoney,

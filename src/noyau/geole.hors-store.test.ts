@@ -282,7 +282,7 @@ describe('la justice du tour sur la compagnie du joueur', () => {
     const camp = (id: string) => ({ id, nom: id });
     const groupe = camp(banc.getState().compagnieDuGroupe);
     banc.setState({ faitsDuTour: [
-      { rang: 0, fait: { genre: 'rencontre', numero: 1, camps: [[groupe], [camp(garde)]], lieu: { id: C, nom: C } } },
+      { rang: 0, fait: { genre: 'rencontre', numero: 1, minute: 0, camps: [[groupe], [camp(garde)]], lieu: { id: C, nom: C } } },
       { rang: 1, fait: { genre: 'issue', numero: 1, origine: 0, vainqueurs: [camp(garde)] } },
     ] as never });
     jugerLeTour(banc.getState, banc.setState);

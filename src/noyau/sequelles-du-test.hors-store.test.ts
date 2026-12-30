@@ -80,6 +80,12 @@ it('les deux oreilles, les deux yeux et le nez portent chacun sur leur sens', ()
   expect(atteinteDuSens(h, perception, 'vue', cat)).toHaveLength(0);
 });
 
+it('un cache-œil porté ne rend pas la vue à qui a perdu les deux yeux (CRB 098 l.18)', () => {
+  const { h } = bancDe(lesion('oeil-perdu', 'tete', { count: 2, prosthesis: [{ id: 'cache-oeil', cancels: 'all' }] }));
+  h.items = [{ uid: 'cache', trappingId: 'cache-oeil', label: 'Cache-œil', equipped: true } as never];
+  expect([atteinteDuSens(h, perception, 'vue', cat).length, cibleSansVue(h).length]).toEqual([1, 1]);
+});
+
 it('le nez l’emporte sur le bonus de cicatrice, sans double compte', () => {
   const { jet } = bancDe(lesion('nez-ampute'), lesion('cicatrice-spectaculaire'));
   expect([jet({ skill: { id: 'intimidation' } }).sl, jet({ skill: { id: 'charme' } }).sl]).toEqual([3, -1]);

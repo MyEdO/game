@@ -5,7 +5,7 @@
 .du-camp-5{--teinte-du-camp:var(--camp-5)}
 .du-camp-6{--teinte-du-camp:var(--camp-6)}
 :is(.du-camp-3,.du-camp-4,.du-camp-5,.du-camp-6){
-  --socle-ennemis:var(--teinte-du-camp); --gs-socle-ennemi:var(--teinte-du-camp); --but-ennemis:var(--teinte-du-camp);
+  --socle-ennemis:var(--teinte-du-camp); --plateau-ennemis:color-mix(in srgb,var(--teinte-du-camp) 45%,#000); --gs-socle-ennemi:var(--teinte-du-camp); --but-ennemis:var(--teinte-du-camp);
   --ennemi-clair:color-mix(in srgb,var(--teinte-du-camp) 80%,#000); --ennemi:color-mix(in srgb,var(--teinte-du-camp) 52%,#000); --ennemi-sombre:color-mix(in srgb,var(--teinte-du-camp) 22%,#000);
   --ennemi-vif:color-mix(in srgb,var(--teinte-du-camp) 82%,#fff); --halo-ennemi:color-mix(in srgb,var(--teinte-du-camp) 60%,transparent);
 }

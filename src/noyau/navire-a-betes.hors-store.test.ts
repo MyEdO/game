@@ -53,7 +53,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { avecLaPosition } from './compagnies';
 import type { CampaignVessel } from './etat';
 import { planDeDescente, planEnMer } from './aubeDeVoyage.testkit';
-import { buildRiverDayCascade, continueRiverDayAfterCascade } from './riverVoyageFlow';
+import { buildRiverDayCascade, continueRiverDayAfterCascade, reparationDeCommande } from './riverVoyageFlow';
 import { aCoule } from './voyageEnMer/coque';
 import { buildVoyageCrewStep } from './voyageEnMer/equipage';
 import { combattreEnMer } from './voyageEnMer/abordage';
@@ -263,10 +263,11 @@ describe('la forteresse sombre avec sa bête (TOS 24 l.19)', () => {
 describe('un bateau halé descend le fleuve sans code propre (MSRC 07 l.11-17, l.38)', () => {
   const journee = () => {
     set({ travelPlan: garanti(planDeDescente(get, FLEUVE.id, lieuDeTest('A'), lieuDeTest('B'), FLEUVE, CHALAND as never), FLEUVE.id, 'descente') });
+    const reparable = !!reparationDeCommande(get);
     const { steps } = buildRiverDayCascade(get, set, FLEUVE);
     const { baseKm, forceDrift, sansReparateur } = get().travelPlan!.river!.day!;
     const navigation = steps.find((s) => s.kind === 'fleuveNavigation')?.teste?.skill?.id;
-    const reparation = !!sansReparateur || steps.some((s) => s.kind === 'fleuveReparationDeCommande');
+    const reparation = !!sansReparateur || reparable;
     continueRiverDayAfterCascade(get, set);
     return { m: baseKm / baseHoursPerDay(get().worldMap!), forceDrift, navigation, reparation };
   };

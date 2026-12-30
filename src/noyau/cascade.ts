@@ -2545,12 +2545,14 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
       steps = steps.map((x, k) => (k === i ? deStepResolved(x, de, deNuJete(de)) : x));
     }
     if (stepInteraction(steps[i]) === 'batch') {
-      steps = steps.map((x, k) => (k === i ? { ...x, participants: rollBatchParticipants(steps[i], false, (id) => resoutLaRangeeIci(get(), id)) } : x));
+      const attendues = steps[i].participants!;
+      const jetees = rollBatchParticipants(steps[i], false, (id) => resoutLaRangeeIci(get(), id));
+      if (jetees.some((r, k) => r !== attendues[k])) steps = steps.map((x, k) => (k === i ? { ...x, participants: jetees } : x));
     }
     if (!stepReady(steps[i], get())) {
       // « Tout résoudre » ne TRANCHE pas un CHOIX du joueur (dévier/subir, piéger…) et ne joue pas une
-      // jet que son geste seul joue (#1765) : on s'arrête dessus.
-      set({ pendingCascade: { ...fondu, participants: steps, seq, cursor: i } });
+      // jet que son geste seul joue (#1765) : on s'arrête dessus, sans rien écrire quand rien n'a changé.
+      if (steps !== p.participants || i !== p.cursor) set({ pendingCascade: { ...fondu, participants: steps, seq, cursor: i } });
       return null;
     }
     // Le slot EN PHASE avec ce pilote, curseur sur l'étape validée : une suite ou une étape que l'applier confie à la
@@ -2811,7 +2813,7 @@ function piloteImmediat(
       return undefined;
     }
   }
-  return { steps: cur, seq, collectees, clos: !piloteInterrompu(get, set, slotALEntree) };
+  return { steps: cur, seq, collectees, clos: !piloteInterrompu(get, set, slotALEntree, aneantiALEntree) };
 }
 
 /**

@@ -293,6 +293,7 @@ export {
 export { ammoFamily, chargeLArme } from '../engine/items/munitions';
 export { contexteDeNaissanceDObjet } from '../engine/items/naissance';
 export { qualitesSues } from '../engine/items/connaissance';
+export { passifsDeLaFiche } from '../engine/qualities/dispatch';
 export { COUCHES_D_ARMURE, isWearable, seMetEnUsage } from '../engine/items/port';
 export { damageString, isShieldTrapping, reachRankOf } from '../engine/items/arme';
 export { emplacementDArmure, emplacementDeCape, wornArmourPoints } from '../engine/items/armure';
@@ -600,6 +601,7 @@ export { decorsDuBati, type HorsDuTrajet, passageDeLOeil } from './monde/volume/
 export { battantDePorte, distanceAuDebattement, vantauxDePorte } from './monde/bati/charniere';
 export { buildRoofs } from './monde/volume/toits';
 export { cretesDesFacades } from './monde/volume/creneaux';
+export { montantsDeLaCouche } from './monde/volume/floors';
 export { capsSolid, capsSolidDirect, DECK_THICKNESS_M, hauteurLibreSousLaVoute } from './monde/volume/floors';
 export { ENJAMBEE_M, METRES_PER_LEVEL, RAYON_DE_L_OEIL_M, EYE_H } from './monde/relief';
 export { facesDuDecor } from './monde/volume/propVolumes';
@@ -1059,7 +1061,7 @@ export { RYTHME_DES_ACTIVITES } from './interlude/budget';
 export { ACTIVITE_KIND } from './interlude/activite';
 export { activiteDuChangement } from './verdictsDInterlude/accueil';
 export { seDonneDOffice } from './verdictsDInterlude/cibles';
-export { batailleEnVue } from './batailleEnVue';
+export { batailleEnVue, type BatailleEnVue, type EffetDeScene } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
 export { LIBELLES_DE_CHAMBRE, TITRE_DE_LA_NUIT, gesteDuRepos, refusDuRepos } from './restFlow';
 export { nuitsDeTroupe, type NuitDeTroupe } from './reposEnVue';
@@ -1144,6 +1146,7 @@ export {
   refusDeRenvoyer,
   refusDeSupprimerSet,
   refusEmplacementDeMain,
+  richesseDeDepartDe,
   simulerAchatsDeProgression,
 } from './partyFlow';
 export { ambitionsDuPorteur, optionsDuMembre } from './partyFlow';
@@ -1203,11 +1206,12 @@ export {
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
 export { contratDeLEngage, coutDeLaSemaine, gagesAVenir, gagesDuGroupe, repasPayes } from './gages';
-export { engagementDeLaRecrue } from './piloteDesCompagnies';
+export { metierDeLaRecrue } from './besoinsDeCompagnie';
+export { engagementDeLaRecrue, type HommePrete } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export { campDe } from './camps';
 export { etablissementTenu, metierEnVue } from './metiers';
-export { campEnVue, type ApportDuLieu, type CampEnVue, type LieuVuDuCamp } from './campEnVue';
+export { campEnVue, type CampEnVue, type LieuVuDuCamp } from './campEnVue';
 export { departVers } from './tourDeCampagne/gestes';
 export { gesteDeResoudreLeTour, ordresDuSiege, siegesEnAttente, tourADerouler } from './tourDeCampagne/sieges';
 export { joursDuTour, premierTour } from './tourDeCampagne/reglage';
@@ -1290,7 +1294,7 @@ export { estOperation, refusDeLActeALInfirmerie, refusDuPatient, soinAEngager, s
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
 export { isVehicle, premiereVoie, procedureDeLaVoie, voieSansVehicule } from '../engine/coque';
-export { isInanimate } from '../engine/structures';
+export { isInanimate, isStructure } from '../engine/structures';
 export { cleDuContact } from './contacts';
 export { contactPresent, type Contact } from '../engine/contacts';
 export { tailleEcrite } from '../engine/croissances';
@@ -1325,7 +1329,8 @@ export { facultatifsOfferts } from '../engine/statEntry';
 export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
 export { statblockDeLaCreature } from './monde/spawn';
 export { valeurDuCombattant } from './valeurDuCombattant';
-export { candidatsDesMilieux, EFFECTIF_MAX, especesDuCorps, tirerUneBande, type Bande, type Candidat } from './bandeDeRencontre';
+export { auxObjets, sansLeCompteurDesObjets } from './idsDuMonde';
+export { candidatsDesMilieux, EFFECTIF_MAX, especesDuCorps, sansSesTenanciers, tirerUneBande, type Bande, type Candidat } from './bandeDeRencontre';
 
 export { semainesDuConseil } from './shipCrew';
 export { scoreDuMoral } from '../engine/crewMorale';

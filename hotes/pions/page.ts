@@ -42,12 +42,14 @@ export function racineDeLaPage(): HTMLElement {
 
 // Seuls les figurants anonymes sont stables. Un héros relit toujours son équipement courant.
 const figurants = new Map<string, string>();
+/** Le portrait d'un personnage hors de la partie, à son apparence `a`. */
+export const portraitDePnj = (a: Parameters<typeof buste>[0]): string => portrait(buste(a, 'groupe'), 'neutre');
 const figurant: NonNullable<DessinsDeLHote['pnj']> = (role, enPied) => {
   const cle = role + (enPied ? '/pied' : '/buste');
   const connu = figurants.get(cle);
   if (connu) return connu;
   const a = garanti(pionDeCarriere(role).apparence, role, 'figurant du décor');
-  const dessin = enPied ? figurine(a, 'groupe') : portrait(buste(a, 'groupe'), 'neutre');
+  const dessin = enPied ? figurine(a, 'groupe') : portraitDePnj(a);
   figurants.set(cle, dessin);
   return dessin;
 };

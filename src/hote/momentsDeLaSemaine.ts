@@ -2,18 +2,21 @@
  * LES MOMENTS DE LA SEMAINE (MyEdO/game#7875) : ce qui y a changé le sort de la bande, un mort, une mutation, un quartier perdu ou pris,
  * que chacun un écran montre avant le bilan.
  */
-import { campEnVue, catalogueDu, membresDeLaCompagnieDuGroupe, type EntreeDuJournal } from '../noyau/index';
-import { enPhrase, listeEt, pluriel, t } from '../i18n';
-import { nousDeLaSemaine, portesFermees, type SemaineVecue } from './bilanDeLaSemaine';
-import { apportsEnPhrases } from './citeEnScene';
+import { campEnVue, catalogueDu, compagnieParId, membresDeLaCompagnieDuGroupe, type EntreeDuJournal } from '../noyau/index';
+import { pluriel, t } from '../i18n';
+import { nousDeLaSemaine, type SemaineVecue } from './bilanDeLaSemaine';
+import { ecuDe, gainsDuLieu, jeuDe, valeurDuLieu } from './citeEnScene';
+import type { Jeu } from './elements';
 import type { PartieDeLHote } from './jouerLeJeu';
 import { redigerLEntree, seLitAuSiege } from './journal';
+import type { GroupeDePastilles } from './pastille';
 
 type Partie = ReturnType<PartieDeLHote['partie']['etat']>;
 type Tour = Extract<EntreeDuJournal, { sorte: 'tour' }>;
 
-/** Un moment : ce qu'il est, son titre, ce qu'il dit, les combattants debout qu'il montre, et ses morts, qu'ils veillent. */
-export interface MomentDeLaSemaine { genre: 'mort' | 'mutation' | 'perte' | 'prise'; titre: string; dits: string[]; membres: string[]; gisants?: string[] }
+/** Un moment : ce qu'il est, son titre, ce qu'il dit, ce qu'il apporte (`atouts`), les combattants debout qu'il montre, ses morts, qu'ils veillent, et le geste qui fait
+ *  `entrer` la bande dans le quartier pris où quelqu'un l'attend. */
+export interface MomentDeLaSemaine { genre: 'mort' | 'mutation' | 'perte' | 'prise'; titre: string; dits: string[]; atouts?: GroupeDePastilles[]; membres: string[]; gisants?: string[]; entrer?: Jeu }
 
 /** La bataille que la bande a livrée dans la semaine : où, et si elle l'emporte. */
 export interface BatailleLivree { lieu: string; victoire: boolean }
@@ -43,15 +46,18 @@ export function momentsDeLaSemaine(s: Partie, { entrees }: Pick<SemaineVecue, 'e
     mutations.set(cible, { nom: e.nom, dits: [...mutations.get(cible)?.dits ?? [], redigerLEntree(e)!] });
   }
   // Un quartier pris et repris dans la semaine ne se dit que d'où il en est.
-  const prises = [...new Map(tours.flatMap((e) => (e.fait.genre === 'prise' ? [[e.fait.lieu.id, { e, f: e.fait }] as const] : []))).values()];
+  const prises = [...new Map(tours.flatMap((e) => (e.fait.genre === 'prise' ? [[e.fait.lieu.id, { f: e.fait }] as const] : []))).values()];
   return [
     ...(morts.length ? [{ genre: 'mort' as const, titre: morts.length > 1 ? t('ecran.moment.morts', { n: morts.length }) : t('ecran.moment.mort', { noms: morts[0][1].heros.nom }), dits: [...morts.flatMap(([, { heros, cause }]) => (cause ? [t('ecran.moment.mort.cause', { nom: heros.nom, cause: t(`tour.mort.${cause}`) })] : morts.length > 1 ? [heros.nom] : [])), t(vivants.length ? 'ecran.moment.mort.reste' : 'ecran.moment.mort.personne', { n: vivants.length, s: pluriel(vivants.length) })], membres: vivants, gisants: morts.map(([id]) => id) }] : []),
     ...[...mutations].map(([id, { nom, dits }]) => ({ genre: 'mutation' as const, titre: t('ecran.moment.mutation', { nom }), dits, membres: [id] })),
-    ...prises.flatMap(({ e, f }): MomentDeLaSemaine[] => {
-      if (!nous.has(f.tenant.id)) return f.ancien && nous.has(f.ancien.id) ? [{ genre: 'perte', titre: t('ecran.moment.perte', { lieu: f.lieu.nom }), dits: [t('ecran.moment.perte.tenant', { tenant: f.tenant.nom }), ...portesFermees(s, e, nous)], membres: [] }] : [];
-      const lieu = campEnVue(s)?.lieux.find((l) => l.id === f.lieu.id);
-      const dits = lieu ? [...apportsEnPhrases(lieu.apports, catalogueDu(s)), ...(lieu.ouvertures.length ? [t('ecran.moment.prise.ouvre', { lieux: listeEt(lieu.ouvertures.map((o) => enPhrase(o.nom))) })] : [])] : [];
-      return [{ genre: 'prise', titre: t('ecran.moment.prise', { lieu: f.lieu.nom }), dits, membres: vivants }];
+    ...prises.flatMap(({ f }): MomentDeLaSemaine[] => {
+      const lieu = campEnVue(s)?.lieux.find((l) => l.id === f.lieu.id), cat = catalogueDu(s);
+      if (!nous.has(f.tenant.id)) return f.ancien && nous.has(f.ancien.id) ? [{ genre: 'perte', titre: t('ecran.moment.perte', { lieu: f.lieu.nom }), dits: [], atouts: [
+        { titre: t('ecran.moment.perte.tenant'), liste: [{ icone: ecuDe(compagnieParId(s, f.tenant.id)?.faction ?? f.tenant.id, cat), nom: f.tenant.nom }] },
+        ...(lieu && !lieu.sien ? gainsDuLieu(lieu, cat, t('ecran.moment.perte.perdu')) : []),
+      ], membres: [] }] : [];
+      const passer = lieu?.ouvertures.some((o) => o.qui !== null) ? lieu.passer : null;
+      return [{ genre: 'prise', titre: t('ecran.moment.prise', { lieu: f.lieu.nom }), dits: [], ...(lieu ? { atouts: valeurDuLieu(lieu, cat) } : {}), membres: vivants, ...(passer?.refus === null ? { entrer: jeuDe(passer) } : {}) }];
     }),
   ];
 }

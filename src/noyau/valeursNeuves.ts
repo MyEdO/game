@@ -236,6 +236,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'mandat': return { op: 'mandat', vivant: { brass: 240 } };
     case 'pister': return { op: 'pister' };
     case 'alliePerdu': return { op: 'alliePerdu' };
+    case 'rumeur': return { op: 'rumeur' };
     case 'leverDesCompagnies': return { op: 'leverDesCompagnies', faction: { id: collectionDuCatalogue('factions', cat)[0]?.id ?? '' }, count: 1 };
     case 'rangeeDeTable': return { op: 'rangeeDeTable', table: { id: '' }, value: 1 };
     case 'emprisonner': return { op: 'emprisonner', geole: 'poste' };
@@ -428,6 +429,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'disponibilite': return { op: 'disponibilite', mod: 10 };
     case 'reussiteDOffice': return { op: 'reussiteDOffice', skills: [''] };
     case 'decalageDeMeteo': return { op: 'decalageDeMeteo', mod: 1 };
+    case 'decalageDeSite': return { op: 'decalageDeSite', mod: 10 };
     case 'determinationAuTestEtendu': return { op: 'determinationAuTestEtendu' };
     case 'statutAuxTests': return { op: 'statutAuxTests', skills: [''], echelons: 1 };
     case 'issueDeSeance': return { op: 'issueDeSeance', issues: ['reussite'], moment: 'avantLeJet', contexte: 'psych' };

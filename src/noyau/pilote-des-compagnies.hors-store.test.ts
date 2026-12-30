@@ -6,6 +6,7 @@
  *
  * Plans de carrière et profil DÉCLARÉS par la suite.
  */
+import { partyFullyMounted } from '../engine/mountTravel';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, JEU_DE_TEST, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
@@ -125,6 +126,13 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect(lire()).toEqual([1, t0 + 2 * PERIODE]);
   });
 
+  it('l’écran du lieu ouvert laisse la compagnie jouer son tour et suivre son plan (MyEdO/game#7989)', () => {
+    const { banc, g, t0, membres, dernierTour } = ouvrir();
+    banc.setState({ lieuOuvert: true });
+    g().avancerLeTemps(2 * PERIODE);
+    expect([fiches(membres()), dernierTour(), endurance(membres()[0]) > 0]).toEqual([[['soldat', PLAN_A], ['chasseur', PLAN_B]], t0 + 2 * PERIODE, true]);
+  });
+
   it('une recrue dont la carrière n’est plus offerte depuis l’ouverture ne bloque pas la suivante', () => {
     const regle = { 'creation-chevaucheur-de-blaireau': true };
     const profil: ProfilDeCompagnie<Livre> = { ...PROFIL, effectif: 1, recrues: [{ ...recrue(OUVERTE_PAR_SA_REGLE, PLAN_A), espece: undefined, plan: undefined }, { ...recrue('chasseur', PLAN_B), plan: undefined }] };
@@ -176,8 +184,30 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect(augmentations, 'entrée au budget nul : les seules Augmentations de création, aucun PX').toEqual([[0, CAREER_CHAR_ADVANCES]]);
     g().avancerLeTemps(PERIODE);
     const [figurant, important] = effectifDeLaCompagnie(g(), id);
-    expect([figurant.fate, figurant.resilience, figurant.important]).toEqual([0, 0, undefined]);
+    expect([figurant.fate, figurant.resilience, figurant.important]).toEqual([0, 0, false]);
     expect([important.important, (important.fate ?? 0) > 0, (important.resilience ?? 0) > 0]).toEqual([true, true, true]);
+  });
+
+  it('une recrue qui entre à un niveau en porte la dotation, la monture comprise, et peut voyager en selle (LDB 08 l.1844 ; MyEdO/game#6407)', () => {
+    const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { profilsDeCompagnie: { pillards: { ...PROFIL, effectif: 1, recrues: [{ carriere: 'patrouilleur-routier', niveau: 2 }] } } } });
+    const g = banc.getState;
+    g().creerLaCompagnie('Patrouille', 'pillards');
+    const id = g().compagnies[g().compagnies.length - 1].id;
+    g().avancerLeTemps(PERIODE);
+    const [patrouilleur] = effectifDeLaCompagnie(g(), id);
+    expect([patrouilleur.careerLevel, g().possessions.map((p) => [p.nature, p.ownerId])]).toEqual([2, [['bete', patrouilleur.id]]]);
+    expect(partyFullyMounted([patrouilleur], g().possessions, g().catalogue)).toBe(true);
+  });
+
+  it('une recrue du bestiaire amène les bêtes que porte sa fiche : Brunner, Fiend et Paychest (DSLF 105 l.67 ; MyEdO/game#6407)', () => {
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(), etat: { profilsDeCompagnie: { pillards: { ...PROFIL, effectif: 1, recrues: [{ fiche: { ref: 'brunner' } }] } } } });
+    const g = banc.getState;
+    g().creerLaCompagnie('Limier', 'pillards');
+    const id = g().compagnies[g().compagnies.length - 1].id;
+    g().avancerLeTemps(PERIODE);
+    const [brunner] = effectifDeLaCompagnie(g(), id);
+    expect(g().possessions.map((p) => [p.nature === 'bete' && 'id' in p.ref && p.ref.id, p.ownerId])).toEqual([['cheval-de-guerre-leger', brunner.id], ['cheval-de-trait', brunner.id]]);
+    expect(partyFullyMounted([brunner], g().possessions, g().catalogue)).toBe(true);
   });
 
   it('une recrue que son budget porte au-delà du premier niveau entre avec la richesse de ce niveau, ses dés manquants tirés avant (LDB 05 l.574-580 ; ZI 14 l.57-62)', () => {

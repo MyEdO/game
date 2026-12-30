@@ -341,7 +341,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  `finalizePortArrival` — `finalizePortArrivalTo` peut ouvrir SA propre cascade (le tirage de l'événement)
    *  sans garde de synchro puisque `pendingCascade` est DÉJÀ null post-`advanceCascade` (#387, patron #383).
    *  `evenementTire` : la cascade est CELLE du tirage de l'événement de port (`finalizePortArrivalTo`) — sa clôture fait seulement l'arrivée au lieu. */
-  portArrival?: { toPlaceId: IdDeLieu; allow: boolean; evenementTire?: boolean };
+  portArrival?: { toPlaceId: IdDeLieu; allow: boolean; evenementTire?: boolean; route?: string };
   /** Repos MULTI-JOURS authoré (#347, `noyau/restFlow.ts`) : nuits ENCORE à enchaîner après CETTE
    *  cascade + le contexte de repos (couchage/pitance par héros) nécessaire pour reconstruire la nuit
    *  suivante. La clôture ('night' purpose) enchaîne `continueRestNights` tant que `nightsLeft > 0` —

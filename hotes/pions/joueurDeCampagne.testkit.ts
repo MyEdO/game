@@ -9,6 +9,7 @@ import { quitterLAccueil } from './accueil.testkit';
 import { combatOuvert } from './combatALEcran';
 import { jouerAuClic } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
+import { vecue } from './joueurDeCampagne/semaineZero';
 import type { pageDeCampagne } from './pageDeCampagne';
 
 type Demarrer = ReturnType<typeof pageDeCampagne>;
@@ -22,13 +23,15 @@ function retenirLesDeparts(partie: PartieDeCampagne): void {
 
 /** La scène montrée au joueur, et son geste qui ouvre, du camp, la carte où choisir la semaine. MyEdO/game#7875 */
 export const EN_SCENE = '.grande-scene:not([hidden]) .gs-chrome';
-export const AUX_ORDRES = `${EN_SCENE} .gs-de-la-semaine [data-ouvrir="carte"]`;
+export const AUX_ORDRES = `${EN_SCENE} .gs-de-la-semaine [data-ouvrir="carte"]:not([data-quartier])`;
 /** Une prédiction de Destinée à trancher, posée par-dessus la scène (`noyau/instructionDeDestinee.ts`). */
 export const PREDICTION = '.vue [data-jeu*="ecartee"]:enabled';
+/** Le geste qui ramène au camp la bande passée dans un quartier qu'elle tient. */
+export const REVENIR = '.gs-de-la-semaine [data-jeu*="passerChezSoi"]';
 /** Ce que la page attend du groupe hors de sa scène, dans l'ordre où elle l'offre : passer la semaine, lire son bilan, mener la fenêtre qui tient la main, attaquer
  *  la bande qu'il croise, lire sa fouille. MyEdO/game#7875 */
 export const SUITES: readonly string[] = [
-  '[data-semaine-passer]:not([aria-disabled="true"])', '[data-moment-lu]', '[data-bilan-lu]',
+  '[data-semaine-passer]:not([aria-disabled="true"])', '[data-moment-lu]', REVENIR, '[data-bilan-lu]',
   '.vue .plaque.armee[data-jeu*="jetValider"]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
   '.vue .gs-fenetre:has([data-jeu*="ecartee"][aria-pressed="true"]) .gs-appel:enabled', PREDICTION, ...['jetValider', 'jetLancer', 'fenetreValider', '"attaquer"'].map((v) => `.vue [data-jeu*='${v}']:enabled`),
   '.vue .gs-fenetre footer [data-jeu]:enabled', '[data-fouille-lue]', '.vue [data-jeu*="fenetreFermer"]:enabled',
@@ -235,9 +238,10 @@ export function menerALaScene(p: PageDuGroupe): void {
 }
 
 /** La page de la campagne, à groupe qui choisit sa faction, jouée au clic sous jsdom sur `stockage` : chaque partie neuve à
- *  la graine que rend `graine`, relue de son départ retenu (`ouvrirAuDepartRetenu`), son écran titre quitté par « Continuer » sur une partie gardée, sinon par « Jouer ».
+ *  la graine que rend `graine`, relue de son départ retenu (`ouvrirAuDepartRetenu`), son écran titre quitté par « Continuer » sur une partie gardée, sinon par « Jouer », sa semaine 0 déjà vécue, ou `semaineZero` due.
  *  MyEdO/game#5215 */
-export function pageDeLaFaction({ demarrer, jeu, partie }: PageDUnJeu & { jeu: JeuQuiRelitSesSauvegardes }, stockage: Stockage = stockageEnMemoire(), graine: () => number = () => 1) {
+export function pageDeLaFaction({ demarrer, jeu, partie }: PageDUnJeu & { jeu: JeuQuiRelitSesSauvegardes }, stockage: Stockage = stockageEnMemoire(), graine: () => number = () => 1, semaineZero: 'due' | 'faite' = 'faite') {
+  vecue.choisir(semaineZero);
   retenirLesDeparts(partie);
   const duGroupe = { ...jeu, id: jeu.id + '-joueur' };
   const racine = document.createElement('main');
@@ -269,10 +273,11 @@ export function pageDeLaFaction({ demarrer, jeu, partie }: PageDUnJeu & { jeu: J
       o.partie.fermer();
       return etat;
     },
-    /** Regarde la faction, puis fonde sa bande. */
+    /** Regarde la faction, puis fonde sa bande, au niveau conseillé d'un jeu qui en offre. */
     choisir(faction: string) {
       regarder(faction);
       cliquer($(`.joueur-de-campagne .fonder [data-id="choisir/${faction}"]:enabled`));
+      if ($('[data-geste="jouer-au-niveau"]')) cliquer($('[data-geste="jouer-au-niveau"]'));
     },
     /** Engage le premier chef prêt de la faction choisie. */
     prendreUnChef() { cliquer($('.joueur-de-campagne [data-id^="recruter/chef-pret/"]:enabled')); },

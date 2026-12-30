@@ -343,7 +343,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   verrouJusquALaFinDeLaRencontre: [{ acte: 'surgery' }],
   verrouDeLEtat: [{ etat: { id: 'a-terre' } }, { etat: { id: 'brise' } }],
   determinationSansFenetre: [{ etat: { id: 'brise' }, source: { category: 'maladies', id: 'blessure-purulente' } }],
-  protectionInterdite: [{ qui: HILDA, carriere: { id: 'tueur' } }],
+  protectionInterdite: [{ qui: HILDA, par: { category: 'careers', id: 'tueur' } }, { qui: HILDA, par: { category: 'plansDeCarriere', id: 'tueur' } }],
   carriereAProlonger: [{ carriere: { id: 'chasseur' }, niveau: 2 }],
   prevDomain: [{ domain: { id: 'lumiere' }, advances: 3, known: 2, sorts: 8, augmentations: 20 }],
   conditionsManquantes: [{ texte: dataLabel(TALENT_AUTHORE.refus), manque: [{ kind: 'talent', id: 'magie-mineure' }, { kind: 'career', id: 'mage', acheve: 2 }] }],

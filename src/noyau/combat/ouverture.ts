@@ -27,10 +27,7 @@ import type { PendingCascade } from '../pendings/cascade';
 import { idDeLaStructure, structureCombatant } from '../../engine/structures';
 import { combatOrder } from '../combatSetup';
 import { ouvrirLaPhaseDInitiative, ouvrirLeDepartage } from './initiativeDeCombat';
-import {
-  entreeDeJalon,
-  entreeDeRefus,
-} from '../../engine/journal';
+import { entreeDeJalon, entreeDeRefus } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
 import { isOutOfAction } from '../../engine/conditions';
 import { type Catalogue, entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';

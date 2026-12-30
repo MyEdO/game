@@ -211,7 +211,7 @@ const griffes = (g: Gabarit, x: number, y: number, r: number) => {
 };
 
 /** Le cadre de la figurine (son `viewBox`), le pied à l'origine : son bord gauche, son haut, sa largeur et sa hauteur. */
-const CADRE = { x: -50, y: -130, largeur: 100, hauteur: 150 };
+export const CADRE = { x: -50, y: -130, largeur: 100, hauteur: 150 };
 
 /** Le document `svg` imbriqué dans la boîte de coin (`x`, `y`), de `largeur` × `hauteur`, rogné à cette boîte. */
 const imbrique = (svg: string, x: number, y: number, largeur: number, hauteur: number) =>
@@ -792,7 +792,7 @@ export function figurine(apparence: ApparenceDePion, camp: CampEnVue): string {
     <ellipse class="halo" cx="0" cy="0" rx="42" ry="20"/>
     <ellipse cx="7" cy="7" rx="29" ry="12" fill="#000" opacity=".5"/>
     <path d="M-24,0v5a24,11 0 0 0 48,0v-5z" fill="#0b0807"/>
-    <ellipse class="socle" cx="0" cy="0" rx="24" ry="11" fill="#2a211b" stroke="var(--socle-${camp})" stroke-width="2"/>
+    <ellipse class="socle" cx="0" cy="0" rx="24" ry="11" fill="var(--plateau-${camp})" stroke="var(--socle-${camp})" stroke-width="2.6"/>
     <ellipse cx="0" cy="0" rx="17.5" ry="7.8" fill="none" stroke="#000" stroke-opacity=".3"/>
     <g class="corps">${figure(g, camp)}</g>
   </svg>`;

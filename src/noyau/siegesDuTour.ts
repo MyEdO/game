@@ -41,11 +41,11 @@ import { puiser } from './bourseDuLieu';
 import { connaitLesPrisonniers, toucherLaRancon } from './captifs';
 import { oppositionDeLEtape } from './cascade';
 import { confierLaSuite, sequenceEnAttente } from './effets/suites';
-import { avecLaCompagnie, compagnieParId, designeLaCompagnie, estDUnJoueur, logesQuiRestent, membresDebout } from './compagnies';
+import { avecLaCompagnie, compagnieParId, designeLaCompagnie, estDUnJoueur, membresDebout } from './compagnies';
 import { ecrireAuLieu } from './etatsDesLieux';
 import { capitaine, mettreSurPied, perdreDesHommes } from './garde';
 import { constaterAuLieu } from './humeurDesLieux';
-import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
+import { logerLaCompagnieASonLieu, quitterLeLogement } from './lieuDeLaReserve';
 import {
   bouchesDuLieu,
   campQuiEnferme,
@@ -249,15 +249,6 @@ function traiterOuTenir(get: Get, set: Set, lieu: IdDeLieu): Combatant | undefin
   const { skill, difficulty } = testDeRegle(REGLE_DU_SIEGE.id, 'retenir', catalogueDu(s));
   jugerLaFaim(get, set, lieu, jetSansPorteur(get, { skill }, testValue(heros, { skill }, undefined, catalogueDu(s)), difficulty));
   return undefined;
-}
-
-/** Chaque membre logé de la compagnie `id` quitte son logement, sauf qui y reste (`logesQuiRestent`). MyEdO/game#5906 */
-export function quitterLeLogement(get: Get, set: Set, id: IdDeCompagnie): void {
-  const c = compagnieParId(get(), id);
-  if (!c) return;
-  const restent = logesQuiRestent(c);
-  const partent = c.reserve.filter((m) => m.lieu && !restent.has(m.heros.id)).map((m) => m.heros.id);
-  if (partent.length) installerLeReserviste(get, set, partent, undefined, 'toutes');
 }
 
 /** Les sièges du monde à la clôture d'un tour parti à la minute `debut` (`tenirLeSiege`), sous la règle `affamer-une-place`, les Tests des héros qui retiennent leur garnison en une séquence. */

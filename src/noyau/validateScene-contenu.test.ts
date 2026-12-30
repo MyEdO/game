@@ -336,17 +336,6 @@ describe('une réf que le SCHÉMA d’un effet prouve se dit UNE fois — aucun 
   });
 });
 
-it('un effet qui ne se joue pas en combat, à un déclencheur de camp ou à un évènement de Round → erreur ; en exploration, à la victoire ou différé, non (MyEdO/game#5211)', () => {
-  const quitter = flowFromEffects([{ type: 'transitionBack' }]);
-  const s = scene();
-  const rect = { x: 0, y: 0, w: 1, h: 1 };
-  s.triggers = [{ id: 'combat', rect, camp: 'groupe', flow: quitter }, { id: 'exploration', rect, flow: quitter },
-    { id: 'differe', rect, camp: 'groupe', flow: flowFromEffects([{ type: 'delayedEffect', afterMinutes: 1, flow: quitter }]) }];
-  s.encounters = [{ id: 'enc', members: [], onVictory: quitter, auRound: [{ round: 2, flow: quitter }] }];
-  expect(validateScene([s], undefined, undefined, CAT).filter((w) => w.level === 'error').map((w) => [w.scope, w.refId, w.message]))
-    .toEqual([['trigger', 'combat', expect.stringContaining('ne se joue pas en combat')], ['encounter', 'enc', expect.stringContaining('Round 2')]]);
-});
-
 it('un combat ou un dialogue ouvert avant un changement de scène, dans la même suite, est une erreur ; après lui, non (#4123)', () => {
   const erreurs = (effects: Effect[]) => {
     const s = scene();
@@ -356,4 +345,15 @@ it('un combat ou un dialogue ouvert avant un changement de scène, dans la même
   };
   const parler: Effect = { type: 'startDialogue', dialogue: { id: 'd' } }, partir: Effect = { type: 'transition', scene: { id: 'ailleurs' } };
   expect([erreurs([parler, partir]), erreurs([parler, { type: 'transitionBack' }]), erreurs([partir, parler]), erreurs([parler])]).toEqual([1, 1, 0, 0]);
+});
+
+it('un effet qui ne se joue pas en combat, à un déclencheur de camp ou à un évènement de Round → erreur ; en exploration, à la victoire ou différé, non (MyEdO/game#5211)', () => {
+  const quitter = flowFromEffects([{ type: 'transitionBack' }]);
+  const s = scene();
+  const rect = { x: 0, y: 0, w: 1, h: 1 };
+  s.triggers = [{ id: 'combat', rect, camp: 'groupe', flow: quitter }, { id: 'exploration', rect, flow: quitter },
+    { id: 'differe', rect, camp: 'groupe', flow: flowFromEffects([{ type: 'delayedEffect', afterMinutes: 1, flow: quitter }]) }];
+  s.encounters = [{ id: 'enc', members: [], onVictory: quitter, auRound: [{ round: 2, flow: quitter }] }];
+  expect(validateScene([s], undefined, undefined, CAT).filter((w) => w.level === 'error').map((w) => [w.scope, w.refId, w.message]))
+    .toEqual([['trigger', 'combat', expect.stringContaining('ne se joue pas en combat')], ['encounter', 'enc', expect.stringContaining('Round 2')]]);
 });

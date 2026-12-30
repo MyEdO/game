@@ -217,7 +217,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // suite des brouillons, la création en cours et la session coop.
     // L'interface se remet chez son hôte à l'entrée en scène (`EVT.ARRIVEE_EN_SCENE`).
     const {
-      screen, tailleDuGroupe, formatDuContenu, successionDuPatron, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne, faitsDuTour,
+      screen, tailleDuGroupe, formatDuContenu, successionDuPatron, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, niveau, tourDeCampagne, faitsDuTour,
       compagnieDuGroupe, dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts, suiteDesBrouillons, creation,
     } = s;
     const groupe = premierJeuDuGroupe(s, s.party);
@@ -230,7 +230,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       ...neuf,
       enSceneDepuis: dayIndex(neuf.gameTime) * MINUTES_PER_DAY,
       ...groupe,
-      screen, tailleDuGroupe, formatDuContenu, successionDuPatron, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne, faitsDuTour,
+      screen, tailleDuGroupe, formatDuContenu, successionDuPatron, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, niveau, tourDeCampagne, faitsDuTour,
       compagnies, compagnieDuGroupe,
       dossiersDeDestinee, prochainId, combatsOuverts, suiteDesBrouillons, creation,
       lignesAuJournal: lignesAuJournal + journal.length,
@@ -253,7 +253,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // `possessions` vidé (le reset ci-dessus), pour toute partie neuve (créateur → campagne,
     // devtools scenario()/campaign()) — `quitterLaScene` (scène suivante d'un même projet)
     // n'y repasse pas, `party` déjà doté n'est jamais re-semé (garde de la fonction).
-    possessionsFlow.seedStartingPossessions(get, set);
+    possessionsFlow.seedStartingPossessions(get, set, get().party);
     bus.emit(EVT.SCENE_DIRTY);
     return accueillir;
   };

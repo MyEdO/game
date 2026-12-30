@@ -17,6 +17,7 @@ import {
   outilDeScene,
   pageDeScene,
   panneauDeScene,
+  pastillesDeScene,
   vieDeScene,
   type OutilDeScene,
 } from './piecesDeScene';
@@ -47,14 +48,14 @@ export function bilanDeScene({ bilan, route, journal, suite, refus }: VueDuBilan
   return pageDeScene({
     classe: 'gs-bilan', titre: route?.titre ?? MOTS.titre, sous: `<p>${esc([route?.sous, sous].filter(Boolean).join(' · '))}</p>${bourseDeScene({ argent: comptes.reste }, d)}`, outils: [journal], refus,
     corps: `<div class="gs-vecu" data-cle="bilan">${cartes(route ? MOTS.voyageurs : meneurs.some((c) => c.membres.some((m) => m.rang)) ? MOTS.lieutenants : MOTS.bande, meneurs.map((c) => carte(c, d)))}${cartes(([['hommes', false], ['betes', true]] as const).flatMap(([mot, bete]) => (hommes.some((c) => c.membres.some((m) => m.bete === bete)) ? [MOTS[mot]] : [])).join(' · '), hommes.map((c) => carte(c, d)))}${route ? cartes(MOTS.route, route.epreuves.map(({ nom, dit }) => ligneDeScene({ nom, precision: dit })), 'gs-suivi') : ''}${
-      cartes('Pour toute la bande', bande.map((nom) => ligneDeScene({ nom })), 'gs-suivi')}${vide ? `<p>${MOTS.calme}</p>` : ''}</div>
+      cartes('Pour toute la bande', bande.length ? [pastillesDeScene(bande, d)] : [], 'gs-suivi')}${vide ? `<p>${MOTS.calme}</p>` : ''}</div>
     <div class="gs-cote">${panneauDeScene({ titre: MOTS.comptes, cle: 'comptes', corps: `${comptesDeScene([
       ...(comptes.depart ? [{ nom: route?.depart ?? MOTS.lundi, montant: comptes.depart }] : []),
       ...comptes.lignes.map(({ nom, montant, signe, depense }) => ({ nom, montant, signe, ton: depense ? 'depense' as const : 'recette' as const })),
       { nom: MOTS.reste, montant: comptes.reste, ton: 'reste' },
     ])}${
       quartiers.length ? `<h3>${MOTS.quartiers}</h3>${quartiers.map((q) => ligneDeScene({ nom: q.nom, precision: q.lignes.join(' · ') })).join('')}` : ''}${
-      ailleurs.length ? `<h3>${route ? MOTS.auLoin : MOTS.ailleurs}</h3>${ailleurs.map((x) => ligneDeScene({ nom: x })).join('')}` : ''}` }, d)}
+      ailleurs.length ? `<h3>${route ? MOTS.auLoin : MOTS.ailleurs}</h3>${pastillesDeScene(ailleurs, d)}` : ''}` }, d)}
       <div class="gs-pret">${pretsAuCombat(prets, membres) ? `<p>${esc(pretsAuCombat(prets, membres))}</p>` : ''}${appelDeScene(suite)}</div></div>`,
   });
 }

@@ -32,7 +32,7 @@ import {
   type Traction, type VehiculePossede,
 } from './attelage';
 import { marcherALaMachine, prendreLesStations, rythmeDuTrajet } from './machineEnRoute';
-import { laisserLesVehiculesCasses, sansLOrdre } from './possessionsFlow';
+import { laisserLesVehiculesCasses } from './possessionsFlow';
 import { poursuitesEnVue } from './sites';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { dangersDeLaRoute, placeDeLAdversaire, sceneAuxAdversaires, type Bande } from './bandeDeRencontre';
@@ -45,7 +45,7 @@ import { buildAuthorPerilSteps } from './authorPerils';
 import { preparerLEntretienQuotidien } from './horloge';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { etapesDeContagion } from './contagion';
-import { calculerLesTestsDExposition, cleDeMaladieDeVoyage, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
+import { calculerLesTestsDExposition, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
 import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 
 /** Id du protocole de reprise TERRESTRE (effets DIFFÉRÉS dans `travelPlan.land.interrupt`). */
@@ -56,11 +56,10 @@ import type { Jeu } from './etat';
 import type { IdDeClasseDePassage } from './designations';
 import { laisserLesSedentaires, repasPayes } from './gages';
 import { finirLePortage } from './lienDeLaBete';
-import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
+import { quitterLeLieu } from './lieuFlow';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
-import { betesHorsRencontre, laBeteEnJeu, meneurDuMonde, porteurParId, possessionEnJeu } from './monde/combatants';
+import { laBeteEnJeu, meneurDuMonde, porteurParId, possessionEnJeu } from './monde/combatants';
 import { emettreLeDeplacement } from './combatPlacement';
-import { emitCombatEvent } from './combatEvents';
 import { touchActors } from './combatOrParty';
 import {
   cadreDuGroupe,
@@ -106,12 +105,10 @@ import {
 } from '../engine/vehicle';
 import { entamerLesVivresAssures, joursALaTable } from '../engine/provisions';
 import { milieuxAuSite, nourrisAuSite, vitesseDuTerrain } from './milieuxDeLaCarte';
-import { sequellesDeLaBete } from '../engine/travelTables';
 import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
 import { applyEffectsLoot } from './effets/effets';
 import { applyLeafOps } from './effets/ops';
-import { revealPurpose, entreesDeLEmission } from './effets/journal';
-import { declareDisease } from '../engine/disease';
+import { revealPurpose } from './effets/journal';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -125,7 +122,6 @@ import { refuseSi } from './verrousDeFiche';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { tableOuverte, type BandeOuverte } from '../engine/tables';
-import { cloreLEtapeDeRepos } from '../engine/rest';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import { weatherDie, weatherFromRoll, weatherCondition, weatherRef, type SaisonDeMeteo, type Weather } from '../engine/travelStages';
 import { type StagePosting } from '../engine/activities';
@@ -229,6 +225,7 @@ import {
   type RaisonDuRefus,
 } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { arriverAuTerme, soignerALArrivee } from './arriveeDuVoyage';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {
@@ -371,11 +368,10 @@ export interface TravelPlan {
    *  cascade `travelDay` : `continueTravelDayAfterCascade` le relit et le finalise (le `recap` local du
    *  `while` de `runTravelDays` ne survit pas à la suspension). Transitoire — effacé à la finalisation. */
   recap?: TravelRecap;
-  /** Maladies PORTÉES AU DÉPART, clés `<idHéros>|<idMaladie>` — posées une seule fois à la première
-   *  journée du trajet (conservées à la reprise d'un voyage interrompu). Le complément de cet ensemble
+  /** Maladies PORTÉES AU DÉPART, clés `<idHéros>|<idMaladie>` — posées au départ du trajet, quelle qu'en soit la voie. Le complément de cet ensemble
    *  à l'arrivée = les maladies contractées sur la route, celles que la Phase d'arrivée déclare
    *  (EDOC 09 l.21, `declareArrivalDiseases`). */
-  diseasesAtStart?: string[];
+  diseasesAtStart: readonly string[];
   /** CHRONIQUE du voyage (#333) : les journées/Étapes DÉJÀ closes, accumulées à leur halte de nuit
    *  (`ouvrirLeRepos` porte le `travelDay` finalisé). Alimente le journal de voyage de l'écran-hub
    *  (`VoyageScreen`) — une carte par jour passé. Vidé avec le plan à l'arrivée. */
@@ -866,7 +862,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   laisserLesVehiculesCasses(get, set);
   const attelage = devis.possede ? [] : naitreLAttelageLoue(mode, catalogue);
   const plan: TravelPlan = {
-    routeId, fromPlaceId: from.id, toPlaceId: to.id, mode, departAt: get().gameTime,
+    routeId, fromPlaceId: from.id, toPlaceId: to.id, mode, departAt: get().gameTime, diseasesAtStart: maladiesAuDepart(get(), 'groupe'),
     hoursPerDay: hours, km: route.km, kmDone: 0, interrupted: false,
     orders: { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence },
     ...(allure ? { allure } : {}),
@@ -934,12 +930,6 @@ export function segmentDuVoyage(plan: TravelPlan, days: TravelRecapDay[]): Trave
   return { depart: plan.fromPlaceId, arrivee: plan.toPlaceId, route: plan.routeId, mode: plan.mode, status: 'arrived', km: plan.km, kmDone: plan.kmDone, days };
 }
 
-/** ÉMETTEUR UNIQUE d'`onFinDuVoyage` : le trajet des `voyageurs` s'achève à son lieu d'arrivée. DSLF 079 l.69 */
-export function emettreLaFinDuVoyage(get: Get, set: Set, voyageurs: VoyageursDuTrajet): void {
-  const audience = effectifDesVoyageurs(get(), voyageurs).filter((h) => !h.dead);
-  get().ecrireAuJournal(entreesDeLEmission(get, set, (sink) => emitCombatEvent('onFinDuVoyage', { get, set, battle: null, audience, sink })));
-}
-
 /** Clôt le récapitulatif du segment de voyage : statut, distance parcourue, suite du trajet ; à l'arrivée, les bêtes de charge
  *  repartent (`finirLePortage`). */
 export function finishRecap(get: Get, set: Set, recap: TravelRecap | null | undefined, status: TravelRecap['status'], then?: TravelThen, dureeMin?: number): void {
@@ -948,7 +938,6 @@ export function finishRecap(get: Get, set: Set, recap: TravelRecap | null | unde
   recap.kmDone = get().travelPlan?.kmDone ?? recap.km;
   set({ travelRecap: { ...recap, days: [...recap.days], then: structuredClone(then), dureeMin } }); // #2097
   if (status !== 'arrived') return;
-  emettreLaFinDuVoyage(get, set, 'groupe');
   const parties = finirLePortage(get, set);
   if (parties.length) log(get, set, parties);
 }
@@ -971,9 +960,6 @@ function runTravelDays(get: Get, set: Set): void {
   const base = baseHoursPerDay(worldMap);
   // Récapitulatif du SEGMENT (audit M4) — depuis le départ, ou depuis la reprise.
   const plan0 = get().travelPlan;
-  // Empreinte des maladies DÉJÀ portées au départ — posée une seule fois par trajet (une reprise
-  // après interruption retrouve celle du départ). Lue par la Phase d'arrivée (EDOC 09 l.21).
-  if (plan0 && !plan0.diseasesAtStart) set({ travelPlan: { ...plan0, diseasesAtStart: maladiesAuDepart(get(), 'groupe') } });
   // SEGMENT courant seulement — les journées passées ont été lues à leur halte du soir.
   const recap: TravelRecap | null = plan0 ? segmentDuVoyage(plan0, []) : null;
   let guard = 0;
@@ -1023,11 +1009,10 @@ function runTravelDays(get: Get, set: Set): void {
     // sans rejouer une journée (ni fatigue ni péripéties — elles ont déjà été tirées ce jour-là).
     if (plan.km - plan.kmDone < 1e-9) {
       const dureeMin = get().gameTime - garanti(plan.departAt, plan.routeId, 'départ du voyage'); // AVANT le null
-      const atStart = plan.diseasesAtStart ?? [];
       set({ travelPlan: null, ...avecLaRouteFinie(get(), get().compagnieDuGroupe, plan.routeId, get().gameTime) });
-      log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id) }), ...travelArrivalCare(get, set, 'groupe'), ...declareArrivalDiseases(get, set, 'groupe', atStart)]);
+      log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id) }), ...soignerALArrivee(get, set, 'groupe', plan.diseasesAtStart)]);
       finishRecap(get, set, recap, 'arrived', undefined, dureeMin);
-      arriverAuLieu(get, set, to);
+      arriverAuTerme(get, set, to, plan.routeId);
       return;
     }
 
@@ -1392,13 +1377,12 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   if (arrived) {
     // Durée RÉELLE du voyage — CAPTURÉE avant que `travelPlan` ne soit remis à `null`.
     const dureeMin = get().gameTime - garanti(plan.departAt, plan.routeId, 'départ du voyage');
-    const atStart = get().travelPlan?.diseasesAtStart ?? [];
     set({ travelPlan: null, ...avecLaRouteFinie(get(), get().compagnieDuGroupe, plan.routeId, get().gameTime) });
-    const care = [...travelArrivalCare(get, set, 'groupe'), ...declareArrivalDiseases(get, set, 'groupe', atStart)];
+    const care = soignerALArrivee(get, set, 'groupe', plan.diseasesAtStart);
     if (recapDay) recapDay.lines.push(...recapDe(care));
     log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, plan.toPlaceId) }), ...care]);
     finishRecap(get, set, recap, 'arrived', undefined, dureeMin);
-    arriverAuLieu(get, set, garanti(placeById(get().worldMap!, plan.toPlaceId), plan.toPlaceId, 'lieu d’arrivée'));
+    arriverAuTerme(get, set, garanti(placeById(get().worldMap!, plan.toPlaceId), plan.toPlaceId, 'lieu d’arrivée'), plan.routeId);
     return true;
   }
   // Nuit en route : HALTE — fenêtre `repos` (auberge de relais si la route en a, sinon campement). Le
@@ -1582,48 +1566,6 @@ export function finirLaChaine(get: Get, set: Set, result: NonNullable<LandDayCon
   addTravelHoursToday(get, set, dayIndex(get().gameTime), vehiculeDuGroupeEnRoute(get()) ? 'monture' : plan.mode, result.hours);
   const sante = avancerLeTrajet(get, Math.round(result.hours * 60));
   return { applique, insert: [...sante, ...etapes] };
-}
-
-/**
- * PHASE D'ARRIVÉE, volet maladies — EDOC 09 l.21. Toute maladie encore en INCUBATION qui n'était pas
- * portée au départ (`plan.diseasesAtStart`) a été contractée sur la route : elle se déclare ici, par la
- * bascule unique `declareDisease`. Kind-agnostique — aucune maladie n'est nommée.
- */
-export function declareArrivalDiseases(get: Get, set: Set, voyageurs: VoyageursDuTrajet, atStart: readonly string[]): EntreeDuJournal[] {
-  const avant = new Set(atStart);
-  const lines: EntreeDuJournal[] = [];
-  for (const h of [...effectifDesVoyageurs(get(), voyageurs), ...betesHorsRencontre(get(), voyageurs)]) {
-    for (const dz of h.diseases ?? []) {
-      if (dz.phase !== 'incubation' || avant.has(cleDeMaladieDeVoyage(h.id, dz.id))) continue;
-      lines.push(...declareDisease(h, dz));
-      dz.vecueJusqua = get().gameTime;
-    }
-  }
-  if (lines.length) set(touchActors(get()));
-  return lines;
-}
-
-/**
- * Soins de l'ARRIVÉE au relais : le maréchal-ferrant remplace le fer (EDOC 07 l.167), la sellerie est
- * réparée (l.174), la bête boiteuse est laissée aux bons soins de l'étape, chacune des séquelles d'une bête selon sa rangée. EDOC 07 l.167/174 — silence
- * sur coût/durée, valeur maison : on les résout gratuitement à l'arrivée (Patte brisée, elle, a coûté
- * la bête en route). L'arrivée finit l'Étape, et l'Étape de repos avec elle (EDOC 08 l.176).
- */
-export function travelArrivalCare(get: Get, set: Set, voyageurs: VoyageursDuTrajet): EntreeDuJournal[] {
-  const lines: EntreeDuJournal[] = [];
-  const heroById = new Map(effectifDesVoyageurs(get(), voyageurs).map((h) => [h.id, h]));
-  for (const h of heroById.values()) cloreLEtapeDeRepos(h, dayIndex(get().gameTime));
-  let touched = false;
-  const possessions = get().possessions.map((p) => {
-    if (p.nature !== 'bete' || !heroById.has(p.ownerId) || p.location.kind !== 'avec-son-proprietaire') return p;
-    const soignees = sequellesDeLaBete(p, get().catalogue).filter((i) => !i.mount?.notHealedByCare).map((i) => i.id);
-    if (!soignees.length) return p;
-    lines.push(...soignees.map((id) => entreeDeDonnee({ category: 'incidentsMonture', id }, { nature: 'sequelleDeMonte', animal: dataLabel(possessionLabel(p, get().catalogue)), levee: true })));
-    touched = true;
-    return { ...p, mountInjuries: p.mountInjuries?.filter((id) => !soignees.includes(id)), forcage: sansLOrdre(p.forcage) };
-  });
-  if (touched) set({ possessions });
-  return lines;
 }
 
 /** Le trajet terrestre en cours prend un jour de retard : un jour de route de plus à l'horloge, dont les Tests

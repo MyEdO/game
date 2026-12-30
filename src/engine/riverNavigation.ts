@@ -66,17 +66,18 @@ export function riverDayKm(baseKmPerDay: number, pourcentageDuVent: number, agil
   return Math.max(0, baseKmPerDay * (1 + pourcentageDuVent / 100) * agilityFactor);
 }
 
-/** MSRC 07 l.38/41 */
-export function riverDriftKm(baseKmPerDay: number, cat: Catalogue): number {
-  return baseKmPerDay * (driftPctOfSpeed(cat) / 100);
-}
+/** Le pourcentage de sa vitesse normale auquel un bateau dérive ; hors de contrôle, celui du vent `duVent` s'y ajoute.
+ *  MSRC 07 l.38, l.41 */
+export const pourcentageDeDerive = (cat: Catalogue, duVent = 0): number => Math.max(0, driftPctOfSpeed(cat) + duVent);
 
-/** MSRC 07 l.38/41 */
-export function navPenaltyMods(state: { derive?: boolean; horsDeControle?: boolean }, cat: Catalogue): ModLine[] {
-  const mods: ModLine[] = [];
-  if (state.derive) mods.push({ label: t('fleuve.modificateurDeDerive'), value: driftNavPenalty(cat), famille: 'circonstance', ref: RULE_REF['navigation-derive'] });
-  if (state.horsDeControle) mods.push({ label: t('fleuve.modificateurHorsDeControle'), value: horsDeControleDe(cat).navPenalty, famille: 'circonstance', ref: RULE_REF['navigation-greement'] });
-  return mods;
+/** Les kilomètres d'une dérive au pourcentage `pourcentageDeDerive`. MSRC 07 l.38, l.41 */
+export const riverDriftKm = (baseKmPerDay: number, cat: Catalogue, duVent = 0): number => baseKmPerDay * (pourcentageDeDerive(cat, duVent) / 100);
+
+/** Le malus de Navigation d'un bateau à la dérive ; hors de contrôle, le sien le remplace, valeur maison (MyEdO/game#6880).
+ *  MSRC 07 l.38, l.41 */
+export function navPenaltyMods({ derive, horsDeControle }: { derive?: boolean; horsDeControle?: boolean }, cat: Catalogue): ModLine[] {
+  if (horsDeControle) return [{ label: t('fleuve.modificateurHorsDeControle'), value: horsDeControleDe(cat).navPenalty, famille: 'circonstance', ref: RULE_REF['navigation-greement'] }];
+  return derive ? [{ label: t('fleuve.modificateurDeDerive'), value: driftNavPenalty(cat), famille: 'circonstance', ref: RULE_REF['navigation-derive'] }] : [];
 }
 
 // ── Chavirage (note 4, l.40) ─────────────────────────────────────────────────────────────────────

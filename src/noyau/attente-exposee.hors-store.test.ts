@@ -88,7 +88,7 @@ it('le voyage garde son calendrier ; au cœur 4e, l’attente expose à la caden
   const { set, attendre } = installer('neige');
   set({ travelPlan: {
     routeId: 'r', fromPlaceId: idDeLieuSchema.parse('a'), toPlaceId: idDeLieuSchema.parse('b'),
-    mode: 'pied', hoursPerDay: 8, km: 24, kmDone: 1, interrupted: true,
+    mode: 'pied', hoursPerDay: 8, km: 24, kmDone: 1, diseasesAtStart: [], interrupted: true,
   } });
   expect(attendre(480)).toHaveLength(0);
   expect(installer('blizzard', '4e').attendre(480)).toHaveLength(480 / 120);
