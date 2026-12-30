@@ -27,7 +27,8 @@ import { isOutOfAction } from '../engine/conditions';
 import { possessionLaOuEstLeGroupe } from './compagnies';
 import { possessionLabel } from '../engine/possession';
 import { nomDe } from '../engine/nom';
-import { navigationDuNavire, shipboardSouls, shipDefaultRoles } from './shipCrew';
+import { navigationDuNavire, shipDefaultRoles } from './shipCrew';
+import { shipboardSouls } from './registresDuBord';
 
 /** Les Tests d'équipage que la journée de mer jouera, chacun sous son enjeu. MDG 14 l.63, l.88, l.98-104, l.116-124 */
 const testsDeLaJournee = (infestation: { crewTestType: string } | undefined, coqueEntamee: boolean, immobile: boolean) => [

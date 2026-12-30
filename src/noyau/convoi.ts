@@ -23,7 +23,8 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { objectifsEnCours } from './partyFlow';
 import type { DonDeSac } from './partageDesSacs';
 import { donsDesTropCharges } from './repartitionDeLaCharge';
-import { effectifNominal, nombreDInscrits } from './shipCrew';
+import { effectifNominal } from './shipCrew';
+import { nombreDInscrits } from './registresDuBord';
 
 /** Une livraison : `nombre` unités de l'objet `objet` à porter au lieu `vers`. */
 export interface Livraison { objet: string; nombre: number; vers: IdDeLieu }

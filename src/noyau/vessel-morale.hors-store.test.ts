@@ -3,19 +3,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import {
-  desDeLaDesertion,
-  deserter,
-  semainesDuConseil,
-  choixDePaieOuverts,
-  resolveVesselWeek,
-  porteursABord,
-  applyVesselCrewLoss,
-  deDesPostesPerdus,
-  postesPerdus,
-  varierLaJaugeDuNavire,
-  nombreDInscrits,
-} from './shipCrew';
+import { desDeLaDesertion, deserter, semainesDuConseil, choixDePaieOuverts, resolveVesselWeek, porteursABord, applyVesselCrewLoss, varierLaJaugeDuNavire } from './shipCrew';
+import { deDesPostesPerdus, postesPerdus, nombreDInscrits } from './registresDuBord';
 import { pickActiveModalKey } from './modalArbiter';
 import { navireVise } from './navireOps';
 import { draineEtapes, poseLeMaximum, tomberLesDes, type PoseDe } from './cascade.testkit';

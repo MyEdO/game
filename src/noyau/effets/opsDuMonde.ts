@@ -4,7 +4,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant } from '../../engine/types';
 import { estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets } from '../../engine/famillesDOps';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { posteDuMembre, shipboardSouls } from '../shipCrew';
+import { posteDuMembre, shipboardSouls } from '../registresDuBord';
 import type { PorteurABord } from '../shipCrew';
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import { membresDeLaCotisation } from '../bourseFlow';

@@ -24,7 +24,7 @@ import { applyOps } from '../../engine/ops';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { effectiveChar, bonus } from '../../engine/characteristics';
 import { ouvrirLesNaissancesPuis } from '../naissances';
-import { porteurDuPoste } from '../shipCrew';
+import { porteurDuPoste } from '../registresDuBord';
 import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
 import { checkPartyWiped } from '../partyWipe';
 import { garanti } from '../../lib/garanti';

@@ -60,7 +60,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { navireVise } from './navireOps';
-import { membreDuBord } from './shipCrew';
+import { membreDuBord } from './registresDuBord';
 import { sourceDeLaGraine } from './rollSeam';
 import { composerLeJeu } from '../hote/catalogue';
 import { moralDeTest } from '../engine/moralDeTest.testkit';

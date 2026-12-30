@@ -40,16 +40,8 @@ import type { WorldMap, MapPlace, MapRoute } from '../worldMap';
 import type { TravelPlan, TravelRecapDay } from '../travelFlow';
 import { finishRecap, segmentDuVoyage } from '../travelFlow';
 import { rangerLesEvenements } from '../evenementDuJour';
-import {
-  equipageImplique,
-  shipMoraleScore,
-  constatDeLaRelache,
-  noterLeConstat,
-  desDeLaDesertion,
-  shipboardSouls,
-  porteursABord,
-  propulsionEnJeu,
-} from '../shipCrew';
+import { equipageImplique, shipMoraleScore, constatDeLaRelache, noterLeConstat, desDeLaDesertion, porteursABord, propulsionEnJeu } from '../shipCrew';
+import { shipboardSouls } from '../registresDuBord';
 import { buildAuthorPerilSteps } from '../authorPerils';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../../engine/regimeDesBlessures';
