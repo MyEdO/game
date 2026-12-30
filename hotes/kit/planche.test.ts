@@ -31,6 +31,7 @@ const OUTILS = new Set([
   'autre',
   'auxPlaces',
   'auxSeparateurs',
+  'auSurvol',
   'avancerLeNombre',
   'bandeAuJet',
   'bandeDuGroupe',

@@ -28,6 +28,7 @@
 - [Maladies du Clan Morbidus](#maladies-du-clan-morbidus)
 - [Activités de forteresse — LSS 42, 48](#activités-de-forteresse--lss-42-48)
 - [Rancunes — DPG 22](#rancunes--dpg-22)
+- [Gromril — DPG 23](#gromril--dpg-23)
 
 ---
 
@@ -1061,3 +1062,47 @@ Le Rituel « Rouse Idol of Gork (or Mork) » s’apprend pour 0 PX (LSS 55 l.29-
 | Failure when attempting to fulfil an oath (a bodyguard’s failure to protect your kin, or cowardice in battle) | Apology and compensation from the perpetrator’s clan; perpetrator may be exiled from their clan, or swear the Slayer Oath | DPG 22 l.83 |
 | Death, torture, violation, attempted murder, or purposeful mutilation (beard trimming) of self or kinsfolk | Death of the perpetrator (see Blood Grudge); Dwarf perpetrators may be granted leniency to choose the manner of their deaths, by swearing the Slayer Oath | DPG 22 l.84 |
 | Deliberate oathbreaking (refusing to answer a lord’s call to arms, or kin-slaying) | Death of the perpetrator (see Blood Grudge); see options for leniency above | DPG 22 l.85 |
+
+---
+
+## Gromril — DPG 23
+
+**Source :** DPG 23 l.95-99, DPG 23 l.103-107
+
+### Règle
+
+#### Le gromril › L'armure
+
+- **La pièce** a toujours *Raffiné 1* et *Solide 4*, en plus de ses propres Atouts. (DPG 23 l.97)
+- **Un coup Critique** sur un lieu qu'elle protège n'inflige pas de Blessure Critique, sauf s'il amène la cible à 0 Blessure. (DPG 23 l.99)
+
+#### Le gromril › L'arme
+
+| Arme en gromril | Ce qu'elle gagne |
+|---|---|
+| Toutes | *Solide 4* |
+| Hache | aussi *Dévastatrice* |
+| Marteau | aussi *Percutante* |
+
+(DPG 23 l.105)
+
+#### Le gromril › Le prix
+
+- **Une arme ou une pièce en gromril** coûte au moins **128 fois** son prix ordinaire : le prix doublé sept fois. Une épée passe de 1 à 128 CO. (DPG 23 l.107)
+- **En trouver** : les Nains n'en cèdent presque jamais, et une armure n'est faite pour un étranger que s'il est un ami éprouvé des Nains. (DPG 23 l.95, DPG 23 l.107)
+
+### Preuves
+
+> « Gromril armour is almost always only made for Dwarfs, as giving away Grungni's gift is unthinkable to most. Only once or twice in all Dawi history has a suit been made for an outsider, that person having proven themself a true Dwarf friend. » — DPG 23 l.95
+
+> « Gromril is a legendarily durable material, the most precious metal worked by Dwarfs. Items forged from gromril will not break, corrode, or lose their edge in almost all circumstances. In addition to other qualities possessed by a piece of armour a piece of gromril armour always possesses Fine 1 and Durable 4. » — DPG 23 l.97
+
+> « Any attacks against locations protected by *Gromril* armour do not inflict Critical Wounds if they roll a Critical. An attack can still inflict Critical Wounds if it inflicts the target Character to 0 Wounds, as normal. » — DPG 23 l.99
+
+> « Gromril weapons are the finest known, and only the most skilled Dwarf smiths forge weapons from it. Meant for the Dwarfkings and their elite guards, gromril weapons are also given as gifts to the great heroes of Karaz Ankor after a legendary deed. » — DPG 23 l.103
+
+> « All gromril weapons, regardless of the presence of wounds, have the Durable 4 Quality. Axes will also have Damaging, while hammers have the Impact Quality. » — DPG 23 l.105
+
+> « To work out the price of an item made from gromril double the base cost of the item seven times. So a sword (1 GC) would cost 128 GC if made from gromril. Really, this is a minimum price for an item that somehow made its way to market. Gromril items are regarded by Dwarfs as prized military and cultural assets and they do not part with such things lightly. » — DPG 23 l.107
+
+**Implémente :** [État calculé](../implemente.generated.md#4eforteresses-nainesgromril-dpg-23)

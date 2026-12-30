@@ -140,7 +140,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     expect([noms?.split(/, | et /).length, annonces.some((x) => x.startsWith('Il manque ')), annonces.some((x) => x.includes('se battre'))], 'le chef reste seul : nul autre à compter').toEqual([2, true, false]);
     presser('Enter');
     jusquAuBilan(p);
-    expect(p.tous(dans('.gs-suivi .gs-puces > *')).map((e) => e.textContent!).filter((x) => x.includes('impayé')).length).toBe(noms!.split(/, | et /).length);
+    expect(p.tous(dans('.gs-suivi li')).map((e) => e.textContent!).filter((x) => x.includes('impayé')).length).toBe(noms!.split(/, | et /).length);
     expect(comptes(p).find((l) => l.nom === 'La porte Sud')?.sous).toBeGreaterThan(0);
   }, 120_000);
 

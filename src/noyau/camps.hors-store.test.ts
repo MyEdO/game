@@ -315,7 +315,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     expect(etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'prise' ? [[fait.lieu.id, fait.tenant.id, fait.ancien?.id]] : []))).toEqual([[D, GUILDE, LIGUE]]);
     const bilan = () => bilanDeLaSemaine(etat(), { entrees: etat().journal, depart: 0 }).bande;
     expect(bilan()).toEqual([
-      { icone: 'creature/cornes', nom: 'Lieu 3', valeur: 'nouveau tenant : La guilde', mal: true },
+      { icone: 'creature/cornes', nom: 'Lieu 3', valeur: 'perdu', dit: 'Nouveau tenant : La guilde', mal: true },
       { icone: 'interface/verrou', nom: 'Lieu 3', valeur: 'fermé pour vous : Le recruteur', mal: true },
     ]);
     jeuBranche()!.set((s) => ({ tenants: { ...s.tenants, [D]: { faction: { id: LIGUE } } } }));

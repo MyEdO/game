@@ -128,8 +128,8 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
   }, 60_000);
 
   it.each<[string, string | undefined, string]>([
-    ['venue fouiller comme lui', undefined, 'Venue fouiller au même endroit que vous.'],
-    ['dont la faction tient le lieu', LIGUE, 'Les siens tiennent ce lieu.'],
+    ['venue fouiller comme lui', undefined, 'Vient fouiller'],
+    ['dont la faction tient le lieu', LIGUE, 'Tient ce lieu'],
   ])('l’écran du groupe dit qui il a en face, %s, combien, son chef, et combien ils sont eux-mêmes ; chaque choix, ce qu’il entraîne', (_cas, tenant, presence) => {
     const o = lancee(AU_CHOIX, tenant);
     duJoueur(o, GUILDE, 'Guilde', 2);
@@ -139,7 +139,8 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     const [chef] = effectifDeLaCompagnie(etat(o), l);
     const siens = effectifDeLaCompagnie(etat(o), etat(o).compagnieDuGroupe).map((h) => h.id), membres = effectifDeLaCompagnie(etat(o), l).map((h) => h.id);
     expect(rencontreEnScene(etat(o))).toEqual({
-      lieu: 'Ruines', reponse: null, vous: 'Vous êtes 2.', siens, bandes: [{ id: l, nom: 'Ligue', membres, neutre: false, combien: `3 combattants, avec ${chef.label} à leur tête`, presence }],
+      lieu: 'Ruines', reponse: null, combien: { icone: 'nautique/equipage', nom: '2', dit: 'Vous êtes 2.' }, siens,
+      bandes: [{ id: l, nom: 'Ligue', membres, neutre: false, signes: [{ icone: 'nautique/equipage', nom: '3', dit: `3 combattants, avec ${chef.label} à leur tête` }, expect.objectContaining({ nom: presence })] }],
     });
     const [etape] = etat(o).pendingCascade!.participants;
     expect(etape.options!.every((x) => !!x.detail)).toBe(true);
@@ -151,8 +152,7 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     const [l, x] = [auxRuines(o, LIGUE, 'Ligue'), auxRuines(o, BELLIGERANTE, 'Tierce', 1, 'gardiens')];
     const amie = auxRuines(o, GUILDE, 'Amie');
     jusquAuxChoix(o);
-    expect(Object.fromEntries(rencontreEnScene(etat(o))!.bandes.map((b) => [b.id, b.presence]))).toEqual({ [l]: 'Venue fouiller au même endroit que vous.', [x]: 'Cette bande garde les lieux.',
-      [amie]: 'Elle n’en a pas après vous. Contre la même bande, vous vous battez côte à côte.' });
+    expect(Object.fromEntries(rencontreEnScene(etat(o))!.bandes.map((b) => [b.id, b.signes[1].nom]))).toEqual({ [l]: 'Vient fouiller', [x]: 'Garde les lieux', [amie]: 'Ne vous attaque pas' });
   }, 60_000);
 
   it('une seule qui attaque suffit à la bataille', () => {

@@ -484,7 +484,7 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-lieu .gs-barre > * { flex: 1 1 0; width: auto; min-width: 0; }
   .gs-lieu .gs-tiroir > summary { width: auto; }
   .gs-tiroir > .gs-panneau { left: 0; width: auto; }
-  .gs-de-la-semaine .gs-carte:not(:has(.gs-ou)) { flex: 1; width: 0; }
+  .gs-de-la-semaine .gs-carte:not(:has(.gs-ou)) { flex: 1; width: 0; text-align: center; }
   .gs-au-pied:has(.gs-ou) { flex-direction: column; align-items: stretch; }
   .gs-de-la-semaine:has(.gs-ou) > div { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .grande-scene .gs-de-la-semaine .gs-carte:has(.gs-ou) { justify-content: start; }
@@ -547,7 +547,10 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-pret { position: sticky; z-index: 2; bottom: 0; margin-top: 0; padding-block: calc(8 * var(--u)) calc(20 * var(--u)); background: rgba(var(--gs-fond), .95); }
   .gs-bande-en-semaine { grid-template-rows: auto auto; }
   .gs-compagnie > .gs-rang { grid-auto-rows: minmax(calc(330 * var(--u)), 1fr); align-content: stretch; }
+  .gs-compagnie:not(.gs-fondation, .gs-domaine):has(> .gs-rang > :nth-child(4)) { grid-template-rows: auto minmax(0, 1.2fr) minmax(0, 1fr); }
+  .gs-compagnie:not(.gs-fondation, .gs-domaine) > .gs-rang:has(> :nth-child(4)) { grid-auto-rows: minmax(calc(290 * var(--u)), 1fr); }
   .gs-compagnie:not(.gs-domaine) .gs-scores { --par-rang: 6 !important; }
+  .gs-compagnie:not(.gs-domaine) .gs-scores:not(:has(> :nth-child(5))) { --par-rang: 4 !important; }
   .gs-compagnie.gs-fondation { grid-template-rows: auto minmax(0, .5fr) minmax(0, 1fr); }
   .gs-compagnie.gs-fondation > .gs-rang { grid-auto-rows: minmax(calc(250 * var(--u)), 1fr); }
   .gs-bande-en-semaine > .gs-rang { grid-auto-rows: calc(400 * var(--u)); margin-top: 0; padding-top: calc(10 * var(--u)); overflow: visible; }
@@ -577,7 +580,7 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-fiche:has(> .gs-a-droite:not(.d-office) .gs-outil[aria-pressed="true"]) { grid-template-rows: auto auto minmax(0, .5fr) minmax(0, 1fr); }
   /* la chose pressée monte du bas, par-dessus la page qu'elle laisse lire ; ouverte d'office, elle attend */
   .gs-a-droite { grid-area: 4 / 1; max-height: 58dvh; gap: 0; }
-  .gs-a-droite.d-office > .gs-panneau { display: none; }
+  .gs-a-droite.d-office > .gs-panneau, .gs-a-droite.au-plan > .gs-panneau > :not(footer) { display: none; }
   .gs-a-droite:not(.d-office):has(.gs-outil[aria-pressed="true"]) { max-height: none; }
   .gs-chrome .gs-replier { position: absolute; z-index: 2; top: calc(10 * var(--u)); right: calc(10 * var(--u)); display: grid; place-items: center; width: 44px; height: 44px; font: 400 30px/1 "Alegreya Sans", sans-serif; }
   .gs-a-droite > .gs-replier + .gs-panneau > h2 { padding-right: 40px; }

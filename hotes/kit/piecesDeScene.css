@@ -136,6 +136,7 @@
 .gs-ligne:has(> small) > .gs-touche { grid-row: 1 / 3; }
 .gs-chrome .gs-ligne:not(:has(> small)) { align-items: center; }
 .gs-ligne > .gs-rond { grid-row: 1 / 3; align-self: center; width: calc(64 * var(--u)); margin-right: calc(16 * var(--u)); }
+.gs-chrome .gs-ligne > .objet-peint { grid-row: 1 / 3; align-self: center; width: calc(46 * var(--u)); height: calc(46 * var(--u)); margin-right: calc(16 * var(--u)); }
 .gs-ligne > [data-primitive="picto"] { align-self: center; margin-right: calc(12 * var(--u)); }
 .gs-ligne > b { grid-column: 2; font-weight: 400; }
 .gs-ligne > small { grid-column: 2 / -1; }
@@ -169,7 +170,8 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 /* la tuile, les scores, les puces, la mesure, la bourse */
 .gs-tuiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(10 * var(--u)) calc(12 * var(--u)); }
 .gs-chrome .gs-tuile { box-sizing: border-box; display: flex; align-items: center; gap: calc(16 * var(--u)); width: 100%; min-width: 0; padding: calc(9 * var(--u)) calc(16 * var(--u)); border: calc(3 * var(--u)) solid transparent; background: rgba(var(--gs-fond), .9); }
-.gs-tuile > span:first-child { flex: 1; min-width: 0; }
+.gs-tuile > :is(svg, .objet-peint) { flex: none; width: calc(46 * var(--u)); height: calc(46 * var(--u)); }
+.gs-tuile > span:not(span + span) { flex: 1; min-width: 0; }
 .gs-tuile b { display: block; font: 500 max(16px, calc(23 * var(--u)))/1.15 Alegreya, serif; overflow-wrap: anywhere; }
 .gs-tuile small { display: block; }
 .gs-tuile > span + span { flex: none; text-align: right; font: 700 max(16px, calc(25 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-marque); }
@@ -229,9 +231,8 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-bourse > i { display: grid; place-items: center; width: max(30px, calc(48 * var(--u))); height: max(30px, calc(48 * var(--u))); color: var(--gs-or); }
 .gs-bourse svg { width: 100%; height: 100%; }
 .gs-bourse b { display: block; font: 500 calc(36 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-marque); white-space: nowrap; }
-.gs-bourse small { font-weight: 700; font-size: max(14px, calc(17 * var(--u))); }
-.gs-bourse small.manque, .gs-bourse.manque :is(b, i) { color: var(--gs-perte); }
-.gs-bourse[data-apercu] { cursor: help; }
+.gs-bourse.manque :is(b, i) { color: var(--gs-perte); }
+.gs-bourse:is([data-apercu], [data-bulle]) { cursor: help; }
 /* le membre : ses Blessures, son rond, sa figurine en pied, son insigne */
 .gs-vie { display: block; height: calc(8 * var(--u)); background: var(--gs-rond); box-shadow: 0 0 0 1px #000a; }
 .gs-vie > i { display: block; height: 100%; background: var(--gs-vive); }

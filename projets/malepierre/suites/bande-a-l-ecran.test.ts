@@ -184,7 +184,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
   }, 120_000);
 
   it('au camp, « Prisonniers » s’ouvre dès qu’on en garde, montre le captif et son sort, et rend le camp (MyEdO/game#5215)', () => {
-    const vide = enVille(), PLAQUE = `${EN_SCENE} [data-domaine="garder"]`, PAGE = `${EN_SCENE} .gs-domaine`;
+    const vide = enVille(), PLAQUE = `${EN_SCENE} [data-domaine="garder"]`, PAGE = `${EN_SCENE}.gs-domaine`;
     expect(vide.$(PLAQUE)).toBeNull();
     let captif = '';
     const p = retouchee(vide, ({ data }) => {

@@ -180,7 +180,7 @@ describe('les raretés des marchands de quartier', () => {
 
   it.each(AVEC_RARETES.map((m) => m.id))('« %s » en expose le compte, une de chaque, à un prix qu’une bande peut payer', (id) => {
     const { exposees } = chez(id);
-    expect(exposees.map((a) => a.stock)).toEqual(Array(entreeDe('merchants', id, CATALOGUE)!.raretes!.reduce((n, r) => n + r.nombre, 0)).fill(1));
+    expect(exposees.map((a) => a.stock)).toEqual(Array(entreeDe('merchants', id, CATALOGUE)!.raretes!.reduce((n, r) => n + r.count, 0)).fill(1));
     expect(new Set(exposees.map((a) => a.id)).size).toBe(exposees.length);
     for (const a of exposees) expect(toBrass(a.prix!), a.nom).toSatisfy((p: number) => p >= 240 && p <= 60 * 240);
   }, 60_000);

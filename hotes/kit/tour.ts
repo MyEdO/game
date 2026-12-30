@@ -143,7 +143,7 @@ function rangDuTour(e: Entite, classe: '' | 'actif' | 'lu' | 'fantome' | 'fantom
  *  fermée de son refus, sous la bulle qui la dit armée (`combat.avis`). Rien hors combat. */
 export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, cede = false }: { pressee?: string; cede?: boolean } = {}): string {
   const tour = z['combat.tour']?.[0]?.tour;
-  const objectif = z['combat.tour']?.find((l) => l.id === 'objectif');
+  const objectif = z['combat.tour']?.filter((l) => l.id.split('/')[0] === 'objectif') ?? [];
   const evenement = z['combat.tour']?.find((l) => l.id === 'evenement');
   const ordre = z['combat.ordre'] ?? [];
   const suites = ordre.filter((r) => r.id.startsWith('suite/'));
@@ -171,7 +171,7 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
   const armee = z['combat.avis']?.find((l) => l.id === 'finDeTourArmee');
   return [
     tour ? cadre(`${titreDuPanneau({ texte: MOTS_DU_COMBAT.round(tour.round) })}${rubrique({ texte: tour.tour === null ? MOTS.debut : MOTS.tour(tour.tour, tour.tours) })}`, { fond: 'bois', attrs: `id="round" data-piece="round" ${place(CADRES.round)}` }) : '',
-    objectif ? `<p id="objectif" class="ombre" data-piece="objectif"${objectif.detail ? ` data-bulle="${esc(objectif.detail)}"` : ''} ${place(CADRES.objectif)}>${esc(objectif.texte)}</p>` : '',
+    objectif.length ? `<p id="objectif" class="ombre" data-piece="objectif"${objectif[0].detail ? ` data-bulle="${esc(objectif[0].detail)}"` : ''} ${place(CADRES.objectif)}>${esc(objectif.map((l) => l.texte).join(' '))}</p>` : '',
     evenement ? `<p id="evenement" class="ombre${evenement.ton === 'alerte' ? ' survient' : ''}" data-piece="evenement"${evenement.ton === 'alerte' ? '' : ` data-bulle="${esc(evenement.detail!)}"`}>${d.icone(evenement.icone!)}<b>${esc(evenement.texte)}</b>${evenement.ton === 'alerte' ? `<span>${esc(evenement.detail!)}</span>` : ''}</p>` : '',
     rangs || actif ? `<div id="ordre" data-piece="ordre" ${place(CADRES.ordre)}>${defile(`<div class="rangs">${rangs}</div>`, { classe: 'au-pied', liste: true })}${auxPlaces('ordre', { actif }, 'chromeDuCombat')}</div>` : '',
     journal,

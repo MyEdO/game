@@ -81,7 +81,9 @@ describe('une rivale entre au lieu que tient la bande du groupe, elle sortie (My
     jusquAuChoix(o);
     const [etape] = choixDeDefense(o);
     expect([etape.meta!.compagnies, etape.options!.map((x) => x.key), etape.defaultChoice, etape.label]).toEqual([[g], [`defendre:${COMPTOIR}`, 'continuer'], 'continuer', 'On entre chez vous pendant votre absence. Comptoir : Ligue (2).']);
-    expect(rencontreEnScene(etat(o))).toMatchObject({ lieu: 'Comptoir', vous: 'Vous êtes 1.', bandes: [{ nom: 'Ligue', presence: 'Entre à Comptoir, que vous tenez.' }] });
+    const vue = rencontreEnScene(etat(o))!;
+    expect(vue).toMatchObject({ combien: { nom: '1' }, bandes: [{ nom: 'Ligue', signes: [{}, { nom: 'Comptoir', dit: 'Elle entre à Comptoir, que vous tenez.' }] }] });
+    expect(vue.lieu, 'sa bande dit déjà où').toBeUndefined();
   }, 60_000);
 
   it('rentrée, elle se bat aussitôt au lieu envahi, sans qu’aucune ait à choisir encore, et le journal le dit', () => {
