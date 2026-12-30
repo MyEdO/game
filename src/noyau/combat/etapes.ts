@@ -9,7 +9,7 @@ import { entiteDAction, evDuGeste, journaliser, prolonger } from '../combatLog';
 import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
 import type { ModLine } from '../../engine/combat';
-import { attackTestOf } from '../../engine/combat';
+import { attackTestOf, tirInterdit } from '../../engine/combat';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { campGain } from './advantagePool';
 import { courseGratuite, coutDeLAction } from '../refusDuTour';
@@ -60,7 +60,6 @@ import { risquerLeLieu } from '../integrite';
 import { courirDansLeNoir } from '../tenebres';
 import { effectiveSize } from '../../engine/size';
 import { moveEnv } from '../monde/combatGeometry';
-import { applyZoneCrossings } from '../combatPlacement';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { adjacentAuMeneur } from '../effets/environnement';
 import { changerLesZones } from '../effets/echeances';
@@ -168,7 +167,7 @@ function etapeDeRecharge(get: Get, porteur: Combatant, arme: Weapon, { chargee, 
   const w = present != null ? crewedFireWeapon(chargee, present, cat) : chargee;
   const equipage = (piece?.crewIds ?? []).flatMap((id) => {
     const c = inBattleId(battle, id);
-    return c && c.id !== porteur.id && aUneActionADonner(battle, c) ? [c] : [];
+    return c && c.id !== porteur.id && aUneActionADonner(battle, c) && !tirInterdit(c, w, cat) ? [c] : [];
   });
   return monoStep({
     id: idDansLaSequence(get, RECHARGE_KIND), kind: RECHARGE_KIND, label: dataLabel(w.label), difficulty: 'intermediaire',
@@ -394,7 +393,6 @@ export function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { re
   set({ battle: { ...b, ...depenserLeMouvement(b, c, cost, cat), moveSnapshot: null, action: null, reachable: new Map(), preview: null } });
   journaliser(get, set, lignes, 'deplacement', { actorId: c.id, entite: entiteDAction('course') });
   if (cost) (monture ?? c).aCouru = true;
-  if (arret && cost) applyZoneCrossings(get, set, c, from, arret.chemin);
   if (cost) courirDansLeNoir(get, set, c);
   if (cost) risquerLeLieu(get, set, c, { actes: ['course'], taille: effectiveSize(c.size) });
   return lignes;

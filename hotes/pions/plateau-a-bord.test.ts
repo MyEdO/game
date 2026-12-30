@@ -124,7 +124,7 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
     try {
       const etat = o.partie.etat();
       const barges = etat.battle!.combatants.filter((c) => seMontreParLeMonde(etat.scene, c.id));
-      const barge = barges.find((c) => c.kind === 'heros')!;
+      const barge = barges.find((c) => c.camp === 'groupe')!;
       expect(barge, 'la barge du groupe, un combattant montré par le monde').toBeDefined();
       expect(plateauEnVue(etat).map((c) => c.id), 'la barge au plateau du pas').toContain(barge.id);
       const terrain = terrainEnVue(etat);
@@ -205,7 +205,7 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
       const racine = ecran.firstElementChild as HTMLElement;
       avancerJusquALaMain(ecran, racine);
       const etat = o.partie.etat();
-      const barge = plateauEnVue(etat).find((c) => seMontreParLeMonde(etat.scene, c.id) && c.camp === 'heros')!;
+      const barge = plateauEnVue(etat).find((c) => seMontreParLeMonde(etat.scene, c.id) && c.camp === 'groupe')!;
       expect(barge, 'la barge du groupe au plateau du pas').toBeDefined();
       jetonSansFigure(racine.querySelector(`.plateau .pion[data-id="${barge.id}"]`));
       const rang = racine.querySelector(`.chrome-du-combat #ordre [data-entite][data-id="ordre/${barge.id}"]`);
@@ -220,7 +220,7 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
   it('marque et nomme la case de chaque être qu’un sort en cours révèle', () => {
     const o = partieDuScenario('embuscade-fluviale', 3, 'manuel');
     try {
-      const heros = o.partie.etat().battle!.combatants.find((c) => c.kind === 'heros' && c.pos)!;
+      const heros = o.partie.etat().battle!.combatants.find((c) => c.camp === 'groupe' && c.pos)!;
       heros.activeEffects = [{ label: 'Veille', bonus: 0, duration: { scale: 'rounds', left: 9 }, passive: [{ op: 'reveler', quoi: 'presences', radiusM: 200 }] }];
       const ecran = document.createElement('div');
       document.body.replaceChildren(ecran);

@@ -17,14 +17,13 @@ import {
   itemFromTrappingById,
   loadoutCreate,
   loadoutSetSlot,
-  paquetDuJeu,
   recomputeLoadout,
   type Combatant,
   type FabriqueDId,
   type Scene,
 } from '../../../src/noyau';
 import { herosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import { diligenceCampaign } from '../campagnes';
+import { batimentDeLaDiligence } from './_batiment';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
 
 /** Départ du groupe : allée EST des écuries — cale les héros en (32,37)/(32,38) au démarrage du combat. */
@@ -51,7 +50,7 @@ function chasseurArme(idNeuf: FabriqueDId): Combatant {
 }
 
 function construireScene(): Scene {
-  let scene = poserDepart(structuredClone(paquetDuJeu(diligenceCampaign).scenes[0]));
+  let scene = poserDepart(batimentDeLaDiligence());
   scene = avecRencontres(scene, [
     {
       id: 'enc-clayonnage',

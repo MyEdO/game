@@ -82,7 +82,7 @@ const vehicule = (type: string, equipage: string[], plus: Partial<SceneEntity> =
 const tient = (id: string): Partial<SceneEntity> => ({ station: { id: `${id}-de-test` } }) as unknown as Partial<SceneEntity>;
 const sceneDe = (entites: SceneEntity[], allies = true) => buildScene({
   id: 's', label: 'S', size: [24, 16], terrain: 'herbe', heroStart: { x: 12, y: 8 }, entities: [...entites, corps('adversaire', 20, 12)],
-  encounters: [{ id: 'e', members: [...entites.map((e) => ({ entityId: { id: e.id }, ...(allies ? { side: 'allie' as const } : {}) })), { entityId: { id: 'adversaire' } }] }],
+  encounters: [{ id: 'e', members: [...entites.map((e) => ({ entityId: { id: e.id }, ...(allies ? { camp: 'groupe' as const } : {}) })), { entityId: { id: 'adversaire' } }] }],
 } as never, cat());
 /** Le combat de `entites` lancé par le geste du jeu, Round 1 ouvert. */
 function lancer(entites: SceneEntity[], allies = true): void {
@@ -153,7 +153,7 @@ describe('prendre une station', () => {
     lu(hero).pos = { x: 7, y: 5 };
     aLui(hero);
     expect(stationsOffertes()).toEqual([]);
-    lu('char').kind = 'heros';
+    lu('char').camp = 'groupe';
     expect(stationsOffertes()).toHaveLength(3);
     lu(hero).pos = { x: 12, y: 8 };
     expect(stationsOffertes()).toEqual([]);
@@ -218,7 +218,7 @@ describe('à bord d’un véhicule sans ponts, on partage sa case', () => {
     expect(reculPerturbant(g(), { ...lu('adversaire'), pos: { x: 7, y: 5 } }, lu('q'), 2, cat())).toBeNull();
     const { onPoussee } = crochetDePoussee(banc.getState, banc.setState);
     expect(onPoussee({ op: 'push', metres: 4 } as never, 4, lu('q'), { caster: { ...lu('adversaire'), pos: { x: 7, y: 5 } } } as never)).toMatchObject({ parcourus: 0 });
-    const geant = combattantDeTest({ id: 'geant', kind: 'ennemi', size: 'monstrueuse', footprint: 3, pos: { x: 4, y: 4 } });
+    const geant = combattantDeTest({ id: 'geant', camp: 'ennemis', size: 'monstrueuse', footprint: 3, pos: { x: 4, y: 4 } });
     tous().push(geant);
     displaceSmaller(banc.getState, banc.setState, geant);
     expect(['p', 'q', 'r'].map((id) => lu(id).pos)).toMatchObject([{ x: 5, y: 5 }, { x: 5, y: 5 }, { x: 5, y: 5 }]);
@@ -226,11 +226,11 @@ describe('à bord d’un véhicule sans ponts, on partage sa case', () => {
 
   it('une chute qui le pose ailleurs l’en sort ; sur un navire, elle ne le retire pas de l’équipage', () => {
     const chuter = (id: string) => applyEffects(banc.getState, banc.setState, [{ type: 'fall', target: 'heros', heroId: id, metres: 2, to: { x: 10, y: 10 } }]);
-    lu('q').kind = 'heros';
+    lu('q').camp = 'groupe';
     chuter('q');
     expect([lu('q').pos, lu('q').station, effets(lu('q')), lu('char').crewIds]).toMatchObject([{ x: 10, y: 10 }, undefined, [], ['p', 'r']]);
     lu('char').creatureId = 'cogue';
-    lu('p').kind = 'heros';
+    lu('p').camp = 'groupe';
     lu('p').station = 'pont';
     chuter('p');
     expect([lu('p').pos, lu('p').station, lu('char').crewIds]).toMatchObject([{ x: 10, y: 10 }, 'pont', ['p', 'r']]);

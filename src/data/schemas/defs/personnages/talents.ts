@@ -8,10 +8,10 @@ import { specsSourceSchema } from '../../grammaire/valeurs/sources';
 import { termeBonusDe, maxiParSpecialisation, maxiSortsDuDomaine } from '../../grammaire/valeurs/formules';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { enumNomme } from '../../grammaire/valeurs/enums';
-import type { ContexteDeTest } from '../../../../engine/types';
+import type { CirconstanceDuTest, ContexteDeTest } from '../../../../engine/types';
 import { destineeDuTalentSchema } from '../../grammaire/destinee';
 import { document } from '../../grammaire/document';
-import { chefDeGuerreSchema, controlerLeTestVise, META_DU_TEST_VISE, champsDuTestVise } from '../../grammaire/mecanique/tests';
+import { armeDuTestSchema, chefDeGuerreSchema, controlerLeTestVise, META_DU_TEST_VISE, champsDuTestVise } from '../../grammaire/mecanique/tests';
 import { conditionDe } from '../../grammaire/mecanique/conditions';
 import { exigerLeRenduDuGeste, type EntreeAGeste } from '../../grammaire/mecanique/usages';
 import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
@@ -46,12 +46,49 @@ export const donneDuTalentSchema = enumNomme({
 /** Les contextes dont le flux lit la dispense (`talentQuiDispense`). CRB 021 l.93, l.530, l.562 */
 const CONTEXTES_DISPENSABLES = ['perilDesEaux', 'premierJourEnMer', 'potDeVin'] as const satisfies readonly ContexteDeTest[];
 
+/** LDB 10 l.28, l.76, l.166, l.222, l.479, l.905 ; LDB 11 l.99 ; AA 13 l.33 */
+const circonstanceDuTestSchema = enumNomme({
+  defense: 'en défense',
+  charge: 'en charge',
+  auContact: 'au contact de l’adversaire',
+  attaqueSupplementaire: 'pour une attaque supplémentaire',
+  tirRapide: 'pour un Tir rapide',
+  viseLaTete: 'en visant la tête',
+  armeDEquipe: 'avec une arme d’équipe',
+  enSelle: 'en selle',
+  testEtendu: 'pour un Test étendu',
+} satisfies Record<CirconstanceDuTest, string>);
+
+/** Ce qu'une ligne « Tests » lit du Test, hors de ce qu'il teste : une ligne narrative (`manual`) n'en porte aucun. MyEdO/game#6817 */
+const CIRCONSTANCES_LUES = ['contexte', 'menace', 'when', 'circonstance', 'arme', 'contre', 'etat', 'groupeDeLInstance', 'sensDeLInstance', 'menaceDeLInstance'] as const;
+
+/** Ce que testent les Tests que porte `noeud`, à toute profondeur : l'id de leur Compétence ou leur Caractéristique. */
+function testesPar(noeud: unknown): string[] {
+  if (Array.isArray(noeud)) return noeud.flatMap(testesPar);
+  if (typeof noeud !== 'object' || noeud === null) return [];
+  const { test } = noeud as { test?: { skill?: { id?: string }; characteristic?: string } | null };
+  const teste = test?.skill?.id ?? test?.characteristic;
+  return [...(teste ? [teste] : []), ...Object.values(noeud).flatMap(testesPar)];
+}
+
 /** LDB 10 l.637-645 */
 const testMatchSchema = nommerChamps(z.strictObject({
   ...champsDuTestVise,
   specFromInstance: z.boolean().optional(),
-  when: conditionDe({ 'condition.enEspaceClos': 'admis' }).optional(),
+  when: conditionDe({ 'condition.enEspaceClos': 'admis', 'condition.allieAuContact': 'admis' }).optional(),
+  /** Le contexte du Test est narratif, ou aucun Test du jeu ne le joue. */
   manual: z.boolean().optional(),
+  circonstance: circonstanceDuTestSchema.optional(),
+  /** LDB 10 l.479 ; DPG 21 l.63 ; LRCC 21 l.39 */
+  arme: armeDuTestSchema.optional(),
+  /** LDB 10 l.1049 ; LDB 11 l.182 ; CRB 021 l.366 */
+  contre: ref('skill').optional(),
+  /** LDB 10 l.198 ; LDB 10 l.677 */
+  etat: ref('etat').optional(),
+  /** LDB 10 l.1049, l.1069 */
+  groupeDeLInstance: z.literal(true).optional(),
+  /** LDB 10 l.1091 */
+  sensDeLInstance: z.literal(true).optional(),
   /** CRB 021 l.514 */
   menaceDeLInstance: z.literal(true).optional(),
   apresLUsage: z.literal(true).optional(),
@@ -66,6 +103,9 @@ const testMatchSchema = nommerChamps(z.strictObject({
   controlerLeTestVise(v, ctx, v.menaceDeLInstance);
   if (v.menace !== undefined && v.menaceDeLInstance) {
     ctx.addIssue({ code: 'custom', path: ['menaceDeLInstance'], message: 'La menace nommée et celle de l’instance désignent toutes deux la menace.' });
+  }
+  for (const champ of v.manual ? CIRCONSTANCES_LUES : []) {
+    if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Une ligne « Manuel » ne se lit pas : « ${champ} » n’y jouerait jamais.` });
   }
   if (v.jusqua !== undefined && v.donne !== 'dispense') {
     ctx.addIssue({ code: 'custom', path: ['jusqua'], message: 'Une Difficulté plafond ne borne qu’une dispense.' });
@@ -86,6 +126,12 @@ const testMatchSchema = nommerChamps(z.strictObject({
   specFromInstance: { label: 'Spécialisation de l’instance' },
   when: { label: 'Condition' },
   manual: { label: 'Manuel' },
+  circonstance: { label: 'Circonstance' },
+  arme: { label: 'Arme employée' },
+  contre: { label: 'Opposé à', hint: 'La Compétence du Test auquel celui-ci s’oppose' },
+  etat: { label: 'État à retirer' },
+  groupeDeLInstance: { label: 'Groupe de l’instance', hint: 'L’interlocuteur, ou la source de la Psychologie, est du Groupe de la spécialisation' },
+  sensDeLInstance: { label: 'Sens de l’instance' },
   menaceDeLInstance: { label: 'Menace de l’instance' },
   apresLUsage: { label: 'Après l’usage de séance', hint: 'Compte une fois l’usage de séance du Talent pris' },
   siAugmentee: { label: 'Compétence augmentée', hint: 'Compte si le porteur a une Augmentation au moins dans la Compétence du Test' },
@@ -223,6 +269,15 @@ const doc = document(
         }
       }
       exigerLeRenduDuGeste(v as EntreeAGeste, ctx);
+      type AJouer = { test?: { matches: { manual?: boolean; skill?: { id: string }; characteristic?: string }[] } | null; effects?: unknown; passive?: unknown };
+      const base = v as AJouer;
+      for (const { test, effects = base.effects, passive = base.passive } of [base, ...((v as { variants?: AJouer[] }).variants ?? [])]) {
+        const testes = testesPar([effects, passive]);
+        for (const m of test?.matches ?? []) {
+          const teste = m.skill?.id ?? m.characteristic;
+          if (m.manual && teste && testes.includes(teste)) ctx.addIssue({ code: 'custom', path: ['test'], message: `« ${teste} » : un effet du Talent jette ce Test, sa ligne « Tests » nomme son contexte au lieu de « Manuel » (#6817).` });
+        }
+      }
       type AEffets = { effects?: { trigger: string; flow: unknown }[] };
       for (const e of [v as AEffets, ...((v as { variants?: AEffets[] }).variants ?? [])].flatMap((x) => x.effects ?? [])) {
         if (porteLaCondition(e.flow, 'elanEnJeu') && !DECLENCHEURS_DE_L_ELAN_EN_JEU.includes(e.trigger)) {

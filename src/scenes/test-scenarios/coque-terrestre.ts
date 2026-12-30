@@ -41,7 +41,7 @@ export const scenario: TestScenario = {
         {
           id: 'enc-diligence',
           hidden: true,
-          members: [{ entityId: { id: 'diligence' }, side: 'ennemi' }],
+          members: [{ entityId: { id: 'diligence' }, camp: 'ennemis' }],
           enemies: [{ creature: { id: 'humain' }, pos: { x: 10, y: 4 }, label: 'Brigand' }],
         },
       ],

@@ -17,8 +17,8 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
  */
 const bow = { name: 'Arc', type: 'distance' } as unknown as Weapon;
 const sword = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
-const mk = (id: string, kind: 'heros' | 'ennemi', x: number): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, kind, size: 'moyenne', pos: { x, y: 5 }, conditions: [], talents: [], liveTraits: [], skills: [], weapons: [], movement: 4, loaded: true, advantage: elanFixe(0),
+const mk = (id: string, camp: 'groupe' | 'ennemis', x: number): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, camp, size: 'moyenne', pos: { x, y: 5 }, conditions: [], talents: [], liveTraits: [], skills: [], weapons: [], movement: 4, loaded: true, advantage: elanFixe(0),
      characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
      wounds: blessuresDeBase(12), armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } })) as unknown as Combatant;
 const scene = (over: Partial<Scene> = {}): Scene =>
@@ -30,8 +30,8 @@ const MIDI = 12 * 60;
 const MINUIT = 23 * 60;
 
 const envDe = (o: { scene: Scene; gameTime?: number; travelPlan?: unknown; weapon?: Weapon; cibleX?: number }) => {
-  const attacker = mk('att', 'heros', 5);
-  const target = mk('tgt', 'ennemi', o.weapon === sword ? 6 : o.cibleX ?? 8);
+  const attacker = mk('att', 'groupe', 5);
+  const target = mk('tgt', 'ennemis', o.weapon === sword ? 6 : o.cibleX ?? 8);
   const get = (() => ({ scene: o.scene, travelPlan: o.travelPlan ?? null, battle: { combatants: [attacker, target], movementUsed: 0 }, facing: {}, gameTime: o.gameTime ?? MIDI, catalogue: CAT })) as unknown as Get;
   const weapon = o.weapon ?? bow;
   const res = attackEnv(get, attacker, target, weapon, { tirImmobile: true });
@@ -50,8 +50,8 @@ describe('Pénombre (LDB 14 l.75) : la cible du tir est dissimulée, −20', () 
 
 describe('Exemple RAW LDB 14 l.95 — « le Test devient simplement Très Difficile (-30) au lieu de recevoir une pénalité de -40 »', () => {
   it('cible dissimulée PRODUITE par la scène + Localisation visée : somme brute −40, plafonnée à −30', () => {
-    const attacker = mk('att', 'heros', 5);
-    const target = mk('tgt', 'ennemi', 8);
+    const attacker = mk('att', 'groupe', 5);
+    const target = mk('tgt', 'ennemis', 8);
     const get = (() => ({ scene: scene(), travelPlan: null, battle: { combatants: [attacker, target], movementUsed: 0 }, facing: {}, gameTime: MINUIT, catalogue: CAT })) as unknown as Get;
     const env = attackEnv(get, attacker, target, bow, { tirImmobile: true }).env;
     const mods = attackModifiers(attacker, target, bow, { kind: 'distance', location: 'tete', env }, CAT).mods;

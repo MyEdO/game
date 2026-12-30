@@ -1,4 +1,4 @@
-import type { Camp } from '../engine/relations';
+import type { Camp, CampDeLaRencontre } from '../engine/relations';
 import type { CreationEnCours, LeveeEnCours } from './creation/creationEnCours';
 import type { DocumentRemis } from './campagne';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -13,7 +13,7 @@ import type { Abattu } from '../engine/abattus';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { TenueDeLaReserve } from '../engine/magic';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
-import type { IssueDuGroupe } from '../engine/combat';
+import type { IssuesDesCamps } from '../engine/combat';
 import type { Cadence } from '../engine/cadence';
 import type { Money } from '../engine/money';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
@@ -55,7 +55,7 @@ import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
 import type { PendingShoreLeave } from './voyageEnMer/escale';
 import type * as tavernFlow from './tavernFlow';
 import type { ChargeDeChoc } from './pendings/fuite';
-import type { PendingVictory, PertesDuMembre, ScheduledEffect } from './pendings/echeances';
+import type { PendingVictory, PertesDesCamps, ScheduledEffect } from './pendings/echeances';
 import type { PendingLoot } from './pendings/butin';
 import type { AttaqueDue, PendingSiegeAim, PendingZoneADeplacer, PendingCleave, PendingDualStrike } from './pendings/attaque';
 import type { PendingDesignationHeros } from './pendings/testEtendu';
@@ -69,7 +69,7 @@ import type { MedicState } from './acteDeSoin';
 import type { PendingRest } from './restFlow';
 import type { PendingCouncil } from './shipCrew';
 import type { Scene, SceneDeLaPartie, VictoryCondition } from './monde/scene';
-import type { RaisonDeLIssue } from './objectifDeBataille';
+import type { RaisonDeLIssue, SortieDuGroupe } from './objectifDeBataille';
 import type { DialogueTurn } from './monde/dialogueHistory';
 import type { Pt } from './monde/path';
 import type { ArgumentsDuReglage } from './reglagesDuJet';
@@ -199,7 +199,7 @@ export interface Amarrage {
 /** La réserve d'un camp, hors du plateau : ses compagnies et les membres qu'elles y tiennent, le Round à partir duquel
  *  elle entre, son départ, celui de son camp, et le point que vise sa formation. MyEdO/game#5215 */
 export interface ReserveDeScenario {
-  camp: import('./objectifDeBataille').CampDeLaRencontre;
+  camp: CampDeLaRencontre;
   compagnies: AdversaireDuCombat[];
   auRound: number;
   depart: Pt;
@@ -211,13 +211,13 @@ export interface ReserveDeScenario {
  *  avec son lieu, et les lieux qui restent à fouiller ; la réserve qui n'est pas entrée ; `renforce`, le camp dont elle est entrée. MyEdO/game#5215 */
 export interface ScenarioEnBataille {
   label: string;
-  annonce: Record<import('./objectifDeBataille').CampDeLaRencontre, string>;
+  annonce: Partial<Record<CampDeLaRencontre, string>>;
   objets: string[];
   exposition?: import('../engine/corruption').ExposureLevel;
   exposes: string[];
   cache?: { lots: { lieu: string; lot: ItemInstance[] }[]; aFouiller: string[] };
   reserve?: ReserveDeScenario;
-  renforce?: import('./objectifDeBataille').CampDeLaRencontre;
+  renforce?: CampDeLaRencontre;
 }
 
 export interface BattleState {
@@ -318,11 +318,17 @@ export interface BattleState {
    *  `AttaqueDue` qu'elle pré-remplit — aucune sémantique parallèle. */
   stances?: Record<string, ShootingStance>;
   log: JournalDeCombat;
-  over: null | IssueDuGroupe;
-  /** Les pertes du combat reporté, par membre touché, dans l'ordre de `herosPlaces` (`pertesDuCombat`). #5742 */
-  pertes?: PertesDuMembre[];
-  /** Les pertes des membres d'un joueur au camp adverse (`pertesDuCombat`), comme `pertes`. MyEdO/game#6358 */
-  pertesAdverses?: PertesDuMembre[];
+  over: null | IssuesDesCamps;
+  /** Ce que les camps ont en propre dans cette bataille (`noyau/blocs.ts`) ; absent, deux camps sans rien à eux. MyEdO/game#5210 */
+  camps?: Partial<Record<CampDeLaRencontre, import('./blocs').CampDeBataille>>;
+  /** Par zone d'effet de la scène, les Rounds de suite à la fin desquels chaque camp du bloc qui la tient l'a tenue
+   *  (`tenuesDuRound`), que lit la Condition `lieuTenu`. MyEdO/game#5210 */
+  tenues?: Readonly<Record<string, Readonly<Partial<Record<CampDeLaRencontre, number>>>>>;
+  /** Le groupe sorti d'une bataille que d'autres camps finissent sans lui (`checkBattleOver`) : son issue. MyEdO/game#5210 */
+  groupeSorti?: SortieDuGroupe;
+  /** Les pertes du combat reporté, par camp, le groupe et ceux où un joueur a une bande, et par membre touché, dans l'ordre de
+   *  `herosPlaces` (`pertesDuCombat`). #5742 ; MyEdO/game#6358 */
+  pertes?: PertesDesCamps;
   /** Chez le joueur battu par un autre joueur (`partieVueDuSiege`) : le porteur au siège de qui l'écran de son issue se ferme,
    *  et si c'est fait. Absent : le siège du monde le ferme. MyEdO/game#6358 */
   sortie?: { porteur: string; faite: boolean };
@@ -331,6 +337,8 @@ export interface BattleState {
   /** Ce qui finit la bataille à but au sol (`issueDeLObjectif`), posé avec son issue décidée (`checkBattleOver`). MyEdO/game#5215 */
   raison?: RaisonDeLIssue;
   onVictory?: Flow;
+  /** Les évènements de Round de la rencontre (`EncounterDef.auRound`) qui n'ont pas encore joué. MyEdO/game#5211 */
+  auRound?: import('./monde/scene').EncounterDef['auRound'];
   /** Objectif de victoire authorable (#197). Absent = `allEnemiesDead` (défaut historique, `checkBattleOver`). */
   victoryCondition?: VictoryCondition;
   /** Le scénario de la bataille (`noyau/objetsDuScenario.ts`), quand une rencontre du tour l'a tiré. MyEdO/game#5215 */
@@ -350,7 +358,7 @@ export interface BattleState {
   butinDesVaincus?: true;
   /** Les bandes de la rencontre, par camp (`campOf`) : l'effectif figé à l'ouverture du combat et les membres déjà
    *  comptés comme pertes (`noyau/deroute.ts`). MSRC 14 l.163-165 ; AU1 10 l.387 */
-  bandes?: Partial<Record<import('../engine/relations').Camp, BandeDeRencontre>>;
+  bandes?: Partial<Record<Camp, BandeDeRencontre>>;
   /** Les exemplaires (`ItemInstance.uid`) déjà utilisés dans ce combat (`noyau/combat/objetsEnCombat.ts`). ADE II 04 l.212 */
   objetsUtilises?: string[];
   /** Les runes capricieuses éveillées dans ce combat (`runesReveilleesDe`). DPG 33 l.60 */
@@ -932,6 +940,9 @@ export interface EtatDeJeu {
   /** Le réglage du tour de campagne que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; `null` : un jeu sans tour. MyEdO/game#5753 */
   reglageDuTour: ReglageDuTour | null;
+  /** Le niveau de difficulté de la partie, parmi ceux que le jeu déclare (`JeuOuvert.niveaux`) ; `null` : ce que le jeu déclare, tel quel.
+   *  MyEdO/game#5215 */
+  niveau: string | null;
   /** Le tour de campagne en cours (`noyau/tourDeCampagne/etat.ts`), posé au tour 1 par l'ouverture d'une partie neuve d'un jeu
    *  qui déclare un réglage ; `null` : aucun tour. MyEdO/game#5753 */
   tourDeCampagne: TourDeCampagne | null;
@@ -1479,6 +1490,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     richesseDeDepartDeCompagnie: null,
     profilsDeCompagnie: {},
     reglageDuTour: null,
+    niveau: null,
     tourDeCampagne: null,
     site: null,
     sitesVisites: {},

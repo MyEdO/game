@@ -73,7 +73,7 @@ describe('la rangée à sens est une source (CRB 024 l.50-54)', () => {
         rangees: [{ id: 'aide', label: 'Aide', famille: 'jet', value: 10 }],
       }],
     });
-    const meneur = combattantDeTest({ id: 'meneur', label: 'Meneur', kind: 'heros' });
+    const meneur = combattantDeTest({ id: 'meneur', label: 'Meneur', camp: 'groupe' });
     expect(() => soutienDe(meneur, { characteristic: 'force' }, ['aidant'], cat)).toThrow(/soutien.*aide/);
   });
 
@@ -90,8 +90,8 @@ describe('le tir figé de l’IA passe par la porte de l’attaque', () => {
   const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 50, qualities: [] };
   it('il porte les sources de ses modificateurs et le drapeau du Test de combat', () => {
     ouvrirLeBanc({ catalogue: CAT_5E });
-    const tireur = combattantDeTest({ id: 'tireur', label: 'Tireur', kind: 'ennemi', weapons: [ARC] });
-    const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'heros' });
+    const tireur = combattantDeTest({ id: 'tireur', label: 'Tireur', camp: 'ennemis', weapons: [ARC] });
+    const cible = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'groupe' });
     const tir = rollRangedAttacker(() => undefined, tireur, cible, ARC, d100(desEnSuite([1])), undefined, undefined, [desavantage()], 2, CAT_5E);
     expect(tir.sources?.map((s) => s.cause)).toEqual(['regles/soutien/aide']);
     expect(tir.combat).toBe(true);
@@ -157,10 +157,10 @@ describe('le rejeu « sans cette ligne » (`rejeuSansLaLigne`)', () => {
       ...livreDe(CAT_4E),
       'weather.json': { ...livreDe(CAT_4E)['weather.json']!, visibilites: [{ id: idDeFixture('visibilite', 'voile-de-test'), label: 'Voile', drPenalty: -1, beyondM: 1, source: { book: 'livre-de-base', page: 1 } }] },
     });
-    const tireur = combattantDeTest({ id: 'tireur', label: 'Tireur', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [ARC_4E] });
+    const tireur = combattantDeTest({ id: 'tireur', label: 'Tireur', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [ARC_4E] });
     tireur.characteristics['capacite-de-tir'] = 55;
-    const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 4, y: 0 }, engagedWith: ['allie'] });
-    const allie = combattantDeTest({ id: 'allie', label: 'Allié', kind: 'heros', pos: { x: 5, y: 0 }, engagedWith: ['cible'] });
+    const cible = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', pos: { x: 4, y: 0 }, engagedWith: ['allie'] });
+    const allie = combattantDeTest({ id: 'allie', label: 'Allié', camp: 'groupe', pos: { x: 5, y: 0 }, engagedWith: ['cible'] });
     const scene = { ...emptyScene('scene-test'), meteo: { visibilite: { id: idDeFixture('visibilite', 'voile-de-test') } } };
     const get = (() => ({ scene, battle: { combatants: [tireur, cible, allie] }, catalogue: cat, facing: {}, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     const rng = battleRng();

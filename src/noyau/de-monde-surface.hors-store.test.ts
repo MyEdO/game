@@ -198,7 +198,7 @@ describe('#1426 socle — un siège qui POSSÈDE le monde VOIT son dé (porteur 
 
 /** Un ennemi minimal EN FILE — de quoi juger qui le TIENT, rien de plus. */
 const ennemiDeSonde = (): Combatant =>
-  combattantDeTest({ id: 'e-sonde', kind: 'ennemi', label: 'Sonde', pos: { x: 0, y: 0 }, conditions: [], skills: [], wounds: blessuresDeBase(5) });
+  combattantDeTest({ id: 'e-sonde', camp: 'ennemis', label: 'Sonde', pos: { x: 0, y: 0 }, conditions: [], skills: [], wounds: blessuresDeBase(5) });
 const enFile = (cs: Combatant[]) => ({ combatants: cs, order: cs.map((c) => c.id), turn: 0, round: 1, log: [], over: null } as never);
 
 /**
@@ -415,7 +415,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
     const route = routeAvecPerils(0);
     planSur(route);
     seedBattleRng(5);
-    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'voyage-mer', get().scene?.id)])!;
+    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(get, route, 'voyage-mer')])!;
     // UN seul dé tombé : la séquence est tronquée à l'étape courante (3 étapes construites, 1 gardée).
     expect(steps).toHaveLength(1);
     expect(steps[0].result?.roll).toBeGreaterThan(0);
@@ -429,7 +429,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
     const route = routeAvecPerils(-1);
     planSur(route);
     seedBattleRng(5);
-    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'voyage-mer', get().scene?.id)])!;
+    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(get, route, 'voyage-mer')])!;
     expect(steps).toHaveLength(3);
     expect(get().travelPlan!.interrupted).toBe(false);
     expect(get().journal).toEqual([
@@ -443,7 +443,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
       planSur(route);
       set({ journal: [] });
       seedBattleRng(5);
-      return runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'voyage-mer', get().scene?.id)])!
+      return runCascadeImmediate(get, set, [...buildAuthorPerilSteps(get, route, 'voyage-mer')])!
         .map((s2) => ({ qui: String(s2.label), de: s2.result!.roll }));
     };
     const base = routeAvecPerils(-1).perils!;
@@ -461,7 +461,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
     planSur(route);
     set({ journal: [] });
     seedBattleRng(5);
-    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'voyage-mer', get().scene?.id)])!;
+    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(get, route, 'voyage-mer')])!;
     expect(get().journal).toEqual([J('P0', 'évité', steps[0]), J('P1', 'évité', steps[1]), J('P2', 'évité', steps[2])]);
   });
 });
@@ -931,7 +931,7 @@ describe('#1426 — les portes du curseur', () => {
     seedBattleRng(11);
     set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), pendingCascade: null, suspendedCascades: [], battle: null });
     startCascade(get, set, {
-      title: 'Portes', purpose: 'test',
+      title: fixtureText('Portes'), purpose: 'test',
       steps: [etapeAffichage('p0'), etapeTableMonde('p1')],
     });
     const casc = get().pendingCascade!;
@@ -973,7 +973,7 @@ describe('#1426 — les portes du curseur', () => {
     set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), pendingCascade: null, suspendedCascades: [], battle: null });
     profondeurs.length = 0;
     const steps = [...Array(PAS_DE_CHARGE)].map((_, i) => etapeTableMonde(`charge-${i}`, cleDeFixture('sonde-charge')));
-    startCascade(get, set, { title: 'Charge', purpose: 'test', steps });
+    startCascade(get, set, { title: fixtureText('Charge'), purpose: 'test', steps });
     expect(get().pendingCascade!.participants[0].table!.result, 'la 1ʳᵉ est tirée à l’ouverture').toBeTruthy();
     get().jetValider('cascade'); // UN geste : le socle franchit toutes les suivantes
     expect(get().pendingCascade, 'la séquence est allée jusqu’à son dénouement').toBeNull();
@@ -1053,7 +1053,7 @@ describe('#1426 LOT 1 — table sous le curseur : la fenêtre la joue quand un s
     seedBattleRng(3);
     set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), pendingCascade: null, suspendedCascades: [], battle: null });
     startCascade(get, set, {
-      title: 'Franchissement', purpose: 'test',
+      title: fixtureText('Franchissement'), purpose: 'test',
       steps: [etapeAffichage('av'), etapeTableMonde('t'), etapeAffichage('ap')],
     });
     expect(get().pendingCascade!.cursor).toBe(0);
@@ -1068,7 +1068,7 @@ describe('#1426 LOT 1 — table sous le curseur : la fenêtre la joue quand un s
     seedBattleRng(5);
     set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), pendingCascade: null, suspendedCascades: [], battle: null });
     startCascade(get, set, {
-      title: 'Reprise', purpose: 'test',
+      title: fixtureText('Reprise'), purpose: 'test',
       steps: [etapeAffichage('sus', cleDeFixture('sonde-suspend')), etapeTableMonde('t2'), etapeAffichage('fin')],
     });
     // L'applier SUSPEND la séquence en plein vol ; la couture de CLÔTURE (`dispatchCascadeDone`,
@@ -1102,7 +1102,7 @@ describe('#1426 LOT 1 — table sous le curseur : la fenêtre la joue quand un s
       label: fixtureText('Table d’acteur'), table: { tableId: TABLE_SONDE },
       stake: { key: { dataset: 'combat', kind: 'mutation' } },
     })!;
-    startCascade(get, set, { title: 'Contrôle', purpose: 'test', steps: [etape] });
+    startCascade(get, set, { title: fixtureText('Contrôle'), purpose: 'test', steps: [etape] });
     expect(etapeCourante()!.table!.result, 'une table d’ACTEUR reste à la main de son porteur').toBeUndefined();
     const avant = get().pendingCascade;
     get().jetValider('cascade');

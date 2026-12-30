@@ -28,7 +28,7 @@ const EXECUTEURS: [string, object, Executeur][] = [
 describe.each(EXECUTEURS)('un choix à N options, exécuteur %s', (_nom, cible, executer) => {
   const option = (id: string, etat: string, autres: Partial<OptionDuNoeud> = {}): OptionDuNoeud => ({ id, label: `Option ${id}`, flow: poser(etat, cible), ...autres });
   const ouvrir = (flow: Flow) => {
-    const banc = ouvrirLeBanc({ graine: 3, desFixes: true, etat: { party: [combattantDeTest({ id: 'a', label: 'A', kind: 'heros' })] } });
+    const banc = ouvrirLeBanc({ graine: 3, desFixes: true, etat: { party: [combattantDeTest({ id: 'a', label: 'A', camp: 'groupe' })] } });
     executer(banc, flow);
     const etape = () => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]; };
     return { banc, etape, etats: () => banc.getState().party[0].conditions.map((c) => c.id) };
@@ -56,8 +56,8 @@ describe.each(EXECUTEURS)('un choix à N options, exécuteur %s', (_nom, cible, 
 
 describe('l’IA devant un choix', () => {
   const blesser = (id: string, amount: number): OptionDuNoeud => ({ id, label: id, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount }] } } });
-  const lanceur = combattantDeTest({ id: 'lanceur', kind: 'ennemi', pos: { x: 0, y: 0, z: 0 } });
-  const cible = combattantDeTest({ id: 'cible', kind: 'heros', pos: { x: 1, y: 0, z: 0 } });
+  const lanceur = combattantDeTest({ id: 'lanceur', camp: 'ennemis', pos: { x: 0, y: 0, z: 0 } });
+  const cible = combattantDeTest({ id: 'cible', camp: 'groupe', pos: { x: 1, y: 0, z: 0 } });
   const ctx = { refEnemy: null, horizon: 3, catalogue: catalogueDuProcessus() };
 
   it('retient l’option qui vaut le plus, où qu’elle soit dans la liste', () => {

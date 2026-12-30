@@ -31,11 +31,12 @@ import { domainSpellsKnown } from './grimoire';
 import { deElide, t } from '../i18n';
 import type { RaisonDuRefus } from './journal';
 
-import { interditALEspece, refusDeLaPrise, type PorteurDeTalents } from './acquisitionTalents';
+import { horsDuCulte, interditALEspece, refusDeLaPrise, type PorteurDeTalents } from './acquisitionTalents';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 
 export {
   acquerirTalent,
+  horsDuCulte,
   incompatibiliteDe,
   refusDeLaPrise,
   talentAcquisitions,
@@ -348,7 +349,7 @@ export function freeSlotFor(
 /**
  * Désigne un slot sur une (id, spec) concrète (mute le héros). Gratuit — déclare seulement ce que
  * le slot couvre. Refuse : (id, spec) non couverte par le slot, interdite à l'espèce du héros
- * (`interditALEspece`), ou déjà prise par un autre slot de son niveau (`prisParLesAutres`). La désignation stockée est la clé OPAQUE
+ * (`interditALEspece`) ou à son culte (`horsDuCulte`), ou déjà prise par un autre slot de son niveau (`prisParLesAutres`). La désignation stockée est la clé OPAQUE
  * `refKey(optionId, spec)` — jamais un libellé concret (i18n-safe).
  */
 export function designateSlot(
@@ -362,6 +363,7 @@ export function designateSlot(
 ): { ok: true } | { ok: false; reason: RaisonDuRefus } {
   if (!slotCovers(slot, optionId, spec, cat)) return { ok: false, reason: { motif: 'notCovered' } };
   if (interditALEspece(hero, slot.kind, { id: optionId, ...(spec ? { spec } : {}) }, cat)) return { ok: false, reason: { motif: 'interditALEspece' } };
+  if (slot.kind === 'talent' && horsDuCulte(hero, { id: optionId, spec }, cat)) return { ok: false, reason: { motif: 'horsDuCulte' } };
   const key = refKey(optionId, spec);
   const designations = designationsFor(hero, career, cat);
   if (designations[slot.key] && designations[slot.key] !== key) {

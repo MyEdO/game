@@ -13,7 +13,7 @@ import type { EtatDeFamille, MancheClose } from './sequenceContract';
 
 /** La fiche d'un adversaire que la course héberge. */
 export const adversaireDeCourse = (id: string, label: string, movement = 4, agilite = 40): Combatant =>
-  combattantDeTest({ id, label, kind: 'ennemi', movement, characteristics: { agilite } });
+  combattantDeTest({ id, label, camp: 'ennemis', movement, characteristics: { agilite } });
 
 export function poursuiteEnCours(s: Pick<Jeu, 'party'>, { role = 'fleeing', foes, ...p }: Partial<PursuitPayload> & { role?: RoleDansLaPoursuite; foes: { label: string; movement?: number }[] }): EtatDeFamille<'pursuit'> {
   const groupe: CoureurDePoursuite[] = s.party.map(({ id }) => ({ id }));

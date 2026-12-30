@@ -104,8 +104,8 @@ describe('rabais personnel du marché d’intermède', () => {
       const m = s.merchant!;
       const contexte = contexteDAchat(s, m);
       const ligne = m.stock.find(({ id, qty }) => {
-        const plein = prixDeLigne(m, id, contexte.ent, contexte.party);
-        const demi = prixDeLigne(m, id, contexte.ent, contexte.party, 0.5);
+        const plein = prixDeLigne(m, id, contexte.ent, contexte.party[0]);
+        const demi = prixDeLigne(m, id, contexte.ent, contexte.party[0], 0.5);
         return qty >= 2 && plein !== null && demi !== null && toBrass(demi) > 0 && toBrass(demi) < toBrass(plein);
       })!;
       expect(ligne).toBeDefined();
@@ -117,8 +117,8 @@ describe('rabais personnel du marché d’intermède', () => {
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'payeur', PAYEUR] });
       expect(partie.etat().merchant?.cart).toEqual([{ id, qty: 2 }]);
       expect(partie.etat().merchant?.selectionRabais).toEqual({ beneficiaireId: TITULAIRE, articleId: id });
-      const normal = prixDeLigne(m, id, contexte.ent, contexte.party)!;
-      const reduit = prixDeLigne(m, id, contexte.ent, contexte.party, 0.5)!;
+      const normal = prixDeLigne(m, id, contexte.ent, contexte.party[0])!;
+      const reduit = prixDeLigne(m, id, contexte.ent, contexte.party[0], 0.5)!;
       const total = toBrass(normal) + toBrass(reduit);
 
       const texte = exporterLaSauvegarde(snapshotSave(partie.etat(), '2026-11-30T00:00:00Z'));

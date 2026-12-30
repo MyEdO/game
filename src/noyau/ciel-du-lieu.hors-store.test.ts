@@ -22,7 +22,7 @@ import { testOuvert } from './testDeScene.testkit';
  * ou qu'un jour de mer le porte. EDOC 08 l.50-92 ; MDG 13 l.162-247
  */
 const CAT = catalogueDuProcessus();
-const MARIN = combattantDeTest({ id: 'h1', label: 'Marin', kind: 'heros', skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 0 }] });
+const MARIN = combattantDeTest({ id: 'h1', label: 'Marin', camp: 'groupe', skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 0 }] });
 
 const SANS_EFFET: CielDeMer = { precipitations: 'aucune', temperature: 'mediane', visibilite: 'degage', vent: 'brise-fraiche' };
 const PORTEURS = {

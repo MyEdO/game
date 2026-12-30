@@ -31,10 +31,6 @@ export interface EcranDeLaCarte {
   /** les autres vues que la page offre de ce que la carte montre, à côté du zoom. */
   vues?: readonly GesteEnRond[];
   avertissement: string | null;
-  /** Ce que veulent dire les signes du plan ; absent : rien n'en est dit. */
-  legende?: string;
-  /** Le geste du groupe vers le lieu montré, en tête de son panneau ; absent : aucun. MyEdO/game#7827 */
-  partir?: (lieu: string) => string;
   socle?: string[];
   icones: { fermer: DessinDIcone; zoomAvant: DessinDIcone; zoomArriere: DessinDIcone; centrer: DessinDIcone };
 }

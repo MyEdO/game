@@ -1,16 +1,15 @@
 /** Le panneau d'une étape, d'un lieu, d'une route ou d'une décision. */
-import { t } from '../../../src/i18n';
 import { memoParIdentite } from '../../../src/lib/memoParIdentite';
 import { PAYSAGE_DU_SOIR } from '../../kit/decision';
 import type { CadrageDeLaCarte } from '../../kit/carteDuMonde';
 import { decorDuCabinet } from '../../kit/decorDuCabinet';
 import { monterLeGabarit } from '../../kit/gabarits';
-import { esc, plaque } from '../../kit/kit';
+import { esc } from '../../kit/kit';
 import { carteFigee, VUE_D_ENSEMBLE } from '../carte';
 import { defilementDeLaPage, defilerLaPage, texteDeLaConsigne, type Cadre } from './cadre';
 import { annoncesDe, noteDuCarnet } from './nouvelles';
 import { retenirLeDecor, type Gestion } from './tenue';
-import { alEcranDuLieu, PLAQUES_DU_LIEU, type PageDuLieu, type Panneau } from './vue';
+import { alEcranDuLieu, type Panneau } from './vue';
 
 /** Le panneau `v` et ce que ses écrans en lisent. */
 interface Lu { v: Panneau; disposition: string; tenues: Panneau['zones']; ici: NonNullable<Panneau['monde']>['lieux'][number] | undefined }
@@ -54,7 +53,9 @@ const devantLaScene: Dessin = (g, { v, tenues }, c) => {
 const unJetDevantLaScene: Dessin = (g, lu, c) => !!lu.v.duJet && devantLaScene(g, lu, c);
 
 const auCarnet: Dessin = (g, { v }, c) => {
-  if (g.carnet.ouvert) c.poser(monterLeGabarit('carnet', v.zones, g.dessins, { dessus: c.message, fermer: true, pressee: g.carnet.pressee }));
+  const { pressee } = g.carnet;
+  if (g.carnet.ouvert && v.auCarnet) c.poser(monterLeGabarit('carnetDeScene', { zones: v.zones, pressee, refus: v.refus }, g.dessins), undefined, { sansCoin: true });
+  else if (g.carnet.ouvert) c.poser(monterLeGabarit('carnet', v.zones, g.dessins, { dessus: c.message, fermer: true, pressee }));
   return g.carnet.ouvert;
 };
 
@@ -96,9 +97,8 @@ const auLieu: Dessin = (g, lu, c) => {
   const relu = g.panneauDuLieu === avant;
   const surPlace = defileurDe(g, '.sur-place > .fond');
   const haut = relu ? surPlace()?.scrollTop ?? 0 : 0, page = relu ? defilementDeLaPage(g) : 0;
-  const plaques = (Object.keys(PLAQUES_DU_LIEU) as PageDuLieu[]).map((p) => (v.pagesDuLieu?.[p]({}) ? plaque(t(PLAQUES_DU_LIEU[p]), `data-page-du-lieu="${p}"`) : ''));
   c.poser(monterLeGabarit('lieuOuvert', { 'journal.lignes': [], ...v.zones }, g.dessins, {
-    surface: surfaceDe(lu), ...v.auLieu, gestes: plaques.join('') + (v.auLieu?.gestes ?? ''), nom: ici?.nom, volet: g.volet,
+    surface: surfaceDe(lu), ...v.auLieu, gestes: v.auLieu?.gestes ?? '', nom: ici?.nom, volet: g.volet,
     avis: c.message + noteDuCarnet(g.neuves, g.dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
   }), () => {
     retenirLeDecor(g);

@@ -22,7 +22,7 @@ import { evalCondition, opsRetenues, type ConditionCtx, type FlowTest } from '..
 import { resoudreFlowTest, type ContexteDuTest } from '../engine/decisionDuTest';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { speakerEntity, type Dialogue, type DialogueChoice, type DialogueNode, type SceneEntity } from './monde/scene';
+import { speakerEntity, type Scene, type Dialogue, type DialogueChoice, type DialogueNode, type SceneEntity } from './monde/scene';
 import { nomDEntite } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
@@ -122,7 +122,7 @@ export interface TestAnnonce {
  *  le Test que jette l'interlocuteur ou l'équipage, le Test secret et celui de chacun. LDB 09 l.30 ; CRB 020 l.17 */
 function refusHorsDePortee(test: FlowTest, ctx: ContexteDuTest): RaisonDuRefus | null {
   if (!test.skill || !ctx.groupe?.length || test.interlocuteur || test.crewTestType || test.secret || test.chacun) return null;
-  const voies = voiesDuTestDeFlux(test, ctx.cc.monde?.trajet?.savoirs ?? []);
+  const voies = voiesDuTestDeFlux(test, ctx.cc.monde?.savoirs() ?? []);
   return ctx.groupe.some((h) => voies.some((v) => peutTenter(h, v, catalogueDu(ctx)))) ? null : refusPersonneNePeutTenter({ skill: test.skill });
 }
 
@@ -295,7 +295,7 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
 export function libelleDuTestAnnonce(test: TestAnnonce, cat: Catalogue = catalogueDuProcessus()): string {
   const quoi = testSkillLabel(test, cat) ?? '';
   const diff = libelleDeDifficulte(test.difficulty, coeurDeLaPartie(cat));
-  if (test.drCible != null) return t('dlg.testTagCumul', { quoi, diff, dr: test.drCible });
+  if (test.drCible != null) return t('dlg.testTagCumul', { quoi, diff, cumul: t('jet.compteDR', { n: test.drCible }) });
   return t(test.interlocuteur ? 'dlg.testTagInterlocuteur' : 'dlg.testTag', { quoi, diff });
 }
 
@@ -315,13 +315,16 @@ export interface ConversationEnVue {
   reponses: ReponseEnVue[];
 }
 
+/** La scène où se tient l'interlocuteur : celle en jeu, ou celle d'où il répond à distance (`absent`). */
+export const sceneDeLInterlocuteur = (s: Pick<Jeu, 'dialogue' | 'scene'>): Scene | null | undefined =>
+  (s.dialogue?.absent === undefined ? s.scene : sceneAuteurDuRegistre(s.dialogue.absent));
+
 /** L'entité qui parle au nœud courant : celle du nœud, à défaut celle de la conversation (`speakerEntity`) ;
  *  `undefined` hors dialogue ou sans interlocuteur. */
 export function entiteInterlocutrice(s: Pick<Jeu, 'dialogue' | 'scene'>): SceneEntity | undefined {
   const etat = s.dialogue;
   const node = etat?.dialogue.nodes.find((n) => n.id === etat.nodeId);
-  const scene = etat?.absent === undefined ? s.scene : sceneAuteurDuRegistre(etat.absent);
-  return etat && node ? speakerEntity(scene?.entities ?? [], node, etat) : undefined;
+  return etat && node ? speakerEntity(sceneDeLInterlocuteur(s)?.entities ?? [], node, etat) : undefined;
 }
 
 /** L'interlocuteur du nœud courant (`entiteInterlocutrice`), son id et son nom (`nomDEntite`), ou le héros du groupe que la

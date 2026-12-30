@@ -25,7 +25,7 @@ const identite = (): Identite => ({
 });
 const narratif = (id: Identite): NarratifBlock => ({
   ...emptyNarratif(),
-  etats: [{ id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 02 l.91' }, forme: { kind: 'heros', identite: id } }],
+  etats: [{ id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 02 l.91' }, forme: { kind: 'membre', identite: id } }],
 } as NarratifBlock);
 
 /** Les fautes `chemin sous l'identité → message`. */

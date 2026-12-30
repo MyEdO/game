@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openRoundEndCascade } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -45,8 +45,8 @@ describe('Peur de combat — le cumul appliqué à la rangée (LDB 21 l.25)', ()
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     const E = enemies[0];
     enemies.slice(1).forEach((e) => (e.dead = true));
     H.pos = { x: 10, y: 10 };
@@ -101,7 +101,7 @@ describe('Peur de combat — le cumul appliqué à la rangée (LDB 21 l.25)', ()
 });
 
 const servant = (id: string): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'heros',
+  combattantDeTest({ id, label: id, camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 50, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], fortune: 0, resilience: 0,
     skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 10 }], talents: [], weapons: [unarmedWeapon()],
@@ -111,7 +111,7 @@ describe('Poste servi à effectif COMPLET — la cible appliquée est celle anno
   it('canon Recharge 6, Arme d’équipe 3, trois servants : cible 6 ; 4 DR + DR 2 → la pièce est chargée', () => {
     const crew = ['g1', 'g2', 'g3'];
     const poste = hydratePoste({ engin: { id: 'canon-moyen' }, side: 'tribord', munitions: { 'boulet-et-poudre': 4 }, crewIds: crew, loaded: false, reloadProgress: 4 }, 'canon');
-    const ship = combattantDeTest({ id: 'ship', label: 'Frégate', kind: 'heros', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille',
+    const ship = combattantDeTest({ id: 'ship', label: 'Frégate', camp: 'groupe', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille',
       crewIds: crew, postes: [poste], pos: { x: 5, y: 5 }, conditions: [], weapons: [unarmedWeapon()] });
     const servants = crew.map(servant);
     serveChef(servants[0], poste); // le chef sert la pièce : il en porte l'arme dérivée (`shipPostes.ts`)
@@ -129,7 +129,7 @@ describe('La Recharge, Test étendu, se projette en `sorte: \'etendu\'` (LDB 62 
   it('arbalète Recharge 2 : l’étape mono se projette en Test étendu avant le dé, puis le cumul s’applique', () => {
     const arbalete = { uid: 'arb', label: 'Arbalète', type: 'distance', group: 'arbalete', damage: { flat: 9, plusBF: false }, range: 60,
       reload: 2, loaded: false, reloadProgress: 0, qualities: [{ id: 'recharge', value: 2 }] } as unknown as Weapon;
-    const tireur = combattantDeTest({ id: 't', label: 'Tireur', kind: 'heros', weapons: [unarmedWeapon(), arbalete], pos: { x: 5, y: 5 } });
+    const tireur = combattantDeTest({ id: 't', label: 'Tireur', camp: 'groupe', weapons: [unarmedWeapon(), arbalete], pos: { x: 5, y: 5 } });
     banc.setState({ battle: { combatants: [tireur], order: ['t'], turn: 0, round: 1, acted: false, log: [] } as never, party: [tireur], scene: null as never });
     banc.getState().rechargerLArme('arb');
     expect(jetsEnVue(banc.getState())).toMatchObject([{ flux: 'cascade', sorte: 'etendu' }]);
@@ -143,7 +143,7 @@ describe('Règle optionnelle « DR 0 = ±1 » lue par le pas canonique (LDB 12 l
     banc.recomposer(catalogueDuBanc({ 'test-etendu-dr-minimum': true }));
     const arbalete = { uid: 'arb', label: 'Arbalète', type: 'distance', group: 'arbalete', damage: { flat: 9, plusBF: false }, range: 60,
       reload: 2, loaded: false, reloadProgress: 0, qualities: [{ id: 'recharge', value: 2 }] } as unknown as Weapon;
-    const tireur = combattantDeTest({ id: 't', label: 'Tireur', kind: 'heros', weapons: [unarmedWeapon(), arbalete], pos: { x: 5, y: 5 } });
+    const tireur = combattantDeTest({ id: 't', label: 'Tireur', camp: 'groupe', weapons: [unarmedWeapon(), arbalete], pos: { x: 5, y: 5 } });
     banc.setState({ battle: { combatants: [tireur], order: ['t'], turn: 0, round: 1, acted: false, log: [] } as never, party: [tireur], scene: null as never });
     banc.getState().rechargerLArme('arb');
     avanceEtapeCascade(banc.getState, (e) => garanti(e.target, e.id, 'cible'));
@@ -163,7 +163,7 @@ describe('Focalisation — Test étendu, un échec cumule son DR négatif (LDB 4
     }] as never });
   };
   /** Focaliseur de valeur 50 (FM 40 + 10 Augmentations, Test Intermédiaire), réserve de 3 DR sur le Sort du banc. */
-  const focaliseur = () => combattantDeTest({ id: 'mage-du-banc', label: 'Mage', kind: 'heros', characteristics: { 'force-mentale': 40 },
+  const focaliseur = () => combattantDeTest({ id: 'mage-du-banc', label: 'Mage', camp: 'groupe', characteristics: { 'force-mentale': 40 },
     skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 10 }], spells: [SORT], focus: { spell: SORT, dr: 3 } });
   /** Le Round de Focalisation du Sort du banc joué au dé `de` ; rend la réserve du lanceur. */
   const focaliserAuDe = (de: number) => {
@@ -184,9 +184,10 @@ describe('Focalisation — Test étendu, un échec cumule son DR négatif (LDB 4
   });
 });
 
-describe('Cartographie à deux (EDOC 8 l.161) : la progression suit l’ordre du résolveur', () => {
+describe('Cartographie à deux, chacun son jet au cœur 5e (EDOC 8 l.161 ; CRB 076 l.115) : la progression suit l’ordre du résolveur', () => {
   it('progression 1, échec DR −1 puis réussite DR 1 : la progression appliquée est 1', () => {
-    const carto = (id: string): Combatant => combattantDeTest({ id, label: id, kind: 'heros', weapons: [unarmedWeapon()],
+    banc.recomposer(catalogueDuJeu5e());
+    const carto = (id: string): Combatant => combattantDeTest({ id, label: id, camp: 'groupe', weapons: [unarmedWeapon()],
       skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
     banc.setState({ party: [carto('a'), carto('b')], worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,
       travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { a: { activityId: 'etablir-cartes' }, b: { activityId: 'etablir-cartes' } }, extendedProgress: 1 } as never });
@@ -202,7 +203,7 @@ describe('Cartographie à deux (EDOC 8 l.161) : la progression suit l’ordre du
   });
 
   it('la bande des postes qui porte la cartographie se projette en Test étendu (LDB 12 l.174)', () => {
-    const carto = combattantDeTest({ id: 'c', label: 'c', kind: 'heros', weapons: [unarmedWeapon()],
+    const carto = combattantDeTest({ id: 'c', label: 'c', camp: 'groupe', weapons: [unarmedWeapon()],
       skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
     banc.setState({ party: [carto], worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,
       travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { c: { activityId: 'etablir-cartes' } }, extendedProgress: 0 } as never });

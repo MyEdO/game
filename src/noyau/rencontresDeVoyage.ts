@@ -42,6 +42,7 @@ import { milieuxAuSite, ouEnChemin, terrainDuSite } from './milieuxDeLaCarte';
 import { trouveDans } from '../engine/milieux';
 import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { jetSurfaced } from './sieges';
+import { aCoule } from './voyageEnMer/coque';
 import { metaDesVoyageurs, trajetDEtape, voyageursDuMeta } from './voyageursDuTrajet';
 import type { Combatant } from '../engine/types';
 
@@ -54,7 +55,7 @@ export const GENRES_D_ETAPE = ['rencontreDeVoyageDuJour', 'rencontreDeVoyageAuCh
 const [DU_JOUR, AU_CHOIX, RENCONTRE, RETENUE] = GENRES_D_ETAPE;
 
 /** Les tables `ids`, au catalogue `cat`. */
-const tablesNommees = (ids: readonly string[], cat: Catalogue): TableDeRencontre[] => ids.map((id) => garanti(entreeDe('effectTables', id, cat), id, 'table de rencontre'));
+export const tablesNommees = (ids: readonly string[], cat: Catalogue): TableDeRencontre[] => ids.map((id) => garanti(entreeDe('effectTables', id, cat), id, 'table de rencontre'));
 
 /** La table `table` vaut-elle à l'un des `milieux` ou de leurs milieux englobés (`trouveDans`) : sans lieu, partout. */
 const vautAux = (table: TableDeRencontre, milieux: readonly string[], cat: Catalogue): boolean => !table.lieu || trouveDans(milieux, [table.lieu.id], cat);
@@ -146,16 +147,23 @@ export function deDeRencontreDeLEtape(profil: ProfilDeVoyage, voyageurs: Voyageu
 /** L'id de la table du dé du jour au dé `de` pour la face `face`. */
 const tableDuDeDuJour = (de: DeDeTable, face: number) => `rencontre-du-jour-d${facesDuDe(de)}-${face}`;
 
+/** Le dé de cadence du `voyage` d'un modèle et sa face qui fait survenir la rencontre du jour sur la route `route`
+ *  (`MapRoute.perilDie`, 0 éteint) ; `undefined` sans face. LDB 51 l.208 */
+function faceDuJour({ cadence }: Pick<ModeleDeProgression['voyage'], 'cadence'>, carte: WorldMap | null | undefined, route: MapRoute): { de: DeDeTable; face: number } | undefined {
+  const de = deDeLaTableTiree(cadence);
+  const face = route.perilDie ?? carte?.params?.perilDie ?? TRAVEL_DEFAULTS.perilDie;
+  return Number.isInteger(face) && face >= 1 && face <= facesDuDe(de) ? { de, face } : undefined;
+}
+
 /** Le péril d'un jour sur la route `route` de la carte `carte` : le dé de cadence du `voyage` d'un modèle
  *  (`ModeleDeProgression.voyage`), sous sa règle optionnelle quand il en nomme une, la face de la route
  *  (`MapRoute.perilDie`, 0 éteint) qui fait survenir la rencontre, et les tables qu'elle fait tirer au lieu du jour ;
  *  aucun sans face, sans table ou règle éteinte. LDB 51 l.208 ; CRB 076 l.183 */
 export function perilDuJour({ tablesDuJour, cadence }: ModeleDeProgression['voyage'], carte: WorldMap | null | undefined, route: MapRoute, cat: Catalogue): { de: DeDeTable; face: number; tables: TableDeRencontre[] } | undefined {
   if (cadence.regle !== undefined && !regleActive(cadence.regle, cat)) return undefined;
-  const de = deDeLaTableTiree(cadence);
-  const face = route.perilDie ?? carte?.params?.perilDie ?? TRAVEL_DEFAULTS.perilDie;
+  const jour = faceDuJour({ cadence }, carte, route);
   const tables = (tablesDuJour[lieuDeLaRoute(route, cat)] ?? []).map((id) => garanti(entreeDe('effectTables', id, cat), id, 'table du jour'));
-  return Number.isInteger(face) && face >= 1 && face <= facesDuDe(de) && tables.length ? { de, face, tables } : undefined;
+  return jour && tables.length ? { ...jour, tables } : undefined;
 }
 
 /** La table que le profil de voyage de la route `route` tire chaque jour (`tablesDuJour`) : la première dont le lieu est
@@ -202,13 +210,15 @@ function tableDuTerrain(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursD
   return tablesNommees(ids, s.catalogue).filter((table) => vautAux(table, terrain === undefined ? [] : [terrain], s.catalogue)).slice(0, 1);
 }
 
-/** Les rencontres du jour sur la route `route` : hors des routes, le seul dé de la pleine nature (`deEnPleineNature`) ; sinon les tirages de la table de son profil de voyage (`tableDuJourDuProfil`),
+/** Les rencontres du jour sur la route `route` : le dé du jour sur la table qu'elle nomme (`MapRoute.rencontres`), seule ; hors des routes, le seul dé de la pleine nature (`deEnPleineNature`) ; sinon les tirages de la table de son profil de voyage (`tableDuJourDuProfil`),
  *  sinon le dé du jour du modèle du héros référent (`perilDuJour`) ; aucune sous la règle des Étapes quand ce profil a le
  *  sien (`cadence`). LSS 37 l.7 */
 export function rencontresDuJour(get: Get, route: MapRoute, id: string): BuiltCascadeStep[] {
   const { party, catalogue, worldMap, travelPlan } = get();
   const referent = party.find((h) => !h.dead);
   if (!referent) return [];
+  const { voyage } = modeleDe(referent);
+  if (route.rencontres) return deDuJour(faceDuJour(voyage, worldMap, route), tablesNommees([route.rencontres.id], catalogue), id, catalogue);
   const enPleineNature = deEnPleineNature(get, 'groupe', route, id);
   if (enPleineNature) return [enPleineNature];
   const profil = profilDeVoyageDeLaRoute(worldMap, route.id, catalogue);
@@ -219,9 +229,14 @@ export function rencontresDuJour(get: Get, route: MapRoute, id: string): BuiltCa
     const n = travelPlan && travelPlan.mode !== 'pied' && duJour.sansMarcher !== undefined ? duJour.sansMarcher : duJour.tirages;
     return Array.from({ length: n }, (_, i) => etapeDeRencontre(get, 'groupe', [duJour.table], `${id}-${i}`)).filter((e) => e !== undefined);
   }
-  const peril = perilDuJour(modeleDe(referent).voyage, worldMap, route, catalogue);
-  if (!peril) return [];
-  const { de, face, tables } = peril;
+  const peril = perilDuJour(voyage, worldMap, route, catalogue);
+  return deDuJour(peril, peril?.tables ?? [], id, catalogue);
+}
+
+/** Le dé du jour `jour`, qui fait tirer l'une des `tables` à l'adresse `id` ; aucun sans lui. LDB 51 l.208 */
+function deDuJour(jour: { de: DeDeTable; face: number } | undefined, tables: readonly TableDeRencontre[], id: string, catalogue: Catalogue): BuiltCascadeStep[] {
+  if (!jour) return [];
+  const { de, face } = jour;
   const etape = tableStep({
     id, kind: DU_JOUR, worldOwner: true, icon: 'interface/attention', label: t('step.rencontreDuJour'),
     table: { tableId: tableDuDeDuJour(de, face) },
@@ -284,6 +299,9 @@ const tablesDesCadences = memoParIdentite((cat: Catalogue) => new Map(collection
   ...(enPleineNature ? [[tableDuDeEnPleineNature(id), tableDeLaCadence(enPleineNature.cadence, t('step.rencontreDuJour'))] as [string, TableStepDef]] : []),
 ])));
 
+/** Les `voyageurs` ne rencontrent plus rien : leur bateau a coulé, ou la journée du groupe s'interrompt déjà, sa suite en attente (`TravelPlan.interrupt`). PUR. */
+const neRencontrePlus = (s: Jeu, voyageurs: VoyageursDuTrajet): boolean => aCoule(s) || (voyageurs === 'groupe' && s.travelPlan?.interrupt !== undefined);
+
 /** Joue la rencontre `rangee` de la table `table`, tirée au jet `jet`, pour les `voyageurs`. EDOC 08 l.182-233 */
 function jouerLaRencontre(get: Get, set: Set, table: TableDeRencontre, id: string, jet: JetDeRencontre, voyageurs: VoyageursDuTrajet): { applique: Applique } | undefined {
   const rangee = table.entries.find((r) => r.id === id);
@@ -309,7 +327,7 @@ export const TABLES = {
     /** LDB 51 l.208 ; CRB 076 l.183 ; LSS 37 l.5 ; DSLF 113 l.5 */
     [DU_JOUR]: (get, _set, step) => {
       const tiree = step.table?.result;
-      if (!tiree) return {};
+      if (!tiree || neRencontrePlus(get(), voyageursDuMeta(step.meta))) return {};
       const survenue = tiree.id === step.meta?.survenue;
       const applique = [entreeDeDonnee({ category: 'stakes', id: String(step.meta?.enjeu) }, { nature: 'rencontreDuJour', survenue })];
       if (!survenue) return { applique };
@@ -330,8 +348,8 @@ export const TABLES = {
     [RENCONTRE]: (get, set, step) => {
       const tiree = step.table?.result;
       const table = step.table && entreeDe('effectTables', step.table.tableId, get().catalogue);
-      if (!tiree?.id || !table) return;
       const voyageurs = voyageursDuMeta(step.meta);
+      if (!tiree?.id || !table || neRencontrePlus(get(), voyageurs)) return;
       const avant = tireesDuMeta(step.meta);
       const tirees: Tirees = { rangees: [...avant.rangees, tiree.id], jets: [...avant.jets, { naturel: tiree.roll, effectif: tiree.die }] };
       const temps = trajetDEtape(get(), voyageurs)?.stage?.weather;

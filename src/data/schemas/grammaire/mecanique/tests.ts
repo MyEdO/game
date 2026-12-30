@@ -40,6 +40,12 @@ import { conditionSurLaVue, conditionSchema, conditionDe } from './conditions';
 import type { Condition, ConditionDans } from './conditions';
 import { porteLaCondition } from './regimes';
 
+/** L'arme d'un Test, par son objet, par une Qualité qu'elle porte, ou par les deux. LDB 10 l.479 ; DPG 21 l.63 ; LRCC 21 l.39 */
+export const armeDuTestSchema = structureDuDomaine(nommerChamps(z.strictObject({ objet: ref('trapping').optional(), qualite: ref('quality').optional() })
+  .refine((a) => a.objet !== undefined || a.qualite !== undefined, 'Nommer l’objet ou la qualité de l’arme.'), {
+  objet: { label: 'Objet' }, qualite: { label: 'Qualité' },
+}), { raison: 'seule la ligne « Tests » d’un Talent se borne à l’arme de son Test', ticket: 6817 });
+
 /** Les champs d'une Source de revenu neuve : son id, son nom, ses Tests de gain, sans Difficulté (celle des Revenus vaut),
  *  et son Statut ; repris par les Sources des niveaux (`grammaire/etablissement.ts`). ADE3 06 l.40 */
 export const champsDeSourceNeuve = {
@@ -308,8 +314,10 @@ const champsDeLOpposition = {
   defenderMustWin: z.boolean().optional(),
   /** La valeur contre laquelle le Test s'oppose, au lieu de celle de la fiche de l'attaquant (`ligneDeLOpposition`). TT 11 l.224 */
   value: z.number().int().positive().optional(),
+  /** Le contexte du Test de l'attaquant. DPG 21 l.53 */
+  attackerContexte: contexteDeTestSchema.optional(),
 };
-const metaDeLOpposition: MetaDesChamps<typeof champsDeLOpposition> = { attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, defenderMustWin: { label: "le défenseur doit l’emporter" }, value: { label: "valeur de l’attaquant", hint: "Absente : celle de sa fiche" } };
+const metaDeLOpposition: MetaDesChamps<typeof champsDeLOpposition> = { attackerContexte: { label: "contexte du Test de l’attaquant" }, attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, defenderMustWin: { label: "le défenseur doit l’emporter" }, value: { label: "valeur de l’attaquant", hint: "Absente : celle de sa fiche" } };
 const opposeSchema = nommerChamps(z.strictObject(champsDeLOpposition), metaDeLOpposition);
 
 /** Test OPPOSÉ d'un Sort : `drDeLAttaquant`, les DR que l'attaquant ajoute au sien ; `drCible`, le total de DR nets qu'un camp
@@ -427,7 +435,7 @@ export function designeUneVoie(v: { skill?: unknown; characteristic?: unknown },
 
 /** Une voie d'un Test « de X ou de Y », jouée à la décision du Test : un sujet, à sa Difficulté propre ou, sans elle, à celle
  *  du Test, ou (`duTrajet`) une Compétence nue que le Test déplie en une voie par spécialisation de la lignée du trajet
- *  (`TrajetEnLecture.savoirs`). EDOC 08 l.27, l.163 ; CRB 040 l.5 ; Lustria 83 l.117 */
+ *  (`MondeEnLecture.savoirs`). EDOC 08 l.27, l.163 ; CRB 040 l.5 ; Lustria 83 l.117 */
 export const voieDuTestSchema = nommerChamps(z.strictObject({
   ...jetSchema.shape,
   duTrajet: z.literal(true).optional(),
@@ -642,14 +650,14 @@ function exigerDuTest(...champs: readonly ChampExigibleDuTest[]) {
 
 /** Le `porteur` dont le Test FIXE (`testFixeSchema`) exige les `champs` (`exigerDuTest`), sa sortie resserrée d'autant
  *  (`JetFixe`, `engine/flowCore.ts`) : le prédicat ne se joue que sur un porteur sans faute. Le porteur est un nœud qui
- *  compose `testFixeSchema` sous `test`, ou l'entrée d'un document (`affinerEntree`) dont le schéma le compose. */
+ *  compose `testFixeSchema` sous `test`, facultatif s'il le déclare tel, ou l'entrée d'un document (`affinerEntree`) dont le schéma le compose. */
 export function porteurDeTestFixe<S extends z.ZodType<object>, const K extends ChampExigibleDuTest>(porteur: S, ...champs: readonly K[]) {
   type Sortie = z.output<S>;
-  type Test = z.output<typeof testFixeSchema>;
+  type Exige = Required<Pick<z.output<typeof testFixeSchema>, K>>;
   const fixe = porteur.superRefine(exigerDuTest(...champs)).refine(
-    (v: Sortie): v is Sortie & { test: Required<Pick<Test, K>> } => {
+    (v: Sortie): v is Sortie & (Sortie extends { test: unknown } ? { test: Exige } : { test?: Exige }) => {
       const test: unknown = Reflect.get(v, 'test');
-      return estObjet(test) && champs.every((c) => test[c] !== undefined);
+      return test === undefined || estObjet(test) && champs.every((c) => test[c] !== undefined);
     },
     { when: (p) => p.issues.length === 0 },
   );
@@ -676,8 +684,9 @@ function declarerTestFixe<N extends z.ZodType>(porteur: N, champs: readonly Cham
 export const declarationDeTestFixe = (noeud: unknown): TestFixe | undefined =>
   typeof noeud === 'object' && noeud !== null ? TESTS_FIXES.get(noeud) : undefined;
 
-/** Ce qui déplace un vortex à son Tableau de mouvements (`deplacementDuVortex`) : sa distance et son Test de trajectoire. VDM 02 l.78-82 */
-export const deplacementDuVortexSchema = structureDuDomaine(marquerProduit(nommerChamps(porteurDeTestFixe(z.strictObject({ distance: diceSpecSchema, test: testFixeSchema }), 'difficulty'), {
+/** Ce qui déplace un vortex à son Tableau de mouvements (`deplacementDuVortex`) : sa distance et son Test de trajectoire ; sans Test,
+ *  il part toujours vers le cap choisi. VDM 02 l.78-82 ; LRCC 23 l.171 */
+export const deplacementDuVortexSchema = structureDuDomaine(marquerProduit(nommerChamps(porteurDeTestFixe(z.strictObject({ distance: diceSpecSchema, test: testFixeSchema.optional() }), 'difficulty'), {
   distance: { label: 'distance de chaque déplacement (m)' }, test: { label: 'Test de trajectoire' },
 }), 'deplacementDuVortexSchema', 'deplacement'), { raison: 'le déplacement des vortex, que seul leur Tableau de mouvements porte', ticket: 5725 });
 

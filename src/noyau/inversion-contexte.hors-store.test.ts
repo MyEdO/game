@@ -36,7 +36,7 @@ import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
 
 const CHARS = { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 55, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 };
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
-  id, name: id, label: id, kind: 'heros', characteristics: { ...CHARS }, wounds: blessuresDeBase(10), advantage: elanFixe(0),
+  id, name: id, label: id, camp: 'groupe', characteristics: { ...CHARS }, wounds: blessuresDeBase(10), advantage: elanFixe(0),
   conditions: [], traumas: [], resilience: 0, fortune: 0, weapons: [unarmedWeapon()], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], movement: 4,
   bodyShape: 'humanoide', pos: { x: 0, y: 0 }, ...over,
@@ -134,7 +134,7 @@ describe('Calme d’approche (LDB 21 l.27)', () => {
   it('jeton de Convalescence sur l’étape d’approche : offert, aperçu 46 ; le clic inverse le jet', () => {
     const banc = ouvrirLeBanc();
     const h = jeton(heros('H', { skills: [{ skillId: 'calme', advances: 0 }] as never, psychState: [{ type: 'peur', sourceId: 'E', indice: 1, calmeDR: 0 }] }), JETON_CONVALESCENCE);
-    const e = heros('E', { kind: 'ennemi', pos: { x: 3, y: 0 } });
+    const e = heros('E', { camp: 'ennemis', pos: { x: 3, y: 0 } });
     banc.setState({ battle: { combatants: [h, e], order: ['H', 'E'], turn: 0, round: 1, log: [] } as never, pendingCascade: null });
     retenuParLaPeur(banc.getState, banc.setState, h, { x: 1, y: 0 }, { kind: 'tile', pt: { x: 1, y: 0 } });
     const id = banc.getState().pendingCascade!.participants[0].id;

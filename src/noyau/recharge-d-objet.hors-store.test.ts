@@ -32,7 +32,7 @@ const catalogue = catalogueDeTest({
 
 /** Un banc dont le héros, plein de poux, a l'objet `trappingId` (uid `objet`), porté ou non. */
 function avecLObjet(trappingId: string, equipped = false): Banc {
-  const h = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
+  const h = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe' });
   h.items = [{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, catalogue)!, uid: 'objet', equipped }];
   return ouvrirLeBanc({ catalogue, etat: { party: [h] } });
 }

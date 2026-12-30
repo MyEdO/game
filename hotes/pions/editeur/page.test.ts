@@ -49,7 +49,7 @@ describe('la page de l’éditeur de campagne jouée au clic (MyEdO/game#5004)',
     const plateau = page.querySelector<HTMLElement>('.edition')!.parentElement!;
     page.querySelector<HTMLButtonElement>('[data-id="tester"]')!.click();
     const partie = await vi.waitUntil(() => page.querySelector<HTMLElement>('.joueur-de-campagne'), 30_000);
-    expect([plateau.hidden, partie.querySelectorAll('.pion.camp-heros').length, audio.lus.map((a) => a.joue)]).toEqual([true, 4, [true]]);
+    expect([plateau.hidden, partie.querySelectorAll('.pion.camp-groupe').length, audio.lus.map((a) => a.joue)]).toEqual([true, 4, [true]]);
     partie.querySelector<HTMLButtonElement>('[data-id^="fenetreValider"]')!.click();
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     const sortie = [...partie.querySelectorAll<HTMLElement>('button')].find((b) => b.textContent!.includes('Revenir à l’éditeur'))!;

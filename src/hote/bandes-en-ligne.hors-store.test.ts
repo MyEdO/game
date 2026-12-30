@@ -142,7 +142,7 @@ function survivreAuDestin(o: PartieAuGroupe): void {
 }
 
 /** Rend au monde le rapport de la rencontre jouée dans `derivee`, puis joue ce que le tour ouvre encore, une mort due survécue. */
-function rendreEtFinirLeTour(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: RencontreJouee['rapport']['issue']): RencontreJouee['rapport'] {
+function rendreEtFinirLeTour(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: RencontreJouee['rapport']['issues'][number]): RencontreJouee['rapport'] {
   const { rapport } = rendreLeRapport(o, derivee, issue);
   draineLeTour(o);
   survivreAuDestin(o);
@@ -794,7 +794,7 @@ describe('les minuteries d’une session', () => {
     const [camps, tests] = [true, false].map((camp) => dUnTrait.etapes.map((e) => String(e)).filter((e) => e.startsWith('campement') === camp));
     expect(camps, 'le camp de chaque bande').toEqual(expect.arrayContaining(['campement,anna', 'campement,meneur']));
     expect(new Set(tests), 'chaque Test du tour, aux deux bandes').toEqual(new Set([
-      'testDeScene,meneur', ...['anna', 'garde', 'meneur'].flatMap((id) => [`cauchemar,${id}`, `dessoulage,${id}`]),
+      'round,', 'testDeScene,meneur', ...['anna', 'garde', 'meneur'].flatMap((id) => [`cauchemar,${id}`, `dessoulage,${id}`]),
     ]));
     expect(jouer(true)).toEqual(dUnTrait);
   });
@@ -1695,7 +1695,7 @@ describe('ce que le monde refuse d’une bande', () => {
     aLaBande({ op: 'money', montant: { brass: 240 } } as GameOp);
     expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toEqual({ motif: 'mainTenue' });
     const auCombat = chezElle(o, bande).chez;
-    auCombat.partie.entrer({ scene: sceneAuteurDuRegistre(`scene-${C}`)!, combat: { rencontre: REGLAGE.rencontre, camps: { groupe: [{ compagnie: bande, membres: ['anna', 'garde'] }], adverses: [{ compagnie: auCombat.partie.etat().compagnies.find((c) => c.pilotage)!.id, membres: ['g1'] }] } } });
+    auCombat.partie.entrer({ scene: sceneAuteurDuRegistre(`scene-${C}`)!, combat: { rencontre: REGLAGE.rencontre, camps: { groupe: [{ compagnie: bande, membres: ['anna', 'garde'] }], adverses: [[{ compagnie: auCombat.partie.etat().compagnies.find((c) => c.pilotage)!.id, membres: ['g1'] }]] } } });
     expect(auCombat.partie.etat().battle, 'prémisse').not.toBeNull();
     expect(o.partie.rendreLaBande(renvoyee(auCombat)).refus).toEqual({ motif: 'tourApresLeCombat' });
   });

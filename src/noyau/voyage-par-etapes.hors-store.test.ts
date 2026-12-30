@@ -138,7 +138,7 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
 
 /** Hilda, Mouvement 4, s'approvisionne (Survie 70) : au dé de 5, son Succès tire une Rencontre. EDOC 08 l.182 */
 const hilda = (): Combatant => (blessuresSurLeProfil({
-  id: 'h', label: 'Hilda', kind: 'heros',
+  id: 'h', label: 'Hilda', camp: 'groupe',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
   wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [{ id: 'survie-en-exterieur', advances: 40 } as never], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },

@@ -4,7 +4,6 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { ButDeCampagne } from '../../engine/journal';
-import type { Id } from '../../data/schemas/grammaire/ref';
 import type { ConditionCondCtx } from '../../data/schemas/grammaire/campagne';
 import { ciblesDuGrief, griefsDuMonde, leseDuSite } from '../griefs';
 import { compagnieParId, effectifDeLaCompagnie, hommesDebout } from '../compagnies';
@@ -30,7 +29,7 @@ import { refDeLieuDe } from '../../data/schemas/grammaire/lieu';
 import { poidsDerriereLesMurs } from '../placeAssiegee';
 import { regardDe } from '../vueDesBandes';
 import type { ForcesHostiles } from './forces';
-import { aSaPlaceAuLieu, hostileAuLieu } from './presence';
+import { aSaPlaceAuLieu } from './presence';
 import { modesDeLaCompagnie, devisDeMarche, routesOuvertes, marcheSurLeChamp } from './marche';
 import { joursDuTour } from './reglage';
 import { memoParIdentite, memoParValeur } from '../../lib/memoParIdentite';
@@ -99,8 +98,8 @@ const enSaison = (s: Jeu & CatalogueDeLaPartie, c: Compagnie, lieu: IdDeLieu): b
 
 /** La valeur d'un lieu candidat pour chaque but : `conquerir` et `chasser`, le rapport de forces (`rapportDeForces`) ;
  *  `defendre`, 2 à un lieu où se trouve, ou vers lequel marche, une force hostile (`forcesHostiles`), 1 sinon ;
- *  `chasser` sans force hostile, 1 au lieu d'un recherché (`lieuxDesChasses`), sinon l'éveil du Guet (`lieuxAPatrouiller`) ; `explorer`, 1 en saison (`enSaison`), 0 sinon ; `commercer`, `servir`, `detrousser` et
- *  `replier`, 1 ; `sevir`, l'impunité du lieu (`impunite`). Valeurs maison du tour.
+ *  `chasser` sans force hostile, 1 au lieu d'un recherché (`lieuxDesChasses`), sinon l'éveil du Guet (`lieuxAPatrouiller`) ; `explorer`, 1 en saison (`enSaison`), 0 sinon ; `commercer`, `servir`, `detrousser`,
+ *  `patrouiller` et `replier`, 1 ; `sevir`, l'impunité du lieu (`impunite`). Valeurs maison du tour.
  *  MyEdO/game#5956, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7129 */
 export const VALEURS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagnie, forces: ForcesHostiles, lieu: IdDeLieu) => number> = {
   conquerir: rapportDeForces,
@@ -112,13 +111,9 @@ export const VALEURS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Co
   servir: () => 1,
   sevir: (s, _c, _forces, lieu) => impunite(s, lieu),
   detrousser: () => 1,
+  patrouiller: () => 1,
   replier: () => 1,
 };
-
-/** Le lieu `lieu` est-il hostile à la faction `faction` (`hostileAuLieu`) ; sans faction, aucun ne l'est. Lu par l'abri
- *  du vaincu (`ordreDeLIA`) et par le relais des vivres (`relais`). MyEdO/game#6081, MyEdO/game#6501, MyEdO/game#7616 */
-export const tenuParUnHostile = (s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean =>
-  faction !== undefined && hostileAuLieu(s, faction, lieu);
 
 /** Les lieux que vise la compagnie `c` levée pour un grief (`Compagnie.pilotage.grief`) : pour chaque compagnie que le
  *  grief poursuit (`ciblesDuGrief` : qui le détient, qui l'a pris, chacune dans sa portée), celui où elle se tient, ou le

@@ -55,13 +55,13 @@ import { idDuTest, testOuvert } from './testDeScene.testkit';
 type Coeur = '4e' | '5e';
 const FM = 40;
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
-const pion = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), ...plus, characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40, ...plus.characteristics },
+const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), ...plus, characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40, ...plus.characteristics },
 } as Partial<Combatant>);
 const INVOCATION = [{ talentId: 'invocation', times: 1 }] as never;
 /** Un adversaire hors de cause : le combat ne finit pas sans lui. */
-const loin = () => pion('loin', 'ennemi', 29);
-const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'heros', 5, { talents: INVOCATION, ...plus });
+const loin = () => pion('loin', 'ennemis', 29);
+const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, { talents: INVOCATION, ...plus });
 const objet = (id: string): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id });
 
 function ouvrir(coeur: Coeur, tous: Combatant[], scene: Partial<Scene> = {}, enCombat = true): Banc {
@@ -71,7 +71,7 @@ function ouvrir(coeur: Coeur, tous: Combatant[], scene: Partial<Scene> = {}, enC
   const order = tous.map((c) => c.id);
   banc.setState({
     mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1, ...scene }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 },
-    party: tous.filter((c) => c.kind === 'heros'),
+    party: tous.filter((c) => c.camp === 'groupe'),
     battle: enCombat ? { ...etatDeTourNeuf(), combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } : null,
   });
   return banc;
@@ -143,12 +143,12 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 describe('Ranald, les rôdeurs et les joueurs (DSLF 018, DSLF 019)', () => {
   it.each([['sons-lointains', false], ['empathie-parfaite', true], ['detection-du-vice', true]] as const)('%s : l’intention ou la Motivation de la cible se dit au lanceur (Motivation : %s)', (id, motive) => {
-    const b = ouvrir('4e', [mage({ characteristics: { initiative: 90 } as never }), pion('e', 'ennemi', 7, { characteristics: { 'force-mentale': 5 } as never })]);
+    const b = ouvrir('4e', [mage({ characteristics: { initiative: 90 } as never }), pion('e', 'ennemis', 7, { characteristics: { 'force-mentale': 5 } as never })]);
     lancer(b, id, { sur: ['e'], test: 60 });
     expect([/veut votre perte/.test(dites(b)), /pousse e /.test(dites(b)), /e n’a rien à vous apprendre/.test(dites(b))]).toEqual([id !== 'detection-du-vice', motive, id === 'sons-lointains']);
   });
   it('Règne du silence rend sourd qui est dedans, et ce qu’ils disent s’entend dehors', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 15), pion('hors', 'heros', 22)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 15), pion('hors', 'groupe', 22)]);
     lancer(b, 'regne-du-silence', { sur: [], centre: { x: 15, y: 5 } });
     const entend = (de: string, a: string) => sonParvient(lu(b, de), lu(b, a));
     expect([entend('hors', 'e'), entend('e', 'hors'), entend('mage', 'hors')]).toEqual([false, true, true]);
@@ -187,7 +187,7 @@ describe('Ranald, les rôdeurs et les joueurs (DSLF 018, DSLF 019)', () => {
     expect([tester(b, 'charme', 60), tester(b, 'charme', 60)]).toEqual([nu + 9, nu]);
   });
   it('Fortune généreuse : une inversion par allié, perdue passé Bonus de Sociabilité Rounds', () => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 7), loin()]);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7), loin()]);
     expect([refus(b, 'fortune-genereuse', 'loin') !== undefined, refus(b, 'fortune-genereuse', 'h')]).toEqual([true, undefined]);
     lancer(b, 'fortune-genereuse', { sur: ['h'] });
     const jetons = () => lu(b, 'h').activeEffects!.filter((e) => e.reverseToken).length;
@@ -196,7 +196,7 @@ describe('Ranald, les rôdeurs et les joueurs (DSLF 018, DSLF 019)', () => {
     expect(jetons()).toBe(0);
   });
   it('Crise de confiance : −20 au Test de Sociabilité, pas aux autres', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 7)]);
     const vals = () => (['sociabilite', 'intelligence'] as const).map((characteristic) => testValue(lu(b, 'e'), { characteristic }, undefined, cat(b)));
     const [soc, int] = vals();
     lancer(b, 'crise-de-confiance', { sur: ['e'] });
@@ -220,7 +220,7 @@ describe('Ranald, les rôdeurs et les joueurs (DSLF 018, DSLF 019)', () => {
 
 describe('Ranald, le Trompeur et le Protecteur (DSLF 022, DSLF 024)', () => {
   it.each([[99, true], [1, false]] as const)('Embobiner, le Calme au dé %i : la cible obéit %s, un Round', (test, obeit) => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7), loin()]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 7), loin()]);
     const seul = () => aiDriven(b.getState(), lu(b, 'e'));
     lancer(b, 'embobiner', { sur: ['e'], test });
     expect(seul()).toBe(!obeit);
@@ -229,7 +229,7 @@ describe('Ranald, le Trompeur et le Protecteur (DSLF 022, DSLF 024)', () => {
   });
   it.each([[1, ['capacite-de-combat', 'intelligence']], [6, ['sociabilite', 'initiative']], [8, ['intelligence', 'force']]] as const)('Malice de Ranald au dé %i : %j prises à la cible, contre elle seule', (de, prises) => {
     const forte = tableTotale(['capacite-de-combat', 'intelligence', 'sociabilite', 'initiative', 'force'], () => 70);
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7, { characteristics: forte as never }), loin()]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 7, { characteristics: forte as never }), loin()]);
     const face = (qui: string) => Object.keys(forte).filter((characteristic) => testValue(lu(b, 'mage'), { characteristic, adversaire: lu(b, qui) } as never, undefined, cat(b)) === 70).sort();
     lancer(b, 'malice-de-ranald', { sur: ['e'], de });
     if (de > 6) {
@@ -242,7 +242,7 @@ describe('Ranald, le Trompeur et le Protecteur (DSLF 022, DSLF 024)', () => {
   });
   it('Retour à l’envoyeur : la pire attaque du plus fort s’ajoute au coup du plus faible, une fois', () => {
     const fort = { force: 60, endurance: 60, 'capacite-de-combat': 60 } as never, faible = { force: 30, endurance: 30, 'capacite-de-combat': 30 } as never;
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 10, { characteristics: faible }), pion('e', 'ennemi', 11, { characteristics: fort })]);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 10, { characteristics: faible }), pion('e', 'ennemis', 11, { characteristics: fort })]);
     lancer(b, 'retour-a-l-envoyeur', { sur: ['h'] });
     const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
     const frapper = (de: string, sur: string, woundsLost: number) => {
@@ -252,9 +252,9 @@ describe('Ranald, le Trompeur et le Protecteur (DSLF 022, DSLF 024)', () => {
     };
     expect([frapper('e', 'h', 7), frapper('h', 'e', 3), frapper('h', 'e', 3)]).toEqual([7, 10, 3]);
   });
-  const or = (plus: Partial<Combatant> = {}) => pion('h', 'heros', 7, { career: 'artiste', careerLevel: 4, fortune: 1, ...plus });
+  const or = (plus: Partial<Combatant> = {}) => pion('h', 'groupe', 7, { career: 'artiste', careerLevel: 4, fortune: 1, ...plus });
   it('Lutte des classes : l’Or seul, un jour par niveau et un par DR ; le fidèle de Ranald n’en souffre pas', () => {
-    const b = ouvrir('4e', [mage(), or(), pion('p', 'heros', 8, { career: 'artisan', careerLevel: 3 })], {}, false);
+    const b = ouvrir('4e', [mage(), or(), pion('p', 'groupe', 8, { career: 'artisan', careerLevel: 3 })], {}, false);
     expect([refus(b, 'lutte-des-classes', 'p'), refus(b, 'lutte-des-classes', 'h')]).toEqual(['conditionDeLancement', undefined]);
     const val = () => testValue(lu(b, 'h'), { characteristic: 'agilite' }, undefined, cat(b)), nu = val();
     lancer(b, 'lutte-des-classes', { sur: ['h'], dr: 1 });
@@ -269,11 +269,11 @@ describe('Ranald, le Trompeur et le Protecteur (DSLF 022, DSLF 024)', () => {
   });
   it('Serrez les rangs ne touche que les alliés de Bronze', () => {
     const rang = (careerLevel: number) => ({ career: 'artisan', careerLevel });
-    const b = ouvrir('4e', [mage(), pion('bronze', 'heros', 7, rang(1)), pion('argent', 'heros', 8, rang(3)), pion('e', 'ennemi', 9, rang(1))]);
+    const b = ouvrir('4e', [mage(), pion('bronze', 'groupe', 7, rang(1)), pion('argent', 'groupe', 8, rang(3)), pion('e', 'ennemis', 9, rang(1))]);
     expect(affectes(b, 'serrez-les-rangs', ['bronze', 'argent', 'e'])).toEqual(['bronze']);
   });
   it('Sous ma protection : le Calme chaque matin, Exténué s’il rate, jusqu’à l’amende honorable', () => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 7)], {}, false);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7)], {}, false);
     lancer(b, 'sous-ma-protection', { sur: ['h'] });
     const passer = (heures: number) => { b.getState().avancerLHorloge(heures * 60); draineCascade(b.getState, 40, () => 100); return stacks(lu(b, 'h'), 'extenue'); };
     // Midi, minuit, 5 h, 7 h, midi, 7 h le surlendemain.
@@ -287,7 +287,7 @@ describe('Ranald, le Trompeur et le Protecteur (DSLF 022, DSLF 024)', () => {
 describe('Taal (DSLF 079)', () => {
   it('Secousse de Taal : 1d10 + DR Dégâts aux constructions de la zone, leur Bonus d’Endurance déduit', () => {
     const mur = { x: 9, y: 5, side: 'E', door: true, structure: 'porte' } as never as NonNullable<Scene['walls']>[number];
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 10)], { walls: [mur] } as never);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 10)], { walls: [mur] } as never);
     const id = idDeLaStructure(mur);
     b.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants, { ...structureCombatant(entreeDe('structures', 'porte', cat(b))!, id, cat(b)), pos: { x: 9, y: 5 }, structureEdge: { x: 9, y: 5, side: 'E', z: 0 } } as Combatant] } }));
     const avant = lu(b, id).wounds.current;
@@ -295,7 +295,7 @@ describe('Taal (DSLF 079)', () => {
     expect([avant - lu(b, id).wounds.current, hasCondition(lu(b, 'e'), 'a-terre')]).toEqual([6 - 2, true]);
   });
   it('Festin de la nature enrichit six aliments glanés, jamais une ration achetée ; un seul nourrit quatre jours', () => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 6)], {}, false);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 6)], {}, false);
     const h = () => lu(b, 'h');
     applyOps(h(), [{ op: 'giveTrapping', objet: { id: 'ration' } }, { op: 'giveTrapping', objet: { id: 'ration' }, provenance: 'nature', count: 7 }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat(b) });
     lancer(b, 'festin-de-la-nature', { sur: ['h'] });
@@ -309,8 +309,8 @@ describe('Taal (DSLF 079)', () => {
     expect(jours).toEqual([true, true, true, true, false]);
   });
   it('Paix de Taal calme les bêtes, qui n’attaquent plus, jusqu’à ce qu’on les attaque', () => {
-    const bete = (id: string, x: number, plus: object = {}) => pion(id, 'ennemi', x, { groups: ['bete'], characteristics: { intelligence: 15 }, ...plus } as never);
-    const b = ouvrir('4e', [mage(), bete('loup', 9), bete('rusee', 10, { characteristics: { intelligence: 40 } }), bete('mutante', 11, { traits: [{ id: 'mutation' }] }), pion('homme', 'ennemi', 12, { characteristics: { intelligence: 20 } as never })]);
+    const bete = (id: string, x: number, plus: object = {}) => pion(id, 'ennemis', x, { groups: ['bete'], characteristics: { intelligence: 15 }, ...plus } as never);
+    const b = ouvrir('4e', [mage(), bete('loup', 9), bete('rusee', 10, { characteristics: { intelligence: 40 } }), bete('mutante', 11, { traits: [{ id: 'mutation' }] }), pion('homme', 'ennemis', 12, { characteristics: { intelligence: 20 } as never })]);
     expect(affectes(b, 'paix-de-taal', ['loup', 'rusee', 'mutante', 'homme'])).toEqual(['loup']);
     lancer(b, 'paix-de-taal', { sur: ['loup'], centre: { x: 9, y: 5 } });
     const interdit = () => [...conditionGating(lu(b, 'loup'), cat(b)).interdit.keys()].sort();
@@ -323,7 +323,7 @@ describe('Taal (DSLF 079)', () => {
     expect([nage('riviere'), nage('mer')]).toEqual([[4], []]);
   });
   it('Vent sauvage : dans la zone ni tir ni pied ferme, le lanceur excepté', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7), loin()]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 7), loin()]);
     lancer(b, 'vent-sauvage', { sur: [], centre: { x: 5, y: 5 }, rayon: 4 });
     const tir = (id: string) => conditionGating(lu(b, id), cat(b)).interdit.has('distance');
     expect(['mage', 'e', 'loin'].map(tir)).toEqual([false, true, false]);
@@ -344,7 +344,7 @@ describe('Slaanesh (PDTC 27)', () => {
     expect([val(), lu(b, 'mage').wounds.current, effetsDe(lu(b, 'mage'), 'endurer-l-exces')]).toEqual([las, 59, []]);
   });
   it('Regard lubrique : un tir visé sans malus, jusqu’à l’attaque', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 7)]);
     const malus = () => penaliteDeLocalisationVisee(lu(b, 'mage'), -20, 'distance', 'corps', { label: 'Arc', type: 'distance', damage: { flat: 0 }, qualities: [] } as unknown as Weapon, {} as never, cat(b), lu(b, 'e'));
     const avant = malus();
     lancer(b, 'regard-lubrique', { sur: ['e'] });
@@ -353,16 +353,16 @@ describe('Slaanesh (PDTC 27)', () => {
     expect(malus()).toBe(-20);
   });
   it('Aura de consentement : l’Initiative de chacun tombe à 10 (4e) ; au cœur 5, le Tour se perd sur une Résistance ratée', () => {
-    const b = ouvrir('4e', [mage(), pion('a', 'ennemi', 7), pion('b', 'ennemi', 8)]);
+    const b = ouvrir('4e', [mage(), pion('a', 'ennemis', 7), pion('b', 'ennemis', 8)]);
     lancer(b, 'aura-de-consentement', { sur: ['a', 'b'] });
     expect(['mage', 'a', 'b'].map((x) => effectiveChar(lu(b, x), 'initiative', cat(b)))).toEqual([40, 10, 10]);
-    const c = ouvrir('5e', [mage(), pion('h', 'heros', 7), loin()]);
+    const c = ouvrir('5e', [mage(), pion('h', 'groupe', 7), loin()]);
     lancer(c, 'aura-de-consentement', { sur: ['h'] });
     finDuRound(c, 99);
     expect([!!lu(c, 'h').loseNextAction, effectiveChar(lu(c, 'h'), 'initiative', cat(c))]).toEqual([true, 40]);
   });
   it('Caresse de succube : Exténué, puis Aveuglé et Assourdi à chaque heure ratée, puis Inconscient ; il reste Exténué', () => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 7, { characteristics: { initiative: 40 } as never })], {}, false);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7, { characteristics: { initiative: 40 } as never })], {}, false);
     const etats = () => ['extenue', 'aveugle', 'assourdi', 'inconscient'].map((x) => stacks(lu(b, 'h'), x));
     lancer(b, 'caresse-de-succube', { sur: ['h'], test: 100 });
     const suite = [etats()];
@@ -376,7 +376,7 @@ describe('Slaanesh (PDTC 27)', () => {
     expect(nees.map((c) => [campOf(c), aiDriven(b.getState(), c)])).toEqual(Array.from({ length: n }, () => ['groupe', true]));
   });
   it('Délicieuse torture ôte Brisé et le refuse tant qu’elle dure', () => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 7, { conditions: [{ id: 'brise', value: 2 }] as never }), loin()]);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7, { conditions: [{ id: 'brise', value: 2 }] as never }), loin()]);
     lancer(b, 'delicieuse-torture', { sur: ['h'] });
     const briser = () => { applyOps(lu(b, 'h'), [{ op: 'condition', id: { id: 'brise' } }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat(b), label: 'peur' } as never); return stacks(lu(b, 'h'), 'brise'); };
     expect(briser()).toBe(0);

@@ -12,7 +12,10 @@
         "id": "peau-ecorce-blafarde"
       }
     },
-    "nu": true
+    "nu": true,
+    "corps": {
+      "id": "choses-du-bois-mort-corps"
+    }
   },
   {
     "id": "demon",
@@ -58,7 +61,8 @@
       "yeux": {
         "id": "yeux-noisette"
       }
-    }
+    },
+    "imberbe": true
   },
   {
     "id": "fimir",
@@ -212,6 +216,7 @@
         "id": "yeux-verts"
       }
     },
+    "imberbe": true,
     "corps": {
       "id": "halfling-corps"
     },
@@ -236,7 +241,8 @@
       "yeux": {
         "id": "yeux-turquoise"
       }
-    }
+    },
+    "imberbe": true
   },
   {
     "id": "homme-bete",
@@ -382,7 +388,7 @@
     },
     "coiffures": {
       "M": {
-        "id": "barbe-longue"
+        "id": "barbe-tressee"
       }
     }
   },
@@ -452,6 +458,9 @@
       "peau": {
         "id": "ecailles-vertes"
       }
+    },
+    "corps": {
+      "id": "ostrix-corps"
     }
   },
   {
@@ -659,6 +668,7 @@
       "yeux": {
         "id": "yeux-violets"
       }
-    }
+    },
+    "imberbe": true
   }
 ]

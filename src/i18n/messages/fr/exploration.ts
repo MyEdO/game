@@ -91,6 +91,8 @@ export const exploration = {
   'arete.entreeInterieure': 'Entrée intérieure',
   'arete.sortieExterieure': 'Sortie extérieure',
   'arete.porteOuverte': 'Porte ouverte',
+  'arete.ouvrirLesVolets': 'Ouvrir les volets',
+  'arete.fermerLesVolets': 'Fermer les volets',
   'arete.passage': 'Passage vers une autre pièce',
   'arete.escalader': 'Escalader',
   'arete.descendreEnEscalade': 'Descendre en escalade',
@@ -113,5 +115,5 @@ export const exploration = {
   'dlg.seTaire': 'En rester là',
   'dlg.testTag': '[{quoi} — {diff}]',
   'dlg.testTagInterlocuteur': '[Jet de l’interlocuteur : {quoi} — {diff}]',
-  'dlg.testTagCumul': '[{quoi} — {diff}, {dr} DR]',
+  'dlg.testTagCumul': '[{quoi} — {diff}, {cumul}]',
 } as const satisfies TextesDe<'exploration'>;

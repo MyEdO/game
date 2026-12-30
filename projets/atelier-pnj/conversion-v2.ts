@@ -33,7 +33,7 @@ export function convertirLeDocumentV2(brut: unknown): Conversion {
       ecartes.push(x);
       return [];
     }
-    const { enveloppe: sansRencontre, range } = sansSaRencontre(enveloppe, camp.data.camp === 'allies' ? 'allie' : 'ennemi', camp.data.fois);
+    const { enveloppe: sansRencontre, range } = sansSaRencontre(enveloppe, camp.data.camp === 'allies' ? 'groupe' : 'ennemis', camp.data.fois);
     ranges.push(...range);
     return [sansRencontre];
   });

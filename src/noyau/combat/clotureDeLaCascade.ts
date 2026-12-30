@@ -1,13 +1,15 @@
 /** La clôture de la cascade : l'étape validée, la suite de la séquence, et les tables du jeu que ces étapes déclarent. */
 import type { Get, Set } from '../flowTypes';
 import { advanceCascade, confierLaBorne, finalizeCascade, parqueeHorsDeSaScene, reprendreLaPile, reprendreLePilote } from '../cascade';
-import { confierLaSuite, gesteOuvert, jouerLesClotures } from '../effets/suites';
+import { gesteOuvert } from '../effets/gesteHorsCascade';
+import { confierLaSuite, jouerLesClotures } from '../effets/suites';
 import { checkPartyWiped } from '../partyWipe';
 import { continueRestNights } from '../restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from '../riverVoyageFlow';
 import { continueAirDayAfterCascade, continueAirDayAfterHealth } from '../airVoyageFlow';
 import {
   continueSeaDayAfterCascade,
+  suspendreLaJourneeDeMer,
   continueSeaDayAfterExhaustion,
   continueSeaDayAfterExposure,
   continueSeaDayAfterScorbut,
@@ -27,6 +29,13 @@ import { attaqueDeLEtape } from '../etapeDAttaque';
 import { coupSansOpposition, defenseDeLEtape } from './oppositionDuCoup';
 import { porteurParId } from '../monde/combatants';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
+import type { PendingCascade } from '../pendings/cascade';
+
+/** Les bornes de combat que porte la séquence close `done`. */
+const bornesDeCombat = ({ ouvertureDuCombat, relanceDInitiative, combatEndBoundary, turnBoundary, repriseDuRound, roundBoundary }: PendingCascade) => ({
+  ...(ouvertureDuCombat && { ouvertureDuCombat }), ...(relanceDInitiative && { relanceDInitiative }), ...(combatEndBoundary && { combatEndBoundary }),
+  ...(turnBoundary && { turnBoundary }), ...(repriseDuRound && { repriseDuRound }), ...(roundBoundary && { roundBoundary }),
+});
 
 /** CLÔTURE d'une cascade — partagée par la validation d'étape (`validerLEtape`) et la sortie de son bilan (`terminerLaCascade`),
  *  posée par `brancherLeJeu` pour la reprise d'une séquence parquée. Le JOUR de voyage
@@ -56,10 +65,10 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   else if (done?.purpose === 'travelDay') {
     handled = true;
     // Une journée que l'effet d'un péril a menée hors de sa scène est un voyage interrompu, dans tout milieu. #4115
-    if (parqueeHorsDeSaScene(get(), done)) set({ travelPlan: { ...get().travelPlan!, interrupted: true } });
+    const quittee = parqueeHorsDeSaScene(get(), done);
     if (get().travelPlan?.river) continueRiverDayAfterCascade(get, set, done);
     else if (get().travelPlan?.air) continueAirDayAfterCascade(get, set, done);
-    else if (get().travelPlan?.sea) continueSeaDayAfterCascade(get, set);
+    else if (get().travelPlan?.sea) (quittee ? suspendreLaJourneeDeMer : continueSeaDayAfterCascade)(get, set);
     else travelFlow.continueTravelDayAfterCascade(get, set, done);
   }
   // Exposition hydrique fluviale (MSRC 16) surfacée APRÈS le jour (#344) : la clôture reprend la fin du
@@ -90,6 +99,9 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   // La SUITE confiée à la séquence (#5904, `effets/suites.confierLaSuite`) : la continuation de l'appelant, pas un
   // dénouement — elle ne retient pas la reprise de l'IA.
   if (done?.apresSequence) jouerLesClotures(get, set, done.apresSequence);
+  // Ce que la suite a ouvert tient la main : les bornes de combat attendent sa clôture. MyEdO/game#5211
+  const bornes = done?.apresSequence && !done.maneuverResume && get().pendingCascade ? bornesDeCombat(done) : {};
+  if (Object.keys(bornes).length && confierLaBorne(get, set, bornes)) return;
   // Fin de combat : l'écran de victoire/défaite prend la main. EXCLUSION MÉTIER déclarée avec les deux
   // bornes suivantes (jamais un accident de chaîne) — combat TERMINÉ ⇒ ni tour à reprendre, ni Round
   // suivant à ouvrir.

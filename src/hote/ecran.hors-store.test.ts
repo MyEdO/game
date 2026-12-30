@@ -103,8 +103,8 @@ describe('le journal de l’écran (`journal.lignes`)', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const etat = partie.etat();
-      const heros = etat.battle!.combatants.find((c) => c.kind === 'heros')!;
-      const ennemi = etat.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+      const heros = etat.battle!.combatants.find((c) => c.camp === 'groupe')!;
+      const ennemi = etat.battle!.combatants.find((c) => c.camp === 'ennemis')!;
       const jour = dayIndex(etat.gameTime);
       const heure = etat.gameTime;
       const combat = (kind: Extract<LigneDuJournal, { de: 'combat' }>['evenement']['kind'], text: string, actorId?: string, targetId?: string, h = heure): LigneDuJournal =>
@@ -215,7 +215,7 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.233-
     jouer().lancerLaScene({ ...testScene(), metresPerTile: 2 });
     banc.setState({ gameTime: 8 * 60, vessel: vessel() });
     const plan = planEnMer(jouer, 'vers-b', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' })!;
-    banc.setState({ travelPlan: { ...plan, interrupted: true } });
+    banc.setState({ travelPlan: { ...plan, diseasesAtStart: [], interrupted: true } });
     jouer().lancerLeCombat('enc-mutants');
     jouer().fenetreValider('debutDuRound');
     banc.abandonner();
@@ -260,7 +260,7 @@ describe('la puce du Soutien nomme ceux qui aident (LDB 12 l.187-200 ; DSLF 126 
     const banc = ouvrirLeBanc({ catalogue: catalogueAvec({
       ...LIVRE_DE_LA_BETE, 'traits.json': TRAITS_DE_DRESSAGE,
       'activities.json': [{ id: CHASSE, type: 'activities', label: 'Chasse de fixture', icon: 'action/tirer', contexts: ['voyage'], resolver: 'forage', fourrage: 'chasse', tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }], source: { book: 'livre-de-base', page: 1 } }],
-    } as never), etat: { party: [combattantDeTest({ id: 'h1', label: 'Hilda', kind: 'heros' })] } });
+    } as never), etat: { party: [combattantDeTest({ id: 'h1', label: 'Hilda', camp: 'groupe' })] } });
     banc.actions.ajouterLaPossession(beteDressee('h1', 'Rex'));
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'survie-en-exterieur' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW), undefined,
       { heroId: 'h1', activiteDuTest: { id: CHASSE, milieux: [] } });
@@ -275,7 +275,7 @@ describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
   it('ce qui emporte le héros et ses Points de Destin ; le coup ne s’évite que s’il porte', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
-      const heros = partie.etat().battle!.combatants.find((c) => c.kind === 'heros')!;
+      const heros = partie.etat().battle!.combatants.find((c) => c.camp === 'groupe')!;
       const ecran = (source: Exclude<NonNullable<Jeu['pendingFateSave']>['source'], 'avantLesDegats'>) => {
         const pendingFateSave: NonNullable<Jeu['pendingFateSave']> = source === 'hit'
           ? { heroId: heros.id, source, cause: { genre: 'coup' }, avantLeCoup: structuredClone(heros) }
@@ -302,7 +302,7 @@ describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const { combatants } = partie.etat().battle!;
-      const [cible, assaillant] = (['heros', 'pnj'] as const).map((k) => combatants.find((c) => (c.kind === 'heros') === (k === 'heros'))!);
+      const [cible, assaillant] = (['heros', 'pnj'] as const).map((k) => combatants.find((c) => (c.camp === 'groupe') === (k === 'heros'))!);
       const etat = { ...partie.etat(), pendingFateSave: { heroId: cible.id, source: 'avantLesDegats', touche: { mode: 'melee' }, cause: { genre: 'coup', assaillantId: assaillant.id } } } as unknown as Jeu;
       expect(destinEnJeu(etat, 'destin')).toMatchObject([
         { id: 'destin/enjeu', texte: t('ecran.destin.avantLesDegats.melee', { assaillant: garanti(nomEnVue(etat, assaillant.id), assaillant.id, 'nom'), cible: garanti(nomEnVue(etat, cible.id), cible.id, 'nom') }) },
@@ -320,15 +320,15 @@ describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () =>
     const banc = ouvrirLeBanc();
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(CATALOGUE.find((s) => s.id === 'melee-dans-le-noir')!, idsDeTest, banc.getState().catalogue));
     const battle = banc.getState().battle!;
-    const cache = battle.combatants.find((c) => c.kind === 'ennemi')!;
-    const claire = battle.combatants.find((c) => c.kind !== 'ennemi')!;
+    const cache = battle.combatants.find((c) => c.camp === 'ennemis')!;
+    const claire = battle.combatants.find((c) => c.camp !== 'ennemis')!;
     const mis = (pos: Combatant['pos']) => {
-      const griffon = combattantDeTest({ id: 'griffon-de-test', label: 'Griffon', kind: 'ennemi', creatureId: 'griffon', pos: { ...pos! } });
-      banc.setState({ battle: { ...battle, combatants: [...battle.combatants.filter((c) => c.kind !== 'ennemi'), griffon] } });
+      const griffon = combattantDeTest({ id: 'griffon-de-test', label: 'Griffon', camp: 'ennemis', creatureId: 'griffon', pos: { ...pos! } });
+      banc.setState({ battle: { ...battle, combatants: [...battle.combatants.filter((c) => c.camp !== 'ennemis'), griffon] } });
     };
     if (vu) mis(claire.pos);
     mis(cache.pos);
-    finishVictory(banc.getState, banc.setState);
+    finishVictory(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     expect(banc.getState().journal.flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'combat' && e.jalon.moment === 'bilan' ? [e.jalon.adversaires] : [])))
       .toEqual([[{ nom: vu ? 'Griffon' : t('vision.horsDeVue'), nombre: 1 }]]);
   });
@@ -337,10 +337,10 @@ describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () =>
     const banc = ouvrirLeBanc();
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(CATALOGUE.find((s) => s.id === 'melee-dans-le-noir')!, idsDeTest, banc.getState().catalogue));
     const battle = banc.getState().battle!;
-    const allies = battle.combatants.filter((c) => c.kind !== 'ennemi');
-    const vaincu = (label: string) => combattantDeTest({ id: label, label, kind: 'ennemi', creatureId: 'griffon', pos: { ...allies[0].pos! }, dead: true });
+    const allies = battle.combatants.filter((c) => c.camp !== 'ennemis');
+    const vaincu = (label: string) => combattantDeTest({ id: label, label, camp: 'ennemis', creatureId: 'griffon', pos: { ...allies[0].pos! }, dead: true });
     banc.setState({ battle: { ...battle, combatants: [...allies, vaincu('Serre'), vaincu('Bec')] } });
-    finishVictory(banc.getState, banc.setState);
+    finishVictory(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     expect(banc.getState().pendingVictory!.defeated).toEqual([{ nom: 'Griffon', count: 2, creatureId: 'griffon', enVue: true }]);
   });
 
@@ -348,10 +348,10 @@ describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () =>
     const banc = ouvrirLeBanc();
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(CATALOGUE.find((s) => s.id === 'melee-dans-le-noir')!, idsDeTest, banc.getState().catalogue));
     const battle = banc.getState().battle!;
-    const pres = battle.combatants.find((c) => (enVue ? c.kind !== 'ennemi' : c.kind === 'ennemi'))!;
-    const griffon = combattantDeTest({ id: 'griffon-de-test', label: 'Griffon', kind: 'ennemi', creatureId: 'griffon', pos: { ...pres.pos! } });
-    banc.setState({ battle: { ...battle, combatants: [...battle.combatants, griffon].map((c) => (c.kind === 'ennemi' ? { ...c, wounds: { ...c.wounds, current: 0 }, dead: true } : c)) } });
-    finishVictory(banc.getState, banc.setState);
+    const pres = battle.combatants.find((c) => (enVue ? c.camp !== 'ennemis' : c.camp === 'ennemis'))!;
+    const griffon = combattantDeTest({ id: 'griffon-de-test', label: 'Griffon', camp: 'ennemis', creatureId: 'griffon', pos: { ...pres.pos! } });
+    banc.setState({ battle: { ...battle, combatants: [...battle.combatants, griffon].map((c) => (c.camp === 'ennemis' ? { ...c, wounds: { ...c.wounds, current: 0 }, dead: true } : c)) } });
+    finishVictory(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     const etat = banc.getState() as unknown as Jeu;
     const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
     const nom = enVue ? 'Griffon' : t('vision.horsDeVue');
@@ -366,7 +366,7 @@ describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () =>
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const [a, b] = partie.etat().party;
-      const etat: Jeu = { ...partie.etat(), battle: { ...partie.etat().battle!, pertes: [{ heroId: a.id, pertes: [{ genre: 'mort' }] }] }, pendingVictory: { xp: { [a.id]: 30, [b.id]: 45 }, gold: { gold: 0, silver: 5, brass: 0 }, defeated: [{ nom: fixtureText('Gobelin'), count: 2, enVue: true }, { nom: fixtureText('Chef'), count: 1, enVue: true }], destinataires: {} } };
+      const etat: Jeu = { ...partie.etat(), battle: { ...partie.etat().battle!, pertes: { groupe: [{ heroId: a.id, pertes: [{ genre: 'mort' }] }] } }, pendingVictory: { xp: { [a.id]: 30, [b.id]: 45 }, gold: { gold: 0, silver: 5, brass: 0 }, defeated: [{ nom: fixtureText('Gobelin'), count: 2, enVue: true }, { nom: fixtureText('Chef'), count: 1, enVue: true }], destinataires: {} } };
       const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
       expect(zones['fenetre.corps'], 'la suite du titre, les pertes, puis les vaincus').toMatchObject([
         { id: 'suite/0', texte: '45 PX pour 1 membre' }, { id: 'suite/1', texte: '30 PX pour 1 membre' }, { id: 'suite/2', texte: '5/– répartis entre les bourses' },
@@ -426,7 +426,7 @@ describe('l’ordre du tour (`combat.ordre`)', () => {
     try {
       const debut = partie.etat().battle!;
       const base = debut.baseOrder ?? debut.order;
-      const promu = [...base].reverse().find((id) => debut.combatants.find((c) => c.id === id)?.kind === 'heros')!;
+      const promu = [...base].reverse().find((id) => debut.combatants.find((c) => c.id === id)?.camp === 'groupe')!;
       expect(base.indexOf(promu), 'témoin : le héros promu n’ouvre pas l’ordre canonique').toBeGreaterThan(0);
       partie.envoyer({ type: 'fenetreChoisir', args: ['debutDuRound', 'promouvoir', promu] });
       partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
@@ -449,8 +449,8 @@ describe('ce que l’étape de la cascade annonce (`fenetre.corps`)', () => {
     const banc = ouvrirLeBanc();
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(CATALOGUE.find((s) => s.id === 'melee-dans-le-noir')!, idsDeTest, banc.getState().catalogue));
     const { battle, catalogue } = banc.getState();
-    const heros = battle!.combatants.find((c) => c.kind === 'heros')!;
-    const cache = battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const heros = battle!.combatants.find((c) => c.camp === 'groupe')!;
+    const cache = battle!.combatants.find((c) => c.camp === 'ennemis')!;
     const enjeu = (etape: NonNullable<Jeu['pendingCascade']>['participants'][number], masquer = false) => {
       const etat: Jeu = { ...banc.getState(), pendingCascade: { title: fixtureText('Chute'), icon: 'objet/arme', purpose: 'test', cursor: 0, participants: [etape], seq: 1 } };
       const projection = projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
@@ -484,8 +484,8 @@ describe('ce que l’étape de la cascade annonce (`fenetre.corps`)', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const combattants = partie.etat().battle!.combatants;
-      const heros = combattants.find((c) => c.kind === 'heros')!;
-      const ennemi = combattants.find((c) => c.kind === 'ennemi')!;
+      const heros = combattants.find((c) => c.camp === 'groupe')!;
+      const ennemi = combattants.find((c) => c.camp === 'ennemis')!;
       const lame = ennemi.weapons[0];
       const parade = heros.weapons[0];
       const etape = choiceStep(choixPiegeLame({ defenderId: heros.id, attackerId: ennemi.id, weapon: lame, parryWeaponUid: parade.uid!, defSL: 2, roll: 34 }, heros, ennemi, parade, 'opposeDeForce', false))!;
@@ -660,7 +660,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     const catalogue = banc.getState().catalogue;
     const aeronef = catalogue['vehicles.json']!.find((v) => v.voies[0].voie.id === 'aerien')!.id;
     banc.setState({
-      party: [combattantDeTest({ id: 'pilote', kind: 'heros' })], scene: emptyScene('bourg', 2, 2), mode: 'exploration', battle: null,
+      party: [combattantDeTest({ id: 'pilote', camp: 'groupe' })], scene: emptyScene('bourg', 2, 2), mode: 'exploration', battle: null,
       worldMap: {
         id: 'carte', label: 'Carte',
         places: [
@@ -669,11 +669,11 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
         ],
         routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 300, modes: [aeronef], voie: { id: 'aerien' } }],
       },
-      travelPlan: { routeId: 'r1', fromPlaceId: lieuDeTest('pa'), toPlaceId: lieuDeTest('pb'), mode: aeronef, departAt: 0, hoursPerDay: 24, km: 300, kmDone: 66, interrupted: false, log: [{ ...jour, air: air(), lines: [] }] },
+      travelPlan: { routeId: 'r1', fromPlaceId: lieuDeTest('pa'), toPlaceId: lieuDeTest('pb'), mode: aeronef, departAt: 0, hoursPerDay: 24, km: 300, kmDone: 66, diseasesAtStart: [], interrupted: false, log: [{ ...jour, air: air(), lines: [] }] },
     });
     const corps = (etat: Jeu) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
     const etape = choiceStep({ id: 'choix', kind: 'fleuveChoixDObstacle', actorId: 'pilote', label: 'Choix', options: [{ key: 'oui', label: 'Oui' }] } as never)!;
-    const elements = corps({ ...banc.getState(), pendingCascade: { title: 'Vol', icon: 'voyage/navire-a-voile', purpose: 'travelDay', cursor: 0, participants: [etape], seq: 1 } });
+    const elements = corps({ ...banc.getState(), pendingCascade: { title: fixtureText('Vol'), icon: 'voyage/navire-a-voile', purpose: 'travelDay', cursor: 0, participants: [etape], seq: 1 } });
     expect(elements.flatMap((e) => (e.type === 'ligne' && e.id.startsWith('air/') ? [e.texte] : []))).toEqual(deLAir.slice(-4).map(([texte]) => texte));
     const paysage = elements.find((e) => e.id === 'scene/paysage');
     expect(paysage?.type === 'paysage' && [paysage.voie, paysage.paysage.filter((c) => c.startsWith('equipage-'))]).toEqual(['air', []]);
@@ -808,7 +808,7 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
     const z = zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), null, null, []);
     const table = z['fenetre.corps'].find((e) => e.id === 'taverne/jeu/dominos');
     expect(table?.type === 'entite' && table.elements[0]).toMatchObject({ type: 'formulaire', libelle: `${hero.label} joue contre La joueuse`, champs: [{}, { champs: [
-      { nom: 'gameId' }, { nom: 'opponent', type: 'fixe', valeur: { kind: 'pnj', id: joueuse.id } }, { nom: 'stakeBrass' },
+      { nom: 'gameId' }, { nom: 'opponent', type: 'fixe', valeur: { nature: 'pnj', id: joueuse.id } }, { nom: 'stakeBrass' },
     ] }] });
   });
 
@@ -915,7 +915,7 @@ describe('la fiche à l’écran compose ses données (`fiche.porteur`, `fiche.o
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const etat = partie.etat();
-      const heros = etat.battle!.combatants.find((c) => c.kind === 'heros')!;
+      const heros = etat.battle!.combatants.find((c) => c.camp === 'groupe')!;
       let n = 0;
       const fab = () => `ecran-fiche-${++n}`;
       const bourse = { ...itemFromTrappingById('bourse', fab)!, money: { gold: 1, silver: 2, brass: 3 } };
@@ -1019,7 +1019,7 @@ describe('le tour du combat à l’écran (`combat.tour`, `combat.ordre`, `comba
     try {
       partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
       const b = partie.etat().battle!;
-      const adverses = b.order.flatMap((id, turn) => (b.combatants.find((c) => c.id === id)?.kind === 'heros' ? [] : [turn]));
+      const adverses = b.order.flatMap((id, turn) => (b.combatants.find((c) => c.id === id)?.camp === 'groupe' ? [] : [turn]));
       expect(adverses.length, 'témoin : des adversaires à l’ordre').toBeGreaterThan(0);
       for (const turn of adverses) {
         const etat: Jeu = { ...partie.etat(), battle: { ...b, turn } };

@@ -27,7 +27,7 @@ describe('Conséquences d’attaque en révélation (store)', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    return { b, hero: b.combatants.find((c) => c.kind === 'heros')!, enemy: b.combatants.find((c) => c.kind === 'ennemi')! };
+    return { b, hero: b.combatants.find((c) => c.camp === 'groupe')!, enemy: b.combatants.find((c) => c.camp === 'ennemis')! };
   }
 
   it('un Coup Critique ouvre une séquence de conséquence « Coup Critique » (panneau riche)', () => {
@@ -59,8 +59,8 @@ describe('Conséquences d’attaque en révélation (store)', () => {
     banc.setState({
       battle: { ...b, turn, acted: true },
       pendingCascade: cascadeDeTest(
-        [{ id: 'cons-critique-0', kind: 'critique', reveal: { kind: 'critique', title: 'Coup Critique', dice: 50, lines: [entreeDeNarration(fixtureText('x'))] } }],
-        { title: 'Coup Critique', purpose: 'combat' },
+        [{ id: 'cons-critique-0', kind: 'critique', reveal: { kind: 'critique', title: fixtureText('Coup Critique'), dice: 50, lines: [entreeDeNarration(fixtureText('x'))] } }],
+        { title: fixtureText('Coup Critique'), purpose: 'combat' },
       ),
     });
     // La GARDE UNIQUE de reprise (`combatAdvanceBlocked`) est l'unité mesurée : c'est ELLE que la
@@ -87,8 +87,8 @@ describe('Conséquences d’attaque en révélation (store)', () => {
     banc.setState({
       battle: { ...b, turn, acted: true },
       pendingCascade: cascadeDeTest(
-        [{ id: 'cons-effet-0', kind: 'effet', reveal: { kind: 'effet', title: 'Conséquence', lines: [entreeDeNarration(fixtureText('x'))] } }],
-        { title: 'Test' },
+        [{ id: 'cons-effet-0', kind: 'effet', reveal: { kind: 'effet', title: fixtureText('Conséquence'), lines: [entreeDeNarration(fixtureText('x'))] } }],
+        { title: fixtureText('Test') },
       ),
     });
     expect(combatAdvanceBlocked(banc.getState())).toBe(true);
@@ -104,7 +104,7 @@ describe('Conséquences d’attaque en révélation (store)', () => {
   it('Déviation Critique → étape de CHOIX inline : « Subir » applique le Critique, « Dévier » l’ignore', () => {
     banc.getState().ensemencerLeTirage(2);
     const { hero, enemy } = battle();
-    const heroNow = () => banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!;
+    const heroNow = () => banc.getState().battle!.combatants.find((c) => c.camp === 'groupe')!;
     hero.armour.corps = 3; // PA au corps → la déviation est possible
     const res = {
       hit: true, attackerRoll: 33, netSL: 2, critical: true, advantageTo: 'attaquant',

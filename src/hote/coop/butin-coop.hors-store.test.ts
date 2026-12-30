@@ -225,7 +225,7 @@ function patient(id: string, localisations: [SequelleNeuve['location'], Sequelle
     location,
     needsSurgery: true,
   })));
-  return { ...combattantDeTest({ id, kind: 'heros', label: id }), traumas };
+  return { ...combattantDeTest({ id, camp: 'groupe', label: id }), traumas };
 }
 
 function laSecondePlaie(etat: Jeu, premierePlaie: string, secondePlaie: string) {
@@ -240,7 +240,7 @@ function laSecondePlaie(etat: Jeu, premierePlaie: string, secondePlaie: string) 
 
 function soignant() {
   return combattantDeTest({
-    id: 'soignant', label: 'Soignant', kind: 'heros',
+    id: 'soignant', label: 'Soignant', camp: 'groupe',
     characteristics: { intelligence: 95 },
     skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }],
     talents: [{ talentId: 'chirurgie', times: 1 }],

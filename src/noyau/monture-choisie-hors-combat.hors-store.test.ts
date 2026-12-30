@@ -26,7 +26,7 @@ function auContactDuCheval(rider: 'heros' | 'allie'): { cavalier: Combatant; che
   const contenu = scenario.construire(idsDeTest, CAT);
   const enc = contenu.scene.encounters!.find((e) => e.id === 'enc-entrainement')!;
   const gobelin = enc.members!.find((m) => contenu.scene.entities.find((x) => x.id === m.entityId.id)?.creature?.id === 'gobelin')!;
-  if (rider === 'allie') Object.assign(gobelin, { side: 'allie', ai: true });
+  if (rider === 'allie') Object.assign(gobelin, { camp: 'groupe', ai: true });
   banc.setState({ screen: 'campaign', party: contenu.party });
   banc.getState().lancerLaScene(contenu.scene);
   banc.getState().lancerLeCombat('enc-entrainement');
@@ -37,8 +37,8 @@ function auContactDuCheval(rider: 'heros' | 'allie'): { cavalier: Combatant; che
   const cheval = b.combatants.find((c) => c.mountable)!;
   const cavalier = rider === 'heros'
     ? b.combatants.find((c) => c.id === contenu.party[0].id)!
-    : b.combatants.find((c) => c.aiControlled && c.kind === 'heros' && !contenu.party.some((h) => h.id === c.id))!;
-  const cible = b.combatants.filter((c) => c.kind === 'ennemi').sort((x, y) => (y.pos?.x ?? 0) - (x.pos?.x ?? 0))[0];
+    : b.combatants.find((c) => c.aiControlled && c.camp === 'groupe' && !contenu.party.some((h) => h.id === c.id))!;
+  const cible = b.combatants.filter((c) => c.camp === 'ennemis').sort((x, y) => (y.pos?.x ?? 0) - (x.pos?.x ?? 0))[0];
   for (const c of b.combatants) if (c !== cheval && c !== cavalier && c !== cible) c.dead = true;
   placeCombatant(cavalier, banc.getState().scene, { x: cheval.pos!.x + 1, y: cheval.pos!.y });
   donnerUnTourNeuf(banc, cavalier.id);
@@ -55,7 +55,7 @@ describe('#4804 C2 — en combat, seul un PNJ allié authoré enfourche une mont
     expect(cavalier.mountId).toBeUndefined();
   });
 
-  it('un PNJ allié authoré (`side: allie`, ni du groupe ni possession) enfourche le Cheval libre', () => {
+  it('un PNJ allié authoré (`camp: groupe`, ni du groupe ni possession) enfourche le Cheval libre', () => {
     const { cavalier, cheval } = auContactDuCheval('allie');
     runEnemyAI(banc.getState, banc.setState, cavalier.id);
     banc.abandonner();

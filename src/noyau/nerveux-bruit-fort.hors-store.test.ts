@@ -20,8 +20,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(20261116); });
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const ARMURE = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 
-const combattant = (id: string, kind: 'heros' | 'ennemi', x: number, traits: { id: string }[] = []): Combatant => (blessuresSurLeProfil({
-  id, name: id, kind, characteristics: CHARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], traits,
+const combattant = (id: string, camp: 'groupe' | 'ennemis', x: number, traits: { id: string }[] = []): Combatant => (blessuresSurLeProfil({
+  id, name: id, camp, characteristics: CHARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], traits,
   movement: 4, skills: [], talents: [], engagedWith: [], pos: { x, y: 7 }, size: 'moyenne', weapons: [], items: [], armour: ARMURE,
 }) as unknown as Combatant);
 
@@ -29,7 +29,7 @@ const RATE: AttackResult = { hit: false, attackerRoll: 72, netSL: -3, critical: 
 
 /** Un tir raté de l’arme sur la cible, une créature Nerveuse présente au combat : ses États Brisé. */
 function brisesApresLeTir(arme: Weapon): number {
-  const cs = [combattant('h1', 'heros', 2), combattant('e1', 'ennemi', 20), combattant('n1', 'ennemi', 12, [{ id: 'nerveux' }])];
+  const cs = [combattant('h1', 'groupe', 2), combattant('e1', 'ennemis', 20), combattant('n1', 'ennemis', 12, [{ id: 'nerveux' }])];
   const battle = {
     combatants: cs, order: cs.map((c) => c.id), baseOrder: cs.map((c) => c.id), turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, zones: [],

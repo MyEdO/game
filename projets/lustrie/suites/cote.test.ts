@@ -47,7 +47,7 @@ describe('la côte de Lustrie', () => {
         const combat = o.partie.etat();
         expect(combat.scene?.layers, lieu.id).toEqual(plan.layers);
         expect(combat.scene?.label).toBe(lieu.label);
-        const adversaires = combat.battle!.combatants.filter((c) => c.kind === 'ennemi');
+        const adversaires = combat.battle!.combatants.filter((c) => c.camp === 'ennemis');
         expect(adversaires.map((c) => c.pos), lieu.id).toEqual(maitres.map((m) => expect.objectContaining({ x: m.pos.x, y: m.pos.y })));
       } finally { o.partie.fermer(); }
     }

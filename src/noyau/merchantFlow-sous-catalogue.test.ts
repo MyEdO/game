@@ -3,12 +3,17 @@ import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/sche
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { qualityRefSchema } from '../data/schemas/grammaire/reference';
-import { fromBrass } from '../engine/money';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { valeurDeLObjet } from '../engine/items/inventaire';
+import { fromBrass, toBrass } from '../engine/money';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { AVAILABILITIES } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
 import { catalogEntryOf } from '../engine/articles';
-import { barterQuote, prixDAchat } from './merchantFlow';
+import { garanti } from '../lib/garanti';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
+import { barterQuote, prixDAchat, sellGain, type MerchantState } from './merchantFlow';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 
@@ -109,5 +114,41 @@ describe('le commerce sous le catalogue reçu', () => {
     expect(devis(a)).toMatchObject({ ratio: { give: 2, get: 1 }, giveCount: 8 });
     expect(devis(b)).toMatchObject({ ratio: { give: 3, get: 1 }, giveCount: 5 });
     expect(devis(a)).toMatchObject({ ratio: { give: 2, get: 1 }, giveCount: 8 });
+  });
+});
+
+describe('un lot entamé se vend pour ses unités (LDB 62 l.115, MyEdO/game#5571)', () => {
+  const MUNITION = 'munition-du-marchand-temoin';
+  const BUTIN = 'butin-du-marchand-temoin';
+  const commun = { type: 'trappings' as const, accord: 'masculin' as const, qualities: [], availability: 'commune' as const, source: sourceObjet };
+  const cat = catalogueDeTest({
+    'trappings.json': [
+      { ...commun, id: MUNITION, label: 'Munition', categorie: 'ammunition', subType: null, packSize: 12, price: { gold: 0, silver: 0, brass: 120 } },
+      { ...commun, id: OBJET_CEDE, label: 'Objet', categorie: 'trapping', subType: null, price: { gold: 0, silver: 0, brass: 120 } },
+      { ...commun, id: BUTIN, label: 'Butin', categorie: 'trapping', subType: null, valeurDeRevente: true, price: { gold: 0, silver: 0, brass: 120 } },
+    ],
+  });
+  const etal: MerchantState = {
+    entityId: 'p', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', resaleRate: 1, stock: [], cart: [], bargainLocked: false,
+  };
+  const lot = (id: string, qty?: number) => ({ ...garanti(itemFromTrappingById(id, idsDeTest, (cle) => entreeDe('trappings', cle, cat), undefined, cat), id, 'objet du témoin'), ...(qty === undefined ? {} : { qty }) });
+  const gain = (id: string, qty?: number) => toBrass(sellGain(lot(id, qty), etal, (cle) => entreeDe('trappings', cle, cat), undefined, cat));
+
+  it('un paquet de munitions plein se vend à la moitié de son prix, entamé au prorata, réuni à un autre à leur somme', () => {
+    expect(lot(MUNITION).qty, 'il naît plein').toBe(12);
+    expect([gain(MUNITION), gain(MUNITION, 3), gain(MUNITION, 24)]).toEqual([60, 15, 120]);
+  });
+
+  it('une pile d’objets vendus à la pièce vaut chacun d’eux, le butin coté à sa pleine valeur', () => {
+    expect([gain(OBJET_CEDE), gain(OBJET_CEDE, 3), gain(BUTIN), gain(BUTIN, 3)]).toEqual([60, 180, 120, 360]);
+  });
+
+  it('une valeur propre à l’instance est celle de son lot', () => {
+    const cote = { ...lot(BUTIN, 3), valeurDeMarche: fromBrass(90) };
+    expect(toBrass(sellGain(cote, etal, (cle) => entreeDe('trappings', cle, cat), undefined, cat))).toBe(90);
+  });
+
+  it('le gain sans Marchandage est la moitié de la valeur de l’objet', () => {
+    for (const objet of [lot(MUNITION), lot(MUNITION, 5), lot(OBJET_CEDE, 3)]) expect(toBrass(sellGain(objet, etal, (cle) => entreeDe('trappings', cle, cat), undefined, cat))).toBe(valeurDeLObjet(objet, cat) / 2);
   });
 });

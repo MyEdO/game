@@ -248,7 +248,7 @@ export function tenirLesTraitsDesAmbitions(get: Get, set: SetFn): void {
   const s = get();
   const cat = s.catalogue;
   const entrees = membresDeLaCompagnieDuGroupe(s).flatMap((heros): EntreeDuJournal[] => {
-    if (heros.kind !== 'heros' || heros.dead) return [];
+    if (heros.camp !== 'groupe' || heros.dead) return [];
     const dus = traitsDesAmbitions(s, heros);
     const tenus: TraitDAmbition[] = [
       ...traitsPsyPossedes(heros).flatMap((pt) => (pt.src?.kind === 'ambition' && pt.cible !== undefined ? [{ psy: { ...pt, cible: pt.cible } }] : [])),
@@ -280,7 +280,7 @@ export function tenirLesTraitsDesAmbitions(get: Get, set: SetFn): void {
 export function consignerLesAbattus(get: Get, set: SetFn): void {
   const { battle, abattus, combatsRapportes, catalogue, tourDeCampagne } = get();
   if (!battle) return;
-  const duCombat = abattusParLeGroupe(battle.combatants, battle.over === 'victoire', catalogue);
+  const duCombat = abattusParLeGroupe(battle.combatants, battle.over?.groupe === 'victoire', catalogue);
   const ids = new Set(duCombat.map(({ id }) => id));
   const neufs = [...ids].filter((id) => !abattus.includes(id));
   if (neufs.length) set({ abattus: [...abattus, ...neufs] });

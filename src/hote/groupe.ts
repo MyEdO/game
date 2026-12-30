@@ -42,6 +42,7 @@ import {
 } from '../noyau/index';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
+import { valeurOuTiret } from '../lib/valeurOuTiret';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { coeurSchema } from '../data/schemas/grammaire/valeurs/enums';
 import {
@@ -182,7 +183,7 @@ export function apercuDuCandidat(c: ReturnType<typeof candidatsOfferts>[number],
   return {
     nom: c.nom, nature: suite([c.espece, c.carriere].filter((x) => x !== null)), faits,
     lignes: [{ nom: t('ecran.groupe.engager'), valeur: contratEnMots(heros, cat).cout }],
-    texte: [suite(profil.map((x) => `${x.abrege} ${x.valeur}`)), talents].filter(Boolean).join('\n\n'),
+    texte: [suite(profil.map((x) => `${x.abrege} ${valeurOuTiret(x.valeur)}`)), talents].filter(Boolean).join('\n\n'),
   };
 }
 

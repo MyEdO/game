@@ -45,8 +45,8 @@ function coop(vivants = 1): { H: Combatant[]; E: Combatant[] } {
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
-  const H = b.combatants.filter((c) => c.kind === 'heros');
-  const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.filter((c) => c.camp === 'groupe');
+  const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
   enemies.slice(vivants).forEach((e) => (e.dead = true));
   const E = enemies.slice(0, vivants);
   H[0].pos = { x: 10, y: 10 };

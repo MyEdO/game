@@ -47,7 +47,7 @@ const CHARS = {
 
 function hero(id: string, over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id, name: id, label: id, kind: 'heros',
+    id, name: id, label: id, camp: 'groupe',
     characteristics: { ...CHARS },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
     skills: [], talents: [], items: [], weapons: [], psychState: [], engagedWith: [],

@@ -48,7 +48,7 @@ function installer(km: number, { etapes = false, n = 1, catalogue }: { etapes?: 
   banc = ouvrirLeBanc(catalogue && { catalogue });
   reglerLaPartie('voyage-allures', true);
   reglerLaPartie('voyage-etapes', etapes);
-  banc.setState({ party: Array.from({ length: n }, (_, i) => combattantDeTest({ id: `h${i}`, kind: 'heros', label: `Héros ${i}` })) });
+  banc.setState({ party: Array.from({ length: n }, (_, i) => combattantDeTest({ id: `h${i}`, camp: 'groupe', label: `Héros ${i}` })) });
   st().chargerLeProjet({ scenes: [scene('sa'), scene('sb')], entryId: 'sa', projet: null, worldMap: carte(km, ['pied', 'monture']) });
   banc.setState({ possessions: Array.from({ length: n }, (_, i) => palefroi(i)) });
 }

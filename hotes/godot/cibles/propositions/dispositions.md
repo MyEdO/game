@@ -424,7 +424,6 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau. `gabarit` c
 | `Coop` :1974 | `'coop'` | **forme** : `'sieges' in etat` (`R:1785`) |
 | `Sauvegardes` :1870 | `'sauvegardes'` | **forme** : ni l'un ni l'autre (`R:1784-1786`) |
 | `Carnet` :1355 | `'carnet'` | `decor` `salle` de `gestion` |
-| `EtatDuKit<'gestion'>` | `'nouvelle-partie'` | `decor` `compagnie`, le gabarit `gestion` du kit (`hotes/kit/compagnie.ts`) |
 | `Accueil` :1786 | `'accueil'` | `decor` `couchant` |
 | `MenuDeLaPartie` :1798 | `'menu'` | `decor` `jeu` d'`ouverture` |
 | `ChapitreAuKit` | `'chapitre'` | **forme** : `'kit' in e`, le gabarit `chapitre` du kit (`hotes/kit/chapitre.ts`) devant son `decor` |

@@ -52,7 +52,7 @@ const cat = catalogueDeTest({
  */
 const dummy = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id: 'x', label: 'X', kind: 'ennemi',
+    id: 'x', label: 'X', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -176,6 +176,6 @@ describe('DR d’Incantation (`OpsCtx.drDIncantation`) lu par une op (LRCC 23 l.
 
   it('`fall { metres }` : la chute d’une hauteur formulée, sans table ni coque', () => {
     const lignes = opsAuxDes(dummy(), [{ op: 'fall', hauteur: { metres: { dr: 'incantation' } } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-2), drDIncantation: 4 }, desDuTest);
-    expect(lignes[0], 'LDB 15 l.80').toEqual({ sorte: 'fait', fait: { genre: 'chute', cible: 'x', camp: 'hostile', valeur: 4 }, nom: 'X' });
+    expect(lignes[0], 'LDB 15 l.80').toEqual({ sorte: 'fait', fait: { genre: 'chute', cible: 'x', camp: 'ennemis', valeur: 4 }, nom: 'X' });
   });
 });

@@ -37,7 +37,7 @@ export const jaugesALaBascule = (s: Pick<Jeu, 'jauges' | 'compagnies' | 'compagn
 export function jouerLaJaugeDeCampagne(get: Get, set: Set, { jauge, delta, score, facteur }: Extract<GameOp, { op: 'jaugeDeCampagne' }>, id: IdDeCompagnie, valeurDe: (f: Formula) => number, source?: SourceDuFait): EntreeDuJournal[] {
   const s = get();
   const { label } = garanti(compagnieParId(s, id), id, 'compagnie de la jauge');
-  const porteur = { id, kind: 'heros' as const, label: dataLabel(label, id) };
+  const porteur = { id, camp: 'groupe' as const, label: dataLabel(label, id) };
   const op = facteur ? { op: 'jauge' as const, jauge, facteur } : score !== undefined ? { op: 'jauge' as const, jauge, score } : { op: 'jauge' as const, jauge, delta: garanti(delta, jauge.id, 'variation de la jauge') };
   const { portees, entrees, sansObjet } = jouerLOpDeJauge(porteur, jaugesDeLaCompagnie(s, id), op, { lancer: (de) => totalDuDe(de, 0), valeurDe, source, cat: catalogueDu(s) });
   set(id === s.compagnieDuGroupe ? { jauges: portees } : { compagnies: avecLesJauges(s, id, portees) });

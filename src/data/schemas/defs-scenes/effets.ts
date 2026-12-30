@@ -14,6 +14,7 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../gramm
  * (transition/dialogue/combat…) et sur `conditionSchema` : aucune structure n'est recopiée. Sa feuille `ops` est
  * celle de la famille `REGIMES_DE_SCENE`, que le handler `ops` du noyau joue. #5650 #5663
  */
+import { changerDeBlocSchema } from './alliance';
 import { clearObjectiveSchema, poserAmbitionSchema, revelerLesObjectifsSchema } from './objectifs';
 import { champsDeCible, cibleDesigneeSchema, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE, type CibleDesignee } from '../grammaire/cibleDesignee';
 import { z } from 'zod';
@@ -905,6 +906,7 @@ export type Effect =
   | z.infer<typeof giveTrappingSchema>
   | z.infer<typeof givePossessionSchema>
   | z.infer<typeof startCombatSchema>
+  | z.infer<typeof changerDeBlocSchema>
   | z.infer<typeof startMassBattleSchema>
   | z.infer<typeof transitionSchema>
   | z.infer<typeof transitionBackSchema>
@@ -987,6 +989,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     giveTrappingSchema,
     givePossessionSchema,
     startCombatSchema,
+    changerDeBlocSchema,
     startMassBattleSchema,
     transitionSchema,
     transitionBackSchema,
@@ -1166,6 +1169,7 @@ nommerEffet(openWorldMapSchema, "Ouvrir la carte du monde");
 nommerEffet(setVesselSchema, "Doter le groupe d’un navire");
 nommerEffet(adjustVesselSchema, "Ajuster le navire");
 nommerEffet(startCombatSchema, "Démarrer un combat");
+nommerEffet(changerDeBlocSchema, "Nouer ou rompre une alliance");
 nommerEffet(startPursuitSchema, "Poursuite terrestre");
 nommerEffet(startMassBattleSchema, "Combat de masse");
 nommerEffet(openMerchantSchema, "Ouvrir une boutique");

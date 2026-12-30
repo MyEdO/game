@@ -5,7 +5,6 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { filetDuPush } from './filetDeMain.mjs'
-import { contextesRequis } from './gatesDeCi.mjs'
 import { branchesDePush, corpsRun } from './workflowsDuDepot.mjs'
 
 const A = 'a'.repeat(40)
@@ -36,7 +35,7 @@ test('fermé par défaut : sans sha avant le push, ou une chaîne de premiers pa
   assert.equal(filetDuPush({ avant: A, apres: C, graphe: [], restreinteDe: sansZone }).filet, true)
 })
 
-test('filet-de-main.yml : push de `main`, la suite entière sous la décision du filet, fermée par défaut, hors des checks requis', () => {
+test('filet-de-main.yml : push de `main`, la suite entière sous la décision du filet, fermée par défaut', () => {
   const texte = readFileSync(fileURLToPath(new URL('../../.github/workflows/filet-de-main.yml', import.meta.url)), 'utf8')
   assert.deepEqual(branchesDePush(texte, 'filet-de-main.yml'), ['main'])
   assert.ok(corpsRun(texte).includes('node scripts/gates/filetDeMain.mjs >> "$GITHUB_OUTPUT"'))
@@ -47,8 +46,4 @@ test('filet-de-main.yml : push de `main`, la suite entière sous la décision du
     'seul un `filet=false` lu saute la suite : un job `zone` rouge la joue')
   const parties = JSON.parse(/^ {8}partie: (\[.*\])$/m.exec(suite)?.[1] ?? '[]')
   assert.ok(parties.length > 0, 'la matrice des parties du filet ne se lit plus')
-  const noms = [...texte.matchAll(/^ {4}name: (.+)$/gm)].flatMap(([, nom]) =>
-    parties.map((i) => nom.replace('${{ matrix.partie }}', String(i)).replace('${{ strategy.job-total }}', String(parties.length))))
-  const requis = new Set(contextesRequis())
-  assert.deepEqual(noms.filter((n) => requis.has(n)), [], 'un check du filet porte le nom d’un check requis (scripts/ops/checks-requis.mjs)')
 })

@@ -87,7 +87,7 @@ describe('les gros bras au repaire', () => {
     organiser(banc);
     clore(banc);
     const venus = appeler(banc);
-    expect(venus.map((c) => [c.creatureId, c.kind])).toEqual([['racketteur-dslf', 'heros'], ['racketteur-dslf', 'heros']]);
+    expect(venus.map((c) => [c.creatureId, c.camp])).toEqual([['racketteur-dslf', 'groupe'], ['racketteur-dslf', 'groupe']]);
     venus[0].dead = true;
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
@@ -211,7 +211,8 @@ describe('ses équipes en ville', () => {
     expect([equipesEnCampagne(banc).length, hommes(banc)]).toEqual([2, [10, 0]]);
     dechoir(banc.getState, banc.setState, ref);
     passerLeTour(banc);
-    expect([equipesEnCampagne(banc).length, hommes(banc)]).toEqual([1, [2, 0]]);
+    const [presents, attendus] = hommes(banc);
+    expect([equipesEnCampagne(banc).length, presents + banc.getState().detenus.length, attendus], 'deux hommes, ceux que le Guet tient compris').toEqual([1, 2, 0]);
   }, 120_000);
 
   it('le repaire perdu, l’équipe se disperse ; tombé d’un niveau, celle de trop rentre', () => {

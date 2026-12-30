@@ -210,7 +210,7 @@ describe('l’hébergement et ses sorties', () => {
     expect(s().pendingCascade?.participants.map((st) => st.kind)).toEqual(['maladie-persistance']);
     avanceEtapeCascade(s, () => 1);
     expect(soeur().diseases).toEqual([]);
-    expect(s().pendingCascade?.participants.map((st) => st.kind)).toEqual(['recuperation']);
+    expect(s().pendingCascade?.participants.map((st) => st.kind), 'le bilan du jour, puis sa récupération').toEqual(['round', 'recuperation']);
     expect(s().pnjsHeberges.map((h) => h.fiche.id)).toEqual(['soeur']);
     draineCascade(s, 50, () => 1);
     expect(auRegistre()?.diseases).toEqual([]);

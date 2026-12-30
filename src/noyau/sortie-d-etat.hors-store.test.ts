@@ -30,7 +30,7 @@ import type { Combatant, ConditionInstance } from '../engine/types';
 
 const vide = (): Applique => ([]);
 const porteur = (conditions: ConditionInstance[], blessures = 12): Combatant =>
-  combattantDeTest({ id: 'h', label: 'Hilde', kind: 'heros', conditions, wounds: blessuresDeBase(12, blessures) });
+  combattantDeTest({ id: 'h', label: 'Hilde', camp: 'groupe', conditions, wounds: blessuresDeBase(12, blessures) });
 /** Les ids des États portés, avec leurs pions. */
 const portes = (c: Pick<Combatant, 'conditions'>): Record<string, number> => Object.fromEntries(c.conditions.map((x) => [x.id, x.value]));
 /** La ligne de journal de la variation de `valeur` pions de `id` sur `c`. */
@@ -165,7 +165,7 @@ describe('chaque voie de retrait traverse la même sortie', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((x) => x.kind === 'heros')!;
+    const H = b.combatants.find((x) => x.camp === 'groupe')!;
     H.resolve = 1;
     projeterLesEtats(H, [{ id: 'brise', value: 1 }]);
     banc.setState({ battle: { ...b } });
