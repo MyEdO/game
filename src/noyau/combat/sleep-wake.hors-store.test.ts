@@ -45,6 +45,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 describe('isMagicallyAsleep — dormeur ≠ KO', () => {
   it('Inconscient À DURÉE + PB > 0 = endormi magiquement', () => {
     expect(isMagicallyAsleep(mk())).toBe(true);
+    expect(isMagicallyAsleep(mk({ conditions: [{ id: 'inconscient', value: 1, minutesADater: 180 }] })), 'durée posée sans l’heure').toBe(true);
   });
   it('Inconscient SANS durée (KO au combat) = PAS endormi', () => {
     expect(isMagicallyAsleep(mk({ conditions: [{ id: 'inconscient', value: 1 }] as never }))).toBe(false);

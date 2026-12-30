@@ -103,6 +103,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/domainAttributes.ts', 'Attributs de domaine de magie'],
   ['src/engine/drunkenness.ts', 'Ivresse, alcool'],
   ['src/engine/duration.ts', "Durée d'effet"],
+  ['src/engine/dureeDesEtats.ts', "Durée d'un État et de ses pions, et son échéance à l'horloge"],
   ['src/engine/effetsActifs.ts', 'Pose et remplacement des effets actifs'],
   ['src/engine/encounterPsych.ts', 'Psychologie de rencontre'],
   ['src/engine/encumbrance.ts', 'Encombrement'],

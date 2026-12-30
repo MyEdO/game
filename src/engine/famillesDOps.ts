@@ -210,6 +210,9 @@ export const estNomDOpDuMonde = (op: string): boolean => (OPS_DU_MONDE as readon
 /** Op du MONDE : de la bourse du groupe, du paiement en objets du groupe, du marché d'un port, de l'intermède, de la bête, des PX, du
  *  dieu tiré, de la tenue, du déplacement ou du trajet. */
 export const estOpDuMonde = (o: GameOp): boolean => estNomDOpDuMonde(o.op) || estOpDeLaBourseDuGroupe(o);
+/** Les ops qui forgent un objet ou une arme d'uid neuf (`OpsCtx.idNeuf`), ou en détachent un de son lot. #5101 */
+const OPS_QUI_FORGENT = ['augmentWeapon', 'confisquer', 'dette', 'disarm', 'ecouler', 'giveTrapping', 'grantTrait', 'grantWeapon', 'money', 'objetPerdu', 'piecesMaintenues', 'poserDesQualites', 'poserLEtatDeLObjet', 'prendreEnMain', 'transformerLObjet'] as const satisfies readonly GameOp['op'][];
+export const estOpQuiForge = (o: { readonly op?: unknown }): boolean => (OPS_QUI_FORGENT as readonly unknown[]).includes(o.op);
 /** L'op des ATTAQUES SUBIES : résolue une fois, sur la cible unique de la feuille de scène `ops` qui la porte ; `applyOps`
  *  la laisse inerte ; seule une famille mécanique au régime `attaquesSubies` l'admet. #5663 */
 export const estNomDAttaquesSubies = (op: string): boolean => op === 'attaquesSubies';
