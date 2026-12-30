@@ -84787,18 +84787,6 @@
      "facing": "S"
     },
     {
-     "id": "pan-de-mur-gothique-brise-200",
-     "kind": "prop",
-     "decor": {
-      "id": "pan-de-mur-gothique-brise"
-     },
-     "pos": {
-      "x": 9,
-      "y": 4
-     },
-     "facing": "E"
-    },
-    {
      "id": "lit-1",
      "kind": "prop",
      "decor": {
