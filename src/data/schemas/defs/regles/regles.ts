@@ -53,9 +53,16 @@ import { preparationsSchema, runesNainesSchema } from '../../grammaire/fabricati
 import { baremeDArtisanatSchema } from '../../grammaire/ouvrage';
 import { reparationParUnHerosSchema } from '../../grammaire/reparation';
 import { recuperationDeMunitionSchema } from '../../grammaire/objetMagique';
-import { conditionDuTestSchema, testFixeAVoiesSchema, porteurDeTestFixe, peurInfligeeSchema, groupeDeSymptomesSchema } from '../../grammaire/mecanique/tests';
+import {
+  conditionDuTestSchema,
+  testFixeAVoiesSchema,
+  porteurDeTestFixe,
+  peurInfligeeSchema,
+  ordreAuxEffrayesSchema,
+  groupeDeSymptomesSchema,
+} from '../../grammaire/mecanique/tests';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
-import { sensDuJetonSchema, quantiteDuTestSchema } from '../../grammaire/mecanique/valeursDOp';
+import { campSchema, sensDuJetonSchema, quantiteDuTestSchema } from '../../grammaire/mecanique/valeursDOp';
 
 export const file = 'regles.json';
 export const famille = 'entite';
@@ -154,7 +161,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'montureNonDresseeSansTour', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'nage', 'desarconnement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'nage', 'desarconnement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'camp', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
   'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'sansMalepierre', 'drApresContreSort',
   'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort', 'reparation', 'drParNiveau'] as const;
 
@@ -164,7 +171,7 @@ const doc = document(
   {
     rangees: listeCle(rangeeSchema, 'id').optional(),
     tests: listeCle(testDeRegleSchema, 'id').optional(),
-    groupesDeSymptomes: listeCle(groupeDeSymptomesSchema, 'id', { espace: {} }).optional(),
+    groupesDeSymptomes: listeCle(groupeDeSymptomesSchema, 'id').optional(),
     exclusDeCorruption: refs('creature', { min: 1 }).optional(),
     motifExclusionDeCorruption: maisonSchema.optional(),
     /** LDB 14 l.183 ; CRB 036 l.243 */
@@ -181,6 +188,10 @@ const doc = document(
     peurInfligee: peurInfligeeSchema.optional(),
     /** LDB 09 l.219 */
     ciblesDetournees: z.literal(true).optional(),
+    /** LDB 09 l.287 */
+    difficulteDeReprise: difficultySchema.optional(),
+    /** LDB 09 l.207, l.287 */
+    ordre: ordreAuxEffrayesSchema.optional(),
     /** LDB 18 l.296 ; CRB 038 l.13 */
     momentDeLaRecuperation: enumNomme({ apresLeSommeil: 'Après une nuit de sommeil', finDuJour: 'À la fin de chaque jour' }).optional(),
     /** CRB 038 l.27 */
@@ -278,6 +289,8 @@ const doc = document(
     drParNiveau: z.number().int().positive().optional(),
     /** LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
     fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
+    /** LDB 09 l.554 ; CRB 030 l.31 */
+    camp: campSchema.optional(),
     /** LSS 38 l.13-27 */
     passage: passageSchema.optional(),
     /** LSS 38 l.80-118 */
@@ -323,7 +336,7 @@ const doc = document(
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
     tests: { label: 'Tests nommés', hint: 'Les Tests que la règle nomme, lus par le moteur' },
-    groupesDeSymptomes: { label: 'Groupes de symptômes', hint: 'Le prix et la Difficulté des remèdes de chaque groupe de symptômes' },
+    groupesDeSymptomes: { label: 'Groupes de symptômes', hint: 'Le prix et la Difficulté des remèdes et des ingrédients de chaque groupe de symptômes' },
     exclusDeCorruption: { label: 'Profils exclus de la Corruption personnelle' },
     motifExclusionDeCorruption: { label: 'Motif de l’exclusion maison', texte: { regime: 'technique' } },
     montureNonDresseeSansTour: { label: 'Monture non dressée sans tour', hint: 'Vrai : chevauchée, la monture sans dressage de guerre n’agit que dirigée par son cavalier' },
@@ -331,6 +344,8 @@ const doc = document(
     cibleEngageeExigee: { label: 'Cible engagée exigée', hint: 'Vrai : un attaquant Engagé ne frappe au Corps à corps qu’un de ses Engagés ; faux : toute cible à son Allonge' },
     resultatChoisi: { label: 'Résultat choisi', hint: 'Vrai : de corps à corps ou à bout portant, l’attaquant choisit le résultat de son jet contre une cible sans défense ; faux : le dé tiré réussit en Coup Critique, à toute portée' },
     peurInfligee: { label: 'Peur infligée', hint: 'L’Indice de la Peur que la règle fait subir, lu par le moteur' },
+    difficulteDeReprise: { label: 'Difficulté de la reprise', hint: 'La Difficulté de l’action tentée à nouveau, dans la même rencontre, par qui a cessé d’y faire peur' },
+    ordre: { label: 'Ordre dicté', hint: 'L’ordre que l’action dicte à qui a peur de son auteur' },
     ciblesDetournees: { label: 'Cibles détournées', hint: 'Les cibles de l’action n’attaquent plus son auteur jusqu’à la fin du Round' },
     rechargeParTestEtendu: { label: 'Rechargement par Test étendu', hint: 'Vrai : recharger est un Test étendu de Projectiles vers l’Indice de Recharge, interrompu par une blessure ; faux : autant d’Actions que l’Indice, sans Test' },
     momentDeLaRecuperation: { label: 'Moment de la récupération', hint: 'Quand se joue le Test de récupération des Blessures, lu par le calendrier' },
@@ -384,6 +399,7 @@ const doc = document(
     drDeSonPropreSort: { label: 'DR contre son propre Sort', hint: 'Le DR ajouté au Test de qui dissipe son propre Sort' },
     drParNiveau: { label: 'DR par Niveau de Talent', hint: 'Le DR qu’un Niveau de Talent ajoute au Test réussi que vise sa ligne « Tests » ; absent : aucun' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
+    camp: { label: 'Nuit au camp', hint: 'Le Test de Survie en extérieur de qui dort dehors, et ce qu’il procure' },
     condition: { label: 'Condition définie', hint: 'Ce que vérifient la victime (cible) et l’auteur (lanceur) pour que la règle s’applique' },
     actesDeFoi: { label: 'Actes de foi', hint: 'La période où un commandement enfreint et une pénitence ne comptent qu’une fois, et les pénitences de tous les cultes' },
     integrite: { label: 'Intégrité du lieu', hint: 'Ce que risque un lieu fragile et ce qui suit, lu sur les scènes et les temps d’Étape qui désignent la règle' },

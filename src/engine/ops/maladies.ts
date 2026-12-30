@@ -22,7 +22,7 @@ import { infectionsDePlaie, panserLaPlaie, traiterUneInfectionDePlaie } from '..
 import { mangerUnePortion } from '../provisions';
 import { groupesDe } from '../groups';
 import { entreeSansObjet } from './sansObjet';
-import { durationFromCtx, dureePortee, sansDuree, sourceDuCtx } from './contexte';
+import { durationFromCtx, durationFromOp, dureePortee, sansDuree, sourceDuCtx } from './contexte';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { ActiveEffect } from '../types';
 import type { JoueursDOps } from './application';
@@ -98,7 +98,7 @@ export const OPS_DES_MALADIES = {
       return;
     }
     // LDB 72 l.28 ; lu par `symptomSuppressed`, levé à l'expiration de l'effet.
-    const duree = o.durationRounds === undefined ? durationFromCtx(ctx) : dureePortee(o, ctx, sujets);
+    const duree = durationFromOp(o, ctx, sujets);
     suspendSymptom(target, o.symptom.id, duree, nomDeSource(ctx));
     if (o.retourParPalier && duree.scale === 'rounds') revenirParPalier(target, o.symptom.id, duree.left, nomDeSource(ctx));
     appliquer(sansDuree(o), duree);

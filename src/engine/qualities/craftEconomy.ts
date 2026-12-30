@@ -8,9 +8,12 @@ import { AVAILABILITIES, type Availability, type LigneDeDR, type QualityInstance
 import { fromBrass, priceToMoney, toBrass, type Money } from '../money';
 import { groupMatch } from '../groups';
 
-/** Les Qualités d'artisanat de `c`, sans celles que lui confère une matière, qui a son prix. LDB 60 l.11 ; ZI 13 l.815, l.854 */
+/** Les Qualités d'artisanat de `c`. LDB 60 l.11 */
+export const qualitesDArtisanatDe = (c: QualityCarrier, cat: Catalogue) => qualitesDeLObjet(c, cat).filter((r) => r.data?.subType === 'objet');
+
+/** Les Qualités d'artisanat de `c` qui ont un prix, sans celles que lui confère une matière, qui a son prix. LDB 60 l.11 ; ZI 13 l.815, l.854 */
 const craftDefs = (c: QualityCarrier | undefined, cat: Catalogue) =>
-  qualitesDeLObjet(c && { ...c, qualities: (c.qualities ?? []).filter((q) => !entreeDe('qualities', q.id, cat)?.matiere) }, cat).filter((r) => r.data?.subType === 'objet');
+  c ? qualitesDArtisanatDe({ ...c, qualities: (c.qualities ?? []).filter((q) => !entreeDe('qualities', q.id, cat)?.matiere) }, cat) : [];
 
 /** LDB 60 l.11, l.30-32 */
 export function craftAtoutCount(c: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {

@@ -171,7 +171,7 @@ import {
   directionsQuiDecalent,
   directionQuiEloigne,
 } from './crochets';
-import { jouerLInfluence, opsDeLAction, opDeLaSource, ecartsDeLEsquive, ecarterLEsquiveur } from './coup';
+import { jouerLInfluence, jouerLOrdre, opsDeLAction, opDeLaSource, ecartsDeLEsquive, ecarterLEsquiveur } from './coup';
 import { immuniseALaPeurDe, journaliserPsy, resolveCombatPsychRow, psychRowMeta } from './psychologie';
 import { perdreToutLElan, applyAuContact } from './tourPilote';
 import { glisseDeLaMain, confierLaSuiteDeLEtape, ouvrirLaSerieSubie, sortirDeLaSerieSubie } from './attaque';
@@ -370,7 +370,7 @@ export const TABLES = {
     },
     // L'issue de la règle de l'action (`rule`) au DR net de l'opposition figée, sur les cibles qu'il gagne (`ciblesGagnees`) :
     // la Peur (`peurInfligee`), de sa cause, de qui ne l'ignore pas (`immuniseALaPeurDe`), ou l'influence
-    // (`ciblesDetournees`, `jouerLInfluence`) ; l'Avantage du gagnant et les pertes du perdant ; puis l'Action
+    // (`ciblesDetournees`, `jouerLInfluence`), ou l'ordre (`ordre`, `jouerLOrdre`) ; l'Avantage du gagnant et les pertes du perdant ; puis l'Action
     // (`payerLesActions`). LDB 09 l.105-108, l.204, l.217-219, l.273, l.287 ; LDB 12 l.160 ; LDB 14 l.208, l.219 ; LDB 85 l.179 ; CRB 037 l.33-35 ; CRB 041 l.17
     intimider: (get, set, step) => {
       if (!estJete(step.result)) return {};
@@ -384,7 +384,8 @@ export const TABLES = {
       const visees = (garanti(step.meta?.cibles, step.id, 'cibles d’Intimider') as string[]).flatMap((id) => inBattleId(battle, id) ?? []);
       const { statuQuo, success } = step.result;
       const cibles = success ? ciblesGagnees(action.id, visees, mover, net, cat) : [];
-      const poses = regle.ciblesDetournees ? jouerLInfluence(get, battle, mover, action.id, cibles, statuQuo ? 'statuQuo' : success ? 'gagne' : 'perdu')
+      const poses = regle.ordre ? jouerLOrdre(get, set, battle, mover, action.id, regle.ordre, cibles, success || !!statuQuo)
+        : regle.ciblesDetournees ? jouerLInfluence(get, battle, mover, action.id, cibles, statuQuo ? 'statuQuo' : success ? 'gagne' : 'perdu')
         : opsDeLAction(get, battle, cibles.filter((c) => !immuniseALaPeurDe(battle, c, mover, cat)),
           opPsy.peurInfligee(garanti(regle.peurInfligee, step.id, 'Peur d’Intimider'), mover.id, net, action.id), mover, action.id);
       const [gagnant, perdant] = success ? [mover, opposant] : [opposant, mover];

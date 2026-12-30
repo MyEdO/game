@@ -58,6 +58,7 @@ import { bonus, effectiveChar } from '../characteristics';
 import { aideOperante, cappedHealAmount, guerisonReservee, plaieAPanser, soinMagiqueOperant } from '../healing';
 import { blessuresDExposition } from '../passifsDePrivation';
 import { exemplaireSansEffet } from '../items/don';
+import { trappingDuCatalogue } from '../items/naissance';
 import { paUnParUn } from '../armourBypass';
 import { deitySkills, focaliseEncore, priestCult } from '../magic';
 import { degatsSubis } from '../repair';
@@ -334,7 +335,7 @@ export function vientDeLObjet(id: string, cat: Catalogue): (e: Parameters<typeof
   const origine = effectRef({ source: { kind: 'objet', id } });
   const fiche = entreeDe('trappings', id, cat);
   const empoisonne = (preparation: PreparationId | undefined): boolean => {
-    const usage = usageDe(fiche, preparation);
+    const usage = usageDe(fiche, trappingDuCatalogue(cat), preparation);
     return !!usage && usageDePoison(usage.consumable);
   };
   return (e) => memeSource(effectRef(e), origine) && (!fiche?.preparations || empoisonne(e.source?.preparation));

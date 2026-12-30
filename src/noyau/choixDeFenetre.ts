@@ -13,7 +13,8 @@ import { gagesDeLaPersonne, type PersonneAEngager } from './creation/engagement'
 import { walkFlow } from '../engine/flowCore';
 import { coutDesMateriaux } from './opsDIntermede';
 import type { RaisonDuRefus } from '../engine/journal';
-import { refLabel, specLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDeSpecSource, refLabel, specLabel } from '../data/schemas/catalogue/libelles';
+import type { SpecsSource } from '../data/schemas/grammaire/valeurs/sources';
 import { nomEtNombre, t, type MsgKey } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
@@ -428,10 +429,10 @@ const INVENTION: CibleDeLaComposition<string> = {
   lue: aPlanifier, liste: (_h, def) => Object.keys(def.recettes ?? {}), valeur: (id) => id,
   libelle: (id, cat) => garanti(entreeDe('trappings', id, cat), id, 'invention').label,
 };
-/** Les ouvrages que vise la spécialisation de l'objet que donne l'Activité (`ouvragesASpecialiser`). VDM 12 l.362 */
-const SPECIALISATION: CibleDeLaComposition<string> = {
-  lue: aSpecialiser, liste: (_h, def, _s, _c, cat) => ouvragesASpecialiser(def, cat), valeur: (id) => id,
-  libelle: (id, cat) => garanti(entreeDe('trappings', id, cat), id, 'ouvrage à spécialiser').label,
+/** Les spécialisations de l'objet que donne l'Activité (`ouvragesASpecialiser`), chacune nommée par sa source. VDM 12 l.362 ; CRB 031 l.33-35 */
+const SPECIALISATION: CibleDeLaComposition<{ id: string; source: SpecsSource }> = {
+  lue: aSpecialiser, liste: (_h, def, _s, _c, cat) => ouvragesASpecialiser(def, cat), valeur: (o) => o.id,
+  libelle: (o, cat) => libelleDeSpecSource(o.source, o.id, cat),
 };
 /** Les structures que bâtit l'Activité (`sortesABatir`). Lustria 88 l.39-41 */
 const BATIMENT: CibleDeLaComposition<string> = {

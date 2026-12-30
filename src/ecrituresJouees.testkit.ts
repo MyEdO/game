@@ -686,7 +686,8 @@ const PERIL = { ajouter: 'valeur/perils/ajouter/', effets: 'valeur/perils/0/effe
  *  elle a là son type à elle, que la même op jouée au flux d'une origine n'écrit pas. */
 function jouerLaGeoleDuConsommable(objet: SessionDEdition, out: EcritureJouee[]): void {
   const choisir = (s: SessionDEdition, id: string, cle: string, valeur: string) => jouer(s, gesteDuChoix(s, id, (v) => estObjet(v) && v[cle] === valeur));
-  const feuille = choisir(objet, 'valeur/consumable/kind', 'kind', 'effet');
+  const aSesEffets = jouer(objet, gesteDuChoix(objet, 'valeur/consumable/forme', (v) => estObjet(v) && 'kind' in v));
+  const feuille = choisir(aSesEffets, 'valeur/consumable/kind', 'kind', 'effet');
   const avecOp = presser(feuille, 'valeur/consumable/effet/ops/ajouter');
   const differee = presser(choisir(avecOp, 'valeur/consumable/effet/ops/0/op', 'op', 'delayed'), 'valeur/consumable/effet/ops/0/ops/ajouter');
   const op = 'valeur/consumable/effet/ops/0/ops/0/';
@@ -998,6 +999,7 @@ const UNIONS_DE_L_OBJET = [
   { boutons: [], choix: 'valeur/range/forme' },
   { boutons: [], choix: 'valeur/ammoRangeMod/forme' },
   { boutons: ['valeur/onHitEffects/ajouter'], choix: 'valeur/onHitEffects/0/on/forme' },
+  { boutons: [], choix: 'valeur/derivedWeapon/forme' },
 ] as const;
 
 /** Les ids des choix de l'inspecteur de la session `s` qui satisfont `motif`. */
@@ -1042,7 +1044,7 @@ function ecrituresDUnRecit(): EcritureJouee[] {
  *  son inspecteur, une ligne d'identité reposée (`avecUneLigne`), chaque élément renommé (`identifierChaque`), puis lui-même (`renommer`) ; un indice d'une seconde affaire ; le flux d'une origine (`ecrituresDuFlux`), et l'état énuméré qu'il pose (`narratifMisEnPlace`), dans sa propre partie ; chaque forme de dotation d'un PNJ ; chaque forme d'état, sur
  *  l'identité d'un état à lignes, un repère ajouté (`repereSurLesLignes`) ; un
  *  second indice qui renvoie au premier et révèle une Ambition ; un PNJ d'une créature de base armée (`ENROLE`), l'apparence de ses objets ;
- *  un objet et un écart de fiche, chacun renommé (`renommer`) ; les `UNIONS_DU_PNJ` et `UNIONS_DE_L_OBJET`, la geôle de son consommable, l'arme dérivée d'un objet et l'adresse de
+ *  un objet et un écart de fiche, chacun renommé (`renommer`) ; les `UNIONS_DU_PNJ` et `UNIONS_DE_L_OBJET`, la geôle de son consommable et l'adresse de
  *  prose de sa description (`composerLAdresse`) ; puis le narratif singulier. Chacun joué à son inspecteur. */
 export function ecrituresDuNarratif(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
@@ -1079,7 +1081,6 @@ export function ecrituresDuNarratif(): EcritureJouee[] {
   ecrituresDeLaFeuilleDOperations(flux, 'valeur/onHitEffects/0/flow/effet/', out);
   jouerLesChargesEnContexte(flux, 'valeur/onHitEffects/0/flow/effet/ops/', out);
   jouerLaGeoleDuConsommable(objet, out);
-  jouerLInspecteur(presser(objet, 'valeur/derivedWeapon/ajouter'), out, ['valeur/derivedWeapon/']);
   composerLAdresse(jouerLInspecteur(objet, out, ['valeur/descRef/']), 'valeur/descRef/', out);
   jouerLInspecteur(presser(presser(s, 'document/scene'), 'document/narratif'), out);
   out.push(...ecrituresDesEtatsLus());

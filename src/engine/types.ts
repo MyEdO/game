@@ -472,7 +472,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   valeurDeTest?: number;
   /** La valeur que le porteur compte au moins au Test d'attaque de cette arme (`grantNaturalWeapon.valeur`). TT 11 l.382 */
   valeurAuMoins?: number;
-  /** Uid de l'objet PORTÉ dont l'arme est DÉRIVÉE (`TrappingData.derivedWeapon`, prothèse-arme : Crochet),
+  /** Uid de l'objet porté ou tenu dont l'arme est DÉRIVÉE (`TrappingData.derivedWeapon`, `profilsAjoutes`),
    *  posé par `recomputeLoadout` : une arme dérivée n'est pas une arme tenue que l'on lâche. */
   derivedFromItem?: string;
   /** Traits CONFÉRÉS aux touches de l'attaque par le Trait d'attaque dont l'arme naît (`TraitInstance.confere`,
@@ -1605,9 +1605,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   weaponGroup?: string;
   /** Munition REPRÉSENTATIVE de l'arme (cf. `Weapon.defaultAmmo`) — propagé à l'arme dérivée. */
   defaultAmmo?: string;
-  /** Arme DÉRIVÉE conférée tant que l'objet est équipé (`TrappingData.derivedWeapon`, armée à la naissance
-   *  par `armeDeLaDonnee`). */
-  derivedWeapon?: Weapon;
+  /** L'arme que l'objet est aussi (`TrappingData.derivedWeapon`, son profil propre armé à la naissance par
+   *  `armeDeLaDonnee`) : lue par `armeDeriveeDe`. */
+  derivedWeapon?: Weapon | { id: string };
   /** #2967 */
   apparence?: string;
   /** Composant d'incantation (`isSpellComponent`) : id du Sort qu'il favorise ; absent, le composant reste à lier. LDB 46 l.113 */
@@ -1717,8 +1717,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Une pièce récoltée sur une dépouille : la minute de sa récolte, si elle fut conservée ou se maintient à jamais (`maintenirLesPieces`), et son état, écrit par le seul
    *  `synchroniserLesPiecesRecoltees`. ZI 13 l.387-399 */
   recolte?: { le: number; conservee?: true; maintenue?: true; etat: EtatDeRecolte };
-  /** Une préparation faite d'un composant : la minute de sa préparation et l'état qu'il avait. ZI 13 l.446-465 */
-  preparee?: { le: number; etat: Conservation };
+  /** Une préparation : la minute où elle fut faite, l'état du composant dont elle le fut, et l'issue du Test qui l'a faite, que lit
+   *  son usage (`flowDUsage`). ZI 13 l.446-465 ; CRB 031 l.50, l.54, l.72-83 */
+  preparee?: { le: number; etat?: Conservation; issue?: import('./issueDeTest').IssueDeTest };
   /** Valeur de marché PRÉ-CALCULÉE (butin récolté : pièces de monstre, Précieuses Entrailles ZI) —
    *  rareté × dangerosité × Taille, que l'état de la pièce module à la lecture (`valeurDInstance`). Revendu en DIRECT (sans le taux de
    *  revente catalogue), cf. `merchantFlow.sellGain`. Absent pour un objet ordinaire (prix = catalogue). */
@@ -2610,6 +2611,9 @@ export interface Combatant {
   /** Ce qu'il reste, dans la rencontre, de l'influence de chaque action qui détourne d'attaquer le combattant : essayée ce
    *  Round, essayée au Round passé, ou sans plus d'incidence (`engine/influence`). LDB 09 l.108, l.219 */
   influencesDeRencontre?: Partial<Record<import('../data/schemas/grammaire/ref').Id<'action'>, 'ceRound' | 'roundPasse' | 'sansIncidence'>>;
+  /** Les actions qu'il a cessé de craindre dans la rencontre, par leur auteur `de` ; `ceRound` : ce Round-ci
+   *  (`engine/influence`). LDB 09 l.287 */
+  neCraintPlus?: { de: string; action: import('../data/schemas/grammaire/ref').Id<'action'>; ceRound?: true }[];
   /** La Compétence choisie « Sur la défensive » (`ligneDeLaPosture`). LDB 13 l.108-110 ; CRB 034 l.43-45 */
   defensiveStance?: RefDesignee;
   /** Maniement de deux armes (LDB 10 l.767-773) : pénalité à TOUTES ses défenses jusqu'au début de son

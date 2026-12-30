@@ -166,9 +166,9 @@ import { type Scene } from './monde/scene';
 import type { IdDIntimidation } from './designations';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { profilDuPorteur } from '../engine/statblock';
-import { fearsBy } from '../engine/skillCombatApps';
+import { combatSubstitute, fearsBy } from '../engine/skillCombatApps';
 import { valeurDuChefDeGuerre, withinVoice } from './monde/commandTeam';
-import { influenceOuverte, sensibleAuCharme } from '../engine/influence';
+import { enReprise, FUITE_DE_QUI_OBEIT, influenceOuverte, perdueCeRound, seFaitEntendre, sensibleAuCharme } from '../engine/influence';
 import { auditoireGagne } from '../engine/persuasion';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { tileKey, type Pt } from './monde/path';
@@ -1440,12 +1440,15 @@ const DRESSAGE = 'dressage';
 /** La clé de choix d'Intimider qui désigne la bande `camp` en entier. */
 const CLE_DE_BANDE = 'bande:';
 
-/** Les adversaires de `mover` en vue qui peuvent tenter le Calme du Test opposé (`peutTenter`) : ceux qu'Intimider peut
- *  viser. CRB 037 l.33 ; LDB 09 l.273 */
-export function adversairesAIntimider(battle: BattleState, scene: Scene | null, voile: VoileDeVue, mover: Combatant, cat: Catalogue): Combatant[] {
+/** Les adversaires de `mover` en vue qui peuvent s'opposer à son Intimidation. LDB 09 l.273 ; CRB 037 l.33 */
+export function adversairesIntimidables(battle: BattleState, scene: Scene | null, voile: VoileDeVue, mover: Combatant, cat: Catalogue): Combatant[] {
   if (!scene) return [];
   return [...sourcesEnVue(battle, scene, voile, mover, (s) => campOf(s) !== campOf(mover) && campOf(s) !== 'neutre' && peutTenter(s, CALME, cat), cat)];
 }
+
+/** Ceux d'entre eux qui n'ont pas cessé de le craindre ce Round (`perdueCeRound`). LDB 09 l.287 */
+export const adversairesAIntimider = (battle: BattleState, scene: Scene | null, voile: VoileDeVue, mover: Combatant, cat: Catalogue): Combatant[] =>
+  adversairesIntimidables(battle, scene, voile, mover, cat).filter((c) => !perdueCeRound(c, mover, 'intimider'));
 
 /** L'opposant du Test d'Intimider le groupe `cibles` de la bande `camp` : son chef s'il la mène bien, debout, ni Brisé ni
  *  Inconscient, avec des Augmentations en Commandement, au Commandement ; sinon le plus faible Calme du groupe. CRB 037 l.35-37 ; A50 de #6165 */
@@ -1527,6 +1530,10 @@ function leChoisiPuisLesPlusProches(get: Get, mover: Combatant, foe: Combatant, 
   return [foe, ...foes.filter((c) => c !== foe && c.pos).sort((a, b) => distanceEntre(echelle, depuis, a.pos!) - distanceEntre(echelle, depuis, b.pos!))];
 }
 
+/** La Difficulté d'Intimider `cibles`, celle de la reprise si l'une d'elles a cessé de craindre `mover` (`enReprise`). LDB 09 l.287 */
+export const difficulteDIntimider = (mover: Combatant, cibles: readonly Combatant[], cat: Catalogue): Difficulty =>
+  (cibles.some((c) => enReprise(c, mover, 'intimider')) && entreeDe('regles', 'intimider-en-combat', cat)?.difficulteDeReprise) || DIFFICULTE_PAR_DEFAUT;
+
 /** L'étape de l'Intimidation que désigne la clé `cle` : sous `commandementDuLDB`, l'adversaire en vue `cle`, puis les autres
  *  du plus proche au plus loin, contre le meilleur Calme d'entre eux (LDB 09 l.273 ; maison de l'action) ; sinon cet
  *  adversaire seul, contre son Calme, ou la bande `bande:<camp>` en vue, Difficile (CRB 037 l.33-37). */
@@ -1537,10 +1544,9 @@ function etapeDeLaCle(get: Get, mover: Combatant, cle: string): BuiltCascadeStep
   if (!cle.startsWith(CLE_DE_BANDE)) {
     const foe = foes.find((c) => c.id === cle);
     if (!foe) return undefined;
-    const seul = { action: 'intimider', test: INTIMIDATION, difficulty: DIFFICULTE_PAR_DEFAUT, stake: enjeu } as const;
-    if (!regleDElanJoue('commandementDuLDB', cat)) return etapeDIntimider(get, mover, { ...seul, cibles: [foe.id] }, { opposant: foe, test: CALME });
-    const cibles = leChoisiPuisLesPlusProches(get, mover, foe, foes);
-    return etapeDIntimider(get, mover, { ...seul, cibles: cibles.map((c) => c.id) }, { opposant: garanti(membreAuTest(cibles, CALME, 'meilleur', cat), mover.id, 'cibles d’Intimider'), test: CALME });
+    const cibles = regleDElanJoue('commandementDuLDB', cat) ? leChoisiPuisLesPlusProches(get, mover, foe, foes) : [foe];
+    return etapeDIntimider(get, mover, { action: 'intimider', cibles: cibles.map((c) => c.id), test: INTIMIDATION, difficulty: difficulteDIntimider(mover, cibles, cat), stake: enjeu },
+      { opposant: garanti(membreAuTest(cibles, CALME, 'meilleur', cat), mover.id, 'cibles d’Intimider'), test: CALME });
   }
   const camp = cle.slice(CLE_DE_BANDE.length) as Camp;
   const bande = foes.filter((c) => campOf(c) === camp);
@@ -1585,6 +1591,53 @@ export function adversairesSensibles(battle: BattleState | null, scene: Scene | 
 export const sensiblesACharmer = (battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, mover: Combatant, cat: Catalogue): Combatant[] =>
   adversairesSensibles(battle, scene, voile, mover, cat).filter((c) => !detourneDe(c, mover, battle!.combatants, cat));
 
+/** L'ordre que dicte l'action `action` de sa règle (`rule`), absent quand la règle optionnelle l'écarte. LDB 09 l.207, l.287 */
+const ordreEnCombat = (action: IdDIntimidation, cat: Catalogue) => (regleActive('combat-ordres-aux-effrayes', cat) ? entreeDe('regles', entreeDe('actions', action, cat)?.rule?.id, cat)?.ordre : undefined);
+
+/** Les adversaires de `mover` en vue qui ont peur de lui dans la Compétence dont l'action `action` dicte l'ordre
+ *  (`combatSubstitute`), qui l'entendent et qui peuvent s'y opposer. LDB 09 l.207, l.287 */
+export function effrayesEnVue(battle: BattleState, scene: Scene | null, voile: VoileDeVue, mover: Combatant, action: IdDIntimidation, cat: Catalogue): Combatant[] {
+  const ordre = ordreEnCombat(action, cat);
+  if (!scene || !ordre) return [];
+  return [...sourcesEnVue(battle, scene, voile, mover, (s) => campOf(s) !== campOf(mover) && campOf(s) !== 'neutre' && seFaitEntendre(mover, s, cat)
+    && combatSubstitute(mover, s, 'attaque', cat).some(({ skillId }) => skillId === ordre.competence.id)
+    && (ordre.competence.id === DRESSAGE ? dressageContre(mover, s, cat) !== undefined : peutTenter(s, CALME, cat)), cat)];
+}
+
+/** Ceux d'entre eux que l'ordre trouve encore à faire obéir : une arme à lâcher (`armeADesarmer`), ou pas déjà Brisés.
+ *  LDB 09 l.207, l.287 */
+export function adversairesAuxOrdres(battle: BattleState, scene: Scene | null, voile: VoileDeVue, mover: Combatant, action: IdDIntimidation, resolveTrapping: TrappingResolver, cat: Catalogue): Combatant[] {
+  const effet = ordreEnCombat(action, cat)?.effet;
+  return effrayesEnVue(battle, scene, voile, mover, action, cat)
+    .filter((c) => (effet === 'lacherLArme' ? !!armeADesarmer(c, resolveTrapping, cat) : !stacks(c, COND.brise, cat) && !opSansObjet(c, FUITE_DE_QUI_OBEIT, { catalogue: cat })));
+}
+
+/** L'action d'intimidation qui dicte un ordre (`ordreEnCombat`), dans l'ordre des touchés d'Intimider contre des effrayés, à un
+ *  seul animal pour Dressage. LDB 09 l.207, l.273, l.287 */
+function ordonner(action: IdDIntimidation): Intimidation {
+  const auxOrdres = (get: Get, mover: Combatant) => (get().battle ? adversairesAuxOrdres(get().battle!, get().scene, voileDuLieu(get(), mover), mover, action, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue) : []);
+  return {
+    options: (get, mover) => auxOrdres(get, mover).map((c) => ({ key: c.id, label: nomDe(c) })),
+    etape: (get, mover, cle) => {
+      const cat = get().catalogue;
+      const effrayes = auxOrdres(get, mover);
+      const choisi = effrayes.find((c) => c.id === cle);
+      if (!choisi) return undefined;
+      const animal = garanti(ordreEnCombat(action, cat), action, 'ordre de l’action').competence.id === DRESSAGE;
+      const cibles = animal ? [choisi] : leChoisiPuisLesPlusProches(get, mover, choisi, effrayes);
+      const contre = animal ? FORCE_MENTALE : CALME;
+      return etapeDIntimider(get, mover, {
+        action, cibles: cibles.map((c) => c.id), test: animal ? { skill: { id: DRESSAGE, spec: dressageContre(mover, choisi, cat) } } : INTIMIDATION,
+        difficulty: DIFFICULTE_PAR_DEFAUT, stake: enjeuDeLaRegle(action, cat),
+      }, { opposant: garanti(membreAuTest(cibles, contre, 'meilleur', cat), mover.id, 'cibles de l’ordre'), test: contre });
+    },
+    plafond: touchesDIntimider,
+  };
+}
+
+/** Les adversaires que touche au plus une Intimidation réussie de `dr` DR. LDB 09 l.273 */
+const touchesDIntimider = (mover: Combatant, dr: number, cat: Catalogue): number => bonusDe(mover, 'force', undefined, cat) + dr;
+
 /** Les actions d'intimidation, par leur id (`IdDIntimidation`). LDB 09 l.101-108, l.204, l.217-219, l.273 ; CRB 037 l.31-37 */
 const INTIMIDATIONS: Readonly<Partial<Record<IdDIntimidation, Intimidation>>> = {
   intimider: {
@@ -1599,7 +1652,7 @@ const INTIMIDATIONS: Readonly<Partial<Record<IdDIntimidation, Intimidation>>> = 
       ];
     },
     etape: etapeDeLaCle,
-    plafond: (mover, dr, cat) => (regleDElanJoue('commandementDuLDB', cat) ? bonusDe(mover, 'force', undefined, cat) + dr : Infinity),
+    plafond: (mover, dr, cat) => (regleDElanJoue('commandementDuLDB', cat) ? touchesDIntimider(mover, dr, cat) : Infinity),
   },
   // Un Test opposé de Dressage, à la Spécialisation de l'animal, contre sa Force Mentale. LDB 09 l.204
   dresser: {
@@ -1640,6 +1693,9 @@ const INTIMIDATIONS: Readonly<Partial<Record<IdDIntimidation, Intimidation>>> = 
     },
     plafond: auditoireGagne,
   },
+  'ordre-de-lacher': ordonner('ordre-de-lacher'),
+  'ordre-de-fuir': ordonner('ordre-de-fuir'),
+  'ordre-a-l-animal': ordonner('ordre-a-l-animal'),
 };
 
 /** Parmi les `visees` de l'action `action` de `mover`, dans leur ordre, celles que touche sa réussite de `dr` DR

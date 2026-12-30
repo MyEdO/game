@@ -22,7 +22,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import type { Combatant, Difficulty, ItemInstance } from '../engine/types';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import { contractDisease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
 import { catalogueSousLesTempsDeTest, MALADIE_DE_TEST } from './meteoDuLieu.testkit';

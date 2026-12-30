@@ -177,7 +177,7 @@ export {
 export { libelleDeDistance, travelModeLabels } from '../engine/travel';
 export { allureLabel } from '../engine/mountTravel';
 export { clockLabel } from '../engine/duration';
-export { currentSeason } from '../engine/travelStages';
+export { currentSeason } from '../engine/saisons';
 export { dailyWaterLitres, seaWeatherLabel, type SeaWeather, type WindDirection } from '../engine/seaWeather';
 export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';

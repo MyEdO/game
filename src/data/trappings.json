@@ -3917,7 +3917,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 303,
-          "note": "CRB 086 l.183"
+          "note": "CRB 086 l.64, l.183"
         },
         "qualities": [
           {
@@ -3935,6 +3935,27 @@
         },
         "range": {
           "bf": 1
+        },
+        "derivedWeapon": {
+          "label": "au contact",
+          "type": "melee",
+          "damage": {
+            "aucun": true
+          },
+          "reach": "Courte",
+          "qualities": [
+            {
+              "id": "defensive"
+            },
+            {
+              "id": "immobilisante-fixe",
+              "value": 50
+            }
+          ],
+          "subType": {
+            "id": "base"
+          },
+          "hands": 1
         }
       }
     ]
@@ -24203,6 +24224,9 @@
         "value": 4
       }
     ],
+    "derivedWeapon": {
+      "id": "grande-hache"
+    },
     "descRef": {
       "book": "aux-armes",
       "ch": "08",
@@ -24232,7 +24256,11 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "capabilities": {
+      "dechargeSurMaladresse": "porteur"
+    },
+    "maison": "« Une hache », d’une arme à deux mains, est la Grande hache. La décharge touche le Corps, au DR que donne le chiffre des unités du Test, comme la touche d’un allié (LDB 14 l.30)."
   },
   {
     "id": "hallebarde-arquebuse",
@@ -24266,6 +24294,9 @@
         "value": 4
       }
     ],
+    "derivedWeapon": {
+      "id": "hallebarde"
+    },
     "descRef": {
       "book": "aux-armes",
       "ch": "08",
@@ -24302,7 +24333,11 @@
         "quote": "Hallebarde-arquebuse"
       }
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "capabilities": {
+      "dechargeSurMaladresse": "derriere"
+    },
+    "maison": "« Juste derrière » : au contact, à l’opposé du regard. La décharge touche la Localisation du Test, au DR que donne le chiffre de ses unités, comme la touche d’un allié (LDB 14 l.30)."
   },
   {
     "id": "haquebute",
@@ -36340,6 +36375,436 @@
         }
       }
     ],
+    "editionExclusive": true
+  },
+  {
+    "id": "remede-alchimique",
+    "type": "trappings",
+    "label": "Remède alchimique",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "specsSource": "remedes",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 154,
+      "note": "CRB 031 l.54, l.72-83"
+    },
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "031",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "alchemical-remedies",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d8704eca177ab7cb"
+        }
+      ]
+    },
+    "maison": "Un an se garde quatre cents jours, l’année impériale (CRB 031 l.54). Aucune table ne donne son prix : il ne s’achète pas, il se prépare. Une dose par jour, comme le remède du commerce (CRB 097 l.37).",
+    "joursDeGarde": 400,
+    "editionExclusive": true,
+    "dose": "jour",
+    "consumable": {
+      "id": "remede-d-herbes"
+    }
+  },
+  {
+    "id": "remede-d-herbes",
+    "type": "trappings",
+    "label": "Remède d’herbes",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "specsSource": "remedes",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 154,
+      "note": "CRB 031 l.50, l.72-83"
+    },
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "031",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "herbal-remedies",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "02c52d8106ccf8b2"
+        }
+      ]
+    },
+    "maison": "Un mois se garde trente-trois jours, le plus long des mois impériaux (CRB 031 l.50). Aucune table ne donne son prix : il ne s’achète pas, il se prépare. Une dose par jour, comme le remède du commerce (CRB 097 l.37).",
+    "joursDeGarde": 33,
+    "editionExclusive": true,
+    "dose": "jour",
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "testReussi"
+      },
+      "alors": {
+        "kind": "si",
+        "condition": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "testReussi",
+              "critique": true
+            },
+            {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 6
+            }
+          ]
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "suppressSymptom",
+                "symptom": {
+                  "id": "$arg"
+                },
+                "durationDays": {
+                  "bonusOf": "endurance"
+                }
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 1
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "suppressSymptom",
+                  "symptom": {
+                    "id": "$arg"
+                  },
+                  "durationHours": 24
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "suppressSymptom",
+                  "symptom": {
+                    "id": "$arg"
+                  },
+                  "durationHours": 24
+                },
+                {
+                  "op": "narrative",
+                  "texte": "Le remède fait effet, mais non sans indignité : un hoquet tenace, ou la langue qui verdit."
+                }
+              ]
+            }
+          }
+        }
+      },
+      "sinon": {
+        "kind": "si",
+        "condition": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "maladresse"
+            },
+            {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -6
+            }
+          ]
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "exposeDisease",
+                "disease": {
+                  "id": "courante-galopante"
+                }
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 0
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "accessible",
+              "label": "Croire au remède"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "suppressSymptom",
+                    "symptom": {
+                      "id": "$arg"
+                    },
+                    "durationHours": {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "ingredients-de-remede",
+    "type": "trappings",
+    "label": "Ingrédients de remède",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "specsSource": "remedes",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 154,
+      "note": "CRB 031 l.37, l.54-64"
+    },
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "031",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "locating-ingredients",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "97df70c2278598d9"
+        }
+      ]
+    },
+    "maison": "Le livre ne dit pas le temps que prend le remède alchimique : quinze minutes, comme celui d’herbes (CRB 031 l.50). Leur Disponibilité, que le livre tait, est celle des remèdes (CRB 097 l.15-17). Un Test raté fait lui aussi une dose, celle que dit la table (CRB 031 l.72-83).",
+    "minutesDUsage": 15,
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "apothicaire",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "metier",
+            "spec": "apothicaire"
+          },
+          "argDifficulty": true
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "remede-alchimique",
+                  "spec": "$arg"
+                },
+                "count": 0,
+                "parDR": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "remede-alchimique",
+                  "spec": "$arg"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "editionExclusive": true
+  },
+  {
+    "id": "herbes-a-remede",
+    "type": "trappings",
+    "label": "Herbes à remède",
+    "accord": "femininPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "specsSource": "remedes",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 153,
+      "note": "CRB 031 l.33-35, l.50-64"
+    },
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "031",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "locating-ingredients",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "7f435e7aa3ad93d3"
+        }
+      ]
+    },
+    "maison": "Les herbes se cueillent ou s’achètent au prix de leur recherche (CRB 031 l.35) : l’Activité les réunit, aucun étal ne les vend. Un Test raté fait lui aussi une dose, celle que dit la table (CRB 031 l.72-83).",
+    "minutesDUsage": 15,
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "metier",
+            "spec": "herboriste"
+          },
+          "argDifficulty": true
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "remede-d-herbes",
+                  "spec": "$arg"
+                }
+              }
+            ]
+          }
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "remede-d-herbes",
+                  "spec": "$arg"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
     "editionExclusive": true
   },
   {

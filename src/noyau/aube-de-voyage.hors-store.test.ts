@@ -4,7 +4,7 @@ import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import type { MeteoImposeeDuNavire } from '../engine/seaVoyage';
 import type { SeaWeather } from '../engine/seaWeather';
-import { currentSeason, type Season } from '../engine/travelStages';
+import { currentSeason, type Season } from '../engine/saisons';
 import { garanti } from '../lib/garanti';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';

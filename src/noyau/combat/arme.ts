@@ -35,6 +35,7 @@ import { garanti } from '../../lib/garanti';
 import { apercoit, demasquer } from '../../engine/perception';
 import { campOf, relationBetween } from '../../engine/relations';
 import { loadRegister, weaponLoaded, objetSourceDeLArme } from '../../engine/weaponLoad';
+import { armeTenueDe } from '../../engine/items/lots';
 import { weaponWithAmmo, loadedAmmo, porteeDeTir, libelleMunitionRequise, munitionQuiManque } from '../../engine/items/munitions';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { itemCapability } from '../../engine/capabilities';
@@ -351,7 +352,8 @@ export function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combat
     return { motif: 'equipeTropReduite', ...tir };
   const interdite = refusDAttaquer(active, w.type === 'distance' ? 'distance' : 'melee', catalogueDu(get()));
   if (interdite) return interdite;
-  if (w.uid != null && armeTientUnPion(b?.combatants ?? [], w.uid))
+  const { uid } = armeTenueDe(w, active.weapons);
+  if (uid != null && armeTientUnPion(b?.combatants ?? [], uid))
     return { motif: 'armeQuiEntrave', ...tir };
   if (impossibleHorsDeSaTaille(w, active.size, catalogueDu(get()))) // ADE II 02 l.750
     return { motif: 'armeHorsDeSaTaille', ...tir };

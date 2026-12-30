@@ -7,7 +7,7 @@ import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
-import { currentSeason } from '../../engine/travelStages';
+import { currentSeason } from '../../engine/saisons';
 import { meteoDeMer, seaWeatherLabel, directionOpposee, VENT_DOMINANT, windForces, axesImposes } from '../../engine/seaWeather';
 import type { SeaWeather, WindDirection } from '../../engine/seaWeather';
 import { deDuChangementDeCap, rangeesDuChangementDeCap, zoneDeLaTraversee } from '../../engine/seaNavigation';

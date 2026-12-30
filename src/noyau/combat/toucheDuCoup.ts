@@ -23,7 +23,7 @@ import {
   issueDeLaDefense,
   jouerLInfluence,
   journaliserLeCoup,
-  leverLEffetDeLAction,
+  cesserDEffrayer,
   leverParLaTrahison,
   rebondir,
   suiteSurLaVictime,
@@ -321,7 +321,7 @@ function signalerLeCoup(get: Get, set: SetFn, coup: {
   const { joueLAction, leveSurEchec } = entreeDe('skills', res.defenderDetail?.competenceSubstituee?.id, cat)?.combatSubstitute ?? {};
   if (battle && joueLAction) {
     log.push(...evLines(jouerLInfluence(get, battle, opposant, joueLAction.id, [attacker], res.advantageTo === 'defenseur' ? 'gagne' : res.hit ? 'perdu' : 'statuQuo'), 'etat', opposant.id));
-  } else if (res.hit && leveSurEchec) log.push(...evLines(leverLEffetDeLAction(get, opposant, leveSurEchec.id), 'peur', opposant.id));
+  } else if (battle && res.hit && leveSurEchec) log.push(...evLines(cesserDEffrayer(get, battle, opposant, leveSurEchec.id), 'peur', opposant.id));
   const deLAttaquant = () => ({
     get, set, battle, self: attacker, weapon, res, ...(objetDuCoup ? { objet: objetDuCoup } : {}), ...(firedAmmo ? { munition: firedAmmo } : {}), sink: auJournal(target.id),
     triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, issue: issues.attaquant, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type },

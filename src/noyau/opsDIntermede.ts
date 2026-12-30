@@ -307,10 +307,9 @@ export function ecrireLOuvrage(h: Combatant, uid: string, apres: OuvrageEnCours 
   h.ouvrages = ouvrages.length ? ouvrages : undefined;
 }
 
-/** L'ouvrage de `chantier` au cumul `total` de son Test étendu, repris de zéro s'il `echoue` ; rend la ligne qui le dit.
+/** L'ouvrage de `chantier` au cumul `fait` de son Test étendu, rompu s'il `echoue` ; rend la ligne qui le dit.
  *  LDB 23 l.78 ; CRB 076 l.113 */
-export function cumulerLOuvrage({ proprietaire: h, ouvrage }: Chantier, total: number, echoue: boolean, cat: Catalogue): EntreeDuJournal {
-  const fait = echoue ? 0 : total;
+export function cumulerLOuvrage({ proprietaire: h, ouvrage }: Chantier, fait: number, echoue: boolean, cat: Catalogue): EntreeDuJournal {
   ecrireLOuvrage(h, ouvrage.uid, { ...ouvrage, fait });
   return { sorte: 'etendu', test: 'ouvrage', porteur: nomDe(h), objet: dataLabel(nomDeLOuvrage(ouvrage, cat)), cible: ouvrage.cible, cumul: fait, ...(echoue ? { echoue: true } : {}) };
 }

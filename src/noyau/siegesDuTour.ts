@@ -34,7 +34,7 @@ import {
 import { peutTenter, testValue } from '../engine/skills';
 import { cibleDuTesteur } from '../engine/conditions';
 import { cibleDuTest, drDesCentDes, estJete } from '../engine/tests';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { puiser } from './bourseDuLieu';

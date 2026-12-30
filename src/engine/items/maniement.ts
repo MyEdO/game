@@ -51,11 +51,15 @@ export function setADeuxMains(c: Combatant, lo: WeaponLoadout, cat: Catalogue = 
   return !!main && mainsDuPorteur(c, main, true, cat) === 2;
 }
 
-/** LDB 14 l.138 */
+/** L'arme à distance `it` frappe-t-elle aussi au contact (`derivedWeapon`) ? CRB 086 l.64 */
+const frappeAuContact = ({ derivedWeapon: d }: Pick<ItemInstance, 'derivedWeapon'>, cat: Catalogue): boolean =>
+  !!d && ('id' in d ? entreeDe('trappings', d.id, cat)?.categorie : d.type) === 'melee';
+
+/** LDB 14 l.138 ; CRB 036 l.209 */
 export function isOffHandEligible(it: ItemInstance, cat: Catalogue = catalogueDuProcessus(), sangle?: ItemInstance): boolean {
   if (it.kind !== 'melee' && it.kind !== 'distance') return false;
   if (weaponHands(it, undefined, cat) !== 1) return false;
   if (sangle) return secondaireAvecSangle(sangle, it, cat);
-  if (it.kind === 'melee') return true;
+  if (it.kind === 'melee' || frappeAuContact(it, cat)) return true;
   return qualiteACapacite(it, 'canFireWhileEngaged', cat) !== undefined;
 }

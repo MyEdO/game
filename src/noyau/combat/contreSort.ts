@@ -384,7 +384,7 @@ export function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep &
   const lignes: Applique = [];
   const charge = step.deImpose !== undefined && participants[0] ? deImposeALaDissipation(get(), participants[0], true) : undefined;
   if (charge) lignes.push(...payerLaCharge(get, set, participants[0], charge));
-  for (const c of participants) c.dispel = echoue ? undefined : { spellId: sort.spellId, spellCasterId: sort.spellCasterId, total };
+  for (const c of participants) c.dispel = echoue && !total ? undefined : { spellId: sort.spellId, spellCasterId: sort.spellCasterId, total };
   if (done) {
     const tous = [...porteursDeSorts(get())];
     for (const c of tous) if (c.dispel?.spellId === sort.spellId && c.dispel.spellCasterId === sort.spellCasterId) c.dispel = undefined;
@@ -394,8 +394,7 @@ export function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep &
     if (participants[0]) sortDissipePar(get, set, participants[0], step.teste, sort.spellCasterId, sort.spellId);
     const [auteur, dissipe] = [actorIn(get(), sort.spellCasterId), entreeDe('spells', sort.spellId, cat)];
     if (auteur && dissipe) emitCombatEvent('onSonSortDissipe', { get, set, battle: get().battle, self: auteur, attributs: effetsDesAttributs(auteur, dissipe, cat), sink: (entree) => lignes.push(entree) });
-  } else if (echoue) lignes.push({ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: 0, cible: sort.ni, echoue: true });
-  else lignes.push({ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: total, cible: sort.ni });
+  } else lignes.push({ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: total, cible: sort.ni, ...(echoue ? { echoue: true } : {}) });
   set(touchActors(get()));
   for (const c of participants) noterLaMagieDuTour(get, set, c);
   return step.meta?.sansAction ? lignes : [...lignes, ...payerLesActions(get, set, [String(step.meta?.lanceur), ...participantsDuJet(step)], step.meta?.source)];

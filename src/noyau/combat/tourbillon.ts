@@ -134,8 +134,8 @@ function denouer(get: Get, set: SetFn, kind: typeof EVASION | typeof MANOEUVRE, 
     const { drCible } = w.evasion;
     const { total, done, echoue } = extendedTestStep(zone.retenus?.[hullId] ?? 0, jet, drCible, getTestPolicy(cat));
     const evasion = { sorte: 'etendu', test: 'evasion', objet: dataLabel(w.label), cible: drCible } as const;
-    journaliser(get, set, [echoue ? { ...evasion, cumul: 0, echoue: true } : { ...evasion, cumul: total }], 'deplacement', { actorId: hullId });
-    retenir(get, set, zoneId, hullId, done ? undefined : echoue ? 0 : total);
+    journaliser(get, set, [{ ...evasion, cumul: total, ...(echoue ? { echoue: true } : {}) }], 'deplacement', { actorId: hullId });
+    retenir(get, set, zoneId, hullId, done ? undefined : total);
     return;
   }
   if (jet.success) return;

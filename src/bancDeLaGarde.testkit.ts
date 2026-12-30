@@ -12,7 +12,7 @@ import { regionDeTest } from './engine/lieuDeTest.testkit';
 import { tenantDe } from './engine/factions';
 import { nombreDHommes, type PosteDuLieu } from './engine/effectifs';
 import { poserLObservateurDesJets } from './engine/tests';
-import { currentSeason, type Season } from './engine/travelStages';
+import { currentSeason, type Season } from './engine/saisons';
 import { MINUTES_PER_DAY } from './engine/clock';
 import { fromBrass } from './engine/money';
 import { withBourseMoney } from './engine/bourse';

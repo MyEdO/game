@@ -540,6 +540,10 @@ Un objet approprié donne aussi l'Advantage, comme une corde à un Test de Climb
 
 > « Characters sleeping outdoors without preparation or supplies suffer a *Fatigued* Condition each day, along with risking the effects of Exposure (page 170). Finding a suitable location for a camp, with shelter and a source of water, requires an Outdoor Survival Test, modified by how hospitable the locale is — Challenging (+ 0 SL) along a well travelled route in fine weather, or Very Hard (-3 SL) in a sodden salt marsh in the wake of a momentous flood. Additional SL can make your camp harder for others to find, or compensate for the lack of proper equipment, like a tent or bed roll. » — `CRB 030 l.31`
 
+Donnée : `src/data/regles.json › camper`, variante du cœur 5e, champ `camp`. Le livre ne dit ni comment la rudesse des lieux se lit au jeu, ni combien de DR compensent une tente **[au MJ]** : les deux valeurs sont maison, à la donnée. Le Test du camp ne nourrit personne ; la cueillette (`CRB 030 l.25`) est un autre Test, une fois par jour et par personne.
+
+**Implémente :** [État calculé](../implemente.generated.md#5edeplacementcamping-dormir-dehors)
+
 ---
 
 ## Foraging — se nourrir en route

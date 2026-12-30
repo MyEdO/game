@@ -40,6 +40,7 @@ import { nightBands } from './nightBands';
 import { etapesDeContagion, type ContagionSpec } from './contagion';
 import { calculerLesTestsDExposition, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
 import * as restFlow from './restFlow';
+import { buildExposureBand, etapesDuCampDuGroupe } from './nuitAuCamp';
 import { openSequence } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
@@ -170,7 +171,7 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number,
   const contagion = [...exposition];
   const camps: BuiltCascadeStep[] = [];
   const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
-    onCamp: (campeurs, day) => camps.push(...restFlow.etapesDuCampDuGroupe(get, campeurs, day)) }).flatMap(({ entree, repas }) => repas ? [] : [entree]);
+    onCamp: (campeurs, day) => camps.push(...etapesDuCampDuGroupe(get, campeurs, day)) }).flatMap(({ entree, repas }) => repas ? [] : [entree]);
   const s = get();
   return { steps: [...nightBands([...restFlow.deferredUpkeepSteps(s, deferred, 0, s.catalogue), ...camps], get), ...etapesDeContagion(get, set, contagion)], log };
 }
@@ -315,7 +316,7 @@ function poursuivreLAttente(get: Get, set: Set, minutes: number, echeance?: Eche
     if (echeance) {
       const { heros } = echeance;
       const vivants = groupeEnJeu(get()).filter((h) => heros.includes(h.id));
-      const { bande, applique } = restFlow.buildExposureBand(get, vivants.map((h) => h.id), echeance, 1, { attente: true });
+      const { bande, applique } = buildExposureBand(get, vivants.map((h) => h.id), echeance, 1, { attente: true });
       for (const ligne of applique) get().ecrireAuJournal(ligne);
       const titre = echeance.temperature.volet === 'froid' ? 'eff.expoFroidTitre' : 'eff.expoChaleurTitre';
       openSequence(get, set, { title: t(titre), icon: 'repos/froid', purpose: 'upkeep', steps: bande });

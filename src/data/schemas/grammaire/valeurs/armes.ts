@@ -52,6 +52,8 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   improvisedWithoutCharge: z.boolean().optional(),
   irreparable: z.boolean().optional(),
   accrocheAvec: ref('trapping').optional(),
+  /** AA 08 l.442, l.472 */
+  dechargeSurMaladresse: enumNomme({ porteur: 'dans le corps du porteur', derriere: 'sur qui se tient derrière lui' }).optional(),
 }), {
   preventForcedDrop: { label: 'Empêche la perte forcée' },
   weatherProtection: { label: 'Protection contre les intempéries' },
@@ -74,7 +76,8 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   improvisedWithoutCharge: { label: 'Improvisée sans Charge' },
   irreparable: { label: 'Dégâts irréparables' },
   accrocheAvec: { label: 'Accroche avec', hint: 'L’objet qui, porté avec celui-ci, ouvre l’escalade d’une paroi fermée à qui n’a pas le Talent Grimpeur' },
+  dechargeSurMaladresse: { label: 'Se décharge sur une Maladresse', hint: 'Maniée en mêlée, chargée' },
 });
 
 /** Une capacité de `itemCapabilitiesSchema`, nommée par le libellé de son champ (`skills.tool.capability`). */
-export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().exclude(['drContreLeFroid', 'placesDAbri', 'accrocheAvec']).options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));
+export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().exclude(['drContreLeFroid', 'placesDAbri', 'accrocheAvec', 'dechargeSurMaladresse']).options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));

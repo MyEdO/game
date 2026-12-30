@@ -55,6 +55,9 @@ export interface ItemCapabilities {
   scurvyGuard?: boolean;
   /** Le DR que l'objet PORTÉ donne au Test d'Exposition au froid. MDG 14 l.279 */
   drContreLeFroid?: number;
+  /** Chargée et maniée en mêlée, elle se décharge sur une Maladresse : dans le corps du porteur, ou sur qui se tient derrière
+   *  lui. AA 08 l.442, l.472 */
+  dechargeSurMaladresse?: 'porteur' | 'derriere';
   /** Pièces détachées de navire (MDG 14 l.281-283) : « consommées quand vous entreprenez l'Activité
    *  Entretien du navire » — NON gaté (stock de cale). */
   shipParts?: boolean;
@@ -84,7 +87,7 @@ export interface ItemCapabilities {
   /** L'objet avec lequel celui-ci ouvre une paroi qui exige le Talent Grimpeur (Grappin, NON gaté). LDB 74 l.45 ; CRB 100 l.52 */
   accrocheAvec?: { id: string };
 }
-export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'atoutsPayants' | 'sousLaFlottaison' | 'incidentDeTir' | 'qualitesHorsArme' | 'traverse' | 'contre' | 'groupes' | 'gatedByRule' | 'avantagesDuModele' | 'remplace' | 'valeurDeRevente' | 'clientele' | 'horsCommerce' | 'consequences' | 'aliment' | 'liquide' | 'lassitude' | 'reutilisable' | 'doses' | 'dosesParUsage' | 'permanentAuNiemeUsage' | 'payeDuMouvement' | 'roundsDeTraitement' | 'milieux' | 'gibier' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'lecture' | 'ecriture' | 'refraction' | 'outillage' | 'extinction' | 'modsDOuvrage' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive' | 'preparation' | 'preparations' | 'fabrication'> {
+export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'atoutsPayants' | 'sousLaFlottaison' | 'incidentDeTir' | 'qualitesHorsArme' | 'traverse' | 'contre' | 'groupes' | 'gatedByRule' | 'avantagesDuModele' | 'remplace' | 'valeurDeRevente' | 'clientele' | 'horsCommerce' | 'consequences' | 'aliment' | 'liquide' | 'lassitude' | 'reutilisable' | 'doses' | 'dosesParUsage' | 'permanentAuNiemeUsage' | 'payeDuMouvement' | 'minutesDUsage' | 'joursDeGarde' | 'roundsDeTraitement' | 'milieux' | 'gibier' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'lecture' | 'ecriture' | 'refraction' | 'outillage' | 'extinction' | 'modsDOuvrage' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive' | 'preparation' | 'preparations' | 'fabrication'> {
   /** id STABLE (slug du libellé) — cible des `TrappingRef`, robuste au renommage. */
   id: string;
   label: string;
@@ -218,8 +221,8 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
    *  feuilles `do` d'ops (MÊME vocabulaire que sorts/passifs), branches `if` (Fleur de lune par race),
    *  nœuds `test` pour les Tests « au boire » (Brise-cœur/Belladone/Nécessaire antipoison), résolus
    *  cadence-aware par le runner state (`runConsumable`). Édité au Codex via `FlowEditor` (comme les
-   *  effets d'un sort). Résolu par `consommableDe` (`engine/consumables.ts`). */
-  consumable?: import('../../engine/flowCore').Flow;
+   *  effets d'un sort), ou l'objet du catalogue dont il a les effets. Résolu par `usagesDe` (`engine/consumables.ts`). */
+  consumable?: import('../../engine/flowCore').Flow | { id: string };
   /** Durée d'HORLOGE des effets durables du consommable (LDB 71/72 « Durée : … ») — résolue AU BOIRE
    *  (dés tirés une fois), les ops durables du Flow expirent à l'échéance (`purgeClockEffects`). */
   consumableDuration?: ConsumableDuration;
@@ -259,10 +262,9 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
    *  (ex. Cimeterre : prose AA 90, ligne de stats AA 91). Accessors `allLocations`/`sourceBooks`
    *  (`src/data/schemas/sourceRefs.ts`), aucun lecteur n'inline `alsoIn`. */
   alsoIn?: SecondaryRef[];
-  /** Arme DÉRIVÉE conférée tant que l'objet est ÉQUIPÉ (prothèse-arme, LDB 73 : le Crochet « est
-   *  considéré comme une Dague » en mêlée). Lue par recomputeLoadout : ajouter une prothèse-arme =
-   *  remplir ce champ dans la donnée, jamais un name-match `i.name === 'Crochet'`. */
-  derivedWeapon?: ArmeDerivee;
+  /** L'arme que l'objet est aussi, tant qu'il est porté, ou tenu s'il est lui-même une arme : son profil propre, ou
+   *  l'arme du catalogue qu'il vaut (`armeDeriveeDe`). LDB 73 l.19 ; AA 08 l.442, l.472 */
+  derivedWeapon?: ArmeDerivee | { id: string };
   /** Capacités IRRÉDUCTIBLES de l'objet (drapeaux NON exprimables en GameOp) — canal `capabilities`,
    *  MÊME logique que `TraitCapabilities`/`QualityCapabilities` : règles que le moteur INTERROGE par id
    *  (`engine/capabilities`), jamais par le nom FR de l'objet. Couvre les 5 marqueurs de catégorie :

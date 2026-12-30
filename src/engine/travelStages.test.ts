@@ -5,9 +5,18 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { EPOCH_YEAR, fromDate, MINUTES_PER_DAY } from './clock';
 import {
-  currentSeason, weatherFromRoll, weatherRanges, weatherDie,
-  lignesDeContractionDuTemps, stageCount, severiteDExposition, forageYield, tempsPenalise, type GroupeEnRoute, type Season, type Weather,
+  weatherFromRoll,
+  weatherRanges,
+  weatherDie,
+  lignesDeContractionDuTemps,
+  stageCount,
+  severiteDExposition,
+  forageYield,
+  tempsPenalise,
+  type GroupeEnRoute,
+  type Weather,
 } from './travelStages';
+import { currentSeason, type Season } from './saisons';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { weatherTestMods } from './weatherTestMod';
 import { evalCondition, type Condition } from './flowCore';

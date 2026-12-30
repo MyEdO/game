@@ -7,6 +7,7 @@ import { ARCADES_MARQUEES, JOUES_CREUSES, NEZ_FORT, VISAGE_INVERSE, VISAGE_LONG 
 import type { FormeDeTete } from '../../../../lib/formesDeTete';
 import { affinerAvecCatalogues, ref, refOuSpec, idDe, recordDIds } from '../ref';
 import type { PorteeLocale } from '../ref';
+import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { entreeDe } from '../../catalogue/catalogue';
 import type { Catalogue } from '../../catalogue/catalogue';
 import { controlerSousPortee } from '../collection-cle';
@@ -53,8 +54,8 @@ export const OBJETS_DU_PROJET = {
 const idDObjetDonne = idDe('trapping', INSTANCIABLE_PAR_ID, { portee: OBJETS_DU_PROJET, nue: true });
 export const objetDonneSchema = ref(idDObjetDonne);
 /** L'objet que donne un `giveTrapping`, et la spécialisation qu'il reçoit (`ItemInstance.spec`), désignée dans le pool
- *  que son trapping déclare (`specsSource`). VDM 12 l.362 */
-export const objetDonneSpecialisableSchema = refOuSpec('trapping', undefined, 'specSeule', idDObjetDonne);
+ *  que son trapping déclare (`specsSource`), ou celle de l'objet porteur (`ARG_TEMPLATE`). VDM 12 l.362 ; CRB 031 l.50-54 */
+export const objetDonneSpecialisableSchema = refOuSpec('trapping', undefined, 'specSeule', idDObjetDonne, ARG_TEMPLATE);
 
 export const familleDuSortTireSchema = enumNomme({ mineure: 'Magie Mineure', arcane: 'Arcane', chaos: 'Chaos' });
 const tableDuSortTire = ref('table', undefined, 'tiree');

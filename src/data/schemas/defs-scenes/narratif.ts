@@ -205,7 +205,7 @@ const raffineNarratif = (lire: LecturesDuRaffinement) => {
       for (const champ of CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE) {
         if (objet[champ] !== undefined) faute(['objets', i, champ], 'Ce champ est réservé aux possessions du catalogue global.');
       }
-      if (objet.consumable) verifierEnjeux(objet.consumable, ['objets', i, 'consumable']);
+      if (objet.consumable && 'kind' in objet.consumable) verifierEnjeux(objet.consumable, ['objets', i, 'consumable']);
       objet.effects?.forEach((effet, rang) => verifierEnjeux(effet.flow as z.output<typeof flowDeConsommableSchema>, ['objets', i, 'effects', rang, 'flow']));
     });
 

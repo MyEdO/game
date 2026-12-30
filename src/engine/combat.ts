@@ -175,7 +175,7 @@ import {
 import type { MitigationDesBlessures } from './faits';
 import type { ChiffresDuCoup, EntreeDuCoup } from './journal';
 import { paIgnoresParLaTouche, type JetPourToucher } from './items/armure';
-import { activeLoadout } from './items/lots';
+import { activeLoadout, armeTenueDe } from './items/lots';
 import { porteeDeTir } from './items/munitions';
 import { mainsNuesDe, estUneVraieArme } from './items/armesDuPorteur';
 import { buildWeapon, isUnarmed } from './items/arme';
@@ -285,11 +285,13 @@ export function attackHandGate(c: Combatant, weaponUid?: string): Main | null {
   const lo = activeLoadout(c);
   // Main tenant l'arme : uid EXPLICITE → le slot correspondant (une arme NATURELLE/montée hors loadout →
   // `null`, jamais « tenue en main ») ; uid ABSENT (auto-choix joueur / IA) → main directrice par défaut.
-  const hand: Main | null = weaponUid == null ? 'main'
-    : weaponUid === lo?.secondaire ? 'secondaire' : weaponUid === lo?.main ? 'main' : null;
+  const frappe = weaponUid == null ? undefined : c.weapons.find((w) => w.uid === weaponUid);
+  const uid = frappe ? armeTenueDe(frappe, c.weapons).uid : weaponUid;
+  const hand: Main | null = uid == null ? 'main'
+    : uid === lo?.secondaire ? 'secondaire' : uid === lo?.main ? 'main' : null;
   if (hand && c.handGates.includes(hand)) return hand;
   // Une arme à deux mains implique aussi la main secondaire. CRB 038 l.132
-  const arme = c.weapons.find((w) => weaponUid != null ? w.uid === weaponUid : w.hand === hand);
+  const arme = frappe ?? (uid == null ? c.weapons.find((w) => w.hand === hand) : undefined);
   return arme?.hands === 2 ? c.handGates[0] ?? null : null;
 }
 
@@ -1244,8 +1246,12 @@ function penaliteDeParadeSecondaire(defender: Combatant, cat: Catalogue): LigneD
 /** Les deux armes à une main que tient `c`, celle de la main principale et celle de la main secondaire, chacune maniable
  *  de la main secondaire ; `undefined` sans paire. LDB 14 l.138 ; CRB 036 l.209 */
 export function paireTenue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { principale: Weapon; secondaire: Weapon } | undefined {
-  const principale = c.weapons.find((w) => w.hand === 'main');
-  const secondaire = c.weapons.find((w) => w.hand === 'secondaire');
+  /** L'arme de la main `main`, au profil dont elle frappe au contact quand elle n'y tire pas. */
+  const enMain = (main: Main): Weapon | undefined => {
+    const w = c.weapons.find((arme) => arme.hand === main);
+    return w?.type === 'distance' && !qCanFireWhileEngaged(w, cat) ? c.weapons.find((p) => p.type === 'melee' && p.derivedFromItem === w.uid) ?? w : w;
+  };
+  const principale = enMain('main'), secondaire = enMain('secondaire');
   const maniable = (w: Weapon): boolean => {
     const objet = objetSourceDeLArme(c, w);
     return objet ? isOffHandEligible(objet, cat) : w.type === 'melee' ? (w.hands ?? 1) === 1 : qCanFireWhileEngaged(w, cat);
@@ -1612,13 +1618,13 @@ const peutTomber = (cible: Combatant, w: Weapon, resolveTrapping: TrappingResolv
  *  Défensive ou à distance ; une arme de profil peut ne pas préciser sa main. CRB 021 l.195 */
 export function armeDeLaParadeOuDeLaMain(cible: Combatant, parade: Weapon | undefined, resolveTrapping: TrappingResolver): Weapon | undefined {
   const tenues = cible.weapons.filter((w) => w.mountSide === undefined && objetTenu(w));
-  const arme = parade ?? tenues.find((w) => w.hand === 'main') ?? tenues.find((w) => w.hand === undefined);
+  const arme = parade ? armeTenueDe(parade, cible.weapons) : tenues.find((w) => w.hand === 'main') ?? tenues.find((w) => w.hand === undefined);
   return arme && arme.mountSide === undefined && peutTomber(cible, arme, resolveTrapping) ? arme : undefined;
 }
 
 /** L'arme tenue que `cible` perd à l'action `desarmer` : la principale, sinon une autre arme tenue. LDB 10 l.308 */
 export function armeADesarmer(cible: Combatant, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
-  const arme = armeDeMainPrincipale(cible, cat);
+  const arme = armeTenueDe(armeDeMainPrincipale(cible, cat), cible.weapons);
   if (peutTomber(cible, arme, resolveTrapping)) return arme;
   return cible.weapons.find((w) => w.mountSide === undefined && peutTomber(cible, w, resolveTrapping));
 }

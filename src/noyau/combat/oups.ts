@@ -4,7 +4,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep } from '../pendings/cascade';
 import type { ReactionDeBouclier } from '../pendings/test';
 import type { PendingCasseDArme, QueueDuCoup } from '../pendings/suiteDuCoup';
-import type { Combatant, HitLocation, Weapon } from '../../engine/types';
+import type { Combatant, HitLocation, ItemInstance, Weapon } from '../../engine/types';
 import { hitLocationByShape } from '../../engine/localisationDuCoup';
 import { brasDeLaMain } from '../../engine/localisations';
 import { evDuGeste, journaliser } from '../combatLog';
@@ -15,7 +15,7 @@ import type { AttackResult } from '../../engine/combat';
 import { coupSansJet, attackTestOf, armeALaBandeDuTir, rangeBandId } from '../../engine/combat';
 import { isEngaged, reachTiles } from '../../engine/engagement';
 import { spendableAdvantage } from './advantagePool';
-import { distanceDeContact } from '../monde/footprint';
+import { corpsDe, directionDesCorps, distanceDeContact } from '../monde/footprint';
 import { isUnbreakable, dangerousNine, qualiteACapacite } from '../../engine/qualities/dispatch';
 import {
   shieldReactionCost,
@@ -40,8 +40,8 @@ import { inBattleId, porteurParId, corpsDuCouple } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { campOf } from '../../engine/relations';
-import { loadRegister, objetSourceDeLArme } from '../../engine/weaponLoad';
-import { loadedAmmo, porteeDeTir, garderLeCoup, unloadWeapon } from '../../engine/items/munitions';
+import { chambrePleine, loadRegister, objetSourceDeLArme } from '../../engine/weaponLoad';
+import { loadedAmmo, porteeDeTir, garderLeCoup, unloadWeapon, weaponWithAmmo } from '../../engine/items/munitions';
 import { consumeAmmo } from '../../engine/items/inventaire';
 import { detruireLArmeTenue } from '../../engine/items/lacher';
 import { endommagerLArmeTenue } from '../../engine/items/usure';
@@ -99,7 +99,8 @@ import { jouerLesVictimes } from '../problemeDeVehicule';
 import { equipeDeLaPiece } from '../../engine/warMachineCrew';
 import { pushAway, sensDepuis, pointDeCase } from '../monde/path';
 import { bus, EVT } from '../bus';
-import { moveEnv } from '../monde/combatGeometry';
+import { estDroitDerriere, moveEnv } from '../monde/combatGeometry';
+import { capEnCombat } from '../planDeNavire';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { revealPurpose } from '../effets/journal';
 import { MAIN_RENDUE } from '../effets/marche';
@@ -462,6 +463,40 @@ function oupsSansDe(c: Combatant, weapon: Weapon, r: OupsResolved, exposes: read
   return a;
 }
 
+/** Le coup que fait partir une Maladresse à l'arme `weapon`, profil de mêlée d'une arme à distance chargée qui se décharge alors
+ *  (`dechargeSurMaladresse`) : l'arme, sa munition, et ceux qu'il touche. AA 08 l.442, l.472 */
+function dechargeDeLOups(s: Jeu, c: Combatant, weapon: Weapon, cat: Catalogue): { arme: Weapon; munition: ItemInstance | undefined; cibles: Combatant[] } | undefined {
+  const arme = weapon.type === 'melee' && weapon.derivedFromItem !== undefined ? c.weapons.find((w) => w.uid === weapon.derivedFromItem) : undefined;
+  const vers = arme?.capabilities?.dechargeSurMaladresse;
+  if (!arme || !vers || !chambrePleine(c, arme)) return undefined;
+  return { arme, munition: loadedAmmo(objetDuNarratif(s.campaignNarratif, cat), c, arme, cat), cibles: vers === 'porteur' ? [c] : quiSeTientDerriere(s, c, cat) };
+}
+
+/** Quiconque se tient au contact de `c`, droit derrière lui, en combat. AA 08 l.472 */
+function quiSeTientDerriere(s: Jeu, c: Combatant, cat: Catalogue): Combatant[] {
+  const [cap, corps] = [capEnCombat(s, c.id), corpsDe(c)];
+  if (!cap || !corps) return [];
+  return (s.battle?.combatants ?? []).filter((x) => {
+    const sien = corpsDe(x);
+    return x.id !== c.id && sien && !isOutOfAction(x, cat) && distanceDeContact(s.scene, c, x, cat) <= reachTiles(undefined, echelleDe(s.scene))
+      && estDroitDerriere(cap, directionDesCorps(s.scene, corps, sien, cat));
+  });
+}
+
+/** Le coup `coup` part dans ceux qu'il touche, aux Dégâts du DR des unités du Test, comme la touche d'un allié (LDB 14 l.30) :
+ *  au Corps de qui tient l'arme, sinon à la Localisation du Test. AA 08 l.442, l.472 */
+function toucherDeLaDecharge(c: Combatant, coup: NonNullable<ReturnType<typeof dechargeDeLOups>>, r: OupsResolved, cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>): Applique {
+  const tir = coup.munition ? weaponWithAmmo(coup.arme, coup.munition, cat) : coup.arme;
+  return coup.cibles.flatMap((cible) => toucherDeLOups(c, tir, cible, cible === c ? 'corps' : localisationDeLOups(r, cible, cat), degatsDeLOups(c, tir, r, cat), jetDeLOups(r), cat, perdre));
+}
+
+/** Les Dégâts d'une touche de l'Oups `r` à l'arme `weapon` : son DR est le chiffre des unités du Test. LDB 14 l.30 */
+const degatsDeLOups = (c: Combatant, weapon: Weapon, r: OupsResolved, cat: Catalogue): number =>
+  effectiveWeaponDamage(armeALaBandeDuTir(weapon, null, cat), forceDuPorteur(c, cat), cat) + (jetDuTest(r) % 10);
+
+/** La Localisation de `cible` que donne le Test de l'Oups `r`. LDB 13 l.159 */
+const localisationDeLOups = (r: OupsResolved, cible: Combatant, cat: Catalogue): HitLocation => hitLocationByShape(reverseRoll(jetDuTest(r)), cible.bodyShape, cat);
+
 /** Le jet pour toucher d'un Oups : le Test qui l'a causé, un échec, et le numéro de sa Localisation (`JetPourToucher`).
  *  LDB 14 l.30, l.34 ; CRB 036 l.92 */
 const jetDeLOups = (r: OupsResolved, numeroDeLocalisation?: number | null): JetPourToucher => ({ roll: jetDuTest(r), critical: false, numeroDeLocalisation });
@@ -488,9 +523,12 @@ export function faitsPrevusDeLOups(s: Jeu, step: CascadeStep, cat: Catalogue): A
   const des = new Map(step.casse.des).set(CLE_TIRAGE, die);
   if (desDeLaMaladresse(s, c, weapon, maladresse, des, cat).length) return [];
   const r = garanti(oupsTire(maladresse, des, cat), c.id, 'tirage de la Maladresse');
-  const copie = structuredClone({ c: aSaPiece(s, c, weapon), weapon, exposes: exposesDeLOups(s, c, weapon, r, cat) });
+  const copie = structuredClone({ c: aSaPiece(s, c, weapon), weapon, exposes: exposesDeLOups(s, c, weapon, r, cat), coup: dechargeDeLOups(s, c, weapon, cat) });
   const { faits } = usureDeLOups(copie.c, copie.weapon, r, new Map(), cat);
-  return [...faits.map((f) => entreeDeFait(c, f)), ...sansReactionAuxEtats(() => oupsSansDe(copie.c, copie.weapon, r, copie.exposes, cat, perteSansCritique(cat)))];
+  const perdre = perteSansCritique(cat);
+  return [...faits.map((f) => entreeDeFait(c, f)), ...sansReactionAuxEtats(() => [
+    ...oupsSansDe(copie.c, copie.weapon, r, copie.exposes, cat, perdre), ...(copie.coup ? toucherDeLaDecharge(copie.c, copie.coup, r, cat, perdre) : []),
+  ])];
 }
 
 /** La règle d'une Maladresse, cause du Mouvement ou de l'Action qu'elle fait perdre. LDB 14 l.27-28 */
@@ -545,9 +583,10 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
   // UNE Sauvegarde Solide par Maladresse (`engine/oups.desDOups`, #1764) : l'issue se DÉCIDE une fois,
   // et chaque cause de cassure la LIT — Bâclé (LDB 60 l.50), Incident de tir (LDB 14 l.34), Salve.
   const auPoste = aSaPiece(get(), c, weapon);
+  const coupParti = dechargeDeLOups(get(), c, weapon, catalogue);
   const { faits } = usureDeLOups(auPoste, weapon, r, des, catalogue);
   log.push(...faits.map((f) => entreeDeFait(c, f)));
-  const degats = effectiveWeaponDamage(armeALaBandeDuTir(weapon, null, catalogue), forceDuPorteur(c, catalogue), catalogue) + (jetDuTest(r) % 10);
+  const degats = degatsDeLOups(c, weapon, r, catalogue);
   const exposes = exposesDeLOups(get(), c, weapon, r, catalogue);
   const perdre = crochetsDeBlessure(get, set).onPerteHorsCoup;
   const salve = r.kind === 'misfire' ? salveDeLOups(get(), c, weapon, des, catalogue) : null;
@@ -578,8 +617,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
     case 'hitAlly': {
       if (exposes.length) {
         const ally = exposes[(des.get(CLE_ALLIE) ?? 1) - 1];
-        const loc = hitLocationByShape(reverseRoll(jetDuTest(r)), ally.bodyShape, catalogue);
-        log.push(...toucherDeLOups(c, weapon, ally, loc, degats, jetDeLOups(r), catalogue, perdre)); // LDB 13 l.159
+        log.push(...toucherDeLOups(c, weapon, ally, localisationDeLOups(r, ally, catalogue), degats, jetDeLOups(r), catalogue, perdre));
       }
       break;
     }
@@ -609,6 +647,12 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
       } else if (r.jetDuTest !== undefined) effrayerDuBruit(get, set, c, (entree) => log.push(entree));
       break;
     }
+  }
+  if (coupParti) {
+    log.push(...toucherDeLaDecharge(c, coupParti, r, catalogue, perdre));
+    if (coupParti.munition) consumeAmmo(c, coupParti.munition, log, { libelle: dataLabel(coupParti.arme.label) }, catalogue);
+    unloadWeapon(c, coupParti.arme);
+    effrayerDuBruit(get, set, c, (entree) => log.push(entree));
   }
   journaliser(get, set, log, 'information', { actorId: c.id });
   set(touchActors(get()));

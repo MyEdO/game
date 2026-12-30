@@ -98,7 +98,7 @@ export const unitesDuLot = (t: Pick<TrappingData, 'categorie' | 'packSize'>): nu
 
 /** Le prix de fiche de l'objet `i` de fiche `t` : celui que sa spécialisation lui fixe (`sujetDeLObjet`), sinon celui
  *  de sa fiche. LECTEUR UNIQUE du prix au sujet. CRB 097 l.15-17 */
-export const prixDeFicheDeLObjet = (i: Pick<ItemInstance, 'spec'>, t: Pick<TrappingData, 'price' | 'specsSource'>, cat: Catalogue): TrappingData['price'] =>
+export const prixDeFicheDeLObjet = (i: Pick<ItemInstance, 'spec'>, t: Pick<TrappingData, 'id' | 'price'>, cat: Catalogue): TrappingData['price'] =>
   sujetDeLObjet(t, i.spec, cat)?.price ?? t.price;
 
 /** Projection commune d’une fiche d’objet ou d’engin vers le gabarit du moteur. */
@@ -121,7 +121,7 @@ export function gabaritDuCatalogue(fiche: TrappingData): GabaritDObjet {
     subType: t.subType?.id,
     ...(t.weaponGroup ? { weaponGroup: t.weaponGroup.id } : {}),
     ...(t.munitions?.length ? { defaultAmmo: t.munitions[0] } : {}),
-    ...(t.derivedWeapon ? { derivedWeapon: armeDeLaDonnee(t.derivedWeapon) } : {}),
+    ...(t.derivedWeapon ? { derivedWeapon: 'id' in t.derivedWeapon ? t.derivedWeapon : armeDeLaDonnee(t.derivedWeapon) } : {}),
     hands: kind === 'melee' || kind === 'distance' ? (t.hands === 2 ? 2 : 1) : undefined, // champ typé (LDB 62)
     qty: kind === 'ammo' ? unitesDuLot(t) : undefined,
   };

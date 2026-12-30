@@ -24,7 +24,7 @@ import {
 } from './dice';
 import { deDeLaTableTiree, findTableEntryIndex } from './tables';
 import type { Difficulty } from './types';
-import type { Season } from './travelStages';
+import type { Season } from './saisons';
 import { type CargoDef, type Voie, isTradeHubColumn, rollSeasonalCargo, cargoBasePrice, prixDeBaseAttendu, prixParPointDEnc } from './cargo';
 
 /** La voie du catalogue que porte la table de ce livre (MSRC 13 l.71-78). */

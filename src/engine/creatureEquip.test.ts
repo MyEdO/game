@@ -259,6 +259,6 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
     const objet = porter('prothese-armee');
     const arme = porteurDuTrait(objet, { qualities: [{ id: 'defensive' }] }).weapons.find((w) => w.derivedFromItem === objet.uid)!;
     expect(arme).toMatchObject({ reach: 'Très courte', damage: { plusBF: false, flat: 9, bfInclus: true }, qualities: [{ id: 'defensive' }] });
-    expect(objet.derivedWeapon?.qualities).toEqual([]);
+    expect(objet.derivedWeapon).toMatchObject({ qualities: [] });
   });
 });

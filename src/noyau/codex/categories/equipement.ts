@@ -22,10 +22,12 @@ import {
   src,
   valeurFR,
 } from '../fiche';
-import { poolDeSpecs } from '../../../data/schemas/catalogue/ids';
-import { libelleDuGroupeDeRemedes, sujetDeLObjet } from '../../../engine/remedesDuCommerce';
+import { groupesDeRemedes, libelleDuGroupeDeRemedes } from '../../../engine/remedesDuCommerce';
 import { pluriel, t as tr } from '../../../i18n';
 import { damageString } from '../../../engine/items/arme';
+import { armeDeriveeDe } from '../../../engine/items/armesDuPorteur';
+import { gabaritDuCatalogue } from '../../../engine/items/gabarit';
+import { itemCapabilitiesSchema } from '../../../data/schemas/grammaire/valeurs/armes';
 import { ammoRangeModLabel, conditionalDamageNote, rangeSpecLabel } from '../../../engine/weaponStats';
 import { qualityRefLabel, refLabel as refLabelAuCatalogue, weaponGroupLabel } from '../../../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
@@ -53,15 +55,13 @@ import { fourchette } from '../../../engine/tables';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
 
 
-/** Les prix d'un objet au prix de son sujet, un par sujet de ses spécialisations (`sujetDeLObjet`). CRB 097 l.15-17 */
+/** Les prix d'un objet au prix de son sujet, un par groupe de sujets (`groupesDeRemedes`). CRB 097 l.15-17 */
 const prixParSujetSection = (t: TrappingData, cat: Catalogue): CodexSection | null => {
-  const sujets = new Map(poolDeSpecs(t, cat).flatMap((spec) => {
-    const sujet = sujetDeLObjet(t, spec, cat);
-    return sujet ? [[sujet.id, sujet] as const] : [];
-  }));
-  return sujets.size
-    ? { title: tr('codex.fiche.prixParSujet'), layout: 'list', rows: [...sujets.values()].map((g): CodexRow => ({ t: 'kv', k: libelleDuGroupeDeRemedes(g, cat), v: priceLabel(g.price) ?? '' })) }
-    : null;
+  const rows = (groupesDeRemedes(cat) ?? []).flatMap((g): CodexRow[] => {
+    const prix = g.objets.find((o) => o.id === t.id)?.price;
+    return prix ? [{ t: 'kv', k: libelleDuGroupeDeRemedes(g, cat), v: priceLabel(prix) ?? '' }] : [];
+  });
+  return rows.length ? { title: tr('codex.fiche.prixParSujet'), layout: 'list', rows } : null;
 };
 
 /** Fait « Dégâts » d'une arme/pièce : chaîne imprimée + note CONDITIONNELLE dérivée des capacités de qualité
@@ -139,6 +139,7 @@ export const CATEGORIES_EQUIPEMENT = {
     build: (bibliotheque, cat) => collectionDuCatalogue('trappings', cat).map((t: TrappingData) => {
       // Capacités FONCTIONNELLES (canal `capabilities`, lu PAR ID — ≠ nom FR) + arme dérivée tant qu'équipée.
       const caps = t.capabilities;
+      const derivee = t.derivedWeapon && armeDeriveeDe(gabaritDuCatalogue(t), cat);
       const props = [
         caps?.weatherProtection ? tr('codex.fiche.protegeDesIntemperies') : null,
         caps?.placesDAbri ? tr('codex.fiche.abriDeCampement', { places: caps.placesDAbri }) : null,
@@ -147,9 +148,12 @@ export const CATEGORIES_EQUIPEMENT = {
         t.container?.mains ? tr(t.container.mainsPlein ? 'codex.fiche.mainsDuContenantPlein' : 'codex.fiche.mainsDuContenant') : null,
         caps?.isRations ? tr('codex.fiche.rationDeVoyage') : null,
         caps?.isGrimoire ? tr('codex.fiche.grimoireLectureDeSorts') : null,
+        t.minutesDUsage !== undefined ? tr('codex.fiche.minutesDUsage', { n: t.minutesDUsage }) : null, // CRB 031 l.50
+        t.joursDeGarde !== undefined ? tr('codex.fiche.joursDeGarde', { n: t.joursDeGarde }) : null, // CRB 031 l.50, l.54
         t.traverse ? tr('codex.fiche.traverseUneFile') : null, // EW 19 l.58
         caps?.preventForcedDrop ? tr('codex.fiche.empecheLeLacherForceGanteletVerrouille') : null,
-        t.derivedWeapon ? tr('codex.fiche.armeDerivee', { label: t.derivedWeapon.label, v: damageString(t.derivedWeapon.damage) }) : null,
+        derivee ? tr('codex.fiche.armeDerivee', { label: derivee.label, v: damageString(derivee.damage) }) : null,
+        caps?.dechargeSurMaladresse ? tr('codex.fiche.dechargeSurMaladresse', { ou: libelleDeValeur(itemCapabilitiesSchema.shape.dechargeSurMaladresse.unwrap(), caps.dechargeSurMaladresse) }) : null, // AA 08 l.442, l.472
       ].filter(Boolean) as string[];
       // Allonge = mêlée, Portée = distance (LDB 62). Tir/munition : « Portée 50 m » (fixe) / « BF×3 m » (jet)
       // sinon le modificateur de munition (« Portée ×½ », `ammoRangeModLabel`) ; jamais « Allonge 50 ».
@@ -166,11 +170,13 @@ export const CATEGORIES_EQUIPEMENT = {
         sections: sections(
           chips(tr('codex.fiche.qualites'), fixes.map((r) => idRefRow('qualities', r.id, undefined, qualityRefLabel(r.instance, cat), cat))),
           chips(tr('codex.fiche.incidentsDeTir'), (t.incidentDeTir?.table.entries ?? []).map(({ id }) => idRefRow('issuesDIncidentDeTir', id, undefined, undefined, cat))), // DPG 30 l.161-167
+          derivee ? chips(tr('codex.fiche.qualitesDeLArmeDerivee', { label: derivee.label }), rangeesDeQualites(derivee.qualities, cat)) : null,
           atoutsAuChoixSection(t, cat),
           outillageSection(t.outillage, cat),
           chips(tr('codex.fiche.modsDOuvrage'), (t.modsDOuvrage ?? []).map(({ skill: { id }, value: valeur }) => idRefRow('skills', id, undefined, `${refLabelAuCatalogue('skills', { id }, undefined, cat)} ${avecSigne(valeur)}`, cat))),
           props.length ? { title: tr('codex.fiche.proprietes'), layout: 'list', rows: [{ t: 'text', text: props.join(' · ') }] } : null,
           prixParSujetSection(t, cat),
+          t.consumable && 'id' in t.consumable ? chips(tr('codex.fiche.memesEffetsQue'), [idRefRow('trappings', t.consumable.id, undefined, undefined, cat)]) : null, // CRB 031 l.72-83
           passiveSection([...(t.passive ?? []), ...(t.passifDArme ?? [])], undefined, cat),
           effectsSection(t.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
           ...reverseSections('trappings', t.id, bibliotheque, cat),

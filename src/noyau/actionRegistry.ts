@@ -25,7 +25,7 @@ import type { BattleState, Jeu } from './etat';
 import { type Scene } from './monde/scene';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
-import { ACTION_PORTEURS, type GesteAuChoix, type ManoeuvreSurSoi, type SecoursALaCoque, type UsageOffert } from './porteursDesActions';
+import { ACTION_PORTEURS, type ActionPorteur, type GesteAuChoix, type ManoeuvreSurSoi, type SecoursALaCoque, type UsageOffert } from './porteursDesActions';
 import type { ActionsDuNoyau, GesteDuNoyau, VerbesDeLaBarre } from './actionsDuNoyau';
 import type {
   IdDAffliction,
@@ -77,7 +77,7 @@ import { gestesDExtinction } from '../engine/feuDeCoque';
 import { compatibleAmmo, munitionQuiManque } from '../engine/items/munitions';
 import { aRecharger } from '../engine/weaponLoad';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { activeLoadout, bouclierUtilisable, loadoutLabel } from '../engine/items/lots';
+import { activeLoadout, armeTenueDe, bouclierUtilisable, loadoutLabel } from '../engine/items/lots';
 import { casqueAVisiere } from '../engine/items/mecanisme';
 import { isUnarmed } from '../engine/items/arme';
 import { mannedPosteWeapon } from '../engine/items/postes';
@@ -92,6 +92,7 @@ import { refusDeConsommer } from './verdictDeConsommation';
 import {
   adversairesADesarmer,
   adversairesAIntimider,
+  adversairesIntimidables,
   animauxADresser,
   animauxAdversesEnVue,
   animauxAInfluencer,
@@ -106,6 +107,8 @@ import {
   refusDeLaManoeuvre,
   adversairesSensibles,
   sensiblesACharmer,
+  adversairesAuxOrdres,
+  effrayesEnVue,
 } from './combatManeuvers';
 import { routeDuTrace } from './conduiteDeCoque';
 import { DIR8_ORDER, rotateDir8 } from '../geometry/dir8';
@@ -638,9 +641,14 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** Un adversaire à désarmer (`adversairesADesarmer`). LDB 10 l.306 ; CRB 021 l.195 ; CRB 115 l.204-215 */
   'adversaire-a-desarmer': (ctx) => adversairesADesarmer(ctx.active, ctx.battle.combatants, objetDuNarratif(ctx.campaignNarratif, catalogueDu(ctx)), catalogueDu(ctx))
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'aucuneArmeADesarmer' }),
-  /** Un adversaire en vue à intimider (`adversairesAIntimider`). CRB 037 l.33 */
-  'adversaire-a-intimider': (ctx) => adversairesAIntimider(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))
-    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noIntimiderTarget' }),
+  /** Un adversaire en vue à intimider (`adversairesAIntimider`) ; le refus dit quand tous ont cessé de le craindre ce Round.
+   *  LDB 09 l.287 ; CRB 037 l.33 */
+  'adversaire-a-intimider': (ctx) => {
+    const vise = (f: Combatant): boolean => !ctx.args?.targetId || f.id === ctx.args.targetId;
+    const lieu = [ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx)] as const;
+    if (adversairesAIntimider(...lieu).some(vise)) return ok;
+    return no({ motif: adversairesIntimidables(...lieu).some(vise) ? 'neCraintPlusCeRound' : 'noIntimiderTarget' });
+  },
   /** Une Compétence possédée dont la substitution en combat tient à la Peur que cause cette action. LDB 09 l.204-207 ;
    *  CRB 020 l.61-65 */
   'dressage-en-combat': (ctx) => (ctx.active.skills.some((s) => {
@@ -657,6 +665,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** L'un d'eux, que rien ne détourne du porteur (`sensiblesACharmer`). LDB 09 l.108 */
   'adversaire-a-charmer': (ctx) => sensiblesACharmer(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noCharmerTarget' }),
+  /** Un adversaire a peur du porteur dans la Compétence qui dicte l'ordre de l'action (`ordreEnCombat`). LDB 09 l.207, l.287 */
+  'ordre-en-combat': (ctx) => (effrayesEnVue(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, garanti(ctx.def, 'ordre-en-combat', 'entrée d’action').id, catalogueDu(ctx)).length ? ok : no({ motif: 'aucunEffraye' })),
+  /** L'un d'eux peut encore obéir (`adversairesAuxOrdres`). LDB 09 l.207, l.287 */
+  'adversaire-aux-ordres': (ctx) => adversairesAuxOrdres(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, garanti(ctx.def, 'adversaire-aux-ordres', 'entrée d’action').id, objetDuNarratif(ctx.campaignNarratif, catalogueDu(ctx)), catalogueDu(ctx))
+    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'aucunEffraye' }),
   /** L'influence de l'action tient encore dans la rencontre (`influenceOuverte`). LDB 09 l.108, l.219 */
   'influence-ouverte': (ctx) => (influenceOuverte(ctx.active, garanti(ctx.def, 'influence-ouverte', 'entrée d’action').id) ? ok : no({ motif: 'influencePerdue' })),
   /** Un animal adverse en vue à influencer (`animauxAInfluencer`). LDB 09 l.217-219 */
@@ -756,7 +769,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'avantage-de-groupe', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'poste-a-bord-servi', 'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'coque-qui-plonge', 'coque-en-plongee', 'altitude-a-prendre', 'altitude-a-perdre', 'bord-en-flammes', 'piece-a-desamorcer', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter', 'vol-a-tenir', 'vol-a-finir',
+  'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'ordre-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'poste-a-bord-servi', 'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'coque-qui-plonge', 'coque-en-plongee', 'altitude-a-prendre', 'altitude-a-perdre', 'bord-en-flammes', 'piece-a-desamorcer', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter', 'vol-a-tenir', 'vol-a-finir',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -781,7 +794,7 @@ function armesARecharge(active: Combatant, cat: Catalogue): Weapon[] {
 function setDeMelee(active: Combatant): boolean {
   const set = activeLoadout(active);
   const armes = set
-    ? [set.main, set.secondaire].flatMap((uid) => active.weapons.filter((w) => !!uid && w.uid === uid))
+    ? [set.main, set.secondaire].flatMap((uid) => active.weapons.filter((w) => !!uid && armeTenueDe(w, active.weapons).uid === uid))
     : active.weapons;
   return armes.length === 0 || armes.some((w) => w.type === 'melee');
 }
@@ -1367,6 +1380,7 @@ const CLES_DES_PREALABLES: Readonly<Record<string, readonly (keyof ContexteDOffr
   'animal-a-dresser': ['targetId'],
   'animal-a-influencer': ['targetId'],
   'adversaire-a-charmer': ['targetId'],
+  'adversaire-aux-ordres': ['targetId'],
 };
 
 /** Les clés de case que l'entrée `def` désigne par un candidat (celles que son porteur DÉCLARE) ou par un préalable qui

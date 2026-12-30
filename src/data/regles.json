@@ -1352,6 +1352,7 @@
       "parDRApresLePremier": 0,
       "maison": "L’Indice de la Peur d’Intimidation n’est pas chiffré (LDB 09 l.287) : 1, le plus bas que le livre pose (Sort Peur, Indice 1) ; la cible en sort par le Test étendu de Calme de LDB 21 l.25."
     },
+    "difficulteDeReprise": "complexe",
     "variants": [
       {
         "when": {
@@ -1409,6 +1410,96 @@
     "peurInfligee": {
       "jusquALaFinDuProchainTour": true,
       "maison": "La Peur de Dresser n’a pas d’Indice : la règle spécifique prime, elle dure jusqu’à la fin du prochain Tour du dresseur, sans Test étendu de Calme (M1, https://github.com/MyEdO/game/issues/6901#issuecomment-7718456576)."
+    }
+  },
+  {
+    "id": "ordre-de-lacher",
+    "type": "regles",
+    "label": "Ordonner de lâcher son arme",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-vieux-monde-est-une-scene",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 6,
+          "sum": "26c5d464c3933995"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 123,
+      "note": "LDB 09 l.287"
+    },
+    "ordre": {
+      "competence": {
+        "id": "intimidation"
+      },
+      "effet": "lacherLArme"
+    }
+  },
+  {
+    "id": "ordre-de-fuir",
+    "type": "regles",
+    "label": "Ordonner de partir",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-vieux-monde-est-une-scene",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 6,
+          "sum": "26c5d464c3933995"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 123,
+      "note": "LDB 09 l.287"
+    },
+    "ordre": {
+      "competence": {
+        "id": "intimidation"
+      },
+      "effet": "fuir"
+    }
+  },
+  {
+    "id": "ordre-a-l-animal",
+    "type": "regles",
+    "label": "Ordonner à l’animal de fuir",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dressage-int-avancee-groupee",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "63e4d0ab9a3bc442"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 122,
+      "note": "LDB 09 l.207-209"
+    },
+    "ordre": {
+      "competence": {
+        "id": "dressage"
+      },
+      "effet": "fuir"
     }
   },
   {
@@ -1625,6 +1716,78 @@
         }
       }
     ]
+  },
+  {
+    "id": "camper",
+    "type": "regles",
+    "label": "Camper",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "survie-en-exterieur-int-de-base",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "811d642717944332"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 131,
+      "note": "LDB 09 l.554"
+    },
+    "camp": {
+      "difficultes": {
+        "difficile": "intermediaire",
+        "extreme": "difficile"
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "030",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "camping",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "00c3329f0d2f578e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.31"
+        },
+        "camp": {
+          "difficultes": {
+            "clement": "intermediaire",
+            "difficile": "difficile",
+            "extreme": "tresDifficile"
+          },
+          "materielCompense": {
+            "aLaReussite": 0,
+            "parDR": {
+              "every": 1,
+              "amount": 1,
+              "apresLePremier": true
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Le livre 5e donne deux bornes à la Difficulté du camp et de la cueillette : +0 DR par beau temps sur une route fréquentée, −3 DR dans un marais après une crue (CRB 030 l.25, l.31). La rudesse du temps choisit : +0 DR par temps clément, −2 DR par temps difficile, −3 DR par temps extrême. Un campeur a son matériel sous une tente ou avec un sac de couchage ; chaque DR après le premier en compense un qui n’a rien, dans l’ordre du groupe. Le camp mieux caché n’a pas d’effet."
   },
   {
     "id": "faim-et-soif",
@@ -5971,7 +6134,7 @@
   {
     "id": "remedes-du-commerce",
     "type": "regles",
-    "label": "Remèdes du commerce",
+    "label": "Remèdes",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "039",
@@ -5991,35 +6154,106 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 182,
-      "note": "CRB 039 l.205-215 ; CRB 097 l.15-17"
+      "note": "CRB 039 l.205-215 ; CRB 097 l.15-17 ; CRB 031 l.24-64"
     },
     "groupesDeSymptomes": [
       {
         "id": "groupe-1",
-        "price": {
-          "gold": 0,
-          "silver": 2,
-          "brass": 0
-        },
-        "difficulty": "accessible"
+        "symptomes": [
+          "malaise",
+          "nausee",
+          "demangeaisons",
+          "blesse"
+        ],
+        "objets": [
+          {
+            "id": "remede",
+            "difficulty": "accessible",
+            "price": {
+              "gold": 0,
+              "silver": 2,
+              "brass": 0
+            }
+          },
+          {
+            "id": "herbes-a-remede",
+            "difficulty": "accessible"
+          },
+          {
+            "id": "ingredients-de-remede",
+            "difficulty": "accessible",
+            "price": {
+              "gold": 0,
+              "silver": 5,
+              "brass": 0
+            }
+          }
+        ]
       },
       {
         "id": "groupe-2",
-        "price": {
-          "gold": 0,
-          "silver": 3,
-          "brass": 0
-        },
-        "difficulty": "complexe"
+        "symptomes": [
+          "touxEternuements",
+          "fievre",
+          "intoxication"
+        ],
+        "objets": [
+          {
+            "id": "remede",
+            "difficulty": "complexe",
+            "price": {
+              "gold": 0,
+              "silver": 3,
+              "brass": 0
+            }
+          },
+          {
+            "id": "herbes-a-remede",
+            "difficulty": "complexe"
+          },
+          {
+            "id": "ingredients-de-remede",
+            "difficulty": "intermediaire",
+            "price": {
+              "gold": 0,
+              "silver": 10,
+              "brass": 0
+            }
+          }
+        ]
       },
       {
         "id": "groupe-3",
-        "price": {
-          "gold": 0,
-          "silver": 4,
-          "brass": 0
-        },
-        "difficulty": "difficile"
+        "symptomes": [
+          "toxine",
+          "bubons",
+          "convulsions",
+          "gangrene"
+        ],
+        "objets": [
+          {
+            "id": "remede",
+            "difficulty": "difficile",
+            "price": {
+              "gold": 0,
+              "silver": 4,
+              "brass": 0
+            }
+          },
+          {
+            "id": "herbes-a-remede",
+            "difficulty": "difficile"
+          },
+          {
+            "id": "ingredients-de-remede",
+            "difficulty": "complexe",
+            "price": {
+              "gold": 1,
+              "silver": 0,
+              "brass": 0
+            }
+          }
+        ]
       }
     ]
   },

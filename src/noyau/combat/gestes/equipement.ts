@@ -52,7 +52,9 @@ import { itemCapability } from '../../../engine/capabilities';
 import { retirerLesUnites } from '../../../engine/items/inventaire';
 import { emitCombatEvent } from '../../combatEvents';
 import { finishPlayerAction } from '../finDeCombat';
-import { type UsageVise, consommableDe, usageDeLObjet, usagePayeDuMouvement } from '../../../engine/consumables';
+import { cloturer, comptePorteursDeSuite } from '../../effets/suites';
+import { MAIN_RENDUE } from '../../effets/marche';
+import { type UsageVise, consommableDe, minutesDeLUsage, usageDeLObjet, usagePayeDuMouvement } from '../../../engine/consumables';
 import { refuseSi } from '../../verrousDeFiche';
 import { refusDeConsommer, refusHorsDuJeu } from '../../verdictDeConsommation';
 import { payerLUsage, runConsumable } from '../../consumableFlow';
@@ -339,7 +341,10 @@ export function gestesDEquipement(get: Get, set: Set) {
       if (battle && usagePayeDuMouvement(it, resolveTrapping)) set({ battle: { ...battle, movementUsed: mountMovement(battle, porteur, echelleDe(s.scene)), reachable: new Map() } });
       set(touchActors(get()));
       journaliser(get, set, [...(perdu.length ? perdu : [entreeDeGeste({ id: porteur.id, nom: nomDe(porteur) }, { verbe: 'utiliser', objet: objetTenu(it) })]), ...suites], 'objet', { actorId: porteur.id, entite });
+      const avant = comptePorteursDeSuite(get());
       runConsumable(get, set, garanti(membreParId(get(), porteurId), porteurId, 'porteur de l’objet utilisé'), it, { vise: vu.vise });
+      const minutes = minutesDeLUsage(it, resolveTrapping);
+      if (minutes !== undefined) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes }]); // CRB 031 l.50
       const b = get().battle;
       // Les lignes du Flow (inline) rejoignent le journal du combat.
       if (b) set({ battle: { ...b, action: null, log: prolonger(get(), b.log, drainPendingLog(get, set)) } });

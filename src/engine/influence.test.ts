@@ -3,7 +3,7 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { ciblePsy } from './psych/ciblage';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { influenceOuverte, noterLInfluence, passerLeRoundDesInfluences, sensibleAuCharme } from './influence';
+import { cesserDeCraindre, enReprise, influenceOuverte, noterLInfluence, passerLeRoundDesInfluences, perdueCeRound, sensibleAuCharme } from './influence';
 import { entreeEnRencontre } from './persistence';
 import { membreAuTest } from './skills';
 import type { Combatant } from './types';
@@ -71,6 +71,15 @@ describe('ce qu’il reste d’une influence (LDB 09 l.108, l.219)', () => {
     const c = orateur();
     noterLInfluence(c, 'charmer', 'perdu');
     expect(influenceOuverte(c, 'emprise-sur-les-animaux')).toBe(true);
+  });
+
+  it('qui cesse de craindre se retente à un prochain Round, en reprise jusqu’à la fin de la rencontre ; un autre reste intact (LDB 09 l.287)', () => {
+    const [auteur, cible, autre] = [orateur(), orateur(), orateur()];
+    const lu = () => [cible, autre].map((c) => [perdueCeRound(c, auteur, 'intimider'), enReprise(c, auteur, 'intimider')]);
+    cesserDeCraindre(cible, auteur, 'intimider');
+    const suite = [lu()];
+    for (let round = 0; round < 2; round++) { passerLeRoundDesInfluences(cible); suite.push(lu()); }
+    expect(suite).toEqual([[[true, true], [false, false]], [[false, true], [false, false]], [[false, true], [false, false]]]);
   });
 
   it('la rencontre suivante rouvre l’influence finie, pour qui la porterait encore', () => {

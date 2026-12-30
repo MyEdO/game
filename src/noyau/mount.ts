@@ -75,6 +75,7 @@ import { distanceDeCourse, METRES_PAR_POINT } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
 import { equipConflicts, recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { reachRankOf } from '../engine/items/arme';
+import { armeTenueDe } from '../engine/items/lots';
 import { nomDe } from '../engine/nom';
 import { profilDeLaBete, type Possession } from '../engine/possession';
 import { profilDuPorteur } from '../engine/statblock';
@@ -288,7 +289,7 @@ export function pickAttackWeaponList(scene: Scene | null, combatants: Combatant[
   }
   const personal = personalWeaponsOf(attacker);
   if (!combatants) return assertAttackWeapon(personal, distanceDeContact(scene, attacker, target) <= meleeReachTiles(personal, echelleDe(scene)));
-  return meleeWeaponInRangeList(scene, combatants, attacker, target, personal.filter((w) => !w.uid || !armeTientUnPion(combatants, w.uid))) ?? assertAttackWeapon(personal, false);
+  return meleeWeaponInRangeList(scene, combatants, attacker, target, personal.filter((w) => { const { uid } = armeTenueDe(w, personal); return !uid || !armeTientUnPion(combatants, uid); })) ?? assertAttackWeapon(personal, false);
 }
 export function pickAttackWeapon(scene: Scene | null, battle: BattleState, attacker: Combatant, target: Combatant, weaponUid?: string): Weapon {
   return pickAttackWeaponList(scene, battle.combatants, attacker, target, weaponUid);

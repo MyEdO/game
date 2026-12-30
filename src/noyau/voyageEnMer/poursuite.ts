@@ -150,11 +150,10 @@ export function jouerLaMancheDeTourbillon(get: Get, set: Set, issue: { success: 
   if (c?.kind !== 'tourbillon') return [];
   const w = findWhirlpool(c.whirlpoolId, get().catalogue)!;
   // LDB 12 l.174 ; MDG 13 l.526, l.531-535 ; CRB 076 l.113 ; #6162 (maison)
-  const { total, done, echoue } = extendedTestStep(c.progress, { success: issue.success, sl: issue.sl + w.manDR, isDouble: issue.isDouble }, c.need, getTestPolicy(get().catalogue));
-  const progress = echoue ? 0 : total;
+  const { total: progress, done, echoue } = extendedTestStep(c.progress, { success: issue.success, sl: issue.sl + w.manDR, isDouble: issue.isDouble }, c.need, getTestPolicy(get().catalogue));
   const faits = damageVesselHull(get, set, plan!.vehicle!, w.ic, { label: w.label });
   const evasion = { sorte: 'etendu', test: 'evasion', objet: dataLabel(w.label), cible: c.need } as const;
-  const j: EntreeDuJournal[] = [echoue ? { ...evasion, cumul: 0, echoue: true } : { ...evasion, cumul: progress }, ...faits];
+  const j: EntreeDuJournal[] = [{ ...evasion, cumul: progress, ...(echoue ? { echoue: true } : {}) }, ...faits];
   if (done) patchSea(get, set, { crisis: undefined });
   else patchSea(get, set, { crisis: { ...c, progress } });
   noteSeaLine(get, set, j);

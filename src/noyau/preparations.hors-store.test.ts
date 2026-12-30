@@ -15,6 +15,7 @@ import { drDExposition } from '../engine/exposure';
 import { applyHealWounds } from '../engine/healing';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, itemFromTrappingRef } from '../engine/items/gabarit';
+import { trappingDuCatalogue } from '../engine/items/naissance';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { blessuresDExposition } from '../engine/passifsDePrivation';
@@ -222,7 +223,7 @@ describe('l’antidote d’un objet à préparations (ZI 13 l.518, l.547-549)', 
   };
 
   it('lève les préparations qui empoisonnent, par défaut ou non, et laisse le bienfait du cataplasme', () => {
-    expect(estUnPoison(entreeDe('trappings', RACINE, CAT))).toBe(true);
+    expect(estUnPoison(entreeDe('trappings', RACINE, CAT), trappingDuCatalogue(CAT))).toBe(true);
     const banc = bancDe(heros([porte(RACINE, 'a'), porte(RACINE, 'b'), porte(RACINE, 'c'), antidote()]));
     banc.actions.utiliserLObjet('a', 'cataplasme');
     empoisonner(banc, 'b');
