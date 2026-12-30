@@ -336,6 +336,7 @@ const OUTILS = new Set([
   'teteQuiQuitte',
   'texteDe',
   'texteDeLaLigne',
+  'texteDeLigne',
   'texteSurvole',
   'textesDe',
   'themePose',

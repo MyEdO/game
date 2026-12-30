@@ -8,7 +8,7 @@
  *    mesure une référence que le parse normal valide.
  */
 import { describe, expect, it } from 'vitest';
-import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { familleDuRepere, idDe, mesureDuParse, recordDIds, reperesDuParse, declarationDeFeuilleDId, type FeuilleDId } from './ref';
 import { idsDe } from '../catalogue/ids';
@@ -322,8 +322,7 @@ describe('GARDE DU MASQUAGE — aucun nœud ne perd au parse de mesure une réf�
   });
 
   it('les documents des DEUX racines n’en portent aucun (payloads de CHAQUE famille mécanique compris, re-parsés par son `gameOp`)', () => {
-    const racine = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
-    const { brutParNom } = lireDocuments(racine);
+    const { brutParNom } = lireDocuments(fileURLToPath(new URL('../../../../', import.meta.url)));
     const documents = DEFS_DE_DOCUMENT.filter((d) => brutParNom.has(d.file));
     expect(documents.length).toBeGreaterThan(100);
     const { sonde, restaurer } = instrumenter([
