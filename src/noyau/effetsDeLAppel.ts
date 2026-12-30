@@ -79,7 +79,7 @@ export type Effet =
   | { quoi: 'zone'; de: string | null; centre: CaseDEffet; cases: CaseDEffet[]; couleur: string; depart: PhaseRendue | null; trajet: TrajetRendu | null; nappe: PhaseRendue | null }
   /**
    * Les `flottants` d'un coup ou d'une incantation montent de la cible à son arrivée, l'un après l'autre : les Blessures
-   * perdues (`-N`, à la teinte du critique sur un critique), « Encaissé » sans Blessure, « Paré / Esquivé » ou « Raté »
+   * perdues (`-N`, à la teinte du critique sur un critique), « Encaissé » sans Blessure, « Paré », « Esquivé » ou « Raté »
    * sur un manque, « ✦ hors de combat » quand la cible tombe, « Incantation ratée » ; un `flottant` du bus (l'événement
    * `anim_float` : un soin, une déviation, un État) monte du combattant `sur`, à défaut de la case `case`, comme le nom
    * d'un État gagné pendant l'appel (`marqueGagnee`, #3834) au-dessus de son porteur. Son texte
@@ -232,9 +232,9 @@ interface BilanDeTouche {
   defenderDefeated?: boolean;
 }
 
-/** Les flottants de la touche `r` : `critique` d'un Coup Critique, `defendue` quand la cible s'est défendue. */
-function flottantsDeLaTouche(r: BilanDeTouche, critique: boolean, defendue: boolean): Flottant[] {
-  if (!r.hit) return [defendue ? flottant('defense', tr('fx.pareOuEsquive')) : flottant('rate', tr('fx.rate'))];
+/** Les flottants de la touche `r` : `critique` d'un Coup Critique ; la `defense` dont la cible l'a emporté, `aucune` sinon. */
+function flottantsDeLaTouche(r: BilanDeTouche, critique: boolean, defense: ChargeDAttaque['defense']): Flottant[] {
+  if (!r.hit) return [defense === 'aucune' ? flottant('rate', tr('fx.rate')) : flottant('defense', tr(`fx.${defense}`))];
   return [
     (r.woundsLost ?? 0) > 0 ? flottant('blessures', tr('fx.blessures', { n: r.woundsLost! }), critique) : flottant('encaisse', tr('fx.encaisse')),
     ...(r.defenderDefeated ? [flottant('horsDeCombat', tr('fx.horsDeCombat'))] : []),
@@ -453,13 +453,13 @@ function effetDeLAttaque(a: ChargeDAttaque, auteur: Combatant | undefined, dista
     const { rendu, couleur } = renduDuSort(a.spell, auteur, cat, a.domaine);
     if (!a.projectile) return incantation(rendu, couleur, a.from, a.to);
     const issue: IssueDuCoup = !a.result.hit ? 'manque' : (a.result.critiques ?? 0) > 0 ? 'critique' : 'touche';
-    return coup(rendu, couleur, issue, a.from, a.to, distanceM, null, flottantsDeLaTouche(a.result, issue === 'critique', false));
+    return coup(rendu, couleur, issue, a.from, a.to, distanceM, null, flottantsDeLaTouche(a.result, issue === 'critique', 'aucune'));
   }
   const rendu = renduDeLArme(a.weapon, cat);
   const gagnee = a.result.advantageTo === 'defenseur'; // ni statu quo, ni Localisation absente : LDB 12 l.160 ; EERC 030 l.39
   const pare = gagnee && a.parryWeapon !== undefined;
   const issue: IssueDuCoup = a.result.hit ? (a.result.critical ? 'critique' : 'touche') : pare ? 'pare' : 'manque';
-  const flottants = flottantsDeLaTouche(a.result, issue === 'critique', gagnee && a.defense !== 'aucune');
+  const flottants = flottantsDeLaTouche(a.result, issue === 'critique', gagnee ? a.defense : 'aucune');
   return coup(rendu, rendu.couleur, issue, a.from, a.to, distanceM, pare ? renduDeLArme(a.parryWeapon!, cat) : null, flottants);
 }
 

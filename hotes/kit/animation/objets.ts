@@ -6,8 +6,8 @@ import type { Objet } from './pose';
 import type { Point } from './trace';
 
 const TRAIT = '#15100c', LAITON = '#c98f35', CORDON = '#e6d9b4', FEU = '#ff9a3a';
-const plein = (ctx: CanvasRenderingContext2D, points: readonly Point[], fond: string) => {
-  polygone(ctx, points); ctx.fillStyle = fond; ctx.fill(); ctx.strokeStyle = TRAIT; ctx.lineWidth = 1; ctx.lineJoin = 'round'; ctx.stroke();
+const plein = (ctx: CanvasRenderingContext2D, points: readonly Point[], fond: string, encre = 1) => {
+  polygone(ctx, points); ctx.fillStyle = fond; ctx.fill(); ctx.strokeStyle = TRAIT; ctx.lineWidth = encre; ctx.lineJoin = 'round'; ctx.stroke();
 };
 /** Peint `f` en (`x`, `y`), droit quel que soit l'angle de ce qui le porte. */
 function dresse(ctx: CanvasRenderingContext2D, x: number, y: number, f: () => void): void {
@@ -33,9 +33,9 @@ export const torche = (ms: number, vif = 1): Objet => Object.assign((ctx: Canvas
 
 /** Une flèche, son encoche dans la main, sa pointe en haut. */
 export const fleche: Objet = (ctx) => {
-  for (const [largeur, couleur] of [[2.3, TRAIT], [1, '#d8c39a']] as const) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -27); ctx.strokeStyle = couleur; ctx.lineWidth = largeur; ctx.stroke(); }
-  plein(ctx, [[0, -31], [-1.4, -26.6], [1.4, -26.6]], '#c3c9d2');
-  for (const cote of [-1, 1]) plein(ctx, [[0, -7.5], [2.4 * cote, -5], [2.4 * cote, 0.6], [0, -1.6]], '#d9d0bd');
+  for (const [largeur, couleur] of [[2.3, TRAIT], [1, '#d8c39a']] as const) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -31.4); ctx.strokeStyle = couleur; ctx.lineWidth = largeur; ctx.stroke(); }
+  plein(ctx, [[0, -35.4], [-1.4, -31], [1.4, -31]], '#c3c9d2', 0.8);
+  for (const cote of [-1, 1]) plein(ctx, [[0, -7.5], [2.4 * cote, -5], [2.4 * cote, 0.6], [0, -1.6]], '#d9d0bd', 0.7);
 };
 
 /** La même, à moitié au carquois : on n'en voit que `sortie` unités depuis l'encoche. */
@@ -44,13 +44,14 @@ export const flecheTiree = (sortie: number): Objet => (ctx) => { ctx.beginPath()
 export const laCordeSeule: Objet = () => {};
 /** Le carreau d'une arbalète, tenu par le milieu, sa pointe en haut. */
 export const carreau: Objet = (ctx) => {
-  plein(ctx, [[-0.8, 7], [-0.8, -6], [0.8, -6], [0.8, 7]], '#d8c39a');
-  plein(ctx, [[0, -10], [-1.7, -5.6], [1.7, -5.6]], '#c3c9d2');
-  for (const cote of [-1, 1]) plein(ctx, [[0, 2.6], [2 * cote, 4.4], [2 * cote, 8], [0, 7]], '#d9d0bd');
+  ctx.scale(1.28, 1.28);
+  plein(ctx, [[-0.8, 7], [-0.8, -6], [0.8, -6], [0.8, 7]], '#d8c39a', 0.6);
+  plein(ctx, [[0, -10], [-1.7, -5.6], [1.7, -5.6]], '#c3c9d2', 0.7);
+  for (const cote of [-1, 1]) plein(ctx, [[0, 2.6], [2 * cote, 4.4], [2 * cote, 8], [0, 7]], '#d9d0bd', 0.6);
 };
 
 /** Le même, tiré de l'étui de la ceinture : `sorti`, de 0 à 1, ce qu'on en voit de part et d'autre du poing. */
-export const carreauPris = (sorti: number): Objet => (ctx) => { ctx.beginPath(); ctx.rect(-4, -12 * sorti, 8, 22 * sorti); ctx.clip(); carreau(ctx); };
+export const carreauPris = (sorti: number): Objet => (ctx) => { ctx.beginPath(); ctx.rect(-5, -15 * sorti, 10, 28 * sorti); ctx.clip(); carreau(ctx); };
 
 /** Une pelle, la prise au milieu du manche, le fer en haut. */
 export const pelle: Objet = (ctx) => {
@@ -74,7 +75,7 @@ export const lanterne = (ms: number, vif = 1): Objet => Object.assign((ctx: Canv
 
 /** Une bourse pleine, pendue par son cordon. */
 export const bourse: Objet = Object.assign((ctx: CanvasRenderingContext2D) => {
-  ctx.scale(0.65, 0.65);
+  ctx.translate(0, -2.2); ctx.scale(0.65, 0.65);
   ctx.beginPath(); ctx.moveTo(-1.2, 0.4); ctx.lineTo(0, 4); ctx.lineTo(1.4, 0.4); ctx.strokeStyle = CORDON; ctx.lineWidth = 0.9; ctx.stroke();
   plein(ctx, [[-1.6, 4.4], [-4.4, 7.4], [-5.4, 11.4], [-3.6, 14.2], [0, 15], [3.6, 14.2], [5.4, 11.4], [4.4, 7.4], [1.6, 4.4], [3, 2.2], [-3, 2.2]], '#7a4b2c');
   ctx.beginPath(); ctx.moveTo(-2, 4.3); ctx.lineTo(2, 4.3); ctx.strokeStyle = CORDON; ctx.lineWidth = 1.3; ctx.stroke();

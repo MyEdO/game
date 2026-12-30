@@ -10,7 +10,7 @@ import {
   bosses,
   brasier,
   cloche,
-  ecuFendu,
+  demiEcu,
   ENCRE,
   etoile,
   fenetre,
@@ -29,6 +29,8 @@ import {
 const NOMS = 28;
 /** Ce que le calque d'un porteur couvre au-delà de son pied et de sa tête, à l'échelle 1 : tout ce qu'une marque peint. */
 const MARGE = { cote: 75, dessus: 78, dessous: 25 };
+/** Où plane la petite marque qui se tient à côté de la jauge, depuis la tête, à droite et au-dessus. */
+const A_COTE_DE_LA_JAUGE = [22, 34] as const;
 const TOUR = Math.PI * 2;
 
 /** Le point à la part `t` du segment de `a` à `b`. */
@@ -215,35 +217,22 @@ export const MARQUES = {
       dureeMs: 1600,
       peindre(ctx, ms) {
         const p = phase(ms, 1600);
-        ecuFendu(ctx, x, tete - (9 + onde(p, 1, 0)) * k, 0.58 * k, couleur, fente, 0.42 + 0.1 * onde(p, 2, 0.1) + 0.05 * onde(p, 7, 0), 0);
+        const ouvre = 0.42 + 0.1 * onde(p, 2, 0.1) + 0.05 * onde(p, 7, 0); for (const cote of [-1, 1] as const) demiEcu(ctx, cote, x + cote * 5.8 * ouvre * k, tete - (9 + onde(p, 1, 0)) * k, 0.58 * k, cote * (cote < 0 ? 0.85 : 0.3) * ouvre, 1, melange(couleur, '#6c7488', 0.62), fente);
       },
     };
   },
-  /** Des gouttes de sueur qui perlent et tombent, et des traits de tremblement de part et d'autre de la tête. */
+  /** La peur : une petite tête de spectre qui plane et tremble à côté de sa jauge. */
   effroi: (_pied, [x, tete], { couleur, echelle: k, graine }) => {
-    const r = hasard(graine);
-    const gouttes = [-1, 1].map((cote, i) => ({ cote, o: i * 0.5 + r() * 0.15, dx: 9 + r() * 3, t: 0.85 + r() * 0.3 }));
-    const traits = [-1, 1].flatMap((cote) => [0, 1].map((j) => ({ cote, j, o: r(), l: 9 + r() * 4 })));
-    const eau = melange(couleur, LUMIERE, 0.5);
+    const nuit = melange(couleur, '#0b0714', 0.84), decale = hasard(graine)();
     return {
       dureeMs: 1400,
       peindre(ctx, ms) {
-        const p = phase(ms, 1400);
-        for (const t of traits) {
-          const tx = x + t.cote * (15 + t.j * 5) * k + onde(p, 10, t.o) * 1.3 * k;
-          const cy = tete - (1 - t.j * 2) * k;
-          const h = t.l * (1 - t.j * 0.3) * k;
-          const pts: Point[] = [0, 1, 2, 3].map((i): Point => [tx + t.cote * Math.sin((i / 3) * Math.PI) * 2.5 * k, cy - h / 2 + (h * i) / 3]);
-          filet(ctx, pts, 2.4 * k, couleur, 0.75 + 0.25 * onde(p, 5, t.o));
-        }
-        for (const g of gouttes) {
-          const u = frac(p + g.o);
-          const perle = sortie(u / 0.4);
-          const chute = fenetre(u, 0.4, 1);
-          const gx = x + g.cote * (g.dx + chute * 4) * k;
-          const gy = tete - 5 * k + chute * chute * 34 * k;
-          goutte(ctx, gx, gy, 3.2 * k * g.t * perle * (1 - fenetre(u, 0.8, 1)), eau, 1 + chute * 0.5);
-        }
+        const p = phase(ms + decale * 1400, 1400), X = x + (A_COTE_DE_LA_JAUGE[0] + onde(p, 9, 0) * 0.7) * k, Y = tete - (A_COTE_DE_LA_JAUGE[1] + onde(p, 1, 0) * 1.2) * k, plis = [0, 1, 2, 3, 4].map((i): Point => [X + (8.4 - i * 4.2) * k, Y + (9 + (i % 2 ? -2.4 : 1.6) + onde(p, 2, i * 0.2) * 1.1) * k]);
+        ctx.beginPath(); ctx.moveTo(X - 8.4 * k, Y + 8 * k);
+        ctx.bezierCurveTo(X - 11 * k, Y - 5 * k, X - 6 * k, Y - 11 * k, X, Y - 11 * k); ctx.bezierCurveTo(X + 6 * k, Y - 11 * k, X + 11 * k, Y - 5 * k, X + 8.4 * k, Y + 8 * k);
+        for (const [px, py] of plis) ctx.lineTo(px, py);
+        ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = 3.2 * k; ctx.strokeStyle = couleur; ctx.stroke(); ctx.fillStyle = nuit; ctx.fill();
+        for (const cote of [-1, 1]) { ctx.beginPath(); ctx.moveTo(X + cote * 1.2 * k, Y - 1 * k); ctx.lineTo(X + cote * 6 * k, Y - 5 * k); ctx.quadraticCurveTo(X + cote * 5.4 * k, Y + 1.4 * k, X + cote * 1.2 * k, Y - 1 * k); ctx.fillStyle = LUMIERE; ctx.fill(); }
       },
     };
   },
@@ -604,7 +593,8 @@ export function poserLesMarques(hote: HTMLElement, marques: readonly MarqueAPein
     POSES.delete(hote);
   }
   if (!marques.length) return;
-  const visibles = marques.filter((m) => m.visuel);
+  /** La déroute dit la peur qui l'a causée : un seul dessin. */
+  const brise = marques.some((m) => m.visuel === 'deroute'), visibles = marques.filter((m) => m.visuel && !(brise && m.visuel === 'effroi'));
   let calque: CalqueDEffets | null = null;
   if (visibles.length) {
     const [gauche, haut] = [Math.min(pied[0], tete[0]) - MARGE.cote * k, Math.min(pied[1], tete[1]) - MARGE.dessus * k];

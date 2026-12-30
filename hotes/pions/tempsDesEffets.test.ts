@@ -19,17 +19,22 @@ describe('la file des effets d’un pas', () => {
     expect(debuts[1]).toBe(dureeDeLaMarche(marche('charge'), jouesParLeStudio));
   });
 
-  it('prend ensemble tous ceux qu’un même mal frappe à la suite, et le suivant attend', () => {
+  it('prend tous ceux qu’un même mal frappe presque ensemble, l’un gagnant l’autre, et le suivant attend', () => {
     const { debuts, duree } = fileDesEffets([geste('a'), geste('b'), geste('c'), coup], false, figes);
-    expect(debuts.slice(0, 3)).toEqual([0, 0, 0]);
-    expect(debuts[3]).toBeGreaterThan(0);
+    expect(debuts[0]).toBe(0);
+    expect(debuts[1]).toBeGreaterThan(0);
+    expect(debuts[2] - debuts[1]).toBe(debuts[1]);
+    expect(debuts[3]).toBeGreaterThan(2 * debuts[2]);
     expect(duree).toBeGreaterThan(debuts[3]);
   });
 
   it('retient jusqu’à son geste les marques de qui prend un État ou une Psychologie, pas celles de qui agit', () => {
     const arrive = dureeDeLaMarche(marche('charge'), jouesParLeStudio);
-    expect([...impactsDe([marche('charge'), geste('a'), geste('b', 'etat'), geste('c', 'etat')], false, jouesParLeStudio)]).toEqual([['b', arrive], ['c', arrive]]);
-    expect([...impactsDe([marche('charge'), geste('b', 'psychologie')], false, jouesParLeStudio)]).toEqual([['b', arrive]]);
+    const impacts = impactsDe([marche('charge'), geste('a'), geste('b', 'etat'), geste('c', 'etat')], false, jouesParLeStudio);
+    expect([...impacts.keys()]).toEqual(['b', 'c']);
+    expect(impacts.get('b')).toBeGreaterThan(arrive);
+    expect(impacts.get('c')).toBeGreaterThan(impacts.get('b')!);
+    expect(impactsDe([marche('charge'), geste('b', 'psychologie')], false, jouesParLeStudio).get('b')).toBeGreaterThan(arrive);
   });
 
   it('ne prend un créneau pour un déplacement que si l’écran le mène point par point', () => {

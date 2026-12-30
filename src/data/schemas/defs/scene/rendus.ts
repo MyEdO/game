@@ -28,6 +28,7 @@ export const visuelDEffetSchema = enumNomme({
   onde: 'Onde',
   'nappe-de-flammes': 'Nappe de flammes',
   entaille: 'Entaille',
+  perforation: 'Perforation',
   sillage: 'Sillage',
   choc: 'Choc',
   foudre: 'Foudre',

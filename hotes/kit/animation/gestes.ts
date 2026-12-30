@@ -12,16 +12,18 @@ const GESTES = {
   /** Une lanterne au bout du bras, le long du corps. */
   lanterne: { devant: 0.4, bas: 0.84, angle: 0, balance: 0.05, roule: 0.09 },
   /** La même, levée pour voir. */
-  eclaire: { devant: 0.9, bas: 0.32, angle: 0, balance: 0.03, roule: 0.07 },
-  torche: { devant: 0.95, bas: 0.24, angle: 0.42, balance: 0.04, roule: 0.06 },
+  eclaire: { devant: 0.94, bas: 0.16, angle: 0, balance: 0.03, roule: 0.07 },
+  torche: { devant: 0.95, bas: 0.2, angle: 0.72, balance: 0.03, roule: 0.08 },
   /** Une arme en garde. */
   garde: { devant: 0.44, bas: 0.62, angle: 0.24, balance: 0.05, roule: 0.04 },
   /** Une arme brandie, à la charge. */
   brandit: { devant: 0.26, bas: -0.84, angle: 0.2, balance: 0.03, roule: 0.06 },
   /** Une arme levée en arrière, prête à s'abattre au bout de la course. */
-  charge: { devant: -0.66, bas: -0.62, angle: -1.5, balance: 0.16, roule: 0.16 },
+  charge: { devant: -0.96, bas: -0.26, angle: -1.6, balance: 0.14, roule: 0.2 },
   /** Une arme au repos, la hampe ou le dos de la lame sur l'épaule. */
   epaule: { devant: 0.44, bas: 0.42, angle: -0.7, balance: 0.03, roule: 0.05 },
+  /** Une lame à l'épaule, tenue sous sa garde : elle passe derrière la tête. */
+  lame: { devant: 0.66, bas: 0.31, angle: -1, balance: 0.03, roule: 0.04 },
   /** Un bâton planté devant soi. */
   baton: { devant: 0.56, bas: 0.5, angle: 0.05, balance: 0.06, roule: 0.03 },
   /** Une main sur la tête, de qui fuit. */
@@ -51,14 +53,14 @@ export function porter(corps: Corps, allure: Allure, occupations: readonly [Occu
     if (!occupation) {
       /** Au pas, le bras balance ; à la course, il plie et pompe, de la hanche au menton. */
       const a = (allure.vue === 'profil' ? 0.06 : i ? 0.1 : -0.1) + 0.5 * b, r = course(corps, allure.marche), va = (lent: number, vif: number) => lent + (vif - lent) * r, long = 0.97 - 0.03 * b;
-      return { ou: portee(corps, i, va(long * Math.sin(a), 0.3 + 0.38 * b), va(long * Math.cos(a), 0.48 - 0.2 * b), quart), ...(r > 0.5 && quart === 1 ? { doigts: 'serres' as const } : {}) };
+      return { ou: portee(corps, i, va(long * Math.sin(a), 0.3 + 0.46 * b), va(long * Math.cos(a), 0.46 - 0.26 * b), quart), ...(r > 0.5 && quart === 1 ? { doigts: 'serres' as const } : {}) };
     }
     /** À la course, ce qu'il tient monte et retombe avec ses foulées. */
     const secousse = course(corps, allure.marche) * ampleur * Math.cos(2 * p);
-    const [nom, tient] = occupation, { devant, bas, angle, balance, roule } = GESTES[nom];
-    const [x, y] = portee(corps, i, devant + balance * b, bas - 0.02 * Math.abs(b) - 0.05 * secousse, quart), penche = (quart < 1 ? angle : nom === 'epaule' ? angleSurLEpaule(corps, [x, y]) : angleDegage(corps, [x, y], angle)) + roule * Math.sin(2 * p + 0.6) * ampleur;
+    const [voulu, tient] = occupation, nom = voulu === 'epaule' && tient === 'arme' && (corps.arme?.sousLePoing ?? Infinity) < AU_BOUT / 2 ? 'lame' : voulu, { devant, bas, angle, balance, roule } = GESTES[nom];
+    const [x, y] = portee(corps, i, devant + balance * b, bas - 0.02 * Math.abs(b) - 0.05 * secousse, quart), penche = (quart < 1 ? angle : nom === 'epaule' || nom === 'lame' ? angleSurLEpaule(corps, [x, y], nom === 'lame' ? 3 : undefined) : angleDegage(corps, [x, y], angle)) + roule * Math.sin(2 * p + 0.6) * ampleur;
     const appui = tient === 'arme' && corps.arme ? hauteurDuCorps(corps, allure) - corps.arme.sousLePoing * Math.cos(penche) : 0;
-    return { ou: [x, Math.min(y, appui)], ...(tient ? { tient } : {}), ...(nom === 'epaule' ? { plusBas: AU_BOUT } : {}), angle: penche };
+    return { ou: [x, Math.min(y, appui)], ...(tient ? { tient } : {}), ...(nom === 'epaule' ? { plusBas: AU_BOUT } : nom === 'lame' && quart === 1 ? { devant: true } : {}), angle: penche };
   };
   return [main(0), main(1)];
 }
@@ -67,7 +69,7 @@ export function porter(corps: Corps, allure: Allure, occupations: readonly [Occu
  *  hanches et tout son poids retombe à chaque foulée, d'autant plus qu'il est lourd. */
 export function enMarche(corps: Corps, marche: NonNullable<Allure['marche']>, versLaGauche: boolean): Allure {
   const r = course(corps, marche) * marche.ampleur, p = phaseDe(corps, marche), lourd = trapu(vuA(corps, { vue: 'profil' })) ? 1 : corps.robe ? 0.8 : 0.5, foule = Math.cos(2 * p) * lourd;
-  return { vue: 'profil', marche, versLaGauche, penche: 0.03 * marche.ampleur + r * (0.3 + 0.18 * lourd + 0.08 * foule), hoche: -r * (0.05 + 0.2 * lourd + 0.1 * foule), torse: 0.7 * balancier(corps, { vue: 'profil' }, p, 1) * marche.ampleur * (0.4 + 0.6 * r), traine: 0.5 * r };
+  return { vue: 'profil', marche, versLaGauche, penche: 0.03 * marche.ampleur + r * (0.44 + 0.11 * lourd + 0.08 * foule), hoche: -r * (0.16 + 0.12 * lourd + 0.1 * foule), torse: 0.7 * balancier(corps, { vue: 'profil' }, p, 1) * marche.ampleur * (0.4 + 0.6 * r), traine: 0.5 * r };
 }
 
 /** La main gauche qui rejoint la `droite` de `corps` sur la hampe de ce qu'elle tient. */

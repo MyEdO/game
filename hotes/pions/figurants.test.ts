@@ -5,6 +5,7 @@ import { figurineDe } from '../../src/hote/galerieDesPions';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import {
   AVANT_LE_CHOC_MS,
+  auChoc,
   avantLeTir,
   confier,
   corpsAJouer,
@@ -100,7 +101,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     const vers = poser(ORC, 1);
     const joues: ((el: HTMLElement) => void)[] = [
       (el) => frapper(el, vers, [-150, 20], 40, AVANT_LE_CHOC_MS, 0, 1),
-      ...(['touche', 'critique', 'pare', 'manque'] as const).map((issue) => (el: HTMLElement) => recevoir(el, issue, -60, AVANT_LE_CHOC_MS, 1)),
+      ...(['touche', 'critique', 'pare', 'manque'] as const).map((issue) => (el: HTMLElement) => recevoir(el, issue, -60, AVANT_LE_CHOC_MS, 1, false)),
     ];
     for (const joue of joues) {
       const el = poser(ORC, -1);
@@ -134,7 +135,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   it('tombe au coup qui le couche, pas avant, et reste à terre', () => {
     const el = poser(ORC, -1);
     tenir(el, true, 1);
-    recevoir(el, 'touche', -40, 1000, 1);
+    recevoir(el, 'touche', -40, 1000, 1, true);
     const [avant] = a(el, 700), debout = appels.length;
     expect(Math.abs(avant)).toBeLessThan(1);
     expect(debout).toBeGreaterThan(0);
@@ -142,8 +143,23 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect(horloges[0].duree).toBeGreaterThan(1000);
     a(el, horloges[0].duree);
     expect(images).toEqual([]);
-    recevoir(el, 'touche', -40, 0, 1);
+    recevoir(el, 'touche', -40, 0, 1, true);
     expect(horloges).toHaveLength(2);
+  });
+
+  it('renversé d’un Critique, reste au sol quand il est À Terre, se relève sinon', () => {
+    const [couche, releve] = [true, false].map((aTerre) => { const el = poser(ORC, -1); recevoir(el, 'critique', -40, 0, 1, aTerre); return horloges[horloges.length - 1].duree; });
+    expect(couche).toBeGreaterThan(releve);
+  });
+
+  it('mène à l’instant du choc l’horloge d’un coup en retard, et n’avance pas celle qui ne l’est pas', () => {
+    const [el, vers] = [poser(ORC, -1), poser(ORC, 1)];
+    frapper(el, vers, [-92, 0], 40, AVANT_LE_CHOC_MS, 0, 1);
+    const horloge = horloges[horloges.length - 1];
+    horloge.currentTime = AVANT_LE_CHOC_MS - 90; auChoc(el);
+    expect(horloge.currentTime).toBe(AVANT_LE_CHOC_MS);
+    horloge.currentTime = AVANT_LE_CHOC_MS + 50; auChoc(el);
+    expect(horloge.currentTime).toBe(AVANT_LE_CHOC_MS + 50);
   });
 
   it('court sur place le temps de son chemin : c’est son pion qui avance', () => {

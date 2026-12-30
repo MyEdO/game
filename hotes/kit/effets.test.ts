@@ -7,6 +7,7 @@ import { toileEnregistree } from './toileEnregistree.testkit';
 /** Les appels de peinture du dessin `d` à `ms`. */
 const peinture = (d: Dessin, ms: number) => {
   const { ctx, appels } = toileEnregistree();
+  d.derriere?.(ctx, ms);
   d.peindre(ctx, ms);
   return appels;
 };

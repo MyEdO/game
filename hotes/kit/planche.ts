@@ -373,7 +373,7 @@ const jets = (D: Dessins) => {
  *  (`rendus.json`) ou du Domaine qui le joue (`domains.json`). */
 const TEINTES: Record<NomDeVisuel | NomDeProjectile | NomDeTrainee, string> = {
   'eclair-de-bouche': '#ffb050', canalisation: '#9b7bff', etincelles: '#d8d8e0', poussiere: '#c8b48a', explosion: '#ff8030', 'eclat-magique': '#9b7bff',
-  halo: '#ffe08a', 'gerbe-de-flammes': '#ff6a2a', nuage: '#a6d03a', onde: '#e8e8ff', 'nappe-de-flammes': '#ff6a20', entaille: '#d8d8e0', sillage: '#d8d8e0', choc: '#c8a080',
+  halo: '#ffe08a', 'gerbe-de-flammes': '#ff6a2a', nuage: '#a6d03a', onde: '#e8e8ff', 'nappe-de-flammes': '#ff6a20', entaille: '#d8d8e0', perforation: '#c8b48a', sillage: '#d8d8e0', choc: '#c8a080',
   foudre: '#5fb8ff', eblouissement: '#fff6d0', 'poussiere-d-or': '#ffd23f', 'brume-rampante': '#9a9aa8', 'griffes-d-ambre': '#b5651d', ronces: '#5fd35f',
   suaires: '#a77bd6', bourbier: '#5a1a6a', 'crocs-du-sol': '#c0392b', dechirure: '#c02060', fureur: '#c0392b', effroi: '#8a70c0', deroute: '#c060c0',
   griffures: '#b04030', machoires: '#a8281e', balayage: '#7f9a4a', encorne: '#d8c8a0', fouet: '#8a4a9a', claquement: '#d0607a', givre: '#a8dcff',
@@ -470,7 +470,10 @@ export const planche = (icone: (id: string) => DessinDIcone) => {
 function dessinDeLaScene(el: HTMLElement, k: number, graine: number): Dessin {
   const nom = el.dataset.nom!;
   const l = el.clientWidth;
-  if (el.dataset.effet === 'visuel') return VISUELS[nom as NomDeVisuel](l / 2, 140, { couleur: TEINTES[nom as NomDeVisuel], echelle: k, graine, sens: 1 });
+  if (el.dataset.effet === 'visuel') {
+    const dessin: Dessin = VISUELS[nom as NomDeVisuel](l / 2, 140, { couleur: TEINTES[nom as NomDeVisuel], echelle: k, graine, sens: 1 });
+    return { dureeMs: dessin.dureeMs, peindre: (ctx, ms) => { dessin.derriere?.(ctx, ms); dessin.peindre(ctx, ms); } };
+  }
   if (el.dataset.effet === 'geste') return vignetteDuGeste(l / 2, 140, nom, { couleur: TEINTES.fureur, echelle: k * 0.8, graine });
   if (el.dataset.effet === 'trainee') return TRAINEES[nom as NomDeTrainee]([[24, 150], [l * 0.45, 128], [l - 28, 146]], { couleur: TEINTES[nom as NomDeTrainee], echelle: k * 0.8, graine, dureeMs: 450 });
   return PROJECTILES[nom as NomDeProjectile]([24, 150], [l - 24, 150], { couleur: TEINTES[nom as NomDeProjectile], echelle: k * 0.8, graine, dureeMs: 700, cloche: 26 });

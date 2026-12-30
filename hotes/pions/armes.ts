@@ -116,10 +116,10 @@ function marteau(d: Dessin): string {
     return hampe(12, -33.4) + liens(1.6, CUIR, 9.4, 6.4, 3.4) + p(tete, sombre) + dedans('M-7.4,-31L-6.4,-32H-3.8V-22.6H-6.4L-7.4,-23.6Z', clair) + dedans('M-3.8,-32H4.6L5.2,-31.4L4.4,-30.2H-3.8Z', clair) + p(tete, 'none')
       + (d.facture ? trait('M-1,-29.4l1.6,2.4', METAUX[d.facture].tache, 1) : p('M-1.7,-32H1.7V-22.6H-1.7Z', BRONZE));
   }
-  return hampe(12, -39, 2.4) + liens(1.7, CUIR, 6, 3, -4)
-    + p('M-10,-38.4L-8.6,-39.6H5.6L7,-38.4V-27.4L5.6,-26.2H-8.6L-10,-27.4Z', sombre) + dedans('M-10,-38.4L-8.6,-39.6H-5.4V-26.2H-8.6L-10,-27.4Z', clair) + dedans('M-5.4,-39.6H5.6L6.4,-38.8L5.4,-37.4H-5.4Z', clair)
+  return hampe(12, -36, 2.4) + liens(1.7, CUIR, 6, 3, -4)
+    + `<g transform="translate(0,-33) scale(-0.76,0.76) translate(0,33)">` + p('M-10,-38.4L-8.6,-39.6H5.6L7,-38.4V-27.4L5.6,-26.2H-8.6L-10,-27.4Z', sombre) + dedans('M-10,-38.4L-8.6,-39.6H-5.4V-26.2H-8.6L-10,-27.4Z', clair) + dedans('M-5.4,-39.6H5.6L6.4,-38.8L5.4,-37.4H-5.4Z', clair)
     + p('M-10,-38.4L-8.6,-39.6H5.6L7,-38.4V-27.4L5.6,-26.2H-8.6L-10,-27.4Z', 'none') + p('M7,-36L14.4,-32.6L7,-29.6Z', sombre) + p('M-2,-39.6L0,-44.6L2,-39.6Z', clair)
-    + (d.facture ? trait('M-1,-36l2,3M2.6,-30l-1.4,2', METAUX[d.facture].tache, 1) : p('M-2.2,-39.6H2.2V-26.2H-2.2Z', BRONZE));
+    + (d.facture ? trait('M-1,-36l2,3M2.6,-30l-1.4,2', METAUX[d.facture].tache, 1) : p('M-2.2,-39.6H2.2V-26.2H-2.2Z', BRONZE)) + '</g>';
 }
 
 /** Une massue faite d'un boulet de canon cerclé au bout d'un madrier. */
@@ -245,11 +245,11 @@ const BRANCHES = 'data-arme="branches"';
 const CARREAU = 'data-arme="carreau"';
 function arbalete({ forme }: Dessin): string {
   const dessin = p('M-1.8,-19H1.8L2.2,2L3.4,13H-3L-2.2,2Z', HAMPE, `${C} data-arme="crosse"`) + dedans('M.4,-19H1.5L1.8,2L2.9,12.6H.8Z', assombrir(HAMPE, 0.62)) + trait('M-14.4,-9.6L0,-4.4L14.4,-9.6', '#efe6cd', 0.7, 'data-arme="tendue"')
-    + cerne('M-14.4,-9.6Q-9,-17.4 0,-17.8Q9,-17.4 14.4,-9.6', FER, 2.2, BRANCHES) + trait('M-13,-11Q-8,-17.4 0,-18.2', '#a9b0bc', 0.6, BRANCHES) + trait('M0,-4V-21', '#d8c39a', 1, CARREAU) + p('M0,-11.9L-2,-10.1V-6.5L0,-7.5L2,-6.5V-10.1Z', '#d9d0bd', `stroke="${ENCRE}" stroke-width=".6" stroke-linejoin="round" ${CARREAU}`) + p('M-1.6,-20.4L0,-25L1.6,-20.4Z', METAUX.ordinaire.clair, `${C} ${CARREAU}`) + liens(2.2, CORDE, -16.6) + rond(0, -4, 1.3, BRONZE, C);
-  return forme === 'arbalete_poing' ? `<g transform="scale(.7)">${dessin}</g>` : dessin;
+    + cerne('M-14.4,-9.6Q-9,-17.4 0,-17.8Q9,-17.4 14.4,-9.6', FER, 2.2, BRANCHES) + trait('M-13,-11Q-8,-17.4 0,-18.2', '#a9b0bc', 0.6, BRANCHES) + trait('M0,-4V-19', '#d8c39a', 1, CARREAU) + p('M0,-10.4L-1.5,-9V-5.2L0,-6.1L1.5,-5.2V-9Z', '#d9d0bd', `stroke="${ENCRE}" stroke-width=".6" stroke-linejoin="round" ${CARREAU}`) + p('M-1.5,-18.6L0,-22.4L1.5,-18.6Z', METAUX.ordinaire.clair, `${C} ${CARREAU}`) + liens(2.2, CORDE, -16.6) + rond(0, -4, 1.3, BRONZE, C);
+  return `<g transform="scale(${forme === 'arbalete_poing' ? 0.7 : 1.28})">${dessin}</g>`;
 }
-const pistolet = () => p('M-5.4,-11L-5.2,2.4C-4.8,5.6 -2,6.4 .8,6L4.6,7.6L6,3.6L1.8,1.6C-.4,.6 -1.4,-.6 -1.4,-2.6V-11Z', HAMPE) + p('M-5,1H-2.2V-17.6H-5Z', FER, `${C} data-arme="canon"`) + dedans('M-4.7,1H-4V-17H-4.7Z', '#a9b0bc') + p('M-5.6,-18.6H-1.6V-16.4H-5.6Z', BRONZE)
-  + cerne('M-4.4,1.2L-7,-1.6L-6,-4.8', FER, 1.2) + trait('M-1.4,-2.4C1.4,-3.4 3,-.6 1.6,1.8', BRONZE, 0.9) + rond(5.2, 5.6, 1.6, BRONZE, C);
+/** Le poing à sa crosse, sous la platine. */
+const pistolet = () => `<g transform="translate(-1.4,-3)">${[p('M-5.4,-11L-5.2,2.4C-4.8,5.6 -2,6.4 .8,6L4.6,7.6L6,3.6L1.8,1.6C-.4,.6 -1.4,-.6 -1.4,-2.6V-11Z', HAMPE), p('M-5,1H-2.2V-17.6H-5Z', FER, `${C} data-arme="canon"`), dedans('M-4.7,1H-4V-17H-4.7Z', '#a9b0bc'), p('M-5.6,-18.6H-1.6V-16.4H-5.6Z', BRONZE), cerne('M-4.4,1.2L-7,-1.6L-6,-4.8', FER, 1.2), trait('M-1.4,-2.4C1.4,-3.4 3,-.6 1.6,1.8', BRONZE, 0.9), rond(5.2, 5.6, 1.6, BRONZE, C)].join('')}</g>`;
 const fusil = () => p('M-1.8,-24H1.6L1.8,-2L3.2,5L4.4,19H-3.4L-1.8,5L-2,-2Z', HAMPE, `${C} data-arme="crosse"`) + dedans('M.4,-24H1.3L1.5,-2L2.8,5L3.9,18.6H1.4Z', assombrir(HAMPE, 0.62)) + p('M-1.4,-1H1.2V-39H-1.4Z', FER) + dedans('M-1.1,-1H-.4V-38.6H-1.1Z', '#a9b0bc')
   + p('M-2,-40.4H1.8V-37.8H-2Z', FER) + trait('M-2,-21H1.8M-2,-11H1.8', BRONZE, 1.2) + cerne('M-2.4,1.6L-5,-3.4L-3.4,-4.8', FER, 1) + trait('M-5,-3.4C-9,-1 -8,6 -4,9', CORDE, 0.8);
 const fronde = () => cerne('M0,0C-2.9,7 -1.9,13 1.9,17.4M0,0C3.9,7 5.9,12 4.9,17.4', '#d8c39a', 0.9) + rond(3.4, 17.2, 2.7, '#a8a294', C) + p('M-.4,16.6Q3.4,19.8 7,16.4Q6.2,22.6 3.2,22.8Q.2,22.4 -.4,16.6Z', CUIR);
@@ -308,9 +308,9 @@ const ARMES = {
   hallebarde: { longueur: 65, dessin: hallebarde },
   baton: { longueur: 60, dessin: baton },
   arc: { longueur: 30, dessin: arc },
-  arbalete: { longueur: 25, dessin: arbalete },
+  arbalete: { longueur: 32, dessin: arbalete },
   fronde: { longueur: 0, dessin: fronde },
-  pistolet: { longueur: 18, dessin: pistolet },
+  pistolet: { longueur: 23, dessin: pistolet },
   fusil: { longueur: 40, dessin: fusil },
   fouet: { longueur: 24, dessin: fouet },
   fleau: { longueur: 29, dessin: fleau },

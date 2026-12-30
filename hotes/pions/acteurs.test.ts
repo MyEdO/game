@@ -1,6 +1,6 @@
 // MyEdO/game#7981
 import { describe, expect, it } from 'vitest';
-import { sectionsDeLaGalerie } from '../../src/hote/galerieDesPions';
+import { figurineDe, sectionsDeLaGalerie } from '../../src/hote/galerieDesPions';
 import { porter } from '../kit/animation/gestes';
 import { bassinPose, brasPoses, hauteurDuCorps, jambesDeProfil, jambesJouees, longueurDuBras, phaseDe, portee, type Allure } from '../kit/animation/pose';
 import { jouer, POSTURES, saisir, type NomDePosture, type Temps } from '../kit/animation/postures';
@@ -83,14 +83,14 @@ describe('les acteurs tirés des figurines du jeu', () => {
     })).toEqual([]);
   });
 
-  it('tient sur ses deux pieds, de la garde au genou à terre, sans allonger une jambe', () => {
+  it('tient sur ses deux pieds, sauf celui qu’il lève haut, de la garde au genou à terre, sans allonger une jambe', () => {
     const tenues = (Object.keys(POSTURES) as NomDePosture[]).filter((nom) => !['aGenoux', 'surLeDos', 'surLeVentre'].includes(nom));
     expect(ids(aDeuxBras.filter(({ corps }) => corps.jambes), ({ corps }) => tenues.some((nom) => {
       const { allure } = jouer(corps, 0, [[0, 0, nom]], { echelle: 1 }), jambes = jambesDeProfil(corps, allure)!;
       return jambesJouees(corps).some((J, i) => {
         const os = loin(J.hanche, J.genou) + loin(J.genou, J.cheville), [bx, by] = bassinPose(corps, allure), cheville = jambes[i].ou(J.cheville), hanche = jambes[i].ou(J.hanche);
         const bas = Math.max(...J.semelle.map((x) => jambes[i].ou([x, J.sol])[1])), leve = allure.appuis![i].leve ?? 0;
-        return ![bx, by, ...cheville].every(Number.isFinite) || loin(hanche, cheville) > os + 0.5 || Math.abs(bas + leve) > 1.5 * J.unite;
+        return ![bx, by, ...cheville].every(Number.isFinite) || loin(hanche, cheville) > os + 0.5 || (leve < -0.3 * corps.hanche && Math.abs(bas + leve) > 1.5 * J.unite);
       });
     }))).toEqual([]);
   });
@@ -132,7 +132,7 @@ describe('les acteurs tournés de trois quarts', () => {
   });
 
   it('tendent l’arc de la main du fond, la corde dans l’autre, et lèvent le tout vers leur cible', () => {
-    const archers = aDeuxBras.filter(({ corps }) => corps.deCote && corps.arme?.corde);
+    const archers = ['humain', 'elfe-haut-et-sylvain', 'nain', 'gobelin', 'skaven'].flatMap((id) => (['arc', 'arc-long'] as const).map((arc) => ({ id: `${id} ${arc}`, corps: acteurDe(figurineDe(id, { creature: { id }, inventaire: { [arc]: true } } as Parameters<typeof figurineDe>[1])) }))).filter(({ corps }) => corps.deCote && corps.arme?.corde);
     expect(archers.length).toBeGreaterThan(3);
     expect(ids(archers, ({ corps }) => {
       const { allure } = jouer(corps, 750, tir('arc', 800, { x: 0, sens: 1, echelle: 1 }), { echelle: 1, ...enMainAuTir('arc', -50) }), [arc, corde] = allure.mains!, haut = viser(corps, allure, 'arc', -50, 0.4);

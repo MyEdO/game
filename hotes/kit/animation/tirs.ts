@@ -12,23 +12,25 @@ import type { NomDePosture, Posture, Rythme, Temps } from './postures';
 type Pas = readonly [ms: number, x: number, posture: NomDePosture, rythme?: Rythme, retouches?: Partial<Posture>];
 /** Lancé par-dessus l'épaule. */
 const JET = [[-800, 0, 'garde'], [-380, -3, 'elan'], [-160, -4, 'elan'], [0, 5, 'fente', 'sec'], [120, 7, 'suite', 'jete'], [380, 7, 'suite'], [860, 0, 'garde']] as const satisfies readonly Pas[];
+/** Une fronde qui tourne au poing levé, de plus en plus vite, en degrés. */
+const FRONDE = ([[-460, 200], [-320, 440], [-200, 700], [-90, 960]] as const).map(([t, angle], i): Pas => [t, -2, 'elanHaut', 'vole', { arme: [i % 2 ? -26 : -10, i % 2 ? 1 : 1.1, angle] }]);
 /** Épaulé, parti, son recul encaissé. */
 const EPAULE = [[-800, 0, 'garde'], [-400, 0, 'epaule'], [0, 0, 'epaule'], [80, 0, 'recul', 'jete'], [360, 0, 'epaule'], [800, 0, 'garde']] as const satisfies readonly Pas[];
 /** Où sont la corde d'une arbalète, lâche puis bandée, et le milieu de son carreau, en avant de sa poignée. */
-const CORDE_LACHE = 9.6, CORDE_BANDEE = 4.4, CARREAU = 14.5;
+const CORDE_LACHE = 9.6, CORDE_BANDEE = 4.4, CARREAU = 13;
 const TIRS = {
   /** Une flèche prise au carquois, posée sur la corde, tirée jusqu'à la joue. */
-  arc: [[-800, 0, 'garde'], [-650, 0, 'puise'], [-520, 0, 'degaine'], [-400, 0, 'encoche'], [-200, 0, 'bande'], [0, 0, 'bande'], [70, 0, 'lache', 'jete'], [330, 0, 'lache'], [560, 0, 'lache', 'doux', { arme: [100, 0.92, 8], libre: [190, 0.6] }], [860, 0, 'garde']],
+  arc: [[-800, 0, 'garde'], [-650, 0, 'puise'], [-520, 0, 'degaine'], [-400, 0, 'encoche'], [-200, 0, 'bande'], [0, 0, 'bande'], [70, 0, 'lache', 'jete'], [230, 0, 'lache'], [380, 0, 'lache', 'doux', { arme: [90, 0.98, 9], libre: [-62, 0.66] }], [560, 0, 'lache', 'doux', { arme: [100, 0.92, 9], libre: [-150, 0.9], penche: -4 }], [860, 0, 'garde']],
   /** Un fusil. */
   epaule: EPAULE,
   /** Une arbalète, qu'il bande de nouveau, puis recharge : sa main libre tire la corde, prend un carreau à la ceinture et le glisse sur le fût. */
-  arbalete: [...EPAULE.slice(0, -1), [700, 0, 'recharge', 'doux', { surLeFut: [CORDE_LACHE, 1] }], [760, 0, 'recharge', 'doux', { surLeFut: [CORDE_LACHE, 1] }], [1020, 0, 'recharge', 'doux', { surLeFut: [CORDE_BANDEE, 1] }], [1340, 0, 'recharge'], [1420, 0, 'recharge'], [1760, 0, 'recharge', 'doux', { surLeFut: [24, 1] }], [1940, 0, 'recharge', 'doux', { surLeFut: [CARREAU, 1] }], [2000, 0, 'recharge', 'doux', { surLeFut: [CARREAU, 1] }], [2400, 0, 'garde']],
+  arbalete: [...EPAULE.slice(0, -1), [700, 0, 'recharge', 'doux', { surLeFut: [CORDE_LACHE, 1] }], [760, 0, 'recharge', 'doux', { surLeFut: [CORDE_LACHE, 1] }], [1020, 0, 'recharge', 'doux', { surLeFut: [CORDE_BANDEE, 1], penche: -4, bassin: [-0.12, 0.16], hoche: 20, torse: 0.8 }], [1340, 0, 'recharge'], [1420, 0, 'recharge'], [1760, 0, 'recharge', 'doux', { surLeFut: [24, 1] }], [1940, 0, 'recharge', 'doux', { surLeFut: [CARREAU, 1] }], [2000, 0, 'recharge', 'doux', { surLeFut: [CARREAU, 1] }], [2400, 0, 'garde']],
   /** Une arme de poing. */
   poing: [[-800, 0, 'garde'], [-420, 0, 'vise'], [0, 0, 'vise'], [80, 0, 'releve', 'jete'], [300, 0, 'vise'], [760, 0, 'garde']],
   /** Ce qu'il a en main. */
   jet: JET,
-  /** Une pierre de fronde ou de main : l'arme reste au poing. */
-  fronde: JET,
+  /** Une pierre de fronde : elle tourne au-dessus de sa tête, puis part. */
+  fronde: [[-800, 0, 'garde'], [-640, 0, 'elanHaut', 'doux', { arme: [-30, 1.05, 0] }], ...FRONDE, [0, 5, 'fente', 'sec', { arme: [74, 1, 3 * 360 + 70] }], [120, 7, 'suite', 'jete', { arme: [106, 0.98, 3 * 360 + 80] }], [121, 7, 'suite'], [380, 7, 'suite'], [860, 0, 'garde']],
   sort: [[-800, 0, 'garde'], [-460, 0, 'canalise'], [-140, 0, 'canalise'], [0, 4, 'projette', 'sec'], [340, 4, 'projette'], [860, 0, 'garde']],
   /** Une haleine, prise courbé et crachée. */
   souffle: [[-800, 0, 'garde'], [-420, -2, 'baisse'], [-160, -2, 'baisse'], [0, 3, 'rugit', 'jete'], [420, 3, 'rugit'], [900, 0, 'garde']],
@@ -61,7 +63,7 @@ export function viser(corps: Corps, allure: Allure, nom: NomDeTir, ms: number, p
 /** Ce que tiennent ses mains à `ms` du départ du tir `nom`, l'arme au poing s'il en a une : la `corde` de son arc, le carreau qu'il recharge, et l'arme
  *  qu'il lance, partie avec le coup. */
 export function enMainAuTir(nom: NomDeTir, ms: number): { objet?: Main['tient']; corde?: Main['tient']; enLibre?: Main['tient']; parti?: boolean; lache?: number } {
-  if (nom === 'arc') return { objet: 'arme', corde: ms < -650 || ms >= 0 ? undefined : ms < -400 ? flecheTiree(4 + 18 * adoucie(fenetre(ms, -640, -520)) + 14 * fenetre(ms, -520, -480)) : 'corde' };
+  if (nom === 'arc') return { objet: 'arme', corde: ms < -650 || ms >= 0 ? undefined : ms < -400 ? flecheTiree(3 + 12 * adoucie(fenetre(ms, -640, -530)) + 26 * fenetre(ms, -530, -450)) : 'corde' };
   if (nom === 'arbalete') return { objet: 'arme', parti: ms >= 0 && ms < CARREAU_POSE, lache: ms < 0 ? 0 : 1 - adoucie(fenetre(ms, ...BANDE)), ...(ms >= CARREAU_PRIS && ms < CARREAU_POSE ? { enLibre: carreauPris(fenetre(ms, CARREAU_PRIS, CARREAU_PRIS + 130)) } : ms > 360 && ms < 2400 ? { enLibre: laCordeSeule } : {}) };
   return nom === 'jet' && ms >= 0 && ms < 620 ? {} : { objet: 'arme' };
 }

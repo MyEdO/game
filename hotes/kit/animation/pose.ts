@@ -28,13 +28,13 @@ export interface Objet {
   pend?: true;
 }
 /** Ce que font les doigts d'une main de trois quarts, sans rien, le poing du modèle : `ouverts`, elle se tend ou lâche ;
- *  `offerts`, la paume en l'air, elle soutient ; `serres`, le pouce par-dessus, sur une hampe à l'`angle` de la main ; `saisis`,
+ *  `laches`, à demi pliés, elle pend ; `offerts`, la paume en l'air, elle soutient ; `serres`, le pouce par-dessus, sur une hampe à l'`angle` de la main ; `saisis`,
  *  refermés sur l'avant-bras d'un autre. */
-export type Doigts = 'ouverts' | 'offerts' | 'serres' | 'saisis';
+export type Doigts = 'laches' | 'ouverts' | 'offerts' | 'serres' | 'saisis';
 /** Une main : où elle va au repère du pied, et ce qu'elle tient, son arme, un objet ou sa paume ouverte, à l'`angle` depuis
  *  la verticale ; la gauche prend aussi la `hampe` de ce que tient la droite, et l'arc, sa seule arme (`corps.arme.corde`), dont la
  *  droite tire la `corde`, une flèche dessus ; `derriere` : l'objet passe derrière le corps ; `devant` : la gauche passe devant ce que tient la droite ;
- *  `plusBas` : de combien elle le tient plus bas que sa prise, sans dépasser le pied de son arme ; `parti` : le carreau de son arbalète ne l'est plus ;
+ *  `plusBas` : de combien elle le tient plus bas que sa prise, ou plus haut s'il est négatif, sans quitter la hampe de son arme ; `parti` : le carreau de son arbalète ne l'est plus ;
  *  `lache`, de 0 à 1 : la corde de celle-ci est revenue à ses branches ; `court` : la part de sa longueur que montre une arme vue en raccourci. */
 export interface Main { ou: Point; tient?: Objet | 'arme' | 'paume' | 'hampe' | 'corde'; angle?: number; derriere?: boolean; devant?: boolean; plusBas?: number; doigts?: Doigts; parti?: boolean; lache?: number; court?: number }
 
@@ -60,6 +60,8 @@ export interface Allure {
   plie?: number;
   /** De profil, où ses pieds sont posés, celui du fond puis celui du premier plan : ses jambes plient pour les y tenir. */
   appuis?: readonly [Appui, Appui];
+  /** De combien, de 0 à 1, talons et genoux trouvent d'eux-mêmes leur appui ; 0 à l'instant où une posture est prise à la marche. */
+  assise?: number;
   /** De combien son bassin quitte sa place debout, vers son côté et vers le bas : son poids sur ses appuis. */
   bassin?: Point;
   /** De profil, son épaule droite qui recule, à -1, ou avance, à 1, et la gauche à l'opposé. */
@@ -122,11 +124,13 @@ export function angleDegage(corps: Corps, [x, y]: Point, angle: number): number 
   return y < yeuxA ? angle : Math.max(angle, Math.min(LE_PLUS_BAS, Math.max(Math.atan2(devant + 11 - x, y - yeuxA), levres > 0 ? Math.atan2(devant + 1 - x, levres) : 0)));
 }
 
-/** L'angle dont une arme tenue en `ou` se couche pour poser sur l'épaule de `corps`, qui a la carrure qu'il a. */
-export function angleSurLEpaule(corps: Corps, [x, y]: Point): number {
+/** L'angle dont une arme tenue en `ou` se couche pour poser sur l'épaule de `corps`, qui a la carrure qu'il a, son axe `dessus` elle. */
+export function angleSurLEpaule(corps: Corps, [x, y]: Point, dessus = 5.5): number {
   const [ex, ey] = epauleDeProfil(corps, 1);
-  return Math.atan2(ex - 1.5 - x, y - ey + 5.5);
+  return Math.atan2(ex - 1.5 - x, y - ey + dessus);
 }
+/** De combien monte l'épaule d'un bras levé dans la `direction`, en radians depuis le haut, de trois quarts. */
+export const epauleLevee = (corps: Corps, direction: number): number => (corps.epaules ? 0.075 * -corps.epaules[1][1] * Math.max(0, Math.cos(direction)) : 0);
 /** L'épaule du bras `i` d'un corps vu de profil, le buste tourné de `torse`. */
 export function epauleDeProfil(corps: Corps, i: 0 | 1, torse = 0): Point {
   const dessinees = corps.epaules ?? corps.deCote?.epaules;
@@ -161,7 +165,7 @@ function brasPose(b: Bras, i: 0 | 1, ou: Point, epaule: Point, profil: boolean, 
 export function brasPoses(donne: Corps, allure: Allure): [BrasPose, BrasPose] | null {
   const corps = vuA(donne, allure), { vue = 'face', quart = 0, torse, mains } = allure;
   if (!corps.bras || !mains) return null;
-  const profil = vue === 'profil', epaule = (i: 0 | 1): Point => (profil ? epauleDeProfil(corps, i, torse) : [corps.bras![i].epaule[0] * (1 - 0.3 * quart) + (vue === 'face' ? quart : -quart), corps.bras![i].epaule[1]]);
+  const profil = vue === 'profil', deProfil = (i: 0 | 1): Point => { const [x, y] = epauleDeProfil(corps, i, torse), [X, Y] = mains[i].ou; return [x, y - epauleLevee(corps, Math.atan2(X - x, y - Y))]; }, epaule = (i: 0 | 1): Point => (profil ? deProfil(i) : [corps.bras![i].epaule[0] * (1 - 0.3 * quart) + (vue === 'face' ? quart : -quart), corps.bras![i].epaule[1]]);
   return [brasPose(corps.bras[0], 0, mains[0].ou, epaule(0), profil, !!corps.epaules), brasPose(corps.bras[1], 1, mains[1].ou, epaule(1), profil, !!corps.epaules, mains[0].tient === 'arme' && !!corps.arme?.corde)];
 }
 
@@ -188,7 +192,12 @@ function enPlis(J: Jambe, cuisse: OsDeJambe, tibia: OsDeJambe, plante: OsDeJambe
     const s = (x - axe(y)) * (1 + (x > axe(y) ? rotule : -0.3) * plein);
     return [(1 - t) ** 2 * A[0] + 2 * t * (1 - t) * K[0] + t * t * B[0] + s * Math.cos(a), (1 - t) ** 2 * A[1] + 2 * t * (1 - t) * K[1] + t * t * B[1] + s * Math.sin(a)];
   };
-  return (p) => (p[1] < gy - l ? cuisse.ou(p) : p[1] < gy + l ? plie(p, J.genou, l, cuisse, tibia, 0.5) : p[1] < cy - k ? tibia.ou(p) : p[1] < cy + k ? plie(p, J.cheville, k, tibia, plante, 0) : plante.ou(p));
+  /** Le cou-de-pied tient à la plante : devant la cheville, rien ne plie. */
+  const auPied = (p: Point): Point => {
+    const [a, b] = [plie(p, J.cheville, k, tibia, plante, 0), plante.ou(p)], t = borne((p[0] - cx - 2.5 * J.unite) / (2.5 * J.unite)) * borne((p[1] - cy + k) / k);
+    return [entre(a[0], b[0], t), entre(a[1], b[1], t)];
+  };
+  return (p) => (p[1] < gy - l ? cuisse.ou(p) : p[1] < gy + l ? plie(p, J.genou, l, cuisse, tibia, 0.5) : p[1] < cy - k ? tibia.ou(p) : p[1] < cy + k ? auPied(p) : plante.ou(p));
 }
 
 /** L'angle dont le talon du pied `i` se lève au plus : la cheville d'un long pied reste sous le genou qui plie. */
@@ -237,13 +246,25 @@ const tenue = (corps: Corps, allure: Allure): { appuis?: readonly [Appui, Appui]
 
 /** De quelle part de sa longueur s'étend une jambe qui en demande `part` : à `tend` de 0, celle d'un coureur, elle ne se bloque jamais droite. */
 const etendue = (part: number, tend: number): number => entre(part < 0.94 ? part : 0.94 + 0.045 * Math.tanh((part - 0.94) / 0.045), Math.min(0.999, part), tend);
+/** De combien une cheville plie au plus sous le tibia, en radians. */
+const CHEVILLE_PLIEE = 0.6;
+/** À quelle hauteur du sol porte un genou, en unités de la jambe. */
+const GENOU_AU_SOL = 5.5;
+/** De combien la cheville avance quand le pied se lève de `angle` sur ses orteils. */
+const surLesOrteils = ({ cheville: [x, y], semelle, sol }: Jambe, angle: number): number => { const [l, h] = [Math.max(...semelle) - x, sol - y]; return l - l * Math.cos(angle) + h * Math.sin(angle); };
 /** La jambe `J`, sa hanche en `hanche`, sa semelle posée à l'`appui` : son genou plie vers l'avant. */
-function jambeSurAppui(J: Jambe, hanche: Point, { x, leve = 0, angle = 0 }: Appui, tend = 1): JambePosee {
+function jambeSurAppui(J: Jambe, hanche: Point, { x, leve = 0, angle = 0 }: Appui, tend: number, assise: number, essais = 4): JambePosee {
   const cheville = chevilleSur(J, { x, leve, angle }), [a, b] = osDe(J);
   const d = Math.max(Math.abs(a - b) + 0.1, (a + b) * etendue(Math.hypot(cheville[0] - hanche[0], cheville[1] - hanche[1]) / (a + b), tend));
   const cuisse0 = Math.atan2(cheville[1] - hanche[1], cheville[0] - hanche[0]) - Math.acos(Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d))));
   const auGenou = cuisse0 - Math.atan2(J.genou[1] - J.hanche[1], J.genou[0] - J.hanche[0]), cuisse = rotation(auGenou, J.hanche, hanche), genou = cuisse(J.genou);
   const auTibia = Math.atan2(cheville[1] - genou[1], cheville[0] - genou[0]) - Math.atan2(J.cheville[1] - J.genou[1], J.cheville[0] - J.genou[0]), tibia = rotation(auTibia, J.genou, genou);
+  /** Un tibia trop couché sur le pied lève le talon, l'appui passe aux orteils. */
+  const manque = auTibia - angle - CHEVILLE_PLIEE / assise;
+  if (essais && assise && manque > 0.01) { const a = angle + 0.75 * manque; return jambeSurAppui(J, hanche, { x: x + surLesOrteils(J, a) - surLesOrteils(J, angle), leve, angle: a }, tend, assise, essais - 1); }
+  /** Un genou posé ne s'enfonce pas : le pied glisse sous lui. */
+  const enterre = genou[1] - J.sol + (GENOU_AU_SOL - 8 * (1 / assise - 1)) * J.unite;
+  if (essais && assise && leve < 4 * J.unite && enterre > 0.5) return jambeSurAppui(J, hanche, { x: x + 0.8 * enterre, leve, angle }, tend, assise, essais - 1);
   return { ou: enPlis(J, { ou: cuisse, angle: auGenou }, { ou: tibia, angle: auTibia }, { ou: rotation(angle, J.cheville, tibia(J.cheville)), angle }), sol: 0 };
 }
 /** Où va la cheville de `J` pour que sa semelle touche le sol à l'appui. */
@@ -292,7 +313,9 @@ export function jambesDeProfil(donne: Corps, allure: Allure): [loin: JambePosee,
   const corps = donne.deCote ?? donne;
   if (!corps.jambes) return null;
   const appuis = appuisDe(corps, allure)!, [bx, by] = bassinPose(corps, { ...allure, vue: 'profil' }), jambes = jambesJouees(corps);
-  const jambe = (i: 0 | 1) => jambeSurAppui(jambes[i], [ecartDeHanche(corps, i) + bx, jambes[i].hanche[1] + by], appuis[i], allure.appuis ? 1 : 1 - course(corps, allure.marche));
+  /** La cuisse d'une jambe levée haut sort de sous la ceinture. */
+  const sous = (i: 0 | 1) => (allure.marche ? 0 : 0.1 * -corps.hanche * adoucie(borne(((appuis[i].leve ?? 0) / -corps.hanche - 0.3) / 0.2)));
+  const jambe = (i: 0 | 1) => jambeSurAppui(jambes[i], [ecartDeHanche(corps, i) + bx, jambes[i].hanche[1] + by + sous(i)], appuis[i], allure.appuis ? 1 : 1 - course(corps, allure.marche), allure.assise ?? (allure.appuis ? 1 : 0));
   return [jambe(0), jambe(1)];
 }
 /** Les appuis d'un `corps` vu de profil à l'`allure` : les siens, ou ceux de sa marche. */

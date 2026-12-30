@@ -236,7 +236,7 @@
     "projectile": "fleche",
     "vitesseMs": 45,
     "cloche": 0.12,
-    "impactVisuel": "entaille",
+    "impactVisuel": "perforation",
     "impactSon": {
       "id": "tranche"
     },
@@ -253,7 +253,7 @@
     "projectile": "carreau",
     "vitesseMs": 60,
     "cloche": 0.05,
-    "impactVisuel": "entaille",
+    "impactVisuel": "perforation",
     "impactSon": {
       "id": "tranche"
     },
@@ -442,7 +442,7 @@
     "projectile": "carreau",
     "vitesseMs": 70,
     "cloche": 0.05,
-    "impactVisuel": "entaille",
+    "impactVisuel": "perforation",
     "impactSon": {
       "id": "tranche"
     },

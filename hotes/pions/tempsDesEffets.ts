@@ -33,8 +33,11 @@ export const dureeDuVol = (t: Trajet): number => t.dureeS * 1000;
 const contactDe = (e: DuCoup, { joue, sElance }: Joues): number => (e.de !== null && !e.trajet && joue(e.de) ? sElance(e.de) ? CHOC_DE_LA_CHARGE_MS : AVANT_LE_CHOC_MS : CONTACT_MS);
 /** Du départ d'un coup à son arrivée : son vol, ou sa fente. */
 export const volDe = (e: DuCoup, joues: Joues): number => (e.trajet && e.de !== null ? dureeDuVol(e.trajet) : contactDe(e, joues));
-/** Le temps que prend, avant que cela parte, un tir ou un sort dont le studio joue l'auteur. */
-export const prepareDe = (e: Effet, { avantLeTir }: Joues): number => ((e.quoi === 'coup' && e.trajet || e.quoi === 'incantation' || e.quoi === 'zone') && e.de !== null ? avantLeTir(e.de) : 0);
+/** Un État, une Psychologie qui prend quelqu'un ; ce que met le champ à le montrer avant. */
+const prendQuelquUn = (e: Effet): e is Extract<Effet, { quoi: 'geste' }> => e.quoi === 'geste' && (e.entite.kind === 'etat' || e.entite.kind === 'psychologie');
+const LE_CHAMP_SE_POSE_MS = 420;
+/** Le temps que prend, avant que cela parte, un tir ou un sort dont le studio joue l'auteur, ou le champ qui vient montrer ce qui les prend. */
+export const prepareDe = (e: Effet, { avantLeTir }: Joues): number => (prendQuelquUn(e) ? LE_CHAMP_SE_POSE_MS : (e.quoi === 'coup' && e.trajet || e.quoi === 'incantation' || e.quoi === 'zone') && e.de !== null ? avantLeTir(e.de) : 0);
 
 /** Se déplace-t-il de lui-même ? */
 export const deLuiMeme = (e: DuDeplacement): boolean => e.allure !== 'repousse';
@@ -59,16 +62,19 @@ function creneauDe(e: Effet, libre: boolean, joues: Joues): number {
 /** Ce qui les prend tous, une peur, une fureur, les prend ensemble : le geste `e` suit-il celui d'un autre, de la même entité ? */
 export const ensemble = (e: Effet, avant: Effet | undefined): boolean => e.quoi === 'geste' && avant?.quoi === 'geste' && e.de !== avant.de && e.entite.kind === avant.entite.kind && e.entite.id === avant.entite.id;
 
-/** Quand commence chacun des `effets`, l'un après l'autre, et ce qu'ils durent : ceux d'un même mal ensemble (`ensemble`) ; le geste de qui vient de se déplacer, sa Charge ou sa
+/** Ce qui sépare ceux qu'un même mal prend. */
+const DE_L_UN_A_L_AUTRE_MS = 240;
+/** Quand commence chacun des `effets`, l'un après l'autre, et ce qu'ils durent : ceux d'un même mal ensemble, l'un à peine après l'autre (`ensemble`) ; le geste de qui vient de se déplacer, sa Charge ou sa
  *  Course, se dit à son départ et le suit, sans créneau à lui. */
 export function fileDesEffets(effets: readonly Effet[], libre: boolean, joues: Joues): { debuts: number[]; duree: number } {
   const debuts: number[] = [], departs = new Map<string, number>();
   let t = 0;
   effets.forEach((e, i) => {
-    const depart = e.quoi === 'geste' ? departs.get(e.de) ?? (ensemble(e, effets[i - 1]) ? debuts[i - 1] : undefined) : undefined;
+    const depart = e.quoi === 'geste' ? departs.get(e.de) ?? (ensemble(e, effets[i - 1]) ? debuts[i - 1] + DE_L_UN_A_L_AUTRE_MS : undefined) : undefined;
     debuts.push(depart ?? t);
     if (e.quoi === 'deplacement' && deLuiMeme(e) && !departs.has(e.qui)) departs.set(e.qui, t);
     if (depart === undefined) t += creneauDe(e, libre, joues);
+    else if (ensemble(e, effets[i - 1])) t += DE_L_UN_A_L_AUTRE_MS;
   });
   return { debuts, duree: t };
 }
@@ -78,7 +84,7 @@ export function impactsDe(effets: readonly Effet[], libre: boolean, joues: Joues
   const { debuts } = fileDesEffets(effets, libre, joues), impacts = new Map<string, number>();
   effets.forEach((e, i) => {
     if (e.quoi === 'coup' || e.quoi === 'incantation') impacts.set(e.vers, Math.max(impacts.get(e.vers) ?? 0, debuts[i] + prepareDe(e, joues) + (e.quoi === 'coup' ? volDe(e, joues) : CRENEAU_MS / 2)));
-    else if (e.quoi === 'geste' && (e.entite.kind === 'etat' || e.entite.kind === 'psychologie')) impacts.set(e.de, Math.max(impacts.get(e.de) ?? 0, debuts[i]));
+    else if (prendQuelquUn(e)) impacts.set(e.de, Math.max(impacts.get(e.de) ?? 0, debuts[i] + prepareDe(e, joues)));
   });
   return impacts;
 }

@@ -78,13 +78,13 @@ export function tache(ctx: CanvasRenderingContext2D, x: number, y: number, rayon
 }
 
 /** Un anneau couché au sol, de centre (`x`, `y`), aplati de `aplati`, tracé de chaque trait `[largeur, teinte]` dans
- *  l'ordre : l'encre du bord d'abord, la teinte par-dessus. */
-export function anneau(ctx: CanvasRenderingContext2D, x: number, y: number, rayon: number, aplati: number, traits: readonly (readonly [number, string])[]) {
+ *  l'ordre : l'encre du bord d'abord, la teinte par-dessus ; de l'angle `de` à l'angle `a`, tout son tour si rien ne le dit. */
+export function anneau(ctx: CanvasRenderingContext2D, x: number, y: number, rayon: number, aplati: number, traits: readonly (readonly [number, string])[], [de, a]: readonly [number, number] = [0, Math.PI * 2]) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(1, aplati);
   ctx.beginPath();
-  ctx.arc(0, 0, rayon, 0, Math.PI * 2);
+  ctx.arc(0, 0, rayon, de, a);
   for (const [largeur, teinte] of traits) {
     ctx.lineWidth = largeur;
     ctx.strokeStyle = teinte;
@@ -105,12 +105,21 @@ export function pinceau(ctx: CanvasRenderingContext2D, pts: readonly Point[], la
     const [bx, by] = pts[Math.min(n, i + 1)];
     const l = Math.hypot(bx - ax, by - ay) || 1;
     const s = i / n;
-    const w = (largeur / 2) * (queue ? Math.max(0.12, s) ** 0.8 : Math.max(0.12, Math.sin(Math.PI * s)) ** 0.7);
+    const w = (largeur / 2) * (queue ? s ** 0.7 : Math.max(0, Math.sin(Math.PI * s)) ** 0.8);
     const [nx, ny] = [-(by - ay) / l, (bx - ax) / l];
     gauche.push([pts[i][0] + nx * w, pts[i][1] + ny * w]);
     droite.push([pts[i][0] - nx * w, pts[i][1] - ny * w]);
   }
-  polygone(ctx, [...gauche, ...droite.reverse()]);
+  /** Un coup qui finit en son plein s'arrondit, il ne se coupe pas droit. */
+  const [[x0, y0], [x1, y1]] = [pts[n - 1], pts[n]], a = Math.atan2(y1 - y0, x1 - x0), rond: Point[] = queue ? [1, 2, 3, 4, 5].map((i): Point => { const t = a + Math.PI / 2 - (i / 6) * Math.PI; return [x1 + Math.cos(t) * largeur / 2, y1 + Math.sin(t) * largeur / 2]; }) : [];
+  const tour = [...gauche, ...rond, ...droite.reverse()];
+  ctx.beginPath(); ctx.moveTo(...tour[0]);
+  for (let i = 1; i < tour.length - 1; i++) {
+    const [ax, ay] = tour[i], [bx, by] = tour[i + 1];
+    /** Sa pointe reste vive, le reste s'arrondit. */
+    if (i === n && !queue) ctx.lineTo(ax, ay); else ctx.quadraticCurveTo(ax, ay, (ax + bx) / 2, (ay + by) / 2);
+  }
+  ctx.closePath();
   ctx.fillStyle = fond;
   ctx.fill();
 }
@@ -218,16 +227,23 @@ export function brasier(ctx: CanvasRenderingContext2D, langues: readonly Langue[
 
 /** Une bouffée d'une nuée : son centre, son rayon, ses bords. */
 export interface Bouffee { x: number; y: number; rayon: number; b: readonly number[] }
-/** De la fumée, de la poussière ou une vapeur d'un seul tenant, d'opacité `vie` : ses bouffées ne font qu'une masse, son ombre au bord, sa
+/** De la fumée, de la poussière ou une vapeur d'un seul tenant, d'opacité `vie` : ses bouffées ne font qu'une masse, cernée d'encre, son ombre au bord, sa
  *  `couleur`, puis le jour qui la prend d'en haut. */
 export function nuee(ctx: CanvasRenderingContext2D, bouffees: readonly Bouffee[], couleur: string, vie = 1) {
-  if (vie <= 0.01) return;
-  for (const [part, monte, teinte, fond] of [[1, 0, melange(couleur, ENCRE, 0.5), 0.36], [0.86, 0.08, couleur, 0.6], [0.5, 0.34, melange(couleur, LUMIERE, 0.5), 0.6]] as const) {
+  if (vie <= 0.01 || !bouffees.length) return;
+  for (const [part, monte, teinte, fond] of [[1, 0, melange(couleur, ENCRE, 0.3), 1], [0.9, 0.09, couleur, 0.85], [0.6, 0.3, melange(couleur, LUMIERE, 0.45), 0.55]] as const) {
     ctx.beginPath();
-    for (const { x, y, rayon, b } of bouffees) if (rayon * part > 0.2) bord(ctx, x - rayon * monte * 0.5, y - rayon * monte, rayon * part, b, 0, 0.82);
+    for (const { x, y, rayon, b } of bouffees) if (rayon * part > 0.2) bord(ctx, x - rayon * monte * 0.5, y - rayon * monte, rayon * part, b.map((l) => 1 + (l - 1) * 0.4), 0, 0.86);
+    if (part === 1) { ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1.2, 0.16 * Math.max(...bouffees.map(({ rayon }) => rayon))); ctx.strokeStyle = melange(ENCRE, ENCRE, 0, 0.75 * vie * vie); ctx.stroke(); }
     ctx.fillStyle = melange(teinte, teinte, 0, fond * vie);
     ctx.fill();
   }
+  /** Les plus grosses s'enroulent sur elles-mêmes, d'un trait. */
+  const grosse = Math.max(...bouffees.map(({ rayon }) => rayon));
+  bouffees.forEach(({ x, y, rayon }, i) => {
+    if (rayon < 0.72 * grosse || rayon < 3 || i % 2) return;
+    pinceau(ctx, Array.from({ length: 12 }, (_, j): Point => { const s = j / 11, a = 0.5 + i + s * 4.2, l = rayon * (0.66 - 0.46 * s); return [x + Math.cos(a) * l, y + Math.sin(a) * l * 0.82]; }), rayon * 0.13, melange(melange(couleur, ENCRE, 0.6), ENCRE, 0, 0.75 * vie));
+  });
 }
 
 /** Un jet de particules tirées une fois : `n` éclats, chacun son angle, sa vitesse, sa taille et sa graine. */
@@ -245,23 +261,32 @@ export const placeDeLEclat = (e: Eclat, x: number, y: number, s: number, poids: 
   return [x + Math.cos(e.a) * course, y + Math.sin(e.a) * course * 0.75 + poids * s * s];
 };
 
-/** Un écu de `couleur` centré en (`x`, `y`), haut d'une trentaine d'unités à l'échelle `k`, fendu le long de `fente` : ses moitiés s'écartent
- *  de `ouvre`, de 0 à 1, en versant chacune de son côté, et tombent de `chute`. */
-export function ecuFendu(ctx: CanvasRenderingContext2D, x: number, y: number, k: number, couleur: string, fente: readonly number[], ouvre: number, chute: number, vie = 1) {
-  if (vie <= 0.01) return;
+/** La moitié d'un écu de `couleur` fendu le long de `fente`, la gauche (`cote` -1) ou la droite (1) : le milieu de l'écu en (`x`, `y`),
+ *  haut d'une trentaine d'unités à l'échelle `k`, tournée de `angle`, vue couchée à mesure que `plat` descend de 1 vers 0. */
+export function demiEcu(ctx: CanvasRenderingContext2D, cote: -1 | 1, x: number, y: number, k: number, angle: number, plat: number, couleur: string, fente: readonly number[]) {
   const n = fente.length, ligne = fente.map((dx, i): Point => [i === 0 || i === n - 1 ? 0 : dx, -15 + (32 * i) / (n - 1)]);
-  for (const cote of [-1, 1]) {
-    ctx.save();
-    ctx.globalAlpha *= vie;
-    ctx.translate(x + cote * 10 * ouvre * k, y + chute); ctx.rotate(cote * 0.45 * ouvre); ctx.scale(k, k);
-    ctx.beginPath(); ctx.moveTo(...ligne[0]);
-    ctx.quadraticCurveTo(cote * 7, -12.5, cote * 13, -14.5); ctx.bezierCurveTo(cote * 14, 0, cote * 10, 11, 0, 17);
-    for (let i = n - 2; i > 0; i--) ctx.lineTo(...ligne[i]);
-    ctx.closePath();
-    ctx.fillStyle = melange(couleur, cote < 0 ? LUMIERE : ENCRE, cote < 0 ? 0.12 : 0.22); ctx.fill();
-    ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.strokeStyle = ENCRE; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cote * 10.4, -11.6); ctx.bezierCurveTo(cote * 11, 0, cote * 8, 8.6, cote * 2.6, 12.6);
-    ctx.lineWidth = 1.5; ctx.strokeStyle = melange(couleur, LUMIERE, 0.55); ctx.stroke();
-    ctx.restore();
-  }
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(k, k * plat); ctx.rotate(angle);
+  ctx.beginPath(); ctx.moveTo(...ligne[0]);
+  ctx.quadraticCurveTo(cote * 7, -12.5, cote * 13, -14.5); ctx.bezierCurveTo(cote * 14, 0, cote * 10, 11, 0, 17);
+  for (let i = n - 2; i > 0; i--) ctx.lineTo(...ligne[i]);
+  ctx.closePath();
+  ctx.fillStyle = melange(couleur, cote < 0 ? LUMIERE : ENCRE, cote < 0 ? 0.12 : 0.22); ctx.fill();
+  ctx.lineWidth = 2.1; ctx.lineJoin = 'round'; ctx.strokeStyle = ENCRE; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cote * 10.4, -11.6); ctx.bezierCurveTo(cote * 11, 0, cote * 8, 8.6, cote * 2.6, 12.6);
+  ctx.lineWidth = 1.5; ctx.strokeStyle = melange(couleur, LUMIERE, 0.55); ctx.stroke();
+  ctx.restore();
+}
+
+/** Le même écu encore entier, sa bordure et son pal clair, d'opacité `vie` ; la fente y descend le long de `fente` jusqu'à la part `fissure`. */
+export function ecuEntier(ctx: CanvasRenderingContext2D, x: number, y: number, k: number, couleur: string, fente: readonly number[], fissure: number, vie = 1) {
+  const n = fente.length;
+  ctx.save();
+  ctx.globalAlpha *= vie; ctx.translate(x, y); ctx.scale(k, k); ctx.lineJoin = 'round';
+  const tour = (t: number) => { ctx.beginPath(); ctx.moveTo(0, -15 * t); ctx.quadraticCurveTo(7 * t, -12.5 * t, 13 * t, -14.5 * t); ctx.bezierCurveTo(14 * t, 0, 10 * t, 11 * t, 0, 17 * t); ctx.bezierCurveTo(-10 * t, 11 * t, -14 * t, 0, -13 * t, -14.5 * t); ctx.quadraticCurveTo(-7 * t, -12.5 * t, 0, -15 * t); ctx.closePath(); };
+  tour(1); ctx.lineWidth = 2.6; ctx.strokeStyle = ENCRE; ctx.stroke(); ctx.fillStyle = melange(couleur, ENCRE, 0.22); ctx.fill();
+  tour(0.8); ctx.fillStyle = melange(couleur, LUMIERE, 0.12); ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = melange(couleur, LUMIERE, 0.55); ctx.stroke();
+  const bas = fissure * (n - 1), ligne = fente.flatMap((dx, i): Point[] => (i < bas + 1 ? [[(i === 0 || i === n - 1 ? 0 : dx) * Math.min(1, bas - i + 1), -15 + (32 * Math.min(i, bas)) / (n - 1)]] : []));
+  if (fissure > 0) trace(ctx, ligne, 2.4, ENCRE);
+  ctx.restore();
 }

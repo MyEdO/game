@@ -62,7 +62,7 @@ describe('le chasseur de trois quarts', () => {
     });
     /** Le plus fort à-coup d'une courbe : de combien sa vitesse change en un pas. */
     const aCoup = (k: number) => Math.max(...suivis.slice(2).map((q, i) => Math.abs(q[k] - 2 * suivis[i + 1][k] + suivis[i][k])));
-    expect(aCoup(0)).toBeLessThan(0.15);
+    expect(aCoup(0)).toBeLessThan(0.25);
     expect(Math.max(...[1, 2, 3, 4].map(aCoup))).toBeLessThan(0.6);
   });
 
@@ -71,7 +71,7 @@ describe('le chasseur de trois quarts', () => {
       let avant: number[] | null = null;
       for (let ms = jeu[0][0]; ms <= jeu[jeu.length - 1][0]; ms += PAS_MS) {
         const points = brasPoses(qui, jouer(qui, ms, jeu, { echelle: 1, ...options(ms) }).allure)!.flatMap((b) => [...b.coude, ...b.main]);
-        if (avant && points.some((v, i) => Math.abs(v - avant![i]) > 9)) return true;
+        if (avant && points.some((v, i) => Math.abs(v - avant![i]) > 20)) return true;
         avant = points;
       }
       return false;

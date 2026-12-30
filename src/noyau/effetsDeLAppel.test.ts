@@ -275,14 +275,15 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
 
   it('les flottants d’un coup à son arrivée : ses Blessures, critiques à leur teinte, encaissé, hors de combat ; paré ou esquivé, raté', () => {
     const epee = arme({ subType: 'base' });
-    const flottants = (defense: 'parade' | 'aucune', r: Partial<AttackResult>) => {
+    const flottants = (defense: 'parade' | 'esquive' | 'aucune', r: Partial<AttackResult>) => {
       const e = unSeul(emis({ kind: 'melee', from: 'a', to: 'b', defense, result: coup(r), weapon: epee }));
       return e.quoi === 'coup' ? e.flottants.map((f) => [f.genre, f.texte, f.couleur]) : [];
     };
     expect(flottants('aucune', { woundsLost: 4 })).toEqual([['blessures', '-4', TEINTE_DU_FLOTTANT.blessures]]);
     expect(flottants('aucune', { woundsLost: 4, critical: true, defenderDefeated: true })).toEqual([['blessures', '-4', TEINTE_DU_CRITIQUE], ['horsDeCombat', '✦ hors de combat', TEINTE_DU_FLOTTANT.horsDeCombat]]);
     expect(flottants('aucune', { woundsLost: 0 })).toEqual([['encaisse', 'Encaissé', TEINTE_DU_FLOTTANT.encaisse]]);
-    expect(flottants('parade', PAREE)).toEqual([['defense', 'Paré / Esquivé', TEINTE_DU_FLOTTANT.defense]]);
+    expect(flottants('parade', PAREE)).toEqual([['defense', 'Paré', TEINTE_DU_FLOTTANT.defense]]);
+    expect(flottants('esquive', PAREE)).toEqual([['defense', 'Esquivé', TEINTE_DU_FLOTTANT.defense]]);
     expect(flottants('aucune', { hit: false })).toEqual([['rate', 'Raté', TEINTE_DU_FLOTTANT.rate]]);
   });
 
