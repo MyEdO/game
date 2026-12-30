@@ -1929,11 +1929,18 @@ export function* ouvertureAuSlotLibre(get: Get, set: Set, travail: Iterable<void
  *  revient (`resumeSuspendedCascade`), puis les PNJ hébergés que plus rien ne porte sortent (`libererLesPnjsHeberges`). Une
  *  séquence parquée par `lancerLeCombat` reste au teardown du combat (`sortiesDIssueDeCombat`), celle que l'infirmerie
  *  d'un Round a mise de côté, à sa fermeture (`infirmerieDuRound`). Lue par la clôture de
- *  cascade (`dispatchCascadeDone`), par le passage de l'étape courante (`passerLEtapeCourante`) et par le pilote immédiat qui vient de
+ *  cascade (`dispatchCascadeDone`), par l'arrivée dans une scène (`reprendreLaPileALArrivee`), par le passage de l'étape courante (`passerLEtapeCourante`) et par le pilote immédiat qui vient de
  *  parquer sa séquence sous ce qu'un applier a ouvert (`piloteImmediat`). */
 export function reprendreLaPile(get: Get, set: Set): void {
   if (!get().battle && !get().pendingCascade && !infirmerieDuRound(get())) resumeSuspendedCascade(get, set);
   libererLesPnjsHeberges(get, set);
+}
+
+/** L'arrivée dans une scène rend au joueur la séquence que la sortie de la précédente a parquée (`changerDeScene`), par la
+ *  reprise partagée ; celle dont une étape est en cours de validation revient par son commit (`commitStep`). #4115 #4123 */
+export function reprendreLaPileALArrivee(get: Get, set: Set): void {
+  const pile = get().suspendedCascades;
+  if (pile.length && !enValidation(pile[pile.length - 1])) reprendreLaPile(get, set);
 }
 
 /** LA SORTIE UNIQUE des PNJ hébergés (`pnjsHeberges`) : chacun quitte les acteurs en jeu quand plus rien ne le porte —
