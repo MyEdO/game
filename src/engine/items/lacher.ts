@@ -5,6 +5,7 @@ import { objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait } from
 import type { FabriqueDId } from '../fabriqueDId';
 import { removeGrantedTrait, sameInstance } from '../grantedTraits';
 import { removeActiveEffects } from '../conditions';
+import { isFromSpell } from '../dispel';
 import { faitDObjet } from '../faits';
 import type { Applique, FaitDObjet } from '../faits';
 import { objetTenu, itemFromTrappingById } from './gabarit';
@@ -93,12 +94,17 @@ export function lacherLArme(c: Combatant, weapon: Weapon, cat: Catalogue = catal
 
 /**
  * Rend l'objet abandonné, marqué de qui le lâche (`ItemInstance.lachePar`) et de qui il vient (`ItemInstance.provenance`), avec son état de charge et son usure, à déposer au sol par l'appelant ; ce que le retrait de
- * l'effet qui accordait l'arme dit va dans `recueil`.
- * LDB 60 l.50 ; LDB 62 l.280 ; CRB 036 l.80 ; LDB 14 l.142 ; LDB 85 l.31 ; #4330
+ * l'effet qui accordait l'arme dit va dans `recueil`. Une arme conjurée ne tombe pas : son Sort prend fin (valeur maison, MyEdO/game#5459).
+ * LRCC 23 l.69 ; LDB 60 l.50 ; LDB 62 l.280 ; CRB 036 l.80 ; LDB 14 l.142 ; LDB 85 l.31 ; #4330
  */
 export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
   if (weapon.natural) return undefined;
   const it = objetSourceDeLArme(c, weapon);
+  if (it?.conjured) {
+    const pose = c.activeEffects?.find((e) => e.conjuredSet?.itemUid === it.uid);
+    removeActiveEffects(c, (e) => e === pose || (!!pose?.spell && isFromSpell(e, pose.spell.spellId, pose.spell.casterId)), recueil, cat);
+    return undefined;
+  }
   if (it && (c.items ?? []).includes(it)) {
     lacherLArme(c, weapon, cat);
     c.items = c.items!.filter((i) => i !== it);

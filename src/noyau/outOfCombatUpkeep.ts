@@ -49,21 +49,20 @@ import { applyTriggeredEffects, sourcesDEtats, sourcesDesEffetsActifs } from './
 import {
   minuteVecue,
   porteurParId,
-  betesEntretenues,
   coqueParId,
 } from './monde/combatants';
 import { aCouvertDuPoint } from './monde/lineOfSight';
 import { prisesDuRound, zonesEnJeu, type PriseDeZone } from './monde/zones';
-import { jouerLaPriseDeZone, jouerLesFinsDEffet } from './combat/triggeredTest';
-import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/roundHooks';
-import { daterLesPosesSansHeure, purgeDHorlogeDue, purgerLHorlogeAuRound } from './entretien/horloge';
-import { reserveSoumiseALEntretien } from './compagnies';
+import { ancreDuDeclencheur, jouerLaPriseDeZone, jouerLesFinsDEffet } from './combat/triggeredTest';
+import { etapesDesProlongations, zoneAProlongerDIci } from './combat/prolongations';
+import { jouerLEscaladeDesTraumas } from './combat/roundHooks';
+import { daterLesPosesSansHeure, purgeDHorlogeDue, purgerLHorlogeAuRound, suivisDeLEntretien } from './entretien/horloge';
 import { persistHullWounds } from './voyageEnMer/coque';
 import { finirAPied } from './problemeDeVehicule';
 import { isInanimate } from '../engine/structures';
 import { ficheGardee, fichesGardees } from './monde/sceneNpc';
 import { hebergerLePnjGarde } from './combatPlacement';
-import { libererLesPnjsHeberges } from './cascade';
+import { libererLesPnjsHeberges, pushStep } from './cascade';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Get, Set } from './flowTypes';
 import { TIME_COST } from '../engine/timeCost';
@@ -187,6 +186,14 @@ function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly Entre
   journaliser(get, set, [...lignes, ...drainPendingLog(get, set).map((event) => event.entree)], 'etat', { actorId: c.id });
 }
 
+/** Les Sorts « + » qui prennent fin à la minute `instant` : ce que personne ne prolonge finit et se dit, le reste s'offre au siège
+ *  de son lanceur. LDB 47 l.311 ; LRCC 23 l.107 */
+function direLaFinDesSorts(get: Get, set: Set, instant: number): void {
+  const { etapes, journal } = etapesDesProlongations(get, set, instant);
+  journaliser(get, set, journal, 'etat');
+  for (const etape of etapes) pushStep(set, (i) => ({ ...etape, id: `${etape.id}-${i}` }), ancreDuDeclencheur);
+}
+
 /** L'équipage du navire du trajet a-t-il à faire ce Round sur `c`, sa coque ? MDG 13 l.668-690 */
 function equipageAuTravail(get: Get, c: Readonly<Combatant>): boolean {
   const coque = get().travelPlan?.vehicle;
@@ -221,9 +228,8 @@ export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: num
   if (get().battle || rounds <= 0) return undefined;
   daterLesPosesSansHeure(get, set);
   const coque = get().travelPlan?.vehicle;
-  const suivis = [...get().party, ...reserveSoumiseALEntretien(get()).map(({ heros }) => heros), ...get().detenus.map(({ heros }) => heros), ...betesEntretenues(get()).map(({ heros }) => heros)];
   const porteurs = [
-    ...suivis.map(({ id }) => ({ id, vecu: minuteVecue(get(), id) })),
+    ...suivisDeLEntretien(get()).map(({ id }) => ({ id, vecu: minuteVecue(get(), id) })),
     ...(coque ? [{ id: coque.id }] : []),
     ...fichesGardees(get()).map((g) => ({ id: g.fiche.id, sceneId: g.sceneId })),
   ];
@@ -273,7 +279,7 @@ function rendreLaMain(get: Get, set: Set, reprise: RepriseEntretienDesRounds): S
 /** Les étapes reprennent après la dernière conséquence jouée, avec le lot d'effets du porteur déjà entamé. Les porteurs,
  *  mutés en place, se publient (`touchActors`) une fois, à la suite confiée ou à la fin des Rounds. Chaque porteur vit
  *  son Round dans l'ordre du combat : l'Action qui retire l'État qui le blesse (`etatQueSonActionRetire`), purge d'horloge à
- *  l'instant du Round, `endOfRound`, États, agonie, puis offres de prolongation dues ; ce que le Round a posé sans l'heure se
+ *  l'instant du Round, `endOfRound`, États, agonie ; les Sorts « + » qui finissent s'offrent ensuite à leur lanceur ; ce que le Round a posé sans l'heure se
  *  date à son instant (`daterLesDurees`) ; qui attend le choix de son Destin
  *  (`attendSonDestin`) n'en vit plus aucun. LDB 47 l.311 ; LRCC 23 l.107 */
 export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: RepriseEntretienDesRounds): SignalDeSuite {
@@ -292,7 +298,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
     // Les Rounds muets pour tous les porteurs passent d'un pas. #6400
     if (rounds >= 2 && index === 0 && !soigne && !entretien) {
       const { catalogue } = get();
-      let muets = rounds;
+      let muets = zoneAProlongerDIci(get, finDesRounds) ? 0 : rounds;
       for (const p of porteurs) {
         if (muets < 2) break;
         const dejaVecus = rounds - roundsAVivre(p, rounds, finDesRounds);
@@ -415,10 +421,11 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         if (comptePorteursDeSuite(get()) > avant)
           return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true, escaladeTraitee: true, agonieTraitee: true, zonesJouees: jouees + 1 } }));
       }
-      const avantLesOffres = comptePorteursDeSuite(get());
-      direLEntretien(get, set, c, offrirLesProlongations(get, set, c, pendingPlusExtensions(c).filter((o) => prolongationDue(o, instant))));
-      if (comptePorteursDeSuite(get()) > avantLesOffres) return rendreLaMain(get, set, enCours({ index: index + 1, entretien: undefined }));
     }
+    if (zoneAProlongerDIci(get, finDesRounds)) roundActif = true;
+    const avantLesOffres = comptePorteursDeSuite(get());
+    direLaFinDesSorts(get, set, instant);
+    if (comptePorteursDeSuite(get()) > avantLesOffres) return rendreLaMain(get, set, enCours({ index }));
     for (const p of porteurs) {
       const c = porteurDesRounds(get, p);
       if (c && daterLesDurees(c as Combatant, instant)) mute = true;

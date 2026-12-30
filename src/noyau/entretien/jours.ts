@@ -24,10 +24,10 @@ import { garanti } from '../../lib/garanti';
 import { peutTenter, testValue } from '../../engine/skills';
 import { HEAL_SKILL } from '../../engine/healing';
 import { testDeRegle } from '../../engine/reglesChiffrees';
-import { differe } from './tests';
+import { differe, RESISTANCE } from './tests';
 import { paieLaNote, payeParSaCompagnie } from './carnets';
 import { lignesDEntretien } from './lignes';
-import { feedFromMeal, rationsDeLaCale, rationsPour, vivresDuGroupe } from '../../engine/provisions';
+import { dailyFoodUpkeep, feedFromMeal, rationsDeLaCale, rationsPour, vivresDuGroupe } from '../../engine/provisions';
 import { AUCUNS_VIVRES, journeeDuCorps, journeeDuHeros, joursEntreLesTestsDeFaim, maladiesDuJour, nourrisDuJour, vivresDuVoyageur } from './journee';
 import { joursSurLesSacs } from '../gages';
 import { nomDe } from '../../engine/nom';
@@ -181,7 +181,7 @@ export const journeeDesAbsents = (ent: Entretien, { d, engages, reserveDuJour }:
   }
 };
 /** Un détenu, et la fiche gardée d'un PNJ de scène, chaque jour franchi, où que soit sa geôle ou sa scène : maladies,
- *  convalescence et nuit. Ses Tests différés sont ceux d'un héros, joués d'office ; un PNJ qui en doit est hébergé, ses
+ *  convalescence et nuit, et la faim du PNJ qui en a (`Combatant.hunger`), que rien ne nourrit. Ses Tests différés sont ceux d'un héros, joués d'office ; un PNJ qui en doit est hébergé, ses
  *  jours vécus, parmi les acteurs en jeu (`hebergerLePnjGarde`). Sous bataille, ils attendent la fin de rencontre, hors
  *  la nuit de 4e, sans jet. CRB 038 l.13 ; LDB 20 ; LDB 18 l.296 ; LDB 16 l.92 ; #2333 ; #5350 */
 export const journeesDesGardes = (ent: Entretien) => {
@@ -200,6 +200,7 @@ export const journeesDesGardes = (ent: Entretien) => {
     for (let d = Math.max(ent.last, depuis) + 1; d <= ent.today; d++) {
       const defer: UpkeepDeferTest = sceneId === undefined ? differe(ent.get, ent.set, fiche, d, ent.opts.onDeferTest, ent.cat) : (...du) => { dusDuPnj.push({ d, du }); };
       entretienDesPlaies(ent, fiche, d, defer);
+      if (sceneId !== undefined && fiche.hunger) dailyFoodUpkeep(fiche, AUCUNS_VIVRES, testValue(fiche, RESISTANCE, undefined, ent.cat), defer, ent.cat); // LDB 18 l.342 ; TT 10 l.195
       reposDesGardes.push(...journeeDuCorps(fiche, d, ent.gameTime, defer, false, undefined, ent.cat, ent.perdre));
       if (ent.quotidien) recuperer(ent, fiche, d, defer, undefined);
       else if (horsBataille && needsRecoveryRoll(fiche, ent.cat)) defer({ ...testDeRecuperation(fiche, d - 1), meta: { journee: { jour: d - 1 } } });

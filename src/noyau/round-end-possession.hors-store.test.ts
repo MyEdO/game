@@ -23,6 +23,7 @@ import { initialNet } from './etat';
 import { advanceTurn, openRoundEndCascade } from './combat/passageDuTour';
 import { ouvrirLeTestDePerteDeSang } from './combat/turnHooks';
 import { runCombatHooks } from './combatHooks';
+import { etapesDesProlongations } from './combat/prolongations';
 import { collectHeroRoundEndUpkeep } from './combat/roundHooks';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
@@ -285,7 +286,7 @@ describe('#1262 lot 4 — les producteurs mintés : la CIBLE ne bouge pas, la ba
       { label: 'Ailes de l’aigle', sourceSpellId: 'ailes-de-l-aigle', awaitingExtension: true, duration: { scale: 'rounds', left: 0 } },
     ] as Combatant['activeEffects'];
 
-    const step = collectHeroRoundEndUpkeep(g, H).find((s) => s.kind === 'sortProlongeChoix')!;
+    const step = etapesDesProlongations(g, banc.setState, g().gameTime).etapes.find((s) => s.kind === 'sortProlongeChoix')!;
     expect(step, 'l’étape est produite').toBeTruthy();
     expect({ target: step.target, base: step.base }, 'un choix ne lance aucun dé : ni cible ni base')
       .toEqual({ target: undefined, base: undefined });

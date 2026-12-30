@@ -101,6 +101,7 @@ import { flowFromEffects } from '../monde/flow';
 import type { FlowTest, ConditionCtx, ArretDeFlow, ResteDuFlow } from '../../engine/flowCore';
 import { evalCondition, executerFlow, repartitionHorsDuLancer, EMPTY_FLOW, optionDOffice, testFlow } from '../../engine/flowCore';
 import { hebergerLePnjGarde, removeEntity } from '../combatPlacement';
+import { retirerLeGabarit } from '../gabaritRetire';
 import { engendrer, refusDEngendrer } from '../engendrer';
 import { denouerLesReponsesEchues, intriguer, refusDIntriguer } from '../intrigueFlow';
 import { ouvrirLIntrigue } from '../../engine/intrigues';
@@ -205,6 +206,7 @@ import {
   A_GAGES,
   engagerLExpert,
   creatureSemee,
+  gabaritSeme,
   apprentiDuSort,
   gardeSemee,
   ciblesDuSouffle,
@@ -758,6 +760,12 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       }
       if (e.remove) removeEntity(env.get, env.set, e.id.id); // APRÈS le repositionnement (fuite-puis-disparition)
     },
+  },
+  retirerGabarit: {
+    group: 'Narration', label: libelleEffet('retirerGabarit'), icon: 'interface/retirer',
+    make: (cat) => ({ type: 'retirerGabarit', entite: { id: '' }, gabarit: { id: gabaritSeme(cat) } }),
+    refusDOuverture: (e, s) => (s.scene?.entities.some((x) => x.id === e.entite.id) ? null : { motif: 'entiteAbsente', id: e.entite.id }),
+    apply: (e, env) => retirerLeGabarit(env.get, env.set, e.entite.id, e.gabarit.id),
   },
   engagerAGages: {
     group: 'Récompenses', label: libelleEffet('engagerAGages'), icon: 'interface/ajouter',

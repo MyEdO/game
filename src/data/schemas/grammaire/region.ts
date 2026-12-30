@@ -13,6 +13,7 @@ import { idDeMotifPoseSchema } from './valeurs/motifs';
 import { pointDuPlanSchema } from './valeurs/plan';
 import { tenantDeFactionSchema } from './faction';
 import { idDeRegionSchema } from './lieu';
+import { magieDeRegionSchema } from './etatMagique';
 import { LIEUX_DE_LA_CARTE, provenanceDeValeurSchema, REGIONS_DE_LA_CARTE } from './route';
 import { structureDuDomaine } from './interne/domaine';
 import { etendueDeRegionSchema } from './etablissement';
@@ -33,6 +34,7 @@ const provenancesExigees = exigerLesProvenances([
   ['savoir', 'provenanceDuSavoir', 'du Savoir de la région'],
   ['etendue', 'provenanceDeLEtendue', 'de l’étendue de la région'],
   ['terreTenue', 'provenanceDeLaTenure', 'de la tenure de la région'],
+  ['magie', 'provenanceDeLaMagie', 'de la magie de la région'],
   ['maladiesALArrivee', 'provenanceDesMaladiesALArrivee', 'des maladies éprouvées à l’arrivée dans la région'],
 ]);
 
@@ -107,6 +109,9 @@ export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   /** Le territoire où elle compte. ADE3 10 l.21, l.27 */
   etendue: etendueDeRegionSchema.optional(),
   provenanceDeLEtendue: provenanceDeValeurSchema.optional(),
+  /** VDM 14 l.19-24 ; MyEdO/game#5492 */
+  magie: magieDeRegionSchema.optional(),
+  provenanceDeLaMagie: provenanceDeValeurSchema.optional(),
   /** La terre y est tenue par des lignées nobles. ADE3 17 l.49-53 */
   terreTenue: z.literal(true).optional(),
   provenanceDeLaTenure: provenanceDeValeurSchema.optional(),
@@ -115,4 +120,4 @@ export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   plan: planDeVilleSchema.optional(),
 }).superRefine(provenancesExigees).superRefine((r, ctx) => {
   if (r.tenant && r.chefLieu) ctx.addIssue({ code: 'custom', path: ['tenant'], message: 'une région à chef-lieu est à qui tient ce lieu : elle ne déclare pas de tenant.' });
-}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, chefLieu: { label: 'chef-lieu' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, nouveauMonde: { label: 'Nouveau Monde' }, maladiesALArrivee: { label: 'maladies éprouvées à l’arrivée' }, provenanceDesMaladiesALArrivee: { label: 'provenance des maladies éprouvées à l’arrivée' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, valeurDesRencontres: { label: 'valeur des rencontres au hasard' }, provenanceDeLaValeurDesRencontres: { label: 'provenance de la valeur des rencontres' }, profilDeVoyage: { label: 'profil de voyage' }, provenanceDuProfilDeVoyage: { label: 'provenance du profil de voyage' }, savoir: { label: 'Savoir de la région' }, provenanceDuSavoir: { label: 'provenance du Savoir' }, etendue: { label: 'étendue' }, provenanceDeLEtendue: { label: 'provenance de l’étendue' }, terreTenue: { label: 'terre tenue par la noblesse' }, provenanceDeLaTenure: { label: 'provenance de la tenure' }, contour: { label: 'contour' }, plan: { label: 'plan de la ville' } }), DE_LA_CARTE);
+}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, chefLieu: { label: 'chef-lieu' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, nouveauMonde: { label: 'Nouveau Monde' }, maladiesALArrivee: { label: 'maladies éprouvées à l’arrivée' }, provenanceDesMaladiesALArrivee: { label: 'provenance des maladies éprouvées à l’arrivée' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, valeurDesRencontres: { label: 'valeur des rencontres au hasard' }, provenanceDeLaValeurDesRencontres: { label: 'provenance de la valeur des rencontres' }, profilDeVoyage: { label: 'profil de voyage' }, provenanceDuProfilDeVoyage: { label: 'provenance du profil de voyage' }, savoir: { label: 'Savoir de la région' }, provenanceDuSavoir: { label: 'provenance du Savoir' }, etendue: { label: 'étendue' }, provenanceDeLEtendue: { label: 'provenance de l’étendue' }, magie: { label: 'magie de la région' }, provenanceDeLaMagie: { label: 'provenance de la magie de la région' }, terreTenue: { label: 'terre tenue par la noblesse' }, provenanceDeLaTenure: { label: 'provenance de la tenure' }, contour: { label: 'contour' }, plan: { label: 'plan de la ville' } }), DE_LA_CARTE);

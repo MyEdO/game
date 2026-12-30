@@ -25,7 +25,7 @@ import { confierALaSequenceDeLaFenetre, runCascadeImmediate } from './cascade';
 import { desDeLaGrappe, groupeDe } from './effets/ops';
 import { jouerLesClotures } from './effets/suites';
 import { garderLesFichesDesPnj } from './combatPlacement';
-import { ficheDuPersonnage, ficheGardee, nomDEntite, pnjAuPreset } from './monde/sceneNpc';
+import { ficheDuPersonnage, ficheDuPnjDeScene, ficheGardee, nomDEntite, pnjAuPreset } from './monde/sceneNpc';
 import { ficheDeLaBete, naitreAuxTraits } from './monde/spawn';
 import { ficheDeLEngage } from './creation/engagement';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
@@ -109,9 +109,15 @@ export function ouvrirLesNaissances(get: Get, set: Set): void {
   faireNaitre(get, set, scene.id, scene.entities.map((ent) => ent.id));
 }
 
-/** Fait naître les PNJ `entites` de la scène `sceneId`, celle du groupe, ceux que rien ne garde encore. #7589 */
+/** Fait naître les PNJ `entites` de la scène `sceneId`, celle du groupe, ceux que rien ne garde encore ; ceux qui ont faim se gardent,
+ *  et le temps passe sur eux (`journeesDesGardes`). #7589 ; TT 10 l.195 */
 export function faireNaitre(get: Get, set: Set, sceneId: string, entites: readonly string[]): void {
   const etapes = entites.flatMap((entite) => (ficheGardee(get(), sceneId, entite) ? [] : etapesDeLaNaissance(get, { sceneId, entite }, new Map())));
+  const affames = entites.flatMap((entite) => {
+    const fiche = ficheGardee(get(), sceneId, entite) ? undefined : ficheDuPnjDeScene(get(), entite, null);
+    return fiche?.hunger ? [fiche] : [];
+  });
+  if (affames.length) garderLesFichesDesPnj(get, set, affames);
   if (etapes.length) faireTomber(get, set, etapes, t('naissance.titre'));
 }
 

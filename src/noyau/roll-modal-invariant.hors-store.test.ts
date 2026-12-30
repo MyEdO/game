@@ -80,6 +80,7 @@ const codeDuCombat = () => readCorpus(['src/noyau/combat']).map(({ text }) => st
 const SRC: Record<string, string> = {
   get combat() { return codeDuCombat(); },
   combatManeuvers: readCode('../noyau/combatManeuvers.ts'),
+  prolongations: readCode('../noyau/combat/prolongations.ts'),
   roundHooks: readCode('../noyau/combat/roundHooks.ts'),
   testDeclenche: readCode('../noyau/combat/triggeredTest.ts'),
   triggeredEffects: readCode('../noyau/triggeredEffects.ts'),
@@ -122,7 +123,7 @@ const SURFACING: { file: keyof typeof SRC; fn: string; pred: RegExp }[] = [
   { file: 'combat', fn: 'eprouverLApproche', pred: /surfaceDuJet/ }, // #1262 V1 lot 5c : idem pour le craintif
   { file: 'combat', fn: 'openRoundEndCascade', pred: /collectHeroRoundEndUpkeep/ },
   { file: 'roundHooks', fn: 'collectHeroRoundEndUpkeep', pred: /attendSonPorteur/ }, // #1262 V1 lot 2 ; #5385
-  { file: 'roundHooks', fn: 'aSonPilote', pred: /surfaceDuChoix/ }, // #5385 : la SURFACE, porteur en action ; #7854
+  { file: 'prolongations', fn: 'etapesDesProlongations', pred: /surfaceDuChoix/ }, // #5385 ; #7854 ; #5459
   { file: 'testDeclenche', fn: 'resolveFlowTest', pred: /surfaceDuJet/ }, // #1262 V1 lot 3 : la SURFACE, pas l'affordance locale
   { file: 'testDeclenche', fn: 'resolveFlowChoice', pred: /surfaceDuChoix/ }, // #1262 V1 lot 3 : décider revient au siège du décideur ; #7854
   { file: 'triggeredEffects', fn: 'exercerSurLaCible', pred: /surfaceDuJet/ }, // #1262 V1 lot 2 (voie `deferInteractiveTest`) + lot 3 (l'opt-in)

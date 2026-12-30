@@ -498,7 +498,7 @@ function planDuGeste(get: Get, active: Combatant, target: Combatant, option: Att
  *  aperçoit. LDB 17 l.68 ; LDB 21 l.21 ; #3045 */
 function cibleDAttaque(battle: Pick<BattleState, 'combatants'>, active: Combatant, target: Combatant, cat: Catalogue): boolean {
   return (campOf(target) !== campOf(active) || ciblesDePulsion(active, battle.combatants, cat).some((c) => c.id === target.id))
-    && !inattaquable(target, cat) && apercoit(active, target, cat, 'adversaire');
+    && !inattaquable(target, active, cat) && apercoit(active, target, cat, 'adversaire');
 }
 
 function attackAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {

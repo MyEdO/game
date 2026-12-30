@@ -21183,7 +21183,8 @@
             "radiusM": 10,
             "tone": {
               "id": "lanterne"
-            }
+            },
+            "dirigee": true
           }
         ]
       }
@@ -34537,7 +34538,11 @@
       "id": "fiole"
     },
     "difficulteDesIngredients": -20,
-    "liquide": true
+    "liquide": true,
+    "saturations": [
+      "elevee",
+      "extreme"
+    ]
   },
   {
     "id": "potion-de-divination",
@@ -34657,7 +34662,11 @@
       "id": "fiole"
     },
     "difficulteDesIngredients": -10,
-    "liquide": true
+    "liquide": true,
+    "saturations": [
+      "elevee",
+      "extreme"
+    ]
   },
   {
     "id": "potion-de-puissance",
@@ -50884,7 +50893,29 @@
         "feu": true
       }
     ],
-    "maison": "Ses douilles portent des bougies (DPG 25 l.83) : porté, il éclaire comme une Bougie (LDB 74 l.18), sans en compter la consommation. Ses bougies soufflées, son porteur les rallume en une minute."
+    "maison": "Ses douilles portent des bougies (DPG 25 l.83) : porté, il éclaire comme une Bougie (LDB 74 l.18), sans en compter la consommation. Ses bougies soufflées, son porteur les rallume en une minute.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.48"
+        },
+        "passive": [
+          {
+            "op": "light",
+            "radiusM": 2,
+            "tone": {
+              "id": "chandelle"
+            },
+            "feu": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "plate-forme-de-pavois",
@@ -52278,7 +52309,29 @@
         "feu": true
       }
     ],
-    "maison": "Lumière de la bougie ordinaire ; la flamme bleue n’est qu’un dire."
+    "maison": "Lumière de la bougie ordinaire ; la flamme bleue n’est qu’un dire.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.48"
+        },
+        "passive": [
+          {
+            "op": "light",
+            "radiusM": 2,
+            "tone": {
+              "id": "chandelle"
+            },
+            "feu": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "flute-de-pan-sylvanienne",

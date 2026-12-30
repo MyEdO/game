@@ -206,13 +206,14 @@ export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: strin
 
 /** Joue à l'ouverture de son tour le déplacement que son tour impose à `c` (`mouvementImpose`) : tout son Mouvement y passe.
  *  `errer` le mène dans une direction de la Dispersion, tirée à la porte des dés (`ouvrirLaDispersion`, `faireErrer`) ;
- *  `rejoindre`, à la case de sa Course (`reserveDeCourse`) la plus proche du contact de sa cible, ou du milieu du Sort (`milieuDuSort`). Engagé, il ne bouge pas.
- *  LDB 15 l.43-49, l.68 ; VDM 08 l.345 ; VDM 11 l.278 ; PDTC 27 l.192 */
+ *  `rejoindre`, à la case de sa Course (`reserveDeCourse`) la plus proche du contact de sa cible, ou du milieu du Sort (`milieuDuSort`) ;
+ *  `fuir`, à celle qui l'est le moins du lanceur. Engagé, il ne bouge pas.
+ *  LDB 15 l.43-49, l.68 ; VDM 08 l.345 ; VDM 11 l.278 ; PDTC 27 l.192 ; MSR 08 l.317 */
 export function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void {
   const { battle, scene, catalogue: cat } = get();
   const impose = battle && !isOutOfAction(c, cat) ? mouvementImpose(battle, c, cat) : undefined;
   if (!battle || !scene || !c.pos || !impose || refusDeLaMontureEmportee(battle, c, cat)) return;
-  const allure = impose.op.geste === 'rejoindre' ? { runBudget: reserveDeCourse(battle, c, 0, echelleDe(scene), cat).total } : {};
+  const allure = impose.op.geste !== 'errer' ? { runBudget: reserveDeCourse(battle, c, 0, echelleDe(scene), cat).total } : {};
   const cases = casesDuMouvement(scene, { ...battle, ...allure }, c, cat);
   const metres = movementRemaining(battle, c, echelleDe(scene), cat) * sceneMetresPerTile(scene);
   set({ battle: { ...battle, ...mouvementDonne(scene, battle, c, cat), moveSnapshot: null } });
@@ -224,6 +225,13 @@ export function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void
   }
   const couple = corpsDuCouple(battle, c);
   const lanceur = inBattleId(battle, impose.lanceurId);
+  if (impose.op.geste === 'fuir') {
+    const loin = (pos: Pt) => (lanceur?.pos ? distanceDeCombat(scene, { ...c, pos }, lanceur, cat) : 0);
+    const but = [...cases.keys()].map(tileFromKey).reduce((mieux: Pt, p) => (loin(p) > loin(mieux) ? p : mieux), c.pos);
+    const fuite = but === c.pos ? null : cheminDuDeplacement(scene, battle, c, c.pos, but, cat);
+    if (fuite) acheverLeMouvementImpose(get, set, c, fuite);
+    return;
+  }
   const cible = impose.op.geste === 'rejoindre' && impose.op.who === 'lanceur' ? lanceur && !isOutOfAction(lanceur, cat) ? lanceur : undefined
     : impose.op.geste === 'rejoindre' && impose.op.who === 'objet' ? tenantDeLObjetDuSort(battle, impose)
     : battle.combatants.filter((k) => k.pos && !couple.includes(k) && !isInanimate(k) && !isOutOfAction(k, cat))

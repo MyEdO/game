@@ -1,10 +1,10 @@
 /**
  * LA MAGIE DU LIEU : l'état magique là où se tient le groupe, que lisent l'Incantation, la Focalisation et la
- * Dissipation. C'est celui que déclare la scène où il se tient ; la région s'y replie axe par axe, la scène l'emportant
- * (MyEdO/game#5492). VDM 14 l.7-24 ; EER 084 l.7
+ * Dissipation. C'est celui que déclare la scène où il se tient, sur la Saturation et les Vents de sa région, axe par axe, la scène
+ * l'emportant (MyEdO/game#5492). VDM 14 l.7-24 ; EER 084 l.7
  */
 import type { Jeu } from './etat';
-import type { MagicEnvironment } from '../engine/magicEnvironment';
+import { saturationDeLaRegion, type MagicEnvironment } from '../engine/magicEnvironment';
 import type { Combatant } from '../engine/types';
 import { effetsAgissants } from '../engine/suspension';
 import { findArcanePhenomenonById } from '../data/schemas/catalogue/arcanePhenomena';
@@ -16,7 +16,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { sceneDuLieu as sceneDeLaPlace } from './monde/registreDesScenes';
 import { lieuxALaRonde } from './milieuxDeLaCarte';
-import { lieuDuGroupe, nomDuLieu } from './worldMap';
+import { lieuDuGroupe, lignee, nomDuLieu, ouSeTient, regionDe, regionsDe } from './worldMap';
 import type { IdDeLieu } from '../lib/idDeLieu';
 
 /** `lanceur` se tient-il dans le rayon du phénomène `occ`, que rien ne borne sans `radiusM`. TT 11 l.444 */
@@ -53,13 +53,26 @@ export function sceneDuLieu(etat: EtatDuLieu): Jeu['scene'] {
   return enScene && !etat.interlude ? etat.scene : null;
 }
 
+type EtatDeLaRegion = Parameters<typeof ouSeTient>[0] & Pick<Jeu, 'worldMap' | 'scene' | 'gameTime'> & { readonly catalogue?: Catalogue };
+
+/** La magie de la plus proche région qui en déclare une (`Region.magie`), là où se tient le groupe : ses Vents, et sa Saturation du moment, que font
+ *  évoluer ses phénomènes et ceux des scènes de ses lieux (`saturationDeLaRegion`). VDM 14 l.13-24 */
+export function magieDeLaRegion(etat: EtatDeLaRegion): Pick<MagicEnvironment, 'saturationLevelId' | 'dominantWinds'> {
+  const region = lignee(etat.worldMap, regionDe(etat.worldMap, ouSeTient(etat))).find((r) => r.magie);
+  if (!region?.magie) return {};
+  const { saturationLevelId, dominantWinds, phenomena = [] } = region.magie;
+  const lieux = (etat.worldMap?.places ?? []).filter((p) => regionsDe(etat.worldMap, { lieu: p.id }).includes(region.id));
+  const presents = new Set<string>([...phenomena, ...lieux.flatMap((p) => sceneDeLaPlace(etat.scene, p)?.magie?.phenomena?.map((x) => x.id) ?? [])]);
+  return { saturationLevelId: saturationDeLaRegion(saturationLevelId, presents, etat.gameTime, catalogueDu(etat)), ...(dominantWinds && { dominantWinds }) };
+}
+
 /**
- * L'état magique du lieu de `etat`, vide hors de toute scène (`sceneDuLieu`). S'y ajoutent les phénomènes que l'op `phenomene` a posés ou
+ * L'état magique du lieu de `etat` : celui de la scène où il se tient (`sceneDuLieu`), sur celui de sa région (`magieDeLaRegion`). S'y ajoutent les phénomènes que l'op `phenomene` a posés ou
  * neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents ; un phénomène à `radiusM` n'y vaut que pour un lanceur qui se
  * tient dans ce rayon de sa case. TT 11 l.444
  */
-export function magieDuLieu(etat: EtatDuLieu & Pick<Jeu, 'battle' | 'party' | 'partyPos'> & { readonly catalogue?: Catalogue }, lanceur: Combatant): MagicEnvironment {
-  const declare = sceneDuLieu(etat)?.magie ?? {};
+export function magieDuLieu(etat: EtatDuLieu & EtatDeLaRegion & Pick<Jeu, 'battle' | 'party' | 'partyPos'>, lanceur: Combatant): MagicEnvironment {
+  const declare = { ...magieDeLaRegion(etat), ...sceneDuLieu(etat)?.magie };
   const lieu = declare.phenomena ? { ...declare, phenomena: declare.phenomena.filter((o) => dansSonRayon(etat, o, lanceur)) } : declare;
   const presents = etat.battle?.combatants ?? etat.party;
   const effets = [

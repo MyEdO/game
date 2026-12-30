@@ -7618,7 +7618,9 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true,
+        "maison": "Étreinte spectrale, sans arme (CRB 108 l.201)."
       },
       {
         "id": "ethere"
@@ -7798,9 +7800,8 @@
       {
         "id": "arme",
         "value": 6,
-        "shape": {
-          "id": "improvisee"
-        }
+        "natural": true,
+        "maison": "Griffes (CRB 108 l.19)."
       },
       {
         "id": "infecte"
@@ -11182,9 +11183,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "griffe_tigre"
-        }
+        "natural": true
       },
       {
         "id": "champion"
@@ -11761,9 +11760,8 @@
       {
         "id": "arme",
         "value": 16,
-        "shape": {
-          "id": "griffe_tigre"
-        }
+        "natural": true,
+        "maison": "Le livre ne nomme aucune arme : les griffes en pinces des démons de Slaanesh (LDB 84 l.39). Valeur maison révisable, #5419."
       },
       {
         "id": "armure",
@@ -12258,9 +12256,8 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "griffe_tigre"
-        }
+        "natural": true,
+        "maison": "Griffes (CRB 112 l.113)."
       },
       {
         "id": "armure",
@@ -22030,9 +22027,7 @@
       {
         "id": "arme",
         "value": 11,
-        "shape": {
-          "id": "griffe_tigre"
-        }
+        "natural": true
       },
       {
         "id": "armure",
@@ -45061,7 +45056,8 @@
       "flambeau-de-vertu",
       "n-ecoutez-point-la-sorciere",
       "marteau-ardent-de-sigmar",
-      "vaincre-les-impies"
+      "vaincre-les-impies",
+      "sanctuaire"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -49021,7 +49017,7 @@
       },
       {
         "id": "invocation",
-        "spec": "ranald"
+        "spec": "ranald-le-rodeur-nocturne"
       },
       {
         "id": "perspicace"
@@ -49042,7 +49038,10 @@
       "yeux-de-chat",
       "grace-de-ranald",
       "invitation",
-      "piste-froide"
+      "piste-froide",
+      "ecouler-le-butin",
+      "visage-du-pauvre",
+      "s-en-sortir-a-la-parole"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -51879,7 +51878,10 @@
       "source",
       "enchevetrement",
       "bonne-volonte",
-      "panacee"
+      "panacee",
+      "rebouteux",
+      "fertilite",
+      "trankraft"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -53322,7 +53324,9 @@
       "recolte-de-rhya",
       "abri-de-rhya",
       "caresse-de-rhya",
-      "union-de-rhya"
+      "union-de-rhya",
+      "abondance-de-rhya",
+      "apprivoisement-de-rhya"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -54129,7 +54133,10 @@
       "benediction-de-sauvagerie",
       "instincts-animaux",
       "bondissant-comme-un-cerf",
-      "seigneur-de-la-chasse"
+      "seigneur-de-la-chasse",
+      "festin-de-la-nature",
+      "paix-de-taal",
+      "voie-des-terres-sauvages"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -67212,7 +67219,8 @@
       "langue-aceree",
       "regard-lubrique",
       "caresse-maudite",
-      "langue-bestiale-de-tzeentch"
+      "langue-bestiale-de-tzeentch",
+      "torpeur-soporifique"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -67388,7 +67396,8 @@
       "regard-lubrique",
       "caresse-maudite",
       "engeance-du-chaos",
-      "langue-bestiale-de-tzeentch"
+      "langue-bestiale-de-tzeentch",
+      "torpeur-soporifique"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -67564,7 +67573,9 @@
       "regard-lubrique",
       "caresse-maudite",
       "engeance-du-chaos",
-      "langue-bestiale-de-tzeentch"
+      "langue-bestiale-de-tzeentch",
+      "torpeur-soporifique",
+      "aura-de-consentement"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -74315,7 +74326,8 @@
       "bond-sournois",
       "passage-flottant",
       "servitude-du-rat",
-      "etoiles-impregnees-de-malepierre"
+      "etoiles-impregnees-de-malepierre",
+      "trepas-invisible"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -79571,7 +79583,9 @@
       "flechette",
       "choc",
       "secousse",
-      "crepitements-vengeurs"
+      "crepitements-vengeurs",
+      "mots-agiles",
+      "demangeaisons"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -79805,7 +79819,9 @@
       "choc",
       "secousse",
       "enchevetrement",
-      "crepitements-vengeurs"
+      "crepitements-vengeurs",
+      "mots-agiles",
+      "demangeaisons"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -80058,7 +80074,10 @@
       "secousse",
       "enchevetrement",
       "crepitements-vengeurs",
-      "lune-de-malheur"
+      "lune-de-malheur",
+      "mots-agiles",
+      "demangeaisons",
+      "grande-rancune-verte"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -81780,7 +81799,8 @@
       "explosion",
       "prise-de-tete",
       "z-oeils-de-mork",
-      "coup-d-boule"
+      "coup-d-boule",
+      "cognez-les-les-gars"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -82005,7 +82025,8 @@
       "explosion",
       "prise-de-tete",
       "z-oeils-de-mork",
-      "coup-d-boule"
+      "coup-d-boule",
+      "cognez-les-les-gars"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -82259,7 +82280,8 @@
       "z-oeils-de-mork",
       "coup-d-boule",
       "soleil-noir",
-      "waaagh"
+      "waaagh",
+      "cognez-les-les-gars"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -83543,7 +83565,8 @@
       "carreau",
       "enchevetrement",
       "poussee",
-      "mauvais-oeil"
+      "mauvais-oeil",
+      "brise-os"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -83829,7 +83852,9 @@
       "mauvais-oeil",
       "algues-cruelles",
       "vague-scelerate",
-      "brume-mystique-magie-du-marais"
+      "brume-mystique-magie-du-marais",
+      "brise-os",
+      "crue-mortelle"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -85155,7 +85180,8 @@
       "l-appel-de-vanhel",
       "agressivite-de-la-maresang",
       "forme-spectrale",
-      "invocation-d-un-colosse-necrofex"
+      "invocation-d-un-colosse-necrofex",
+      "invitation-de-vanhel-a-la-danse-macabre"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -89766,7 +89792,8 @@
       "l-appel-de-vanhel",
       "forme-spectrale",
       "perturber-la-magie",
-      "mouchard"
+      "mouchard",
+      "invitation-de-vanhel-a-la-danse-macabre"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -92884,9 +92911,8 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "griffe_tigre"
-        }
+        "natural": true,
+        "maison": "Griffes (TOS 15 l.283)."
       }
     ],
     "optionals": [
@@ -95056,9 +95082,8 @@
       {
         "id": "arme",
         "value": 5,
-        "shape": {
-          "id": "griffe_tigre"
-        }
+        "natural": true,
+        "maison": "Le livre ne nomme aucune arme : ses griffes. Valeur maison révisable, #5419."
       }
     ],
     "optionals": [
@@ -98004,9 +98029,8 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "griffe_tigre"
-        }
+        "natural": true,
+        "maison": "Le livre ne nomme aucune arme : ses griffes de pierre. Valeur maison révisable, #5419."
       }
     ],
     "optionals": [
@@ -112756,7 +112780,9 @@
       },
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true,
+        "maison": "Attaque naturelle d’une bête sans main (LDB 85 l.31)."
       }
     ],
     "optionals": [],
@@ -112837,7 +112863,9 @@
       },
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true,
+        "maison": "Attaque naturelle d’une bête sans main (LDB 85 l.31)."
       }
     ],
     "optionals": [],
@@ -112989,7 +113017,9 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true,
+        "maison": "Attaque naturelle d’une bête sans main (LDB 85 l.31)."
       }
     ],
     "optionals": [],
@@ -113060,7 +113090,9 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true,
+        "maison": "Attaque naturelle d’une bête sans main (LDB 85 l.31)."
       }
     ],
     "optionals": [],
@@ -113134,7 +113166,9 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true,
+        "maison": "Attaque naturelle d’une bête sans main (LDB 85 l.31)."
       }
     ],
     "optionals": [],

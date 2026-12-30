@@ -10,13 +10,17 @@ import { applyActiveEffect } from '../../engine/effetsActifs';
 import type { ActiveEffect } from '../../engine/types';
 import { testScene } from '../../scenes/test-fixture';
 import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from '../cascade.testkit';
-import { collectHeroRoundEndUpkeep, TABLES } from './roundHooks';
+import { etapesDesProlongations, TABLES } from './prolongations';
+import { combattantDeTest, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { poserLesSorts, sortDeTest } from '../sortDeTest.testkit';
 import { jetsEnVue } from '../jetsEnVue';
 
 /** Un sort de fixture à Durée « + » en Rounds. LDB 47 l.311 */
 const ARME = sortDeTest('arme-prolongeable', { label: 'Arme prolongeable', duration: { kind: 'rounds', value: 1, plus: true } });
 poserLesSorts(ARME);
+
+/** Le lanceur `id`, du groupe. */
+const mage = (id: string) => combattantDeTest({ id, label: id, camp: 'groupe', characteristics: { 'force-mentale': 95 }, wounds: blessuresDeBase(10) });
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -29,7 +33,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 describe('Durée « + » — offre de prolongation en cascade héros (#543)', () => {
   function setup() {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    banc.setState({ party: [hero] });
+    banc.setState({ party: [hero, mage('mage-a'), mage('mage-b')] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
@@ -133,7 +137,6 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
     // Le Sort d'un second lanceur garde la cascade ouverte sur son offre, la rangée validée reste lisible.
     H.activeEffects = [effet('agilite', 'mage-a'), effet('dexterite', 'mage-a'), effet('force-mentale', 'mage-b')];
     endOfRound(H, idsDeTest, undefined, banc.getState().catalogue);
-    H.characteristics['force-mentale'] = 95;
     banc.setState({ battle: { ...banc.getState().battle! } });
     openRoundEndCascade(banc.getState, banc.setState);
     const choice = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'sortProlongeChoix')!;
@@ -176,7 +179,7 @@ const sortDe = (casterId: string, characteristic: ActiveEffect['characteristic']
 describe('Durée « + » — une offre par (sort, lanceur) en cascade héros', () => {
   function setup(effets: ActiveEffect[]) {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    banc.setState({ party: [hero] });
+    banc.setState({ party: [hero, mage('mage-a'), mage('mage-b')] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
@@ -216,8 +219,8 @@ describe('Durée « + » — une offre par (sort, lanceur) en cascade héros', (
 
   it('l’étape du second lanceur retrouve SON Sort tant que celui du premier attend encore', () => {
     const { H } = setup([sortDe('mage-a', 'force'), sortDe('mage-b', 'force')]);
-    const deB = collectHeroRoundEndUpkeep(banc.getState, H).filter((s) => s.kind === 'sortProlongeChoix')[1]!;
-    TABLES.appliers.sortProlongeChoix(banc.getState, banc.setState, { ...deB, chosen: 'non' }, H);
+    const deB = etapesDesProlongations(banc.getState, banc.setState, banc.getState().gameTime).etapes[1]!;
+    TABLES.appliers.sortProlongeChoix(banc.getState, banc.setState, { ...deB, chosen: 'non' }, porteur('mage-b'));
     expect(H.activeEffects!.map((e) => [e.spell!.casterId, e.awaitingExtension]), 'seul le Sort de mage-b expire').toEqual([['mage-a', true]]);
   });
 

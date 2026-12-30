@@ -257,6 +257,14 @@ describe('pools distincts, sommés entre eux (LDB 14 l.95)', () => {
     expect(combatTestPenalty(c, {}, cat)).toBe(-20);
     expect(testStatePenalty(c, { id: 'charme' }, {}, cat)).toBe(-20);
   });
+  it('l’aura d’un Sort s’ajoute à celle d’un Trait, et entre dans le pool des Sorts (LDB 46 l.119 ; LDB 85 l.262)', () => {
+    const c = mk();
+    const auraDe = (category: string, id: string) => ({ op: { op: 'testMod', amount: -20 }, src: { category, id } });
+    c.passifsProjetes = [auraDe('traits', 'perturbant'), auraDe('spells', 's1')] as never;
+    expect(combatTestPenalty(c, {}, cat)).toBe(-40);
+    c.activeEffects = [effet('s2', 'sort', -10)] as never;
+    expect(combatTestPenalty(c, {}, cat)).toBe(-40);
+  });
   it('testMod global d’un objet et d’un Sort : sommés', () => {
     const c = mk(); c.activeEffects = [effet('o', 'objet', -10), effet('s', 'sort', -10)] as never;
     expect(combatTestPenalty(c, {}, cat)).toBe(-20);

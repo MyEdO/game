@@ -415,6 +415,8 @@ const doc = document(
     consequences: refs('regle', { min: 1 }).optional(),
     /** VDM 12 l.147 ; MSRC 04 l.17, l.30-51 ; DSLF 124 l.30-39 */
     milieux: refs('milieu', { min: 1 }).optional(),
+    /** VDM 12 l.548, l.578 */
+    saturations: refs('palierDeSaturation', { min: 1 }).optional(),
     gibier: gibierSchema.optional(),
     /** MSRC 04 l.17, l.30-51 */
     saisons: z.array(saisonSchema).min(1).optional(),
@@ -565,6 +567,7 @@ const doc = document(
     valeurDeRevente: { label: 'Valeur de revente', hint: 'Le prix est le montant que paie le premier acheteur avant Marchandage' },
     acheteursPreferes: { label: 'Acheteurs préférés', hint: 'Ceux qui le paient plusieurs fois sa valeur' },
     consequences: { label: 'Conséquences du pillage', hint: 'Les règles que déclenche la prise de l’objet sur un site fouillé' },
+    saturations: { label: 'Saturation du lieu', hint: 'Les paliers de Saturation où se récoltent les ingrédients de la potion' },
     milieux: { label: 'Emplacement', inverseCodex: true, hint: 'Les milieux où pousse l’herbe, où se récoltent les ingrédients de la potion, ou où vit le gibier' },
     gibier: { label: 'Gibier', hint: 'L’animal qu’un chasseur peut viser et dépecer' },
     saisons: { label: 'Saisons', hint: 'Les saisons où l’herbe se récolte ; hors saison, sa Disponibilité baisse d’un cran' },

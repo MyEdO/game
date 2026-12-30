@@ -169,13 +169,6 @@
     "ticket": "#5358"
   },
   {
-    "id": "5e/bestiaire#gabarits-de-troll",
-    "type": "raw.manifest",
-    "label": "Gabarits de Troll",
-    "ticket": "#6170",
-    "bloque": "Non joués : Rassasié et Affamé à mort (TT 10 l.195), MyEdO/game#6170."
-  },
-  {
     "id": "5e/deplacement#city-life-table-d10",
     "type": "raw.manifest",
     "label": "CITY LIFE — table d10",

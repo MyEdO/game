@@ -93,22 +93,14 @@ const saturationEffect = nommerChamps(z.strictObject({
 
   niveaux: z.number().optional(),
 
-  viaGrandVortex: z.boolean().optional(),
-
-  blocksPropagation: z.boolean().optional(),
-
-  preventsJonctionSaturee: z.boolean().optional(),
-
-  whenOffLine: z.boolean().optional(),
+  /** Les phénomènes qui, présents dans la région, retiennent cet effet. VDM 14 l.167, l.173, l.179, l.212, l.266 */
+  saufAvec: refs('phenomeneArcanique', { min: 1 }).optional(),
   source: sourceRefSchema,
 }), {
   levelsPerYear: { label: 'niveaux par an' },
   levelsPerMonth: { label: 'niveaux par mois' },
   niveaux: { label: 'niveaux' },
-  viaGrandVortex: { label: 'par le Grand Vortex' },
-  blocksPropagation: { label: 'propagation bloquée' },
-  preventsJonctionSaturee: { label: 'jonction saturée empêchée' },
-  whenOffLine: { label: 'hors de la ligne' },
+  saufAvec: { label: 'sauf avec', hint: 'Les phénomènes qui, présents dans la région, retiennent cet effet' },
   source: { label: 'source' },
 });
 

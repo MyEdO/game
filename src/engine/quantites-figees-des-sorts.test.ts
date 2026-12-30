@@ -99,6 +99,13 @@ describe('deux Sorts qui donnent des DR au même Test ne s’additionnent pas (L
     expect(drs(avec(global(2), borne(2)), 'charme')).toEqual([2]);
   });
 
+  it('la pire pénalité d’aura de Sort vaut seule, et s’ajoute à celle d’une aura de Trait (LDB 85 l.262)', () => {
+    const aura = (category: 'traits' | 'spells', id: string) => ({ op: { op: 'testMod', amount: -2, unite: 'dr' }, src: { category, id } });
+    const sous = (...auras: unknown[]) => { const c = hero(); c.passifsProjetes = auras as never; return drs(c, 'charme'); };
+    expect(sous(aura('spells', 'sort-a'), aura('spells', 'sort-b'))).toEqual([-2]);
+    expect(sous(aura('spells', 'sort-a'), aura('traits', 'trait-a'))).toEqual([-2, -2]);
+  });
+
   it('un bonus et une pénalité restent tous deux, et le global seul vaut hors de la Compétence', () => {
     expect(drs(avec(global(-1), borne(3)), 'charme').sort()).toEqual([-1, 3]);
     expect(drs(avec(global(1), borne(3)), 'calme')).toEqual([1]);

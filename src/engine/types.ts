@@ -971,6 +971,8 @@ export interface ActiveEffect {
    *  purge d'horloge) pour un effet dont le SORT source porte `plus:true`, levé par `resolvePlusExtension`. Absent =
    *  pas d'offre en cours. LDB 47 l.311 ; LRCC 23 l.107 */
   awaitingExtension?: true;
+  /** L'op d'un Sort l'a posé pour une durée à elle : le « + » du Sort ne le prolonge pas. LRCC 23 l.497 ; LDB 47 l.311 */
+  dureePropre?: true;
   /** CRANS d'atténuation d'Influence corruptrice conférés par cet effet (op `corruptionExposure`
    *  `easeSteps` — VDM 05 Bouclier en acier doré : « réduit de 2 crans une Influence corruptrice »).
    *  Sommés par `corruptionEaseSteps`, consommés à la POSE de toute exposition. */
