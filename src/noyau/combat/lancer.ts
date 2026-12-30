@@ -73,6 +73,7 @@ import { relanceLaLocalisation } from '../../engine/critical';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { TIME_COST } from '../../engine/timeCost';
+import { minutesParSemaine } from '../../engine/clock';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -121,6 +122,13 @@ export function toucheDuMemeJet(s: JeuAvecCatalogue, coup: CoupDeTouche, attaqua
 export type SouffleDuSort = NonNullable<SpellData['breathAttack']>;
 export type LigneDeSouffle = NonNullable<SouffleDuSort['types']>[number];
 
+/** Les minutes de l'intermède qui passent jusqu'à la fin de la semaine de l'Activité que `heroId` accomplit, la dernière de ses Activités
+ *  valant la dernière semaine ; 0 hors d'un intermède. VDM 02 l.773 ; valeur maison, #6925 */
+function minutesDeLaSemaineDActivite({ interlude, catalogue }: ReturnType<Get>, heroId: string): number {
+  const h = interlude?.perHero[heroId];
+  return !interlude || !h ? 0 : (h.left <= 0 ? interlude.semaines : Math.min(interlude.semaines, h.activitesPrises?.length ?? 0)) * minutesParSemaine(catalogue);
+}
+
 /** Durée d'un lancement au DR `sl` DU LANCER, SOURCE UNIQUE de ses effets, de sa zone et de son
  *  invocation : Rounds `base × mult + bonus`, sinon échéance d'horloge `base × mult`, `mult` sur la durée imprimée quand
  *  une option l'a changée (`valeurSurincantee`). LDB 47 l.15 ; #1695 ; LRCC 23 l.459-467. */
@@ -137,7 +145,7 @@ export function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, sl: 
   const minutes = base + (imprimee ? enMinutes(imprimee, valeurSurincantee(source, 0, mult, cat, 1), gameTime + base) ?? 0 : 0);
   return spell.duration?.kind === 'rounds'
     ? { defaultDurationRounds: minutes / TIME_COST.combatRound + bonusRounds }
-    : { defaultUntilTime: gameTime + minutes };
+    : { defaultUntilTime: gameTime + minutesDeLaSemaineDActivite(get(), caster.id) + minutes };
 }
 
 /** Ce que dure une zone posée par le Sort `spell` lancé pour `duree` : autant que lui, le Round d'un Sort instantané, ou sans échéance

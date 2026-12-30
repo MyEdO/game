@@ -941,7 +941,7 @@ function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonly GameO
   const cat = catalogueDu(ctx);
   const drs = drsAttendus(ctx);
   const surFiche: OpEnJeu[] = [], prises: OpEnJeu[] = [];
-  const auxInvoques = ops.flatMap((o) => (o.op === 'effetsDeclenches' ? o.effects.filter((e) => e.on === 'invocation' && e.trigger === 'onCastResolved') : []));
+  const auxInvoques = ops.flatMap((o) => (o.op === 'effetsDeclenches' ? o.effects.filter((e) => e.on === 'invocation' && e.trigger === 'onInvocation') : []));
   const unSeulOrdre = ops.some(ordreUnique);
   const { liberations, retire } = liberationsPosees(ops);
   let total = 0;

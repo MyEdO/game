@@ -150,7 +150,7 @@ export const approcheDe = (ia: Choix, target: Combatant, atk: number): Candidate
     .filter(({ reste, vaut }) => ici === undefined || reste < ici || vaut > valeur(ia.pos, ici))
     .map(({ action, arrivee, mouvement, vaut }) => ({ action, kind: 'deplacement', utility: atk + vaut, targetId: target.id, coord: arrivee, mouvement }));
 };
-export const tourDesInvocations = (ia: Choix, auteur: Combatant): number => (ia.invocations.length ? effectSourcesOf(auteur, ia.resolveTrapping, undefined, ia.cat) : []).flatMap(({ effects }) => effects.filter((e) => e.on === 'invocation'))
+export const tourDesInvocations = (ia: Choix, auteur: Combatant): number => (ia.invocations.length ? effectSourcesOf(auteur, ia.resolveTrapping, undefined, ia.cat) : []).flatMap(({ effects }) => effects.filter((e) => e.on === 'invocation' && e.trigger !== 'onInvocation'))
   .reduce((n, { flow }) => n + ia.invocations.reduce((m, c) => m + valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'victime', flow }] }, auteur, [c], ia.evaluationDuGeste), 0), 0);
 // === SORTS : un seul calcul du meilleur lancer, pour toute forme et toute polarité, lues des OPS (`spellActionValue`). Un
 // sort se mesure abouti, une fois par décision et par cible (`MemoDeLaDecision.lancers`) ; sa chance s'y applique, celle de son

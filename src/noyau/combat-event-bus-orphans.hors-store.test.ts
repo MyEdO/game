@@ -60,6 +60,7 @@ describe('#316 — triggers orphelins câblés au bus (émission + déclenchemen
   it.each<[EffectTrigger, string]>([
     ['onAttackResolved', 'synth-onattackresolved'],
     ['onCastResolved', 'synth-oncastresolved'],
+    ['onInvocation', 'synth-oninvocation'],
     ['onMiscast', 'synth-onmiscast'],
     ['onSortSubi', 'synth-onsortsubi'],
     ['onSortDissipe', 'synth-onsortdissipe'],

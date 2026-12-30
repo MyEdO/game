@@ -171,7 +171,7 @@ import { apaiserUnTourbillon } from './tourbillon';
 import { terrainEntree } from '../monde/terrain';
 import { ev, journaliser, type CombatEvent } from '../combatLog';
 import { alliesDuHeros } from '../compagnies';
-import { poursuivreLeFranchissement, reposerLeSuspendu } from '../combatPlacement';
+import { hebergerLesCibles, poursuivreLeFranchissement, reposerLeSuspendu } from '../combatPlacement';
 import type { PriseDeZone } from '../monde/zones';
 import { refuserGeste } from '../refusVisible';
 import { agressionDe, choixAverti, consentir, enfreint, franchirLaConscience, sortSEnPrendA } from '../infraction';
@@ -2154,7 +2154,7 @@ export const TABLES = {
         des: desDeLaGrappe(step, sctx), candidats: step.meta?.candidats,
       });
       if ('demande' in ciblage) { ouvrirLeDeDuCiblage(set, porteur, eff, oc, ciblage, victimeId, groupeDe(step)); return; }
-      const lignes = ciblage.cibles.flatMap((cible) => exercerSurLaCible(get, set, cible, porteur, ciblage.eff, oc));
+      const lignes = hebergerLesCibles(get, set, ciblage.cibles).flatMap((cible) => exercerSurLaCible(get, set, cible, porteur, ciblage.eff, oc));
       set(touchActors(get()));
       return { applique: [...lignes, ...drainPendingLog(get, set).map((e) => e.entree)] };
     },

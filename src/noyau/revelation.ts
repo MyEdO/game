@@ -59,13 +59,13 @@ import { flowRestant } from './effets/declencheurs';
 import { nePeutPasDifferer } from './effets/marche';
 import { compagnieTenante, placeDuHeros } from './compagnies';
 import type { Jeu } from './etat';
-import { faitsDuLieu } from './faitsDuLieu';
+import { caseDuCorps, faitsDuLieu } from './faitsDuLieu';
 import { predictionDeLaFiche } from './ficheDuPorteur';
 import type { Get, Set } from './flowTypes';
 import { ouvrirDialogue } from './dialogue';
 import { lieuxALaRonde, naturelsALaRonde } from './milieuxDeLaCarte';
 import { distanceDeCombat } from './monde/lineOfSight';
-import { acteursEnJeu, inBattleId } from './monde/combatants';
+import { acteursEnJeu, inBattleId, porteursDeSorts } from './monde/combatants';
 import { phenomenesDeLaScene } from './magieDuLieu';
 import { indiceDuNarratif, objetDuNarratif } from './monde/resolveursDuNarratif';
 import { casesDeFace, dialoguesDeLaScene, porteMasquee, type SceneEntity } from './monde/scene';
@@ -231,6 +231,14 @@ export const personnesHorsJeu = (s: EtatLu): Combatant[] => {
   const enJeu = new Set(acteursEnJeu(s).map((c) => c.id));
   return (s.scene?.entities ?? []).filter((e) => e.kind === 'personnage' && !enJeu.has(e.id)).flatMap((e) => ficheDuPnjDeScene(s, e.id, accueilDuGroupe(s)) ?? []);
 };
+
+/** Ceux sur qui un Sort peut tenir et, hors combat, les personnes de la scène, chacun à la case où il se tient (`caseDuCorps`) ; la coque du trajet, à celle
+ *  du groupe qu'elle porte. */
+export const acteursPlaces = (s: EtatLu): { acteur: Combatant; place: Combatant }[] =>
+  [...porteursDeSorts(s), ...(s.battle ? [] : personnesHorsJeu(s))].flatMap((acteur) => {
+    const pos = !s.battle && acteur.id === s.travelPlan?.vehicle?.id ? s.partyPos : caseDuCorps(s, acteur);
+    return pos ? [{ acteur, place: { ...acteur, pos } }] : [];
+  });
 
 /** Les corps en jeu et ceux de la scène que nul combat ne mène, chacun à sa case. */
 function corpsDeLaScene(s: EtatLu): Combatant[] {

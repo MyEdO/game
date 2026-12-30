@@ -356,6 +356,7 @@ export const jets = {
   'sansObjet.passageConnu': '{name} connaît le passage : {peril}, sans Test.',
   'sansObjet.marcheHorsPort': '{name} : aucun port d’escale, le marché ne change pas.',
   'sansObjet.marcheSansAutrePort': '{name} : aucun autre port connu sur la carte, la rumeur ne mène nulle part.',
+  'sansObjet.invocationDissipee': '{name} : {label} a disparu, son temps écoulé avant que le groupe ne se remette en route.',
   'sansObjet.invocationHorsRencontre': '{name} : aucune rencontre où placer son invocation, sans effet.',
   'sansObjet.etatPendantLEtape': '{name}, {etat} pendant cette Étape, ne peut pas {activite}.',
   'sansObjet.sansRumeurNeuve': '{name} n’apprend aucune rumeur neuve sur un marché connu.',

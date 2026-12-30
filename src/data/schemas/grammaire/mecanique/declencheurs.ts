@@ -134,6 +134,8 @@ export const effectTriggerSchema = enumNomme({
   /** Le Test opposé de l'attaque du PORTEUR est remporté par sa cible. AA 12 l.30 */
   onAttaquePerdue: 'En perdant le Test opposé de son attaque',
   onCastResolved: 'Après une incantation résolue',
+  /** Une créature que le PORTEUR a invoquée (victime) vient d'arriver (`accueillirLesInvoques`). VDM 02 l.655 ; LDB 50 l.94 */
+  onInvocation: 'À l’arrivée d’une créature qu’il a invoquée',
   onMiscast: 'Sur une Imparfaite',
   /** Le Sort du PORTEUR vient d'être dissipé, à son lancer (`applyCast`) ou plus tard (`appliquerLaDissipation`). TOS 27 l.19 */
   onSonSortDissipe: 'Quand son Sort est dissipé',

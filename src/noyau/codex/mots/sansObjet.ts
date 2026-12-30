@@ -135,6 +135,7 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
     case 'zoneSansPlace': return t('cf.zonePersiste', { spell: name });
     case 'invocationSansCase': return t(estContinue(r.echelle) ? 'summon.noRoom.libre' : 'summon.noRoom', { name });
     case 'invocationHorsRencontre': return t('sansObjet.invocationHorsRencontre', { name });
+    case 'invocationDissipee': return t('sansObjet.invocationDissipee', { name, label: r.invoque });
     case 'invocationSansRenfort': return t('summon.personne', { name, label: r.invoque });
     case 'intrusSignale': case 'graveurPrevenu': return t(`sansObjet.${r.motif}`, { name, objet: r.objet }) + phraseRetenue(r.phrase);
     case 'surpriseDejouee': return t('sansObjet.surpriseDejouee', { name, objet: r.objet }) + (r.nombre === undefined ? '' : t('sansObjet.surpriseDejouee.nombre', { n: r.nombre })) + phraseRetenue(r.phrase);

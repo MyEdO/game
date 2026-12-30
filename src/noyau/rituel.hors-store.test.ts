@@ -9,7 +9,7 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { COND, poserLEtat } from '../engine/conditions';
+import { COND, poserLEtat, stacks } from '../engine/conditions';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -32,6 +32,12 @@ import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';
 import { refusDeLaValidation } from './validationDeFenetre';
 import { PASSE } from './laissezPasser.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
+import { jouerLesAppelsEnAttente } from './summonFlow';
+import { campOf } from '../engine/relations';
+import { gestesDesEffets } from '../engine/gesteOffert';
+import { dataLabel } from '../data/schemas/dataLabel';
+import type { Combatant } from '../engine/types';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 
@@ -741,5 +747,123 @@ describe('Le lieu qu’un Rituel exige (VDM 02 l.440, l.647, l.775)', () => {
     ouvrirLeChoix();
     jouer(banc, 'saturation-extreme');
     expect([etape(banc)?.kind, activites(banc), banc.getState().interlude!.perHero[id]!.site?.id]).toEqual(['tourDuRituel', avant - 1, 'saturation-extreme']);
+  });
+});
+
+describe('Les élémentaires incarnés (VDM 02 l.638-694)', () => {
+  const MORT = 'invocation-de-l-elementaire-incarne-de-la-mort', JACK = 'invocation-de-jack-des-cendres', BETE = 'invocation-du-predateur-sanglant';
+  const COMPOSANT: Record<string, string> = { [MORT]: 'sablier-de-poudre-d-os', [JACK]: 'bois-de-bucher', [BETE]: 'totem-sanglant' };
+  const DOMAINE: Record<string, string> = { [MORT]: 'mort', [JACK]: 'feu', [BETE]: 'bete' };
+  const SATURE = { saturationLevelId: 'extreme' };
+  const EXPLOIT = { 'force-mentale': 95, intelligence: 95 };
+  const preparer = (sort: string, o: { interlude?: boolean; magie?: object } = {}) => {
+    const ouvert = ouvrir({ sorts: [sort], domaines: [DOMAINE[sort]!], objets: [COMPOSANT[sort]!], interlude: o.interlude ?? false });
+    const { banc } = ouvert;
+    reglerLaPartie('magie-vdm-environnementale', false);
+    banc.setState((s) => ({ scene: { ...s.scene!, magie: o.magie ?? SATURE }, party: s.party.map((c) => ({ ...c, characteristics: { ...c.characteristics, ...EXPLOIT }, wounds: { ...c.wounds, max: 40, current: 40 } })) }) as never);
+    return ouvert;
+  };
+  const invoquees = (b: Banc) => [...(b.getState().battle?.combatants ?? []).filter((c) => c.summon), ...b.getState().fichesDesPnj.map((f) => f.fiche).filter((c) => c.summon && !b.getState().battle?.combatants.some((x) => x.id === c.id))];
+  /** Mène le Rituel ouvert jusqu'à l'Incantation, au d100 `resiste` de chaque épreuve du Round. */
+  const mener = (b: Banc, resiste = REUSSI) => {
+    for (let n = 0; n < 60 && etape(b); n++) {
+      const e = etape(b)!;
+      if (e.kind !== 'tourDuRituel') { jouer(b, undefined, e.kind === 'focalisation' ? REUSSI : resiste); continue; }
+      if (!e.options!.find((x) => x.key === 'incanter')?.refus && (heros(b).focus?.dr ?? 0) >= niDuTour(b)) return;
+      jouer(b, 'focaliser');
+    }
+  };
+  const quitterLeCombat = (b: Banc) => { b.actions.fenetreFermer('victoire'); draineCascade(b.getState); };
+  const niDuTour = (b: Banc) => Number(/NI de (\d+)/.exec(String(etape(b)!.label))![1]);
+  /** Draine, le Test opposé de contrôle au d100 `invocateur` contre `creature`. */
+  const drainer = (b: Banc, invocateur: number, creature: number) => draineCascade(b.getState, 60, (e) => (e.target == null ? undefined : e.actorId === heros(b).id ? invocateur : creature));
+
+  it.each([MORT, JACK, BETE])('%s : hors combat, elle arrive, se plie au Test opposé, suit le lanceur, vit ses jours, doublés en Saturation Extrême', (sort) => {
+    const { banc, id } = preparer(sort);
+    banc.actions.focaliserLeSort(id, sort);
+    expect(objets(banc, COMPOSANT[sort]!)).toEqual([]);
+    mener(banc);
+    const debut = banc.getState().gameTime;
+    incanter(banc, REUSSI, sort);
+    drainer(banc, 1, 99);
+    const [creature] = invoquees(banc);
+    expect(creature?.summon).toMatchObject({ byId: id, spellId: sort });
+    expect([banc.getState().battle?.over, creature!.activeEffects?.some((e) => e.allegeance)]).toEqual(['victoire', true]);
+    const fin = creature!.summon!.expiresAtTime!;
+    expect(fin - debut).toBe(9 * 1440);
+    quitterLeCombat(banc);
+    expect([invoquees(banc).map((c) => [c.id, campOf(c)]), banc.getState().scene!.entities.some((e) => e.id === creature!.id)]).toEqual([[[creature!.id, 'groupe']], true]);
+
+    banc.actions.avancerLeTemps(600);
+    drainer(banc, 1, 99);
+    expect(invoquees(banc)[0]!.summon!.expiresAtTime).toBe(fin + 300);
+    expect(invoquees(banc)[0]!.activeEffects!.find((e) => e.allegeance)!.duration).toMatchObject({ until: fin + 300 });
+    banc.setState((s) => ({ scene: { ...s.scene!, magie: {} } }) as never);
+    banc.actions.avancerLeTemps(600);
+    drainer(banc, 1, 99);
+    expect(invoquees(banc)[0]!.summon!.expiresAtTime).toBe(fin + 300);
+
+    const [conge] = gestesDesEffets(heros(banc));
+    expect(conge!.effet.label).toBe(dataLabel(sortDe(banc, sort).label));
+    banc.actions.jouerLeGesteOffert(id, conge!.id);
+    draineCascade(banc.getState);
+    expect([invoquees(banc), gestesDesEffets(heros(banc)), banc.getState().scene!.entities.some((e) => e.id === creature!.id)]).toEqual([[], [], false]);
+  });
+
+  it('incontrôlée, elle reste hostile, sans congé, et doit attaquer la créature la plus proche', () => {
+    const { banc, id } = preparer(MORT);
+    banc.actions.focaliserLeSort(id, MORT);
+    mener(banc);
+    banc.setState((s) => ({ party: s.party.map((c) => ({ ...c, characteristics: { ...c.characteristics, 'force-mentale': 10 } })) }));
+    imposerLesD100(...Array.from({ length: 12 }, () => 50));
+    incanter(banc, REUSSI, MORT);
+    const [creature] = invoquees(banc);
+    expect([campOf(creature!), gestesDesEffets(heros(banc)), JSON.stringify(creature!.activeEffects)]).toEqual(['hostile', [], expect.stringContaining('"parmi":"tous"')]);
+  });
+
+  const ECHECS: [string, (c: Combatant) => unknown, unknown][] = [
+    [MORT, (c) => [c.wounds.max - c.wounds.current, stacks(c, COND.aTerre)], [9, 1]],
+    [JACK, (c) => stacks(c, COND.enFlammes), 4],
+    [BETE, (c) => c.wounds.max - c.wounds.current, 12 - 3],
+  ];
+  it.each(ECHECS)('%s : l’échec atteint le lanceur, ses compagnons et les personnes à portée, elles seules', (sort, lu, attendu) => {
+    const { banc, id } = preparer(sort);
+    const compagnon = { ...structuredClone(heros(banc)), id: 'compagnon', focus: undefined, items: [], talents: [], spells: [], characteristics: { ...heros(banc).characteristics, endurance: 30 } } as Combatant;
+    const { partyPos, scene } = banc.getState();
+    const pnj = (nom: string, dx: number) => ({ id: nom, kind: 'personnage', creature: { id: 'loup' }, pos: { x: partyPos.x + dx, y: partyPos.y } });
+    banc.setState((s) => ({ party: [{ ...s.party[0]!, characteristics: { ...s.party[0]!.characteristics, endurance: 30 } }, compagnon], scene: { ...scene!, entities: [...scene!.entities, pnj('pres', 1), pnj('loin', 40)] } }) as never);
+    banc.actions.focaliserLeSort(id, sort);
+    jouer(banc, 'renoncer');
+    draineCascade(banc.getState, 40, () => 99);
+    expect(banc.getState().party.map(lu)).toEqual([attendu, attendu]);
+    const fiche = (nom: string) => banc.getState().fichesDesPnj.find((f) => f.fiche.id === nom)?.fiche;
+    expect([!!fiche('pres') || !banc.getState().scene!.entities.some((e) => e.id === 'pres'), fiche('loin')]).toEqual([true, undefined]);
+  });
+
+  it('en Activité, l’échec n’atteint que le lanceur', () => {
+    const { banc, id } = preparer(JACK, { interlude: true });
+    const compagnon = { ...structuredClone(heros(banc)), id: 'compagnon', items: [], talents: [], spells: [] } as Combatant;
+    banc.setState((s) => ({ party: [...s.party, compagnon] }));
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: JACK });
+    jouer(banc, 'renoncer');
+    draineCascade(banc.getState, 40, () => 99);
+    expect(banc.getState().party.map((c) => stacks(c, COND.enFlammes))).toEqual([4, 0]);
+  });
+
+  it.each([[1, true], [0, false]])('abouti en Activité, il attend la première scène, sa vie comptée de la fin de la semaine : à %i minute de son terme, il vient : %s (VDM 02 l.773)', (reste, vient) => {
+    const { banc, id } = preparer(JACK, { interlude: true });
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: JACK });
+    expect(banc.getState().interlude!.perHero[id]!.site?.id).toBe('saturation-extreme');
+    mener(banc);
+    const debut = banc.getState().gameTime;
+    incanter(banc, REUSSI, JACK);
+    drainer(banc, 1, 99);
+    const [appel] = heros(banc).appelsEnAttente!;
+    const jusqua = appel!.opts.jusqua!;
+    expect([invoquees(banc), jusqua - debut]).toEqual([[], (8 + 9) * 1440]);
+    banc.setState({ interlude: null, gameTime: jusqua - reste, enSceneDepuis: jusqua - reste, screen: 'campaign' });
+    jouerLesAppelsEnAttente(banc.getState, banc.setState);
+    drainer(banc, 1, 99);
+    expect([invoquees(banc).map(campOf), heros(banc).appelsEnAttente ?? [], JSON.stringify(banc.getState().journal).includes('invocationDissipee')]).toEqual([vient ? ['groupe'] : [], [], !vient]);
   });
 });

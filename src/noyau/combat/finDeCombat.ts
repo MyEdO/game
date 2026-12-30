@@ -106,6 +106,8 @@ import { estNavire } from '../../engine/coque';
 import { ETATS_HORS_DE_COMBAT } from '../../engine/etatsHorsDeCombat';
 import { refreshAllDefendedPsych, clearPsychOf } from '../../engine/psychology';
 import { meteoDuLieu, tempsSubiPar } from '../meteoDuLieu';
+import { magieDuLieu } from '../magieDuLieu';
+import { influenceMalveillanteDuLieu } from '../../engine/magicEnvironment';
 import { distancesDeMarcheVers, placesAPortee, moveReachFor, pushAway, tileKey, tileFromKey, arretSurLeChemin } from '../monde/path';
 import type { Pt } from '../monde/path';
 import { casesDansLaPortee } from '../../engine/grid';
@@ -449,6 +451,7 @@ export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string
 /** `lanceur` est-il « à proximité d'une Influence corruptrice » (LDB 46 l.89 / page 182) ? Data-driven :
  *  soit le lieu est marqué corrompu (flag de scène/campagne `corruption`, posé par un Effet setFlag de
  *  l'éditeur — décision D1), soit la scène porte un décor à Degré d'Exposition (`expositionDesDecors`, LDB 19 l.40),
+ *  soit un phénomène du lieu est une Influence malveillante (`influenceMalveillanteDuLieu`),
  *  soit un combattant présent rayonne la Corruption (Trait `corruption`, réutilise
  *  `worstCorruptionExposure`), soit un combattant présent PORTE une malepierre (« Se trouver à proximité
  *  d'une malepierre », `data/trappings.json`, reconnue par sa DONNÉE via `malepierreItemOf` — jamais par
@@ -458,7 +461,7 @@ export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string
  *  Consommé par `suitesDuTest` et par la table relevée (`applyMiscast`). */
 export function castNearCorruption(get: Get, lanceur: Combatant): boolean {
   const { flags, scene, battle, catalogue: cat } = get();
-  if (flags['corruption'] || (scene && expositionDesDecors(scene, null, cat))) return true;
+  if (flags['corruption'] || (scene && expositionDesDecors(scene, null, cat)) || influenceMalveillanteDuLieu(magieDuLieu(get(), lanceur), cat)) return true;
   const horsDeCause = !politiqueDIncantation('influenceCorruptrice', cat).lanceurCompris;
   if (battle && worstCorruptionExposure(horsDeCause ? battle.combatants.filter((c) => c.id !== lanceur.id) : battle.combatants, catalogueDu(get()))) return true;
   const combatants = battle ? battle.combatants : get().party;

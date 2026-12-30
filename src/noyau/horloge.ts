@@ -51,7 +51,7 @@ import { refuserGeste } from './refusVisible';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import { t } from '../i18n';
 import { purgerLesZonesPosees } from './combatPlacement';
-import { purgerLesInvocationsEnScene } from './summonFlow';
+import { doublerLaVieDesInvoques, purgerLesInvocationsEnScene } from './summonFlow';
 import { arreterLesDefautsEchus } from './defautsDeRune';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { FaitDeJauge } from '../engine/faits';
@@ -66,6 +66,7 @@ import type { FragmentDeTables } from './tablesPosees';
 export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees) {
   return {
     avancerLHorloge: (minutes) => {
+      doublerLaVieDesInvoques(get, set, minutes);
       const echeances = echeancesDuPas(get, minutes);
       const depuis = get().gameTime;
       arreterLesDefautsEchus(get, set, depuis + minutes);
