@@ -147,7 +147,7 @@ describe('Agonie à la pose d’Inconscient', () => {
     expect(inDeathCondition(c, crb)).toBe(false);
     c.activeEffects = [];
     expect(inDeathCondition(c, crb)).toBe(true);
-    expect(survivreParLeDestin(c, null, false, [], crb)).toBe(true);
+    expect(survivreParLeDestin(c, { genre: 'agonie' }, null, false, [], crb)).toBe(true);
     tickDeath(c, [], crb);
     expect(inDeathCondition(c, crb)).toBe(false);
   });

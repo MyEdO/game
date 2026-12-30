@@ -35,7 +35,7 @@ const porteurDeJaugeSchema = enumNomme({ navire: 'Navire', personnage: 'Personna
 
 /** Les porteurs qui lisent chaque champ réservé d'une jauge. */
 const RESERVES: Readonly<Record<string, readonly z.output<typeof porteurDeJaugeSchema>[]>> = {
-  gatedByRule: ['personnage', 'chef', 'avisDeChef', 'relation', 'pays'], onlyGroups: ['personnage'], revueA: ['personnage'], effects: ['personnage', 'vehicule'], surete: ['vehicule'], remiseAuCombat: ['vehicule'],
+  gatedByRule: ['personnage', 'chef', 'avisDeChef', 'relation', 'pays'], onlyGroups: ['personnage'], revueA: ['personnage'], effects: ['personnage', 'vehicule'], surete: ['vehicule'], reparation: ['vehicule'], remiseAuCombat: ['vehicule'],
 };
 /** Les porteurs dont la partie constate ce qui leur arrive. */
 const CONSTATES = { lieu: 'lieu', pays: 'lieu', chef: 'chef', avisDeChef: 'chef', relation: 'relation' } as const;
@@ -51,6 +51,8 @@ const doc = document(
     base: z.number().int(),
     surete: plageSchema.optional(),
     remiseAuCombat: z.literal(true).optional(),
+    /** MDG 21 l.39 ; #7491 */
+    reparation: mecaniqueDe({}).reparationDeCritique.optional(),
     gatedByRule: ref('regleOptionnelle').optional(),
     onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
     once: z.literal(true).optional(),
@@ -66,6 +68,7 @@ const doc = document(
     base: { label: 'Base', hint: 'Le score de départ' },
     surete: { label: 'Plage sûre', hint: 'Hors d’elle, le score continue de varier et l’incident de la jauge se joue' },
     remiseAuCombat: { label: 'À sa base au combat', hint: 'À l’ouverture de chaque combat, le score revient à sa base ; sans elle, il passe d’un combat à l’autre' },
+    reparation: { label: 'Réparation', hint: 'Hors du combat : une réussite rend un point, jusqu’à la base' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : nul ne tient la jauge sans cette règle optionnelle active' },
     onlyGroups: { label: 'Groupes autorisés', hint: 'Présents : seul un membre de l’un de ces Groupes tient la jauge, visible dès sa base' },
     once: { label: 'Chaque facteur une seule fois', hint: 'Un facteur déjà compté sur un porteur n’y compte plus' },

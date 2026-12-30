@@ -25,7 +25,9 @@ import type { DifficultyShown } from '../engine/combat';
 import { ciblesBasculees } from './reglagesDuJet';
 import {
   attackTestLabel,
+  belowMinRangeBand,
   rangeBandId,
+  rangeBandName,
 } from '../engine/combat';
 import {
   castInfo,
@@ -286,10 +288,16 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side:
   const voient = piecesQuiVoient(get, ship, side, target);
   const crew = (s.battle?.combatants ?? []).filter((c) => ship.crewIds?.includes(c.id));
   const distance = distanceDeCombat(s.scene, ship, target, cat);
-  const postes = (voient.length ? voient : quiTirent).filter((p) => {
-    const portee = porteeDeLaPiece(ship, p, crew, { merScale: isMerScene(s.scene) }, cat);
-    return !portee || rangeBandId(distance, portee, sceneMetresPerTile(s.scene), ship, target, cat) != null;
+  const metres = sceneMetresPerTile(s.scene);
+  const aPortee = (voient.length ? voient : quiTirent).flatMap((poste) => {
+    const portee = porteeDeLaPiece(ship, poste, crew, { merScale: isMerScene(s.scene) }, cat);
+    const bande = portee ? rangeBandId(distance, portee, metres, ship, target, cat) : undefined;
+    return bande === null ? [] : [{ poste, tropProche: !!portee && !!poste.item.minRangeBand && belowMinRangeBand(distance, portee, poste.item.minRangeBand, metres, ship, target, cat) && rangeBandName(distance, portee, metres, ship, target, cat) }];
   });
+  const postes = aPortee.flatMap(({ poste, tropProche }) => (tropProche ? [] : [poste]));
+  // ADE II 29 l.142-144
+  const [{ poste: proche, tropProche } = {}] = aPortee;
+  if (!postes.length && proche && tropProche) return { reason: 'range', refus: { motif: 'tirTropProche', arme: dataLabel(proche.item.label), bande: dataLabel(tropProche) } };
   if (!postes.length) return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
   if (!voient.length) return { reason: 'los', refus: { motif: 'ligneDeVueMasquee' } };
   // MDG 72 l.34
@@ -772,8 +780,9 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       gainedAdvBefore: active.gainedAdvThisRound ?? false, chargedBefore: active.chargedThisTurn ?? false, avecAvantageBefore: active.chargeAvecAvantage ?? false, visee,
     };
     const chargeFrom = { ...active.pos! };
-    apresDeplacement = menerAuBout(get, set, active, plan.dest, plan.path, 'charge');
-    const definitif = emettreLeDeplacement(get, set, active);
+    const mene = menerAuBout(get, set, active, plan.dest, plan.path, 'charge');
+    apresDeplacement = mene.glisses;
+    const definitif = emettreLeDeplacement(get, set, active) || mene.definitif;
     noteApproachMove(active, chargeFrom); // LDB 21 l.27 — événement EN ATTENTE : purgé si la charge est annulée avant le jet
     set({ battle: { ...get().battle!, ...prendreToutLeMouvement(battle, active, echelleDe(get().scene), cat), action: null, preview: null } });
     const elanAvantCharge = spendableAdvantage(get().battle, active);
@@ -787,8 +796,9 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       const b = get().battle!;
       const snapshot = segmentJoue(b) ? b.moveSnapshot ?? null : captureMoveSnapshot(b, get().facing);
       const moveFrom = { ...active.pos! };
-      apresDeplacement = menerAuBout(get, set, active, plan.dest, plan.path);
-      const definitif = emettreLeDeplacement(get, set, active);
+      const mene = menerAuBout(get, set, active, plan.dest, plan.path);
+      apresDeplacement = mene.glisses;
+      const definitif = emettreLeDeplacement(get, set, active) || mene.definitif;
       const apres = garanti(get().battle, active.id, 'combat du déplacement');
       noteApproachMove(active, moveFrom); // LDB 21 l.27 — événement EN ATTENTE, scellé par l'attaque qui suit
       set({ battle: { ...apres, ...depenserLeMouvement(apres, active, plan.cost, cat), moveSnapshot: definitif ? null : snapshot, action: null, reachable: new Map(), preview: null } });

@@ -1,11 +1,16 @@
 /**
- * Le joueur UNIQUE d'une rangée tirée d'une table d'effets (`tables.json`) : ses ops du MONDE une fois
- * (`jouerLesOpsDuMonde`), ses ops de feuille sur chaque héros visé ou, quand l'étape lie une bête, sur elle, puis sa
- * `consequence` sous le porteur que nomme le site qui tire (`PorteurDeLaRangee`). Composé par l'intermède
- * (`noyau/interlude/`), par les tables de la nuit (`noyau/restFlow.ts`) et par les rencontres de voyage
+ * Les tables d'effets tirées (`tables.json`) : l'enjeu du tirage (`enjeuDuTirage`), et le joueur UNIQUE d'une rangée, ses
+ * ops du MONDE une fois (`jouerLesOpsDuMonde`), ses ops de feuille sur chaque héros visé ou, quand l'étape lie une bête,
+ * sur elle, puis sa `consequence` sous le porteur que nomme le site qui tire (`PorteurDeLaRangee`). Composé par
+ * l'intermède (`noyau/interlude/`), par les tables de la nuit (`noyau/restFlow.ts`) et par les rencontres de voyage
  * (`noyau/rencontresDeVoyage.ts`). LDB 22 l.5 ; LDB 66 l.26 ; CRB 046 l.5 ; CRB 047 l.5 ; AA 66 l.9 ; EDOC 054 l.3-54 ; LDB 51 l.208
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { Applique } from '../engine/faits';
+import { poserEnjeu, reecrireFlow, type Flow } from '../engine/flowCore';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
@@ -16,7 +21,21 @@ import { applyLeafOps } from './effets/ops';
 import type { Get, Set } from './flowTypes';
 import { porteurParId } from './monde/combatants';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
-import { consequenceDeLaRangee } from './verdictsDInterlude/tirage';
+
+/** L'enjeu du tirage sur la table `tableId` (`stake`) : son texte et la règle dont la table est l'outil.
+ *  LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
+export function enjeuDuTirage(tableId: string, cat: Catalogue = catalogueDuProcessus()): CatalogStake {
+  const { key } = garanti(findEffectTableById(tableId, cat).stake, tableId, 'enjeu du tirage');
+  return { key: { ...key } };
+}
+
+/** La conséquence de la rangée `ev` (`consequence`), chacun de ses Tests enjeué à SA rangée (`effectTableRows`) quand
+ *  il ne porte pas déjà le sien ; `undefined` sans conséquence. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
+export function consequenceDeLaRangee(ev: { id?: string; consequence?: Flow }, cat: Catalogue = catalogueDuProcessus()): Flow | undefined {
+  if (!ev.consequence) return undefined;
+  const enjeu = combatStakeRef('rangee-test', { entryId: garanti(ev.id, 'rangée à conséquence', 'id de rangée') }, cat);
+  return reecrireFlow(ev.consequence, (n) => (n.kind === 'test' ? { ...n, test: poserEnjeu(n.test, enjeu) } : n));
+}
 
 /** Une rangée de table d'effets : son id stable, son libellé, ses ops et sa conséquence. */
 type Rangee = Parameters<typeof consequenceDeLaRangee>[0] & { label?: string; ops: readonly GameOp[] };

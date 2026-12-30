@@ -50,7 +50,7 @@ import type { RencontreDuTour } from './etat';
 import { rencontreAuxDesDuMonde } from './rencontre';
 import { journaliser, avecLeTour, comptesDesObjets } from './journal';
 import { rapportDesHommes } from './conduite';
-import { aPrendre, aUnMembreDebout } from './presence';
+import { aPrendre, aUnMembreDebout, enRepit } from './presence';
 import { campsDe, brasDeFerDuMonde } from './croisements';
 import { seFouilleALaBataille, ouvrirLaFouille } from './visite';
 
@@ -60,7 +60,7 @@ export const sansLaCompagnie = <V,>(table: Readonly<Record<IdDeCompagnie, V>>, i
 
 /** Révèle les rencontres `rencontres` du tour : la garde qu'une rencontre de lieu engage est mise sur pied (`mettreSurPied`), en
  *  fiches contre un joueur (`rencontreAuxDesDuMonde`) si le plateau tient les deux camps (`engagerAuPlateau`) ; chaque compagnie de leurs camps quitte le travail (`quitterLeTravail`),
- *  puis chacune au journal, où elle se tient, à sa minute sur une route, et ses camps, puis toutes en attente (`TourDeCampagne.rencontres`), celles qu'un joueur joue avant celles des dés du monde (MyEdO/game#7875), chacune au rang de son fait (`RencontreDuTour.fait`).
+ *  puis chacune au journal, où elle se tient, à sa minute, et ses camps, puis toutes en attente (`TourDeCampagne.rencontres`), celles qu'un joueur joue avant celles des dés du monde (MyEdO/game#7875), chacune au rang de son fait (`RencontreDuTour.fait`).
  *  Révélation UNIQUE du pas et de la clôture. */
 export function poserLesRencontres(get: Get, set: Set, rencontres: readonly (Omit<Extract<RencontreDuTour, { camps: unknown; lieu: RefDeLieu }>, 'fait'> | Omit<Extract<RencontreDuTour, { route: IdDeRoute }>, 'fait'>)[]): void {
   for (const r of rencontres) {
@@ -71,7 +71,7 @@ export function poserLesRencontres(get: Get, set: Set, rencontres: readonly (Omi
   const s = get();
   const { numero } = s.tourDeCampagne!;
   const revelees = rencontres.map((r) => {
-    const ou = 'lieu' in r ? { lieu: designeLeLieu(s.worldMap, r.lieu.lieu) } : { route: designeLaRoute(s, r.route), idDeRoute: r.route, minute: r.minute };
+    const ou = 'lieu' in r ? { lieu: designeLeLieu(s.worldMap, r.lieu.lieu), minute: s.gameTime } : { route: designeLaRoute(s, r.route), idDeRoute: r.route, minute: r.minute };
     return { ...r, fait: journaliser(get, { genre: 'rencontre', numero, ...ou, ...('lieu' in r && r.rixe ? { rixe: true } : {}), camps: [r.camps[0].map((c) => designeLaCompagnie(s, c)), r.camps[1].map((c) => designeLaCompagnie(s, c))] }) };
   });
   const auxDes = (r: RencontreDuTour) => 'camps' in r && rencontreAuxDesDuMonde(s, r.camps.flat());
@@ -81,10 +81,11 @@ export function poserLesRencontres(get: Get, set: Set, rencontres: readonly (Omi
   });
 }
 
-/** Le choix de la bande `c` au croisement `x`, quand aucun siège ne l'a dit : elle attaque si son ordre l'y portait déjà
+/** Le choix de la bande `c` au croisement `x`, quand aucun siège ne l'a dit : une bande de l'IA laisse passer là où un joueur a son répit (`enRepit`) ; sinon elle attaque si son ordre l'y portait déjà
  *  (`aDejaChoisi`), hors d'une rupture entre alliées ; sinon le tempérament du caractère de son chef (`choixDuTemperament`), tiré s'il lui manque (`ecrireLaVie`), devant les seules hostiles du
  *  croisement ; sans chef à caractère, une compagnie de l'IA attaque, et la bande d'un joueur absent laisse passer. MyEdO/game#7875 */
 function choixSansSiege(get: Get, set: Set, x: Croisement, c: Compagnie, rupture: boolean): ChoixAuCroisement {
+  if (c.pilotage && enRepit(get(), x.lieu)) return 'laisserPasser';
   if (!rupture && aDejaChoisi(get(), x, c)) return 'attaquer';
   if (!c.pilotage) return 'laisserPasser';
   ecrireLaVie(get, set, { compagnie: c.id }, (vie) => vie);
@@ -140,7 +141,7 @@ export function ouvrirLesCroisements(get: Get, set: Set, lieux: readonly IdDeLie
 
 /** Sous `ReglageDuTour.depuisLeCamp`, les bandes sorties de leur camp en un lieu où nul ne se bat, hors des lieux `disputes`, le fouillent, si son site s'ouvre à la
  *  bataille (`seFouilleALaBataille`) : fait `croisement`, puis leurs fouilles (`ouvrirLaFouille`). MyEdO/game#7875 */
-export function fouillerSansCombat(get: Get, set: Set, disputes: readonly IdDeLieu[]): void {
+export function fouillerSansCombat(get: Get, set: Set, disputes: readonly string[]): void {
   for (const { id: lieu } of get().worldMap?.places ?? []) {
     const s = get();
     if (!s.reglageDuTour!.depuisLeCamp || disputes.includes(lieu) || !seFouilleALaBataille(s, lieu)) continue;

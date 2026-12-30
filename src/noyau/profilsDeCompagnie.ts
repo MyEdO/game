@@ -5,6 +5,7 @@
  */
 import type { ActivityDef } from '../engine/activities';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDuJeu, Livre, LivreVide } from '../data/schemas/catalogue/composition';
@@ -21,14 +22,13 @@ import type { ButDeCampagne, RaisonDuRefus } from '../engine/journal';
 import { allureRefusee } from './tourDeCampagne/ordres';
 import type { SorteDePreparatif } from './preparatifs';
 
-/** Une recrue de la création : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit, le
- *  budget qui la porte (`BudgetDEngagement`) et si ce PNJ est important (absent : non), chaque id sous la base et le livre `L` du jeu (`IdDuJeu`). `out` : la
+/** Une recrue de la création, sans dire ce qui la porte : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit
+ *  et si ce PNJ est important (absent : non), chaque id sous la base et le livre `L` du jeu (`IdDuJeu`). `out` : la
  *  variance en `L`, que TypeScript ne mesure pas à travers le type conditionnel d'`IdDuLivre`. */
-export interface RecrueDeCarriere<out L extends Livre = LivreVide> {
+export interface RecrueACarriere<out L extends Livre = LivreVide> {
   carriere: IdDuJeu<'career', L>;
   espece?: IdDuJeu<'species', L>;
   plan?: IdDuJeu<'planDeCarriere', L>;
-  budget: BudgetDEngagement;
   /** Le sexe, la tenue de la garde-robe et la forme de ses objets que la recrue fixe ; absents, ceux de sa faction
    *  (`withFaction`) ou de sa carrière, et la forme commune de l'objet.
    *  MyEdO/game#5215 */
@@ -37,14 +37,24 @@ export interface RecrueDeCarriere<out L extends Livre = LivreVide> {
   important?: true;
 }
 
+/** Une recrue de la création que porte un budget (`BudgetDEngagement`). */
+export interface RecrueAuBudget<out L extends Livre = LivreVide> extends RecrueACarriere<L> { budget: BudgetDEngagement }
+
+/** Une recrue de la création qui entre au niveau `niveau` de sa carrière. MyEdO/game#6407 */
+export interface RecrueAuNiveau<out L extends Livre = LivreVide> extends RecrueACarriere<L> { niveau: number }
+
+/** Une recrue de la création : à son budget, ou au niveau où elle entre. */
+export type RecrueDeCarriere<L extends Livre = LivreVide> = RecrueAuBudget<L> | RecrueAuNiveau<L>;
+
 /** Une recrue de la donnée : la fiche de créature qu'elle engage (`FicheDeCreature`), sa créature sous la base et le livre
  *  `L` du jeu. MyEdO/game#5958 */
 export interface RecrueDeFiche<out L extends Livre = LivreVide> {
   fiche: Omit<FicheDeCreature, 'ref'> & { ref: IdDuJeu<'creature', L> };
 }
 
-/** Une recrue visée : de la création (`RecrueDeCarriere`) ou de la donnée (`RecrueDeFiche`). MyEdO/game#5958 */
-export type RecrueDuProfil<L extends Livre = LivreVide> = RecrueDeCarriere<L> | RecrueDeFiche<L>;
+/** Une recrue visée : de la création (`RecrueDeCarriere`) ou de la donnée (`RecrueDeFiche`). `chef` : elle mène la bande,
+ *  offerte à qui en fonde une (`chefsPrets`), jamais en renfort (`recruesDeRenfort`). MyEdO/game#5958 ; MyEdO/game#5215 */
+export type RecrueDuProfil<L extends Livre = LivreVide> = (RecrueDeCarriere<L> | RecrueDeFiche<L>) & { chef?: true };
 
 /** Un poste de la route qu'une compagnie pourvoit avant de marcher : son Activité, et la valeur au-dessous de laquelle nul
  *  ne le tient à son gré (`valeur`, absente : quiconque peut le tenter). MyEdO/game#5602 */
@@ -92,7 +102,7 @@ export type ProfilsDeCompagnie<L extends Livre = LivreVide> = Readonly<Record<Id
 /** Ce qui refuse la recrue `r` sous `cat` : sa fiche refusée (`refusDeLaFiche`) ou sa faction (`refusDuFrancTireur`) ; carrière, espèce ou plan inconnus,
  *  carrière qu'aucune espèce n'offre ou que son espèce n'offre pas sous la procédure de création du catalogue branché
  *  (`especesQuiOffrent`), sa carrière et celle de son plan lues sous l'édition de la partie (`carriereSousLEdition`), plan
- *  d'une autre carrière, budget refusé (`refusDuBudget`) ; pour la faction `faction` qui l'engage, son espèce ou toute
+ *  d'une autre carrière, niveau absent de sa carrière, budget refusé (`refusDuBudget`) ; pour la faction `faction` qui l'engage, son espèce ou toute
  *  espèce de sa carrière qu'elle n'admet pas (`especesQuiOffrent`) ; `null` si elle est admise. #1816 ; MyEdO/game#5215 */
 function jugerLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue, faction: Id<'faction'> | undefined): RaisonDuRefus | null {
   if ('fiche' in r) return refusDeLaFiche(r.fiche, cat) ?? (faction === undefined ? null : refusDuFrancTireur(faction, r.fiche.ref, cat));
@@ -109,6 +119,7 @@ function jugerLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue, faction: Id<'fa
     if (!plan) return { motif: 'planInconnu' };
     if (carriereSousLEdition(plan.carriere.id, cat) !== carriere) return { motif: 'planHorsCarriere', plan: { id: r.plan }, carriere: { id: r.carriere } };
   }
+  if ('niveau' in r) return levelsForCareer(carriere, cat).some((l) => l.niveau === r.niveau) ? null : { motif: 'niveauHorsCarriere', carriere: { id: r.carriere }, niveau: r.niveau };
   const refus = refusDuBudget(r.budget);
   return refus && { motif: 'budgetDeLaRecrue', carriere: { id: r.carriere }, raison: refus };
 }

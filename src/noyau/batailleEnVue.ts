@@ -6,7 +6,8 @@
  * Rounds le Rassemblement et le Round suivant ; l'issue de la bataille terminée. Lecteur PUR, lu par les hôtes du noyau
  * (`hote/ecran/`).
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { ActivityDef, BattleCond, BattleOutcome } from '../engine/activities';
+import type { EffetDeBataille, RaisonDuRefus } from '../engine/journal';
 import type { Equipe } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -14,7 +15,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import {
-  armyMight, armyStartMight, battleSceneById, bonusDuChoc, battleSceneEffectLabel, dernierRoundJoue, heroDuRassemblement, herosLibres, massBattleThreatPenalty, testDuPoste,
+  armyMight, armyStartMight, battleSceneById, bonusDuChoc, dernierRoundJoue, effetDeLIssue, heroDuRassemblement, herosLibres, massBattleThreatPenalty, testDuPoste,
   type ChocDUneArmee, type MassBattleState,
 } from './massBattleFlow';
 import { deDAleaDeBataille, MIGHT_MAX } from '../engine/massBattle';
@@ -30,8 +31,11 @@ import { refusDeLaValidationNommee } from './validationDeFenetre';
 import type { PlayerText } from '../i18n/playerText';
 
 /** Un geste de la bataille : son nom, le verbe qui le joue, pourquoi il ne se joue pas (`null` s'il se joue) ; l'id du
- *  `heros` qui le joue ; le `texte` de ce qu'il pose. */
-export interface GesteDeBataille { libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; heros?: string; texte?: string }
+ *  `heros` qui le joue. */
+export interface GesteDeBataille { libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; heros?: string }
+
+/** Le geste qui pose un aléa, et la description de l'aléa posé. */
+export interface AleaOffert extends GesteDeBataille { desc: string }
 
 type GesteDeLaFenetre =
   | { verbe: 'fenetreChoisir'; args: ['batailleDeMasse', AxeDe<'batailleDeMasse'>, unknown] }
@@ -53,31 +57,53 @@ export interface ArmeeEnVue { camp: Equipe; nom: string; puissance: number; depa
  *  qu'il puisse tenter), et le verbe qui l'y poste ou l'en retire. */
 export interface PosteEnVue { id: string; nom: PlayerText; poste: boolean; test: { test: string; cible: number } | null; geste: GesteDuNoyau }
 
-/** Une Scène de la situation : son nom, l'id de son dessin, son effet chiffré et sa description, sa position quand elle se tient
+/** Un effet d'une Scène : la pénalité que sa Menace inflige aux autres, le facteur environnemental qu'elle lève (`resteALEnnemi` :
+ *  l'ennemi le subit encore), ou l'effet chiffré d'une issue, à son échelle, sous sa condition.
+ *  ADE II 29 l.28-116, l.205-213 */
+export type EffetDeScene =
+  | { nature: 'menace'; penalite: number }
+  | { nature: 'facteur'; facteur: string; resteALEnnemi: boolean }
+  | { nature: 'issue'; effet: EffetDeBataille; echelle: BattleOutcome['echelle']; si?: BattleCond };
+
+/** La position d'une Scène qui se tient : son Point de rupture sur son `seuil`, et si elle a cédé. ADE II 29 l.52 */
+export interface PositionEnVue { pointDeRupture: number; seuil: number; rompue: boolean }
+
+/** Une Scène de la situation : son nom, l'id de son dessin, ses effets et sa description, sa position quand elle se tient
  *  (`null` sinon), les PJ libres qui s'y postent (`null` : un combat engage tout le groupe, ou la Scène ne se joue plus
  *  ce Round), et son engagement. */
-export interface SceneEnVue { id: string; libelle: string; icone: string; effet: string; desc: string | null; resolue: boolean; position: string | null; postes: PosteEnVue[] | null; engager: GesteDeBataille }
+export interface SceneEnVue { id: string; libelle: string; icone: string; effets: EffetDeScene[]; desc: string | null; resolue: boolean; position: PositionEnVue | null; postes: PosteEnVue[] | null; engager: GesteDeBataille }
 
 /** La bataille ouverte : son Round (`null` une fois terminée), ses armées, son terrain, la pénalité de Menace
  *  (`0` : aucune), ses Scènes, son aléa (`null` : pas encore tiré) et les gestes qui le tirent, les gestes du Round,
  *  son issue (`null` tant qu'elle dure), le camp qui l'emporte (`null` : aucun) et les Rounds qu'elle a duré. */
 export interface BatailleEnVue {
-  round: string | null;
+  round: { n: number; total: number } | null;
   armees: ArmeeEnVue[];
   terrain: string | null;
   menace: number;
   scenes: SceneEnVue[];
-  alea: { libelle: string; texte: string } | null;
+  alea: { libelle: string; desc: string } | null;
   tirerAlea: GesteDeBataille | null;
-  choisirAlea: GesteDeBataille[];
+  choisirAlea: AleaOffert[];
   gestes: GesteDeBataille[];
-  issue: { gagnant: Equipe | null; texte: string; rounds: string } | null;
+  issue: { gagnant: Equipe | null; rounds: number } | null;
 }
 
-/** La position d'une Scène qui se tient : son Point de rupture, ou sa déroute. ADE II 29 l.52 */
-function positionDe(mb: MassBattleState, id: string, rupture: number): string {
+/** La position de la Scène `id`, qui cède au Point de rupture `seuil`. ADE II 29 l.52 */
+function positionDe(mb: MassBattleState, id: string, seuil: number): PositionEnVue {
   const etat = mb.sceneState[id];
-  return etat?.broken ? t('mbf.positionPerdue') : t('mbf.pointDeRupture', { bp: etat?.breakpoint ?? 0, max: rupture });
+  return { pointDeRupture: etat?.breakpoint ?? 0, seuil, rompue: etat?.broken ?? false };
+}
+
+/** Les effets de la Scène `def`, le facteur environnemental qu'elle lève en tête. ADE II 29 l.28-116, l.205-213 */
+function effetsDeLaScene(def: ActivityDef, cat: Catalogue): EffetDeScene[] {
+  if (def.threat) return [{ nature: 'menace', penalite: def.threat.penalty }];
+  const leve = collectionDuCatalogue('massBattleHazards', cat).find(({ fin }) => fin?.scene.id === def.id);
+  return [
+    ...(leve ? [{ nature: 'facteur' as const, facteur: leve.label, resteALEnnemi: !!leve.fin?.resteALEnnemi }] : []),
+    ...(def.issues ?? []).flatMap(({ battle = [], when }) =>
+      battle.map((o) => ({ nature: 'issue' as const, effet: effetDeLIssue(o, o.amount), echelle: o.echelle, ...(when ? { si: when } : {}) }))),
+  ];
 }
 
 /** Les Scènes de la situation du Round, chacune avec ses postes et son engagement. ADE II 29 l.5-9 */
@@ -89,7 +115,7 @@ function scenesDuRound(s: Jeu & Partial<CatalogueDeLaPartie>, mb: MassBattleStat
     const postes = mb.assignment[id] ?? [];
     const resolue = mb.resolvedScenes.includes(id);
     return {
-      id, libelle: sc.label, icone: sc.icon, effet: battleSceneEffectLabel(sc, cat), desc: sc.desc ?? null, resolue,
+      id, libelle: sc.label, icone: sc.icon, effets: effetsDeLaScene(sc, cat), desc: sc.desc ?? null, resolue,
       position: sc.sceneKind === 'hold' && sc.hold ? positionDe(mb, id, sc.hold.breakpoint) : null,
       postes: combat || resolue || mb.awaitingNext ? null : libres.map((h) => {
         const poste = postes.includes(h.id);
@@ -113,27 +139,20 @@ export function batailleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): BatailleEn
   const deAlea = enRound && !mb.hazard && !mb.awaitingNext ? deDAleaDeBataille(cat) : undefined;
   const alea = mb.hazard && rangeeDeLAlea(mb.hazard, cat);
   return {
-    round: mb.phase === 'over' ? null : t('mbf.round', { n: mb.round, total: mb.plannedRounds }),
+    round: mb.phase === 'over' ? null : { n: mb.round, total: mb.plannedRounds },
     armees: [armee('allie'), armee('ennemi')],
     terrain: enRound ? mb.terrain ?? null : null,
     menace: enRound ? massBattleThreatPenalty(mb, cat) : 0,
     scenes: enRound ? scenesDuRound(s, mb, cat) : [],
-    alea: alea ? { libelle: alea.label, texte: garanti(alea.desc, alea.id, 'texte de l’aléa matérialisé') } : null,
+    alea: alea ? { libelle: alea.label, desc: garanti(alea.desc, alea.id, 'texte de l’aléa matérialisé') } : null,
     tirerAlea: deAlea ? gesteDeBataille(s, t('mbf.tirerAlea', { die: formatDice(deAlea) }), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', null] }) : null,
-    choisirAlea: deAlea ? collectionDuCatalogue('massBattleHazards', cat).map((h) => ({ ...gesteDeBataille(s, h.label, { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', h.id] }), texte: h.desc })) : [],
+    choisirAlea: deAlea ? collectionDuCatalogue('massBattleHazards', cat).map((h) => ({ ...gesteDeBataille(s, h.label, { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', h.id] }), desc: garanti(h.desc, h.id, 'texte de l’aléa matérialisé') })) : [],
     gestes: !enRound ? [] : mb.awaitingNext
       ? [
           { ...gesteDeBataille(s, t('mbf.rallyLabel'), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'rallier', true] }), heros: heroDuRassemblement(mb, s.party)?.id },
           gesteDeBataille(s, t(dernierRoundJoue(mb) ? 'mbf.finDeLaBataille' : 'mbf.roundSuivant'), { verbe: 'fenetreValider', args: ['batailleDeMasse'] }),
         ]
       : [gesteDeBataille(s, t('mbf.testSpectaculaire'), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'engager', true] })],
-    issue: mb.phase === 'over' ? issueDe(mb) : null,
+    issue: mb.phase === 'over' ? { gagnant: mb.outcome === 'allie' || mb.outcome === 'ennemi' ? mb.outcome : null, rounds: mb.round } : null,
   };
-}
-
-/** L'issue de la bataille terminée : le camp qui l'emporte, ou aucun vainqueur. ADE II 29 l.15 */
-function issueDe(mb: MassBattleState): NonNullable<BatailleEnVue['issue']> {
-  const rounds = t('mbf.rounds', { n: mb.round });
-  if (mb.outcome === 'allie' || mb.outcome === 'ennemi') return { gagnant: mb.outcome, texte: t('mbf.issue', { armee: mb[mb.outcome].label }), rounds };
-  return { gagnant: null, texte: t('mbf.issueNulle'), rounds };
 }

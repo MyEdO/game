@@ -2,7 +2,7 @@
  * Schéma de `profils-de-voyage.json` — les profils du voyage par Étapes (EDOC 050 ; Lustria 83 ; LSS 34-37 ; SYL 09), que désigne une
  * région de la carte (`Region.profilDeVoyage`). Un profil porte la longueur et la durée d'une Étape (`kmParEtape`, `etapesMax`,
  * `joursParEtape`), les modificateurs de leur nombre, appliqués dans l'ordre sur le total courant (`stageCount`), le Test au
- * départ qui le change encore (`orientation`), les saisons dont l'Étape tire sa météo (`saisons`), les Activités qu'on y
+ * départ qui le change encore (`orientation`), ce que le groupe joue à l'arrivée (`arrivee`), les saisons dont l'Étape tire sa météo (`saisons`), les Activités qu'on y
  * tient (`activites`), et les tables de rencontre que tire chaque Étape (`tablesDEtape`, `tables.json`), au dé qui en décide
  * s'il en a un (`cadence`), ou chaque jour (`tablesDuJour`). Exactement un profil est `parDefaut` : celui d'une route sans
  * profil déclaré.
@@ -13,6 +13,7 @@ import { document } from '../../grammaire/document';
 import {
   cadenceDeRencontreSchema,
   modificateurDEtapesSchema,
+  rencontresEnPleineNatureSchema,
   tableDuJourSchema,
 } from '../../grammaire/profilDeVoyage';
 import {
@@ -54,6 +55,8 @@ const doc = document(
     /** Le Test au départ du trajet qui change son nombre d'Étapes, un Flow de la famille de scène joué par `runFlow`
      *  (`etapeOrientation`, `src/noyau/travelPostes.ts`). EDOC 050 l.9 ; Lustria 83 l.17 */
     orientation: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
+    /** La Phase d'arrivée du groupe à son lieu, un Flow de la famille de scène (`arriverAuTerme`, `src/noyau/arriveeDuVoyage.ts`). EDOC 055 l.15 */
+    arrivee: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
     /** Les saisons dont l'Étape tire sa météo, celle du début le plus récent à la date (`saisonDuProfil`). EDOC 052 l.5 ;
      *  Lustria 83 l.21, l.25 */
     saisons: refs('saisonDeMeteo', { min: 1 }),
@@ -80,6 +83,9 @@ const doc = document(
     /** Les tables que tire chaque jour, au lieu du dé de péril du modèle : la première dont le lieu est celui du jour.
      *  SYL 09 l.51-55, l.130 ; SYL 10 l.25 ; SYL 11 l.29 */
     tablesDuJour: z.array(tableDuJourSchema).min(1).optional(),
+    /** Ce que tire un jour hors des routes, au lieu du dé de péril du modèle, sous la règle optionnelle
+     *  `voyage-en-pleine-nature` (`deEnPleineNature`, `src/noyau/rencontresDeVoyage.ts`). DSLF 113 */
+    enPleineNature: rencontresEnPleineNatureSchema.optional(),
     /** Le Groupe de ceux qui attaquent un groupe en route (`dangersDeLaRoute`). LDB 51 l.221 ; EDOC 054 l.48 ;
      *  MyEdO/game#7502 */
     agresseurs: ref('groupe', undefined, CIBLE_D_APPARTENANCE),
@@ -93,6 +99,7 @@ const doc = document(
     joursParEtape: { label: 'Jours par Étape', hint: 'Les jours de marche d’une Étape : le trajet dure ce que durent ses Étapes ; absent, il dure ses kilomètres' },
     modificateurs: { label: 'Modificateurs d’Étapes', hint: 'Appliqués dans l’ordre sur le nombre d’Étapes du trajet, chacun quand sa Condition sur le groupe en route est vraie' },
     orientation: { label: 'Orientation au départ', hint: 'Le Test que le groupe tente avant le départ pour changer le nombre d’Étapes du trajet' },
+    arrivee: { label: 'Phase d’arrivée', hint: 'Ce que le groupe joue en arrivant au lieu, au terme d’un trajet par Étapes ; absent, rien' },
     saisons: { label: 'Saisons de météo', hint: 'Les saisons dont l’Étape tire sa météo, celle dont le début est le plus récent à la date' },
     saisonsPropices: { label: 'Saisons propices', hint: 'Les saisons où les compagnies partent en expédition ; hors d’elles, elles attendent' },
     decalageDeLatitude: { label: 'Décalage de latitude', hint: 'Le jet de météo d’Étape admet le décalage de météo de la région' },
@@ -104,6 +111,7 @@ const doc = document(
     cadence: { label: 'Dé de rencontre de l’Étape', hint: 'Le dé qui décide si l’Étape tire une rencontre, à la place du dé de rencontre du jour ; absent, chaque Étape en tire une' },
     tablesDEtape: { label: 'Tables de rencontre d’Étape', hint: 'Les tables de rencontre que tire chaque Étape : celles du lieu de l’Étape, à la catégorie que tirent ses Activités quand elles en portent une' },
     tablesDuJour: { label: 'Tables de rencontre du jour', hint: 'Les tables que tire chaque jour de trajet, au lieu du dé de péril : la première dont le lieu est celui du jour' },
+    enPleineNature: { label: 'Rencontres hors des routes', hint: 'Le dé et les tables d’un jour à travers champs, au lieu du dé de péril ; absentes, celles de la route' },
     agresseurs: { label: 'Agresseurs', hint: 'Le Groupe de ceux qui attaquent un groupe en route, là où l’embuscade de la route ne nomme pas ses participants' },
     milieuxDesRoutes: { label: 'Milieux des routes', hint: 'Les milieux de toute route, où ses agresseurs se trouvent en plus de ceux du site qu’elle traverse' },
   },

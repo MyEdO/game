@@ -290,6 +290,21 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     ]);
   });
 
+  it('un borgne qui perd les deux yeux n’en a perdu que deux', () => {
+    const c = cible(30);
+    for (const unites of [1, 2]) applyOps(c, [{ op: 'amputer', sequels: ['oeil-perdu'], unites, localisation: 'tete' }], { auteurId: null, idNeuf: idsDeTest });
+    expect(c.traumas!.find((t) => t.traumaId === 'oeil-perdu')!.count).toBe(2);
+  });
+
+  it('op `amputer` `cicatrisee` : la séquelle, sans la plaie à soigner', () => {
+    const perdues = (cicatrisee: boolean) => {
+      const c = cible(30);
+      applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], localisation: 'brasD', ...(cicatrisee ? { cicatrisee } : {}) }], { auteurId: null, idNeuf: idsDeTest });
+      return c.traumas!.map((t) => t.traumaId);
+    };
+    expect([perdues(false), perdues(true)]).toEqual([['amputation-plaie', 'main-bras-ampute'], ['main-bras-ampute']]);
+  });
+
   // LDB 18 l.237
   it('une marque de saignement au bras (Blessure béante) n’est pas la plaie : l’op `amputer` au même bras pose la plaie', () => {
     const r = resolveCritique('ldb', cible(), 'brasD', { forcedRoll: lancerDuTableau('ldb', 'brasD', seq(48)) });

@@ -47,7 +47,7 @@ const FORMULA_FIELDS = [
   'maxBounces', 'hopM', 'delayDays', 'delayRounds', 'radiusM', 'longueurM', 'bonus', 'indice', 'mod',
   'rounds', 'minutes', 'heures', 'jours',
   // Extensions #50 : États à durée d'horloge (op `condition`) + ops différées (op `delayed`).
-  'durationMinutes', 'durationHours', 'afterMinutes', 'afterHours', 'afterDays', 'forMinutes', 'forHours', 'forDays',
+  'durationMinutes', 'durationHours', 'afterRounds', 'afterMinutes', 'afterHours', 'afterDays', 'forMinutes', 'forHours', 'forDays',
 ];
 
 /** Templates d'instance substitués au runtime par `avecLArgument` (`engine/flowCore`), PAR FICHIER et sous le champ que

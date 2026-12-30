@@ -2,7 +2,7 @@
  * LE FORMULAIRE D'UNE EMPRISE tiré de son schéma (`empriseSchema`), hors de toute session d'édition : ce que l'Atelier
  * des villes règle d'une emprise, sur le patron du formulaire de l'atelier du Compendium (`formulaireDeLAtelier`). Il
  * offre l'identifiant, le libellé, la graine et les ajouts ; d'une maison marchande, ses valeurs
- * (`champsDesValeursDeMaison`) et ses fenêtres tracées seules ; d'une clôture, sa hauteur et ses teintes.
+ * (`champsDesValeursDeMaison`), ses fenêtres tracées seules et le sens où elle penche ; d'une clôture, sa hauteur et ses teintes.
  */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import {
@@ -37,7 +37,7 @@ const SANS_SOURCE: SourceDeLEdition = { manifeste: null, chapitres: {} };
 
 /** Les champs du bâtisseur qu'offre le formulaire, par type de bâtisseur. */
 const CHAMPS_DU_BATISSEUR: Partial<Record<NonNullable<Emprise['batisseur']>['type'], readonly string[]>> = {
-  maisonMarchande: [...Object.keys(champsDesValeursDeMaison), 'fenetresManuelles'],
+  maisonMarchande: [...Object.keys(champsDesValeursDeMaison), 'fenetresManuelles', 'devers', 'trousDuToit'],
   cloture: Object.keys(champsDesValeursDeCloture),
 };
 
@@ -53,7 +53,7 @@ const PAS_DE_POSE_M = 0.25;
 
 /** L'ajout neuf `a` posé comme l'emprise `e` pose ses ajouts (`empriseSchema`), sur une scène de `metresPerTile` mètres par
  *  case : une maison marchande, au repère de son premier côté qui n'est pas aveugle ; un habillage, à la place libre la
- *  plus proche du milieu d'un côté ; des parties du chantier, d'un côté qui n'en porte pas, réduites aux absentes. */
+ *  plus proche du milieu d'un côté, une cabane au premier étage ; des parties du chantier, d'un côté qui n'en porte pas, réduites aux absentes. */
 function poseeSur(e: Emprise, a: Ajout, metresPerTile: number): Ajout {
   const bati = e.batisseur;
   if (bati?.type !== 'maisonMarchande') return a;
@@ -68,7 +68,7 @@ function poseeSur(e: Emprise, a: Ajout, metresPerTile: number): Ajout {
   for (const cote of cotes) {
     const p = e.contour[cote], q = e.contour[(cote + 1) % e.contour.length], bout = Math.hypot(q.x - p.x, q.y - p.y) * metresPerTile / 2 - demi;
     for (let k = 0; k * PAS_DE_POSE_M <= Math.max(0, bout); k++) for (const x of k ? [k * PAS_DE_POSE_M, -k * PAS_DE_POSE_M] : [0]) {
-      const posee = { ...a, cote, x };
+      const posee = { ...a, cote, x, ...(a.type === 'cabane' && { y: bati.story }) };
       if (!poses.some((b) => seRecouvrent(posee, b, bati))) return posee;
     }
   }

@@ -56,8 +56,7 @@ const FICHES = {
 function negociant(idNeuf: FabriqueDId): Combatant {
   const h = heroDeFiche(FICHES.negociant, idNeuf);
   // Épée bâtarde à qualité magique (« De plaies atroces », ADE II) et teinte bleutée, non identifiée.
-  const epee = itemFromGive({ trappingId: 'epee-batarde', teinte: { id: 'aethyrique' }, qualities: ['de-plaies-atroces'] }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h));
-  epee.identified = false;
+  const epee = itemFromGive({ trappingId: 'epee-batarde', teinte: { id: 'aethyrique' }, qualities: ['de-plaies-atroces'], identified: false }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h));
   const maille = itemFromTrappingById('chemise-de-mailles', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
   maille.usure = { corps: 2 }; // LDB 63 l.62
   maille.equipped = true;

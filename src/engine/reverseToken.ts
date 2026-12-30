@@ -120,7 +120,7 @@ export function inversionsPassives(c: Combatant, q: ReverseQuery, cat: Catalogue
 /** La source d'Avantage ou de Désavantage que fait le passif `m`, au nom de ce qui l'octroie. */
 export function sourceDuPassif(m: PassiveMod, sens: SensDuJeton, cat: Catalogue): LigneDeSource {
   const { label, ref } = passivePartLine(m, 0, cat);
-  return { label, famille: 'jet', ref, sens, cause: ref ? `${ref.category}/${ref.id}` : label };
+  return { label, famille: 'jet', ref, sens, cause: m.src ? `${m.src.category}/${m.src.id}` : label };
 }
 
 /** Rang d'un jeton : le payant en dernier, l'illimité d'abord (rien ne se brûle), puis contexte ou cible, Compétence, Spécialisation. */

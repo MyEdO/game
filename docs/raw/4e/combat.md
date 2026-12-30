@@ -166,6 +166,12 @@ Le MJ note ces résultats **par ordre décroissant** et les utilise pour défini
 - **Réutiliser le même ordre à chaque Round** — l'option la plus rapide.
 - **Relancer à chaque Round** — apporte plus de diversité ; les Personnages les plus lents ne sont alors **pas toujours** les derniers.
 
+### Renforts en cours de combat
+
+Une rencontre peut faire entrer ses combattants un Round après l'autre : dans l'observatoire de Dagmar, un zombie de plus à chaque Round dès le deuxième (`MSR 21 l.39`).
+
+> « Un zombie arrive en renfort dès le deuxième Round de combat, un autre arrive au troisième Round, et ainsi de suite jusqu'à ce que les cinq aient rejoint la bataille. » — `MSR 21 l.39`
+
 ### Rounds en dehors du combat
 
 Hors Combat, la mesure du temps des actions est **bien plus flexible**. Mais il est parfois utile d'employer quand même les Rounds pour organiser la contribution de chacun. Exemple type : les **Tests étendus** se déroulent sur plusieurs Rounds, **avec un Test effectué à chaque Round** (`LDB 13 l.46-47`, renvoi aux Tests étendus, p.154).
@@ -179,6 +185,7 @@ Hors Combat, la mesure du temps des actions est **bien plus flexible**. Mais il 
 - `LDB 13 l.29` — re-formulation de l'ordre statique (valeur la plus forte en premier) ; astuce de table (s'asseoir dans l'ordre d'Initiative).
 - `LDB 13 l.37-42` — les trois méthodes de détermination aléatoire (Test d'Initiative → DR ; 1d10 + Initiative ; 1d10 + BAg + BInit).
 - `LDB 13 l.43` — usage des résultats par ordre décroissant ; choix « même ordre chaque Round » (rapide) vs « relancer chaque Round » (diversité).
+- `MSR 21 l.39` — des combattants entrent en renfort, un par Round dès le deuxième.
 - `LDB 13 l.46-47` — Rounds hors combat : temps flexible, mais utiles pour les Tests étendus (un Test par Round).
 
 > « Un Round correspond au temps nécessaire pour que les Personnages puissent effectuer un Test et se mettre en place. En général, un Round correspond à quelques secondes, mais c'est le MJ qui décide, si nécessaire, du temps qu'il représente. » — `LDB 13 l.13`

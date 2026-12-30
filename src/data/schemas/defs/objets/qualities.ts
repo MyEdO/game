@@ -315,7 +315,7 @@ const doc = document(
     indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' } }).optional(),
     /** ADE II 21 l.118-133, l.159, l.167 */
     specsSource: specsSourceSchema.optional(),
-    /** LDB 60 l.24 ; LDB 60 l.52 — marqueur de la sous-liste lue par `defs/apparence/apparences.ts`. */
+    /** LDB 60 l.24 ; LDB 60 l.52 ; ADE II 21 l.49, l.159-160 — lu par `defs/apparence/apparences.ts` et `estEvidente`. */
     aspect: z.literal(true).optional(),
     /** Les genres d'artefact qui peuvent recevoir la capacité magique. ADE II 21 l.25-36 */
     artefacts: refs('artefact', { min: 1 }).optional(),
@@ -350,7 +350,7 @@ const doc = document(
     foundry: { label: 'Clé Foundry', hint: 'Clé que lui donne le système « wfrp4e » de Foundry VTT ; vide : il ne le connaît pas' },
     subType: { label: 'Sous-type', hint: 'Arme, armure, objet, ou Particularité, Malédiction et histoire d’un artefact, ou boisson' },
     ...LIBELLES_DES_DONS,
-    selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet' }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type, de ces Groupes ou de ce nombre d’exemplaires' },
+    selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet', operations: { grantTalent: 'talent' } }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type, de ces Groupes ou de ce nombre d’exemplaires' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
     contre: { label: 'Contre un Groupe', hint: 'Atouts et Dégâts de l’arme quand sa cible appartient à l’un des Groupes visés' },
     indice: {
@@ -358,7 +358,7 @@ const doc = document(
       hint: 'Descripteur : la Qualité est notée (valeur sur l’instance), avec son libellé affiché',
     },
     specsSource: { label: 'Registre de spécialisations', hint: 'Catalogue partagé (Groupes, Cultes, astres…) d’où provient l’argument de la Qualité' },
-    aspect: { label: 'Qualité d’aspect', hint: 'La Qualité se voit sur l’objet : une apparence peut naître d’elle' },
+    aspect: { label: 'Qualité d’aspect', hint: 'La Qualité se remarque sur l’objet, même non identifié ; une apparence peut naître d’elle' },
     artefacts: { label: 'Genres d’artefact', inverseCodex: true, hint: 'Les genres d’artefact qui peuvent recevoir cette capacité magique' },
     groupesExclus: { label: 'Groupes exclus', hint: 'Un objet de ces Groupes ne peut pas recevoir la Qualité' },
     exclut: { label: 'Qualités exclues', hint: 'Un objet qui en a une ne peut pas recevoir la Qualité' },

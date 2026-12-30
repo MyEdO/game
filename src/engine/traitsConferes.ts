@@ -10,27 +10,20 @@ import { grantTrait, removeGrantedTrait } from './grantedTraits';
 import { groupesDe, groupMatch } from './groups';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { passifsDesObjetsPortes } from './passifsDObjet';
-import type { CodexTarget } from './ruleRefs';
 import type { TraitInstance } from './statEntry';
 import { passifsRecus } from './suspension';
 import { traitsConferes } from './traitOctroye';
-import { CATEGORY_BY_SOURCE_KIND, type Combatant, type EffectSource, type EffectSourceKind } from './types';
+import { sourceDuCodex, type Combatant, type EffectSource } from './types';
 
 /** Ce qu'un Trait dit de lui-même, sans son donneur. */
 const cleDuTrait = (t: TraitInstance): string => JSON.stringify([t.id, t.value ?? null, t.arg ?? null, t.count ?? null, t.range ?? null, t.sAjoute ?? null]);
 /** Le Trait, son donneur et la source qu'il en tient. */
 const cleDuDon = (t: TraitInstance): string => JSON.stringify([cleDuTrait(t), t.donneur, t.src?.kind, t.src?.id]);
 
-/** La provenance d'un passif annoncé par sa fiche `src` (`PassiveMod.src`). */
-function provenance(src: CodexTarget | undefined): EffectSource | undefined {
-  const kind = src && (Object.keys(CATEGORY_BY_SOURCE_KIND) as EffectSourceKind[]).find((k) => CATEGORY_BY_SOURCE_KIND[k] === src.category);
-  return kind && { kind, id: src.id };
-}
-
 /** Les passifs prêtés à `c`, chacun sous son donneur : ceux de ses objets, puis ceux qu'on lui projette. */
 const prets = (c: Combatant, cat: Catalogue): { donneur: string; src: EffectSource | undefined; op: OpPassive }[] => [
   ...passifsDesObjetsPortes(c, cat).flatMap(({ objet, src, ops }) => ops.map((op) => ({ donneur: objet.uid, src, op }))),
-  ...passifsRecus(c).map(({ op, src, de }) => ({ donneur: de ?? c.id, src: provenance(src), op })),
+  ...passifsRecus(c).map(({ op, src, de }) => ({ donneur: de ?? c.id, src: src && sourceDuCodex(src), op })),
 ];
 
 /** Les Traits prêtés à `c`, sauf ceux qu'il a en propre à l'identique et ceux qu'un donneur précédent confère déjà ; ceux qui

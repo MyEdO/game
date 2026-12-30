@@ -138,7 +138,7 @@ describe('une Charge arrêtée au bord d’une barrière', () => {
     armer(qui(banc, 'e'));
     banc.setState((s) => ({ battle: { ...s.battle!, turn: 1 } }));
     const e = qui(banc, 'e'), chemin = [3, 4, 5, 6, 7, 8].map((x) => ({ x, y: 5 }));
-    const glisses = menerAuBout(banc.getState, banc.setState, e, chemin[5], chemin, 'charge');
+    const { glisses } = menerAuBout(banc.getState, banc.setState, e, chemin[5], chemin, 'charge');
     draineCascade(banc.getState, 10, () => 50);
     qui(banc, 'e').chargedThisTurn = true;
     frapperAuBout(banc.getState, banc.setState, qui(banc, 'e'), qui(banc, 'cible'), { attackerId: 'e', targetId: 'cible', location: null, result: null }, undefined, glisses);

@@ -18,7 +18,7 @@ import { jetDeLaRangee } from './cascade';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { displayStep } from './rollSeam';
-import type { EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 import { entreeSansObjet } from '../engine/ops/sansObjet';
 import { isOutOfAction, stacks } from '../engine/conditions';
@@ -270,7 +270,8 @@ describe('Critiques maritimes de Bateau endommagé (MDG 79 l.63)', () => {
     }
     if (sombre) {
       expect(get().travelPlan).toBeNull();
-      expect(get().journal.slice(-1)).toMatchObject([{ sorte: 'jalon', jalon: { flux: 'voyage', moment: 'naufrage' } }]);
+      expect(get().vessel).toBeNull();
+      expect(get().journal).toContainEqual(entreeDeJalon({ flux: 'naufrage', moment: 'ouverture' }));
       return { m, milles: 0, dr };
     }
     const trajet = get().travelPlan!;
@@ -396,12 +397,11 @@ describe('Critiques maritimes de Bateau endommagé (MDG 79 l.63)', () => {
     };
     jouerLaJourneeAvecCritique({ localisation: 50, critique: 8 }, { sombre: true, observer });
     expect(get().party.some((h, i) => h.wounds.current < avant[i])).toBe(true);
-    const critique = get().vessel!.criticals![0];
-    expect(noteDuCritiqueDeNavire(critique)).toContain("Voie d'eau 1");
+    expect(get().vessel, 'le navire est perdu').toBeNull();
     const lue = lireSave(garanti(touchee, 'voie-d-eau', 'coque percée'), null);
     if (typeof lue === 'string') throw new Error(lue);
     const { etat } = chargerLaSave(lue);
     expect(stacks(etat.travelPlan!.vehicle!, 'voie-d-eau')).toBe(1);
-    expect(etat.vessel!.criticals).toEqual([critique]);
+    expect(etat.vessel!.criticals!.map((c) => noteDuCritiqueDeNavire(c))).toEqual([expect.stringContaining("Voie d'eau 1")]);
   });
 });

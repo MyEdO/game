@@ -110,7 +110,7 @@ export const recuperationDeMunitionSchema = nommerChamps(z.strictObject({
 
 export const LIBELLES_DES_DONS = {
   effects: { label: 'Effets déclenchés' },
-  passive: { label: 'Effets passifs' },
+  passive: { label: 'Effets passifs', inverseCodex: { operations: { grantTalent: 'talent' } } },
   confere: { label: 'Qualités conférées', inverseCodex: { detail: 'Conférée' }, hint: 'Les Atouts et Défauts que cette Qualité donne à l’objet' },
 } as const;
 

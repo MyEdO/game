@@ -15,6 +15,7 @@ import type { JeuDuNoyau } from '../machinerieDuNoyau';
 import { rattraperLesInstructionsDeDestinee } from '../instructionDeDestinee';
 import type { IssueDIntention } from '../intentionsDeSiege';
 import { testJeteEnVue, testsJetesMasques } from '../jetsEnVue';
+import { sourcesDesSoinsTenus } from '../effets/soins';
 import { cleDeLaMarque, marquesDuCombattant, type PerteDuTour } from '../marquesDesEtats';
 import { porteurParId } from '../monde/combatants';
 import { detientLAutoriteDuJeu } from '../netOwnership';
@@ -175,7 +176,7 @@ export function fermer(a: AppelsDeLaPartie): void {
 function marquesPortees(etat: JeuDuNoyau): MarquesParPorteur {
   const cat = catalogueDu(etat);
   const ids = new Set([...(etat.battle?.combatants ?? []), ...etat.party].map((c) => c.id));
-  return new Map([...ids].map((id) => [id, new Map(marquesDuCombattant(garanti(porteurParId(etat, id), id, 'porteur des marques'), etat.battle, (autre) => porteurParId(etat, autre), cat).map((m) => [
+  return new Map([...ids].map((id) => [id, new Map(marquesDuCombattant(garanti(porteurParId(etat, id), id, 'porteur des marques'), etat.battle, (autre) => porteurParId(etat, autre), cat, sourcesDesSoinsTenus(etat, id)).map((m) => [
     cleDeLaMarque(m),
     { type: 'marqueGagnee' as const, porteur: id, marque: m.id, perte: m.perte },
   ]))]));

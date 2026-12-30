@@ -28,7 +28,7 @@ import {
   buildOpaque,
 } from './lineOfSight';
 import {
-  coteDuPied,
+  coteDuSol,
   espaceDeLaScene,
   memeNiveau,
 } from './espaceDeLaScene';
@@ -256,7 +256,7 @@ function foyerDe(scene: SceneDuVolume, ent: SceneEntity, prop: PropData | undefi
 export function hauteurDeLaFlamme(scene: Scene, s: Pick<LightSource, 'pos' | 'z' | 'foyer'>, cat: Catalogue): number {
   if (s.foyer) return s.foyer.h;
   const pied = { ...s.pos, z: s.z };
-  return (scene.deplacement === 'libre' ? coteDuPied(scene, pied, cat) : hauteurDe(scene, pied)) + FLAME_LIFT_M;
+  return coteDuSol(scene, pied, cat) + FLAME_LIFT_M;
 }
 
 /** L'état de l'objet `it` éteint-il sa flamme (`etatsDObjet.sansFlamme`) ? DPG 25 l.83 ; LDB 47 l.107 */

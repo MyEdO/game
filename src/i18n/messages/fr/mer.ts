@@ -42,6 +42,10 @@ export const mer = {
   'plongee.enSurface': 'À la surface',
   'plongee.descendre': 'Descendre à {pieds} pieds',
   'plongee.pas': '{minutes} minutes de route sous l’eau',
+  'plongee.pasAuFond': '{minutes} minutes au fond',
+  'plongee.monteABord': '{qui} monte dans {coque}',
+  'plongee.descendDeBord': '{qui} reste sur le navire',
+  'plongee.hisser': 'La hisser à bord',
   'plongee.resterEnSurface': 'Rester à la surface',
   // ── #1318 V8c₃ — ÉQUIPAGE DE NAVIRE (`noyau/shipCrew.ts`, `crew.*`, MDG 39-47/59-70/71-77/78-81) : chansons de
   // marin, résolution d'unité navale, Moral et solde hebdomadaire, désertion. ──

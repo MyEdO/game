@@ -231,6 +231,14 @@ describe('cœur 5e — Carousing (CRB 028 l.212-214)', () => {
     expect([isDrunk(c), echeances(c)]).toEqual([true, [{ scale: 'clock', until: 900 }, { scale: 'clock', until: 900 }]]);
   });
 
+  it('une ivresse à durée propre emporte à son terme l’Exténué et les effets, sans gueule de bois (DSLF 113 l.55)', () => {
+    const c = hero();
+    for (const now of [600, 600]) opsAuxDes(c, [{ op: 'intoxicate', durationMinutes: 10 }], ctxDe(CAT_5E, { issue: issueDeMarge(-5), now }), deFixe(1));
+    expect([stacks(c, 'extenue', CAT_5E) > 0, isDrunk(c), c.activeEffects?.some((e) => e.flowAtExpiry)]).toEqual([true, true, false]);
+    echoirLesEffets(c, echuAHorloge(610), [], CAT_5E);
+    expect([c.activeEffects, c.conditions.map((e) => e.pionsLies?.map((p) => p.jusquA))]).toEqual([[], [[610, 610]]]);
+  });
+
   it('la porte annonce le dé que fait naître un verre plus tôt dans la même liste, et c’est lui qui tire la rangée', () => {
     const c = hero();
     const deuxVerres: GameOp[] = [{ op: 'intoxicate' }, { op: 'intoxicate' }];

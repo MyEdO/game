@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AUTO_SLOT, cleDEmplacement, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import { ouvrirAuDepartRetenu } from '../../src/hote/departsRetenus.testkit';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import type { Stockage } from '../../src/lib/stockage';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
@@ -8,19 +9,29 @@ import { quitterLAccueil } from './accueil.testkit';
 import { combatOuvert } from './combatALEcran';
 import { jouerAuClic } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
+import { vecue } from './joueurDeCampagne/semaineZero';
 import type { pageDeCampagne } from './pageDeCampagne';
 
 type Demarrer = ReturnType<typeof pageDeCampagne>;
+/** La page d'un jeu de campagne, et la campagne qu'elle ouvre. */
+interface PageDUnJeu { demarrer: Demarrer; partie: PartieDeCampagne }
+/** Jusqu'à la fin de l'essai, `partie` s'ouvre sur ses départs retenus. */
+function retenirLesDeparts(partie: PartieDeCampagne): void {
+  const auDepart = ouvrirAuDepartRetenu(partie);
+  vi.spyOn(partie, 'ouvrir').mockImplementation(auDepart);
+}
 
 /** La scène montrée au joueur, et son geste qui ouvre, du camp, la carte où choisir la semaine. MyEdO/game#7875 */
 export const EN_SCENE = '.grande-scene:not([hidden]) .gs-chrome';
-export const AUX_ORDRES = `${EN_SCENE} .gs-de-la-semaine [data-ouvrir="carte"]`;
+export const AUX_ORDRES = `${EN_SCENE} .gs-de-la-semaine [data-ouvrir="carte"]:not([data-quartier])`;
 /** Une prédiction de Destinée à trancher, posée par-dessus la scène (`noyau/instructionDeDestinee.ts`). */
 export const PREDICTION = '.vue [data-jeu*="ecartee"]:enabled';
+/** Le geste qui ramène au camp la bande passée dans un quartier qu'elle tient. */
+export const REVENIR = '.gs-de-la-semaine [data-jeu*="passerChezSoi"]';
 /** Ce que la page attend du groupe hors de sa scène, dans l'ordre où elle l'offre : passer la semaine, lire son bilan, mener la fenêtre qui tient la main, attaquer
  *  la bande qu'il croise, lire sa fouille. MyEdO/game#7875 */
 export const SUITES: readonly string[] = [
-  '[data-semaine-passer]:not([aria-disabled="true"])', '[data-moment-lu]', '[data-bilan-lu]',
+  '[data-semaine-passer]:not([aria-disabled="true"])', '[data-moment-lu]', REVENIR, '[data-bilan-lu]',
   '.vue .plaque.armee[data-jeu*="jetValider"]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
   '.vue .gs-fenetre:has([data-jeu*="ecartee"][aria-pressed="true"]) .gs-appel:enabled', PREDICTION, ...['jetValider', 'jetLancer', 'fenetreValider', '"attaquer"'].map((v) => `.vue [data-jeu*='${v}']:enabled`),
   '.vue .gs-fenetre footer [data-jeu]:enabled', '[data-fouille-lue]', '.vue [data-jeu*="fenetreFermer"]:enabled',
@@ -40,7 +51,8 @@ export function recruterUnPretire(page: HTMLElement): void {
 
 /** La page de la campagne ouverte sur `stockage`, sa partie joueur demandée au lieu `lieu` ; `clic` presse un élément qui
  *  doit être là, sans refus à l'écran. */
-export function partieJoueurA(demarrer: Demarrer, lieu: string, stockage = stockageEnMemoire()) {
+export function partieJoueurA({ demarrer, partie }: PageDUnJeu, lieu: string, stockage = stockageEnMemoire()) {
+  retenirLesDeparts(partie);
   const page = document.createElement('main');
   page.dataset.theme = 'campagne';
   document.body.append(page);
@@ -59,11 +71,11 @@ export function partieJoueurA(demarrer: Demarrer, lieu: string, stockage = stock
 }
 
 /** Un trajet d'une journée de `lieu` à `voisin`, joué à la partie joueur, l'image de la page rendue à la main. MyEdO/game#7392 */
-export function verifierLeVoyage(demarrer: Demarrer, lieu: string, voisin: string) {
+export function verifierLeVoyage(jeu: PageDUnJeu, lieu: string, voisin: string) {
   describe('Le voyage à la partie joueur', () => {
     poserLEcranDeJsdom();
     it('« Tour suivant » montre la carte du tour et son appel fermé avant de calculer, aucun geste ne part avant l’image, puis le tour se joue une fois jusqu’au lieu voisin (MyEdO/game#7392)', async () => {
-      const { page, $, clic } = partieJoueurA(demarrer, lieu);
+      const { page, $, clic } = partieJoueurA(jeu, lieu);
       recruterUnPretire(page);
       clic('[data-geste=commencer]:enabled');
       const images: FrameRequestCallback[] = [];
@@ -113,13 +125,13 @@ export function verifierLeVoyage(demarrer: Demarrer, lieu: string, voisin: strin
 
 /** La partie du groupe, ouverte au lieu `lieu` de la carte observée, et de l'écran titre à son lieu de départ `depart` ;
  *  les dés de l'interlude tombent sous `sousLesDes`. */
-export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu: string, depart: string, sousLesDes: (geste: () => void) => void) {
+export function verifierLaPartieJoueur(jeu: PageDUnJeu, projet: string, lieu: string, depart: string, sousLesDes: (geste: () => void) => void) {
   describe('La partie joueur de la campagne', () => {
     poserLEcranDeJsdom();
     it('recrute, ouvre les activités du lieu, revient au même tour et reprend sa partie', () => {
       const stockage = stockageEnMemoire();
       const cle = 'wfrp4.save.' + projet + '-joueur.auto';
-      const { page, $, clic } = partieJoueurA(demarrer, lieu, stockage);
+      const { page, $, clic } = partieJoueurA(jeu, lieu, stockage);
       expect($('.monde')?.hidden).toBe(true);
       expect($('.joueur-de-campagne')?.textContent).toContain('partie distincte');
       expect($('[data-geste=commencer]:disabled')).toBeTruthy();
@@ -169,7 +181,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       document.body.append(page);
       const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
       const clic = (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); };
-      demarrer(page, stockageEnMemoire(), () => 1);
+      jeu.demarrer(page, stockageEnMemoire(), () => 1);
       expect($('[data-id=continuer]'), 'rien à reprendre').toBeNull();
       clic('[data-id=jouer]');
       expect($('.affiche-de-campagne .titre')?.textContent).toBe(depart);
@@ -190,7 +202,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
     }, 120000);
 
     it('au groupe à composer, le choix des règles au bout du cartouche : l’autre cœur rouvre la partie joueur sous lui, ses pré-tirés de la 4e fermés ; un membre recruté, chaque valeur fermée sans geste, la raison dite (#7000)', () => {
-      const { page, clic } = partieJoueurA(demarrer, lieu);
+      const { page, clic } = partieJoueurA(jeu, lieu);
       const regles = () => Array.from(page.querySelectorAll<HTMLButtonElement>('.joueur-de-campagne .cadre.de-titre [data-primitive="choixDesRegles"] .plaque'));
       const tenues = () => regles().map((b) => [b.textContent, b.classList.contains('armee')]);
       expect(tenues(), 'la partie joueur sous le cœur du jeu').toEqual([['4e', true], ['5e', false]]);
@@ -226,9 +238,11 @@ export function menerALaScene(p: PageDuGroupe): void {
 }
 
 /** La page de la campagne, à groupe qui choisit sa faction, jouée au clic sous jsdom sur `stockage` : chaque partie neuve à
- *  la graine que rend `graine`, son écran titre quitté par « Continuer » sur une partie gardée, sinon par « Jouer ».
+ *  la graine que rend `graine`, relue de son départ retenu (`ouvrirAuDepartRetenu`), son écran titre quitté par « Continuer » sur une partie gardée, sinon par « Jouer », sa semaine 0 déjà vécue, ou `semaineZero` due.
  *  MyEdO/game#5215 */
-export function pageDeLaFaction({ demarrer, jeu, partie }: { demarrer: Demarrer; jeu: JeuQuiRelitSesSauvegardes; partie: PartieDeCampagne }, stockage: Stockage = stockageEnMemoire(), graine: () => number = () => 1) {
+export function pageDeLaFaction({ demarrer, jeu, partie }: PageDUnJeu & { jeu: JeuQuiRelitSesSauvegardes }, stockage: Stockage = stockageEnMemoire(), graine: () => number = () => 1, semaineZero: 'due' | 'faite' = 'faite') {
+  vecue.choisir(semaineZero);
+  retenirLesDeparts(partie);
   const duGroupe = { ...jeu, id: jeu.id + '-joueur' };
   const racine = document.createElement('main');
   racine.dataset.theme = 'campagne';
@@ -259,10 +273,11 @@ export function pageDeLaFaction({ demarrer, jeu, partie }: { demarrer: Demarrer;
       o.partie.fermer();
       return etat;
     },
-    /** Regarde la faction, puis fonde sa bande. */
+    /** Regarde la faction, puis fonde sa bande, au niveau conseillé d'un jeu qui en offre. */
     choisir(faction: string) {
       regarder(faction);
       cliquer($(`.joueur-de-campagne .fonder [data-id="choisir/${faction}"]:enabled`));
+      if ($('[data-geste="jouer-au-niveau"]')) cliquer($('[data-geste="jouer-au-niveau"]'));
     },
     /** Engage le premier chef prêt de la faction choisie. */
     prendreUnChef() { cliquer($('.joueur-de-campagne [data-id^="recruter/chef-pret/"]:enabled')); },

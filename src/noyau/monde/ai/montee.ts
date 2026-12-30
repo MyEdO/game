@@ -25,9 +25,9 @@ import { prayerForActionBy } from '../../../engine/magic';
 import { zoneTraversee } from '../zones';
 import { type EnemyTurnInput, nouveauMemoDeLaDecision, aUnSortOffensif, gardeSaDistance } from './contrat';
 import type { Situation, Tour, Arsenal, AssautDeStructure, Viviers, Marche, Moyens, Choix } from './etapes';
-import { adversairesDe, combattantsDeLaDecision, pousseeVersStructure } from './frappe';
+import { adversairesDe, cleCase, combattantsDeLaDecision, pousseeVersStructure } from './frappe';
 import { malDuPassage, malDuTrajet, mortelPour, zonesEnVue, type Mal } from './perils';
-import { percu, threatOf, inMelee, visible, aPorteeDeTir, fpDist, engage, valeurDuBut, permise, evaluationDe } from './lecture';
+import { percu, threatOf, inMelee, visible, aPorteeDeTir, fpDist, engage, valeurDuBut, permise, evaluationDe, gestesDArete } from './lecture';
 import type { Candidate } from './candidats';
 import { frenzyPick } from './valeurs';
 
@@ -164,14 +164,16 @@ function marcheDe(ia: Viviers): Marche {
     })),
   };
 }
-/** Les cases atteignables qui rapprochent du but, chacune suivie de l'adversaire le plus proche. */
-const marchesVersLeBut = (ia: Marche): Candidate[] => [...ia.reach.keys()].flatMap((k) => {
-  const utility = k === ia.hereKey ? null : valeurDuBut(ia, k);
+/** Les cases atteignables et les gestes d'arête qui rapprochent du but, chacun suivi de l'adversaire le plus proche. */
+const marchesVersLeBut = (ia: Marche): Candidate[] => [
+  ...[...ia.reach].filter(([k]) => k !== ia.hereKey).map(([k, mouvement]) => ({ action: { kind: 'deplacement' as const, to: tileFromKey(k), versLeBut: true as const }, arrivee: tileFromKey(k), mouvement })),
+  ...gestesDArete(ia),
+].flatMap(({ action, arrivee, mouvement }): Candidate[] => {
+  const utility = valeurDuBut(ia, cleCase(arrivee));
   if (utility === null) return [];
-  const to = tileFromKey(k);
-  const ecart = (c: Combatant): number => distanceEntre(echelleDe(ia.scene), to, c.pos!);
+  const ecart = (c: Combatant): number => distanceEntre(echelleDe(ia.scene), arrivee, c.pos!);
   const proche = ia.adversaires.filter((c) => c.pos).reduce((a, b) => (ecart(b) < ecart(a) ? b : a));
-  return [{ action: { kind: 'deplacement', to, thenTargetId: proche.id, versLeBut: true }, kind: 'deplacement', utility, targetId: proche.id, coord: to }];
+  return [{ action: { ...action, thenTargetId: proche.id }, kind: 'deplacement', utility, targetId: proche.id, coord: arrivee, mouvement }];
 });
 export function moyensDe(arsenal: Arsenal): Moyens {
   const ia = marcheDe(viviersDe(arsenal));

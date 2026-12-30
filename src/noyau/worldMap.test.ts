@@ -584,7 +584,7 @@ describe('la région où se tient le groupe (`ouSeTient`, `regionDe`, `dansLaReg
   const region = (id: IdDeRegion) => carte.regions?.find((r) => r.id === id);
   const enVoyage = {
     routeId: 'chemin', fromPlaceId: lieuDeTest('bourg'), toPlaceId: lieuDeTest('hameau'), mode: 'pied',
-    hoursPerDay: 1, km: 12, kmDone: 6, interrupted: false,
+    hoursPerDay: 1, km: 12, kmDone: 6, diseasesAtStart: [], interrupted: false,
   } as const;
 
   it('`ouSeTient` : le lieu de la position du groupe, la route de son trajet hors de tout lieu, rien hors carte', () => {

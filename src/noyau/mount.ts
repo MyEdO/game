@@ -57,8 +57,9 @@ import {
   stationTenue,
   vehiculeDeBord,
   bordDe,
+  bordTenu,
 } from './monde/shipPostes';
-import { structureImmune } from '../engine/structures';
+import { isInanimate, structureImmune } from '../engine/structures';
 import {
   approcheUtile,
   type Pt,
@@ -148,19 +149,8 @@ export function ciblesDirigees(scene: Scene | null, battle: BattleState, cavalie
   return montureNonDressee(monture, cat) ? cibles.slice(0, 1) : cibles;
 }
 
-/** Réinsère `id` dans une liste d'ordre triée par Initiative DÉCROISSANTE (une bête sans tour propre, `sansTourPropre`,
- *  qui le retrouve) — avant le premier combattant d'Initiative strictement inférieure. PUR. */
-export function insertByInitiative(orderIds: string[], combatants: Combatant[], id: string): string[] {
-  if (orderIds.includes(id)) return orderIds;
-  const init = (cid: string) => combatants.find((c) => c.id === cid)?.initiative ?? -Infinity;
-  const mi = init(id);
-  const at = orderIds.findIndex((cid) => init(cid) < mi);
-  const pos = at < 0 ? orderIds.length : at;
-  return [...orderIds.slice(0, pos), id, ...orderIds.slice(pos)];
-}
-
 /** La monture chevauchée par `rider` (ou undefined). */
-export const mountOf = (battle: BattleState, rider: Combatant): Combatant | undefined =>
+export const mountOf = (battle: Pick<BattleState, 'combatants'>, rider: Combatant): Combatant | undefined =>
   rider.mountId ? inBattleId(battle, rider.mountId) : undefined;
 
 /** Le Bonus de Force et la Taille des Dégâts d'une Charge montée, selon `chargeAvecLaTailleDeLaMonture` de la fiche
@@ -639,16 +629,33 @@ function plateFormeDe(combatants: readonly Combatant[], c: Combatant, cat: Catal
   return { coque, betes: betes.filter((b) => !isOutOfAction(b, cat)), ...(!perdue && estRegleAUneRangee(id) ? { regle: id } : {}) };
 }
 
+/** Ce qu'exige et donne à l'attaque de Corps à corps d'`attaquant`, debout à un bord que couvre une Amélioration de son véhicule, un adversaire `cible` à
+ *  pied (`naval-traits.json › frappeDuBord`) ; `undefined` ailleurs ou contre un autre. EW 20 l.54 */
+function frappeDuBordDe(combatants: readonly Combatant[], attaquant: Combatant, cible: Combatant, cat: Catalogue) {
+  const vehicule = vehiculeDeBord(combatants, attaquant, cat);
+  if (!vehicule || isInanimate(cible) || cible.mountId || vehiculeDeBord(combatants, cible, cat)) return undefined;
+  const bord = bordTenu(vehicule, attaquant, cat);
+  return hullNavalTraits(vehicule, cat).flatMap(({ id }) => { const a = entreeDe('navalTraits', id, cat); return a?.frappeDuBord && a.bordCouvert === bord ? [a.frappeDuBord] : []; })[0];
+}
+
+/** L'arme `weapon` d'`attaquant` est-elle trop courte pour frapper `cible` du bord où il se tient (`frappeDuBordDe`) ? EW 20 l.54 */
+export function tropCourteDuBord(combatants: readonly Combatant[], attaquant: Combatant, cible: Combatant, weapon: Weapon, cat: Catalogue): boolean {
+  const minimum = weapon.type === 'melee' ? reachRankOf(frappeDuBordDe(combatants, attaquant, cible, cat)?.reach) : null;
+  return minimum !== null && (meleeReachRank(weapon) ?? -1) < minimum;
+}
+
 /** Les lignes de l'attaque de `attacker` sur `target` avec `weapon` quand l'un ou l'autre est porté, sur le canal de l'arme.
  *  Qui frappe plus petit que ce qui le porte : sa monture, dans le Groupe `armeDuGroupe` de la rangée, sinon la
  *  plate-forme (`plateFormeDe`). Qui vise une cible portée en étant plus petit que sa monture, ou qu'une bête en état du
  *  véhicule dont elle tient la plate-forme, sauf l'arme d'Allonge `exempteDesLAllonge` ou plus longue.
- *  LDB 14 l.178-179 ; CRB 036 l.240-241 ; SWC 05 l.157 */
-export function mountedAttackMods(battle: BattleState, attacker: Combatant, target: Combatant | null, weapon: Weapon, cat: Catalogue): LigneDeModificateur[] {
+ *  Qui frappe du bord d'un véhicule une cible à pied : la règle de ce bord (`frappeDuBordDe`).
+ *  LDB 14 l.178-179 ; CRB 036 l.240-241 ; SWC 05 l.157 ; EW 20 l.54 */
+export function mountedAttackMods(battle: Pick<BattleState, 'combatants'>, attacker: Combatant, target: Combatant | null, weapon: Weapon, cat: Catalogue): LigneDeModificateur[] {
   if (!target) return [];
   const canal = weapon.type === 'distance' ? 'distance' : 'melee';
   const attMount = mountOf(battle, attacker);
   const attPlateForme = plateFormeDe(battle.combatants, attacker, cat);
+  const frappe = canal === 'melee' ? frappeDuBordDe(battle.combatants, attacker, target, cat)?.rule.id : undefined;
   const tgtMount = mountOf(battle, target);
   const tgtPlateForme = plateFormeDe(battle.combatants, target, cat);
   const porteurs = tgtMount ? [tgtMount] : tgtPlateForme?.regle ? tgtPlateForme.betes : [];
@@ -665,6 +672,7 @@ export function mountedAttackMods(battle: BattleState, attacker: Combatant, targ
   return [
     attMount && sizeGap(attMount.size, target.size, cat) >= 1 && duGroupe() ? ligneDeRegle('combat-monte', 'cible-plus-petite', { canal }, cat) : null,
     attPlateForme?.regle && sizeGap(attPlateForme.coque.size, target.size, cat) >= 1 ? ligneDeRegle(attPlateForme.regle, RANGEES_DE_REGLE[attPlateForme.regle][0], { canal }, cat) : null,
+    frappe && estRegleAUneRangee(frappe) ? ligneDeRegle(frappe, RANGEES_DE_REGLE[frappe][0], { canal }, cat) : null,
     porteurs.some((p) => sizeGap(attacker.size, p.size, cat) <= -1) && !exempteParLAllonge() ? ligneDeRegle('combat-monte', 'cibler-le-cavalier', { canal }, cat) : null,
   ].filter((l): l is LigneDeModificateur => l !== null);
 }

@@ -27,7 +27,7 @@ import { garanti } from '../../lib/garanti';
 import { progresDeRecharge } from '../progresEtendu';
 import { touchActors, seaMagicContext, ventsAnnonces } from '../combatOrParty';
 import { reloadProgressOf } from '../../engine/weaponLoad';
-import { mannedPosteWeapon } from '../../engine/items/postes';
+import { auService, mannedPosteWeapon } from '../../engine/items/postes';
 import { acheverLaRecharge, setReloadProgress } from '../../engine/items/munitions';
 import { entreeDeZone, zonesEnJeu } from '../monde/zones';
 import type { BattleZone } from '../monde/zones';
@@ -61,7 +61,6 @@ import { risquerLeLieu } from '../integrite';
 import { courirDansLeNoir } from '../tenebres';
 import { effectiveSize } from '../../engine/size';
 import { moveEnv } from '../monde/combatGeometry';
-import { applyZoneCrossings } from '../combatPlacement';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { adjacentAuMeneur } from '../effets/environnement';
 import { changerLesZones } from '../effets/echeances';
@@ -242,7 +241,9 @@ function rechargerSansTest(get: Get, set: SetFn, porteur: Combatant, arme: Weapo
 export function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const battle = garanti(get().battle, step.id, 'combat de la recharge');
-  const porteur = garanti(inBattleId(battle, String(step.meta?.porteur)), String(step.meta?.porteur), 'porteur de la recharge');
+  const marin = garanti(inBattleId(battle, String(step.meta?.porteur)), String(step.meta?.porteur), 'porteur de la recharge');
+  const servie = marin.weapons.some((w) => w.uid === step.meta?.arme) ? undefined : posteDeLaBataille(String(step.meta?.arme), battle.combatants)?.poste;
+  const porteur = servie ? auService(marin, servie) : marin;
   const jeteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'jeteur de la recharge');
   const arme = garanti([...porteur.weapons, porteur.mannedPoste && mannedPosteWeapon(porteur, porteur.mannedPoste, cat)].find((w) => w && (w.uid ?? '') === step.meta?.arme), String(step.meta?.arme), 'arme rechargée');
   const indice = garanti(step.extendedDrTarget, step.id, 'indice de la recharge');
@@ -394,7 +395,6 @@ export function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { re
   set({ battle: { ...b, ...depenserLeMouvement(b, c, cost, cat), moveSnapshot: null, action: null, reachable: new Map(), preview: null } });
   journaliser(get, set, lignes, 'deplacement', { actorId: c.id, entite: entiteDAction('course') });
   if (cost) (monture ?? c).aCouru = true;
-  if (arret && cost) applyZoneCrossings(get, set, c, from, arret.chemin);
   if (cost) courirDansLeNoir(get, set, c);
   if (cost) risquerLeLieu(get, set, c, { actes: ['course'], taille: effectiveSize(c.size) });
   return lignes;

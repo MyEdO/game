@@ -22,7 +22,8 @@ import {
   refKey,
   talentMaxReached,
 } from '../engine/careerSlots';
-import { domaineOuvertAuxGroupes, groupesDe } from '../engine/groups';
+import { carriereDeLaFaction } from '../engine/factions';
+import { domaineOuvertAuxGroupes, factionDe, groupesDe } from '../engine/groups';
 import {
   eligibleTalent,
   spellCost,
@@ -167,11 +168,17 @@ export function refusDAchatDuSort(hero: Combatant, cle: string, opts: { discount
 }
 
 /** La Carrière `careerId` est-elle fermée à l'Espèce de `hero` (`carriereOuverteA`), ou, sans Espèce (une recrue de fiche),
- *  absente des carrières offertes à tous (`careersForSpecies`) ? LDB 05 l.275, l.310 ; CRB 048 l.72 */
+ *  absente des carrières offertes à tous (`careersForSpecies`) ou réservée à d'autres races que la sienne (`CareerData.races`) ? LDB 05 l.275, l.310 ; CRB 048 l.72 */
 function especeFermee(hero: Combatant, careerId: string, cat: Catalogue): boolean {
   const carriere = entreeDe('careers', careerId, cat);
   const espece = entreeDe('species', hero.species, cat);
-  return carriere !== undefined && !(espece ? carriereOuverteA(carriere, espece, cat) : careersForSpecies(undefined, true, cat).some((c) => c.id === careerId));
+  return carriere !== undefined && !(espece ? carriereOuverteA(carriere, espece, cat) : careersForSpecies(undefined, true, cat).some((c) => c.id === careerId) && (hero.species === undefined || (carriere.races?.some((race) => race === hero.species) ?? true)));
+}
+
+/** La Carrière `careerId` est-elle réservée à d'autres factions que celle de `hero` (`factionDe`, `carriereDeLaFaction`) ? MyEdO/game#5215 */
+function factionFermee(hero: Combatant, careerId: string, cat: Catalogue): boolean {
+  const carriere = entreeDe('careers', careerId, cat);
+  return carriere !== undefined && !carriereDeLaFaction(carriere, factionDe(hero));
 }
 
 /** Le Niveau `niveau` est-il réservé (`races`) à d'autres peuples que celui de `hero` ? #7492 */
@@ -202,6 +209,7 @@ export function contexteDeChangement(hero: Combatant, newCareer: string, newLeve
     niveauFerme: cible !== undefined && niveauFerme(hero, cible, cat),
     gmJump: regleDeProgression(hero, 'progression-saut-de-niveau', cat),
     especeFermee: especeFermee(hero, newCareer, cat),
+    factionFermee: factionFermee(hero, newCareer, cat),
   };
 }
 

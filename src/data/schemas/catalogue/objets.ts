@@ -103,7 +103,7 @@ export const qualitesALaNaissance = (ids: readonly string[], cat: Catalogue): Qu
  *  argument, ni l'une ni l'autre à échéance ou majorée ; toute autre s'ajoute. LDB 60 l.30-32 */
 export function avecLaQualite(base: readonly QualityInstance[], q: QualityInstance, cat: Catalogue): QualityInstance[] {
   const fiche = entreeDe('qualities', q.id, cat);
-  const monte = (x: QualityInstance): x is Extract<QualityInstance, { majoration?: never }> => x.id === q.id && x.arg === q.arg && x.jusquA === undefined && x.majoration === undefined;
+  const monte = (x: QualityInstance): x is Extract<QualityInstance, { majoration?: never }> => x.id === q.id && x.arg === q.arg && x.jusquA === undefined && x.majoration === undefined && x.tue === q.tue;
   if (!fiche?.indice || !fiche.capabilities?.repetable || q.jusquA !== undefined || q.majoration !== undefined || !base.some(monte)) return [...base, q];
   const rang = base.findIndex(monte);
   return base.map((x, i) => (i === rang && monte(x) ? { ...x, value: (x.value ?? 1) + (q.value ?? 1) } : x));

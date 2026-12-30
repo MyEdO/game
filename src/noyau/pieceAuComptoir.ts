@@ -14,7 +14,7 @@ import { saitForger } from '../engine/qualities/craftEconomy';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cibleDe, ECHEC_SANS_JET, jetsDesCentDes } from '../engine/tests';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { genreDArtefactDe, trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
@@ -78,11 +78,12 @@ const clientDe = (s: Jeu, m: MerchantState, cat: Catalogue): { nomme: Combatant 
   return { nomme, client: nomme ?? receveurs[0] };
 };
 
-/** L'Activité que l'échoppe `m` fait pour `h` : celle dont le service tient un marchand de cet archétype, sous la règle `commande-au-comptoir`, hors de l'interlude ; `undefined` sans. MyEdO/game#7875 */
+/** L'Activité que l'échoppe `m` fait pour `h` : celle dont le service partage un atelier avec une sorte qui tient un marchand de cet archétype, sous la règle `commande-au-comptoir`, hors de l'interlude ; `undefined` sans. MyEdO/game#7875 */
 function activiteALEchoppe(s: Jeu, m: MerchantState, h: Combatant, cat: Catalogue): ActiviteDeLaPiece | undefined {
   if (!regle('commande-au-comptoir', cat) || s.interlude) return undefined;
   const def = activiteDOuvrage(h, cat);
-  return def && entreeDe('lieuxServices', def.service?.id, cat)?.merchantArchetype?.id === m.archetype ? def : undefined;
+  const ateliers = def && entreeDe('lieuxServices', def.service?.id, cat)?.ateliers;
+  return collectionDuCatalogue('lieuxServices', cat).some((x) => x.merchantArchetype?.id === m.archetype && x.ateliers?.some((a) => ateliers?.includes(a))) ? def : undefined;
 }
 
 /** Ce que l'échoppe `m` fait et pour qui, et la composition en cours ; `null` : elle ne fait pas de pièce magique. */

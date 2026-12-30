@@ -7,6 +7,10 @@
  *                   Métier (Fermiers), Savoir (Alchimie, Forteresses et routes naines, Terrain du Moot)
  * « Art de la guerre » n'est désignée par aucune donnée : Savoir la porte sous `guerre`.
  *
+ * ENTRÉES :
+ *   - `src/data/talents.json`
+ *   - `src/data/skills.json`
+ *
  * REJOUABLE : plus aucun `specs` sur ces Talents → rien. FAIL-FAST : une spécialisation de Talent que sa Compétence ne
  * porte pas et que ce script ne nomme pas arrête tout, avant écriture.
  *

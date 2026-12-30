@@ -47,6 +47,7 @@ import { regle } from '../../data/schemas/catalogue/catalogue';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import type { QueueDuCoup } from '../pendings/suiteDuCoup';
 import { degatsDeLaFrappe } from '../monde/ai/frappe';
+import { posteDeLaBataille } from '../monde/shipPostes';
 import { distanceDeLAttaque } from './environnement';
 import { garanti } from '../../lib/garanti';
 import type { CoupRetenu, FreeAttackFreeze } from '../pendings/gels';
@@ -107,7 +108,8 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
     return true;
   }
   const { scene, campaignNarratif, catalogue: cat } = get();
-  const weapon = armeALaBandeDuTir(tir.weapon, {
+  const chambered = tir.weapon.uid === undefined ? undefined : posteDeLaBataille(tir.weapon.uid, battle.combatants)?.poste.chambered; // DPG 24 l.19
+  const weapon = armeALaBandeDuTir({ ...tir.weapon, chambered }, {
     distanceTiles: distanceDeCombat(scene, tireur, cible, cat), rangeM: porteeDeTir(objetDuNarratif(campaignNarratif, cat), tireur, tir.weapon, cat), metresPerTile: sceneMetresPerTile(scene), ignorees: reglesIgnorees(tireur, tir.weapon, cat), tireur, cible,
   }, cat);
   const res: AttackResult = toucheAuJetPose(tireur, cible, weapon, jetDePiece(tir.issue, tir.de), tir.issue.sl, { ...provenanceDuCoup(get(), tireur, cible), catalogue: cat });

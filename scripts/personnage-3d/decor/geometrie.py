@@ -190,12 +190,13 @@ def bossue(m, a, b, section, rayon, profil, mat, pointe):
 
 def fuselee(m, points, rayons, cotes, mat, pointe=None):
     """Une pièce fuselée le long de `points`, ses sections ovales de `rayons` [(en travers, sur l'horizontale normale
-    au fil ; dans le plan vertical du fil)], fermée à plat, ou en cône vers `pointe`."""
+    au fil, ou d'un côté à l'autre d'un fil qui file droit vers le fond ; dans le plan vertical du fil)], fermée à plat, ou
+    en cône vers `pointe`."""
     dernier = len(points) - 1
     anneaux = []
     for i, (p, (ru, rv)) in enumerate(zip(points, rayons)):
         t = (points[min(i + 1, dernier)] - points[max(i - 1, 0)] if dernier else pointe - p).normalized()
-        u = (Y - t * Y.dot(t)).normalized()
+        u = (Y - t * Y.dot(t)).normalized() if abs(t.y) < 0.9999 else X
         v = u.cross(t)
         anneaux.append([p + u * (ru * math.cos(2 * math.pi * j / cotes)) + v * (rv * math.sin(2 * math.pi * j / cotes))
                         for j in range(cotes)])

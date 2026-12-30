@@ -31,7 +31,8 @@ import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
 import { tenirLeCombat } from './combatALEcran';
 import { idDuRang, montrerLaZone, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
-import { offrirLesPortes, porterLesOffresDuChamp } from './offresDuChamp';
+import { poserCeQuiCache, retirerCeQuiCache } from './devantLesPions';
+import { offrirLesAretes, offrirLesPortes, porterLesOffresDuChamp } from './offresDuChamp';
 import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource } from '../../src/hote/desAuJournal';
@@ -60,7 +61,6 @@ import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import {
   auxIdsPropres,
   bornesDuZoom,
-  CALQUES_DU_SOL,
   dessinerLePlateau,
   ECHELLE_DES_FIGURINES,
   ouvertureDuPlateau,
@@ -69,9 +69,9 @@ import {
   PLUS_PRES,
   poserALEchelle,
   TETE,
-  villeVueDeHaut,
   type SolDuCombat,
 } from './plateau';
+import { CALQUES_DU_SOL, villeVueDeHaut } from './villeVueDeHaut';
 import { buste, figurine, hauteurDeLaFigurine, jeton, teteDeLaFigurine } from './figures';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
@@ -269,7 +269,10 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
   const pions = pionsDu(pas);
   plateau.suivre?.(pions.map((c) => c.pos!), pions.find((c) => c.id === pas.actif)?.pos ?? null);
   const figures = figuresDuCalque(calque);
-  for (const [id, el] of figures) if (!pions.some((c) => c.id === id)) el.remove();
+  for (const [id, el] of figures) if (!pions.some((c) => c.id === id)) {
+    retirerCeQuiCache(el);
+    el.remove();
+  }
   for (const c of pions) {
     let el = figures.get(c.id);
     if (!el) {
@@ -280,13 +283,15 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
     }
     poserLaFigurine(el, c, pas.terrain.parLeMonde.includes(c.id));
     const [x, y, z] = c.pos!;
-    const place = placeDuPion(plateau, x, y, c.empreinte, z, c.rayonM);
+    const place = placeDuPion(plateau, x, y, c.empreinte, z, c.rayonM, c.avance);
     el.style.transition = '';
     poserALaPlace(el, place, z);
     poserAuPlan(plateau, el);
-    el.style.setProperty('--s', String(c.vue ? ECHELLE_DES_FIGURINES : place.echelle));
+    const echelle = c.vue ? ECHELLE_DES_FIGURINES : place.echelle;
+    el.style.setProperty('--s', String(echelle));
+    if (dessine && !pas.terrain.parLeMonde.includes(c.id)) poserCeQuiCache(calque, plateau, el, c, echelle, cleDuPlateau(conteneur));
     const tenue = pions.find((l) => l.id === c.lanceur);
-    const mains = tenue && placeDuPion(plateau, tenue.pos![0], tenue.pos![1], tenue.empreinte, tenue.pos![2], tenue.rayonM);
+    const mains = tenue && placeDuPion(plateau, tenue.pos![0], tenue.pos![1], tenue.empreinte, tenue.pos![2], tenue.rayonM, tenue.avance);
     poserLaCorde(el, c, mains ? [(mains.px - place.px) / place.echelle, (mains.py - place.py) / place.echelle] : null);
     el.classList.toggle('gisant', gisant(c));
     el.classList.toggle('inapercu', c.inapercu !== null);
@@ -386,11 +391,11 @@ const RIEN_DE_VU: Vus = { pas: null, journal: 0, coups: 0, effets: 0 };
  *  `arreterLesEffets` annule ensemble, l'avis posé tant que le sol se dresse (`attente`, `dresserLeSol`), le calque qui peint les effets sur le plateau, les animations des pions arrêtées
  *  sur image, l'arrêt du son en boucle de chaque marque qui dure, par sa clé (`bouclerLesMarques`) ; au sol d'un combat sans
  *  cases, ses dessins en train (`dessinerParACoups`), ce que l'actif du joueur peut en faire (`porterLeTour`) et le point visé
- *  (`viserLeSol`) ; si le joueur `regarde` ailleurs que son actif, la vue menée par lui ; l'instant où la main a été posée (ms). */
+ *  (`viserLeSol`) ; si le joueur `regarde` ailleurs que son actif, la vue menée par lui ; où finit le défilement qui l'a amenée (`amenerEnVue`), `null` quand le joueur ou le zoom l'a reprise ; l'instant où la main a été posée (ms). */
 let enCours: (Required<Pick<CombatDuProjet, 'gloser' | 'stockage'>> & {
   scene: HTMLElement; pas: Pas[]; fige: SourceFigee | null; vivant: Vivant | null; i: number; vus: Vus; journalOuvert: boolean; pause: 'menu' | OptionsTenues | null; pauseDeScene: ReturnType<typeof ouvrirLaPauseDeScene> | null; minuteur: number; impact: number;
   minuteurs: Set<number>; attente: HTMLElement | null; calque: CalqueDEffets | null; figees: Animation[]; boucles: Map<string, () => void>;
-  travaux: Map<string, Iterator<void, void>>; tour: SolDuTourEnVue | null; vise: { x: number; y: number } | null; regarde: boolean; mainPosee: number;
+  travaux: Map<string, Iterator<void, void>>; tour: SolDuTourEnVue | null; vise: { x: number; y: number } | null; regarde: boolean; amenee: { left: number; top: number } | null; mainPosee: number;
 }) | null = null;
 /** La scène et le plateau du dernier écran de combat, que `mettreALEchelle` cadre encore après sa fermeture. */
 let scene: HTMLElement | null = null;
@@ -501,17 +506,19 @@ function amenerEnVue(pieds: readonly Point[], anime: boolean) {
   const k = echelleDuCadre(), bas = basDegage(champ), couverte = gaucheCouverte(champ), largeur = champ.clientWidth - couverte - droiteCouverte(champ), { x, y } = plateau!.cadrage;
   const { emprise: e } = ouvertureDuPlateau(pieds, { largeur, hauteur: bas });
   if (pieds.length > 1 && (e.largeur * k > largeur || e.hauteur * k > bas)) return amenerEnVue([pieds[0]], anime);
-  champ.scrollTo({
+  const amenee = {
     left: cadre.offsetLeft + (e.x + e.largeur / 2 - x) * k - couverte - largeur / 2,
     top: cadre.offsetTop + (e.y + e.hauteur / 2 - y) * k - bas / 2,
-    behavior: anime && !mouvementReduit() ? 'smooth' : 'auto',
-  });
+  };
+  enCours!.amenee = amenee;
+  champ.scrollTo({ ...amenee, behavior: anime && !mouvementReduit() ? 'smooth' : 'auto' });
 }
 
-/** Le milieu de la figurine de pied `pied` est-il dans ce que la main laisse voir du champ ? */
+/** Le milieu de la figurine de pied `pied` est-il dans ce que la main laisse voir du champ, là où il s'arrête de défiler (`amenee`) ? */
 function enVue([px, py]: Point): boolean {
   const champ = $('.champ-de-bataille'), cadre = $('.plateau-cadre'), k = echelleDuCadre(), { x, y } = plateau!.cadrage;
-  const gauche = cadre.offsetLeft + (px - x) * k - champ.scrollLeft, haut = cadre.offsetTop + (py - TETE / 2 - y) * k - champ.scrollTop;
+  const { left, top } = enCours!.amenee ?? { left: champ.scrollLeft, top: champ.scrollTop };
+  const gauche = cadre.offsetLeft + (px - x) * k - left, haut = cadre.offsetTop + (py - TETE / 2 - y) * k - top;
   return gauche >= gaucheCouverte(champ) && gauche <= champ.clientWidth - droiteCouverte(champ) && haut >= 0 && haut <= basDegage(champ);
 }
 
@@ -558,6 +565,7 @@ function lacherLaVue() {
 function menerLaVue() {
   lacherLaVue();
   enCours!.regarde = true;
+  enCours!.amenee = null;
 }
 
 /** Tient la vue aux impacts d'un pas pendant `ms` millisecondes de l'écran de combat, puis la rend à la main. */
@@ -736,7 +744,9 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
       poserALEchelle(cadrePlateau, cadrePlateau.querySelector<HTMLElement>('.plateau')!, plateau!.cadrage, k);
       montrerLeChamp();
       const r = enCours;
-      if (r?.scene !== scene || !r.vus.pas) return;
+      if (r?.scene !== scene) return;
+      r.amenee = null;
+      if (!r.vus.pas) return;
       if (r.calque) r.calque.finesse = finesseDuCalque();
       poserLesMarquesDuPas(r.vus.pas, pionsDuPlateau(r.vus.pas));
     },
@@ -753,7 +763,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
     },
     zoomer: zoom.zoomer,
   });
-  const etat = { scene: ecran, gloser, stockage, i: 0, vus: RIEN_DE_VU, journalOuvert: false, pause: null, pauseDeScene: null, minuteur: 0, impact: 0, minuteurs: new Set<number>(), attente: null, calque: null, figees: [], boucles: new Map(), travaux: new Map(), tour: null, vise: null, regarde: false, mainPosee: -Infinity };
+  const etat = { scene: ecran, gloser, stockage, i: 0, vus: RIEN_DE_VU, journalOuvert: false, pause: null, pauseDeScene: null, minuteur: 0, impact: 0, minuteurs: new Set<number>(), attente: null, calque: null, figees: [], boucles: new Map(), travaux: new Map(), tour: null, vise: null, regarde: false, amenee: null, mainPosee: -Infinity };
   if (!vivante) {
     enCours = { ...etat, pas: source.issue.pas, fige: source, vivant: null };
     tenirLeCombat(ecran);
@@ -860,7 +870,7 @@ const menuDuCombat = () => {
   const { stockage, vivant } = enCours!;
   const etat = vivant?.partie.partie.etat() ?? null;
   const menu = menuDeLaPage(stockage, null, etat, (jeu) => 'quitter' in jeu && !!vivant?.quitter, [], etat && vivant?.enScene ? {
-    sous: t('ecran.combat.enCours'), bourse: null, garde: null, reglesDuJeu: vivant.enScene, catalogue: etat.catalogue,
+    sous: t('ecran.combat.enCours'), niveau: null, bourse: null, garde: null, reglesDuJeu: vivant.enScene, catalogue: etat.catalogue,
     sortie: vivant.quitter ? { nom: t('ecran.combat.quitter'), precision: null, touche: 'Q', attrs: joue({ quitter: true }) } : null,
   } : undefined);
   return { ...menu, zones: { ...menu.zones, 'partie.gestes': menu.zones['partie.gestes']?.map((b) => ('quitter' in b.jeu ? { ...b, libelle: t('ecran.combat.quitter') } : b)) } };
@@ -1106,6 +1116,7 @@ function rattraper() {
     const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined, v.barre.garnie);
     v.aRetenir = aRetenir;
     offrirLesPortes($('.pions'), plateau!, v.partie.partie.etat());
+    offrirLesAretes($('.pions'), plateau!, v.partie.partie.etat(), v.dessins);
     porterLesOffresDuChamp($('.main'), $('.pions'), plateau!, v.partie.partie.etat(), pionsDu(r.vus.pas!));
     offrirLeDeploiement(v);
     if (plateau!.libre) porterLeTour(solDuTourEnVue(v.partie.partie.etat()));
@@ -1680,6 +1691,9 @@ export function fermerLeCombat() {
   retirerLEcran();
   f.fin();
 }
+
+/** Retire l'écran de combat ouvert, laissé sans issue. */
+export const laisserLeCombat = (): void => { if (enCours) retirerLEcran(); };
 
 /** Le plateau reste disponible pour le recadrage, sa ville 3D démontée. Un seul écran doit porter le menu du combat. */
 function retirerLEcran() {

@@ -22,7 +22,7 @@ import { nomDe } from '../../../engine/nom';
 import { entreeDeFait } from '../../../engine/faits';
 import { campSpend, spendableAdvantage } from '../advantagePool';
 import { EVT, bus } from '../../bus';
-import { ouvrirUnCombat } from '../ouverture';
+import { faireEntrerLaRencontre, ouvrirUnCombat } from '../ouverture';
 import { type OptionDeDetermination, depenseDeDetermination } from '../determination';
 import { refusDeDepenserLaDetermination, testEtenduSansCritiques } from '../../determinationDuJet';
 import { gacherLaVisee, gestesAuGreDe } from '../../visee';
@@ -32,6 +32,7 @@ import { corrompreParLaChance } from '../../corruptionFlow';
 import { libererLesPnjsHeberges, passerLeTestSansObjet } from '../../cascade';
 import { ouvrirLaRecuperation, refusDeJouerLeGesteOffert, refusDeSeRemettre, secourirLaCoque } from './offerts';
 import { garanti } from '../../../lib/garanti';
+import { minutesDePriere, rompreSesPrieres } from '../../effets/soins';
 import { consignerLeGesteGratuit } from '../../../engine/gesteOffert';
 import { prendreToutLeMouvement } from '../../mount';
 import { echelleDe } from '../../../geometry/grid';
@@ -41,6 +42,7 @@ import { hebergerLePnjGarde } from '../../combatPlacement';
 import { decorVise } from '../../monde/decorVise';
 import { drainPendingLog } from '../../effets/journal';
 import { checkBattleOver } from '../finDeCombat';
+import type { Combatant } from '../../../engine/types';
 
 /** La monture Brisée de l'actif part avec lui (`caseDeLaMontureEmportee`), Désengagée d'abord : libre, elle repart aussitôt ; sinon le
  *  joueur tranche. Faux quand rien n'a bougé. AA 67 l.48 ; LDB 15 l.43-49 */
@@ -60,6 +62,12 @@ function laMontureLEmporte(get: Get, set: Set, id: string): boolean {
 
 /** Les gestes du tour : l'ouvrir, le jouer, le rendre. */
 export function gestesDuTour(get: Get, set: Set) {
+  /** Rend son Action à `active` par le geste `id` (`ouvrirLActionDePlus`), qui rompt sa prière. LDB 43 l.97 */
+  const rendreLAction = (active: Combatant, id: string, plus: { actionAchetee?: true } = {}): void => {
+    rompreSesPrieres(get, set, active.id);
+    const battle = garanti(get().battle, active.id, 'combat de l’Action rendue');
+    set({ battle: { ...ouvrirLActionDePlus(active, battle, get().catalogue), ...plus, action: null, moveSnapshot: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id } })]) } });
+  };
   return {
     // Le garde-fou « tour gâché » (spec §1c-bis COIN) : finir avec l'Action intacte ARME la fin, le geste suivant
     // passe la main. L'IA et les flux internes passent, eux, par `advanceTurn`.
@@ -68,7 +76,7 @@ export function gestesDuTour(get: Get, set: Set) {
       const b = s.battle;
       const active = b ? activeCombatant(b) : undefined;
       if (active && laMontureLEmporte(get, set, active.id)) return;
-      if (b && active && wastesAction(active, b, s.pendingCleave, catalogueDu(s)) && !endTurnArmed(b)) { s.armerLaFinDuTour(); return; }
+      if (b && active && wastesAction(active, b, s.pendingCleave, catalogueDu(s)) && !endTurnArmed(b) && !minutesDePriere(s, active.id)) { s.armerLaFinDuTour(); return; }
       advanceTurn(get, set);
     },
     /** ARMEMENT du garde-fou « tour gâché » : le 1er geste de fin de tour EMPREINT l'économie du tour
@@ -123,7 +131,7 @@ export function gestesDuTour(get: Get, set: Set) {
       const battle = get().battle;
       const active = battle && activeCombatant(battle);
       if (!battle || battle.over || !active || !actionDePlusOfferte(active, battle, get().catalogue)) return;
-      set({ battle: { ...ouvrirLActionDePlus(active, battle, get().catalogue), action: null, moveSnapshot: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'action-de-plus' } })]) } });
+      rendreLAction(active, 'action-de-plus');
       bus.emit(EVT.SCENE_DIRTY);
     },
     // AA 84 l.37
@@ -133,14 +141,14 @@ export function gestesDuTour(get: Get, set: Set) {
       const cat = get().catalogue;
       const cout = entreeDe('actions', 'action-supplementaire', cat)?.coutEnAvantage;
       if (!battle || battle.over || !active || cout === undefined || refusDAcheterUneAction(battle, active, cat) || spendableAdvantage(battle, active) < cout) return;
-      const entite = { kind: 'action', id: 'action-supplementaire' } as const;
       const prix = campSpend(get, active, cout);
       active.sansGainDElan = 'tour';
-      set({ battle: { ...ouvrirLActionDePlus(active, battle, cat), actionAchetee: true, action: null, moveSnapshot: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite })]) } });
-      if (prix) journaliser(get, set, [entreeDeFait(active, prix, { entite })], 'detail', { actorId: active.id });
+      rendreLAction(active, 'action-supplementaire', { actionAchetee: true });
+      if (prix) journaliser(get, set, [entreeDeFait(active, prix, { entite: { kind: 'action', id: 'action-supplementaire' } })], 'detail', { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
     lancerLeCombat: (encounterId, onVictory, opts) => ouvrirUnCombat(get, set, encounterId, onVictory, opts),
+    faireEntrerLaRencontre: (encounterId) => faireEntrerLaRencontre(get, set, encounterId),
     /** Dépense un Point de Détermination du combattant `combattantId` pour l'une de ses options (LDB 17 l.59-61 ; LDB 09 l.485),
      *  l'actif à sa barre, un défenseur à sa modale, le porteur d'un jet de Psychologie dans sa fenêtre
      *  (`fenetreDeDetermination`), un acteur de l'IA Brisé qui se ressaisit : verdict `refusDeDetermination`, celui de

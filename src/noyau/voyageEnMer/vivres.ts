@@ -6,7 +6,8 @@ import { refLabel as refLabelDuCatalogue } from '../../data/schemas/catalogue/li
 import { dayIndex } from '../../engine/clock';
 import { windForces } from '../../engine/seaWeather';
 import { groupsFor } from '../../engine/groups';
-import { expositionDue, diseaseDefs, maladieDeclaree, difficulteDeContraction } from '../../engine/disease';
+import { diseaseDefs, maladieDeclaree, difficulteDeContraction } from '../../engine/disease';
+import { expositionDue } from '../../engine/expositionDeMaladie';
 import type { Difficulty } from '../../engine/types';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel } from '../etat';

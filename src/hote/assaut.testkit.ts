@@ -26,7 +26,11 @@ export function jouerUnAssaut({ contenu, ouvrir, sauver, recharger }: PartieDeCa
   const ici = { lieu };
   const [assaillants, defenseurs] = enPresence.map((camp) => camp.map((c) => c.id));
   save.data.compagnies = save.data.compagnies!.map((c) => ([...assaillants, ...defenseurs].includes(c.id) ? { ...c, position: ici } : c));
-  save.data.tourDeCampagne = { ...save.data.tourDeCampagne!, graine, rencontres: [{ lieu: ici, camps: [assaillants, defenseurs], fait: 0 }] };
+  const { tourDeCampagne, lignesAuJournal: rang } = save.data;
+  const [attaque, defense] = enPresence.map((camp) => camp.map((c) => ({ id: c.id, nom: c.label })));
+  save.data.faitsDuTour = [...save.data.faitsDuTour, { rang, fait: { genre: 'rencontre', numero: tourDeCampagne!.numero, minute: save.data.gameTime, lieu: { id: lieu, nom: lieu }, camps: [attaque, defense] } }];
+  save.data.lignesAuJournal = rang + 1;
+  save.data.tourDeCampagne = { ...tourDeCampagne!, graine, rencontres: [{ lieu: ici, camps: [assaillants, defenseurs], fait: rang }] };
   const o = recharger(save);
   const derivee = ouvrirLaRencontre(o, contenu);
   try {

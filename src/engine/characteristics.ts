@@ -3,7 +3,7 @@
  */
 import { CHAR_KEYS, CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures } from './types';
 import { isPrayerFamily } from './combatFeatures/types';
-import type { CodexTarget } from './ruleRefs';
+import type { CibleEnVue, CodexTarget } from './ruleRefs';
 import { volatilsDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
 import type { PassiveMod } from './ops/passifs';
 import { traitCharMods, traitCapability, isSwarm } from './traits/dispatch';
@@ -21,7 +21,7 @@ import {
 } from './armourBypass';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { refDeRegle } from './reglesChiffrees';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { cibleEnVue, refLabel } from '../data/schemas/catalogue/libelles';
 import { effetsAgissants, malusTu, parLancement } from './suspension';
 import { tableTotale } from '../lib/tableTotale';
 
@@ -82,7 +82,7 @@ export function effectPool(e: ActiveEffect, cat: Catalogue = catalogueDuProcessu
   return poolDeNonCumul(effectRef(e) ?? (e.spell ? { category: 'spells', id: e.spell.spellId } : undefined), cat);
 }
 
-interface VolatileEntry { label: string; value: number; ref?: CodexTarget; pool?: string; lancement?: string }
+interface VolatileEntry { label: string; value: number; ref?: CibleEnVue; pool?: string; lancement?: string }
 
 /** Contributions VOLATILES étiquetées RETENUES pour une Caractéristique — source UNIQUE de
  *  `effectiveChar` (leur Σ) et de `volatileCharLines` (leur affichage, issue #202). Un pool ne garde que
@@ -103,7 +103,7 @@ function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffec
 function volatilesHorsCharge(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {
   // Effet actif : son `label` propre + son renvoi (`effectRef`) — MÊME règle que les passifs (#1153).
   const entries: VolatileEntry[] = effetsAgissants(c).filter((e) => e.characteristic === key && retenu(e) && !malusTu(c, key, e.bonus))
-    .map((e) => ({ label: e.label, value: e.bonus, ref: effectRef(e), pool: effectPool(e, cat), lancement: e.lancement }));
+    .map((e) => ({ label: e.label, value: e.bonus, ref: cibleEnVue(effectRef(e)), pool: effectPool(e, cat), lancement: e.lancement }));
   entries.push(...volatilsDeCarac(mods, key, cat).map((p) => ({ label: p.label, value: p.mod, ref: p.ref, pool: poolDeNonCumul(p.src, cat) })));
   return retenirParPool(entries);
 }

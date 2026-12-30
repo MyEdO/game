@@ -29,9 +29,10 @@ import { EVENEMENT_DE_PORT } from './tirages';
 
 /** Permission de faire RELÂCHE À TERRE en attente de CHOIX joueur (MDG 79 l.164), posée à l'accostage
  *  AVANT le tirage de l'événement de port — `trancherLaRelache` tranche puis enchaîne l'accostage
- *  (`finalizePortArrivalTo`) au lieu `to`. */
+ *  (`finalizePortArrivalTo`) au lieu `to`, au terme de la route `route` ; absente : l'escale ne finit aucun trajet. */
 export interface PendingShoreLeave {
   to: MapPlace;
+  route?: string;
 }
 
 /** ÉVÉNEMENT DE PORT de l'escale, à son heure : sans objet si le navire a quitté le port. `relache` = permission de

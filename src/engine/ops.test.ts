@@ -101,6 +101,7 @@ const cat = catalogueDeTest({
     arme(gantelet, 'Gantelet de test', { capabilities: { preventForcedDrop: true } }),
     arme(provision, 'Provision de test', { categorie: 'trapping', damage: null }),
     arme('mains-nues', 'Mains nues de test', { unarmed: true, damage: { flat: 0, plusBF: true } }),
+    arme('fleche', 'Flèche de test', { categorie: 'ammunition', packSize: 12, damage: null }),
   ],
   'qualities.json': [{
     id: 'perforante', type: 'qualities', label: 'Atout de perforation', polarite: 'atout', subType: 'arme', source,

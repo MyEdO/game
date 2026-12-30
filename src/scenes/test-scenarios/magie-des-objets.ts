@@ -8,6 +8,7 @@ import { campaignStart, MINUTES_PER_DAY } from '../../engine/clock';
 import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
+import { rendreInconnu } from '../../engine/items/connaissance';
 import type { Combatant, ItemInstance, QualityInstance } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { buildScene } from '../../noyau/mapSpec';
@@ -30,7 +31,7 @@ const construireLaCour = (cat: Catalogue): Scene => buildScene({
   rest: { auberge: true },
   startMessage: {
     texte: 'Ouvrez la fiche de chaque héros : la puce « Sa magie dort » dit quel objet dort, et pourquoi. L’arme de l’astre s’éveille la nuit, '
-      + 'en plein air. L’arme au mot de commande s’éveille quand on l’identifie. L’arme vampirique s’éveille au matin si « Nourrir chaque matin » est '
+      + 'en plein air. L’arme au mot de commande, inconnue, ne dit rien ; elle s’éveille quand on l’identifie. L’arme vampirique s’éveille au matin si « Nourrir chaque matin » est '
       + 'enfoncé. L’armure enchantée perd sa magie au bout de deux jours. Dormez chez l’aubergiste pour voir passer la nuit et les jours. Le coffre '
       + 'donne un objet magique au hasard à chaque fouille. Le chasseur porte le Décret du cinquième domaine : présentez une licence au péager, '
       + 'il la lit à –30 ; décret hors d’usage, il la lit sans malus.',
@@ -98,12 +99,12 @@ function construireLeGroupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const [astre, mot, sang, dieu] = groupeDeScenario(idNeuf, 'soldat', 'tueur', 'sorcier', 'chasseur');
   for (const h of [astre, mot, sang, dieu]) h.items = (h.items ?? []).filter((i) => i.kind !== 'melee' && i.kind !== 'distance');
   armer(astre, [{ id: 'puissance-d-un-astre', arg: 'mannslieb' }], idNeuf, cat);
-  armer(mot, [{ id: 'mot-de-commande' }], idNeuf, cat).identified = false;
+  rendreInconnu(armer(mot, [{ id: 'mot-de-commande' }], idNeuf, cat), undefined, cat);
   armer(sang, [{ id: 'objet-vampirique' }], idNeuf, cat).aNourrir = true;
   armer(dieu, [{ id: 'rites-miraculeux', arg: 'sigmar' }], idNeuf, cat);
   doter(dieu, 'decret-du-cinquieme-domaine', [], idNeuf, cat);
   doter(astre, 'plastron', [{ id: 'armure-en-ithilmar', jusquA: campaignStart(cat) + JOURS_DE_L_ENCHANTEMENT * MINUTES_PER_DAY }], idNeuf, cat);
-  recomputeLoadout(astre, cat);
+  for (const h of [astre, mot]) recomputeLoadout(h, cat);
   return [astre, mot, sang, dieu];
 }
 

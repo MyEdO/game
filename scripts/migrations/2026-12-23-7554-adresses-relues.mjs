@@ -22,8 +22,8 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const PASSAGES = {
   'src/data/careers.json': {
     'mendiant-5e': { b0: 3, b1: 9, sum: 'c4eb20e90fa1251a' },
-    milicien: { b0: 10, b1: 17, sum: 'd26b1c0575ce309a' },
-    'milicien-5e': { b0: 10, b1: 17, sum: 'd26b1c0575ce309a' },
+    milicien: { b0: 1, b1: 8, sum: 'd26b1c0575ce309a' },
+    'milicien-5e': { b0: 1, b1: 8, sum: 'd26b1c0575ce309a' },
   },
   'src/data/creatures.json': { 'long-drong-silver': { b0: 5, b1: 6, sum: '019542142e77910d' } },
   'src/data/spells.json': {

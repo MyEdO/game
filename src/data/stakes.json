@@ -641,7 +641,7 @@
     "type": "stakes",
     "label": "Réparation du gréement",
     "cascade": "voyage",
-    "template": "Réussi : malus de Navigation levés ({malusDeDerive} dérive, {malusHorsDeControle} hors de contrôle).",
+    "template": "Réussi : malus de Navigation levé ({malusDeDerive} en dérive, ou {malusHorsDeControle} hors de contrôle).",
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
@@ -3090,7 +3090,7 @@
     "type": "stakes",
     "label": "Évaluation",
     "cascade": "flux",
-    "template": "Réussi : la valeur de l’objet est estimée à ±10 % et ses qualités cachées sont révélées.",
+    "template": "Réussi : la valeur de l’objet est estimée à ±10 % et ses qualités de fabrication sont révélées.",
     "form": "descripteur",
     "rule": {
       "id": "evaluation",
@@ -3202,6 +3202,20 @@
       "book": "core-rulebook-5e",
       "page": 153,
       "note": "CRB 031 l.17"
+    }
+  },
+  {
+    "id": "pose-d-une-amelioration",
+    "type": "stakes",
+    "label": "Pose d’une Amélioration",
+    "cascade": "flux",
+    "template": "Chaque Test prend un jour et son DR s’ajoute au total ; un total passé sous 0 repart de zéro. À la cible, les pièces se paient et l’Amélioration est posée. Un arrêt ne pose rien et ne coûte que les jours passés.",
+    "form": "descripteur",
+    "entryCategory": "navalTraits",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 28,
+      "note": "EW 19 l.143 ; EW 20 l.23-38"
     }
   },
   {
@@ -4226,6 +4240,40 @@
     }
   },
   {
+    "id": "critique-rafistole-par-l-artisan",
+    "type": "stakes",
+    "label": "Critique rafistolé par un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : le Critique est sans effet jusqu’à la fin de l’aventure, pour {prix}. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 047 l.46"
+    }
+  },
+  {
+    "id": "reparation-de-fortune-par-l-artisan",
+    "type": "stakes",
+    "label": "Réparation de fortune par un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : la coque regagne {degats} Blessures plus les DR, jusqu’à la fin de l’aventure, pour {prix}. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 047 l.46"
+    }
+  },
+  {
     "id": "reperage-de-critique",
     "type": "stakes",
     "label": "Repérer les dégâts",
@@ -4316,6 +4364,74 @@
     "label": "Réparation des Critiques d’un appareil",
     "cascade": "voyage",
     "template": "Réussite : les Critiques sont réparés pour de bon. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 047 l.42-46"
+    }
+  },
+  {
+    "id": "vehicule-reparation-par-l-artisan",
+    "type": "stakes",
+    "label": "Réparation d’un véhicule par un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : {degats} Blessures plus les DR rendues pour de bon, au plus {plafond}, pour {tarif} CO chacune. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 047 l.42-46"
+    }
+  },
+  {
+    "id": "vehicule-reparation-par-le-groupe",
+    "type": "stakes",
+    "label": "Réparation d’un véhicule par le groupe",
+    "cascade": "voyage",
+    "template": "Réussite : {degats} Blessures plus les DR rendues pour de bon, au plus {plafond}. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 047 l.42-46"
+    }
+  },
+  {
+    "id": "vehicule-avarie",
+    "type": "stakes",
+    "label": "Réparer une avarie de véhicule",
+    "cascade": "voyage",
+    "template": "Réussite : {avarie}, réparé pour de bon. Réussite ou échec : {heures} h de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 047 l.42-46"
+    }
+  },
+  {
+    "id": "vehicule-avarie-par-l-artisan",
+    "type": "stakes",
+    "label": "Avarie de véhicule confiée à un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : {avarie}, réparé pour de bon, pour {prix}. Réussite ou échec : {heures} h de travail.",
     "form": "descripteur",
     "rule": {
       "id": "metier",
@@ -4688,9 +4804,9 @@
     }
   },
   {
-    "id": "interlude-rangee-test",
+    "id": "rangee-test",
     "type": "stakes",
-    "label": "Test d'un événement de la période",
+    "label": "Test d'un événement tiré",
     "cascade": "combat",
     "template": "Le Test que l'événement tiré exige : sa fiche dit ce que valent la réussite et l'échec.",
     "form": "descripteur",
@@ -6238,6 +6354,346 @@
     }
   },
   {
+    "id": "etape-rencontre-bonne-compagnie",
+    "type": "stakes",
+    "label": "Bonne compagnie — profiter des voyageurs",
+    "cascade": "voyage",
+    "template": "Réussi : 5 pistoles leur échappent. Échec : ils s’en plaindront à l’arrivée, et le groupe y sera mal vu.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 35,
+      "note": "EDOC 054 l.13"
+    }
+  },
+  {
+    "id": "etape-rencontre-environnement-suspect",
+    "type": "stakes",
+    "label": "Environnement suspect — tirer l’affaire au clair",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe comprend ce qui se passe ici, une rumeur. Échec : qui se cachait là le prend par surprise.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 36,
+      "note": "EDOC 054 l.28"
+    }
+  },
+  {
+    "id": "etape-rencontre-champ-de-bataille",
+    "type": "stakes",
+    "label": "Le champ de bataille — guetter les coupables",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe s’éclipse avant leur retour. Échec : ils reviennent, et attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 36,
+      "note": "EDOC 054 l.29"
+    }
+  },
+  {
+    "id": "etape-rencontre-un-rival",
+    "type": "stakes",
+    "label": "Oh non, pas eux ! — la combine",
+    "cascade": "voyage",
+    "template": "Réussi : 5 pistoles de gagnées. Échec : 5 pistoles de perdues.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 36,
+      "note": "EDOC 054 l.31"
+    }
+  },
+  {
+    "id": "etape-rencontre-tentations",
+    "type": "stakes",
+    "label": "Tentations sur la route — le détour",
+    "cascade": "voyage",
+    "template": "Réussi : un bon repas et un État Exténué de moins. Échec : le danger surgit, et tous fuient, un État Exténué chacun.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 36,
+      "note": "EDOC 054 l.32"
+    }
+  },
+  {
+    "id": "etape-rencontre-route-a-peage",
+    "type": "stakes",
+    "label": "Route à péage — passer sans payer",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe passe sans être vu. Échec : les péagers le prennent, et il paie le double.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 36,
+      "note": "EDOC 054 l.34"
+    }
+  },
+  {
+    "id": "etape-rencontre-providence",
+    "type": "stakes",
+    "label": "La Providence — lire le présage",
+    "cascade": "voyage",
+    "template": "Réussi : le présage s’éclaire, une rumeur. Échec : il reste obscur.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 36,
+      "note": "EDOC 054 l.36"
+    }
+  },
+  {
+    "id": "etape-rencontre-ami-dans-le-besoin",
+    "type": "stakes",
+    "label": "Un ami dans le besoin — l’escorte",
+    "cascade": "voyage",
+    "template": "Réussi : la charrette repart sans mal. Échec : l’effort coûte un État Exténué à chacun. Leur gratitude attend le groupe à l’arrivée.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 36,
+      "note": "EDOC 054 l.37"
+    }
+  },
+  {
+    "id": "etape-rencontre-voleurs",
+    "type": "stakes",
+    "label": "Voleurs ! — veiller sur sa bourse",
+    "cascade": "voyage",
+    "template": "Réussi : le voleur repart les mains vides. Échec : il emporte des pièces, à hauteur de l’Échelon.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 37,
+      "note": "EDOC 054 l.47"
+    }
+  },
+  {
+    "id": "etape-rencontre-voleurs-arrivee",
+    "type": "stakes",
+    "label": "Voleurs ! — rattraper le voleur à l’arrivée",
+    "cascade": "voyage",
+    "template": "Réussi : le voleur rend les pièces. Échec : il se perd dans la foule.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 37,
+      "note": "EDOC 054 l.47"
+    }
+  },
+  {
+    "id": "etape-rencontre-nature-hostile",
+    "type": "stakes",
+    "label": "Même la nature vous déteste ! — s’en garder",
+    "cascade": "voyage",
+    "template": "Réussi : le danger passe à côté. Échec : 1d10 Blessures et un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 37,
+      "note": "EDOC 054 l.50"
+    }
+  },
+  {
+    "id": "etape-rencontre-equipement-endommage",
+    "type": "stakes",
+    "label": "Équipement essentiel endommagé — réparer",
+    "cascade": "voyage",
+    "template": "Réussi : l’équipement tiendra jusqu’au bout. Échec : la tente est perdue, si le groupe en a une, et chacun passe un Test d’Exposition.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 37,
+      "note": "EDOC 054 l.52"
+    }
+  },
+  {
+    "id": "etape-rencontre-poursuivis",
+    "type": "stakes",
+    "label": "Poursuivis ! — parlementer",
+    "cascade": "voyage",
+    "template": "Réussi : l’ennemi renonce. Échec : il attaque.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 263,
+      "note": "LDB 51 l.216"
+    }
+  },
+  {
+    "id": "etape-rencontre-mauvaise-influence-ldb",
+    "type": "stakes",
+    "label": "Mauvaise influence ! — percer l’inconnu",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe l’évite à temps. Échec : une Influence corruptrice Mineure, et un État Exténué pour chacun.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 263,
+      "note": "LDB 51 l.219"
+    }
+  },
+  {
+    "id": "etape-rencontre-barriere-de-peage",
+    "type": "stakes",
+    "label": "Barrière de péage — passer sans payer",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe passe sans être vu. Échec : les gardes le prennent, et il paie le double.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 268,
+      "note": "CRB 076 l.163"
+    }
+  },
+  {
+    "id": "etape-rencontre-voyageurs-gens-du-vieux-monde",
+    "type": "stakes",
+    "label": "Gens du Vieux Monde — les faire parler",
+    "cascade": "voyage",
+    "template": "Réussi : une rumeur. Échec : ils passent leur chemin.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 270,
+      "note": "CRB 076 l.204"
+    }
+  },
+  {
+    "id": "etape-rencontre-voyageurs-marchands",
+    "type": "stakes",
+    "label": "Marchands — les faire parler",
+    "cascade": "voyage",
+    "template": "Réussi : une rumeur. Échec : ils passent leur chemin.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 270,
+      "note": "CRB 076 l.205"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-negociants",
+    "type": "stakes",
+    "label": "Négociants — les faire parler",
+    "cascade": "voyage",
+    "template": "Réussi : une rumeur. Échec : ils passent leur chemin.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 20,
+      "note": "SYL 09 l.68"
+    }
+  },
+  {
+    "id": "arrivee-bonnes-adresses",
+    "type": "stakes",
+    "label": "À l’arrivée — les bonnes adresses",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe sait où se fournir, +10 à ses Tests de Disponibilité pour un jour. Échec : il demande autour de lui.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 38,
+      "note": "EDOC 055 l.15"
+    }
+  },
+  {
+    "id": "arrivee-ragot",
+    "type": "stakes",
+    "label": "À l’arrivée — les bruits qui courent",
+    "cascade": "voyage",
+    "template": "Réussi : une rumeur. Échec : personne ne dit rien d’utile.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 38,
+      "note": "EDOC 055 l.15"
+    }
+  },
+  {
     "id": "etape-activites",
     "type": "stakes",
     "label": "Activités de l’Étape",
@@ -6252,6 +6708,227 @@
     "rule": {
       "id": "activites-de-voyage",
       "type": "regle"
+    }
+  },
+  {
+    "id": "pleine-nature-peripetie",
+    "type": "stakes",
+    "label": "Rencontre en pleine nature — le dé",
+    "cascade": "voyage",
+    "template": "Sur un résultat de {seuil} ou plus, une rencontre survient et se tire sur la table du terrain ; sinon, rien ce jour-là.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.5"
+    }
+  },
+  {
+    "id": "etape-rencontre-nature-voie-barree",
+    "type": "stakes",
+    "label": "Voie barrée — bâtir un passage",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe franchit l’obstacle. Échec : il fait un détour de deux jours.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.18"
+    }
+  },
+  {
+    "id": "etape-rencontre-nature-animal-souffrant",
+    "type": "stakes",
+    "label": "Animal souffrant — le soigner",
+    "cascade": "voyage",
+    "template": "Réussi : l’animal se remet. Échec : il contracte une Blessure Purulente, et meurt s’il l’a déjà.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.22"
+    }
+  },
+  {
+    "id": "etape-rencontre-nature-objet-use",
+    "type": "stakes",
+    "label": "Objet usé — le réparer",
+    "cascade": "voyage",
+    "template": "Réussi : l’objet tient bon. Échec : en métal, il devient Bâclé ; sinon, il tombe en morceaux.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.23"
+    }
+  },
+  {
+    "id": "etape-rencontre-nature-betes-en-chasse",
+    "type": "stakes",
+    "label": "Bêtes en chasse — les semer",
+    "cascade": "voyage",
+    "template": "Réussi : les bêtes perdent la piste du groupe. Échec : elles attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.26"
+    }
+  },
+  {
+    "id": "etape-rencontre-ennemis-en-pleine-nature",
+    "type": "stakes",
+    "label": "Ennemis en vue — se cacher",
+    "cascade": "voyage",
+    "template": "Réussi : la bande passe sans rien voir. Échec : elle surprend le groupe.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.27"
+    }
+  },
+  {
+    "id": "etape-rencontre-montagne-eboulis",
+    "type": "stakes",
+    "label": "Pente d’éboulis — la traverser",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage passe. Échec : il fait une chute de 1d10 mètres.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.34"
+    }
+  },
+  {
+    "id": "etape-rencontre-foret-carex-sanglants",
+    "type": "stakes",
+    "label": "Carex sanglants — les reconnaître",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe évite les plantes. Échec : il les traverse.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.43"
+    }
+  },
+  {
+    "id": "etape-rencontre-foret-carex-sanglants-esquive",
+    "type": "stakes",
+    "label": "Carex sanglants — leur échapper",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage évite les branches. Échec : il subit un coup de 5 Dégâts à un endroit tiré au hasard.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.43"
+    }
+  },
+  {
+    "id": "etape-rencontre-foret-herbes",
+    "type": "stakes",
+    "label": "Clairière aux herbes — les reconnaître",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage cueille une herbe rare. Échec : il ne la remarque pas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.44"
+    }
+  },
+  {
+    "id": "etape-rencontre-marais-vase-mouvante",
+    "type": "stakes",
+    "label": "Vase mouvante — la traverser",
+    "cascade": "voyage",
+    "template": "15 DR cumulés : le Personnage passe. Maladresse : il suffoque, perd 1 Blessure et recommence.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 118,
+      "note": "DSLF 113 l.54"
+    }
+  },
+  {
+    "id": "etape-rencontre-marais-air-vicie",
+    "type": "stakes",
+    "label": "Air vicié — y résister",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage garde ses esprits. Échec : il est comme ivre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 118,
+      "note": "DSLF 113 l.55"
+    }
+  },
+  {
+    "id": "butin-d-un-tombeau",
+    "type": "stakes",
+    "label": "Butin d’un tombeau antique",
+    "cascade": "voyage",
+    "template": "Le butin du tombeau : l’entrée tirée revient à qui le fouille.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.63-75"
     }
   }
 ]

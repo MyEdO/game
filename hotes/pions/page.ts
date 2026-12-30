@@ -6,7 +6,7 @@
  * de la page (`installerLaPage`) : ses préférences, les textures du kit, ses survols, son signalement
  * (`installerLeSignalement`), puis, à chaque vue rendue, son glossaire et sa scène posée à l'écran.
  */
-import { apparenceDuCombattant, campEnVue, combattantDeLEcran, dessinDuPaysage } from '../../src/hote/projection';
+import { apparenceDuCombattant, apparenceEnVue, campEnVue, combattantDeLEcran, dessinDuPaysage } from '../../src/hote/projection';
 import { motifsDesPlans } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { chargerLesPreferences } from '../../src/hote/preferences';
@@ -33,12 +33,14 @@ export function racineDeLaPage(): HTMLElement {
 
 // Seuls les figurants anonymes sont stables. Un héros relit toujours son équipement courant.
 const figurants = new Map<string, string>();
+/** Le portrait d'un personnage hors de la partie, à son apparence `a`. */
+export const portraitDePnj = (a: Parameters<typeof buste>[0]): string => portrait(buste(a, 'heros'), 'pnj');
 const figurant: NonNullable<DessinsDeLHote['pnj']> = (role, enPied) => {
   const cle = role + (enPied ? '/pied' : '/buste');
   const connu = figurants.get(cle);
   if (connu) return connu;
   const a = garanti(pionDeCarriere(role).apparence, role, 'figurant du décor');
-  const dessin = enPied ? figurine(a, 'heros') : portrait(buste(a, 'heros'), 'pnj');
+  const dessin = enPied ? figurine(a, 'heros') : portraitDePnj(a);
   figurants.set(cle, dessin);
   return dessin;
 };
@@ -54,11 +56,11 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
   portrait: (id, taille, choisi) => {
     const c = garanti(horsPartie(id) ?? combattantDeLEcran(etat(), id), id, 'combattant d’un portrait');
     const camp = campEnVue(etat(), c) === 'heros' ? 'heros' : 'ennemi';
-    return portrait(buste(apparenceDuCombattant(c, undefined, !!etat().battle), camp), camp, { taille, choisi });
+    return portrait(buste(apparenceEnVue(etat(), c), camp), camp, { taille, choisi });
   },
   figurine: (id, versLaGauche) => {
     const c = garanti(horsPartie(id) ?? combattantDeLEcran(etat(), id), id, 'combattant d’une figurine');
-    return figurine({ ...apparenceDuCombattant(c, undefined, !!etat().battle), deFace: versLaGauche !== undefined }, versLaGauche ?? campEnVue(etat(), c) !== 'heros' ? 'ennemi' : 'heros');
+    return figurine({ ...apparenceEnVue(etat(), c), deFace: versLaGauche !== undefined }, versLaGauche ?? campEnVue(etat(), c) !== 'heros' ? 'ennemi' : 'heros');
   },
   pnj: figurant,
   get motifs() { return motifsDesPlans(); },

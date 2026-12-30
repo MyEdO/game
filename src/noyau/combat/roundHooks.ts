@@ -58,6 +58,7 @@ import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { drainPendingLog } from '../effets/journal';
 import { emettreHorsSurete } from '../effets/ops';
 import { emitCombatEvent } from '../combatEvents';
+import { jouerLesEvenementsDuRound } from '../effets/declencheurs';
 import { jouerLesAttaquesDuDebutDeRound } from './gratuites';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
@@ -131,12 +132,13 @@ function effetsDuPorteurEnFinDeRound(get: Get, set: SetFn, c: Combatant): Entree
 }
 
 /** DÉBUT DE ROUND, chemin UNIQUE du Round 1 (`lancerLeCombat`) et du franchissement (crochet `fire-round-start-triggers`) :
- *  pour chaque combattant en action, `onRoundStart` émis par le bus (#316) pour lui seul, l'incident d'une réserve hors de sa
+ *  les évènements de la rencontre dus à ce Round `round` (`jouerLesEvenementsDuRound`), puis, pour chaque combattant en action, `onRoundStart` émis par le bus (#316) pour lui seul, l'incident d'une réserve hors de sa
  *  plage sûre (`emettreHorsSurete`), puis les entrées que ses Flows ont
  *  mises en file différée (`enfilerAuJournal`) — le journal suit l'ordre des porteurs —, enfin les attaques gratuites de ce moment
  *  (`jouerLesAttaquesDuDebutDeRound`). Un hors-combat n'y réagit pas : le
  *  dispatcher autorise `on:'soi'` sur un hors-combat. */
-export function fireRoundStartTriggers(get: Get, set: SetFn, sink: CombatHookCtx['sink']): void {
+export function fireRoundStartTriggers(get: Get, set: SetFn, sink: CombatHookCtx['sink'], round: number): void {
+  jouerLesEvenementsDuRound(get, set, round);
   const { battle: ouvert, scene, catalogue: cat } = get();
   if (ouvert) attirerLesSuspendus(ouvert, scene, cat);
   for (const { id } of get().battle?.combatants ?? []) {
@@ -510,7 +512,7 @@ export const TABLES = {
       id: 'fire-round-start-triggers', // effets « début de Round » authorés du Round qui s'ouvre (`fireRoundStartTriggers`)
       phase: 'onRoundEnd',
       order: 25,
-      run: ({ get, set, sink }) => fireRoundStartTriggers(get, set, sink),
+      run: ({ get, set, battle, sink }) => fireRoundStartTriggers(get, set, sink, battle.round + 1),
     },
     {
       id: 'outnumbered', // LDB 14 l.108

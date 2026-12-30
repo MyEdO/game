@@ -89,7 +89,7 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
           visibilites: [], vents: [], windTickThreshold: 1, windTicksPerDay: 1,
           roseDesVents: { die, entries: [] }, effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
           affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'coque' }, driftPctOfSpeed: 0 },
-          encalmine: { currentM: 0, towM: 0, towManDR: 0 },
+          encalmine: { currentM: 0, towEmbarcation: { id: 'embarcation-de-bord' }, towPropulsion: { id: 'avirons' }, towM: 0, towManDR: 0 },
         },
         'stations.json': [{ id: station, type: 'stations', label: 'Poste du témoin', desc: 'Poste de test.', source: SOURCE }],
         'tables-de-coque.json': [{

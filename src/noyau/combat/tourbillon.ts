@@ -32,7 +32,7 @@ import { damageHull } from '../monde/shipDamage';
 import { terrainsElectifs } from '../monde/terrain';
 import { shipOfCrew } from '../monde/shipPostes';
 import { zoneCovers, type BattleZone } from '../monde/zones';
-import { drPlatsDEquipage, navigationDuNavire } from '../shipCrew';
+import { drPlatsDEquipage, navigationDuNavire, ventSurLaCoque } from '../shipCrew';
 import { aLaBarre, shipManeuverParams } from '../shipManeuver';
 import { idDansLaSequence, jouerLaSequence, monoStep } from '../rollSeam';
 import { inBattleId } from '../monde/combatants';
@@ -99,7 +99,7 @@ function subirLeTourbillon(get: Get, set: SetFn, zone: ZoneTourbillon, hull: Com
   const kind = centre ? EVASION : MANOEUVRE;
   const meta = { hullId: hull.id, zoneId: zone.id };
   const difficulty = centre ? w.evasion.difficulty : 'intermediaire';
-  const p = shipManeuverParams(hull, voieEnVigueur(hull, travelPlan, cat), cat);
+  const p = shipManeuverParams(hull, voieEnVigueur(hull, travelPlan, cat), cat, undefined, ventSurLaCoque(get(), hull));
   const surLeDR: LigneDeDR[] = [
     { label: dataLabel(w.label), famille: 'jet' as const, dr: w.manDR, ref: RULE_REF['echouer-en-mer'] },
     { label: nomDe(hull), famille: 'jet' as const, dr: p.manoeuvre + p.extraDR + drPlatsDEquipage(get, hull, 'manoeuvre'), ref: { category: 'vehicles' as const, id: garanti(hull.creatureId, hull.id, 'modèle du navire') } },

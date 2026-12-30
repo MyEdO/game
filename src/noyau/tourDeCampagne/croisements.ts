@@ -5,22 +5,22 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie, IdDeRoute } from '../designations';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../../lib/idDeLieu';
-import type { OuDuFait } from '../../engine/journal';
+import type { FaitDuTour, OuDuFait } from '../../engine/journal';
 import { cranEntre, estAllieDe, relationsDe } from '../../engine/factions';
 import type { Attitude } from '../../data/schemas/grammaire/faction';
 import { reclame } from '../griefs';
 import { compagnieParId, enLice, hommesDebout, membresDebout } from '../compagnies';
-import { estTenueParUnSiege } from '../sieges';
-import { designeLaRoute, designeLeLieu, enVille } from '../worldMap';
-import { baseHoursPerDay, etapesDuJour, seuilDEtape, seuilPasse } from '../travelFlow';
-import { heuresMarchees, marcheursDe, minuteDeMarche, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
+import { estTenueParUnSiege, tenuParUnHumain } from '../sieges';
+import { deEnPleineNature, rencontresEnPleineNature } from '../rencontresDeVoyage';
+import { designeLaRoute, designeLeLieu, enVille, type MapRoute } from '../worldMap';
+import { baseHoursPerDay, etapesDuJour } from '../travelFlow';
+import { marcheursDe, minuteDeMarche, seuilDEtape, seuilPasse, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
 import type { TrancheDeMarche } from '../voyageursDuTrajet';
-import { applyTravelFatigue } from '../../engine/travel';
-import { openSequence } from '../rollSeam';
+import { applyTravelFatigue, heuresMarchees, partFaite } from '../../engine/travel';
+import { idDansLaSequence, openSequence } from '../rollSeam';
 import { etapeDeMarcheForcee } from '../restFlow';
 import { nightBands } from '../nightBands';
 import { touchActors } from '../combatOrParty';
-import { garanti } from '../../lib/garanti';
 import { sequenceEnAttente } from '../effets/suites';
 import { cargaisonDe } from '../convoi';
 import { t } from '../../i18n';
@@ -97,21 +97,66 @@ export function seRallie(s: Jeu & Partial<CatalogueDeLaPartie>, battent: (a: Com
     && camp.some((d) => alliee(x, d)) && !autre.some((d) => alliee(x, d)) && !camp.some((d) => battent(x, d));
 }
 
-/** Les rencontres de lieu du monde `s`, lieu par lieu dans l'ordre de `worldMap.places` : les compagnies présentes en
- *  lice (`enLice`), et la garde du lieu (`gardeDuLieu`), partagées en deux camps (`campsDe`) de celles qui s'y battent
- *  (`seBattent`) ; à une place assiégée, celles du siège (`rencontreDuSiege`). PUR. MyEdO/game#7191 ; MyEdO/game#7672 */
-export function rencontresDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): Omit<Extract<RencontreDuTour, { camps: unknown; lieu: RefDeLieu }>, 'fait'>[] {
+/** Une rencontre de lieu à révéler. */
+type RencontreDeLieu = Omit<Extract<RencontreDuTour, { camps: unknown; lieu: RefDeLieu }>, 'fait'>;
+
+/** Les faits du tour en cours de `s`, dans leur ordre. PUR. */
+const faitsDeCeTour = (s: Jeu): FaitDuTour[] => {
+  const { numero } = s.tourDeCampagne!;
+  return s.faitsDuTour.flatMap(({ fait }) => (fait.numero === numero ? [fait] : []));
+};
+
+/** Les lieux de `s` où des camps se sont affrontés ce tour-ci (faits `rencontre`), hors des rixes. PUR. MyEdO/game#6316 */
+export const lieuxDesAffrontements = (s: Jeu): string[] =>
+  faitsDeCeTour(s).flatMap((f) => (f.genre === 'rencontre' && 'lieu' in f && !f.rixe ? [f.lieu.id] : []));
+
+/** Deux compagnies se sont-elles affrontées ce tour-ci au lieu `lieu` (faits `rencontre`, hors des rixes) depuis que l'une et l'autre y sont
+ *  arrivées (faits `arrivee`). PUR. MyEdO/game#6316 */
+function seSontAffrontees(s: Jeu, lieu: IdDeLieu): (a: IdDeCompagnie, b: IdDeCompagnie) => boolean {
+  let paires: (readonly [string, string])[] = [];
+  for (const f of faitsDeCeTour(s)) {
+    if (f.genre === 'arrivee' && f.lieu.id === lieu) paires = paires.filter((p) => !p.includes(f.compagnie.id));
+    else if (f.genre === 'rencontre' && 'lieu' in f && f.lieu.id === lieu && !f.rixe) paires = [...paires, ...f.camps[0].flatMap((c) => f.camps[1].map((d) => [c.id, d.id] as const))];
+  }
+  return (a, b) => paires.some((p) => p.includes(a) && p.includes(b));
+}
+
+/** Les deux camps des compagnies `presentes` au lieu `lieu` (`campsDe`) dont une paire au moins y a son premier affrontement du
+ *  tour (`seSontAffrontees`) ; à un partage déjà joué, celui des présentes sans son second camp, sinon sans son premier. PUR. MyEdO/game#6316 */
+function campsNeufs(s: Jeu, lieu: IdDeLieu, presentes: readonly Compagnie[], battent: (a: Compagnie, b: Compagnie) => boolean): RencontreDeLieu['camps'] | null {
+  const affrontees = seSontAffrontees(s, lieu);
+  const partager = (parmi: readonly Compagnie[]): RencontreDeLieu['camps'] | null => {
+    const camps = campsDe(s, parmi, battent);
+    if (!camps || camps[0].some((x) => camps[1].some((y) => !affrontees(x, y)))) return camps;
+    const sans = (camp: readonly IdDeCompagnie[]) => partager(parmi.filter((c) => !camp.includes(c.id)));
+    return sans(camps[1]) ?? sans(camps[0]);
+  };
+  return partager(presentes);
+}
+
+/** Les rencontres de lieu du monde `s`, lieu par lieu dans l'ordre de `worldMap.places`, à ceux de `lieux`, tous sans lui : les compagnies présentes en
+ *  lice (`enLice`), et la garde du lieu (`gardeDuLieu`), partagées en deux camps qui ne s'y sont pas déjà affrontés (`campsNeufs`) de celles qui s'y battent
+ *  (`seBattent`) ; à une place assiégée, celles du siège (`rencontreDuSiege`). PUR. MyEdO/game#7191 ; MyEdO/game#7672 ; MyEdO/game#6316 */
+export function rencontresDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>, lieux?: ReadonlySet<string>): RencontreDeLieu[] {
   const battent = seBattent(s);
-  return (s.worldMap?.places ?? []).flatMap((p) => {
+  return (s.worldMap?.places ?? []).filter((p) => lieux?.has(p.id) ?? true).flatMap((p) => {
     const presentes = s.compagnies.filter((c) => c.position?.lieu === p.id && enLice(s, c));
     if (!presentes.length) return [];
     const auLieu = (a: Compagnie, b: Compagnie) => battent(a, b, { lieu: p.id });
     const siege = placeAssiegee(s, p.id);
     if (siege) return rencontreDuSiege(s, siege, presentes, auLieu);
     const garde = gardeDuLieu(s, p.id);
-    const camps = campsDe(s, garde ? [...presentes, garde] : presentes, auLieu);
+    const camps = campsNeufs(s, p.id, garde ? [...presentes, garde] : presentes, auLieu);
     return camps ? [{ lieu: { lieu: p.id }, camps }] : [];
   });
+}
+
+/** Les rencontres de lieu que font les arrivées de ce tour (faits `arrivee`) à la minute de `s`, avant la fin du tour (`finDuTour`), qui révèle
+ *  les autres ; aucune où les bandes choisissent d'abord (`ReglageDuTour.croisement`). PUR. MyEdO/game#6316 */
+export function rencontresALArrivee(s: Jeu & Partial<CatalogueDeLaPartie>): RencontreDeLieu[] {
+  if (s.reglageDuTour!.croisement || s.gameTime >= finDuTour(s)) return [];
+  const lieux = new Set(faitsDeCeTour(s).flatMap((f) => (f.genre === 'arrivee' ? [f.lieu.id] : [])));
+  return lieux.size ? rencontresDuMonde(s, lieux) : [];
 }
 
 /** Les compagnies `a` et `b` se parlent-elles au lieu `lieu` du monde `s` : elles ne s'y battent pas (`seBattent`), et ne
@@ -125,19 +170,22 @@ export function seParlent(s: Jeu & Partial<CatalogueDeLaPartie>): (a: Compagnie,
 
 /** La rencontre de ce tour à la place assiégée `p`, où se tiennent les compagnies `presentes` : l'assaut du camp dont une compagnie l'a ordonné (`ASSAILLIR`), sans
  *  les camps rivaux ; sinon, en rase campagne (`RencontreDuTour.rase`), la sortie d'une compagnie enfermée qui l'a ordonnée, ou les secours arrivés ce tour (fait `arrivee`), que la
- *  garde rejoint si son camp vaut les assiégeants (`hommesDeLaPlace`) ; sinon les seuls camps rivaux, qui se disputent la place. PUR. AA 21 l.261-263 ; EER 071 l.13-19 */
-function rencontreDuSiege(s: Jeu, p: PlaceAssiegee, presentes: readonly Compagnie[], battent: (a: Compagnie, b: Compagnie) => boolean): Omit<Extract<RencontreDuTour, { camps: unknown; lieu: RefDeLieu }>, 'fait'>[] {
-  const { ordres, numero } = s.tourDeCampagne!;
+ *  garde rejoint si son camp vaut les assiégeants (`hommesDeLaPlace`) ; sinon les seuls camps rivaux, qui se disputent la place. PUR. AA 21 l.261-263 ; EER 071 l.13-19 ; MyEdO/game#6316 */
+function rencontreDuSiege(s: Jeu, p: PlaceAssiegee, presentes: readonly Compagnie[], battent: (a: Compagnie, b: Compagnie) => boolean): RencontreDeLieu[] {
+  const { ordres } = s.tourDeCampagne!;
   const lieu = { lieu: p.lieu };
+  const camps = (parmi: readonly Compagnie[]) => campsNeufs(s, p.lieu, parmi, battent);
   const assaille = (c: Compagnie) => ordres[c.id]?.verbe === 'assaillir';
   const assiegeantes = p.camps.flat();
   const assaut = p.camps.find((camp) => camp.some(assaille));
-  if (assaut) return [{ lieu, camps: garanti(campsDe(s, [...presentes.filter((c) => assaut.includes(c) || !assiegeantes.includes(c)), p.garde], battent), p.lieu, 'camps de l’assaut') }];
-  const arrivee = (c: Compagnie) => s.faitsDuTour.some(({ fait }) => fait.genre === 'arrivee' && fait.numero === numero && fait.compagnie.id === c.id);
+  if (assaut) {
+    const alAssaut = camps([...presentes.filter((c) => assaut.includes(c) || !assiegeantes.includes(c)), p.garde]);
+    return alAssaut ? [{ lieu, camps: alAssaut }] : [];
+  }
+  const arrivee = (c: Compagnie) => faitsDeCeTour(s).some((f) => f.genre === 'arrivee' && f.compagnie.id === c.id);
   const enCampagne = p.defenseurs.some((c) => assaille(c) || arrivee(c));
-  const camps = enCampagne ? campsDe(s, hommesDeLaPlace(s, p) >= hommesDuCamp(s, assiegeantes) ? [...presentes, p.garde] : presentes, battent)
-    : campsDe(s, presentes.filter((c) => !p.defenseurs.includes(c)), battent);
-  return camps ? [{ lieu, rase: true, camps }] : [];
+  const enRase = camps(!enCampagne ? presentes.filter((c) => !p.defenseurs.includes(c)) : hommesDeLaPlace(s, p) >= hommesDuCamp(s, assiegeantes) ? [...presentes, p.garde] : presentes);
+  return enRase ? [{ lieu, rase: true, camps: enRase }] : [];
 }
 
 /** Les bras de fer du monde `s` à son tour, lieu par lieu dans l'ordre de `worldMap.places` : à un lieu en ville
@@ -150,8 +198,7 @@ export function brasDeFerDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): { lieu:
   const cat = catalogueDu(s);
   const relations = relationsDe(s);
   const battent = seBattent(s);
-  const { numero } = s.tourDeCampagne!;
-  const arrivees = s.faitsDuTour.flatMap(({ fait }) => (fait.genre === 'arrivee' && fait.numero === numero ? [fait] : []));
+  const arrivees = faitsDeCeTour(s).flatMap((f) => (f.genre === 'arrivee' ? [f] : []));
   const crans: readonly Attitude[] = ['rival', 'hostile'];
   const union = unionDesVilles(s, (c) => enLice(s, c));
   return (s.worldMap?.places ?? []).flatMap((p) => {
@@ -168,14 +215,11 @@ export function brasDeFerDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): { lieu:
   });
 }
 
-/** La part de sa route que le trajet `tr` a faite depuis `depuis` à la minute `t`. PUR. */
-const partFaite = (tr: MarcheDuTour, t: number): number =>
-  1 - (heuresMarchees(tr.arrivee - tr.depart, tr.H) - heuresMarchees(t - tr.depart, tr.H)) / tr.heures;
-
-/** La première minute où le trajet `tr` a passé `seuil` de ses `total` parts de route (`partFaite`), de la minute de marche de
- *  ce seuil (`minuteDeMarche`) ; `null` s'il ne le passe pas avant son arrivée. PUR. */
+/** La première minute où le trajet `tr` a passé `seuil` de ses `total` parts de route (`partFaite`), de la minute de marche
+ *  où il lui en reste les heures (`minuteDeMarche`) ; `null` s'il ne le passe pas avant son arrivée. PUR. */
 function minuteDuSeuil(tr: MarcheDuTour, seuil: number, total: number): number | null {
-  let m = tr.depart + minuteDeMarche((seuil / total) * tr.heures, tr.H);
+  const restantes = (1 - seuil / total) * tr.heures;
+  let m = tr.depart + minuteDeMarche(Math.max(0, heuresMarchees(tr.arrivee - tr.depart, tr.H) - restantes), tr.H);
   while (m < tr.arrivee && !seuilPasse(seuil, partFaite(tr, m) * total)) m++;
   return m < tr.arrivee ? m : null;
 }
@@ -200,11 +244,18 @@ function croisement(a: TrajetDuTour, b: TrajetDuTour, fin: number): number | nul
 /** La fin du tour de `s` : son début et la durée du réglage (`dureeDuTour`) au catalogue de la partie. */
 export const finDuTour = (s: Jeu & Partial<CatalogueDeLaPartie>): number => s.tourDeCampagne!.debut + dureeDuTour(s.reglageDuTour!, catalogueDu(s));
 
-/** Les tranches à pied (`TrajetDuTour.mode`) non jugées (rang au moins `tranchesJugees`) du trajet de la compagnie `id`
- *  au tour de `s` qui finissent dans ]`debut`, `fin`] ; aucune sans trajet. PUR. */
+/** La route où le trajet `tr` de la compagnie `id`, qu'un joueur commande ou tient (`tenuParUnHumain`), rencontre les périls de la
+ *  pleine nature (`rencontresEnPleineNature`) ; `undefined` ailleurs, et pour une compagnie que l'IA pilote (`Compagnie.pilotage`), valeur maison du tour. PUR. DSLF 113 l.5 */
+function routeEnPleineNature(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, tr: TrajetDuTour): MapRoute | undefined {
+  const route = s.worldMap?.routes.find((r) => r.id === tr.route);
+  return route && (!compagnieParId(s, id)?.pilotage || tenuParUnHumain(s, id)) && rencontresEnPleineNature(s.worldMap, route, tr.contourne, catalogueDu(s)) ? route : undefined;
+}
+
+/** Les tranches non jugées (rang au moins `tranchesJugees`) du trajet de la compagnie `id` au tour de `s`, à pied
+ *  (`TrajetDuTour.mode`) ou en pleine nature (`routeEnPleineNature`), qui finissent dans ]`debut`, `fin`] ; aucune sans trajet. PUR. */
 function tranchesAJuger(s: Jeu, id: IdDeCompagnie, debut: number, fin: number): TrancheDeMarche[] {
   const tr = s.tourDeCampagne!.trajets[id];
-  if (tr?.mode !== 'pied') return [];
+  if (!tr || (tr.mode !== 'pied' && !routeEnPleineNature(s, id, tr))) return [];
   return tranchesFinissantEntre(tr, debut, fin).filter((x) => x.rang >= tr.tranchesJugees);
 }
 
@@ -212,14 +263,19 @@ function tranchesAJuger(s: Jeu, id: IdDeCompagnie, debut: number, fin: number): 
  *  plus tard à `gameTime` (`tranchesAJuger`) se juge dans l'ordre, aux seuils du groupe (`travelFlow.ts`) : des heures qui
  *  atteignent la base (`baseHoursPerDay`) donnent à chaque membre qui marche (`marcheursDe`), la Fatigue d'Encombrement
  *  (`applyTravelFatigue`), écrite en faits d'État ; des heures qui la passent lui font passer le Test de marche forcée,
- *  étape `marche-forcee` jouée par la porte des jets (`openSequence`), au cœur de sa règle. Le trajet porte ensuite `tranchesJugees` au rang
+ *  étape `marche-forcee` jouée par la porte des jets (`openSequence`), au cœur de sa règle ; en pleine nature (`routeEnPleineNature`), chaque tranche, à pied ou non, ouvre son dé de rencontre (`deEnPleineNature`, DSLF 113 l.5). Le trajet porte ensuite `tranchesJugees` au rang
  *  suivant la dernière jugée : idempotent. LDB 61 l.35-48 ; LDB 51 l.195 ; CRB 085 l.51 ; plan § 3.17 */
 export function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
   const s = get();
   const tranches = tranchesAJuger(s, id, s.tourDeCampagne!.debut, Math.min(finDuTour(s), s.gameTime));
   if (!tranches.length) return;
   const base = baseHoursPerDay(s.worldMap);
+  const trajet = s.tourDeCampagne!.trajets[id]!;
+  const sauvage = routeEnPleineNature(s, id, trajet);
   for (const { heures } of tranches) {
+    const peril = sauvage && deEnPleineNature(get, { compagnie: id }, sauvage, idDansLaSequence(get, 'route-peripetie', 'test'));
+    if (peril) openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: [peril] });
+    if (trajet.mode !== 'pied') continue;
     const { catalogue } = get();
     const membres = marcheursDe(get(), { compagnie: id });
     if (heures >= base - 1e-9) {
@@ -293,7 +349,7 @@ function minuteDeLEtapeSuivante(s: Jeu, id: IdDeCompagnie): number[] {
   return minute === null ? [] : [minute];
 }
 
-/** La minute du prochain pas du tour de `s` : la plus proche fin de tranche à pied non jugée (`tranchesAJuger`),
+/** La minute du prochain pas du tour de `s` : la plus proche fin de tranche non jugée (`tranchesAJuger`),
  *  arrivée d'un trajet, croisement à confronter (`croisementsEntre`), embuscade (`embuscadesDuTour`) ou seuil d'Étape (`minuteDeLEtapeSuivante`)
  *  strictement après `gameTime`, toutes compagnies confondues, sinon la fin du tour. PUR. plan § 3.13, § 3.17 ;
  *  MyEdO/game#6083 ; MyEdO/game#7127 */
@@ -309,10 +365,9 @@ export function minuteDuProchainPas(s: Jeu): number {
 
 /** Les Étapes que chaque trajet du tour de `s` à arriver après `gameTime` atteint à sa minute (`partFaite`), à la loi de
  *  `etapesDuJour`, jouées par sa chaîne, tenue ou non (`tenuParUnHumain`). Rend `true` quand la séquence d'une Étape
- *  attend ; rien quand une séquence attend déjà. EDOC 048 l.9 ; Lustria 83 l.9 ; MyEdO/game#7127 ; MyEdO/game#7138 */
+ *  attend. EDOC 048 l.9 ; Lustria 83 l.9 ; MyEdO/game#7127 ; MyEdO/game#7138 */
 export function ouvrirLesEtapesAuPas(get: Get, set: Set): boolean {
   for (const { id } of get().compagnies) {
-    if (sequenceEnAttente(get())) return false;
     const tr = get().tourDeCampagne!.trajets[id];
     const trajet = trajetDEtape(get(), { compagnie: id });
     if (!tr || !trajet || trajet.etapes === undefined || tr.arrivee <= get().gameTime) continue;

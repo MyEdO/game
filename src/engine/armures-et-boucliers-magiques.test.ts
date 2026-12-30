@@ -7,6 +7,7 @@ import { bonus, effectiveChar } from './characteristics';
 import { idsDeTest } from './idsDeTest.testkit';
 import { damageArmour } from './items/usure';
 import { itemFromTrappingById } from './items/gabarit';
+import { objetInconnu } from './items/objetInconnu.testkit';
 import { recomputeLoadout } from './items/armesDuPorteur';
 import { weaponFromItem } from './items/lots';
 import { capacitesDeLArmureA, qualitesEnVigueur, sauvegardesDesObjets } from './pieceDArmure';
@@ -73,6 +74,11 @@ describe('ce que donne tout objet magique (ADE II 21 l.347, l.383)', () => {
     damageArmour(c, 'corps');
     expect(c.armour!.corps).toBe(1);
   });
+  it('le Dégât que la magie retient se dit épargné ; le groupe l’ignore, la pièce est intacte (l.41)', () => {
+    const issue = (it: ItemInstance) => damageArmour(porteur(it), 'corps');
+    expect(issue(objet('plastron', 'armure-de-chance'))).toMatchObject({ issue: 'epargnee' });
+    expect(issue(objetInconnu(objet('plastron', 'armure-de-chance')))).toMatchObject({ issue: 'intacte' });
+  });
   it('les PA d’une armure magique tiennent contre ce qui ignore l’armure non magique', () => {
     expect(bypassedAP(porteur(objet('plastron', 'armure-magique')), 'corps', 'nonMagic', 2)).toBe(0);
     expect(bypassedAP(porteur(objet('plastron')), 'corps', 'nonMagic', 2)).toBe(2);
@@ -119,8 +125,9 @@ describe('les atouts d’armure (ADE II 21 l.362-368)', () => {
   });
   it.each([['armure-du-farceur', 10], ['armure-de-chance', 9]])('%s : 1d10, le coup s’ignore à partir de %i, là où elle est portée', (id, indice) => {
     const c = porteur(objet('plastron', id));
-    expect(sauvegardesDesObjets(c, 'corps', ARME)).toEqual([{ id, sauvegarde: { faces: 10, sens: 'auMoins', indice } }]);
+    expect(sauvegardesDesObjets(c, 'corps', ARME)).toEqual([{ source: { kind: 'qualite', id }, sauvegarde: { faces: 10, sens: 'auMoins', indice } }]);
     expect(sauvegardesDesObjets(c, 'tete', ARME)).toEqual([]);
+    expect(sauvegardesDesObjets(porteur(objetInconnu(objet('plastron', id))), 'corps', ARME).map((s) => s.source)).toEqual([{ kind: 'qualite', id, tue: true }]);
   });
 });
 
@@ -155,7 +162,7 @@ describe('les atouts de bouclier (ADE II 21 l.390-394)', () => {
   it('le bouclier de sort tenu dans le set : 30 % d’arrêter un Projectile magique, partout, et +3 DR pour en dissiper un', () => {
     const c = tenant(objet('bouclier', 'bouclier-de-sort'));
     expect(c.items![0].equipped).toBe(false);
-    expect(sauvegardesDesObjets(c, 'jambes-gauche' as HitLocation, { projectileMagique: true, magique: true })).toEqual([{ id: 'bouclier-de-sort', sauvegarde: { faces: 100, sens: 'auPlus', indice: 30, contre: 'projectileMagique' } }]);
+    expect(sauvegardesDesObjets(c, 'jambes-gauche' as HitLocation, { projectileMagique: true, magique: true })).toEqual([{ source: { kind: 'qualite', id: 'bouclier-de-sort' }, sauvegarde: { faces: 100, sens: 'auPlus', indice: 30, contre: 'projectileMagique' } }]);
     expect(sauvegardesDesObjets(c, 'corps', ARME)).toEqual([]);
     const dissipe = (id: string) => castTestDRModsInconditionnels(c, 'dissipation', { env: {}, dissipe: garanti(findSpellById(id), id, 'sort') });
     expect([dissipe('tete-enflammee'), dissipe('embrasement')]).toEqual([3, 0]);

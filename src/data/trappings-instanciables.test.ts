@@ -44,7 +44,6 @@ import { parserSousCatalogue } from './schemas/catalogue/references';
 import { desDe } from '../engine/dice.testkit';
 
 const LIVRES: TrappingData[] = [...trappings];
-afterEach(() => setDataset('trappings', LIVRES));
 
 const idsDeLaVue = (): string[] => trappingsInstanciables().map((t) => t.id);
 const horsDeLaVue = (): string[] => trappings.filter((t) => !idsDeLaVue().includes(t.id)).map((t) => t.id);
@@ -84,6 +83,8 @@ describe('producteurs d’ids d’objet — aucun id hors de la vue', () => {
 });
 
 describe('racine vivante — le marqueur posé au seam déplace l’entrée partout', () => {
+  afterEach(() => setDataset('trappings', LIVRES));
+
   const service = trappings.find((t) => t.service)!;
   const objet = trappings.find((t) => t.id === 'dague')!;
 

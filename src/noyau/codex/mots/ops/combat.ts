@@ -44,6 +44,6 @@ export const MOTS_DU_COMBAT = {
   incidentDeBete: (o, cat) => t(`codex.op.incidentDeBete.${o.issue}`, { test: testSkillLabel({ skill: o.skill }, cat) ?? o.skill.id, difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)) })
     + (o.convalescence ? t('codex.op.incidentDeBete.convalescence') : ''),
   sequelleDeMonte: (o, cat) => t('codex.op.sequelleDeMonte', { incident: refLabel('incidentsMonture', o.incident, undefined, cat) }),
-  delayed: (o, cat) => t('codex.op.differe', { ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') }) + (o.interruptible ? t('codex.op.differe.interruptible') : ''),
+  delayed: (o, cat) => t('codex.op.differe', { ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') }) + (o.interruptible ? t(o.interruptible === 'priere' ? 'codex.op.differe.priere' : 'codex.op.differe.interruptible') : ''),
   attaquesSubies: (o) => t('codex.op.attaquesSubies', { nombre: formatDice(o.count.dice), s: plural(o.count, '', 's'), assaillant: o.assaillant.statblock.label }),
 } satisfies Partial<MotsDesOps>;

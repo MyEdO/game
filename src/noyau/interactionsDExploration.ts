@@ -259,7 +259,7 @@ export function offreAuNegoce<O extends OffrePrise>(offre: O, flow: Flow, pct: n
 export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow, preneur?: Combatant): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   return refusDAccesDuPreneur(s, offre, preneur)
-    ?? (preneur ? refusDuPreneur(preneur, flow, conditionCtxDe(s).monde?.trajet?.savoirs ?? [], cat) : null)
+    ?? (preneur ? refusDuPreneur(preneur, flow, conditionCtxDe(s).monde?.savoirs() ?? [], cat) : null)
     ?? refusDOuvrirLeFlow(s, flow, preneur?.id) ?? (offre.price ? refusDuPrix(s, prixHorsChoix(s, offre.price, preneur?.id)) : null);
 }
 
@@ -537,7 +537,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
   return {
     cliquerLaCase: (pt, entite, opts) => {
       if (get().battle) return void (entite ? get().cliquerLeCombattant(entite, opts) : get().cliquerLaCaseDuCombat(pt, opts));
-      const refus = refusDeDecisionDeGroupe(get());
+      const refus = refusDeDecisionDeGroupe(get()) ?? (surfaceTientLaMain(get()) ? { motif: 'mainTenue' } : null);
       if (refus) return void refuserGeste(get, set, refus);
       const intention = intentionDuClicDExploration(get(), pt, entite ?? null);
       if (!intention) return;

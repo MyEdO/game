@@ -21,15 +21,16 @@ export function choixDuVoyageEnMer(get: Get, set: Set) {
 
 export function creerActionsDuVoyageEnMer(get: Get, set: Set) {
   return {
-    reparerLeNavire: () => {
+    reparerLeNavire: (vehiculeUid) => {
+      if (vehiculeUid !== undefined) return reparerPourDeBon(get, set, 'constructeur', vehiculeUid);
       const vessel = get().vessel;
       if (vessel && accosteEnToutLieu(vessel, get().catalogue)) reparerPourDeBon(get, set, 'constructeur');
       else reparerAuPort(get, set);
     },
-    reparerParLeGroupe: () => reparerParLeGroupe(get, set),
-    reparerEnRoute: () => reparerEnRoute(get, set),
+    reparerParLeGroupe: (vehiculeUid) => (vehiculeUid === undefined ? reparerParLeGroupe(get, set) : reparerPourDeBon(get, set, 'groupe', vehiculeUid)),
+    reparerEnRoute: (vehiculeUid) => reparerEnRoute(get, set, vehiculeUid),
     carenerLeNavire: () => portCareenVessel(get, set).forEach((l) => get().ecrireAuJournal(l)),
-    installerLAmelioration: (traitId, units, modele) => installerLAmelioration(get, set, traitId, units, modele),
+    installerLAmelioration: (traitId, units, modele, vehicule, parLeGroupe) => installerLAmelioration(get, set, traitId, units, modele, vehicule, parLeGroupe),
   } satisfies FabriqueDuNoyau;
 }
 

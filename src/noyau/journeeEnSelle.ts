@@ -28,10 +28,10 @@ import { RESISTANCE_DE_LA_BETE } from '../engine/vehicle';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import type { TableStepDef } from './cascade';
+import { pushStep, type TableStepDef } from './cascade';
 import { risquerLEtrier } from './combat/etrier';
 import { routeTriggeredTest } from './combat/triggeredTest';
-import { drainPendingLog } from './effets/journal';
+import { drainPendingLog, revealPurpose } from './effets/journal';
 import { ouvrirChute } from './effets/ops';
 import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
@@ -232,7 +232,11 @@ export const TABLES = {
         ouvrirChute(get, set, cavalier, Number(garanti(step.meta?.chuteMetres, step.id, 'hauteur de la chute')));
         risquerLEtrier(get, set, cavalier, laBete(get, uid), { reussi: step.result.success, sl: step.result.sl }, get().travelPlan?.allure === 'pas');
       }
-      return suiteDeLHeure(get, set, uid, Number(garanti(step.meta?.hours, step.id, 'heures à courir')));
+      const suite = suiteDeLHeure(get, set, uid, Number(garanti(step.meta?.hours, step.id, 'heures à courir')));
+      if (step.result.success) return suite;
+      // L'heure suivante attend, après la chute et l'étrier qui viennent de se pousser. EDOC 043 l.32, l.45
+      suite.insert.forEach((etape) => pushStep(set, etape, revealPurpose('travelDay', false)));
+      return { ...suite, insert: [] };
     },
     /** EDOC 043 l.24 */
     rythmeEnSelleBete: (get, set, step) => {

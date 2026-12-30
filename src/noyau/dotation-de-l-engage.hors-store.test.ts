@@ -190,12 +190,22 @@ describe('les dés de la fiche d’une créature engagée (#7589)', () => {
     expect(mutations(banc.getState().party[0])).not.toEqual(sansPose);
   });
 
-  it('levée par une compagnie de l’IA : aucune fenêtre, dés fixés allumés, et ses dés au journal', () => {
+  /** Ce que donne `MUTANT` levé par une compagnie de l'IA, dés fixés allumés, sous un groupe anéanti ou non. */
+  const leveParLIA = (partyWiped: boolean) => {
     const profil: ProfilDeCompagnie<Livre> = { effectif: 2, periode: 60, recompense: { bareme: 'seance/bonne' }, recrues: [{ fiche: { ref: 'mutant' } }] };
     const banc = ouvrirLeBanc({ desFixes: true, etat: { profilsDeCompagnie: { bande: profil } } });
     banc.getState().creerLaCompagnie('Bande', 'bande');
     const { id } = banc.getState().compagnies.find((c) => c.label === 'Bande')!;
+    banc.setState({ partyWiped });
     banc.getState().recruterLeHeros(MUTANT, id);
-    expect([banc.getState().pendingCascade, effectifDeLaCompagnie(banc.getState(), id).length, tirages(banc).length]).toEqual([null, 1, 1]);
+    return [banc.getState().pendingCascade, effectifDeLaCompagnie(banc.getState(), id).length, tirages(banc).length];
+  };
+
+  it('levée par une compagnie de l’IA : aucune fenêtre, dés fixés allumés, et ses dés au journal', () => {
+    expect(leveParLIA(false)).toEqual([null, 1, 1]);
+  });
+
+  it('levée par une compagnie de l’IA sous un groupe déjà anéanti : elle entre de même (MyEdO/game#5215)', () => {
+    expect(leveParLIA(true)).toEqual([null, 1, 1]);
   });
 });

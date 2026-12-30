@@ -13,7 +13,7 @@ import type { RaisonDuRefus } from '../../engine/journal';
 import { fromBrass } from '../../engine/money';
 import { RESOLVER_OWNER, activityById } from '../../engine/activities';
 import type { ActivityDef, ResolverOf } from '../../engine/activities';
-import { ciblesDeDressage } from '../dressageDInterlude';
+import { ciblesDeDressage } from '../dressage';
 import { conditionCtxDe, payeursDeLAmende, refusDuMontant } from '../bourseFlow';
 import { nomDe } from '../../engine/nom';
 import type { CiblesDActivite, CiblesChoisies } from './cibles';

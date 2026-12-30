@@ -130,6 +130,7 @@ import { openAuthoredSeaAmbush, startChaseBoarding } from './abordage';
 import { buildNavProgressionStep } from './allure';
 import { buildVoyageCrewStep } from './equipage';
 import { livrerLeTribut } from './actions';
+import { issuesDeTestEtendu } from './chantier';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
@@ -149,6 +150,7 @@ export const INTERRUPTIONS_DE_PERIL = [SEA_PERIL_INTERRUPT] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
+  issuesDeTestEtendu,
   clotures: {
     passerLesTravaux: cloreLesTravaux,
     compterLUsure: (get, set, { avant }) => compterLUsure(get, set, avant),

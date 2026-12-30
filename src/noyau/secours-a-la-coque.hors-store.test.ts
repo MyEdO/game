@@ -359,11 +359,11 @@ describe.each([
     expect([courante() !== undefined, secours(), pions(BRECHE)]).toEqual([true, false, 1]);
   });
 
-  it('la coque qui sombre clôt la traversée (MDG 70 l.23 ; MSRC 28 l.24, MSRC 29 l.59)', () => {
+  it('la coque qui sombre clôt la traversée, et tout le bord nage (MDG 70 l.23 ; MSRC 28 l.24, MSRC 29 l.59)', () => {
     porter([pion(VOIE)]);
     jour();
     jeter(100);
-    expect([get().travelPlan, get().pendingCascade]).toEqual([null, null]);
-    expect(get().journal.slice(-1)).toMatchObject([{ sorte: 'jalon', jalon: { flux: 'voyage', moment: 'naufrage' } }]);
+    expect([get().travelPlan, get().vessel]).toEqual([null, null]);
+    expect(get().pendingCascade?.participants.map(({ kind, actorId }) => ({ kind, actorId }))).toEqual(get().party.map(({ id }) => ({ kind: 'naufrageNatation', actorId: id })));
   });
 });

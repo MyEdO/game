@@ -202,7 +202,7 @@ describe('lireSave — reprise ou refus', () => {
     const vehicle = vehicleCombatant(findVehicleById(vehicleId)!, vessel.uid, 'maritime')!;
     const travelPlan: NonNullable<EtatDeJeu['travelPlan']> = {
       routeId: 'traversee', fromPlaceId: lieuDeTest('a'), toPlaceId: lieuDeTest('b'), km: 25, kmDone: 0, mode: 'mer',
-      hoursPerDay: 6, interrupted: false, vehicle,
+      hoursPerDay: 6, diseasesAtStart: [], interrupted: false, vehicle,
     };
     const courante = snapshotSave(sousLeBanc({ ...base, vessel, travelPlan }), 'x');
     const relue = lireSave(exporterLaSauvegarde(courante), null);

@@ -302,6 +302,7 @@ export const fiche = {
   // Liants des faces d'affichage de la donnée (#1988) — lus AUSSI par les parseurs de saisie « format
   // livre » (`data/refFormatLivre.ts`) : l'affichage et la saisie partagent la même clé.
   'ref.ou': 'ou',
+  'ref.inconnue': 'Propriété inconnue',
   // Un objet que la campagne définit, hors du catalogue.
   'ref.objetDeCampagne': 'un objet de la campagne',
   // Ce que l'argument de l'instance désigne, dit sur la fiche qui le porte. ADE II 21 l.118-133

@@ -11,23 +11,30 @@ import type { Appel } from '../../src/hote/elements';
 import { garanti } from '../../src/lib/garanti';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from '../../src/noyau/compagnies';
+import { emptyScene } from '../../src/noyau/monde/scene';
 import { comptoirDeScene } from './comptoirDeScene';
 import type { DessinsDeLHote } from './elements';
 
 const DESSINS = { icone: () => ({ trace: '' }), portrait: (id: string) => `<i>${id}</i>`, figurine: () => '' } as unknown as DessinsDeLHote;
 const objet = (id: string, reste = {}) => ({ ...garanti(itemFromTrappingById(id, idsDeTest), id, 'objet de test'), ...reste });
 
-/** Anna, `sous` sous de cuivre et de quoi vendre ; Bern, qui a l'œil et le bras d'un archer. */
-function auComptoir(sous = 24000, jeu = catalogueDuBanc) {
+/** Anna, `sous` sous de cuivre et de quoi vendre ; Bern, qui a l'œil et le bras d'un archer. Le marchand ne prend que ce que `cherche` son métier, s'il est dit. */
+function auComptoir(sous = 24000, jeu = catalogueDuBanc, cherche?: 'forgeron') {
   const banc = ouvrirLeBanc({ catalogue: jeu({ 'commande-au-comptoir': true }) });
   const membre = (id: string, over = {}) => combattantDeTest({ id, label: id, kind: 'heros', loadouts: [{ id: 'mains' }], items: [], ...over });
+  const scene = emptyScene('comptoir', 4, 4);
+  scene.entities.push({
+    id: 'forgeron', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 },
+    merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville', ...(cherche ? { acheteur: { metiers: [cherche], exclusif: true } } : {}) },
+  });
   banc.setState({
+    scene,
     party: [
-      withBourseMoney(membre('Anna', { items: [objet('dague'), objet('epee', { uid: 'usee', damageTaken: 1 })] }), fromBrass(sous), idsDeTest),
+      withBourseMoney(membre('Anna', { items: [objet('dague'), objet('epee', { uid: 'usee', damageTaken: 1 }), ...(cherche ? [objet('obsinite-bloc')] : [])] }), fromBrass(sous), idsDeTest),
       membre('Bern', { skills: [{ id: 'projectiles', spec: 'arc', advances: 20, characteristic: 'capacite-de-tir' }] }),
     ],
     merchant: {
-      entityId: 'forgeron', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', stock: [{ id: 'arc', qty: 1 }, { id: 'dague', qty: 2 }, { id: 'calotte-de-cuir', qty: 1 }],
+      entityId: 'forgeron', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', stock: [{ id: 'arc', qty: 1 }, { id: 'dague', qty: 2 }, { id: 'boussole', qty: 1 }, { id: 'calotte-de-cuir', qty: 1 }],
       buyMarkup: 1, resaleRate: 0.5, cart: [], bargainBuy: null, bargainSell: null, bargainLocked: false, pendingDistribution: null,
     },
   });
@@ -91,6 +98,13 @@ it('ce qui n’est pas en rayon se commande, et la commande passée reste en vue
   expect(p.par('.gs-panier', 'Arbalète')?.textContent).toContain('En commande');
 });
 
+it('un outil dit, une fois choisi, ce qu’il donne à qui l’a sur lui (MyEdO/game#5215)', () => {
+  const p = auComptoir();
+  p.cliquer(p.par('[data-regard]', 'Divers'));
+  p.cliquer(p.page.querySelector<HTMLElement>('[data-id="chose/boussole"]'));
+  expect(p.page.textContent).toMatch(/Orientation/);
+});
+
 it('les armures se rangent par partie du corps, chacune à sa colonne', () => {
   const p = auComptoir();
   p.cliquer(p.par('[data-regard]', 'Armures'));
@@ -136,4 +150,13 @@ it('une pièce magique se compose, dit ce qu’elle engage, puis se commande', (
   p.cliquer(p.suite());
   expect(p.banc.getState().pendingOrders).toMatchObject([{ genre: 'ouvrage', heroId: 'Bern', objet: { trappingId: 'epee' } }]);
   expect(p.par('.gs-panier', 'En commande')?.textContent).toMatch(/pour Bern, dans 16 semaines/);
+});
+
+it('qui ne prend que ce qu’il cherche n’a que la page Vendre, son seul bien, et dit ce qu’il en donne (Lustria 85 l.7 ; MyEdO/game#5399)', () => {
+  const p = auComptoir(24000, catalogueDuBanc, 'forgeron');
+  expect(p.tous('.gs-modes button, .gs-modes [data-regard]').map((x) => x.textContent!.trim())).toEqual(['Vendre']);
+  const biens = p.tous('.gs-rayons [data-id]');
+  expect(biens.map((x) => x.textContent)).toEqual([expect.stringContaining('Obsinite')]);
+  p.cliquer(biens[0]);
+  expect(p.page.textContent).toMatch(/2 fois/);
 });

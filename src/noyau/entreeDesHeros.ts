@@ -26,7 +26,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { placeCombatant, projeterLaBete } from './monde/spawn';
 import { mountUp } from './mount';
 import { CAMPS, reserveDuCamp } from './objectifDeBataille';
-import { freeTilesNear, inscrireEnBataille } from './summonFlow';
+import { freeTilesNear, prendrePart } from './summonFlow';
 
 /** Les héros engagés des compagnies `liste`, pris à leur effectif (`effectifDeLaCompagnie`, `party` compris pour la
  *  compagnie du groupe) (#5252, D3 de #5199 ; MyEdO/game#5753 ; MyEdO/game#5221). */
@@ -91,15 +91,19 @@ export function betesDesHeros(s: JeuDuNoyau, heros: readonly Combatant[], enBata
   return { montures, compagnons };
 }
 
+/** Les renforts qu'un balayage inscrit à la bataille (`prendrePart`), et ce qu'en dit le journal. */
+export interface RenfortsEntres { readonly entrants: readonly string[]; readonly journal: readonly EntreeDuJournal[] }
+export const SANS_RENFORT: RenfortsEntres = { entrants: [], journal: [] };
+
 /** Fait entrer la réserve du camp qui l'attend encore (`reserveDuCamp`), par son départ :
  *  formée comme à l'ouverture du combat hors de toute empreinte en bataille, avec les bêtes d'une réserve du groupe,
- *  inscrite en fin d'ordre (`inscrireEnBataille`). Mute `battle`, rend le journal. Valeur d'adaptation MyEdO/game#5215 */
-export function faireEntrerLaReserve(get: Get, battle: BattleState): EntreeDuJournal[] {
+ *  inscrite à la bataille (`prendrePart`). Mute `battle`, rend les entrants et le journal. Valeur d'adaptation MyEdO/game#5215 */
+export function faireEntrerLaReserve(get: Get, battle: BattleState): RenfortsEntres {
   const s = get();
   const { scene, catalogue: cat } = s;
   const camp = battle.scenario?.reserve?.camp;
   const reserve = camp && reserveDuCamp(s, battle, CAMPS[camp].camp, cat);
-  if (!scene || !reserve) return [];
+  if (!scene || !reserve) return SANS_RENFORT;
   const sortie: Applique = [];
   const prises = new Set(battle.combatants.flatMap((c) => (c.pos && !isOutOfAction(c, cat) ? footprintTiles(c.pos, footprintN(c, cat)).map((p) => tileKey(p.x, p.y, c.pos!.z ?? 0)) : [])));
   const { heros } = formerLesHeros(s, membresEngages(s, reserve.compagnies), camp === 'groupe' ? 'heros' : 'ennemi', reserve.depart, [reserve.cible], prises, sortie);
@@ -107,12 +111,16 @@ export function faireEntrerLaReserve(get: Get, battle: BattleState): EntreeDuJou
     ? betesDesHeros(s, heros, { combatants: [...battle.combatants, ...heros], zones: battle.zones }, sortie)
     : { montures: [], compagnons: [] };
   const resoudre = objetDuNarratif(s.campaignNarratif, cat);
-  for (const c of [...heros, ...montures, ...compagnons]) {
+  const entrants = [...heros, ...montures, ...compagnons];
+  for (const c of entrants) {
     chargerLesArmesDuCombattant(resoudre, c, cat);
     if (c.pos) placeCombatant(c, scene, c.pos, cat);
-    inscrireEnBataille(battle, c);
   }
+  prendrePart(battle, entrants);
   battle.scenario = { ...battle.scenario!, reserve: undefined, renforce: camp };
   for (const c of heros) if (c.pos) s.orienterSelonLeChemin(c.id, [c.pos, reserve.cible]);
-  return [...sortie, entreeDeJalon({ flux: 'combat', moment: 'reserve', camp: reserve.camp, membres: heros.map((c) => ({ id: c.id, nom: nomDe(c) })) })];
+  return {
+    entrants: entrants.map((c) => c.id),
+    journal: [...sortie, entreeDeJalon({ flux: 'combat', moment: 'reserve', camp: reserve.camp, membres: heros.map((c) => ({ id: c.id, nom: nomDe(c) })) })],
+  };
 }

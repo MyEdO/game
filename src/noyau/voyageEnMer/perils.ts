@@ -31,7 +31,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { t } from '../../i18n';
 import { coqueParId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
-import { referentDuNavire } from '../navireOps';
+import { referentDeScene } from '../navireOps';
 import type { PlayerText } from '../../i18n/playerText';
 import { entreeDeCompte, entreeDeJalon } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -43,7 +43,7 @@ import { damageVesselHull, persistHullWounds } from './coque';
 import { detroitTraverse } from './detroit';
 
 /** Le M du jour de la propulsion en vigueur (`propulsionEnJeu`), au vent et aux modificateurs du navire ; `null` : elle ne
- *  meut pas sous ce vent. MDG 63 l.98-134, MDG 70 l.58-66, l.97-102 ; MDG 54 l.71-76, MDG 56 l.53-71, l.97 */
+ *  meut pas sous ce vent, et rien ne remorque le navire. MDG 63 l.98-136, MDG 70 l.58-66, l.97-102 ; MDG 54 l.71-76, MDG 56 l.53-71, l.97 */
 export function effectiveSeaM(get: Get): { m: number | null; propulsion: PropulsionEnVigueur; affaler: boolean } {
   const { travelPlan, vessel, catalogue: cat, gameTime } = get();
   const plan = travelPlan!;
@@ -66,7 +66,7 @@ export function effectiveSeaM(get: Get): { m: number | null; propulsion: Propuls
   const cell = effetDuVentDuJour(hull, { heading: sea.heading, ...meteoDuJour(sea) }, cat);
   const mAuVent = windAdjustedM(Math.max(0, baseM), cell, vent);
   return {
-    m: avarie.bloque ? 0 : mAuVent === null ? null : mApresAvarie(mAuVent, avarie),
+    m: avarie.bloque ? 0 : propulsion.remorque ? propulsion.remorque.m : mAuVent === null ? null : mApresAvarie(mAuVent, avarie),
     propulsion,
     affaler: !!cell.affaler && vent === 'voiles',
   };
@@ -191,6 +191,6 @@ export function ouvrirLesTravaux(get: Get, set: Set, jours: Formula, label: Play
 
 /** Les travaux d'une durée liée passent, au moins un jour. MDG 79 l.173 ; MDG 56 l.37, l.97 */
 export function cloreLesTravaux(get: Get, _set: Set, { duree }: Extract<Cloture, { verbe: 'passerLesTravaux' }>): void {
-  const jours = Math.max(1, Math.round(valeurLiee(duree, garanti(referentDuNavire(get()), 'navire', 'référent du navire au chantier'))));
+  const jours = Math.max(1, Math.round(valeurLiee(duree, garanti(referentDeScene(get()), 'groupe', 'référent des travaux du chantier'))));
   get().ecrireAuJournal(passerLesTravaux(get, jours * MINUTES_PER_DAY));
 }

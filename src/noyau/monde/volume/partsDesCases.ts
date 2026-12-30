@@ -53,12 +53,12 @@ export function toucheLeBati(contour: readonly Point[], r2: number, depart: Poin
   const { x0, y0, x1, y1 } = boiteDe(contour, Math.sqrt(r2)), vers = arrivee ?? depart;
   if (Math.max(depart.x, vers.x) < x0 || Math.min(depart.x, vers.x) > x1 || Math.max(depart.y, vers.y) < y0 || Math.min(depart.y, vers.y) > y1) return false;
   if (dansLeContour(depart, contour)) return true;
-  return contour.some((a, i) => {
-    const b = contour[(i + 1) % contour.length];
-    return carreDeLaDistanceAuSegment(depart, a, b) < r2 || (arrivee !== undefined && (
-      seCoupent(depart, arrivee, a, b) || carreDeLaDistanceAuSegment(arrivee, a, b) < r2 || carreDeLaDistanceAuSegment(a, depart, arrivee) < r2
-    ));
-  });
+  for (let i = 0, j = contour.length - 1; i < contour.length; j = i++) {
+    const a = contour[j], b = contour[i];
+    if (carreDeLaDistanceAuSegment(depart, a, b) < r2) return true;
+    if (arrivee && (carreDeLaDistanceAuSegment(arrivee, a, b) < r2 || carreDeLaDistanceAuSegment(a, depart, arrivee) < r2 || seCoupent(depart, arrivee, a, b))) return true;
+  }
+  return false;
 }
 
 /** Ce qu'un corps s'approche du limon d'une vis (m) en deçà de son rayon. */
@@ -101,24 +101,43 @@ function rasterDeLOeil(emprises: readonly EmpriseAuSol[], mpc: number): PartsDes
   const hauteur = caseDe(Math.max(...sommets.map((p) => p.y)) + RAYON_DE_L_OEIL_M) - y0 + 1;
   const [ox, oy] = [(x0 - 0.5) * mpc, (y0 - 0.5) * mpc];
   const [sx, sy] = [largeur * parCote, hauteur * parCote];
-  const libre = new Uint8Array(sx * sy).fill(1);
-  const r2 = RAYON_DE_L_OEIL_M ** 2;
+  const libre = new Uint8Array(sx * sy).fill(1), r = RAYON_DE_L_OEIL_M;
+  const rang = (v: number, o: number) => (v - o) / pas - 0.5, ligneDe = (v: number) => Math.min(sy, Math.max(0, Math.ceil(rang(v, oy))));
   for (const anneau of anneaux) {
-    const xs = anneau.map((p) => p.x), ys = anneau.map((p) => p.y);
-    const [i0, i1] = [Math.max(0, Math.floor((Math.min(...xs) - RAYON_DE_L_OEIL_M - ox) / pas)), Math.min(sx - 1, Math.ceil((Math.max(...xs) + RAYON_DE_L_OEIL_M - ox) / pas))];
-    const [j0, j1] = [Math.max(0, Math.floor((Math.min(...ys) - RAYON_DE_L_OEIL_M - oy) / pas)), Math.min(sy - 1, Math.ceil((Math.max(...ys) + RAYON_DE_L_OEIL_M - oy) / pas))];
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-      const g = j * sx + i;
-      if (!libre[g]) continue;
-      const p = { x: ox + (i + 0.5) * pas, y: oy + (j + 0.5) * pas };
-      if (toucheLeBati(anneau, r2, p)) libre[g] = 0;
+    const { y0: haut, y1: bas } = boiteDe(anneau);
+    for (let j = ligneDe(haut); j < ligneDe(bas); j++) {
+      const y = oy + (j + 0.5) * pas, coupes: number[] = [];
+      anneau.forEach((a, i) => { const b = anneau[(i + 1) % anneau.length]; if (a.y > y !== b.y > y) coupes.push(a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y)); });
+      coupes.sort((u, v) => u - v);
+      for (let k = 0; k < coupes.length; k += 2) libre.fill(0, j * sx + Math.ceil(rang(coupes[k], ox)), j * sx + Math.ceil(rang(coupes[k + 1], ox)));
     }
+    // Le long de chaque mur, ce que l'œil touche : sur une ligne, la portion du mur à sa portée, élargie de son rayon.
+    anneau.forEach((a, i) => {
+      const b = anneau[(i + 1) % anneau.length], p = { x: 0, y: 0 }, dy = b.y - a.y;
+      for (let j = ligneDe(Math.min(a.y, b.y) - r); j < ligneDe(Math.max(a.y, b.y) + r); j++) {
+        p.y = oy + (j + 0.5) * pas;
+        const [t0, t1] = [p.y - r, p.y + r].map((y) => Math.min(1, Math.max(0, dy ? (y - a.y) / dy : +(y > a.y))));
+        const [u0, u1] = [a.x + t0 * (b.x - a.x), a.x + t1 * (b.x - a.x)], fin = Math.min(sx, Math.ceil(rang(Math.max(u0, u1) + r, ox)) + 1);
+        for (let i = Math.max(0, Math.floor(rang(Math.min(u0, u1) - r, ox))); i < fin; i++) {
+          p.x = ox + (i + 0.5) * pas;
+          if (libre[j * sx + i] && carreDeLaDistanceAuSegment(p, a, b) < r * r) libre[j * sx + i] = 0;
+        }
+      }
+    });
   }
   const taille = new Int32Array(largeur * hauteur);
   const part = new Int32Array(sx * sy).fill(-1);
   const composante = new Int32Array(parCote * parCote);
   for (let cy = 0; cy < hauteur; cy++) for (let cx = 0; cx < largeur; cx++) {
-    const point = (q: number) => (cy * parCote + Math.floor(q / parCote)) * sx + cx * parCote + (q % parCote);
+    const coin = cy * parCote * sx + cx * parCote, point = (q: number) => coin + Math.floor(q / parCote) * sx + (q % parCote);
+    let libres = 0;
+    for (let v = 0; v < parCote; v++) for (let g = coin + v * sx, fin = g + parCote; g < fin; g++) libres += libre[g];
+    if (!libres) continue;
+    if (libres === parCote * parCote) {
+      taille[cy * largeur + cx] = libres;
+      for (let v = 0; v < parCote; v++) part.fill(cy * largeur + cx, coin + v * sx, coin + v * sx + parCote);
+      continue;
+    }
     composante.fill(-1);
     const tailles: number[] = [];
     for (let q0 = 0; q0 < parCote * parCote; q0++) {
@@ -137,7 +156,6 @@ function rasterDeLOeil(emprises: readonly EmpriseAuSol[], mpc: number): PartsDes
       }
       tailles.push(n);
     }
-    if (!tailles.length) continue;
     const principale = tailles.indexOf(Math.max(...tailles)), k = cy * largeur + cx;
     taille[k] = tailles[principale];
     for (let q = 0; q < parCote * parCote; q++) if (composante[q] === principale) part[point(q)] = k;

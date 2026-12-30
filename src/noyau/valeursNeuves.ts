@@ -236,6 +236,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'mandat': return { op: 'mandat', vivant: { brass: 240 } };
     case 'pister': return { op: 'pister' };
     case 'alliePerdu': return { op: 'alliePerdu' };
+    case 'rumeur': return { op: 'rumeur' };
     case 'leverDesCompagnies': return { op: 'leverDesCompagnies', faction: { id: collectionDuCatalogue('factions', cat)[0]?.id ?? '' }, count: 1 };
     case 'rangeeDeTable': return { op: 'rangeeDeTable', table: { id: '' }, value: 1 };
     case 'emprisonner': return { op: 'emprisonner', geole: 'poste' };
@@ -428,6 +429,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'disponibilite': return { op: 'disponibilite', mod: 10 };
     case 'reussiteDOffice': return { op: 'reussiteDOffice', skills: [''] };
     case 'decalageDeMeteo': return { op: 'decalageDeMeteo', mod: 1 };
+    case 'decalageDeSite': return { op: 'decalageDeSite', mod: 10 };
     case 'determinationAuTestEtendu': return { op: 'determinationAuTestEtendu' };
     case 'statutAuxTests': return { op: 'statutAuxTests', skills: [''], echelons: 1 };
     case 'issueDeSeance': return { op: 'issueDeSeance', issues: ['reussite'], moment: 'avantLeJet', contexte: 'psych' };
@@ -474,6 +476,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'jauge': return { op: 'jauge', jauge: { id: '' }, delta: { sign: 1, dice: { n: 1, sides: 10 } } };
     case 'shipCritical': return { op: 'shipCritical', localisation: 'aleatoire', count: 1 };
     case 'navireMod': return { op: 'navireMod', m: -1, jusqua: 'carenage' };
+    case 'testEtenduDeChacun': return { op: 'testEtenduDeChacun', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, maladresse: [{ op: 'wounds', amount: 1 }] };
     case 'meteoImposee': return { op: 'meteoImposee', jours: { dice: { n: 1, sides: 10 } }, meteo: { vent: { id: 'calme-plat' } } };
     case 'cargaison': return { op: 'cargaison', enc: { dice: { n: 1, sides: 100 } } };
     case 'provisions': {

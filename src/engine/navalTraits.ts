@@ -21,8 +21,9 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { sauveDe, type CoupASauver } from './traits/dispatch';
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import type { ActiveEffect, Combatant, CoverClass, DeckCoverClass, ModLine, NavalTraitRef } from './types';
+import type { ActiveEffect, Combatant, CoverClass, DeckCoverClass, ModLine, NavalTraitRef, VehicleData } from './types';
 import { traitsPrives } from './critiquesAuRegistre';
 import { effetsAgissants, passifsRecus } from './suspension';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur } from './cover';
@@ -34,6 +35,60 @@ export function navalTraitLevel(traits: NavalTraitRef[] | undefined, id: string)
   return ref ? ref.value ?? 1 : 0;
 }
 
+/** Les Améliorations d'un véhicule de fiche `fiche` : celles de sa conception (`vehicles.json › upgrades`), sauf celles que
+ *  `posees` remplace, puis `posees`. EW 04 l.13-30 ; EW 20 l.23-38 */
+export function ameliorationsPosees(fiche: Pick<VehicleData, 'upgrades'> | undefined, posees: readonly NavalTraitRef[] | undefined = [], cat: Catalogue = catalogueDuProcessus()): NavalTraitRef[] {
+  if (!fiche?.upgrades) return [...posees];
+  const ids = new Set(posees.map(({ id }) => id));
+  const otees = new Set(posees.flatMap(({ id }) => entreeDe('navalTraits', id, cat)?.remplace ?? []));
+  return [...fiche.upgrades.filter(({ id }) => !otees.has(id) && !ids.has(id)), ...posees];
+}
+
+/** La fiche du véhicule `vehicleId` sous ses Traits et Améliorations `traits` : ses pièces, ses bords, ses stations, l'Endurance et les Blessures de sa
+ *  coque, les Traits qu'elle reçoit et sa marche. Une station que son armement ôté laisse sans pièce se ferme tant qu'une autre place
+ *  libre reste à son bord ; une trappe, quand aucun bord ne s'ouvre plus par elle. PUR. EW 16 l.13-15 ; EW 20 l.11, l.23-72 */
+export function ficheEquipee(vehicleId: string | undefined, traits: readonly NavalTraitRef[], cat: Catalogue = catalogueDuProcessus()): VehicleData | undefined {
+  const fiche = entreeDe('vehicles', vehicleId, cat);
+  const ameliorations = fiche ? [...new Set(traits.map(({ id }) => id))].flatMap((id) => entreeDe('navalTraits', id, cat) ?? []) : [];
+  if (!fiche || !ameliorations.some((a) => a.armement || a.remplaceLArmement || a.bords || a.passive)) return fiche;
+  const ops = ameliorations.flatMap((a) => a.passive ?? []);
+  const desarmees = new Set(ameliorations.flatMap((a) => a.remplaceLArmement ?? []));
+  const postes = [
+    ...(fiche.postes ?? []).filter((p) => !p.station || !desarmees.has(p.station.id)),
+    ...ameliorations.flatMap((a) => (a.armement ?? []).map((piece) => ({ ...piece, count: 1 }))),
+  ];
+  const bords = fiche.bords?.map((b) => ameliorations.flatMap((a) => a.bords ?? []).filter(({ id }) => id === b.id).pop() ?? b);
+  const trappes = new Set(bords?.flatMap((b) => b.trappe?.id ?? []));
+  let stations = fiche.stations?.filter((s) => trappes.has(s.station.id) || !fiche.bords?.some((b) => b.trappe?.id === s.station.id));
+  for (const vide of [...desarmees].filter((id) => !postes.some((p) => p.station?.id === id))) {
+    const bord = stations?.find((s) => s.station.id === vide)?.bord?.id;
+    if (stations?.some((s) => s.station.id !== vide && s.bord?.id === bord && !s.unParRound && s.count === undefined)) stations = stations.filter((s) => s.station.id !== vide);
+  }
+  const somme = (valeur: (op: OpPassive) => unknown): number => ops.reduce((n, op) => { const v = valeur(op); return typeof v === 'number' ? n + v : n; }, 0);
+  const { hull, marche } = fiche, { num, den } = navalMoveMult([...traits], cat);
+  const recus = ops.flatMap((op) => (op.op === 'grantTrait' && 'id' in op.trait ? [{ id: op.trait.id as Id<'trait'>, ...(typeof op.trait.value === 'number' ? { value: op.trait.value } : {}) }] : []));
+  return {
+    ...fiche, bords, stations, postes: postes.length ? postes : undefined,
+    marche: marche && { ...marche, avant: (marche.avant * num) / den, arriere: (marche.arriere * num) / den },
+    hull: hull && {
+      ...hull,
+      char: {
+        endurance: hull.char.endurance + somme((op) => op.op === 'charMod' && op.characteristic === 'endurance' && op.mod),
+        B: hull.char.B + somme((op) => op.op === 'attrMod' && op.attr === 'wounds' && op.mod),
+      },
+      ...(recus.length ? { traits: [...(hull.traits ?? []), ...recus] } : {}),
+    },
+  };
+}
+
+/** La fiche de la coque `hull` sous ses Traits et ses Améliorations (`ficheEquipee`). PUR. */
+export const ficheDeLaCoque = (hull: CoqueEquipee | undefined, cat: Catalogue = catalogueDuProcessus()): VehicleData | undefined =>
+  (hull && ficheEquipee(hull.creatureId, hullNavalTraits(hull, cat), cat));
+
+/** La fiche du véhicule possédé `p` sous ses Améliorations (`ficheEquipee`). PUR. EW 20 */
+export const fichePossedee = ({ vehicleId, upgrades }: { vehicleId: string; upgrades?: NavalTraitRef[] }, cat: Catalogue = catalogueDuProcessus()): VehicleData | undefined =>
+  ficheDeLaCoque({ creatureId: vehicleId, upgrades }, cat);
+
 /**
  * FOYER UNIQUE de la concaténation « Traits du TYPE puis Améliorations de l'INSTANCE » que
  * MDG 54 l.82, MDG 55 l.63 distingue (« intégrés à la construction » vs « ajoutées plus tard »). L'ORDRE est porteur :
@@ -44,7 +99,8 @@ export function navalTraitLevel(traits: NavalTraitRef[] | undefined, id: string)
 export function navalTraitsDe(
   vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, criticals: readonly string[] | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): NavalTraitRef[] {
-  const portes = [...(entreeDe('vehicles', vehicleId, cat)?.ship?.traits ?? []), ...(upgrades ?? [])];
+  const fiche = entreeDe('vehicles', vehicleId, cat);
+  const portes = [...(fiche?.ship?.traits ?? []), ...ameliorationsPosees(fiche, upgrades, cat)];
   if (!portes.length) return portes;
   const prives = traitsPrives(criticals, cat);
   return portes.filter(({ id }) => !prives.has(id));
@@ -56,8 +112,11 @@ export function contenanceDuNavire(vehicleId: string | undefined, upgrades: Nava
   return Math.round((entreeDe('vehicles', vehicleId, cat)?.ship?.capacity ?? 0) * (1 + pct / 100));
 }
 
+/** Ce qui dit l'équipement d'une coque en jeu. */
+type CoqueEquipee = Pick<Combatant, 'creatureId' | 'upgrades' | 'critEntriesSuffered'>;
+
 /** Réfs navales EFFECTIVES d'une COQUE en jeu (`Combatant` : combat, manœuvre, Critiques, spawn). PUR. */
-export function hullNavalTraits(hull: Pick<Combatant, 'creatureId' | 'upgrades' | 'critEntriesSuffered'>, cat: Catalogue = catalogueDuProcessus()): NavalTraitRef[] {
+export function hullNavalTraits(hull: CoqueEquipee, cat: Catalogue = catalogueDuProcessus()): NavalTraitRef[] {
   return navalTraitsDe(hull.creatureId, hull.upgrades, hull.critEntriesSuffered, cat);
 }
 
@@ -191,12 +250,14 @@ export function navalNavTestDR(traits: NavalTraitRef[] | undefined, cat: Catalog
 }
 
 /** COUVERT de pont conféré par les Traits/Améliorations d'une coque : la Pénalité de Couvert de la Structure que
- *  chacun installe (`structure`, barème `couvertDepuisDifficulte`), la plus protectrice ; `none` sans elle.
+ *  chacun installe (`structure`, barème `couvertDepuisDifficulte`), la plus protectrice ; `none` sans elle. `bord` : celles qui
+ *  n'abritent que ce bord d'un véhicule (`bordCouvert`), au lieu de tout le pont. EW 20 l.54, l.58 ;
  *  MDG 56 l.170 ; MSRC 39 l.83 ; MSRC 39 l.107 ; AA 76 l.15. PUR. */
-export function navalDeckCover(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): CoverClass {
+export function navalDeckCover(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus(), bord?: string): CoverClass {
   let best: CoverClass = 'none';
   for (const ref of traits ?? []) {
-    const penalite = entreeDe('structures', entreeDe('navalTraits', ref.id, cat)?.structure?.id, cat)?.couvertPenalty;
+    const amelioration = entreeDe('navalTraits', ref.id, cat);
+    const penalite = amelioration?.bordCouvert === bord ? entreeDe('structures', amelioration?.structure?.id, cat)?.couvertPenalty : undefined;
     if (penalite) best = couvertLePlusProtecteur(best, couvertDepuisDifficulte(penalite));
   }
   return best;

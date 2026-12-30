@@ -162,7 +162,7 @@ function servirSesPieces(get: Get, ship: Combatant, cat: Catalogue): boolean {
   }
   if (!voieDePlongee(ship.creatureId, cat)) return false;
   for (const { item: { uid } } of [...new Set([...piecesSousLEau(ship, cat), ...(ship.postes ?? [])])]) {
-    if (!rechargeDuTour(objetDuNarratif(get().campaignNarratif, cat), ship, get().battle!, uid, cat)) continue;
+    if (!rechargeDuTour(objetDuNarratif(get().campaignNarratif, cat), ship, get().battle!, get().scene, uid, cat)) continue;
     jouerSousLePiloteIA(get, ship, (a) => a.rechargerLArme(uid));
     if (combatAdvanceBlocked(get())) return true;
   }
@@ -243,7 +243,7 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
   entonnerLaChanson(get, set, ship);
   if (combatAdvanceBlocked(get())) return 'fenetre';
   // Chaque chef de pièce sans tour propre recharge la sienne ; une fenêtre ouverte reprend le tour à sa clôture. MDG 72 l.32
-  const aRecharger = () => rechargeDuTour(objetDuNarratif(get().campaignNarratif, get().catalogue), ship, get().battle!, undefined, get().catalogue);
+  const aRecharger = () => rechargeDuTour(objetDuNarratif(get().campaignNarratif, get().catalogue), ship, get().battle!, scene, undefined, get().catalogue);
   for (let recharge = aRecharger(), chef = ''; recharge && recharge.porteur.id !== chef; recharge = aRecharger()) {
     const { arme, porteur } = recharge;
     chef = porteur.id;

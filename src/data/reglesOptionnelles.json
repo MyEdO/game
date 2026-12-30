@@ -1255,7 +1255,20 @@
     "group": "Marché",
     "kind": "flag",
     "default": false,
-    "hint": "Un objet dont le prix ne dépasse pas votre niveau de Statut s’achète sans décompter les pièces. Bronze compte en sous, Argent en pistoles et Or en couronnes. Au-delà de ce seuil, un seul achat par jour est possible, avec un Test de Marchandage. Par défaut, chaque pièce est comptée."
+    "hint": "Un objet dont le prix ne dépasse pas votre niveau de Statut s’achète sans décompter les pièces. C’est le Statut du payeur, ou le plus haut de ceux dont la bourse paie quand le groupe cotise. Bronze compte en sous, Argent en pistoles et Or en couronnes. Au-delà de ce seuil, on paie le prix : un seul objet par jour, après avoir gagné un Marchandage, plus difficile si l’objet est très cher. Par défaut, chaque pièce est comptée."
+  },
+  {
+    "id": "marche-tenir-comptes-cran",
+    "type": "reglesOptionnelles",
+    "label": "Tenir les comptes : prix qui durcit le Marchandage",
+    "citation": "LDB 59 l.11",
+    "maison": "LDB 59 l.11 laisse au MJ la Difficulté du Marchandage d’un objet au-dessus du Statut, « en fonction du prix de l’objet et des marchés locaux ». Le marché local est le Marchandage du marchand, qui s’y oppose ; le prix durcit le Test d’un cran à chaque multiple du Statut, jusqu’à Très difficile (#8017). Valeur maison révisable.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 2,
+    "min": 2,
+    "max": 10,
+    "hint": "Sous « Tenir les comptes », le Marchandage d’un objet plus cher que votre Statut est Intermédiaire jusqu’à ce multiple du seuil, puis un cran plus difficile à chaque nouveau multiple, jusqu’à Très difficile. À 2 : Intermédiaire jusqu’au double, Complexe jusqu’au quadruple, Difficile jusqu’à huit fois."
   },
   {
     "id": "marche-guildes",
@@ -2514,6 +2527,20 @@
     "hint": "Durée en minutes pendant laquelle un symptôme est ignoré après la dépense d’un point de Détermination. L’État qu’il portait, comme l’Inconscience d’une Fièvre grave, revient ensuite ; les autres symptômes de la maladie ne changent pas."
   },
   {
+    "id": "porte-peste-du-corps",
+    "type": "reglesOptionnelles",
+    "label": "Porte-Peste jailli du corps",
+    "citation": "LRCC 65 l.84",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 77
+    },
+    "group": "Maladies",
+    "kind": "flag",
+    "default": false,
+    "hint": "Activée, un Porte-Peste jaillit du corps de celui que la Pourriture de Nurgle vient de tuer et attaque ceux qui l’entourent ; si la mort survient en route, il attaque dès la prochaine halte du groupe. Désactivée, il naît dans le Royaume du Chaos, loin des personnages."
+  },
+  {
     "id": "voyage-etapes",
     "type": "reglesOptionnelles",
     "label": "Voyage par Étapes",
@@ -2525,7 +2552,133 @@
     "group": "Voyage",
     "kind": "flag",
     "default": false,
-    "hint": "Cette option du Compagnon tome 1 découpe le trajet en Étapes avec un jet de Météo et des activités à chaque Étape. Si elle est désactivée, le voyage se joue au jour le jour selon le Livre de base, sans les options qui dépendent des Étapes."
+    "hint": "Cette option du Compagnon tome 1 découpe le trajet en Étapes avec un jet de Météo et des activités à chaque Étape. Si elle est désactivée, le voyage se joue au jour le jour selon le Livre de base, sans les options qui dépendent des Étapes. À l’arrivée dans une agglomération, un héros Exténué d’Échelon Argent ou Or se rend présentable ou porte -10 ou -20 aux Tests de Sociabilité ; le prix de 8 sous et la durée d’un jour sont des valeurs maison.",
+    "effects": [
+      {
+        "trigger": "onFinDuVoyage",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "etat": "extenue"
+                },
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "kind": "agglomeration"
+              }
+            ]
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "status",
+              "atLeast": {
+                "tier": "or",
+                "standing": 1
+              }
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Vous arrivez exténué et crasseux. Vous rendre présentable, pour 8 sous ?",
+              "options": [
+                {
+                  "id": "oui",
+                  "label": "Se rendre présentable",
+                  "price": {
+                    "montant": {
+                      "brass": 8
+                    },
+                    "payeur": "heros"
+                  }
+                },
+                {
+                  "id": "non",
+                  "label": "Se montrer tel quel",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "testMod",
+                          "amount": -20,
+                          "characteristic": "sociabilite",
+                          "effet": "souille",
+                          "durationDays": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "status",
+                "atLeast": {
+                  "tier": "argent",
+                  "standing": 1
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Vous arrivez exténué et crasseux. Vous rendre présentable, pour 8 sous ?",
+                "options": [
+                  {
+                    "id": "oui",
+                    "label": "Se rendre présentable",
+                    "price": {
+                      "montant": {
+                        "brass": 8
+                      },
+                      "payeur": "heros"
+                    }
+                  },
+                  {
+                    "id": "non",
+                    "label": "Se montrer tel quel",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "testMod",
+                            "amount": -10,
+                            "characteristic": "sociabilite",
+                            "effet": "souille",
+                            "durationDays": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "sinon": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ]
   },
   {
     "id": "voyage-rencontres-du-jour",
@@ -3532,6 +3685,21 @@
     "max": 100,
     "step": 1,
     "hint": "En voyage, le nombre de Tests que l’équipage tente chaque jour contre les États qui ralentissent son navire sans s’aggraver."
+  },
+  {
+    "id": "voyage-en-pleine-nature",
+    "type": "reglesOptionnelles",
+    "label": "Voyage en pleine nature",
+    "citation": "DSLF 108 l.11",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 113,
+      "note": "DSLF 108 l.5-34 ; DSLF 113 l.5 ; DSLF 117 l.20-30"
+    },
+    "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "hint": "Hors des routes, le terrain dessiné sur la carte compte : la forêt, les marais et les montagnes ralentissent la marche, chaque terrain a ses événements, et il aide ou gêne l’orientation, le camp, la garde, la chasse et la cueillette. Si elle est désactivée, le hors-piste va partout au même pas."
   },
   {
     "id": "choix-du-creancier",

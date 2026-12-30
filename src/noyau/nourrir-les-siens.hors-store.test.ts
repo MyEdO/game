@@ -82,7 +82,7 @@ const CARTE = carteEcrite({
     route('chenal', 'ponton', 'jetee', 'lisiere', { voie: { id: 'maritime' }, modes: ['mer'] }),
     route('sentier', 'camp', 'etang', 'sylve'), route('gue', 'camp', 'etang', 'pres'), route('faubourg', 'camp', 'etang', 'lisiere')],
 });
-const TRAJET = { fromPlaceId: lieuDeTest('camp'), toPlaceId: lieuDeTest('etang'), mode: 'pied', hoursPerDay: 6, km: 200, kmDone: 10, interrupted: false } as const;
+const TRAJET = { fromPlaceId: lieuDeTest('camp'), toPlaceId: lieuDeTest('etang'), mode: 'pied', hoursPerDay: 6, km: 200, kmDone: 10, diseasesAtStart: [], interrupted: false } as const;
 
 interface Voyageur { id: string; talent?: string; niveau?: number; outil?: string; rations?: number; initiative?: number; batelier?: true }
 function voyageur({ id, talent: talentId, niveau = 1, outil, rations = 0, initiative = 30, batelier }: Voyageur, coeur: Coeur): Combatant {
@@ -302,7 +302,7 @@ describe('la Faim à la fin d’une Étape aux vivres gâtés (`epreuvesDeFaimDe
 
 describe('au tour de campagne', () => {
   it('la dernière journée courte d’un trajet à 8 h par jour n’est pas une marche forcée', () => {
-    const trajet = { route: 'sentier', mode: 'pied', depart: 8 * 60, heures: 10, H: 8, arrivee: MINUTES_PER_DAY + 10 * 60 } as TrajetDuTour;
+    const trajet = { route: 'sentier', mode: 'pied', depuis: { lieu: 'camp' }, vers: { lieu: 'etang' }, depart: 8 * 60, heures: 10, H: 8, arrivee: MINUTES_PER_DAY + 10 * 60 } as TrajetDuTour;
     expect([0, 1, 2].map((jour) => heuresDuJour(trajet, jour))).toEqual([8, 2, 0]);
     expect(heuresDuJour({ ...trajet, mode: 'monture' }, 0)).toBe(0);
     const b = banc([chasseur()], { ou: { lieu: 'camp' }, heures: 0 });

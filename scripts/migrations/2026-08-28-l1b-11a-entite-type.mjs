@@ -59,8 +59,6 @@ const TYPES = {
   'lightLevels.json': 'lightLevels',
   'lightTones.json': 'lightTones',
   'merchantFamilies.json': 'merchantFamilies',
-  'qualitySubtypes.json': 'qualitySubtypes',
-  'qualityTypes.json': 'qualityTypes',
   'raw.manifest.json': 'raw.manifest',
   'sea-shanties.json': 'sea-shanties',
 };

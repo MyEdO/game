@@ -138,6 +138,14 @@ function modsOf(env: MagicEnvironment, cat: Catalogue): { porteur: SaturationLev
   return out;
 }
 
+/** Ce que chaque phénomène ouvert du lieu ajoute d'office aux Tests de magie de sa portée : le DR le plus fort de ses modificateurs, et les Vents
+ *  dont il aide la Focalisation. EDOC 098 l.46 */
+export function aidesDuLieu(env: MagicEnvironment, cat: Catalogue): { vents: readonly string[]; dr: number }[] {
+  return phenomenesOuverts(env, cat).flatMap(({ phenomene, occ }) => (phenomene.testMods ?? [])
+    .filter((m) => m.surReussite !== true && m.scope?.focalisation?.length && modDR(m, occ.dr) > 0)
+    .map((m) => ({ vents: m.scope!.focalisation!, dr: modDR(m, occ.dr) })));
+}
+
 /** `caster` a-t-il l'accès que demande `porteur` (`acces`) ? Oui quand il n'en demande aucun. HEPG 44 l.195 */
 const ouvertAu = (porteur: SaturationLevel | ArcanePhenomenon, caster: Combatant | undefined, cat: Catalogue): boolean =>
   !('acces' in porteur) || !porteur.acces || (caster !== undefined && evalCondition(porteur.acces, conditionLockCtx(caster, cat), cat));

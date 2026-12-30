@@ -8,7 +8,8 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { createHero } from '../engine/character';
 import { basculerHorsDeCombat, loseWounds, poserLEtat, retirerLEtat, syncDerivedConditions } from '../engine/conditions';
 import { deFixe, desDuTest } from '../engine/dice.testkit';
-import { applyContraction, expositionSansObjet } from '../engine/disease';
+import { applyContraction } from '../engine/disease';
+import { expositionSansObjet } from '../engine/expositionDeMaladie';
 import { isHealable, raisonDeModeDeSoin } from '../engine/healing';
 import { auxDes } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

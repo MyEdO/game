@@ -73,6 +73,12 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
     const fig = mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST });
     const vip = mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, important: true } as Partial<Combatant>);
     const hero = mk({ kind: 'heros' });
+    it.each(['heros', 'ennemi'] as const)('un héros né de la création, au camp %s : figurant quand son engagement le dit, jamais important ni joueur, quel que soit le mode (LDB 18 l.46 ; MyEdO/game#5979)', (kind) => {
+      for (const mode of ['figurants', 'tous', 'off'] as const) {
+        setRule('combat-mort-subite', mode);
+        expect([false, true, undefined].map((important) => usesSuddenDeath(mk({ kind, important }))), mode).toEqual([mode !== 'off', false, false]);
+      }
+    });
     it("'figurants' (défaut) : figurants oui, PNJ important non, PJ non", () => {
       expect(usesSuddenDeath(fig)).toBe(true);
       expect(usesSuddenDeath(vip)).toBe(false);

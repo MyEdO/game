@@ -6,7 +6,6 @@ import type { Get } from '../flowTypes';
 import type { CandidatDuTest, JetDuGroupe } from '../pendings/test';
 import type { TestEtendu } from '../pendings/testEtendu';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { haisDeLInterlocuteur } from '../accueil';
 import type { Combatant, ContexteDeTest, Difficulty } from '../../engine/types';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -75,9 +74,9 @@ export function ouvrirLeTestEtenduDuGroupe(get: Get, effet: Extract<Effect, { ty
   });
 }
 
-/** Le jet que `porteur` compose seul au Test étendu `skill`, que son geste lui impose. LDB 12 l.170-185 */
-export const jetDuPorteurSeul = (porteur: Combatant, { skill, difficulty }: { skill: RefDesignee; difficulty: Difficulty }, cat: Catalogue): JetDuGroupe =>
-  garanti(candidatsDuTest({ ...groupeDUnSeul(porteur), etendu: true }, { skill }, { difficulty }, cat), porteur.id, 'jet du Test étendu').propose;
+/** Le jet que `porteur` compose seul au Test étendu de `sujet`, que son geste lui impose. LDB 12 l.170-185 */
+export const jetDuPorteurSeul = (porteur: Combatant, { difficulty, ...sujet }: SujetDuJet & { difficulty: Difficulty }, cat: Catalogue): JetDuGroupe =>
+  garanti(candidatsDuTest({ ...groupeDUnSeul(porteur), etendu: true }, sujet, { difficulty }, cat), porteur.id, 'jet du Test étendu').propose;
 
 /** Les héros vivants qui enfoncent la porte de l'effet `forceDoor`. EDO Append. 2 */
 export const enfonceursDeLaPorte = (s: Pick<Jeu, 'party'>): string[] => s.party.filter((h) => !h.dead).map((h) => h.id);

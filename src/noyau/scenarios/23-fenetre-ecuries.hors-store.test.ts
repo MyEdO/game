@@ -36,7 +36,7 @@ describe('Scénario « La fenêtre sur les écuries »', () => {
   });
 
   it('la cachette, close par la seule porte secrète, est atteignable pour l’auteur (EDO 58 l.241)', () => {
-    const inatteignables = (sc: typeof scene) => validateScene([sc]).filter((w) => w.message.includes('inatteignable à pied')).map((w) => w.message);
+    const inatteignables = (sc: typeof scene) => validateScene([sc]).filter((w) => w.message.includes('inatteignable, à pied')).map((w) => w.message);
     expect(inatteignables(scene)).toEqual([]);
     // Opposé : la même arête en mur nu, la cachette est réellement close — signalée.
     const muree = { ...scene, walls: scene.walls!.map((w) => (w === porte() ? { x: w.x, y: w.y, side: w.side, z: w.z } : w)) };

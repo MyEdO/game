@@ -58,7 +58,7 @@ describe('la bande qui se fonde, en scène', () => {
     expect([renvoi.getAttribute('aria-disabled'), renvoi.dataset.bulle]).toEqual(['true', 'Il mène.']);
   });
 
-  it('le rang de chacun se lit sous son pied et s’explique à droite ; un lieutenant à nommer se dit à l’onglet', () => {
+  it('le rang de chacun se lit sous son pied et s’explique au survol, à droite ; un lieutenant à nommer se dit à l’onglet', () => {
     const rang = (id: string, nom: string) => puce(`rang-de-bande/${id}`, nom, null, `Ce que vaut un ${nom}.`);
     const avec = (e: Entite, ...elements: Entite['elements']): Entite => ({ ...e, elements: [...e.elements, ...elements] });
     const zones = (refus: string | null) => ({
@@ -66,7 +66,7 @@ describe('la bande qui se fonde, en scène', () => {
       'fondation.recrues': [recrue('r')],
     });
     const page = lire(zones(null), { regardee: 'membre/bas' });
-    expect([texte(page, '.gs-compagnon > span:not(.gs-pied)'), texte(page, '.gs-corps .gs-ligne')[0]]).toEqual([['Chef', 'Voleur'], 'Homme de mainCe que vaut un Homme de main.']);
+    expect([texte(page, '.gs-compagnon > span:not(.gs-pied)'), texte(page, '.gs-corps .gs-ligne')[0], page.querySelector<HTMLElement>('.gs-corps .gs-ligne')!.dataset.bulle]).toEqual([['Chef', 'Voleur'], 'Homme de main', 'Ce que vaut un Homme de main.']);
     expect([texte(page, '.gs-modes em'), texte(lire(zones('Au complet.')), '.gs-modes em')]).toEqual([['lieutenant à nommer'], []]);
   });
 

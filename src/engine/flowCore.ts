@@ -271,7 +271,7 @@ export interface ActorView {
   voiles?: boolean;
   /** L'acteur est-il une structure de siège (`isStructure`) ? Lu par la Condition `structure`. */
   structure?: boolean;
-  /** L'acteur est-il un héros (`estUnHeros`) ? Lu par la Condition `personnageJoueur`. */
+  /** L'acteur est-il un héros (`estUnHeros`), hors d'un figurant (`Combatant.important`) ? Lu par la Condition `personnageJoueur`. */
   personnageJoueur?: boolean;
   /** L'acteur ignore-t-il la Psychologie (`isPsychImmune`) ? Lu par la Condition `immunitePsychologique`. CRB 115 l.136 */
   immunitePsychologique?: boolean;
@@ -360,7 +360,7 @@ export interface MagieEnLecture {
   arg?: string;
   /** Le porteur est hors de tout intérieur. */
   pleinAir: boolean;
-  /** L'objet est identifié et son porteur peut parler. */
+  /** Le groupe connaît le mot de l'objet et son porteur peut parler. */
   motPrononce: boolean;
   /** Les jours pleins de respect des exigences du dieu `dieu`. */
   joursDeRespect: (dieu: string) => number;
@@ -427,9 +427,9 @@ export interface ConditionCtx {
   /** Le voyage en cours : le groupe en route (`GroupeEnRoute`, posé par `stageCount`), lu par les Conditions
    *  `mouvementDuGroupe` et `groupeEnSelle`, et l'Étape ouverte des voyageurs (`StageContext`, posée par `conditionCtxDe`),
    *  dont la saison est celle de sa table tirée, lue par `etapeEnSaisonFroide`, et les issues celles que ses Activités ont
-   *  ouvertes, lues par `issueDEtape`. Absents → elles sont fausses. EDOC 050 l.7, EDOC 052 l.5, l.45, EDOC 053 l.31 ; Lustria 83 l.72 ;
+   *  ouvertes, lues par `issueDEtape`, les Activités qu'on y a tentées, lues par `activiteDEtape`, et `derniere`, l'Étape qui finit le trajet, lue par `derniereEtape`. Absents → elles sont fausses. EDOC 050 l.7, EDOC 052 l.5, l.45, EDOC 053 l.31 ; Lustria 83 l.72 ;
    *  LSS 36 l.21 ; MyEdO/game#6498 */
-  enRoute?: { groupe?: GroupeEnRoute; etape?: { saison: SaisonDeMeteo['id']; issues: readonly StageOutcome[] }; betes?: Readonly<Record<string, readonly string[]>> };
+  enRoute?: { groupe?: GroupeEnRoute; etape?: { saison: SaisonDeMeteo['id']; issues: readonly StageOutcome[]; activites: readonly string[]; derniere: boolean }; betes?: Readonly<Record<string, readonly string[]>> };
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).
    *  `target` = l'unité affectée (la « cible » du sous-Flow) ; `caster` = le lanceur/porteur. */
   target?: ActorView;
@@ -859,6 +859,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return !!saison && entreeDe('weather', saison, cat)?.froide === true;
     }
     case 'issueDEtape': return ctx.enRoute?.etape?.issues.includes(cond.issue) === true;
+    case 'derniereEtape': return ctx.enRoute?.etape?.derniere === true;
+    case 'activiteDEtape': return ctx.enRoute?.etape?.activites.includes(cond.activite.id) === true;
     case 'allieAuContact': {
       if (!ctx.alliesAuContact) throw new Error('Condition « allieAuContact » : aucun relevé des alliés au contact dans le contexte — seul le dispatcher de combat (`applyTriggeredEffects`) la résout.');
       return ctx.alliesAuContact.some((allie) => evalCondition(cond.tel, { ...ctx, target: allie }, cat));
@@ -1042,6 +1044,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   deImpose?: { when: Condition; de: 100 };
   /** La cible montée peut faire jeter sa monture à sa place, ses branches visant la cible. VDM 39 l.162 */
   parLaMonture?: true;
+  /** L'un des gens à bord du véhicule visé jette à sa place, ses branches visant le véhicule. MDG 21 l.39 */
+  parLeBord?: true;
   /** La valeur que l'auteur qui jette le Test compte au moins (`skillBaseValue`). TT 11 l.248 */
   value?: number;
   /** Le Test se refait pour chacun des pions de cet État que la cible porte quand il s'ouvre, aucun sans pion. TOS 28 l.107 */
@@ -1567,7 +1571,7 @@ const idDe = (v: Record<string, unknown>): string => (typeof v.id === 'string' ?
 
 /**
  * Les RACINES de Flow authoré d'une scène, dans l'ordre du document : déclencheurs, actions d'entité
- * (`usable.actions`), choix de dialogue, `onVictory` de rencontre. Une racine absente n'est pas rendue.
+ * (`usable.actions`), choix de dialogue, `onVictory` et évènements de Round (`auRound`) de rencontre. Une racine absente n'est pas rendue.
  * Tolère un document brut (avant `normalizeScene`, collections optionnelles) ; la FORME de chaque
  * `flow` rendu n'est pas vérifiée. Les Flows PORTÉS par une feuille sont ceux de `carriedFlows`. PURE.
  */
@@ -1590,7 +1594,10 @@ export function racinesDeFlow(scene: unknown): RacineDeFlow[] {
       ),
     ),
   );
-  listeDe(sc.encounters).forEach((e, i) => pousse(objetDe(e).onVictory, ['encounters', i, 'onVictory'], 'encounter', idDe(objetDe(e))));
+  listeDe(sc.encounters).forEach((e, i) => {
+    pousse(objetDe(e).onVictory, ['encounters', i, 'onVictory'], 'encounter', idDe(objetDe(e)));
+    listeDe(objetDe(e).auRound).forEach((x, j) => pousse(objetDe(x).flow, ['encounters', i, 'auRound', j, 'flow'], 'encounter', idDe(objetDe(e))));
+  });
   return out;
 }
 /** La branche `flow` d'un Test que les héros `participants` ont jeté, chaque feuille `on:'participants'` cuite en une

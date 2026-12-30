@@ -20,7 +20,10 @@ import { inRect } from './monde/combatGeometry';
 import { sansTourPropre } from './mount';
 import { pointDeCase, type Pt } from './monde/path';
 import { sceneZoneTiles } from './monde/zones';
-import { structureIsDown, type Scene, type VictoryCondition } from './monde/scene';
+import { structureIsDown, type EncounterDef, type Scene, type VictoryCondition } from './monde/scene';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { evalCondition, walkFlow } from '../engine/flowCore';
+import { conditionCtxDe } from './bourseFlow';
 
 /** Un camp d'une rencontre (`campSchema`). */
 export type CampDeLaRencontre = Extract<VictoryCondition, { type: 'reachZone' }>['arrivees'][number]['camp'];
@@ -58,28 +61,53 @@ function leGroupeTient(s: Pick<Jeu, 'possessions' | 'battle'>, battle: BattleSta
     || (debout.length > 0 && battle.combatants.some((c) => tientSonCamp(s, c, 'groupe', cat)));
 }
 
+/** `camp` a-t-il fui, plus un des siens debout ? Rien ne vient plus le renforcer. MSRC 43 l.72 */
+export const aFuiLeCombat = (s: Pick<Jeu, 'possessions' | 'battle'>, battle: BattleState, camp: Camp, cat: Catalogue): boolean =>
+  battle.combatants.some((c) => estEngageDuCamp(s, c, camp, cat) && c.exitReason === 'fuite') && !battle.combatants.some((c) => tientSonCamp(s, c, camp, cat));
+
 /** La réserve (`ScenarioEnBataille.reserve`) que `camp` a hors du plateau : elle le tient ouvert tant qu'elle n'est pas
- *  entrée, sauf s'il a fui, plus un des siens debout. MSRC 43 l.72 */
+ *  entrée, sauf s'il a fui (`aFuiLeCombat`). */
 export function reserveDuCamp(s: Pick<Jeu, 'possessions' | 'battle'>, battle: BattleState, camp: Camp, cat: Catalogue): ReserveDeScenario | undefined {
   const reserve = battle.scenario?.reserve;
   if (!reserve || CAMPS[reserve.camp].camp !== camp) return undefined;
-  const aFui = battle.combatants.some((c) => estEngageDuCamp(s, c, camp, cat) && c.exitReason === 'fuite');
-  return aFui && !battle.combatants.some((c) => tientSonCamp(s, c, camp, cat)) ? undefined : reserve;
+  return aFuiLeCombat(s, battle, camp, cat) ? undefined : reserve;
 }
 
-/** `camp` a-t-il encore quelqu'un au combat : un des siens debout (`tientSonCamp`, `leGroupeTient`), ou sa réserve (`reserveDuCamp`) ? */
-export const campAuCombat = (s: Pick<Jeu, 'possessions' | 'battle'>, battle: BattleState, camp: Camp, cat: Catalogue): boolean =>
-  (camp === 'groupe' ? leGroupeTient(s, battle, cat) : battle.combatants.some((c) => tientSonCamp(s, c, camp, cat))) || !!reserveDuCamp(s, battle, camp, cat);
+/** La bataille que rien n'a encore conclue. */
+export const batailleEnCours = (s: Pick<Jeu, 'battle'>): BattleState | null => (s.battle && !s.battle.over ? s.battle : null);
+
+/** Les membres de la rencontre `encounterId` de `scene` absents de la bataille `battle` : ceux qui l'y rejoindraient. MyEdO/game#5211 */
+export const membresAttendus = (scene: Scene | null, battle: BattleState, encounterId: string): NonNullable<EncounterDef['members']> =>
+  (scene?.encounters.find((e) => e.id === encounterId)?.members ?? []).filter((m) => !inBattleId(battle, m.entityId.id) && scene?.entities.some((e) => e.id === m.entityId.id));
+
+/** Un évènement d'un Round à venir (`BattleState.auRound`), sa condition tenue, amène-t-il à `camp` un renfort : la rencontre
+ *  qu'il engage a des membres à ce camp, encore attendus (`membresAttendus`) ? Il tient alors son camp ouvert, comme une
+ *  réserve, sauf s'il a fui (`aFuiLeCombat`). MyEdO/game#5211 */
+function renfortAVenir(s: EtatDuCamp, battle: BattleState, camp: Camp, cat: Catalogue): boolean {
+  const amene = (flow: Flow): boolean => !walkFlow(flow, (n) => (n.kind === 'effet' && n.effet.type === 'startCombat'
+    && membresAttendus(s.scene, battle, n.effet.encounter.id).some((m) => CAMPS[m.side === 'allie' ? 'groupe' : 'ennemis'].camp === camp) ? 'stop' : undefined));
+  return !!battle.auRound?.some(({ when, flow }) => amene(flow) && (!when || evalCondition(when, conditionCtxDe(s), cat))) && !aFuiLeCombat(s, battle, camp, cat);
+}
+
+/** L'état où se lit qui tient encore un camp. */
+export type EtatDuCamp = Pick<Jeu, 'possessions' | 'battle' | 'scene'> & Parameters<typeof conditionCtxDe>[0];
+
+/** `camp` a-t-il encore quelqu'un au combat : un des siens debout (`tientSonCamp`, `leGroupeTient`), sa réserve (`reserveDuCamp`), ou un
+ *  renfort à venir (`renfortAVenir`) ? */
+export const campAuCombat = (s: EtatDuCamp, battle: BattleState, camp: Camp, cat: Catalogue): boolean =>
+  (camp === 'groupe' ? leGroupeTient(s, battle, cat) : battle.combatants.some((c) => tientSonCamp(s, c, camp, cat))) || !!reserveDuCamp(s, battle, camp, cat)
+  || renfortAVenir(s, battle, camp, cat);
 
 /** Ce que vaut au groupe un camp qu'il ne tient plus : la fuite si un de ses héros est parti debout ou absent du monde, sinon la défaite. */
 export type SortieDuGroupe = Exclude<IssueDuGroupe, 'victoire'>;
 
 /** La sortie du groupe, `null` tant qu'il a quelqu'un au combat (`campAuCombat`). Ses héros engagés (`herosPlaces`), l'un
- *  parti debout et plus aucun qui tienne ni en réserve devant un adversaire au combat, l'en sortent même quand des alliés
+ *  parti debout et plus aucun qui tienne, en réserve ni à venir devant un adversaire au combat, l'en sortent même quand des alliés
  *  qui les suivaient restent dans la scène. MyEdO/game#7448 ; LDB 13 l.19 ; CRB 033 l.19 */
-export function sortieDuGroupe(s: Pick<Jeu, 'party' | 'detenus' | 'compagnies' | 'possessions' | 'battle'>, battle: BattleState, cat: Catalogue): SortieDuGroupe | null {
+export function sortieDuGroupe(s: EtatDuCamp & Pick<Jeu, 'party' | 'detenus' | 'compagnies'>, battle: BattleState, cat: Catalogue): SortieDuGroupe | null {
   const heros = herosPlaces(s).flatMap((h) => inBattleId(battle, h.id) ?? []).filter((c) => campDeNature(c) === 'groupe');
-  const rompu = heros.some(partiDebout) && !heros.some((c) => tientSonCamp(s, c, 'groupe', cat, campDeNature)) && !reserveDuCamp(s, battle, 'groupe', cat) && campAuCombat(s, battle, 'hostile', cat);
+  const rompu = heros.some(partiDebout) && !heros.some((c) => tientSonCamp(s, c, 'groupe', cat, campDeNature)) && !reserveDuCamp(s, battle, 'groupe', cat)
+    && !renfortAVenir(s, battle, 'groupe', cat) && campAuCombat(s, battle, 'hostile', cat);
   if (campAuCombat(s, battle, 'groupe', cat) && !rompu) return null;
   return heros.some((c) => partiDebout(c) || absentDuMonde(c)) ? 'fuite' : 'defaite';
 }

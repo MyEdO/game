@@ -146,7 +146,18 @@ describe('monture sans Dressé (Guerre) : Désavantage aux Tests du couple (CRB 
     const cible = mk('cible', 'moyenne', { armour: {} as never, skills: [] });
     const estime = (sources: LigneDeSource[]) => expectedDamage(cavalier, cible, EPEE, { kind: 'melee', monture: sources }, CAT_5E);
     expect(estime(sourcesDeMonture(combattants, cavalier, CAT_5E))).toBeLessThan(estime([]));
-    expect(optionsDeLaFrappe({ combattants, scene: null, resolveTrapping: () => undefined }, cavalier, cible).monture).toEqual(sourcesDeMonture(combattants, cavalier));
+    expect(optionsDeLaFrappe({ combattants, scene: null, resolveTrapping: () => undefined }, cavalier, cible, EPEE).monture).toEqual(sourcesDeMonture(combattants, cavalier));
+  });
+
+  it('l’estimation compte aussi les lignes de l’attaque d’un cavalier et de qui le vise (LDB 14 l.178-179)', () => {
+    const [cible, assaillant] = [mk('cible', 'moyenne'), mk('assaillant', 'petite')];
+    const { cavalier, b } = couple([cible, assaillant]);
+    const env = (attaquant: Combatant, vise: Combatant) => optionsDeLaFrappe({ combattants: b.combatants, scene: null, resolveTrapping: () => undefined }, attaquant, vise, EPEE, undefined, CAT_4E).env;
+    for (const [a, v] of [[cavalier, cible], [assaillant, cavalier]] as const) {
+      const lignes = mountedAttackMods(b, a, v, EPEE, CAT_4E);
+      expect(lignes).toHaveLength(1);
+      expect(env(a, v)).toEqual(expect.arrayContaining(lignes));
+    }
   });
 
   it('rien sous une monture de guerre, hors bataille, ni au 4e', () => {

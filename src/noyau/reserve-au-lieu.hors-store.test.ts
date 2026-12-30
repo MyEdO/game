@@ -725,7 +725,7 @@ describe('le temps passe sur les compagnies au monde (plan 2026-12-03-tour-de-ca
     const id = compagnieDeLIA(banc, [blesse('blesse'), saigne('saigne')]);
     banc.setState((s) => ({
       compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, position: null })),
-      tourDeCampagne: { ...premierTour(0, 1), trajets: { [id]: { route: 'route', mode: 'pied', depuis: { lieu: LIEU }, vers: { lieu: AUTRE_LIEU }, depart: 0, heures: 8, H: 8, arrivee: 10 * MINUTES_PER_DAY, aConfronterDepuis: 0, tranchesJugees: 0, faitDuDepart: 0 } } },
+      tourDeCampagne: { ...premierTour(0, 1), trajets: { [id]: { route: 'route', mode: 'pied', depuis: { lieu: LIEU }, vers: { lieu: AUTRE_LIEU }, depart: 0, heures: 8, H: 8, arrivee: 10 * MINUTES_PER_DAY, aConfronterDepuis: 0, tranchesJugees: 0, diseasesAtStart: [], faitDuDepart: 0 } } },
     }));
     banc.getState().avancerLeTemps(2 * MINUTES_PER_DAY);
     expect(herosDe(banc, 'blesse').wounds.current).toBeGreaterThanOrEqual(3 + 4);
@@ -877,7 +877,7 @@ describe('le camp dâ€™une compagnie au monde (plan 2026-12-03-tour-de-campagne Â
     const s0 = banc.getState();
     banc.setState({
       ...avecLaPosition(s0, null), scene: { ...arena({ id: 'scene-de-halte', label: 'scene-de-halte' }), weather: { id: 'pluie' } },
-      travelPlan: { routeId: 'route', fromPlaceId: LIEU, toPlaceId: AUTRE_LIEU, mode: 'pied', hoursPerDay: 8, km: 100, kmDone: 10, interrupted: false },
+      travelPlan: { routeId: 'route', fromPlaceId: LIEU, toPlaceId: AUTRE_LIEU, mode: 'pied', hoursPerDay: 8, km: 100, kmDone: 10, diseasesAtStart: [], interrupted: false },
     });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     banc.getState().fenetreValider('repos');

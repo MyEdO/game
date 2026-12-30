@@ -789,7 +789,7 @@ describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 33 l.74
     expect(lu('statufie').activeEffects?.some((e) => e.noBreath)).toBe(true);
     expect([!!lu('statufie').loseNextAction, !!lu('statufie').loseNextMovement]).toEqual([true, true]);
     lu('statufie').loseNextAction = lu('statufie').loseNextMovement = undefined;
-    fireRoundStartTriggers(banc.getState, banc.setState, () => {});
+    fireRoundStartTriggers(banc.getState, banc.setState, () => {}, 1);
     expect([!!lu('statufie').loseNextAction, !!lu('statufie').loseNextMovement]).toEqual([true, true]);
   });
 

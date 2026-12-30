@@ -313,5 +313,23 @@
       "clairiere",
       "ruines"
     ]
+  },
+  {
+    "id": "cable",
+    "type": "propulsions",
+    "label": "Câble",
+    "icon": "voyage/barge",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 33,
+      "note": "MDG 21 l.31-39"
+    },
+    "maison": "Le livre ne dit pas comment la cloche se manœuvre : elle pend au bout d’un câble, ne se déplace pas d’elle-même, et son robinet demande la Compétence de ses Tests. Aucune table de Localisation : la colonne Avirons, celle d’une coque sans gréement. #7491",
+    "skill": {
+      "id": "metier",
+      "spec": "ingenieur"
+    },
+    "colonne": "avirons",
+    "localisations": []
   }
 ]

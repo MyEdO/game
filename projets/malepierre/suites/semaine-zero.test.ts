@@ -1,0 +1,125 @@
+/** La semaine 0 de chaque bande et les niveaux de sa partie, hors de toute page : la troupe prêtée devant ses rôdeurs, qui en revient parmi
+ *  les recrues, et ce que chaque niveau change. MyEdO/game#5215 */
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  bourseDeLaCompagnie, candidatsOfferts, chefDeBande, effectifDeLaCompagnie, lieutenantsDe, placeDuHeros, toBrass, type Combatant,
+} from '../../../src/noyau';
+import { enRepit } from '../../../src/noyau/tourDeCampagne/presence';
+import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
+import { garanti } from '../../../src/lib/garanti';
+import { sousLaCadence } from '../../../src/hote/cadence.testkit';
+import type { Bouton, Jeu } from '../../../src/hote/elements';
+import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
+import { ouvrirLaPartieJoueur, type LancementDePartie } from '../../../src/hote/joueurDeCampagne';
+import { PRETES, PROFILS, REGLAGE_DU_TOUR } from '../contenu';
+import { GUIDE } from '../guide';
+import { IDS_DES_BANDES, type Bande } from '../livre';
+import { JEU, partie } from '../partie';
+
+const ouvertes: ReturnType<typeof ouvrirLaPartieJoueur>[] = [];
+afterEach(() => { for (const j of ouvertes.splice(0)) j.o.partie.fermer(); });
+const ouvrir = (campagne: typeof partie, lancement: LancementDePartie) => {
+  const joueur = ouvrirLaPartieJoueur(campagne, lancement);
+  ouvertes.push(joueur);
+  return { joueur, etat: () => joueur.o.partie.etat() };
+};
+/** La semaine 0 de la bande `faction`, sa troupe prêtée. */
+function semaineZero(faction: Bande) {
+  const { partie: campagne, troupe } = GUIDE.prologue(faction);
+  const { joueur, etat } = ouvrir(campagne, { graine: 1, factions: [faction] });
+  const restes = joueur.preter(troupe);
+  joueur.commencer(() => {});
+  return { etat, restes };
+}
+/** La vraie partie de la bande `faction` au `lancement`, son premier chef prêt engagé. */
+function fondee(faction: Bande, lancement: { niveau?: string; pretes?: ReturnType<ReturnType<typeof semaineZero>['restes']> } = {}) {
+  const { joueur, etat } = ouvrir(partie, { graine: 1, factions: [faction], ...lancement });
+  const jouer = (jeu: Jeu) => {
+    const poser = (coup: ReturnType<typeof jouerLeJeu>) => expect(coup.resultats.flatMap((r) => r.refus ?? [])).toEqual([]);
+    poser(jouerLeJeu(joueur.o, jeu, null));
+    joueur.suivre(jeu, null, poser);
+  };
+  const pret = garanti(joueur.fondation()['fondation.chefs'].find((e) => joueur.chef(e.id)), faction, 'chef prêt');
+  jouer((pret.elements.find((e) => e.type === 'bouton') as Bouton).jeu);
+  return { joueur, etat, jouer };
+}
+
+describe('la semaine 0 (MyEdO/game#5215)', () => {
+  sousLaCadence('auto');
+
+  it.each(IDS_DES_BANDES)('%s : trois hommes prêtés, seuls au monde avec deux rôdeurs sans bande, à la semaine 0', (faction) => {
+    const { etat } = semaineZero(faction);
+    const s = etat(), autres = s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && effectifDeLaCompagnie(s, c.id).length);
+    expect([s.party.length, s.tourDeCampagne!.numero, s.worldMap!.places.length]).toEqual([PRETES, 0, 2]);
+    expect(autres.map((c) => [effectifDeLaCompagnie(s, c.id).length, IDS_DES_BANDES.some((id) => id === c.faction)])).toEqual([[2, false]]);
+    expect(s.party.filter((h) => h.dead)).toEqual([]);
+  });
+
+  it('un prêté qui en revient se présente lui-même, sans prime ; le mort n’est plus candidat', () => {
+    const faction = 'bande-de-mordheim', { restes, etat } = semaineZero(faction);
+    const [mort, ...vifs] = etat().party;
+    mort.dead = true;
+    const pretes = restes();
+    expect(pretes.map((p) => p.engagement === null)).toEqual([true, false, false]);
+    const sans = fondee(faction), avec = fondee(faction, { pretes });
+    const candidats = ({ etat: lu }: typeof sans) => candidatsOfferts(lu()).map((o) => garanti(placeDuHeros(lu(), o.id), o.id, 'candidat').heros);
+    const servis = candidats(avec).filter((h) => h.gages);
+    expect(servis.map((h) => h.label).sort()).toEqual(vifs.map((h) => h.label).sort());
+    expect(candidats(avec).length, 'le mort ne laisse personne').toBe(candidats(sans).length - 1);
+    // Sa semaine seule se paie : la même recrue inconnue en demande davantage.
+    const prix = (p: typeof sans, h: Combatant) => {
+      const avant = toBrass(bourseDeLaCompagnie(p.etat(), p.etat().compagnieDuGroupe));
+      p.jouer(garanti(candidatsOfferts(p.etat()).find((o) => o.id === h.id), h.label, 'offre').engagement);
+      return avant - toBrass(bourseDeLaCompagnie(p.etat(), p.etat().compagnieDuGroupe));
+    };
+    const [servi] = servis, inconnu = garanti(candidats(sans).find((h) => h.career === servi.career), servi.label, 'recrue du même métier');
+    expect(prix(avec, servi)).toBeLessThan(prix(sans, inconnu));
+  });
+
+  it('Hedda conseille l’Aventure à qui rentre au complet, la Découverte à qui perd un homme ou le quartier', () => {
+    const conseil = (pris: boolean, morts: number) => GUIDE.conseiller({ pris, morts }).niveau;
+    expect([conseil(true, 0), conseil(true, 1), conseil(false, 0), conseil(false, PRETES)]).toEqual(['aventure', 'decouverte', 'decouverte', 'decouverte']);
+    expect(GUIDE.conseiller({ pris: false, morts: PRETES }).dit).toContain('Personne');
+    expect(GUIDE.conseiller(null).niveau).toBe('aventure');
+  });
+});
+
+describe('les niveaux de difficulté (MyEdO/game#5215)', () => {
+  sousLaCadence('auto');
+
+  it('ceux que Hedda offre sont ceux du jeu ; la Découverte tait l’élite des rivaux, la Cité maudite les grossit et réduit la bourse', () => {
+    expect(GUIDE.niveaux.map((n) => n.id)).toEqual(Object.keys(JEU.niveaux!));
+    const effectifs = (niveau: string) => { const { etat } = ouvrir(partie, { graine: 1, niveau }); return IDS_DES_BANDES.map((id) => etat().profilsDeCompagnie[id].recrues.length); };
+    const [facile, normal, dur] = GUIDE.niveaux.map((n) => effectifs(n.id));
+    expect(normal).toEqual(IDS_DES_BANDES.map((id) => PROFILS[id].recrues.length));
+    expect(IDS_DES_BANDES.filter((_, i) => !(facile[i] < normal[i] && normal[i] <= dur[i]))).toEqual([]);
+    expect(dur.reduce((a, b) => a + b)).toBeGreaterThan(normal.reduce((a, b) => a + b));
+    const bourse = (niveau: string) => { const { etat } = fondee('bande-de-mordheim', { niveau }); return Math.floor(toBrass(bourseDeLaCompagnie(etat(), etat().compagnieDuGroupe)) / toBrass({ gold: 1, silver: 0, brass: 0 })); };
+    expect(GUIDE.niveaux.map((n) => bourse(n.id))).toEqual([55, 55, 40]);
+  });
+
+  it('à la Découverte, un gradé garde un Point de Destin, un homme de main non ; la partie rouverte tient son niveau, ou celui qu’on lui donne', () => {
+    const { joueur, etat, jouer } = fondee('bande-de-mordheim', { niveau: 'decouverte' });
+    while (etat().party.length < 4) jouer(candidatsOfferts(etat()).find((c) => !c.refus)!.engagement);
+    const ruiner = (p: typeof joueur.o.partie) => changer(p, ({ party }) => ({ party: party.map((h) => ({ ...h, fate: 0 })) }));
+    const destins = (s: ReturnType<typeof etat>) => {
+      const grades = [chefDeBande(s, s.compagnieDuGroupe)!, ...lieutenantsDe(s, s.compagnieDuGroupe)].map((h) => h.id);
+      return s.party.map((h) => [grades.includes(h.id), h.fate ?? 0]);
+    };
+    ruiner(joueur.o.partie);
+    expect(destins(etat())).toEqual([[true, 1], [true, 1], [true, 1], [false, 0]]);
+    const reprise = partie.sauver(joueur.o, '2026-01-01T00:00:00.000Z');
+    const reglage = (lancement: LancementDePartie) => ouvrir(partie, lancement).etat().reglageDuTour!;
+    expect(reglage({ reprise }).lieutenants?.destin).toBe(1);
+    expect(reglage({ reprise, niveau: 'aventure' }).lieutenants).toEqual(REGLAGE_DU_TOUR.lieutenants);
+  });
+
+  it('à la Découverte, le lieu où se tient la bande est en répit trois semaines ; jamais à l’Aventure', () => {
+    const enPaix = (niveau: string, numero: number) => {
+      const { etat } = fondee('bande-de-mordheim', { niveau }), s = etat();
+      const { lieu } = s.compagnies.find((c) => c.id === s.compagnieDuGroupe)!.position!;
+      return enRepit({ ...s, tourDeCampagne: { ...s.tourDeCampagne!, numero } }, lieu);
+    };
+    expect([enPaix('decouverte', 1), enPaix('decouverte', 3), enPaix('decouverte', 4), enPaix('aventure', 1)]).toEqual([true, true, false, false]);
+  });
+});

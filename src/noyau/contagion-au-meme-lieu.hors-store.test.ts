@@ -7,7 +7,8 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } 
 import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { cadenceDeContagion, contractDisease } from '../engine/disease';
+import { contractDisease } from '../engine/disease';
+import { cadenceDeContagion } from '../engine/expositionDeMaladie';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import type { Combatant } from '../engine/types';

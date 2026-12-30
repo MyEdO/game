@@ -39,7 +39,7 @@ import { finDEffet, removeActiveEffects } from '../conditions';
 import { entreeDeFait } from '../faits';
 import type { Applique, OpAppliquee } from '../faits';
 import { campOf } from '../relations';
-import { carriereSansProtection } from '../advancement';
+import { voieSansProtection } from '../advancement';
 import type { InventaireDAuteur } from '../../data/schemas/defs-scenes/scene';
 import type { ContexteDeNaissanceDObjet } from './naissance';
 import { trappingDuCoeurDuCatalogue, deciderALaNaissance, trappingDuCatalogue } from './naissance';
@@ -74,6 +74,7 @@ import type { DotationResolue } from './dotations';
 import { fondreLesArmures } from './fonte';
 import { refusDOter } from './mecanisme';
 import { loadWeapon } from './munitions';
+import { tuSi } from '../ruleRefs';
 
 /** Projection des objets possédables de l'inventaire d'auteur, sous `uid(trappingId)`, port et apparence admissible :
  *  la somme qu'il tient sur le premier exemplaire ; son nombre, en unités d'une munition, sinon en exemplaires, chacun
@@ -167,7 +168,7 @@ export function ganteletRetient(c: Combatant, tenue: Weapon, a: Applique, cat: C
   const gantelet = (tenue.hands === 2 ? MAINS : [tenue.hand ?? 'main']).map((m) => couvertes.get(m)).find((g) => g != null);
   if (!gantelet) return false;
   const main = tenue.hand ?? 'main';
-  const source: EffectSource = { kind: 'objet', id: garanti(gantelet.trappingId, gantelet.uid, 'gantelet verrouillé sans trapping') };
+  const source: EffectSource = tuSi(gantelet.nomTu !== undefined, { kind: 'objet', id: garanti(gantelet.trappingId, gantelet.uid, 'gantelet verrouillé sans trapping') });
   const courante = (c.activeEffects ?? []).find((e) => estUneRetenue(e, cat) && e.testModHand === main);
   if (courante) {
     const portes: Applique = [];
@@ -256,9 +257,9 @@ export function objetDeSlot(c: Combatant, uid: string | undefined = undefined, c
   return uid == null ? undefined : (c.items ?? []).find((i) => i.uid === uid && peutEtreTenu(i, cat) && !protectionInterdite(c, i, cat));
 }
 
-/** La Carrière qui interdit à `c` de porter ou de tenir `it`, armure ou bouclier (`carriereSansProtection`). DPG 20 l.231-237 */
-export const protectionInterdite = (c: Combatant, it: ItemInstance, cat: Catalogue): string | undefined =>
-  (estUneArmureDuPorteur(it) || isShieldItem(it) ? carriereSansProtection(c, cat) : undefined);
+/** Ce qui interdit à `c` de porter ou de tenir `it`, armure ou bouclier (`voieSansProtection`). DPG 20 l.231-237 */
+export const protectionInterdite = (c: Combatant, it: ItemInstance, cat: Catalogue): ReturnType<typeof voieSansProtection> =>
+  (estUneArmureDuPorteur(it) || isShieldItem(it) ? voieSansProtection(c, cat) : undefined);
 
 /** Les armes RANGÉES de `c` : les objets de ses sets (`objetDeSlot`) qu'il ne tient pas (`isWeaponActive`). Un objet
  *  porté au fourreau n'est pas manié : aucun veto de maniement. */
@@ -392,7 +393,7 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
       ...(i.shape ? { shape: i.shape } : {}), // #5409
       uid: uidDArme(`${i.uid}-arme`, weapons), // #2907
       derivedFromItem: i.uid,
-      ...(i.trappingId ? { source: { kind: 'objet' as const, id: i.trappingId } } : {}),
+      ...(i.trappingId ? { source: tuSi(i.nomTu !== undefined, { kind: 'objet' as const, id: i.trappingId }) } : {}),
     });
   }
   const profil = armesDuProfil(c.traits ?? [], c.size, cat);

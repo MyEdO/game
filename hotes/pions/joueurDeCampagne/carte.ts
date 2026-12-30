@@ -49,7 +49,7 @@ export const surLaCarte = (seance: Seance, monde: EcranDeLaCarte['monde'], suivi
   return {
     titre: {
       nom: lieuEnVue ?? (voyage ? t('ecran.enScene.enRoute', { lieu: nomDe(voyage.vers) }) : 'En route'),
-      sous: quandDuMonde(etat(seance).gameTime), marque: voyage ? jourDeRoute(etat(seance), voyage) : numero ? `${seance.commandes ? 'Semaine' : 'Tour'} ${numero}` : undefined, icone: dessinDeLIcone('expedition/cartographie'),
+      sous: quandDuMonde(etat(seance).gameTime), marque: voyage ? jourDeRoute(etat(seance), voyage) : numero !== undefined ? `${seance.commandes ? 'Semaine' : 'Tour'} ${numero}` : undefined, icone: dessinDeLIcone('expedition/cartographie'),
     },
     monde: voyage ? { ...monde, compagnies: monde.compagnies.filter((c) => 'marche' in c.ou) } : monde, motifs: motifsDesPlans(), rencontres: [], socle: cartesDesHeros(heros, seance.dessins),
     panneaux: [...(employeur ? [{
@@ -57,7 +57,7 @@ export const surLaCarte = (seance: Seance, monde: EcranDeLaCarte['monde'], suivi
       contenu: quitter ? dessinerLesElements(quitter.elements, seance.dessins) : glose({ texte: 'Vous pourrez la quitter à son prochain arrêt.' }),
     }] : []), ...(voyage ? [{ id: 'route', nom: 'En chemin', icone: dessinDeLIcone('voyage/boussole'), contenu: journalAuPied(sansRepetition(seance.journal.slice(seance.voyageDepuis).filter((l) => !l.horsRecit)), seance.dessins), aGauche: true as const }] : [{ id: 'journal', nom: 'Journal', icone: dessinDeLIcone('navigation/journal'), contenu: journalAuPied(seance.journal, seance.dessins) }])],
     ...(seance.lecture ? {} : { sortie: observer(seance) }),
-    appel: seance.lecture ? { ...observer(seance), fermee: false } : (voyage && sequence) || !numero ? undefined : { libelle: seance.calculDu ? 'Le tour se joue…' : employeur ? 'Rester avec eux' : voyage ? REPARTIR : 'Tour suivant', attrs: 'data-tour', icone: dessinDeLIcone('interface/fin-du-tour'), fermee: sequence },
+    appel: seance.lecture ? { ...observer(seance), fermee: false } : (voyage && sequence) || numero === undefined ? undefined : { libelle: seance.calculDu ? 'Le tour se joue…' : employeur ? 'Rester avec eux' : voyage ? REPARTIR : 'Tour suivant', attrs: 'data-tour', icone: dessinDeLIcone('interface/fin-du-tour'), fermee: sequence },
     avertissement: seance.refus ?? (seance.garde.enMemoire() ? EN_MEMOIRE : null),
     icones: ICONES_DE_LA_CARTE,
   };

@@ -1,8 +1,21 @@
 /** Les gestes de la page, chacun mené à ce qu'il joue. */
-import { type Seance, type SemaineOuverte, auJourLeJour, enHistoire, etat, quitter, refusDuGeste, retenirLaBande, seJoueEnScene, table } from './seance';
+import {
+  type Seance,
+  type SemaineOuverte,
+  auJourLeJour,
+  enHistoire,
+  etat,
+  niveauDe,
+  quitter,
+  refusDuGeste,
+  retenirLaBande,
+  seJoueEnScene,
+  table,
+} from './seance';
 import type { Jeu } from '../../../src/hote/elements';
 import { composer, consulter, laisser, marcher, ordonnerLeGroupe, prendreLaRoute, prendreLePret, rouvrir, sortir } from './route';
 import { rendre } from './rendu';
+import { changerDeNiveau, choisirLaFaction, jouerAuNiveau, revenirAuxFactions, vivreLaSemaineZero } from './semaineZero';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { calculer, commencerLaSemaine, ordonner, ouvrirLaSemaine, poserLeCoup, prendre, repartir, resoudre, tenter } from './tour';
 import { musique } from '../musique';
@@ -42,7 +55,7 @@ const jouerLeGeste = (seance: Seance, jeu: Jeu) => ('quitter' in jeu ? laisser(s
   if ('coeur' in jeu) return rouvrir(seance, coeurARouvrir(etat(seance), jeu.coeur), jeu.coeur, seance.joueur.faction() ?? undefined);
   if ('faction' in jeu) {
     seance.regardee = `faction/${jeu.faction}`;
-    return rouvrir(seance, factionARouvrir(etat(seance), jeu.faction), seance.joueur.coeur(), jeu.faction);
+    return seance.campagne.guide && !seance.tableEnLigne ? choisirLaFaction(seance, jeu.faction) : rouvrir(seance, factionARouvrir(etat(seance), jeu.faction), seance.joueur.coeur(), jeu.faction);
   }
   const raison = refusDuGeste(seance, jeu);
   if (raison) throw new Error(raison);
@@ -90,8 +103,17 @@ const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
     else tenter(seance, () => { if (!enHistoire(seance)) seance.joueur.commencer((c) => poserLeCoup(seance, c)); });
     return true;
   }
+  const niveau = cible.closest<HTMLElement>('.gs-niveau')?.dataset.niveau;
+  if (niveau) {
+    seance.niveauTenu = niveau;
+    rendre(seance);
+    return true;
+  }
+  if (cible.closest('[data-geste="jouer-au-niveau"]')) { tenter(seance, () => (seance.semaineZero ? jouerAuNiveau(seance) : changerDeNiveau(seance))); return true; }
+  if (cible.closest('[data-geste="niveau"]')) { tenter(seance, () => { seance.niveauTenu = seance.niveauTenu ? null : niveauDe(seance); }); return true; }
+  if (cible.closest('[data-geste="semaine-zero"]')) { tenter(seance, () => vivreLaSemaineZero(seance)); return true; }
   if (cible.closest('[data-geste="titre"]')) { quitter(seance); return true; }
-  if (cible.closest('[data-geste="factions"]')) { tenter(seance, () => rouvrir(seance, { graine: etat(seance).suiteDesBrouillons.graine }, seance.joueur.coeur(), undefined)); return true; }
+  if (cible.closest('[data-geste="factions"]')) { tenter(seance, () => (seance.semaineZero ? revenirAuxFactions(seance) : rouvrir(seance, { graine: etat(seance).suiteDesBrouillons.graine }, seance.joueur.coeur(), undefined))); return true; }
   if (cible.closest('[data-geste="recrues-vues"]')) {
     seance.sujet = null;
     rendre(seance);
@@ -124,12 +146,18 @@ const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
 };
 /** La semaine qui se prépare, ses moments et son bilan. Rend `true` si le clic y a servi. */
 const cliquerLaSemaine = (seance: Seance, cible: Element): boolean => {
-  if (cible.closest('[data-moment-lu]')) {
+  const moment = cible.closest<HTMLElement>('[data-moment-lu]');
+  if (moment) {
     seance.momentsLus++;
-    rendre(seance);
+    const { entrer } = moment.dataset;
+    if (entrer) tenter(seance, () => {
+      seance.auQuartierPris = true;
+      poserLeCoup(seance, jouerLeJeu(seance.o, JSON.parse(entrer) as Jeu, seance.panneau));
+    });
+    else rendre(seance);
     return true;
   }
-  if (cible.closest('[data-bilan-lu]')) { tenter(seance, () => commencerLaSemaine(seance)); return true; }
+  if (cible.closest('[data-bilan-lu]')) { tenter(seance, () => (seance.semaineZero?.enCours ? seance.semaineZero.enCours.finir() : commencerLaSemaine(seance))); return true; }
   if (seance.semaine && !seance.calculDu) {
     const { page, choisis } = seance.semaine;
     const pris = cible.closest<HTMLElement>('[data-semaine-membres]')?.dataset.semaineMembres?.split(',');

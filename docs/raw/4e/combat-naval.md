@@ -418,7 +418,7 @@ générique (cible = personnage, distance via `echelleDe`) l'attrape. Les Dégâ
 **Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalmunitions-a-aire-explosion-tir-de-zone-multi-cibles)
 
 **État du code.** ✅ Tir de zone (3 bandes RAW, corrige l'ancien +Indice Blessures brut → +Indice Dégâts ; ajoute la
-bande Extrême) ; ✅ Explosion (rayon Indice + États propagés) ; ✅ branche navale (équipage exposé) ; ✅ extensibilité
+bande Extrême) ; ✅ Explosion (rayon Indice + États propagés) ; ✅ branche navale (un membre d'équipage exposé par point d'Indice, comme les Éclats) ; ✅ extensibilité
 bordée (onHit générique). ⬜ RESTE : l'AoE « point cible » libre (on vise la cible, pas une case arbitraire) — RAW vise
 le « point cible frappé », ce qui coïncide avec la cible de la touche ; suffisant pour les munitions navales.
 
@@ -706,7 +706,7 @@ jamais une action de combat ; le Moral qu'elle réduit est celui du voyage. ⬜ 
 **État du code.** ✅ En bataille, la bête est un combattant : sa place à l’eau devant la proue (`autoFormCrews`), qu’elle reprend quand la
 coque bouge, son tour (`isPassengerInBattle`), visée pour elle-même ; ni marin, ni couverte, ni touchée, ni prise, ni noyée avec la coque
 (`tireLaCoque`). ✅ Morte, `tenirLesBetesDuNavire` arrête le navire et joue la `perte` de son profil. ✅ La Salve de la faucheuse vient de sa
-munition. ⬜ Les trois balistes de la Death Fortress.
+munition. ✅ La Death Fortress porte ses trois balistes, à bâbord, à tribord et en poupe.
 
 > **Verbatim** (`TOS 24 l.11`) : « Should the creature die, the ship is becalmed. »
 

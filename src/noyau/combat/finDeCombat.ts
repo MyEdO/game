@@ -42,7 +42,9 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { synchroniserLesEtatsNavals } from '../../engine/shipCritical';
 import { tenirLesBetesDuNavire } from '../navireOps';
 import { brulerHorsDuRound, eteindreLeFeu, fixerLUsureDuMateriel } from '../incendieDeCoque';
-import { faireEntrerLesRenforts, resolveShipUnits } from '../shipCrew';
+import { monterLesVagues, resolveShipUnits } from '../shipCrew';
+import { faireEntrerLaReserve, SANS_RENFORT, type RenfortsEntres } from '../entreeDesHeros';
+import { accueillirLesRenforts } from './entreeEnLice';
 import { beginShipwreck } from '../shipwreck';
 import { isInanimate } from '../../engine/structures';
 import {
@@ -82,7 +84,8 @@ import {
 } from '../../engine/conditions';
 import { carryOverState, sortieDeRencontre } from '../../engine/persistence';
 import { auteurDeLaCause, constaterDeces, sortDeLaCause, survivreParLeDestin } from '../../engine/fortune';
-import { expositionDue, diseaseDefs, epreuveDeContraction, sujetDeContraction, tireSonEpreuve } from '../../engine/disease';
+import { diseaseDefs, epreuveDeContraction, sujetDeContraction, tireSonEpreuve } from '../../engine/disease';
+import { expositionDue, trierLesExpositions } from '../../engine/expositionDeMaladie';
 import type { EpreuveDeMaladie, PorteurDeMaladies } from '../../engine/disease';
 import { prendreAmputationsDifferees } from '../../engine/critical';
 import { rangeeADistance, rangeeDeDispersion } from '../../engine/scatter';
@@ -118,7 +121,7 @@ import { moveEnv } from '../monde/combatGeometry';
 import { garderLesFichesDesPnj, removeEntities } from '../combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from '../monde/seating';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { applyEffects, echoirLesReconstitutions } from '../effets/effets';
+import { applyEffects, EFFECT_HANDLERS, echoirLesReconstitutions } from '../effets/effets';
 import { gearFromEffects, butinDesVaincus, vaincusADepouiller, verserLesBourses, avantLesPertes, pertesDuCombat } from '../effets/butin';
 import { drainPendingLog } from '../effets/journal';
 import { cloturer, comptePorteursDeSuite } from '../effets/suites';
@@ -130,7 +133,7 @@ import { lacherPrise } from './paroi';
 import { avantLeCoupEnSuspens, destinEnAttente, ouvrirLaFenetreDuDestin } from './hitModifiers';
 import { testDeCombatBrut, resolveManeuver } from '../combatManeuvers';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
-import { runCascadeImmediate, bornerLaSequenceOuverte, libererLesPnjsHeberges } from '../cascade';
+import { runCascadeImmediate, bornerLaSequenceOuverte, dropBattleSequences, libererLesPnjsHeberges } from '../cascade';
 import { nightBands, splitBandRows } from '../nightBands';
 import { combatEndBands } from '../combatEndBands';
 import { surfaceOf, monoStep, pousseSi, openSequence, openBand, pushMono, stepPrecision } from '../rollSeam';
@@ -339,7 +342,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
         continue;
       }
       const sortie: Applique = [];
-      if (!survivreParLeDestin(c, suspens.auteur, !apresLeReport(get()) && !!inBattleId(battle, c.id), sortie, catalogue)) constaterDeces(c, suspens.cause, suspens.auteur, sortie, catalogue);
+      if (!survivreParLeDestin(c, suspens.cause, suspens.auteur, !apresLeReport(get()) && !!inBattleId(battle, c.id), sortie, catalogue)) constaterDeces(c, suspens.cause, suspens.auteur, sortie, catalogue);
       journaliser(get, set, sortie, c.dead ? 'mort' : 'information', { actorId: c.id });
       touche = true;
     }
@@ -347,6 +350,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
     touche ||= !!c.reduitAZero || !!c.blessuresRegagnees;
     const gardes = [c.zeroNotifie, c.slainNotified, c.mortNotifiee];
     for (const { actorId, lines } of notifySlain(get, set, c)) if (lines.length) journaliser(get, set, lines, 'mort', { actorId });
+    if (!get().battle) journaliser(get, set, [], undefined, { extra: drainPendingLog(get, set) });
     delete c.dernierCoup;
     touche ||= gardes[0] !== c.zeroNotifie || gardes[1] !== c.slainNotified || gardes[2] !== c.mortNotifiee;
     if (c.dead && gardes[2] !== c.mortNotifiee) mortes.push(c);
@@ -502,10 +506,11 @@ function decideCombatEndHeroTests(
   // Rongeur/Maladie/munition/Contagieux exposent via l'op `exposeDisease`). Épreuve = celle de la
   // maladie (`epreuveDeContraction`), décalée des crans de l'exposition (Contagieux,
   // EDO 82 l.59-61 : « 2 niveaux plus difficile » → shift −2 ; « incubation “Instantanée” » → `instant`).
-  // 'off' : aucune contraction.
-  const { tests, aTirer } = c.dead ? { tests: [], aTirer: [] } : contagionsDues(c, c.diseaseExposure ?? [], jour, cat);
+  // 'off' : aucune contraction. Celles qui se testent à la fin du jour l'attendent (LRCC 65 l.59).
+  const { dues, duJour } = trierLesExpositions(c.diseaseExposure, cat);
+  const { tests, aTirer } = c.dead ? { tests: [], aTirer: [] } : contagionsDues(c, dues, jour, cat);
   diseases.push(...tests);
-  c.diseaseExposure = undefined;
+  c.diseaseExposure = duJour;
   const corruption = pireExposition([worstCorruption, c.corruptionExposure]);
   const contenue = corruption === worstCorruption ? undefined : c.corruptionContenue;
   c.corruptionExposure = c.corruptionContenue = undefined;
@@ -542,18 +547,20 @@ export function contagionsDues(porteur: PorteurDeMaladies, expositions: readonly
 
 /** HORS COMBAT, les expositions des porteurs `ids` (`porteurParId` : héros, réserve, bête qui suit le groupe ; op
  *  `exposeDisease`) se résolvent tout de suite : une bande de Tests de Contraction par maladie et épreuve, même
- *  applier que le bilan de combat ; les marqueurs sont consommés. LDB 20 l.25/51 ; Lustria 87 l.51 */
+ *  applier que le bilan de combat ; les marqueurs sont consommés, sauf ceux que la fin du jour éprouve. LDB 20 l.25/51 ;
+ *  Lustria 87 l.51 ; LRCC 65 l.59 */
 export function ouvrirLesContagions(get: Get, set: SetFn, ids: readonly string[]): void {
+  const { catalogue: cat } = get();
   const exposes = ids.flatMap((id) => {
     const h = porteurParId(get(), id);
-    return h?.diseaseExposure?.length ? [h] : [];
+    return h && trierLesExpositions(h.diseaseExposure, cat).dues.length ? [h] : [];
   });
   if (!exposes.length) return;
   const bandes = new Map<string, { test: CombatEndDiseaseTest; porteurs: Combatant[] }>();
   const epreuves: { id: string; aTirer: EpreuveATirer[] }[] = [];
   for (const h of exposes) {
     if (h.dead) continue;
-    const { tests, aTirer } = contagionsDues(h, h.diseaseExposure ?? [], dayIndex(get().gameTime), get().catalogue);
+    const { tests, aTirer } = contagionsDues(h, trierLesExpositions(h.diseaseExposure, cat).dues, dayIndex(get().gameTime), cat);
     epreuves.push({ id: h.id, aTirer });
     for (const d of tests) {
       const cle = `${d.disease}|${JSON.stringify(d.sujet)}|${d.difficulty}|${d.instant ? 'instant' : ''}|${JSON.stringify(d.transmetteur ?? null)}`;
@@ -562,7 +569,7 @@ export function ouvrirLesContagions(get: Get, set: SetFn, ids: readonly string[]
       bandes.set(cle, bande);
     }
   }
-  for (const h of exposes) h.diseaseExposure = undefined;
+  for (const h of exposes) h.diseaseExposure = trierLesExpositions(h.diseaseExposure, cat).duJour;
   set((s) => ecrireActeur(s, exposes.map((h) => h.id), (h) => ({ ...h })));
   for (const { test, porteurs } of bandes.values()) {
     ouvrirLaBandeDeContraction(get, set, porteurs, test, test.label);
@@ -823,8 +830,10 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // gardent le camp et la monture, que la déclaration du membre posait pour cette rencontre. #2333
   const scene = get().scene;
   const entIds = new Set(scene?.entities.map((e) => e.id));
+  // Le véhicule du trajet, entré dans la scène avec le combat, en repart avec lui. EW 17 ; #7491
+  const vehiculesPossedes = battle.combatants.filter((c) => possessionEnJeu(get(), c.id)?.nature === 'vehicule').map((c) => c.id);
   const fichesDesPnj = battle.combatants.flatMap((c) => {
-    const avant = entIds.has(c.id) && (vaincuEnVie(c) ? !estTerrasse(c, cat) : !isOutOfAction(c, cat)) && !party.some((h) => h.id === c.id) ? ficheDuPnjDeScene(get(), c.id, null) : undefined;
+    const avant = entIds.has(c.id) && !vehiculesPossedes.includes(c.id) && (vaincuEnVie(c) ? !estTerrasse(c, cat) : !isOutOfAction(c, cat)) && !party.some((h) => h.id === c.id) ? ficheDuPnjDeScene(get(), c.id, null) : undefined;
     return avant ? [{ ...sortieDeRencontre(avant, c, sortieDuReport, cat), kind: avant.kind, mountable: avant.mountable }] : [];
   });
   set({ party: party.map(reporte), compagnies: compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: reporte(m.heros) })) })) });
@@ -906,7 +915,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // jamais des entités de scène (jamais touchés).
   const quitteLaScene = (c: Combatant) =>
     estNavire(c, cat) ? c.dead === true || ETATS_HORS_DE_COMBAT.vehicule.some((id) => hasCondition(c, id, cat)) : (isOutOfAction(c, cat) && !vaincuEnVie(c)) || !!enFuite(c) || emmenees.includes(c.id) || (!!c.summon && !survitALaRencontre(c));
-  const fallen = battle.combatants.filter((c) => entIds.has(c.id) && quitteLaScene(c)).map((c) => c.id);
+  const fallen = battle.combatants.filter((c) => entIds.has(c.id) && (vehiculesPossedes.includes(c.id) || quitteLaScene(c))).map((c) => c.id);
   if (fallen.length) removeEntities(get, set, fallen);
 }
 
@@ -996,9 +1005,14 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   if (accorderLOrdreDesAppareils(get, set)) balaye = true;
   // Les renforts, puis les navires comme UNITÉS (MDG 59-77) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
   // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 79 l.62, l.68
-  const balayerLesNavires = (b: BattleState): EntreeDuJournal[] =>
-    [...(scene ? faireEntrerLesRenforts(get, b, scene) : []), ...resolveShipUnits(b.combatants, get().catalogue)];
-  verser(balayerLesNavires(battle));
+  const balayerLesNavires = (b: BattleState): RenfortsEntres => {
+    const vagues = scene ? monterLesVagues(get(), b, scene) : SANS_RENFORT;
+    const reserve = b.round >= (b.scenario?.reserve?.auRound ?? Infinity) ? faireEntrerLaReserve(get, b) : SANS_RENFORT;
+    const journal = [...vagues.journal, ...reserve.journal, ...resolveShipUnits(b.combatants, get().catalogue)];
+    return { entrants: [...vagues.entrants, ...reserve.entrants], journal };
+  };
+  const renforts = balayerLesNavires(battle);
+  verser(renforts.journal);
   // Reddition à seuil de dommage (#215) : une cible sous le seuil de son objectif `woundsThreshold` sort du combat.
   verser(resolveSurrenderThreshold(battle, battle.victoryCondition, get().catalogue));
   // Les lignes de grappin rompues, et l'échappée. MSRC 43 l.70
@@ -1008,23 +1022,23 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     set({ battle: { ...battle } });
     bus.emit(EVT.SCENE_DIRTY);
   }
+  accueillirLesRenforts(get, set, renforts.entrants);
   // La déroute des bandes, sur les pertes de toute voie, AVANT le calcul de victoire. MSRC 43 l.72-74 ; AU1 24 l.74
-  const enFuite = peserLesBandes(get, set, battle);
+  const enFuite = peserLesBandes(get, set, get().battle!);
   if (enFuite.length) {
     const b = get().battle!;
     // MDG 65 l.68 ; MDG 79 l.62, l.68 ; MSRC 43 l.72-74
     const navires = balayerLesNavires(b);
-    journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines(navires, 'detail')] });
+    journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines([...navires.journal], 'detail')] });
     bus.emit(EVT.SCENE_DIRTY);
+    accueillirLesRenforts(get, set, navires.entrants);
   }
   acheverLesEffetsSansEtat(get, set);
   // #5347 : chaque mise hors de combat de la résolution, ses balayages compris, AVANT le calcul de victoire.
   constaterLesMisesHorsDeCombat(get, set);
   if (get().pendingFateSave) return true;
-  // NAUFRAGE du NAVIRE DE CAMPAGNE (MDG 70 l.23) : détecté AVANT le calcul victoire/défaite — si la coque
-  // du groupe a coulé sous ses héros (équipage passé par-dessus bord vivant, `resolveShipUnits`), l'issue
-  // n'est ni victoire ni défaite mais une SÉQUENCE de survie (Natation → échouage, `beginShipwreck`),
-  // quelle que soit la situation côté ennemis (on peut couler ET avoir coulé l'adversaire).
+  // Le navire de campagne coule sous le groupe, passé par-dessus bord (`resolveShipUnits`) : AVANT le calcul de victoire, le combat se clôt
+  // sans issue (`cloreLeCombatQuitte`), ses séquences avec lui, et le naufrage s'ouvre (`beginShipwreck`). MDG 70 l.23 ; #4119
   const vessel = get().vessel;
   const campaignHull = battle.combatants.find((c) => estLeNavireDeCampagne(c, vessel));
   if (campaignHull && isOutOfAction(campaignHull, get().catalogue)) {
@@ -1034,9 +1048,9 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
       .map((c) => c.id);
     const anyOverboardAlive = aboardIds.some((id) => inBattleId(battle, id)?.exitReason === 'naufrage');
     if (aboardIds.length && anyOverboardAlive) {
-      openCombatEndCascade(get, set, 'defaite'); // maladie/Corruption de fin de combat inline (aucun héros interactif)
-      finalizeBattle(get, set);       // writeback party (Blessures/États/morts) AVANT la nage
-      set({ battle: null });
+      dropBattleSequences(get, set);
+      cloreLeCombatQuitte(get, set);
+      set({ battle: null, ...SANS_DEBUT_DE_ROUND });
       beginShipwreck(get, set, { aboardIds });
       return true;
     }
@@ -1104,12 +1118,15 @@ function deciderLIssue(get: Get, set: SetFn, { issue, raison }: FinDeLObjectif):
   openCombatEndCascade(get, set, issue);
 }
 
+/** La pause de début de Round d'un combat fini : un Tir rapide y abat le dernier adversaire. LDB 11 l.97-103 */
+const SANS_DEBUT_DE_ROUND = { pendingRoundStart: null, preemptAiming: null } as const;
+
 /** Pose l'issue `issue` du combat, son jalon au journal du combat (`journaliser`), son bilan (adversaires, `pertes`) à
  *  celui de la partie, sauf d'une rencontre de compagnies, dont le tour écrit l'issue (`suivreLIssue`), et l'annonce au
  *  bus. MyEdO/game#7558 */
 function poserLIssueDuCombat(get: Get, set: SetFn, issue: IssueDuGroupe, bilan: Pick<BattleState, 'pertesAdverses'> & { pertes: PertesDuMembre[] }): void {
   const { pertes } = bilan;
-  set({ battle: { ...get().battle!, over: issue, ...bilan } });
+  set({ battle: { ...get().battle!, over: issue, ...bilan }, ...SANS_DEBUT_DE_ROUND });
   journaliser(get, set, [entreeDeJalon({ flux: 'combat', moment: 'cloture', issue })], 'information');
   const touches = (genre: Perte['genre']): Designe[] => pertes.filter((p) => p.pertes.some((x) => x.genre === genre))
     .map((p) => garanti(herosPlaces(get()).find((h) => h.id === p.heroId), p.heroId, 'héros touché')).map((h) => ({ id: h.id, nom: nomDe(h) }));
@@ -1140,12 +1157,11 @@ export function finishVictory(get: Get, set: SetFn): void {
   // #9 : on sépare les effets onVictory. Récompenses/flags/journal s'appliquent MAINTENANT (pour peupler
   // l'écran) ; ceux qui CHANGENT le contexte (téléport/dialogue/combat) sont DIFFÉRÉS à la sortie de la
   // victoire — sinon le téléport masque l'écran de victoire (cas de l'arène).
-  const CONTEXT = new Set(['transition', 'transitionBack', 'startDialogue', 'startCombat']);
   // onVictory est un Flow (UN format avec triggers/dialogues) — on l'APLATIT ici (les `si` résolus contre
-  // l'état courant) pour garder la partition CONTEXT/immédiat + la mesure de récompense sur la séquence plate.
+  // l'état courant) pour garder la partition différé/immédiat + la mesure de récompense sur la séquence plate.
   const all = battle.onVictory ? flattenFlow(battle.onVictory, condCtx(get)) : [];
   // Une série d'attaques subies s'ouvre hors bataille (`rencontreEngagee`) : sa feuille part avec la sortie. #5663
-  const differe = (e: Effect): boolean => CONTEXT.has(e.type) || (e.type === 'ops' && e.ops.some(estOpDAttaquesSubies));
+  const differe = (e: Effect): boolean => !!EFFECT_HANDLERS[e.type].horsDuCombat || e.type === 'startCombat' || (e.type === 'ops' && e.ops.some(estOpDAttaquesSubies));
   const deferred = all.filter(differe);
   // L'ÉQUIPEMENT (giveTrapping sans heroId) devient du butin ATTRIBUABLE sur l'écran (qualités
   // conservées) — même brique que la fenêtre de loot (gearFromEffects). Un giveTrapping ciblé (heroId

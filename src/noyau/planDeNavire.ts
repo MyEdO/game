@@ -22,7 +22,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { idDEntiteNeuf, type IdsDesAutresScenes } from './monde/idsDEntites';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { CAP_IDENTITE_PROP } from '../data/schemas/props.types';
-import { DIR4_ORDER, rotateDir8, type Dir4, type Dir8 } from '../geometry/dir8';
+import { DIR4_ORDER, DIR8_DELTA, rotateDir8, type Dir4, type Dir8 } from '../geometry/dir8';
 import { garanti } from '../lib/garanti';
 import type { Scene, SceneEffectZone, SceneEntity, WallSeg } from './monde/scene';
 import {
@@ -55,6 +55,8 @@ import {
 } from './monde/footprint';
 import { casesTenues, isFlankOrRear } from './monde/combatGeometry';
 import { corpsQuiPorte } from './mount';
+import { vehiculeDeBord } from './monde/shipPostes';
+import { tireLaCoque } from '../engine/shipCritical';
 import type { BattleState } from './etat';
 import { tileKey } from './monde/path';
 import { estNavire } from '../engine/coque';
@@ -185,6 +187,29 @@ export const seMontreParLeMonde = (scene: SceneDesNavires | null | undefined, id
  *  corps mobiles. */
 export const capEnCombat = (etat: { scene?: SceneDesNavires | null; facing?: Readonly<Record<string, Dir8>>; catalogue?: Catalogue }, id: string): Dir8 | undefined =>
   capDeLaScene(etat.scene, id, catalogueDu(etat)) ?? etat.facing?.[id];
+
+/** Ce qui sépare deux rangs d'un attelage, et ses deux files, en cases. */
+const RANG_D_ATTELAGE = 0.9;
+const FILES_D_ATTELAGE = 0.6;
+
+/** Ce dont la figure de `c` se montre en avant de sa case, en cases, dans l'axe du cap (`capEnCombat`) : une bête qui tire
+ *  (`tireLaCoque`) le véhicule dont elle partage la case (`vehiculeDeBord`) marche devant lui, par rangs de deux, le
+ *  dernier rang seul au milieu ; `null` pour tout autre corps. */
+export function avanceDuTrait(etat: Parameters<typeof capEnCombat>[0] & { battle?: Pick<BattleState, 'combatants'> | null }, c: Combatant): [dx: number, dy: number] | null {
+  const cat = catalogueDu(etat);
+  const combattants = etat.battle?.combatants ?? [];
+  const vehicule = tireLaCoque(c, cat) ? vehiculeDeBord(combattants, c, cat) : undefined;
+  if (!vehicule) return null;
+  const trait = combattants.filter((b) => tireLaCoque(b, cat) && vehiculeDeBord(combattants, b, cat) === vehicule);
+  const i = trait.findIndex((b) => b.id === c.id);
+  const { gx, gy } = DIR8_DELTA[capEnCombat(etat, vehicule.id) ?? 'N'];
+  const pas = Math.hypot(gx, gy);
+  const [cotes, coque] = [footprintN(c, cat), footprintN(vehicule, cat)];
+  const devant = ((cotes + coque) / 2 + Math.floor(i / 2) * RANG_D_ATTELAGE) / pas;
+  const deCote = i === trait.length - 1 && i % 2 === 0 ? 0 : ((i % 2 ? 1 : -1) * FILES_D_ATTELAGE) / 2 / pas;
+  const centre = (coque - cotes) / 2;
+  return [centre + gx * devant - gy * deCote, centre + gy * devant + gx * deCote];
+}
 
 /** D'où l'attaquant frappe sa cible, d'après le cap de celle-ci et les corps qui les portent (`corpsQuiPorte`) : de face ou
  *  non, et de quel côté d'une coque ; sans l'un d'eux, ni de face ni d'un côté connu. LDB 14 l.62 ; EER 014 l.49 */

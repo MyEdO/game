@@ -1391,7 +1391,6 @@ export function aFaireEnMagie(ent: SceneEntity): string[] {
     ...sortsDuPersonnage(ent).listes.filter((l) => l.quota === undefined && !l.connus.length && l.reserve.length).map((l) => `choisissez ses sorts de ${l.libelle}, aucun n’est donné d’office`),
   ];
 }
-
 export { pionsDuPlacement } from '../../src/hote/editeur/placement';
 export { texteDeLEtat } from '../../src/hote/journal';
 

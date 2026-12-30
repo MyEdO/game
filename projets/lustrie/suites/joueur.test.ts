@@ -39,6 +39,7 @@ import { griefsDuMonde } from '../../../src/noyau/griefs';
 import { catalogueDeLaPartie } from '../../../src/hote/contenu';
 import { enScene } from '../../../src/hote/enScene';
 import { RATION } from '../colons';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { contenu, partie } from '../skeggi';
 
 const [campagne] = contenu.campagnes;
@@ -63,7 +64,7 @@ const TOURS = 16;
 
 /** Le brouillon d'un pilleur de tombes de la partie, sous son édition et d'une espèce qui l'offre, levé d'une partie à part. */
 function brouillonDuPilleur() {
-  const x = partie.ouvrir(1);
+  const x = ouvrirAuDepartRetenu(partie)(1);
   try {
     const cat = x.partie.etat().catalogue;
     const depart = brouillonDeLaPartie(7, 0, cat);

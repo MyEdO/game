@@ -1,5 +1,6 @@
 /** Lecture des ops passives portées par un combattant : bonus de DR, terrain, attaques et Tests subis. */
 
+import { cibleEnVue } from '../../data/schemas/catalogue/libelles';
 import { type Catalogue, collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { getTestPolicy } from '../testPolicy';
 import {
@@ -32,7 +33,7 @@ import { trouveDans } from '../milieux';
 import { valeurSansTirage } from '../formule';
 import type { EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs/enums';
 import { type EtatTestCtx, hasCondition } from '../conditions';
-import type { CodexTarget } from '../ruleRefs';
+import { tuSi, type CodexTarget } from '../ruleRefs';
 import { etatsSansEffetSurLAttaque } from '../combatFeatures/dispatch';
 import { campOf } from '../relations';
 import type { ConditionDuTest } from '../../data/schemas/grammaire/mecanique/tests';
@@ -80,7 +81,7 @@ const drDesPassifs = (passifs: readonly PassiveMod[], drDe: (op: GameOp) => numb
 
 /** Les DR que `vise` retient parmi ceux que donnent les effets actifs de `c` (`ActiveEffect.drBonus`), au nom de chacun. */
 const drDesEffetsActifs = (c: Combatant, vise: (b: NonNullable<ActiveEffect['drBonus']>[number]) => boolean): LigneDeDR[] =>
-  effetsAgissants(c).flatMap((e) => (e.drBonus ?? []).filter((b) => b.bonus && vise(b)).map((b) => ({ label: e.label, dr: b.bonus, famille: 'jet' as const, ref: effectRef(e) })));
+  effetsAgissants(c).flatMap((e) => (e.drBonus ?? []).filter((b) => b.bonus && vise(b)).map((b) => ({ label: e.label, dr: b.bonus, famille: 'jet' as const, ref: cibleEnVue(effectRef(e)) })));
 
 /** Les passifs des objets que possède `c`, une fois par fiche et par Spécialisation : un objet ne
  *  vaut que s'il lui sert (`sertAuPorteur`), et le bonus de Compétence d'un objet lié à un Domaine (`estLieAUnDomaine`) que
@@ -94,7 +95,7 @@ function passifsDesObjets(c: Combatant, domaine: string | undefined, cat: Catalo
     const cle = it.trappingId === undefined ? undefined : refKey(it.trappingId, it.spec);
     if (cle !== undefined && comptes.has(cle)) return [];
     if (cle !== undefined) comptes.add(cle);
-    return passifs.map((op): PassiveMod => ({ op, label: it.label, ...(it.trappingId ? { src: { category: 'trappings', id: it.trappingId } } : {}) }));
+    return passifs.map((op): PassiveMod => ({ op, label: it.label, ...(it.trappingId ? { src: tuSi(it.nomTu !== undefined, { category: 'trappings', id: it.trappingId }) } : {}) }));
   });
 }
 
@@ -217,9 +218,9 @@ export function incomingAttackLines(
     rangees.add(op.rangee);
     return true;
   };
-  const ligne = (op: Apport, label: string, ref: CodexTarget | undefined, montant: number): LigneDeModificateur =>
+  const ligne = (op: Apport, { label, ref }: Pick<LigneDeModificateur, 'label' | 'ref'>, src: CodexTarget | undefined, montant: number): LigneDeModificateur =>
     op.unite === 'dr' ? { label, famille: 'circonstance', ref, dr: montant }
-      : op.unite === 'avantage' || op.unite === 'desavantage' ? { label, famille: 'circonstance', ref, sens: op.unite, cause: ref ? `${ref.category}/${ref.id}` : label }
+      : op.unite === 'avantage' || op.unite === 'desavantage' ? { label, famille: 'circonstance', ref, sens: op.unite, cause: src ? `${src.category}/${src.id}` : label }
         : { label, famille: 'circonstance', ref, value: montant };
   const etats: LigneDeModificateur[] = [];
   const effets: LigneDeModificateur[] = [];
@@ -232,9 +233,9 @@ export function incomingAttackLines(
     if (m.op.amount > 0 && m.kind === 'etat' && m.src && sansEffet.has(m.src.id)) continue;
     if (m.op.vs === 'source' ? !opts.attaquant || m.sourceId !== opts.attaquant.id : m.op.vs && !adverseDuDehors(opts.attaquant, cible, m.src)) continue;
     const l = { ...passivePartLine(m, m.op.amount, cat), famille: 'circonstance' as const };
-    if (m.kind !== 'etat') effets.push(ligne(m.op, l.label, l.ref, m.op.amount - (m.op.rangee ? couvert ?? 0 : 0))); // DPG 34 l.419
-    else if (m.op.unite === 'dr') etats.push(ligne(m.op, l.label, l.ref, m.op.amount));
-    else if (m.op.unite) { const sens = m.op.unite; if (!etats.some((x) => 'sens' in x && x.sens === sens)) etats.push(ligne(m.op, l.label, l.ref, m.op.amount)); }
+    if (m.kind !== 'etat') effets.push(ligne(m.op, l, m.src, m.op.amount - (m.op.rangee ? couvert ?? 0 : 0))); // DPG 34 l.419
+    else if (m.op.unite === 'dr') etats.push(ligne(m.op, l, m.src, m.op.amount));
+    else if (m.op.unite) { const sens = m.op.unite; if (!etats.some((x) => 'sens' in x && x.sens === sens)) etats.push(ligne(m.op, l, m.src, m.op.amount)); }
     else if (m.op.flankRear) { if (opts.flankRear && l.value > (flanc?.value ?? 0)) flanc = l; }
     else if (l.value > (meilleur?.value ?? 0)) meilleur = l;
   }
@@ -246,16 +247,19 @@ export function incomingAttackLines(
       const deja = parUnite.get(op.unite);
       parUnite.set(op.unite, deja ? { ...deja, amount: deja.amount + op.amount } : op);
     }
-    for (const op of parUnite.values()) if (op.amount || op.unite === 'avantage' || op.unite === 'desavantage') traits.push(ligne(op, trait!.label, { category: 'traits', id: t.id }, op.amount));
+    for (const op of parUnite.values()) if (op.amount || op.unite === 'avantage' || op.unite === 'desavantage') {
+      const ref = { category: 'traits', id: t.id };
+      traits.push(ligne(op, { label: trait!.label, ref }, ref, op.amount));
+    }
   }
   // Une aura ne compte qu'une fois par source, au montant le plus fort ; celle qui a un `kind` est déjà dans `passiveMods`. LDB 85 l.262 ; DPG 21 l.117
   const auras = new Map<string, LigneDeModificateur>();
   const force = (l: LigneDeModificateur | undefined): number => Math.abs((l && 'value' in l ? l.value : l && 'dr' in l ? l.dr : 0) ?? 0);
   for (const m of cible.passifsProjetes ?? []) {
     if (m.kind || m.op.op !== 'incomingAttackMod' || !retenu(m.op)) continue;
-    const { label, ref } = passivePartLine(m, m.op.amount, cat);
-    const cle = `${m.op.unite ?? ''} ${ref ? `${ref.category}/${ref.id}` : label}`;
-    const l = ligne(m.op, label, ref, m.op.amount);
+    const nom = passivePartLine(m, m.op.amount, cat);
+    const cle = `${m.op.unite ?? ''} ${m.src ? `${m.src.category}/${m.src.id}` : nom.label}`;
+    const l = ligne(m.op, nom, m.src, m.op.amount);
     if (!auras.has(cle) || force(l) > force(auras.get(cle))) auras.set(cle, l);
   }
   return [...[meilleur, flanc].filter((l): l is ModLine => !!l?.value), ...etats, ...traits, ...effets, ...auras.values()];

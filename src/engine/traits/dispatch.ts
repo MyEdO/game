@@ -16,7 +16,7 @@ import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeT
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, libelleDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { specAuCatalogue } from '../../data/schemas/catalogue/ids';
-import { libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
+import { libelleDeLaCible, libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
 import type { TraitCapabilities } from '../../data/schemas/defs/creatures/traits';
 import type { PassiveMod } from '../ops/passifs';
 import type { Id } from '../../data/schemas/grammaire/ref';
@@ -254,6 +254,8 @@ export function markMutationsAtSpawn(traits: TraitList | undefined, cat: Catalog
 export interface SourceDeSauvegarde {
   kind: 'trait' | 'qualite' | 'objet' | 'naval';
   id: string;
+  /** Le groupe ignore que c'est elle qui sauve (`CodexTarget.tue`). */
+  tue?: true;
 }
 
 /** Le dé d'une sauvegarde, et le sens où son total sauve : au moins l'Indice, ou au plus. */
@@ -301,7 +303,7 @@ export function formatWardSave(
   { source, indice, faces, sens }: DeDeSauvegarde & { source: SourceDeSauvegarde; indice: number | string }, cat: Catalogue = catalogueDuProcessus(),
 ): string {
   const label = source.kind === 'trait' ? traitLabelById(source.id, cat)
-    : libelleDe(NICHE_DE_LA_SOURCE[source.kind], source.id, cat);
+    : libelleDeLaCible({ category: NICHE_DE_LA_SOURCE[source.kind], id: source.id, tue: source.tue }, cat);
   return `${label} (${indice}${sens === 'auMoins' ? '+' : faces === 100 ? ' %' : '−'})`;
 }
 

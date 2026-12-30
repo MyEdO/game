@@ -185,6 +185,7 @@ export function gabarit({ MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRA
         <div class="ae-ligne"><button data-centrer>Centrer</button><button data-sommet>Retirer le sommet</button></div>
         <button data-supprimer>Supprimer le bâtiment</button>
         <button data-vers-secteur>Vers le secteur ouvert</button>
+        <button data-desencombrer title="Dans toute la ville : cordes à linge, poutres, enseignes et fenêtres qui tombent dans la maison d’à côté.">Retirer les ajouts logés chez un voisin</button>
         <label class="ae-modele">Secteur ouvert<input data-secteur-ouvert list="ae-secteurs" autocomplete="off"></label>
         <datalist id="ae-secteurs"></datalist>
         <label class="ae-modele">Modèle des nouveaux murs<select data-modele></select></label>
@@ -237,6 +238,7 @@ export function gabarit({ MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRA
           <div data-bardeaux>
             <label>Pointe recourbée<input data-recourbee type="checkbox"></label>
           </div>
+          <label data-dome>Ouverte sur la salle<input data-ouverte type="checkbox"></label>
           <label>Fût tortueux<input data-tortueuse type="checkbox"></label>
           <div class="ae-ligne" data-editer-tour><button data-hauteur-tour>Appliquer</button><button data-retirer-tour>Retirer</button></div>
           <small>Placez le centre en façade ou au milieu du toit. Le fût se mesure depuis le haut des murs et la coiffe depuis le haut du fût.</small>

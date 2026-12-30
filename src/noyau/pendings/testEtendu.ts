@@ -1,3 +1,4 @@
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Difficulty } from '../../engine/types';
 import type { PlayerText } from '../../i18n/playerText';
 import type { LigneMontee } from '../rollSeam';
@@ -45,6 +46,8 @@ export interface TestEtendu {
   flag?: string;
   /** L'issue de domaine (table `issuesDeTestEtendu`) jouée à la clôture du Test, réussi ou non ; ses paramètres sérialisables. */
   outcome?: { kind: IssueDeTestEtendu; meta?: CascadeStepMeta };
+  /** Ce que subit le meneur sur une Maladresse, qui remet son cumul à zéro ; il ne renonce pas. DSLF 113 l.54 */
+  maladresse?: readonly GameOp[];
   /** Le temps que prend chaque Round, en minutes, compté à la clôture ; l'arrêt en joue alors l'issue et le temps. ADE3 24 l.17 */
   minutesParRound?: number;
   /** Le DR de chaque jet raté des Rounds clos. DSLF 095 l.15-19 */

@@ -18,7 +18,7 @@ import { ouvrirLeTestDEquipage } from './navireOps';
 import { manoeuvrerParLeBarreur } from './shipManeuver';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { buildRiverDayCascade } from './riverVoyageFlow';
+import { buildRiverDayCascade, reparationDeCommande } from './riverVoyageFlow';
 import { applierDe, poserLeDeDEtape, startCascade } from './cascade';
 import { garanti } from '../lib/garanti';
 import { appliquerEnChaine, draineCascade, membresHorsDifficulte, avanceEtapeCascade } from './cascade.testkit';
@@ -561,7 +561,7 @@ describe('fleuve — le Test de réparation temporaire du gréement (MSRC 30 l.1
     poserSurLaCoqueDuTrajet(banc, 'derive');
   });
 
-  const reparation = () => buildRiverDayCascade(get, set, routeDuReik).steps.find((s) => s.kind === 'fleuveReparationDeCommande')!;
+  const reparation = () => garanti(reparationDeCommande(get), 'fleuveReparationDeCommande', 'réparation');
   const cible = (d: Difficulty) => testValue(get().party[0], { skill: { id: 'metier', spec: 'charpentier' } }) + modificateurDeDifficulte(d, '4e');
 
   it('le meilleur des deux Métiers répare, Charpentier compris (MSRC 30 l.11)', () => {

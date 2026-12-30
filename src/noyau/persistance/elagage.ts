@@ -21,6 +21,7 @@ import { DATASET_DE_L_ESPACE } from '../../data/schemas/_cles-de-dataset.generat
 import { TYPES } from '../../data/schemas/grammaire/ref';
 import { t } from '../../i18n';
 import { Introuvable } from '../../lib/garanti';
+import { tableTotale } from '../../lib/tableTotale';
 import { lesChaines } from '../../lib/stockage';
 import type { Compagnie, EtatDeJeu } from '../etat';
 import type { ProfilsDeCompagnie } from '../profilsDeCompagnie';
@@ -127,9 +128,9 @@ const qualitesInconnues = (p: Porteur, cat: Catalogue): string[] => PORTEURS_DE_
   rangsDe<Weapon | ItemInstance>(p[liste]).flatMap((o) => [...rangsDe(o.qualities), ...('atoutsPayants' in o ? rangsDe(o.atoutsPayants) : [])]).map((q) => q.id).filter((id) => !entreeDe('qualities', id, cat)));
 /** `p`, ses objets sans les Qualités hors du catalogue `cat`. */
 const sansQualitesInconnues = <P extends Porteur>(p: P, cat: Catalogue): P => (qualitesInconnues(p, cat).length
-  ? { ...p, ...Object.fromEntries(PORTEURS_DE_QUALITES.filter((liste) => p[liste]).map((liste) => [liste, rangsDe<Weapon | ItemInstance>(p[liste]).map((o) => ({
+  ? { ...p, ...tableTotale(PORTEURS_DE_QUALITES.filter((liste) => p[liste]), (liste) => rangsDe<Weapon | ItemInstance>(p[liste]).map((o) => ({
     ...o, qualities: qualitesConnues(o.qualities, cat), ...('atoutsPayants' in o ? { atoutsPayants: qualitesConnues(o.atoutsPayants, cat) } : {}),
-  }))])) } : p);
+  }))) } : p);
 
 /** La table des ids retirés par dataset, chaque liste sans doublon, les listes vides omises. */
 const tableDesEntrees = (listes: readonly (readonly [DatasetAEntree, readonly string[]])[]): RetraitsDElagage['entrees'] =>

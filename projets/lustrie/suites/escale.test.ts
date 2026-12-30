@@ -49,7 +49,7 @@ it('à Swamp Town les devis du port suivent la pose, les salariés et les réser
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-it.each([true, false])('la vergue brisée de la cogue à quai, un charpentier outillé au groupe (%s) : neuf heures de travail, ou le refus dit pourquoi (#7286, MDG 70 l.41)', (expert) => {
+it.each([['outillé', true, true], ['sans ses outils', true, false], ['absent', false, false]])('la vergue brisée de la cogue à quai, le charpentier du groupe %s : neuf heures de travail, ou le refus dit pourquoi (#7286, MDG 70 l.41)', (_nom, expert, outille) => {
   const o = { ...ouvrirAuGroupe(entreesDuJeu(8, JEU.composition.regles), JEU, () => {}), lignes: 0, jour: null };
   const etat = o.partie.etat;
   try {
@@ -59,7 +59,7 @@ it.each([true, false])('la vergue brisée de la cogue à quai, un charpentier ou
     const outils = itemFromTrappingById('outils-professionnels-charpentier', forgerUnId, undefined, undefined, catalogue)!;
     const groupe = colons(o.partie, forgerUnId, catalogue, 8).map((h, i): Combatant => ({
       ...h, skills: [...h.skills.filter((s) => s.id !== 'metier'), ...(expert && !i ? [{ id: 'metier', spec: 'charpentier', characteristic: 'dexterite', advances: 10 } as const] : [])],
-      items: [...(h.items ?? []), ...(expert && !i ? [outils] : [])],
+      items: [...(h.items ?? []), ...(outille && !i ? [outils] : [])],
     }));
     jouerLeResultat(o, o.partie.lancer({
       ...lancementDuProjet({ worldMap, scenes }, groupe, lieu.scene.id, null), bourse: { gold: 100, silver: 0, brass: 0 },
@@ -67,13 +67,13 @@ it.each([true, false])('la vergue brisée de la cogue à quai, un charpentier ou
     }), null);
     const debut = etat().gameTime;
     const reparer = () => jouerLeJeu(o, { type: 'reparerEnRoute', args: [] }, null);
-    if (!expert) expect(reparer).toThrow('Personne dans le groupe ne peut tenter le Test de Métier (Charpentier) : il faut d’abord apprendre cette Compétence.');
+    if (!outille) expect(reparer).toThrow(expert ? 'n’a pas les outils : Métier (Charpentier).' : 'Personne dans le groupe ne peut tenter le Test de Métier (Charpentier) : il faut d’abord apprendre cette Compétence.');
     else {
       reparer();
       const { decider, passer } = pilote(o);
       decider('heures/vergue-brisee');
       passer(() => !etat().pendingCascade);
     }
-    expect([etat().gameTime - debut, etat().vessel!.criticals ?? []]).toEqual(expert ? [540, []] : [0, ['vergue-brisee']]);
+    expect([etat().gameTime - debut, etat().vessel!.criticals ?? []]).toEqual(outille ? [540, []] : [0, ['vergue-brisee']]);
   } finally { o.partie.fermer(); }
 }, 60_000);

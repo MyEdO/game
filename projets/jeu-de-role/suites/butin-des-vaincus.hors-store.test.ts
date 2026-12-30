@@ -7,7 +7,7 @@ import { subirLesCritiques } from '../../../src/noyau/critiqueDeNavire.testkit';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { franchirLeRound, lancerLeRoundDu } from '../../../src/noyau/ouvertureDuTour.testkit';
-import { carriereSansProtection } from '../../../src/engine/advancement';
+import { voieSansProtection } from '../../../src/engine/advancement';
 import { isOutOfAction } from '../../../src/engine/conditions';
 import { campOf } from '../../../src/engine/relations';
 import { garanti } from '../../../src/lib/garanti';
@@ -42,7 +42,7 @@ describe('le butin des vaincus des rencontres livrées (#7468)', () => {
     s().lancerLeCombat(s().scene!.encounters[0].id, undefined, { noSurprise: true });
 
     const combattant = (id: string) => garanti(s().battle!.combatants.find((c) => c.id === id), id, 'combattant de la rencontre');
-    const receveur = garanti(s().party.find((h) => !carriereSansProtection(h, s().catalogue)), 'groupe', 'héros à qui sa carrière laisse porter une armure').id;
+    const receveur = garanti(s().party.find((h) => !voieSansProtection(h, s().catalogue)), 'groupe', 'héros à qui sa voie laisse porter une armure').id;
     const coque = garanti(s().battle!.combatants.find((c) => c.crewIds?.includes(porteur)), porteur, 'navire du porteur');
     // Mât brisé, Éclats 10 : 9 Dégâts à chaque marin exposé, par le Critique de coque d'une bordée. MDG 70 l.13-17
     for (let coups = 0; coups < 90 && combattant(porteur).wounds.current > 0; coups++) {

@@ -74,6 +74,7 @@ import {
 import { incidentDeMunitionSchema } from '../../grammaire/incidentDeTir';
 import { diceSpecSchema } from '../../grammaire/valeurs/des';
 import { extinctionSchema } from '../../grammaire/localisation';
+import { acheteursPreferesSchema } from '../../grammaire/offreDuMarchand';
 import { outillageSchema } from '../../grammaire/outillage';
 import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } from '../../grammaire/sousListes';
 
@@ -395,6 +396,7 @@ const doc = document(
     horsCommerce: z.literal(true).optional(),
     /** Lustria 85 l.7, l.15-21 */
     valeurDeRevente: valeurDeReventeSchema.optional(),
+    acheteursPreferes: acheteursPreferesSchema.optional(),
     /** VDM 21 l.60-84 */
     clientele: clienteleSchema.optional(),
     /** Lustria 85 l.23-51 */
@@ -537,6 +539,7 @@ const doc = document(
     horsCommerce: { label: 'Jamais en vente', hint: 'Ni en stock, ni sur commande : seul le stock garanti d’un marchand le tient. Son artisanat suit sa Disponibilité' },
     clientele: { label: 'Clientèle', hint: 'À qui l’artisan le vend à son prix, une fois l’acheteur trouvé' },
     valeurDeRevente: { label: 'Valeur de revente', hint: 'Le prix est le montant que paie le premier acheteur avant Marchandage' },
+    acheteursPreferes: { label: 'Acheteurs préférés', hint: 'Ceux qui le paient plusieurs fois sa valeur' },
     consequences: { label: 'Conséquences du pillage', hint: 'Les règles que déclenche la prise de l’objet sur un site fouillé' },
     milieux: { label: 'Emplacement', inverseCodex: true, hint: 'Les milieux où pousse l’herbe, où se récoltent les ingrédients de la potion, ou où vit le gibier' },
     gibier: { label: 'Gibier', hint: 'L’animal qu’un chasseur peut viser et dépecer' },

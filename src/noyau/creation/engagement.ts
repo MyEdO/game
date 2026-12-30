@@ -9,6 +9,7 @@ import { fabriqueLocale, idDuGenre, type FabriqueDId, type FabriqueDuRoster } fr
 import { GENRE_DU_HEROS, idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant } from '../../engine/types';
+import { applyOps } from '../../engine/ops';
 import { fromBrass, gainDeStatut, type Money } from '../../engine/money';
 import { actorStatus, statutTenu, type PorteurDeStatut } from '../../engine/social';
 import type { Jeu } from '../etat';
@@ -51,7 +52,7 @@ import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { ExpertConnu, executantSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Sexe } from '../../data/schemas/grammaire/valeurs/apparence';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { careerLabelFor as carriereDansLeCatalogue } from '../../data/schemas/catalogue/libelles';
+import { careerLabelFor as carriereDansLeCatalogue, metierDe } from '../../data/schemas/catalogue/libelles';
 import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regleOffertePour, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -285,14 +286,18 @@ export function herosDeLEngagement(h: HerosABatir, idNeuf: FabriqueDId, cat: Cat
 export const apercuDeLEngagement = (h: HerosEngage | HerosABatir, { catalogue, prochainId }: Pick<Jeu & CatalogueDeLaPartie, 'catalogue' | 'prochainId'>, idNeuf: FabriqueDId): Combatant =>
   herosDeLEngagement('fiche' in h ? { id: idDuGenre(GENRE_DU_HEROS, prochainId), faces: {}, ...h } : h, idNeuf, catalogue);
 
-/** Le héros du brouillon engagé `h`, aux ids de `idNeuf` : bâti sous son plan de carrière, ses dotations
+/** Le héros du brouillon engagé `h`, aux ids de `idNeuf` : bâti sous son plan de carrière et ce qu'il donne à l'engagement (`aLEngagement`), ses dotations
  *  d'initialisation remises et portées (`remettreEtPorter`), puis porté par son budget (`porterParLeBudget`) ou au
  *  niveau de son engagement (`porterAuNiveau`) ; un PNJ (`CreatorDraft.pnj`) est désigné important, sinon il perd son Destin et sa
  *  Résilience (`pnjDeLEngagement`). Le plan se suit aux dés de `des`, aux flux du porteur du brouillon (`desDuPlan`).
  *  MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5959 ; #7589 */
 function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, des: SourceDeDes, cat: Catalogue): Combatant {
   let hero = buildHero(h.brouillon, idNeuf, h.id, cat);
-  if (h.plan !== undefined) hero = { ...hero, planDeCarriere: h.plan };
+  if (h.plan !== undefined) {
+    const { label, aLEngagement } = garanti(entreeDe('plansDeCarriere', h.plan, cat), h.plan, 'plan de l’engagement');
+    hero = { ...hero, planDeCarriere: h.plan };
+    if (aLEngagement) applyOps(hero, aLEngagement, { idNeuf, auteurId: null, catalogue: cat, label: dataLabel(label), source: { kind: 'planDeCarriere', id: h.plan } });
+  }
   for (const { niveau, ref } of h.initialisation?.designations ?? []) {
     const verdict = designationDeCompetence(hero, niveau, ref, cat);
     if ('heros' in verdict) hero = verdict.heros;
@@ -306,11 +311,11 @@ function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, des: So
   return h.idDeRoster ? { ...hero, idDeRoster: h.idDeRoster } : hero;
 }
 
-/** Le PNJ `pnj` que devient le héros `hero` : important, il garde ses réserves ; sinon ses réserves de Destin et de
+/** Le PNJ `pnj` que devient le héros `hero`, l'importance que son brouillon en dit (`Combatant.important`) : important, il garde ses réserves ; sinon ses réserves de Destin et de
  *  Résilience sont vides. LDB 17 l.9 */
 function pnjDeLEngagement(hero: Combatant, pnj: NonNullable<CreatorDraft['pnj']>): Combatant {
   if (pnj.important) return { ...hero, important: true };
-  return { ...hero, fate: 0, ...(hero.resilience !== undefined ? { resilience: 0 } : {}) };
+  return { ...hero, ...(pnj.important === false ? { important: false } : {}), fate: 0, ...(hero.resilience !== undefined ? { resilience: 0 } : {}) };
 }
 
 /** La source des dés du plan de carrière du brouillon `d` (`desDuPlan`). */
@@ -488,7 +493,7 @@ function candidatOffert(s: EtatDesOffres, h: Combatant, compagnie: IdDeCompagnie
     id: h.id,
     nom: nomDe(h),
     espece: entreeDe('species', h.species, cat)?.label ?? planDeLEspece(h.species, cat)?.label ?? null,
-    carriere: h.career ? carriereDansLeCatalogue(h, cat) : null,
+    carriere: h.career ? metierDe(h, cat) : null,
     gages: semaine,
     prime,
     engagement: { type: 'changerDeCompagnie', args: [h.id, compagnie, options] },

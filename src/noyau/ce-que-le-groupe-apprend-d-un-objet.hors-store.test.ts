@@ -1,7 +1,7 @@
 /**
  * Ce que le groupe apprend d'un objet se dit par un fait `objet` sur l'objet désigné (#6859) : l'identification, la
  * recherche, la Détection d'artefact et l'Évaluation, sur le flux réel, sous un catalogue de fixtures. Un objet révélé
- * n'a qu'une forme, le champ `identified` absent (#4880). ADE II 21 l.43-52 ; ACE 93 l.29-42 ; LDB 10 l.334 ; LDB 59 l.41
+ * n'a qu'une forme, le champ `identified` absent (#4880) ; chaque palier dit les Qualités qu'il laisse tues (#7305). ADE II 21 l.43-52 ; ACE 93 l.29-42 ; LDB 10 l.334 ; LDB 59 l.41
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -9,6 +9,8 @@ import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest 
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
+import { itemFromGive } from '../engine/items/don';
+import { rendreInconnu } from '../engine/items/connaissance';
 import { entreeDeFait, faitDeConnaissance, type ConnaissanceDObjet } from '../engine/faits';
 import type { SourceDuFait } from '../engine/journal';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -30,6 +32,8 @@ const source = { book: 'livre-de-base', page: 1 } as const;
 const IDENTIFICATION = 'identification-6859';
 const RECHERCHE = 'recherche-6859';
 const [Q0, Q1, Q2] = ['q0-6859', 'q1-6859', 'q2-6859'];
+const [EVIDENTE, ACTIVATION, FABRICATION, AURA, TRANCHANT] = ['evidente-7305', 'activation-7305', 'fabrication-7305', 'aura-7305', 'tranchant-7305'];
+const RELIQUE = 'relique-7305';
 const RARE = 'rare-6859';
 const EPEE = 'epee-6859';
 
@@ -46,7 +50,13 @@ const LIVRE = {
       issues: [reussite('stupefiant'), reussite('impressionnant'), reussite('normal'), reussite('minime')] },
   ],
   'qualities.json': [qualite(Q0, 'Q0 (fixture)'), qualite(Q1, 'Q1 (fixture)'), qualite(Q2, 'Q2 (fixture)'),
+    { ...qualite(EVIDENTE, 'Évidente (fixture)'), aspect: true },
+    { ...qualite(ACTIVATION, 'Activation (fixture)'), magieSi: { kind: 'objetIdentifie' } },
+    { id: FABRICATION, type: 'qualities', label: 'Fabrication (fixture)', polarite: 'atout', subType: 'objet', source },
+    { id: AURA, type: 'qualities', label: 'Aura (fixture)', polarite: 'atout', subType: 'objet', artefacts: ['arme'], capabilities: { objetMagique: true }, source },
+    { id: TRANCHANT, type: 'qualities', label: 'Tranchant (fixture)', polarite: 'atout', subType: 'arme', artefacts: ['arme'], capabilities: { objetMagique: true, repetable: true }, source },
     { id: 'atout-d-arme-6859', type: 'qualities', label: 'Atout d’arme (fixture)', polarite: 'atout', subType: 'arme', source }],
+  'artefacts.json': [{ id: 'arme', type: 'artefacts', label: 'Arme magique (fixture)', accord: 'feminin', nomInconnu: 'Arme (fixture)', source }],
   'apparences.json': [{ id: 'epee', type: 'apparences', label: 'Épée (fixture)' }, { id: 'hache', type: 'apparences', label: 'Hache (fixture)' }],
   'trappings.json': [
     MAINS_NUES_DE_TEST,
@@ -54,6 +64,8 @@ const LIVRE = {
       availability: 'rare', qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source },
     { id: EPEE, type: 'trappings', label: 'Épée (fixture)', accord: 'feminin', categorie: 'melee', subType: null,
       availability: null, qualities: [], price: null, source, damage: { plusBF: true, flat: 4 } },
+    { id: RELIQUE, type: 'trappings', label: 'Relique (fixture)', accord: 'feminin', categorie: 'melee', subType: null, artefact: { id: 'arme' },
+      availability: 'exotique', qualities: [{ id: Q0 }] as never, price: null, source, damage: { plusBF: true, flat: 4 } },
     { id: 'arme-simple', type: 'trappings', label: 'Arme simple (fixture)', accord: 'feminin', categorie: 'melee', subType: null,
       availability: 'commune', qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source, damage: { plusBF: true, flat: 4 } },
   ],
@@ -93,9 +105,12 @@ const A = { cible: 'a', camp: 'groupe' } as const;
 const O = { id: 'art1', nom: fixtureText('Épée de fixture') };
 const SI: SourceDuFait = { entite: { kind: 'activite', id: IDENTIFICATION } };
 const SR: SourceDuFait = { entite: { kind: 'activite', id: RECHERCHE } };
-/** L'artefact non identifié aux qualités `qualities`. */
-const art = (qualities: string[]): ItemInstance =>
-  ({ uid: 'art1', label: 'Épée de fixture', kind: 'melee', qualities: qualities.map((id) => ({ id })), enc: 1, equipped: false, identified: false });
+/** L'objet non identifié aux qualités `qualities`. */
+const art = (qualities: string[]): ItemInstance => {
+  const it: ItemInstance = { uid: 'art1', label: 'Épée de fixture', kind: 'melee', qualities: qualities.map((id) => ({ id })), enc: 1, equipped: false };
+  rendreInconnu(it, undefined, CAT);
+  return it;
+};
 /** L'entrée du fait de ce qu'Alma apprend de l'artefact. */
 const E = (h: Combatant, x: ConnaissanceDObjet, src?: SourceDuFait) => entreeDeFait(h, { genre: 'objet', ...A, objet: O, ...x }, src);
 
@@ -121,100 +136,108 @@ function jouerLActivite(banc: Banc, activite: string, cible: number, d100: numbe
   etapesJouees = draineCascade(get);
   return entrees.filter((e) => e.sorte === 'fait');
 }
+/** Ce que le groupe sait de `it` : son état, et ses Qualités tues, dans leur ordre. */
+const savoir = ({ identified, particularitesTues, magicKnown, suspectedQualities, qualities }: ItemInstance) =>
+  ({ identified, particularitesTues, magicKnown, suspectedQualities, tues: qualities.filter((q) => q.tue).map((q) => q.id) });
 /** L'état appris de l'objet `uid` d'Alma. */
-const etat = (banc: Banc, uid = 'art1') => {
-  const it = banc.getState().party.find((h) => h.id === 'a')!.items!.find((i) => i.uid === uid)!;
-  return { identified: it.identified, magicKnown: it.magicKnown, suspectedQualities: it.suspectedQualities };
-};
+const etat = (banc: Banc, uid = 'art1') => savoir(banc.getState().party.find((h) => h.id === 'a')!.items!.find((i) => i.uid === uid)!);
+/** Ce que sait le groupe d'un objet, sous les seules clés que `x` change d'un objet révélé. */
+const S = (x: Partial<ReturnType<typeof savoir>> = {}) => ({ identified: undefined, particularitesTues: undefined, magicKnown: undefined, suspectedQualities: undefined, tues: [], ...x });
 
 describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE II 21 l.43-52)', () => {
-  /** MUTATION : `magie` retirée de la branche réunie (`interlude/`) — rouge. */
-  it('C1 — Savoir 60, d100 05, DR +6 : identifié, magie connue', () => {
-    const h = alma([art([Q0])], 50);
+  const TOUTES = [Q0, EVIDENTE, Q1, AURA];
+  const joue = (d100: number, qualities = TOUTES, intelligence = 40) => {
+    const h = alma([art(qualities)], intelligence);
     const banc = intermede(h);
-    expect([jouerLActivite(banc, IDENTIFICATION, 60, 5), etat(banc)]).toEqual([
-      [E(h, { issue: 'identifiee', valeur: 1, magie: true }, SI)], { identified: undefined, magicKnown: true, suspectedQualities: undefined }]);
+    return { h, banc, faits: jouerLActivite(banc, IDENTIFICATION, intelligence + 10, d100) };
+  };
+
+  it('avant tout Test, tout est tu : l’objet non identifié ne dit aucune de ses Qualités', () => {
+    expect(savoir(art(TOUTES))).toEqual(S({ identified: false, tues: TOUTES }));
   });
 
-  /** MUTATION : `identified = true` au lieu de `revelerLObjet` (I6) — rouge. */
-  it('C2 — Savoir 50, d100 15, DR +4 : identifié, magie connue', () => {
-    const h = alma([art([Q0])]);
-    const banc = intermede(h);
-    expect([jouerLActivite(banc, IDENTIFICATION, 50, 15), etat(banc)]).toEqual([
-      [E(h, { issue: 'identifiee', valeur: 1, magie: true }, SI)], { identified: undefined, magicKnown: true, suspectedQualities: undefined }]);
+  it('C1 — Succès Stupéfiant (DR +6) : identifié, tout est su, magie connue', () => {
+    const { h, banc, faits } = joue(5, TOUTES, 50);
+    expect([faits, etat(banc)]).toEqual([[E(h, { issue: 'identifiee', valeur: 1, magie: true }, SI)], S({ magicKnown: true })]);
   });
 
-  /** MUTATION : `magie: true` sur la branche Succès — rouge. */
-  it('C3 — Savoir 50, d100 25, DR +3 : identifié, sans magie', () => {
-    const h = alma([art([Q0])]);
-    const banc = intermede(h);
-    expect([jouerLActivite(banc, IDENTIFICATION, 50, 25), etat(banc)]).toEqual([
-      [E(h, { issue: 'identifiee', valeur: 1 }, SI)], { identified: undefined, magicKnown: undefined, suspectedQualities: undefined }]);
+  it('C2 — Succès Impressionnant (DR +4) : identifié, tout est su, magie connue', () => {
+    const { h, banc, faits } = joue(15);
+    expect([faits, etat(banc)]).toEqual([[E(h, { issue: 'identifiee', valeur: 1, magie: true }, SI)], S({ magicKnown: true })]);
   });
 
-  /** MUTATION : `identified = true` au lieu de `delete` sur le Succès — deux tas, rouge. */
-  it('C3b — l’épée identifiée rejoint l’épée neuve en un seul tas à la fiche (#4880)', () => {
+  it('C3 — Succès (DR +3) : identifié, l’évidente apprise, les cachées tues', () => {
+    const { h, banc, faits } = joue(25);
+    expect([faits, etat(banc)]).toEqual([
+      [E(h, { issue: 'identifiee', valeur: 1, apprises: [{ id: EVIDENTE }] }, SI)], S({ particularitesTues: true, tues: [Q0, Q1] })]);
+  });
+
+  it('C3b — l’épée ordinaire, révélée, rejoint l’épée neuve en un seul tas à la fiche (#4880) ; à demi connue, elle fait le sien', () => {
     const premiere = itemFromTrappingById(EPEE, idsDeTest, undefined, undefined, CAT)!;
-    const seconde: ItemInstance = { ...itemFromTrappingById(EPEE, idsDeTest, undefined, undefined, CAT)!, identified: false };
-    const h = { ...alma([premiere, seconde]), loadouts: [] };
+    const seconde = itemFromTrappingById(EPEE, idsDeTest, undefined, undefined, CAT)!;
+    rendreInconnu(seconde, undefined, CAT);
+    const h = { ...alma([premiere, seconde]), loadouts: [{ id: 'deux-epees', main: premiere.uid, secondaire: seconde.uid }], activeLoadoutId: 'deux-epees' };
     const banc = intermede(h);
     const tas = () => ficheDuCombattant(banc.getState().party[0], () => undefined, CAT)!.possessions
       .filter((p) => p.uid === premiere.uid || p.uid === seconde.uid).map((p) => p.nombre);
     expect(tas(), 'témoin : l’épée non identifiée fait son propre tas').toEqual([1, 1]);
     jouerLActivite(banc, IDENTIFICATION, 50, 25, seconde.uid);
+    expect(tas()).toEqual([1, 1]);
+    jouerLActivite(banc, IDENTIFICATION, 50, 5, seconde.uid);
     expect(tas()).toEqual([2]);
   });
 
-  /** MUTATION : branche Minime ramenée sur la branche Succès — rouge. */
-  it('C4 — Savoir 50, d100 45, DR +1 (Succès Minime) : identifié, magie connue', () => {
-    const h = alma([art([Q0])]);
+  it('C4 — Succès Minime (DR +1) : une seule Particularité cachée apprise, les soupçons gardés', () => {
+    const objet = { ...art(TOUTES), suspectedQualities: [Q2] };
+    const h = alma([objet]);
     const banc = intermede(h);
-    expect(jouerLActivite(banc, IDENTIFICATION, 50, 45)).toEqual([E(h, { issue: 'identifiee', valeur: 1, magie: true }, SI)]);
+    expect([jouerLActivite(banc, IDENTIFICATION, 50, 45), etat(banc)]).toEqual([
+      [E(h, { issue: 'identifiee', valeur: 1, apprises: [{ id: Q0 }, { id: EVIDENTE }] }, SI)],
+      S({ particularitesTues: true, suspectedQualities: [Q2], tues: [Q1] })]);
   });
 
-  /** MUTATION : émettre `meprise` sur l'Échec Minime — rouge. */
-  it('C5 — Savoir 50, d100 56, DR 0 (Échec Minime) : aucun fait, rien d’appris', () => {
-    const h = alma([art([Q0])]);
-    const banc = intermede(h);
-    expect([jouerLActivite(banc, IDENTIFICATION, 50, 56), etat(banc)]).toEqual([
-      [], { identified: false, magicKnown: undefined, suspectedQualities: undefined }]);
+  it('C5 — Échec Minime (DR 0) : l’évidente reconnue, l’objet non identifié ; aucun fait sans elle', () => {
+    const { h, banc, faits } = joue(56);
+    expect([faits, etat(banc)]).toEqual([
+      [E(h, { issue: 'reconnues', valeur: 1, apprises: [{ id: EVIDENTE }] }, SI)], S({ identified: false, tues: [Q0, Q1, AURA] })]);
+    expect(joue(56, [Q0]).faits).toEqual([]);
   });
 
-  /** MUTATION : branche `sl <= -2` retirée — rouge. */
-  it('C6 — Savoir 50, d100 75, DR −2 (Échec) : méprise, sans soupçon', () => {
-    const h = alma([art([Q0])]);
-    const banc = intermede(h);
-    expect([jouerLActivite(banc, IDENTIFICATION, 50, 75), etat(banc).suspectedQualities]).toEqual([
-      [E(h, { issue: 'meprise', valeur: 0 }, SI)], undefined]);
+  it('C6 — Échec (DR −2) : l’évidente reconnue, puis la méprise, sans soupçon', () => {
+    const { h, banc, faits } = joue(75);
+    expect([faits, etat(banc)]).toEqual([
+      [E(h, { issue: 'reconnues', valeur: 1, apprises: [{ id: EVIDENTE }] }, SI), E(h, { issue: 'meprise', valeur: 0 }, SI)],
+      S({ identified: false, tues: [Q0, Q1, AURA] })]);
   });
 
-  /** MUTATION : `particularitesASoupconner` rend les libellés — rouge. */
-  it('C7 — Savoir 50, d100 95, DR −4 (Échec Impressionnant) : méprise, la seule Particularité candidate soupçonnée', () => {
-    const h = alma([art([Q0, Q2])]);
-    const banc = intermede(h);
-    expect([jouerLActivite(banc, IDENTIFICATION, 50, 95), etat(banc).suspectedQualities]).toEqual([
-      [E(h, { issue: 'meprise', valeur: 0, soupcons: [{ id: Q1 }] }, SI)], [Q1]]);
+  it('C7 — Échec Impressionnant (DR −4) : l’évidente reconnue, une Particularité cachée qu’il n’a pas soupçonnée, jamais une évidente', () => {
+    const { h, banc, faits } = joue(95, [Q0, ACTIVATION, Q2]);
+    expect([faits, etat(banc).suspectedQualities]).toEqual([[E(h, { issue: 'meprise', valeur: 0, soupcons: [{ id: Q1 }] }, SI)], [Q1]]);
     expect(etapesJouees, 'une seule candidate, aucun dé').toEqual([]);
   });
 
-  /** MUTATION : `nombre` 1 au lieu de 2 sur l'Échec Stupéfiant — rouge. */
-  it('C8 et C8b — Savoir 40, d100 100, DR −6 : deux soupçons ; puis d100 05, DR +4 : révélé, les soupçons tombent', () => {
-    const h = alma([art([Q0])], 30);
+  it('C8 et C8b — Échec Stupéfiant (DR −6) : deux soupçons ; puis un Succès Impressionnant : révélé, les soupçons tombent', () => {
+    const h = alma([art([Q0, ACTIVATION])], 30);
     const banc = intermede(h);
     const faits = jouerLActivite(banc, IDENTIFICATION, 40, 100);
-    const S = etat(banc).suspectedQualities!;
-    expect([[...S].sort(), faits]).toEqual([[Q1, Q2], [E(h, { issue: 'meprise', valeur: 0, soupcons: [{ id: S[0] }, { id: S[1] }] }, SI)]]);
+    const soupcons = etat(banc).suspectedQualities!;
+    expect([[...soupcons].sort(), faits]).toEqual([[Q1, Q2], [E(h, { issue: 'meprise', valeur: 0, soupcons: [{ id: soupcons[0] }, { id: soupcons[1] }] }, SI)]]);
     expect(etapesJouees, 'deux candidates, un dé ; la restante, aucun').toEqual(['qualiteDObjet']);
-    /** MUTATION (C8b) : `revelerLObjet` remplacé par `delete it.identified` — rouge. */
     expect([jouerLActivite(banc, IDENTIFICATION, 40, 5), etat(banc)]).toEqual([
-      [E(h, { issue: 'identifiee', valeur: 1, magie: true }, SI)], { identified: undefined, magicKnown: true, suspectedQualities: undefined }]);
+      [E(h, { issue: 'identifiee', valeur: 1, magie: true }, SI)], S({ magicKnown: true })]);
   });
 
-  /** MUTATION : `soupcons: []` émis (par un cast) — rouge. */
-  it('C9 — Savoir 50, d100 95, DR −4, aucune candidate : méprise sans soupçon', () => {
-    const h = alma([art([Q0, Q1, Q2])]);
-    const banc = intermede(h);
-    expect(jouerLActivite(banc, IDENTIFICATION, 50, 95)).toEqual([E(h, { issue: 'meprise', valeur: 0 }, SI)]);
+  it('C9 — Échec Impressionnant, aucune candidate : méprise sans soupçon', () => {
+    const { h, faits } = joue(95, [Q0, Q1, Q2, ACTIVATION]);
+    expect(faits).toEqual([E(h, { issue: 'meprise', valeur: 0 }, SI)]);
+  });
+
+  it('un artefact du catalogue ne dit que son genre ; identifié, il se nomme', () => {
+    const relique = itemFromGive({ trappingId: RELIQUE, identified: false }, idsDeTest, undefined, undefined, undefined, CAT)!;
+    expect([relique.label, savoir(relique)]).toEqual(['Arme (fixture)', S({ identified: false, tues: [Q0] })]);
+    const banc = intermede(alma([relique]));
+    jouerLActivite(banc, IDENTIFICATION, 50, 25, relique.uid);
+    expect([banc.getState().party[0].items![0].label, etat(banc, relique.uid)]).toEqual(['Relique (fixture)', S({ particularitesTues: true, tues: [Q0] })]);
   });
 
   it('C9a — sans Savoir (Magie), l’Activité se refuse (ADE II 21 l.41)', () => {
@@ -238,20 +261,24 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
 });
 
 describe('la recherche sur un artefact, Recherche Complexe (ACE 93 l.29-42)', () => {
-  /** MUTATION : seuil `paliers.normal` au lieu d'`impressionnant` — rouge (C11). */
-  it('C10 — Recherche 40, d100 05, DR +4 : identifié, magie connue', () => {
-    const h = alma([art([])]);
+  it('C10 — DR +4 : identifié, tout est su, magie connue', () => {
+    const h = alma([art([Q0, ACTIVATION])]);
     const banc = intermede(h);
     expect([jouerLActivite(banc, RECHERCHE, 40, 5), etat(banc)]).toEqual([
-      [E(h, { issue: 'identifiee', valeur: 1, magie: true }, SR)], { identified: undefined, magicKnown: true, suspectedQualities: undefined }]);
+      [E(h, { issue: 'identifiee', valeur: 1, magie: true }, SR)], S({ magicKnown: true })]);
   });
 
-  /** MUTATION : `identifiee` émise sur la branche principale — rouge. */
-  it('C11 — Recherche 40, d100 35, DR +1 : magie connue, l’objet reste non identifié', () => {
-    const h = alma([art([])]);
+  it('C11 — DR +1 : la fonction principale et comment l’activer ; les autres Particularités restent tues', () => {
+    const h = alma([art([Q0, ACTIVATION, AURA])]);
     const banc = intermede(h);
     expect([jouerLActivite(banc, RECHERCHE, 40, 35), etat(banc)]).toEqual([
-      [E(h, { issue: 'magique', valeur: 1 }, SR)], { identified: false, magicKnown: true, suspectedQualities: undefined }]);
+      [E(h, { issue: 'identifiee', valeur: 1, apprises: [{ id: ACTIVATION }] }, SR)], S({ particularitesTues: true, magicKnown: true, tues: [Q0] })]);
+  });
+
+  it('l’échec n’apprend rien', () => {
+    const h = alma([art([Q0])]);
+    const banc = intermede(h);
+    expect([jouerLActivite(banc, RECHERCHE, 40, 75), etat(banc)]).toEqual([[], S({ identified: false, tues: [Q0] })]);
   });
 });
 
@@ -277,34 +304,35 @@ const deB = (banc: Banc, uid = 'art1') => banc.getState().party.find((h) => h.id
 const ligneDeButin = (g: Omit<LootGear, 'uid'>): LootGear => ({ uid: 'L0', ...g }) as LootGear;
 
 describe('la Détection d’artefact, Intuition 50 (LDB 10 l.334)', () => {
-  /** MUTATION : `cible` = le porteur `b` ; ou `revele` non passé — rouge. */
-  it('C12 — d100 05, DR +5 ≥ 1 règle : identifié, magie connue', () => {
-    const { banc, a } = marche([], [art([])]);
-    const faits = evaluer(banc, 'art1', 5, 'detection');
-    const { identified, magicKnown, detectTriedBy } = deB(banc);
-    expect([faits, { identified, magicKnown, detectTriedBy }]).toEqual([
-      [E(a, { issue: 'identifiee', valeur: 1, magie: true })], { identified: undefined, magicKnown: true, detectTriedBy: ['a'] }]);
+  it('C12 — DR +5, trois règles : révélé, magie connue', () => {
+    const { banc, a } = marche([], [art([AURA, TRANCHANT, Q0])]);
+    expect([evaluer(banc, 'art1', 5, 'detection'), savoir(deB(banc)), deB(banc).detectTriedBy]).toEqual([
+      [E(a, { issue: 'identifiee', valeur: 1, magie: true })], S({ magicKnown: true }), ['a']]);
   });
 
-  /** MUTATION : `allKnown = true` — rouge. */
-  it('C13 — d100 50, DR 0 < 1 règle : magie connue, l’objet reste non identifié', () => {
-    const { banc, a } = marche([], [art([])]);
-    const faits = evaluer(banc, 'art1', 50, 'detection');
-    const { identified, magicKnown } = deB(banc);
-    expect([faits, { identified, magicKnown }]).toEqual([[E(a, { issue: 'magique', valeur: 1 })], { identified: false, magicKnown: true }]);
+  it('C13 — DR 0 : la magie sentie, aucune règle spéciale', () => {
+    const { banc, a } = marche([], [art([AURA, TRANCHANT, Q0])]);
+    expect([evaluer(banc, 'art1', 50, 'detection'), savoir(deB(banc))]).toEqual([
+      [E(a, { issue: 'magique', valeur: 1, apprises: [{ id: AURA }] })], S({ identified: false, magicKnown: true, tues: [TRANCHANT, Q0] })]);
+  });
+
+  it('C13b — DR +1, deux règles : une seule apprise', () => {
+    const { banc, a } = marche([], [art([TRANCHANT, Q0])]);
+    expect([evaluer(banc, 'art1', 45, 'detection'), savoir(deB(banc))]).toEqual([
+      [E(a, { issue: 'magique', valeur: 1, apprises: [{ id: TRANCHANT }] })], S({ identified: false, magicKnown: true, tues: [Q0] })]);
   });
 
   /** MUTATION : `isMagic` forcé vrai ; ou désignation par l'uid de ligne — rouge. */
   it('C14 — une ligne de butin sans magie : aucune aura, l’objet désigné par sa fiche', () => {
     const { banc, a } = marche([]);
-    banc.setState({ pendingLoot: { title: 'Butin (fixture)', gear: [ligneDeButin({ label: 'Dague de fixture', magic: false, effect: { type: 'giveTrapping', objet: { id: RARE }, identified: false } })] } });
+    banc.setState({ pendingLoot: { title: 'Butin (fixture)', gear: [ligneDeButin({ label: 'Rareté (fixture)', effect: { type: 'giveTrapping', objet: { id: RARE }, identified: false } })] } });
     expect(evaluer(banc, 'L0', 5, 'detection')).toEqual([
-      entreeDeFait(a, { genre: 'objet', ...A, objet: { id: RARE, nom: fixtureText('Dague de fixture') }, issue: 'sansAura', valeur: 0 })]);
+      entreeDeFait(a, { genre: 'objet', ...A, objet: { id: RARE, nom: fixtureText('Rareté (fixture)') }, issue: 'sansAura', valeur: 0 })]);
   });
 
   /** MUTATION : émettre un fait sur l'échec ; ou `detecteur` non posé — rouge. */
   it('C15 — d100 95, DR −4 : aucun fait ; la tentative consommée se dit au geste', () => {
-    const { banc } = marche([], [art([])]);
+    const { banc } = marche([], [art([AURA])]);
     const faits = evaluer(banc, 'art1', 95, 'detection');
     expect([faits, deB(banc).detectTriedBy, gestesDeLObjet(banc.getState(), 'b', 'art1')!.detecter!.refus]).toEqual([
       [], ['a'], { motif: 'detectionDejaTentee', objet: 'Épée de fixture' }]);
@@ -312,7 +340,7 @@ describe('la Détection d’artefact, Intuition 50 (LDB 10 l.334)', () => {
 });
 
 describe('l’Évaluation, Évaluation 50 (LDB 59 l.41 ; LDB 12 l.94)', () => {
-  const rare = (): ItemInstance => ({ ...itemFromTrappingById(RARE, idsDeTest, undefined, undefined, CAT)!, identified: false });
+  const rare = (...qualities: string[]): ItemInstance => itemFromGive({ trappingId: RARE, qualities, identified: false }, idsDeTest, undefined, undefined, undefined, CAT)!;
   const deA = (banc: Banc, uid: string) => banc.getState().party.find((h) => h.id === 'a')!.items!.find((i) => i.uid === uid)!;
 
   /** MUTATION : `estimation: { min: base, max: base }` ; ou `revele` non passé — rouge. */
@@ -323,10 +351,18 @@ describe('l’Évaluation, Évaluation 50 (LDB 59 l.41 ; LDB 12 l.94)', () => {
       [entreeDeFait(a, faitDeConnaissance(a, objetTenu(objet), { issue: 'evaluee', valeur: 1, estimation: { min: 216, max: 264 } }))], undefined]);
   });
 
+  it('la Fabrication se juge ; la magie et les Particularités restent tues, et l’objet non identifié', () => {
+    const objet = rare(FABRICATION, AURA, Q0);
+    const { banc, a } = marche([objet]);
+    expect([evaluer(banc, objet.uid, 5), savoir(deA(banc, objet.uid)), deA(banc, objet.uid).appraiseTriedDay]).toEqual([
+      [entreeDeFait(a, faitDeConnaissance(a, objetTenu(objet), { issue: 'evaluee', valeur: 1, inconnu: true }))],
+      S({ identified: false, tues: [AURA, Q0] }), dayIndex(banc.getState().gameTime)]);
+  });
+
   /** MUTATION : `estimation: { min: 0, max: 0 }` — rouge. */
   it('C17 — la ligne d’un objet personnalisé, sans prix de catalogue : évalué sans estimation, désigné par sa ligne', () => {
     const { banc, a } = marche([]);
-    banc.setState({ pendingLoot: { title: 'Butin (fixture)', gear: [ligneDeButin({ label: 'Babiole de fixture', magic: true, effect: { type: 'giveTrapping', custom: 'Babiole', identified: false } })] } });
+    banc.setState({ pendingLoot: { title: 'Butin (fixture)', gear: [ligneDeButin({ label: 'Babiole de fixture', effect: { type: 'giveTrapping', custom: 'Babiole de fixture', identified: false } })] } });
     const faits = evaluer(banc, 'L0', 5);
     expect([faits, banc.getState().pendingLoot!.gear[0].effect!.identified]).toEqual([
       [entreeDeFait(a, faitDeConnaissance(a, { id: 'L0', nom: fixtureText('Babiole de fixture') }, { issue: 'evaluee', valeur: 1 }))], undefined]);

@@ -75,9 +75,9 @@ export function usageCapricieux(it: ItemInstance, pouvoir: PouvoirRechargeable, 
 /** Ce que dit le réveil de la rune `id` de `it`. DPG 33 l.60 */
 export const direLeReveil = (it: ItemInstance, id: string, cat: Catalogue): EntreeDuJournal => dire(it, id, 'capricieuse', { moment: 'reveil' }, cat);
 
-/** Ce qui arrive à `it` par le défaut de sa rune `id`, au journal ; d'un objet non identifié, la rune ne se nomme pas. ADE II 21 l.154 */
+/** Ce qui arrive à `it` par le défaut de sa rune `id`, au journal ; une rune que le groupe ignore ne se nomme pas. ADE II 21 l.154 */
 const dire = (it: ItemInstance, id: string, issue: IssueDeDefaut, moment: MomentDuDefaut, cat: Catalogue): EntreeDuJournal =>
-  entreeDeDonnee(it.identified === false ? { category: 'regles', id: 'runes-naines-regles' } : { category: 'qualities', id }, { nature: 'defautDeRune', objet: dataLabel(itemLabel(it, cat)), issue, ...moment });
+  entreeDeDonnee(it.qualities.some((q) => q.id === id && q.tue) ? { category: 'regles', id: 'runes-naines-regles' } : { category: 'qualities', id }, { nature: 'defautDeRune', objet: dataLabel(itemLabel(it, cat)), issue, ...moment });
 
 /** La rune `id` de `it`, porté parmi `items`, inflige 1 Dégât à l'objet, que rien ne pare. DPG 33 l.60 ; DPG 34 l.167 */
 const user = (items: readonly ItemInstance[], it: ItemInstance, id: string, cat: Catalogue): EntreeDuJournal =>

@@ -22,6 +22,7 @@ import { encombrementPorte, totalEncumbrance } from './charge';
 import { recomputeLoadout } from './armesDuPorteur';
 import { armuresSansLeurDoublure } from './port';
 import { recevoirLObjet } from './reception';
+import { matiereDuGroupe } from '../../data/schemas/catalogue/objets';
 
 /** La part qui reste au lot `i`, son unité entamée comptée à ses doses restantes (`TrappingData.doses`). HEPG 09 l.152 */
 export function partRestante(i: Pick<ItemInstance, 'trappingId' | 'dosesPrises' | 'qty'>, cat: Catalogue): number {
@@ -67,12 +68,18 @@ export function prisesDesObjets(porteurs: readonly Pick<Combatant, 'id' | 'items
   return prises;
 }
 
-/** La valeur d'un objet en sous de cuivre : son prix listé (`prixListeDeLObjet`) par unité de son lot, fois ses unités ;
+/** Les objets de `c` où se prennent les unités `prises`, par uid d'objet. */
+export const objetsPris = (c: Pick<Combatant, 'items'>, prises: Readonly<Record<string, number>>): ItemInstance[] => (c.items ?? []).filter((i) => i.uid in prises);
+
+/** Les lots de sa fiche `t` que compte l'objet `i`, à la vente comme à l'estimation : ses unités par paquet vendu. LDB 62 l.113 */
+export const lotsDeLObjet = (i: Pick<ItemInstance, 'qty'>, t: Pick<TrappingData, 'categorie' | 'packSize'>): number => unitesDeLObjet(i) / unitesDuLot(t);
+
+/** La valeur d'un objet en sous de cuivre : son prix listé (`prixListeDeLObjet`), pour ses lots (`lotsDeLObjet`) ;
  *  0 sans prix. LDB 62 l.113 */
 export const valeurDeLObjet = (i: ItemInstance, cat: Catalogue): number => {
   const fiche = entreeDe('trappings', i.trappingId, cat);
   if (i.valeurDeMarche || !fiche) return prixListeDeLObjet(i, fiche, cat);
-  return (prixListeDeLObjet(i, fiche, cat) / unitesDuLot(fiche)) * unitesDeLObjet(i);
+  return prixListeDeLObjet(i, fiche, cat) * lotsDeLObjet(i, fiche);
 };
 
 /** Les uids des objets de `c`, et les ids des décors, que nul ne perçoit : ceux des ops `inapercu` d'un effet qu'il porte, ou d'un `tantQue` tenu. LDB 42 l.201 ; VDM 51 l.296 */
@@ -111,6 +118,9 @@ export const objetsAPerdre = (c: Combatant, o: { magiques?: true; gardes?: true;
   const aPrix = objetsAPrix(c, cat, o.encMax);
   return valeurMin === undefined ? aPrix : aPrix.filter((i) => !i.equipped && valeurDeLObjet(i, cat) >= valeurMin);
 };
+
+/** L'objet est-il en métal : sa fiche, sinon la matière de son Groupe d'armure ? */
+export const enMetal = (i: ItemInstance, cat: Catalogue): boolean => (entreeDe('trappings', i.trappingId, cat)?.matiere ?? matiereDuGroupe(i.subType, cat)) === 'metal';
 
 /** L'objet le plus précieux de `c` parmi `parmi`, ceux qui ont un prix par défaut (le premier à valeur égale), ou `undefined` : une pile compte pour
  *  un seul de ses achats, dix jours de vivres pour un jour. LDB 22 l.107 ; Lustria 83 l.116 ; MyEdO/game#7967 */

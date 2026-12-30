@@ -65,7 +65,7 @@ const etapes = () => (banc.getState().pendingCascade?.participants ?? []).filter
 const choix = (cle: 'devier' | 'subir') => () => cle;
 
 // ── Bordée (MDG 73 l.73) ────────────────────────────────────────────────────────────────────────
-const canon: Weapon = { label: 'Canon', type: 'distance', damage: { plusBF: false, flat: 8 }, qualities: [] } as unknown as Weapon;
+const canon: Weapon = { uid: 'canon', label: 'Canon', type: 'distance', damage: { plusBF: false, flat: 8 }, qualities: [] } as unknown as Weapon;
 const jetDeBordee = (roll: number, sl: number): JetDePiece => ({ piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll, success: verdictFixe(true), sl: drFixe(sl) });
 /** Double réussi : Coup Critique (LDB 13 l.183). */
 const coupCritique = (): JetDePiece => jetDeBordee(55, 4);

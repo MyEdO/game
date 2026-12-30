@@ -14,7 +14,7 @@
  * Les Critiques de Coque en plus (`hullCrits`) sont un dé DEMANDÉ : chacun est un Critique entier, ouvert à son tour.
  */
 import type { EntreeDuJournal } from './journal';
-import { projeterLesEtats, purgerLesEtats, stacks, type PorteurDEtats } from './conditions';
+import { hasCondition, poserLEtat, projeterLesEtats, purgerLesEtats, stacks, type PorteurDEtats } from './conditions';
 import { isPersistentCondition } from './persistence';
 import type { FabriqueDId } from './fabriqueDId';
 import type { Tirage } from './dice';
@@ -32,20 +32,24 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { drDuTypeDeTest, hullNavalTraits, navalTraitsDe, shipHasNavalTrait } from './navalTraits';
-import type { ObjetTenu } from './faits';
+import { drDuTypeDeTest, ficheDeLaCoque, ficheEquipee, hullNavalTraits, navalTraitsDe, shipHasNavalTrait } from './navalTraits';
+import type { Applique, ObjetTenu } from './faits';
 import type { Combatant, ConditionInstance, LigneDeDR, ModLine, NavalTraitRef, ShipPoste } from './types';
 import {
   critiquesEnVigueur,
+  defaireLeRafistolage,
   entreeDuCritiqueDeNavire,
   estRafistole,
   passifsDesCritiques,
   reparationDuCritique,
   reparerDeFortune,
   tientDeFortune,
+  type ReparationDeCritique,
 } from './critiquesAuRegistre';
 import { propulsionsDuNavire, type PropulsionDuNavire } from './shipBuild';
 import { postesDeLaFamille } from './coque';
+import { etatDeLaJauge, jaugesTenues } from './jauges';
+import type { WindEffectCell } from './seaWeather';
 import {
   type ShipCritTable,
   type ShipCrewHit,
@@ -203,8 +207,19 @@ export function navigationSousSesEtats(navire: PorteurDEtats | undefined, skill:
   }));
 }
 
-/** Une propulsion et ce que les Critiques et les États du navire lui retirent. */
-export type PropulsionEnVigueur = PropulsionDuNavire & { avarie: AvarieDePropulsion };
+/** Le navire encalminé que tire son embarcation : son Mouvement, le DR de sa Manœuvre et la Compétence de ses rameurs. MDG 63 l.136 */
+export interface RemorqueDuBord { m: number; manDR: number; competence: RefDesignee }
+
+/** Une propulsion et ce que les Critiques et les États du navire lui retirent, `remorque` quand le vent la laisse sans effet. */
+export type PropulsionEnVigueur = PropulsionDuNavire & { avarie: AvarieDePropulsion; remorque?: RemorqueDuBord };
+
+/** La remorque de la coque `ship`, dont le vent `vent` encalmine la propulsion `propulsion` : une embarcation du bord la tire. MDG 63 l.136. PUR. */
+export function remorqueDuBord(ship: Combatant, { propulsion }: Pick<PropulsionEnVigueur, 'propulsion'>, vent: WindEffectCell | undefined, cat: Catalogue): RemorqueDuBord | undefined {
+  if (!vent?.encalmine || propulsion.vent !== 'voiles') return undefined;
+  const { towEmbarcation: embarcation, towPropulsion: rames, towM: m, towManDR: manDR } = cat['sea-weather.json'].encalmine;
+  return shipHasNavalTrait(hullNavalTraits(ship, cat), embarcation.id)
+    ? { m, manDR, competence: garanti(entreeDe('propulsions', rames.id, cat), rames.id, 'propulsion de la remorque').skill } : undefined;
+}
 
 /** La propulsion en vigueur d'un navire sur la voie `voie` : `retenue` tant qu'elle meut, sinon la première qui meut et
  *  n'est pas `ecartee`, sinon la première qui meut ; aucune ne meut : la première, bloquée. `null` = navire sans
@@ -313,13 +328,14 @@ export const DE_DES_CRITIQUES_DE_COQUE = 'coque.critiques';
 type DesDuCritique = ReadonlyMap<string, number>;
 
 /** LES DÉS que la rangée `crit` demande avant de s'appliquer à `hull` : ceux de ses ops (`demandesDeDes`), le poste visé
- *  parmi plusieurs (même `equipageEpargne`, s'il passe `horsService`), l'occupant touché parmi plusieurs exposés, ceux que les Éclats atteignent parmi les `aBord`, le nombre de Critiques de Coque en
+ *  parmi plusieurs (même `equipageEpargne`, s'il passe `horsService`), l'occupant touché parmi plusieurs exposés et les `chargement` éléments qu'il porte, ceux que les Éclats atteignent parmi les `aBord`, le nombre de Critiques de Coque en
  *  plus à bord d'une coque qui porte une pièce à poudre. PUR. MDG 70 l.17, l.51, l.109, l.111 ; EDOC 047 l.38 */
-export function demandesDuCritique(crit: ShipCriticalResolved, hull: Combatant, equipageEpargne: boolean | undefined, ctx: OpsCtx, aBord?: number): DemandeDe[] {
+export function demandesDuCritique(crit: ShipCriticalResolved, hull: Combatant, equipageEpargne: boolean | undefined, ctx: OpsCtx, aBord?: number, chargement = 0): DemandeDe[] {
   const cat = catalogueDu(ctx);
   const cible = crit.crewHit?.crewTarget;
   const postes = cible && 'poste' in cible && (!equipageEpargne || cible.poste.horsService) ? postesVises(hull, cible.poste, cat, crit.pieceVisee).length : 0;
-  const occupants = cible && 'occupants' in cible && cible.occupants === 'un' && !equipageEpargne ? occupantsDuBord(hull, exposedCrew(ctx.crew ?? []), cible.bord, cat).length : 0;
+  const occupants = cible && 'occupants' in cible && (cible.occupants === 'un' || cible.occupants === 'unOuChargement') && !equipageEpargne
+    ? occupantsDuBord(hull, exposedCrew(ctx.crew ?? []), cible.bord, cat).length + (cible.occupants === 'un' ? 0 : chargement) : 0;
   return [
     ...demandesDeDes(crit.ops, hull, ctx),
     ...(postes > 1 ? [{ cle: DE_DU_POSTE, spec: { n: 1, sides: postes }, libelle: t('op.posteDeNavire.de') }] : []),
@@ -354,7 +370,7 @@ export const occupantsExposes = (crew: Combatant[], cat: Catalogue): Combatant[]
 const occupantsDuBord = (hull: Combatant, exposes: Combatant[], bord: string | undefined, cat: Catalogue): Combatant[] => {
   const occupants = occupantsExposes(exposes, cat);
   if (bord === undefined) return occupants;
-  const stations = entreeDe('vehicles', hull.creatureId, cat)?.stations?.filter((s) => s.bord?.id === bord).map((s) => s.station.id) ?? [];
+  const stations = ficheDeLaCoque(hull, cat)?.stations?.filter((s) => s.bord?.id === bord).map((s) => s.station.id) ?? [];
   return occupants.filter((c) => stations.some((id) => id === c.station));
 };
 
@@ -398,6 +414,8 @@ export interface CrewHitOutcome {
   testFlow?: FlowTestNode;
   /** Les ops de la conséquence CERTAINE, à jouer sur chaque victime. */
   ops: readonly GameOp[];
+  /** Le rang de l'élément du chargement que le coup touche à la place d'un occupant. EDOC 047 l.38 */
+  element?: number;
   /** Stations VISÉES que cette coque n'a pas (`stationOuverte` ; MSRC 29 l.51) : personne n'y est touché, et l'entrée du Critique les porte (`appliquerCritiqueDeNavire`). */
   stationsFermees: string[];
 }
@@ -411,12 +429,13 @@ export interface CrewHitOutcome {
 export function stationOuverte(vehicleId: string | undefined, traits: NavalTraitRef[] | undefined, id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   const station = entreeDe('stations', id, cat);
   if (!station) throw new Error(`stationOuverte : station inconnue « ${id} » (catalogue stations.json).`);
-  if (entreeDe('vehicles', vehicleId, cat)?.stations?.some((s) => s.station.id === id)) return true;
+  if (ficheEquipee(vehicleId, traits ?? [], cat)?.stations?.some((s) => s.station.id === id)) return true;
   return !!station.requiresTrait && shipHasNavalTrait(traits, station.requiresTrait.id);
 }
 
-/** Où frappe un coup à l'équipage : la pièce `visee`, et la station où chacun se tient (`Combatant.station` par défaut). */
-interface ViseeDuCoup { visee?: string; stationDe?: (c: Combatant) => string | undefined }
+/** Où frappe un coup à l'équipage : la pièce `visee`, les `chargement` éléments que porte la coque, et la station où chacun se tient
+ *  (`Combatant.station` par défaut). */
+interface ViseeDuCoup { visee?: string; chargement?: number; stationDe?: (c: Combatant) => string | undefined }
 
 /**
  * QUI encaisse — les désignations de `crewTarget`, résolues sur l'ÉPINGLAGE du joueur, jamais
@@ -429,17 +448,20 @@ interface ViseeDuCoup { visee?: string; stationDe?: (c: Combatant) => string | u
  *    affectation déduite des Compétences en désignerait autant que de marins à Voile, là où le livre
  *    n'en frappe qu'UN ;
  *  - `{occupants}` : tous ceux que porte la coque (`occupantsDuBord`), ou celui que le dé désigne (`EDOC 047 l.34, l.38`),
+ *    parmi eux et le chargement quand la rangée le dit,
  *    ou tous et ceux qui la tirent (`SWC 05 l.165`).
  * PUR.
  */
-function crewHitVictims(hull: Combatant, exposes: Combatant[], crewTarget: CrewTarget, des: DesDuCritique | undefined, cat: Catalogue, { visee, stationDe = (c) => c.station }: ViseeDuCoup): { victims: Combatant[]; fermees: string[] } {
+function crewHitVictims(hull: Combatant, exposes: Combatant[], crewTarget: CrewTarget, des: DesDuCritique | undefined, cat: Catalogue, { visee, chargement = 0, stationDe = (c) => c.station }: ViseeDuCoup): { victims: Combatant[]; element?: number; fermees: string[] } {
   if ('poste' in crewTarget) return { victims: (posteVise(hull, crewTarget.poste, des, cat, visee)?.crewIds ?? []).flatMap((id) => exposes.find((c) => c.id === id) ?? []), fermees: [] };
   if ('role' in crewTarget) return { victims: marinsDuRole(exposes, crewTarget.role.id), fermees: [] };
   if ('occupants' in crewTarget) {
     if (crewTarget.occupants === 'attelageCompris') return { victims: exposes, fermees: [] };
     const occupants = occupantsDuBord(hull, exposes, crewTarget.bord, cat);
-    if (crewTarget.occupants === 'tous' || occupants.length < 2) return { victims: occupants, fermees: [] };
-    return { victims: [occupants[garanti(des?.get(DE_DE_L_OCCUPANT), DE_DE_L_OCCUPANT, 'dé de l’occupant touché') - 1]], fermees: [] };
+    const exposesAuDe = occupants.length + (crewTarget.occupants === 'unOuChargement' ? chargement : 0);
+    if (crewTarget.occupants === 'tous' || !exposesAuDe) return { victims: occupants, fermees: [] };
+    const rang = exposesAuDe > 1 ? garanti(des?.get(DE_DE_L_OCCUPANT), DE_DE_L_OCCUPANT, 'dé de l’occupant touché') - 1 : 0;
+    return rang < occupants.length ? { victims: [occupants[rang]], fermees: [] } : { victims: [], element: rang - occupants.length, fermees: [] };
   }
   const ouvertes: string[] = crewTarget.stations.filter((id) => stationOuverte(hull.creatureId, hullNavalTraits(hull, cat), id, cat));
   return {
@@ -460,8 +482,8 @@ function crewHitVictims(hull: Combatant, exposes: Combatant[], crewTarget: CrewT
 export function applyCrewHit(
   hull: Combatant, exposes: Combatant[], crewHit: ShipCrewHit, des: DesDuCritique | undefined, cat: Catalogue = catalogueDuProcessus(), ou: ViseeDuCoup = {},
 ): CrewHitOutcome {
-  const { victims, fermees } = crewHitVictims(hull, exposes, crewHit.crewTarget, des, cat, ou);
-  return { victims: victims.map((c) => c.id), ...(crewHit.test ? { testFlow: crewHit.test } : {}), ops: crewHit.ops ?? [], stationsFermees: fermees };
+  const { victims, fermees, element } = crewHitVictims(hull, exposes, crewHit.crewTarget, des, cat, ou);
+  return { victims: victims.map((c) => c.id), ...(crewHit.test ? { testFlow: crewHit.test } : {}), ops: crewHit.ops ?? [], stationsFermees: fermees, ...(element === undefined ? {} : { element }) };
 }
 
 /** APPLIQUE la rangée `crit` à la coque et à son équipage : ses ops, le coup à l'équipage, la pièce mise hors service, puis les Éclats sur autant de
@@ -469,7 +491,7 @@ export function applyCrewHit(
  *  MDG 70 l.13-17 ; MDG 78 l.48-50 ; MSRC 29 l.29-51 */
 export function appliquerCritiqueDeNavire(
   hull: Combatant, crew: Combatant[], crit: ShipCriticalResolved, idNeuf: FabriqueDId, auteur: string | null,
-  { shrapnelHit, eclates, anonymes, equipageEpargne, repliSansExpose, des, now, crochets, stationDe }: { stationDe?: (c: Combatant) => string | undefined; shrapnelHit?: GameOp[]; eclates?: readonly Combatant[]; anonymes?: number; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique; now?: number; crochets?: Pick<OpsCtx, 'onPerteHorsCoup' | 'martyrDe'> } = {},
+  { shrapnelHit, eclates, anonymes, equipageEpargne, repliSansExpose, des, now, crochets, stationDe, chargement }: { chargement?: number; stationDe?: (c: Combatant) => string | undefined; shrapnelHit?: GameOp[]; eclates?: readonly Combatant[]; anonymes?: number; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique; now?: number; crochets?: Pick<OpsCtx, 'onPerteHorsCoup' | 'martyrDe'> } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): HullCriticalOutcome {
   const exposed = equipageEpargne ? [] : occupantsExposes(crew, cat);
@@ -479,7 +501,7 @@ export function appliquerCritiqueDeNavire(
   if (perdues.length) hull.upgrades = (hull.upgrades ?? []).filter((u) => !perdues.includes(u));
   memoriserLeCritique(hull, crit, cat);
   const duMoteur = crit.detruitLeMoteur ? purgerLesEtats(hull, ({ id }) => entreeDe('etats', id, cat)?.localisation?.id === crit.critique.localisation, cat) : [];
-  const crewHit = crit.crewHit && !equipageEpargne ? applyCrewHit(hull, exposed, crit.crewHit, des, cat, { visee: crit.pieceVisee, stationDe }) : undefined;
+  const crewHit = crit.crewHit && !equipageEpargne ? applyCrewHit(hull, exposed, crit.crewHit, des, cat, { visee: crit.pieceVisee, chargement, stationDe }) : undefined;
   const cible = crit.crewHit?.crewTarget;
   const piece = cible && 'poste' in cible && cible.poste.horsService ? posteVise(hull, cible.poste, des, cat, crit.pieceVisee) : undefined;
   if (piece) piece.horsService = true;
@@ -523,6 +545,34 @@ export function etatsDesCritiques(cles: readonly string[] | undefined, cat: Cata
  *  MDG 70 l.87-91. PUR. */
 export const pionsSansLigne = (porteur: Combatant, etat: string, cat: Catalogue): number =>
   Math.max(0, stacks(porteur, etat, cat) - (porteur.bodyShape !== 'vehicule' ? 0 : etatsDesCritiques((porteur.critEntriesSuffered ?? []).filter((cle) => reparationDuCritique(cle, cat)), cat).get(etat) ?? 0));
+
+/** Pose sur `coque` les États que ses Critiques `cles` lui font et qu'elle n'a pas, ou plus assez. DPG 28 l.25 ; EDOC 047 l.34 */
+export const poserLesEtatsDesCritiques = (coque: Combatant, cles: readonly string[], cat: Catalogue): Applique =>
+  [...etatsDesCritiques(cles, cat)].flatMap(([id, pions]) => {
+    const manque = (entreeDe('etats', id, cat)?.nonCumulable ? 1 : pions) - stacks(coque, id, cat);
+    return manque > 0 ? poserLEtat(coque, id, manque, cat, { auteur: null }) : [];
+  });
+
+/** Ce qu'est une avarie de coque : un Critique de son registre, un pion d'un de ses États, ou un point de sa réserve. */
+export type SujetDAvarie = { critique: string; etat?: never; jauge?: never } | { etat: string; critique?: never; jauge?: never } | { jauge: string; critique?: never; etat?: never };
+
+/** Ce qui se répare par des heures de travail sur une coque, et combien de fois elle l'a. */
+export type AvarieDeCoque = { ligne: ReparationDeCritique; minutes: number; nombre: number } & SujetDAvarie;
+
+/** Les avaries de `coque` : ses Critiques, rafistolés compris, dont la ligne dit ses minutes, puis ses États dont la fiche dit les
+ *  siennes et qu'aucun Critique ne pose ni aucun État tenu n'emporte (`retireAvec`), enfin sa réserve sous sa base. EDOC 044 l.72-105, EDOC 047 l.27-46 ; EW 17 l.24-36 ; EW 19 l.139 ; MDG 21 l.39. PUR. */
+export function avariesDeLaCoque(coque: Combatant, cat: Catalogue): AvarieDeCoque[] {
+  const enMinutes = (ligne: ReparationDeCritique | 'remplacer' | undefined) => (typeof ligne === 'object' && ligne.minutes !== undefined ? [{ ligne, minutes: ligne.minutes }] : []);
+  return [
+    ...[...new Set(coque.critEntriesSuffered)].flatMap((critique) => enMinutes(reparationDuCritique(defaireLeRafistolage(critique), cat)).map((x) => ({ ...x, critique, nombre: coque.critEntriesSuffered!.filter((c) => c === critique).length }))),
+    ...[...new Set(coque.conditions.map(({ id }) => id))].flatMap((etat) => {
+      const fiche = entreeDe('etats', etat, cat), nombre = pionsSansLigne(coque, etat, cat);
+      if (fiche?.retireAvec?.some((id) => hasCondition(coque, id, cat)) || nombre <= 0) return [];
+      return enMinutes(fiche?.reparation).map((x) => ({ ...x, etat, nombre }));
+    }),
+    ...jaugesTenues(coque, cat).filter((j) => etatDeLaJauge(coque.jauges, j).score < j.base).flatMap((j) => enMinutes(j.reparation).map((x) => ({ ...x, jauge: j.id, nombre: j.base - etatDeLaJauge(coque.jauges, j).score }))),
+  ];
+}
 
 /** Remet à sa place une pièce de `coque` que le Critique `cle`, réparé, avait mise hors service. MDG 70 l.109 */
 export function remettreLaPiece(coque: Pick<Combatant, 'postes'>, cle: string, cat: Catalogue): void {

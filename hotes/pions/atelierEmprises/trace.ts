@@ -9,7 +9,7 @@ import { emprisesDe, estVide, tourelles } from './ville';
 import { COIFFES } from './gabarit';
 import type { SecteurTrace, SegmentTrace } from '../documentEmprises';
 import { menu } from './menu';
-import { estDInterieur } from '../atelierInterieur';
+import { estDInterieur, estUnAxe } from '../atelierInterieur';
 import { carreDeLaDistanceAuSegment } from '../../../src/geometry/contour';
 
 export function enregistrerVis(atelier: Atelier, depart?: Point) {
@@ -37,6 +37,7 @@ export function enregistrerTour(atelier: Atelier, centreTour: Point, rayonM: num
       ...(atelier.figureDuSommet.value && { couronnement: atelier.figureDuSommet.value as Figure, lacetDeLaFigure: atelier.entree('lacet-de-la-figure').valueAsNumber }),
     }),
     ...(coiffeChoisie(atelier) === 'poivriere' && atelier.entree('recourbee').checked && { recourbee: true }),
+    ...(coiffeChoisie(atelier) === 'coupole' && atelier.entree('ouverte').checked && { ouverte: true }),
     ...(atelier.entree('tortueuse').checked && { tortueuse: true }),
   }));
 }
@@ -148,11 +149,11 @@ export function poserPoint(atelier: Atelier, visee?: string) {
     if (!suite) throw new Error(erreur);
     return remplacer(atelier, suite);
   }
-  if (atelier.mode === 'ouverture' || atelier.mode === 'meuble' || atelier.mode === 'reunir') {
+  if (atelier.mode === 'ouverture' || atelier.mode === 'meuble' || atelier.mode === 'reunir' || atelier.mode === 'mur') {
     atelier.interieur.cliquer(atelier.mode, p, visee);
     return menu(atelier);
   }
-  if (atelier.mode === 'volee' && atelier.points.length > 1 && distance(ecran(atelier, atelier.points[atelier.points.length - 1]), atelier.curseur!) < 12) return terminer(atelier);
+  if (estUnAxe(atelier.mode) && atelier.points.length > 1 && distance(ecran(atelier, atelier.points[atelier.points.length - 1]), atelier.curseur!) < 12) return terminer(atelier);
   if (atelier.mode === 'tourelle' && atelier.points.length) return enregistrerTour(atelier, atelier.points[0], distance(atelier.points[0], p) * atelier.repere.metresPerTile);
   const plusCourt = Math.min(...atelier.points.slice(1).map((q, i) => distance(atelier.points[i], q))) * taille(atelier);
   if (atelier.mode !== 'volee' && atelier.points.length >= 3 && compatible(atelier.points[0])

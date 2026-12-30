@@ -419,7 +419,8 @@
           {
             "op": "grantTrait",
             "trait": {
-              "id": "maladie"
+              "id": "maladie",
+              "arg": "pourriture-de-nurgle"
             }
           }
         ]
@@ -10443,7 +10444,118 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Des voyageurs aimables vous rejoignent. Que faites-vous d’eux ?",
+          "options": [
+            {
+              "id": "profiter",
+              "label": "Profiter d’eux",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "escamotage"
+                  },
+                  "difficulty": "intermediaire",
+                  "ou": [
+                    {
+                      "skill": {
+                        "id": "charme"
+                      }
+                    }
+                  ],
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-bonne-compagnie",
+                      "entryId": "bonne-compagnie",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": 60
+                        }
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "effetsDeclenches",
+                        "effet": "medisances",
+                        "sansEcheance": true,
+                        "effects": [
+                          {
+                            "trigger": "onFinDuVoyage",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "sequence",
+                              "etapes": [
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "effet": "medisances"
+                                      },
+                                      {
+                                        "op": "testMod",
+                                        "amount": -10,
+                                        "characteristic": "sociabilite",
+                                        "effet": "medisances",
+                                        "durationDays": 3
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "bavarder",
+              "label": "Faire route ensemble",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rumeur"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "maison": "EDOC 054 l.13 ne dit ni ce que rapporte la compagnie, ni ce que valent les voyageurs grugés : une rumeur, ou 5 pistoles au Test d’Escamotage ou de Charme Intermédiaire (+0), dont l’échec fait médire du groupe à l’arrivée (-10 aux Tests de Sociabilité, trois jours). Valeurs maison révisables."
       },
       {
         "min": 26,
@@ -10464,7 +10576,20 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rumeur"
+              }
+            ]
+          }
+        },
+        "maison": "EDOC 054 l.14 : la découverte est l’une des rumeurs qui courent. Valeur maison révisable."
       },
       {
         "min": 46,
@@ -10485,7 +10610,103 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une auberge relais confortable borde la route. Y passer la nuit, pour 10 pistoles ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "price": {
+                "montant": {
+                  "brass": 120
+                },
+                "payeur": "groupe"
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "nourrir"
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "all": true
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "assourdi"
+                      },
+                      "all": true
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "aveugle"
+                      },
+                      "all": true
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "empoisonne"
+                      },
+                      "all": true
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "hemorragique"
+                      },
+                      "all": true
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "sonne"
+                      },
+                      "all": true
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "brise"
+                      },
+                      "all": true
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "a-terre"
+                      },
+                      "all": true
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "empetre"
+                      },
+                      "all": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "EDOC 054 l.15 : « quelques pièces » valent 10 pistoles pour tous, le prix d’une chambre privée (LDB 66 l.13). Valeur maison révisable."
       },
       {
         "min": 61,
@@ -10539,7 +10760,53 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "effetsDeclenches",
+                "effet": "recommandation",
+                "sansEcheance": true,
+                "effects": [
+                  {
+                    "trigger": "onFinDuVoyage",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "effet": "recommandation"
+                              },
+                              {
+                                "op": "testMod",
+                                "amount": 10,
+                                "characteristic": "sociabilite",
+                                "effet": "recommandation",
+                                "durationDays": 3
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "EDOC 054 l.17 : la bonne opinion vaut +10 aux Tests de Sociabilité du héros qu’on recommande, trois jours dès l’arrivée. Valeur maison révisable."
       },
       {
         "min": 91,
@@ -10560,7 +10827,20 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "etapes",
+                "n": -1
+              }
+            ]
+          }
+        }
       },
       {
         "min": 96,
@@ -10638,7 +10918,64 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Quelque chose cloche par ici. S’arrêter pour en avoir le cœur net ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "perception"
+                  },
+                  "difficulty": "intermediaire",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-environnement-suspect",
+                      "entryId": "environnement-suspect",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "rumeur"
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": true
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "EDOC 054 l.28 laisse au meneur ce qui cloche : qui s’arrête l’apprend, une rumeur, au Test de Perception Intermédiaire (+0) ; l’échec le livre à qui se cachait là. Valeurs maison révisables."
       },
       {
         "min": 11,
@@ -10659,7 +10996,77 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une bataille récente, et des corps que nul n’a dépouillés. Les piller ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "money",
+                          "montant": {
+                            "brass": 240
+                          },
+                          "groupe": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "perception"
+                      },
+                      "difficulty": "intermediaire",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-champ-de-bataille",
+                          "entryId": "champ-de-bataille",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "embuscadeDeRoute",
+                            "surpris": false
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "EDOC 054 l.29 ne chiffre ni le butin ni le retour des coupables : 1 couronne, et un Test de Perception Intermédiaire (+0) pour les voir revenir à temps. Valeurs maison révisables."
       },
       {
         "min": 21,
@@ -10680,7 +11087,87 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une procession d’affligés se traîne sur la route. Leur porter secours ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "exposeDisease",
+                          "disease": {
+                            "id": "courante-galopante"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "effetsDeclenches",
+                          "effet": "recommandation",
+                          "sansEcheance": true,
+                          "effects": [
+                            {
+                              "trigger": "onFinDuVoyage",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "sequence",
+                                "etapes": [
+                                  {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "effet": "recommandation"
+                                        },
+                                        {
+                                          "op": "testMod",
+                                          "amount": 10,
+                                          "characteristic": "sociabilite",
+                                          "effet": "recommandation",
+                                          "durationDays": 3
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "EDOC 054 l.30 : des pestiférés se cachent parmi eux, porteurs de la Courante galopante ; le secours se saura à l’arrivée (+10 aux Tests de Sociabilité, trois jours). Valeurs maison révisables."
       },
       {
         "min": 31,
@@ -10701,7 +11188,92 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une vieille connaissance vous entraîne dans une combine, soi-disant lucrative. En être ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "marchandage"
+                  },
+                  "difficulty": "intermediaire",
+                  "ou": [
+                    {
+                      "skill": {
+                        "id": "evaluation"
+                      }
+                    }
+                  ],
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-un-rival",
+                      "entryId": "un-rival",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": 60
+                        }
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": -60
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "testMod",
+                      "amount": -10,
+                      "characteristic": "sociabilite",
+                      "effet": "mauvaise-humeur",
+                      "durationDays": 1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "maison": "EDOC 054 l.31 : la combine rapporte ou coûte 5 pistoles, au Test de Marchandage ou d’Évaluation Intermédiaire (+0) ; qui la refuse garde l’importun sur les talons, de mauvaise humeur un jour (-10 aux Tests de Sociabilité). Valeurs maison révisables."
       },
       {
         "min": 41,
@@ -10722,7 +11294,74 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un feu sans gardien, un sanglier qui rôtit. Faire le détour ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "perception"
+                  },
+                  "difficulty": "intermediaire",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-tentations",
+                      "entryId": "tentations",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "nourrir"
+                      },
+                      {
+                        "op": "removeCondition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 1
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "EDOC 054 l.32 laisse au meneur les plaisirs et les dangers du détour : un repas et un répit pour qui voit venir le danger, sinon une fuite et un État Exténué. Valeurs maison révisables."
       },
       {
         "min": 51,
@@ -10743,7 +11382,53 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "effetsDeclenches",
+                "effet": "medisances",
+                "sansEcheance": true,
+                "effects": [
+                  {
+                    "trigger": "onFinDuVoyage",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "effet": "medisances"
+                              },
+                              {
+                                "op": "testMod",
+                                "amount": -10,
+                                "characteristic": "sociabilite",
+                                "effet": "medisances",
+                                "durationDays": 3
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "EDOC 054 l.33 : les rumeurs du voyageur valent au groupe -10 aux Tests de Sociabilité, trois jours dès l’arrivée. Valeur maison révisable."
       },
       {
         "min": 66,
@@ -10764,7 +11449,205 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "status",
+            "atLeast": {
+              "tier": "or",
+              "standing": 1
+            }
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Un péage barre la route : 1 couronne pour le groupe. Payer ?",
+            "options": [
+              {
+                "id": "payer",
+                "label": "Payer",
+                "price": {
+                  "montant": {
+                    "brass": 240
+                  },
+                  "payeur": "groupe"
+                }
+              },
+              {
+                "id": "echapper",
+                "label": "Passer sans être vus",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "discretion",
+                      "spec": "rurale"
+                    },
+                    "difficulty": "intermediaire",
+                    "chacun": "tous",
+                    "stake": {
+                      "key": {
+                        "dataset": "voyage",
+                        "kind": "etape-rencontre-route-a-peage",
+                        "entryId": "route-a-peage",
+                        "entryCategory": "effectTableRows"
+                      }
+                    }
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "money",
+                          "montant": {
+                            "brass": -480
+                          },
+                          "groupe": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "status",
+              "atLeast": {
+                "tier": "argent",
+                "standing": 1
+              }
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Un péage barre la route : 5 pistoles pour le groupe. Payer ?",
+              "options": [
+                {
+                  "id": "payer",
+                  "label": "Payer",
+                  "price": {
+                    "montant": {
+                      "brass": 60
+                    },
+                    "payeur": "groupe"
+                  }
+                },
+                {
+                  "id": "echapper",
+                  "label": "Passer sans être vus",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "discretion",
+                        "spec": "rurale"
+                      },
+                      "difficulty": "intermediaire",
+                      "chacun": "tous",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-route-a-peage",
+                          "entryId": "route-a-peage",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "money",
+                            "montant": {
+                              "brass": -120
+                            },
+                            "groupe": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "sinon": {
+              "kind": "choix",
+              "invite": "Un péage barre la route : 1 pistole pour le groupe. Payer ?",
+              "options": [
+                {
+                  "id": "payer",
+                  "label": "Payer",
+                  "price": {
+                    "montant": {
+                      "brass": 12
+                    },
+                    "payeur": "groupe"
+                  }
+                },
+                {
+                  "id": "echapper",
+                  "label": "Passer sans être vus",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "discretion",
+                        "spec": "rurale"
+                      },
+                      "difficulty": "intermediaire",
+                      "chacun": "tous",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-route-a-peage",
+                          "entryId": "route-a-peage",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "money",
+                            "montant": {
+                              "brass": -24
+                            },
+                            "groupe": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "maison": "EDOC 054 l.34 : des frais exorbitants selon le Statut social, 1 couronne, 5 pistoles ou 1 pistole au plus haut Échelon du groupe, en plus des postes de péage de la route (EDOC 059 l.9) ; passer sans payer demande à tous un Test de Discrétion (Rurale) Intermédiaire (+0), et qui se fait prendre en doit le double. Valeurs maison révisables."
       },
       {
         "min": 76,
@@ -10785,7 +11668,53 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Quelque chose, ici, ne devrait pas y être. S’en approcher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "corruptionExposure",
+                          "niveau": "mineure",
+                          "nature": "spirituelle"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rumeur"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "EDOC 054 l.35 : qui s’en approche subit une Influence corruptrice Mineure et rapporte l’une des rumeurs qui en courent. Valeur maison révisable."
       },
       {
         "min": 81,
@@ -10806,7 +11735,42 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "theologie"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-providence",
+                "entryId": "providence",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "EDOC 054 l.36 ne chiffre pas la Difficulté du Test de Savoir (Théologie) : Intermédiaire (+0) ; ce que le présage apprend est l’une des rumeurs qui courent. Valeurs maison révisables."
       },
       {
         "min": 91,
@@ -10827,7 +11791,144 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Des voyageurs en détresse demandent votre aide jusqu’à destination. Les escorter ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "survie-en-exterieur"
+                      },
+                      "difficulty": "accessible",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-ami-dans-le-besoin",
+                          "entryId": "ami-dans-le-besoin",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "extenue"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "effetsDeclenches",
+                          "effet": "gratitude-promise",
+                          "sansEcheance": true,
+                          "effects": [
+                            {
+                              "trigger": "onFinDuVoyage",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "sequence",
+                                "etapes": [
+                                  {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "effet": "gratitude-promise"
+                                        },
+                                        {
+                                          "op": "money",
+                                          "montant": {
+                                            "brass": 60
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "op": "effetsDeclenches",
+                          "effet": "recommandation",
+                          "sansEcheance": true,
+                          "effects": [
+                            {
+                              "trigger": "onFinDuVoyage",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "sequence",
+                                "etapes": [
+                                  {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "effet": "recommandation"
+                                        },
+                                        {
+                                          "op": "testMod",
+                                          "amount": 10,
+                                          "characteristic": "sociabilite",
+                                          "effet": "recommandation",
+                                          "durationDays": 3
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "EDOC 054 l.37 : l’escorte coûte un Test de Survie en extérieur Accessible (+20), dont l’échec exténue tout le groupe ; la gratitude vaut dans les deux cas, à l’arrivée, 5 pistoles et +10 aux Tests de Sociabilité, trois jours. Valeurs maison révisables."
       }
     ]
   },
@@ -10931,7 +12032,337 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-voleurs",
+                "entryId": "voleurs",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "status",
+                  "atLeast": {
+                    "tier": "or",
+                    "standing": 1
+                  }
+                },
+                {
+                  "kind": "money",
+                  "atLeast": {
+                    "brass": 240
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": -240
+                    }
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effet": "vole-sur-la-route",
+                    "sansEcheance": true,
+                    "effects": [
+                      {
+                        "trigger": "onFinDuVoyage",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "sequence",
+                          "etapes": [
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "effet": "vole-sur-la-route"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "test",
+                              "test": {
+                                "skill": {
+                                  "id": "athletisme"
+                                },
+                                "difficulty": "intermediaire",
+                                "stake": {
+                                  "key": {
+                                    "dataset": "voyage",
+                                    "kind": "etape-rencontre-voleurs-arrivee",
+                                    "entryId": "voleurs",
+                                    "entryCategory": "effectTableRows"
+                                  }
+                                }
+                              },
+                              "reussite": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "money",
+                                      "montant": {
+                                        "brass": 240
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "echec": {
+                                "kind": "sequence",
+                                "etapes": []
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "status",
+                        "atLeast": {
+                          "tier": "or",
+                          "standing": 1
+                        }
+                      },
+                      {
+                        "kind": "status",
+                        "atLeast": {
+                          "tier": "argent",
+                          "standing": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "money",
+                    "atLeast": {
+                      "brass": 60
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "money",
+                      "montant": {
+                        "brass": -60
+                      }
+                    },
+                    {
+                      "op": "effetsDeclenches",
+                      "effet": "vole-sur-la-route",
+                      "sansEcheance": true,
+                      "effects": [
+                        {
+                          "trigger": "onFinDuVoyage",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "sequence",
+                            "etapes": [
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "leverLEffetDurable",
+                                      "effet": "vole-sur-la-route"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "kind": "test",
+                                "test": {
+                                  "skill": {
+                                    "id": "athletisme"
+                                  },
+                                  "difficulty": "intermediaire",
+                                  "stake": {
+                                    "key": {
+                                      "dataset": "voyage",
+                                      "kind": "etape-rencontre-voleurs-arrivee",
+                                      "entryId": "voleurs",
+                                      "entryCategory": "effectTableRows"
+                                    }
+                                  }
+                                },
+                                "reussite": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "money",
+                                        "montant": {
+                                          "brass": 60
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "echec": {
+                                  "kind": "sequence",
+                                  "etapes": []
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "si",
+                "condition": {
+                  "kind": "money",
+                  "atLeast": {
+                    "brass": 12
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": -12
+                        }
+                      },
+                      {
+                        "op": "effetsDeclenches",
+                        "effet": "vole-sur-la-route",
+                        "sansEcheance": true,
+                        "effects": [
+                          {
+                            "trigger": "onFinDuVoyage",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "sequence",
+                              "etapes": [
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "effet": "vole-sur-la-route"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "kind": "test",
+                                  "test": {
+                                    "skill": {
+                                      "id": "athletisme"
+                                    },
+                                    "difficulty": "intermediaire",
+                                    "stake": {
+                                      "key": {
+                                        "dataset": "voyage",
+                                        "kind": "etape-rencontre-voleurs-arrivee",
+                                        "entryId": "voleurs",
+                                        "entryCategory": "effectTableRows"
+                                      }
+                                    }
+                                  },
+                                  "reussite": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "money",
+                                          "montant": {
+                                            "brass": 12
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "echec": {
+                                    "kind": "sequence",
+                                    "etapes": []
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            }
+          }
+        },
+        "maison": "EDOC 054 l.47 ne nomme pas les biens dérobés : des pièces, 1 couronne, 5 pistoles ou 1 pistole selon l’Échelon et la bourse, à qui rate son Test de Perception Intermédiaire (+0). À l’arrivée, un Test d’Athlétisme Intermédiaire (+0) rattrape le dernier voleur, qui les a encore. Valeurs maison révisables."
       },
       {
         "min": 21,
@@ -11039,7 +12470,87 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "activiteDEtape",
+            "activite": {
+              "id": "approvisionnement"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "exposeDisease",
+                  "disease": {
+                    "id": "courante-galopante"
+                  }
+                },
+                {
+                  "op": "corruptionExposure",
+                  "niveau": "mineure",
+                  "nature": "physique"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "L’eau, le gibier et l’air d’ici sont souillés. Presser le pas sans rien y prendre ?",
+            "options": [
+              {
+                "id": "oui",
+                "label": "Presser le pas",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 1
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "non",
+                "label": "Garder l’allure",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "exposeDisease",
+                        "disease": {
+                          "id": "courante-galopante"
+                        }
+                      },
+                      {
+                        "op": "corruptionExposure",
+                        "niveau": "mineure",
+                        "nature": "physique"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "maison": "EDOC 054 l.49 ne nomme ni la maladie ni la Corruption : la Courante galopante, qui tient aussi lieu de poison, et une Influence corruptrice Mineure. Ce qu’un voyageur récolte se partage : tout le groupe y est exposé. Qui n’y a rien pris peut presser le pas, un État Exténué chacun. Valeurs maison révisables."
       },
       {
         "min": 41,
@@ -11060,7 +12571,58 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-nature-hostile",
+                "entryId": "nature-hostile",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "ignoreTB": true,
+                  "ignoreAP": true,
+                  "min": 1
+                },
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        },
+        "maison": "EDOC 054 l.50 laisse au meneur le danger naturel : bête, foudre ou insectes, 1d10 Blessures et un État Exténué à qui rate son Test de Survie en extérieur Intermédiaire (+0). Valeurs maison révisables."
       },
       {
         "min": 51,
@@ -11083,18 +12645,70 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "groupe",
-            "ops": [
-              {
-                "op": "meteoDuProchainJet",
-                "mod": 40
-              }
-            ]
+          "kind": "si",
+          "condition": {
+            "kind": "derniereEtape"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "effetsDeclenches",
+                  "effet": "mauvaise-humeur",
+                  "sansEcheance": true,
+                  "effects": [
+                    {
+                      "trigger": "onFinDuVoyage",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "effet": "mauvaise-humeur"
+                                },
+                                {
+                                  "op": "testMod",
+                                  "amount": -10,
+                                  "characteristic": "sociabilite",
+                                  "effet": "mauvaise-humeur",
+                                  "durationDays": 1
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "meteoDuProchainJet",
+                  "mod": 40
+                }
+              ]
+            }
           }
-        }
+        },
+        "maison": "EDOC 054 l.51 : la mauvaise humeur de la destination vaut -10 aux Tests de Sociabilité, un jour dès l’arrivée. Valeur maison révisable."
       },
       {
         "min": 71,
@@ -11115,7 +12729,75 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-equipement-endommage",
+                "entryId": "equipement-endommage",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "tente"
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "payerEnObjets",
+                        "objet": {
+                          "id": "tente"
+                        },
+                        "count": 1
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "testDExposition"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "maison": "EDOC 054 l.52 ne dit ni quelle pièce lâche ni comment la réparer : une tente, si le groupe en a une, à sauver d’un Test de Survie en extérieur Intermédiaire (+0) ; sinon elle est perdue, et chacun brave les éléments. Valeurs maison révisables."
       },
       {
         "min": 81,
@@ -11323,7 +13005,20 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rumeur"
+              }
+            ]
+          }
+        },
+        "maison": "LDB 51 l.214 : la découverte est l’une des rumeurs qui courent. Valeur maison révisable."
       },
       {
         "min": 4,
@@ -11405,7 +13100,75 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un ennemi est sur vos traces. Le semer, au prix d’un jour de route ?",
+          "options": [
+            {
+              "id": "semer",
+              "label": "Le semer",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "jourDeRetard"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "affronter",
+              "label": "L’attendre et parlementer",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "charme"
+                  },
+                  "difficulty": "intermediaire",
+                  "ou": [
+                    {
+                      "skill": {
+                        "id": "intimidation"
+                      }
+                    }
+                  ],
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-poursuivis",
+                      "entryId": "poursuivis",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": false
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "maison": "LDB 51 l.216 : semer l’ennemi coûte un jour ; en venir à bout par les mots demande un Test de Charme ou d’Intimidation Intermédiaire (+0), sinon il attaque. Valeurs maison révisables."
       },
       {
         "min": 6,
@@ -11426,7 +13189,24 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rangeeDeTable",
+                "table": {
+                  "id": "rencontres-dangereuses"
+                },
+                "value": 11
+              }
+            ]
+          }
+        },
+        "maison": "LDB 51 l.217 : le vol se joue comme celui du voyage par Étapes (EDOC 054 l.47)."
       },
       {
         "min": 7,
@@ -11447,7 +13227,24 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rangeeDeTable",
+                "table": {
+                  "id": "rencontres-fortuites"
+                },
+                "value": 31
+              }
+            ]
+          }
+        },
+        "maison": "LDB 51 l.218 : le rival se joue comme celui du voyage par Étapes (EDOC 054 l.31)."
       },
       {
         "min": 8,
@@ -11468,7 +13265,78 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un inconnu serviable vous propose un raccourci. Le suivre ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "intuition"
+                  },
+                  "difficulty": "intermediaire",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-mauvaise-influence-ldb",
+                      "entryId": "mauvaise-influence-ldb",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "corruptionExposure",
+                            "niveau": "mineure",
+                            "nature": "spirituelle"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "extenue"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "LDB 51 l.219 laisse au meneur ces intentions sinistres : un Test d’Intuition Intermédiaire (+0) les perce, sinon une Influence corruptrice Mineure à qui l’a suivi, et une fuite qui exténue le groupe. Valeurs maison révisables."
       },
       {
         "min": 9,
@@ -11489,7 +13357,24 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rangeeDeTable",
+                "table": {
+                  "id": "rencontres-dangereuses"
+                },
+                "value": 41
+              }
+            ]
+          }
+        },
+        "maison": "LDB 51 l.220 : le danger naturel se joue comme celui du voyage par Étapes (EDOC 054 l.50)."
       },
       {
         "min": 10,
@@ -11622,7 +13507,67 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un péage barre la route : 1 pistole pour le groupe. Payer ?",
+          "options": [
+            {
+              "id": "payer",
+              "label": "Payer",
+              "price": {
+                "montant": {
+                  "brass": 12
+                },
+                "payeur": "groupe"
+              }
+            },
+            {
+              "id": "echapper",
+              "label": "Passer sans être vus",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "discretion",
+                    "spec": "rurale"
+                  },
+                  "difficulty": "intermediaire",
+                  "chacun": "tous",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-barriere-de-peage",
+                      "entryId": "barriere-de-peage",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": -24
+                        },
+                        "groupe": true
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "maison": "CRB 076 l.163 ne chiffre pas ce péage de campagne : 1 pistole pour le groupe ; passer sans payer demande à tous un Test de Discrétion (Rurale) Intermédiaire (+0), et qui se fait prendre en doit le double. Valeurs maison révisables."
       },
       {
         "min": 3,
@@ -11713,7 +13658,47 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une auberge délabrée fume au bord de la route, odeurs de cuisine et de bière. S’y arrêter, pour 4 pistoles ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "price": {
+                "montant": {
+                  "brass": 48
+                },
+                "payeur": "groupe"
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "nourrir"
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.167 ne dit ni le prix ni ce que vaut la halte : 4 pistoles pour le groupe, le prix de quatre repas d’auberge (LDB 66 l.16), un repas et un État Exténué de moins pour chacun. Valeurs maison révisables."
       },
       {
         "min": 7,
@@ -12097,7 +14082,41 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ragot"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-voyageurs-gens-du-vieux-monde",
+                "entryId": "voyageurs-gens-du-vieux-monde",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "CRB 076 l.204 : les faire parler demande un Test de Ragot Intermédiaire (+0). Valeur maison révisable."
       },
       {
         "min": 2,
@@ -12119,7 +14138,41 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ragot"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-voyageurs-marchands",
+                "entryId": "voyageurs-marchands",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "CRB 076 l.205 : les faire parler demande un Test de Ragot Intermédiaire (+0). Valeur maison révisable."
       },
       {
         "min": 3,
@@ -12185,7 +14238,40 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Des saltimbanques offrent de jouer pour quelques pièces. Les payer 1 pistole ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "price": {
+                "montant": {
+                  "brass": 12
+                },
+                "payeur": "groupe"
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rumeur"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.208 : le spectacle coûte 1 pistole, et les ragots viennent avec. Valeur maison révisable."
       },
       {
         "min": 6,
@@ -12207,7 +14293,34 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "status",
+            "atLeast": {
+              "tier": "or",
+              "standing": 1
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "CRB 076 l.209 : un voyageur d’Échelon Or est du rang voulu pour qu’on lui parle, une rumeur. Valeur maison révisable."
       },
       {
         "min": 7,
@@ -12229,7 +14342,48 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "race",
+            "id": "halfling"
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "nourrir"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rumeur"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "CRB 076 l.210 : le partage nourrit tout le groupe d’un Halfling, et leurs histoires sont une rumeur. Valeurs maison révisables."
       },
       {
         "min": 8,
@@ -12251,7 +14405,56 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "race",
+                "id": "nain"
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "race",
+                      "id": "haut-elfe"
+                    },
+                    {
+                      "kind": "race",
+                      "id": "elfe-sylvain"
+                    },
+                    {
+                      "kind": "race",
+                      "id": "elfe-noir"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "CRB 076 l.211 : la conversation des Nains vaut une rumeur. Valeur maison révisable."
       },
       {
         "min": 9,
@@ -25343,8 +27546,10 @@
               {
                 "op": "amputer",
                 "sequels": [
-                  "cecite"
-                ]
+                  "oeil-perdu"
+                ],
+                "unites": 2,
+                "localisation": "tete"
               }
             ]
           }
@@ -50754,7 +52959,41 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ragot"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-sylvanie-negociants",
+                "entryId": "sylvanie-negociants",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "SYL 09 l.68 : les faire parler demande un Test de Ragot Intermédiaire (+0). Valeur maison révisable."
       },
       {
         "min": 3,
@@ -50775,7 +53014,20 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rumeur"
+              }
+            ]
+          }
+        },
+        "maison": "SYL 09 l.69 : les nouvelles de la route sont l’une des rumeurs qui courent. Valeur maison révisable."
       },
       {
         "min": 4,
@@ -61606,5 +63858,3452 @@
       "page": 37,
       "note": "PDTC 27 l.171"
     }
+  },
+  {
+    "id": "rencontres-en-pays-decouvert",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres en pays découvert",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.17-27"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "nature-voie-barree",
+        "label": "Voie barrée",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Result",
+              "sum": "9668bfbce805c2a5"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un obstacle barre la voie. Bâtir un passage plutôt que de faire un détour de deux jours ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Bâtir un passage",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "savoir",
+                    "spec": "ingenierie"
+                  },
+                  "ou": [
+                    {
+                      "skill": {
+                        "id": "metier",
+                        "spec": "charpentier"
+                      },
+                      "difficulty": "complexe"
+                    }
+                  ],
+                  "difficulty": "complexe",
+                  "chacun": "unSuffit",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-nature-voie-barree",
+                      "entryId": "nature-voie-barree",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "jourDeRetard"
+                      },
+                      {
+                        "op": "jourDeRetard"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Faire le détour",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "jourDeRetard"
+                    },
+                    {
+                      "op": "jourDeRetard"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "maison": "Un détour de deux étapes prend deux jours. Le livre ne chiffre pas l’ouvrage qui l’évite : Test de Savoir (Ingénierie) ou de Métier (Charpentier) Complexe (−10) d’un seul Personnage"
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "nature-tumulus",
+        "label": "Tumulus",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Result",
+              "sum": "df5e90fade63c193"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "nature-monolithe",
+        "label": "Monolithe",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Result",
+              "sum": "4c347a1d3af2f7a4"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "nature-ruine",
+        "label": "Ruine",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Result",
+              "sum": "6701e431d5730b10"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "nature-animal-souffrant",
+        "label": "Animal souffrant",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Result",
+              "sum": "0d45ac4a3ed9dce1"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "soin-aux-animaux"
+            },
+            "difficulty": "difficile",
+            "chacun": "unSuffit",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-nature-animal-souffrant",
+                "entryId": "nature-animal-souffrant",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "maladieDeBete",
+                  "disease": {
+                    "id": "blessure-purulente"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "nature-objet-use",
+        "label": "Objet usé",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Result",
+              "table": "wilderness travel events table 1 - light woodland, hills, and temperate plains#1",
+              "sum": "933d12b099e2d7c7"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "metier",
+              "spec": "charpentier"
+            },
+            "ou": [
+              {
+                "skill": {
+                  "id": "metier",
+                  "spec": "tanneur"
+                },
+                "difficulty": "difficile"
+              },
+              {
+                "skill": {
+                  "id": "metier",
+                  "spec": "tailleur"
+                },
+                "difficulty": "difficile"
+              },
+              {
+                "skill": {
+                  "id": "metier",
+                  "spec": "forgeron"
+                },
+                "difficulty": "difficile"
+              }
+            ],
+            "difficulty": "difficile",
+            "chacun": "unSuffit",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-nature-objet-use",
+                "entryId": "nature-objet-use",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "membreAuHasard",
+              "ops": [
+                {
+                  "op": "objetPerdu",
+                  "tirage": "auHasard",
+                  "enMetal": {
+                    "id": "bacle"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Tout objet qui n’est pas de métal tombe en morceaux, verre et pierre compris"
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "nature-compagnons-de-voyage",
+        "label": "Compagnons de voyage",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Result",
+              "table": "wilderness travel events table 1 - light woodland, hills, and temperate plains#1",
+              "sum": "b8a841028313e133"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "D’autres voyageurs marchent devant vous. Les aborder ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Les aborder",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "manies-d-une-victime"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Les éviter"
+            }
+          ]
+        },
+        "maison": "Les aborder ne donne que leur manie : leur profil de Hors-la-loi ne sert pas"
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "nature-source",
+        "label": "Source",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Result",
+              "table": "wilderness travel events table 1 - light woodland, hills, and temperate plains#1",
+              "sum": "e028f84e61c3e109"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "vivresAssures",
+                "eauSeule": true,
+                "durationDays": 1
+              }
+            ]
+          }
+        },
+        "maison": "L’eau trouvée couvre un jour"
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "nature-betes-en-chasse",
+        "label": "Bêtes en chasse",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Result",
+              "table": "wilderness travel events table 1 - light woodland, hills, and temperate plains#1",
+              "sum": "d104a4e13436028a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "unSuffit",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-nature-betes-en-chasse",
+                "entryId": "nature-betes-en-chasse",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "betes-en-chasse"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Les bêtes suivent le groupe : un Test de Survie en extérieur Intermédiaire (+0) d’un seul Personnage les sème ; manqué, elles l’attaquent, là où le livre ne les donne que contre un traînard ou une bête égarée"
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "nature-ennemis",
+        "label": "Ennemis en vue",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Result",
+              "table": "wilderness travel events table 1 - light woodland, hills, and temperate plains#1",
+              "sum": "506d3e2d2bbdb752"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "ennemis-en-pays-decouvert"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "rencontres-en-montagne",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres en montagne",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.29-37"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "montagne"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 5,
+        "id": "montagne-evenement-commun",
+        "label": "Un événement du pays découvert",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "rencontres-en-pays-decouvert"
+                }
+              }
+            ]
+          }
+        },
+        "maison": "DSLF 113 l.32 : le livre imprime la même rangée dans ses deux tables de la page, elle n’a pas d’adresse à elle"
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "montagne-mal-des-montagnes",
+        "label": "Mal des montagnes",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Result",
+              "table": "wilderness travel events table 2 - mountains#1",
+              "sum": "061167291a86d130"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "exposeDisease",
+                "disease": {
+                  "id": "mal-des-montagnes"
+                }
+              }
+            ]
+          }
+        },
+        "maison": "Le livre ne dit pas quand se refait le Test qui en guérit : une fois par heure"
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "montagne-eboulis",
+        "label": "Pente d’éboulis",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Result",
+              "table": "wilderness travel events table 2 - mountains#1",
+              "sum": "754075a560af10ba"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une pente d’éboulis barre le chemin. La traverser plutôt que de faire un détour de deux jours ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "La traverser",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "athletisme"
+                  },
+                  "difficulty": "intermediaire",
+                  "chacun": "pourSoi",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-montagne-eboulis",
+                      "entryId": "montagne-eboulis",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "fall",
+                        "hauteur": {
+                          "metres": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Faire le détour",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "jourDeRetard"
+                    },
+                    {
+                      "op": "jourDeRetard"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "maison": "Un détour de deux étapes prend deux jours. Les bêtes passent avec leur maître, sans Test"
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "montagne-blizzard",
+        "label": "Blizzard",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Result",
+              "table": "wilderness travel events table 2 - mountains#1",
+              "sum": "6b8de4a22975b171"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "meteoImposee",
+                "jours": 1,
+                "temps": {
+                  "id": "blizzard"
+                }
+              }
+            ]
+          }
+        },
+        "maison": "Le temps du jour est le Blizzard de L’Ennemi dans l’ombre — Compagnon"
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "montagne-antre",
+        "label": "L’antre d’une bête monstrueuse",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Result",
+              "table": "wilderness travel events table 2 - mountains#1",
+              "sum": "a45a24ceb6140c85"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "L’antre d’une bête monstrueuse s’ouvre devant vous. Y entrer ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Entrer",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "antre-de-bete"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer au large"
+            }
+          ]
+        },
+        "maison": "La bête n’attaque que qui s’approche de son antre : le groupe choisit d’y entrer ou non"
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "montagne-ennemis",
+        "label": "Ennemis en vue",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Result",
+              "table": "wilderness travel events table 2 - mountains#1",
+              "sum": "330bcf7658d0f929"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "ennemis-en-montagne"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "rencontres-en-foret-profonde",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres en forêt profonde",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.39-47"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "foret"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 5,
+        "id": "foret-evenement-commun",
+        "label": "Un événement du pays découvert",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "rencontres-en-pays-decouvert"
+                }
+              }
+            ]
+          }
+        },
+        "maison": "DSLF 113 l.42 : le livre imprime la même rangée dans ses deux tables de la page, elle n’a pas d’adresse à elle"
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "foret-carex-sanglants",
+        "label": "Bosquet de carex sanglants",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Result",
+              "table": "wilderness travel events table 3 - deep forest#1",
+              "sum": "67fa799387fbe910"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "herbes"
+            },
+            "ou": [
+              {
+                "skill": {
+                  "id": "survie-en-exterieur"
+                },
+                "difficulty": "intermediaire"
+              }
+            ],
+            "difficulty": "facile",
+            "chacun": "unSuffit",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-foret-carex-sanglants",
+                "entryId": "foret-carex-sanglants",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "esquive"
+                  },
+                  "difficulty": "difficile",
+                  "chacun": "pourSoi",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-foret-carex-sanglants-esquive",
+                      "entryId": "foret-carex-sanglants",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 5,
+                        "ignoreTB": false,
+                        "ignoreAP": false,
+                        "localisationAuHasard": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "esquive"
+                  },
+                  "difficulty": "difficile",
+                  "chacun": "pourSoi",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-foret-carex-sanglants-esquive",
+                      "entryId": "foret-carex-sanglants",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 5,
+                        "ignoreTB": false,
+                        "ignoreAP": false,
+                        "localisationAuHasard": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "maison": "La traversée de 3d10 mètres prend deux Rounds : deux Tests d’Esquive"
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "foret-herbes",
+        "label": "Clairière aux herbes",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Result",
+              "table": "wilderness travel events table 3 - deep forest#1",
+              "sum": "047159b62b54bffb"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "herbes"
+            },
+            "difficulty": "facile",
+            "chacun": "unSuffit",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-foret-herbes",
+                "entryId": "foret-herbes",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "choix",
+            "invite": "Quelle herbe cueillir ?",
+            "options": [
+              {
+                "id": "mystracine",
+                "label": "Mystracine",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "giveTrapping",
+                        "objet": {
+                          "id": "mystracine"
+                        },
+                        "provenance": "nature"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "fleur-de-lune",
+                "label": "Fleur de lune",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "giveTrapping",
+                        "objet": {
+                          "id": "fleur-de-lune"
+                        },
+                        "provenance": "nature"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "Une dose de l’herbe choisie"
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "foret-esprits-malins",
+        "label": "Esprits malins",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Result",
+              "table": "wilderness travel events table 3 - deep forest#1",
+              "sum": "dba69482032d7d17"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                },
+                "value": 1
+              },
+              {
+                "op": "effetDurable",
+                "effet": "nuits-hantees",
+                "sansEcheance": true,
+                "passive": [
+                  {
+                    "op": "etatTenace",
+                    "etat": {
+                      "id": "extenue"
+                    },
+                    "jusquAuJourDeRepos": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "foret-araignees",
+        "label": "Araignées géantes",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Result",
+              "table": "wilderness travel events table 3 - deep forest#1",
+              "sum": "d0694e944e487a4f"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "araignee-geante",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 3,
+                        "plus": 2
+                      }
+                    },
+                    "gabarits": [
+                      {
+                        "id": "bete-territoriale"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "mangeuse-d-hommes-de-la-drakwald-araignee-geante",
+                    "count": 1,
+                    "gabarits": [
+                      {
+                        "id": "bete-territoriale"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "La grande araignée est une Mangeuse d’hommes de la Drakwald ; toutes se battent à mort, comme une bête Territoriale"
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "foret-ennemis",
+        "label": "Ennemis en vue",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Result",
+              "table": "wilderness travel events table 3 - deep forest#1",
+              "sum": "0ccbf63cff48e967"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "ennemis-en-foret"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "rencontres-en-marais",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres dans les marais",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 118,
+      "note": "DSLF 113 l.49-57"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "marais"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 5,
+        "id": "marais-evenement-commun",
+        "label": "Un événement du pays découvert",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "1–5",
+              "col": "Result",
+              "table": "wilderness travel events table 4 - wetlands#1",
+              "sum": "5c2b95abe19eae18"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "rencontres-en-pays-decouvert"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "marais-fievre",
+        "label": "Fièvre des marais",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Result",
+              "table": "wilderness travel events table 4 - wetlands#1",
+              "sum": "548ff4940590f165"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "exposeDisease",
+                "disease": {
+                  "id": "fievre-des-marais"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "marais-vase-mouvante",
+        "label": "Vase mouvante",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Result",
+              "table": "wilderness travel events table 4 - wetlands#1",
+              "sum": "8be987fd572178fe"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Des vasières s’étendent devant vous. Les traverser plutôt que de les contourner en deux jours ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Les traverser",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "testEtenduDeChacun",
+                      "characteristic": "force",
+                      "difficulty": "intermediaire",
+                      "label": "Vase mouvante",
+                      "drCible": 15,
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-marais-vase-mouvante",
+                          "entryId": "marais-vase-mouvante",
+                          "entryCategory": "effectTableRows"
+                        }
+                      },
+                      "maladresse": [
+                        {
+                          "op": "wounds",
+                          "amount": 1,
+                          "ignoreTB": true,
+                          "ignoreAP": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Les contourner",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "jourDeRetard"
+                    },
+                    {
+                      "op": "jourDeRetard"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "maison": "Un détour de deux étapes prend deux jours. La suffocation d’une Maladresse dure un Round : 1 Blessure (LDB 18 l.344). Les bêtes passent avec leur maître, et nul n’aide un compagnon"
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "marais-air-vicie",
+        "label": "Air vicié",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Result",
+              "table": "wilderness travel events table 4 - wetlands#1",
+              "sum": "5890113b45fc6be0"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "accessible",
+                "chacun": "pourSoi",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-marais-air-vicie",
+                    "entryId": "marais-air-vicie",
+                    "entryCategory": "effectTableRows"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "intoxicate",
+                      "durationMinutes": 10
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "accessible",
+                "chacun": "pourSoi",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-marais-air-vicie",
+                    "entryId": "marais-air-vicie",
+                    "entryCategory": "effectTableRows"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "intoxicate",
+                      "durationMinutes": 10
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "maison": "La poche de 2d10 mètres se traverse en deux Tours : deux Tests ; ses effets passent en dix minutes ; nul n’y reste évanoui au point d’en mourir"
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "marais-antre",
+        "label": "L’antre d’une bête monstrueuse",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Result",
+              "table": "wilderness travel events table 4 - wetlands#1",
+              "sum": "6269074d7ae6b608"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "L’antre d’une bête monstrueuse s’ouvre devant vous. Y entrer ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Entrer",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "antre-de-bete"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer au large"
+            }
+          ]
+        },
+        "maison": "La bête n’attaque que qui s’approche de son antre : le groupe choisit d’y entrer ou non"
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "marais-ennemis",
+        "label": "Ennemis en vue",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "113",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "wilderness-travel-events",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Result",
+              "table": "wilderness travel events table 4 - wetlands#1",
+              "sum": "5b4af8aa24e304a3"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "ennemis-dans-les-marais"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "ennemis-en-pays-decouvert",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Ennemis en pays découvert",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.27"
+    },
+    "maison": "Le livre laisse le choix de la bande au MJ : elle se tire à chance égale. Se cacher : Test de Discrétion (Rurale) Intermédiaire (+0) que tous réussissent ; manqué, la bande les surprend",
+    "die": {
+      "n": 1,
+      "sides": 6
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 2,
+        "id": "ennemis-gobelins",
+        "label": "Gobelins",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une bande hostile croise votre chemin. Vous cacher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Se cacher",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "discretion",
+                    "spec": "rurale"
+                  },
+                  "difficulty": "intermediaire",
+                  "chacun": "tous",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-ennemis-en-pleine-nature",
+                      "entryId": "ennemis-gobelins",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": true,
+                        "bande": [
+                          {
+                            "id": "gobelin",
+                            "count": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 3,
+                                "plus": 3
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Leur faire face",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "embuscadeDeRoute",
+                      "surpris": false,
+                      "bande": [
+                        {
+                          "id": "gobelin",
+                          "count": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 3,
+                              "plus": 3
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 3,
+        "max": 4,
+        "id": "ennemis-ungors",
+        "label": "Ungors",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une bande hostile croise votre chemin. Vous cacher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Se cacher",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "discretion",
+                    "spec": "rurale"
+                  },
+                  "difficulty": "intermediaire",
+                  "chacun": "tous",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-ennemis-en-pleine-nature",
+                      "entryId": "ennemis-ungors",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": true,
+                        "bande": [
+                          {
+                            "id": "ungor",
+                            "count": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 3,
+                                "plus": 3
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Leur faire face",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "embuscadeDeRoute",
+                      "surpris": false,
+                      "bande": [
+                        {
+                          "id": "ungor",
+                          "count": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 3,
+                              "plus": 3
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 5,
+        "max": 6,
+        "id": "ennemis-hors-la-loi",
+        "label": "Hors-la-loi",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une bande hostile croise votre chemin. Vous cacher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Se cacher",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "discretion",
+                    "spec": "rurale"
+                  },
+                  "difficulty": "intermediaire",
+                  "chacun": "tous",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-ennemis-en-pleine-nature",
+                      "entryId": "ennemis-hors-la-loi",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": true,
+                        "bande": [
+                          {
+                            "id": "hors-la-loi-dslf",
+                            "count": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 3,
+                                "plus": 3
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Leur faire face",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "embuscadeDeRoute",
+                      "surpris": false,
+                      "bande": [
+                        {
+                          "id": "hors-la-loi-dslf",
+                          "count": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 3,
+                              "plus": 3
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "ennemis-en-montagne",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Ennemis en montagne",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.37"
+    },
+    "maison": "Le livre laisse le choix de la bande au MJ : elle se tire à chance égale. Se cacher : Test de Discrétion (Rurale) Intermédiaire (+0) que tous réussissent ; manqué, la bande les surprend. Le livre ne chiffre ni les Orcs et Gobelins ni les Hors-la-loi : de quatre à six, comme en pays découvert, dont deux Orcs",
+    "die": {
+      "n": 1,
+      "sides": 6
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 2,
+        "id": "montagne-orcs",
+        "label": "Orcs et Gobelins",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une bande hostile croise votre chemin. Vous cacher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Se cacher",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "discretion",
+                    "spec": "rurale"
+                  },
+                  "difficulty": "intermediaire",
+                  "chacun": "tous",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-ennemis-en-pleine-nature",
+                      "entryId": "montagne-orcs",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": true,
+                        "bande": [
+                          {
+                            "id": "orc",
+                            "count": 2
+                          },
+                          {
+                            "id": "gobelin",
+                            "count": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 3,
+                                "plus": 1
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Leur faire face",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "embuscadeDeRoute",
+                      "surpris": false,
+                      "bande": [
+                        {
+                          "id": "orc",
+                          "count": 2
+                        },
+                        {
+                          "id": "gobelin",
+                          "count": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 3,
+                              "plus": 1
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 3,
+        "max": 4,
+        "id": "montagne-hors-la-loi",
+        "label": "Hors-la-loi",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une bande hostile croise votre chemin. Vous cacher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Se cacher",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "discretion",
+                    "spec": "rurale"
+                  },
+                  "difficulty": "intermediaire",
+                  "chacun": "tous",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-ennemis-en-pleine-nature",
+                      "entryId": "montagne-hors-la-loi",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": true,
+                        "bande": [
+                          {
+                            "id": "hors-la-loi-dslf",
+                            "count": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 3,
+                                "plus": 3
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Leur faire face",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "embuscadeDeRoute",
+                      "surpris": false,
+                      "bande": [
+                        {
+                          "id": "hors-la-loi-dslf",
+                          "count": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 3,
+                              "plus": 3
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 5,
+        "max": 6,
+        "id": "montagne-trolls",
+        "label": "Trolls de Pierre",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une bande hostile croise votre chemin. Vous cacher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Se cacher",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "discretion",
+                    "spec": "rurale"
+                  },
+                  "difficulty": "intermediaire",
+                  "chacun": "tous",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-ennemis-en-pleine-nature",
+                      "entryId": "montagne-trolls",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": true,
+                        "bande": [
+                          {
+                            "id": "troll",
+                            "count": 2,
+                            "gabarits": [
+                              {
+                                "id": "type-troll-de-pierre"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Leur faire face",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "embuscadeDeRoute",
+                      "surpris": false,
+                      "bande": [
+                        {
+                          "id": "troll",
+                          "count": 2,
+                          "gabarits": [
+                            {
+                              "id": "type-troll-de-pierre"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "ennemis-en-foret",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Ennemis en forêt",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.47"
+    },
+    "maison": "Le livre laisse le choix de la bande au MJ : elle se tire à chance égale. Se cacher : Test de Discrétion (Rurale) Intermédiaire (+0) que tous réussissent ; manqué, la bande les surprend. Le livre ne chiffre pas ces bandes : de quatre à six, comme en pays découvert, dont deux Gors",
+    "die": {
+      "n": 1,
+      "sides": 6
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 2,
+        "id": "foret-gobelins",
+        "label": "Gobelins des Forêts",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une bande hostile croise votre chemin. Vous cacher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Se cacher",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "discretion",
+                    "spec": "rurale"
+                  },
+                  "difficulty": "intermediaire",
+                  "chacun": "tous",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-ennemis-en-pleine-nature",
+                      "entryId": "foret-gobelins",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": true,
+                        "bande": [
+                          {
+                            "id": "gobelin-des-forets",
+                            "count": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 3,
+                                "plus": 3
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Leur faire face",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "embuscadeDeRoute",
+                      "surpris": false,
+                      "bande": [
+                        {
+                          "id": "gobelin-des-forets",
+                          "count": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 3,
+                              "plus": 3
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 3,
+        "max": 4,
+        "id": "foret-hommes-betes",
+        "label": "Hommes-bêtes",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une bande hostile croise votre chemin. Vous cacher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Se cacher",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "discretion",
+                    "spec": "rurale"
+                  },
+                  "difficulty": "intermediaire",
+                  "chacun": "tous",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-ennemis-en-pleine-nature",
+                      "entryId": "foret-hommes-betes",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": true,
+                        "bande": [
+                          {
+                            "id": "gor",
+                            "count": 2
+                          },
+                          {
+                            "id": "ungor",
+                            "count": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 3,
+                                "plus": 1
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Leur faire face",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "embuscadeDeRoute",
+                      "surpris": false,
+                      "bande": [
+                        {
+                          "id": "gor",
+                          "count": 2
+                        },
+                        {
+                          "id": "ungor",
+                          "count": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 3,
+                              "plus": 1
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 5,
+        "max": 6,
+        "id": "foret-hors-la-loi",
+        "label": "Hors-la-loi",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une bande hostile croise votre chemin. Vous cacher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Se cacher",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "discretion",
+                    "spec": "rurale"
+                  },
+                  "difficulty": "intermediaire",
+                  "chacun": "tous",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-ennemis-en-pleine-nature",
+                      "entryId": "foret-hors-la-loi",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": true,
+                        "bande": [
+                          {
+                            "id": "hors-la-loi-dslf",
+                            "count": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 3,
+                                "plus": 3
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Leur faire face",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "embuscadeDeRoute",
+                      "surpris": false,
+                      "bande": [
+                        {
+                          "id": "hors-la-loi-dslf",
+                          "count": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 3,
+                              "plus": 3
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "ennemis-dans-les-marais",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Ennemis dans les marais",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 118,
+      "note": "DSLF 113 l.57"
+    },
+    "maison": "Le livre laisse le choix de la bande au MJ : elle se tire à chance égale. Se cacher : Test de Discrétion (Rurale) Intermédiaire (+0) que tous réussissent ; manqué, la bande les surprend",
+    "die": {
+      "n": 1,
+      "sides": 6
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 2,
+        "id": "marais-gobelins",
+        "label": "Gobelins",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une bande hostile croise votre chemin. Vous cacher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Se cacher",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "discretion",
+                    "spec": "rurale"
+                  },
+                  "difficulty": "intermediaire",
+                  "chacun": "tous",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-ennemis-en-pleine-nature",
+                      "entryId": "marais-gobelins",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": true,
+                        "bande": [
+                          {
+                            "id": "gobelin",
+                            "count": 6
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Leur faire face",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "embuscadeDeRoute",
+                      "surpris": false,
+                      "bande": [
+                        {
+                          "id": "gobelin",
+                          "count": 6
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 3,
+        "max": 4,
+        "id": "marais-trolls",
+        "label": "Trolls des Rivières",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une bande hostile croise votre chemin. Vous cacher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Se cacher",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "discretion",
+                    "spec": "rurale"
+                  },
+                  "difficulty": "intermediaire",
+                  "chacun": "tous",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-ennemis-en-pleine-nature",
+                      "entryId": "marais-trolls",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": true,
+                        "bande": [
+                          {
+                            "id": "troll-des-rivieres",
+                            "count": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Leur faire face",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "embuscadeDeRoute",
+                      "surpris": false,
+                      "bande": [
+                        {
+                          "id": "troll-des-rivieres",
+                          "count": 2
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 5,
+        "max": 6,
+        "id": "marais-fimirs",
+        "label": "Fimirs",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une bande hostile croise votre chemin. Vous cacher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Se cacher",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "discretion",
+                    "spec": "rurale"
+                  },
+                  "difficulty": "intermediaire",
+                  "chacun": "tous",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-ennemis-en-pleine-nature",
+                      "entryId": "marais-fimirs",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": true,
+                        "bande": [
+                          {
+                            "id": "fimir",
+                            "count": 3
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Leur faire face",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "embuscadeDeRoute",
+                      "surpris": false,
+                      "bande": [
+                        {
+                          "id": "fimir",
+                          "count": 3
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "betes-en-chasse",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Bêtes en chasse",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.26"
+    },
+    "maison": "Le livre laisse le choix des bêtes au MJ : elles se tirent à chance égale, et surprennent qui ne les a pas semées",
+    "die": {
+      "n": 1,
+      "sides": 2
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "chasse-loups",
+        "label": "Loups",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": true,
+                "bande": [
+                  {
+                    "id": "loup",
+                    "count": 6
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "chasse-ours",
+        "label": "Ours",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": true,
+                "bande": [
+                  {
+                    "id": "ours",
+                    "count": 2
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "antre-de-bete",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "L’antre d’une bête",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.36"
+    },
+    "maison": "Le livre laisse l’espèce au MJ : le dé qui dit si la bête est là la nomme aussi. Celle qui se bat à mort est Territoriale ; seul l’antre que sa bête a quitté se fouille",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 3,
+        "id": "antre-griffon",
+        "label": "Un Griffon défend son antre",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "griffon",
+                    "count": 1,
+                    "gabarits": [
+                      {
+                        "id": "bete-territoriale"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 4,
+        "max": 5,
+        "id": "antre-griffon-affame",
+        "label": "Un Griffon affamé",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "griffon",
+                    "count": 1,
+                    "gabarits": [
+                      {
+                        "id": "bete-affamee"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "antre-vouivre",
+        "label": "Une Vouivre",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "vouivre",
+                    "count": 1,
+                    "gabarits": [
+                      {
+                        "id": "bete-territoriale"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "antre-manticore",
+        "label": "Une Manticore",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "manticore",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 8,
+        "max": 9,
+        "id": "antre-bete-partie",
+        "label": "La bête est sortie",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "butin-d-un-tombeau"
+                    },
+                    "target": "heros"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "butin-d-un-tombeau"
+                    },
+                    "target": "heros"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "retour-a-l-antre"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "antre-vide",
+        "label": "L’antre est vide",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "butin-d-un-tombeau"
+                    },
+                    "target": "heros"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "butin-d-un-tombeau"
+                    },
+                    "target": "heros"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "retour-a-l-antre",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Le retour de la bête",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.36"
+    },
+    "maison": "Le livre donne 3 % de chances de retour par Round : la fouille en prend cinq, d’où 14 %. La bête est un Griffon, l’espèce la plus probable du livre",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 14,
+        "id": "antre-retour",
+        "label": "La bête revient",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "griffon",
+                    "count": 1,
+                    "gabarits": [
+                      {
+                        "id": "bete-territoriale"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 15,
+        "max": 100,
+        "id": "antre-desert",
+        "label": "L’antre reste vide",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "butin-d-un-tombeau",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Le butin d’un tombeau antique",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.63-75"
+    },
+    "maison": "La lourde pièce, de 4 d’Encombrement, est comptée à son prix ; le livre donne une arme magique ou des potions, au choix du MJ : l’arme",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "butin-d-un-tombeau"
+      }
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 2,
+        "id": "butin-rien",
+        "label": "Rien",
+        "ops": []
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "butin-ornements",
+        "label": "Ornements d’or",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "money",
+                "montant": {
+                  "brass": 480
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "butin-riches-ornements",
+        "label": "Riches ornements d’or",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "money",
+                "montant": {
+                  "brass": {
+                    "times": {
+                      "of": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "facteur": 240
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 5,
+        "max": 6,
+        "id": "butin-monnaies",
+        "label": "Monnaies antiques",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "money",
+                "montant": {
+                  "brass": {
+                    "times": {
+                      "of": {
+                        "dice": {
+                          "n": 2,
+                          "sides": 10
+                        }
+                      },
+                      "facteur": 240
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "butin-rouille",
+        "label": "Armes rouillées, sans valeur",
+        "ops": []
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "butin-encombrant",
+        "label": "Une lourde pièce d’or ou de marbre",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "money",
+                "montant": {
+                  "brass": {
+                    "times": {
+                      "of": {
+                        "dice": {
+                          "n": 3,
+                          "sides": 10
+                        }
+                      },
+                      "facteur": 240
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "butin-armes",
+        "label": "Armes archaïques",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "lance"
+                },
+                "count": 4,
+                "qualities": [
+                  "raffine"
+                ]
+              },
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "arme-simple"
+                },
+                "count": 4,
+                "qualities": [
+                  "raffine"
+                ]
+              },
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "bouclier"
+                },
+                "count": 4,
+                "qualities": [
+                  "raffine"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "butin-magique",
+        "label": "Une arme magique",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "armes-magiques"
+                }
+              },
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "atouts-d-arme-magique"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   }
 ]

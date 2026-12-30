@@ -109,7 +109,7 @@ describe('la reprise d’un voyage interrompu, à l’écran : refusée au sièg
     banc.setState({
       worldMap: carte, ...quitterLeLieu(banc.getState()), mode: 'exploration', battle: null,
       net: { ...initialNet(), mode: mySeat === 0 ? 'hote' : 'invite', mySeat, gmSeat: 1, seatNames: { 0: 'Hôte', 1: 'Meneuse' }, roomCode: 'ABCDEF' },
-      travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 1, interrupted: true },
+      travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 1, diseasesAtStart: [], interrupted: true },
     });
     banc.getState().ouvrirLaCarte();
     const s = banc.getState();
@@ -222,7 +222,7 @@ describe('les compagnies sur le plan du monde (#5858) : chacune à son lieu, ou 
       ],
       tourDeCampagne: {
         numero: 1, debut: 0, graine: 0, ordres: {}, rencontres: [],
-        trajets: { colonne: { route: 'r-col', mode: 'pied', depuis: { lieu: BOURG }, vers: { lieu: COL }, depart: 0, heures: 4, H: 6, arrivee: 240, aConfronterDepuis: 0, tranchesJugees: 0, faitDuDepart: 0 } },
+        trajets: { colonne: { route: 'r-col', mode: 'pied', depuis: { lieu: BOURG }, vers: { lieu: COL }, depart: 0, heures: 4, H: 6, arrivee: 240, aConfronterDepuis: 0, tranchesJugees: 0, diseasesAtStart: [], faitDuDepart: 0 } },
       },
     });
     return mondeEnVue(banc.getState())!;

@@ -28,7 +28,7 @@ const [SIMPLE, REINE, DE_PLATES, INCONNUE] = ['rune-simple-de-fixture', 'rune-re
 const GRAVURE = 'forgeage-de-runes';
 const source = sourceDuCoeur('4e');
 const possession = (id: string) => ({ id, type: 'trappings', label: id, accord: 'féminin', categorie: 'trapping', subType: null, qualities: [], price: { gold: 0, silver: 1, brass: 0 }, availability: 'commune', source });
-const forme = (id: string, objet: string) => ({ id, type: 'artefacts', label: id, source, runique: { supports: { objets: [objet] } } });
+const forme = (id: string, objet: string) => ({ id, type: 'artefacts', label: id, accord: 'feminin', source, runique: { supports: { objets: [objet] } } });
 const rune = (id: string, artefact: string, champs: object, repetable = false) => ({
   id, type: 'qualities', label: id, desc: id, polarite: 'atout', subType: 'arme', source, capabilities: { objetMagique: true, ...(repetable ? { repetable: true } : {}) }, artefacts: [artefact], rune: champs,
 });

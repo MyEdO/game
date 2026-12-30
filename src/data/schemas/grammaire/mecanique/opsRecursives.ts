@@ -332,19 +332,21 @@ export const rollTableDe = <O,>(opDeRangee: z.ZodType<O>) => z.union([
 const effetsDeclenchesDe = <D,>(declenche: z.ZodType<D>) => marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(declenche).min(1), effet: effetDurableSchema.optional(), commeLEffet: effetDurableSchema.optional(), durationRounds: formulaSchema.optional(), durationHours: formulaSchema.optional(), jusquALaFinDuTourDuPorteur: z.literal(true).optional(), sansEcheance: z.literal(true).optional(), degatsParRound: z.number().int().min(1).optional(), ...champDEcheanceEnPenitences, ...champsDuModExecute })
   .refine((o) => [o.durationRounds, o.durationHours, o.jusquALaFinDuTourDuPorteur, o.sansEcheance, o.penitences, o.pourLaProchaineAventure].filter((e) => e !== undefined).length <= 1, { path: ['sansEcheance'], message: 'Des effets déclenchés portent une seule échéance.' }), { op: { label: "opération" }, effects: { label: "effets déclenchés" }, effet: { label: "effet durable" }, commeLEffet: { label: "au Sort et à l’échéance de" }, durationRounds: META_D_ECHEANCE.durationRounds, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, jusquALaFinDuTourDuPorteur: { label: "Jusqu’à la fin du Tour du porteur" }, sansEcheance: { label: "jusqu’à ce qu’on les lève" }, degatsParRound: { label: "Dégâts de plus à chaque Round écoulé" }, ...metaDEcheanceEnPenitences, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches');
 
-/** L'op `delayed`, ses ops différées `opsDifferees`, programmées en feuille de scène (`scheduleDelayedOps`) ; `interruptible` : un
- *  combat, une Blessure ou un départ, du lanceur ou de la cible, les perd (`ScheduledEffect.interruptible`). LDB 43 l.20 */
+/** L'op `delayed`, ses ops différées `opsDifferees`, programmées en feuille de scène (`scheduleDelayedOps`) ; `interruptible` : ce qui
+ *  les perd (`ScheduledEffect.interruptible`), `soin`, un combat, une Blessure ou un départ, du lanceur ou de la cible, ou
+ *  `priere`, un combat, un départ, ou une Blessure, une autre Action ou l'incapacité d'agir du seul lanceur. LDB 43 l.20, l.97 */
 const delayedDe = <O,>(opsDifferees: z.ZodType<O>) => marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('delayed'),
+    afterRounds: formulaSchema.optional(),
     afterMinutes: formulaSchema.optional(),
     afterHours: formulaSchema.optional(),
     afterDays: formulaSchema.optional(),
     forMinutes: formulaSchema.optional(),
     forHours: formulaSchema.optional(),
     forDays: formulaSchema.optional(),
-    interruptible: z.literal(true).optional(),
+    interruptible: enumNomme({ priere: 'Une prière', soin: 'Un soin au repos' }).optional(),
     ops: executeesDe(opsDifferees),
-  }), { op: { label: "opération"  }, afterMinutes: { label: "délai en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterHours: { label: "délai en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterDays: { label: "délai en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forMinutes: { label: "durée en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forHours: { label: "durée en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forDays: { label: "durée en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, interruptible: { label: "rompu par un combat, une Blessure ou un départ" }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'delayed');
+  }), { op: { label: "opération"  }, afterRounds: { label: "délai en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterMinutes: { label: "délai en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterHours: { label: "délai en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterDays: { label: "délai en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forMinutes: { label: "durée en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forHours: { label: "durée en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forDays: { label: "durée en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, interruptible: { label: "ce que l’interruption perd" }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'delayed');
 
 /** Les charges dont le schéma appelle une racine mécanique. Le lien est fermé à la famille générale. */
 const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOps<O, V, P, F, D, FS, DA>) => ({
@@ -390,6 +392,17 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     poursuivants: ref('creature', { count: nommerNoeud(z.number().int().min(1), { nom: 'effectif' }) }),
     rattrape: liens.flowJoueEnScene(),
   }), { op: { label: "opération" }, distance: { label: "Distance de départ" }, parDR: { label: "Distance par DR" }, skill: { label: "Compétence de la course" }, poursuivants: { label: "poursuivants" }, rattrape: { label: "à chaque rattrapé, sans embuscade sur la route" } }), 'declarationsDOpsRecursives', 'poursuiteDeRoute'),
+  /** Chacun des héros visés en chemin jette son Test étendu, sans aide ni renoncement ; sur une Maladresse il subit `maladresse` et recommence
+   *  de zéro. DSLF 113 l.54 */
+  testEtenduDeChacun: marquerProduit(nommerChamps(z.strictObject({
+    op: z.literal('testEtenduDeChacun'),
+    ...jetSchema.shape,
+    difficulty: difficultySchema,
+    label: z.string(),
+    ...cibleEtendueSchema.shape,
+    stake: stakeRefSchema,
+    maladresse: executeesDe(liens.opDesHerosVises()),
+  }).superRefine(nommerCeQueTesteLeJet), { op: { label: "opération" }, ...metaDesChamps(jetSchema, { exigees: true }), difficulty: { label: "Difficulté" }, label: { label: "libellé", texte: { regime: "designation" } }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), stake: { label: "enjeu" }, maladresse: { label: "à la Maladresse" } }), 'declarationsDOpsRecursives', 'testEtenduDeChacun'),
   /** `navireHostile` — MDG 79 l.62, l.68 ; `tributLivre` : MDG 74 l.40 */
   navireHostile: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('navireHostile'),
@@ -400,7 +413,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     exigence: z.literal('fouille').optional(),
     tributLivre: liens.flowJoueEnScene().optional(),
   }), { op: { label: "opération"  }, navire: { label: "navire" , texte: { regime: "technique"} }, crew: { label: "équipage" }, chef: { label: "chef" , texte: { regime: "technique"} }, grandsCanons: { label: "grands canons" }, exigence: { label: "exigence" }, tributLivre: { label: "sur le tribut livré" } }), 'declarationsDOpsRecursives', 'navireHostile'),
-  /** LDB 09 l.473 ; CRB 028 l.212 ; `ivre` : CRB 031 l.89, l.98 ; `reussi` : CRB 028 l.212-214 ; `boissons` : LSS 42 l.52-73 ; `table`, tirée à la place du
+  /** LDB 09 l.473 ; CRB 028 l.212 ; une durée propre, sans gueule de bois : DSLF 113 l.55 ; `ivre` : CRB 031 l.89, l.98 ; `reussi` : CRB 028 l.212-214 ; `boissons` : LSS 42 l.52-73 ; `table`, tirée à la place du
    *  Tableau d'Ivresse : HEPG 09 l.139 */
   intoxicate: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('intoxicate'),
@@ -412,7 +425,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     durationMinutes: formulaSchema.optional(),
     durationHours: formulaSchema.optional(),
     ...champDuDebutDAventure,
-  }).refine((o) => o.ivre || (o.durationMinutes === undefined && o.durationHours === undefined), { message: 'une durée d’`intoxicate` borne son Ivre d’emblée (`ivre`)' })
+  }).refine((o) => !o.reussi || (o.durationMinutes === undefined && o.durationHours === undefined), { message: 'un verre réussi n’a pas de durée propre' })
     .refine((o) => !(o.ivre && o.reussi), { message: 'un Ivre d’emblée (`ivre`) ne suit aucun Test d’alcool (`reussi`)', path: ['reussi'] }), { op: { label: "opération"  }, tantQuIvre: { label: "tant qu’ivre" }, table: { label: "tableau tiré", hint: "Absent : le Tableau d’Ivresse", texte: { regime: "technique" } }, ivre: { label: "Ivre d’emblée, sans Test d’alcool" }, ...metaDuDebutDAventure, reussi: { label: "verre bu au Test d’alcool réussi" }, boissons: { label: "particularités de la boisson", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, durationMinutes: { label: "durée en minutes", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationHours: { label: "durée en heures", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'declarationsDOpsRecursives', 'intoxicate'),
   transform: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('transform'),
@@ -1005,13 +1018,20 @@ export function construire<R extends Regimes>(regimes: R) {
       essais: z.array(marquerProduit(nommerChamps(z.strictObject({
         test: testDeReparation,
         dr: z.number().int().positive().optional(),
-      }), { test: { label: 'Test' }, dr: { label: 'DR à réunir', hint: 'Absent : un Test simple' } }), 'construire', 'essaiDeReparation')).min(1),
-      lieu: enumNomme({ caleSeche: 'en cale sèche' }).optional(),
+        /** EDOC 044 l.74 */
+        materiel: ref('trapping').optional(),
+      }), {
+        test: { label: 'Test' }, dr: { label: 'DR à réunir', hint: 'Absent : un Test simple' },
+        materiel: { label: 'pièce de rechange', hint: 'Usée par la réussite ; elle dispense d’outils et d’atelier' },
+      }), 'construire', 'essaiDeReparation')).min(1),
+      minutes: z.number().int().positive().optional(),
+      lieu: enumNomme({ caleSeche: 'en cale sèche', atelier: 'à l’atelier d’une ville' }).optional(),
       fortune: passifsDe().optional(),
     }), {
       reperage: { label: 'repérage', hint: 'Le Test qui trouve l’avarie, avant de la réparer' },
       essais: { label: 'Tests au choix' },
-      lieu: { label: 'lieu', hint: 'Absent : là où est le navire' },
+      minutes: { label: 'minutes', hint: 'Le temps d’un essai hors du combat, réussi ou non ; absent : les heures de la rangée' },
+      lieu: { label: 'lieu', hint: 'Absent : là où est la coque' },
       fortune: { label: 'réparation de fortune', hint: 'Ce que la rangée fait encore une fois réparée ; absente : la réparation la lève' },
     }), 'construire', 'reparationDeCritique')),
   ]);
@@ -1084,7 +1104,7 @@ export function construire<R extends Regimes>(regimes: R) {
 
   for (const noeud of [gameOp, gameOpPassif, effectOp, flow]) REGIMES_DES_NOEUDS.set(noeud, regimes);
   const catalogue: Readonly<Record<string, z.ZodType>> = opDefs;
-  return { regimes, opDefs: catalogue, condition, gameOp, gameOpPassif, effectOp, flow, triggeredEffect, shipCrewHit, shipCritEntry };
+  return { regimes, opDefs: catalogue, condition, gameOp, gameOpPassif, effectOp, flow, triggeredEffect, shipCrewHit, shipCritEntry, reparationDeCritique };
 }
 
 /**

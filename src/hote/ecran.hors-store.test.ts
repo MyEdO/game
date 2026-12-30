@@ -213,7 +213,7 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 63 l.74-8
     jouer().lancerLaScene({ ...testScene(), metresPerTile: 2 });
     banc.setState({ gameTime: 8 * 60, vessel: vessel() });
     const plan = planEnMer(jouer, 'vers-b', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' })!;
-    banc.setState({ travelPlan: { ...plan, interrupted: true } });
+    banc.setState({ travelPlan: { ...plan, diseasesAtStart: [], interrupted: true } });
     jouer().lancerLeCombat('enc-mutants');
     jouer().fenetreValider('debutDuRound');
     banc.abandonner();
@@ -593,7 +593,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
           { id: lieuDeTest('pa'), label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'bourg' } },
           { id: lieuDeTest('pb'), label: 'Bourg B', pos: { x: 10, y: 0 }, scene: { id: 'bourg' } },
         ],
-        routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 30, modes: ['pied'] }],
+        routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 30, modes: ['pied'], ...(travelRecap?.mode === 'mer' ? { voie: { id: 'maritime' as const } } : {}) }],
       },
     });
     const etat = banc.getState();
@@ -667,7 +667,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
         ],
         routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 300, modes: [aeronef], voie: { id: 'aerien' } }],
       },
-      travelPlan: { routeId: 'r1', fromPlaceId: lieuDeTest('pa'), toPlaceId: lieuDeTest('pb'), mode: aeronef, departAt: 0, hoursPerDay: 24, km: 300, kmDone: 66, interrupted: false, log: [{ ...jour, air: air(), lines: [] }] },
+      travelPlan: { routeId: 'r1', fromPlaceId: lieuDeTest('pa'), toPlaceId: lieuDeTest('pb'), mode: aeronef, departAt: 0, hoursPerDay: 24, km: 300, kmDone: 66, diseasesAtStart: [], interrupted: false, log: [{ ...jour, air: air(), lines: [] }] },
     });
     const corps = (etat: Jeu) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
     const etape = choiceStep({ id: 'choix', kind: 'fleuveChoixDObstacle', actorId: 'pilote', label: 'Choix', options: [{ key: 'oui', label: 'Oui' }] } as never)!;

@@ -8,7 +8,85 @@
       "page": 9,
       "note": "MSRC 07 l.19"
     },
-    "couvert": "ouvert"
+    "couvert": "ouvert",
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 113,
+        "note": "DSLF 108 l.11-22",
+        "quote": "Miles per 8 Hour Stage on Hills or Plains"
+      },
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 124,
+        "note": "DSLF 117 l.20-30",
+        "quote": "Temperate Plains"
+      }
+    ],
+    "vitesseHorsPiste": 1,
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "naviguer"
+          }
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "testDActivite",
+              "activite": {
+                "id": "chasser-et-pecher"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "testDActivite",
+                "activite": {
+                  "id": "chasser-et-pecher"
+                },
+                "gibier": {
+                  "id": "gibier-poisson"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "monter-camp"
+          }
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "rester-aux-aguets"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "prairie-temperee",
@@ -32,7 +110,97 @@
       "page": 9,
       "note": "MSRC 07 l.21"
     },
-    "couvert": "dense"
+    "couvert": "dense",
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 113,
+        "note": "DSLF 108 l.11-22",
+        "quote": "Miles per 8 Hour Stage in Forest or Deep Woodland"
+      },
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 124,
+        "note": "DSLF 117 l.20-30",
+        "quote": "Deep forest"
+      }
+    ],
+    "vitesseHorsPiste": 0.75,
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": -2,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "naviguer"
+          }
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "approvisionnement"
+          }
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "testDActivite",
+              "activite": {
+                "id": "chasser-et-pecher"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "testDActivite",
+                "activite": {
+                  "id": "chasser-et-pecher"
+                },
+                "gibier": {
+                  "id": "gibier-poisson"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "monter-camp"
+          }
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "rester-aux-aguets"
+          }
+        }
+      }
+    ],
+    "maison": "Une forêt qu’aucun livre ne dit claire prend la rangée « Deep forest » de la table des terrains."
   },
   {
     "id": "foret-temperee",
@@ -85,7 +253,75 @@
       "page": 9,
       "note": "MSRC 07 l.31"
     },
-    "couvert": "ouvert"
+    "couvert": "ouvert",
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 113,
+        "note": "DSLF 108 l.11-22",
+        "quote": "Miles per 8 Hour Stage on Hills or Plains"
+      },
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 124,
+        "note": "DSLF 117 l.20-30",
+        "quote": "Light Woodland"
+      }
+    ],
+    "vitesseHorsPiste": 1,
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "approvisionnement"
+          }
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "testDActivite",
+              "activite": {
+                "id": "chasser-et-pecher"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "testDActivite",
+                "activite": {
+                  "id": "chasser-et-pecher"
+                },
+                "gibier": {
+                  "id": "gibier-poisson"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 2,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "monter-camp"
+          }
+        }
+      }
+    ],
+    "maison": "Les clairières prennent la rangée « Light Woodland ». La table des distances ne nomme pas ce terrain : il va au pas des collines et des plaines, avec lesquelles il partage sa table d’événements."
   },
   {
     "id": "cimetiere",
@@ -108,7 +344,71 @@
       "page": 9,
       "note": "MSRC 07 l.23"
     },
-    "couvert": "dense"
+    "couvert": "dense",
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 113,
+        "note": "DSLF 108 l.11-22",
+        "quote": "Miles per 8 Hour Stage in Wetland, or Mountains"
+      },
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 124,
+        "note": "DSLF 117 l.20-30",
+        "quote": "Wetland"
+      }
+    ],
+    "vitesseHorsPiste": 0.5,
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "approvisionnement"
+          }
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "chasser-et-pecher"
+          },
+          "gibier": {
+            "id": "gibier-poisson"
+          }
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "monter-camp"
+          }
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "rester-aux-aguets"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "marais-tempere",
@@ -139,9 +439,88 @@
         "book": "vents-de-la-magie",
         "page": 163,
         "quote": "Versants des montagnes"
+      },
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 113,
+        "note": "DSLF 108 l.11-22",
+        "quote": "Miles per 8 Hour Stage in Wetland, or Mountains"
+      },
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 124,
+        "note": "DSLF 117 l.20-30",
+        "quote": "Mountains"
       }
     ],
-    "motif": "relief/montagne"
+    "motif": "relief/montagne",
+    "vitesseHorsPiste": 0.5,
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": -2,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "approvisionnement"
+          }
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "testDActivite",
+              "activite": {
+                "id": "chasser-et-pecher"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "testDActivite",
+                "activite": {
+                  "id": "chasser-et-pecher"
+                },
+                "gibier": {
+                  "id": "gibier-poisson"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": -2,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "chasser-et-pecher"
+          },
+          "gibier": {
+            "id": "gibier-poisson"
+          }
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "monter-camp"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "colline",
@@ -153,7 +532,46 @@
       "note": "MSRC 07 l.26"
     },
     "motif": "relief/colline",
-    "couvert": "ouvert"
+    "couvert": "ouvert",
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 113,
+        "note": "DSLF 108 l.11-22",
+        "quote": "Miles per 8 Hour Stage on Hills or Plains"
+      },
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 124,
+        "note": "DSLF 117 l.20-30",
+        "quote": "Hills"
+      }
+    ],
+    "vitesseHorsPiste": 1,
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "approvisionnement"
+          }
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "rester-aux-aguets"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "desert",

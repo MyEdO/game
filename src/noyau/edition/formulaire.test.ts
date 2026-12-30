@@ -279,8 +279,8 @@ describe('la description de la condition d’entrée d’un déclencheur', () =>
     const when: Condition = { kind: 'all', of: [{ kind: 'flag', expr: 'porte' }, { kind: 'not', of: { kind: 'foeInLoS' } }] };
     const d = declencheur(when);
     const champs = formulaireDe('declencheur', d, CADRE_VIDE);
-    expect(champs.map((c) => [c.key, c.nullable]), 'la condition d’entrée, absente admise, puis le flux, requis').toEqual([['when', true], ['flow', false]]);
-    const variantes = variantesAChoisir(champs[0].noeud, when)!;
+    expect(champs.map((c) => [c.key, c.nullable]), 'le camp et la condition d’entrée, absents admis, puis le flux, requis').toEqual([['camp', true], ['when', true], ['flow', false]]);
+    const variantes = variantesAChoisir(champ(champs, d, 'when').noeud, when)!;
     expect(new Set(variantes.map((v) => v.cle)).size, 'une variante par sorte de Condition').toBe(variantes.length);
     expect(new Set(variantes.map((v) => v.libelle)).size, 'chacune nommée par son schéma, d’un nom propre').toBe(variantes.length);
     expect(['all', 'any', 'not'].map((k) => variantes.find((v) => v.cle === k)?.libelle)).toEqual(['TOUS (ET)', 'AU MOINS UN (OU)', 'NON']);
@@ -296,7 +296,8 @@ describe('la description de la condition d’entrée d’un déclencheur', () =>
 
   it('une variante qui est elle-même une union se choisit au même chemin, nommée par l’énumération de son discriminant ; ni `kind` ni `what` ne s’écrivent en champ', () => {
     const has = { kind: 'has', who: 'target', what: 'group', ref: { id: 'x' } } as Condition;
-    const noeud = formulaireDe('declencheur', declencheur(has), CADRE_VIDE)[0].noeud;
+    const d = declencheur(has);
+    const { noeud } = champ(formulaireDe('declencheur', d, CADRE_VIDE), d, 'when');
     const interne = varianteCourante(unionDuNoeud(noeud)!, has)!.noeud;
     const u = unionDuNoeud(interne)!;
     expect(u.discriminant).toBe('what');
@@ -705,7 +706,7 @@ const CADRE_DE_LA_RENCONTRE: CadreDuPorteur = {
 describe('le formulaire d’une rencontre (#3606 M4b)', () => {
   it('offre ses circonstances, sa fin, les entrées qu’elle couvre, et de chaque membre seulement sa monture (#3606)', () => {
     const champs = formulaireDe('rencontre', RENCONTRE, CADRE_DE_LA_RENCONTRE);
-    expect(champs.map((c) => c.key)).toEqual(['victoryCondition', 'onVictory', 'surprise', 'maneuverability', 'threat', 'terrain', 'banRanged', 'siege', 'dangereuse', 'butinDesVaincus', 'couvre', 'adversaire', 'depart', 'grappins', 'deroute', 'members']);
+    expect(champs.map((c) => c.key)).toEqual(['victoryCondition', 'onVictory', 'auRound', 'surprise', 'maneuverability', 'threat', 'terrain', 'banRanged', 'siege', 'dangereuse', 'butinDesVaincus', 'couvre', 'adversaire', 'depart', 'grappins', 'deroute', 'members']);
     const offert = champs.find((c) => c.key === 'members')!.contexte!.offert;
     const sousLeMembre = (rang: number) => ['entityId', 'side', 'ai', 'mount', 'ridesEntityId'].filter((cle) => offert(['members', rang, cle]));
     expect([sousLeMembre(0), sousLeMembre(2)]).toEqual([['mount', 'ridesEntityId'], ['mount', 'ridesEntityId']]);

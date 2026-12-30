@@ -5,6 +5,9 @@ import { buildRiverPlan, type RiverVoyageState } from './riverVoyageFlow';
 import { buildSeaPlan } from './voyageEnMer/traversee';
 import { type SeaVoyageState } from './voyageEnMer/etat';
 import type { TravelPlan } from './travelFlow';
+import { choixDePaieOuverts } from './shipCrew';
+import { draineCascade } from './cascade.testkit';
+import type { Jeu } from './etat';
 
 const METEO: SeaWeather = { precipitations: 'aucune', temperature: 'mediane', visibilite: 'degage', vent: 'brise-fraiche' };
 
@@ -23,4 +26,11 @@ export function planEnMer(...args: Parameters<typeof buildSeaPlan>): PlanEnMer |
 export function planDeDescente(...args: Parameters<typeof buildRiverPlan>): PlanDeDescente | null {
   const plan = buildRiverPlan(...args);
   return plan?.river ? { ...plan, river: { ...plan.river, windForce: 'leger', windDir: 'arriere' } } : null;
+}
+
+/** Tient le Conseil de bord qui attend : la première paie que la bourse couvre, les dés du recalcul, puis sa fermeture. */
+export function tenirLeConseil(get: () => Jeu): void {
+  get().fenetreChoisir('conseil', 'paie', choixDePaieOuverts(get())[0]);
+  draineCascade(get);
+  get().fenetreFermer('conseil');
 }

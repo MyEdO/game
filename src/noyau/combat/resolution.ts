@@ -112,7 +112,7 @@ export function refusDuJetNul(get: Get<JeuAvecCatalogue>, attacker: Combatant, t
   const detourne = refusDuDetourne(get, attacker, target);
   if (detourne) return detourne;
   const { blocked } = attackEnv(get, attacker, target, arme, { tirImmobile });
-  if (blocked === 'cibleInattaquable') return refusDuTir(blocked, arme, target);
+  if (blocked === 'cibleInattaquable' || blocked === 'allongeDuBord') return refusDuTir(blocked, arme, target);
   if (arme.type !== 'distance') return { motif: 'meleeOutOfRange' };
   if (banRangedActive(get().battle)) return { motif: 'armesADistanceBannies', arme: dataLabel(arme.label) };
   return refusDuTir(blocked ?? 'ligneDeVue', arme, target);

@@ -28,7 +28,7 @@ import { faitsDe, type FaitApplique } from '../engine/faits';
 import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
-import { planEnMer } from './aubeDeVoyage.testkit';
+import { planEnMer, tenirLeConseil } from './aubeDeVoyage.testkit';
 import { moralDe, moralDeTest } from '../engine/moralDeTest.testkit';
 import {
   freshState,
@@ -387,7 +387,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     }
     function gagner() {
       const b = get().battle!;
-      set({ battle: { ...b, combatants: b.combatants.map((c) => (c.kind === 'ennemi' ? { ...c, dead: true } : c)) } } as never);
+      set({ pendingRoundStart: null, battle: { ...b, combatants: b.combatants.map((c) => (c.kind === 'ennemi' ? { ...c, dead: true } : c)) } } as never);
       checkBattleOver(get, set);
       get().fenetreFermer('victoire');
       banc.reprendreTout();
@@ -406,7 +406,8 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
           vues = ecrites.length;
           soirs.push({ jour: p.sea!.daysAtSea, log: p.log?.length ?? 0, meteo, cpt: get().vessel!.daysToEvent });
           if (soirs.length < n) get().fenetreValider('repos');
-        } else if (get().travelPlan!.interrupted) get().reprendreLeVoyage();
+        } else if (get().pendingCouncil) tenirLeConseil(get);
+        else if (get().travelPlan!.interrupted) get().reprendreLeVoyage();
         else break;
         banc.reprendreTout();
       }

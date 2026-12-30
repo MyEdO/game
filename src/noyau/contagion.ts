@@ -1,6 +1,6 @@
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { expositionDue } from '../engine/disease';
+import { expositionDue } from '../engine/expositionDeMaladie';
 import type { Difficulty } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -20,6 +20,8 @@ export interface ContagionSpec {
   jour: number;
   /** L'exposition n'a lieu que si un d100 tombe à ce pourcentage ou dessous. LDB 66 l.5 ; ACE 23 l.56 */
   pourcent?: number;
+  /** L'exposition sort de celles que le porteur retenait (`Combatant.diseaseExposure`). VDM 83 l.159 ; LRCC 65 l.59 */
+  retenue?: true;
 }
 
 /** LDB 20 l.200 ; MDG 75 l.7 */
@@ -31,14 +33,14 @@ function bandeDeContagion(
   vague: number,
   dues: Iterable<ContagionSpec>,
 ): BuiltCascadeStep | undefined {
-  const rangees = [...dues].flatMap(({ porteurId, difficulty, nombre, jour }) => {
+  const rangees = [...dues].flatMap(({ porteurId, difficulty, nombre, jour, retenue }) => {
     if (nombre <= 0) return [];
     const aLui = porteurs.find((p) => p.id === porteurId);
-    if (!aLui || !expositionDue(aLui.porteur, diseaseName, jour, get().catalogue)) return [];
+    if (!aLui || !expositionDue(aLui.porteur, diseaseName, jour, get().catalogue, retenue)) return [];
     return [{
       ...aLui.contraction(diseaseName),
       difficulty,
-      meta: { contagionRestante: nombre - 1, jour },
+      meta: { contagionRestante: nombre - 1, jour, ...(retenue ? { retenue } : {}) },
     }];
   });
   if (!rangees.length) return undefined;
@@ -110,10 +112,11 @@ export const appliquerContagion: CascadeApplier = (get, set, step) => {
   const dues: ContagionSpec[] = [];
   for (const row of step.participants) {
     const jour = Number(row.meta?.jour);
-    for (const l of denouerLaRangee(row, contracterABord(get, set, row, diseaseName, jour))) get().ecrireAuJournal(l.entree);
+    const retenue = row.meta?.retenue === true;
+    for (const l of denouerLaRangee(row, contracterABord(get, set, row, diseaseName, jour, { retenue }))) get().ecrireAuJournal(l.entree);
     const nombre = row.meta?.contagionRestante;
     if (typeof nombre === 'number' && nombre > 0 && row.difficulty) {
-      dues.push({ porteurId: row.id, diseaseName, difficulty: row.difficulty, nombre, jour });
+      dues.push({ porteurId: row.id, diseaseName, difficulty: row.difficulty, nombre, jour, ...(retenue ? { retenue } : {}) });
     }
   }
   if (!dues.length) return {};

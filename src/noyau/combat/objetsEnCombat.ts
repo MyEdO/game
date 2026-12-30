@@ -5,7 +5,6 @@
  * aussi le défaut des runes de l'objet (`revelerLesDefauts`). ADE II 21 l.210 ; DPG 33 l.51 ; ZI 48 l.31
  */
 import type { Combatant, ItemInstance } from '../../engine/types';
-import { isOutOfAction } from '../../engine/conditions';
 import { piecesPorteesA, qualitesQuiServent } from '../../engine/pieceDArmure';
 import { garanti } from '../../lib/garanti';
 import { isHeld } from '../../engine/weaponLoad';
@@ -82,30 +81,29 @@ const laProtectionEncaisse: CombatHook = {
   },
 };
 
-/** Ceux que l'IA mène réveillent leurs runes capricieuses dès l'ouverture du combat, hors les héros d'un joueur. DPG 33 l.60 */
+/** Ceux que l'IA mène réveillent leurs runes capricieuses dès leur entrée en combat, hors les héros d'un joueur. DPG 33 l.60 */
 const lesRunesSeReveillent: CombatHook = {
   id: 'reveil-des-runes-capricieuses',
   phase: 'onCombatStart',
-  run: ({ get, set, battle }) => {
-    for (const { id, kind, aiControlled } of battle.combatants) {
+  run: ({ get, set, audience = [] }) => {
+    for (const { id, kind, aiControlled } of audience) {
       const c = garanti(inBattleId(get().battle, id), id, 'combattant');
-      if ((kind === 'ennemi' || aiControlled) && aiDriven(get(), c) && !isOutOfAction(c, get().catalogue)) reveillerDOffice(get, set, c);
+      if ((kind === 'ennemi' || aiControlled) && aiDriven(get(), c)) reveillerDOffice(get, set, c);
     }
   },
 };
 
-/** Les objets portés, tenus ou posés dans la scène agissent dès l'ouverture du combat. DPG 33 l.51 */
+/** Les objets de qui entre en combat, portés ou tenus, agissent dès son entrée, comme ceux posés dans la scène devant un héros. DPG 33 l.51 */
 const lesRunesVeillent: CombatHook = {
   id: 'defauts-a-l-ouverture',
   phase: 'onCombatStart',
-  run: ({ get, set, battle, sink }) => {
+  run: ({ get, set, audience = [], sink }) => {
     const { catalogue: cat, scene, objetsAuSol } = get();
-    const enEtat = battle.combatants.filter((c) => !isOutOfAction(c, cat));
-    for (const c of enEtat) for (const it of c.items ?? []) {
+    for (const c of audience) for (const it of c.items ?? []) {
       if (qualitesQuiServent(c, it, cat).length) for (const entree of revelerLesDefauts(get, set, c, it, 'combat')) sink(entree, c);
     }
     // DPG 34 l.265
-    const temoin = enEtat.find((c) => c.kind === 'heros');
+    const temoin = audience.find((c) => c.kind === 'heros');
     const dites = temoin ? objetsPoses(scene, objetsAuSol, cat).flatMap(({ objet }) => revelerLesDefauts(get, set, temoin, objet, 'combat')) : [];
     for (const entree of dites) sink(entree);
     if (dites.length) set({ objetsAuSol: { ...objetsAuSol } });

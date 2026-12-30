@@ -3,6 +3,7 @@
  * portent et tirent, et le véhicule que le groupe mène sur la route. Lu par le trajet, la course, la conduite en combat et
  * les écrans. EDOC 043 l.5-11, EDOC 044 l.48-68 ; SWC 05 l.11-13, l.161 ; #6875 ; #7491
  */
+import { fichePossedee, navalMoveMult } from '../engine/navalTraits';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -20,6 +21,7 @@ import {
   type Allure,
   type BeteDeTrait,
 } from '../engine/mountTravel';
+import { etatAZeroTenu, reparationsDeLaCoque } from '../engine/shipBuild';
 import { possessionCapacity, possessionLabel, possessionLoadEnc, possessionRideable, type Possession } from '../engine/possession';
 import { hasSkillAdvance, peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { passiveMoveMod } from '../engine/trauma';
@@ -33,7 +35,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { laBeteEnJeu, possessionEnJeu } from './monde/combatants';
 import { reprendreLaCoque } from './monde/coqueDeCampagne';
-import { spawnEnemy } from './monde/spawn';
+import { projeterLaBete, spawnEnemy } from './monde/spawn';
 import { vehiculeHorsDUsage } from './problemeDeVehicule';
 import { sourceSansDe } from './rollSeam';
 import type { MapRoute } from './worldMap';
@@ -52,6 +54,23 @@ const propulsionsDeRoute = (vehicleId: string, cat: Catalogue) => {
 export const betesDemandees = (vehicleId: string, cat: Catalogue): { min: number; max: number } | undefined =>
   propulsionsDeRoute(vehicleId, cat).flatMap((p) => ('betes' in p ? [p.betes] : []))[0];
 
+/** Ce qui remorque le véhicule possédé `p` : le Mode de sa table de coque, tant qu'il est une épave. EW 19 l.139 */
+function remorquageDe(s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue) {
+  const coque = coqueQuiRoule(s, p, cat);
+  return coque && etatAZeroTenu(coque, cat) ? reparationsDeLaCoque(coque, cat)?.remorquage : undefined;
+}
+
+/** Combien de bêtes s'attellent au véhicule possédé `p` : pour le tirer, ou le remorquer. EDOC 044 l.52-62 ; EW 19 l.139 */
+export const betesAdmises = (s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue): { min: number; max: number } | undefined =>
+  betesDemandees(p.vehicleId, cat) ?? remorquageDe(s, p, cat);
+
+/** Le véhicule possédé `p` reste-t-il sur place : il ne se conduit plus, et aucun attelage ne le remorque. EDOC 044 l.93, EDOC 047 l.34 ; EW 19 l.139 */
+export function resteSurPlace(s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue): boolean {
+  if (!vehiculeHorsDUsage(coqueQuiRoule(s, p, cat), cat)) return false;
+  const remorquage = remorquageDe(s, p, cat);
+  return !remorquage || betesAttelees(s, p.uid).length < remorquage.min || tractionDe(s, p, cat).marche <= 0;
+}
+
 /** Les bêtes attelées au véhicule `uid`, avec le groupe comme lui. SWC 05 l.161 */
 export const betesAttelees = (s: Pick<Jeu, 'party' | 'possessions'>, uid: string): BetePossedee[] =>
   partyLandPossessions(s).filter((p): p is BetePossedee => p.nature === 'bete' && p.atteleeA === uid);
@@ -60,8 +79,9 @@ export const betesAttelees = (s: Pick<Jeu, 'party' | 'possessions'>, uid: string
 export const vehiculesDeRoute = (s: Pick<Jeu, 'party' | 'possessions'>, cat: Catalogue): VehiculePossede[] =>
   partyLandPossessions(s).filter((p): p is VehiculePossede => p.nature === 'vehicule' && propulsionsDeRoute(p.vehicleId, cat).length > 0);
 
-/** Les `betes` à l'attelage du véhicule `coque`, chacune sous ce qu'elle porte et sa part de ce qu'il pèse avec ses `gens`. SWC 05 l.11-13 */
-export function chargerLAttelage(possessions: Possession[], coque: { id: string; vehicleId: string }, betes: readonly Combatant[], gens: readonly Combatant[], cat: Catalogue): BeteDeTrait[] {
+/** Les `betes` à l'attelage du véhicule `coque`, chacune sous ce qu'elle porte et sa part de ce qu'il pèse avec ses `gens`, celle de sa
+ *  fiche ou `part`. SWC 05 l.11-13 */
+export function chargerLAttelage(possessions: Possession[], coque: { id: string; vehicleId: string }, betes: readonly Combatant[], gens: readonly Combatant[], cat: Catalogue, part?: number): BeteDeTrait[] {
   const fiche = garanti(entreeDe('vehicles', coque.vehicleId, cat), coque.vehicleId, 'véhicule attelé');
   const vehicule = possessionEnJeu({ possessions }, coque.id);
   return attelageCharge(betes.map((bete) => {
@@ -70,14 +90,18 @@ export function chargerLAttelage(possessions: Possession[], coque: { id: string;
       bete, profile: profilDeRoute(bete, cat), portee: p ? possessionLoadEnc(p, possessions, cat) : totalEncumbrance(bete, cat),
       ...(p?.nature === 'bete' ? { possession: p } : {}),
     };
-  }), { enc: fiche.enc ?? 0, chargement: vehicule ? possessionLoadEnc(vehicule, possessions, cat) : 0, gens, part: fiche.traction?.part ?? 0 }, cat);
+  }), { enc: fiche.enc ?? 0, chargement: vehicule ? possessionLoadEnc(vehicule, possessions, cat) : 0, gens, part: part ?? fiche.traction?.part ?? 0 }, cat);
 }
 
 const aBord = (s: Pick<Jeu, 'party'>): Combatant[] => s.party.filter((h) => !h.dead && !h.outOfRencontre);
 
+/** La propulsion qui meut la fiche `vehicleId` sur la route ; `undefined` hors d'elle. EDOC 044 l.50-68 ; EW 16 l.35-39 */
+export const propulsionDeRoute = (vehicleId: string, cat: Catalogue): EntreeDuDataset<'propulsions'> | undefined =>
+  propulsionsDeRoute(vehicleId, cat).flatMap((p) => entreeDe('propulsions', p.propulsion.id, cat) ?? [])[0];
+
 /** La machine que sert un machiniste, sur la route, dans la fiche `vehicleId` : sa propulsion ; `undefined` sans elle. EW 16 l.35-39 */
 export function machineDeRoute(vehicleId: string, cat: Catalogue): (EntreeDuDataset<'propulsions'> & { machiniste: object }) | undefined {
-  const propulsion = propulsionsDeRoute(vehicleId, cat).flatMap((p) => entreeDe('propulsions', p.propulsion.id, cat) ?? [])[0];
+  const propulsion = propulsionDeRoute(vehicleId, cat);
   return propulsion?.machiniste ? { ...propulsion, machiniste: propulsion.machiniste } : undefined;
 }
 
@@ -102,17 +126,20 @@ export function rythmesDeRoute(s: Pick<Jeu, 'party'>, vehicleId: string, cat: Ca
 export interface Traction { attelage: BeteDeTrait[]; marche: number }
 
 /** Le véhicule possédé `p` tel qu'il roule : la coque du trajet en cours, sinon celle du registre. */
-const coqueQuiRoule = (s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue): CombatantEnVoie | undefined =>
+export const coqueQuiRoule = (s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue): CombatantEnVoie | undefined =>
   (s.travelPlan?.vehicle?.id === p.uid ? s.travelPlan.vehicle : coqueDuVehicule(p, cat));
 
 /** Ce qui meut le véhicule possédé `p` : ses bêtes en état sous leur charge, sinon son moteur, sous les États de sa coque et poussé
  *  de `rythme`. EDOC 043 l.5 ; DPG 28 l.29-33 ; EW 16 l.35-37 ; EW 17 l.24, l.28 */
 export function tractionDe(s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue = catalogueDu(s), rythme = 0): Traction {
-  const attelage = betesDemandees(p.vehicleId, cat) ? chargerLAttelage(s.possessions, { id: p.uid, vehicleId: p.vehicleId }, betesAttelees(s, p.uid).map((b) => laBeteEnJeu(s, b)), aBord(s), cat) : [];
+  const remorquage = remorquageDe(s, p, cat);
+  const attelage = betesAdmises(s, p, cat)
+    ? chargerLAttelage(s.possessions, { id: p.uid, vehicleId: p.vehicleId }, betesAttelees(s, p.uid).map((b) => laBeteEnJeu(s, b)), remorquage ? [] : aBord(s), cat, remorquage?.part) : [];
   if (attelage.length) return { attelage, marche: mouvementDeLAttelage(attelage, cat) };
   const m = propulsionsDeRoute(p.vehicleId, cat).flatMap((x) => x.m ?? [])[0] ?? 0;
   const coque = coqueQuiRoule(s, p, cat);
-  return { attelage, marche: m && Math.max(0, m + rythme + (coque ? passiveMoveMod(coque, cat) : 0)) };
+  const { num, den } = navalMoveMult(coque, cat);
+  return { attelage, marche: m && Math.max(0, ((m + rythme + (coque ? passiveMoveMod(coque, cat) : 0)) * num) / den) };
 }
 
 /** Une façon de mener un véhicule possédé : l'`allure` de son attelage ou le `rythme` forcé de sa machine, sa vitesse (km/h), et le
@@ -140,21 +167,25 @@ export function conduitesDeRoute(s: EtatDuConvoi, p: VehiculePossede, cat: Catal
 
 /** La coque du trajet du véhicule possédé `p`, dans l'état où il la garde (`reprendreLaCoque`). */
 export function coqueDuVehicule(p: VehiculePossede, cat: Catalogue): CombatantEnVoie | undefined {
-  const fiche = entreeDe('vehicles', p.vehicleId, cat);
+  const fiche = fichePossedee(p, cat);
   const coque = fiche && vehicleCombatant(fiche, p.uid, undefined, cat);
   if (!coque) return undefined;
+  if (p.upgrades) coque.upgrades = structuredClone(p.upgrades);
   reprendreLaCoque(coque, p, cat);
   return { ...coque, label: possessionLabel(p, cat) };
 }
 
-/** Le véhicule du trajet tel qu'il entre en rencontre, à la case du premier de `heros` qui y tient une station, eux tous à bord ;
- *  `undefined` quand nul n'en tient. EW 17 ; #7491 */
-export function vehiculeEnRencontre(s: Pick<Jeu, 'travelPlan' | 'possessions'>, heros: readonly Combatant[], cat: Catalogue): Combatant | undefined {
+/** Le véhicule du trajet tel qu'il entre en rencontre, à la case du premier de `heros` qui y tient une station, eux tous à bord, et ses
+ *  `betes` à son attelage, chacune sous l'uid de sa possession ; `undefined` quand nul n'y tient de station. EW 17 ; SWC 05 l.161 ; #7491 */
+export function vehiculeEnRencontre(s: Pick<Jeu, 'travelPlan' | 'possessions' | 'party'>, heros: readonly Combatant[], cat: Catalogue): { coque: Combatant; betes: Combatant[] } | undefined {
   const possede = vehiculeDuGroupeEnRoute(s);
-  const stations = possede && entreeDe('vehicles', possede.vehicleId, cat)?.stations;
+  const stations = possede && fichePossedee(possede, cat)?.stations;
   const aBordDeLui = heros.filter((h) => stations?.some((x) => x.station.id === h.station));
   const coque = possede && aBordDeLui.length ? coqueDuVehicule(possede, cat) : undefined;
-  return coque && { ...coque, kind: 'heros', pos: aBordDeLui[0].pos && { ...aBordDeLui[0].pos }, crewIds: aBordDeLui.map((h) => h.id) };
+  if (!possede || !coque) return undefined;
+  const { pos } = aBordDeLui[0], station = propulsionDeRoute(possede.vehicleId, cat)?.station?.id;
+  const betes = station ? betesAttelees(s, possede.uid).map((p): Combatant => ({ ...projeterLaBete(p, pos && { ...pos }, cat), station })) : [];
+  return { coque: { ...coque, kind: 'heros', pos: pos && { ...pos }, crewIds: [...aBordDeLui, ...betes].map((c) => c.id) }, betes };
 }
 
 /** Pourquoi le véhicule possédé `p` ne prend pas la route : hors d'usage, sous son attelage ou son équipage minimum, une bête
@@ -196,6 +227,12 @@ export function vehiculeDuGroupeEnRoute(s: Pick<Jeu, 'travelPlan' | 'possessions
   const { travelPlan: plan } = s;
   const p = plan?.vehicle && plan.mode !== 'pied' ? possessionEnJeu(s, plan.vehicle.id) : undefined;
   return p?.nature === 'vehicule' ? p : undefined;
+}
+
+/** Le véhicule que le groupe a quitté en route, dès qu'il roule de nouveau. EDOC 044 l.93, EDOC 047 l.34, l.46 */
+export function vehiculeDeNouveauEnRoute(s: EtatDuConvoi & Pick<Jeu, 'travelPlan'>, cat: Catalogue = catalogueDu(s)): VehiculePossede | undefined {
+  const { travelPlan: plan } = s;
+  return plan?.vehicle && plan.mode === 'pied' ? vehiculesDeRoute(s, cat).find((p) => p.uid === plan.vehicle?.id && refusDeRouler(s, p, cat) === null) : undefined;
 }
 
 /** L'attelage du trajet en cours : celui du véhicule possédé, sous sa charge, ou celui du passage payé. */

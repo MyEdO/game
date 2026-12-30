@@ -123,6 +123,7 @@ import {
   type FaitDeNiveauDeCarriere,
   type IssueDeMaladie,
   type IssueDObjet,
+  type QualitesApprises,
   type MitigationDesBlessures,
   type ObjetTenu,
   type OpAppliquee,
@@ -296,6 +297,10 @@ export interface DetailDObjet {
   estimation?: { min: number; max: number };
   /** `meprise` : les Particularités soupçonnées à tort. ADE II 21 l.51-52 */
   soupcons?: readonly { id: string }[];
+  /** `identifiee`, `reconnues`, `magique` : les Qualités découvertes. ADE II 21 l.47-52 ; LDB 10 l.334 */
+  apprises?: QualitesApprises;
+  /** `evaluee` : l'objet reste non identifié. LDB 59 l.41 */
+  inconnu?: true;
 }
 
 /**
@@ -461,7 +466,7 @@ export interface DetailDeMort {
  * Le détail d'une conséquence de genre `presence`. LDB 17 l.31 ; LDB 47 l.29 ; #215 ; #237
  */
 export interface DetailDePresence {
-  /** La raison de l'entrée dans la rencontre (`valeur` +1) : `invocation`, `reconstitution`, `renfort`, `assailli` ou `rejoint` ; de la
+  /** La raison de l'entrée dans la rencontre (`valeur` +1) : `invocation`, `reconstitution`, `abordage`, `renfort`, `assailli` ou `rejoint` ; de la
    *  sortie (`valeur` −1) : `reddition`, `prise`, `destin`, `naufrage`, `firstBlood`, `repousse`, `fuite`,
    *  `finDInvocation`, `damnation`, `retourABord`, `poursuite` ou `perche`. */
   raison: RaisonDeLEntree | RaisonDuRetrait;

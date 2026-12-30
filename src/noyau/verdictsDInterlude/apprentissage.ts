@@ -1,3 +1,4 @@
+import { collecteDeLaFiche } from '../../engine/fichesFigees';
 import { positionDuGroupe, estDetenu } from '../compagnies';
 import { refusDeLaMarque } from '../marques';
 import { cleDeProgression } from '../../engine/modeleDeProgression';
@@ -89,7 +90,7 @@ export function refusDApprentissage(s: EtatDInterlude, heroId: string, activiteI
 /** L'option d'Entraînement (`entrainementOptions`) de clé `cle` (`cleDEntrainement`), ou `undefined` : hors carrière
  *  seulement. */
 export function optionDEntrainement(h: Combatant, cle: IdDEntrainement, cat: Catalogue = catalogueDuProcessus()): EntrainementOption | undefined {
-  return entrainementOptions(h, cat).find((o) => cleDEntrainement(o) === cle);
+  return collecteDeLaFiche(h, 'entrainement', cat, () => entrainementOptions(h, cat)).find((o) => cleDEntrainement(o) === cle);
 }
 
 /** Refus de l'Activité `def` qui exige l'expert (`ActivityDef.expert`, `pourAvancee` pour une Compétence `avancee`) au

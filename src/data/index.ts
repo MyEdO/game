@@ -90,7 +90,7 @@ import {
   libelleDeSpecSource,
   libelleOuAbsence,
   qualityRefLabel as qualityRefLabelSousCatalogue,
-  refLabel as refLabelSousCatalogue,
+  libelleDeLaCible as libelleDeLaCibleSousCatalogue, refLabel as refLabelSousCatalogue,
   skillRefLabel as skillRefLabelSousCatalogue,
   specLabel as specLabelSousCatalogue,
   talentRefLabel as talentRefLabelSousCatalogue,
@@ -479,6 +479,8 @@ const STAKE_ENTRY_POOLS = {
   optionsDeCreation: (id) => optionsDeCreation.some((o) => o.id === id),
   // La pression d'une voie sous la surface (`pression.effects`, source `voieDeDeplacement`) : sa fiche porte la règle. DPG 30 l.119
   voiesDeDeplacement: (id) => voiesDeDeplacement.some((v) => v.id === id),
+  // Ce qu'un plan de carrière donne à l'engagement (`aLEngagement`, source `planDeCarriere`). MyEdO/game#5215
+  plansDeCarriere: (id) => plansDeCarriere.some((p) => p.id === id),
   // L'effet d'un lieu sur le dé d'une incantation (`chiffres`, source `phenomene`) : sa fiche porte la règle. EDOC 101 l.13
   arcanePhenomena: (id) => findArcanePhenomenonById(id, catalogueDuProcessus()) !== undefined,
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
@@ -509,6 +511,8 @@ const STAKE_ENTRY_POOLS = {
   lieuxServices: (id) => lieuxServices.some((s) => s.id === id),
   // La méthode d'intrigue dont un acte se joue : sa fiche porte ses issues. HEPG 51
   methodesDIntrigue: (id) => methodesDIntrigue.some((m) => m.id === id),
+  // L'Amélioration que le groupe pose à son véhicule (`install.parLeGroupe`) : le foyer de son enjeu. EW 20
+  navalTraits: (id) => NAVAL_TRAITS.some((n) => n.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
 
 /** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */
@@ -679,7 +683,7 @@ export function regleDeLEnjeu(ref: StakeRef): ResolvedStake['rule'] {
   if ('authored' in ref) return undefined;
   if (!('from' in ref)) return stakeEntry(ref.key)?.rule;
   const found = porteurDEnjeu(ref.from, catalogueDuProcessus());
-  return found && { category: found.category, id: ref.from.id };
+  return found?.fiche;
 }
 
 /** Une espèce jouable, au type de son schéma (`schemas/defs/personnages/species.ts`) : `id` STABLE (cible de `Combatant.species`,
@@ -1632,6 +1636,8 @@ export { libelleOuAbsence, specEntryLabel, type AdvancementRef } from './schemas
 export function refLabel<C extends string>(category: C & CategorieLue<C>, ref: RefASpecialisation, repli?: string): NomDeDonnee {
   return refLabelSousCatalogue<string>(category, ref, repli, catalogueDuProcessus());
 }
+/** Le nom que montre l'affichage pour la cible `ref` (`libelles.ts`), sous le catalogue du processus. */
+export const libelleDeLaCible = (ref: Parameters<typeof libelleDeLaCibleSousCatalogue>[0]): PlayerText => libelleDeLaCibleSousCatalogue(ref, catalogueDuProcessus());
 export { qualityInstance } from './schemas/catalogue/objets';
 
 export function idDObjet(v: string | undefined, cat: Catalogue = catalogueDuProcessus()): Id<'trapping'> | undefined {

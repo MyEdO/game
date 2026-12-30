@@ -20,13 +20,15 @@ import {
   cloneSousLesOps,
   expectedDamage,
   expectedSpellOutput,
+  issuesDeLaManoeuvre,
   opValue,
   oppositionDiscount,
   spellActionValue,
   spellTargetHarm,
   type OpEvalCtx,
 } from './aiSpellValue';
-import { hitProbability } from './chanceDeToucher';
+import { blessuresDeLIncident, hitProbability } from './chanceDeToucher';
+import { OUPS_DE_TEST } from '../../engine/oups.testkit';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { REGLES_D_INCANTATION } from '../../engine/catalogueIncantation.testkit';
@@ -253,6 +255,30 @@ describe('hitProbability — chaque pion d’État coûte sa marche à l’IA (C
   });
 });
 
+describe('blessuresDeLIncident — ce que l’Incident de Tir coûte au tireur (LDB 14 l.34)', () => {
+  const poudre = (coeur: '4e' | '5e') => composer({
+    ...bibliothequeDe(CAT), 'oups.json': OUPS_DE_TEST,
+    'weaponGroups.json': [{ id: 'poudre-noire', type: 'weaponGroups', label: 'Poudre noire', source: SOURCE, kind: 'weapon', combat: 'distance', poudre: true }],
+  }, { regles: {}, coeur });
+  const pistolet: Weapon = { label: 'Pistolet', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], subType: 'poudre-noire', range: 20 };
+  const cible = () => combatant({ id: 'B', kind: 'heros', pos: { x: 1, y: 0 } });
+  const cout = (tireur: Combatant, arme: Weapon, kind: 'melee' | 'distance' = 'distance', coeur: '4e' | '5e' = '4e') => blessuresDeLIncident(tireur, cible(), arme, { kind }, poudre(coeur));
+
+  it('les doubles pairs ratés à 40 (44, 66, 88, 00) explosent à leurs unités, moins l’Endurance', () => {
+    expect(cout(combatant(), pistolet)).toBeCloseTo((9 + 11 + 13 + 5) / 100, 10);
+  });
+  it('un tireur sûr de son coup ne craint plus que le 00', () => {
+    const sur = combatant(); sur.characteristics['capacite-de-tir'] = 95;
+    expect(cout(sur, pistolet)).toBeCloseTo(5 / 100, 10);
+  });
+  it('l’incident qui se tire sur sa table pèse la part de ses rangées qui explosent (CRB 036 l.102)', () => {
+    expect(cout(combatant(), pistolet, 'distance', '5e')).toBeCloseTo(2 * (2 / 10) * 5 / 100, 10);
+  });
+  it('ni une arme sans poudre ni une frappe de mêlée ne coûtent rien', () => {
+    expect([cout(combatant(), { ...pistolet, subType: undefined }), cout(combatant(), pistolet, 'melee')]).toEqual([0, 0]);
+  });
+});
+
 describe('hitProbability — les modificateurs de DR de l’attaque, au cœur 5e (CRB 036 l.170 ; CRB 024 l.58-63)', () => {
   it('la main secondaire (−2 DR) baisse la probabilité de toucher', () => {
     const cible = combatant({ id: 'B', kind: 'heros', pos: { x: 1, y: 0 } });
@@ -325,4 +351,18 @@ describe('expectedSpellOutput — Projectile magique (LDB 46 l.104 ; CRB 070 l.3
     expect(expectedSpellOutput(L, null, projectile, CAT_5E)).toBe(5 + 4);
     expect(expectedSpellOutput(L, null, projectile, CAT)).toBeGreaterThan(5 + 4);
   });
+});
+
+describe('manœuvre contre chacun des adversaires Engagés, `aPortee` (HEPG 30)', () => {
+  const debout = (id: string, kind: 'heros' | 'ennemi', x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
+    id, label: id, kind, pos: { x, y: 0 }, wounds: blessuresDeBase(10),
+    weapons: [{ uid: `epee-${id}`, label: 'Épée', type: 'melee', damage: { flat: 4, plusBF: true }, qualities: [], hand: 'main' }], ...plus,
+  });
+  const vises = (aPortee?: true): string[] => {
+    const auteur = debout('auteur', 'ennemi', 0, { engagedWith: ['proche', 'loin'] });
+    const combatants = [auteur, debout('proche', 'heros', 1, { engagedWith: ['auteur'] }), debout('loin', 'heros', 4, { engagedWith: ['auteur'] })];
+    const flow = { kind: 'pourChaque', who: 'engages', ...(aPortee ? { aPortee } : {}), faire: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3 }] } } } as unknown as Flow;
+    return issuesDeLaManoeuvre({ effects: [{ on: 'soi', flow }] }, auteur, auteur, 0, CAT, { combatants }).flatMap(({ ops }) => ops.map(({ sujet }) => sujet.id));
+  };
+  it('l’IA ne compte sous `aPortee` que ceux que son arme atteint', () => expect([vises(), vises(true)]).toEqual([['proche', 'loin'], ['proche']]));
 });

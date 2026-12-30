@@ -34,7 +34,7 @@ import { nomEnVue } from './visionDuGroupe';
 import { testDeSortie } from './sortieDeLEtat';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDeLaCible } from '../data/schemas/catalogue/libelles';
 
 const DEPENSER = 'depenserLaDetermination';
 
@@ -96,7 +96,7 @@ export function testEtenduSansCritiques(s: Jeu & Partial<CatalogueDeLaPartie>, p
   const dr = Math.max(0, sans.dr - blesse.dr);
   if (!valeur && !dr) return null;
   const source = RULE_REF.determination;
-  const mods = [...(ligne.mods ?? []), ...(valeur ? [{ label: refLabel(source.category, source, undefined, cat), value: valeur, famille: 'jet' as const, ref: source }] : [])];
+  const mods = [...(ligne.mods ?? []), ...(valeur ? [{ label: libelleDeLaCible(source, cat), value: valeur, famille: 'jet' as const, ref: source }] : [])];
   const mesure = { ...clampTarget(avecModificateur(cible, valeur, dr), getTestPolicy(cat), cat), mods };
   const { testEtendu, activiteEnCours } = etape.meta ?? {};
   const { candidats: _candidats, voie: _voie, voies: _voies, ...figee } = etape;

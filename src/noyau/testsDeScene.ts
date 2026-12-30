@@ -6,6 +6,8 @@ import { entreeDeFait, faitDObjet } from '../engine/faits';
 import { objetTenu } from '../engine/items/gabarit';
 import { retirerLesUnites } from '../engine/items/inventaire';
 import { runFlow } from './effets/effets';
+import { applyLeafOps } from './effets/ops';
+import { isOutOfAction } from '../engine/conditions';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { drainPendingLog } from './effets/journal';
 import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
@@ -40,8 +42,6 @@ import { refuserGeste } from './refusVisible';
 import { qualiteACapacite, isUnbreakable } from '../engine/qualities/dispatch';
 import { cederALaForce } from './verrous';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
-import { applyZoneCrossings } from './combatPlacement';
-import { memeCase } from './monde/seating';
 import { flowFromEffects } from './monde/flow';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { chuteSurEchecDEscalade, type EscaladeEnAttente } from './monde/climbMove';
@@ -95,7 +95,7 @@ export function creerActionsDesTestsDeScene(get: Get, set: Set) {
     ouvrirLeTestEtendu: ({ jet, label, drCible, stake, contexte, candidats, total = 0, ...reste }) => {
       const etape = buildBand(get, {
         id: `${idDansLaSequence(get, 'test-etendu', 'test')}-1`, kind: TEST_ETENDU, label: dataLabel(label), stake: stake ?? stakeRef('flux', 'test-etendu', undefined, get().catalogue),
-        annulable: { par: jet.id }, aLaMain: true, ...(contexte ? { contexte } : {}), ...(candidats ? { candidats } : {}),
+        ...(reste.maladresse ? {} : { annulable: { par: jet.id } }), aLaMain: true, ...(contexte ? { contexte } : {}), ...(candidats ? { candidats } : {}),
         rows: rangeesDuTestEtendu(jet, { extendedDrTarget: drCible, extendedDrDone: total }),
         meta: { differeLaSuite: true, testEtendu: { ...reste, drCible, total, round: 1, rates: [], impliques: [] } },
       });
@@ -195,10 +195,8 @@ function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: Escalad
   }
   if (!etat.battle) poserLeGroupe(get, set, escalade.arrivee);
   else if (grimpeur) {
-    const depart = { ...garanti(grimpeur.pos, grimpeur.id, 'case du grimpeur') };
     const tour = garanti(escalade.tour, actorId, 'mètres du Tour d’escalade');
     gravir(get, set, grimpeur, escalade.arrivee, Math.max(0, tour.gain + issue.sl), tour.retour);
-    if (grimpeur.pos && !memeCase(grimpeur.pos, depart)) applyZoneCrossings(get, set, grimpeur, depart, [grimpeur.pos]);
   }
   return undefined;
 }
@@ -238,13 +236,19 @@ export const TABLES = {
       return { applique: [] };
     },
     /** Un Round du Test étendu : son cumul le clôt, l'épuise (`tentativesMax`, au plus `SEQUENCE_HARD_MAX_ROUNDS`), ou ouvre le
-     *  suivant, à qui passe la suite que le Test fait attendre. Arrêté avant son dé, un Test dont chaque Round prend du temps
+     *  suivant, à qui passe la suite que le Test fait attendre ; une Maladresse que le Test nomme (`TestEtendu.maladresse`) le remet à zéro, et hors de combat il s'arrête. Arrêté avant son dé, un Test dont chaque Round prend du temps
      *  joue l'issue et le temps de ses Rounds clos. LDB 12 l.170-185 ; CRB 076 l.111-115 ; MDG 80 l.11-23 ; ADE3 24 l.17-24 */
     [TEST_ETENDU]: (get, set, step) => {
       const test = garanti(step.meta?.testEtendu, step.id, 'Test étendu de l’étape');
       const rangees = garanti(step.participants, step.id, 'rangées du Test étendu');
       const nomme = { label: garanti(step.label, step.id, 'libellé du Test étendu'), meneur: rangees[0].id };
       const issue = progresDuRound(test, rangees, (id) => porteurParId(get(), id), get().catalogue);
+      if (issue && test.maladresse && estJete(rangees[0].result) && issueDeTest(rangees[0].result, { requis: 0 }, get().catalogue).maladresse) {
+        const meneur = garanti(porteurParId(get(), nomme.meneur), nomme.meneur, 'meneur du Test étendu');
+        const subies = applyLeafOps(get, set, meneur, { type: 'ops', ops: [...test.maladresse] }, { idNeuf: get().forgerUnId, auteurId: null });
+        if (subies !== MAIN_RENDUE) get().ecrireAuJournal(subies);
+        Object.assign(issue, { total: 0, done: false, echoue: isOutOfAction(meneur, get().catalogue) });
+      }
       if (!issue) {
         if (test.minutesParRound && test.round > 1) fermerLeTestEtendu(get, set, { ...test, ...nomme, round: test.round - 1 }, step, { atteint: false, echoue: false });
         return;

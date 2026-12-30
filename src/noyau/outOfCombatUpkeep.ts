@@ -58,6 +58,7 @@ import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/round
 import { purgeDHorlogeDue, purgerLHorlogeAuRound } from './entretien/horloge';
 import { reserveSoumiseALEntretien } from './compagnies';
 import { persistHullWounds } from './voyageEnMer/coque';
+import { finirAPied } from './problemeDeVehicule';
 import { isInanimate } from '../engine/structures';
 import { ficheGardee, fichesGardees } from './monde/sceneNpc';
 import { hebergerLePnjGarde } from './combatPlacement';
@@ -232,10 +233,12 @@ function porteurDesRounds(get: Get, p: PorteurDesRounds): Readonly<Combatant> | 
   return p.sceneId === undefined ? porteurParId(get(), p.id) ?? coqueParId(get(), p.id) : ficheGardee(get(), p.sceneId, p.id);
 }
 
-/** Les porteurs mutés en place se publient, et la coque du trajet s'écrit sur le navire de campagne. */
+/** Les porteurs mutés en place se publient, et la coque du trajet s'écrit sur le navire de campagne ou au véhicule possédé. */
 function publierLesPorteurs(get: Get, set: Set): void {
   set(touchActors(get()));
-  if (get().travelPlan?.vehicle) persistHullWounds(get, set);
+  if (!get().travelPlan?.vehicle) return;
+  persistHullWounds(get, set);
+  finirAPied(get, set);
 }
 
 /** Ce que les zones posées font au Round à `p`, héros du groupe qu'elles couvrent. LDB 48 l.745 */

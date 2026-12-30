@@ -119,7 +119,7 @@ const CAT = catalogueDeTest({
     roseDesVents: { die: DE, entries: [{ min: 1, max: 1, direction: 'dominant', source }] },
     effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
     affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'coque' }, driftPctOfSpeed: 0 },
-    encalmine: { currentM: 0, towM: 0, towManDR: 0 },
+    encalmine: { currentM: 0, towEmbarcation: { id: 'embarcation-de-bord' }, towPropulsion: { id: 'avirons' }, towM: 0, towManDR: 0 },
   },
   'sea-perils.json': {
     id: 'perils-de-l-atelier', type: 'sea-perils', label: 'Périls de l’atelier',

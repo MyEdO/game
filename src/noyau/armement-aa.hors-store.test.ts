@@ -79,7 +79,7 @@ describe('Option commune des profils d’armement (AA 04 l.7-11 ; AA 48 l.53-67)
       entityId: 'armurier', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'forgeron', settlement: 'ville', resaleRate: 0.5,
       stock: [{ id, qty: 1 }], cart: [], bargainLocked: false,
     };
-    const prix = () => prixDeLigne(marchand, id, undefined, [])?.gold;
+    const prix = () => prixDeLigne(marchand, id, undefined, undefined)?.gold;
     expect(prix()).toBe(100);
     expect(trappingsInstanciables().find((t) => t.id === id)?.price).toMatchObject({ gold: 100 });
     setRule(REGLE, true);

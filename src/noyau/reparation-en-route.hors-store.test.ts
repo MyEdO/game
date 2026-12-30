@@ -11,6 +11,8 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avarieDeLaPropulsion, plafondEnVigueur } from '../engine/shipCritical';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { stacks } from '../engine/conditions';
 import { etatsEnPuces } from '../hote/fiche';
 import { garanti } from '../lib/garanti';
 import { mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -136,6 +138,20 @@ describe('la réparation de fortune (DPG 28 l.25)', () => {
     purgeAdventureEffects(get, banc.setState);
     expect([get().vessel!.criticals, plafond(), vitesse()]).toEqual([registre, ...abime]);
     expect(get().journal.filter((e) => e.sorte === 'critiqueDeNavire')).toHaveLength(2);
+  });
+
+  it('le Critique qui revient repose son État sur l’appareil', () => {
+    const { catalogue } = get();
+    banc.recomposer(catalogueDeTest({ ...livreDe(catalogue), regles: catalogue.composition.regles, 'critiques-de-coque.json': (livreDe(catalogue)['critiques-de-coque.json'] as readonly { id: string; entries: object[] }[]).map((d) =>
+      (d.id === 'aeronef-moteur' ? { ...d, entries: d.entries.map((e) => ({ ...e, ops: [{ op: 'condition', id: { id: 'vehicule-hors-d-usage' }, value: 1 }] })) } : d)) } as never));
+    const pions = () => [stacks(coque(), 'vehicule-hors-d-usage', get().catalogue), get().vessel!.conditions?.map((c) => c.id)];
+    abimer('moteur');
+    expect(pions()).toEqual([1, ['vehicule-hors-d-usage']]);
+    repare(`fortune/${cle()}`, REUSSI);
+    finir();
+    expect(pions()).toEqual([0, undefined]);
+    purgeAdventureEffects(get, banc.setState);
+    expect(pions()).toEqual([1, ['vehicule-hors-d-usage']]);
   });
 
   it('1d10 plus les DR de Blessures, perdues de nouveau à la fin de l’aventure, jamais sous 0', () => {

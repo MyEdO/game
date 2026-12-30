@@ -23,7 +23,7 @@ const BOSS_DE_L_AUTEL = DESTINATIONS.find((d) => d.id === 'autel')!.boss;
 /** Une embuscade qui submerge le groupe. */
 const SUBMERGE: Salle = { type: 'combat', ennemis: [...BOSS_DE_L_AUTEL, ...BOSS_DE_L_AUTEL], faite: false };
 /** Les graines où une déroute cherche l'issue que son test raconte : elle tient aux dés. */
-const GRAINES_DE_LA_DEROUTE = 30;
+const GRAINES_DE_LA_DEROUTE = 40;
 const SNOTLING: Salle = { type: 'combat', ennemis: ['snotling'], faite: false };
 
 /** Une partie à la graine `graine`, sous le cœur `coeur` (absent : celui du jeu) : deux recrues du relais restées au
@@ -135,7 +135,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
       for (const { c } of groupe()) c.fate = c.id === perdu ? 0 : 5;
       jusquAuDernier([e.heros(perdu)!]);
       return { autres, depart: sous(groupe()) - 40 * PA_PER_CO, auHameau: bourses(restes()) };
-    }, ({ groupe }, { fin }, { autres }) => fin === 'defaite' && groupe().length === autres.length, 19);
+    }, ({ groupe }, { fin }, { autres }) => fin === 'defaite' && groupe().length === autres.length, 34);
     expect(e.expedition).toBeNull();
     const survivants = groupe();
     expect(idsDesHeros(survivants)).toEqual(autres);

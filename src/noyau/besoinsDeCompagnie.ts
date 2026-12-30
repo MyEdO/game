@@ -15,6 +15,7 @@ import type { Combatant } from '../engine/types';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Livre } from '../data/schemas/catalogue/composition';
+import { idDuMetier, planTitre } from '../data/schemas/catalogue/libelles';
 import { premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre } from '../data/schemas/grammaire/ref';
@@ -43,13 +44,17 @@ export const cleDuPosteARecruter = (p: PosteARecruter): string => ('activite' in
  *  (`refusDuProfil`). #1816 */
 export const carriereDeLaRecrue = (r: Pick<RecrueDeCarriere<Livre>, 'carriere'>, cat: Catalogue): string => carriereSousLEdition(r.carriere, cat) ?? r.carriere;
 
+/** Le métier de la recrue `r` sous l'édition de `cat` (`idDuMetier`). */
+export const metierDeLaRecrue = (r: RecrueDuProfil<Livre>, cat: Catalogue): string =>
+  ('fiche' in r ? r.fiche.ref : garanti(idDuMetier({ career: carriereDeLaRecrue(r, cat), planDeCarriere: r.plan }, cat), r.carriere, 'métier de la recrue'));
+
 /** Les ids des gabarits de créature de la fiche `f`, dans leur ordre. */
 const gabaritsDe = (f: Pick<PorteurDeFiche, 'gabarits'> | undefined): string => (f?.gabarits ?? []).map((g) => g.id).join(' ');
 
-/** Ce qui apparie un membre à la recrue `r` : la carrière d'une recrue de la création (`carriereDeLaRecrue`), la créature
+/** Ce qui apparie un membre à la recrue `r` : le métier d'une recrue de la création (`metierDeLaRecrue`), la créature
  *  d'une recrue de la donnée (`Combatant.creatureId`) et les gabarits de sa fiche, dans leur ordre. MyEdO/game#5958 ; CRB 113 ; MyEdO/game#7495 */
 const appariement = (r: RecrueDuProfil<Livre>, cat: Catalogue): ((h: Combatant) => boolean) =>
-  'fiche' in r ? (h) => h.creatureId === r.fiche.ref && gabaritsDe(h.porteurDeFiche) === gabaritsDe(r.fiche) : (h) => h.career === carriereDeLaRecrue(r, cat);
+  'fiche' in r ? (h) => h.creatureId === r.fiche.ref && gabaritsDe(h.porteurDeFiche) === gabaritsDe(r.fiche) : (h) => idDuMetier(h, cat) === metierDeLaRecrue(r, cat);
 
 /** Les recrues du profil `p` qu'aucun des membres vivants `vivants` ne couvre, dans leur ordre, chacun couvrant une recrue qui
  *  l'apparie (`appariement`), d'abord une dont le nom est pris (`nomDeLaRecrue`), et les membres `enPlus` qui n'en couvrent aucune. */
@@ -69,6 +74,13 @@ function rangsDuProfil(p: Pick<ProfilDeCompagnie<Livre>, 'recrues'>, vivants: re
 /** Les recrues de la liste du profil `p` qu'aucun des vivants `vivants` ne couvre (`rangsDuProfil`). MyEdO/game#5958 ; MyEdO/game#5215 */
 export const recruesManquantes = (p: Pick<ProfilDeCompagnie<Livre>, 'recrues'>, vivants: readonly Combatant[], cat: Catalogue): RecrueDuProfil<Livre>[] =>
   rangsDuProfil(p, vivants, cat).vides;
+
+/** Celles (`recruesManquantes`) qui rejoignent en renfort la compagnie `compagnie` de vivants `vivants` : ni qui l'a menée dès le départ
+ *  (`RecrueDuProfil.chef`), ni la place qu'y garde une détenue titrée (`planTitre`). MyEdO/game#5215 */
+export function recruesDeRenfort(s: Pick<Jeu, 'detenus'>, compagnie: IdDeCompagnie, p: Pick<ProfilDeCompagnie<Livre>, 'recrues'>, vivants: readonly Combatant[], cat: Catalogue): RecrueDuProfil<Livre>[] {
+  const detenues = s.detenus.flatMap((d) => (d.compagnie === compagnie && !d.heros.dead && planTitre(d.heros, cat) ? d.heros : []));
+  return recruesManquantes(p, [...vivants, ...detenues], cat).filter((r) => !r.chef);
+}
 
 /** Les vivants `vivants`, francs-tireurs non comptés (`francTireur`), atteignent-ils l'effectif du profil `p` ? MyEdO/game#5215 */
 export const effectifComplet = (p: Pick<ProfilDeCompagnie<Livre>, 'effectif'>, vivants: readonly Combatant[], cat: Catalogue): boolean =>
@@ -90,8 +102,8 @@ export function leveUneRecrue(s: EtatDesBesoins, compagnie: IdDeCompagnie): bool
 }
 
 /** Les métiers que la compagnie `compagnie` cherche hors de ses rangs à son lieu, dans l'ordre de son profil : les recrues de
- *  la création qui lui manquent (`recruesManquantes`) quand elle ne lève personne ici (`leveUneRecrue`), hors d'un PNJ
- *  important, d'une garde et d'une équipe, dont les hommes viennent de leur poste. Valeur maison. PUR. MyEdO/game#7781 */
+ *  la création qui lui manquent (`recruesDeRenfort`) quand elle ne lève personne ici (`leveUneRecrue`), hors d'un PNJ
+ *  important, d'un métier titré (`metierDeLaRecrue`), d'une garde et d'une équipe, dont les hommes viennent de leur poste. Valeur maison. PUR. MyEdO/game#7781 */
 export function recruesCherchees(s: EtatDesBesoins, compagnie: IdDeCompagnie): Besoin[] {
   const c = compagnieParId(s, compagnie);
   if (!c?.pilotage || !c.position || c.garde || c.pilotage.equipe || videeParLaMort(s, compagnie) || leveUneRecrue(s, compagnie)) return [];
@@ -99,7 +111,7 @@ export function recruesCherchees(s: EtatDesBesoins, compagnie: IdDeCompagnie): B
   const profil = garanti(s.profilsDeCompagnie[c.pilotage.profil], c.pilotage.profil, 'profil de la compagnie');
   const vivants = vivantsDe(s, compagnie);
   if (effectifComplet(profil, vivants, cat)) return [];
-  const metiers = recruesManquantes(profil, vivants, cat).flatMap((r) => ('fiche' in r || r.important ? [] : [carriereDeLaRecrue(r, cat)]));
+  const metiers = recruesDeRenfort(s, compagnie, profil, vivants, cat).flatMap((r) => ('fiche' in r || r.important || metierDeLaRecrue(r, cat) !== carriereDeLaRecrue(r, cat) ? [] : [carriereDeLaRecrue(r, cat)]));
   return [...new Set(metiers)].map((carriere) => ({ poste: { carriere } }));
 }
 

@@ -8,7 +8,7 @@ l'enveloppe convexe des primitives de sa recette (`gabarit.py`), dans son repèr
 - les armes et les morts : `ecu-a-l-epee`, `ossuaire-des-prisonniers`, `casque-aux-offrandes`."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("BIU 12 l.49-55", "Aventures à Ubersreik II, ch. 05 l.234-262", "image a-guide-to-ubersreik_p028_x334")
+REFERENCES = ("BIU 12 l.49-55", "AU2 05 l.234-262", "image a-guide-to-ubersreik_p028_x334")
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

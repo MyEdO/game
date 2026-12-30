@@ -60,7 +60,7 @@ const VIDE = catalogueDeTest({});
 const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 31 };
 /** Les profils de fixture : la table du mal seule, au choix avec la table calme, la table du détour seule, celle
  *  des vivres gâtés seule, ou la table calme seule, l'Étape jouant ses journées ou les résumant. */
-const [AU_TIRAGE, AU_CHOIX, AU_DETOUR, AUX_VIVRES, AU_JOUR, AU_RESUME, A_L_ORIENTATION] = ['tirage-de-fixture', 'choix-de-fixture', 'detour-de-fixture', 'vivres-de-fixture', 'jour-de-fixture', 'resume-de-fixture', 'orientation-de-fixture'].map((id) => idDeFixtureSousCatalogue('profilDeVoyage', id, undefined, VIDE));
+const [AU_TIRAGE, AU_CHOIX, AU_DETOUR, AUX_VIVRES, AU_JOUR, AU_RESUME, A_L_ORIENTATION, A_L_ARRIVEE] = ['tirage-de-fixture', 'choix-de-fixture', 'detour-de-fixture', 'vivres-de-fixture', 'jour-de-fixture', 'resume-de-fixture', 'orientation-de-fixture', 'arrivee-de-fixture'].map((id) => idDeFixtureSousCatalogue('profilDeVoyage', id, undefined, VIDE));
 const [MAL, CALME, DETOUR, VIVRES, MAUX] = ['mal-de-fixture', 'calme-de-fixture', 'detour-de-fixture', 'vivres-de-fixture', 'maux-de-fixture'].map((id) => idDeFixtureSousCatalogue('table', id, undefined, VIDE));
 const MALADIE = idDeFixtureSousCatalogue('maladie', 'maladie-d-etape-de-fixture', undefined, VIDE);
 const REGION = regionDeTest('region-des-etapes-au-tour');
@@ -86,8 +86,8 @@ const ORIENTATION = { kind: 'test', test: { characteristic: 'intelligence' }, re
 
 poserLeBancDeLExpedition({
   ...LIVRE_DE_LA_BETE,
-  'profils-de-voyage.json': Object.entries({ [AU_TIRAGE]: [MAL], [AU_CHOIX]: [MAL, CALME], [AU_DETOUR]: [DETOUR], [AUX_VIVRES]: [VIVRES], [AU_JOUR]: [CALME], [AU_RESUME]: [CALME], [A_L_ORIENTATION]: [CALME] }).map(([id, tablesDEtape]) => ({
-    type: 'profils-de-voyage', id, label: id, source, saisons: saisonSchema.options, kmParEtape: 50, modificateurs: [], tablesDEtape, ...(id === AU_RESUME ? { journeesResumees: true } : {}), ...(id === A_L_ORIENTATION ? { orientation: ORIENTATION } : {}),
+  'profils-de-voyage.json': Object.entries({ [AU_TIRAGE]: [MAL], [AU_CHOIX]: [MAL, CALME], [AU_DETOUR]: [DETOUR], [AUX_VIVRES]: [VIVRES], [AU_JOUR]: [CALME], [AU_RESUME]: [CALME], [A_L_ORIENTATION]: [CALME], [A_L_ARRIVEE]: [CALME] }).map(([id, tablesDEtape]) => ({
+    type: 'profils-de-voyage', id, label: id, source, saisons: saisonSchema.options, kmParEtape: 50, modificateurs: [], tablesDEtape, ...(id === AU_RESUME ? { journeesResumees: true } : {}), ...(id === A_L_ORIENTATION ? { orientation: ORIENTATION } : {}), ...(id === A_L_ARRIVEE ? { arrivee: CONTAGION } : {}),
   })),
   'tables.json': [
     tableDEtape(MAL, [{ op: 'tirageCommun', table: { id: MAUX } }]),
@@ -230,6 +230,16 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     expect(effectif.map((h) => maladiesDe(h).flatMap(([id]) => (id === MALADIE ? [id] : []))), 'la rangée tirée joue sur chaque voyageur').toEqual(effectif.map(() => [MALADIE]));
     expect(leFait(o, 'arrivee'), 'une seule arrivée').toHaveLength(1);
     expect([premier, second], 'l’écran de chaque tour').toEqual([...TENUE[porteur]]);
+  }, 120_000);
+
+  it.each(PORTEURS)('%s : à son lieu, un seul de ses voyageurs joue l’arrivée de son profil de voyage (EDOC 055 l.15, MyEdO/game#4155)', (porteur) => {
+    const { o, c } = enMarche(porteur, A_L_ARRIVEE);
+    const malades = () => effectifDeLaCompagnie(o.partie.etat() as Jeu, c).filter((h) => maladiesDe(h).some(([id]) => id === MALADIE)).length;
+    ecranDuTour(o);
+    expect(malades(), 'en route, rien').toBe(0);
+    if (porteur === 'detache-absent-puis-revenu') revenir(o);
+    ecranDuTour(o);
+    expect([trajetDe(o, c), malades()]).toEqual([undefined, 1]);
   }, 120_000);
 
   it.each(PORTEURS)('%s : la rangée qui ajoute une Étape allonge son trajet d’autant, et sa branche `pourSoi` touche chacun de ses voyageurs (Lustria 83 l.114-127)', (porteur) => {

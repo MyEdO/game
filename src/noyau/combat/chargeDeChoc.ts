@@ -162,7 +162,7 @@ export function poursuivreLaChargeDeChoc(get: Get, set: Set, c: ChargeDeChoc): v
     const troncon = c.chemin.slice(0, arret + 1);
     const reste: ChargeDeChoc = { ...libre, chemin: c.chemin.slice(arret), budget: c.budget - cout(c.chemin[arret], arret)! };
     const part = memeCase(chargeur.pos, c.depart);
-    const glisses = menerAuBout(get, set, chargeur, troncon[arret], troncon, 'charge');
+    const { glisses } = menerAuBout(get, set, chargeur, troncon[arret], troncon, 'charge');
     if (part) emettreLeDeplacement(get, set, chargeur);
     return suivre(get, set, chargeur, reste, glisses);
   }

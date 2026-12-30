@@ -101,7 +101,7 @@ function sauterSurLaMonture(get: Get, set: Set, active: Combatant, monture: Comb
   const quittee = mountOf(battle, active), faits: Applique = [];
   if (quittee) {
     dismount(battle, scene, active, faits);
-    rentrerDansLOrdre(battle, quittee.id);
+    rentrerDansLOrdre(battle, quittee.id, get().catalogue);
   } else if (vehiculeDeBord(battle.combatants, active, catalogue)) {
     const bord = descendreDuBord(battle, scene, active, { idNeuf: forgerUnId, catalogue });
     if (!bord) return void refuserGesteDuSiege(get, set, { motif: 'caseHorsDAtteinte' });
@@ -159,7 +159,7 @@ export function gestesDeMonture(get: Get, set: Set) {
       const mount = mountOf(battle, active);
       const lien: Applique = [];
       dismount(battle, scene, active, lien);
-      if (mount) rentrerDansLOrdre(battle, mount.id);
+      if (mount) rentrerDansLOrdre(battle, mount.id, get().catalogue);
       set({ battle: { ...battle, ...prendreToutLeMouvement(battle, active, echelleDe(get().scene), get().catalogue), action: null, reachable: new Map(), log: prolonger(get(), battle.log, lien.map((e) => evDAction('deplacement', 'pied-a-terre', e, active.id))) } });
       bus.emit(EVT.SCENE_DIRTY);
     },

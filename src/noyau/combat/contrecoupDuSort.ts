@@ -23,7 +23,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { lancerLeSortGaranti, pousserLeSortAuHasard } from './lancement';
 import { pushStep } from '../cascade';
 import { type Applique, faitsDe } from '../../engine/faits';
-import { refLabel } from '../../data/schemas/catalogue/libelles';
+import { libelleDeLaCible } from '../../data/schemas/catalogue/libelles';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { crochetsDeCorruption } from '../corruptionFlow';
 import { crochetsDeBlessure } from './perteHorsCoup';
@@ -168,7 +168,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
   const { tirage } = m;
   const entreeDuTirage: EntreeDuJournal = { sorte: 'fiasco', tirage };
   /** Le nom de la rangée tirée, source des effets qu'elle pose. */
-  const rangee = refLabel(tirage.rangee.category, { id: tirage.rangee.id }, undefined, cat);
+  const rangee = libelleDeLaCible(tirage.rangee, cat);
   const lines: EntreeDuJournal[] = [entreeDuTirage];
   // La révélation porte les faits, et les autres entrées.
   const revealLines: EntreeDuJournal[] = [entreeDuTirage];

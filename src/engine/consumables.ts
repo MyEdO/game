@@ -145,7 +145,7 @@ function pouvoirDeLaQualite(id: string, qualites: readonly ResolvedQuality[]): P
 function qualiteDUsage(item: ObjetAUsage, resolveTrapping: TrappingResolver, cat: Catalogue): PouvoirRechargeable | null {
   if (!item.qualities || ficheDObjetPorte(item, resolveTrapping)?.consumable) return null;
   const qualites = resolveQualities({ ...item, qualities: item.qualities }, cat);
-  const qualite = qualites.find(({ data }) => data?.recharge && data.effects?.some((e) => e.trigger === 'onObjetUtilise'));
+  const qualite = qualites.find(({ data, instance }) => !instance.tue && data?.recharge && data.effects?.some((e) => e.trigger === 'onObjetUtilise'));
   return qualite ? pouvoirDeLaQualite(qualite.id, qualites) : null;
 }
 
@@ -351,8 +351,10 @@ export function refusDUsage(c: Combatant, item: ItemInstance, maintenant: number
   const prete = pouvoir && rechargeA(item, pouvoir, maintenant);
   if (prete === Infinity) return { motif: 'objetDepensePourLAventure', objet };
   if (prete !== null) return { motif: 'objetEnRecharge', objet, heures: Math.ceil((prete - maintenant) / 60) };
+  if (!magieDeFicheEndormie(item)) return null;
+  if (item.identified === false) return { motif: 'objetSansReaction', objet };
   const raison = raisonDuSommeil(item);
-  return magieDeFicheEndormie(item) ? { motif: 'magieEndormie', objet, raison: raison && 'id' in raison ? raison : null } : null;
+  return { motif: 'magieEndormie', objet, raison: raison && 'id' in raison ? raison : null };
 }
 
 /** Un objet chargé, l'op passive qu'il donne, et le pouvoir qu'elle dépense. */
@@ -360,11 +362,12 @@ export interface OpChargee<N extends OpPassive['op']> { objet: ItemInstance; op:
 
 type OpNommee<N extends OpPassive['op']> = Extract<OpPassive, { op: N }>;
 
-/** L'op passive `nom` que donne à `objet` une de ses `qualites` chargée à l'heure `maintenant` et que `vise` admet. DPG 34 l.383, l.437 */
+/** L'op passive `nom` que donne à `objet` une de ses `qualites` connues du groupe, chargée à l'heure `maintenant` et que `vise` admet. DPG 34 l.383, l.437 */
 export function opChargeeDesQualites<N extends OpPassive['op']>(
   objet: ItemInstance, qualites: readonly ResolvedQuality[], nom: N, maintenant: number, vise: (op: OpNommee<N>) => boolean = () => true,
 ): OpChargee<N> | undefined {
-  for (const { id, passive } of qualites) {
+  for (const { id, passive, instance } of qualites) {
+    if (instance.tue) continue;
     const op = passive.find((o): o is OpNommee<N> => o.op === nom && vise(o as OpNommee<N>));
     const pouvoir = pouvoirDeLaQualite(id, qualites);
     if (op && (!pouvoir || estCharge(objet, pouvoir, maintenant))) return { objet, op, pouvoir };
@@ -372,12 +375,13 @@ export function opChargeeDesQualites<N extends OpPassive['op']>(
   return undefined;
 }
 
-/** L'objet de `c` qui agit sur lui et dont la fiche ou une Qualité porte l'op passive `nom` que `vise` admet, chargé à l'heure
+/** L'objet de `c` qui agit sur lui et dont la fiche ou une Qualité, connue du groupe, porte l'op passive `nom` que `vise` admet, chargé à l'heure
  *  `maintenant` ; `undefined` sans un tel objet. ADE II 21 l.440, l.448, l.450 ; DPG 34 l.219 */
 export function objetChargeDe<N extends OpPassive['op']>(
   c: PorteurDObjets, nom: N, resolveTrapping: TrappingResolver, maintenant: number, cat: Catalogue, vise: (op: OpNommee<N>) => boolean = () => true,
 ): OpChargee<N> | undefined {
   for (const { objet, ops } of passifsDeFicheDesObjets(c)) {
+    if (objet.nomTu !== undefined) continue;
     const op = ops.find((o): o is OpNommee<N> => o.op === nom && vise(o as OpNommee<N>));
     const pouvoir = pouvoirDeLObjet(objet, resolveTrapping, cat);
     if (op && (!pouvoir || estCharge(objet, pouvoir, maintenant))) return { objet, op, pouvoir };

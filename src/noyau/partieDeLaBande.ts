@@ -14,6 +14,7 @@ import { blessuresPosees } from '../engine/characteristics';
 import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type ArmourPoints, type Characteristics, type Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -40,13 +41,13 @@ import { fenetreDuJeu } from './combatAuto';
 import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings/cascade';
 import { etatInitialDuJeu, type BattleState, type Compagnie, type EtatDeJeu, type Jeu, type MembreDeLaReserve, type ScenarioEnBataille } from './etat';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
-import { PLAGE_D_IDS, plusGrandRangPorte } from './idsDuMonde';
+import { PLAGE_D_IDS, plusGrandRangPorte, RANG_HORS_DU_MONDE } from './idsDuMonde';
 import { objectifsExclusifs } from './lieuFlow';
 import { introductionAdverse } from './objectifDeBataille';
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { modaleActive, surfaceTientLaMain } from './modalArbiter';
-import { avecLaBande, bandeRendue, clesFiltrees, compagnieDuPorteur, partDeLaCle, participantEchange, PART_DES_CLES } from './partDesCles';
+import { avecLaBande, avecLeursOrigines, bandeRendue, clesFiltrees, compagnieDuPorteur, partDeLaCle, participantEchange, PART_DES_CLES } from './partDesCles';
 import { releaseHeroSeats } from './partyFlow';
 import { chargerLaSave, lireSave, snapshotSave, type DonneesDeSave, type SaveGame } from './persistance/save';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
@@ -55,7 +56,7 @@ import { bandesDeLaRencontre, bandesDesJoueurs, siegeDe } from './sieges';
 import { caseDeZoneEnVue, caseEnVue, combattantEnVue, nomDejaVu, pourLeLecteur, sansLesNoms } from './visionDuGroupe';
 import { campDuGroupe, lumieresDe } from './visionState';
 import { lieuxTenus } from './camps';
-import { compagniesDe, partieDeLaRencontre } from './tourDeCampagne/rencontre';
+import { compagniesDe, partieDeLaRencontre, rencontreAuxDesDuMonde } from './tourDeCampagne/rencontre';
 import { refusSansTour } from './tourDeCampagne/ordres';
 import { bandesVuesNotees, regardDe } from './vueDesBandes';
 import { lieuDeLaScene, placeById, placeServiceMerchantId } from './worldMap';
@@ -272,13 +273,57 @@ export function partieDeLaBande(monde: Monde, compagnie: IdDeCompagnie, ids: num
   return { ...save, data: { ...save.data, prochainId: ids } };
 }
 
+/** La partie `partie` d'une rencontre aux dés du monde où le groupe n'est pas, sans rien de ce que le monde fait ailleurs pendant ce tour : la même,
+ *  que ses autres affaires se jouent avant ou après elle. De la compagnie du groupe, vide, son nom et sa faction
+ *  (`compagnieAuLoin`) ; les tenants de son lieu ; les ententes entre les factions de ses camps ; ses seuls faits (sa révélation, les
+ *  départs, les expéditions et les arrivées de ses camps, et leurs origines), renumérotés ; ses ids neufs au-delà de ceux du monde
+ *  (`RANG_HORS_DU_MONDE`). PUR. MyEdO/game#7989 */
+function auxSeulsCamps(partie: SaveGame): SaveGame {
+  const { data } = partie;
+  const tour = garanti(data.tourDeCampagne, 'tourDeCampagne', 'tour de la partie dérivée');
+  const [rencontre] = tour.rencontres;
+  const ids = new Set(compagniesDe(rencontre));
+  const lieu = 'lieu' in rencontre ? cleDuNoeud(rencontre.lieu) : undefined;
+  const factions = new Set<string>(data.compagnies.flatMap((c) => (ids.has(c.id) && c.faction !== undefined ? [c.faction] : [])));
+  const entreElles = <T>(par: Readonly<Record<string, T>>) => Object.fromEntries(Object.entries(par).filter(([faction]) => factions.has(faction)));
+  const requis = avecLeursOrigines(data.faitsDuTour, [
+    rencontre.fait, ...Object.values(tour.trajets).flatMap((x) => x?.faitDuDepart ?? []), ...data.compagnies.flatMap((c) => c.pilotage?.expedition?.fait ?? []),
+    ...data.faitsDuTour.flatMap(({ rang, fait }) => (fait.genre === 'arrivee' && ids.has(fait.compagnie.id) ? [rang] : [])),
+  ]);
+  const siens = data.faitsDuTour.filter(({ rang }) => requis.has(rang));
+  const rangs = new Map(siens.map(({ rang }, i) => [rang, i]));
+  const au = (rang: number): number => garanti(rangs.get(rang), rang, 'fait de la rencontre');
+  return {
+    ...partie,
+    data: {
+      ...data,
+      prochainId: RANG_HORS_DU_MONDE,
+      compagnies: data.compagnies.map((c) => {
+        if (c.id === data.compagnieDuGroupe) return compagnieAuLoin(c);
+        const { pilotage } = c;
+        return pilotage?.expedition ? { ...c, pilotage: { ...pilotage, expedition: { ...pilotage.expedition, fait: au(pilotage.expedition.fait) } } } : c;
+      }),
+      tenants: Object.fromEntries(Object.entries(data.tenants).filter(([cle]) => cle.split('/')[0] === lieu)),
+      ententes: Object.fromEntries(Object.entries(entreElles(data.ententes)).map(([de, envers]) => [de, entreElles(envers ?? {})]).filter(([, envers]) => Object.keys(envers).length)),
+      lignesAuJournal: siens.length,
+      faitsDuTour: siens.map(({ fait }, rang) => ({ rang, fait: 'origine' in fait ? { ...fait, origine: au(fait.origine) } : fait })),
+      tourDeCampagne: {
+        ...tour, rencontres: [{ ...rencontre, fait: au(rencontre.fait) }],
+        trajets: Object.fromEntries(Object.entries(tour.trajets).map(([id, x]) => [id, x && { ...x, faitDuDepart: au(x.faitDuDepart) }])),
+      },
+    },
+  };
+}
+
 /** La partie de la première affaire en attente du monde `monde`, réduite à elle (`partieDeLaRencontre`) : la compagnie
- *  `compagnie` au groupe, par défaut celle en visite, sinon celle du groupe du monde. PUR. MyEdO/game#6357 */
+ *  `compagnie` au groupe, par défaut celle en visite, sinon celle du groupe du monde ; d'une rencontre aux dés du monde
+ *  où cette compagnie n'est pas, ses seuls camps (`auxSeulsCamps`). PUR. MyEdO/game#6357 ; MyEdO/game#7989 */
 export function partieDeLAffaire(monde: Monde, compagnie?: IdDeCompagnie): SaveGame {
   const rencontre = garanti(monde.tourDeCampagne?.rencontres[0], 'rencontres', 'rencontre en attente du tour');
   const auGroupe = 'visite' in rencontre ? rencontre.visite : compagnie ?? monde.compagnieDuGroupe;
   const siennes = new Set([auGroupe, ...compagniesDe(rencontre)]);
-  return partieDeLaRencontre(partieDerivee(monde, auGroupe, (c) => siennes.has(c.id), ['affaire', auGroupe]));
+  const partie = partieDeLaRencontre(partieDerivee(monde, auGroupe, (c) => siennes.has(c.id), ['affaire', auGroupe]));
+  return compagniesDe(rencontre).includes(auGroupe) || !rencontreAuxDesDuMonde(monde) ? partie : auxSeulsCamps(partie);
 }
 
 /** Les étapes de la cascade `cascade` que portent les héros `siens`, chacune réduite à leurs rangées, sans la suite que sa

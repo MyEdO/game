@@ -120,15 +120,18 @@ function choix(s: Jeu, h: Combatant, axe: AxeDe<'interlude'>): ChoixDInterlude {
 
 /** Les axes qui composent une Activité, hors de sa pratique. */
 const AXES_DE_COMPOSITION = (Object.keys(CHOIX_DES_FENETRES.interlude) as AxeDe<'interlude'>[]).filter((axe) => axe !== 'pratiquer');
+/** Ceux qui précisent l'Activité choisie. */
+const AXES_DE_PRECISION = AXES_DE_COMPOSITION.filter((axe) => axe !== 'activite');
 
-/** Les choix ouverts de l'Activité que compose `h`, et sa pratique. LDB 23 l.5 */
-function compositionDuHeros(s: Jeu, h: Combatant): Pick<HerosDInterlude, 'composition' | 'pratiquer'> {
+/** La pratique de l'Activité que compose `h`. LDB 23 l.5 */
+function pratiqueDuHeros(s: Jeu, h: Combatant): GesteDInterlude | null {
   const [pratique] = choix(s, h, 'pratiquer').valeurs;
-  return {
-    composition: AXES_DE_COMPOSITION.map((axe) => choix(s, h, axe)).filter((c) => c.quantite || c.texte || c.valeurs.length > 0),
-    pratiquer: pratique ? { libelle: pratique.libelle, cout: pratique.cout, geste: pratique.geste, refus: pratique.refus } : null,
-  };
+  return pratique ? { libelle: pratique.libelle, cout: pratique.cout, geste: pratique.geste, refus: pratique.refus } : null;
 }
+
+/** Les choix des axes `axes` ouverts à l'Activité que compose `h`. LDB 23 l.5 */
+const compositionDuHeros = (s: Jeu, h: Combatant, axes: readonly AxeDe<'interlude'>[]): ChoixDInterlude[] =>
+  axes.map((axe) => choix(s, h, axe)).filter((c) => c.quantite || c.texte || c.valeurs.length > 0);
 
 /** Le changement de carrière du détenu `h`, vers celles qui se pratiquent en geôle (`CareerData.enGeole`) et lui sont ouvertes ; aucun sinon. DSLF 094 l.7 */
 function carrieresDeLaGeole(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActiviteEnVue[] {
@@ -255,7 +258,7 @@ function participantEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, itl: InterludeO
   return {
     id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left + offertes, recues: st.granted + (familier ? offertes + (st.activitesPrises ?? []).length : 0), px: h.xp ?? 0, bourse: bourseOf(maitre), evenement: st.evenement ? evenementDe(st.evenement.tableId, st.evenement.roll, cat) : null,
     composee: composee ? { id: composee.id, libelle: composee.label, icone: composee.icon, enjeu: composee.stake ? texteDesIssues(composee.stake) : null } : null,
-    ...compositionDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete || estDetenu(s, h.id) || !regleActive('operations-bancaires', cat) ? null : depotDuHeros(s, h),
+    composition: compositionDuHeros(s, h, AXES_DE_COMPOSITION), pratiquer: pratiqueDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete || estDetenu(s, h.id) || !regleActive('operations-bancaires', cat) ? null : depotDuHeros(s, h),
   };
 }
 
@@ -263,6 +266,12 @@ function participantEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, itl: InterludeO
 export function participantDeLInterlude(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): HerosDInterlude | null {
   const itl = s.interlude, participant = itl && participantsDe(s, itl).find(({ h }) => h.id === id);
   return participant ? participantEnVue(s, itl, participant) : null;
+}
+
+/** La pratique de l'Activité que compose le participant `id` (`null` : il n'en compose aucune) et, tant qu'elle est fermée, les choix qui la précisent. LDB 23 l.5 */
+export function precisionsDuParticipant(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): { pratiquer: GesteDInterlude | null; choix: ChoixDInterlude[] } {
+  const h = garanti(porteurParId(s, id), id, 'participant de l’interlude'), pratiquer = pratiqueDuHeros(s, h);
+  return { pratiquer, choix: pratiquer?.refus ? compositionDuHeros(s, h, AXES_DE_PRECISION) : [] };
 }
 
 /** L'interlude qui tient la main (`fenetreDuJeu`) ; `null` hors interlude, ou quand une autre fenêtre tient la main (le

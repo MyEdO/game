@@ -7,6 +7,7 @@ import { echeancesFranchies } from './clock';
 import { totalDuDe, totalSigne, type DiceSpec } from './dice';
 import { groupesDe, groupMatch, type PorteurDeGroupes } from './groups';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { hullNavalTraits, navalPassiveOps } from './navalTraits';
 import type { PassiveMod } from './ops/passifs';
 import { findTableEntry, tableOuverte } from './tables';
 import { opsDuPorteur } from './trauma';
@@ -85,7 +86,7 @@ export const jaugesTenues = (c: TenantDeJauge, cat: Catalogue): Jauge[] => [...j
  *  jauge sans plage. EW 17 l.28 ; EW 18 l.11-15 */
 export function sureteDe(coque: Combatant, jauge: Jauge, cat: Catalogue): { min: number; max: number } | undefined {
   const { surete } = jauge;
-  return surete && { min: surete.min, max: opsDuPorteur(coque, 'jaugeSurete', cat).reduce((max, o) => (o.jauge.id === jauge.id ? max + o.amount : max), surete.max) };
+  return surete && { min: surete.min, max: [...opsDuPorteur(coque, 'jaugeSurete', cat), ...navalPassiveOps(hullNavalTraits(coque, cat), cat)].reduce((max, o) => (o.op === 'jaugeSurete' && o.jauge.id === jauge.id ? max + o.amount : max), surete.max) };
 }
 
 /** Les jauges d'un `porteur` qui naît à `now` : ses jauges à `cadence`, à leur base, leur première période ouverte. */

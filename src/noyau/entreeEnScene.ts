@@ -18,7 +18,7 @@ import { pushReveal } from './effets/journal';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { garanti } from '../lib/garanti';
 import { refuserGeste } from './refusVisible';
-import { reprendreLePilote, suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, resumeSuspendedCascade } from './cascade';
+import { reprendreLePilote, suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, reprendreLaPileALArrivee, resumeSuspendedCascade } from './cascade';
 import { cloreLeCombatQuitte } from './combat/finDeCombat';
 import { emmenerLesInvocations } from './summonFlow';
 import * as partyFlow from './partyFlow';
@@ -142,7 +142,8 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     const close = cloreLeCombatQuitte(get, set);
     // Couture UNIVERSELLE de suspension (noyau/cascade.ts) : une cascade active PARQUÉE au lieu d'être
     // perdue par `resetFields('scene')` ci-dessous (la fin de rencontre de la bataille quittée, ou la séquence
-    // qu'un appelant ouvre avant de transitionner).
+    // qu'un appelant ouvre avant de transitionner) ; l'arrivée la rend.
+    const tenue = !!get().pendingCascade;
     suspendActiveCascade(get, set);
     // …puis la pile parquée perd les cartes d'entrée de la scène QUITTÉE (`dropSceneEntrySteps`) :
     // elles narrent un lieu qu'on ne joue plus, et resurgiraient par-dessus la scène d'arrivée. Le
@@ -196,8 +197,11 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // Point de reprise de l'hôte (`EVT.ARRIVEE_EN_SCENE`) AVANT qu'une rencontre ne démarre le combat.
     arriverEnScene(get, set, false)();
     // Teardown de la bataille close sans issue (couture UNIVERSELLE, noyau/cascade.ts), comme les sorties d'issue de
-    // combat (`sortiesDIssueDeCombat`) : la pile parquée reprend, slot libre ; sinon à la clôture de ce qui le tient.
+    // combat (`sortiesDIssueDeCombat`) : la pile parquée reprend, slot libre ; sinon à la clôture de ce qui le tient. Hors
+    // combat, l'arrivée rend de même la main que cette sortie a prise (`tenue`, `reprendreLaPileALArrivee`) ; ce que la pile
+    // portait déjà attend la clôture qui le reprend. #4123
     if (close) resumeSuspendedCascade(get, set);
+    else if (tenue) reprendreLaPileALArrivee(get, set);
   };
   /** Pose la scène auteur `authored` sur une partie neuve, sous son `narratif`, à l'`heure` du premier jour, et rend l'accueil
    *  du groupe qui reste à jouer (`arriverEnScene`). */
@@ -213,7 +217,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // suite des brouillons, la création en cours et la session coop.
     // L'interface se remet chez son hôte à l'entrée en scène (`EVT.ARRIVEE_EN_SCENE`).
     const {
-      screen, tailleDuGroupe, formatDuContenu, successionDuPatron, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne, faitsDuTour,
+      screen, tailleDuGroupe, formatDuContenu, successionDuPatron, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, niveau, tourDeCampagne, faitsDuTour,
       compagnieDuGroupe, dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts, suiteDesBrouillons, creation,
     } = s;
     const groupe = premierJeuDuGroupe(s, s.party);
@@ -226,7 +230,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       ...neuf,
       enSceneDepuis: dayIndex(neuf.gameTime) * MINUTES_PER_DAY,
       ...groupe,
-      screen, tailleDuGroupe, formatDuContenu, successionDuPatron, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne, faitsDuTour,
+      screen, tailleDuGroupe, formatDuContenu, successionDuPatron, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, niveau, tourDeCampagne, faitsDuTour,
       compagnies, compagnieDuGroupe,
       dossiersDeDestinee, prochainId, combatsOuverts, suiteDesBrouillons, creation,
       lignesAuJournal: lignesAuJournal + journal.length,
@@ -249,7 +253,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // `possessions` vidé (le reset ci-dessus), pour toute partie neuve (créateur → campagne,
     // devtools scenario()/campaign()) — `quitterLaScene` (scène suivante d'un même projet)
     // n'y repasse pas, `party` déjà doté n'est jamais re-semé (garde de la fonction).
-    possessionsFlow.seedStartingPossessions(get, set);
+    possessionsFlow.seedStartingPossessions(get, set, get().party);
     bus.emit(EVT.SCENE_DIRTY);
     return accueillir;
   };

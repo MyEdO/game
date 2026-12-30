@@ -1,0 +1,13 @@
+{
+  "model": "decor--tas-d-ordures.glb",
+  "model_sha256": "78ca3b9b3a3cb7857981344b308ce8b0ddc1362717d8bdd4ec854cc724b5ba8d",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

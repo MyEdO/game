@@ -35,7 +35,7 @@ describe('Le Tueur ne porte ni armure ni bouclier (DPG 20 l.231-237)', () => {
   };
 
   it('le refus se dit au port et à la prise en main, et suit le Tueur dans sa carrière suivante', () => {
-    const refus = { motif: 'protectionInterdite', carriere: { id: 'tueur' } };
+    const refus = { motif: 'protectionInterdite', par: { category: 'careers', id: 'tueur' } };
     for (const parcours of [['tueur'], ['tueur', 'artisan']]) {
       const { banc, uid, gestes } = fiche(true, ...parcours);
       expect(gestes('plastron').porter?.refus).toMatchObject(refus);

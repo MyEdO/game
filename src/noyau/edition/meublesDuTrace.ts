@@ -1,11 +1,11 @@
 /** Les meubles d'une maison tracée dans l'Atelier des villes, posés par leur ancre et leur cap au relevé. PUR. MyEdO/game#7260 */
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
-import { angleDuDecor, empriseLocaleM } from '../../data/schemas/props.types';
-import { aireOrientee, enveloppeConvexe } from '../../geometry/contour';
+import { angleDuDecor, encombrementDuProp } from '../../data/schemas/props.types';
+import { aireOrientee, dansLeContour, enveloppeConvexe } from '../../geometry/contour';
 import { DIR4_ORDER } from '../../geometry/dir8';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
-import type { Paroi } from '../monde/batiment/plan';
+import { type Paroi, type PlancherDuPlan, plancherSous } from '../monde/batiment/plan';
 import { ancreDuDecor } from '../monde/footprint';
 import { appuiSous, portePar } from '../monde/poseDuDecor';
 import { reperesDuReleve } from '../monde/reperesDuReleve';
@@ -44,7 +44,7 @@ export function poserLeMeuble(decors: Decors, id: string, prop: IdDeDecor, vers:
   const ancien = decors.find((d) => d.id === id), de = ancien && poseDuMeuble(ancien, rep, cat);
   const { sur: _sur, ...neuf } = deplacer(ancien ?? { id, pos: { x: 0, y: 0 }, kind: 'prop', decor: { id: prop } }, vers, rep, cat);
   const { origineDuReleve: o, metresPerTile: m } = rep;
-  const appui = appuiSous(scene, { x: (vers.x - o.x) / m, y: (vers.z - o.z) / m }, vers.niveau, id, cat);
+  const appui = appuiSous(scene, { x: (vers.x - o.x) / m, y: (vers.z - o.z) / m }, vers.niveau, { id, decor: { id: prop } }, cat);
   const pose = appui ? { ...neuf, sur: appui.id } : neuf;
   if (!de) return [...decors, pose];
   const tourDeg = vers.lacet - de.lacet, c = Math.cos(tourDeg * Math.PI / 180), s = Math.sin(tourDeg * Math.PI / 180);
@@ -63,25 +63,32 @@ export const retirerLeMeuble = (decors: Decors, id: string): DecorPose[] => deco
   return reste;
 });
 
-/** La pose du type `prop` au point `p` du relevé, dos tourné au mur `mur`, et contre lui si son dos en est à moins de `porteeM`. */
-export function poseAdossee(prop: string, p: { x: number; z: number }, niveau: number, { a, b, epaisseur }: Pick<Paroi, 'a' | 'b' | 'epaisseur'>, porteeM: number, cat: Catalogue): PoseDeMeuble {
+/** Les `decors` dont chaque meuble du type `de` prend le type `par`, à son ancre et à son cap ; le seul meuble `id` s'il est dit. */
+export function remplacerLesMeubles(decors: Decors, de: string, par: IdDeDecor, rep: RepereTrace, cat: Catalogue, id?: string): DecorPose[] {
+  return decors.map((d) => {
+    if (d.decor?.id !== de || (id !== undefined && d.id !== id)) return d;
+    const { light: _light, ...reste } = d;
+    return deplacer({ ...reste, decor: { id: par } }, poseDuMeuble(d, rep, cat), rep, cat);
+  });
+}
+
+/** La pose du type `prop` au point `p` du relevé, dos tourné au mur `mur`, et contre lui si son dos en est à moins de `porteeM` ; du côté de `p`, ou de
+ *  celui que `contour` enferme quand `p` est dans l'épaisseur du mur. */
+export function poseAdossee(prop: string, p: { x: number; z: number }, niveau: number, { a, b, epaisseur, contour }: Pick<Paroi, 'a' | 'b' | 'epaisseur'> & { contour?: readonly { x: number; y: number }[] }, porteeM: number, cat: Catalogue): PoseDeMeuble {
   const long = Math.hypot(b.x - a.x, b.y - a.y), n = { x: -(b.y - a.y) / long, z: (b.x - a.x) / long };
-  const ecart = (p.x - a.x) * n.x + (p.z - a.y) * n.z, sens = ecart < 0 ? -1 : 1;
+  const ecart = (p.x - a.x) * n.x + (p.z - a.y) * n.z, cote = ecart < 0 ? -1 : 1, nu = cote * (epaisseur / 2 + JEU_AU_MUR_M) - ecart;
+  const sens = contour && Math.abs(ecart) < epaisseur / 2 && !dansLeContour({ x: p.x + n.x * nu, y: p.z + n.z * nu }, contour) ? -cote : cote;
   const dos = -encombrement(prop, cat).y0;
-  const recul = Math.abs(ecart) - epaisseur / 2 - dos < porteeM ? sens * (epaisseur / 2 + dos + JEU_AU_MUR_M) - ecart : 0;
+  const recul = sens * ecart - epaisseur / 2 - dos < porteeM ? sens * (epaisseur / 2 + dos + JEU_AU_MUR_M) - ecart : 0;
   return { x: auMillieme(p.x + n.x * recul), z: auMillieme(p.z + n.z * recul), lacet: Math.round(tourPlein(Math.atan2(sens * n.x, -sens * n.z) * 180 / Math.PI) * 100) / 100, niveau };
 }
 
-function encombrement(prop: string, cat: Catalogue) {
-  const corps = entreeDe('props', prop, cat)!.volume.primitives.map(empriseLocaleM);
-  return {
-    x0: Math.min(...corps.map((p) => p.x0)), x1: Math.max(...corps.map((p) => p.x1)),
-    y0: Math.min(...corps.map((p) => p.y0)), haut: Math.max(...corps.map((p) => p.haut)),
-  };
-}
+const encombrement = (prop: string, cat: Catalogue) => encombrementDuProp(entreeDe('props', prop, cat)!);
+/** La hauteur (m) du décor `prop` sur ses pieds. */
+export const hauteurDuDecor = (prop: string, cat: Catalogue): number => encombrement(prop, cat).haut;
 
 /** Le milieu et la normale extérieure de chaque côté de rue, au relevé. */
-function facadesDuTrace(e: Emprise, rep: RepereTrace, niveau: number) {
+export function facadesDuTrace(e: Emprise, rep: RepereTrace, niveau: number) {
   const points = contourAuNiveau(e, niveau, rep.metresPerTile).map(reperesDuReleve(rep).enReleve), sens = Math.sign(aireOrientee(points));
   return points.map((a, i) => {
     const b = points[(i + 1) % points.length], longueur = Math.hypot(b.x - a.x, b.y - a.y);
@@ -124,6 +131,26 @@ export function surelevationMaximale(d: DecorPose, e: Emprise, rep: RepereTrace,
     if (!appui(facadesDuTrace(e, rep, i)[cote])) return i * maison.story - haut;
   }
   return maison.h - haut;
+}
+
+/** La hausse maximale du décor contre le mur du dedans où il s'adosse, jusqu'au plafond de sa pièce ou de celle qu'ouvre un vide au-dessus de lui ;
+ *  aucune loin d'un mur, ni sur un meuble. */
+export function surelevationAuMur(d: DecorPose, planchers: readonly PlancherDuPlan[], rep: RepereTrace, cat: Catalogue): number | undefined {
+  if (!d.decor || d.sur) return;
+  const { x, z, lacet, niveau } = poseDuMeuble(d, rep, cat), angle = lacet * Math.PI / 180, avant = { x: Math.sin(angle), y: -Math.cos(angle) };
+  const { y0, haut } = encombrement(d.decor.id, cat), dos = { x: x + avant.x * y0, y: z + avant.y * y0 };
+  const etage = planchers.filter((c) => c.niveau === niveau && dansLeContour({ x, y: z }, c.contour)), plancher = plancherSous(etage, { x, y: z }, niveau);
+  if (!plancher || !etage.flatMap((c) => c.parois).some(({ nature, a, b, epaisseur, haut: tete }) => {
+    const long = Math.hypot(b.x - a.x, b.y - a.y), de = { x: dos.x - a.x, y: dos.y - a.y }, le = { x: (b.x - a.x) / long, y: (b.y - a.y) / long };
+    const u = de.x * le.x + de.y * le.y, ecart = Math.abs(de.x * le.y - de.y * le.x);
+    return nature !== 'gardeCorps' && tete > plancher.sol + haut && u >= 0 && u <= long && ecart <= epaisseur / 2 + 2 * JEU_AU_MUR_M && Math.abs(avant.x * le.x + avant.y * le.y) < 0.02;
+  })) return;
+  let { plafond } = plancher;
+  for (let n = niveau + 1; ; n++) {
+    const dessus = plancherSous(planchers, { x, y: z }, n);
+    if (!dessus?.trous.some((contour) => dansLeContour({ x, y: z }, contour))) return (dessus?.releve ? dessus.sol : plafond) - plancher.sol - haut;
+    plafond = dessus.plafond;
+  }
 }
 
 /** Le contour au sol (m du relevé) du meuble `d`. */

@@ -145,7 +145,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     expect(porteuses[0].difficultyFrom).toEqual({ gap: 'armyMight', roundTo: 10 });
   });
 
-  it('SERVICES DE LIEU — chaque offre de sorte ouvre l’écran de son établissement, ne se prend qu’à l’interlude, joue ses Tests ou la branche de chacun sur place, sert le héros dont il est le bien ou l’Entreprise, ou celui qui la paie ; le chantier naval ouvre celui du port (#369, #5476, Lustria 86 l.34-40 ; ADE3 12 l.19 ; ADE3 18 l.19 ; HEPG 49 l.45)', () => {
+  it('SERVICES DE LIEU — chaque offre de sorte ouvre l’écran de son établissement, ne se prend qu’à l’interlude, joue ses Tests ou la branche de chacun sur place, sert le héros dont il est le bien ou l’Entreprise, ou celui qui la paie ; le chantier naval vend ses navires (#369, #5476, Lustria 86 l.34-40 ; ADE3 12 l.19 ; ADE3 18 l.19 ; HEPG 49 l.45)', () => {
     type Sorte = (typeof lieuxServices)[number];
     type Offre = NonNullable<Sorte['offres']>[number];
     const ecran = (o: Offre) => (o.flow.kind === 'effet' && o.flow.effet.type === 'ouvrirLEtablissement' ? o.flow.effet.ecran : undefined);
@@ -153,7 +153,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
       c?.kind === 'gereUneEntreprise' ? c.sorte?.id === sorte : c?.kind === 'all' && c.of.some((x) => exigeSonEntreprise(x, sorte));
     const surPlace = (o: Offre) => /"kind":"test"|"chacunParmi"/.test(JSON.stringify(o.flow));
     const sansPreneur = (s: Sorte) => !s.bienDeHeros && (s.offres ?? []).some((o) => !ecran(o) && !(o.when && exigeLInterlude(o.when)) && !exigeSonEntreprise(o.when, s.id) && !surPlace(o) && o.price?.payeur !== 'heros');
-    expect(lieuxServices.find((s) => s.id === 'chantier')!.offres!.flatMap((o) => (ecran(o) ? [`${o.id}:${ecran(o)}`] : []))).toEqual(['entrer:port']);
+    expect(lieuxServices.find((s) => s.id === 'chantier')!.offres!.flatMap((o) => (ecran(o) ? [`${o.id}:${ecran(o)}`] : []))).toEqual(['acheter:boutique']);
     expect(lieuxServices.filter(sansPreneur).map((s) => s.id), 'une offre de sorte ouvre son écran, attend l’interlude, joue ses Tests ou la branche de chacun, sert le tenant, ou se paie par le héros qui la prend').toEqual([]);
   });
 

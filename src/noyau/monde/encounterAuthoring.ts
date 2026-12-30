@@ -51,6 +51,8 @@ export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrier
   talents?: NonNullable<SceneEntity['combat']>['talents'];
   /** Augmentations d'AUTEUR de Caractéristiques (LDB 06 l.147). MyEdO/game#5815 */
   charAdvances?: NonNullable<SceneEntity['combat']>['charAdvances'];
+  /** Gabarits de créature appliqués (`SceneEntity.combat.gabarits`). DSLF 113 l.36 */
+  gabarits?: NonNullable<SceneEntity['combat']>['gabarits'];
   /** La station tenue à bord (`SceneEntity.station`). */
   station?: SceneEntity['station'];
   altitude?: SceneEntity['altitude'];
@@ -73,6 +75,8 @@ export interface AuthoredEncounter {
   /** Camp pris en embuscade (Test de Surprise opposé, LDB 13). */
   surprise?: 'groupe' | 'ennemis';
   onVictory?: FlowDeScene;
+  /** Cf. `EncounterDef.auRound`. */
+  auRound?: EncounterDef['auRound'];
   /** Invisibles en exploration jusqu'au combat (embuscade visuelle). Défaut : false (visibles). */
   hidden?: boolean;
   /** Avantage initial — Manœuvrabilité (AA 84 l.51-63), cf. `EncounterDef.maneuverability`. */
@@ -108,7 +112,7 @@ export const CHAMPS_DE_L_ENTITE = [
  *  clé. MyEdO/game#5786 */
 export const CHAMPS_DU_COMBAT = {
   hidden: 'hiddenUntilCombat', optionals: 'optionals', spells: 'spells', randomChars: 'randomChars', graineDuTirage: 'graineDuTirage', skills: 'skills', talents: 'talents',
-  charAdvances: 'charAdvances',
+  charAdvances: 'charAdvances', gabarits: 'gabarits',
 } as const satisfies { [K in keyof AuthoredEnemy]?: keyof NonNullable<SceneEntity['combat']> };
 
 /** Un ennemi authoré sans sa position, variante par variante de `AuMoinsUnPorteurDeFiche`. */
@@ -150,6 +154,7 @@ export function buildEncounter(a: AuthoredEncounter): BuiltEncounter {
   const encounter: EncounterDef = { id: a.id, members };
   if (a.surprise) encounter.surprise = a.surprise;
   if (a.onVictory) encounter.onVictory = a.onVictory;
+  if (a.auRound) encounter.auRound = a.auRound;
   if (a.maneuverability) encounter.maneuverability = a.maneuverability;
   if (a.threat) encounter.threat = a.threat;
   if (a.terrain) encounter.terrain = a.terrain;
