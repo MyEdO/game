@@ -45,7 +45,7 @@ const LIBELLES = {
 } as const satisfies Record<EntreeDeLAccueil, MsgKey>;
 
 /** Le dessin de chaque entrée, celui d'« Options » et celui de « Continuer » (`src/data/schemas/icons`). */
-const ICONES = {
+export const ICONES_DE_L_ACCUEIL = {
   jouer: 'navigation/nouvelle-partie',
   observer: 'expedition/cartographie',
   reprendre: 'navigation/charger',
@@ -55,7 +55,7 @@ const ICONES = {
   editeur: 'navigation/editeur',
   compendium: 'navigation/compendium',
   reglages: 'interface/reglages',
-  continuer: 'interface/jouer',
+  continuer: 'voyage/a-pied',
 } as const satisfies Record<EntreeDeLAccueil | 'reglages' | 'continuer', IconId>;
 
 /** Les entrées que l'accueil range parmi ses outils. */
@@ -68,7 +68,7 @@ export function zonesDeLEcranTitre(stockage: Stockage | null, jeu: JeuQuiRelitSe
   return {
     'accueil.titre': [entite('titre', titre.nom, [ligne('sur', titre.sur), ligne('campagne', titre.campagne), ...(titre.decor ? [{ type: 'paysage' as const, id: 'decor', paysage: titre.decor }] : [])])],
     'accueil.reprise': recente ? [{
-      ...bouton('continuer', t('ecran.accueil.continuer'), { charger: recente.slot }), icone: ICONES.continuer,
+      ...bouton('continuer', t('ecran.accueil.continuer'), { charger: recente.slot }), icone: ICONES_DE_L_ACCUEIL.continuer,
       page: instantDeJeu('reprise', recente.save.sceneLabel, recente.save.gameTime, composerLeJeu(jeu.composition)),
     }] : [],
   };
@@ -83,8 +83,8 @@ export function zonesDeLAccueil(stockage: Stockage | null, jeu: JeuQuiRelitSesSa
   const refus: Partial<Record<EntreeDeLAccueil, string>> = aReprendre ? {} : { reprendre: t('ecran.accueil.reprendre.aucune') };
   return {
     'accueil.gestes': [
-      ...entrees.map((entree): Bouton => ({ type: 'bouton', id: entree, libelle: t(LIBELLES[entree]), jeu: { accueil: entree }, presse: false, focus: false, detail: null, touche: null, refus: refus[entree] ?? null, icone: ICONES[entree], ...(OUTILS.has(entree) ? { place: 'outils' as const } : {}) })),
-      { type: 'bouton', id: 'reglages', libelle: t('ecran.partie.reglages'), jeu: { reglages: true }, presse: false, focus: false, detail: null, touche: null, refus: null, icone: ICONES.reglages, place: 'outils' },
+      ...entrees.map((entree): Bouton => ({ type: 'bouton', id: entree, libelle: t(LIBELLES[entree]), jeu: { accueil: entree }, presse: false, focus: false, detail: null, touche: null, refus: refus[entree] ?? null, icone: ICONES_DE_L_ACCUEIL[entree], ...(OUTILS.has(entree) ? { place: 'outils' as const } : {}) })),
+      { type: 'bouton', id: 'reglages', libelle: t('ecran.partie.reglages'), jeu: { reglages: true }, presse: false, focus: false, detail: null, touche: null, refus: null, icone: ICONES_DE_L_ACCUEIL.reglages, place: 'outils' },
     ],
   };
 }
