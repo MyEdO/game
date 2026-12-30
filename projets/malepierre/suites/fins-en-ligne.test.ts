@@ -69,7 +69,8 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     await anna.ordonner();
     changer(monde(), (s) => {
       const tenant = { faction: { id: s.compagnies.map((c) => c.faction).find((f) => f === SIGMAR)! } };
-      return { tenants: Object.fromEntries(s.worldMap!.places.map((p) => [p.id, tenant])), scheduledEffects: s.scheduledEffects.map((e) => ({ ...e, executeAt: s.gameTime + 60 })) };
+      // Sans la Fosse : tenue avec le reste, la cité aurait un maître au bout des huit jours de la semaine.
+      return { tenants: Object.fromEntries(s.worldMap!.places.filter((p) => p.id !== 'fosse').map((p) => [p.id, tenant])), scheduledEffects: s.scheduledEffects.map((e) => ({ ...e, executeAt: s.gameTime + 60 })) };
     });
     await lireSaFin(MITTHERBST.perdu, carl, marc, anna);
     await lireSaFin(MITTHERBST.gagne, anna, marc, carl);
