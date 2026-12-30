@@ -7,6 +7,7 @@ import {
   catalogueDu,
   fromBrass,
   montantAffiche,
+  humanizeOp,
   humanizeRefus,
 } from '../../noyau/index';
 import type { IntrigueEnVue, GainDAmbition, Catalogue, Jeu } from '../../noyau/index';
@@ -49,16 +50,17 @@ const TON_DE_L_ETAT = { 'en-cours': 'neutre', rempli: 'reussite', echoue: 'echec
 
 /** La dernière lecture d'abord, les indices épinglés en tête. Chaque document révélé se relit une seule fois
  * dans le volet des pièces, même quand il croise plusieurs pistes. Après les affaires, chaque objectif (`objectif/<id>`
- * nommé par son titre : son récit, son poseur, son montant, son échéance au jour impérial et les jours qui restent avant
+ * ou, d'un héros, `objectif/<id>/<porteur>`, nommé par son titre : son récit, son porteur, s'il est secret, son poseur, son montant, son échéance au jour impérial et les jours qui restent avant
  * elle, son état, puis le lieu que vise sa condition de solde) et chaque Ambition (`ambition/<id>/<porteur>`, son porteur, ce
  * qu'elle rapporte, la sorte sous laquelle elle est prise, ses étapes `etape/<id>`, franchies dites, ou le geste `declarer`) du groupe ; puis le choix d'une Ambition à chaque
  * emplacement libre (`choix/<héros>/<place>`, `choix/<place>` pour le groupe, ce que toutes les offertes rapportent, ou chacune le sien s'il diffère, ce qu'une de plus coûte, chaque offerte avec son récit, ses étapes et le geste
- * `choisir`, et `choisir/<sorte>` pour chaque autre sorte), celui d'un emplacement tenu dans l'Ambition qu'il tient, ou la raison qui la garde (`refus`) ; puis chaque rumeur entendue
+ * `choisir`, et `choisir/<sorte>` pour chaque autre sorte), celui d'un emplacement tenu dans l'Ambition qu'il tient, ou la raison qui la garde (`refus`) ; puis chaque
+ * jauge de campagne (`jauge/<id>`) : son palier (`palier`) et ce qu'il change (`effet/<n>`) ; puis chaque rumeur entendue
  * (`rumeur/<id>`) : ce qu'elle dit, où et quel jour ; le carnet a
  * un titre dès qu'il a l'un ou l'autre. MyEdO/game#4411 ; MyEdO/game#7024 ; MyEdO/game#7315 ;
  * MyEdO/game#7128 */
 export function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.affaires' | 'carnet.documents'> {
-  const { affaires, objectifs, choix, rumeurs } = carnetEnVue(etat);
+  const { affaires, objectifs, choix, rumeurs, jauges } = carnetEnVue(etat);
   const cat = catalogueDu(etat);
   const gains = (id: string, libelle: string, tous: readonly GainDAmbition[]) => (tous.length ? [puce(id, libelle, tous.map(texteDuGain).join(' · '))] : []);
   const nomDuChoix = ({ heros, place, seule }: (typeof choix)[number]): string => {
@@ -115,14 +117,20 @@ export function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): P
       ],
     };
   });
+  const jaugesEnElements = jauges.map(({ jauge, palier, effets }): Entite => ({
+    type: 'entite', id: `jauge/${jauge.id}`, nom: jauge.nom, ton: 'neutre',
+    elements: [puce('palier', palier.nom, null), ...effets.map((op, k) => ligne(`effet/${k}`, humanizeOp(op, cat)))],
+  }));
   const documents = new Map<string, Entite>();
   const deBande = !affaires.length && !!etat.tourDeCampagne && etat.compagnies.some((c) => c.id === etat.compagnieDuGroupe && c.faction !== undefined);
   const titre = deBande ? t('carnet.deBande') : affaires.some((a) => a.lire) ? t('pont.carnetNouveau') : t('pont.carnet');
   const engagements = objectifs.map((o): Entite => (o.nature === 'objectif'
     ? {
-      type: 'entite', id: `objectif/${o.objectif.id}`, nom: o.objectif.nom, ton: 'neutre',
+      type: 'entite', id: ['objectif', o.objectif.id, ...(o.porteur ? [o.porteur.id] : [])].join('/'), nom: o.objectif.nom, ton: 'neutre',
       elements: [
         ligne('recit', o.texte),
+        ...(o.porteur ? [puce('porteur', t('carnet.porteur'), o.porteur.nom)] : []),
+        ...(o.secret ? [puce('secret', t('carnet.secret'), t('carnet.secret.deVousSeul'))] : []),
         ...(o.poseur ? [puce('poseur', t('carnet.poseur'), o.poseur.nom)] : []),
         ...(o.montantAuSolde === undefined ? [] : [puce('montant', t('carnet.montant'), formatMoney(fromBrass(o.montantAuSolde)))]),
         ...(o.echeance === undefined ? [] : [puce('echeance', t('carnet.echeance'), formatJourImperial(o.echeance * MINUTES_PER_DAY, catalogueDu(etat)))]),
@@ -150,7 +158,7 @@ export function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): P
       ],
     })).concat(choix.filter((c) => c.tenue === null).map(choixEnElement));
   return {
-    'carnet.titre': affaires.length || engagements.length || rumeurs.length ? [{ type: 'entite', id: 'carnet', ton: 'neutre', nom: titre, elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }, ...(deBande ? [ligne('sous', t('carnet.deBande.sous'))] : [])] }] : [],
+    'carnet.titre': affaires.length || engagements.length || rumeurs.length || jauges.length ? [{ type: 'entite', id: 'carnet', ton: 'neutre', nom: titre, elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }, ...(deBande ? [ligne('sous', t('carnet.deBande.sous'))] : [])] }] : [],
     'carnet.affaires': [...affaires.map((a): Entite => ({
       type: 'entite', id: `affaire/${a.id}`, nom: a.titre, ton: 'neutre',
       elements: [
@@ -175,7 +183,7 @@ export function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): P
         })),
       ],
     })),
-    ...engagements, ...rumeursEnElements],
+    ...engagements, ...jaugesEnElements, ...rumeursEnElements],
     'carnet.documents': [...documents.values()],
   };
 }

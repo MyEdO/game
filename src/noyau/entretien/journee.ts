@@ -21,6 +21,7 @@ import type { IdDeCompagnie } from '../designations';
 import type { Combatant, UpkeepDeferTest } from '../../engine/types';
 import { compagnieAuMonde, compagnieParId } from '../compagnies';
 import { nourrisAuSite } from '../milieuxDeLaCarte';
+import { heuresDeRoute } from '../routeDuJour';
 import { baseHoursPerDay } from '../travelFlow';
 import { type PlaceDeLaBete, lieuALaBorne } from '../lieuDeLaReserve';
 import { peutTenter, testValue } from '../../engine/skills';
@@ -80,15 +81,15 @@ export const joursEntreLesTestsDeFaim = (get: Get, heroId: string): number | und
 
 /** Ceux de `bouches`, des `membres` de la compagnie `compagnie`, que nourrit le jour `jour` le Talent d'un des membres
  *  (`nourrisAuSite`) où elle se tient (`ouSeTient`) ou sur une route qu'elle a finie ce jour-là ou après
- *  (`Compagnie.routesFinies`) ; marche forcée : ses heures à pied du jour passent la base (`baseHoursPerDay`).
+ *  (`Compagnie.routesFinies`) ; marche forcée : ses heures de route du jour passent la base (`baseHoursPerDay`).
  *  LDB 10 l.864, l.915 ; CRB 021 l.270, l.324 ; LDB 51 l.195 */
 export function nourrisDuJour(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie, membres: readonly Combatant[], jour: number, bouches: readonly Combatant[] = membres): Map<string, Combatant> {
   const trajet = s.tourDeCampagne?.trajets[compagnie];
   const finies = (compagnieParId(s, compagnie)?.routesFinies ?? []).filter((finie) => jour <= finie.jour);
   const heures = Math.max(
-    trajet ? heuresDuJour(trajet, jour) : 0,
+    trajet ? heuresDuJour(trajet, jour, s.catalogue) : 0,
     ...finies.map((finie) => finie.heures ?? 0),
-    compagnie === s.compagnieDuGroupe && s.travelDayHours.day === jour ? s.travelDayHours.foot : 0,
+    compagnie === s.compagnieDuGroupe && s.travelDayHours.day === jour ? heuresDeRoute(s.travelDayHours) : 0,
   );
   const sites = [ouSeTient(s, compagnie), ...finies.map(({ route }) => ({ route }))].filter((ou) => ou !== undefined);
   return nourrisAuSite(s.worldMap, sites, membres, { marcheForcee: heures > baseHoursPerDay(s.worldMap) + 1e-9, bouches }, s.catalogue);

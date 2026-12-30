@@ -203,4 +203,19 @@ export const icons: IconFamily = [
     label: 'Changer d’arme',
     trace: '<path d="M4.500 8.500h13l-3.500-3.500M19.500 15.500h-13l3.500 3.500"/>',
   },
+  {
+    id: 'action/tir-immobile',
+    label: 'Tir immobile',
+    trace: '<circle cx="9" cy="5.500" r="2.500"/><path d="M8.500 8v7M8.500 15h6v5.500M8.500 15l-2 5.500H3M8.500 10.500H21M17.500 7v7"/>',
+  },
+  {
+    id: 'action/tir-dans-le-tas',
+    label: 'Tirer dans le tas',
+    trace: '<circle cx="7" cy="14" r="2"/><circle cx="17" cy="14" r="2"/><circle cx="12" cy="16" r="2"/><path d="M3 21c0-5 8-5 8 0M13 21c0-5 8-5 8 0M4 3l7.500 7.500M11.500 7v3.500H8"/>',
+  },
+  {
+    id: 'action/distraire',
+    label: 'Distraire',
+    trace: '<path d="M6 16C7 10 5 8 3 9c1-5 5-5 7-2l2-4 2 4c2-3 6-3 7 2-2-1-4 1-3 7zM6 19.500h12"/>',
+  },
 ];

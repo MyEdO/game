@@ -142,12 +142,16 @@ function finDite(issue: IssueDeLaSemaineZero | null, pretes: number): keyof Regl
   return issue.morts ? 'unMort' : 'sansPerte';
 }
 
-/** Le guide du projet `p` : son personnage, lu à sa scène, ses bulles, ses niveaux et ses conseils. */
+/** Le guide du projet `p` : son personnage, lu à sa scène quand il parle (l'écran titre n'attend pas la campagne, #7977), ses bulles, ses niveaux et ses conseils. */
 function guideDuJeu<L extends Livre>(p: ProjetDeCampagne<L>): Guide {
   const { guide: { qui: { scene, personnage }, bulles, conseils }, niveaux, semaineZero: { pretes } } = p.reglages;
-  const qui = garanti(paquetDuJeu(p.campagne).scenes.find((s) => s.id === scene)?.entities.find((e) => e.id === personnage), personnage, `guide de ${scene}`);
+  let lu: Guide['qui'] | undefined;
+  const lire = (): Guide['qui'] => {
+    const qui = garanti(paquetDuJeu(p.campagne).scenes.find((s) => s.id === scene)?.entities.find((e) => e.id === personnage), personnage, `guide de ${scene}`);
+    return { ...qui, label: garanti(qui.label, personnage, 'nom du guide') };
+  };
   return {
-    qui: { ...qui, label: garanti(qui.label, personnage, 'nom du guide') }, bulles, niveaux,
+    get qui() { return (lu ??= lire()); }, bulles, niveaux,
     conseiller: (issue) => {
       const { niveau, dit } = conseils[finDite(issue, pretes)];
       return { niveau, dit: dit.replace('{morts}', String(issue?.morts)) };

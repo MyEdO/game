@@ -89,10 +89,10 @@ const arena = () => emptyScene('arene-des-modes', 16, 12, CAT);
 
 /** Combat 2 héros + 2 ennemis, héros actif au centre. `over` patche le `battle`. */
 function combat(over: Record<string, unknown> = {}) {
-  const hero = combattantDeTest({ id: 'h1', kind: 'heros', pos: { x: 6, y: 6 }, weapons: [ARME], items: [] });
-  const ally = combattantDeTest({ id: 'h2', kind: 'heros', pos: { x: 5, y: 6 } });
+  const hero = combattantDeTest({ id: 'h1', camp: 'groupe', pos: { x: 6, y: 6 }, weapons: [ARME], items: [] });
+  const ally = combattantDeTest({ id: 'h2', camp: 'groupe', pos: { x: 5, y: 6 } });
   const ennemi = (id: string, x: number) =>
-    combattantDeTest({ id, kind: 'ennemi', pos: { x, y: 6 }, size: 'moyenne', porteurDeFiche: FICHE_DE_TEST });
+    combattantDeTest({ id, camp: 'ennemis', pos: { x, y: 6 }, size: 'moyenne', porteurDeFiche: FICHE_DE_TEST });
   const e1 = ennemi('e1', 7);
   const e2 = ennemi('e2', 8);
   const battle = {

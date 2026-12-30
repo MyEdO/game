@@ -30,7 +30,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, pos: { x: number; y: number }): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind: 'heros', characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (blessuresSurLeProfil({ id, name: id, label: id, camp: 'groupe', characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(12), resolve: 0, fortune: 0,
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 
@@ -56,7 +56,7 @@ function table(net?: Record<string, unknown>) {
   const bande: CascadeStep = { id: 'bande', kind: cleDeFixture('bande-partagee'), label: fixtureText('Bande'), aggregate: 'none', participants: [row('h1'), row('h2')], result: null, groupOwner: true };
   // Un choix suit la bande : « Tout résoudre » ne s'offre que s'il reste plus d'une étape, et s'arrête sur ce choix.
   const suite: CascadeStep = { id: 'suite', kind: cleDeFixture('bande-partagee'), label: fixtureText('Suite'), actorId: 'h1', options: [{ key: 'a', label: fixtureText('A') }] };
-  startCascade(banc.getState, banc.setState, { title: 'Bande', purpose: 'test', steps: [bande, suite] });
+  startCascade(banc.getState, banc.setState, { title: fixtureText('Bande'), purpose: 'test', steps: [bande, suite] });
 }
 
 const resultatDe = (id: string) => banc.getState().pendingCascade?.participants[0].participants!.find((r) => r.id === id)!.result;
@@ -88,7 +88,7 @@ describe('#1273 — « Tout résoudre » d’une bande partagée : chacun les si
 
   it('sur la bande de Peur à l’approche, le siège invité joue sa rangée puis peut appliquer la bande complète', () => {
     const battle = installerLaTable();
-    const source: Combatant = { ...mk('spectre', { x: 4, y: 4 }), kind: 'ennemi' };
+    const source: Combatant = { ...mk('spectre', { x: 4, y: 4 }), camp: 'ennemis' };
     const craintifs = battle.combatants.map((c): Combatant => ({
       ...c,
       psychState: [{ type: 'peur', sourceId: source.id, indice: 2, calmeDR: 0 }],

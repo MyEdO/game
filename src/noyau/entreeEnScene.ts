@@ -92,7 +92,7 @@ function accueillirEnScene(get: Get, set: Set): void {
   openEncounterPsych(get, set);
   signalerLesMatieres(get, set);
   const { scene } = get();
-  if (scene?.startMessage) pushReveal(get, set, { kind: 'entreeEnScene', title: scene.label, lines: [entreeDeNarration(dataLabel(scene.startMessage.texte))], sceneId: scene.id }, { own: true });
+  if (scene?.startMessage) pushReveal(get, set, { kind: 'entreeEnScene', title: dataLabel(scene.label), lines: [entreeDeNarration(dataLabel(scene.startMessage.texte))], sceneId: scene.id }, { own: true });
 }
 
 /** Le groupe arrive dans sa scène : ses PNJ naissent (`ouvrirLesNaissances`), `EVT.ARRIVEE_EN_SCENE`, puis l'accueil, qu'une
@@ -186,6 +186,8 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       battle: null,
       campaignSceneId: target.id,
       enSceneDepuis: s.travelPlan ? null : s.gameTime,
+      // La scène de la route quittée, le voyage s'interrompt : `reprendreLeVoyage` le finira. MyEdO/game#6190
+      ...(s.travelPlan && s.scene?.id !== target.id ? { travelPlan: { ...s.travelPlan, interrupted: true } } : {}),
     }));
     poserLesInvocations();
     if (sortis.length) get().ecrireAuJournal(sortis);

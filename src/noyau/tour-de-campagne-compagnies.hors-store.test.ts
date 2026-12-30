@@ -258,7 +258,7 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
     }
   });
 
-  it('à un lieu où deux ennemies en sont à l’impasse, une troisième, hostile aux deux, se bat à son arrivée contre chacune (MyEdO/game#6316)', () => {
+  it('à un lieu où deux ennemies en sont à l’impasse, une troisième, hostile aux deux, se bat à son arrivée contre chacune, à trois camps, et l’impasse à trois ne se rejoue pas (MyEdO/game#6316 ; MyEdO/game#5210)', () => {
     const o = lancerSur(carteDuChemin(8));
     const l = poser(o, 'Ligue postée', 'lc', Y, LIGUE, false);
     const g = poser(o, 'Guilde', 'ga', X, GUILDE, false);
@@ -274,7 +274,7 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
         jouees.push([r.partie.etat().gameTime - debut, 'camps' in attendue && attendue.camps.map((c) => [...c]).sort()]);
         expect(avecSesReprises(r, r.partie.rendreLaRencontre(sansJournal(rapportDeLaRencontre(r.partie.etat(), 'impasse')))).issue).toBe('appliquee');
       }
-      expect(jouees).toEqual([[120, [[l], [g]].sort()], [240, [[l], [t]].sort()], [240, [[g], [t]].sort()]]);
+      expect(jouees).toEqual([[120, [[l], [g]].sort()], [240, [[l], [g], [t]].sort()]]);
     } finally {
       r.partie.fermer();
     }
@@ -738,7 +738,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       resoudreAuSiege(o);
       expect(o.partie.etat().pendingCascade?.purpose, 'le dessoûlage au slot').toBe('upkeep');
       expect(suiteDesSequences(o), 'la suite du pas confiée à la séquence').toEqual(['reprendreLeTour']);
-      expect(videEnTenantLeTour(o), 'le dessoûlage').toEqual(['dessoulage']);
+      expect(videEnTenantLeTour(o), 'le bilan du jour, puis le dessoûlage').toEqual(['round', 'dessoulage']);
     } finally {
       o.partie.fermer();
     }
@@ -748,7 +748,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     const o = tourDUnGroupeIvre(1300);
     try {
       resoudreAuSiege(o);
-      expect(videEnTenantLeTour(o)).toEqual(['testDeScene', 'dessoulage']);
+      expect(videEnTenantLeTour(o)).toEqual(['testDeScene', 'round', 'dessoulage']);
       expect(issuesDuTest(o), 'le Test, joué une fois').toHaveLength(1);
     } finally {
       o.partie.fermer();
@@ -759,7 +759,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     const o = tourDUnGroupeIvre(120);
     try {
       resoudreAuSiege(o);
-      expect(videEnTenantLeTour(o)).toEqual(['testDeScene', 'dessoulage']);
+      expect(videEnTenantLeTour(o)).toEqual(['testDeScene', 'round', 'dessoulage']);
       expect(issuesDuTest(o), 'le Test, joué une fois').toHaveLength(1);
     } finally {
       o.partie.fermer();
@@ -775,7 +775,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
       rouverte = rouvrirLaSauvegarde(lue, JEU_D_UN_JOUR, () => {});
       expect(suiteDesSequences(rouverte), 'la suite du pas, sauvegardée avec sa séquence').toEqual(['reprendreLeTour']);
-      expect(videEnTenantLeTour(rouverte)).toEqual(['dessoulage']);
+      expect(videEnTenantLeTour(rouverte)).toEqual(['round', 'dessoulage']);
     } finally {
       o.partie.fermer();
       rouverte?.partie.fermer();
@@ -798,7 +798,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     }
   });
 
-  it('en véhicule sur une route qui offre aussi la marche, aucune fatigue de marche : l’allure de l’ordre est ignorée, le trajet va à la cadence du véhicule (plan § 3.18, I2)', () => {
+  it('en véhicule sur une route qui offre aussi la marche, l’allure de l’ordre est ignorée : à la cadence du véhicule, la Fatigue d’Encombrement sans Test de marche forcée (plan § 3.18, I2 ; LDB 61 l.48 ; MyEdO/game#6409)', () => {
     const carte: WorldMap = { ...carteDuChemin(120), params: {}, routes: carteDuChemin(120).routes.map((r) => ({ ...r, modes: ['pied', COCHE] })) };
     const o = lancerSur(carte);
     const c = poser(o, 'Guilde', 'ga', X, GUILDE, false);
@@ -809,8 +809,8 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       expect(ordonnerAuSiege(r, c, parXY(Y, 8, COCHE)).issue).toBe('appliquee');
       resoudreAuSiege(r);
       expect(r.partie.etat().tourDeCampagne!.trajets[c], 'la cadence du véhicule, la base de la carte').toMatchObject({ mode: COCHE, H: 6 });
-      expect(marcheDe(r, membre(r, 'ga')), 'ni Fatigue d’Encombrement ni Test de marche forcée').toEqual([]);
-      expect(stacks(membre(r, 'ga'), 'extenue')).toBe(avant.extenue + extenueDuCamp(r, membre(r, 'ga')));
+      expect(marcheDe(r, membre(r, 'ga')), 'la Fatigue d’Encombrement, sans Test de marche forcée').toEqual([fatigueDe(avant.fatigue)]);
+      expect(stacks(membre(r, 'ga'), 'extenue')).toBe(avant.extenue + avant.fatigue + extenueDuCamp(r, membre(r, 'ga')));
     } finally {
       r.partie.fermer();
     }

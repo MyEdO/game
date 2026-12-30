@@ -31,7 +31,7 @@ script au nom différent du doc est entre parenthèses.
 | Question RAW | `docs/raw/00-index.md`, puis `Source/` pour **citer** |
 | Guide des règles pour la table | `scripts/docs/guide/` (`guide:construire`) |
 | Détail d'un livre source | `docs/sources-vf.md` |
-| Dessiner ou valider un écran | `.claude/rules/maquettes.md` |
+| Faire un écran ou un outil | `docs/ecrans.md`, `.claude/rules/maquettes.md` |
 | Jouer le noyau sans navigateur | `docs/hote-texte.md` (`docs:hote-texte`) |
 | Signalement d’un joueur, fichier ou texte | `scripts/recette/signalement.ts` |
 | Passif, corruption | `docs/systeme-passifs.md` (`docs:passifs`) |
@@ -64,7 +64,7 @@ script au nom différent du doc est entre parenthèses.
    `npm run docs:check`.
 2. **Tout le contenu de campagne est éditable** (schéma de Scène unique) : aucune scène « en dur ».
 3. **Le moteur (`src/engine`) reste pur et testé.** Le noyau et les hôtes en dépendent.
-4. **Interface en français.** Suivre la maquette validée, les primitives et le thème partagés.
+4. **Interface en français.** Suivre la maquette validée et `docs/ecrans.md`.
    Vérifier un écran dans sa page, à côté de sa maquette (`.claude/rules/maquettes.md`).
 5. **Aucune retranscription des textes sources dans les `.json`** : toute prose est un copié/collé
    VERBATIM, en Markdown, jamais en HTML ni reformulée ; rendue par l’hôte. Garde :

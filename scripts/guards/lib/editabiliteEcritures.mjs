@@ -168,7 +168,8 @@ function pointAvant(e) {
 }
 
 /** Les structures posées au chemin du geste et sous les porteurs qu'il conserve. Un scalaire se prouve par
- *  son contrôle, ou par le choix de son discriminant. Le corps par défaut d'un porteur inséré ne s'écrit pas. */
+ *  son contrôle, ou par le choix de son discriminant, celui d'un porteur inséré compris. Le corps par défaut d'un porteur
+ *  inséré ne s'écrit pas. */
 function cheminsPoses(e, avant, apres, cheminAvant, chemin, out) {
   if (isDeepStrictEqual(avant, apres)) return;
   const direct = chemin.length === e.chemin.length;
@@ -183,6 +184,9 @@ function cheminsPoses(e, avant, apres, cheminAvant, chemin, out) {
     ...(!direct ? { incident: true } : {}),
     ...(conserve ? { temoin: { avant: e.avant, chemin: cheminAvant } } : {}),
   });
+  if (direct && cheminAvant === undefined && e.variante !== undefined && estObjet(apres) && Object.hasOwn(apres, e.variante)) {
+    out.push({ apres: e.apres, chemin: [...chemin, e.variante], incident: true });
+  }
   if (!structure || cheminAvant === undefined || (!memeVariante(e, avant, apres, cheminAvant, chemin) && e.variante === undefined)) return;
   if (Array.isArray(apres)) {
     if (!Array.isArray(avant)) return;

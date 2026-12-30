@@ -20,8 +20,8 @@ import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { listeEt, t } from '../i18n';
 import { texteDeLaRevelation } from './journalDesRevelations';
+import { banniereDe, banniereDuCombattant, campDuPersonnage, campEnVue, type Banniere, type CampEnVue } from './campDuCombattant';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
-import type { PlayerText } from '../i18n/playerText';
 import { avecSigne } from '../lib/avecSigne';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
@@ -84,8 +84,11 @@ import {
   armedIntentPortee,
   porteesDuTour,
   tileFromKey,
-  campDuGroupe,
-  avanceDuTrait,
+  blocDuCamp,
+  blocDuGroupe,
+  blocEnTete,
+  type IssueDuCamp,
+  issueEnVue,
   capEnCombat,
   fermeturesDeLaFenetre,
   combattantEnVue,
@@ -95,6 +98,7 @@ import {
   nomEnVue,
   porteurEnVue,
   pnjDeSceneEnVue,
+  ficheDeLInterlocuteur,
   porteParoleAuLieu,
   porteurParId,
   voyageEnVue,
@@ -109,11 +113,6 @@ import {
   siteEnVue,
   catalogueDu,
   ligneDeLApercu,
-  estDetention,
-  libreAuTerme,
-  fromBrass,
-  formatMoney,
-  formatJourImperial,
   conversationEnVue,
   toDate,
   formatImperial,
@@ -121,7 +120,6 @@ import {
   toutesLesAretesDeLaScene,
   dessinsDesAretes,
   masqueDuRegard,
-  campOf,
   casesDuGroupe,
   coquesDeLaScene,
   provenanceDesNavires,
@@ -213,6 +211,7 @@ import {
   dessinDeLEmbleme,
   dessinDuCorps,
   dessinDeLaTete,
+  humeurDeLaTenue,
   dessinDeLaCoiffure,
   dessinDeLaPiece,
   porteesDeLaTenueDeRace,
@@ -220,6 +219,7 @@ import {
   type DessinDuCorps,
   type DessinDeLaTete,
   type DessinDeLaCoiffure,
+  type Humeur,
   type DessinDeLaPiece,
   type SilhouetteDeLaRace,
   COUCHES_DE_PAYSAGE,
@@ -237,6 +237,9 @@ import {
   type EndroitDeLaCarte,
   interlocuteursEnScene,
   estATousLesSieges,
+  avanceDuTrait,
+  iconeDeLObjet,
+  type IconId,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -371,7 +374,9 @@ export function marqueAuNiveau(plan: Pick<PlanMisEnPage, 'echelleSansNom'>, l: P
 export interface CombattantProjete {
   id: string;
   nom: string;
-  camp: Combatant['kind'];
+  camp: CampEnVue;
+  /** Le camp nommé où il se bat, quand la bataille en oppose plus de deux (`banniereDe`) ; `null` sinon. */
+  banniere: Banniere | null;
   pb: [courant: number, max: number];
   avantage: number;
   /** L'unité de `avantage` (`uniteDElan`). */
@@ -569,9 +574,9 @@ export interface TerrainEnVue {
    *  (`Scene.lisiere`, semée par `sceneEnJeu`). MyEdO/game#6441 MyEdO/game#6459 */
   zoneJouable: RectDeCases;
   /** Les buts au sol de l'objectif de la bataille (`butsAuSol`) : leurs cases, à la couche montrée ou à la plus basse d'une
-   *  case inconnue, le camp qui en a l'avantage (celui d'une arrivée, celui qui tient un lieu, `null` à égalité) et le nom
-   *  d'un lieu. Vide sans but au sol. MyEdO/game#5215 */
-  buts: { cases: [x: number, y: number, z: number][]; camp: 'groupe' | 'ennemis' | null; nom: string | null }[];
+   *  case inconnue, le camp qui en a l'avantage (celui d'une arrivée, celui qui tient un lieu, `null` à égalité), sa bannière
+   *  (`banniereDe`), son nom, et l'icône de l'objet qui s'y ramasse ou de la fouille qui y reste à faire (`null` : ni l'un ni l'autre). Vide sans but au sol. MyEdO/game#5215 */
+  buts: { cases: [x: number, y: number, z: number][]; camp: Exclude<CampEnVue, 'neutre'> | null; banniere: Banniere | null; nom: string | null; icone: string | null }[];
   /** L'état dont la scène est au déplacement libre (`Scene.deplacement`), que l'hôte bâtit en 3D : ce terrain n'a alors
    *  aucune case. MyEdO/game#7456 */
   libre?: Jeu & { readonly catalogue: Catalogue };
@@ -701,7 +706,7 @@ export interface Projection {
     tour: number | null;
     /** Les combattants de l'ordre du tour en vue (`ordreEnVue`). */
     tours: number;
-    fin: NonNullable<Jeu['battle']>['over'];
+    fin: IssueDuCamp | null;
     /** L'actif, `null` quand il n'est pas en vue (`combattantEnVue`). */
     actif: (CombattantProjete & { action: 'libre' | 'prise'; mouvement: [restant: number, total: number] }) | null;
     /** L'aperçu du premier clic du champ (`battle.preview`), que le second confirme. */
@@ -782,13 +787,14 @@ const CREATURE_MONTREE = 'creature/';
 export const idDeCreatureMontree = (ref: string): string => `${CREATURE_MONTREE}${ref}`;
 
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
- *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`) ou d'une autre (`pnjDuRegistre`), un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
+ *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`), l'interlocuteur du dialogue (`ficheDeLInterlocuteur`) ou d'une autre (`pnjDuRegistre`), un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
  *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon qui s'offre au départ en préparation
  *  (`candidatsDuDepart`), sinon un pré-tiré du catalogue de la partie (`pretireDuCatalogue`) ou une de ses créatures (`idDeCreatureMontree`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   if (id.startsWith(CREATURE_MONTREE)) return creatureMontree(id.slice(CREATURE_MONTREE.length), id, catalogueDu(etat));
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
-  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? pnjDuRegistre(etat, id) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+  const interlocuteur = ficheDeLInterlocuteur(etat);
+  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? (interlocuteur?.id === id ? interlocuteur : undefined) ?? pnjDuRegistre(etat, id) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
     ?? candidatsDuDepart({ ...etat, catalogue: catalogueDu(etat) }).find((c) => c.id === id)?.heros
     ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
@@ -803,18 +809,25 @@ export const dessinDuCorpsPorte = (forme: FormeDuCombattant | null | undefined):
 
 /** La tête que porte une portée, à peindre par l'hôte : son dessin, l'allure et le corps dessiné de sa race, et le dessin
  *  de chaque coiffure portée. */
-export type TeteDessinee = DessinDeLaTete & Omit<SilhouetteDeLaRace, 'coiffures'> & { coiffures: DessinDeLaCoiffure[] };
+export type TeteDessinee = DessinDeLaTete & Omit<SilhouetteDeLaRace, 'coiffures'> & { coiffures: DessinDeLaCoiffure[]; humeur?: Humeur };
+
+/** Les coiffures que porte la portée `portee`, dessinées, hors celle que sa race porte en commun. */
+export const coiffuresDessineesPortees = (portee: PorteeDeComposition | null | undefined): DessinDeLaCoiffure[] =>
+  (portee?.portees ?? []).flatMap(({ cle }) => (cle.champ === 'coiffure' ? [dessinDeLaCoiffure(cle)] : []));
 
 /** La tête que porte la portée `portee` (`dessinDeLaTete`), sous la silhouette de sa race de rendu, dont la tête porte
  *  l'id (`silhouetteDeLaRace`), coiffée de la coiffure de sa race pour son sexe puis de chaque coiffure qu'elle porte,
- *  chacune une fois (`dessinDeLaCoiffure`) ; aucune sans tête. MyEdO/game#6432 #6464 */
+ *  chacune une fois (`dessinDeLaCoiffure`), à l'humeur de sa tenue ; aucune sans tête. MyEdO/game#6432 #6464 */
 export function teteDessineePortee(portee: PorteeDeComposition | null | undefined): TeteDessinee | undefined {
   const tete = portee?.portees.find(({ cle }) => cle.champ === 'tete');
   if (!portee || !tete) return undefined;
   const { coiffures, ...silhouette } = silhouetteDeLaRace(tete.cle);
   const deLaRace = coiffures[portee.sex]?.id;
-  const portees = portee.portees.flatMap(({ cle }) => (cle.champ === 'coiffure' ? [cle.id] : []));
-  return { ...dessinDeLaTete(tete.cle, undefined, portee.sex), ...silhouette, coiffures: [...new Set([...(deLaRace ? [deLaRace] : []), ...portees])].map((id) => dessinDeLaCoiffure({ id })) };
+  const portees = coiffuresDessineesPortees(portee);
+  const commune = deLaRace && dessinDeLaCoiffure({ id: deLaRace });
+  const tenue = portee.portees.find(({ par }) => par?.type === 'tenue')?.par?.id, humeur = tenue === undefined ? undefined : humeurDeLaTenue(tenue);
+  const remplacee = !commune || portees.some(({ auVisage }) => auVisage === commune.auVisage);
+  return { ...dessinDeLaTete(tete.cle, undefined, portee.sex), ...silhouette, ...(humeur && { humeur }), coiffures: [...(remplacee ? [] : [commune]), ...portees] };
 }
 
 /** Les pièces que porte la portée `portee` sur son pion, chacune dessinée (`dessinDeLaPiece`), dans l'ordre de la
@@ -842,12 +855,6 @@ export function apparenceEnVue(etat: Parameters<typeof capEnCombat>[0] & { battl
   return { ...apparenceDuCombattant(c, cat, !!etat.battle), vue: vehicule && vueDuVehicule(vehicule, cat) };
 }
 
-/** Le camp courant du combattant `c` (`campOf`) par les yeux de qui la bataille se voit (`campDuGroupe`) : `heros` s'il en est. MyEdO/game#6358 */
-export const campEnVue = (etat: Parameters<typeof campDuGroupe>[0], c: Parameters<typeof campOf>[0]): Combatant['kind'] => {
-  const camp = campOf(c);
-  return camp === 'neutre' ? 'pnj' : (camp === 'groupe') === (campDuGroupe(etat) !== 'hostile') ? 'heros' : 'ennemi';
-};
-
 /** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur
  *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre ; `nom` : celui que le groupe lui connaît. #4860 ; #7465 */
 function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant | undefined, nom: string = garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté')): CombattantProjete {
@@ -859,6 +866,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
   return {
     nom,
     camp: campEnVue(etat, c),
+    banniere: banniereDuCombattant(etat, c),
     pb: [corps.wounds.current, corps.wounds.max],
     avantage: elanDe(c),
     uniteDElan: uniteDElan(cat),
@@ -902,14 +910,14 @@ export function combattantsTries(etat: EtatPourLaProjection): CombattantProjete[
 
 /** Le plateau, projeté sans actif (ni distance ni engagement) : en combat, les combattants en vue (`combattantEnVue`) dans
  *  l'ordre de la bataille ; en exploration, le meneur (`meneurDuMonde`) à la case du groupe, puis chaque personnage connu
- *  de la scène (`entitesConnues`) à la sienne, ceux à qui il y parle (`interlocuteursEnScene`), puis le reste du groupe
+ *  de la scène (`entitesConnues`) à la sienne, `neutre` qui n'est l'adversaire d'aucune de ses rencontres, ceux à qui il y parle (`interlocuteursEnScene`), puis le reste du groupe
  *  autour de lui (`compagnonsEnVue`). MyEdO/game#7827 */
 export function plateauEnVue(etat: EtatPourLaProjection): CombattantProjete[] {
   if (etat.battle) return etat.battle.combatants.filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, undefined));
   const meneur = etat.scene && meneurDuMonde(etat);
-  const gens = entitesConnues(etat).flatMap(({ genre, id, pos }) => {
+  const gens = entitesConnues(etat).flatMap(({ genre, id, pos }): CombattantProjete[] => {
     const c = genre === 'personnage' ? pnjDeSceneEnVue(etat, id) : undefined;
-    return c ? [{ ...combattant(etat, c, undefined), pos }] : [];
+    return c ? [{ ...combattant(etat, c, undefined), camp: campDuPersonnage(etat, c, id), pos }] : [];
   });
   const { x, y, z = 0 } = etat.partyPos;
   const passants = interlocuteursEnScene(etat).map(({ heros: chef, nom, pos }): CombattantProjete => ({ ...combattant(etat, chef, undefined, nomEnVue(etat, chef.id) ?? nom), pos: [pos.x, pos.y, pos.z ?? 0] }));
@@ -1115,13 +1123,20 @@ const casesDesPions = (etat: EtatPourLaProjection): { groupe: Pt[]; autres: Pt[]
   ],
 });
 
-/** Les buts au sol de la bataille de `etat` (`butsAuSol`), au camp qui en a l'avantage, lu du camp du groupe (`campDuGroupe`). */
-const butsEnVue = (etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): TerrainEnVue['buts'] => {
-  const [nous, eux] = campDuGroupe(etat) === 'hostile' ? ['ennemis', 'groupe'] as const : ['groupe', 'ennemis'] as const;
-  return (etat.battle ? butsAuSol(etat, etat.battle.victoryCondition, etat.battle, scene, cat) : []).map(({ cases, nom, debout, arrivee }) => ({
-    cases: cases.map((p) => [p.x, p.y, p.z ?? 0]), nom: nom ?? null,
-    camp: arrivee ? (arrivee.camp === nous ? 'groupe' : 'ennemis') : debout[nous] === debout[eux] ? null : debout[nous] > debout[eux] ? 'groupe' : 'ennemis',
-  }));
+/** L'icône d'un lieu qui reste à fouiller. */
+const A_FOUILLER = 'interface/rechercher' satisfies IconId;
+
+/** Les buts au sol de la bataille de `etat` (`butsAuSol`), au bloc qui en a l'avantage (`blocEnTete`), lu de celui du groupe (`blocDuGroupe`). */
+export const butsEnVue = (etat: EtatPourLaProjection): TerrainEnVue['buts'] => {
+  const cat = catalogueDu(etat);
+  return (etat.battle ? butsAuSol(etat, etat.battle.victoryCondition, etat.battle, etat.scene, cat) : []).map(({ cases, nom, debout, arrivee, objet, aFouiller }) => {
+    const camp = arrivee?.camp ?? blocEnTete(debout), auSol = objet && etat.objetsAuSol[objet.entityId]?.find((o) => o.uid === objet.key);
+    return {
+      icone: auSol ? iconeDeLObjet(auSol, cat) : aFouiller ? A_FOUILLER : null,
+      cases: cases.map((p) => [p.x, p.y, p.z ?? 0]), nom: nom ?? null,
+      camp: camp ? (blocDuCamp(etat.battle!, camp) === blocDuGroupe(etat) ? 'groupe' : 'ennemis') : null, banniere: camp ? banniereDe(etat, camp) : null,
+    };
+  });
 };
 
 /** La hauteur du buste d'un corps au-dessus de ses pieds, en mètres. */
@@ -1158,7 +1173,7 @@ export function terrainEnVue(etat: EtatPourLaProjection): TerrainEnVue {
   const { masque } = visionDuMonde({ ...etat, scene });
   const connus = entitesConnues(etat).filter((e) => e.genre === 'prop');
   const palier = ambientScalar(scene, etat.gameTime, etat.lightLevel, cat);
-  const buts = butsEnVue(etat, scene, cat);
+  const buts = butsEnVue(etat);
   return terrainRetenu(scene, [regard, leves.join('|'), masque, JSON.stringify(connus), palier, JSON.stringify(buts), cat, versionDeLaBibliotheque()], () => terrainConnu(scene, depuisBase64(regard), new Set(leves), depuisBase64(masque), connus, palier, buts, cat));
 }
 
@@ -1411,7 +1426,7 @@ export function laCarteAttend(etat: EtatPourLaProjection): boolean {
 /** Ce que la carte attend du joueur au tour de son actif (`consigneDuCiblage`), en mots ; `null` sous un ciblage ordinaire. */
 export function consigneDeLaCarte(etat: EtatPourLaProjection): string | null {
   const attendue = etatDeLaBarre(etat).forme === 'spectatrice' ? null : consigneDuCiblage(() => etat);
-  return attendue && t('consigne.phase', { phase: attendue.phase, consigne: t(attendue.consigne) });
+  return attendue && t('consigne.phase', { phase: t(attendue.phase), consigne: t(attendue.consigne) });
 }
 
 /** Ce que le geste `arme` de l'actif, nommé à sa barre, attend du joueur : sa cible, d'aller en prendre une s'il n'y en a aucune (`vises`), ou l'endroit où il se joue ;
@@ -1550,7 +1565,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
     combat: b && tour
       ? {
           ...tour,
-          fin: b.over,
+          fin: issueEnVue(etat),
           actif: actif && mvt ? { ...combattant(etat, actif, actif), action: b.acted ? 'prise' : 'libre', mouvement: [mvt.restant, mvt.total] } : null,
           apercu: apercuDe(etat),
           barre: { forme: barre.forme, raison: barre.forme === 'ouverte' ? null : barre.raison },
@@ -1581,15 +1596,4 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
 /** Le décor de la scène, dans l’ordre des plans sélectionnés par le voyage ou la halte. */
 export function dessinDuPaysage(couches: readonly string[]): string {
   return couches.map((id) => COUCHES_DE_PAYSAGE[id]?.svg ?? '').join('');
-}
-
-/** Où le retenu `d` est gardé, hors du jeu ou en geôle, et ce qui l'en sort : le montant à payer, la rançon d'un captif de guerre, ou son
- *  terme au jour impérial, qui le libère (`libreAuTerme`) ou décide de son sort. MyEdO/game#7658 */
-export function texteDeLaGeole(etat: Jeu & { readonly catalogue?: Catalogue }, d: Jeu['detenus'][number]): PlayerText {
-  if (!estDetention(d)) return d.terme === undefined ? t('ecran.horsDuMonde') : t('ecran.horsDuMonde.terme', { jour: formatJourImperial(d.terme, catalogueDu(etat)) });
-  const { lieu, terme, amende, captif } = d;
-  const place = etat.worldMap?.places.find((p) => p.id === lieu.lieu);
-  const ou = [place?.services?.find((sv) => sv.id === lieu.etablissement)?.label, place?.label].filter(Boolean).join(', ');
-  return amende !== undefined ? t(captif ? 'ecran.geole.rancon' : 'ecran.geole.amende', { ou, montant: formatMoney(fromBrass(amende)) })
-    : terme !== undefined ? t(libreAuTerme(etat, d) ? 'ecran.geole.terme' : 'ecran.geole.sort', { ou, jour: formatJourImperial(terme, catalogueDu(etat)) }) : t(captif ? 'ecran.geole.guerre' : 'ecran.geole', { ou });
 }

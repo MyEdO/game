@@ -62,7 +62,7 @@ import {
 import type { StageOutcome } from './activities';
 import type { Status } from './money';
 import { memeLancer, type BodyShape, type CharKey, type Combatant, type ContexteDeTest, type Difficulty, type EffectSource, type HitLocation } from './types';
-import { relationBetween, type Camp } from './relations';
+import { relationBetween, type Camp, type CampDeLaRencontre } from './relations';
 import { abattusVises, type Abattu } from './abattus';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estOpAChoix } from './opAChoix';
@@ -123,6 +123,7 @@ import {
 } from './croissances';
 import { faveursDe } from './favor';
 import { intrigueRepond } from './intrigues';
+import { etatDeLaJauge, jaugeDuCatalogue, palierDeLaJauge } from './jauges';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { competenceCouverte } from '../data/schemas/catalogue/ids';
@@ -243,7 +244,7 @@ export interface ActorView {
   /** Les Sorts connus (`sortsConnus`), lus par `has`. VDM 06 l.391 ; EDOC 13 l.493 */
   sorts?: string[];
   /** Effets durables qui agissent sur l'acteur (`effetsAgissants`), lus par `has what:'effet'`. HEPG 45 l.55 */
-  effetsDurables?: { effet: string; surLeSort?: string; localisation?: HitLocation }[];
+  effetsDurables?: { effet: string; surLeSort?: string; localisation?: HitLocation; groupe?: string }[];
   /** Séquelles durables de l'acteur (`Combatant.traumas`), lues par `has what:'sequelle'`. HEPG 45 l.55 */
   sequelles?: string[];
   conditions: Record<string, number>;
@@ -505,6 +506,9 @@ export interface ConditionCtx {
   activiteDuTest?: ActiviteDuTest;
   /** Le Test courant se joue-t-il pendant un Round de combat — lu par la Condition `roundDeCombat`. */
   roundDeCombat?: boolean;
+  /** La bataille en cours : la part, en pour cent, de l'effectif d'un camp encore au combat, et les Rounds de suite où il tient une
+   *  zone — lues par `forceDuCamp` et `lieuTenu`. MyEdO/game#5210 ; MyEdO/game#5275 */
+  camps?: { force: (camp: CampDeLaRencontre) => number | undefined; tenue: (camp: CampDeLaRencontre, zone: string) => number };
   /** La voie d'eau où navigue le porteur du Test, et s'il en a le Savoir — lues par la Condition `surLesEaux` ; `undefined` :
    *  il n'est sur aucune. */
   eaux?: () => { voie: string; connues: boolean } | undefined;
@@ -702,6 +706,11 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && ravitaillementDuLieu(lieu, ctx.monde!) >= cond.min;
     }
+    case 'jaugeDeCampagne': {
+      const jauge = jaugeDuCatalogue(cond.jauge.id, cat);
+      const palier = ctx.monde && palierDeLaJauge(jauge, etatDeLaJauge(ctx.monde.jauges, jauge).score);
+      return !!palier && cond.paliers.includes(palier.id);
+    }
     case 'contenanceAFlot': return (ctx.monde?.contenanceAFlot ?? 0) >= cond.min;
     case 'interlude': return ctx.monde?.enInterlude === true && (cond.rangee === undefined || ctx.monde.rangeesTirees.includes(cond.rangee));
     case 'mecene': {
@@ -785,7 +794,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (lhs == null || rhs == null) return false; // acteur absent → false
       return applyCompareOp(lhs, cond.op, rhs);
     }
-    case 'interlocuteur': return cond.cibleDuSort !== undefined ? cond.cibleDuSort === ctx.interlocuteur?.id : (cond.groupes ?? []).some((g) => groupMatch(g, ctx.interlocuteur?.groups ?? [], cat));
+    case 'interlocuteur': return cond.cibleDuSort !== undefined ? cond.cibleDuSort === ctx.interlocuteur?.id : !!ctx.interlocuteur && (cond.groupes ?? []).some((g) => groupMatch(g, ctx.interlocuteur!.groups, cat));
     case 'ecartAvecLInterlocuteur': {
       const testeur = ctx.target?.statut;
       const autre = ctx.interlocuteur?.statut;
@@ -871,6 +880,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       && (cond.gibier === undefined || ctx.activiteDuTest.gibier === cond.gibier?.id)
       && (cond.milieux === undefined || trouveDans(ctx.activiteDuTest.milieux, cond.milieux, cat));
     case 'roundDeCombat': return !!ctx.roundDeCombat;
+    case 'forceDuCamp': return ctx.camps?.force(cond.camp) !== undefined && ctx.camps.force(cond.camp)! <= cond.atOrBelowPercent;
+    case 'lieuTenu': return (ctx.camps?.tenue(cond.camp, cond.zone.id) ?? 0) >= cond.rounds;
     case 'surLesEaux': {
       const eaux = ctx.eaux?.();
       return !!eaux && (!cond.voie || eaux.voie === cond.voie.id) && (!cond.connues || eaux.connues);
@@ -883,7 +894,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'relation': {
       const a = ctx[cond.who];
       if (!a) return false;
-      if (cond.is === 'groupe' || cond.is === 'neutre' || cond.is === 'hostile') return a.camp === cond.is; // camp ABSOLU
+      if (cond.is === 'groupe' || cond.is === 'neutre' || cond.is === 'ennemis') return a.camp === cond.is; // camp ABSOLU
       const other = cond.who === 'caster' ? ctx.target : ctx.caster; // RELATIF à l'autre acteur
       return !!other && relationBetween(a, other) === cond.is;
     }
@@ -900,7 +911,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (cond.what === 'sort') return (a.sorts ?? []).includes(cond.ref.id);
       if (cond.what === 'objet') return (a.objetsAgissants ?? []).includes(cond.ref.id);
       if (cond.what === 'sequelle') return (a.sequelles ?? []).includes(cond.ref.id);
-      if (cond.what === 'effet') return (a.effetsDurables ?? []).some((e) => e.effet === cond.effet && (!cond.surLeSort || e.surLeSort === cond.surLeSort.id) && (!cond.localisation || e.localisation === cond.localisation));
+      if (cond.what === 'effet') return (a.effetsDurables ?? []).some((e) => e.effet === cond.effet && (!cond.surLeSort || e.surLeSort === cond.surLeSort.id) && (!cond.localisation || e.localisation === cond.localisation) && (!cond.groupe || e.groupe === cond.groupe.id));
       return a.traits.includes(cond.ref.id);
     }
     case 'casterChaosDomain': return ctx.caster?.chaosDomain === cond.is;
@@ -1724,6 +1735,9 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
     return arg === undefined ? null : { ...op, symptom: { id: arg } };
   }
+  if ((op.op === 'effetDurable' || (op.op === 'leverLEffetDurable' && op.effet)) && op.groupe && designeLArgument(op.groupe)) {
+    return arg === undefined ? null : { ...op, groupe: { id: arg } };
+  }
   if (op.op === 'leverLEffetDurable' && op.origine && designeLArgument(op.origine)) {
     return arg === undefined ? null : { ...op, origine: { id: arg } };
   }
@@ -1785,10 +1799,10 @@ function conditionAvecLeDomaine(cond: Condition, domaine: string | undefined): C
   }
 }
 
-/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.200 ; VDM 08 l.534 */
+/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, le Groupe d'un effet durable, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.200 ; VDM 08 l.534 */
 function attendSonArgument(cond: Condition): boolean {
   let attend = false;
-  walkConditionLeaves(cond, (c) => { attend ||= (c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined) || (c.kind === 'interlocuteur' && c.cibleDuSort === ARG_TEMPLATE) || (c.kind === 'eclairage' && c.objet === ARG_TEMPLATE); });
+  walkConditionLeaves(cond, (c) => { attend ||= (c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined) || (c.kind === 'interlocuteur' && c.cibleDuSort === ARG_TEMPLATE) || (c.kind === 'has' && c.what === 'effet' && !!c.groupe && designeLArgument(c.groupe)) || (c.kind === 'eclairage' && c.objet === ARG_TEMPLATE); });
   return attend;
 }
 
@@ -1813,7 +1827,9 @@ export function conditionRemplie(c: Condition, arg: string): Condition {
   switch (c.kind) {
     case 'all': case 'any': return { ...c, of: c.of.map((x) => conditionRemplie(x, arg)) };
     case 'not': return { ...c, of: conditionRemplie(c.of, arg) };
-    case 'has': return c.what === 'talent' && c.ref.choix === true ? { ...c, ref: { id: c.ref.id, spec: arg } } : c;
+    case 'has':
+      if (c.what === 'effet' && c.groupe && designeLArgument(c.groupe)) return { ...c, groupe: { id: arg } };
+      return c.what === 'talent' && c.ref.choix === true ? { ...c, ref: { id: c.ref.id, spec: arg } } : c;
     case 'interlocuteur': return c.cibleDuSort === ARG_TEMPLATE ? { ...c, cibleDuSort: arg } : c;
     case 'eclairage': return c.objet === ARG_TEMPLATE ? { ...c, objet: arg } : c;
     default: return c;

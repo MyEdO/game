@@ -182,6 +182,26 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     expect([affaires('pont'), ...CAMPS.map(affaires)]).toEqual([1, 0, 0, 0, 0]);
   }, 120_000);
 
+  it('trois bandes hostiles au même quartier : une bataille à trois camps sur son plateau, chacun la sienne, jouée jusqu’à ce qu’un seul prenne la place (MyEdO/game#5210)', () => {
+    const BANDES = [BANDE, 'clan-eshin', 'peaux-vertes'];
+    const o = monde(tableTotale(BANDES, () => 'pont'));
+    const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    for (const f of BANDES) ecrireLaVie(get, set, { compagnie: compagnie(o, f).id }, (vie) => ({ ...vie, caractere: 'ambition' }));
+    const ids = BANDES.map((f) => compagnie(o, f).id);
+    const { rencontres } = jouer(o);
+    const [premiere] = rencontres;
+    expect([premiere.camps.map((camp) => camp.length), premiere.camps.flat().sort()]).toEqual([[1, 1, 1], [...ids].sort()]);
+    expect(new Set(premiere.combat.pas.flatMap((p) => p.plateau.map((c) => c.banniere?.camp)))).toEqual(new Set(['groupe', 'ennemis', 'camp-3']));
+    const issues = rencontres.map((r) => r.rapport.issues);
+    expect(issues[0]).toHaveLength(3);
+    const derniere = rencontres[rencontres.length - 1];
+    const rang = derniere.rapport.issues.indexOf('victoire');
+    expect(derniere.rapport.issues.filter((i) => i === 'victoire'), JSON.stringify(issues)).toHaveLength(1);
+    const s = o.partie.etat();
+    const lieu = 'lieu' in derniere && derniere.lieu.lieu;
+    expect([s.tenants[lieu || ''], s.tourDeCampagne!.numero, s.tourDeCampagne!.rencontres]).toEqual([tenu(s.compagnies.find((c) => c.id === derniere.camps[rang][0])!.faction!), 2, []]);
+  }, 180_000);
+
   it('la Fosse rapporte trois éclats de malepierre et une Exposition modérée au même membre de la bande qui la tient', () => {
     const o = monde({ [BANDE]: 'fosse' }, { fosse: BANDE });
     const { journal } = jouer(o);

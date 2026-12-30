@@ -165,7 +165,7 @@ export const reglageDuTourSchema = nommerChamps(z.strictObject({
   croisement: z.record(caractereDeChefSchema, temperamentAuCroisementSchema).optional(),
   defense: oui.optional(),
   coffre: reglageDuCoffreSchema.optional(),
-  vue: z.literal('voisins').optional(),
+  vue: z.enum({ voisins: 'voisins', 'sur-place': 'sur-place' }).optional(),
   eclaireurs: oui.optional(),
   pistage: oui.optional(),
   lieutenants: reglageDesLieutenantsSchema.optional(),

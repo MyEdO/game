@@ -19,7 +19,7 @@ const veillee = (gisants: readonly string[], membres: readonly string[], d: Dess
   return `<div class="gs-veillee">${troupeDeScene(membres.slice(0, milieu), d)}<div class="gs-gisants" style="--n:${gisants.length}" aria-hidden="true">${gisants.map((id) => `<span>${d.figurine?.(id) ?? ''}</span>`).join('')}</div>${troupeDeScene(membres.slice(milieu), d, { versLaGauche: true })}</div>`;
 };
 
-/** La gravure de ce que la bande fait de sa semaine : la ville, ou son camp. */
+/** La gravure de ce que la bande fait de sa semaine : la ville, ou son camp ; sans camp, la route, ou l'auberge. */
 export const GRAVURE_DU_CHOIX = { cite: 'moment-cite', camp: 'moment-camp' } as const;
 
 export const momentDeScene = ({ gravure, titre, sousTitre, dits, listes = [], membres = [], gisants = [], corps = '', suite }: VueDuMoment, d: DessinsDeLHote): string =>

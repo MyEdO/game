@@ -11,14 +11,14 @@ import { bilanDeLIssue, ligneDeLObjectif } from './objectif';
 
 const lieu = (id: string, x: number) => ({ id, label: `Le ${id}`, area: { kind: 'rect' as const, x, y: 5, w: 2, h: 2 } });
 const scene = { ...emptyScene('lieux', 20, 12), effectZones: [lieu('puits', 4), lieu('etal', 9), lieu('porche', 14)] };
-const mk = (id: string, kind: 'heros' | 'ennemi', x: number): Combatant => blessuresSurLeProfil({
-  id, label: id, kind, pos: { x, y: 5 }, wounds: blessuresDeBase(10), weapons: [], characteristics: {}, advantage: elanFixe(0), conditions: [], armour: {}, skills: [], talents: [], movement: 4,
+const mk = (id: string, camp: 'groupe' | 'ennemis', x: number): Combatant => blessuresSurLeProfil({
+  id, label: id, camp, pos: { x, y: 5 }, wounds: blessuresDeBase(10), weapons: [], characteristics: {}, advantage: elanFixe(0), conditions: [], armour: {}, skills: [], talents: [], movement: 4,
 } as never) as Combatant;
 const etat = (victoryCondition: VictoryCondition | undefined, combatants: Combatant[], over: 'victoire' | 'defaite' | null = null) =>
-  ({ possessions: [], objetsAuSol: {}, scene, battle: { ...batailleDeTest(combatants), round: over ? 7 : 3, victoryCondition, over } } as unknown as Jeu);
+  ({ possessions: [], objetsAuSol: {}, scene, battle: { ...batailleDeTest(combatants), round: over ? 7 : 3, victoryCondition, over: over && { groupe: over } } } as unknown as Jeu);
 const lieux = (zones: string[], egalite: 'groupe' | 'ennemis' = 'ennemis'): VictoryCondition => ({ type: 'tenirLesZones', zones, auRound: 6, egalite });
 const BORDS: VictoryCondition = { type: 'reachZone', arrivees: [{ camp: 'groupe', rect: { x: 18, y: 0, w: 2, h: 12 }, count: 2 }, { camp: 'ennemis', rect: { x: 0, y: 0, w: 2, h: 12 }, count: 2 }] };
-const QUATRE = [mk('h1', 'heros', 4), mk('h2', 'heros', 9), mk('h3', 'heros', 18), mk('e1', 'ennemi', 14), mk('e2', 'ennemi', 1), mk('e3', 'ennemi', 12)];
+const QUATRE = [mk('h1', 'groupe', 4), mk('h2', 'groupe', 9), mk('h3', 'groupe', 18), mk('e1', 'ennemis', 14), mk('e2', 'ennemis', 1), mk('e3', 'ennemis', 12)];
 
 describe('la ligne de l’objectif (MyEdO/game#5215)', () => {
   const texte = (...x: Parameters<typeof etat>) => ligneDeLObjectif(etat(...x)).map((l) => l.texte);
@@ -34,7 +34,7 @@ describe('la ligne de l’objectif (MyEdO/game#5215)', () => {
     return ligneDeLObjectif({ ...s, objetsAuSol, scene: { ...scene, entities: Object.keys(objetsAuSol).map((id) => ({ id, kind: 'prop', pos: { x: 1, y: 1 } })) }, battle: { ...s.battle!, round, scenario: { label: 'Fixture', annonce: { groupe: 'Tenez les lieux.', ennemis: 'Prenez les lieux.' }, objets: [], exposes: [], ...o } } } as unknown as Jeu)[0];
   };
   const lisible = (...x: Parameters<typeof sous>) => sous(...x).texte;
-  const VIDES = [mk('h', 'heros', 1), mk('e', 'ennemi', 18)];
+  const VIDES = [mk('h', 'groupe', 1), mk('e', 'ennemis', 18)];
 
   it('au Round 1, tant que personne n’est au but, le nom du scénario, sa phrase au survol ; puis l’état, toujours à son nom', () => {
     expect(sous(lieux(['puits', 'etal']), VIDES, 1)).toMatchObject({ texte: 'Fixture', detail: 'Tenez les lieux.' });
@@ -46,11 +46,11 @@ describe('la ligne de l’objectif (MyEdO/game#5215)', () => {
 
   it('les objets : les lieux à fouiller, l’objet seul au sol ou chez son porteur, plusieurs comptés', () => {
     const objet = (uid: string) => ({ uid, trappingId: 'coffre', label: 'Coffre' });
-    const porte = (id: string, kind: 'heros' | 'ennemi', x: number, uid: string) => ({ ...mk(id, kind, x), items: [objet(uid)] }) as never as Combatant;
+    const porte = (id: string, camp: 'groupe' | 'ennemis', x: number, uid: string) => ({ ...mk(id, camp, x), items: [objet(uid)] }) as never as Combatant;
     expect(lisible(undefined, VIDES, 2, { objets: ['u'], cache: { lots: [], aFouiller: ['puits', 'porche'] } })).toBe('Fixture. À fouiller : Le puits, Le porche.');
     expect(lisible(undefined, VIDES, 2, { objets: ['u'] }, { sac: [objet('u')] })).toBe('Fixture. Coffre : au sol.');
-    expect(lisible(undefined, [porte('Hans', 'heros', 3, 'u'), ...VIDES], 2, { objets: ['u'] })).toBe('Fixture. Coffre : à Hans.');
-    expect(lisible(undefined, [porte('a', 'heros', 3, 'u'), porte('b', 'ennemi', 9, 'v'), porte('c', 'ennemi', 9, 'w')], 2, { objets: ['u', 'v', 'w', 'x'] }, { sac: [objet('x')] })).toBe('Fixture. Au sol : 1. Vous en portez 1, eux 2.');
+    expect(lisible(undefined, [porte('Hans', 'groupe', 3, 'u'), ...VIDES], 2, { objets: ['u'] })).toBe('Fixture. Coffre : à Hans.');
+    expect(lisible(undefined, [porte('a', 'groupe', 3, 'u'), porte('b', 'ennemis', 9, 'v'), porte('c', 'ennemis', 9, 'w')], 2, { objets: ['u', 'v', 'w', 'x'] }, { sac: [objet('x')] })).toBe('Fixture. Au sol : 1. Vous en portez 1, eux 2.');
   });
 
   it('au camp adverse, « vous » est le camp de qui lit (MyEdO/game#6358)', () => {
@@ -95,11 +95,11 @@ describe('le bilan de l’issue (MyEdO/game#5215)', () => {
 
   it('ce que le groupe emporte du scénario, son contenu compris ; ni son équipement, ni ce que l’adversaire porte', () => {
     const objet = (uid: string, trappingId: string, label: string, o: object = {}) => ({ uid, trappingId, label, ...o });
-    const h = { ...mk('h', 'heros', 4), items: [objet('u', 'coffre', 'Coffre', { container: { capacity: 8 } }), objet('j1', 'joyau', 'Joyau', { inside: 'u' }), objet('j2', 'joyau', 'Joyau', { inside: 'u' }), objet('e', 'epee', 'Épée')] } as never as Combatant;
-    const e = { ...mk('e', 'ennemi', 14), items: [objet('v', 'coffre', 'Coffre')] } as never as Combatant;
+    const h = { ...mk('h', 'groupe', 4), items: [objet('u', 'coffre', 'Coffre', { container: { capacity: 8 } }), objet('j1', 'joyau', 'Joyau', { inside: 'u' }), objet('j2', 'joyau', 'Joyau', { inside: 'u' }), objet('e', 'epee', 'Épée')] } as never as Combatant;
+    const e = { ...mk('e', 'ennemis', 14), items: [objet('v', 'coffre', 'Coffre')] } as never as Combatant;
     const scenario = { label: '', annonce: { groupe: '', ennemis: '' }, objets: ['u', 'v'], exposes: [] };
     expect(bilan('victoire', { genre: 'elimination' }, [h, e], { scenario })).toEqual(['L’adversaire n’a plus personne au combat.', 'Vous emportez : Coffre, 2 × Joyau.']);
-    expect(bilan('victoire', undefined, [mk('h', 'heros', 4), e], { scenario })).toEqual([]);
+    expect(bilan('victoire', undefined, [mk('h', 'groupe', 4), e], { scenario })).toEqual([]);
   });
 
   it('rien avant la fin, rien sans but au sol', () => {

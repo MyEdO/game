@@ -95,7 +95,7 @@ function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: re
   const lots = scene.entities.flatMap((e) => (objetsAuSol[e.id] && !decorInapercu(get(), e) && ici(e) ? [{ id: e.id, reste: objetsAuSol[e.id].filter((i) => !brule(influenceDe(i, cat))) }] : [])).filter((l) => l.reste.length < objetsAuSol[l.id].length);
   if (lots.length) set({ objetsAuSol: { ...objetsAuSol, ...Object.fromEntries(lots.map((l) => [l.id, l.reste])) } });
   removeEntities(get, set, lots.flatMap((l) => (l.reste.length ? [] : [l.id])));
-  const sources = scene.triggers.filter((d) => d.camp !== 'ennemis' && !get().flags[marqueDuDeclencheur(d.id)] && cases.some((c) => inRect(c, d.rect) && (c.z ?? 0) === (d.rect.z ?? 0))
+  const sources = scene.triggers.filter((d) => (d.camp ?? 'groupe') === 'groupe' && !get().flags[marqueDuDeclencheur(d.id)] && cases.some((c) => inRect(c, d.rect) && (c.z ?? 0) === (d.rect.z ?? 0))
     && !walkFlow(d.flow, (n) => (n.kind === 'effet' && n.effet.type === 'corruptionExposure' && brule(n.effet.niveau) ? 'stop' : undefined)));
   if (sources.length) set({ flags: { ...get().flags, ...Object.fromEntries(sources.map((d) => [marqueDuDeclencheur(d.id), true])) } });
   return [...lignes, ...(lots.length + sources.length ? [{ sorte: 'narration', texte: t('op.corruptionConsumee'), nombre: lots.length + sources.length } as const] : [])];

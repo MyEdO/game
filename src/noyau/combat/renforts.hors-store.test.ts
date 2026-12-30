@@ -68,7 +68,7 @@ describe('un déclencheur de zone en combat', () => {
 
   it('le camp des ennemis joue le sien, sous sa condition', () => {
     combattre(scene({ triggers: [zone('ennemis', 'ennemis', drapeau('e')), zone('fermee', 'ennemis', drapeau('f'), { when: { kind: 'flag', expr: 'jamais' } }), zone('groupe', 'groupe', drapeau('g'))] }));
-    const e = bataille().combatants.find((c) => c.kind === 'ennemi')!;
+    const e = bataille().combatants.find((c) => c.camp === 'ennemis')!;
     e.pos = { x: 4, y: 10 };
     expect(applyZoneCrossings(g, banc.setState, e, { x: 5, y: 10 }, [e.pos])).toBe(true);
     expect([g().flags.e, g().flags.f, g().flags.g]).toEqual([true, undefined, undefined]);
@@ -142,7 +142,7 @@ describe('un évènement de Round', () => {
       { round: 3, flow: ops('combattantAuHasard', { op: 'condition', id: { id: 'assourdi' }, durationRounds: 3 }) },
       { round: 4, flow: ops('combattantAuHasard', { op: 'summon', creature: { id: 'chien' }, count: 2, camp: 'adverse', conduite: 'soi', surLaCible: true, demeure: true }) },
     ] } }));
-    const [tombe, ...debout] = bataille().combatants.filter((c) => c.kind === 'ennemi');
+    const [tombe, ...debout] = bataille().combatants.filter((c) => c.camp === 'ennemis');
     tombe.dead = true;
     const porteurs = (etat: string) => bataille().combatants.filter((c) => c.conditions.some((x) => x.id === etat)).map((c) => c.id).sort();
     ouvrirLeRound(2);
@@ -154,7 +154,7 @@ describe('un évènement de Round', () => {
     ouvrirLeRound(4);
     const chiens = bataille().combatants.slice(avant);
     expect(chiens).toHaveLength(2);
-    expect(new Set(chiens.map((c) => c.kind)).size, 'd’un même camp').toBe(1);
+    expect(new Set(chiens.map((c) => c.camp)).size, 'd’un même camp').toBe(1);
   });
 });
 
@@ -176,9 +176,9 @@ describe('une rencontre entre en renfort', () => {
   });
 
   it('un allié combat pour le groupe ; l’issue de sa rencontre s’ajoute à celle de la bataille', () => {
-    combattre(scene({ principale: { onVictory: drapeau('v1'), auRound: [{ round: 2, flow: engager('garde') }] }, renforts: [{ id: 'garde', enemies: [mutant(8, 3, { side: 'allie' })], onVictory: drapeau('v2') }] }));
+    combattre(scene({ principale: { onVictory: drapeau('v1'), auRound: [{ round: 2, flow: engager('garde') }] }, renforts: [{ id: 'garde', enemies: [mutant(8, 3, { camp: 'groupe' })], onVictory: drapeau('v2') }] }));
     ouvrirLeRound(2);
-    expect(qui('enemy-garde-0').kind).toBe('heros');
+    expect(qui('enemy-garde-0').camp).toBe('groupe');
     expect(bataille().onVictory).toEqual({ kind: 'sequence', etapes: [drapeau('v1'), drapeau('v2')] });
     expect(bataille().bandes!.groupe!.effectif).toContain('enemy-garde-0');
   });
@@ -195,7 +195,7 @@ describe('une rencontre entre en renfort', () => {
 
   it('un renfort à venir tient son camp ouvert, sauf si sa condition est fausse', () => {
     const attendu = (when?: Trigger['when']) => scene({ principale: { auRound: [{ round: 2, ...(when ? { when } : {}), flow: { kind: 'si', condition: { kind: 'flag', expr: '!jamais' }, alors: engager('renfort') } }] }, renforts: [{ id: 'renfort', enemies: [mutant(12, 3)] }] });
-    const abattre = () => { for (const c of bataille().combatants) if (c.kind === 'ennemi') c.dead = true; return checkBattleOver(g, banc.setState); };
+    const abattre = () => { for (const c of bataille().combatants) if (c.camp === 'ennemis') c.dead = true; return checkBattleOver(g, banc.setState); };
     combattre(attendu());
     expect(abattre(), 'la bataille attend le renfort').toBe(false);
     ouvrirLeRound(2);

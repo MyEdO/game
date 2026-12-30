@@ -3,6 +3,7 @@
  * l'ouverture du combat (`lancerLeCombat`), puis pour la réserve d'un camp en cours de bataille (`faireEntrerLaReserve`).
  * MyEdO/game#5215
  */
+import { campDesigne } from './blocs';
 import { isOutOfAction } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { chargerLesArmesDuCombattant, recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -18,15 +19,16 @@ import { effectifDeLaCompagnie, type AdversaireDuCombat, type EtatDesCompagnies 
 import type { BattleState } from './etat';
 import type { Get } from './flowTypes';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
+import type { DepartDeCamp } from './monde/bordsDuPlateau';
 import { capDeLaFormation, formationDeCombat } from './monde/combatGeometry';
 import { capDuGroupe } from './monde/combatants';
 import { footprintN, footprintTiles } from './monde/footprint';
 import { mettreEnBatterie, type MachineDeSiege, type MiseEnBatterie } from './monde/machinesDeSiege';
-import { tileKey, type Pt } from './monde/path';
+import { tileKey } from './monde/path';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { placeCombatant, projeterLaBete } from './monde/spawn';
 import { mountUp } from './mount';
-import { CAMPS, reserveDuCamp } from './objectifDeBataille';
+import { reserveDuCamp } from './objectifDeBataille';
 import { freeTilesNear, prendrePart } from './summonFlow';
 
 /** Les héros engagés des compagnies `liste`, pris à leur effectif (`effectifDeLaCompagnie`, `party` compris pour la
@@ -36,30 +38,30 @@ export const membresEngages = (s: EtatDesCompagnies, liste: readonly AdversaireD
   return membres.map((id) => garanti(effectif.find((h) => h.id === id), id, 'membre engagé'));
 });
 
-/** Une machine de siège en batterie, sous le `kind` de son camp et tournée vers `facing`. */
-export interface Batterie { kind: Combatant['kind']; facing: Dir8; mise: MiseEnBatterie }
+/** Une machine de siège en batterie, dans son camp et tournée vers `facing`. */
+export interface Batterie { camp: Combatant['camp']; facing: Dir8; mise: MiseEnBatterie }
 
-/** Un camp : les vivants de `heros` (couture d'ENTRÉE `entreeEnRencontre`, #2312 ; ni morts ni éjectés), sous `kind`,
- *  formés depuis `depart` face aux `cibles`, hors des cases `prises` (`formationDeCombat`), qu'ils prennent à leur tour, et
+/** Un camp : les vivants de `heros` (couture d'ENTRÉE `entreeEnRencontre`, #2312 ; ni morts ni éjectés), du camp `camp`,
+ *  formés depuis leur départ (`DepartDeCamp`), hors des cases `prises` (`formationDeCombat`), qu'ils prennent à leur tour, et
  *  derrière les `machines` de siège qu'ils mettent d'abord en batterie (`mettreEnBatterie`, MyEdO/game#7632).
  *  Leurs armes ACTIVES se re-dérivent de leurs objets : usée ou détruite au combat précédent, une arme le reste. LDB 62 l.135 */
-export function formerLesHeros(s: JeuDuNoyau, heros: readonly Combatant[], kind: Combatant['kind'], depart: Pt, cibles: readonly Pt[], prises: Set<string>, sortie: Applique, machines: readonly MachineDeSiege[] = []): { heros: Combatant[]; batteries: Batterie[] } {
+export function formerLesHeros(s: JeuDuNoyau, heros: readonly Combatant[], camp: Combatant['camp'], { depart, cibles, serre }: DepartDeCamp, prises: Set<string>, sortie: Applique, machines: readonly MachineDeSiege[] = []): { heros: Combatant[]; batteries: Batterie[] } {
   const scene = garanti(s.scene, 'scene', 'scène du combat');
   const vivants = heros.filter((h) => !h.dead && !h.outOfRencontre);
   const facing = capDeLaFormation(depart, cibles, capDuGroupe(s) ?? 'S');
   const { mises, arriere } = mettreEnBatterie(scene, depart, vivants, machines, facing, prises, s.catalogue);
   const places = new Map(mises.flatMap((m) => [...m.places]));
   const reste = vivants.filter((h) => !places.has(h.id));
-  formationDeCombat(scene, arriere, reste, prises, facing).forEach((p, i) => {
+  formationDeCombat(scene, arriere, reste, prises, facing, s.catalogue, serre).forEach((p, i) => {
     prises.add(tileKey(p.x, p.y, p.z ?? 0));
     places.set(reste[i].id, p);
   });
   const entres = vivants.map((h) => {
-    const c: Combatant = { ...entreeEnRencontre(h, sortie, s.catalogue), kind, pos: places.get(h.id)! };
+    const c: Combatant = { ...entreeEnRencontre(h, sortie, s.catalogue), camp, pos: places.get(h.id)! };
     if (c.items?.length) recomputeLoadout(c, s.catalogue);
     return c;
   });
-  return { heros: entres, batteries: mises.map((mise) => ({ kind, facing, mise })) };
+  return { heros: entres, batteries: mises.map((mise) => ({ camp, facing, mise })) };
 }
 
 /** Les bêtes des héros `heros` entrés en bataille parmi `enBataille`, chacune projetée par `projeterLaBete` puis entrée
@@ -113,11 +115,11 @@ export function faireEntrerLaReserve(get: Get, battle: BattleState): RenfortsEnt
   const s = get();
   const { scene, catalogue: cat } = s;
   const camp = battle.scenario?.reserve?.camp;
-  const reserve = camp && reserveDuCamp(s, battle, CAMPS[camp].camp, cat);
+  const reserve = camp && reserveDuCamp(s, battle, camp, cat);
   if (!scene || !reserve) return SANS_RENFORT;
   const sortie: Applique = [];
   const prises = new Set(battle.combatants.flatMap((c) => (c.pos && !isOutOfAction(c, cat) ? footprintTiles(c.pos, footprintN(c, cat)).map((p) => tileKey(p.x, p.y, c.pos!.z ?? 0)) : [])));
-  const { heros } = formerLesHeros(s, membresEngages(s, reserve.compagnies), camp === 'groupe' ? 'heros' : 'ennemi', reserve.depart, [reserve.cible], prises, sortie);
+  const { heros } = formerLesHeros(s, membresEngages(s, reserve.compagnies), camp, { depart: reserve.depart, cibles: [reserve.cible] }, prises, sortie);
   const { montures, compagnons } = camp === 'groupe'
     ? betesDesHeros(s, heros, { combatants: [...battle.combatants, ...heros], zones: battle.zones }, sortie)
     : { montures: [], compagnons: [] };
@@ -133,6 +135,6 @@ export function faireEntrerLaReserve(get: Get, battle: BattleState): RenfortsEnt
   for (const c of heros) if (c.pos) s.orienterSelonLeChemin(c.id, [c.pos, reserve.cible]);
   return {
     entrants: entrants.map((c) => c.id),
-    journal: [...sortie, entreeDeJalon({ flux: 'combat', moment: 'reserve', camp: reserve.camp, membres: heros.map((c) => ({ id: c.id, nom: nomDe(c) })) })],
+    journal: [...sortie, entreeDeJalon({ flux: 'combat', moment: 'reserve', camp: campDesigne(battle, reserve.camp), membres: heros.map((c) => ({ id: c.id, nom: nomDe(c) })) })],
   };
 }

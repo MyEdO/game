@@ -3,7 +3,7 @@ import { combatOrder, comparerLInitiative, initiativeDue } from './combatSetup';
 import { catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
-const c = (id: string, initiative: number, agilite: number) => combattantDeTest({ id, kind: 'ennemi', initiative, characteristics: { initiative, agilite } });
+const c = (id: string, initiative: number, agilite: number) => combattantDeTest({ id, camp: 'ennemis', initiative, characteristics: { initiative, agilite } });
 
 describe('initiativeDue — ce que l’Initiative de combat demande (LDB 13 l.29, l.35-43 ; CRB 033 l.29)', () => {
   it.each([

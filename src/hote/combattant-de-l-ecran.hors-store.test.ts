@@ -6,6 +6,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { lancerLeScenario } from '../noyau/lancementDeScenario';
+import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
+import { testScenarios } from '../scenes/test-scenarios/index';
 import { deuxCompagnies } from '../noyau/compagnies.testkit';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { placeDuHeros } from '../noyau/compagnies';
@@ -15,6 +19,7 @@ import { zonesDeLaPartie } from './groupe';
 import type { Ligne, Portrait } from './elements';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../noyau/creation/pretireDeTest.testkit';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
+import type { SceneEntity } from '../noyau/monde/scene';
 
 /** Une partie dont la Bande, compagnie du groupe d'une place, tient `b1` au groupe et `r` en réserve, et dont la
  *  compagnie Candidats a `m` en réserve, au même lieu. */
@@ -54,5 +59,16 @@ describe('le combattant qu’une zone de l’écran montre', () => {
     const heros = combattantDeLEcran(etat, portrait!.combattant);
     expect(heros?.label).toBe(PRETIRE_DE_TEST.label);
     expect(combattantDeLEcran(etat, portrait!.combattant), 'bâti une fois par catalogue').toBe(heros);
+  });
+
+  it('l’interlocuteur du dialogue se montre même hors de la vue du groupe, le temps qu’il parle', () => {
+    const habitue = { id: 'cache', kind: 'personnage', label: 'Habitué', pos: { x: 0, y: 33 }, creature: { id: 'humain' } } as unknown as SceneEntity;
+    const banc = ouvrirLeBanc();
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((x) => x.id === 'siege-enceinte')!, idsDeTest, banc.getState().catalogue));
+    const etat = banc.getState();
+    const loin = { ...etat, battle: null, scene: { ...etat.scene!, entities: [...etat.scene!.entities, habitue] } } as typeof etat;
+    const dialogue = { dialogue: { id: 'd', start: 'n', nodes: [{ id: 'n', desc: '« Venez. »', choix: [] }] }, nodeId: 'n', speakerId: 'cache' } as unknown as typeof etat.dialogue;
+    expect(combattantDeLEcran({ ...loin, dialogue: null } as typeof etat, 'cache'), 'témoin : hors de vue, inconnu').toBeUndefined();
+    expect(combattantDeLEcran({ ...loin, dialogue } as typeof etat, 'cache')?.label).toBe('Habitué');
   });
 });

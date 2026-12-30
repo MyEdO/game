@@ -67,8 +67,8 @@ const CATALOGUES: Record<Coeur, Catalogue> = { '4e': composer(LIVRE, { regles: {
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const ARC = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 100, qualities: [] } as unknown as Weapon;
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] } as unknown as Weapon;
-const C = (kind: 'heros' | 'ennemi', id: string, x: number, over: object = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, kind, ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4, characteristics: CHARS,
+const C = (camp: 'groupe' | 'ennemis', id: string, x: number, over: object = {}): Combatant => (blessuresSurLeProfil({
+  id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4, characteristics: CHARS,
   weapons: [EPEE], conditions: [], skills: [], talents: [], wounds: blessuresDeBase(20), advantage: elanFixe(0), engagedWith: [], psychState: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over,
 }) as unknown as Combatant);
@@ -87,7 +87,7 @@ function champ(coeur: Coeur, combattants: Combatant[], scene: Scene = emptyScene
 }
 /** Le héros `h`, un arc et une épée en main, qui vise par son geste l'ennemi `e`, posé à `ecart` cases. */
 function enJoue(coeur: Coeur, ecart = 20, over: object = {}, ennemi: object = {}, scene?: Scene): Champ {
-  const c = champ(coeur, [C('heros', 'h', 5, { weapons: [ARC, EPEE], ...over }), C('ennemi', 'e', 5 + ecart, ennemi)], scene);
+  const c = champ(coeur, [C('groupe', 'h', 5, { weapons: [ARC, EPEE], ...over }), C('ennemis', 'e', 5 + ecart, ennemi)], scene);
   c.banc.getState().prendreLaVisee();
   expect(c.visee(), `témoin ${coeur} : il vise`).toEqual(coeur === '5e' ? { cible: 'e' } : true);
   expect(c.b().acted, 'témoin : l’Action est prise').toBe(true);
@@ -164,8 +164,8 @@ describe('Ce qui gâche la visée (LDB 14 l.61 ; CRB 036 l.175)', () => {
     for (const coeur of COEURS) {
       const [arc, epee] = ['arc', 'arme-simple'].map((ref) => ({ ...itemFromTrappingById(ref, idsDeTest, undefined, undefined, CATALOGUES[coeur])!, uid: ref }));
       const c = champ(coeur, [
-        C('ennemi', 'h', 5, { weapons: [ARC], items: [arc, epee], loadouts: [{ id: 'tir', main: 'arc' }, { id: 'melee', main: 'arme-simple' }], activeLoadoutId: 'tir', aiming: GARDEE[coeur] }),
-        C('heros', 'e', 6),
+        C('ennemis', 'h', 5, { weapons: [ARC], items: [arc, epee], loadouts: [{ id: 'tir', main: 'arc' }, { id: 'melee', main: 'arme-simple' }], activeLoadoutId: 'tir', aiming: GARDEE[coeur] }),
+        C('groupe', 'e', 6),
       ]);
       c.banc.setState({ battle: { ...c.b(), acted: true } });
       runEnemyAI(c.banc.getState, c.banc.setState as never, 'h');
@@ -266,7 +266,7 @@ describe('La cible de la visée (CRB 036 l.175)', () => {
     expect(p.blocked, 'témoin : le tir est jouable').toBeNull();
     return JSON.stringify([p, env]).includes('"id":"viser"');
   }
-  const deux = (coeur: Coeur) => champ(coeur, [C('heros', 'h', 5, { weapons: [ARC] }), C('ennemi', 'e', 25), C('ennemi', 'f', 25, { pos: { x: 25, y: 14 } })]);
+  const deux = (coeur: Coeur) => champ(coeur, [C('groupe', 'h', 5, { weapons: [ARC] }), C('ennemis', 'e', 25), C('ennemis', 'f', 25, { pos: { x: 25, y: 14 } })]);
 
   it('5e : l’étape demande laquelle, et le bonus vaut contre elle seule ; 4e : contre toute cible, sans rien demander', () => {
     const c5 = deux('5e');
@@ -325,7 +325,7 @@ describe('La cible de la visée (CRB 036 l.175)', () => {
 
   it('sans adversaire en vue : refusé au 5e, pris au 4e', () => {
     for (const coeur of COEURS) {
-      const c = champ(coeur, [C('heros', 'h', 5, { weapons: [ARC] }), C('ennemi', 'e', 25, { dead: true })]);
+      const c = champ(coeur, [C('groupe', 'h', 5, { weapons: [ARC] }), C('ennemis', 'e', 25, { dead: true })]);
       c.banc.getState().prendreLaVisee();
       expect(c.b().acted, coeur).toBe(coeur === '4e');
       if (coeur === '5e') expect(c.banc.getState().refus?.raison).toEqual({ motif: 'noAimTarget' });
@@ -361,7 +361,7 @@ describe('Renoncer à se défendre (CRB 036 l.187)', () => {
   });
 
   it('le résultat choisi vaut au corps à corps et à bout portant ; un tir de plus loin garde son dé', () => {
-    const [a, d] = [C('ennemi', 'e', 6), C('heros', 'h', 5)];
+    const [a, d] = [C('ennemis', 'e', 6), C('groupe', 'h', 5)];
     const jet = { roll: 95, target: 40, base: 40, ...issue(-5, false), isDouble: false };
     const coup = (portee: Parameters<typeof attaqueSansOpposition>[4]) =>
       attaqueSansOpposition(a, d, portee === 'melee' ? EPEE : ARC, jet, portee, { deFace: false, catalogue: CATALOGUES['5e'] });

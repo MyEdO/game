@@ -98,8 +98,7 @@ const debordements = (page) => page.evaluate(() => {
     const marche = document.createTreeWalker(cadre, NodeFilter.SHOW_TEXT)
     for (let n = marche.nextNode(); n; n = marche.nextNode()) {
       const e = n.parentElement
-      if (!n.data.trim() || e.closest('svg, .hors-vue')) continue
-      if ([...function* () { for (let p = e; p !== scene; p = p.parentElement) yield p }()].some((p) => getComputedStyle(p).opacity === '0')) continue
+      if (!n.data.trim() || e.closest('svg, .hors-vue') || !e.checkVisibility({ opacityProperty: true })) continue
       const etendue = document.createRange()
       etendue.selectNodeContents(n)
       if (!etendue.getClientRects().length) continue
@@ -138,9 +137,21 @@ async function toutTient(page, quoi) {
  *  chaque passage. */
 const tirerSous = (contexte, graine) => contexte.addInitScript((g) => { let n = g; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647 }, graine)
 
-/** La page neuve, son écran titre posé, que `jouer` mène ; aucune erreur de page. */
+/** Retient dans `requetesSynchrones` ce que les pages de `contexte` demandent en se figeant (`complement/completer.ts`). */
+const compterLesSynchrones = (contexte) => contexte.addInitScript(() => {
+  window.requetesSynchrones = []
+  const ouvrir = XMLHttpRequest.prototype.open
+  XMLHttpRequest.prototype.open = function (...demande) {
+    if (demande[2] === false) window.requetesSynchrones.push(String(demande[1]))
+    return ouvrir.apply(this, demande)
+  }
+})
+
+/** La page neuve, son écran titre posé sans aucune requête synchrone (MyEdO/game#7977), que `jouer` mène ; aucune erreur de page. */
 async function partie(jouer) {
-  const page = await pageServie(navigateur, { sortie: racine, origine, erreurs, avant: (contexte) => tirerSous(contexte, GRAINE) }, [1280, 720], {}, '[data-piece="entrees"]')
+  const avant = async (contexte) => { await tirerSous(contexte, GRAINE); await compterLesSynchrones(contexte) }
+  const page = await pageServie(navigateur, { sortie: racine, origine, erreurs, avant }, [1280, 720], {}, '[data-piece="entrees"]')
+  assert.deepEqual(await page.evaluate(() => window.requetesSynchrones), [], 'l’écran titre attend des compléments')
   page.setDefaultTimeout(60_000)
   const clic = async (selecteur) => {
     await page.locator(selecteur).first().click()
@@ -289,7 +300,7 @@ async function campagne(page, clic) {
 
 /** Ce qui se couvre au pied de la scène de `page`, un portrait, un geste, une sortie, ou sort de la fenêtre. */
 const chevauchements = (page) => page.evaluate(() => {
-  const boites = ['.gs-membre', '.gs-lieu h1', '.gs-lieu p', '.gs-lieu .gs-outil', '.gs-sortie'].flatMap((sel) => [...document.querySelectorAll(`.grande-scene:not([hidden]) ${sel}`)])
+  const boites = ['.gs-membre', '.gs-lieu h1', '.gs-lieu p', '.gs-lieu .gs-icone', '.gs-sortie'].flatMap((sel) => [...document.querySelectorAll(`.grande-scene:not([hidden]) ${sel}`)])
     .map((e) => ({ dit: e.textContent.trim(), r: e.getBoundingClientRect() }))
   const mord = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
   return boites.flatMap((a, i) => [
@@ -400,12 +411,10 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
       assert.deepEqual(await debordements(page), [], `${nom} : ${ecran}`)
       await photo(ecran)
     },
-    /** Sort dans `quartier` (`partir`) ; rend la semaine de sa sortie. */
+    /** Sort dans `quartier` (`partir`). */
     partir: async (quartier) => {
       await menerALaScene(page)
-      const semaine = await semaineDe(page)
       await partir(page, quartier)
-      return semaine
     },
     ordonner: async () => {
       await menerALaScene(page)
@@ -432,20 +441,18 @@ async function chacunLaSienne(joueurs) {
   }
 }
 
-/** La semaine que montre la scène de `page` ; `null` hors de sa scène. */
-const semaineDe = async (page) => /Semaine (\d+)/.exec((await page.locator(`${SCENE} .gs-lieu:visible`).allTextContents()).join())?.[1] ?? null
-
-/** Répond au tour chez chacun jusqu'à la bataille de `combattant`, partie la semaine `partie` ; faux si sa semaine se clôt sans elle. */
-async function menerJusquAuCombat(combattant, partie, ...autres) {
+/** Répond au tour chez chacun jusqu'à la bataille de `combattant` ; faux si sa semaine s'achève sans elle : la bande qui tenait le lieu en
+ *  est partie avant lui. */
+async function menerJusquAuCombat(combattant, ...autres) {
   const combat = combattant.page.locator(`${JOUEUR} .combat:visible`)
+  const suite = combattant.page.locator(`${SUITE}, ${SCENE} [data-fouille-lue]:visible`)
   for (const limite = Date.now() + 600_000; Date.now() < limite && !await combat.count();) {
+    if (await combattant.page.locator(`${SCENE} [data-bilan-lu]:visible`).count()) return false
     for (const { page } of autres) await repondre(page)
-    await avancer(combattant.page)
-    const semaine = await semaineDe(combattant.page)
-    if (semaine !== null && semaine !== partie && await combattant.page.locator(ORDRES).count()) return false
+    if (await suite.count()) await suite.first().click({ timeout: 2_000 }).catch(() => {})
     await combattant.page.waitForTimeout(250)
   }
-  await combat.waitFor()
+  assert.ok(await combat.count(), `${combattant.nom} attend sa bataille`)
   return true
 }
 
@@ -456,16 +463,16 @@ const seBattre = (page, tour) => page.evaluate(({ fenetres, passer, tour }) => {
   if (!ecran) return tour
   const un = (sel) => ecran.querySelector(sel)
   const fenetre = fenetres.map(un).find(Boolean)
-  const actif = un('.pion.actif.camp-heros'), fin = un('.main [data-id="fin-de-tour"]:enabled')
+  const actif = un('.pion.actif.camp-groupe'), fin = un('.main [data-id="fin-de-tour"]:enabled')
   if (fenetre || !actif || !fin) {
     (fenetre ?? document.querySelector(passer))?.click()
     return tour
   }
   const cle = `${un('#round')?.textContent}/${actif.dataset.id}`
   const n = tour.cle === cle ? tour.n + 1 : 0
-  const cible = un('.pion.ciblable:not(.camp-heros)[data-jeu]')
+  const cible = un('.pion.ciblable:not(.camp-groupe)[data-jeu]')
   const ou = (pion) => { const { x, y } = JSON.parse(pion.dataset.jeu).args[0]; return [x, y] }
-  const ennemis = [...ecran.querySelectorAll('.pion:not(.camp-heros)[data-jeu]')].map(ou)
+  const ennemis = [...ecran.querySelectorAll('.pion:not(.camp-groupe)[data-jeu]')].map(ou)
   const loin = ([x, y]) => Math.min(...ennemis.map(([a, b]) => Math.hypot(a - x, b - y)))
   const pas = () => [...ecran.querySelectorAll('.case.jouable[data-jeu]')].map((c) => [c, loin(c.dataset.cle.split(',').map(Number))])
     .filter(([, d]) => d < loin(ou(actif))).sort(([, a], [, b]) => a - b)[0]?.[0]
@@ -543,9 +550,9 @@ async function enLigne() {
     await carl.ecran('attente')
 
     // Anna attaque une bande de l'IA : sa bataille se joue chez elle, l'hôte à la table.
-    const partie = await anna.partir()
+    await anna.partir()
     await marc.ordonner()
-    assert.ok(await menerJusquAuCombat(anna, partie, marc, carl), 'Anna ne trouve personne')
+    assert.ok(await menerJusquAuCombat(anna, marc, carl), 'Anna ne trouve personne')
     await anna.photo('affaire-chez-anna')
     await marc.attendre('Règle une affaire de la semaine')
     await marc.ecran('affaire-vue-de-l-hote')
@@ -553,11 +560,12 @@ async function enLigne() {
     await chacunLaSienne([[marc, deMarc], [anna, dAnna], [carl, deCarl]])
 
     // Carl attaque à son tour, la semaine où il trouve quelqu'un, et part au milieu de sa bataille : le monde la finit.
-    for (let trouve = false; !trouve;) {
-      const semaine = await carl.partir()
+    for (;;) {
+      await carl.partir()
       await anna.ordonner()
       await marc.ordonner()
-      trouve = await menerJusquAuCombat(carl, semaine, marc, anna)
+      if (await menerJusquAuCombat(carl, marc, anna)) break
+      await finirLeTour(marc, anna, carl)
     }
     await carl.fermer()
     const confier = 'Confier Carl à l’ordinateur'
@@ -621,14 +629,14 @@ async function duel() {
     for (const j of [marc, anna]) await j.clic(`${JOUEUR} [data-geste="commencer"]:enabled`)
     await marc.page.locator(`${JOUEUR} .siege.pret`).nth(1).waitFor()
     await marc.presser('Entrer dans la cité')
-    for (const j of joueurs) j.partie = await j.partir('La porte Sud')
-    await Promise.all(joueurs.map((j) => menerJusquAuCombat(j, j.partie)))
+    for (const j of joueurs) await j.partir('La porte Sud')
+    assert.deepEqual(await Promise.all(joueurs.map((j) => menerJusquAuCombat(j))), [true, true])
     // Au même instant, chacun a les siens et un ennemi sous les yeux.
     await seBattreJusqua(joueurs, (page) => page.evaluate(() => {
       const ecran = [...document.querySelectorAll('.combat-ecran')].find((e) => e.getClientRects().length)
       if (!ecran) throw new Error('la bataille a fini sans que les deux joueurs se voient')
       const vus = (sel) => [...ecran.querySelectorAll(sel)].filter((p) => { const { x, y } = p.getBoundingClientRect(); return x > 300 && x < 950 && y > 100 && y < 600 })
-      return vus('.pion:not(.camp-heros)').length > 0 && vus('.pion.camp-heros').length > 0
+      return vus('.pion:not(.camp-groupe)').length > 0 && vus('.pion.camp-groupe').length > 0
     }))
     await Promise.all([marc.photo('bataille-hote'), anna.photo('bataille-invite')])
 

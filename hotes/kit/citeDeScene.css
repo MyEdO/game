@@ -4,15 +4,15 @@
 .gs-cite-au-fond[hidden] { display: none; }
 .gs-sol-de-la-cite, .gs-lieux-de-la-cite { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 .gs-cite-au-fond.ramene > :is(.gs-sol-de-la-cite, .gs-lieux-de-la-cite) { transition: transform .25s ease-out; }
-.gs-sol-de-la-cite > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.gs-sol-de-la-cite::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 calc(160 * var(--u)) calc(60 * var(--u)) rgb(var(--gs-fond)); }
+.gs-sol-de-la-cite > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; --fondu: transparent, #000 6%, #000 94%, transparent; mask: linear-gradient(to right, var(--fondu)) intersect, linear-gradient(var(--fondu)); }
 .gs-ombre-de-la-cite { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle var(--rayon) at var(--ou), rgba(var(--gs-fond), .12) 42%, rgba(var(--gs-fond), .8) 80%); }
 .gs-trait { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .gs-trait > line { stroke: var(--gs-or); stroke-width: calc(6.7 * var(--u)); stroke-linecap: round; filter: drop-shadow(0 0 2px rgb(var(--gs-fond))) drop-shadow(0 0 2px rgb(var(--gs-fond))); }
 .grande-scene .gs-quartier { --bord: var(--gs-or); position: absolute; width: 0; height: 0; cursor: pointer; }
-.gs-quartier:hover, .gs-quartier:focus-visible { z-index: 3; }
-.gs-quartier.offert { z-index: 1; }
-.gs-quartier:is(.camp, .choisi) { z-index: 2; }
+.gs-quartier:hover, .gs-quartier:focus-visible { z-index: 4; }
+.gs-quartier.camp { z-index: 1; }
+.gs-quartier.offert { z-index: 2; }
+.gs-quartier.choisi:not(.camp) { z-index: 3; }
 .gs-quartier.sien { --bord: var(--teinte, var(--gs-or)); }
 .gs-point { position: absolute; left: 0; top: 0; box-sizing: border-box; width: calc(38 * var(--u)); height: calc(38 * var(--u)); border: calc(4 * var(--u)) solid var(--bord); border-radius: 50%; background: var(--teinte, rgb(var(--gs-fond))); transform: translate(-50%, -50%); }
 .gs-point::before { content: ""; position: absolute; inset: -12px; border-radius: 50%; }
@@ -68,31 +68,31 @@
 /* ce qui se lit devant */
 .grande-scene.en-cite > :is(.gs-champ, .gs-lumiere, .gs-ombre, .gs-sorties) { display: none; }
 .gs-cite::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(var(--gs-fond), .85), transparent 20%, transparent 74%, rgba(var(--gs-fond), .92)); }
-.gs-cite > .gs-outils { column-gap: calc(14 * var(--u)); }
 .gs-cite > .gs-panneau { position: absolute; right: calc(40 * var(--u)); top: calc(150 * var(--u)); width: calc(500 * var(--u)); max-height: calc(100% - 312 * var(--u)); background: rgb(var(--gs-fond)); }
 .gs-cite > .gs-panneau > .gs-corps > p { font-size: max(16px, calc(22 * var(--u))); line-height: 1.35; text-wrap: balance; }
 .gs-quartier.loin .gs-signes { justify-content: center; margin: 0; }
 .gs-quartier.loin .gs-signes svg { width: max(15px, calc(19 * var(--u))); height: max(15px, calc(19 * var(--u))); }
 .gs-cite > .gs-panneau > .gs-sous-titre { font-size: max(16px, calc(20 * var(--u))); color: var(--gs-os-2); font-weight: 500; }
-.gs-cite > .gs-au-pied .gs-outil { color: var(--gs-or-vif); }
+.gs-cite > .gs-au-pied .gs-icone { color: var(--gs-or-vif); }
 @media (max-width: 899px) and (orientation: portrait) {
   .gs-cite { display: flex; flex-direction: column; justify-content: flex-end; }
-  .gs-cite::before { background: linear-gradient(rgb(var(--gs-fond)) calc(150 * var(--u)), transparent calc(230 * var(--u))); }
-  .gs-cite > .gs-panneau { order: 1; position: relative; right: auto; top: auto; width: auto; max-height: 56%; }
+  .gs-cite::before { background: linear-gradient(rgb(var(--gs-fond)) calc(90 * var(--u)), transparent calc(170 * var(--u))); }
+  .gs-cite > .gs-panneau { order: 1; position: relative; right: auto; top: auto; width: auto; max-height: 52%; }
   .gs-cite > .gs-panneau > footer { margin-top: calc(20 * var(--u)); padding-bottom: calc(14 * var(--u)); }
   .gs-cite > .gs-panneau > footer > .gs-ligne:not(.tenu, .tenu + *) { border-top: 1px solid var(--gs-rond); }
-  .gs-cite > .gs-au-pied { position: relative; inset: auto; padding: calc(30 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)) calc(24 * var(--u)); background: linear-gradient(transparent, rgba(var(--gs-fond), .92) 45%); }
+  .gs-cite > .gs-au-pied { position: relative; z-index: 2; inset: auto; padding: calc(60 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)) calc(24 * var(--u)); background: linear-gradient(transparent, rgb(var(--gs-fond)) 45%); }
+  .gs-cite > .gs-fil { width: calc(330 * var(--u)); }
+  .gs-chrome.gs-cite > .gs-bourse { top: calc(20 * var(--u)); }
   .gs-cite .gs-equipe { display: none; }
-  .gs-cite .gs-lieu { flex: 1; max-width: none; display: grid; grid-template-columns: 1fr auto; align-items: center; text-align: left; }
-  .gs-cite .gs-lieu > .gs-outils { grid-area: 1 / 2 / 3 / 3; }
+  .gs-cite .gs-lieu:has(h1) { flex: 1; max-width: none; display: grid; grid-template-columns: 1fr auto; align-items: center; text-align: left; }
+  .gs-cite .gs-lieu:has(h1) > .gs-barre { grid-area: 1 / 2 / 3 / 3; }
   .gs-du-lieu > b { font-size: 18px; }
 }
-/* un téléphone couché : les gestes d'abord, le reste défile dessous ; la bourse prend le pied, où l'équipe ne tient pas */
+/* un téléphone couché : les gestes d'abord, le reste défile dessous */
 @media (max-height: 500px) and (orientation: landscape) {
-  .gs-cite > .gs-panneau { top: calc(110 * var(--u)); max-height: calc(100% - 262 * var(--u)); overflow-y: auto; scrollbar-width: thin; }
+  .gs-chrome.gs-cite > .gs-bourse { left: calc(40 * var(--u)); }
+  .gs-cite > .gs-panneau { top: calc(104 * var(--u)); max-height: calc(100% - 330 * var(--u)); overflow: hidden auto; scrollbar-width: thin; }
   .gs-cite > .gs-panneau > footer { order: 1; }
   .gs-cite > .gs-panneau > .gs-corps { order: 2; flex: none; overflow: visible; }
-  .gs-chrome.gs-cite > .gs-bourse { left: calc(28 * var(--u)); top: auto; bottom: calc(18 * var(--u)); }
   .gs-cite .gs-equipe { display: none; }
-  .gs-cite .gs-lieu { margin-left: auto; }
 }

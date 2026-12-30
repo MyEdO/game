@@ -3,8 +3,32 @@
  * ce qu'il rapporte ; celui que l'on choisit, dit en pastilles, et ce qui s'y ordonne. Lecteur PUR.
  */
 import {
-  argentEnMots, campEnVue, catalogueDu, compagnieParId, DR_DU_CHEF_AGUERRI, entreeDe, fromBrass, humanizeOp, humanizeRefus, iconeDeLObjet, jourImperial, joursDuTour, MINUTES_PER_DAY, objectifEnTete, objectifsDeLaPartie, renvoyable, toDate,
-  type CampEnVue, type Catalogue, type CompagnieDuPlan, type GesteFermable, type Jeu, type LieuVuDuCamp, type PlanMisEnPage,
+  argentEnMots,
+  campEnVue,
+  catalogueDu,
+  compagnieParId,
+  DR_DU_CHEF_AGUERRI,
+  entreeDe,
+  fromBrass,
+  humanizeOp,
+  humanizeRefus,
+  iconeDeLObjet,
+  jourImperial,
+  joursDuTour,
+  MINUTES_PER_DAY,
+  objectifEnTete,
+  objectifsDeLaPartie,
+  renvoyable,
+  toDate,
+  type CampEnVue,
+  type Catalogue,
+  type CompagnieDuPlan,
+  type GesteFermable,
+  type Jeu,
+  type LieuVuDuCamp,
+  type PlanMisEnPage,
+  lieuDuNoeud,
+  type EclaireurAuLieu,
 } from '../noyau/index';
 import { enPhrase, enTete, listeEt, nomEtNombre, pluriel, t } from '../i18n';
 import { apercuDuRenvoyable } from './ficheDePnj';
@@ -15,8 +39,8 @@ import { quandDuMonde } from './projection';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 
-/** Un ordre ou un passage : ce qu'il est, ce qu'il coûte ou rapporte, la raison qui le ferme ; `semaine` : il la prend ; `jeu` nul : trop loin, il ne se joue pas. */
-export interface GesteDeLaCite { id: string; nom: string; precision?: string; dit?: string; marque?: string; refus: string | null; semaine: boolean; jeu: JeuDeLHote | null }
+/** Un ordre ou un passage : ce qu'il est, ce qu'il coûte ou rapporte, la raison qui le ferme ; `semaine` : il la prend ; `jeu` nul : trop loin, il ne se joue pas ; `partir` : le lieu où il mène le groupe. */
+export interface GesteDeLaCite { id: string; nom: string; precision?: string; dit?: string; marque?: string; refus: string | null; semaine: boolean; jeu: JeuDeLHote | null; partir?: string }
 
 /** Une chose qui distingue un lieu, à son icône ; `mal` : elle dessert. */
 export interface SigneDuLieu { icone: string; mal: boolean }
@@ -45,7 +69,7 @@ export interface CiteEnScene {
 export const jeuDe = ({ geste }: Pick<GesteFermable, 'geste'>): JeuDeLHote => ({ type: geste.verbe, args: [...geste.args] }) as JeuDeLHote;
 
 /** Les bandes du plan `monde` autres que celle du groupe et que des recrues à prendre (`Compagnie.candidats`), au lieu `lieu` : en vue, ou vues là pour la dernière fois. */
-function bandesAuLieu(s: Partie, monde: PlanMisEnPage, lieu: string): { ici: CompagnieDuPlan[]; vues: CompagnieDuPlan[] } {
+export function bandesAuLieu(s: Partie, monde: PlanMisEnPage, lieu: string): { ici: CompagnieDuPlan[]; vues: CompagnieDuPlan[] } {
   const la = monde.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && !compagnieParId(s, c.id)?.candidats && 'lieu' in c.ou && c.ou.lieu === lieu);
   return { ici: la.filter((c) => c.vueLe === undefined), vues: la.filter((c) => c.vueLe !== undefined) };
 }
@@ -128,15 +152,15 @@ export function ecuDe(faction: string | null | undefined, cat: Catalogue): strin
   return entree?.embleme ? blasonDeLaFaction(entree, cat) : 'creature/cornes';
 }
 
-/** La bande `c` à son signe : une menace, au crâne de sa taille ; toute autre, à son écu (`ecuDe`). */
-const signeDeLaBande = (c: CompagnieDuPlan, cat: Catalogue): string | Blason => (c.menace ? MENACES[c.menace.taille].icone : ecuDe(c.faction?.id, cat));
+/** La bande `c` à son signe : une menace, au crâne de sa taille ; toute autre, à son écu (`ecu`). */
+const signeDeLaBande = (c: CompagnieDuPlan, cat: Catalogue, ecu: typeof ecuDe = ecuDe): string | Blason => (c.menace ? MENACES[c.menace.taille].icone : ecu(c.faction?.id, cat));
 
-/** Qui tient le lieu `l` contre la bande, à son écu : le nom de sa faction, et si la compagnie `c` en est ; `null` : personne, elle-même, ou un camp ouvert. */
-function tenantDuLieu(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, cat: Catalogue): { nom: string; icone: string | Blason; est: (c: CompagnieDuPlan) => boolean } | null {
-  const tenant = monde.lieux.find((x) => x.id === l.id)?.tenant;
+/** Qui tient le lieu `l` contre la bande, à son écu (`ecu`) : le nom de sa faction, et si la compagnie `c` en est ; `null` : personne, elle-même, ou un camp ouvert. */
+export function tenantDuLieu(s: Partie, monde: PlanMisEnPage, l: Pick<LieuVuDuCamp, 'sien' | 'treve'> & { id: string }, cat: Catalogue, ecu: typeof ecuDe = ecuDe): { nom: string; icone: string | Blason; est: (c: CompagnieDuPlan) => boolean } | null {
+  const tenant = monde.lieux.find((x) => lieuDuNoeud(x) === l.id)?.tenant;
   if (!tenant || l.sien || l.treve) return null;
   const parFaction = tenant.genre === 'faction', faction = parFaction ? tenant.id : compagnieParId(s, tenant.id)?.faction;
-  return { nom: entreeDe('factions', faction, cat)?.label ?? tenant.nom ?? tenant.id, icone: ecuDe(faction, cat), est: (c) => (parFaction ? c.faction?.id === tenant.id : c.id === tenant.id) };
+  return { nom: entreeDe('factions', faction, cat)?.label ?? tenant.nom ?? tenant.id, icone: ecu(faction, cat), est: (c) => (parFaction ? c.faction?.id === tenant.id : c.id === tenant.id) };
 }
 
 /** Ce que l'on voit de la bande `c` : combien, quand, et de qui. */
@@ -152,13 +176,13 @@ const tresorsDuLieu = (bandes: readonly CompagnieDuPlan[], cat: Catalogue): Past
 const menacesDuLieu = (bandes: readonly CompagnieDuPlan[], cat: Catalogue): MenaceDuLieu[] => bandes.flatMap((c) => (c.menace
   ? [{ icone: MENACES[c.menace.taille].icone, taille: c.menace.taille, nom: c.nom, ...(c.menace.chef !== undefined && { visage: c.menace.chef }), dit: `${t(MENACES[c.menace.taille].dit)} : ${vueDeLaBande(c)}`, tresors: tresorsDuLieu([c], cat), pale: c.vueLe !== undefined }] : []));
 
-/** Qui tient le lieu `l`, la bande comprise, une menace exceptée, puis qui d'autre s'y est vu, chacun à son écu ; l'éclaireur qui y est. */
-function gensDuLieu(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, cat: Catalogue): Pastille[] {
-  const { ici, vues } = bandesAuLieu(s, monde, l.id), toutes = [...ici, ...vues], la = toutes.filter((c) => !c.menace), contre = tenantDuLieu(s, monde, l, cat), tient = contre && toutes.some((c) => c.menace && contre.est(c)) ? null : contre, siens = tient ? la.filter(tient.est) : [];
+/** Qui tient le lieu `l`, la bande comprise, une menace exceptée, puis qui d'autre s'y est vu, chacun à son écu (`ecu`) ; l'éclaireur qui y est. */
+export function gensDuLieu(s: Partie, monde: PlanMisEnPage, l: Pick<LieuVuDuCamp, 'sien' | 'treve' | 'eclaireur'> & { id: string }, cat: Catalogue, ecu: typeof ecuDe = ecuDe): Pastille[] {
+  const { ici, vues } = bandesAuLieu(s, monde, l.id), toutes = [...ici, ...vues], la = toutes.filter((c) => !c.menace), contre = tenantDuLieu(s, monde, l, cat, ecu), tient = contre && toutes.some((c) => c.menace && contre.est(c)) ? null : contre, siens = tient ? la.filter(tient.est) : [];
   return [
-    ...(l.sien ? [{ icone: ecuDe(compagnieParId(s, s.compagnieDuGroupe)?.faction, cat), nom: t('ecran.cite.aVous') }] : []),
+    ...(l.sien ? [{ icone: ecu(compagnieParId(s, s.compagnieDuGroupe)?.faction, cat), nom: t('ecran.cite.aVous') }] : []),
     ...(tient ? [{ icone: tient.icone, nom: t('ecran.cite.tenu', { faction: enPhrase(tient.nom) }), dit: siens.length ? t('ecran.cite.gens.tient', { vus: siens.map(vueDeLaBande).join(', ') }) : t('ecran.cite.gens.absent') }] : []),
-    ...la.filter((c) => !siens.includes(c)).map((c): Pastille => ({ icone: signeDeLaBande(c, cat), nom: t('ecran.cite.passage', { bande: enPhrase(c.nom) }), dit: t('ecran.cite.gens.vus', { vus: vueDeLaBande(c) }), ...(c.vueLe === undefined ? {} : { pale: true }) })),
+    ...la.filter((c) => !siens.includes(c)).map((c): Pastille => ({ icone: signeDeLaBande(c, cat, ecu), nom: t('ecran.cite.passage', { bande: enPhrase(c.nom) }), dit: t('ecran.cite.gens.vus', { vus: vueDeLaBande(c) }), ...(c.vueLe === undefined ? {} : { pale: true }) })),
     ...(l.eclaireur ? [{ icone: 'interface/oeil', nom: t('ecran.cite.eclaireur', { nom: l.eclaireur }), dit: t('ecran.cite.eclaireur.effet') }] : []),
   ];
 }
@@ -177,13 +201,18 @@ function gestesDuLieu(s: Partie, l: LieuVuDuCamp, ici: readonly CompagnieDuPlan[
     ...(l.aPortee || l.ferme || l.treve ? [] : [{ id: 'sortir', nom: mots.sortir.nom, refus: t('ecran.cite.loin'), semaine: true, jeu: null }]),
     ...l.gestes.map((g) => ({ id: g.ordre, ...mots[g.ordre], refus: humanizeRefus(g.refus, cat), semaine: true, jeu: jeuDe(g) })),
     ...passageAuLieu(l, cat),
-    ...(l.eclairer ? [{ id: 'eclairer', nom: t('ecran.cite.eclairer'), dit: t('ecran.cite.eclairer.effet', { heros: l.eclairer.heros, chances: l.eclairer.chances }), marque: t('ecran.cite.eclairer.chances', { chances: l.eclairer.chances }), refus: humanizeRefus(l.eclairer.refus, cat), semaine: false, jeu: jeuDe(l.eclairer) }] : []),
-    ...ici.flatMap((c) => {
-      const piste = pisteEnScene(s, c);
-      return piste ? [{ id: `suivre/${c.id}`, nom: t('ecran.cite.suivre', { bande: c.nom }), dit: t('ecran.cite.suivre.effet'), refus: piste.refus, semaine: true, jeu: piste.jeu }] : [];
-    }),
+    ...eclaireurEtPistes(s, l, ici, 'cite', cat),
   ];
 }
+
+/** Envoyer un éclaireur au lieu `l`, puis suivre chaque bande de `ici` qui se suit, aux mots de la carte `carte` ; celle de `voyage` tait la filature qui se refuse. */
+export const eclaireurEtPistes = (s: Partie, l: EclaireurAuLieu, ici: readonly CompagnieDuPlan[], carte: 'cite' | 'voyage', cat: Catalogue): GesteDeLaCite[] => [
+  ...(l.eclairer ? [{ id: 'eclairer', nom: t('ecran.cite.eclairer'), dit: t(`ecran.${carte}.eclairer.effet`, { heros: l.eclairer.heros, chances: l.eclairer.chances }), marque: t('ecran.cite.eclairer.chances', { chances: l.eclairer.chances }), refus: humanizeRefus(l.eclairer.refus, cat), semaine: false, jeu: jeuDe(l.eclairer) }] : []),
+  ...ici.flatMap((c) => {
+    const piste = pisteEnScene(s, c);
+    return piste && (carte === 'cite' || piste.refus === null) ? [{ id: `suivre/${c.id}`, nom: t('ecran.cite.suivre', { bande: c.nom }), dit: t(`ecran.${carte}.suivre.effet`), refus: piste.refus, semaine: true, jeu: piste.jeu }] : [];
+  }),
+];
 
 /** Passer sans attendre au lieu `l` que l'on tient, s'il ouvre quelque chose. */
 const passageAuLieu = ({ passer, ouvertures }: LieuVuDuCamp, cat: Catalogue): GesteDeLaCite[] =>
@@ -222,9 +251,12 @@ function quartierChoisi(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, noms: 
   };
 }
 
+/** Le lieu où mène l'objectif en tête. */
+export const lieuDeLObjectif = (s: Partie): string | undefined => objectifEnTete(objectifsDeLaPartie(s.objectives))?.vers?.lieu.id;
+
 /** Le lieu que l'écran choisit de lui-même : celui de l'objectif s'il est à portée, sinon le premier où l'on sort, ou qui dit pourquoi l'on ne sort pas, sinon le camp. */
 function lieuParDefaut(s: Partie, { camp, lieux }: CampEnVue): string {
-  const but = objectifEnTete(objectifsDeLaPartie(s.objectives))?.vers?.lieu.id;
+  const but = lieuDeLObjectif(s);
   const voisins = lieux.filter((l) => l.gestes.some((g) => g.ordre === 'sortir')), ouverts = voisins.filter((l) => l.gestes.some((g) => g.ordre === 'sortir' && g.refus === null));
   const offerts = ouverts.length ? ouverts : voisins;
   return (offerts.find((l) => l.id === but) ?? offerts.find((l) => !l.sien) ?? offerts[0])?.id ?? camp;

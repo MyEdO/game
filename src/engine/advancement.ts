@@ -39,7 +39,8 @@ import type { RaisonDuRefus } from './journal';
 import { prixFixeDUneAugmentation } from './combatFeatures/dispatch';
 import { retenirLeSort } from './grimoire';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
+import { caracteristiqueInexistante } from './caracteristiqueInexistante';
+import { cleDeProgression, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
 import { recomputeLoadout, talentAltereLesArmes } from './items/armesDuPorteur';
 import { prixDuTalentOuvert } from './talentEffects';
@@ -61,12 +62,6 @@ const tablesDeCout = memoParIdentite((cat: Catalogue) => {
   for (const b of tableOuverte(collectionDuCatalogue('advancementCosts', cat))) tables[b.progression ?? '4e'].push(b);
   return tables;
 });
-
-/** `hero` n'a-t-il pas la Caractéristique `char` : `null` à la base de son espèce sous son modèle (`especeDuModele`) ?
- *  LDB 77 l.109 */
-export function caracteristiqueInexistante(hero: Pick<Combatant, 'species' | 'progression'>, char: CharKey, cat: Catalogue): boolean {
-  return !!hero.species && especeDuModele(cleDeProgression(hero), hero.species, cat)?.baseChar[char] === null;
-}
 
 /** Ce qu'une Augmentation augmente : une Caractéristique, ou une Compétence par sa référence (LDB 09 l.44). */
 export type CibleDAugmentation = { kind: 'caracteristique'; char: CharKey } | { kind: 'competence'; competence: RefDesignee };

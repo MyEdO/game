@@ -138,8 +138,7 @@ const partiesDe = ({ locs = [] }: Objet): string => listeEt((['tete', 'corps', '
 /** Les Dégâts de `it` ; aucun pour ce qui n'en fait pas. */
 const degatsDe = (it: Objet): string | null => (it.damage && !('aucun' in it.damage) ? damageString(it.damage).replace(/^\+(?=BF)/, '') : null);
 /** Les Dégâts de `it` dits en toutes lettres : ce que la Force y met, puis ce que l'arme ajoute. */
-const degatsEnMots = (it: Objet): string | null => (it.damage && 'plusBF' in it.damage && it.damage.plusBF
-  ? t('ecran.comptoir.degatsDeForce', { plat: it.damage.flat ? ` ${avecSigne(it.damage.flat)}` : '' }) : degatsDe(it));
+const degatsEnMots = (it: Objet): string => (it.damage && 'plusBF' in it.damage && it.damage.plusBF ? t('ecran.comptoir.degatsDeForce', { plat: it.damage.flat ? ` ${avecSigne(it.damage.flat)}` : '' }) : degatsDe(it)!);
 const auLivre = (collection: 'qualities' | 'spells', id: string, nom: string, cat: Catalogue): { apercu: Apercu | undefined } => ({ apercu: apercuDuRenvoyable(renvoyable(collection, id, nom, cat), cat) });
 const qualitesDe = (it: Objet, cat: Catalogue): Pastille[] => qualitesSues(it).map((q) => {
   const nom = refLabelSousCatalogue('qualities', q, undefined, cat), mal = entreeDe('qualities', q.id, cat)?.polarite === 'defaut';
@@ -163,7 +162,7 @@ function enDetail({ objet: it, sorte, groupe }: ObjetAuComptoir, cat: Catalogue)
   return [
     ...passifsDeLaFiche(it).map((op) => ({ icone: 'interface/etoile', nom: enTete(humanizeOp(op, cat)), dit: t(isWearable(it, cat) ? 'ecran.comptoir.effetPorte' : 'ecran.comptoir.effetPossede') })),
     ...(sorte === 'armure' ? [{ icone: 'objet/bouclier', nom: t('ecran.comptoir.protege', { ou: partiesDe(it) }), valeur: String(it.pa ?? 0), ...(groupe && { dit: groupe.nom }) }] : []),
-    ...(degatsDe(it) && sorte !== 'bouclier' ? [{ icone: 'action/attaquer', nom: t('ecran.comptoir.nomDesDegats'), valeur: degatsEnMots(it)! }] : []),
+    ...(degatsDe(it) && sorte !== 'bouclier' ? [{ icone: 'action/attaquer', nom: t('ecran.comptoir.nomDesDegats'), valeur: degatsEnMots(it) }] : []),
     ...(typeof it.range === 'number' ? [{ ...portee, valeur: rangeSpecLabel(it.range)! }] : it.range ? [{ ...portee, valeur: t('ecran.comptoir.porteeDuBras', { n: it.range.bf }) }] : it.reach ? [{ icone: 'melee/au-contact', nom: t('ecran.comptoir.allonge'), valeur: it.reach.toLowerCase() }] : []),
     ...(it.hands === 2 ? [{ icone: 'objet/main', nom: enTete(t('ecran.comptoir.deuxMains')) }] : []),
     encombrementDe(it), ...qualitesDe(it, cat),

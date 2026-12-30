@@ -59,6 +59,7 @@ import { drainPendingLog } from '../effets/journal';
 import { emettreHorsSurete } from '../effets/ops';
 import { emitCombatEvent } from '../combatEvents';
 import { jouerLesEvenementsDuRound } from '../effets/declencheurs';
+import { tenuesDuRound } from '../objectifDeBataille';
 import { jouerLesAttaquesDuDebutDeRound } from './gratuites';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
@@ -509,6 +510,15 @@ export const TABLES = {
       run: ({ get, set }) => tirerLeFlux(get, set),
     },
     {
+      id: 'zones-tenues', // MyEdO/game#5210
+      phase: 'onRoundEnd',
+      order: 24,
+      run: ({ get }) => {
+        const s = get(), { battle } = s;
+        if (battle) battle.tenues = tenuesDuRound(s, battle, s.scene, s.catalogue);
+      },
+    },
+    {
       id: 'fire-round-start-triggers', // effets « début de Round » authorés du Round qui s'ouvre (`fireRoundStartTriggers`)
       phase: 'onRoundEnd',
       order: 25,
@@ -582,7 +592,8 @@ export const TABLES = {
         const voit = (c: Combatant, p: Pt): boolean => !!scene && !!c.pos && losClear(scene, pointDeVueDe(c, c.pos), p, voileDuLieu(get(), c), catalogue);
         const aCouvert = (c: Combatant, p: Pt): boolean => !!scene && aCouvertDuPoint(scene, c, p, catalogue);
         const suffocations = suffoquerDesLaPose(battle.combatants, catalogue, () => {
-          for (const zone of zonesEnJeu({ battle, scene })) {
+          for (const enJeu of zonesEnJeu({ battle, scene })) {
+            const zone = enJeu.parRoundDes !== undefined && battle.round < enJeu.parRoundDes ? { ...enJeu, perRound: undefined } : enJeu;
             const auteur = inBattleId(battle, zone.casterId);
             const aDecouvert = battle.combatants.filter((c) => !bordQuiSepare(battle.combatants, auteur, c, get().catalogue)); // EW 19 l.11-15
             for (const prise of prisesDuRound(zone, aDecouvert, scene, catalogue, voit, aCouvert)) for (const e of jouerLaPriseDeZone(get, set, prise)) sink(e.entree, prise.cible);

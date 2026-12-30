@@ -1061,7 +1061,7 @@
    {
     "id": "deplacer",
     "serie": "combat",
-    "cible": ".pion.camp-heros.actif",
+    "cible": ".pion.camp-groupe.actif",
     "texte": "C’est à lui de jouer. **Les cases dorées sont à sa portée** : touchez-en une, il y va."
    },
    {

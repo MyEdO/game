@@ -38,7 +38,7 @@ export function projetDeLAtelier(tirerUneGraine: () => number): ProjetDAtelier {
     premier, tirerUneGraine, vu: texteDeMesPnj(), ecartes: lu.ecartes,
     ouvert: false, ent: personnageDuProfil(premier, 'pnj-0'), mode: 'profil', profil: premier, ignorer: false, tirage: 0,
     notes: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, bourseDansLEncadre: false,
-    descriptions: DESCRIPTIONS_D_OFFICE, mes: lu.pnj, rencontres: lu.rencontres, recherche: '', troupe: { nombre: 5, nomsDifferents: true, varies: true }, bilans: new Map(), aLaMain: { allie: true, ennemi: false },
+    descriptions: DESCRIPTIONS_D_OFFICE, mes: lu.pnj, rencontres: lu.rencontres, recherche: '', troupe: { nombre: 5, nomsDifferents: true, varies: true }, bilans: new Map(), aLaMain: { groupe: true, ennemis: false },
     message: '', aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1,
   };
 

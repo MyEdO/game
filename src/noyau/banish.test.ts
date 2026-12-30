@@ -16,7 +16,7 @@ import { BANNI_A_ZERO, poserLesTraitsDuBannissement } from './bannissement.testk
 poserLesTraitsDuBannissement();
 
 const mk = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id: 'd', label: 'Démon', kind: 'ennemi', characteristics: { endurance: 40 },
+  id: 'd', label: 'Démon', camp: 'ennemis', characteristics: { endurance: 40 },
   wounds: blessuresDeBase(12, 0),
   ...over,
 });
@@ -27,7 +27,7 @@ const aZero = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(
 describe('banni à 0 PB (op `banish` en DONNÉE, déclenchée par onZeroWounds) : LDB 85 l.98', () => {
   it('à 0 PB : exactement le fait de mort `bannissement`, et le décès constaté', () => {
     const demon = mk({ traits: [{ id: BANNI_A_ZERO }] });
-    expect(aZero(demon)).toEqual([{ sorte: 'fait', nom: 'Démon', fait: { genre: 'mort', cible: 'd', camp: 'hostile', cause: 'bannissement', valeur: -1 } }]);
+    expect(aZero(demon)).toEqual([{ sorte: 'fait', nom: 'Démon', fait: { genre: 'mort', cible: 'd', camp: 'ennemis', cause: 'bannissement', valeur: -1 } }]);
     expect(demon).toMatchObject({ dead: true, deces: { genre: 'bannissement' } });
   });
   it('déjà mort à 0 PB : rien, et la cause du décès reste la sienne', () => {

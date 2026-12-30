@@ -1,13 +1,15 @@
 /** La clôture de la cascade : l'étape validée, la suite de la séquence, et les tables du jeu que ces étapes déclarent. */
 import type { Get, Set } from '../flowTypes';
 import { advanceCascade, confierLaBorne, finalizeCascade, parqueeHorsDeSaScene, reprendreLaPile, reprendreLePilote } from '../cascade';
-import { confierLaSuite, gesteOuvert, jouerLesClotures } from '../effets/suites';
+import { gesteOuvert } from '../effets/gesteHorsCascade';
+import { confierLaSuite, jouerLesClotures } from '../effets/suites';
 import { checkPartyWiped } from '../partyWipe';
 import { continueRestNights } from '../restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from '../riverVoyageFlow';
 import { continueAirDayAfterCascade, continueAirDayAfterHealth } from '../airVoyageFlow';
 import {
   continueSeaDayAfterCascade,
+  suspendreLaJourneeDeMer,
   continueSeaDayAfterExhaustion,
   continueSeaDayAfterExposure,
   continueSeaDayAfterScorbut,
@@ -63,10 +65,10 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   else if (done?.purpose === 'travelDay') {
     handled = true;
     // Une journée que l'effet d'un péril a menée hors de sa scène est un voyage interrompu, dans tout milieu. #4115
-    if (parqueeHorsDeSaScene(get(), done)) set({ travelPlan: { ...get().travelPlan!, interrupted: true } });
+    const quittee = parqueeHorsDeSaScene(get(), done);
     if (get().travelPlan?.river) continueRiverDayAfterCascade(get, set, done);
     else if (get().travelPlan?.air) continueAirDayAfterCascade(get, set, done);
-    else if (get().travelPlan?.sea) continueSeaDayAfterCascade(get, set);
+    else if (get().travelPlan?.sea) (quittee ? suspendreLaJourneeDeMer : continueSeaDayAfterCascade)(get, set);
     else travelFlow.continueTravelDayAfterCascade(get, set, done);
   }
   // Exposition hydrique fluviale (MSRC 16) surfacée APRÈS le jour (#344) : la clôture reprend la fin du

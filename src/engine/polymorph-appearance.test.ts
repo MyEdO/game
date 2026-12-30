@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { applyOps } from './ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from './ops/contexte';
-import { liveMorphRef } from './polymorph';
+import { liveMorphRef } from './formeDEmprunt';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -20,7 +20,7 @@ const forme = idDeFixtureSousCatalogue('creature', 'forme-de-test', undefined, c
 
 function combatant(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'h', label: 'T', kind: 'heros', species: 'humain',
+    id: 'h', label: 'T', camp: 'groupe', species: 'humain',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },

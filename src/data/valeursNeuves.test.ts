@@ -37,6 +37,10 @@ const CAT = catalogueDeTest({
   }],
   'lieux-services.json': [{ id: 'atelier-de-test', type: 'lieux-services', label: 'Atelier du banc' }],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
+  'jauges.json': [{
+    id: 'jauge-de-l-atelier', type: 'jauges', label: 'Jauge de l’atelier', porteur: 'campagne', base: 0, facteurs: [], source,
+    paliers: [{ id: 'palier-de-l-atelier', label: 'Palier de l’atelier', min: null, max: null }],
+  }],
   'terrains.json': [terrainDeTest('sol-de-l-atelier')],
   'milieux.json': [{ id: 'milieu-de-l-atelier', type: 'milieux', label: 'Milieu de l’atelier', source }],
   'astres.json': [{ id: 'astre-de-l-atelier', type: 'astres', label: 'Astre de l’atelier', source, deNuit: true }],

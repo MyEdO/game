@@ -85,7 +85,7 @@ let rang = 0;
 const etablissement = (id: string, benediction?: string): PlaceService =>
   ({ id: etablissementDeTest(`${id}-${rang++}`), kind: { id: sorte(id) }, niveau: 1, ...(benediction ? { benediction: { id: benediction }, dieu: { id: DIEU } } : {}) } as PlaceService);
 const lieu = (services: PlaceService[]): MapPlace => ({ id: ICI, label: ICI, pos: { x: 0, y: 0 }, scene: { id: ICI }, services });
-const heros = (id: string, sur: Partial<Combatant> = {}): Combatant => ({ ...combattantDeTest({ id, label: id, kind: 'heros' }), ...sur });
+const heros = (id: string, sur: Partial<Combatant> = {}): Combatant => ({ ...combattantDeTest({ id, label: id, camp: 'groupe' }), ...sur });
 
 /** Le banc des héros `party` au lieu fait de `services`. */
 function monter(services: PlaceService[], party: Combatant[] = [heros('a')]): Banc {

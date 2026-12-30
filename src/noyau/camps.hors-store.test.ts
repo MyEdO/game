@@ -217,6 +217,8 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     // La première graine, mesurée de 1 à 16, où le groupe gagne : vaincu, il peut être anéanti.
     jeuBranche()!.set((s) => ({ tourDeCampagne: { ...s.tourDeCampagne!, graine: 3 } }));
     const x = poserSous(ouverte!, 'Proie', ['p1', 'p2'], B, GUILDE, 'conquerants');
+    // La proie ne sait plus se battre : vaincu, le groupe pourrait être anéanti.
+    jeuBranche()!.set((s) => ecrireActeur(s, ['p1', 'p2'], (h) => ({ ...h, wounds: { ...h.wounds, current: 1 }, characteristics: { ...h.characteristics, 'capacite-de-combat': 5, 'capacite-de-tir': 5, agilite: 5 } })));
     jeuBranche()!.set((s) => ({ tenants: { ...s.tenants, [B]: { faction: { id: GUILDE } } } }));
     expect(vers('sortir')).toEqual([B]);
     tour({ verbe: 'pister', proie: x });

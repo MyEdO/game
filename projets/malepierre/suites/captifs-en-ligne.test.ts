@@ -24,7 +24,7 @@ import { jeuBranche } from '../../../src/noyau/branchement';
 import { auSiege } from '../../../src/hote/geste.testkit';
 import { lesDesA } from '../../../src/noyau/battleRng.testkit';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import { zonesDesPrisonniers } from '../../../src/hote/prisonniers';
+import { garderEnScene } from '../../../src/hote/prisonniers';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { affaireEnAttente, ouvrirLaRencontre, rendreLaRencontreJouee } from '../../../src/hote/tour';
 import { JEU } from '../partie';
@@ -113,7 +113,7 @@ describe('les captifs d’une table', () => {
         anna: () => semaine(o, anna, (chez) => {
           const vue = () => captifsEnVue(etat(chez))!;
           expect([vue().gardes!.tous.map((c) => c.id), vue().gardes!.vu.auMonde, vue().siens]).toEqual([[id], true, null]);
-          expect(JSON.stringify(zonesDesPrisonniers(etat(chez), {})), 'son écran le montre').toContain(id);
+          expect(JSON.stringify(garderEnScene(etat(chez), {})), 'son écran le montre').toContain(id);
           const { geste, refus } = vue().gardes!.sorts[sort];
           expect(refus).toBeNull();
           auSiege(chez, geste.verbe, [...geste.args]);

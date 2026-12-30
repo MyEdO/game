@@ -193,7 +193,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       // avancer le tour et épuise son tour normal (`resoudreLeCoup`).
       // `tirImmobile: true` : l'interruption est un tir IMMOBILE d'office (elle coûte le Mouvement du tour) → pas
       // de pénalité « Tir en bougeant » (LDB 14), qui n'aurait aucun sens hors du tour du tireur.
-      openAttackCascade(get, set, tir, 'Tir rapide', 'action/tirer');
+      openAttackCascade(get, set, tir, t('fenetre.tirRapide'), 'action/tirer');
     },
     // ── Action Viser : sur la cible au choix quand la visée la retient. LDB 14 l.61 ; CRB 036 l.175 ──
     prendreLaVisee: () => {
@@ -265,7 +265,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const pilonnage: AttaqueDue = { attackerId: gunner.id, targetId: aim.id, location: null, result: null, weaponUid: sa.weaponUid, center: { ...pt }, siege: true };
       if (!franchirLaPorte(get, set, gunner, atteintsDeLAttaque(get, pilonnage).map(agressionDe), { verbe: 'poserLePointDImpact', args: [{ ...pt }] })) return;
       fermerLePlaceur();
-      openAttackCascade(get, set, pilonnage, 'Pilonnage', 'feu/explosif');
+      openAttackCascade(get, set, pilonnage, t('fenetre.pilonnage'), 'feu/explosif');
     },
     frapperEnBalayage: (targetId: string) => {
       const pc = get().pendingCleave;

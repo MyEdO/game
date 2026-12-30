@@ -39,8 +39,8 @@ function monte(seed: number) {
   banc.getState().ensemencerLeTirage(seed);
   banc.getState().fenetreValider('debutDuRound');
   const b = banc.getState().battle!;
-  const [H1, H2, H3] = b.combatants.filter((c) => c.kind === 'heros');
-  const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+  const [H1, H2, H3] = b.combatants.filter((c) => c.camp === 'groupe');
+  const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
   enemies.slice(1).forEach((e) => (e.dead = true));
   const E = enemies[0];
   const cases = [{ x: 10, y: 10 }, { x: 11, y: 11 }, { x: 10, y: 11 }];

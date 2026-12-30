@@ -92,17 +92,13 @@ export const ville = {
   'rumeur.piste': 'On raconte à {lieu} : {sujet}.',
   'rumeur.piste.enChemin': 'On raconte en chemin : {sujet}.',
   'rumeur.dementie': '{site} : la rumeur mentait, il ne reste rien à y trouver.',
-  // TABLEAU DE MARQUE (`ui/SequencePanel.tsx`) — le SEUL texte que le panneau écrit lui-même : le
-  // reste (titre, camps, pot, unité) vient du système, déjà minté. `{n}` reçoit le rang seul ou la
-  // fraction `stepFraction`.
-  'seqPanel.manche': 'Manche {n}',
-  'seqPanel.manchePhase': 'Manche {n} · phase {phase}',
   // Issues d'un tour de jeu à MISE (famille 5 du socle) — ce que le lancer PRODUIT, pas sa plage.
   'seqPot.issueRafle': 'la manche est remportée, le pot est raflé',
   'seqPot.issueSort': 'sortie de la manche',
   'seqPot.issueReprend': 'une mise reprise dans le pot',
   'seqPot.issueRemise': 'une autre mise au pot, ou l’abandon',
   'seqPot.issueCible': 'raté : {cible} devient le nombre cible du suivant',
+  'tavern.sansMise': 'aucune',
   'tavern.torchonFinal': '{mien} point{sm} contre {sien} en {lancers} lancer{sl}.',
   'tavern.equipeFinal': '{mien} but{sm} contre {sien} en {tours} tour{st}.',
   'tavern.abandon': 'Abandonner',
@@ -120,7 +116,6 @@ export const ville = {
   'tavern.danseurVise': 'Danseur que vise {lanceur} ({camp})',
   'tavern.equipier': 'Équipier {rang}',
   'tavern.campMien': 'Votre équipe',
-  'tavern.sommeTour': '{n} DR au dernier tour',
   // En-tête d'une manche ORDINAIRE, position `SequenceRound.title` : le jeu, puis les deux camps.
   'tavern.contre': '{who} contre {adversaire}',
   // Al-zahr — jeu de mise (NADJ 16 l.17).
@@ -138,9 +133,6 @@ export const ville = {
   'tavern.relanceChoix': '{who} — faire relancer le jet adverse ?',
   'tavern.relanceOui': 'Faire relancer',
   'tavern.relanceNon': 'Garder ce jet',
-  'tavern.potEnJeu': 'Pot : {montant}',
-  'tavern.potSorti': 'sorti de la manche',
-  'tavern.potSolde': '{montant}',
   'tavern.potFinal': '{manches} manche{s} à {mise} la mise.',
   'tavern.pieceDuPremier': 'Pièce de monnaie : 1, {mien} commence ; 2, {sien}',
   'tavern.volleyTour': '{who} — lancer {n}/{total}',
@@ -157,7 +149,6 @@ export const ville = {
   // RÉGIME RAPIDE actif (NADJ 16 l.9-11) : la règle affichée sous ce texte est le verbatim de la
   // source, et elle décrit ce que le régime rapide ne joue pas. La fenêtre le DIT.
   'tavern.regimeRapideNote': 'Règle optionnelle « Jeux de taverne rapides » : cette partie se résout en un seul Test opposé Intermédiaire (+0) — les règles ci-dessous ne sont pas jouées.',
-  'tavern.volleyNote': 'lancer {n}/{total}',
   'tavern.volleyFinal': '{mien} {unite} contre {sien} en {manches} manche{sm}.',
   'tavern.sideTitre': '{jeu} — quel camp ?',
   'tavern.sideChoix': '{who} — quel camp menez-vous ?',
@@ -172,7 +163,6 @@ export const ville = {
   'tavern.cerevisEffaceChoix': '{who} — {marques} chouette{s} à la craie : en effacer une ?',
   'tavern.cerevisEfface': 'Effacer une chouette (boire une demi-chope)',
   'tavern.cerevisGarde': 'Les laisser',
-  'tavern.cerevisNote': 'le moins de chouettes l’emporte',
   'entreprise.remboursee': '{name} rembourse {montant} de la dette de {entreprise} ; reste dû {reste}.',
   'entreprise.detteSoldee': '{name} rembourse {montant} et solde la dette de {entreprise}.',
   'entreprise.interetPaye': '{entreprise} paie {montant} d’intérêt à {creancier}.',
@@ -400,6 +390,7 @@ export const ville = {
   'chap.ajourner': 'Plus tard',
   'chap.masquer': 'Masquer',
   'chap.chronique': 'Ce que la route retiendra',
+  'chap.objectifDe': '{porteur} : {texte}',
   'chap.chroniqueVide': 'Le chapitre se ferme sans qu’aucun objectif n’ait été soldé.',
   'chap.lieux': 'Lieux révélés',
   'chap.lieuxVide': 'Aucun lieu connu au-delà de la route parcourue.',

@@ -47,10 +47,10 @@ const avec = (...ids: string[]) => ids.map((id) => ({ id })) as Combatant['trait
 const jouer = (c: Combatant, op: object, ctx: object = {}) => applyOps(c, [op as GameOp], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Banc', ...ctx });
 
 it('l’Initiative change d’autant face à un adversaire du groupe, et à lui seul (SHP 06 l.23)', () => {
-  const c = combattantDeTest({ id: 'h', kind: 'heros', liveTraits: avec('lent-face-aux-morts-fx') });
-  const autre = (kind: Combatant['kind'], ...groups: string[]) => combattantDeTest({ id: kind, kind, groups });
+  const c = combattantDeTest({ id: 'h', camp: 'groupe', liveTraits: avec('lent-face-aux-morts-fx') });
+  const autre = (camp: Combatant['camp'], ...groups: string[]) => combattantDeTest({ id: camp, camp, groups });
   const nue = initiativeEnCombat(c, [c], cat);
-  expect([[autre('ennemi', 'morts-fx')], [autre('ennemi')], [autre('heros', 'morts-fx')]].map((tous) => initiativeEnCombat(c, [c, ...tous], cat) - nue)).toEqual([-10, 0, 0]);
+  expect([[autre('ennemis', 'morts-fx')], [autre('ennemis')], [autre('groupe', 'morts-fx')]].map((tous) => initiativeEnCombat(c, [c, ...tous], cat) - nue)).toEqual([-10, 0, 0]);
 });
 
 it('l’immunité à tout Sort vaut quel que soit le Domaine, jamais contre une Prière (RM 06 l.119-121)', () => {
@@ -70,22 +70,22 @@ it('la coque ne laisse passer au dé que le coup non magique (SKC 23 l.33)', () 
 
 describe('un Critique subi (FOB 15 l.9)', () => {
   const subir = (lieu: 'corps' | 'brasD', issue: 'subie' | 'aucune', auteur?: Combatant) => {
-    const cible = combattantDeTest({ id: 'e', kind: 'ennemi', traits: avec('cloue-fx') });
+    const cible = combattantDeTest({ id: 'e', camp: 'ennemis', traits: avec('cloue-fx') });
     banc.setState({ battle: { combatants: [cible, ...(auteur ? [auteur] : [])], order: ['e'], baseOrder: ['e'], turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: emptyScene('s', 5, 5) });
     const vif = banc.getState().battle!.combatants[0];
     apresLeCritiqueDe({ get: banc.getState, set: banc.setState, auteur, cible: vif, lieu, log: [], ctx: {} as never, avantLeCoup: instantaneAvantLeCoup(vif) })(issue, 'coup' as never);
     return !!vif.dead;
   };
   it('au corps, il défait le porteur, d’où qu’il vienne ; ailleurs, ou sans Blessure critique, rien', () => {
-    const auteur = combattantDeTest({ id: 'h', kind: 'heros' });
+    const auteur = combattantDeTest({ id: 'h', camp: 'groupe' });
     expect([subir('corps', 'subie', auteur), subir('corps', 'subie'), subir('brasD', 'subie', auteur), subir('corps', 'aucune', auteur)]).toEqual([true, true, false, false]);
   });
 });
 
 it('un effet suspend un Trait de son porteur tant qu’il dure (FOB 23 l.15)', () => {
-  const temoin = combattantDeTest({ id: 'h', kind: 'heros' });
+  const temoin = combattantDeTest({ id: 'h', camp: 'groupe' });
   const traits = [{ id: 'affreux-fx', value: 2 }] as never as NonNullable<Combatant['traits']>;
-  const monstre = combattantDeTest({ id: 'e', kind: 'ennemi', traits, ...parsePsychTraits(traits, cat) });
+  const monstre = combattantDeTest({ id: 'e', camp: 'ennemis', traits, ...parsePsychTraits(traits, cat) });
   const peur = () => fearSourceFor(temoin, sourceCombattant(monstre), undefined, cat);
   expect(peur()).toMatchObject({ kind: 'peur', indice: 2 });
   monstre.activeEffects = [{ label: 'Apaisé', bonus: 0, duration: { scale: 'rounds', left: 2 }, passive: [{ op: 'traitSuspendu', trait: { id: 'affreux-fx' } }] as never }];
@@ -116,7 +116,7 @@ describe.each(['4e', '5e'] as const)('Empoisonné à 0 Blessure, cœur %s (LDB 1
    *  Round de sa mort. */
   const cinqRounds = (endormant: boolean, chutes: readonly number[] = [], reveil?: number): { mort: number | undefined; inconscient: boolean } => {
     banc = ouvrirLeBanc({ catalogue: partie });
-    const c = combattantDeTest({ id: 'h', kind: 'ennemi', characteristics: { endurance: 30 }, wounds: { current: 0, max: 12 } as never });
+    const c = combattantDeTest({ id: 'h', camp: 'ennemis', characteristics: { endurance: 30 }, wounds: { current: 0, max: 12 } as never });
     banc.setState({ battle: { combatants: [c], order: ['h'], baseOrder: ['h'], turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: emptyScene('s', 5, 5) });
     const vif = banc.getState().battle!.combatants[0];
     const poser = (ops: object[]) => applyOps(vif, ops as GameOp[], { catalogue: partie, auteurId: null, idNeuf: idsDeTest, label: 'Banc' });

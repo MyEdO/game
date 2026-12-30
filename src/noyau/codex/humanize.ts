@@ -71,7 +71,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
 export function humanizeLevee(o: OpLevable, cat: Catalogue = catalogueDuProcessus()): string {
   switch (o.op) {
     case 'grantTrait': return t('codex.op.retraitDeTrait', { trait: traitLisible(o.trait, undefined, cat) });
-    case 'effetDurable': return o.objet ? t('codex.op.retraitDEffetDurable.objet', { effet: libelleDeValeur(effetDurableSchema, o.effet), objet: refLabel('trappings', o.objet, undefined, cat) }) : t('codex.op.retraitDEffetDurable', { effet: effetDesigne(o.effet, o.surLeSort, cat) });
+    case 'effetDurable': return o.objet ? t('codex.op.retraitDEffetDurable.objet', { effet: libelleDeValeur(effetDurableSchema, o.effet), objet: refLabel('trappings', o.objet, undefined, cat) }) : t('codex.op.retraitDEffetDurable', { effet: effetDesigne(o, cat) });
     case 'maladresseIgnoree': return t('codex.op.retraitDeMaladresseIgnoree');
     case 'premierCoupAmorti': return t('codex.op.retraitDePremierCoupAmorti');
     case 'reportDesBlessures': return t('codex.op.blessuresRendues');

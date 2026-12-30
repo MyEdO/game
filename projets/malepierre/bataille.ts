@@ -8,7 +8,7 @@ import { RENCONTRE_DE_LA_BATAILLE, sceneDuPaquet } from './contenu';
 
 /** Le groupe de `o` entre dans les ruines contre la bande `adversaire`. */
 export const entrerDansLesRuines = (o: PartieAuGroupe, adversaire: AdversaireDuCombat): ResultatDeLAppel =>
-  o.partie.entrer({ scene: sceneDuPaquet('ruines'), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, camps: { adverses: [adversaire] } } });
+  o.partie.entrer({ scene: sceneDuPaquet('ruines'), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, camps: { adverses: [[adversaire]] } } });
 
 /** `entrerDansLesRuines`, puis le combat jusqu'à l'issue, `ecoute` répondant aux choix et recevant les reprises de
  *  l'horloge (`jouerLeCombat`). */

@@ -184,7 +184,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
   }, 120_000);
 
   it('au camp, « Prisonniers » s’ouvre dès qu’on en garde, montre le captif et son sort, et rend le camp (MyEdO/game#5215)', () => {
-    const vide = enVille(), PLAQUE = `${EN_SCENE} [data-page-du-lieu="garder"]`, PAGE = `${EN_SCENE} [data-captif]`;
+    const vide = enVille(), PLAQUE = `${EN_SCENE} [data-domaine="garder"]`, PAGE = `${EN_SCENE} .gs-domaine`;
     expect(vide.$(PLAQUE)).toBeNull();
     let captif = '';
     const p = retouchee(vide, ({ data }) => {
@@ -198,7 +198,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     });
     p.clic(PLAQUE);
     expect(p.$(PAGE)?.textContent).toContain(captif);
-    p.clic(`${EN_SCENE} [data-sort-du-captif="liberation"]`);
+    p.clic(`${EN_SCENE} [data-commerce-voie*="liberation"]`);
     p.clic(`${EN_SCENE} [data-jeu*="liberation"]:not([aria-disabled])`);
     expect(p.gardee()!.detenus).toEqual([]);
     expect([p.$(PAGE), p.$(PLAQUE)], 'le dernier captif parti, le camp revient').toEqual([null, null]);

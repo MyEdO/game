@@ -87,6 +87,17 @@
     "hint": "Largeur des bandes de réussite/échec automatiques : 01-N réussite, (101−N)-00 échec. Défaut 5 (01-05 / 96-00) ; 0 = aucune bande."
   },
   {
+    "id": "test-caracteristique-inexistante",
+    "type": "reglesOptionnelles",
+    "label": "Test sur une Caractéristique inexistante",
+    "ref": "LDB 85 l.142",
+    "maison": "Le livre ne dit le sort d’un Test sur une Caractéristique qui n’existe pas que pour les Traits qui le règlent : les Tests d’Intelligence, de Force Mentale et de Sociabilité d’un Fabriqué sont réussis d’office (LDB 85 l.142 ; CRB 115 l.70). Pour tout autre porteur, un Test à 0 réussirait encore sur 01-05 (LDB 12 l.28 ; CRB 024 l.39), comme si la Caractéristique existait : il échoue donc d’office, sauf Compétence apprise. Valeur maison révisable (#5912).",
+    "group": "Tests",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un Test sur une Caractéristique que le personnage ou la créature n’a pas (« – » à son profil) échoue toujours, sauf si un Trait le réussit d’office ou si une Compétence apprise lui donne une valeur. Désactivée, le Test se joue à 0 et réussit sur 01-05."
+  },
+  {
     "id": "test-etendu-dr-minimum",
     "type": "reglesOptionnelles",
     "label": "Tests étendus : DR 0 = ±1 minimum",
@@ -363,6 +374,31 @@
     "default": true,
     "reprojetteEquipement": true,
     "hint": "Applique aux armes naines les profils du manuel du joueur nain, qui remplacent ceux des Archives de l’Empire I. Désactivée, utilise ceux des Archives de l’Empire I. Activée par défaut, comme le demande le livre."
+  },
+  {
+    "id": "profils-du-rat-cornu",
+    "type": "reglesOptionnelles",
+    "label": "Profils du Rat Cornu",
+    "ref": "ZI 13 l.193-205 ; LRCC 21 l.246-288 ; LRC 008 l.23-142",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 38
+    },
+    "group": "Combat",
+    "kind": "mode",
+    "default": "zi",
+    "options": [
+      "zi",
+      "lrcc",
+      "lrc"
+    ],
+    "libelles": {
+      "zi": "Le livre de chaque fiche",
+      "lrcc": "Le Rat Cornu Compagnon",
+      "lrc": "Le Rat Cornu"
+    },
+    "reprojetteEquipement": true,
+    "hint": "Plusieurs livres impriment les armes et les créatures des skavens avec des valeurs différentes. Le livre choisi donne les siennes, tableau des Maladresses compris ; ce qu’il n’imprime pas garde le profil de sa fiche."
   },
   {
     "id": "incidents-de-tir-dpg",
@@ -657,6 +693,28 @@
     "kind": "flag",
     "default": false,
     "hint": "Un effort soutenu épuise : après Bonus d’Endurance Rounds de combat, Test de Résistance — échec = État Exténué. Désactivé par défaut."
+  },
+  {
+    "id": "extenue-recuperation",
+    "type": "reglesOptionnelles",
+    "label": "Récupération de l’Exténué",
+    "ref": "LDB 16 l.101",
+    "maison": "« C'est le MJ qui va décider du temps nécessaire pour retirer un État Exténué » (LDB 16 l.101). Par défaut, la nuit de repos, la plus réaliste des trois approches que le livre décrit ; « une heure ou deux » s’y lit deux heures, et la fatigue du voyage (LDB 61 l.48) suit la même cadence.",
+    "group": "Soins",
+    "kind": "mode",
+    "default": "nuit",
+    "options": [
+      "nuit",
+      "heures",
+      "rounds"
+    ],
+    "libelles": {
+      "nuit": "Une nuit de repos",
+      "heures": "Un État toutes les deux heures",
+      "rounds": "Un État par Round"
+    },
+    "coeur": "4e",
+    "hint": "Le temps qu’il faut pour ne plus être Exténué. Une nuit de repos retire tous les États Exténué, avec les trois réglages. « Un État toutes les deux heures » et « Un État par Round » en retirent aussi un hors combat, à cette cadence, sur la route comme à l’arrêt."
   },
   {
     "id": "combat-round-secondes",

@@ -1,6 +1,6 @@
 /** La carte du tour et la cité de la semaine. */
 import { type Entite, type Ligne, motifsDesPlans } from '../../../src/hote/elements';
-import { EN_MEMOIRE, REPARTIR, type Seance, auJourLeJour, etat } from './seance';
+import { EN_MEMOIRE, REPARTIR, type Seance, aLaSemaine, auJourLeJour, etat } from './seance';
 import { type EcranDeLaCarte, ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte } from '../ecranDeLaCarte';
 import { groupeALaTable } from '../../../src/hote/joueurDeCampagne';
 import { t } from '../../../src/i18n';
@@ -11,10 +11,12 @@ import { cartesDesHeros } from '../../kit/lieuOuvert';
 import { dessinerLesElements, journalAuPied } from '../../kit/elements';
 import { glose } from '../../kit/textes';
 import type { GesteEnRond } from '../../kit/kit';
-import { citeEnScene } from '../../../src/hote/citeEnScene';
+import { carteEnScene } from '../../../src/hote/carteEnScene';
+import { campEnScene, citeEnScene } from '../../../src/hote/citeEnScene';
 import { alleger, auPied } from './compagnie';
 import { COMMANDES } from '../../kit/commandes';
-import { OUVRIR_LE_MENU } from '../../kit/ouverture';
+import { affairesDuGroupe } from '../../kit/grandeScene';
+import { barreDuProjet } from './barre';
 import { semaineQuiPasse } from '../../../src/hote/bilanDeLaSemaine';
 
 /** Les lignes `lignes`, une ligne redite d'affilée dite une fois, avec son compte. */
@@ -49,7 +51,7 @@ export const surLaCarte = (seance: Seance, monde: EcranDeLaCarte['monde'], suivi
   return {
     titre: {
       nom: lieuEnVue ?? (voyage ? t('ecran.enScene.enRoute', { lieu: nomDe(voyage.vers) }) : 'En route'),
-      sous: quandDuMonde(etat(seance).gameTime), marque: voyage ? jourDeRoute(etat(seance), voyage) : numero !== undefined ? `${seance.commandes ? 'Semaine' : 'Tour'} ${numero}` : undefined, icone: dessinDeLIcone('expedition/cartographie'),
+      sous: quandDuMonde(etat(seance).gameTime), marque: voyage ? jourDeRoute(etat(seance), voyage) : numero !== undefined ? `${aLaSemaine(seance) ? 'Semaine' : 'Jour'} ${numero}` : undefined, icone: dessinDeLIcone('expedition/cartographie'),
     },
     monde: voyage ? { ...monde, compagnies: monde.compagnies.filter((c) => 'marche' in c.ou) } : monde, motifs: motifsDesPlans(), rencontres: [], socle: cartesDesHeros(heros, seance.dessins),
     panneaux: [...(employeur ? [{
@@ -63,10 +65,10 @@ export const surLaCarte = (seance: Seance, monde: EcranDeLaCarte['monde'], suivi
   };
 };
 export const observer = (seance: Seance): GesteEnRond => ({ libelle: seance.sortie.libelle, attrs: 'data-observer', icone: dessinDeLIcone('interface/revenir'), fermee: seance.calculDu || !!seance.visite || (!seance.tableEnLigne && !seance.joueur.sauvegardable()) });
-/** Montre la cité vue du camp de la bande, sur le plan `monde`, en lecture seule pendant que la semaine se joue ou une fois les ordres
- *  donnés ; `false` : la bande n'a pas de camp. MyEdO/game#7875 */
+/** Montre la cité vue du camp de la bande, ou la carte vue du lieu du groupe, sur le plan `monde`, en lecture seule pendant que la semaine se joue ou une fois les ordres
+ *  donnés ; `false` : le groupe n'est à aucun lieu. MyEdO/game#7875 */
 export const rendreLaCite = (seance: Seance, s: ReturnType<typeof etat>, monde: EcranDeLaCarte['monde']): boolean => {
-  const cite = citeEnScene(s, monde, seance.quartier);
+  const cite = citeEnScene(s, monde, seance.quartier) ?? carteEnScene(s, monde, seance.quartier);
   if (!cite) return false;
   const lue = seance.calculDu || !!seance.lecture;
   const { ambition = null, but = null } = enScene(s) ?? {};
@@ -75,13 +77,14 @@ export const rendreLaCite = (seance: Seance, s: ReturnType<typeof etat>, monde: 
   seance.afficher({ type: 'repos', refus: null });
   seance.grandeScene.montrerLaCite(monde, {
     cite: lue ? { ...cite, revenir: null, choisi: { ...cite.choisi, gestes: [] } } : cite, fil: { ambition, but }, semaine: cite.semaine, bourse: bourseDeLaBande(s), equipe: auPied(bandeEnScene(s)),
-    outils: seance.lecture ? [{ ...COMMANDES.menu, nom: seance.sortie.libelle, attrs: 'data-observer' }] : seance.calculDu ? [] : [
-      { ...COMMANDES.carte, nom: cite.revenir ? 'Fermer' : seance.motDuRetour, attrs: 'data-geste="scene"' },
-      { ...COMMANDES.journal, attrs: 'data-ouvrir="carnet"' },
-      { ...COMMANDES.compagnie, ...seance.commandes?.compagnie, attrs: 'data-ouvrir="compagnie"' },
-      { ...COMMANDES.menu, attrs: `data-geste="${OUVRIR_LE_MENU}"` },
+    pied: seance.lecture ? [{ ...COMMANDES.menu, icone: 'interface/sortir', nom: seance.sortie.libelle, attrs: 'data-observer' }] : seance.calculDu ? [] : [
+      { ...COMMANDES.carte, icone: 'interface/revenir', nom: cite.revenir ? 'Fermer' : seance.motDuRetour, attrs: 'data-geste="scene"' },
+      ...(cite.revenir ? [] : [{ ...COMMANDES.interlude, ...(campEnScene(s) ? {} : { nom: t('ecran.voyage.rester') }), attrs: 'data-interlude' }]),
+      ...barreDuProjet([], [
+        ['journal', { ...COMMANDES.journal, attrs: 'data-ouvrir="carnet"' }],
+        ['compagnie', { ...COMMANDES.compagnie, ...seance.commandes.compagnie, attrs: 'data-ouvrir="compagnie"' }],
+      ], affairesDuGroupe({ ambition, but }, null, seance.dessins)),
     ],
-    rester: lue || cite.revenir ? null : { ...COMMANDES.interlude, attrs: 'data-interlude' },
     remede: !lue && cite.choisi.aAlleger ? alleger(cite.choisi.aAlleger) : null, attente: seance.calculDu ? semaineQuiPasse(s) : null, refus: seance.refus,
   });
   return true;

@@ -2,8 +2,9 @@
  * LA DÉROUTE D'UNE BANDE (MyEdO/game#5539) : chaque camp de la rencontre est une bande, figée à l'ouverture du combat.
  * Ses pertes (tués ou réduits à 0 Blessure), que `checkBattleOver` balaie, et les sorts qui la visent font tester le
  * Commandement de son chef ; l'échec, ou ses tués et hors de combat au-delà du seuil de fuite, la font fuir : chaque membre
- * debout sort de la rencontre (`exitReason: 'fuite'`), et `checkBattleOver` en tire l'issue. La morale de la rencontre
- * (`EncounterDef.deroute`), celle de ses adversaires du groupe, remplace pour eux en entier les règles optionnelles
+ * debout sort de la rencontre (`exitReason: 'fuite'`), et `checkBattleOver` en tire l'issue. Un camp a sa morale propre
+ * (`CampDeBataille.deroute`), et sa Condition de fuite (`CampDeBataille.fuite`) ; la morale de la rencontre
+ * (`EncounterDef.deroute`), celle des adversaires du groupe, remplace pour eux en entier les règles optionnelles
  * `deroute-seuil-premier-test`, `deroute-difficulte`, `deroute-seuil-fuite` ; sa coque au contact d'une coque adverse,
  * la bande est à l'abordage. MSRC 14 l.163-165 ; AU1 10 l.387 ; LDB 13 l.19 ; LDB 75 l.7
  */
@@ -17,16 +18,18 @@ import type { Applique } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { rule } from '../engine/policy';
 import { isPsychImmune } from '../engine/psychology';
-import { campOf, type Camp } from '../engine/relations';
+import { adverseAuGroupe, bandeDe, campOf, type Camp } from '../engine/relations';
 import type { Combatant } from '../engine/types';
 import { flowStakeRef } from '../data';
 import { t } from '../i18n';
+import { blocDuCamp, deboutDeLaBande, enBataille, marinsEnReserve, membresDe } from './blocs';
+import { conditionCtxDe } from './bourseFlow';
+import { evalCondition } from '../engine/flowCore';
 import { avantLeCoupEnSuspens } from './combat/hitModifiers';
 import type { CombatHook } from './combatHooks';
 import type { Get, Set } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import { inBattleId, meneurDuMonde } from './monde/combatants';
-import { CAMPS } from './objectifDeBataille';
 import { pontsAuContact, provenanceDesNavires } from './planDeNavire';
 import { contexteDeBord } from './monde/shipPostes';
 import { pushMono, testeurPrevu, type RollRequest } from './rollSeam';
@@ -48,18 +51,13 @@ const estUnePerte = (c: Combatant, cat: Catalogue): boolean => !partiDebout(c) &
 /** Un abordeur tué : mort, ou mis hors de combat par la Mort subite (LDB 18 l.46 laisse ce choix au MJ). MSRC 14 l.165 */
 const estTue = (c: Combatant, cat: Catalogue): boolean => c.dead === true || horsDeCombatParMortSubite(c, cat);
 
-const enBataille = (battle: BattleState, ids: readonly string[] = []): Combatant[] => ids.flatMap((id) => inBattleId(battle, id) ?? []);
-
-/** Les membres de la bande `camp`, figée à l'ouverture du combat. */
-export const membresDe = (battle: BattleState, camp: Camp): Combatant[] => enBataille(battle, battle.bandes?.[camp]?.effectif);
-
-/** La morale de la bande `camp` : celle de la rencontre pour ses adversaires du groupe, sinon celle des règles
+/** La morale de la bande `camp` : la sienne, celle de la rencontre pour les adversaires du groupe, sinon celle des règles
  *  optionnelles. MSRC 14 l.163-165 ; #5222 */
-const moraleDe = (battle: BattleState, camp: Camp): NonNullable<BattleState['deroute']> => (camp !== 'groupe' ? battle.deroute : undefined)
+const moraleDe = (battle: BattleState, camp: Camp): NonNullable<BattleState['deroute']> => (camp === 'neutre' ? undefined : battle.camps?.[camp]?.deroute) ?? (adverseAuGroupe(blocDuCamp(battle, camp)) ? battle.deroute : undefined)
   ?? { premierTest: rule('deroute-seuil-premier-test'), difficulty: rule('deroute-difficulte'), fuite: rule('deroute-seuil-fuite') };
 
-/** Relève, pour chaque bande, ses membres posés sur le pont d'une coque d'un autre camp (ses abordeurs, cumulés), et la
- *  passe à l'abordage quand une coque de son camp touche une coque adverse (`pontsAuContact`). MSRC 14 l.165 */
+/** Relève, pour chaque bande, ses membres posés sur le pont d'une coque d'un autre bloc (ses abordeurs, cumulés), et la
+ *  passe à l'abordage quand une coque de son bloc touche une coque adverse (`pontsAuContact`). MSRC 14 l.165 */
 function releverLAbordage(get: Get, battle: BattleState): void {
   const { scene, catalogue: cat } = get();
   if (!scene || !battle.bandes) return;
@@ -67,11 +65,12 @@ function releverLAbordage(get: Get, battle: BattleState): void {
   const coques = battle.combatants.filter((c) => isVehicle(c) && !isOutOfAction(c, cat));
   for (const camp of Object.keys(battle.bandes) as Camp[]) {
     const bande = battle.bandes[camp]!;
+    const bloc = blocDuCamp(battle, camp);
     for (const c of membresDe(battle, camp)) {
       const coque = c.pos && inBattleId(battle, cases.get(`${c.pos.x},${c.pos.y},${c.pos.z ?? 0}`) ?? '');
-      if (coque && campOf(coque) !== camp && !bande.abordeurs?.includes(c.id)) (bande.abordeurs ??= []).push(c.id);
+      if (coque && campOf(coque) !== bloc && !bande.abordeurs?.includes(c.id)) (bande.abordeurs ??= []).push(c.id);
     }
-    const auContact = coques.some((h) => campOf(h) === camp && coques.some((o) => campOf(o) !== camp && pontsAuContact(scene, h.id, o.id, cat)));
+    const auContact = coques.some((h) => campOf(h) === bloc && coques.some((o) => campOf(o) !== bloc && pontsAuContact(scene, h.id, o.id, cat)));
     if (auContact) bande.aLAbordage = true;
   }
 }
@@ -97,16 +96,12 @@ const neFuitPas = (s: Jeu, c: Combatant): boolean => isPsychImmune(c) || estDUne
  *  LDB 13 l.19 */
 function fuir(s: Jeu, membres: Combatant[], camp: Camp, cat: Catalogue): Applique {
   const a: Applique = [];
-  for (const c of membres.filter((m) => !isOutOfAction(m, cat) && campOf(m) === camp && !neFuitPas(s, m))) sortirDeLaRencontre(c, 'fuite', null, a, cat);
+  for (const c of membres.filter((m) => !isOutOfAction(m, cat) && bandeDe(m) === camp && !neFuitPas(s, m))) sortirDeLaRencontre(c, 'fuite', null, a, cat);
   return a;
 }
 
 /** Le membre que la pesée compte : tel qu'avant le coup que son Destin peut encore éviter. LDB 17 l.29-32 */
 const membrePese = (s: Jeu, c: Combatant): Combatant => avantLeCoupEnSuspens(s, c.id) ?? c;
-
-/** Les marins de la bande `camp` que ses coques gardent pour l'abordage. MDG 15 l.141, l.147 */
-const marinsEnReserve = (battle: BattleState, camp: Camp): number =>
-  battle.combatants.reduce((n, c) => n + (campOf(c) === camp ? c.reserveDAbordage?.restant ?? 0 : 0), 0);
 
 /** Pèse la bande `camp` : au-delà du seuil de fuite en tués ou hors de combat elle fuit, à partir du seuil du premier
  *  Test en tués ou réduits à 0 Blessure son chef teste son Commandement, une seule étape à la fois ; une bande dont
@@ -116,7 +111,7 @@ function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): Entr
   const bande = battle.bandes![camp]!;
   const membres = membresDe(battle, camp);
   const cat = get().catalogue;
-  const debout = membres.filter((c) => !isOutOfAction(c, cat) && campOf(c) === camp);
+  const debout = deboutDeLaBande(battle, camp, cat);
   const peses = membres.map((c) => membrePese(get(), c));
   if (debout.every((c) => neFuitPas(get(), c))) return [];
   const morale = moraleDe(battle, camp);
@@ -136,12 +131,19 @@ function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): Entr
   return [];
 }
 
-/** Compte les pertes neuves de chaque bande (tués ou réduits à 0 Blessure, par quelque voie que ce soit) et pèse chaque
- *  bande qui en compte ; rend les faits des fuites. Balayage de `checkBattleOver`, que toute résolution franchit.
+/** La Condition de fuite du camp `camp` tient-elle (`CampDeBataille.fuite`) ? MyEdO/game#5210 */
+const doitFuir = (s: Jeu & CatalogueDeLaPartie, battle: BattleState, camp: Camp): boolean => {
+  const quand = camp === 'neutre' ? undefined : battle.camps?.[camp]?.fuite;
+  return !!quand && evalCondition(quand, conditionCtxDe(s), s.catalogue);
+};
+
+/** Fait fuir chaque bande que sa Condition met en fuite (`doitFuir`), puis compte les pertes neuves de chacune (tués ou réduits à
+ *  0 Blessure, par quelque voie que ce soit) et pèse chaque bande qui en compte ; rend les faits des fuites. Balayage de `checkBattleOver`, que toute résolution franchit.
  *  MSRC 14 l.163-165 */
 export function peserLesBandes(get: Get, set: Set, battle: BattleState): EntreeDuJournal[] {
   releverLAbordage(get, battle);
   return (Object.keys(battle.bandes ?? {}) as Camp[]).flatMap((camp) => {
+    if (doitFuir(get(), battle, camp)) return fuir(get(), membresDe(battle, camp), camp, get().catalogue);
     const bande = battle.bandes![camp]!;
     const neuves = membresDe(battle, camp).filter((c) => estUnePerte(membrePese(get(), c), get().catalogue) && !bande.pertes.includes(c.id));
     if (!neuves.length) return [];
@@ -159,14 +161,14 @@ const figerLesBandes: CombatHook = {
     const cat = get().catalogue;
     const bandes: NonNullable<BattleState['bandes']> = battle.bandes ?? {};
     for (const c of audience.filter(estMembre)) {
-      const camp = campOf(c);
+      const camp = bandeDe(c);
       if (camp === 'neutre' || bandes[camp]?.effectif.includes(c.id)) continue;
       const bande = (bandes[camp] ??= { effectif: [], pertes: [] });
       bande.effectif.push(c.id);
       if (estUnePerte(c, cat)) bande.pertes.push(c.id);
     }
     const reserve = battle.scenario?.reserve;
-    if (reserve && !battle.bandes) (bandes[CAMPS[reserve.camp].camp] ??= { effectif: [], pertes: [] }).effectif.push(...reserve.compagnies.flatMap((c) => c.membres));
+    if (reserve && !battle.bandes) (bandes[reserve.camp] ??= { effectif: [], pertes: [] }).effectif.push(...reserve.compagnies.flatMap((c) => c.membres));
     battle.bandes = bandes;
   },
 };
@@ -178,7 +180,7 @@ const sortContreLaBande: CombatHook = {
   run: ({ get, set, battle, self, targets, sink }) => {
     if (!self || !targets?.length) return;
     for (const camp of Object.keys(battle.bandes ?? {}) as Camp[]) {
-      if (camp !== campOf(self) && targets.some((c) => battle.bandes?.[camp]?.effectif.includes(c.id))) {
+      if (blocDuCamp(battle, camp) !== campOf(self) && targets.some((c) => battle.bandes?.[camp]?.effectif.includes(c.id))) {
         for (const entree of peserLaBande(get, set, battle, camp)) sink(entree);
       }
     }

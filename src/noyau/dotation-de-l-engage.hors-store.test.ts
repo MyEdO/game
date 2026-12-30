@@ -125,7 +125,7 @@ describe('la dotation d’un engagé se tire à la porte (#7589)', () => {
     const banc = ouvrirLeBanc({ catalogue: catalogueAvec(LIVRE_DE_LA_BETE) });
     banc.getState().recruterLeHeros({ fiche: { ref: BETE_DE_FIXTURE, parcours: { carrieres: { soldat: 2 } } } });
     const [h] = banc.getState().party;
-    expect([h.kind, campOf(h)]).toEqual(['heros', 'groupe']);
+    expect([h.camp, campOf(h)]).toEqual(['groupe', 'groupe']);
     expect(banc.getState().pendingCascade?.participants[0].actorId).toBe(h.id);
     expect(influencesLocally(banc.getState(), h.id)).toBe(true);
   });

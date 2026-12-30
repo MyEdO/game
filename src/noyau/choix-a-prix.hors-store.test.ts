@@ -29,7 +29,7 @@ const conditionsDe = (banc: ReturnType<typeof auBanc>['banc']) => banc.getState(
 
 /** Deux héros, `a` qui porte le flow et `b`, chacun à sa bourse. */
 function auBanc(a: number, b: number) {
-  const heros = (id: string, brass: number) => withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros' }), fromBrass(brass), idsDeTest);
+  const heros = (id: string, brass: number) => withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe' }), fromBrass(brass), idsDeTest);
   const banc = ouvrirLeBanc({ graine: 3, desFixes: true, etat: { party: [heros('a', a), heros('b', b)] } });
   const etape = () => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]; };
   const bourses = () => banc.getState().party.map((h) => toBrass(bourseOf(h)));
@@ -117,7 +117,7 @@ describe('le `prix` d’un choix de flow (MyEdO/game#5468)', () => {
 describe('le prix d’un choix sous Conserver les apparences (MyEdO/game#5468)', () => {
   it('payé au « oui », il ne compte pas au train de vie du héros', () => {
     const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { 'conserver-les-apparences': true } }) });
-    const a = withBourseMoney(combattantDeTest({ id: 'a', label: 'a', kind: 'heros', ...carriereAuStatut('argent', 4) }), fromBrass(100), idsDeTest);
+    const a = withBourseMoney(combattantDeTest({ id: 'a', label: 'a', camp: 'groupe', ...carriereAuStatut('argent', 4) }), fromBrass(100), idsDeTest);
     banc.setState({ party: [a], battle: null, mode: 'exploration', gameTime: 0, lastUpkeepDay: -1, lastNightDay: 0, pendingCascade: null, suspendedCascades: [], travelPlan: null });
     runFlow(banc.getState, banc.setState, CHOIX('heros'), 'Colporteur', { heroId: 'a' });
     avanceEtapeCascade(banc.getState, undefined, () => 'oui');

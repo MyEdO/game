@@ -1,14 +1,14 @@
 /** LA RÉSERVE EN SCÈNE (MyEdO/game#5215) : ce que la bande a mis de côté et ce que chaque rivale en a, sur ce qu'il en faut pour l'emporter, puis ce
- *  qu'elle peut en faire. Le noyau juge (`refusDeVendreDuCoffre`, `refusDUtiliser`). Lecteur PUR. */
+ *  qu'elle peut en faire. Le noyau juge (`gesteDeVendreDuCoffre`, `gesteDUtiliserLeCoffre`). Lecteur PUR. */
 import {
-  argentEnMots, auCoffre, catalogueDu, compagnieParId, entreeDe, fromBrass, iconeDeLObjet, prixDesExemplaires, refusDeVendreDuCoffre, refusDUtiliser, usagesDuCoffre, type Catalogue, type Jeu,
+  argentEnMots, auCoffre, catalogueDu, compagnieParId, entreeDe, fromBrass, iconeDeLObjet, prixDesExemplaires, gesteDeVendreDuCoffre, gesteDUtiliserLeCoffre, usagesDuCoffre, type Catalogue, type Jeu,
 } from '../noyau/index';
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import { ecuDe } from './citeEnScene';
-import { voiesDuNoyau } from './commerce';
+import { voiesDuNoyau } from './domaineEnScene';
 import type { Blason, Bouton } from './elements';
 
 export interface ReserveEnScene {
@@ -34,13 +34,13 @@ export function reserveEnScene(jeu: Jeu & { readonly catalogue?: Catalogue }, ge
   const n = auCoffre(nous, objet), nom = entreeDe('trappings', objet, cat)?.label ?? objet;
   const vendre = (combien: number) => ({
     id: `vendre/${combien}`, nom: t(combien === 1 ? 'ecran.reserveDeLaBande.vendreUn' : 'ecran.reserveDeLaBande.vendreTout', { n: combien }), dessin: 'ressource/bourse' as const,
-    geste: { geste: { verbe: 'vendreDuCoffre' as const, args: [groupe, objet, combien] as [string, string, number] }, refus: refusDeVendreDuCoffre(s, groupe, objet, combien) },
+    geste: gesteDeVendreDuCoffre(s, groupe, objet, combien),
     exige: t(combien === 1 ? 'ecran.reserveDeLaBande.cours' : 'ecran.reserveDeLaBande.baisse'), prix: argentEnMots(fromBrass(prixDesExemplaires(s, groupe, objet, combien) ?? 0)),
   });
   const choix = voiesDuNoyau(t('ecran.reserveDeLaBande.quoiFaire'), [
     ...usagesDuCoffre(s, groupe).map((usage) => ({
       id: `usage/${usage.id}`, nom: dataLabel(usage.label), dessin: usage.icon ?? iconeDeLObjet({ trappingId: objet }, cat), exige: usage.stake ? texteDesIssues(usage.stake) : '',
-      geste: { geste: { verbe: 'utiliserLeCoffre' as const, args: [groupe, usage.id] as [string, string] }, refus: refusDUtiliser(s, groupe, usage.id) },
+      geste: gesteDUtiliserLeCoffre(s, groupe, usage.id),
       prix: t('ecran.reserveDeLaBande.cout', { n: coutDe(usage.flow) }),
     })),
     vendre(1), ...(n > 1 ? [vendre(n)] : []),

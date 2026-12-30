@@ -279,7 +279,7 @@ export function herosDeLEngagement(h: HerosABatir, idNeuf: FabriqueDId, cat: Cat
     const { heros, objets } = recevoirLesObjetsDuCatalogue(nu, (h.fiche.porte ?? []).map((ref) => ({ ref })), idNeuf, cat);
     const ne = objets.length ? seServirDe(heros, objets, cat) : heros;
     return {
-      ...ne, ...(francTireur(ne, cat) && { items: ne.items?.map((i) => ({ ...i, propreAuFranc: true as const })) }), kind: 'heros',
+      ...ne, ...(francTireur(ne, cat) && { items: ne.items?.map((i) => ({ ...i, propreAuFranc: true as const })) }), camp: 'groupe',
       ...(edition === '5e' ? { progression: edition } : {}),
     };
   }

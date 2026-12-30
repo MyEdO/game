@@ -9,7 +9,13 @@ import { couvertDuCoup, couvertDuTir, lineOfSightCover, makeLosMemo, SANS_VOILE 
 import { sourcesPsyEnVue } from './porteurs';
 import type { Scene, SceneEntity } from './scene';
 
-const catalogueDuContact = (livre: LivreDeTest) => catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX, ...livre });
+const catalogueDuContact = (livre: LivreDeTest) => catalogueDeTest({
+  'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
+    type: 'reglesOptionnelles', id: 'combat-croisee-melee-difficulte', label: 'Coup par une croisée', ref: 'LDB 14 l.86',
+    group: 'Combat', kind: 'mode', default: 'tresDifficile', options: ['difficile', 'tresDifficile'],
+  }],
+  ...livre,
+});
 
 const cloison = {
   id: 'cloison-privee-du-contact',
@@ -69,7 +75,7 @@ describe('contact et couvert sous le catalogue de la partie', () => {
     expect(distanceDeContact(scene, attaquant, cible, abrite)).toBe(Infinity);
     expect(distanceDeContact(scene, attaquant, cible, libre)).toBe(1);
     expect(distanceDeContact(scene, attaquant, cible, abrite)).toBe(Infinity);
-    expect(couvertDuCoup(scene, { pos: de }, { pos: vers }, (mur) => mur, abrite)).toBe('moyenne');
+    expect(couvertDuCoup(scene, { pos: de }, { pos: vers }, false, abrite)).toBe('moyenne');
     expect(couvertDuTir(scene, 'none', { pos: de }, { pos: vers }, abrite)).toBe('moyenne');
     expect(couvertDuTir(scene, 'none', { pos: de }, { pos: vers }, libre)).toBe('none');
   });

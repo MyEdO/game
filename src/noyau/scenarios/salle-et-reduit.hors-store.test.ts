@@ -15,8 +15,8 @@ describe('« La salle et le réduit » : le combat s’engage sans détour (anti
     banc.getState().lancerLeCombat('enc-salle');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const heros = b.combatants.filter((c) => c.kind === 'heros');
-    const gobelins = b.combatants.filter((c) => c.kind === 'ennemi');
+    const heros = b.combatants.filter((c) => c.camp === 'groupe');
+    const gobelins = b.combatants.filter((c) => c.camp === 'ennemis');
     expect([heros.length, gobelins.length]).toEqual([2, 2]);
     for (const h of heros) {
       const auPlusPres = Math.min(...gobelins.map((g) => distanceDeCombat(banc.getState().scene, h, g)));

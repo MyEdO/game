@@ -188,6 +188,9 @@ function alertesDe(s: Partie, membres: readonly MembreDeLaBande[], partants: rea
   ];
 }
 
+/** Le refus `r` d'une mission, au panneau de qui la prendrait, qui dit déjà son nom. */
+const refusDeMission = (r: RaisonDuRefus | null, cat: ReturnType<typeof catalogueDu>): string | null => (r?.motif === 'pxInsuffisantsDuHeros' ? t('ecran.semaine.pxManquent', { cout: r.cout }) : humanizeRefus(r, cat));
+
 /** Le jour de l'instant `minute`, sans son année. */
 export function jourDit(minute: number): string {
   const d = toDate(minute);
@@ -230,7 +233,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
   /** Les missions qu'un geste joue sans composer : une commande, une faveur, une bataille à préparer, un niveau ou un métier à prendre. */
   function directes(h: HerosDInterlude): { nom: string | null; missions: Omit<MissionEnVue, 'tenue'>[] }[] {
     const s = apercu!.partie.etat(), cat = catalogueDu(s);
-    const mission = (id: string, nom: string, effet: string | null, g: { geste: Parameters<typeof gesteDe>[0]; refus: RaisonDuRefus | null }) => ({ id, nom, effet: effet ?? effetDe(id), issues: issuesDe(id, cat), refus: humanizeRefus(g.refus, cat), jeu: gesteDe(g.geste) });
+    const mission = (id: string, nom: string, effet: string | null, g: { geste: Parameters<typeof gesteDe>[0]; refus: RaisonDuRefus | null }) => ({ id, nom, effet: effet ?? effetDe(id), issues: issuesDe(id, cat), refus: refusDeMission(g.refus, cat), jeu: gesteDe(g.geste) });
     const heros = porteurParId(s, h.id)!;
     const parVerbe = h.activites.map((a) => ({
       nom: a.cible ? a.libelle : null, missions: a.gestes.filter((g) => g.geste.verbe !== NOM_DE_VERBE.changerDeCarriere).map((g) => mission(a.activite ?? a.id, a.cible ? avecCout(g.libelle, g.cout) : g.libelle, null, { ...g, refus: a.refus ?? g.refus })),
@@ -254,13 +257,13 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     return (h.composition.find((c) => c.axe === 'activite')?.valeurs ?? []).map((v) => {
       const id = String(v.geste.args[2]);
       const impossible = impossibles.get(h.id)?.get(id);
-      return { id, nom: avecCout(v.libelle, v.cout), effet: effetDe(id), issues: issuesDe(id, cat), refus: humanizeRefus(v.refus, cat) ?? impossible ?? null, jeu: gesteDe(v.geste), ...(impossible || v.refus?.motif === 'bourseInsuffisante' ? { manque: true } : {}) };
+      return { id, nom: avecCout(v.libelle, v.cout), effet: effetDe(id), issues: issuesDe(id, cat), refus: refusDeMission(v.refus, cat) ?? impossible ?? null, jeu: gesteDe(v.geste), ...(impossible || v.refus?.motif === 'bourseInsuffisante' ? { manque: true } : {}) };
     });
   };
   /** Une mission fermée ne se montre que si elle dit ce qui manque au joueur : l'argent, ou de quoi la compléter. */
   const seMontre = (m: Pick<MissionEnVue, 'refus'> & { manque?: boolean }): boolean => m.refus === null || !!m.manque;
 
-  const jouerEnApercu = (jeu: Geste): string | null => humanizeRefus(jouerLeJeu(apercu!, jeu, null).resultats.find((r) => r.refus)?.refus ?? null, catalogueDu(etat()));
+  const jouerEnApercu = (jeu: Geste): string | null => refusDeMission(jouerLeJeu(apercu!, jeu, null).resultats.find((r) => r.refus)?.refus ?? null, catalogueDu(etat()));
   /** Compose la mission du membre `id` par le geste `jeu`, qui recommence quand il en change. */
   function composer(id: string, jeu: Geste): void {
     if (jouerEnApercu(jeu) !== null) return;
@@ -279,7 +282,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
       const { pratiquer, choix } = precisionsDuParticipant(apercu!.partie.etat(), id);
       if (!pratiquer?.refus || choixLibre(choix) || choix.some((c) => c.quantite)) continue;
       const ferme = choix.find((c) => !c.valeurs.some((v) => v.choisie))?.valeurs.find((v) => v.refus)?.refus;
-      fermees.set(m.id, humanizeRefus(ferme ?? pratiquer.refus, cat)!);
+      fermees.set(m.id, refusDeMission(ferme ?? pratiquer.refus, cat)!);
     }
     impossibles.set(id, fermees);
     for (const x of avant?.compose ?? []) jouerEnApercu(x);

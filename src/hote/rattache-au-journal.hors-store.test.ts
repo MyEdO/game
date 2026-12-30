@@ -18,7 +18,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const gobelin = (): Combatant => (blessuresSurLeProfil({
-  id: 'g', label: 'Gobelin', kind: 'ennemi', pos: { x: 2, y: 1 }, characteristics: CHARS, wounds: blessuresDeBase(10), conditions: [], skills: [], talents: [], traits: [], activeEffects: [],
+  id: 'g', label: 'Gobelin', camp: 'ennemis', pos: { x: 2, y: 1 }, characteristics: CHARS, wounds: blessuresDeBase(10), conditions: [], skills: [], talents: [], traits: [], activeEffects: [],
   bodyShape: 'humanoide', size: 'moyenne', items: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   weapons: [{ uid: 's1', label: 'Hachoir', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }],
 }) as unknown as Combatant);
@@ -27,7 +27,7 @@ const gobelin = (): Combatant => (blessuresSurLeProfil({
 describe('une entrée rattachée par le noyau, du Critique à l’hôte', () => {
   it('arrive en `detail` au journal de combat, rangée sous sa ligne à l’écran et marquée par l’hôte texte', () => {
     const cible = gobelin();
-    const temoin = { ...gobelin(), id: 'h', label: 'Témoin', kind: 'heros', pos: { x: 1, y: 1 } } as Combatant;
+    const temoin = { ...gobelin(), id: 'h', label: 'Témoin', camp: 'groupe', pos: { x: 1, y: 1 } } as Combatant;
     banc.setState({ scene: emptyScene('scene-test'), battle: { combatants: [cible, temoin], log: [] } as never });
     seedBattleRng(1);
     const crit = resolveCritique('ldb', cible, 'brasD', { forcedRoll: lancerDuTableau('ldb', 'brasD', desEnSuite([5], { boucle: true, borne: true })), overkill: 0 });

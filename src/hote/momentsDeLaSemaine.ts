@@ -26,7 +26,7 @@ export function batailleLivree(s: Partie, { entrees }: Pick<SemaineVecue, 'entre
   const nous = nousDeLaSemaine(s), des = (camp: readonly { id: string }[] | null | undefined): boolean => !!camp?.some((c) => nous.has(c.id));
   let livree: BatailleLivree | null = null;
   for (const e of entrees) {
-    if (e.sorte !== 'tour' || e.ailleurs || e.fait.genre !== 'issue' || !e.fait.vainqueurs) continue;
+    if (e.sorte !== 'tour' || e.ailleurs || e.fait.genre !== 'issue' || !e.fait.vainqueurs || (e.fait.vaincus && !des(e.fait.vaincus))) continue;
     const { fait } = e, rencontre = s.faitsDuTour.find(({ rang }) => rang === fait.origine)?.fait;
     if (rencontre?.genre === 'rencontre' && rencontre.camps.some(des)) livree = { lieu: 'lieu' in fait ? fait.lieu.nom : t('ecran.moment.enRoute'), victoire: des(fait.vainqueurs) };
   }

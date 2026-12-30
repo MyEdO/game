@@ -57,9 +57,9 @@ export type Cloture =
   /** Action authorée `unique` JOUÉE sur un décor qui RESTE (drapeau `__action_<entId>_<actionId>`,
    *  `cleActionJouee`) : c'est l'ACTION qui s'épuise, pas le décor. */
   | { verbe: 'marquerActionJouee'; entityId: string; actionId: string }
-  /** L'issue d'un Test du héros (`jouerLIssueDuTest`) — elle APPLIQUE des ops, elle attend le dé. `peche` et `statuQuo` :
+  /** L'issue d'un Test du héros (`jouerLIssueDuTest`) — elle APPLIQUE des ops, elle attend le dé. `peche`, `statuQuo` et `oppose` :
    *  `IssueDuTest`. MSRC 16 l.146 ; LDB 17 l.81 ; LDB 40 l.36 */
-  | { verbe: 'issueDuTest'; actorId: string; issue: IssueDeTest; de: number | null; jet: JetDeTest; tue?: boolean; peche?: number; statuQuo?: true }
+  | { verbe: 'issueDuTest'; actorId: string; issue: IssueDeTest; de: number | null; jet: JetDeTest; tue?: boolean; peche?: number; statuQuo?: true; oppose?: 'gagne' | 'perdu' }
   /** Seam `onIssueChoisie` d'un Test dont `actorId` a décidé l'issue par l'usage de l'entité `de`. HEPG 17 l.21 */
   | { verbe: 'issueChoisie'; actorId: string; de: import('../../engine/issueDeSeance').SourceDUsage }
   /** Effets PROGRAMMÉS dus au même pas d'horloge et pas encore joués (`fireScheduledEffects`). */
@@ -146,8 +146,8 @@ export type Cloture =
     op: Extract<GameOp, { op: 'attaquesSubies' }>; restantes: number; apresSuite?: Suite; faces: FacesDeNaissance }
   /** Les invoqués `ids` de `invocateur` posés en rencontre, nés aux faces `faces` (`summonFlow.ts`). ZI 13 l.594 ; #7589 */
   | { verbe: 'poserLesInvoques'; invocateur: string; invocation: Extract<GameOp, { op: 'summon' }> | Omit<Extract<GameOp, { op: 'summon' }>, 'op'>; opts: import('../summonFlow').SummonOpts; ids: readonly string[]; dejaDit?: true; faces: FacesDeNaissance }
-  /** Le Test opposé du nœud `noeud`, son rival `rival` né aux faces `faces` (`effets/`). LDB 12 l.160-166 ; #7589 */
-  | { verbe: 'opposerLeRival'; noeud: Extract<Flow, { kind: 'test' }>; label: string; porteur?: PorteurDuFlow; rival: string; faces: FacesDeNaissance }
+  /** Le Test opposé du nœud `noeud`, que font les `heros`, son rival `rival` né aux faces `faces` (`effets/`). LDB 12 l.160-166 ; #7589 */
+  | { verbe: 'opposerLeRival'; noeud: Extract<Flow, { kind: 'test' }>; label: string; porteur?: PorteurDuFlow; heros: readonly string[]; rival: string; faces: FacesDeNaissance }
   /** L'acte `jeu` contre la cible de l'intrigue, sa fiche née aux faces `faces` (`intrigueFlow.ts`). HEPG 51 l.174-219 ; #7589 */
   | { verbe: 'opposerLaCible'; jeu: import('../intrigueFlow').ActeEnJeu; faces: FacesDeNaissance }
   /** Les faces `faces` des fiches des artisans gardées sur leur commande de l'ouvrage `objet`
@@ -247,6 +247,9 @@ export type Cloture =
   /** Les Revenus `activite` du héros `heroId` repris une fois joué ce que sa carrière place avant eux
    *  (`interlude/entrainement.prendreApresLeTirage`). Salzenmund 71 l.69 */
   | { verbe: 'reprendreLesRevenus'; heroId: IdDeHeros; activite: IdDActivite }
+  /** L'objet `objet` dont `heroId` vient d'user, affronté pour ses Groupes (`encounterPsychFlow.affronterLObjetUtilise`).
+   *  ADE II 02 l.269 */
+  | { verbe: 'affronterLObjetUtilise'; heroId: string; objet: string }
   /** L'usage d'un produit par `heroId`, joué une fois sa durée `duree`, en minutes, liée (`consumableFlow.jouerLUsage`).
    *  LDB 71 l.20-35 ; LDB 72 l.22-30 */
   | { verbe: 'jouerLUsage'; heroId: string; flow: import('../../engine/flowCore').Flow; duree?: FormuleLiee; label: string; source?: EffectSource; issue?: IssueDeTest }
@@ -314,8 +317,6 @@ export interface OpsCtxPorte {
   gele: OpsCtxGele;
   casterId?: string;
   victimeId?: string;
-  /** Le contexte crédite la réserve ADVERSE du porteur `casterId` (`OpsCtx.onOpposingAdvantage`). */
-  creditAdverse?: true;
   hullId?: string;
   crewIds?: string[];
 }

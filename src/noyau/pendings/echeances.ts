@@ -1,4 +1,5 @@
 import type { IdDeLieu } from '../../lib/idDeLieu';
+import type { CampDeLaRencontre } from '../../engine/relations';
 import type { Combatant, EffectSource, Enfant } from '../../engine/types';
 import type { PorteurDeFiche } from '../../engine/statblock';
 import type { Pt } from '../monde/path';
@@ -11,11 +12,11 @@ import type { LootGear } from './butin';
 
 /** Reconstitution DIFFÉRÉE programmée à la mort (Gardien éternel, Renaissance du phénix) : à l'échéance d'un `ScheduledEffect`,
  *  ré-invoque la fiche `summon.porteur` (celle du défunt pour `ref:'self'`, #1882) près de `caster.pos`, ou du groupe sans elle, dans la scène
- *  `sceneId`, ou la première où il se tient sans elle, dans le camp de `caster.kind` (cf. `summonFlow.applySummon`), ou au retour du groupe dans cette scène
+ *  `sceneId`, ou la première où il se tient sans elle, dans le camp de `caster.camp` (cf. `summonFlow.applySummon`), ou au retour du groupe dans cette scène
  *  (`summonFlow.jouerLesRetours`). `caster` est un INSTANTANÉ minimal du
  *  défunt — les seuls champs lus par `applySummon` (id/name/kind/pos). */
 export interface ScheduledRespawn {
-  caster: { id: string; label: string; kind: Combatant['kind']; pos?: Pt };
+  caster: { id: string; label: string; camp: Combatant['camp']; pos?: Pt };
   sceneId?: string;
   summon: { porteur: PorteurDeFiche; count: number; camp?: Extract<GameOp, { op: 'summon' }>['camp']; blessures?: number };
   /** L'effet qui la programme, dont le foyer s'éteint à l'échéance. SWC 06 l.89 */
@@ -79,3 +80,5 @@ export type Perte =
   | { genre: 'sequelle'; traumaId: string };
 /** Les pertes d'un membre, dans l'ordre : mort, sortie, hors de combat, critiques, séquelles. #5742 */
 export interface PertesDuMembre { heroId: string; pertes: Perte[] }
+/** Les pertes de chaque camp d'un combat reporté : le groupe, et ceux où un joueur a une bande. MyEdO/game#5210 */
+export type PertesDesCamps = Readonly<{ groupe: PertesDuMembre[] } & Partial<Record<CampDeLaRencontre, PertesDuMembre[]>>>;

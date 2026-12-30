@@ -23,7 +23,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { issueDeMarge } from './issueDeTest';
 
 const porteur = (psychState: PsychAffliction[] = []): Combatant => (blessuresSurLeProfil({
-  id: 'h1', label: 'h1', kind: 'heros', advantage: elanFixe(0), conditions: [], characteristics: profilDeTest(), psychState, psychTraits: [],
+  id: 'h1', label: 'h1', camp: 'groupe', advantage: elanFixe(0), conditions: [], characteristics: profilDeTest(), psychState, psychTraits: [],
   groups: [], weapons: [], armour: {} as never, skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10),
 }) as unknown as Combatant);
 

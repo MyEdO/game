@@ -18,6 +18,7 @@ import { prixDesExemplaires, ventesDuCoffre } from './coursDesBiens';
 import type { IdDActivite, IdDeCompagnie, IdDObjetDuCatalogue } from './designations';
 import { refusDOuvrirLeFlow, runFlow } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
+import type { GesteFermable } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -55,6 +56,14 @@ export function refusDUtiliser(s: EnJeu, id: IdDeCompagnie, activite: string): R
   const etapes = usage.flow.kind === 'sequence' ? usage.flow.etapes : [usage.flow];
   return refusDAgir(s, id) ?? etapes.reduce<RaisonDuRefus | null>((refus, etape) => refus ?? refusDOuvrirLeFlow(s, etape, chef.id), null);
 }
+
+/** Le geste par où la compagnie `id` vend `n` exemplaires de `objet` de son coffre. PUR. */
+export const gesteDeVendreDuCoffre = (s: EnJeu, id: IdDeCompagnie, objet: Id<'trapping'>, n: number): GesteFermable =>
+  ({ geste: { verbe: 'vendreDuCoffre', args: [id, objet, n] }, refus: refusDeVendreDuCoffre(s, id, objet, n) });
+
+/** Celui par où elle s'en sert, par l'Activité `activite`. PUR. */
+export const gesteDUtiliserLeCoffre = (s: EnJeu, id: IdDeCompagnie, activite: string): GesteFermable =>
+  ({ geste: { verbe: 'utiliserLeCoffre', args: [id, activite] }, refus: refusDUtiliser(s, id, activite) });
 
 /** Les compagnies de l'IA vendent de leur coffre, chaque semaine, ce que leur marché paie encore à sa pleine valeur, et gardent le reste. */
 export function menerLesCoffres(get: Get, set: Set): void {

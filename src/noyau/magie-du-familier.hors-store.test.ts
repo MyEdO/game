@@ -186,7 +186,7 @@ describe('Empreint de (Vent) (VDM 13 l.463-469)', () => {
       const { maitre, autre, betes } = poser([COMBAT]);
       engager(maitre, {});
       const { battle } = g();
-      const ennemi = battle!.combatants.find((c) => c.kind === 'ennemi')!;
+      const ennemi = battle!.combatants.find((c) => c.camp === 'ennemis')!;
       Object.assign(ennemi, { skills: SAVOIRS, spells: [SORT], talents: maitre.talents });
       ennemi.characteristics.intelligence = 35;
       const lanceur = { maitre: maitre.id, autre: autre.id, ennemi: ennemi.id }[qui];

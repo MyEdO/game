@@ -40,8 +40,8 @@ const CAT_5E = avecPorteurs({ regles: {}, coeur: '5e' });
 const SUPERIORITE = 'superiorite-numerique';
 const EPEE = { label: 'epee', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], uid: 'epee', hand: 'main', hands: 1, reach: 'Moyenne' } as Weapon;
 let numero = 0;
-const etre = (kind: Combatant['kind'], x: number, y: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
-  combattantDeTest({ id: `${kind}-${numero++}`, label: kind, kind, pos: { x, y }, wounds: blessuresDeBase(12), weapons: [EPEE], characteristics: { 'capacite-de-combat': 40, agilite: 40 }, ...over });
+const etre = (camp: Combatant['camp'], x: number, y: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
+  combattantDeTest({ id: `${camp}-${numero++}`, label: camp, camp, pos: { x, y }, wounds: blessuresDeBase(12), weapons: [EPEE], characteristics: { 'capacite-de-combat': 40, agilite: 40 }, ...over });
 
 /** Les huit cases voisines de (`x`, `y`), les orthogonales d'abord : de quoi entourer jusqu'au seuil maximal du réglage. */
 const voisines = (x: number, y: number): [number, number][] =>
@@ -70,8 +70,8 @@ const SURNOMBRE = (cat: Catalogue) => [ligneDeRegle(SUPERIORITE, 'deux-contre-un
 
 /** `cible` en (2, 1) Engagée avec `n` adversaires posés autour d'elle ; l'attaquant est le premier. */
 function autour(n: number, over: Parameters<typeof combattantDeTest>[0] = {}): { cible: Combatant; adversaires: Combatant[] } {
-  const cible = etre('ennemi', 2, 1);
-  const adversaires = voisines(2, 1).slice(0, n).map(([x, y]) => etre('heros', x, y, over));
+  const cible = etre('ennemis', 2, 1);
+  const adversaires = voisines(2, 1).slice(0, n).map(([x, y]) => etre('groupe', x, y, over));
   for (const a of adversaires) setEngaged(cible, a);
   return { cible, adversaires };
 }
@@ -102,8 +102,8 @@ describe('l’Encerclé à l’attaque : la rangée `encercle` à la place du Su
     const n = regle('encercle-seuil', CAT_5E) - 1;
     const { cible, adversaires } = autour(n);
     const [x, y] = voisines(2, 1)[n];
-    const cavalier = etre('heros', x, y);
-    const monture = etre('heros', x, y, { riderId: cavalier.id });
+    const cavalier = etre('groupe', x, y);
+    const monture = etre('groupe', x, y, { riderId: cavalier.id });
     setEngaged(cible, cavalier);
     setEngaged(cible, monture);
     const seuls = superiorite(CAT_5E, PLAINE, [cible, ...adversaires], adversaires[0], cible);
@@ -128,11 +128,11 @@ describe('l’Encerclé au Désengagement : « you cannot Disengage at all », l
     combatReduit(banc, testScene(), heros, 0);
     const b = banc.getState().battle!;
     const order = [...heros, ...ennemis].map((c) => c.id);
-    banc.setState({ battle: { ...b, combatants: [...b.combatants.filter((c) => c.kind === 'heros'), ...ennemis], order, baseOrder: order, turn: 0, bandes: {}, action: null, acted: false, movementUsed: 0 } });
+    banc.setState({ battle: { ...b, combatants: [...b.combatants.filter((c) => c.camp === 'groupe'), ...ennemis], order, baseOrder: order, turn: 0, bandes: {}, action: null, acted: false, movementUsed: 0 } });
   }
   /** L'acteur `H` en (10, 10) Engagé avec `n` adversaires posés autour de lui. */
-  function encercle(cat: Catalogue, n: number, H: Combatant = etre('heros', 10, 10), allies: Combatant[] = []): { H: Combatant; E: Combatant[] } {
-    const E = voisines(10, 10).slice(0, n).map(([x, y]) => etre('ennemi', x, y));
+  function encercle(cat: Catalogue, n: number, H: Combatant = etre('groupe', 10, 10), allies: Combatant[] = []): { H: Combatant; E: Combatant[] } {
+    const E = voisines(10, 10).slice(0, n).map(([x, y]) => etre('ennemis', x, y));
     combat(cat, [H, ...allies], E);
     for (const e of E) setEngaged(vif(H), vif(e));
     return { H, E };
@@ -152,7 +152,7 @@ describe('l’Encerclé au Désengagement : « you cannot Disengage at all », l
   });
 
   it('la retraite couverte du Drilled est refusée à l’Encerclé (CRB 021 l.228)', () => {
-    const D = etre('heros', 10, 12, { talents: [{ talentId: ID_DRILL, times: 1 }] });
+    const D = etre('groupe', 10, 12, { talents: [{ talentId: ID_DRILL, times: 1 }] });
     const { H, E } = encercle(CAT_5E, regle('encercle-seuil', CAT_5E), undefined, [D]);
     for (const e of E) setEngaged(vif(D), vif(e));
     banc.getState().rompreLEngagement();
@@ -163,7 +163,7 @@ describe('l’Encerclé au Désengagement : « you cannot Disengage at all », l
     const seuil = regle('encercle-seuil', CAT_5E);
     const releve = avecPorteurs({ regles: { 'encercle-seuil': seuil + 1 }, coeur: '5e' });
     for (const [cat, ouvert] of [[releve, true], [CAT_5E, false]] as const) {
-      const D = etre('heros', 12, 12, { talents: [{ talentId: ID_DRILL, times: 1 }] });
+      const D = etre('groupe', 12, 12, { talents: [{ talentId: ID_DRILL, times: 1 }] });
       const { H, E } = encercle(cat, seuil, undefined, [D]);
       for (const e of E) setEngaged(vif(D), vif(e));
       poserLElan(vif(H), 1);
@@ -177,7 +177,7 @@ describe('l’Encerclé au Désengagement : « you cannot Disengage at all », l
   });
 
   it.each([['un Ogre (Grand)', { size: 'grande' as const }], ['une Nuée', { swarm: true }]])('%s encerclé par trois humains garde son départ libre (CRB 115 l.238, l.308)', (_, over) => {
-    const { H } = encercle(CAT_5E, regle('encercle-seuil', CAT_5E), etre('heros', 10, 10, over));
+    const { H } = encercle(CAT_5E, regle('encercle-seuil', CAT_5E), etre('groupe', 10, 10, over));
     banc.getState().rompreLEngagement();
     expect([banc.getState().pendingCascade, vif(H).engagedWith ?? []]).toEqual([null, []]);
   });

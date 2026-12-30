@@ -80,6 +80,7 @@ import { EXPLORATION, exploration, type RegardSurLaScene } from './exploration';
 import { FICHE_DE_SCENE, ficheDeScene, type VueDeLaFiche } from './ficheDeScene';
 import { MENU_DE_SCENE, menuDeScene, type VueDuMenuDeScene } from './menuDeScene';
 import { OPTIONS_DE_SCENE, optionsDeScene, type VueDesOptionsDeScene } from './optionsDeScene';
+import { CARNET_DE_SCENE, carnetDeScene, type VueDuCarnetDeScene } from './carnetDeScene';
 import { COMPAGNIE_DE_SCENE, compagnieDeScene, fondDeScene, type VueDeLaCompagnie } from './compagnieDeScene';
 import { bilanDeScene, type VueDuBilan } from './bilanDeScene';
 import { momentDeScene, type VueDuMoment } from './momentDeScene';
@@ -87,18 +88,17 @@ import { guideDevantLaPage, type VueDuGuide } from './guide';
 import { niveauDeScene, type VueDuNiveau } from './niveauDeScene';
 import { semaineDeScene, type VueDeLaSemaine } from './semaineDeScene';
 import { CITE_DE_SCENE, citeDeScene, lieuxDeLaCite, solDeLaCite, type VueDeLaCite, type VueDesLieuxDeLaCite } from './citeDeScene';
-import { captifsDeScene, type VueDesCaptifs } from './captifsDeScene';
 import { reserveDeScene, type VueDeLaReserve } from './reserveDeScene';
 import { comptoirDeScene, type VueDuComptoirDeScene } from './comptoirDeScene';
 import { GRANDE_SCENE, grandeScene, type VueDeLaGrandeScene } from './grandeScene';
 import { composition, ORIGINES, origines, personnages, type VueDeLaComposition, type VueDesOrigines, type VueDesPersonnages } from './origines';
 import { ACCUEIL, MENU, ecranTitre, menuDeLaPartie } from './ouverture';
 import { OPTIONS, ecranDesOptions } from './options';
-import { compagnieAComposer, type DepartDeLaCompagnie, type TenueDeLaCompagnie } from './compagnie';
 import { CREATION } from './creation';
 import { parcoursParEtapes } from './parcours';
 import { FACTION, factionAChoisir } from './faction';
 import { creationDeScene, type VueDeLaCreation } from './creationDeScene';
+import { domaineDeScene, type VueDuDomaine } from './domaineDeScene';
 import { fondationDeScene, type VueDeLaFondation } from './fondationDeScene';
 import { TABLE, tableEnLigne } from './tableEnLigne';
 import { FICHE, ficheDuHeros } from './fiche';
@@ -141,7 +141,7 @@ export interface Gabarit {
 
 /** Les gabarits d'écran. `parcours` : un parcours par étapes (`parcoursParEtapes`), celui de la création d'un héros
  *  (`CREATION`) : la frise de ses étapes, le choix de l'étape ouverte et son détail, le registre des étapes, les gestes
- *  de pas, le groupe en bande et, devant lui, la fenêtre qui tient la main. `gestion` : la compagnie à composer (`nouvelle-partie`), créer le sien avant de recruter.
+ *  de pas, le groupe en bande et, devant lui, la fenêtre qui tient la main.
  *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas.
  *  `compendium` : le Compendium (`compendiumDuKit`), sa barre, sa liste, sa fiche et son Index. `carnet` : le carnet
  *  d'enquête (`carnet`), ses affaires, ses documents remis et l'affaire ouverte. `sauvegardes` : les emplacements de
@@ -196,14 +196,6 @@ const GABARITS_PAR_ZONES = {
     ],
     socle: [],
   },
-  gestion: {
-    titre: { icone: 'repos/chope', zone: 'groupe.titre', fin: 'groupe.coeur' },
-    cadres: [
-      { role: 'colonne-gauche', ruban: 'Recruter', zones: ['groupe.gestes', 'groupe.candidats', 'groupe.pretires', 'groupe.roster', 'groupe.import', 'groupe.avis'] },
-      { role: 'campagnes', ruban: 'Campagnes', zones: ['groupe.campagnes'] },
-    ],
-    socle: ['groupe.heros', 'salon.sieges'],
-  },
   recit: {
     titre: { icone: '', zone: 'recit.titre', au: 'issue' },
     cadres: [{
@@ -235,8 +227,8 @@ const GABARITS_PAR_ZONES = {
  *  données propres (`VuesDuVoyage`, `VuesPropres`). */
 export const GABARITS = {
   ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE, comptoir: COMPTOIR, enTeteDuComptoir: EN_TETE_DU_COMPTOIR, enTeteDuGroupe: EN_TETE_DU_GROUPE,
-  visite: VISITE, annonce: ANNONCE, signalement: SIGNALEMENT, enRoute: EN_ROUTE, grandeScene: GRANDE_SCENE, origines: ORIGINES, personnages: ORIGINES, composition: ORIGINES, fondationDeScene: COMPAGNIE_DE_SCENE, niveauDeScene: COMPAGNIE_DE_SCENE, creationDeScene: COMPAGNIE_DE_SCENE,
-  compagnieDeScene: COMPAGNIE_DE_SCENE, captifsDeScene: COMPAGNIE_DE_SCENE, reserveDeScene: COMPAGNIE_DE_SCENE, recrutementDeScene: COMPAGNIE_DE_SCENE, departDeScene: COMPAGNIE_DE_SCENE, semaineDeScene: COMPAGNIE_DE_SCENE, bilanDeScene: COMPAGNIE_DE_SCENE, momentDeScene: FENETRE_DE_SCENE, guideDevantLaPage: FENETRE_DE_SCENE, comptoirDeScene: COMPAGNIE_DE_SCENE, fondDeScene: COMPAGNIE_DE_SCENE, ficheDeScene: FICHE_DE_SCENE, rencontreDeScene: RENCONTRE_DE_SCENE, personnageDeScene: PERSONNAGE_DE_SCENE, recitDeScene: RECIT_DE_SCENE, fenetreDeScene: FENETRE_DE_SCENE, citeDeScene: CITE_DE_SCENE, lieuxDeLaCite: CITE_DE_SCENE, solDeLaCite: CITE_DE_SCENE, menuDeScene: MENU_DE_SCENE, optionsDeScene: OPTIONS_DE_SCENE,
+  visite: VISITE, annonce: ANNONCE, signalement: SIGNALEMENT, enRoute: EN_ROUTE, grandeScene: GRANDE_SCENE, origines: ORIGINES, personnages: ORIGINES, composition: ORIGINES, fondationDeScene: COMPAGNIE_DE_SCENE, niveauDeScene: COMPAGNIE_DE_SCENE, domaineDeScene: COMPAGNIE_DE_SCENE, creationDeScene: COMPAGNIE_DE_SCENE,
+  carnetDeScene: CARNET_DE_SCENE, compagnieDeScene: COMPAGNIE_DE_SCENE, reserveDeScene: COMPAGNIE_DE_SCENE, recrutementDeScene: COMPAGNIE_DE_SCENE, departDeScene: COMPAGNIE_DE_SCENE, semaineDeScene: COMPAGNIE_DE_SCENE, bilanDeScene: COMPAGNIE_DE_SCENE, momentDeScene: FENETRE_DE_SCENE, guideDevantLaPage: FENETRE_DE_SCENE, comptoirDeScene: COMPAGNIE_DE_SCENE, fondDeScene: COMPAGNIE_DE_SCENE, ficheDeScene: FICHE_DE_SCENE, rencontreDeScene: RENCONTRE_DE_SCENE, personnageDeScene: PERSONNAGE_DE_SCENE, recitDeScene: RECIT_DE_SCENE, fenetreDeScene: FENETRE_DE_SCENE, citeDeScene: CITE_DE_SCENE, lieuxDeLaCite: CITE_DE_SCENE, solDeLaCite: CITE_DE_SCENE, menuDeScene: MENU_DE_SCENE, optionsDeScene: OPTIONS_DE_SCENE,
 };
 interface VuesPropres {
   comptoir: VueDuComptoir; enTeteDuComptoir: Entete; enTeteDuGroupe: VueDeLEnTeteDuGroupe; visite: VueDeLaVisite; annonce: VueDeLAnnonce;
@@ -247,9 +239,10 @@ interface VuesPropres {
   personnages: VueDesPersonnages;
   composition: VueDeLaComposition;
   fondationDeScene: VueDeLaFondation;
+  domaineDeScene: VueDuDomaine;
   creationDeScene: VueDeLaCreation;
+  carnetDeScene: VueDuCarnetDeScene;
   compagnieDeScene: VueDeLaCompagnie;
-  captifsDeScene: VueDesCaptifs;
   reserveDeScene: VueDeLaReserve;
   recrutementDeScene: VueDuRecrutement;
   departDeScene: VueDuDepart;
@@ -381,7 +374,7 @@ export type EcranMonte = string & { readonly [monte]: true };
 
 /** Ce que la page tient d'un écran, hors de ses zones ; `dessus`, ce qu'elle pose au-dessus de lui (le rond du menu, le
  *  refus du dernier geste). */
-type Options = { enScene?: boolean; page?: ReglageDePage; depart?: DepartDeLaCompagnie; salle?: true; geste?: GesteDePage; retour?: GesteDePage; raccourcis?: readonly GesteDePage[]; aide?: GesteDePage; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; aideDeLHote?: string; roles?: string; pressee?: string; tire?: string; garde?: true; rang?: number; survol?: string; garniture?: Entite; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; duJet?: Partial<ZonesDeLEcran> | null; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & TenueDeLaCompagnie & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; repit?: RepitEnVue; sortie?: GesteEnRond; dessus?: string; etape?: TenueDeLEtape } & TenueDeLEchoppe & PagesDuLieu;
+type Options = { page?: ReglageDePage; geste?: GesteDePage; retour?: GesteDePage; raccourcis?: readonly GesteDePage[]; aide?: GesteDePage; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; aideDeLHote?: string; roles?: string; pressee?: string; tire?: string; garde?: true; rang?: number; survol?: string; garniture?: Entite; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; duJet?: Partial<ZonesDeLEcran> | null; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; repit?: RepitEnVue; sortie?: GesteEnRond; dessus?: string; etape?: TenueDeLEtape } & TenueDeLEchoppe & PagesDuLieu;
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
@@ -407,11 +400,12 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (montage[0] === 'origines') return origines(montage[1], montage[2]);
   if (montage[0] === 'personnages') return personnages(montage[1], montage[2]);
   if (montage[0] === 'composition') return composition(montage[1], montage[2]);
+  if (montage[0] === 'domaineDeScene') return domaineDeScene(montage[1], montage[2]);
   if (montage[0] === 'fondationDeScene') return fondationDeScene(montage[1], montage[2]);
   if (montage[0] === 'creationDeScene') return creationDeScene(montage[1], montage[2]);
+  if (montage[0] === 'carnetDeScene') return carnetDeScene(montage[1], montage[2]);
   if (montage[0] === 'compagnieDeScene') return compagnieDeScene(montage[1], montage[2]);
   if (montage[0] === 'departDeScene') return departDeScene(montage[1], montage[2]);
-  if (montage[0] === 'captifsDeScene') return captifsDeScene(montage[1], montage[2]);
   if (montage[0] === 'reserveDeScene') return reserveDeScene(montage[1], montage[2]);
   if (montage[0] === 'recrutementDeScene') return recrutementDeScene(montage[1], montage[2]);
   if (montage[0] === 'semaineDeScene') return semaineDeScene(montage[1], montage[2]);
@@ -463,12 +457,11 @@ function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d:
   if (nom === 'nuit') return nuit(lues, d, o);
   if (nom === 'bord') return bord(lues, d, o);
   if (nom === 'bataille') return bataille(lues, d, o);
-  if (nom === 'accueil') return ecranTitre(lues, d);
+  if (nom === 'accueil') return ecranTitre(lues, d, o);
   if (nom === 'menu') return menuDeLaPartie(lues, d, o);
   if (nom === 'options') return ecranDesOptions(lues, d, o);
   if (nom === 'faction') return factionAChoisir(lues, d, o);
   if (nom === 'table') return tableEnLigne(lues, d, o);
-  if (nom === 'gestion') return compagnieAComposer(lues, d, o);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
   const t = g.titre;
   const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];

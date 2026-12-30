@@ -53,10 +53,11 @@ export interface AdversaireDuCombat {
 }
 
 /** Les camps de compagnies d'une rencontre à `adversaire` (`lancerLeCombat`) : `groupe`, les compagnies du camp du groupe,
- *  absent quand ce camp est le groupe engagé (`party`) ; `adverses`, celles du camp adverse. MyEdO/game#5753 */
+ *  absent quand ce camp est le groupe engagé (`party`) ; `adverses`, celles de chaque camp adverse, au rang de son nom (`CAMPS_ADVERSES`).
+ *  MyEdO/game#5753 ; MyEdO/game#5210 */
 export interface CampsDeLaRencontre {
   groupe?: readonly AdversaireDuCombat[];
-  adverses: readonly AdversaireDuCombat[];
+  adverses: readonly (readonly AdversaireDuCombat[])[];
 }
 
 /** La compagnie d'id `id` de `s`. */

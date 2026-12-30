@@ -2,7 +2,7 @@
  *  le geste qui le fait. Chaînes HTML que dessinent `piecesDeScene.css` et `grandeScene.css`. */
 import type { ReserveEnScene } from '../../src/hote/reserveEnScene';
 import type { DessinsDeLHote } from './elements';
-import { esc, picto } from './kit';
+import { esc } from './kit';
 import {
   appelDeScene,
   bourseDeScene,
@@ -11,6 +11,7 @@ import {
   ligneDeScene,
   pageDeScene,
   panneauDeScene,
+  peinture,
   signeDeScene,
   type OutilDeScene,
 } from './piecesDeScene';
@@ -27,11 +28,11 @@ export interface VueDeLaReserve {
 export function reserveDeScene({ reserve: { titre, objet, icone, n, but, bandes, gestes }, bourse, outils, refus, dit }: VueDeLaReserve, d: DessinsDeLHote): string {
   const plein = Math.max(1, but ?? Math.max(...bandes.map((b) => b.n)));
   const lignes = gestes.valeurs.map((b) => ligneDeScene({
-    tete: b.dessin ? picto(d.icone(b.dessin)) : '', nom: b.libelle, fermee: b.refus, marques: b.prix ? `<em>${esc(b.prix)}</em>` : '', precision: b.refus ?? b.exige, tenue: b.id === gestes.tenu.id, attrs: `data-geste-de-reserve="${esc(b.id)}"`,
+    tete: b.dessin ? peinture(b.dessin, d) : '', nom: b.libelle, fermee: b.refus, marques: b.prix ? `<em>${esc(b.prix)}</em>` : '', precision: b.refus ?? b.exige, tenue: b.id === gestes.tenu.id, attrs: `data-geste-de-reserve="${esc(b.id)}"`,
   })).join('');
   return pageDeScene({
     classe: 'gs-compagnie gs-reserve', titre, sous: bourseDeScene(bourse, d), outils, refus, dit,
-    corps: `<div class="gs-tas"><div class="gs-tas-nous"><i>${picto(d.icone(icone))}</i><b>${n}</b>${but === null ? '' : `<span>sur ${but}</span>`}<em>${esc(objet)}</em></div>
+    corps: `<div class="gs-tas"><div class="gs-tas-nous"><i>${peinture(icone, d)}</i><b>${n}</b>${but === null ? '' : `<span>sur ${but}</span>`}<em>${esc(objet)}</em></div>
       <ul class="gs-course">${bandes.map((b) => `<li${b.nous ? ' class="nous"' : ''}>${signeDeScene(b.ecu, d)}<b>${esc(b.nom)}</b>${jaugeDeScene(b.n, plein)}<em>${b.n}</em></li>`).join('')}</ul></div>`
       + panneauDeScene({
         titre: gestes.titre, cle: 'reserve', corps: lignes, pied: appelDeScene({ ...gesteDuBoutonDeScene(gestes.tenu), touche: 'Entrée' }),

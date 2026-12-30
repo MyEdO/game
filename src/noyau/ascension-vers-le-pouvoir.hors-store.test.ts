@@ -20,6 +20,7 @@ import { newDraft, withCareer, withSpecies } from './creation/brouillon';
 import { brouillonAuxJets } from './creation/remplir.testkit';
 import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
+import { planEnVue } from './planEnVue';
 
 const ELU = 'carriere-d-ascension-de-fixture';
 const AUTRE = 'carriere-sans-ascension-de-fixture';
@@ -48,7 +49,7 @@ const sousLesRegles = (regles: Composition['regles']): Catalogue =>
 
 /** Un héros `id` de la carrière `career` au Niveau 1 complété (LDB 07 l.124), 1000 PX. */
 const porteur = (id: string, career = ELU): Combatant => combattantDeTest({
-  id, kind: 'heros', species: HUMAIN, career, careerLevel: 1, xp: 1000,
+  id, camp: 'groupe', species: HUMAIN, career, careerLevel: 1, xp: 1000,
   charAdvances: tableTotale(CARACTERISTIQUES_DU_N1, () => 5),
   skills: COMPETENCES.map(({ id: skill }) => ({ id: skill, characteristic: skillCharacteristicById(skill, CATALOGUE), advances: 5 })),
   talents: [{ talentId: 'infatigable', times: 1 }],
@@ -70,6 +71,15 @@ describe('l’Ascension vers le pouvoir (MSRC 17 l.303)', () => {
     const banc = bancDu([porteur('elu')]);
     banc.getState().changerDeCarriere('elu', ELU, 2);
     expect([membre(banc, 'elu').careerLevel, refusPose(banc)]).toEqual([1, refusDOffrande(membre(banc, 'elu'))]);
+  });
+
+  it('le plan conseillé en partie porte le refus que rendrait le geste, et ne se suit pas dessus', () => {
+    const banc = bancDu([porteur('elu')]);
+    const passage = (id: string) => planEnVue(banc.getState(), id)!.etapes.find((e) => e.genre === 'niveau')?.refus;
+    const refus = refusDOffrande(membre(banc, 'elu'));
+    expect([passage('elu'), planEnVue(banc.getState(), 'elu')!.suivre.refus]).toEqual([refus, refus]);
+    banc.getState().recruterLeHeros(engage('recrue'));
+    expect(passage('elu')).toBeNull();
   });
 
   it('un recrutement dans sa compagnie vaut l’offrande de chaque porteur vivant, la recrue exclue ; la montée passe et l’efface', () => {

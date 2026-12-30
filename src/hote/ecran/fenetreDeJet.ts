@@ -63,7 +63,7 @@ import { garanti } from '../../lib/garanti';
 import { combattantDeLEcran } from '../projection';
 import type { Projection } from '../projection';
 import { libelleDuStupefiant } from '../desAuJournal';
-import { redigerLEntree } from '../journal';
+import { redigerLEntree, verdictDuTirage } from '../journal';
 import { avitaillement, escale } from '../escale';
 import { textesDuChapitre } from '../chapitre';
 import { apercuDuRenvoyable } from '../ficheDePnj';
@@ -261,7 +261,7 @@ function jetDeLaLigne(etat: Jeu & { readonly catalogue?: Catalogue }, id: string
           ...(l.seuil ? { verdict: l.jet.verdict === 'reussite' ? l.seuil.reussite : l.seuil.echec, ton: 'neutre' as const } : {}),
         } : {}),
       });
-    case 'table': return jet(id, { ...qui, libelle: l.table, ...(l.jet ? { resultat: String(l.jet.effectif), verdict: l.jet.ligne } : {}) });
+    case 'table': return jet(id, { ...qui, libelle: l.table, ...(l.jet ? { resultat: String(l.jet.effectif), verdict: verdictDuTirage(l.jet) } : {}) });
     case 'de': return jet(id, { ...qui, libelle: l.de, ...(l.jet ? { resultat: String(l.jet.naturel), verdict: l.jet.total === l.jet.naturel || l.jet.lecture !== String(l.jet.total) ? l.jet.lecture : t('ecran.jet.total', { total: l.jet.total }) } : {}) });
   }
 }

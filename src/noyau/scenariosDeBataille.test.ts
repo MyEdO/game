@@ -9,8 +9,8 @@ import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
 import { flowFromEffects } from './monde/flow';
 import type { Scene } from './monde/scene';
+import { bordsDuDeploiement } from './monde/bordsDuPlateau';
 import {
-  bordsDuDeploiement,
   chefsQuiOntDefendu,
   poseDuScenario,
   scenarioDeLaRencontre,
@@ -225,14 +225,15 @@ describe('la phrase du scénario dit le nombre qu’il faut à cet effectif (MyE
 
 describe('la scène du scénario (MyEdO/game#5215)', () => {
   const BORDS = { groupe: { x: 0, y: 0, w: 2, h: 12 }, ennemis: { x: 18, y: 0, w: 2, h: 12 } };
+  const FLANCS = { haut: { x: 2, y: 0, w: 16, h: 2 }, bas: { x: 2, y: 10, w: 16, h: 2 } };
   const posee = (o: Partial<ScenarioDeBataille>, defenseur: 0 | 1, s = scene(['etal', 'puits'])) =>
-    sceneDuScenario(s, 'rencontre', { scenario: scenario('x', o), defenseur, lieux: (s.effectZones ?? []).slice(0, 2), objets: [], reserve: [], aguerris: [] });
+    sceneDuScenario(s, 'rencontre', { scenario: scenario('x', o), camps: ['groupe', 'ennemis'], defenseur, lieux: (s.effectZones ?? []).slice(0, 2), objets: [], reserve: [], aguerris: [] });
 
-  it('les bords sont ceux du déploiement, deux cases, sur l’axe qui sépare les camps', () => {
+  it('les bords sont ceux du déploiement, deux cases, sur l’axe qui sépare les deux premiers camps, puis à ses flancs', () => {
     const s = scene();
-    expect(bordsDuDeploiement(s, s.encounters[0])).toEqual([BORDS.groupe, BORDS.ennemis]);
+    expect(bordsDuDeploiement(s, s.encounters[0])).toEqual([BORDS.groupe, BORDS.ennemis, FLANCS.haut, FLANCS.bas]);
     const debout: Scene = { ...s, zoneJouable: { x: 2, y: 1, w: 16, h: 10 }, entities: s.entities.map((e) => (e.kind === 'heroStart' ? { ...e, pos: { x: 9, y: 9 } } : e)), entryPoints: { adverse: { x: 10, y: 1 } } };
-    expect(bordsDuDeploiement(debout, debout.encounters[0])).toEqual([{ x: 2, y: 9, w: 16, h: 2 }, { x: 2, y: 1, w: 16, h: 2 }]);
+    expect(bordsDuDeploiement(debout, debout.encounters[0])).toEqual([{ x: 2, y: 9, w: 16, h: 2 }, { x: 2, y: 1, w: 16, h: 2 }, { x: 2, y: 3, w: 2, h: 6 }, { x: 16, y: 3, w: 2, h: 6 }]);
   });
 
   it('le bord à atteindre est celui de l’adversaire, pour l’attaquant seul ou pour les deux', () => {

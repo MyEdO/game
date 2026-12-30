@@ -4,6 +4,7 @@ import type { IdDeCompagnie, IdDeModeDeVoyage, IdDeRoute } from '../designations
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { ButDeCampagne } from '../../engine/journal';
+import type { IssueDuCamp } from '../../engine/combat';
 import type { Bande } from '../bandeDeRencontre';
 import type { EtatDEtape } from '../voyageursDuTrajet';
 import type { TravelMode } from '../../engine/travel';
@@ -33,15 +34,24 @@ export interface PisteDuTrajet { readonly routes: readonly IdDeRoute[]; readonly
 /** Où se tient une rencontre du tour : à un lieu, ou sur une route (plan § 3.13). */
 export type OuDeLaRencontre = { lieu: RefDeLieu } | { route: IdDeRoute };
 
+/** Les camps d'une rencontre du tour, deux au moins, chacun ses compagnies. MyEdO/game#5210 */
+export type CampsDuTour = readonly [IdDeCompagnie[], IdDeCompagnie[], ...IdDeCompagnie[][]];
+
+/** L'issue de chaque camp d'une rencontre du tour, à son rang ; `impasse` : la rencontre n'a pas d'issue. MyEdO/game#5210 */
+export type IssuesDuTour = readonly (IssueDuCamp | 'impasse')[];
+
 /** Une affaire du tour en attente : une rencontre révélée, où elle se tient, à un lieu, ou sur une route à la minute de
- *  son croisement (`minute`), les deux camps de compagnies qui s'y affrontent (plan § 3.13), et le rang de son fait
+ *  son croisement (`minute`), les camps de compagnies qui s'y affrontent, chacun au rang de son nom (`CAMPS_ADVERSES`, plan § 3.13), et le rang de son fait
  *  `rencontre` (`fait`, `EtatDeJeu.faitsDuTour`), origine de son issue (MyEdO/game#7008) ; ou la visite de son site par la
  *  compagnie en expédition `visite`, tenue par un siège (`rencontreAuxDesDuMonde`) ou aux dés du monde derrière une
  *  séquence qui attend (`visiterOuAttendre`), à son lieu, la minute où elle commence, et le rang de son fait `arrivee` ou `expedition-partie`
- *  (MyEdO/game#7015, MyEdO/game#7201). Une rencontre jouée garde ceux qui l'ont fuie (`enfuis`, `finalizeBattle`), et ce que
- *  chaque camp a lu de son scénario (`introductions`, `introductionAdverse`).
+ *  (MyEdO/game#7015, MyEdO/game#7201). Une rencontre jouée garde ceux qui l'ont fuie (`enfuis`, `finalizeBattle`), ce que
+ *  chaque camp a lu de son scénario (`introductions`, `introductionsDesCamps`) et l'issue de chacun (`issues`) ; une rencontre que plusieurs camps se
+ *  disputent encore, les camps déjà vaincus (`vaincus`, `suivreLIssue`). MyEdO/game#5210
  *  `rixe` : née d'un bras de fer où nul n'a cédé, à coups retenus (`finirLaRixe`), LDB 18 l.30 ; MyEdO/game#7194. MyEdO/game#7467 */
-export type RencontreDuTour = (({ lieu: RefDeLieu; rixe?: true; rase?: true } | { route: IdDeRoute; minute: number }) & { camps: readonly [IdDeCompagnie[], IdDeCompagnie[]]; fait: number; enfuis?: readonly string[]; introductions?: readonly [string, string] })
+export type RencontreDuTour = (({ lieu: RefDeLieu; rixe?: true; rase?: true } | { route: IdDeRoute; minute: number }) & {
+  camps: CampsDuTour; fait: number; enfuis?: readonly string[]; introductions?: readonly string[]; issues?: IssuesDuTour; vaincus?: readonly IdDeCompagnie[][];
+})
   | { visite: IdDeCompagnie; lieu: RefDeLieu; minute: number; fait: number };
 
 /** Ce qui a fait choisir à l'IA l'ordre d'une compagnie : son but et le lieu qu'il vise. MyEdO/game#5956 */

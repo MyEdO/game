@@ -48,7 +48,7 @@ import {
 } from '../worldMap';
 import { APPROCHES } from '../approches';
 import { allureRefusee } from '../tourDeCampagne/ordres';
-import { type OrdreDeCampagne, type RencontreDuTour } from '../tourDeCampagne/etat';
+import { type OrdreDeCampagne, type RencontreDuTour, type IssuesDuTour } from '../tourDeCampagne/etat';
 import { z } from 'zod';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
@@ -406,11 +406,19 @@ const abattusSchema = z.object({ abattus: z.array(z.string().min(1)), combatsRap
 /** Les Ambitions soldées depuis le dernier interlude (`EtatDeJeu.ambitionsSoldees`) à la frontière de la save. */
 const ambitionsSoldeesSchema = z.array(z.strictObject({ ambition: z.string().min(1), sorte: idDe('sorteDAmbition'), perdue: z.literal(true).optional() }));
 
+/** L'état d'une jauge (`EtatDeJauge`, `engine/jauges.ts`) à la frontière de la save. */
+const etatDeJaugeSchema = z.strictObject({
+  score: z.int(), appliques: z.record(z.string(), z.int()).optional(), notes: z.array(z.string()).optional(), depuis: z.number().optional(),
+  tenue: z.strictObject({ score: z.int(), jusqua: z.number() }).optional(),
+});
+/** Les jauges de campagne d'une compagnie (`EtatDeJeu.jauges`) à la frontière de la save. MyEdO/game#7486 */
+const jaugesDeCampagneSchema = recordDIds('jauge', etatDeJaugeSchema, 'campagne');
+
 /** La mémoire d'une compagnie (`Compagnie.memoire`) à la frontière de la save. MyEdO/game#5325 */
 const memoireSchema = z.strictObject({
   explored: z.record(z.string(), z.array(z.string())), personnesVues: z.record(z.string(), z.record(z.string(), z.string())), meneurChoisi: z.string().nullable(),
   journal: z.array(z.looseObject({ sorte: z.string() })), reperesDuJournal: z.array(z.strictObject({ rang: z.int().nonnegative(), heure: z.int() })), clues: z.record(z.string(), z.looseObject({ stadeCourant: z.string(), statut: z.string() })),
-  dialogueHistory: z.array(z.looseObject({ choiceText: z.string(), dialogueId: z.string() })), ...abattusSchema.shape, ambitionsSoldees: ambitionsSoldeesSchema,
+  dialogueHistory: z.array(z.looseObject({ choiceText: z.string(), dialogueId: z.string() })), ...abattusSchema.shape, ambitionsSoldees: ambitionsSoldeesSchema, jauges: jaugesDeCampagneSchema,
 }).refine((m) => m.journal.length === m.reperesDuJournal.length).optional();
 
 /** Le départ d'une compagnie chez son joueur (`Compagnie.sortie`) à la frontière de la save. MyEdO/game#5325 */
@@ -421,12 +429,6 @@ const vecuSchema = z.strictObject({ minute: z.int(), jour: z.int(), aube: z.int(
 /** La tenue d'un établissement de la carte de l'état à la frontière de la save : son tenant d'auteur et les factions
  *  présentes, jugés sous le catalogue de la partie. MyEdO/game#5587 */
 const tenueDuNoeudSchema = z.object({ tenant: tenantDeFactionSchema.optional(), presences: refs('faction').optional() });
-
-/** L'état d'une jauge (`EtatDeJauge`, `engine/jauges.ts`) à la frontière de la save. */
-const etatDeJaugeSchema = z.strictObject({
-  score: z.int(), appliques: z.record(z.string(), z.int()).optional(), notes: z.array(z.string()).optional(), depuis: z.number().optional(),
-  tenue: z.strictObject({ score: z.int(), jusqua: z.number() }).optional(),
-});
 
 /** Les accords en cours et les pourparlers (`engine/accords.ts`) à la frontière de la save. MyEdO/game#7712 */
 const partieDAccordSchema = z.union([z.strictObject({ faction: z.strictObject({ id: z.string() }) }), z.strictObject({ compagnie: z.strictObject({ id: z.string() }) })]);
@@ -811,8 +813,9 @@ const ORDRES_DU_TOUR = {
 type ChampsDe<T> = { [K in keyof T]-?: z.ZodType };
 
 const champsDeLaRencontre = {
-  camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative(),
-  enfuis: z.array(z.string()).optional(), introductions: z.tuple([z.string(), z.string()]).optional(),
+  camps: z.tuple([z.array(z.string()), z.array(z.string())], z.array(z.string())), fait: z.int().nonnegative(),
+  enfuis: z.array(z.string()).optional(), introductions: z.array(z.string()).optional(),
+  issues: z.array(z.enum(['victoire', 'defaite', 'fuite', 'impasse'] as const satisfies IssuesDuTour)).optional(), vaincus: z.array(z.array(z.string())).optional(),
 };
 
 /** Le tour de campagne (`EtatDeJeu.tourDeCampagne`) à la frontière de la save. MyEdO/game#5753 */
@@ -888,7 +891,7 @@ const expertsRefuses = (data: DonneesDeSave, cat: Catalogue): boolean =>
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
   fait: z.looseObject({
-    genre: z.enum({ construction: 'construction', 'solde-du-lieu': 'solde-du-lieu', ordre: 'ordre', approche: 'approche', 'siege-d-une-place': 'siege-d-une-place', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', croisement: 'croisement', defense: 'defense', coffre: 'coffre', eclaireur: 'eclaireur', fouille: 'fouille', piste: 'piste', repli: 'repli', 'plans-suivis': 'plans-suivis', 'hommes-equipes': 'hommes-equipes', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', rumeur: 'rumeur', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', aguerris: 'aguerris', 'recrues-formees': 'recrues-formees', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', entente: 'entente', 'loyaute-d-un-chef': 'loyaute-d-un-chef', defection: 'defection', accord: 'accord', franche: 'franche', 'affaire-tranchee': 'affaire-tranchee', 'siege-de-ville': 'siege-de-ville', prisonniers: 'prisonniers', solde: 'solde', 'troupe-partie': 'troupe-partie', 'pays-du-lieu': 'pays-du-lieu', refugies: 'refugies', deserteurs: 'deserteurs', 'bande-partie': 'bande-partie' } satisfies { [G in FaitDuTour['genre']]: G }),
+    genre: z.enum({ construction: 'construction', 'solde-du-lieu': 'solde-du-lieu', ordre: 'ordre', approche: 'approche', 'siege-d-une-place': 'siege-d-une-place', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', croisement: 'croisement', defense: 'defense', coffre: 'coffre', eclaireur: 'eclaireur', fouille: 'fouille', piste: 'piste', repli: 'repli', 'plans-suivis': 'plans-suivis', 'hommes-equipes': 'hommes-equipes', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', rumeur: 'rumeur', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'objectif-revele': 'objectif-revele', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', aguerris: 'aguerris', 'recrues-formees': 'recrues-formees', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', entente: 'entente', 'loyaute-d-un-chef': 'loyaute-d-un-chef', defection: 'defection', accord: 'accord', franche: 'franche', 'affaire-tranchee': 'affaire-tranchee', 'siege-de-ville': 'siege-de-ville', prisonniers: 'prisonniers', solde: 'solde', 'troupe-partie': 'troupe-partie', 'pays-du-lieu': 'pays-du-lieu', refugies: 'refugies', deserteurs: 'deserteurs', 'bande-partie': 'bande-partie' } satisfies { [G in FaitDuTour['genre']]: G }),
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
     grief: z.strictObject({ objet: designeSchema, poursuite: designeSchema }).optional(),
@@ -918,7 +921,7 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean, ca
   const { ordres, trajets, rencontres, disperses = [] } = lu.data;
   if (![...Object.values(trajets).flatMap((t) => (t ? [t.faitDuDepart] : [])), ...rencontres.map((r) => r.fait)].every((rang) => rangs.has(rang))) return true;
   const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
-  const nommees = [...Object.keys(ordres), ...Object.values(ordres).flatMap((o) => (o?.verbe === 'pister' ? [o.proie] : [])), ...Object.keys(trajets), ...rencontres.flatMap((r) => ('visite' in r ? [r.visite] : [...r.camps[0], ...r.camps[1]]))];
+  const nommees = [...Object.keys(ordres), ...Object.values(ordres).flatMap((o) => (o?.verbe === 'pister' ? [o.proie] : [])), ...Object.keys(trajets), ...rencontres.flatMap((r) => ('visite' in r ? [r.visite] : [...r.camps, ...(r.vaincus ?? [])].flat()))];
   const lieux = [
     ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o.vers] : o && 'lieu' in o && o.lieu !== undefined ? [{ lieu: o.lieu }] : [])),
     ...Object.values(trajets).flatMap((t) => (t ? [t.depuis, t.vers] : [])),
@@ -1036,13 +1039,14 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     compagnie: z.string().min(1), label: z.string(), jusqua: z.number(), temps: idDe('weatherCondition').optional(), meteo: meteoImposeeSchema.optional(), magique: z.literal(true).optional(),
     avant: z.record(z.string(), z.string()).transform((axes) => Object.fromEntries(Object.entries(axes).map(([axe, id]) => [axe, { id }]))).pipe(meteoMarineSchema).optional(),
   })), data.meteosDuCiel, cat).success) return true;
-  if (!abattusSchema.safeParse(data).success || !parserSousCatalogue(ambitionsSoldeesSchema, data.ambitionsSoldees, cat).success) return true;
+  if (!abattusSchema.safeParse(data).success || !parserSousCatalogue(ambitionsSoldeesSchema, data.ambitionsSoldees, cat).success || !parserSousCatalogue(jaugesDeCampagneSchema, data.jauges, cat).success) return true;
   if (!parserSousCatalogue(prisesSchema, data.ambitionsPrises, cat).success || !placesSchema.safeParse(data.placesDAmbition).success) return true;
   if (detenusRefuses(data, resolu) || contactsRefuses(data, resolu, cat) || expertsRefuses(data, cat)) return true;
   const tenueSchema = z.strictObject({ minutes: z.number().positive(), depuis: z.number().max(data.gameTime).optional() }).optional();
   if (!data.objectives.every((o) => tenueSchema.safeParse(o.tenue).success)) return true;
   if (![...data.objectives, ...data.objectifsSoldes].every((o) => parserSousCatalogue(tirageDuGenerateurSchema.optional(), o.tirage, cat).success)
     || !services.every((sv) => parserSousCatalogue(tirageDEtablissementSchema.optional(), sv.tirage, cat).success)) return true;
+  if (![...data.objectives, ...data.objectifsSoldes].every((o) => z.literal(true).optional().safeParse(o.secret).success)) return true;
   const mandatSchema = z.strictObject({ target: z.string(), lieu: z.string(), piste: z.literal(true).optional(), refus: z.literal(true).optional() } satisfies ChampsDe<NonNullable<Objective['mandat']>>).optional();
   if (!data.objectives.every((o) => mandatSchema.safeParse(o.mandat).success)) return true;
   const participantSchema = z.int().min(0).max(data.participantsDeCampagne.length);

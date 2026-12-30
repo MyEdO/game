@@ -66,7 +66,7 @@ describe('Incantation — le contexte est le MÊME au premier jet et à la relan
    *  adjacent : aucune cible désignée au jet. */
   function zoneNonPoseeSousLAura(missile: boolean) {
     const M = setup();
-    const P = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const P = banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis')!;
     M.pos = { x: 10, y: 10 };
     P.pos = { x: 11, y: 10 };
     P.activeEffects = [{ label: 'Aura', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusM: 4, mod: -20 } }];

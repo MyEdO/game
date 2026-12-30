@@ -29,6 +29,7 @@ import {
 import type { Boite, Point } from '../kit/effets';
 import { esc } from '../kit/kit';
 import { hasard, melange } from '../kit/peinture';
+import { objetPeint } from './objetsPeints';
 import {
   contourDuPan,
   DEMI_MONTANT,
@@ -1082,10 +1083,10 @@ const COTES_DE_CASE: readonly CoteDeCase[] = [
 /** Le corps du nom d'un but, couché le long de son bord sud, en pixels. */
 const CORPS_DU_NOM = 17;
 
-/** La teinte d'un but au sol, à son camp (`TerrainEnVue.buts`), ou tenu par aucun. */
-const TEINTES_DES_BUTS = { groupe: '#6fa8d8', ennemis: '#d4604c', aucun: '#f2bf3f' } as const;
 /** Ce dont le bord d'un but se retire de celui de sa case, en cases. */
 const RETRAIT_DU_BORD = 0.05;
+/** Le côté de l'objet peint qu'un but donne à prendre ou à fouiller, en pixels du plateau. */
+const OBJET_A_PRENDRE = TW * 0.72;
 
 /** Le plateau du terrain `terrain`, sur son hors-carte. */
 export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
@@ -1173,10 +1174,11 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   const hachures = new Map<string, string>();
   /** Par case d'un but, sa marque au sol : sa teinte hachurée, et son bord en retrait de la case. */
   const buts = new Map<string, string>();
-  for (const { cases, camp, nom } of terrain.buts) {
+  const aPrendre: Debout[] = [];
+  for (const { cases, camp, banniere, nom, icone } of terrain.buts) {
     const du = new Set(cases.map(([x, y]) => `${x},${y}`));
-    const teinte = TEINTES_DES_BUTS[camp ?? 'aucun'];
-    const [hachure, motif] = definition('hachure', 'pattern', ` patternUnits="userSpaceOnUse" width="16" height="16" patternTransform="skewY(-26.57)"><rect width="16" height="6" fill="${teinte}"/>`);
+    const teinte = `var(--but-${camp ?? 'aucun'})`, sien = banniere ? ` du-${banniere.camp}` : '';
+    const [hachure, motif] = definition('hachure', 'pattern', ` patternUnits="userSpaceOnUse" width="16" height="16" patternTransform="skewY(-26.57)"><rect${sien && ` class="${sien.trim()}"`} width="16" height="6" fill="${teinte}"/>`);
     hachures.set(hachure, motif);
     for (const [x, y, z] of cases) {
       const borde = COTES_DE_CASE.map(([vx, vy]) => !du.has(`${x + vx},${y + vy}`));
@@ -1189,14 +1191,24 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
       }).join('');
       const losange = diamondPath(x, y, dims);
       const cle = cleDeLaCase(x, y, z);
-      buts.set(cle, `${buts.get(cle) ?? ''}<g class="but" data-camp="${camp ?? ''}" data-cle="${cle}" pointer-events="none"><path d="${losange}" fill="${teinte}" fill-opacity=".16"/><path d="${losange}" fill="url(#${hachure})" fill-opacity=".3"/>${bord && `<path d="${bord}" fill="none" stroke="#120d08" stroke-width="7" stroke-opacity=".7"/><path d="${bord}" fill="none" stroke="${teinte}" stroke-width="4" stroke-linecap="square"/>`}</g>`);
+      buts.set(cle, `${buts.get(cle) ?? ''}<g class="but${sien}" data-camp="${camp ?? ''}" data-cle="${cle}" pointer-events="none"><path d="${losange}" fill="${teinte}" fill-opacity=".16"/><path d="${losange}" fill="url(#${hachure})" fill-opacity=".3"/>${bord && `<path d="${bord}" fill="none" stroke="#120d08" stroke-width="7" stroke-opacity=".7"/><path d="${bord}" fill="none" stroke="${teinte}" stroke-width="4" stroke-linecap="square"/>`}</g>`);
     }
-    if (nom !== null && cases.length) {
+    const objet = icone === null ? undefined : objetPeint(icone);
+    if (objet && cases.length) {
+      const [ox, oy, oz] = cases.reduce(([ax, ay, az], [x, y, z]) => [ax + x / cases.length, ay + y / cases.length, Math.max(az, z)], [0, 0, 0]);
+      const [cx, cy] = projete(ox, oy, Math.max(0, terrain.hauteursParCouche[oz][Math.round(oy) * w + Math.round(ox)]));
+      const [gauche, haut] = [cx - OBJET_A_PRENDRE / 2, cy - OBJET_A_PRENDRE * 0.8];
+      aPrendre.push({
+        profondeur: depth(ox, oy, dims) + RANG_DU_PORTE, cadre: [gauche, haut, OBJET_A_PRENDRE, OBJET_A_PRENDRE],
+        dessin: `<g class="objet-du-but" pointer-events="none"><ellipse cx="${cx}" cy="${cy}" rx="${OBJET_A_PRENDRE * 0.42}" ry="${OBJET_A_PRENDRE * 0.16}" fill="#120d08" opacity=".5"/>${objet.replace('<svg ', `<svg x="${gauche}" y="${haut}" width="${OBJET_A_PRENDRE}" height="${OBJET_A_PRENDRE}" `)}</g>`,
+      });
+    }
+    if (nom !== null && !objet && cases.length) {
       const rive = Math.max(...cases.map(([, y]) => y));
       const bout = cases.filter(([, y]) => y === rive);
       const [bx, , bz] = bout[0];
       const [mx, my] = projete((Math.min(...bout.map(([x]) => x)) + Math.max(...bout.map(([x]) => x))) / 2, rive + 0.5, Math.max(0, terrain.hauteursParCouche[bz][rive * w + bx]));
-      noms += `<text class="nom-du-but" transform="matrix(1,${TH / TW},0,1,${mx},${my})" y="${CORPS_DU_NOM}" text-anchor="middle" font-size="${CORPS_DU_NOM}" fill="${teinte}" stroke="#120d08" stroke-width="5" paint-order="stroke" pointer-events="none">${esc(nom)}</text>`;
+      noms += `<text class="nom-du-but${sien}" transform="matrix(1,${TH / TW},0,1,${mx},${my})" y="${CORPS_DU_NOM}" text-anchor="middle" font-size="${CORPS_DU_NOM}" fill="${teinte}" stroke="#120d08" stroke-width="5" paint-order="stroke" pointer-events="none">${esc(nom)}</text>`;
     }
   }
   const prendre = (cle: string): string => { const but = buts.get(cle) ?? ''; buts.delete(cle); return but; };
@@ -1316,6 +1328,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
         return { profondeur: Math.max(depth(tx, ty, dims), dessus) + RANG_DU_PORTE, cadre: [Math.max(g, cadre[0]), cadre[1], Math.min(d, cadre[0] + cadre[2]) - Math.max(g, cadre[0]), cadre[3]], dessin: aBord(e.navire, `<g ${pose}>${travee}<g clip-path="url(#${idDeLaTravee})">${dessin}</g></g>`) };
       });
     }),
+    ...aPrendre,
     ...toitsDuPlateau(terrain.toits, dresses, projete, terrain.metresParCase, (x, y) => depth(x, y, dims), motifs.couverture, voileDuDresse, pans, dessins),
   ];
   s = `<rect class="penombre" x="${boite.x}" y="${boite.y}" width="${boite.largeur}" height="${boite.hauteur}" fill="${terrain.horsCarte.penombre}"/>${tapis.dessin()}${s}`;

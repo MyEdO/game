@@ -54,6 +54,7 @@ import {
   localisationsAbsentes,
   peutRetenirSesCoups,
   attackTestOf,
+  jetDAttaque,
   isHelplessTarget,
   coupAuJet,
   coupAApplique,
@@ -70,6 +71,7 @@ import { isVehicle } from '../engine/coque';
 import { postesVises } from '../engine/shipCritical';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import { critiquesDeLaTable, documentsDeCritiques, type ShipCritEntry } from '../data/schemas/catalogue/shipCriticals';
+import { localisationsDeLaForme } from '../engine/localisationDuCoup';
 import { coteDeCoqueSchema } from '../data/schemas/grammaire/localisation';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
 import { peutEtreEmpoigne } from '../engine/grapple';
@@ -113,10 +115,10 @@ function rangeeDejaSubie(coque: Combatant, rangee: ShipCritEntry, cat: Catalogue
     && ops.every((op) => op.op === 'condition' && etatNonCumulable(op.id.id, cat) && hasCondition(coque, op.id.id, cat));
 }
 
-/** Les Localisations que `c` a, dans l'ordre de l'écran. EERC 030 l.39 ; EDOC 12 l.102 */
+/** Les Localisations que `c` a, dans l'ordre de l'écran. LDB 76 l.15-29 ; EERC 030 l.39 ; EDOC 12 l.102 */
 const localisationsDe = (c: Combatant, cat: Catalogue): HitLocation[] => {
-  const absentes = localisationsAbsentes(c, cat);
-  return LOCALISATIONS_A_L_ECRAN.filter((l) => !absentes.has(l));
+  const absentes = localisationsAbsentes(c, cat), forme = localisationsDeLaForme(c, cat);
+  return LOCALISATIONS_A_L_ECRAN.filter((l) => forme.includes(l) && !absentes.has(l));
 };
 
 /** Les lieux qu'une attaque peut viser sur `cible` : les Localisations d'un corps, ou les emplacements dont la table de la
@@ -341,7 +343,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   // VDM 09 l.361
   const plancher = apercu && pa.grapple
-    ? issuesDuTest(attaquant, { teste: attackTestOf(attaquant, apercu.weapon, apercu.kind, { cat }), attaque: { contre: cible.id, mode: apercu.kind } }, cat, true) : [];
+    ? issuesDuTest(attaquant, { ...jetDAttaque(attaquant, apercu.weapon, apercu.kind, cat), attaque: { contre: cible.id, mode: apercu.kind } }, cat, true) : [];
   const inversion = FLOWS.cascade.reverseAvailable(get, etape.id) ? { apercu: FLOWS.cascade.reversePreview(get, etape.id) } : null;
   const bloque = apercu && refusDeLApercu(apercu, cible);
   const immunite = res ? undefined : immuniteAuCoup(victime, effectiveWeapon(arme, undefined, cat), cat);

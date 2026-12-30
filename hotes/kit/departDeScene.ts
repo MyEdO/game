@@ -5,7 +5,7 @@
 import type { Bouton } from '../../src/hote/elements';
 import type { BesoinDeLaRoute, PreparatifsEnScene } from '../../src/hote/preparatifsEnScene';
 import type { DessinsDeLHote } from './elements';
-import { esc, picto } from './kit';
+import { esc } from './kit';
 import {
   appelDeScene,
   bourseDeScene,
@@ -14,6 +14,7 @@ import {
   outilsDeScene,
   pageDeScene,
   panneauDeScene,
+  peinture,
   type GesteDeScene,
 } from './piecesDeScene';
 
@@ -27,7 +28,7 @@ export interface VueDuDepart {
 }
 
 function besoin({ id, nom, icone, couvert, dit, gestes }: BesoinDeLaRoute, d: DessinsDeLHote): string {
-  return `<article class="gs-besoin${couvert ? ' couvert' : ''}" data-besoin="${esc(id)}"><i>${picto(d.icone(icone))}</i><div><b>${esc(nom)}</b><p>${esc(dit)}</p>${
+  return `<article class="gs-besoin${couvert ? ' couvert' : ''}" data-besoin="${esc(id)}"><i>${peinture(icone, d)}</i><div><b>${esc(nom)}</b><p>${esc(dit)}</p>${
     outilsDeScene(gestes.map(gesteDuBoutonDeScene))}</div><i class="gs-etat" aria-label="${couvert ? 'Prêt' : 'Manque'}">${couvert ? '✓' : '✗'}</i></article>`;
 }
 

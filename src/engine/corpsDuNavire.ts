@@ -60,6 +60,8 @@ export interface CorpsDuNavire {
   /** Les tonneaux d'eau du bord, pleins et vides, notés quand on y boit (`boireLEauDuBord`) ; absent : ceux que `waterLitres` remplit.
    *  MDG 14 l.242 ; MDG 02 l.212 */
   tonneauxDEau?: number;
+  /** Le tonneau d'eau qu'un malade a contaminé, source de contagion jusqu'à ce qu'il soit vide (`boireLEauDuBord`). MDG 14 l.209 */
+  tonneauContamine?: import('./provisions').TonneauContamine;
   /** VIVRES de bord embarqués, en lots datés de la cale (`LotDeVivres`), mangés en mer par l'équipage PNJ
    *  (`consumeCrewProvisions`, `voyageEnMer/coque.ts`) et par les héros (`runDailyUpkeep`), le périssable pourri purgé
    *  par `purgeSurAvanceDHorloge`. MDG 14 l.171, l.238, l.245-252. Absent = vivres de bord non suivis, les héros

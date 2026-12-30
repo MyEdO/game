@@ -10,7 +10,7 @@ import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/types
 import type { Livre } from '../../../src/data/schemas/catalogue/composition';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { idDuMetier, metierDe, nomDuMetier } from '../../../src/data/schemas/catalogue/libelles';
-import { protectionInterdite } from '../../../src/engine/items/armesDuPorteur';
+import { refusDeProtection } from '../../../src/engine/items/armesDuPorteur';
 import { itemFromTrappingById } from '../../../src/engine/items/gabarit';
 import { cibleSansVue } from '../../../src/engine/sequellesDuTest';
 import { opsDuPorteur } from '../../../src/engine/trauma';
@@ -102,7 +102,7 @@ describe('les relations et les troupes des huit bandes', () => {
   /** Ce que `h` montre de lui : son sexe, l'emblème de sa bande, le crâne rasé et sa coiffe, sous le catalogue `cat`. */
   const allure = (h: Combatant, cat: Catalogue) => {
     const p = porteeDuCombattant(h, cat)!, porte = (id: string) => p.portees.some(({ cle }) => cle.id === id);
-    return { sexe: p.sex, embleme: p.embleme?.id, rase: porte('crane-rase'), coiffe: ['bandeau', 'capuche', 'coiffe-a-cornes'].filter(porte) };
+    return { sexe: p.sex, embleme: p.embleme?.id, rase: porte('crane-rase'), coiffe: ['bandeau', 'capuche', 'hennin-au-long-voile'].filter(porte) };
   };
   const SOEUR = { sexe: 'F', embleme: 'marteau-de-sigmar', rase: false };
 
@@ -113,7 +113,7 @@ describe('les relations et les troupes des huit bandes', () => {
       leve(partie, r, graine, id as Id<'faction'>))));
     const soeurs = leves('soeurs-de-sigmar');
     for (const h of soeurs) expect(allure(h, catalogue)).toEqual({ ...SOEUR, coiffe: [expect.any(String)] });
-    expect(new Set(soeurs.flatMap((h) => allure(h, catalogue).coiffe))).toEqual(new Set(['bandeau', 'capuche', 'coiffe-a-cornes']));
+    expect(new Set(soeurs.flatMap((h) => allure(h, catalogue).coiffe))).toEqual(new Set(['bandeau', 'capuche', 'hennin-au-long-voile']));
     const chezLIA = effectifDeLaCompagnie(s, s.compagnies.find(({ faction: f }) => f === ('soeurs-de-sigmar' as string))!.id);
     for (const h of chezLIA) expect(allure(h, catalogue)).toEqual({ ...SOEUR, coiffe: [expect.any(String)] });
     const prenoms = new Set(collectionDuCatalogue('races', catalogue).find((r) => r.id === 'humain')!.femaleFirstNames);
@@ -274,7 +274,7 @@ describe('la Matriarche et l’Augure des Sœurs de Sigmar', () => {
     expect(opsDuPorteur(h, 'relanceTenue', catalogue).flatMap((o) => o.jets)).toEqual(['attaque', 'defense']);
     expect(opsDuPorteur(h, 'decalageDeSite', catalogue).map((o) => o.mod)).toEqual([1]);
     for (const id of ['plastron', 'bouclier'])
-      expect(protectionInterdite(h, itemFromTrappingById(id, fabriqueLocale('objet'), undefined, undefined, catalogue)!, catalogue)).toEqual({ category: 'plansDeCarriere', id: h.planDeCarriere });
+      expect(refusDeProtection(h, itemFromTrappingById(id, fabriqueLocale('objet'), undefined, undefined, catalogue)!, catalogue)).toMatchObject({ motif: 'protectionInterdite', par: { category: 'plansDeCarriere', id: h.planDeCarriere } });
   });
 });
 

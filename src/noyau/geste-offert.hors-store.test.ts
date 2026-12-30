@@ -61,7 +61,7 @@ const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, f
 const SOURCE = `trappings/${GALE}`;
 const porte = (id: string, uid: string): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid });
 const bancDe = (): Banc => ouvrirLeBanc({ catalogue: CAT, cadence: 'manuel', desFixes: true, etat: { party: [combattantDeTest({
-  id: 'h', label: 'H', kind: 'heros', items: [porte(GALE, 'g'), porte(DIFFERE, 'd')], characteristics: { 'force-mentale': 70 }, // cible 50 sous la gêne, dont le malus pèse sur ce Test aussi
+  id: 'h', label: 'H', camp: 'groupe', items: [porte(GALE, 'g'), porte(DIFFERE, 'd')], characteristics: { 'force-mentale': 70 }, // cible 50 sous la gêne, dont le malus pèse sur ce Test aussi
 })] } });
 const h = (banc: Banc) => banc.getState().party[0];
 const malus = (c: Combatant): number => testStatePenalty(c, undefined, {}, CAT);

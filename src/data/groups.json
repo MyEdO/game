@@ -81,7 +81,8 @@
       "flamme-verdatre",
       "immuno-deficience",
       "faveur-du-rat-cornu",
-      "marque-du-rat-cornu"
+      "marque-du-rat-cornu",
+      "servitude-du-rat"
     ],
     "sansRecolte": "Personne n’a le courage de s’intéresser à ses organes (ZI 13 l.280)."
   },
@@ -296,6 +297,26 @@
     "id": "ulricain",
     "type": "groups",
     "label": "Ulricain"
+  },
+  {
+    "id": "sigmarite-militant",
+    "type": "groups",
+    "label": "Sigmarite militant"
+  },
+  {
+    "id": "sigmarite-modere",
+    "type": "groups",
+    "label": "Sigmarite modéré"
+  },
+  {
+    "id": "ulricain-modere",
+    "type": "groups",
+    "label": "Ulricain modéré"
+  },
+  {
+    "id": "ulricain-militant",
+    "type": "groups",
+    "label": "Ulricain militant"
   },
   {
     "id": "manannite",
@@ -1823,5 +1844,49 @@
       "note": "VDM 04 l.339"
     },
     "maison": "Porté par les créatures que leur nom ou leur dossier dit cheval ; ni l’âne, ni la mule, ni le pégase. Lecture révisable."
+  },
+  {
+    "id": "alcool",
+    "type": "groups",
+    "label": "Alcool",
+    "vice": true,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 20,
+      "note": "ADE II 02 l.265"
+    }
+  },
+  {
+    "id": "nourriture",
+    "type": "groups",
+    "label": "Nourriture",
+    "vice": true,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 20,
+      "note": "ADE II 02 l.265"
+    }
+  },
+  {
+    "id": "stupefiants",
+    "type": "groups",
+    "label": "Stupéfiants",
+    "vice": true,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 20,
+      "note": "ADE II 02 l.265"
+    }
+  },
+  {
+    "id": "plaisir",
+    "type": "groups",
+    "label": "Plaisir",
+    "vice": true,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 20,
+      "note": "ADE II 02 l.265"
+    }
   }
 ]

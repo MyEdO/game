@@ -71,7 +71,7 @@ import { itemLabel } from '../engine/items/don';
 import { estTenueParUnSiege } from './sieges';
 import { compagnieParId, effectifDeLaCompagnie, estDetention, menaceDe, videeParLaMort } from './compagnies';
 import { rangsDeLaBande, type RangDuMembre } from './lieutenants';
-import { effectifEnVue, montreSesMembres, regardDe } from './vueDesBandes';
+import { effectifEnVue, estVoilee, montreSesMembres, regardDe } from './vueDesBandes';
 
 /** Un mode de voyage par son id, son nom et son dessin (`travelModeIcon`). */
 export interface ModeEnVue { id: TravelMode; nom: string; icone: string }
@@ -228,11 +228,12 @@ export interface CompagnieDuPlan {
  *  sauf si l'un de ses bouts n'y est que posé au bord (hors de `carte.places`) par une autre route que la sienne (`routes`) ;
  *  à ce lieu quand les deux bouts de son trajet y tombent, sinon à sa position (celle du groupe pour la compagnie du
  *  groupe, `lieuDuGroupe`) ; celle d'un groupe sans héros, une compagnie cachée (`Compagnie.cachee`) et une autre que la
- *  mort a vidée (`videeParLaMort`) n'y sont pas ; ni celles que la compagnie du groupe n'a jamais vues, une perdue de vue à son dernier
- *  lieu connu (`regardDe`, `ReglageDuTour.vue`, MyEdO/game#7875). PUR. */
+ *  mort a vidée (`videeParLaMort`) n'y sont pas ; ni celles que la compagnie d'un groupe qui a des héros n'a jamais vues, une perdue de vue à son dernier
+ *  lieu connu (`regardDe`, `estVoilee`, MyEdO/game#7875). PUR. */
 export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan, routes, carte }: Pick<ReturnType<typeof planDuCadre>, 'auPlan' | 'routes' | 'carte'>): CompagnieDuPlan[] {
   const cat = catalogueDu(s);
-  const voilee = s.reglageDuTour?.vue ? compagnieParId(s, s.compagnieDuGroupe) : undefined;
+  const duGroupe = compagnieParId(s, s.compagnieDuGroupe);
+  const voilee = duGroupe && s.party.length && estVoilee(s, duGroupe) ? duGroupe : undefined;
   const regard = voilee && regardDe(s, voilee);
   const piste = (c: Compagnie): Pick<CompagnieDuPlan, 'piste'> => {
     const offre = menaceDe(s, c) ? undefined : gesteDePister(s, s.compagnieDuGroupe, c);

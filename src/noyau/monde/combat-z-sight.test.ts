@@ -5,6 +5,7 @@ import { computeVisible, type LightField } from './vision';
 import { computeStateVisible } from '../visionState';
 import { emptyScene, Scene, SceneEntity, WallSeg } from './scene';
 import { METRES_PER_LEVEL } from './relief';
+import { etendueDeLArete } from './aretes';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import type { Combatant } from '../../engine/types';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -59,6 +60,37 @@ describe('lineOfSightCover — LdV de combat CROSS-Z', () => {
     for (const [mur, bloque] of [[0, false], [3, true]] as const) {
       expect([lineOfSightCover(rempart(mur), def, ass, []).blocked, lineOfSightCover(rempart(mur), ass, def, []).blocked], `mur (${mur},0,E)`).toEqual([bloque, bloque]);
     }
+  });
+});
+
+describe('le tir vers le rempart, la cible n’en tirant aucun couvert (AA 10 l.23, #4212)', () => {
+  const sol = { x: 4, y: 0 }, ronde = { x: 0, y: 0, z: 1 };
+  /** La ronde, haute de `hauteurM`, la case de terrain `sous` devant elle, et l'arête au-delà si `muree`, ou les `decors`. */
+  const rempart = (hauteurM: number, sous: Terrain, muree: boolean, decors: SceneEntity[] = []): Scene => ({ ...scene(6, 1, {}, muree ? [{ x: 1, y: 0, side: 'E' }] : [], decors), layers: [
+    { z: 0, tiles: ['herbe', sous, 'herbe', 'herbe', 'herbe', 'herbe'] },
+    { z: 1, tiles: ['plancher', 'vide', 'vide', 'vide', 'vide', 'vide'], height: [hauteurM, 0, 0, 0, 0, 0] },
+  ] });
+  const vue = (s: Scene, sansStructure: boolean) => lineOfSightCover(s, sol, ronde, [], undefined, CAT, sansStructure);
+
+  it('l’arête qui cache les jambes couvre, sauf qui ne s’en sert pas', () => {
+    const plain = rempart(0, 'herbe', true), sommet = etendueDeLArete(plain, plain.walls![0], CAT).hauteurM;
+    const s = rempart(sommet, 'herbe', true);
+    expect(vue(s, false)).toEqual({ blocked: false, cover: 'totale' });
+    expect(vue(s, true)).toEqual({ blocked: false, cover: 'none' });
+  });
+
+  it('la masse au contact, mur plein ou décor opaque, couvre dans les deux cas', () => {
+    const decor: SceneEntity = { id: 'masse', kind: 'prop', pos: { x: 1, y: 0 }, decor: { id: 'statue' } } as never;
+    for (const s of [rempart(METRES_PER_LEVEL / 2, 'mur', false), rempart(METRES_PER_LEVEL / 2, 'herbe', false, [decor])]) {
+      expect([vue(s, false), vue(s, true)]).toEqual([{ blocked: false, cover: 'totale' }, { blocked: false, cover: 'totale' }]);
+    }
+    const plainPied = scene(6, 1, { '4,0': 'mur' });
+    expect(lineOfSightCover(plainPied, { x: 0, y: 0 }, { x: 5, y: 0 }, [], undefined, CAT, true)).toEqual({ blocked: false, cover: 'totale' });
+  });
+
+  it('l’arête qui cache tout le corps arrête le tir dans les deux cas', () => {
+    const s = rempart(0, 'herbe', true);
+    expect([vue(s, false).blocked, vue(s, true).blocked]).toEqual([true, true]);
   });
 });
 
@@ -271,7 +303,7 @@ describe('computeStateVisible — brouillard PARTY-ONLY : un PNJ allié-IA ne d�
     entities: [], dialogues: [], triggers: [], encounters: [], flags: {},
   } as unknown as Scene;
   const mkHero = (id: string, x: number, extra: Partial<Combatant> = {}): Combatant =>
-    ({ id, kind: 'heros', pos: { x, y: 0 }, conditions: [], traits: [], characteristics: {}, ...extra }) as unknown as Combatant;
+    ({ id, camp: 'groupe', pos: { x, y: 0 }, conditions: [], traits: [], characteristics: {}, ...extra }) as unknown as Combatant;
   const visWith = (right: Combatant) =>
     computeStateVisible({ scene: sc, battle: { combatants: [mkHero('manual', 0), right] }, meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: 12 * 60, lightLevel: null });
 
@@ -302,7 +334,7 @@ describe('computeStateVisible — INTÉGRATION : le viewer porte sa COUCHE (z-de
       layers: [{ z: 0, tiles: z0 }, { z: 1, tiles: z1, height: [4, 0, 0, 0, 0, 0] }],
       entities: [], dialogues: [], triggers: [], encounters: [], flags: {},
     } as unknown as Scene;
-    const hero = { id: 'h', kind: 'heros', pos: { x: 0, y: 0, z: 1 }, conditions: [], traits: [], characteristics: {} } as unknown as Combatant;
+    const hero = { id: 'h', camp: 'groupe', pos: { x: 0, y: 0, z: 1 }, conditions: [], traits: [], characteristics: {} } as unknown as Combatant;
     const vis = computeStateVisible({ scene: sc, battle: { combatants: [hero] }, meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: 12 * 60, lightLevel: null });
     expect(vis.has('0,0,1')).toBe(true); // sa propre couche (rempart)
     expect(vis.has('3,0,0')).toBe(true); // case au SOL en contrebas RÉVÉLÉE — le viewer porte z: c.pos.z

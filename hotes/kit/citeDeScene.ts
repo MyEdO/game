@@ -11,15 +11,15 @@ import { filDeLHistoire, membresAuPied, type MembreEnScene } from './grandeScene
 import { apercuDe, esc, picto } from './kit';
 import {
   attenteDeScene,
+  barreDeScene,
   bourseDeScene,
   ligneDeScene,
   listeDeScene,
-  outilDeScene,
-  outilsDeScene,
   panneauDeScene,
   rondDeScene,
   signeDeScene,
   type GesteDeScene,
+  type GroupeDeScene,
   type OutilDeScene,
 } from './piecesDeScene';
 
@@ -27,13 +27,12 @@ export interface VueDeLaCite {
   cite: CiteEnScene;
   /** Ce que l'histoire demande (`EnScene`). */
   fil: Pick<EnScene, 'ambition' | 'but'>;
-  outils: readonly OutilDeScene[];
+  /** Les gestes au pied : revenir, passer la semaine, puis ce qui range les autres. */
+  pied: readonly (OutilDeScene | GroupeDeScene)[];
   bourse: Parameters<typeof bourseDeScene>[0];
   equipe: readonly MembreEnScene[];
-  /** La semaine qui se joue, et ses dates. */
+  /** La semaine qui se joue, et ses dates ; sans semaine, la date seule. */
   semaine: { titre: string; dates: string };
-  /** Passer la semaine au camp ; `null` à qui n'a rien à y ordonner. */
-  rester: GesteDeScene | null;
   /** Le geste qui rouvre le départ, quand le lieu choisi se ferme sur une bande trop chargée. */
   remede: GesteDeScene | null;
   /** La semaine qui se joue : la carte se regarde seulement. */
@@ -67,7 +66,7 @@ function traitDeLaCite(lieux: readonly LieuDeLaCite[], choisi: string): string {
 /** Le geste `g`, à la touche `k` ; ce qui le ferme s'écrit dessous, sauf si le geste d'avant (`dejaDit`) l'a écrit ; le premier qui prend la semaine se
  *  joue aussi d'Entrée (`tenue`). */
 const gesteDeLaCite = (g: GesteDeLaCite, k: number, tenue: boolean, dejaDit?: string | null): string => ligneDeScene({
-  nom: g.nom, touche: String(k + 1), precision: g.refus !== null && g.refus !== dejaDit ? g.refus : g.precision, dit: g.dit, marques: g.marque && `<em>${esc(g.marque)}</em>`, fermee: g.refus, attrs: g.jeu ? joue(g.jeu) : '', designe: `${designe('geste', g.id)}${tenue ? ' data-entree' : ''}`, ...(tenue ? { tenue } : {}),
+  nom: g.nom, touche: String(k + 1), precision: g.refus !== null && g.refus !== dejaDit ? g.refus : g.precision, dit: g.dit, marques: g.marque && `<em>${esc(g.marque)}</em>`, fermee: g.refus, attrs: g.partir === undefined ? g.jeu ? joue(g.jeu) : '' : `data-partir="${esc(g.partir)}"`, designe: `${designe('geste', g.id)}${tenue ? ' data-entree' : ''}`, ...(tenue ? { tenue } : {}),
 });
 
 /** Une menace du lieu, sur un bandeau de la couleur de sa taille : le visage de son chef, son nom, dessous le trésor qu'il porte, son crâne ; le reste au survol. */
@@ -90,16 +89,15 @@ export const solDeLaCite = ({ dessin }: { dessin: string }): string => dessin;
 export const lieuxDeLaCite = ({ cite, chef }: VueDesLieuxDeLaCite, d: DessinsDeLHote): string =>
   traitDeLaCite(cite.lieux, cite.choisi.id) + cite.lieux.map((l) => lieuDeLaCite(l, l.id === cite.choisi.id, chef, d)).join('');
 
-export function citeDeScene({ cite, fil, outils, bourse, equipe, semaine, rester, remede, attente, refus }: VueDeLaCite, d: DessinsDeLHote): string {
+export function citeDeScene({ cite, fil, bourse, equipe, semaine, pied, remede, attente, refus }: VueDeLaCite, d: DessinsDeLHote): string {
   return `<div class="gs-chrome gs-cite">
-    ${filDeLHistoire(fil, null, true)}
+    ${filDeLHistoire(fil)}
     ${bourseDeScene(bourse, d)}
-    ${outilsDeScene(outils)}
     ${attente === null ? quartier(cite, remede, d) : attenteDeScene(attente, d)}
     <div class="gs-au-pied">
       <div class="gs-nouvelles" role="status">${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}</div>
       ${membresAuPied(equipe, d)}
-      <div class="gs-lieu"><h1>${esc(semaine.titre)}</h1><p>${esc(semaine.dates)}</p>${rester ? `<nav class="gs-outils">${outilDeScene(rester)}</nav>` : ''}</div>
+      <div class="gs-lieu">${semaine.titre ? `<h1>${esc(semaine.titre)}</h1>` : ''}<p>${esc(semaine.dates)}</p>${barreDeScene(pied, d)}</div>
     </div>
   </div>`;
 }

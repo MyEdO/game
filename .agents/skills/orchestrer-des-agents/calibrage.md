@@ -12,8 +12,8 @@ Annexe du skill `orchestrer-des-agents` (`.agents/skills/orchestrer-des-agents/S
 | Rédaction fidèle au Source (fiches, synthèses de règles) | `redacteur` | opus | medium |
 | Question de règle de jeu, avant l'utilisateur | `arbitre-raw` | opus | medium |
 | Élément 3D (GLB et manifeste schéma 3) | `modeleur` | opus | medium |
-| Création d'une primitive d'interface, ou d'une composition qu'aucune primitive ni gabarit ne couvre | `general-purpose` | opus | medium |
-| Écran composé des primitives et gabarits existants, même non validés | `ecraniste` ou `codeur` | opus | medium |
+| Création d'une pièce d'interface, ou d'un écran qu'aucune pièce en scène ne couvre (`docs/ecrans.md`) | `general-purpose` | opus | medium |
+| Écran composé des pièces en scène existantes, même non validées | `ecraniste` ou `codeur` | opus | medium |
 | Écran d'une page depuis sa maquette | `ecraniste` | opus | medium |
 | Recette d'une page en joueur | `recetteur` | sonnet | medium |
 | Joueur cloisonné de table simulée | `joueur` | sonnet | low |
@@ -22,7 +22,7 @@ Annexe du skill `orchestrer-des-agents` (`.agents/skills/orchestrer-des-agents/S
 
 Aucun agent ne tourne sur Fable, 3D, illustration et interface comprises (`user-passage-fable-derives-opus`). Les
 modèles 3D se dépêchent depuis une session Claude dédiée à la 3D. Un écran, dans tout projet et tout hôte,
-se compose des primitives et gabarits existants : leur validation les modifie en place et chaque écran suit. Codex ne traite ni la 3D ni le design d'interface ; il
+se compose des pièces en scène du kit (`docs/ecrans.md`) : leur validation les modifie en place et chaque écran suit. Codex ne traite ni la 3D ni le design d'interface ; il
 produit des images et implémente une maquette validée (`user-doctrine-fable-reserve-au-design`).
 
 Ces types plutôt que `general-purpose` ; **JAMAIS Sonnet en effort haut/xhigh**. La cérémonie suit le

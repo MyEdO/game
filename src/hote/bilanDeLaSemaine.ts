@@ -205,7 +205,7 @@ function quartiersDe(entrees: readonly EntreeDuJournal[], s: Partie): BilanDeLaS
       ...[...parPorteur].map(([porteur, objets]) => t('ecran.bilan.recuPar', { objets: comptes(objets), nom: porteur })),
       ...siens.flatMap((x) => (x.sorte === 'jalon' && x.jalon.flux === 'corruption' && x.jalon.test === 'exposition' ? [t('ecran.bilan.expose', { nom: x.jalon.porteur.nom })] : [])),
     ];
-    return lignes.length || !argent ? [{ nom, lignes: lignes.length ? lignes : [t('ecran.bilan.rienDePris')] }] : [];
+    return lignes.length || !argent ? [{ nom, lignes: lignes.length ? lignes : [t('ecran.bilan.rienDePris', { temps: tempsDuTour(s) })] }] : [];
   });
 }
 
@@ -245,6 +245,10 @@ export const nousDeLaSemaine = (s: Partie): ReadonlySet<string> => new Set([s.co
 /** La bande du groupe est-elle de ceux que nomme le fait `f` ? */
 const nousNomme = (f: FaitDuTour, nous: ReadonlySet<string>): boolean =>
   Object.values(f).flat(2).some((v) => typeof v === 'object' && v !== null && 'id' in v && nous.has(String(v.id)));
+
+/** Le fait `f` dit-il un objectif de la partie, ou d'un héros de `siens` ? */
+const estNotreObjectif = (f: FaitDuTour, siens: ReadonlySet<string>): boolean =>
+  (f.genre === 'objectif-rempli' || f.genre === 'objectif-echoue' || f.genre === 'objectif-revele') && (!f.porteur || siens.has(f.porteur.id));
 
 /** Le fait `f` comme le bilan le dit au joueur : sa bande et sa faction, `nous`, y sont « vos gens ». */
 function nousY<T>(f: T, nous: ReadonlySet<string>): T {
@@ -295,11 +299,11 @@ function captifsReunis(lues: readonly EntreeDuJournal[], estDesNotres: (f: FaitD
 
 /** Les nouvelles des entrées `lues`, une pastille chacune, dans l'ordre où elles se lisent : celles de la bande du groupe, ou celles des autres. */
 function nouvellesDe(s: Partie, toutes: readonly EntreeDuJournal[]): (deNous: boolean) => Pastille[] {
-  const nous = nousDeLaSemaine(s), noms = new Set([...membresDeLaCompagnieDuGroupe(s), ...retenusDuGroupe(s).map((d) => d.heros)].map((h) => h.label));
+  const nous = nousDeLaSemaine(s), siens = new Set(membresDeLaCompagnieDuGroupe(s).map((h) => h.id)), noms = new Set([...membresDeLaCompagnieDuGroupe(s), ...retenusDuGroupe(s).map((d) => d.heros)].map((h) => h.label));
   const estDesNotres = (f: FaitDuTour): boolean => nousNomme(f, nous) || (f.genre === 'prisonniers' && f.nom !== undefined && noms.has(f.nom));
   const lues = captifsReunis(toutes, estDesNotres);
   const nouvelles = [...lues.filter(passeDevant), ...lues.filter((e) => !passeDevant(e))].flatMap((e) => (e.sorte === 'etatDuLieu' || (e.sorte === 'tour' && !DITS_AUTREMENT.has(e.fait.genre) && !(e.fait.genre === 'coffre' && !e.fait.pilleur) && !(e.fait.genre === 'croisement' && e.fait.compagnies.length === 1))
-    ? [{ dite: nouvelleEnPastille(s, e, nous), nous: e.sorte === 'tour' && (((e.fait.genre === 'objectif-rempli' || e.fait.genre === 'objectif-echoue') && !e.fait.porteur) || estDesNotres(e.fait)) }] : []));
+    ? [{ dite: nouvelleEnPastille(s, e, nous), nous: e.sorte === 'tour' && (estNotreObjectif(e.fait, siens) || estDesNotres(e.fait)) }] : []));
   return (deNous) => [...new Map(nouvelles.flatMap((n) => (n.nous === deNous ? [[`${n.dite.nom}/${n.dite.valeur}`, n.dite] as const] : []))).values()];
 }
 
@@ -309,9 +313,16 @@ export interface SemaineQuiPasse { titre: string; jour: string; nouvelles: Pasti
 /** Combien de nouvelles se lisent pendant que la semaine se joue. */
 const NOUVELLES_QUI_PASSENT = 5;
 
-/** La semaine que le monde de `s` joue. PUR. */
+/** Le tour de campagne de `s` dure une semaine, et non une journée. MyEdO/game#7801 */
+export const tourDUneSemaine = (s: Partie): boolean => typeof s.reglageDuTour?.duree === 'object';
+
+const SEMAINE = 'semaine';
+/** Le temps que prend un tour de `s`, comme l'écran le nomme. */
+export const tempsDuTour = (s: Partie): string => (s.tourDeCampagne && !tourDUneSemaine(s) ? 'journée' : SEMAINE);
+
+/** La semaine, ou la journée, que le monde de `s` joue. PUR. */
 export const semaineQuiPasse = (s: Partie): SemaineQuiPasse => ({
-  titre: t('ecran.cite.passe'), jour: jourDit(s.gameTime),
+  titre: t('ecran.cite.passe', { temps: s.interlude ? SEMAINE : tempsDuTour(s) }), jour: jourDit(s.gameTime),
   nouvelles: nouvellesDe(s, semaineAuJournal(s, false).entrees.filter((e) => !e.ailleurs && seLitAuSiege(e, s)))(false).slice(-NOUVELLES_QUI_PASSENT),
 });
 

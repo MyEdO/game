@@ -23,7 +23,7 @@ const ouvrirLaBataille = (ligne: PartieEnLigne, envoyee: PartieEnvoyee): void =>
   montrerLaTable(ligne);
   const section = ligne.nouvelleSection();
   ligne.reflet = ouvrirLeReflet({
-    campagne: ligne.campagne, jeu: ligne.jeu, envoyee, siege: net(ligne).mySeat, section, vie: AbortSignal.any([ligne.page, ligne.controle.signal]), stockage: ligne.duGroupe.garde, enScene: ligne.duGroupe.reglesEnScene, aLaTable: (geste) => aLaTable(ligne, geste),
+    campagne: ligne.campagne, jeu: ligne.jeu, envoyee, siege: net(ligne).mySeat, section, vie: AbortSignal.any([ligne.page, ligne.controle.signal]), stockage: ligne.duGroupe.garde, enScene: ligne.jeu.composition.regles, aLaTable: (geste) => aLaTable(ligne, geste),
     envoyer: (action, args) => (ligne.monde ? queueMicrotask(() => {
       const refus = jouerAuSiege(ligne, action, args, 0);
       if (refus !== undefined) ligne.reflet?.refuser(refus);

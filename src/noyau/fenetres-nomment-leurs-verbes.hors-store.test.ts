@@ -79,16 +79,16 @@ describe('chaque fenêtre que `fenetreDuJeu` peut rendre nomme ses verbes', () =
     expect(destin!.gestes.map(cleDuGeste)).toEqual(expect.arrayContaining(['fenetreChoisir@destin#issue']));
     const depart = fenetreDuJeu({ ...ETAT, pendingDeparture: { mode: 'pied', cause: 'nuit', dawnAt: 0 } } as unknown as Jeu);
     expect(depart).toMatchObject({ cle: 'depart', gestes: [{ verbe: 'fenetreValider', fenetre: 'depart' }, { verbe: 'fenetreFermer', fenetre: 'depart' }] });
-    const defaite = fenetreDuJeu({ ...ETAT, mode: 'battle', battle: { over: 'defaite' } } as unknown as Jeu);
+    const defaite = fenetreDuJeu({ ...ETAT, mode: 'battle', battle: { combatants: [], over: { groupe: 'defaite' } } } as unknown as Jeu);
     expect(defaite).toMatchObject({ cle: 'defaite', gestes: [{ verbe: 'fenetreFermer', fenetre: 'defaite' }] });
-    const repli = fenetreDuJeu({ ...ETAT, mode: 'battle', battle: { over: 'defaite' }, massBattle: { combatScene: { sceneId: 'duel' } } } as unknown as Jeu);
+    const repli = fenetreDuJeu({ ...ETAT, mode: 'battle', battle: { combatants: [], over: { groupe: 'defaite' } }, massBattle: { combatScene: { sceneId: 'duel' } } } as unknown as Jeu);
     expect(repli, 'dans le combat d’une bataille de masse, le repli').toMatchObject({ cle: 'repli', gestes: [{ verbe: 'fenetreFermer', fenetre: 'repli' }] });
     expect(fenetreDuJeu({ ...ETAT, partyWiped: true } as unknown as Jeu), 'hors combat, l’anéantissement').toMatchObject({ cle: 'aneantissement' });
     expect(fenetreDuJeu({ ...ETAT, partyWiped: true, lieuOuvert: true, mode: 'exploration', merchant: {} } as unknown as Jeu), 'devant le lieu et l’échoppe ouverts (MyEdO/game#7404)').toMatchObject({ cle: 'aneantissement' });
   });
 
   it('`fenetreDuJeu` rend le `pid` de la rangée due : l’étape-bande de cascade', () => {
-    const bande = fenetreDuJeu({ ...ETAT, pendingCascade: { title: 'Témoin', purpose: 'test', cursor: 0, seq: 1, participants: [ETAPE_TEMOIN] } });
+    const bande = fenetreDuJeu({ ...ETAT, pendingCascade: { title: fixtureText('Témoin'), purpose: 'test', cursor: 0, seq: 1, participants: [ETAPE_TEMOIN] } });
     expect(bande).toMatchObject({ cle: 'cascade', pid: 'rangee' });
     expect(bande!.gestes.map(cleDuGeste)).toEqual(expect.arrayContaining(['jetLancer@cascadeEnBande', 'jetValider@cascade']));
   });

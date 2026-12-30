@@ -53,9 +53,9 @@ function laZone(): Extract<Effet, { quoi: 'zone' }> {
   return effets[0] as Extract<Effet, { quoi: 'zone' }>;
 }
 
-const mk = (id: string, kind: 'heros' | 'ennemi', x: number, y: number): Combatant =>
+const mk = (id: string, camp: 'groupe' | 'ennemis', x: number, y: number): Combatant =>
   (blessuresSurLeProfil({
-    id, label: id, kind, pos: { x, y, z: 0 },
+    id, label: id, camp, pos: { x, y, z: 0 },
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(40), advantage: elanFixe(3), conditions: [], traits: [], talents: [], skills: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -75,8 +75,8 @@ function monterLeCombat(combatants: Combatant[], murs: { x: number; y: number; s
 
 describe('les zones d’effet de l’appel (#3783)', () => {
   it('un Souffle de Feu : le rendu de son Type, son jet de flammes jusqu’au centre, sa nappe de flammes sur chaque case', () => {
-    const atk = mk('atk', 'ennemi', 3, 5);
-    const cible = mk('cible', 'heros', 7, 5);
+    const atk = mk('atk', 'ennemis', 3, 5);
+    const cible = mk('cible', 'groupe', 7, 5);
     const { get, set } = monterLeCombat([atk, cible]);
     resolveManeuver(get, set, PASSE, atk, souffleDuType(findManeuverById('souffle')!, 'feu'), 0, null, 0, cible);
     expect(zones[0]).toMatchObject({ de: 'atk', centre: { x: 7, y: 5 }, rendu: 'souffle-de-feu' });
@@ -87,16 +87,16 @@ describe('les zones d’effet de l’appel (#3783)', () => {
   });
 
   it('un hurlement : centré sur son auteur, sans jet, son onde et son cri', () => {
-    const atk = mk('atk', 'ennemi', 5, 5);
-    const { get, set } = monterLeCombat([atk, mk('h', 'heros', 6, 5)]);
+    const atk = mk('atk', 'ennemis', 5, 5);
+    const { get, set } = monterLeCombat([atk, mk('h', 'groupe', 6, 5)]);
     resolveManeuver(get, set, PASSE, atk, findManeuverById('hurlement-fantomatique')!, 0, null, 0);
     expect(laZone()).toMatchObject({ de: 'atk', centre: { x: 5, y: 5 }, trajet: null, depart: { son: { id: 'hurlement' } }, nappe: { visuel: 'onde' } });
   });
 
   it('un sort de zone posé : son Domaine teint la zone, son trait vole jusqu’au centre, même posé dans le vide', () => {
-    const c = mk('lanceur', 'heros', 5, 5);
+    const c = mk('lanceur', 'groupe', 5, 5);
     c.characteristics.initiative = 40; // ZdE de (Bonus d'Initiative) mètres de diamètre : une case autour du centre
-    monterLeCombat([c, mk('loin', 'ennemi', 30, 30)]);
+    monterLeCombat([c, mk('loin', 'ennemis', 30, 30)]);
     const lance: CastResult = { cast: true, roll: 11, target: 80, sl: drFixe(4), isCritical: false, isFumble: false };
     banc.setState({ ...incantationPosee({ casterId: 'lanceur', targetId: 'lanceur', spellId: COMETE.id, missile: true, result: lance, zone: { center: null, placing: true } } as never) });
     castCommitZone(banc.getState, banc.setState, { x: 9, y: 5 });
@@ -118,7 +118,7 @@ describe('les zones d’effet de l’appel (#3783)', () => {
     const lanceur = b.combatants.find((c) => c.label === 'W')!;
     lanceur.characteristics['force-mentale'] = 40;
     lanceur.pos = { x: 5, y: 10 };
-    const T = b.combatants.filter((c) => c.kind === 'ennemi')[0];
+    const T = b.combatants.filter((c) => c.camp === 'ennemis')[0];
     T.pos = { x: 10, y: 10 };
     zones = [];
     const result: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(6), isCritical: false, isFumble: false };
@@ -140,8 +140,8 @@ const poser = (zonesPosees: unknown[]) => banc.setState({ battle: { ...banc.getS
 
 describe('une fumée lancée en vue (#3950)', () => {
   it('un Souffle de Fumée 5 × 5 se montre entier par son bord vu ; une fumée dont ni case ni voisine n’est vue, non', () => {
-    const atk = mk('atk', 'heros', 3, 5);
-    const cible = mk('cible', 'ennemi', 7, 5);
+    const atk = mk('atk', 'groupe', 3, 5);
+    const cible = mk('cible', 'ennemis', 7, 5);
     const { get, set } = monterLeCombat([atk, cible]);
     resolveManeuver(get, set, PASSE, atk, souffleDuType(findManeuverById('souffle')!, 'fumee'), 0, null, 0, cible);
     expect(zones[0].tiles, 'témoin : un souffle de 5 × 5 cases').toHaveLength(25);
@@ -160,7 +160,7 @@ describe('une fumée lancée en vue (#3950)', () => {
 
 describe('les zones qui durent telles que le groupe les voit (#3834, #3950)', () => {
   it('celle d’un sort au rendu de son Domaine, une fumée au sien, une zone sans rendu cachée', () => {
-    monterLeCombat([mk('h', 'heros', 3, 5)]);
+    monterLeCombat([mk('h', 'groupe', 3, 5)]);
     const cases = [{ x: 4, y: 3 }, { x: 5, y: 3 }, { x: 6, y: 3 }];
     const sort = findSpellById('mur-de-feu')!;
     poser([
@@ -178,7 +178,7 @@ describe('les zones qui durent telles que le groupe les voit (#3834, #3950)', ()
   });
 
   it('réduite à ses cases vues : en partie derrière un mur, puis entière le mur ôté, sous la même clé ; hors de vue, absente', () => {
-    monterLeCombat([mk('h', 'heros', 3, 5)], murEn(6));
+    monterLeCombat([mk('h', 'groupe', 3, 5)], murEn(6));
     const cases = [4, 5, 6, 7, 8].map((x) => ({ x, y: 5 }));
     const mur = { label: 'Mur', tiles: cases, duration: { scale: 'rounds', left: 3 }, source: { kind: 'sort', id: 'mur-de-feu' } };
     poser([mur]);
@@ -194,7 +194,7 @@ describe('les zones qui durent telles que le groupe les voit (#3834, #3950)', ()
   });
 
   it('une fumée derrière un mur plein ne se montre pas, ni le feu dessous, ni la zone d’un appel lancé là ; devant le mur, entière', () => {
-    monterLeCombat([mk('h', 'heros', 3, 5), mk('e', 'ennemi', 8, 12)], murEn(5));
+    monterLeCombat([mk('h', 'groupe', 3, 5), mk('e', 'ennemis', 8, 12)], murEn(5));
     const derriere = { label: 'Fumée', tiles: rect([6, 7, 8], [4, 5, 6]), duration: { scale: 'rounds', left: 2 }, blocksLoS: true, rendu: { id: 'souffle-de-fumee' } };
     const feu = { label: 'Feu', tiles: [{ x: 7, y: 5 }], duration: { scale: 'rounds', left: 2 }, rendu: { id: 'souffle-de-feu' } };
     const devant = { label: 'Fumée', tiles: rect([4, 5], [7, 8, 9]), duration: { scale: 'rounds', left: 2 }, blocksLoS: true, rendu: { id: 'souffle-de-fumee' } };

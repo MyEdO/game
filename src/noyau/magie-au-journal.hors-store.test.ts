@@ -162,7 +162,7 @@ describe('la Focalisation au journal : une issue dérivée de son résultat (#45
     expect(versEchec.acquis ?? 0, 'un échec n’ajoute aucun DR').toBe(0);
   });
 
-  it('la réussite forcée par Résilience, avant le jet comme après un échec, se dit réussie au DR acquis, et le point sacrifié en fait (LDB 17 l.68)', () => {
+  it('la réussite forcée par Résilience, avant le jet comme après un échec, se dit réussie au DR acquis, et le point sacrifié en fait, sa réserve avec lui (LDB 17 l.7, l.68)', () => {
     const avantLeJet = focaliser((banc, id) => banc.getState().jetForcerLaReussite('cascade', id));
     const apresUnEchec = focaliser((banc, id) => {
       imposerLesD100(87);
@@ -173,6 +173,7 @@ describe('la Focalisation au journal : une issue dérivée de son résultat (#45
       expect(acquis, 'la réussite forcée gagne du DR').toBeGreaterThan(0);
       expect(entrees).toEqual([
         { sorte: 'fait', fait: { genre: 'reserve', cible: 'L', camp: 'groupe', champ: 'resilience', valeur: -1, total: 1 }, nom: 'Lanceur' },
+        { sorte: 'fait', fait: { genre: 'reserve', cible: 'L', camp: 'groupe', champ: 'resolve', valeur: -1, total: 1 }, nom: 'Lanceur' },
         { sorte: 'focalisation', lanceur: 'Lanceur', sort: { id: SORT.id }, issue: { genre: 'reussie', dr: acquis } },
       ]);
     }

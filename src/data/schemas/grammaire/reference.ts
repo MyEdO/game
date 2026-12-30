@@ -40,7 +40,7 @@ import {
   type Parmi,
 } from './ref';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
-import { runesDeDotation } from '../catalogue/ids';
+import { listesHorsDesDomaines, runesDeDotation } from '../catalogue/ids';
 
 import { CIBLE_D_APPARTENANCE, RACINE_D_APPARENCE } from './sousListes';
 import { porteLeMarqueur, type FormeDeMarqueur } from '../catalogue/marqueurs';
@@ -278,7 +278,7 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
   const predicats = tableTotale(CHAMPS_A_CAPACITE, (champ) => lireLaCapaciteDuTrait(lire, champ));
   const admet = (id: string, champ: CapaciteDuTrait): boolean => predicats[champ](id);
   const specialisations = lire.specialisations('trait');
-  const cat = lire.catalogueLu('trait', 'psychology', 'groupe');
+  const cat = lire.catalogueLu('trait', 'psychology', 'groupe', 'god');
   return (t: TraitPose, ctx: z.RefinementCtx): void => {
     const valeurs = CLES_DE_VALEUR_DU_TRAIT.filter((k) => t[k] !== undefined);
     if (valeurs.length > 1) ctx.addIssue({ code: 'custom', path: [valeurs[1]], message: `Trait « ${t.id} » : « ${valeurs.join(' » et « ')} » disent tous deux sa valeur — une seule de ces clés.` });
@@ -316,7 +316,9 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
     }
     if (t.arg === undefined) return;
     const refusDIndividu = regime === 'scene' ? null : `Trait « ${t.id} » : « ${t.arg} » désigne une personne de la scène ; hors d'une scène, sa Cible est un Groupe.`;
-    const refusDeRegistre = argDIndividu(t.id, t.arg, cat()) ? refusDIndividu : refusDArgHorsRegistre(t.id, t.arg, specialisations.refus);
+    const refusDeRegistre = argDIndividu(t.id, t.arg, cat()) ? refusDIndividu
+      : listesHorsDesDomaines(t.id, cat()).some((liste) => liste.id === t.arg) ? null
+      : refusDArgHorsRegistre(t.id, t.arg, specialisations.refus);
     for (const refus of [refusDArgDeTrait(t.id, t.arg, specialisations.marqueurDeLaForme), refusDeRegistre, refusDeVarianteDeCible(t.id, t.arg, cat())]) {
       if (refus) ctx.addIssue({ code: 'custom', path: ['arg'], message: refus });
     }

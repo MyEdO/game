@@ -1,6 +1,6 @@
 /**
  * Attaque GRATUITE de Frénésie d'un HÉROS en Auto-combat (retour playtest 2026-06-27 : « un héros en
- * frénésie n'utilise pas son attaque gratuite »). `aiAvailableFreeAttack` était gardé `kind==='ennemi'` → un héros
+ * frénésie n'utilise pas son attaque gratuite »). `aiAvailableFreeAttack` était gardé `camp === 'ennemis'` → un héros
  * AUTO-piloté (sans UI) ne la jouait jamais. Gate corrigé en `!aiDriven` : enemy + héros auto la jouent ;
  * un héros MANUEL la déclenche lui-même via l'affordance UI (donc `aiAvailableFreeAttack` reste un no-op pour lui).
  */
@@ -11,6 +11,7 @@ import { groupeVitrineDeScenario } from '../scenes/test-scenarios/_heros';
 import { scenario as embuscade } from '../scenes/test-scenarios/embuscade';
 import { aiAvailableFreeAttack } from './combat/attaque';
 import { hasFreeWeaponAttack } from './refusDuTour';
+import { entiteDeLaLigne } from './combatLog';
 import { setCadence } from '../engine/cadence';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { draineEtapes } from './cascade.testkit';
@@ -31,8 +32,8 @@ describe('Frénésie — attaque gratuite d’un héros (Auto-combat)', () => {
     draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     const b = banc.getState().battle!;
-    const hero = b.combatants.find((c) => c.kind === 'heros' && (c.weapons ?? []).some((w) => w.type === 'melee'))!;
-    const foe = b.combatants.find((c) => c.kind === 'ennemi' && !c.dead)!;
+    const hero = b.combatants.find((c) => c.camp === 'groupe' && (c.weapons ?? []).some((w) => w.type === 'melee'))!;
+    const foe = b.combatants.find((c) => c.camp === 'ennemis' && !c.dead)!;
     hero.psychState = [{ type: 'frenesie' } as never];   // frénétique → attaque libre d'Arme (LDB 21 l.33)
     foe.pos = { x: hero.pos!.x + 1, y: hero.pos!.y };      // ennemi AU CONTACT (cible de l'attaque gratuite)
     foe.wounds = blessuresDeBase(99, 99, foe);  // survit pour qu'on mesure l'attaque, pas la mort
@@ -62,6 +63,6 @@ describe('Frénésie — attaque gratuite d’un héros (Auto-combat)', () => {
     aiAvailableFreeAttack(banc.getState, hero());
     banc.reprendreTout(); // l'Auto-combat joue la fenêtre que le geste ouvre
     expect(banc.getState().battle!.log.length).toBeGreaterThan(logAuto); // a frappé
-    expect(banc.getState().battle!.log.slice(logAuto).some((l) => l.kind === 'frenesie' && l.actorId === heroId)).toBe(true); // la gratuite (LDB 21 l.33)
+    expect(banc.getState().battle!.log.slice(logAuto).some((l) => l.actorId === heroId && entiteDeLaLigne(l)?.kind === 'psychologie')).toBe(true); // la gratuite (LDB 21 l.33)
   });
 });

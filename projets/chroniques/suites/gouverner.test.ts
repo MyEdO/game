@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-/** L'écran « Gouverner une ville » à la partie joueur : la plaque du lieu l'ouvre, un élu y vote, pèse sur une voix, se présente et propose ;
- *  son retour rend le lieu. MyEdO/game#7769 */
+/** La page « Gouverner » à la partie joueur : son outil l'ouvre, un élu y vote, pèse sur une voix, se présente et propose ;
+ *  sa fermeture rend le lieu. MyEdO/game#7769 ; MyEdO/game#7801 */
 import { afterEach, expect, it } from 'vitest';
 import { partieJoueurA, recruterUnPretire } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
@@ -18,10 +18,12 @@ it('à Kemperbad, sans siège le groupe lit et brigue ; élu, il vote et propose
   const { page, $, clic } = partieJoueurA({ demarrer, partie }, 'Kemperbad', stockage);
   recruterUnPretire(page);
   clic('[data-geste=commencer]:enabled');
-  $('[data-page-du-lieu=gouverner]')!.click();
-  expect($('[data-piece=page]')?.textContent).toContain('Kemperbad');
-  $('[data-piece=retour]')!.click();
-  expect($('.lieu-ouvert')).toBeTruthy();
+  expect($('[data-domaine=gouverner]'), 'depuis la scène, un seul outil mène aux pages du domaine').toBeNull();
+  $('[data-domaine=tenir]')!.click();
+  $('[data-domaine=gouverner]')!.click();
+  expect($('.gs-domaine')?.textContent).toContain('Kemperbad');
+  $('.gs-domaine [data-touche="Échap"]')!.click();
+  expect($('.gs-domaine')).toBeNull();
   page.remove();
 
   const save = JSON.parse(stockage.getItem(SAUVEGARDE)!);
@@ -34,26 +36,27 @@ it('à Kemperbad, sans siège le groupe lit et brigue ; élu, il vote et propose
   const lu = (sel: string) => reprise.querySelector(sel)?.textContent ?? '';
   const presser = (sel: string) => {
     const e = reprise.querySelector<HTMLElement>(sel);
-    expect(e, `${sel} — ${lu('[data-piece=page]')}`).toBeTruthy();
+    expect(e, `${sel} — ${lu('.gs-domaine')}`).toBeTruthy();
     e!.click();
   };
   Array.from(reprise.querySelectorAll('button')).find((b) => b.textContent?.includes('Continuer'))!.click();
-  presser('[data-page-du-lieu=gouverner]');
+  presser('[data-domaine=tenir]');
+  presser('[data-domaine=gouverner]');
   presser('[data-commerce-voie=renforcer-le-guet]');
-  presser('[data-piece=page] [data-jeu*="voterAuConseil"]:enabled');
-  expect(reprise.querySelector('[data-piece=page] [data-jeu*="voterAuConseil"]:enabled'), 'sa voix est dite').toBeNull();
+  presser('.gs-domaine [data-jeu*="voterAuConseil"]');
+  expect(reprise.querySelector('.gs-domaine [data-jeu*="voterAuConseil"]'), 'sa voix est dite').toBeNull();
   presser('[data-commerce-service=ville]');
-  presser('[data-piece=page] [data-jeu*="proposerUneAffaire"]:enabled');
+  presser('.gs-domaine [data-jeu*="proposerUneAffaire"]');
   presser('[data-commerce-service=affaires]');
   expect(reprise.querySelectorAll('[data-commerce-choisi^="affaire/"]').length).toBe(2);
   presser('[data-commerce-service=voix]');
-  expect(reprise.querySelector('[data-place="page/corps-sans-pied"]'), 'les cinq façons tiennent dans la page').toBeTruthy();
+  expect(reprise.querySelectorAll('.gs-domaine .gs-panneau [data-commerce-voie]').length, 'les cinq façons').toBe(5);
   presser('[data-commerce-voie=charme]');
-  presser('[data-piece=page] [data-jeu*="peserSurUneVoix"]:enabled');
+  presser('.gs-domaine [data-jeu*="peserSurUneVoix"]');
   for (const geste of ['jetLancer', 'jetValider']) presser(`[data-jeu*="${geste}"]:enabled`);
-  expect(lu('[data-piece=page]'), 'le jet clos, le conseil se retrouve à ses voix').toContain('Convaincre');
-  presser('[data-piece=retour]');
-  expect(reprise.querySelector('.lieu-ouvert')).toBeTruthy();
+  expect(lu('.gs-domaine'), 'le jet clos, le conseil se retrouve à ses voix').toContain('Convaincre');
+  presser('.gs-domaine [data-touche="Échap"]');
+  expect(reprise.querySelector('.gs-domaine')).toBeNull();
 }, 120_000);
 
 it('un élu propose un chantier au conseil : la page dit ce qui se bâtirait, son prix, et son vote le décide (MyEdO/game#6075)', () => {
@@ -71,17 +74,18 @@ it('un élu propose un chantier au conseil : la page dit ce qui se bâtirait, so
   const lu = (sel: string) => reprise.querySelector(sel)?.textContent ?? '';
   const presser = (sel: string) => {
     const e = reprise.querySelector<HTMLElement>(sel);
-    expect(e, `${sel} — ${lu('[data-piece=page]')}`).toBeTruthy();
+    expect(e, `${sel} — ${lu('.gs-domaine')}`).toBeTruthy();
     e!.click();
   };
   Array.from(reprise.querySelectorAll('button')).find((b) => b.textContent?.includes('Continuer'))!.click();
-  presser('[data-page-du-lieu=gouverner]');
+  presser('[data-domaine=tenir]');
+  presser('[data-domaine=gouverner]');
   presser('[data-commerce-service=ville]');
-  expect(lu('[data-commerce-choisi="regle/regler-les-chantiers"]')).toContain('Aucun chantier');
   presser('[data-commerce-choisi="regle/regler-les-chantiers"]');
+  expect(lu('.gs-domaine .gs-panneau')).toContain('Aucun chantier');
   presser('[data-commerce-voie=batir-pour-la-defense]');
   expect(lu('[data-commerce-voie=batir-pour-la-defense]')).toMatch(/Coûte.+Chantier\s: Fortification, 20\sjours/u);
-  presser('[data-piece=page] [data-jeu*="proposerUneAffaire"]:enabled');
+  presser('.gs-domaine [data-jeu*="proposerUneAffaire"]:enabled');
   presser('[data-commerce-service=affaires]');
-  expect(lu('[data-piece=page]')).toContain('Un chantier');
+  expect(lu('.gs-domaine')).toContain('Un chantier');
 }, 120_000);

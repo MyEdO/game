@@ -225,10 +225,14 @@ export function runConsumable(
 /** Le nom de la valeur liée qu'est la durée d'un usage. */
 const DUREE_DE_L_USAGE = 'duree-de-l-usage';
 
-/** Joue l'usage `c` une fois sa durée liée : elle court de cet instant. LDB 71 l.20-35 ; LDB 72 l.22-30 */
+/** Joue l'usage `c` une fois sa durée liée : elle court de cet instant ; l'objet dont il use l'affronte ensuite
+ *  (`affronterLObjetUtilise`). LDB 71 l.20-35 ; LDB 72 l.22-30 ; ADE II 02 l.269 */
 function jouerLUsage(get: Get, set: SetFn, { heroId, flow, duree, label, source, issue }: Extract<Cloture, { verbe: 'jouerLUsage' }>): void {
   const porteur = garanti(porteurParId(get(), heroId), heroId, 'porteur de l’usage');
+  const avant = comptePorteursDeSuite(get());
   jouerSurSonPorteur(get, set, porteur, flow, { untilTime: duree === undefined ? undefined : get().gameTime + valeurLiee(duree, porteur), label, source, ...(issue ? { issue } : {}) });
+  if (source?.kind !== 'objet') return;
+  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'affronterLObjetUtilise', heroId, objet: source.id }]);
 }
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */

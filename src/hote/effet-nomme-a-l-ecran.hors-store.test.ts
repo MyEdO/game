@@ -78,7 +78,7 @@ describe('l’op posée se rédige par le Codex', () => {
     const faits: FaitApplique[] = MATRICE_DES_OPS_POSEES.flatMap((cas) => faitsDe(effetsDu(cas)));
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
-      const heros = partie.etat().battle!.combatants.find((c) => c.kind === 'heros')!;
+      const heros = partie.etat().battle!.combatants.find((c) => c.camp === 'groupe')!;
       const etape = revealToStep({ kind: 'incantationImparfaite', title: fixtureText('Imparfaite'), lines: [], subjectId: heros.id }, 0, { faits });
       const etat: Jeu = { ...partie.etat(), pendingCascade: { title: fixtureText('Effet'), icon: 'journal/information', purpose: 'combat', cursor: 0, participants: [etape], seq: 1 } };
       const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];

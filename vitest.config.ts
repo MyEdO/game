@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
@@ -9,10 +10,14 @@ import { EXCLUSIONS_DE_LA_SUITE, RACINES_DE_LA_SUITE } from './scripts/guards/li
 import { argumentsDeGenerationCode, verdictDeGenerationCode } from './scripts/gates/generationCode.mjs';
 import {
   DELAI_DE_TEST_MS,
+  TAS_DE_RENOUVELLEMENT_MO,
   TAS_WORKER_MO,
+  environnementDe,
+  grouperParEnvironnement,
   lourdsDAbord,
   JEUNE_ESPACE_MO,
 } from './scripts/test/partition.mjs';
+import { forksRenouveles } from './scripts/test/ouvriers.mjs';
 import { ARMEMENT_DU_SOURCE, envDeRendu } from './scripts/guards/lib/serrureDesProjets.mjs';
 
 // La zone Source/ s'arme sous test (#5573) : ce processus, où joue `proseSource()`, et ses workers forks qui en héritent ;
@@ -21,10 +26,12 @@ process.env[ARMEMENT_DU_SOURCE] = '1';
 
 const racine = fileURLToPath(new URL('.', import.meta.url));
 
-/** L'ordre de Vitest, la tête de la suite d'abord (`lourdsDAbord`). */
+/** L'ordre de Vitest, la tête de la suite d'abord (`lourdsDAbord`), un environnement après l'autre : un worker ne sert que le sien
+ *  (`grouperParEnvironnement`). */
 class LourdsDAbord extends BaseSequencer {
   override async sort(fichiers: TestSpecification[]): Promise<TestSpecification[]> {
-    return lourdsDAbord(await super.sort(fichiers), ({ moduleId }) => relative(racine, moduleId).split(sep).join('/'));
+    const lourds = lourdsDAbord(await super.sort(fichiers), ({ moduleId }) => relative(racine, moduleId).split(sep).join('/'));
+    return grouperParEnvironnement(lourds, ({ moduleId }) => environnementDe(readFileSync(moduleId, 'utf8')));
   }
 }
 
@@ -56,7 +63,7 @@ export default defineConfig({
     fsModuleCache: false,
     isolate: false,
     restoreMocks: true,
-    pool: 'forks',
+    pool: forksRenouveles(TAS_DE_RENOUVELLEMENT_MO),
     execArgv: [`--max-old-space-size=${TAS_WORKER_MO}`, `--max-semi-space-size=${JEUNE_ESPACE_MO}`],
     logHeapUsage: true,
     reporters: ['default', fileURLToPath(new URL('./scripts/test/dureesVitest.mjs', import.meta.url))],

@@ -79,24 +79,24 @@ function offres(state: ReturnType<typeof etats>[number], active: Combatant, acti
 }
 
 it('offre le désengagement si le figurant engagé à zéro Blessure combat encore dans cette partie', () => {
-  const actif = combattantDeTest({ id: 'actif', kind: 'heros' });
-  const ennemi = blesseDeTest(0, { id: 'ennemi', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST });
+  const actif = combattantDeTest({ id: 'actif', camp: 'groupe' });
+  const ennemi = blesseDeTest(0, { id: 'ennemi', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST });
   engage(actif, ennemi);
   expect(etats(actif, [ennemi]).map((s) => offres(s, actif, 'desengagement').length)).toEqual([1, 0, 1]);
 });
 
 it('offre la Frénésie selon le Trait du catalogue de la partie', () => {
-  const actif = combattantDeTest({ id: 'actif', kind: 'heros', traits: [{ id: FRENESIE }] });
+  const actif = combattantDeTest({ id: 'actif', camp: 'groupe', traits: [{ id: FRENESIE }] });
   expect(etats(actif).map((s) => offres(s, actif, 'frenesie').length)).toEqual([1, 0, 1]);
 });
 
 it('offre les soins des Blessures selon que la Guérison est de base dans la partie', () => {
-  const actif = blesseDeTest(5, { id: 'actif', kind: 'heros' });
+  const actif = blesseDeTest(5, { id: 'actif', camp: 'groupe' });
   expect(etats(actif).map((s) => offres(s, actif, 'soins').length)).toEqual([1, 0, 1]);
 });
 
 it('offre les soins de l’Hémorragie selon le verrou de l’État dans la partie', () => {
-  const actif = combattantDeTest({ id: 'actif', kind: 'heros', skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 1 }] });
+  const actif = combattantDeTest({ id: 'actif', camp: 'groupe', skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 1 }] });
   poserLEtat(actif, 'hemorragique', 1, A, { auteur: null });
   expect(etats(actif).map((s) => offres(s, actif, 'soins').length)).toEqual([1, 0, 1]);
 });
@@ -108,8 +108,8 @@ it('n’offre que l’aspersion du marin qui souffre hors de l’eau dans la par
 });
 
 function aspergeurEtMarins() {
-  const actif = combattantDeTest({ id: 'actif', kind: 'heros', pos: { x: 1, y: 1 }, items: [itemFromTrappingById(OUTRE, idsDeTest, undefined, undefined, A)!] });
-  const marins = MARINS.map((id, i) => combattantDeTest({ id: `marin-${i + 1}`, kind: 'heros', pos: { x: 1 + i, y: 2 }, traits: [{ id }], offTerrain: true }));
+  const actif = combattantDeTest({ id: 'actif', camp: 'groupe', pos: { x: 1, y: 1 }, items: [itemFromTrappingById(OUTRE, idsDeTest, undefined, undefined, A)!] });
+  const marins = MARINS.map((id, i) => combattantDeTest({ id: `marin-${i + 1}`, camp: 'groupe', pos: { x: 1 + i, y: 2 }, traits: [{ id }], offTerrain: true }));
   return { actif, marins };
 }
 
@@ -125,8 +125,8 @@ it('juge l’aspersion omise comme la cible explicite du catalogue de la partie'
 });
 
 it('le sélecteur des alliés sans bouclier lit le catalogue porté par son état', () => {
-  const actif = combattantDeTest({ id: 'actif', kind: 'ennemi', pos: { x: 1, y: 1 }, porteurDeFiche: FICHE_DE_TEST });
-  const allie = blesseDeTest(0, { id: 'allie', kind: 'ennemi', pos: { x: 2, y: 1 }, porteurDeFiche: FICHE_DE_TEST });
+  const actif = combattantDeTest({ id: 'actif', camp: 'ennemis', pos: { x: 1, y: 1 }, porteurDeFiche: FICHE_DE_TEST });
+  const allie = blesseDeTest(0, { id: 'allie', camp: 'ennemis', pos: { x: 2, y: 1 }, porteurDeFiche: FICHE_DE_TEST });
   const candidats = etats(actif, [allie]).map((state) => ACTION_CANDIDATES['allies-sans-bouclier-adjacents']({
     state, active: actif, battle: state.battle, scene: state.scene, gameTime: state.gameTime,
   }));
@@ -138,7 +138,7 @@ const OBJET_MEMORISE = { actionId: 'usage-objet', cle: `${CLE_D_OBJET}${OBJET}` 
 const ACTION_MEMORISEE = { actionId: 'defensive', cle: 'defensive' } as const;
 
 function projeterLesCases() {
-  const combattant = combattantDeTest({ id: 'actif', kind: 'heros', spells: [SORT] });
+  const combattant = combattantDeTest({ id: 'actif', camp: 'groupe', spells: [SORT] });
   const actif = poserDansBarre(poserDansBarre(poserDansBarre(poserDansBarre(combattant, 0, SORT_MEMORISE), 2, OBJET_MEMORISE), 3, ACTION_MEMORISEE), 4, null);
   const avant = structuredClone(actif);
   const cases = etats(actif, [], true).map((s) => emplacementsRapides(s, actif));

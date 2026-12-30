@@ -133,7 +133,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
 const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'c', label: 'C', kind: 'ennemi',
+  id: 'c', label: 'C', camp: 'ennemis',
   characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 25, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 },
   wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
@@ -141,8 +141,8 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 }) as Combatant);
 
 function ouvrirLeCombatDeTest() {
-  const H = mk({ id: 'h', kind: 'heros', pos: { x: 10, y: 10 } });
-  const E = mk({ id: 'e', kind: 'ennemi', pos: { x: 11, y: 10 }, porteurDeFiche: FICHE_DE_TEST });
+  const H = mk({ id: 'h', camp: 'groupe', pos: { x: 10, y: 10 } });
+  const E = mk({ id: 'e', camp: 'ennemis', pos: { x: 11, y: 10 }, porteurDeFiche: FICHE_DE_TEST });
   const order = [H.id, E.id];
   const battle: BattleState = {
     combatants: [H, E], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
@@ -178,7 +178,7 @@ it('récolte et joue le Test de fin de Round du seul catalogue de la partie', ()
       'skills.json': livre['skills.json']?.map((skill) =>
         skill.id === 'resistance' ? { ...skill, characteristic } : skill),
     }));
-    const porteur = mk({ kind: 'heros', conditions: [{ id, value: 1 }] });
+    const porteur = mk({ camp: 'groupe', conditions: [{ id, value: 1 }] });
     const c = blessuresSurLeProfil({
       ...porteur, characteristics: { ...porteur.characteristics, force: 65, endurance: 20 },
     });
@@ -391,7 +391,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
   });
 
   it('Condition `compare` générique : who (cible/lanceur) × donnée/État · opérateur · valeur (const ou acteur)', () => {
-    const target = { id: 't', woundsCurrent: 5, woundsMax: 15, size: 2, cranDeTaille: 2, advantage: 0, camp: 'hostile' as const, groups: ['mort-vivant'], talents: [], traits: ['mort-vivant'], immunities: ['poison'], conditions: { brise: 3 }, chars: {} as Record<string, number> }; // Petite (2), ennemi mort-vivant (conditions keyées par id)
+    const target = { id: 't', woundsCurrent: 5, woundsMax: 15, size: 2, cranDeTaille: 2, advantage: 0, camp: 'ennemis' as const, groups: ['mort-vivant'], talents: [], traits: ['mort-vivant'], immunities: ['poison'], conditions: { brise: 3 }, chars: {} as Record<string, number> }; // Petite (2), ennemi mort-vivant (conditions keyées par id)
     const caster = { id: 'c', woundsCurrent: 12, woundsMax: 12, size: 4, cranDeTaille: 4, advantage: 1, camp: 'groupe' as const, groups: [], talents: [{ id: 'magie-des-arcanes', spec: 'feu' }], traits: [], conditions: {} as Record<string, number>, chars: {} as Record<string, number> }; // Grande (4), mage de Feu
     const ctx = { flags: {}, gameTime: 0, target, caster };
     expect(evalCondition({ kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 }, ctx, cat)).toBe(true);
@@ -402,7 +402,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     expect(evalCondition({ kind: 'compare', subject: { who: 'caster', field: 'cranDeTaille' }, op: '<', value: { who: 'target', field: 'cranDeTaille' } }, ctx, cat)).toBe(false);
     expect(evalCondition({ kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 }, { flags: {}, gameTime: 0 }, cat)).toBe(false); // acteur absent
     // Condition `relation` : camp ABSOLU (kind) + relation RELATIVE au lanceur.
-    expect(evalCondition({ kind: 'relation', who: 'target', is: 'hostile' }, ctx, cat)).toBe(true); // la cible EST un ennemi (absolu)
+    expect(evalCondition({ kind: 'relation', who: 'target', is: 'ennemis' }, ctx, cat)).toBe(true); // la cible EST un ennemi (absolu)
     expect(evalCondition({ kind: 'relation', who: 'target', is: 'adversaire' }, ctx, cat)).toBe(true); // adversaire du lanceur (camp ≠)
     expect(evalCondition({ kind: 'relation', who: 'target', is: 'allie' }, ctx, cat)).toBe(false);
     expect(evalCondition({ kind: 'relation', who: 'caster', is: 'groupe' }, ctx, cat)).toBe(true); // le lanceur est du groupe
@@ -542,7 +542,7 @@ describe('Affamé — Test de trigger onKill routé (cadence-aware)', () => {
 // ── Trigger `onOwnTestFailed` (MSRC 16 — Crampes abdominales) + symptômes comme SOURCE du dispatcher ──
 
 const withCrampes = (over: Partial<Combatant> = {}): Combatant => mk({
-  id: 'cr', kind: 'heros',
+  id: 'cr', camp: 'groupe',
   diseases: [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 100000, durationMinutes: 100000 }],
   ...over,
 } as Partial<Combatant>);
@@ -651,13 +651,13 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
 
   it('SEAM CENTRAL `commitStep` (cumulard) : un Test d’ENTRETIEN raté déclenche les Crampes du porteur', () => {
     seedBattleRng(3);
-    const hero = mk({ id: 'h', kind: 'heros' });
+    const hero = mk({ id: 'h', camp: 'groupe' });
     addCrampes(hero);
     banc.setState({
       party: [hero], battle: null,
       pendingCascade: cascadeDeTest([
         { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'dt', kind: 'maladie-test-quotidien', actorId: hero.id, base: 0, target: 5, rollLabel: 'Endurance', result: null, meta: { source: { kind: 'maladie', id: 'x' } } },
-      ], { title: 'Entretien' }),
+      ], { title: fixtureText('Entretien') }),
     });
     banc.getState().jetLancer('cascade');
     expect(hasCondition(banc.getState().party[0], 'sonne', cat)).toBe(true); // Crampes réagissent au Test d'Endurance raté
@@ -673,6 +673,7 @@ import { jetDe, MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { lesDesA } from './battleRng.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16)', () => {
   const wpn = (c: Combatant): Weapon => c.weapons?.[0] ?? ({ label: 'Poing', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as Weapon);

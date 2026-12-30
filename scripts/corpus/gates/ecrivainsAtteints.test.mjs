@@ -581,6 +581,9 @@ const ATTENDU = {
     // `dureesVitest.mjs` écrit son rapport sous le `--outputFile.durees` que lui passe la CLI de `perimetre.mjs`
     // (`node_modules/.cache/perimetre/`) ; son banc n'en appelle que la fonction pure `dureesDesModules`.
     'scripts/test/dureesVitest.mjs',
+    // +1 le 2026-12-30 (#5041) : le banc de `forksRenouveles` pose ses quatre fichiers et le cache de Vitest sous un
+    // `mkdtempSync` d'os.tmpdir(), retiré en finally ; l'arbre n'est jamais écrit.
+    'scripts/test/ouvriers.test.mjs',
     'scripts/test/perimetre.mjs',
     'scripts/test/perimetre.test.mjs',
     // +1 le 2026-10-17 (#2586) : le banc de `perimetreDerivation.mjs` recopie la fermeture de l'extracteur dans un

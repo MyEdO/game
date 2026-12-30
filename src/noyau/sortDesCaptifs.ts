@@ -229,7 +229,7 @@ export function chanceDEnrolement({ etape, refuser, base }: ReturnType<typeof ep
 function tenterDEnroler(get: Get, set: SetFn, compagnie: IdDeCompagnie, c: Captif): void {
   const { etape, refuser, base } = epreuveDEnrolement(get(), compagnie, c);
   noterLEssai(get, set, c.id);
-  openSequence(get, set, { title: garanti(entreeDe('regles', REGLE_DES_PRISONNIERS.id, get().catalogue), REGLE_DES_PRISONNIERS.id, 'règle des prisonniers').label, purpose: 'test', steps: [{
+  openSequence(get, set, { title: dataLabel(garanti(entreeDe('regles', REGLE_DES_PRISONNIERS.id, get().catalogue), REGLE_DES_PRISONNIERS.id, 'règle des prisonniers').label), purpose: 'test', steps: [{
     ...etape, meta: { ...etape.meta, opposed: { test: { skill: refuser.skill }, aT: { ...jetSansPorteur(get, { skill: refuser.skill }, base, refuser.difficulty), base }, attackerName: garanti(etape.label, etape.id, 'nom du captif'), difficulty: DIFFICULTE_PAR_DEFAUT } },
   }] });
 }

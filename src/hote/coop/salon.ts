@@ -25,7 +25,7 @@
  * Une ouverture à la fois (`heberger` avant sa session posée, `rejoindre` avant `seated`), que `quitter` achève.
  */
 import {
-  buildDeLaCoop, fermerLeSiege, GUEST_INTENTS, initialNet, instantaneDeLaCoop, nomDuSiege, sansParticipantDuSiege, withActingSeat,
+  buildDeLaCoop, fermerLeSiege, GUEST_INTENTS, initialNet, instantaneDeLaCoop, nomDuSiege, sansParticipantDuSiege, vueDuSiege, withActingSeat,
   type Get,
 } from '../../noyau/index';
 import { t } from '../../i18n';
@@ -309,7 +309,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
         }
         return appliquer(geste.type, geste.args, siege);
       },
-      getSnapshot: () => (aBandes() ? null : instantaneDeLaCoop(get())),
+      getSnapshot: (seat) => (aBandes() ? null : instantaneDeLaCoop(vueDuSiege(get(), seat))),
       onHello: (seat) => table?.saluer(seat),
       onTable: (m, seat) => {
         if (m.kind !== 'semaineZero') return !table ? null : m.kind === 'choix' ? table.choisir(seat, m.faction) : table.rendre(seat, m);

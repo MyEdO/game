@@ -37,7 +37,7 @@ const NUEE = sortEnCombat('nuee', enSequence(feuilleDOps('target', { op: 'condit
 const SORTS = [ESPRIT, BRUME, BRUME_EN_ROUNDS, BRUME_SUR_SOI, BRUME_FIXE, NUEE];
 const GENRES: ReadonlySet<string> = new Set(GENRES_D_ETAPE);
 const PROTEGE = 'brumes-tournoyantes';
-const allie = (id: string, x: number) => combattantDeTest({ id, label: id, kind: 'heros', pos: { x, y: 6 } });
+const allie = (id: string, x: number) => combattantDeTest({ id, label: id, camp: 'groupe', pos: { x, y: 6 } });
 
 /** Le lanceur (6), un allié proche (7), la cible adverse (9) et un allié au loin (11) ; `s` lancé sur `vise`. */
 function incanter(s: EntreeVivante<SpellData>, vise = 'lanceur', options: string[] = []) {

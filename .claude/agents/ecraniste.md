@@ -28,7 +28,9 @@ geste ; un défaut du kit partagé ou d'une zone voisine revient à l'orchestrat
 - **Les détails sont le travail, pas le pixel** : police, graisse, casse, taille, alignements, centrages,
   marges, ordre des éléments, matière et lisibilité du texte se relèvent zone par zone sur le côte à côte ;
   un écart d'un ou deux pixels ne se poursuit pas.
-- **Tout style vit dans le kit** : jetons, thèmes et cadres de `hotes/kit/`, icônes de
+- **Tes pièces sont celles de `docs/ecrans.md`**, lu avant le premier geste : les écrans et les pièces en scène
+  (`hotes/kit/*DeScene.ts`, classes `gs-…`), et rien d'autre du kit.
+- **Tout style vit dans le kit** : jetons et feuilles `*DeScene.css` de `hotes/kit/`, icônes de
   `src/data/schemas/icons/defs/`. Jamais de couleur littérale ni de cadre propre à un écran. Une variante est une `forme`
   de sa zone, jamais un type neuf.
 - **Une pièce neuve se montre seule d'abord**, agrandie, sous le détail de la maquette, avant d'entrer dans

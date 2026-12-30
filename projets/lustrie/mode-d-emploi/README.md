@@ -49,7 +49,7 @@ Les [quatre postes et les carrières](../CATALOGUE.md), les [ports et les trajet
 
 ## Réemploi
 
-Le [projet](../page.ts) configure le [contrôleur](../../../hotes/pions/colonie.ts). Le [gabarit du comptoir](../../../hotes/kit/comptoir.ts) reçoit le lieu, les héros, les décisions et les actions disponibles. Le [panorama](../../../hotes/kit/cote.ts) est commun à l’interlude et au [registre des domaines](../../../hotes/kit/domaines.ts). Chroniques et Ubersreik ouvrent les mêmes fiches en observation. Les ordres de joueur attendent l’activation du groupe dans ces campagnes.
+Le [projet](../page.ts) configure le [contrôleur](../../../hotes/pions/colonie.ts). Un écran neuf se compose des [pièces en scène](../../../docs/ecrans.md). Chroniques et Ubersreik ouvrent les mêmes fiches en observation. Les ordres de joueur attendent l’activation du groupe dans ces campagnes.
 
 Lancer `npm run lustrie:construire` puis `npm run lustrie:recette`. Les captures de revue sont dans `dist/lustrie-recette/`. Elles ne valent pas approbation visuelle.
 

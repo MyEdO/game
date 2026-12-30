@@ -26,7 +26,7 @@ it('sélectionne parmi les possessions du héros celle qui a un prix dans le cat
   const a = catalogueAvecPrix(ids[0]);
   const b = catalogueAvecPrix(ids[1]);
   const items = ids.map((id) => itemFromTrappingById(id, idsDeTest, undefined, undefined, a)!);
-  const heros = combattantDeTest({ kind: 'heros', items });
+  const heros = combattantDeTest({ camp: 'groupe', items });
 
   for (const [cat, objet] of [[a, items[0]], [b, items[1]], [a, items[0]]] as const) {
     expect(objetLePlusPrecieux(heros, cat)).toBe(objet);
@@ -53,7 +53,7 @@ describe('la valeur qui classe l’objet le plus précieux (LDB 22 l.107)', () =
     'qualities.json': [QUALITE],
   });
   const objet = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!;
-  const plusPrecieux = (items: ReturnType<typeof objet>[]) => objetLePlusPrecieux(combattantDeTest({ kind: 'heros', items }), cat);
+  const plusPrecieux = (items: ReturnType<typeof objet>[]) => objetLePlusPrecieux(combattantDeTest({ camp: 'groupe', items }), cat);
 
   it('le prix d’instance compte : une possession sans prix de fiche, valuée à sa naissance, est retenue', () => {
     const bijou = { ...objet('possession-sans-prix-de-fixture'), valeurDeMarche: { gold: 2, silver: 0, brass: 0 } };

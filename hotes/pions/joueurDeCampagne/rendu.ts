@@ -4,6 +4,7 @@ import {
   EN_MEMOIRE,
   REPARTIR,
   type Seance,
+  aLaSemaine,
   auDevant,
   auJourLeJour,
   commencee,
@@ -16,7 +17,7 @@ import {
   seJoueEnScene,
   table,
 } from './seance';
-import { vueDeGestion } from '../partieDeGestion';
+import { type PageDuDomaine, vueDeGestion } from '../partieDeGestion';
 import { garanti } from '../../../src/lib/garanti';
 import { apparenceDuGuide } from '../../../src/hote/guide';
 import { portraitDePnj } from '../page';
@@ -26,30 +27,29 @@ import { HALTE_SLOT, lireLaSauvegarde, refusDeGarder } from '../../../src/hote/s
 import { t } from '../../../src/i18n';
 import { batailleLivree, momentsDeLaSemaine } from '../../../src/hote/momentsDeLaSemaine';
 import { montrerLaCarte, observer, rendreLaCite, sansRepetition, surLaCarte } from './carte';
-import { alleger, auPied, laSemaineEnVue, montrerLaCreation, montrerLaFiche } from './compagnie';
+import { barreDuProjet, sousUnSeul } from './barre';
+import { alleger, auPied, laSemaineEnVue, montrerLaCreation, montrerLaFiche, montrerLesVoyageurs } from './compagnie';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
-import { type GesteEnRond, esc, plaque } from '../../kit/kit';
+import { esc, plaque } from '../../kit/kit';
 import { dessinDeLIcone } from '../../../src/hote/icones';
 import { glose, nom as nomDuKit } from '../../kit/textes';
 import { poserLEcran } from '../../kit/pose';
 import { monterLeGabarit } from '../../kit/gabarits';
 import { gainsDuGroupe } from '../../../src/hote/ecran/fenetreDeJet';
 import { noteDuLieu } from '../pageDeGestion/nouvelles';
-import { captifsEnScene } from '../../../src/hote/captifsEnScene';
 import { reserveEnScene } from '../../../src/hote/reserveEnScene';
-import { PLAQUES_DU_LIEU, type PageDuLieu } from '../pageDeGestion/vue';
 import { dessinerLesElements, elementDe, joue } from '../../kit/elements';
 import { domainesDeLaPartie } from '../../../src/hote/domaines';
 import { COMMANDES, TOUCHES_DU_LIEU } from '../../kit/commandes';
 import {
   bandeEnScene,
   conversationParSujet,
-  departEnScene,
   enScene,
   bourseDeLaBande,
   groupeEnScene,
   joursDeVivres,
   SITE_DU_LIEU,
+  GUET,
   offresDuLieu,
   precisionsDuDepart,
 } from '../../../src/hote/enScene';
@@ -58,7 +58,7 @@ import { GRAVURE_DU_CHOIX, GRAVURE_DU_MOMENT } from '../../kit/momentDeScene';
 import { bilanDeLaRoute } from '../../../src/hote/bilanDeLaRoute';
 import { metierEnScene, passagesDuMeneur } from '../../../src/hote/metierEnScene';
 import { preparatifsEnScene } from '../../../src/hote/preparatifsEnScene';
-import { bilanDeLaSemaine, semaineQuiPasse } from '../../../src/hote/bilanDeLaSemaine';
+import { bilanDeLaSemaine, semaineQuiPasse, tempsDuTour } from '../../../src/hote/bilanDeLaSemaine';
 import { campEnScene } from '../../../src/hote/citeEnScene';
 import { REGARD_NEUF, comptoirEnScene } from '../../../src/hote/comptoirEnScene';
 import { marcheEnScene } from '../../../src/hote/marcheEnScene';
@@ -70,13 +70,17 @@ import { musiqueDeLaTable } from '../../../src/hote/musique';
 import { musique } from '../musique';
 import { menuDeLaPage } from '../pause';
 import { lignesDuJournal } from '../../../src/hote/ecran/ensemble';
-import { OUVRIR_LE_MENU } from '../../kit/ouverture';
+import { affairesDuGroupe } from '../../kit/grandeScene';
 import { decorDuLieu } from '../../../src/hote/rencontreEnScene';
 import type { PartieEnPause } from '../pauseDeScene';
 import { gardeDeLaPartie } from '../gardeDeLaPartie';
 
 /** Combien de pistes se proposent à la fois, les plus neuves ; le journal les a toutes. */
 const PISTES_MONTREES = 4;
+/** L'icône de ce que le lieu offre (`offresDuLieu`), par son id ; celle du lieu pour les autres. */
+const ICONES_DES_OFFRES: Readonly<Record<string, string>> = { [SITE_DU_LIEU]: 'scenario/tresor', [GUET]: 'scenario/embuscade' };
+/** Les pages du domaine du groupe, dans l'ordre où leurs outils se rangent. */
+const PAGES_DU_DOMAINE = ['tenir', 'gouverner', 'garder'] as const satisfies readonly PageDuDomaine[];
 /** Une ligne du journal que la scène du groupe dit : ni la date d'un jour, ni ce que son récit tait. */
 const deScene = (l: Ligne): boolean => !l.horsRecit && !l.id.startsWith('journal/jour/');
 /** Ce que le dernier geste de la page ouverte a fait. */
@@ -103,7 +107,7 @@ export const rendre = (seance: Seance) => {
   const s = etat(seance);
   musique.jouer(musiqueDeLaTable(table(seance)));
   if (seance.niveauTenu) return rendreLeNiveau(seance, s, seance.niveauTenu);
-  const { lieu, disposition, monde, commerce, pagesDuLieu, duJet, zones: vue } = vueDeGestion(table(seance), seance.panneau, (_, jeu) => refusDuGeste(seance, jeu));
+  const { lieu, disposition, monde, commerce, domaine, duJet, zones: vue } = vueDeGestion(table(seance), seance.panneau, (_, jeu) => refusDuGeste(seance, jeu));
   const { ici, employeur } = groupeALaTable(table(seance));
   const lieuActuel = seance.joueur.lieu();
   if (seance.balade && !seance.section.hidden) {
@@ -127,29 +131,30 @@ export const rendre = (seance: Seance) => {
   seance.fermerLeLieu = null;
   // Avant son départ, l'histoire se tient au choix de son origine ; un groupe qui se fonde à sa table n'a pas encore de scène.
   const auDepart = !commencee(seance) && enHistoire(seance) && seance.campagne.prets.length > 0;
-  seance.section.classList.toggle('en-scene', seJoueEnScene(seance) || (!commencee(seance) && seance.commandes !== null && !!(seance.panneau || seance.joueur.faction())));
+  seance.section.classList.toggle('en-scene', seJoueEnScene(seance) || (!commencee(seance) && (!!seance.panneau || seance.joueur.faction() !== null)));
   // La semaine se joue, ou le joueur relit la carte, ses ordres donnés.
   // Entre la bataille et ce qu'elle laisse, son issue tient la page.
-  const livree = seance.commandes && seance.calculDu && !seance.panneau && !seance.visite && seJoueEnScene(seance) ? batailleLivree(s, seance.vecue) : null;
+  const livree = seance.calculDu && !seance.panneau && !seance.visite && seJoueEnScene(seance) ? batailleLivree(s, seance.vecue) : null;
   if (livree) {
     const issue = livree.victoire ? 'victoire' : 'defaite';
     seance.barre.replaceChildren();
     seance.route.hidden = true;
     seance.afficher({ type: 'repos', refus: null });
-    return seance.grandeScene.enFond({ moment: { gravure: `moment-${issue}`, titre: t(`ecran.moment.${issue}`), sousTitre: livree.lieu, dits: [t(`ecran.moment.retour.${issue}`)], suite: null } });
+    return seance.grandeScene.enFond({ moment: { gravure: `moment-${issue}`, titre: t(`ecran.moment.${issue}`), sousTitre: livree.lieu, dits: [t(`ecran.moment.retour.${issue}`, { temps: tempsDuTour(s) })], suite: null } });
   }
-  if (seance.commandes && commencee(seance) && monde && !seance.visite && !auJourLeJour(seance) && (seance.calculDu ? !seance.panneau : seance.lecture === 'carte') && rendreLaCite(seance, s, monde)) return;
-  if (seance.commandes && vue['creation.titre'].length) return montrerLaCreation(seance, s, vue, duJet);
-  if ((commencee(seance) ? seJoueEnScene(seance) : enHistoire(seance)) && rendreLHistoire(seance, { s, disposition, monde, duJet, vue, ici, suivie: employeur?.id, pagesDuLieu })) return;
-  if (seance.panneau && 'fiche' in seance.panneau && vue['fiche.porteur'].length && (seJoueEnScene(seance) || auDepart || (seance.commandes && !commencee(seance)))) return montrerLaFiche(seance, s, seance.panneau.fiche, vue);
-  // La fenêtre qui n'est à aucun lieu garde la scène derrière elle.
+  if (commencee(seance) && monde && !seance.visite && !auJourLeJour(seance) && (seance.calculDu ? !seance.panneau : seance.lecture === 'carte') && rendreLaCite(seance, s, monde)) return;
+  if (vue['creation.titre'].length) return montrerLaCreation(seance, s, vue, duJet);
+  if ((commencee(seance) ? seJoueEnScene(seance) : enHistoire(seance)) && rendreLHistoire(seance, { s, disposition, monde, duJet, vue, ici, domaine })) return;
+  if (seance.panneau && 'fiche' in seance.panneau && vue['fiche.porteur'].length && (seJoueEnScene(seance) || auDepart || !commencee(seance))) return montrerLaFiche(seance, s, seance.panneau.fiche, vue);
   if (seance.panneau && (commencee(seance) ? seJoueEnScene(seance) && ici : auDepart)) {
     seance.grandeScene.enFond(null);
     seance.barre.replaceChildren();
     seance.route.hidden = true;
     return seance.afficher({ type: 'panneau', zones: { ...vue, 'journal.lignes': [] }, disposition, refus: seance.refus, monde: null, duJet, ...auDevant(seance, s) });
   }
-  seance.grandeScene.cacher();
+  // La fenêtre qui n'est à aucun lieu garde la scène derrière elle.
+  if (enInterlude && seJoueEnScene(seance) && ici) seance.grandeScene.enFond(null);
+  else seance.grandeScene.cacher();
   const fenetre = {
     type: 'panneau' as const, refus: seance.refus, disposition, duJet, monde: null, ...auDevant(seance, s),
     zones: { ...vue, 'journal.lignes': [], 'groupe.heros': vue['groupe.heros'].filter((h) => h.elements.some((e) => e.type === 'jet')), 'groupe.gestes': [], 'exploration.gestes': [], 'carnet.titre': [], 'carnet.affaires': [], 'carnet.documents': [] },
@@ -183,14 +188,11 @@ export const rendre = (seance: Seance) => {
     } }, seance.joueur.sceneDuDepart());
     return;
   }
+  if (!enCampagne && !seance.panneau) return montrerLesVoyageurs(seance, s, vue, duJet, seance.garde.enMemoire() ? EN_MEMOIRE : null);
   const fermer = disposition === 'ecranDuLieu' && vue['fenetre.gestes'].find((b) =>
     b.type === 'bouton' && !b.refus && 'type' in b.jeu && b.jeu.type === NOM_DE_VERBE.fenetreFermer);
   seance.fermerLeLieu = fermer && fermer.type === 'bouton' ? fermer.jeu : null;
-  const semaine = !seance.commandes && enCampagne && !seance.lecture && !seance.visite && !s.interlude && !seance.panneau && (!disposition || seance.fermerLeLieu) && ici;
-  const interlude = semaine ? { nom: 'Une semaine d’interlude', attrs: 'data-interlude' } : undefined;
   const appel = disposition !== 'ecranDuLieu' ? '' : seance.visite ? plaque(REPARTIR, 'data-repartir', { taille: 'appel', armee: !refusDeRepartir(seance), fermee: !!refusDeRepartir(seance), icone: dessinDeLIcone('voyage/boussole') }) : seance.lecture ? plaque(seance.sortie.libelle, 'data-observer', { taille: 'appel', armee: true, icone: dessinDeLIcone('interface/revenir') }) : plaque('Tour suivant', 'data-tour', { taille: 'appel', armee: true, icone: dessinDeLIcone('interface/fin-du-tour') });
-  seance.destination = enCampagne && !seance.visite && disposition === 'ecranDuLieu' && lieuActuel ? seance.promenade?.destination(lieuActuel) : undefined;
-  const parcourir = seance.destination ? plaque('Parcourir à pied', 'data-parcourir') : '';
   const avertissement = seance.garde.enMemoire() ? glose({ texte: aide, variante: 'avertissement' }) : '';
   const auLieu = enCampagne && !seance.panneau && disposition === 'ecranDuLieu';
   // La composition du groupe et sa création tiennent l'écran : leur croix en sort.
@@ -198,7 +200,7 @@ export const rendre = (seance: Seance) => {
   else {
     poserLEcran(seance.barre, monterLeGabarit('enTeteDuGroupe', {
       texte: 'Partie joueur · ' + (ici ?? 'En route') + ' · ' + aide,
-      ...(interlude && !auLieu ? { interlude } : {}), ...(lieu ? {} : { sortie: observer(seance) }),
+      ...(lieu ? {} : { sortie: observer(seance) }),
     }, seance.dessins));
   }
   // La page se tient toujours à l'écran du lieu : elle ne montre pas la scène où « Explorer » mène.
@@ -206,24 +208,16 @@ export const rendre = (seance: Seance) => {
   const recu = auLieu ? gainsDuGroupe(s, seance.recus.flatMap((r) => r.journal)).map((e) =>
     noteDuLieu(seance.dessins, 'Reçu', nomDuKit({ texte: esc(e.nom), taille: 'petit' }) + dessinerLesElements(e.elements, seance.dessins))).join('') : '';
   seance.recusDits ||= auLieu || !sequence;
-  // Les dés d'un héros qui vient d'entrer au groupe tiennent la main, devant la page qui le compose (#7589).
-  if (!enCampagne && !seance.panneau && !sequence) {
-    return seance.afficher({
-      type: 'gestion', refus: seance.refus, zones: { ...zones, 'groupe.avis': [...seance.retirees, ...zones['groupe.avis']] },
-      depart: seance.abandon ? { nom: seance.joueur.depart(), desc: 'Abandonner la préparation du groupe ?', attend: true, gestes: [{ id: 'continuer', libelle: 'Continuer', refus: null }, { id: 'abandonner', libelle: 'Abandonner', refus: null, icone: 'interface/sortir' }] }
-        : { nom: seance.joueur.depart(), desc: seance.sortie.aide, gestes: [{ id: 'commencer', libelle: 'Commencer', refus: seance.joueur.refusDuDepart() }] },
-    });
-  }
   if (lieu) return seance.afficher({
     type: 'lieu', zones, refus: seance.refus, colonie: domainesDeLaPartie(s).find((d) => d.ici && d.colonie),
     sortie: observer(seance), avis: avertissement,
   });
-  seance.afficher({ type: 'panneau', zones, disposition, refus: seance.refus, monde, commerce, pagesDuLieu, duJet, auLieu: { sortie: observer(seance), gestes: parcourir + (interlude ? plaque(interlude.nom, interlude.attrs) : ''), appel, avis: recu + avertissement } });
+  seance.afficher({ type: 'panneau', zones, disposition, refus: seance.refus, monde, commerce, duJet, auLieu: { sortie: observer(seance), gestes: '', appel, avis: recu + avertissement } });
 };
 /** L'écran de l'histoire du groupe : le choix de son origine puis de qui la vit, sa scène, puis la carte ou le carnet qu'il ouvre d'elle ;
  *  `false` : ce qui tient la main a son propre écran. MyEdO/game#7827 */
-const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ici, suivie, pagesDuLieu }: Pick<ReturnType<typeof vueDeGestion>, 'disposition' | 'monde' | 'duJet' | 'pagesDuLieu'> & {
-  s: ReturnType<typeof etat>; vue: ReturnType<typeof vueDeGestion>['zones']; ici: string | undefined; suivie: string | undefined;
+const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ici, domaine }: Pick<ReturnType<typeof vueDeGestion>, 'disposition' | 'monde' | 'duJet' | 'domaine'> & {
+  s: ReturnType<typeof etat>; vue: ReturnType<typeof vueDeGestion>['zones']; ici: string | undefined;
 }): boolean => {
   const posee = (v: Parameters<typeof seance.afficher>[0]) => { seance.barre.replaceChildren(); seance.route.hidden = true; seance.afficher(v); };
   const carnet = { ...COMMANDES.journal, attrs: 'data-ouvrir="carnet"', fermee: vue['carnet.titre'].length ? null : 'Rien au journal pour le moment.' };
@@ -278,7 +272,7 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
   const recu = seance.recus.flatMap((r) => r.journal), fouille = !v || v.conversation || disposition ? null : fouilleEnScene(s, recu);
   const bilanDu = seance.bilanDu && !seance.auQuartierPris;
   const moments = bilanDu ? momentsDeLaSemaine(s, seance.vecue).slice(seance.momentsLus) : [];
-  const suiteDuMoment = (reste: boolean): string => t(reste ? 'ecran.moment.suite' : bilanDu ? 'ecran.moment.suite.bilan' : 'ecran.enScene.poursuivre');
+  const suiteDuMoment = (reste: boolean): string => (reste ? t('ecran.moment.suite') : bilanDu ? t('ecran.moment.suite.bilan', { temps: tempsDuTour(s) }) : t('ecran.enScene.poursuivre'));
   if (bilanDu && (!fouille || moments[0]?.genre === 'mort') && !seance.calculDu && !seance.panneau && (!disposition || (seance.routeDepuis && v?.conversation)) && seance.ouvert !== 'carnet') {
     posee({ type: 'repos', refus: null });
     const [moment] = moments;
@@ -287,7 +281,8 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
       return true;
     }
     const route = seance.routeDepuis ? bilanDeLaRoute(s, seance.routeDepuis, seance.vecue.entrees) : undefined;
-    seance.grandeScene.enFond({ bilan: { bilan: bilanDeLaSemaine(s, seance.vecue, route !== undefined), route, refus: seance.refus, journal: carnet, suite: { touche: 'Entrée', nom: route ? t('ecran.moment.suite') : 'Semaine suivante', attrs: 'data-bilan-lu' } } }, route && s.scene ? { decor: s.scene, catalogue: s.catalogue } : null);
+    const mots = aLaSemaine(seance) ? undefined : { ailleurs: t('ecran.bilan.ailleurs'), ...(seance.semainePassee ? {} : { titre: t('ecran.bilan.journee'), lundi: t('ecran.bilan.ceMatin') }) };
+    seance.grandeScene.enFond({ bilan: { mots, bilan: bilanDeLaSemaine(s, seance.vecue, route !== undefined), route, refus: seance.refus, journal: carnet, suite: { touche: 'Entrée', nom: route || !aLaSemaine(seance) ? t('ecran.moment.suite') : 'Semaine suivante', attrs: 'data-bilan-lu' } } }, route && s.scene ? { decor: s.scene, catalogue: s.catalogue } : null);
     return true;
   }
   // En ligne, sa fin lue, le joueur tient encore la table.
@@ -310,26 +305,6 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
   if (!v) return false;
   const auLieu = disposition === 'ecranDuLieu';
   if (seance.ouvert === 'carte' && monde && !seance.panneau && (!disposition || auLieu) && rendreLaCite(seance, s, monde)) return true;
-  if (seance.ouvert === 'carte' && monde && !seance.panneau && (!disposition || auLieu)) {
-    seance.grandeScene.cacher();
-    seance.barre.replaceChildren();
-    seance.route.hidden = false;
-    const compagnie = suivie ?? s.compagnieDuGroupe;
-    const carte = surLaCarte(seance, monde, compagnie, vue['groupe.heros'], false, undefined);
-    const revenir: GesteEnRond = { libelle: seance.motDuRetour, attrs: 'data-geste="scene"', icone: dessinDeLIcone('interface/revenir') };
-    seance.modele = {
-      ...carte, socle: [], legende: t('ecran.enScene.legendeDeLaCarte'), titre: { ...carte.titre, marque: undefined }, ...(auJourLeJour(seance) || campEnScene(s) ? { sortie: undefined, appel: { ...revenir, fermee: false } } : { sortie: revenir }),
-      partir: (lieu) => {
-        const d = departEnScene(s, lieu);
-        if (!d) return '';
-        return (d.aAlleger ? plaque(esc(alleger(d.aAlleger).nom), alleger(d.aAlleger).attrs, { armee: true }) : plaque(esc(d.geste), `data-partir="${esc(lieu)}"`, { armee: true, fermee: d.refus !== null, titre: esc(d.refus ?? '') }))
-          + glose({ texte: esc(d.refus ?? [...(d.surLeChamp ? ['Dans la ville'] : []), ...precisionsDuDepart({ ...d, vivres: null })].join(' · ')) });
-      },
-    };
-    montrerLaCarte(seance, compagnie, true);
-    seance.afficher({ type: 'repos', refus: null });
-    return true;
-  }
   if ((auLieu && !v.conversation) || (seance.panneau && !s.dialogue)) return false;
   if (!s.merchant && !s.landMarket) seance.regard = REGARD_NEUF;
   const comptoir = disposition === 'marchand' ? comptoirEnScene(s, seance.regard) : marcheEnScene(s, seance.regard);
@@ -349,10 +324,15 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
     posee({ type: 'panneau', zones: vue, monde: null, refus: seance.refus, auCarnet: () => { seance.ouvert = null; rendre(seance); } });
     return true;
   }
-  const versLaCarte = { ...COMMANDES.carte, nom: seance.commandes?.carte?.nom ?? COMMANDES.carte.nom, attrs: 'data-ouvrir="carte"' };
+  const versLaCarte = { ...COMMANDES.carte, nom: seance.commandes.carte?.nom ?? COMMANDES.carte.nom, attrs: 'data-ouvrir="carte"' };
+  // Vue de son camp, la semaine se choisit sur la carte ; d'un quartier où la bande passe, on revient d'abord.
+  const camp = seance.visite ? null : campEnScene(s);
+  // Au tour de campagne, un groupe sans camp choisit depuis son lieu. MyEdO/game#7801
+  const deSonLieu = !camp && !seance.visite && !v.captif && !auJourLeJour(seance);
   const fermer = { ...COMMANDES.menu, nom: 'Fermer', attrs: 'data-geste="scene"' };
   const nuit = { ...COMMANDES.nuit, attrs: 'data-geste="nuit"' };
-  const plaquesDuLieu = () => (Object.keys(PLAQUES_DU_LIEU) as PageDuLieu[]).flatMap((p, i) => ((p === 'garder' || v.commande) && pagesDuLieu[p]({}) ? [{ touche: 'UWO'[i], nom: t(PLAQUES_DU_LIEU[p]), attrs: `data-page-du-lieu="${p}"` }] : []));
+  const plaquesDuDomaine = PAGES_DU_DOMAINE.filter((p) => (p === 'garder' || v.commande || deSonLieu) && domaine(p, {})).map((p) => ({ ...COMMANDES[p], attrs: `data-domaine="${p}"` }));
+  const auDomaine = plaquesDuDomaine.length > 1 ? [{ ...plaquesDuDomaine[0], nom: t('ecran.enScene.domaine') }] : plaquesDuDomaine;
   if (seance.ouvert === 'compagnie' ? !disposition : seance.ouvert === 'roles' && disposition === 'preparatifs') {
     const { nom, membres, prets, vivres, nominations, repartir } = groupeEnScene(s);
     const choisi = membres.find((m) => m.id === seance.membre) ?? membres[0];
@@ -378,23 +358,16 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
       return true;
     }
   }
-  // Vue de son camp, la semaine se choisit sur la carte ; d'un quartier où la bande passe, on revient d'abord.
-  const camp = seance.visite ? null : campEnScene(s);
   const reserve = disposition || !camp || v.captif ? null : reserveEnScene(s, seance.gesteDeReserve);
   if (seance.ouvert === 'reserve' && reserve) {
     posee({ type: 'repos', refus: null });
     seance.grandeScene.enFond({ reserve: { reserve, bourse: bourseDeLaBande(s), outils: [fermer], refus: seance.refus, dit: dernierDit(seance) } });
     return true;
   }
-  const page = (Object.keys(PLAQUES_DU_LIEU) as PageDuLieu[]).find((p) => p === seance.ouvert);
-  if (page && !pagesDuLieu[page]({})) seance.ouvert = null;
-  else if (page === 'garder' && !disposition) {
+  const tenu = seance.ouvert === 'domaine' && seance.domaine && !disposition ? domaine(seance.domaine.page, seance.domaine.tenue) : null;
+  if (tenu) {
     posee({ type: 'repos', refus: null });
-    seance.grandeScene.enFond({ captifs: { captifs: captifsEnScene(s, seance.captif)!, bourse: bourseDeLaBande(s), outils: [fermer], refus: seance.refus, dit: dernierDit(seance) } });
-    return true;
-  } else if (page && !disposition) {
-    seance.grandeScene.enFond(null);
-    posee({ type: 'panneau', disposition: 'ecranDuLieu', zones: { ...vue, 'journal.lignes': [] }, monde: null, refus: seance.refus, pagesDuLieu, page, duJet, ...auDevant(seance, s), quitterLeLieu: () => { seance.ouvert = null; rendre(seance); } });
+    seance.grandeScene.enFond({ domaine: { domaine: tenu, voie: seance.domaine!.tenue.voie, refus: seance.refus, dit: dernierDit(seance), outils: [...plaquesDuDomaine.filter((x) => x.touche !== COMMANDES[seance.domaine!.page].touche), fermer] } });
     return true;
   }
   const offre = vue['fenetre.corps'].filter((e) => /^(recrutement|candidat)\/|^(affiche|retour)$/.test(e.id));
@@ -414,6 +387,7 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
     } });
     return true;
   }
+  seance.destination = seance.visite || v.captif ? undefined : seance.promenade?.destination(seance.joueur.lieu()!);
   const dialogue = !!v.conversation;
   const quand = camp ? `${camp.semaine.titre} · ${camp.semaine.dates}` : v.quand;
   if (dialogue || !disposition) posee({ type: 'repos', refus: null, menu: menuDeLaPage(seance.stockage, seance.projet, s, (jeu) => 'quitter' in jeu, [], enPause(seance, s, [v.lieu, quand].filter(Boolean).join(' · '))) });
@@ -426,7 +400,7 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
   // Au jour le jour, le joueur choisit entre ses affaires quand aucune ne suit ce qu'il fait. MyEdO/game#7967
   const plusieursPistes = auJourLeJour(seance) && !seance.visite && v.pistes.length > 1;
   const aChoisir = plusieursPistes && (seance.ouvert === 'pistes' || !v.pistes.some((p) => p.suivie));
-  const aLaTable = seance.tableEnLigne ? [{ ...COMMANDES.table, attrs: 'data-observer' }] : [];
+  const aLaTable = seance.tableEnLigne ? [['table', { ...COMMANDES.table, attrs: 'data-observer' }]] as const : [];
   const aRemedier = depart?.aAlleger ? null : v.sorties.find((x) => seance.refus !== null && x.depart.refus === seance.refus)?.depart.aAlleger;
   const clos = v.chapitre?.id ?? null;
   if (seance.chapitreLu === undefined || clos === null) seance.chapitreLu = clos;
@@ -437,41 +411,37 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
   const metier = ouvert === undefined ? null : metierEnScene(s, ouvert);
   const debout = new Set(bandeEnScene(s).map((m) => m.id));
   // Au tour de campagne, une offre de lieu passe par qui la tient ; seul le site s'ouvre de lui-même.
-  const offresSansTenancier = offresDuLieu(s).filter(({ id }) => !auJourLeJour(seance) || !s.tourDeCampagne || id === SITE_DU_LIEU).map(({ id, nom, refus }, i) => ({ touche: TOUCHES_DU_LIEU[i], nom, fermee: refus, attrs: `data-offre="${esc(id)}"` }));
-  const auPlan = !camp || v.captif ? null : camp.revenir ? { ...COMMANDES.agir, nom: camp.revenir.nom, attrs: joue(camp.revenir.jeu), fermee: camp.revenir.refus }
-    : versLaCarte;
+  const offres = offresDuLieu(s).filter(({ id }) => !auJourLeJour(seance) || !s.tourDeCampagne || id === SITE_DU_LIEU);
+  const uneOffre = ({ id, nom, refus }: (typeof offres)[number], i: number) => ({ touche: TOUCHES_DU_LIEU[i], icone: ICONES_DES_OFFRES[id] ?? COMMANDES.lieu.icone, nom, fermee: refus, attrs: `data-offre="${esc(id)}"` });
+  const auPlan = deSonLieu || !camp || v.captif ? null : camp.revenir ? { ...COMMANDES.agir, nom: camp.revenir.nom, attrs: joue(camp.revenir.jeu), fermee: camp.revenir.refus } : versLaCarte;
   seance.grandeScene.montrer(s, {
     chapitre: clos !== seance.chapitreLu && !dialogue && !disposition ? { titre: t('ecran.enScene.chapitre'), faites: v.chapitre!.faites, suite: { ...COMMANDES.agir, nom: t('ecran.enScene.poursuivre'), attrs: `data-chapitre-lu="${esc(clos!)}"` } } : null,
     metier: metier && { metier, par: seance.parole, rester: { touche: '2', attrs: 'data-metier-lu' } },
-    bourse: bourseDeLaBande(s),
-    scene: { ...v, ...(aChoisir ? { but: null } : {}), quand, conversation: v.conversation && conversationParSujet(v.conversation, seance.sujet), ...(seance.visite ? { sorties: [] } : {}) },
-    outils: [
-      ...(v.captif || seance.visite || (camp && !camp.revenir) ? [] : [versLaCarte]),
-      carnet,
-      { ...COMMANDES.compagnie, ...seance.commandes?.compagnie, attrs: 'data-ouvrir="compagnie"' },
-      { ...COMMANDES.menu, attrs: `data-geste="${OUVRIR_LE_MENU}"` },
-    ],
+    scene: { ...v, ...(aChoisir ? { but: null } : {}), quand, conversation: v.conversation && conversationParSujet(v.conversation, seance.sujet), ...(seance.visite ? { sorties: [] } : deSonLieu ? { sorties: v.sorties.filter((x) => x.depart.surLeChamp) } : {}) },
     equipe: auPied(camp ? v.equipe.filter((h) => debout.has(h.id)) : v.equipe),
-    pied: [
-      { ...COMMANDES.noms, attrs: 'data-noms' },
-      ...(auJourLeJour(seance) ? [
-        ...plaquesDuLieu(),
-        ...offresSansTenancier,
-        ...(!v.captif && v.sommeil ? [nuit] : []),
-      ] : v.captif ? aLaTable : [
-        ...(seance.visite ? [{ ...COMMANDES.agir, nom: REPARTIR, attrs: 'data-repartir', fermee: refusDeRepartir(seance) }] : []),
-        ...offresSansTenancier,
-        ...(reserve ? [{ ...COMMANDES.reserve, nom: `${reserve.titre} (${reserve.n})`, attrs: 'data-ouvrir="reserve"' }] : []),
-        ...(seance.visite ? [] : [...plaquesDuLieu(), ...aLaTable]),
-      ]),
-    ],
+    pied: barreDuProjet(seance.commandes.barre, [
+      ...(v.captif || seance.visite || (camp && !camp.revenir) ? [] : [['carte', versLaCarte]] as const),
+      ...(deSonLieu ? [['interlude', { ...COMMANDES.interlude, nom: t('ecran.voyage.rester'), attrs: 'data-interlude' }]] as const : []),
+      ...(v.captif ? [] : sousUnSeul('lieu', t('ecran.enScene.visiter'), COMMANDES.lieu.icone, [
+        ...(seance.destination ? [{ ...COMMANDES.parcourir, attrs: 'data-parcourir' }] : []),
+        ...offres.map(uneOffre),
+      ])),
+      ...(auJourLeJour(seance) || !(v.captif || seance.visite) ? auDomaine.map((g) => ['tenir', g] as const) : []),
+      ...(reserve ? [['reserve', { ...COMMANDES.reserve, nom: `${reserve.titre} (${reserve.n})`, attrs: 'data-ouvrir="reserve"' }]] as const : []),
+      ...(auJourLeJour(seance) && !v.captif && v.sommeil ? [['nuit', nuit]] as const : []),
+      ...(deSonLieu ? [['journee', { ...COMMANDES.journee, attrs: 'data-tour' }]] as const : []),
+      ...(auJourLeJour(seance) || seance.visite ? [] : aLaTable),
+      ['journal', carnet],
+      ['compagnie', { ...COMMANDES.compagnie, ...seance.commandes.compagnie, attrs: 'data-ouvrir="compagnie"' }],
+      ...(plusieursPistes && !aChoisir ? [['piste', { ...COMMANDES.piste, attrs: 'data-ouvrir="pistes"' }]] as const : []),
+      ['noms', { ...COMMANDES.noms, attrs: 'data-noms' }],
+    ], affairesDuGroupe({ ambition: v.ambition, but: aChoisir ? null : v.but }, bourseDeLaBande(s), seance.dessins)),
     choix: aChoisir ? { titre: t('ecran.enScene.pistes'), cartes: v.pistes.slice(0, PISTES_MONTREES).map((p, i) => ({ touche: String(i + 1), nom: p.titre, precision: p.texte, ou: p.ou, attrs: joue(p.jeu), designe: `data-piste="${esc(p.id)}"` })) } : !auPlan ? null : { cartes: [
       { ...auPlan, gravure: GRAVURE_DU_CHOIX[camp?.revenir ? 'camp' : 'cite'], designe: 'data-entree' },
       ...(camp?.quartiers && !camp.revenir ? [{ ...COMMANDES.quartiers, ...camp.quartiers, gravure: GRAVURE_DU_MOMENT.prise, attrs: `data-ouvrir="carte" data-quartier="${esc(camp.id)}"` }] : []),
       ...(seance.auQuartierPris ? [] : [{ ...COMMANDES.interlude, nom: t(camp?.revenir ? 'ecran.cite.resterIci' : 'ecran.cite.rester'), gravure: GRAVURE_DU_CHOIX.camp, attrs: 'data-interlude' }]),
     ] },
-    changer: plusieursPistes && !aChoisir ? { ...COMMANDES.piste, attrs: 'data-ouvrir="pistes"' } : null,
-    mener: auPlan || aChoisir ? null : depart?.aAlleger ? { ...COMMANDES.agir, ...alleger(depart.aAlleger), precisions: [depart.refus!] }
+    mener: seance.visite ? { ...COMMANDES.agir, nom: REPARTIR, attrs: 'data-repartir', fermee: refusDeRepartir(seance), precisions: [] } : deSonLieu || auPlan || aChoisir ? null : depart?.aAlleger ? { ...COMMANDES.agir, ...alleger(depart.aAlleger), precisions: [depart.refus!] }
       : depart ? { ...COMMANDES.agir, nom: depart.geste, attrs: `data-partir="${esc(depart.lieu)}"`, fermee: depart.refus, precisions: precisionsDuDepart(depart) }
       : aborder ? { ...COMMANDES.agir, nom: aborder.geste, attrs: joue(aborder.jeu), precisions: [] }
         : v.captif ? { ...COMMANDES.agir, nom: t('ecran.enScene.captivite'), attrs: 'data-interlude', precisions: [] } : null,
@@ -497,8 +467,8 @@ const enPause = (seance: Seance, s: ReturnType<typeof etat>, sous: string): Part
     sous, reglesDuJeu: seance.projet.composition.regles, catalogue: s.catalogue, bourse: { argent },
     niveau: seance.campagne.guide && !seance.tableEnLigne ? { nom: t('ecran.niveau.entree'), touche: 'N', attrs: 'data-geste="niveau"', precision: garanti(seance.campagne.guide.niveaux.find((n) => n.id === niveauDe(seance)), 'niveau', 'niveau de la partie').nom, fermee: refus } : null,
     garde: seance.tableEnLigne || seance.semaineZero ? null : gardeDeLaPartie(seance.garde, seance.projet, {
-      aJour, auJourLeJour: auJourLeJour(seance), refus: seance.visite ? 'Finissez votre visite d’abord.' : refus, sauver: () => seance.campagne.sauver(seance.o, new Date().toISOString()), reprendre: (autre) => { fermer(seance); seance.retour(autre); },
+      aJour, auJourLeJour: auJourLeJour(seance) || !aLaSemaine(seance), refus: seance.visite ? 'Finissez votre visite d’abord.' : refus, sauver: () => seance.campagne.sauver(seance.o, new Date().toISOString()), reprendre: (autre) => { fermer(seance); seance.retour(autre); },
     }),
-    sortie: { nom: seance.sortie.auMenu, touche: 'T', attrs: joue({ quitter: true }), precision: seance.tableEnLigne ? null : seance.semaineZero ? 'Le tutoriel ne se garde pas' : aJour ? 'La partie est déjà gardée' : 'Elle reprendra à sa dernière sauvegarde' },
+    sortie: { nom: seance.sortie.auMenu, touche: 'T', attrs: joue({ quitter: true }), precision: seance.tableEnLigne ? null : seance.semaineZero ? 'Le tutoriel ne se garde pas' : aJour ? null : 'Elle reprendra à sa dernière sauvegarde' },
   };
 };

@@ -128,11 +128,11 @@ export function refusDeLancerLeCombat(
   if (!camps) return rencontre.adversaire ? { motif: 'adversaireAttendu', id: encounterId } : null;
   if (!rencontre.adversaire) return { motif: 'adversaireSansEmplacement', id: encounterId };
   const { groupe, adverses } = camps;
-  if (!adverses.length || groupe?.length === 0) return { motif: 'campSansCompagnie' };
+  if (!adverses.length || [groupe, ...adverses].some((camp) => camp?.length === 0)) return { motif: 'campSansCompagnie' };
   if (groupe && s.party.length && !groupe.some((e) => e.compagnie === s.compagnieDuGroupe)) return { motif: 'groupeEngage' };
-  const nombre = adverses.reduce((n, a) => n + a.membres.length, 0);
+  const nombre = Math.max(...adverses.map((camp) => camp.reduce((n, a) => n + a.membres.length, 0)));
   if (!groupe && nombre > s.tailleDuGroupe) return { motif: 'adversaireTropNombreux', engages: nombre, max: s.tailleDuGroupe };
-  const nommees = [...(groupe ?? []), ...adverses];
+  const nommees = [...(groupe ?? []), ...adverses.flat()];
   const vues = new Set<string>(groupe ? [] : [s.compagnieDuGroupe]);
   const vus = new Set<string>();
   for (const engagee of nommees) {

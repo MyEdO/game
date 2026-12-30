@@ -43,6 +43,7 @@ import {
   marcheursEnVue,
   membresDebout,
   meneurDuMonde,
+  estUnePersonneEnScene,
   metierEnVue,
   MINUTES_PER_DAY,
   nomEnVue,
@@ -50,6 +51,7 @@ import {
   nuitsDeTroupe,
   objectifEnTete,
   objectifsDeLaPartie,
+  objectifsEnVue,
   porteursEnVue,
   poursuitesEnVue,
   previsualiserLeTest,
@@ -89,6 +91,7 @@ import {
   refusDeRepartir,
   refusDuPatient,
   retenusDuGroupe,
+  choixDExploration,
 } from '../noyau/index';
 import { idDuMetier, metierDe } from '../data/schemas/catalogue/libelles';
 import { listeEt, pluriel, t, type MsgKey } from '../i18n';
@@ -100,7 +103,8 @@ import type { Apercu, Jeu as JeuDeLHote } from './elements';
 import { recruesParMetier } from './fondation';
 import type { CoupJoue } from './jouerLeJeu';
 import { repliqueDite } from './nouvelles';
-import { quandDuMonde, texteDeLaGeole } from './projection';
+import { texteDeLaGeole } from './geole';
+import { quandDuMonde } from './projection';
 import { NOM_DE_VERBE } from './verbes.generated';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
@@ -279,7 +283,7 @@ function repliqueDe({ nom, parole }: InterlocuteurEnScene, employeur: boolean): 
 /** Le début de l'id d'un établissement que nul ne tient dans la scène (`offresDuLieu`). */
 const SANS_TENANCIER = 'service/';
 /** L'id de l'embuscade que le groupe tend sur une route de son lieu. */
-const GUET = 'guet';
+export const GUET = 'guet';
 
 /** Chaque route du lieu que le groupe peut guetter, en réponse ; aucune hors de tout lieu. DSLF 099 l.7 ; MyEdO/game#7875 */
 function guetsEnScene(s: Partie, cat: Catalogue): ReponseEnScene[] {
@@ -309,6 +313,10 @@ export function offresDuLieu(s: Partie): OffreDuLieu[] {
   const site = siteDuLieuEnVue(s);
   const guets = guetsEnScene(auLieu, cat);
   const dedans = tenusALInterieur(s);
+  const proposes = vu.services.map((x) => ({ ...x, gestes: x.gestes.filter((g) => !g.jamais) })).filter((x) => x.gestes.length && !tenus.has(x.id));
+  // L'offre d'un seul geste en porte le nom, sauf si un autre établissement offre le même.
+  const nomPropre = (x: (typeof proposes)[number]) => (x.gestes.length === 1 && x.gestes[0].nomPropre ? x.gestes[0].libelle : null);
+  const uneFois = (nom: string) => proposes.filter((x) => nomPropre(x) === nom).length === 1;
   const poi = new Map(lieuDuGroupe(s)?.poi?.map((p) => [p.id, p.service?.id]));
   return [
     ...(site ? [{ id: SITE_DU_LIEU, nom: site.nom, refus: humanizeRefus(site.refus, cat), jeu: { type: site.geste.verbe, args: site.geste.args } }] : []),
@@ -316,10 +324,11 @@ export function offresDuLieu(s: Partie): OffreDuLieu[] {
     ...vu.pointsDInteret.filter((p) => !tenus.has(poi.get(p.id))).map(({ id, nom, geste: { geste, refus } }) => ({
       id, nom, refus: humanizeRefus(refus, cat), jeu: { suite: [ouvrir, { type: geste.verbe, args: geste.args }] },
     })),
-    ...vu.services.map((x) => ({ ...x, gestes: x.gestes.filter((g) => !g.jamais) })).filter((x) => x.gestes.length && !tenus.has(x.id)).flatMap(({ id, nom, gestes }) => {
+    ...proposes.flatMap((x) => {
+      const { id, nom, gestes } = x, propre = nomPropre(x);
       const refus = refusDeToutes(gestes.flatMap((g) => reponsesDuService(s, g, cat)));
       const porteOuverte = dedans.get(id);
-      return porteOuverte === undefined || (!porteOuverte && refus === null) ? [{ id: SANS_TENANCIER + id, nom: gestes.length === 1 && gestes[0].nomPropre ? gestes[0].libelle : nom, refus, jeu: ouvrir }] : [];
+      return porteOuverte === undefined || (!porteOuverte && refus === null) ? [{ id: SANS_TENANCIER + id, nom: propre && uneFois(propre) ? propre : nom, refus, jeu: ouvrir }] : [];
     }),
   ];
 }
@@ -451,6 +460,23 @@ function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   };
 }
 
+/** Le choix qu'offre l'entité abordée, à portée du groupe (`choixDExploration`) ; `null` sans choix. */
+export const choixAborde = (s: Partie, aborde: string | null) => (aborde === null ? null : choixDExploration(s, aborde));
+
+/** La question du choix que l'entité abordée offre (`choixAborde`) ; `null` sans choix. */
+function choixEnScene(s: Partie, aborde: string | null, cat: Catalogue): EnScene['conversation'] {
+  const choix = choixAborde(s, aborde);
+  if (!choix) return null;
+  return {
+    orateur: { id: choix.porteurId, nom: choix.porteurLabel ?? '', visage: estUnePersonneEnScene(s, choix.porteurId) },
+    replique: t('ecran.enScene.queFaire'),
+    reponses: [
+      ...choix.offres.map((o): ReponseEnScene => ({ id: o.id, texte: o.label, marques: marquesDuCout(s, { prix: o.prix?.montant }), note: null, refus: o.gate.ok ? null : humanizeRefus(garanti(o.gate.reason, o.id, 'raison du refus de l’offre'), cat), jeu: { type: NOM_DE_VERBE.jouerAction, args: [choix.porteurId, o.id] } })),
+      { id: 'laisser', texte: t('ecran.enScene.laisser'), marques: [], note: null, refus: null, jeu: { suite: [] } },
+    ],
+  };
+}
+
 /** Le héros `h` au pied de l'écran : ses Blessures, ses États et ses maux, ou sa mort, et son rang. */
 const membreEnScene = (h: Combatant, rangs: ReturnType<typeof rangsDeLaBande>, cat: Catalogue): EnScene['equipe'][number] => ({ rang: rangs(h.id), id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.dead ? [t('ecran.mort')] : [
   ...h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))),
@@ -555,7 +581,7 @@ function tableEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   if (!joueur || joueur.options.length !== 1) return null;
   const [table] = tables, [{ nom, valeur, refus }] = joueur.options, bilan = s.tavernGames?.result;
   return {
-    orateur: valeur.kind === 'pnj' ? { id: valeur.id, nom, visage: true } : null,
+    orateur: valeur.nature === 'pnj' ? { id: valeur.id, nom, visage: true } : null,
     replique: bilan ? t(`ecran.enScene.jeu.${bilan.resultat.winner}`, { nom }) : t('ecran.enScene.jeu.regle', { jeu: table.nom, test: table.test }),
     reponses: [
       ...MISES.map((n) => n * joueur.mise).filter((mise, i) => !i || mise <= joueur.bourse).map((mise): ReponseEnScene => ({
@@ -650,7 +676,8 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   const meneur = meneurDuMonde(s);
   const tenues = [...(meneur ? ambitionsDuPorteur(s, { heros: meneur.id }) : []), ...ambitionsDuPorteur(s, undefined)].filter((a) => a.enPile.length);
   const etapes = new Set(tenues.flatMap((a) => a.enPile.map((e) => e.id)));
-  const pile = [...objectifsDeLaPartie(s.objectives), ...s.objectives.filter((o) => o.porteur && 'heros' in o.porteur && o.porteur.heros === meneur?.id)];
+  const enVue = objectifsEnVue(s, s.net.mySeat, s.objectives);
+  const pile = [...objectifsDeLaPartie(enVue), ...enVue.filter((o) => o.porteur && 'heros' in o.porteur && o.porteur.heros === meneur?.id)];
   const ouverts = pile.filter((o) => !etapes.has(o.id)), but = objectifEnTete(ouverts);
   const ouMene = (o: (typeof pile)[number]): string | null => (o.vers && o.vers.lieu.id === ici?.id ? t('ecran.enScene.ici') : s.worldMap?.places.find((p) => p.id === o.vers?.lieu.id)?.label ?? null);
   const libres = effectifDeLaCompagnie(s, s.compagnieDuGroupe);
@@ -658,7 +685,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   const geole = libres.some((h) => !h.dead) ? undefined : retenusDuGroupe(s).find((d) => !d.heros.dead);
   const vers = but?.vers?.who !== undefined && but.vers.lieu.id === ici?.id ? versLaPersonne(s, but.vers.who) : null;
   const porteurs = geole ? [] : porteursEnVue(s).flatMap(({ id, genre, nom, pos }): PorteurEnScene[] => (nom === undefined ? [] : [{
-    id, nom, role: genre === 'personnage' ? metierEnVue(s, id) : roleDeLaChose(s, id), pos: { ...pos, z: pos.z ?? 0 }, personne: genre === 'personnage',
+    id, nom, role: genre === 'personnage' ? metierEnVue(s, id) : roleDeLaChose(s, id), pos: { ...pos, z: pos.z ?? 0 }, personne: estUnePersonneEnScene(s, id),
     cle: vers !== null && vers !== 'sortir' && vers.entite === id,
     jeu: { type: CLIC_DU_CHAMP, args: [pos, id] },
   }]));
@@ -669,7 +696,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   // Qui l'objectif demande et que la scène cache encore se rejoint du même geste. MyEdO/game#7967
   const cachee = vers !== null && vers !== 'sortir' ? s.scene.entities.find((e) => e.id === vers.entite && e.kind === 'personnage') : undefined;
   const cle: Pick<PorteurEnScene, 'personne' | 'nom' | 'jeu'> | undefined = porteurs.find((p) => p.cle)
-    ?? (cachee?.label ? { personne: true, nom: cachee.label, jeu: { type: CLIC_DU_CHAMP, args: [{ ...cachee.pos, z: cachee.z ?? 0 }, cachee.id] } } : undefined);
+    ?? (cachee?.label ? { personne: estUnePersonneEnScene(s, cachee.id), nom: cachee.label, jeu: { type: CLIC_DU_CHAMP, args: [{ ...cachee.pos, z: cachee.z ?? 0 }, cachee.id] } } : undefined);
   const suspendue = surfaceTientLaMain(s);
   const conversation = suspendue ? null : conversationEnVue(s);
   const entree = s.site ? null : siteDuLieuEnVue(s);
@@ -681,7 +708,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
     moment: moment.id, sommeil: moment.isNight || libres.some((h) => h.wounds.current < h.wounds.max),
     ambition: tenues[0]?.ambition.titre ?? null,
     chapitre: tenues[0] && !but?.vers ? chapitreClos(tenues[0]) : null,
-    but: geole ? { titre: t('ecran.enScene.captif'), texte: texteDeLaGeole(s, geole), ou: null, depart: null, aborder: null } : but ? {
+    but: geole ? { titre: texteDeLaGeole(s, geole), texte: '', ou: null, depart: null, aborder: null } : but ? {
       titre: but.titre, texte: but.texte,
       ou: s.worldMap?.places.find((p) => p.id === but.vers?.lieu.id)?.label ?? null,
       depart: but.vers && (vers === null || vers === 'sortir') ? departEnScene(s, but.vers.lieu.id) : null,
@@ -692,7 +719,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
     equipe: (geole ? retenusDuGroupe(s).map((d) => d.heros) : libres).map((h) => membreEnScene(h, rangs, catalogueDu(s))),
     porteurs: [...porteurs, ...passage],
     sorties: geole || s.site ? [] : sortiesEnScene(s),
-    conversation: suspendue ? abordeEnScene(s, aborde, cat) ?? tableEnScene(s, cat) ?? soinEnScene(s, cat) ?? nuitEnScene(s, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur && { ...conversation.orateur, visage: !!s.scene?.entities.every((e) => e.id !== conversation.orateur!.id || e.kind === 'personnage') }, replique: repliqueDite(conversation), reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },
+    conversation: suspendue ? abordeEnScene(s, aborde, cat) ?? tableEnScene(s, cat) ?? soinEnScene(s, cat) ?? nuitEnScene(s, cat) : !conversation ? siteEnScene(s, cat) ?? choixEnScene(s, aborde, cat) : { orateur: conversation.orateur && { ...conversation.orateur, visage: !!s.scene?.entities.every((e) => e.id !== conversation.orateur!.id || e.kind === 'personnage') }, replique: repliqueDite(conversation), reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },
     captif: geole !== undefined,
     commande: commandeIci(s),
   };

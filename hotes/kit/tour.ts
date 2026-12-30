@@ -60,13 +60,22 @@ import { filet, ligneDeListe, mention, separateur } from './listes';
 import { cartesPaginees, defile, enLigne, tableDApercu } from './pages';
 
 
+/** Les mots que partagent le tour en panneaux et le combat en scène (`combatDeScene.ts`). */
+export const MOTS_DU_COMBAT = {
+  round: (n: number) => `Round ${n}`,
+  cases: (n: number) => `${n} case${n > 1 ? 's' : ''}`,
+  gestes: 'Gestes',
+  changer: 'Appui long ou clic droit : changer',
+  garnir: 'Choisir ce que porte cette case',
+  libre: (n: number) => `Case ${n}, libre`,
+} as const;
+
 /** Les mots du gabarit de combat (au précédent de `MOTS`, `compendium.ts`), composés des champs décomposés de l'hôte
  *  (`Ligne.tour`), jamais de son texte. */
 const MOTS = {
-  round: (n: number) => `Round ${n}`,
   tour: (rang: number, sur: number) => `tour ${rang}<br>sur ${sur}`,
   debut: 'le round<br>débute',
-  onglets: { action: 'Action', situation: 'Situation', gestes: 'Gestes' },
+  onglets: { action: 'Action', situation: 'Situation', gestes: MOTS_DU_COMBAT.gestes },
   etats: 'États',
   aucun: 'aucun',
   sort: 'Sort',
@@ -80,9 +89,6 @@ const MOTS = {
   cases: (reste: number, sur: number) => `${reste} / ${sur} cases`,
   aLancer: 'à lancer',
   aVenir: 'à venir',
-  garnir: 'Choisir ce que porte cette case',
-  changer: 'Appui long ou clic droit : changer',
-  libre: (n: number) => `Case ${n}, libre`,
 } as const;
 
 /** Le chrome du combat, partagé par le tour (`combat`) et la fenêtre qui l'interrompt (`fenetreDeCombat`) : le round et
@@ -106,7 +112,7 @@ const DESSINS_DU_CHROME = { action: 'objet/arme', journal: 'navigation/journal' 
 
 /** Un État porté, où la place manque à sa mention : son sceau et ses exemplaires, son nom au survol ; `attrs`, ceux du geste
  *  qu'il joue. */
-const etatEnSceau = (p: Puce, d: DessinsDeLHote, pressee: string | undefined, attrs = '') =>
+export const etatEnSceau = (p: Puce, d: DessinsDeLHote, pressee: string | undefined, attrs = '') =>
   `<div class="etat-porte${p.id === pressee ? ' presse' : ''}" data-genre="etat" data-bulle="${esc(p.libelle)}"${attrs ? ` ${attrs}` : ''}>${p.icone ? sceau(d.icone(p.icone), 'menu') : ''}${Number(p.valeur) > 1 ? `<b>${esc(p.valeur ?? '')}</b>` : ''}</div>`;
 /** Un État de l'actif : sa mention où la place la tient (`nomme`), sinon son sceau. */
 const etatDeLActif = (p: Puce, nomme: boolean, d: DessinsDeLHote, pressee: string | undefined, attrs?: string) =>
@@ -143,7 +149,7 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
   const suites = ordre.filter((r) => r.id.startsWith('suite/'));
   let actif = '';
   const rangs = ordre.map((r, i) => {
-    if (r.type === 'ligne') return tour && ordre.slice(0, i).some((x) => suites.includes(x)) ? `<div class="borne">${disque(tour.round + 1)}<span class="rubrique ombre">${MOTS.round(tour.round + 1)}</span>${filet({ fondu: true })}</div>` : '';
+    if (r.type === 'ligne') return tour && ordre.slice(0, i).some((x) => suites.includes(x)) ? `<div class="borne">${disque(tour.round + 1)}<span class="rubrique ombre">${MOTS_DU_COMBAT.round(tour.round + 1)}</span>${filet({ fondu: true })}</div>` : '';
     if (r.ton === 'alerte') {
       actif = rangDuTour(r, 'actif', d, pressee);
       return '';
@@ -164,7 +170,7 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
   const aide = fin?.refus ?? fin?.detail;
   const armee = z['combat.avis']?.find((l) => l.id === 'finDeTourArmee');
   return [
-    tour ? cadre(`${titreDuPanneau({ texte: MOTS.round(tour.round) })}${rubrique({ texte: tour.tour === null ? MOTS.debut : MOTS.tour(tour.tour, tour.tours) })}`, { fond: 'bois', attrs: `id="round" data-piece="round" ${place(CADRES.round)}` }) : '',
+    tour ? cadre(`${titreDuPanneau({ texte: MOTS_DU_COMBAT.round(tour.round) })}${rubrique({ texte: tour.tour === null ? MOTS.debut : MOTS.tour(tour.tour, tour.tours) })}`, { fond: 'bois', attrs: `id="round" data-piece="round" ${place(CADRES.round)}` }) : '',
     objectif ? `<p id="objectif" class="ombre" data-piece="objectif"${objectif.detail ? ` data-bulle="${esc(objectif.detail)}"` : ''} ${place(CADRES.objectif)}>${esc(objectif.texte)}</p>` : '',
     evenement ? `<p id="evenement" class="ombre${evenement.ton === 'alerte' ? ' survient' : ''}" data-piece="evenement"${evenement.ton === 'alerte' ? '' : ` data-bulle="${esc(evenement.detail!)}"`}>${d.icone(evenement.icone!)}<b>${esc(evenement.texte)}</b>${evenement.ton === 'alerte' ? `<span>${esc(evenement.detail!)}</span>` : ''}</p>` : '',
     rangs || actif ? `<div id="ordre" data-piece="ordre" ${place(CADRES.ordre)}>${defile(`<div class="rangs">${rangs}</div>`, { classe: 'au-pied', liste: true })}${auxPlaces('ordre', { actif }, 'chromeDuCombat')}</div>` : '',
@@ -229,7 +235,7 @@ function apercuDuSort(p: Entite, nature: string, vers: 'droite' | 'bas'): string
 
 /** L'aperçu de la cible survolée (`combat.apercu`) : son nom, ses Blessures en jauge, l'arme et le jet d'attaque qu'il
  *  prépare (son seuil, chacun de ses modificateurs), chaque autre fait en ligne, ce qu'il coûte à la foi de l'attaquant, sa note au pied. */
-function apercuDeLaCible(p: Entite): string {
+export function apercuDeLaCible(p: Entite): string {
   const pv = p.elements.find((e) => e.type === 'jauge');
   const arme = p.elements.find((e) => e.type === 'ligne' && e.id === 'arme');
   const note = p.elements.find((e) => e.type === 'ligne' && e.id === 'note');
@@ -313,8 +319,8 @@ function rapidesDuTour(cases: readonly (Bouton | Ligne)[], garnie: string | unde
     const e = cases[k];
     const survol = e.id === garnie;
     return e.type === 'bouton'
-      ? plaque('', gesteDuBouton(e), { icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), armee: e.presse, fermee: e.refus !== null, survol, titre: survol ? '' : esc([e.refus ?? e.detail, MOTS.changer].filter(Boolean).join('\n')) })
-      : plaque('', `${designe('ligne', e.id)} data-a="garnir" aria-label="${MOTS.libre(k + 1)}"`, { numero: String(k + 1), vide: true, survol, titre: survol ? '' : MOTS.garnir });
+      ? plaque('', gesteDuBouton(e), { icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), armee: e.presse, fermee: e.refus !== null, survol, titre: survol ? '' : esc([e.refus ?? e.detail, MOTS_DU_COMBAT.changer].filter(Boolean).join('\n')) })
+      : plaque('', `${designe('ligne', e.id)} data-a="garnir" aria-label="${MOTS_DU_COMBAT.libre(k + 1)}"`, { numero: String(k + 1), vide: true, survol, titre: survol ? '' : MOTS_DU_COMBAT.garnir });
   }, (k) => ` data-menu="${esc(cases[k].id)}"`)}</div>`;
 }
 
@@ -323,8 +329,8 @@ function rapidesDuTour(cases: readonly (Bouton | Ligne)[], garnie: string | unde
 export const rapidesDeLaFiche = (cases: readonly Bouton[], d: DessinsDeLHote): string =>
   casesRapides(cases.map((e) => (e.icone ? e.libelle : '')), (k) => {
     const e = cases[k];
-    return plaque('', `${gesteDuBouton(e)} aria-pressed="${e.presse}" aria-label="${e.icone ? esc(e.libelle) : MOTS.libre(k + 1)}"`, {
-      icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), vide: !e.icone, survol: e.presse, titre: e.presse || e.apercu ? '' : esc(e.detail ?? MOTS.garnir),
+    return plaque('', `${gesteDuBouton(e)} aria-pressed="${e.presse}" aria-label="${e.icone ? esc(e.libelle) : MOTS_DU_COMBAT.libre(k + 1)}"`, {
+      icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), vide: !e.icone, survol: e.presse, titre: e.presse || e.apercu ? '' : esc(e.detail ?? MOTS_DU_COMBAT.garnir),
     });
   });
 
@@ -343,8 +349,8 @@ const garnitureDuTour = (g: Entite, d: DessinsDeLHote): string => {
  *  portrait et son nom ; la liste qu'une offre par candidat ouvre, l'aperçu de ce que le curseur survole (`survol` : un
  *  emplacement rapide, un candidat de la liste) ou de la cible visée, les pastilles du champ (`offresDuChamp`), réunies sur l'entité qui les porte. L'onglet
  *  ouvert, ou la `garniture` d'un emplacement rapide (`garnitureDuTour`) : celui du contrôle pressé (`pressee`), l'onglet que `pressee` nomme (`onglet/<place>`), sinon le premier qui
- *  a des offres ; `enScene` : sans onglet, les offres de l'action nommées et les autres en petit, celles du champ comprises, sur une même rangée. L'adversaire qui joue n'offre que la fin du tour : sa barre ne montre que ses Blessures. */
-export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: DessinsDeLHote, { pressee, survol, garniture, enScene }: { pressee?: string; survol?: string; garniture?: Entite; enScene?: boolean } = {}): string {
+ *  a des offres. L'adversaire qui joue n'offre que la fin du tour : sa barre ne montre que ses Blessures. */
+export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: DessinsDeLHote, { pressee, survol, garniture }: { pressee?: string; survol?: string; garniture?: Entite } = {}): string {
   const actif = z['combat.actif']?.[0];
   const fin = finDesOffres(z);
   const offres: OffreDeLaBarre[] = (z['combat.offres'] ?? []).flatMap((c): OffreDeLaBarre[] => (c.place ? [c] : c.valeurs.filter((b) => b !== fin)));
@@ -364,13 +370,9 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
   };
   const plaques = (p: string) => enRangee('plaque', aLaPlaceDe(p).map((o) => plaque(esc(o.libelle), `${attrs(o)} aria-pressed="${armee(o)}"`, { icone: o.icone ? d.icone(o.icone) : undefined, armee: armee(o), fermee: o.refus !== null, titre: esc(o.refus ?? ''), taille: o.libelle.length > SIGNES_D_UNE_LIGNE ? 'geste' : 'moyenne' })));
   const gestes = (p: string) => enRangee('geste', aLaPlaceDe(p).map((o) => outil(d.icone(o.icone ?? ''), esc(o.libelle), attrs(o), { ouvert: o.id === pressee, ferme: o.refus !== null })));
-  const dOffice = (o: OffreDeLaBarre, petite: boolean) => plaque(petite ? '' : esc(o.libelle), `${attrs(o)} aria-label="${esc(o.libelle)}" aria-pressed="${armee(o) || o.id === pressee}"`, {
-    icone: d.icone(o.icone ?? ''), armee: armee(o) || o.id === pressee, fermee: o.refus !== null, titre: esc([petite && !('apercu' in o && o.apercu) ? o.libelle : '', o.refus ?? ''].filter(Boolean).join('\n')),
-  });
-  const surUneRangee = () => `${aLaPlaceDe('action').map((o) => dOffice(o, false)).join('')}<div class="petits">${[...aLaPlaceDe('champ'), ...aLaPlaceDe('situation'), ...aLaPlaceDe('gestes')].map((o) => dOffice(o, true)).join('')}</div>`;
-  const famille = enScene ? surUneRangee() : ouverte === undefined ? '' : ouverte === 'gestes' ? gestes(ouverte) : plaques(ouverte);
+  const famille = ouverte === undefined ? '' : ouverte === 'gestes' ? gestes(ouverte) : plaques(ouverte);
   const presents = ONGLETS.filter((p) => aLaPlaceDe(p).length);
-  const onglets = enScene || ouverte === undefined ? '' : ongletsDuKit(presents.map((p) => [p, MOTS.onglets[p]]), ouverte, { place: (id) => aLaPlace('socle', `onglet-${ONGLETS.indexOf(id as (typeof ONGLETS)[number]) + 1}`, 'tourDeCombat') });
+  const onglets = ouverte === undefined ? '' : ongletsDuKit(presents.map((p) => [p, MOTS.onglets[p]]), ouverte, { place: (id) => aLaPlace('socle', `onglet-${ONGLETS.indexOf(id as (typeof ONGLETS)[number]) + 1}`, 'tourDeCombat') });
   const surLesEtats = new Map(aLaPlaceDe('etat').flatMap((o) => ('valeurs' in o ? o.valeurs : [o]).map((b) => [`etat/${b.sur}`, b] as const)));
   const outils = aLaPlaceDe('outils').map((o) => rond(d.icone(o.icone ?? ''), esc(o.libelle), attrs(o), 'petit', { ferme: o.refus !== null })).join('');
   const visage = actif?.elements.find((e) => e.type === 'portrait');
@@ -381,7 +383,7 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
     `<div id="actif-portrait" data-mobile data-ancre="ancre">${visage?.type === 'portrait' ? d.portrait(visage.combattant, 'maitre') : ''}</div>`,
     `<div id="actif-nom" data-mobile data-ancre="ancre" style="--lettres:${actif.nom.length}">${nom({ texte: esc(actif.nom), cle: "nom de l'actif" })}<div class="a rubrique" data-bulle="${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(', ')}">${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(separateur())}</div></div>`,
   ].join('') : '';
-  const pastilles = enScene ? new Map<string, OffreDeLaBarre[]>() : offresDuChamp(aLaPlaceDe('champ'));
+  const pastilles = offresDuChamp(aLaPlaceDe('champ'));
   const liste = [...offres, ...[...pastilles.values()].flat()].find((o): o is Choix => 'valeurs' in o && o.id === pressee);
   const candidat = liste?.valeurs.find((b) => b.id === survol);
   const rapide = cases.findIndex((e) => e.id === survol);
@@ -508,7 +510,7 @@ const testeur = (j: Jet, d: DessinsDeLHote, cote: CoteDuCamp = ''): string => {
   const des = facesDuD100(j.resultat);
   const impose = j.page?.elements.find((e) => e.type === 'curseur');
   return campDuTesteur({
-    cote, portrait: j.combattant ? d.portrait(j.combattant, 'grand') : j.qui && !j.porteur ? portraitDuKit(BUSTES.drapier, 'pnj', { taille: 'grand' }) : '', nom: esc(quiJette(j)),
+    cote, portrait: j.combattant ? d.portrait(j.combattant, 'grand') : j.qui && !j.porteur ? portraitDuKit(BUSTES.drapier, 'neutre', { taille: 'grand' }) : '', nom: esc(quiJette(j)),
     ligne: eprouve(j).map(esc).join(separateur()), seuil: seuilDuJet(j),
     des: cote ? des.reverse() : des, reglages: impose?.type === 'curseur' ? reglagesDuD100(impose, d) : undefined, total: j.verdict === null ? null : esc(j.resultat ?? ''),
     sens: sensDuJet(j), mot: esc(j.verdict ?? ''), dr: esc(j.dr ?? ''), attrs: designe('jet', j.id, null, j.detail),
@@ -677,7 +679,7 @@ const bande = (e: Entite, d: DessinsDeLHote): string => {
     const fiche = l.elements.find((x): x is Bouton => x.type === 'bouton' && 'fiche' in x.jeu);
     const courant = l.ton === 'alerte', balise = fiche ? 'button' : 'div';
     const attend = j.dr ?? (j.resultat === null ? (courant ? MOTS.aLancer : MOTS.aVenir) : j.verdict ?? j.resultat);
-    const visage = j.combattant ? d.portrait(j.combattant, 'menu') : l.nom && !j.porteur ? portraitDuKit(BUSTES.drapier, 'pnj', { taille: 'menu' }) : '';
+    const visage = j.combattant ? d.portrait(j.combattant, 'menu') : l.nom && !j.porteur ? portraitDuKit(BUSTES.drapier, 'neutre', { taille: 'menu' }) : '';
     const seuil = `<b class="gothique">${esc(j.cible ?? '')}</b>`;
     const dits = [l.nom, j.objet, [eprouve(j).join(' · '), j.cible].filter(Boolean).join(' '), j.resultat && `dé ${j.resultat}`, j.verdict].flatMap((x) => (x ? [esc(x)] : [])).join(' · ');
     return [`<${balise}${fiche ? ` type="button" ${gesteDuBouton(fiche)}` : ''} class="lanceur${courant ? ' courant' : ''}" data-ton="${j.ton}" data-bulle="${dits}">${visage}<span>${j.combattant && !divers ? `${seuil}<i>${esc(attend)}</i>` : `<span>${seuil} <i>${esc(attend)}</i></span><i>${nomEtSuite(j.combattant ? teste(j) : esc([l.nom, ...(j.porteur || !l.nom ? eprouve(j) : [])].filter(Boolean).join(' · ')))}</i>`}</span></${balise}>`];

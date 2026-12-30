@@ -31,7 +31,7 @@ import {
   equipConflicts,
   ganteletsAuxMains,
   setCompatibleAvecSangle,
-  protectionInterdite,
+  refusDeProtection,
 } from '../engine/items/armesDuPorteur';
 import { avecObjet } from '../engine/items/reception';
 import { choisirApparenceDObjet } from '../engine/items/apparence';
@@ -279,6 +279,7 @@ import { applyEffects, runFlow } from './effets/effets';
 import { cloturer } from './effets/suites';
 import { jouerFlowEntier, nePeutPasDifferer } from './effets/marche';
 import { desDeLaGrappe } from './effets/ops';
+import { jaugesALaBascule } from './jaugesDeCampagne';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { IdDeCompagnie, IdDeProfil } from './designations';
 import {
@@ -392,13 +393,7 @@ function herosPorteur(get: Get, set: Set, uid: string): string | undefined {
   return refuseSi(get, set, (s) => refusDuHerosPorteur(s, uid)) ? undefined : porteurDeLObjet(get(), uid);
 }
 
-/** Le refus que la voie de `c` oppose à la protection `it` (`protectionInterdite`), ou `null`. DPG 20 l.231-237 */
-function refusDeProtection(c: Combatant, it: ItemInstance, cat: Catalogue): RaisonDuRefus | null {
-  const par = protectionInterdite(c, it, cat);
-  return par ? { motif: 'protectionInterdite', qui: nomDe(c), par } : null;
-}
-
-/** Pourquoi le héros `c` ne peut pas porter son objet `uid` : une protection que sa voie lui interdit (`refusDeProtection`) ; un gantelet verrouillé quand l'un de ses sets tient déjà
+/** Pourquoi le héros `c` ne peut pas porter son objet `uid` : une protection que sa voie ou un statut lui interdit (`refusDeProtection`) ; un gantelet verrouillé quand l'un de ses sets tient déjà
  *  un gantelet dans chaque main (`ganteletsAuxMains`) ; une pièce au mécanisme bloqué (`refusDuMecanisme`) ; une pièce qui en échange une que son mécanisme retient (`refusDOter`) ; une armure sans la doublure qu'elle exige (`manqueDeDoublure`),
  *  qui ne lui va pas (`essaiPour`), ou impossible hors de sa Taille (`impossibleHorsDeSaTaille`). AA 08 l.234 ; ADE II 04 l.306 ; ADE3 25 l.46 ; ADE3 22 l.31 ; ADE3 27 l.28 */
 export function refusDePorter(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
@@ -470,13 +465,13 @@ export function equiperLObjet(get: Get, set: Set, uid: string, porte: boolean): 
   if (!carrierId) return;
   const etat = get();
   const porteur = resolveCarrier(etat, carrierId);
-  if (porteur?.kind === 'heros' && refuseSi(get, set, () => refusDEquiperLHomme(etat, porteur.hero, porteur.hero.items?.filter((i) => i.uid === uid)))) return;
+  if (porteur?.nature === 'heros' && refuseSi(get, set, () => refusDEquiperLHomme(etat, porteur.hero, porteur.hero.items?.filter((i) => i.uid === uid)))) return;
   if (porte && porteur && refuseSi(get, set, () => {
-    if (porteur.kind === 'heros') return refusDePorter(porteur.hero, uid, etat.catalogue);
+    if (porteur.nature === 'heros') return refusDePorter(porteur.hero, uid, etat.catalogue);
     const { possession: p } = porteur;
     return refusDePorterDeLaPossession(p, garanti(p.items.find((i) => i.uid === uid), uid, 'objet à porter'), etat.catalogue);
   })) return;
-  if (porte && porteur?.kind === 'heros') {
+  if (porte && porteur?.nature === 'heros') {
     const it = garanti(porteur.hero.items?.find((i) => i.uid === uid), uid, 'objet à porter');
     const passe = franchirLaPorte(get, set, porteur.hero, it.equipped ? [] : [portDe([it])], { verbe: 'equiperLObjet', args: [uid, true] });
     if (!passe) return;
@@ -502,7 +497,7 @@ function basculerLUsage(get: Get, set: Set, carrierId: string, uid: string, port
     const carrier = resolveCarrier(s, carrierId);
     if (!carrier) return {};
     const cat = catalogueDu(s);
-    if (carrier.kind === 'heros') {
+    if (carrier.nature === 'heros') {
       return ecrireActeur(s, carrierId, (h) => {
         const clone: Combatant = structuredClone(h);
         msg = applyEquip({ items: clone.items ??= [], loadouts: clone.loadouts }, uid, porte, { id: clone.id, nom: nomDe(clone) }, cat);
@@ -590,7 +585,7 @@ export function rangerLObjet(get: Get, set: Set, uid: string, containerUid: stri
     const carrier = resolveCarrier(s, carrierId);
     if (!carrier) return {};
     const cat = catalogueDu(s);
-    if (carrier.kind === 'heros') {
+    if (carrier.nature === 'heros') {
       return ecrireActeur(s, carrierId, (h) => {
         const clone: Combatant = structuredClone(h);
         clone.items ??= [];
@@ -719,13 +714,13 @@ export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: 
   const cat = state.catalogue;
   const from = resolveCarrier(state, fromCarrierId)!;
   const to = resolveCarrier(state, toCarrierId);
-  const fromItems = from.kind === 'heros' ? (from.hero.items ?? []) : from.possession.items;
+  const fromItems = from.nature === 'heros' ? (from.hero.items ?? []) : from.possession.items;
   const item = fromItems.find((i) => i.uid === uid)!;
   if (!to) return void refuserGeste(get, set, { motif: 'giveNotFound' });
   const objet = dataLabel(item.label);
-  if (from.kind === 'heros' && estIncessible(from.hero, item, cat)) return void refuserGeste(get, set, { motif: 'objetIncessible', objet });
+  if (from.nature === 'heros' && estIncessible(from.hero, item, cat)) return void refuserGeste(get, set, { motif: 'objetIncessible', objet });
   const lot = lotDeLObjet(fromItems, uid);
-  const homme = (from.kind === 'heros' ? refusDePrendreALHomme(state, from.hero, lot) : null) ?? (to.kind === 'heros' ? refusDEquiperLHomme(state, to.hero, lot) : null);
+  const homme = (from.nature === 'heros' ? refusDePrendreALHomme(state, from.hero, lot) : null) ?? (to.nature === 'heros' ? refusDEquiperLHomme(state, to.hero, lot) : null);
   if (homme) return void refuserGeste(get, set, homme);
   if (fromCarrierId === toCarrierId) return void refuserGeste(get, set, { motif: 'giveSelf', porteur: nomDuPorteur(from, cat), objet });
   if (!carriersColocated(porteurLocalise(state, from), porteurLocalise(state, to))) {
@@ -1466,6 +1461,16 @@ export function ambitionsDuPorteur(s: LectureDesAmbitions, porteur: PorteurDObje
   })).filter(({ enPile, soldees, accomplie }) => enPile.length > 0 || soldees.length > 0 || accomplie);
 }
 
+/** Les objectifs de `objectifs` qui ne sont l'étape d'aucune Ambition de la partie (`ambitionsDeLaPartie`). PUR. */
+export function objectifsHorsEtape<O extends Objective>(s: LectureDesAmbitions, objectifs: readonly O[]): O[] {
+  const etapes = new Set([...ambitionsDeLaPartie(s.campaignNarratif, catalogueDu(s)).values()].flatMap((a) => a.etapes.map((e) => e.id)));
+  return objectifs.filter((o) => !etapes.has(o.id));
+}
+
+/** Ceux de `objectifs` que porte un héros de `heros`, hors étape d'Ambition (`objectifsHorsEtape`). PUR. MyEdO/game#5278 */
+export const objectifsDesHeros = <O extends Objective>(s: LectureDesAmbitions, heros: readonly Pick<Combatant, 'id'>[], objectifs: readonly O[]): O[] =>
+  objectifsHorsEtape(s, objectifs.filter(({ porteur }) => porteur && 'heros' in porteur && heros.some((h) => h.id === porteur.heros)));
+
 /** Les objectifs en cours du porteur `porteur`, dans l'ordre de sa pile : chacun de ses objectifs, hors les étapes d'une
  *  Ambition qu'il porte (`ambitionsDuPorteur`) autres que la première encore à sa pile, chaque étape avec sa `conduite`.
  *  Lu par l'ordre de l'IA (`ordreDeLIA`). MyEdO/game#7020 ; MyEdO/game#7113 */
@@ -1897,8 +1902,8 @@ export const TABLES = {
     [ESSAYAGE]: (get, set, step) => {
       const s = get();
       const c = resolveCarrier(s, garanti(step.actorId, step.id, 'héros qui essaie'));
-      const it = c?.kind === 'heros' ? c.hero.items?.find((i) => i.uid === step.meta?.itemUid) : undefined;
-      if (c?.kind !== 'heros' || !it || essaiPour(it, c.hero, s.catalogue) !== undefined) return;
+      const it = c?.nature === 'heros' ? c.hero.items?.find((i) => i.uid === step.meta?.itemUid) : undefined;
+      if (c?.nature !== 'heros' || !it || essaiPour(it, c.hero, s.catalogue) !== undefined) return;
       const { hero } = c;
       const issue = essaiDArmureSchema.parse(step.table?.result?.id);
       const mesures = { ...it.mesures, essais: { ...it.mesures?.essais, [hero.id]: issue } };
@@ -2283,12 +2288,13 @@ export function patchDeLaMiseEnReserve(s: Jeu, ids: readonly string[]): Pick<Jeu
 
 /** Joue la compagnie `compagnie` : le groupe engagé passe à la réserve de la compagnie jouée jusque-là
  *  (`patchDeLaMiseEnReserve`), `compagnie` devient la compagnie du groupe, hors de toute scène (`enSceneDepuis`), chacune
- *  à ses drapeaux (`drapeauxALaBascule`).
+ *  à ses drapeaux (`drapeauxALaBascule`) et à ses jauges de campagne (`jaugesALaBascule`).
  *  MyEdO/game#5474 ; MyEdO/game#7122 */
 export function jouerLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie): void {
   const s = get();
   const mise = patchDeLaMiseEnReserve(s, s.party.map((h) => h.id));
-  set({ ...mise, ...drapeauxALaBascule({ ...s, ...mise }, compagnie), compagnieDuGroupe: compagnie, enSceneDepuis: null });
+  const drapeaux = drapeauxALaBascule({ ...s, ...mise }, compagnie);
+  set({ ...mise, ...drapeaux, ...jaugesALaBascule({ ...s, ...drapeaux }, compagnie), compagnieDuGroupe: compagnie, enSceneDepuis: null });
 }
 
 /** Raison du refus de faire passer le héros `heroId` à la réserve de la compagnie `compagnie` : composition close,

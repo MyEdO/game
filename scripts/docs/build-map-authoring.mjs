@@ -355,6 +355,7 @@ function rendu() {
     { quoi: 'Naval (coque/postes/équipage via `AuthoredEnemy`)', ou: ['src/scenes/test-scenarios/combat-naval.ts'] },
     { quoi: 'Murs-en-tuiles + `Condition` (herse)', ou: ['src/scenes/test-scenarios/piege-caveau.ts'] },
     { quoi: 'Renfort en plein combat (`Trigger.camp`, `encounters.auRound`)', ou: ['src/scenes/test-scenarios/renforts.ts'] },
+    { quoi: 'Plusieurs camps, alliance et rupture (`encounters.members[].camp`, `encounters.camps`, effet `changerDeBloc`)', ou: ['src/scenes/test-scenarios/trois-camps.ts'] },
     { quoi: 'Multi-scènes + `worldMap`', ou: ['src/scenes/test-scenarios/voyage.ts'] },
     { quoi: 'Zones nommées (`zoneMap`) + harnais d’atteignabilité', ou: ['src/scenes/test-scenarios/zones-pieces.ts', MAPQC] },
   ]
