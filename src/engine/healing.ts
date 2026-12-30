@@ -85,7 +85,6 @@ function voiesDeSoin(test: FlowTest): { test: TestDeSoin; difficulty?: Difficult
       const visee = IDS_DU_TEST_DE_SOIN[x].skill;
       return visee?.id === voie.skill!.id && visee.spec === voie.skill!.spec;
     });
-    // lecture déclarée : la Difficulté que l'objet écrit à chacune de ses voies, offerte au choix avant la décision du Test
     return connu ? { test: connu, ...(voie.difficulty ? { difficulty: voie.difficulty } : {}) } : null;
   });
   return voies.includes(null) ? null : voies.filter((v) => v !== null);

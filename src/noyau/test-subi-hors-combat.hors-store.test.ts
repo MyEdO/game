@@ -53,7 +53,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 /** Décor : 4 héros, le SUJET est `h3`. */
 function decor(seed = 42): Combatant {
   seedBattleRng(seed);
-  banc.setState(decorHorsCombat() as never);
+  banc.setState((s) => decorHorsCombat(s) as never);
   return get().party[2];
 }
 

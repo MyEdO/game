@@ -30,6 +30,8 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { isFlowNode, lierLesTirages, tiragesDuFlow, type FlowTest } from '../engine/flowCore';
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
+import { avecLaPosition } from './compagnies';
+import type { WorldMap } from './worldMap';
 import type { CascadeStep } from './pendings/cascade';
 import { battleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
@@ -149,11 +151,22 @@ function lieuDuDecor(): Scene {
   return s;
 }
 
-/** Décor HORS COMBAT des bancs de Test SUBI : aucune bataille, aucun intermède, le lieu de repos (`lieuDuDecor`), journal et files vides,
- *  aucun repos ouvert, entretien à jour — la nuit suivante en traite exactement UN jour. */
-export function decorHorsCombat(): Partial<Jeu> {
+/** Le lieu de `CARTE_DU_DECOR` où se tient le groupe. */
+const CAMPEMENT = lieuDeTest('campement');
+
+/** La carte du décor : `CAMPEMENT`, dans une région au Savoir déclaré (un Test au Savoir du lieu, `duLieu`, y a sa voie). */
+const CARTE_DU_DECOR = {
+  id: 'carte-du-decor', label: 'Carte du décor', routes: [],
+  regions: [{ id: 'region-du-decor', label: 'Région du décor', savoir: 'reikland', plan: { pos: { x: 0, y: 0 } } }],
+  places: [{ id: CAMPEMENT, label: 'Campement', pos: { x: 0, y: 0 }, scene: { id: 'decor-hors-combat' }, region: { id: 'region-du-decor' } }],
+} as unknown as WorldMap;
+
+/** Décor HORS COMBAT des bancs de Test SUBI, posé sur l'état `s` : aucune bataille, aucun intermède, le lieu de repos (`lieuDuDecor`) sur sa
+ *  carte, journal et files vides, aucun repos ouvert, entretien à jour — la nuit suivante en traite exactement UN jour. */
+export function decorHorsCombat(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): Partial<Jeu> {
   const gameTime = 480;
   return {
+    worldMap: CARTE_DU_DECOR, ...avecLaPosition(s, { lieu: CAMPEMENT }),
     battle: null, interlude: null, scene: lieuDuDecor(), flags: {}, journal: [], pendingFateSave: null, fateSaveQueue: [], pendingCascade: null, pendingRest: null, pendingLogQueue: [], scheduledEffects: [],
     gameTime, lastUpkeepDay: dayIndex(gameTime), party: groupeDeQuatre(), possessions: [], detenus: [],
   };

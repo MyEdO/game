@@ -76,7 +76,7 @@ function familierDeH3(): Possession {
 
 function decor(): Combatant {
   seedBattleRng(1874);
-  banc.setState(decorHorsCombat() as never);
+  banc.setState((s) => decorHorsCombat(s) as never);
   return get().party[2];
 }
 
