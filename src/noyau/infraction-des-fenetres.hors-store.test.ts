@@ -1676,7 +1676,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     const VENTS = 'que-soufflent-les-quatre-vents';
     const aTerre = () => ['nain', 'autre'].filter((id) => vif(id).conditions.some((c) => c.id === 'a-terre'));
 
-    it.each<[Tenu, number, string[], number, number]>([['pretre', 5, ['nain', 'autre'], 2, 0], ['garde', 5, ['nain', 'autre'], 0, 1], ['garde', 95, ['autre'], 0, 1]])('le groupe que désigne un Sort à options se juge à sa désignation, non au lancer (VDM 07 l.465) ; %s, Conscience à %i', (tenu, de, frappes, peche, tests) => {
+    it.each<[Tenu, number, string[], number, number]>([['pretre', 5, ['nain', 'autre'], 2, 0], ['garde', 5, ['nain', 'autre'], 0, 1], ['garde', 95, ['autre'], 0, 1]])('le groupe que désigne un Sort à options se juge à sa désignation, non au lancer (VDM 07 l.478) ; %s, Conscience à %i', (tenu, de, frappes, peche, tests) => {
       banc = ouvrirLeBanc({ catalogue: FACILE });
       const autour = cible(false, true, { id: 'contre', pos: { x: 13, y: 12 } });
       bataille(tenuPar('sigmar', tenu, mage(VENTS)), cible(false, true, { pos: { x: 12, y: 9 } }), autre({ pos: { x: 9, y: 12 } }), autour);
@@ -1695,7 +1695,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       if (tenu === 'pretre') expect(vif().infractionsConsenties ?? []).toEqual([]);
     });
 
-    it('le groupe d’une protégée n’est pas à la machine (VDM 07 l.465)', () => {
+    it('le groupe d’une protégée n’est pas à la machine (VDM 07 l.478)', () => {
       bataille(tenuPar('sigmar', 'pretre', { ...mage(VENTS), kind: 'ennemi' }), cible(true, true, { pos: { x: 12, y: 9 } }), autre({ kind: 'heros', pos: { x: 9, y: 12 } }));
       deDeCombat(20);
       applyCast(banc.getState, banc.setState, PASSE, vif(), [], { ...entreeDe('spells', VENTS, CAT)!, effects: choixDuLancement(entreeDe('spells', VENTS, CAT)!.effects)!.sous(choixDuLancement(entreeDe('spells', VENTS, CAT)!.effects)!.noeud.options.find((o) => o.id === 'groupes')!.flow) } as never, { cast: true, dispelled: false, roll: 13, target: 90, sl: 9, niRequired: 9 } as never, false);

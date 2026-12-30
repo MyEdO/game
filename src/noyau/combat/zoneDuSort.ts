@@ -116,7 +116,7 @@ export function poseVoisine(pose: PoseDeZone, n: number, scene: Scene | null): P
 }
 
 /** Projette hors de la zone `zone`, avant qu'elle ne se ferme, chacun de ceux qu'elle couvre et que rien n'en protège, à l'opposé
- *  de son `centre`, ou par le côté libre le plus proche de ce sens ; cerné de toutes parts, il y reste. VDM 10 l.519 */
+ *  de son `centre`, ou par le côté libre le plus proche de ce sens ; cerné de toutes parts, il y reste. VDM 10 l.513 */
 export function expulserDeLaZone(get: Get, set: SetFn, zone: BattleZone, centre: Pt): void {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene) return;
@@ -141,13 +141,13 @@ export function expulserDeLaZone(get: Get, set: SetFn, zone: BattleZone, centre:
   }
 }
 
-/** Les mètres de la dimension `d` au lancer `drs` de `caster` : ses mètres, étirés de ceux de chaque tranche de DR, au plus `max`. VDM 04 l.329, l.359 */
+/** Les mètres de la dimension `d` au lancer `drs` de `caster` : ses mètres, étirés de ceux de chaque tranche de DR, au plus `max`. VDM 04 l.342, l.372 */
 function metresAuDR({ metres, parDR, max }: DimensionAuDR, caster: Combatant, drs: DrsDuCtx, cat: Catalogue): number {
   const m = valeurAuDR(metres, caster, drs, cat);
   return Math.sign(m) * Math.min(max === undefined ? Infinity : valeurSansTirage(max, caster, cat), Math.abs(m) + quantiteParDR(parDR, drs, caster, cat));
 }
 
-/** Sans échéance, une zone dont la Condition `permanentSi` tient sur le camp de `caster` ; `durationHours` : ce temps, et non `duration`. VDM 04 l.361 ; ISS 12 l.27 */
+/** Sans échéance, une zone dont la Condition `permanentSi` tient sur le camp de `caster` ; `durationHours` : ce temps, et non `duration`. VDM 04 l.374 ; ISS 12 l.27 */
 function dureeDeLOp(get: Get, caster: Combatant, { permanentSi, durationHours }: Extract<GameOp, { op: 'zone' }>, duration: Duration): Duration {
   const { catalogue: cat, gameTime } = get();
   const party = acteursEnJeu(get()).filter((c) => campOf(c) === campOf(caster) && !isOutOfAction(c, cat));
@@ -155,12 +155,12 @@ function dureeDeLOp(get: Get, caster: Combatant, { permanentSi, durationHours }:
   return durationHours === undefined ? { ...duration } : { scale: 'clock', until: gameTime + valeurSansTirage(durationHours, caster, cat) * 60 };
 }
 
-/** Le sol `sol` d'une op `zone`, son élévation résolue au lancer de `caster`. VDM 04 l.262, l.329 */
+/** Le sol `sol` d'une op `zone`, son élévation résolue au lancer de `caster`. VDM 04 l.275, l.342 */
 export const solDeLOp = ({ surEau, ...sol }: Omit<SolDeZone, 'hauteurM' | 'sur'> & { hauteurM?: DimensionAuDR; sur?: { id: string }; surEau?: true }, caster: Combatant, drs: DrsDuCtx, cat: Catalogue): SolDeZone => ({
   ...(sol.terrain ? { terrain: sol.terrain } : {}), ...(sol.sur ? { sur: [sol.sur] } : surEau ? { sur: collectionDuCatalogue('terrains', cat).filter((x) => x.eau).map(({ id }) => ({ id })) } : {}), ...(sol.hauteurM === undefined ? {} : { hauteurM: metresAuDR(sol.hauteurM, caster, drs, cat) }),
 });
 
-/** Le passif `op` d'une zone, ce que le DR du lancer lui donne figé à la pose. VDM 04 l.416 */
+/** Le passif `op` d'une zone, ce que le DR du lancer lui donne figé à la pose. VDM 04 l.429 */
 function passifAuDR(op: OpPassive, drs: DrsDuCtx): OpPassive {
   if (op.op !== 'testMod' || !op.parDR) return op;
   const { parDR, ...reste } = op;

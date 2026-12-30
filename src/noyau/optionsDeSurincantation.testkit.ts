@@ -99,7 +99,7 @@ function jeterLesDes(banc: Banc): void {
 export function valider(banc: Banc): void {
   banc.getState().jetValider('cascade');
   const suite = banc.getState().pendingCascade;
-  if (suite?.participants[suite.cursor].kind === 'deDuSort') { // VDM 05 l.302
+  if (suite?.participants[suite.cursor].kind === 'deDuSort') { // VDM 05 l.315
     avanceEtapeCascade(banc.getState);
     banc.getState().jetValider('cascade');
   }

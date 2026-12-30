@@ -1147,7 +1147,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       return corruptionTarget(s, e.heroId || porteurId, cat) ? null : { motif: 'aucuneCible' };
     },
     apply: (e, env) => {
-      // LDB 19 l.29 ; VDM 05 l.269
+      // LDB 19 l.29 ; VDM 05 l.282
       const hero = corruptionTarget(env.get(), e.heroId || env.porteurId, env.get().catalogue);
       if (!hero) return;
       const lignes = jouerDesOps(env.get, env.set, hero, [{ op: 'corruptionExposure', niveau: e.niveau, nature: e.nature }],

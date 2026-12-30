@@ -259,7 +259,7 @@ export function critSeverityDecl(
     ...(hasActiveFlag(target, 'critiqueFatal') ? { forcedRoll: DE_DU_CRITIQUE_FATAL } : {}),
   };
 }
-/** VDM 07 l.368 */
+/** VDM 07 l.381 */
 const DE_DU_CRITIQUE_FATAL = 100;
 
 /** L'étape de sévérité `etape` d'une Blessure critique que `inflige` porte : doublée par la porte de garde sous
@@ -404,7 +404,7 @@ export function plaieSurDegats(cible: Combatant, lieu: HitLocation, coup: Attack
     && !!cible.traumas?.some((t) => t.location === lieu && t.reouvertureSur === 'degats');
 }
 
-/** Le lancer de `spell` par `parId` au DR `dr`, `drDOption` à son option : la source de tout ce que le sort fait. EDOC 13 l.443 ; VDM 10 l.517 */
+/** Le lancer de `spell` par `parId` au DR `dr`, `drDOption` à son option : la source de tout ce que le sort fait. EDOC 13 l.443 ; VDM 10 l.511 */
 export const sourceDuLancer = (parId: string, spell: SortJoue, dr: number, drDOption = 0): EffectSource =>
   ({ kind: castInfoIsPrayer(spell) ? 'priere' : 'sort', id: spell.id, lancer: { parId, dr, ...(drDOption ? { drDOption } : {}) } });
 
@@ -545,7 +545,7 @@ export function applyCriticalToTarget(
   }
   const tire = critiqueDUneTete(target, prerolled ?? critiqueDesigne(target, location, { entree: garanti(ctx?.entree, target.id, 'Blessure critique tombée ou nommée') }, cat), cat);
   const crit = ctx?.sansFracture ? { ...tire, traumas: tire.traumas.filter((s) => s.kind !== 'fracture') } : tire;
-  consumeActiveFlag(target, 'critiqueFatal'); // VDM 07 l.368
+  consumeActiveFlag(target, 'critiqueFatal'); // VDM 07 l.381
   // AA 07 l.79
   const jeu = jeuDuCritique(crit, cat);
   const aaTrivial = critiqueTriviale(jeu, crit.critique.localisation, crit.roll, cat);

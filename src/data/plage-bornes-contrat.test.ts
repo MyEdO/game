@@ -218,7 +218,7 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     const PLAFOND_D_UNE_OP = /^spells\.json\[\]\..*\bops\[\]$/;
     // Un RANG maximal n'est PAS une fourchette : `talents.json › max` est le nombre de fois qu'un
     // Talent peut être pris (`null` = sans limite, `{bonusOf}` = un Bonus de Caractéristique), celui
-    // d'une option de Surincantation le nombre de fois que le lanceur la reprend, celui d'une op le plafond de la quantité que ses DR font croître, ou de la Caractéristique qu'elle relève. VDM 05 l.304
+    // d'une option de Surincantation le nombre de fois que le lanceur la reprend, celui d'une op le plafond de la quantité que ses DR font croître, ou de la Caractéristique qu'elle relève. VDM 05 l.317
     // Aucun d100 ne le traverse — il n'a pas de borne basse à porter.
     expect(
       [...new Set(M.borneHauteSeule.map((s) => `${s.doc}${s.chemin}`))].filter((c) => !RANGS_MAXIMAUX.includes(c) && !PLAFOND_D_UNE_OP.test(c)),

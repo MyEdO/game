@@ -140,7 +140,7 @@ export type FaitRevele =
 /** Un maléfice : son Sort, ce qu'il lui reste à courir, et les événements qui le lèvent. RM 48 l.51 */
 export interface MaleficeRevele { sort: string; reste?: { rounds: number } | { jusquA: number }; levee: readonly EffectTrigger[] }
 
-/** Un objet trouvé dans un rayon : son nom, et qui le porte ou ce qui le contient ; sans lui, il est au sol. VDM 04 l.290 */
+/** Un objet trouvé dans un rayon : son nom, et qui le porte ou ce qui le contient ; sans lui, il est au sol. VDM 04 l.303 */
 export interface ObjetRevele { nom: PlayerText; chez?: PlayerText }
 
 /** Un lieu trouvé dans un rayon : un milieu de la carte, un phénomène de la magie ou un établissement, et le lieu nommé d'où il est proche. LDB 48 l.702 ; VDM 06 l.506 ; DSLF 018 l.33 */

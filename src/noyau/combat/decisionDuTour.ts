@@ -70,7 +70,7 @@ interface DecisionDuTour {
   /** Le classement de la décision jouée (`consumeAiRanking`), relevé à chaque décision : les estimations qui suivent la
    *  rejouent (`gesteVoulu`, `aiApproachPlan`). */
   classement: AiCandTrace[];
-  /** L'atteinte des barrières à Test fermées, quand le tour les contourne. VDM 04 l.373-380 */
+  /** L'atteinte des barrières à Test fermées, quand le tour les contourne. VDM 04 l.386-393 */
   contourne?: MoveEnv;
   pieceServie?: true;
   pousseeJouee?: EnemyAction;

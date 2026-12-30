@@ -115,7 +115,7 @@ const doc = document(
     retireAvec: refs('etat').optional(),
     /** EDOC 12 l.170-192 ; #3045 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-    /** LDB 85 l.174 ; VDM 10 l.152 */
+    /** LDB 85 l.174 ; VDM 10 l.146 */
     typeDeDegats: ref('damageType').optional(),
     /** MDG 13 l.586 ; EER 014 l.68 */
     surUneCoque: ref('etat').optional(),

@@ -107,7 +107,7 @@ export function rentrerDansLOrdre(battle: BattleState, id: string): void {
   if (actif !== undefined) Object.assign(battle, pointeurDeplace(battle, actif, battle.order.indexOf(actif)));
 }
 
-/** L'effet `e` donne-t-il une Action jouée hors du tour, celle d'un mourant si `avantDeMourir` ? VDM 04 l.349 ; VDM 09 l.500 */
+/** L'effet `e` donne-t-il une Action jouée hors du tour, celle d'un mourant si `avantDeMourir` ? VDM 04 l.362 ; VDM 09 l.500 */
 export const donneUneActionImmediate = (avantDeMourir: boolean) => (e: ActiveEffect): boolean =>
   !!e.passive?.some((o) => o.op === 'actionSupplementaire' && !!o.immediate && !!o.avantDeMourir === avantDeMourir);
 

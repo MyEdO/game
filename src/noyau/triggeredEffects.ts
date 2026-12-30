@@ -653,7 +653,7 @@ export interface TriggerCtx {
   /** L'emplacement de coque touché (`OpsCtx.emplacement`). EER 014 l.49 */
   emplacement?: string;
   /** DR du Test d'Incantation dont naît l'effet joué : celui de l'effet actif qui le porte, ou du Sort qui touche.
-   *  VDM 10 l.517 ; LDB 48 l.106 */
+   *  VDM 10 l.511 ; LDB 48 l.106 */
   drDIncantation?: OpsCtx['drDIncantation'];
   /** Le sort lancé qui cause l'événement (`onZeroWounds`, `onDeath`, `onMutation`) — alimente la Condition `parCeSort`.
    *  EDOC 13 l.443, l.469 */
@@ -1116,7 +1116,7 @@ export function exercerSurLaCible(
 /** Les `declenches` des sorts lancés dont dépend l'événement que vit `actor` : celui qui le cause (`ctx.cause`) et ceux qui
  *  tiennent un pion de ses États (`sortsDesEtatsDe`), une fois par lanceur, au DR de leur lancer ; ce que cause un État dû à un
  *  sort, ce sort le cause. EDOC 13 l.443, l.469, l.562 ;
- *  VDM 10 l.517 */
+ *  VDM 10 l.511 */
 function declenchesDesSorts(get: Get, actor: Combatant, trigger: EffectTrigger, ctx: TriggerCtx, cat: Catalogue): EntreeDuJournal[] {
   const parEtat = sortsDesEtatsDe(actor);
   const candidats = [...(ctx.cause?.lancer ? [ctx.cause] : []), ...parEtat.flatMap(([, sorts]) => sorts)];
@@ -1145,7 +1145,7 @@ export function fireTriggers(get: Get, actor: Combatant, trigger: EffectTrigger,
   const cat = catalogueDu(etat);
   const lines = effectsOf(actor, objetDuNarratif(etat.campaignNarratif, cat), ctx.weapon, cat)
     .flatMap(({ effects, actif }) => (effects.some((e) => e.trigger === trigger)
-      ? applyTriggeredEffects(get, actor, effects, trigger, { ...ctx, actif, ...(actif?.drDIncantation === undefined ? {} : { drDIncantation: actif.drDIncantation }) }) : [])); // VDM 10 l.517
+      ? applyTriggeredEffects(get, actor, effects, trigger, { ...ctx, actif, ...(actif?.drDIncantation === undefined ? {} : { drDIncantation: actif.drDIncantation }) }) : [])); // VDM 10 l.511
   lines.push(...declenchesDesSorts(get, actor, trigger, ctx, cat));
   lines.push(...fireConditionEffects(get, actor, trigger, ctx)); // États dispatchés EXACTEMENT comme Traits
   lines.push(...firePsychEffects(get, actor, trigger, ctx)); // états PSY (Frénésie…) — MÊME folding générique

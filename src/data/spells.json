@@ -12847,7 +12847,7 @@
         }
       ]
     },
-    "maison": "Valeur maison : le Livre de base donne la longueur et l’épaisseur du mur sans sa hauteur ; elle est d’un mètre, comme aux Vents de Magie (VDM 10 l.493), #6255."
+    "maison": "Valeur maison : le Livre de base donne la longueur et l’épaisseur du mur sans sa hauteur ; elle est d’un mètre, comme aux Vents de Magie (VDM 10 l.487), #6255."
   },
   {
     "id": "purification",
@@ -16823,7 +16823,7 @@
       "matiere": "metal",
       "magique": false
     },
-    "maison": "LDB 48 l.448 laisse les effets au MJ. Valeur maison révisable : l'objet d'or vaut cinq fois son prix, comme sous Splendeur Ombreuse ; l'arme devient Peu fiable et l'armure Volumineuse, comme les objets altérés de VDM 05 l.496."
+    "maison": "LDB 48 l.448 laisse les effets au MJ. Valeur maison révisable : l'objet d'or vaut cinq fois son prix, comme sous Splendeur Ombreuse ; l'arme devient Peu fiable et l'armure Volumineuse, comme les objets altérés de VDM 05 l.509."
   },
   {
     "id": "metal-changeant",
@@ -45092,7 +45092,7 @@
       "id": "lumiere"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : une créature qui a le Trait Vol se tient en l’air, et quitte le contact du sol, sauf À Terre ou Inconsciente (VDM 04 l.270 ; LDB 85 l.433), #6255."
+    "maison": "Valeur maison : une créature qui a le Trait Vol se tient en l’air, et quitte le contact du sol, sauf À Terre ou Inconsciente (VDM 04 l.283 ; LDB 85 l.433), #6255."
   },
   {
     "id": "bibliothecaire-instantane-de-meissner",
@@ -45613,7 +45613,7 @@
       "id": "lumiere"
     },
     "famille": "arcane",
-    "maison": "L’effondrement partiel d’une structure touchée vaut les 20 Dégâts de la crevasse qui se referme. Valeur maison révisable (VDM 04 l.339)."
+    "maison": "L’effondrement partiel d’une structure touchée vaut les 20 Dégâts de la crevasse qui se referme. Valeur maison révisable (VDM 04 l.352)."
   },
   {
     "id": "distorsion-temporelle",
@@ -45842,7 +45842,7 @@
         ]
       }
     ],
-    "maison": "Le Round de plus que coûte chaque agrandissement prend l’Action d’un tour du lanceur, comme le lancer ; la forme courbe est un demi-cercle autour de lui ; l’ouverture, au milieu du mur, a un mètre de large. Valeurs maison révisables (VDM 04 l.359, #6255)."
+    "maison": "Le Round de plus que coûte chaque agrandissement prend l’Action d’un tour du lanceur, comme le lancer ; la forme courbe est un demi-cercle autour de lui ; l’ouverture, au milieu du mur, a un mètre de large. Valeurs maison révisables (VDM 04 l.372, #6255)."
   },
   {
     "id": "edifice-illumine",
@@ -45858,7 +45858,7 @@
       "kind": "area",
       "span": "diameter",
       "metres": 10,
-      "maison": "10 mètres de diamètre : la source nomme le bâtiment sans le chiffrer (VDM 04 l.375)."
+      "maison": "10 mètres de diamètre : la source nomme le bâtiment sans le chiffrer (VDM 04 l.388)."
     },
     "duration": {
       "kind": "clock",
@@ -45980,7 +45980,7 @@
                 "kind": "area",
                 "span": "diameter",
                 "metres": 20,
-                "maison": "20 mètres de diamètre : la source nomme le bâtiment sans le chiffrer (VDM 04 l.375)."
+                "maison": "20 mètres de diamètre : la source nomme le bâtiment sans le chiffrer (VDM 04 l.388)."
               }
             }
           },
@@ -45993,7 +45993,7 @@
                 "kind": "area",
                 "span": "diameter",
                 "metres": 40,
-                "maison": "40 mètres de diamètre : la source nomme le bâtiment sans le chiffrer (VDM 04 l.375)."
+                "maison": "40 mètres de diamètre : la source nomme le bâtiment sans le chiffrer (VDM 04 l.388)."
               }
             }
           }
@@ -46308,7 +46308,7 @@
       "id": "lumiere"
     },
     "famille": "arcane",
-    "maison": "La source brûle ce que le livre lui donne : une torche 1 heure (CRB 100 l.56), une lampe à huile 4 heures et une petite flamme 8 (LDB 74 l.52). Valeurs maison : une lanterne et une lampe tempête brûlent la même huile, un brasero que l’on nourrit la journée que le Sort permet au plus ; le joueur nomme la source qu’il touche, sa lumière à sa place (VDM 04 l.416), #6255."
+    "maison": "La source brûle ce que le livre lui donne : une torche 1 heure (CRB 100 l.56), une lampe à huile 4 heures et une petite flamme 8 (LDB 74 l.52). Valeurs maison : une lanterne et une lampe tempête brûlent la même huile, un brasero que l’on nourrit la journée que le Sort permet au plus ; le joueur nomme la source qu’il touche, sa lumière à sa place (VDM 04 l.429), #6255."
   },
   {
     "id": "intention-inspiree",
@@ -47071,7 +47071,7 @@
       "id": "lumiere"
     },
     "famille": "arcane",
-    "maison": "Un décor sans Encombrement se soulève s’il ne dépasse pas 1 mètre ; l’orbe porte l’objet une fois par Round, sans coûter l’Action. Valeur maison révisable (VDM 04 l.507)."
+    "maison": "Un décor sans Encombrement se soulève s’il ne dépasse pas 1 mètre ; l’orbe porte l’objet une fois par Round, sans coûter l’Action. Valeur maison révisable (VDM 04 l.520)."
   },
   {
     "id": "yeux-de-volans",
@@ -47176,7 +47176,7 @@
       "id": "lumiere"
     },
     "famille": "arcane",
-    "maison": "Le regard porte à (Initiative) mètres, et n’y reconnaît que les mutations du corps. Valeur maison révisable (VDM 04 l.533)."
+    "maison": "Le regard porte à (Initiative) mètres, et n’y reconnaît que les mutations du corps. Valeur maison révisable (VDM 04 l.546)."
   },
   {
     "id": "armure-de-fer-blanc",
@@ -47351,7 +47351,7 @@
     },
     "famille": "arcane",
     "plusieursExemplaires": true,
-    "maison": "Un phénomène naturel est ici tout ce qui blesse la surface sans être une attaque, un Sort ni une magie. Valeur maison révisable (#6255). S’abriter derrière le Bouclier, c’est se tenir dans sa Zone d’Effet, qui que l’on soit. Lecture révisable (VDM 05 l.269)."
+    "maison": "Un phénomène naturel est ici tout ce qui blesse la surface sans être une attaque, un Sort ni une magie. Valeur maison révisable (#6255). S’abriter derrière le Bouclier, c’est se tenir dans sa Zone d’Effet, qui que l’on soit. Lecture révisable (VDM 05 l.282)."
   },
   {
     "id": "boussole-d-argent-de-puchta",
@@ -48375,7 +48375,7 @@
     "famille": "arcane",
     "missile": true,
     "damage": 2,
-    "maison": "Enlever l’acide : une Action et un Test d’Athlétisme Intermédiaire (+0), comme l’État En flammes (LDB 16). Valeur maison révisable (#7548). La gravure, une douzaine de mots par Round, et la rune secrète, qu’un autre sorcier Doré révèle par ce Sort, sont un message que les joueurs se disent : le jeu n’a pas de texte gravé, et rien n’en dépend (VDM 05 l.395).",
+    "maison": "Enlever l’acide : une Action et un Test d’Athlétisme Intermédiaire (+0), comme l’État En flammes (LDB 16). Valeur maison révisable (#7548). La gravure, une douzaine de mots par Round, et la rune secrète, qu’un autre sorcier Doré révèle par ce Sort, sont un message que les joueurs se disent : le jeu n’a pas de texte gravé, et rien n’en dépend (VDM 05 l.408).",
     "missileContre": {
       "kind": "all",
       "of": [
@@ -48947,7 +48947,7 @@
       "id": "metal"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : aucun autre usage que la réparation et le frittage décrits n'est admis, la source réservant les « usages créatifs » à l'approbation d'un MJ absent (VDM 05 l.496), #5332. Le frittage aide les Tests de Métier (Forgeron) de l’heure qui suit, de +1 DR. Valeur maison révisable (VDM 05 l.496).",
+    "maison": "Valeur maison : aucun autre usage que la réparation et le frittage décrits n'est admis, la source réservant les « usages créatifs » à l'approbation d'un MJ absent (VDM 05 l.509), #5332. Le frittage aide les Tests de Métier (Forgeron) de l’heure qui suit, de +1 DR. Valeur maison révisable (VDM 05 l.509).",
     "cibleObjet": {
       "dans": "possessions",
       "matiere": "metal"
@@ -49078,7 +49078,7 @@
       "id": "metal"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : l’artisan compétent est le marchand dont l’étal vend ce genre d’objet, et il la reconnaît sans Test (VDM 05 l.502-508), #6255."
+    "maison": "Valeur maison : l’artisan compétent est le marchand dont l’étal vend ce genre d’objet, et il la reconnaît sans Test (VDM 05 l.515-521), #6255."
   },
   {
     "id": "almanach",
@@ -51686,7 +51686,7 @@
       "id": "cieux"
     },
     "famille": "arcane",
-    "maison": "Le Sort dit en une fois toute l’intention de la cible : les questions suivantes de l’incantation n’ont plus d’objet. Toucher la cible, c’est l’avoir à portée de main, sans autre Test que l’Incantation. Valeur maison révisable (VDM 07 l.297-299)."
+    "maison": "Le Sort dit en une fois toute l’intention de la cible : les questions suivantes de l’incantation n’ont plus d’objet. Toucher la cible, c’est l’avoir à portée de main, sans autre Test que l’Incantation. Valeur maison révisable (VDM 07 l.310-312)."
   },
   {
     "id": "ennemi-previsible",
@@ -51762,7 +51762,7 @@
       "id": "cieux"
     },
     "famille": "arcane",
-    "maison": "Les (Bonus d’Initiative) Rounds d’avance se jouent en distance : 8 m de marche par Round, celle d’un Mouvement de 4. Valeur maison révisable (VDM 07 l.315)."
+    "maison": "Les (Bonus d’Initiative) Rounds d’avance se jouent en distance : 8 m de marche par Round, celle d’un Mouvement de 4. Valeur maison révisable (VDM 07 l.328)."
   },
   {
     "id": "lames-d-azur",
@@ -52107,7 +52107,7 @@
       "id": "cieux"
     },
     "famille": "arcane",
-    "maison": "Les lames frappent l’adversaire Engagé au début du Round, avant toute attaque, et qui charge le lanceur dès son arrivée ; celui qui tient une arme Longue, à la fin du Round, son attaque passée. Valeur maison révisable (VDM 07 l.333)."
+    "maison": "Les lames frappent l’adversaire Engagé au début du Round, avant toute attaque, et qui charge le lanceur dès son arrivée ; celui qui tient une arme Longue, à la fin du Round, son attaque passée. Valeur maison révisable (VDM 07 l.346)."
   },
   {
     "id": "lentille-celeste",
@@ -52227,7 +52227,7 @@
       "id": "cieux"
     },
     "famille": "arcane",
-    "maison": "Le lanceur observe les étoiles dès l’incantation, dehors et hors de la vue du soleil ; le bonus du prochain Test d’Orientation se perd après un jour. Valeur maison révisable (VDM 07 l.341)."
+    "maison": "Le lanceur observe les étoiles dès l’incantation, dehors et hors de la vue du soleil ; le bonus du prochain Test d’Orientation se perd après un jour. Valeur maison révisable (VDM 07 l.354)."
   },
   {
     "id": "lueur-stellaire",
@@ -52774,7 +52774,7 @@
       "id": "cieux"
     },
     "famille": "arcane",
-    "maison": "Le Test d’Exposition des Rounds suivants est Intermédiaire (+0) ; diriger le mistral ailleurs coûte l’Action du lanceur. Valeur maison révisable (VDM 07 l.402). La glace gagne 3 centimètres par Round au même endroit et porte un homme à 12, au quatrième. Un échec d’Exposition, soit 10 points de Caractéristique, se retire par heure. Valeur maison révisable (VDM 07 l.402-404)."
+    "maison": "Le Test d’Exposition des Rounds suivants est Intermédiaire (+0) ; diriger le mistral ailleurs coûte l’Action du lanceur. Valeur maison révisable (VDM 07 l.415). La glace gagne 3 centimètres par Round au même endroit et porte un homme à 12, au quatrième. Un échec d’Exposition, soit 10 points de Caractéristique, se retire par heure. Valeur maison révisable (VDM 07 l.415-417)."
   },
   {
     "id": "nettoyage-impeccable",
@@ -53157,7 +53157,7 @@
       "id": "cieux"
     },
     "famille": "arcane",
-    "maison": "Le lancer annoncé est le prochain Test du lanceur sur la Compétence choisie, ou la prochaine attaque qui le vise. Le moment opportun que dit le Test réussi : le temps du lendemain. Valeur maison révisable (VDM 07 l.439-443)."
+    "maison": "Le lancer annoncé est le prochain Test du lanceur sur la Compétence choisie, ou la prochaine attaque qui le vise. Le moment opportun que dit le Test réussi : le temps du lendemain. Valeur maison révisable (VDM 07 l.452-456)."
   },
   {
     "id": "projection-astrale",
@@ -53388,7 +53388,7 @@
       "id": "cieux"
     },
     "famille": "arcane",
-    "maison": "Le corps endormi est Sans défense, sans Action ni Mouvement ; l’esprit revient par son Action, d’où qu’il soit, et le corps s’éveille à la fin du Round ; à la fin du Sort, le lanceur qui n’est pas revenu dit s’il revient à temps. Valeur maison révisable (VDM 07 l.453)."
+    "maison": "Le corps endormi est Sans défense, sans Action ni Mouvement ; l’esprit revient par son Action, d’où qu’il soit, et le corps s’éveille à la fin du Round ; à la fin du Sort, le lanceur qui n’est pas revenu dit s’il revient à temps. Valeur maison révisable (VDM 07 l.466)."
   },
   {
     "id": "que-soufflent-les-quatre-vents",
@@ -59287,7 +59287,7 @@
       "id": "feu"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : embrasés, le sol, l’eau et la pierre de la zone brûlent le temps du Sort, et donnent 1 État En flammes à qui y entre ou s’y tient à la fin du Round (VDM 10 l.267), #6255."
+    "maison": "Valeur maison : embrasés, le sol, l’eau et la pierre de la zone brûlent le temps du Sort, et donnent 1 État En flammes à qui y entre ou s’y tient à la fin du Round (VDM 10 l.261), #6255."
   },
   {
     "id": "blizzard-ardent-d-ygethmor",
@@ -59447,7 +59447,7 @@
       "id": "feu"
     },
     "famille": "arcane",
-    "maison": "Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.480 ; VDM 15 l.358). Valeur maison révisable (#7548). Un seul jet de 25 % par Round vaut pour tous les feux du décor de la zone. Valeur maison révisable (#6255)."
+    "maison": "Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.474 ; VDM 15 l.358). Valeur maison révisable (#7548). Un seul jet de 25 % par Round vaut pour tous les feux du décor de la zone. Valeur maison révisable (#6255)."
   },
   {
     "id": "cognat-de-l-atre",
@@ -60107,7 +60107,7 @@
       "id": "feu"
     },
     "famille": "arcane",
-    "maison": "Les vêtements et les possessions sont ignifugés : aucun feu du jeu ne consume ce que l’on porte (VDM 10 l.343)."
+    "maison": "Les vêtements et les possessions sont ignifugés : aucun feu du jeu ne consume ce que l’on porte (VDM 10 l.337)."
   },
   {
     "id": "embrasement",
@@ -61176,7 +61176,7 @@
       "id": "feu"
     },
     "famille": "arcane",
-    "maison": "Un litre d’alcool fort vaut dix verres d’alcool rude (`alcool-rude-verre`). Le plat épicé pris à l’Échec donne 1 État Exténué pour un jour, le livre ne chiffrant pas les problèmes de digestion (VDM 10 l.466). Valeur maison révisable (#6255)."
+    "maison": "Un litre d’alcool fort vaut dix verres d’alcool rude (`alcool-rude-verre`). Le plat épicé pris à l’Échec donne 1 État Exténué pour un jour, le livre ne chiffrant pas les problèmes de digestion (VDM 10 l.460). Valeur maison révisable (#6255)."
   },
   {
     "id": "sang-bouillant",

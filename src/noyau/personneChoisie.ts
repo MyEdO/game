@@ -1,5 +1,5 @@
 /**
- * LA PERSONNE CHOISIE d'un Trait psy accordé `envers: 'personneChoisie'` (VDM 10 l.325-326) : qui peut l'être,
+ * LA PERSONNE CHOISIE d'un Trait psy accordé `envers: 'personneChoisie'` (VDM 10 l.319-320) : qui peut l'être,
  * qui la désigne quand le décideur n'est pas surfacé, et le Flow qui pose le Trait une fois la personne
  * connue. Le walker d'acteur (`combat/triggeredTest.runCombatFlow`) l'appelle avant `applyOps`, en combat
  * comme hors combat. #1463 #3045
@@ -69,7 +69,7 @@ function personnesRetenues(s: EtatDesPersonnes, cible: Combatant, percevoir: Per
   return retenues;
 }
 
-/** Les personnes que le décideur d'office peut désigner pour `cible` (VDM 10 l.323/326, #3045). */
+/** Les personnes que le décideur d'office peut désigner pour `cible` (VDM 10 l.317/320, #3045). */
 export function personnesCandidates(s: EtatDesPersonnes, cible: Combatant): Personne[] {
   return personnesRetenues(s, cible, (c, enVue) => personneDe(c, enVue ? nomDe(c) : t('vision.horsDeVue'), c.pos), () => true);
 }
@@ -87,7 +87,7 @@ export function personnesConnues(s: EtatDesPersonnes, cible: Combatant): Personn
 export interface PersonneRencontree { readonly id: string; readonly label: PlayerText; readonly scene: Scene; readonly entite: SceneEntity; readonly fiche: Combatant }
 
 /** Les personnes que le groupe a déjà vues (`personnesVues`), où qu'elles soient, hors les siens : les vivantes, ou les mortes (`morts`),
- *  que retient `parmi`, à `rangeKm` km au plus de `lanceur` sur la carte, et que la victime du Sort `dejaVuesDe` a côtoyées. VDM 09 l.269 ; VDM 07 l.382 ; EDOC 13 l.380 ; ADE I 04 l.125 */
+ *  que retient `parmi`, à `rangeKm` km au plus de `lanceur` sur la carte, et que la victime du Sort `dejaVuesDe` a côtoyées. VDM 09 l.269 ; VDM 07 l.395 ; EDOC 13 l.380 ; ADE I 04 l.125 */
 export function personnesRencontrees(
   s: EtatDesConditions & EtatDesPersonnes & Pick<EtatDeJeu, 'sceneInstances' | 'worldMap'>, { rangeKm, parmi, morts, dejaVuesDe }: Omit<Extract<SourceDOptions, { de: 'personnesConnues' }>, 'de'>, lanceur?: Combatant,
 ): PersonneRencontree[] {
@@ -144,12 +144,12 @@ export function groupesDesPresents(s: EtatDesPersonnes & Pick<EtatDeJeu, 'interl
   return presents.filter((c) => c.id !== porteur.id && !isInanimate(c)).map((c) => groupesDe(c, cat));
 }
 
-/** La cible et la personne sont-elles amies (VDM 10 l.326) ? Même camp (`relationBetween`). #3045 */
+/** La cible et la personne sont-elles amies (VDM 10 l.320) ? Même camp (`relationBetween`). #3045 */
 export function sontAmis(cible: Combatant, p: Personne): boolean {
   return relationBetween({ id: cible.id, camp: campOf(cible) }, p) === 'allie';
 }
 
-/** La personne que désigne un décideur NON surfacé (VDM 10 l.326, « nommer ou désigner ») : la plus proche
+/** La personne que désigne un décideur NON surfacé (VDM 10 l.320, « nommer ou désigner ») : la plus proche
  *  de la cible dans son camp, la première à distance égale ; aucune s'il n'y en a pas. #3045 */
 export function personneDuDecideurAuto(scene: Scene | null, cible: Combatant, candidates: readonly Personne[]): Personne | undefined {
   const distance = (p: Personne): number => (cible.pos && p.pos ? distanceEntre(echelleDe(scene), cible.pos, p.pos) : Infinity);
@@ -165,7 +165,7 @@ export function visePersonneChoisie(o: GameOp): boolean {
 
 /** Le Flow qui joue la feuille `effet` une fois la personne connue : ses autres ops, puis chaque Trait
  *  envers `personne`, derrière son Test de résistance quand la cible et la personne sont amies
- *  (`resistanceSiAmis`, VDM 10 l.326). Sans personne, ces Traits restent sans effet. */
+ *  (`resistanceSiAmis`, VDM 10 l.320). Sans personne, ces Traits restent sans effet. */
 export function fluxDEnvers(effet: EffectOp, personne: Personne | undefined, amis: boolean): Flow {
   const autres = effet.ops.filter((o) => !visePersonneChoisie(o));
   const steps: Flow[] = autres.length ? [{ kind: 'effet', effet: { ...effet, ops: autres } }] : [];

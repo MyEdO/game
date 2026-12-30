@@ -654,7 +654,7 @@ const champDuDeSuivant = (champ: string): string => `${champ}+`;
 function desDesFormules(o: GameOp, drs: DrsDuCtx & Pick<OpsCtx, 'des'> = {}, rang = 0): DeDeclare[] {
   if (o.op === 'fall' || estOpDAttaquesSubies(o)) return [];
   const des: DeDeclare[] = [];
-  const enPlus = o.op === 'money' ? slBonus(drs, o.diceParDR) : 0; // VDM 05 l.506
+  const enPlus = o.op === 'money' ? slBonus(drs, o.diceParDR) : 0; // VDM 05 l.519
   visiterLesDes(o, (champ, ecrit) => {
     const spec = desTires(ecrit, drs);
     if (!spec || (o.op === 'poserDesQualites' && champ === 'enMunitions.count')) return;

@@ -1,6 +1,6 @@
 /**
  * L'ATTÉNUATION QUE POSE UN SORT, jouée : coup, chute, Souffle, Projectile et op `wounds` lisent les mêmes effets actifs.
- * LDB 48 l.254-262, l.428-435 ; LDB 85 l.134, l.174, l.278 ; VDM 04 l.487-495 ; VDM 06 l.309-315, l.474-487 ; CRB 071 l.147-153
+ * LDB 48 l.254-262, l.428-435 ; LDB 85 l.134, l.174, l.278 ; VDM 04 l.500-508 ; VDM 06 l.309-315, l.474-487 ; CRB 071 l.147-153
  */
 import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
@@ -96,7 +96,7 @@ describe('Chute de feuilles (VDM 06 l.315)', () => {
   });
 });
 
-describe('Manteau miroitant (VDM 04 l.495)', () => {
+describe('Manteau miroitant (VDM 04 l.508)', () => {
   const vetu = (coeur: Coeur = '4e', ennemi: Partial<Combatant> = {}) => lancer(ouvrir(coeur, {}, ennemi), 'manteau-miroitant');
   it.each(['4e', '5e'] as const)('un coup n’inflige que son DR, en Blessures, au cœur %s', (coeur) => {
     expect(coup(vetu(coeur), EPEE, { dr: 4 })).toBe(4);

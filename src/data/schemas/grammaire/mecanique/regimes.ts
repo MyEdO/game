@@ -70,7 +70,7 @@ export type RegimeDeCondition = `condition.${ConditionReservee}`;
  *  des dieux (`formulaSinSchema`). LDB 40 l.46 */
 type RegimeDeFormule = { formule: 'peche' };
 
-/** L'op remet-elle un objet en état ? VDM 05 l.488 ; LSS 41 l.113 */
+/** L'op remet-elle un objet en état ? VDM 05 l.501 ; LSS 41 l.113 */
 const estNomDeReparation = (op: string): boolean => op === 'reparerUnObjet';
 
 /** Les classes d'ops à CHEMIN RESTREINT, inertes dans `applyOps` : une famille n'en admet une qu'à son régime ; hors de
@@ -78,7 +78,7 @@ const estNomDeReparation = (op: string): boolean => op === 'reparerUnObjet';
 export const OPS_A_CHEMIN_RESTREINT = {
   /** Jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`) sur chaque héros visé. */
   opsDesHerosVises: { estNom: (op: string): boolean => estNomDOpDesHerosVises(op) && !estNomDeReparation(op), genre: 'une op du monde' },
-  /** Jouée par `applyOps` sur l'objet en jeu, à défaut par l'intermède (`jouerLesOpsDuMonde`). VDM 05 l.488 */
+  /** Jouée par `applyOps` sur l'objet en jeu, à défaut par l'intermède (`jouerLesOpsDuMonde`). VDM 05 l.501 */
   reparations: { estNom: estNomDeReparation, genre: 'une réparation d’objet' },
   /** Jouées par `applyOps` sur l'objet que vise un sort (`SpellData.cibleObjet`). */
   alterations: { estNom: estNomDAlteration, genre: 'une altération de l’objet visé' },

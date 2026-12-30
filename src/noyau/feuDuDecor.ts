@@ -66,7 +66,7 @@ export const feuxDuDecor = (scene: Scene, cases: readonly PartDeZone[], brulent:
     return !!light?.feu && leFeuBrule(scene, e.id) === brulent && (max === undefined || (e.light?.radiusM ?? light.radiusM) <= max) && casesContiennent(cases, { ...e.pos, z: e.z }, scene, cat);
   });
 
-/** Les feux du décor qui brûlent à portée de main de `centre`. VDM 10 l.311 */
+/** Les feux du décor qui brûlent à portée de main de `centre`. VDM 10 l.305 */
 export const feuxAuContact = (scene: Scene, centre: Parameters<typeof discTiles>[0], cat: Catalogue): SceneEntity[] =>
   feuxDuDecor(scene, discTiles(centre, 1, centre.z, echelleDe(scene)), true, cat);
 
@@ -103,7 +103,7 @@ function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: re
 
 /** Le crochet d'`applyOps` qui JOUE l'op `feuDuDecor` (`OpsCtx.onFeuDuDecor`), inerte sur une porte visée, à la case
  *  du décor visé, ou au contact de qui l'allume (LDB 47 l.170) ; `inextinguible` pose sur chaque feu qui brûle une zone qui le tient
- *  (`BattleZone.feuTenu`), que seul lève un geste `eteindre` de même marque. VDM 10 l.261-269, l.420-432 ; ISS 12 l.10-28 */
+ *  (`BattleZone.feuTenu`), que seul lève un geste `eteindre` de même marque. VDM 10 l.255-263, l.414-426 ; ISS 12 l.10-28 */
 export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDuDecor'>> {
   return {
     onFeuDuDecor: (op, cible, ctx) => {

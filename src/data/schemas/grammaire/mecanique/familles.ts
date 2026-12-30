@@ -49,7 +49,7 @@ export function effetsDArmeDe<E extends z.ZodType>(effet: E, contexte: (porteur:
  *  #3060), il est donc refusé ici. */
 export type FormePassive<O> = O extends ChargesHorsDesPassifs ? never : O extends { op: 'attrMod'; attr: 'wounds' } ? ChargePassiveDesBlessures : O extends { op: 'moveMod' } ? ModDeMouvementPassif : O extends { op: 'grantReverseToken' } ? InversionPassive : O extends { op: 'suppressTalents' } ? SuspensionDeTalentsPassive : AQuantiteFigee<O>;
 
-/** Ce qu'une op passive ne peut tenir faute d'un effet qui le garde : toute révélation autre que celle d'un rayon (ISS 12 l.41 ; EDOC 13 l.544 ; VDM 07 l.353),
+/** Ce qu'une op passive ne peut tenir faute d'un effet qui le garde : toute révélation autre que celle d'un rayon (ISS 12 l.41 ; EDOC 13 l.544 ; VDM 07 l.366),
  *  la hauteur d'un lanceur, le Test étendu d'un geste et son compte par Round (VDM 06 l.391). */
 export function refuserCeQuUnPassifNeGardePas(ops: readonly { op: string; quoi?: unknown; comme?: unknown; cumul?: unknown; cout?: unknown }[], ctx: z.RefinementCtx): void {
   ops.forEach((o, i) => {

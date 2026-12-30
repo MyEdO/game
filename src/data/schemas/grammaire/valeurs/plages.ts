@@ -265,7 +265,7 @@ export const drLuSchema = enumNomme(DRS_DU_LANCER);
 /** Le DR qu'une échelle `PerSL` peut lire : ceux du lancer, et celui du Test de l'auteur. #7491 */
 const drLuDeLEchelleSchema = enumNomme({ ...DRS_DU_LANCER, auteur: "du Test de l'auteur" });
 /** `PerSL` (`src/engine/ops/formules.ts`) — échelle « par +N DR » d'un payload d'op. */
-export const perSLSchema = nommerChamps(z.strictObject({ every: z.number().min(1), amount: z.number(), enCasDEchec: z.boolean().optional(), de: drLuDeLEchelleSchema.optional(), /** CRB 042 l.43, l.105 ; CRB 041 l.43 */ apresLePremier: z.literal(true).optional(), /** VDM 08 l.374 ; VDM 10 l.397 */ max: z.number().positive().optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, enCasDEchec: { label: "en cas d’échec" }, de: { label: "DR lu" }, apresLePremier: { label: "au-delà du premier DR" }, max: { label: "ajout au plus" } });
+export const perSLSchema = nommerChamps(z.strictObject({ every: z.number().min(1), amount: z.number(), enCasDEchec: z.boolean().optional(), de: drLuDeLEchelleSchema.optional(), /** CRB 042 l.43, l.105 ; CRB 041 l.43 */ apresLePremier: z.literal(true).optional(), /** VDM 08 l.374 ; VDM 10 l.391 */ max: z.number().positive().optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, enCasDEchec: { label: "en cas d’échec" }, de: { label: "DR lu" }, apresLePremier: { label: "au-delà du premier DR" }, max: { label: "ajout au plus" } });
 
 /** Marqueur « + » de fin de Durée : le Test qui prolonge d'un Round, celui de Force Mentale ou celui qu'il nomme. LDB 47 l.311 ; LRCC 23 l.107 ; ADE3 56 l.21 */
 const plusDeDuree = {
@@ -276,7 +276,7 @@ const plusDeDuree = {
   libelle: { label: 'Ajout' },
 };
 /** Durée d'un Sort (`SpellDuration` en dérive, `engine/spellDuration.ts`). `de` : `value` par point du dé, tombé une fois
- *  par lancer. VDM 05 l.302 */
+ *  par lancer. VDM 05 l.315 */
 export const spellDurationSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('instant') }), { kind: { label: 'Type' } }, { label: 'Instantané' }),
   nommerChamps(z.strictObject({ kind: z.literal('rounds'), value: z.lazy(() => formuleAuDRSchema), plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, plus: plusDeDuree.libelle }, { label: 'Rounds' }),

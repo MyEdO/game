@@ -257,7 +257,7 @@ function jouerSurSonPorteur(
  *  le ferme d'autant (op `fermerLeGesteOffert`) ; sans minutes, il se rejoue aussitôt ;
  *  l'être qu'il inspecte se consigne pour l'heure (`consignerLInspection`) ;
  *  un geste à cumul ajoute son DR au total de l'effet, et passe ses minutes à l'horloge ; celui d'une zone ou d'une
- *  aura se joue au nom de qui la tient (`de`). VDM 06 l.391 ; MSRC 04 l.211 ; ZI 13 l.971 ; VDM 10 l.397 ; RM 48 l.83 */
+ *  aura se joue au nom de qui la tient (`de`). VDM 06 l.391 ; MSRC 04 l.211 ; ZI 13 l.971 ; VDM 10 l.391 ; RM 48 l.83 */
 export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { effet, de, coque }: GesteOffertPorte, cible: Combatant | undefined): void {
   const { gesteOffert: { flow: geste, minutes, cumul }, duration, label, source, sourceSpellId, spell } = effet;
   const { battle, gameTime } = get();

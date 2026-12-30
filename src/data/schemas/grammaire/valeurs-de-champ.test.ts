@@ -122,7 +122,7 @@ const NOMMES = [
   'avantLeJet|toutMoment',
   // Portée des cotisations et de la répartition d’un marchand. MyEdO/game#5251
   'compagnie',
-  // `issueDEmpoignadeSchema` (LDB 14 l.161 ; VDM 04 l.483) : ce que fait le vainqueur d'une Empoignade.
+  // `issueDEmpoignadeSchema` (LDB 14 l.161 ; VDM 04 l.496) : ce que fait le vainqueur d'une Empoignade.
   'degats|empetrer|liberer|etrangler|dissoudre',
   // `testMod.unite` et `incomingAttackMod.unite`, `incomingAttackMod.rangee` (#6165) : l'unité d'une pénalité d'État ou d'un apport à l'attaquant, la rangée de table qu'il partage. CRB 036 l.159 ; CRB 042 l.13 ; CRB 115 l.62
   'dense|ouvert',
@@ -194,7 +194,7 @@ const NOMMES = [
   'election|nomination|fonction|rotation',
   // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
   'perdue|morte',
-  // `grantPsychTrait.envers` : qui le Trait vise. VDM 10 l.326 ; ADE II 04 l.256
+  // `grantPsychTrait.envers` : qui le Trait vise. VDM 10 l.320 ; ADE II 04 l.256
   'personneChoisie|porteur',
   // Condition `regarde.qui`. RM 48 l.299
   'adversaire',
@@ -545,7 +545,7 @@ const NOMMES = [
   // `castPenalty.doublesRates`. HEPG 42 l.123-125
   'dissipation|horsMagie',
   'distance',
-  // `mitigateIncoming.contre.provenance` (#7464, #6255). DPG 34 l.149 ; VDM 04 l.495
+  // `mitigateIncoming.contre.provenance` (#7464, #6255). DPG 34 l.149 ; VDM 04 l.508
   'coup|distanceOuSort|autre',
   'jetImpair|avantZeroBlessure',
   ...hasWhatSchema.options,
@@ -634,7 +634,7 @@ const NOMMES = [
   'sl|st|legs|arms|head',
   // `cibleObjet` d'un Sort (`defs/magie/spells.ts`) : où sont les objets qu'il vise. CRB 071 l.444
   'tenus|possessions',
-  // `matiereViseeSchema` (`grammaire/valeurs/armure.ts`) : la matière de l'objet que vise un Sort. VDM 05 l.409
+  // `matiereViseeSchema` (`grammaire/valeurs/armure.ts`) : la matière de l'objet que vise un Sort. VDM 05 l.422
   'metal|leather|chaos|peau|verre|organique|nonMetal',
   // Cible `decor` (`grammaire/sort.ts`) : ce qu'un Sort vise du décor. Lustria 53 l.151 ; LDB 47 l.392
   'structure|batiment|objet|porte|flamme',
@@ -746,7 +746,7 @@ const NOMMES = [
   'penurie|saturation',
   // `navireMod.jusqua` (#3606 M2e) : l'échéance de bord d'un modificateur de navire.
   'carenage|evenementDeBord|duree',
-  // `sourceDeLaPosePsy` : ce qui cause la Peur ou la Terreur qu'un effet inspire. VDM 10 l.555
+  // `sourceDeLaPosePsy` : ce qui cause la Peur ou la Terreur qu'un effet inspire. VDM 10 l.549
   'caster',
   // `departDuFeuSchema` (#7421) : ce qu'il faut à une partie de la coque pour prendre feu. EER 014 l.68, l.105
   'cargaison|critique',
@@ -788,7 +788,7 @@ const NOMMES = [
   // `pourChaque.who.near` : autour du véhicule où l'auteur est à bord. EW 20 l.66, l.76
   'sonVehicule',
   'engages',
-  // `choix.par` et `suspendreLObjet.parmi`. ADE2 02 l.808 ; Lustria 53 l.73 ; VDM 10 l.452
+  // `choix.par` et `suspendreLObjet.parmi`. ADE2 02 l.808 ; Lustria 53 l.73 ; VDM 10 l.446
   'cible',
   // `variationDeJaugeSchema` : le sens de la variation d'une jauge du navire. MDG 10 l.284
   'versZero',

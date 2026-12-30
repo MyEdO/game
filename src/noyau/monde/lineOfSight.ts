@@ -391,7 +391,7 @@ export function trajetSousTerre(scene: Scene, de: Pt, vers: Pt, terrains: readon
 export const losClear = (scene: Scene, from: PointVu, to: PointVu, voile: VoileDeVue = SANS_VOILE, cat: Catalogue = catalogueDuProcessus()): boolean =>
   !lineOfSightCover(scene, from, to, [], voile, cat).blocked;
 
-/** `c` est-il à couvert total du point `p` : aucune Ligne de Vue de `p` vers lui, voile exclu ? VDM 10 l.279 */
+/** `c` est-il à couvert total du point `p` : aucune Ligne de Vue de `p` vers lui, voile exclu ? VDM 10 l.273 */
 export const aCouvertDuPoint = (scene: Scene, c: Combatant, p: PointVu, cat: Catalogue): boolean =>
   !!c.pos && !losClear(scene, p, pointDeVueDe(c, c.pos), undefined, cat);
 

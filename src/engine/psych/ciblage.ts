@@ -147,7 +147,7 @@ export function libelleDeCible(
 }
 
 /** L'individu envers qui un Trait est tenu, nommé (`FaitDEffet.envers`) : rien pour un Groupe, que les données nomment, ni
- *  sans Cible ou sans nom connu. Seul lieu qui décide d'un `envers`. ADE II 09 l.9, l.15 ; VDM 10 l.326 */
+ *  sans Cible ou sans nom connu. Seul lieu qui décide d'un `envers`. ADE II 09 l.9, l.15 ; VDM 10 l.320 */
 export function enversDeLaCible(cible: CiblePsy | undefined, nomDIndividu: NomDIndividu | undefined): { envers?: Designe } {
   if (cible === undefined) return {};
   return selonCible<{ envers?: Designe }>(cible, {

@@ -430,7 +430,7 @@ export interface ContexteDuMonde {
   activite?: PorteurDuFlow['activite'];
   bete?: string;
   objet?: ObjetEnJeu;
-  /** Les ops de la liste ont leur objet en jeu (`OpsCtx.objet`) : `applyOps` y répare. VDM 05 l.488 */
+  /** Les ops de la liste ont leur objet en jeu (`OpsCtx.objet`) : `applyOps` y répare. VDM 05 l.501 */
   surObjet?: boolean;
   ouvrage?: PorteurDuFlow['ouvrage'];
   des?: ReadonlyMap<string, number>;

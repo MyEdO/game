@@ -131,26 +131,20 @@ Le vent apparaît sous forme d'un éclat rouge et flou qui brouille le monde ré
 
 Le vent est associé à la violence et à l'agressivité. Les effets magiques sont souvent spectaculaires, mêlant déchaînement de feux et destructions importantes. Parmi tous les sorciers, les pyromanciens sont les plus voyants sur les champs de bataille de l'Empire et constituent de parfaits sorciers de combat. Ils peuvent incarner la rage incontrôlée, mais lorsque celle-ci l'est et est utilisée avec intelligence, le vent peut être manié délicatement. Les magisters Flamboyants rendent alors possibles des Sorts comme *Cautériser* ou *Cœurs ardents* qui présentent des effets plus nuancés et réconfortants.
 
-|   | Cheveux de feu : Vos cheveux et vos sourcils prennent une teinte rouge vif et s'enchevêtrent naturellement en forme     |
-|---|-------------------------------------------------------------------------------------------------------------------------|
-| 1 | de flamme. Ils prennent feu lorsque vous lancez un sort ou que vous vous énervez. Ce feu chauffe et éclaire comme       |
-|   | n'importe quel autre, mais il ne vous affecte pas.                                                                      |
-| 2 | Odeur d'Aqshy : Vous laissez derrière vous une odeur de pain brûlé et des volutes de fumée.                             |
-|   | Brume rouge : Lorsque vous recevez un État Surpris, vous devez effectuer un Test de Calme Accessible (+20). Si          |
-| 3 | vous échouez et que vous êtes en situation de combat, vous entrez en Frénésie ; si vous ne l'êtes pas, vous subissez le |
-|   | Trait Psychologique Animosité (tout le monde) (WFJDR, page 190).                                                        |
+#### MARQUES ARCANIQUES D'*AQSHY*
 
-MARQUES ARCANIQUES D'*AQSHY*
-
-#### <sup>4</sup> **Vulnérabilité au froid :** Vous êtes incommodé par le froid. Tous les Tests que vous effectuez tant que vous subissez l'Exposition au Froid (**WFJDR**, page 181) un cran plus difficile.
-
-<sup>5</sup> **Aquaphobe :** Vous devez réussir un Test de **Calme Accessible (+20)** pour traverser une grande étendue d'eau ou poser le pied sur un bateau.
-
-- 6 **Pyromane :** Vous devenez nerveux quand vous ne pouvez pas passer du temps à regarder une flamme. Chaque jour passé à ne pas pouvoir observer un feu crépitant pendant au moins une heure augmente d'un cran la difficulté par défaut des Tests basés sur la Force Mentale et l'Intelligence, jusqu'à Très Difficile (−30) au maximum. Une fois que vous pourrez à nouveau voir un feu, la difficulté redevient normale.
-- <sup>7</sup> **Peau luisante :** Des symboles ressemblant à des tatouages brillent sous votre peau. Cet éclat s'intensifie lorsque vous éprouvez une émotion. Vous subissez −1 DR aux Tests de Discrétion basés sur la vue.
-- <sup>8</sup> **Nourrir le feu :** Lorsque vous vous trouvez à 4 mètres ou moins d'une créature qui cumule des États *En flammes* (vous y compris), ceux-ci infligent +1 Dégât (non cumulables).
-- <sup>9</sup> **Résistant au feu :** Doublez votre Bonus d'Endurance lorsque vous calculez des Dégâts de feu, y compris pour l'État *En flammes* et les attaques de Souffle.
-- <sup>10</sup> **Marque d'Aqshy :** La rune d'Aqshy apparaît quelque part sur votre corps. Vous gagnez le Talent *Empreint d'Aqshy*  (voir page 186).
+| 1d10 | Marque |
+|------|--------|
+| 1 | Cheveux de feu : Vos cheveux et vos sourcils prennent une teinte rouge vif et s'enchevêtrent naturellement en forme de flamme. Ils prennent feu lorsque vous lancez un sort ou que vous vous énervez. Ce feu chauffe et éclaire comme n'importe quel autre, mais il ne vous affecte pas. |
+| 2 | Odeur d'Aqshy : Vous laissez derrière vous une odeur de pain brûlé et des volutes de fumée. |
+| 3 | Brume rouge : Lorsque vous recevez un État Surpris, vous devez effectuer un Test de Calme Accessible (+20). Si vous échouez et que vous êtes en situation de combat, vous entrez en Frénésie ; si vous ne l'êtes pas, vous subissez le Trait Psychologique Animosité (tout le monde) (WFJDR, page 190). |
+| 4 | **Vulnérabilité au froid :** Vous êtes incommodé par le froid. Tous les Tests que vous effectuez tant que vous subissez l'Exposition au Froid (**WFJDR**, page 181) un cran plus difficile. |
+| 5 | **Aquaphobe :** Vous devez réussir un Test de **Calme Accessible (+20)** pour traverser une grande étendue d'eau ou poser le pied sur un bateau. |
+| 6 | **Pyromane :** Vous devenez nerveux quand vous ne pouvez pas passer du temps à regarder une flamme. Chaque jour passé à ne pas pouvoir observer un feu crépitant pendant au moins une heure augmente d'un cran la difficulté par défaut des Tests basés sur la Force Mentale et l'Intelligence, jusqu'à Très Difficile (−30) au maximum. Une fois que vous pourrez à nouveau voir un feu, la difficulté redevient normale. |
+| 7 | **Peau luisante :** Des symboles ressemblant à des tatouages brillent sous votre peau. Cet éclat s'intensifie lorsque vous éprouvez une émotion. Vous subissez −1 DR aux Tests de Discrétion basés sur la vue. |
+| 8 | **Nourrir le feu :** Lorsque vous vous trouvez à 4 mètres ou moins d'une créature qui cumule des États *En flammes* (vous y compris), ceux-ci infligent +1 Dégât (non cumulables). |
+| 9 | **Résistant au feu :** Doublez votre Bonus d'Endurance lorsque vous calculez des Dégâts de feu, y compris pour l'État *En flammes* et les attaques de Souffle. |
+| 10 | **Marque d'Aqshy :** La rune d'Aqshy apparaît quelque part sur votre corps. Vous gagnez le Talent *Empreint d'Aqshy*  (voir page 186). |
 
 
 <span id="page-134-0" data-folio="131"></span># **Le Collège Flamboyant**

@@ -120,7 +120,7 @@ describe('Poussée d’un Sort (op push, crochet du walker de combat)', () => {
 
   it.each<[string, Partial<Combatant>, boolean]>([
     ['une structure', { bodyShape: 'structure' }, false], ['une charrette', { bodyShape: 'vehicule', creatureId: 'charrette' }, false], ['un corps ordinaire', {}, true],
-  ])('%s collé au mur ne bouge pas ; seul un corps que la poussée peut déplacer le heurte (VDM 07 l.465)', (_nom, corps, heurte) => {
+  ])('%s collé au mur ne bouge pas ; seul un corps que la poussée peut déplacer le heurte (VDM 07 l.478)', (_nom, corps, heurte) => {
     const { banc, lanceur, cible } = ouvrirLeCombat();
     const { scene } = banc.getState(), [sol] = scene!.layers;
     banc.setState({ scene: { ...scene!, layers: [{ ...sol, tiles: sol.tiles.map((t, i) => (i === 4 * scene!.dimensions.w + 5 ? 'mur' : t)) }] } });
@@ -141,7 +141,7 @@ describe('Poussée d’un Sort (op push, crochet du walker de combat)', () => {
     expect(cible().pos).toMatchObject({ x: 4, y: 2 });
   });
 
-  it('un personnage sur le chemin arrête la poussée et inflige les Dégâts d’impact (VDM 07 l.465)', () => {
+  it('un personnage sur le chemin arrête la poussée et inflige les Dégâts d’impact (VDM 07 l.478)', () => {
     const obstacle = combattantDeTest({ id: 'obstacle', label: 'Obstacle', kind: 'ennemi', pos: { x: 6, y: 4 } });
     const { banc, lanceur, cible } = ouvrirLeCombat(obstacle);
     const avant = cible().wounds.current;

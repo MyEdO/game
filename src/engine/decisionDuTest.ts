@@ -94,7 +94,7 @@ function dosesResistees(ft: TestAResoudre, sujet: Combatant | undefined, cat: Ca
 }
 
 /** Le contexte de qui s'oppose à un Test de `sujet`, selon ce que sollicite sa Compétence, et, quand `jeteur` jette ce Test
- *  contre `opposant`, cette Compétence et son Statut à ce Test. VDM 04 l.426-428 ; DSLF 024 l.27 */
+ *  contre `opposant`, cette Compétence et son Statut à ce Test. VDM 04 l.439-441 ; DSLF 024 l.27 */
 export const contexteDeQuiSOppose = ({ skill }: SujetDuJet, cat: Catalogue, jeteur?: Combatant, opposant?: Combatant): { contexte?: 'influence' } & Pick<ContexteDuJet, 'vsStatus' | 'competenceAdverse'> => {
   const sollicite = entreeDe('skills', skill?.id, cat)?.sollicitation;
   return {

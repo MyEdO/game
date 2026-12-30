@@ -553,13 +553,13 @@ export interface CascadeStepMeta {
   /** Semaine du train de vie (`SemaineJugee.semaine`) qu'une étape `reglementDuTrainDeVie` offre de régler
    *  (`noyau/trainDeVie.ts`). LDB 08 l.97-99 */
   semaineARegler?: number;
-  /** Feuille d'ops SUSPENDUE d'une étape `personneChoisie` (VDM 10 l.326) : jouée, Traits psy `envers` la
+  /** Feuille d'ops SUSPENDUE d'une étape `personneChoisie` (VDM 10 l.320) : jouée, Traits psy `envers` la
    *  personne désignée (`noyau/personneChoisie.fluxDEnvers`), quand le décideur a choisi. */
   feuilleEnvers?: Flow;
   /** La répartition que désigne l'étape `cibleRepartie` : son nœud, la désignation en cours et ce qui reste désignable
    *  (`combat/triggeredTest.jouerLaRepartition`). VDM 06 l.427 */
   repartition?: RepartitionEnCours;
-  /** Ids des personnes indexés par rang d'option et scène d'origine du choix (VDM 10 l.326, #4017). */
+  /** Ids des personnes indexés par rang d'option et scène d'origine du choix (VDM 10 l.320, #4017). */
   personnesEnOption?: IdentitesDuChoix;
   /** Le nœud dont une étape `quantiteDeclenchee` pose le nombre. #7491 */
   quantite?: Extract<Flow, { kind: 'quantite' }>;

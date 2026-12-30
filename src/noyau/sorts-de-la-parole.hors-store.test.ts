@@ -515,7 +515,7 @@ describe('faire dire, faire voir', () => {
     expect(JSON.stringify(b.getState().battle!.log).includes('possede')).toBe(dit);
   });
 
-  it('Lentille céleste : la vue porte à trois milles et perce la brume (VDM 07 l.341)', () => {
+  it('Lentille céleste : la vue porte à trois milles et perce la brume (VDM 07 l.354)', () => {
     const b = ouvrir('4e', [mage(), loin()]);
     const ops = () => passiveMods(lu(b, 'mage'), cat(b)).map(({ op }) => op).filter((o) => o.op === 'visionLointaine' || o.op === 'percer');
     expect(ops()).toEqual([]);

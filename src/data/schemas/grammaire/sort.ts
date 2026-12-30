@@ -124,7 +124,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
   }, { label: 'Un navire' }),
   /** Une structure, le bâtiment entier que tient celle qu'il vise : ses murs, ses portes et ceux qui s'y trouvent, une porte ou un
    *  contenant à verrous (`fermetureDe`, `noyau/monde/decorVise.ts`). LDB 42 l.181 ; LDB 47 l.107, l.267 ; Lustria 53 l.151 ; DSLF 079 l.13 ; LDB 47 l.392 ; CRB 070 l.537 */
-  nommerChamps(z.strictObject({ kind: z.literal('decor'), quoi: listeSansCle(z.array(enumNomme({ structure: 'Une structure', batiment: 'Un bâtiment', objet: 'Un objet posé', porte: 'Une porte ou un contenant verrouillé', flamme: 'La flamme que porte quelqu’un' })).min(1)), tailleMax: formuleAuDRSchema.optional(), /** VDM 04 l.507 */ encMax: formuleAuDRSchema.optional(), vegetal: z.literal(true).optional(),
+  nommerChamps(z.strictObject({ kind: z.literal('decor'), quoi: listeSansCle(z.array(enumNomme({ structure: 'Une structure', batiment: 'Un bâtiment', objet: 'Un objet posé', porte: 'Une porte ou un contenant verrouillé', flamme: 'La flamme que porte quelqu’un' })).min(1)), tailleMax: formuleAuDRSchema.optional(), /** VDM 04 l.520 */ encMax: formuleAuDRSchema.optional(), vegetal: z.literal(true).optional(),
     /** Ses cibles supplémentaires, les plus proches de la première, chacune une fois ; le sol s'ouvre de l'une à l'autre, et `flow` se joue sur qui s'y tient. Lustria 53 l.162 */
     entreLesCibles: nommerChamps(z.strictObject({ largeurM: z.number().positive(), profondeurM: z.number().positive(), flow: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow }), {
       largeurM: { label: 'largeur (m)' }, profondeurM: { label: 'profondeur (m)' }, flow: { label: 'Effets sur qui s’y tient' },
@@ -137,7 +137,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
   }, { label: 'Un décor' }),
 ]);
 
-/** Le chemin `chemin` d'un nœud des effets `flow`, compté depuis l'option du choix fait au lancement qui le porte. VDM 07 l.465 */
+/** Le chemin `chemin` d'un nœud des effets `flow`, compté depuis l'option du choix fait au lancement qui le porte. VDM 07 l.478 */
 function sousLeChoixDuLancement(flow: Flow<unknown>, chemin: readonly (string | number)[]): readonly (string | number)[] {
   const rang = chemin.indexOf('options');
   const noeud = choixDuLancement(flow)?.noeud;
@@ -225,7 +225,7 @@ function refuserLesOpsDuVoyage(flow: Flow<unknown>, ctx: z.RefinementCtx): void 
 }
 
 /** Le Flow des effets d'un Sort. Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge
- *  (VDM 10 l.326-329) ; l'op différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops
+ *  (VDM 10 l.320-323) ; l'op différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops
  *  des autres crochets du walker ; l'op de navire vit dans une feuille `on: navire`, que joue la passe de la cible ; la réparation et l'altération, sur l'objet que vise le sort (`cibleObjet`) ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
 export const effetsDeSortSchema = mecaniqueDe({
   'grantPsychTrait.envers': 'admis',
@@ -305,11 +305,11 @@ const ajoutsDOptionSchema = nommerChamps(z.strictObject({
   zone: formuleSansTirageSchema.optional(),
   targets: formuleSansTirageSchema.optional(),
   duration: formuleSansTirageSchema.optional(),
-  /** Les mètres du mur que le sort pose. VDM 04 l.359 ; LDB 47 l.471 */
+  /** Les mètres du mur que le sort pose. VDM 04 l.372 ; LDB 47 l.471 */
   longueurM: formuleSansTirageSchema.optional(),
   largeurM: formuleSansTirageSchema.optional(),
   hauteurM: formuleSansTirageSchema.optional(),
-  /** VDM 04 l.359 */
+  /** VDM 04 l.372 */
   courbeDeg: formuleSansTirageSchema.optional(),
   ouvertures: formuleSansTirageSchema.optional(),
 }).superRefine((v, ctx) => {

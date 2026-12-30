@@ -9,7 +9,7 @@
  *  - `mortSuspendue` : op `deathWard`, lu par les sources des morts sans nouveaux Dégâts (`inDeathCondition`,
  *    `lireLeDeDAgonie`, `fateSaveOrDie`). ISS 14 l.31
  *  - `deuxJetsUneFois` : la sévérité doublée de la prochaine Blessure critique infligée, dont le tirage le consomme. CRB 066 l.175
- *  - `critiqueFatal` : la prochaine Blessure critique subie est celle du « 00 » (`critSeverityDecl`), qui le consomme. VDM 07 l.368
+ *  - `critiqueFatal` : la prochaine Blessure critique subie est celle du « 00 » (`critSeverityDecl`), qui le consomme. VDM 07 l.381
  * La durée de vie (rounds/horloge) est celle de l'ActiveEffect porteur (entretien existant).
  */
 import type { RelanceOfferte } from './tests';

@@ -567,7 +567,7 @@ export function validationsDuCombat(get: Get, set: Set) {
 
 /** Valide l'incantation de l'étape courante. Ce qu'elle doit d'abord passe devant elle, son jet figé (`counterspellRouted`,
  *  `passerDevant`) : le Contre-sort (LDB 46 l.156), puis le Test d'une option prise (HEPG 42 l.95, l.247), puis le dé d'un Sort qui
- *  aboutit (VDM 05 l.302 ; HEPG 42 l.163). La zone à poser attend ensuite la carte, et le Sort part. */
+ *  aboutit (VDM 05 l.315 ; HEPG 42 l.163). La zone à poser attend ensuite la carte, et le Sort part. */
 function cloreLIncantation(get: Get, set: Set): void {
   const pc = garanti(incantationCourante(get()), 'incantation', 'incantation validée');
   const { catalogue: cat } = get();

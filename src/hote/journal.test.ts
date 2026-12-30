@@ -904,7 +904,7 @@ describe('le journal rédige l’entrée dans une Psychologie (#5876)', () => {
   });
 });
 
-describe('le journal rédige le Trait psychologique accordé envers un individu, et le trauma des cauchemars (#6840 ; ADE II 09 l.9, l.15 ; VDM 10 l.326 ; LDB 21 l.95)', () => {
+describe('le journal rédige le Trait psychologique accordé envers un individu, et le trauma des cauchemars (#6840 ; ADE II 09 l.9, l.15 ; VDM 10 l.320 ; LDB 21 l.95)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   const animosite = refLabel('psychologies', { id: 'animosite' });
   it.each<[string, FaitApplique, string]>([
@@ -956,7 +956,7 @@ describe('le journal rédige la Faveur par son issue, le Niveau de carrière per
   });
 });
 
-describe('le journal rédige une désignation, chose par chose (LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.326)', () => {
+describe('le journal rédige une désignation, chose par chose (LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.320)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   it.each<[string, FaitApplique, string]>([
     ['l’emplacement de Compétence', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'creneau', competence: { id: 'competence-du-banc' } } },

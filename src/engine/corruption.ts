@@ -53,7 +53,7 @@ export type ExposureLevel = 'mineure' | 'moderee' | 'majeure';
  *  « cran » d'Influence corruptrice. */
 export const EXPOSURE_LADDER: ExposureLevel[] = ['mineure', 'moderee', 'majeure'];
 
-/** Les Degrés d'Exposition des Traits de créature de `c` dont la spécialisation en est un. LDB 85 l.87 ; VDM 04 l.533 */
+/** Les Degrés d'Exposition des Traits de créature de `c` dont la spécialisation en est un. LDB 85 l.87 ; VDM 04 l.546 */
 export const degresDExposition = (c: Combatant, cat: Catalogue): ExposureLevel[] =>
   traitsPortes(c, cat).filter((t) => entreeDe('traits', t.id, cat)?.specsSource === 'exposureLevels').map((t) => t.arg as ExposureLevel);
 
@@ -89,7 +89,7 @@ export function easeExposure(level: ExposureLevel, steps: number): ExposureLevel
 }
 
 /** Crans d'atténuation d'Influence corruptrice portés par le combattant (op `corruptionExposure`
- *  `easeSteps` exécutée → `ActiveEffect.corruptionEase`, ou passif d'une zone qui le couvre). Σ des abris actifs. PUR. VDM 05 l.269 */
+ *  `easeSteps` exécutée → `ActiveEffect.corruptionEase`, ou passif d'une zone qui le couvre). Σ des abris actifs. PUR. VDM 05 l.282 */
 export function corruptionEaseSteps(c: Combatant, cat: Catalogue): number {
   return effetsAgissants(c).reduce((s, e) => s + (e.corruptionEase ?? 0), 0) + opsDuPorteur(c, 'corruptionExposure', cat).reduce((s, op) => s + (op.easeSteps ?? 0), 0);
 }

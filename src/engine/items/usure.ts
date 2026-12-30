@@ -124,7 +124,7 @@ export function paParMatiereA(
   });
 }
 
-/** L'objet est-il fragilisé par un enchantement ? VDM 05 l.411 */
+/** L'objet est-il fragilisé par un enchantement ? VDM 05 l.424 */
 const estFragile = (it: ItemInstance): boolean => !!it.enchants?.some((e) => e.fragile);
 
 /** 1 Dégât à la pièce d'armure `it` de `c`, à l'Emplacement `loc`, et son fait ; brisée, son mécanisme ne la retient plus.
@@ -385,7 +385,7 @@ export const deLaNatureVisee = (it: Pick<ItemInstance, 'trappingId' | 'sauvage'>
   !!entreeDe('trappings', it.trappingId, cat)?.[visee === 'sauvage' ? 'aliment' : visee] && (visee !== 'sauvage' || !!it.sauvage);
 
 /** L'objet ou l'arme `it` est-il de la matière que vise un sort, `undefined` les admettant toutes ? Le cuir et la peau sont organiques.
- *  LDB 47 l.238 ; VDM 05 l.326, l.409 */
+ *  LDB 47 l.238 ; VDM 05 l.339, l.422 */
 export function deLaMatiereVisee(it: { matiere?: MatiereDObjet; subType?: ItemInstance['subType'] }, visee: FiltreDObjet['matiere'], cat: Catalogue): boolean {
   const m = it.matiere ?? matiereDuGroupe(it.subType, cat);
   return visee === undefined || (visee === 'nonMetal' ? m !== 'metal' : m === visee || (visee === 'organique' && (m === 'leather' || m === 'peau')));
@@ -434,7 +434,7 @@ export function enVersionMetallique(it: ItemInstance, resolveTrapping: TrappingR
 /** Les objets de `c` qu'admet le filtre `vise` d'un sort : tenus, puis portés, puis ses autres possessions, les plus
  *  précieuses d'abord ; les deux bras, ou les deux jambes, sont une seule partie du corps. `encMax` : l'Encombrement que le
  *  lanceur atteint, sans limite avant son jet ; `brises` : les objets détruits aussi. Un contenant pèse ce qu'il pèse vide,
- *  comme un seul objet. La Bourse pleine est de valeur (DSLF 018 l.49). LDB 48 l.423 ; VDM 05 l.314, l.409 ; VDM 08 l.482 ; CRB 071 l.444 */
+ *  comme un seul objet. La Bourse pleine est de valeur (DSLF 018 l.49). LDB 48 l.423 ; VDM 05 l.327, l.422 ; VDM 08 l.482 ; CRB 071 l.444 */
 export function objetsVisables(c: Combatant, vise: FiltreDObjet, cat: Catalogue, { encMax = Infinity, brises = false }: { encMax?: number; brises?: boolean } = {}): ObjetVise[] {
   const parties = (it: ItemInstance): number => new Set((it.locs ?? []).map(critTableKeyFor)).size;
   const duGroupe = (it: { subType?: string }): boolean => vise.groupe === undefined || it.subType === vise.groupe.id;

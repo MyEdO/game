@@ -622,7 +622,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(gestesNotes('soigneur').includes('repousse')).toBe(repousse);
   });
 
-  it('guider ses épées vaut le Tour qu’elles perdraient (VDM 10 l.399)', () => {
+  it('guider ses épées vaut le Tour qu’elles perdraient (VDM 10 l.393)', () => {
     bataille(soigneur(), fiche('heros', 'heros', ICI.x + 5));
     applyCast(banc.getState, banc.setState, PASSE, vif('soigneur'), [vif('soigneur')], entreeDe('spells', 'epees-sanguines', cat)!, { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false }, false, undefined, {});
     draineCascade(banc.getState);

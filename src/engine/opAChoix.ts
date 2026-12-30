@@ -40,7 +40,7 @@ export type OpAChoix =
   | (Poussee & { direction: 'auChoixAChaqueFois' })
   | EffetsDeclenches
   | OpSurUnObjet;
-/** Une op dont la cible choisit l'objet parmi ses biens (`cibleObjet`). LDB 47 l.97 ; VDM 10 l.464 */
+/** Une op dont la cible choisit l'objet parmi ses biens (`cibleObjet`). LDB 47 l.97 ; VDM 10 l.458 */
 export type OpSurUnObjet = Extract<GameOp, { op: (typeof OPS_SUR_UN_OBJET)[number] }>;
 const OPS_SUR_UN_OBJET = ['poserLEtatDeLObjet', 'transformerLObjet', 'prendreEnMain', 'inapercu'] as const satisfies readonly GameOp['op'][];
 const estOpSurUnObjet = (o: GameOp): o is OpSurUnObjet => (OPS_SUR_UN_OBJET as readonly string[]).includes(o.op);

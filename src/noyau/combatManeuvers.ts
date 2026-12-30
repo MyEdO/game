@@ -289,7 +289,7 @@ function applyManeuverEffects(get: Get, set: SetFn, attacker: Combatant, touche:
 }
 
 /** Le visé de `def` réagit à l'attaque, touché ou non, l'attaquant en `victim` ; une manœuvre de zone n'attaque personne en
- *  propre. LDB 48 l.134 ; VDM 10 l.341 */
+ *  propre. LDB 48 l.134 ; VDM 10 l.335 */
 function reagirALaManoeuvre(get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant, issue: IssueDeTest | undefined = undefined, woundsDealt = 0): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
   if (def.ciblage === 'melee' || def.ciblage === 'distance') emitCombatEvent('onAttacked', { get, set, battle: get().battle, self: tgt, audience: [tgt], sink: (entree) => lines.push(entree), triggerCtx: { victim: attacker, woundsDealt, issue, contactDuCorps: true, attackKind: def.kind, attackType: def.ciblage } });

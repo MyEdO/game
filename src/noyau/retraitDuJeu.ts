@@ -1,7 +1,7 @@
 /**
  * LE RETRAIT DU JEU (op `retirerDuJeu`) : un combattant quitte la rencontre, ou un héros les siens, pour un temps, et y revient
  * quand l'effet qui l'en tient s'achève, par son terme, sa dissipation, l'incantation suivante du même Sort ou la mort de son lanceur.
- * VDM 06 l.403-405 ; VDM 07 l.260 ; VDM 09 l.384-390
+ * VDM 06 l.403-405 ; VDM 07 l.273 ; VDM 09 l.384-390
  */
 import { absentDuMonde, removeActiveEffects, rentrerDansLaRencontre, sortirDeLaRencontre } from '../engine/conditions';
 import { isFromSpell, lancerDe } from '../engine/dispel';
@@ -42,7 +42,7 @@ export function crochetDuRetraitDuJeu(get: Get, set: Set): Required<Pick<OpsCtx,
 /** L'effet tient-il son porteur hors du jeu ? */
 const retire = (e: ActiveEffect): boolean => !!e.retireDuJeu;
 
-/** Son absence tient-elle jusqu'à l'incantation suivante du même Sort ? VDM 07 l.260 */
+/** Son absence tient-elle jusqu'à l'incantation suivante du même Sort ? VDM 07 l.273 */
 const jusquALIncantation = (e: ActiveEffect): boolean => !!e.retireDuJeu?.prochaineIncantation;
 
 /** Les héros hors du jeu de l'état `s`. */
@@ -75,7 +75,7 @@ export function garderLesAbsents(get: Get, set: Set, battle: BattleState): void 
 }
 
 /** Rend `c` à la rencontre, à sa case ou à la plus proche libre, ou aux siens, quand un effet de `echus` l'en tenait et qu'aucun autre
- *  ne l'en tient plus. VDM 07 l.260 ; VDM 09 l.389 */
+ *  ne l'en tient plus. VDM 07 l.273 ; VDM 09 l.389 */
 export function revenirEnJeu(get: Get, set: Set, c: Combatant, echus: readonly ActiveEffect[]): EntreeDuJournal[] {
   if (!echus.some(retire) || c.activeEffects?.some(retire)) return [];
   const { battle, scene, catalogue } = get();
@@ -103,11 +103,11 @@ function rappeler(get: Get, set: Set, pred: (e: ActiveEffect) => boolean, fin?: 
   }
 }
 
-/** `casterId` lance de nouveau `spellId` : ceux que ce Sort a retirés reviennent. VDM 07 l.260 */
+/** `casterId` lance de nouveau `spellId` : ceux que ce Sort a retirés reviennent. VDM 07 l.273 */
 export const rappelerParLIncantation = (get: Get, set: Set, spellId: string, casterId: string): void =>
   rappeler(get, set, (e) => jusquALIncantation(e) && isFromSpell(e, spellId, casterId));
 
-/** Ceux que tenait un lanceur mort avant sa prochaine incantation reviennent, et subissent ce que le Sort en dit. VDM 07 l.260 */
+/** Ceux que tenait un lanceur mort avant sa prochaine incantation reviennent, et subissent ce que le Sort en dit. VDM 07 l.273 */
 export const rappelerLesOrphelins = (get: Get, set: Set): void =>
   rappeler(get, set, (e) => jusquALIncantation(e) && !!porteurParId(get(), lancerDe(e)?.casterId ?? '')?.dead, (e) => e.retireDuJeu?.siLanceurMort);
 

@@ -68,7 +68,7 @@ export function remettreEnEtat(item: ItemInstance, cat: Catalogue, pa?: number, 
 }
 
 /** Remet l'objet `it` en état s'il est endommagé ou détruit ; sinon il gagne `qualite`, ajoutée à celle qu'il porte déjà quand
- *  elle a un Indice. Rend ce qui s'est joué. LSS 41 l.113 ; LDB 60 l.26 ; VDM 05 l.488 ; ISS 09 l.47 */
+ *  elle a un Indice. Rend ce qui s'est joué. LSS 41 l.113 ; LDB 60 l.26 ; VDM 05 l.501 ; ISS 09 l.47 */
 export function reprendreLObjet(it: ItemInstance, qualite: QualityRef | undefined, cat: Catalogue): 'reparee' | 'amelioree' | undefined {
   if (it.destroyed || it.mecanismeBloque || degatsSubis(it) > 0) {
     delete it.destroyed;

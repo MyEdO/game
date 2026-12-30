@@ -146,7 +146,7 @@ describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 
   });
 });
 
-describe('4 — le dé d’une Durée d’horloge : Contact doré (VDM 05 l.302)', () => {
+describe('4 — le dé d’une Durée d’horloge : Contact doré (VDM 05 l.315)', () => {
   it('la Durée vaut la Force Mentale par point du dé tombé', () => {
     const { duration } = findSpellById('contact-dore')!;
     expect(duration).toEqual({ kind: 'clock', value: { charOf: 'force-mentale' }, de: { n: 1, sides: 10 }, unite: 'minutes' });

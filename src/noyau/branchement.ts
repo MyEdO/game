@@ -189,7 +189,7 @@ function bonusAuChoix(get: Get, set: Set, jet: JetDeTest, cible: Cible, { forcee
 
 /** Ce que le jet neuf `jet` reçoit de son porteur, bonus de l'IA (`bonusAuChoix`) et sources (`avantageDuPorteur`), puis la fin des
  *  modificateurs d'un seul usage qu'il éteint : ceux de son porteur (`consommerLesProchains`), et ceux de la cible d'une attaque (`prochainesAttaquesConsommees`).
- *  VDM 05 l.435 ; VDM 07 l.439 */
+ *  VDM 05 l.448 ; VDM 07 l.452 */
 function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible, origine: OrigineDuJet): ReturnType<ModulateurDesJets> {
   if (origine.relance) return avantageDuPorteur(get, set, jet, roll, cible, origine);
   const joue = bonusAuChoix(get, set, jet, cible, origine);

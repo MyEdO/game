@@ -828,7 +828,7 @@ export function vendDesVivres(archetype: string, cat: Catalogue): boolean {
 }
 
 /** Refus de la réplique `item` par le marchand de la visite `m`, dont l'archétype vend ce genre d'objet ; `null` sinon.
- *  VDM 05 l.502-508 */
+ *  VDM 05 l.515-521 */
 function refusDeLaReplique(item: ItemInstance | undefined, t: TrappingData, m: Pick<MerchantState, 'archetype'>, cat: Catalogue): RaisonDuRefus | null {
   const arch = item?.replique && entreeDe('merchants', m.archetype, cat);
   return arch && vendLeTrapping(arch, {}, t) ? { motif: 'repliqueReconnue', objet: dataLabel(t.label) } : null;

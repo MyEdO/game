@@ -1880,11 +1880,21 @@
         "min": 1,
         "max": 1,
         "label": "Vulnérabilité aux ténèbres",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-hysh",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Marque",
+              "sum": "019c296c4fcfcb73"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Vulnérabilité aux ténèbres :** Lorsque vous vous trouvez dans des endroits plongés dans le noir, les Tests de Focalisation (*Hysh*) et de Langue (Magick) subissent un malus de −1 DR."
-          },
           {
             "op": "tantQue",
             "when": {
@@ -1919,6 +1929,20 @@
         "min": 2,
         "max": 2,
         "label": "Aura de lumière",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-hysh",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Marque",
+              "sum": "f84777ef9e86e1a8"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -1931,6 +1955,20 @@
         "min": 3,
         "max": 3,
         "label": "Autoluminescence",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-hysh",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Marque",
+              "sum": "3461db144925f17d"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -1953,11 +1991,21 @@
         "min": 4,
         "max": 4,
         "label": "Stoïcisme",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-hysh",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Marque",
+              "sum": "bac9cf143dfb2b79"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Stoïcisme :** Étant donné votre sagesse, vous avez une compréhension plus approfondie de la nature du Royaume du Chaos et la manière dont les émotions peuvent nourrir son influence. Lorsque vous le pouvez, vous devez résister aux Tests de Psychologie, même si vous avez l'impression que cela n'est pas dans votre intérêt. Vous bénéficiez de +2 DR aux Tests de Calme pour résister à la Psychologie."
-          },
           {
             "op": "testMod",
             "amount": 2,
@@ -1976,11 +2024,21 @@
         "min": 5,
         "max": 5,
         "label": "Condescendance éclairée",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-hysh",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Marque",
+              "sum": "2ab2ddd3c7a034ba"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Condescendance éclairée :** Vous vous considérez comme l'équivalent d'un phare de connaissance qui s'illumine au-dessus d'une mer d'ignorance insondable. Même parmi vos pairs et vos subalternes, vos vastes connaissances (ou plutôt l'opinion que vous en avez) rejaillissent de manière arrogante et prétentieuse. Vous subissez une pénalité de −10 à votre score initial de Sociabilité puisque vous ne pouvez pas vous empêcher d'exprimer de la pitié face au manque d'intelligence des autres personnes."
-          },
           {
             "op": "charMod",
             "characteristic": "sociabilite",
@@ -1993,11 +2051,21 @@
         "min": 6,
         "max": 6,
         "label": "Yeux blancs",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-hysh",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Marque",
+              "sum": "876ef11734383dd2"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Yeux blancs :** Vous êtes momentanément aveuglé par la lumière de *Hysh*. Vous subissez 3 États *Aveuglé*. Une fois que vous avez regagné l'usage de votre vue, vos iris ont perdu toute couleur et vos yeux ne sont plus que des globes d'un blanc pur. Vous subissez −1 DR à tous les Tests de Sociabilité."
-          },
           {
             "op": "condition",
             "id": {
@@ -2017,23 +2085,42 @@
         "min": 7,
         "max": 7,
         "label": "Décoloration",
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Décoloration :** *Hysh* tourbillonne autour de votre tête et vos cheveux se dressent dans tous les sens. Le vent emporte avec lui leurs pigments lorsqu'il disparaît : vos cheveux sont à présent complètement blancs."
-          }
-        ]
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-hysh",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Marque",
+              "sum": "3525c688948212b7"
+            }
+          ]
+        },
+        "ops": []
       },
       {
         "id": "marque-lumiere-souvenir-instantane",
         "min": 8,
         "max": 8,
         "label": "Souvenir instantané",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-hysh",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Marque",
+              "sum": "a218c27dd5520f40"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Souvenir instantané :** Lorsque vous dépensez un Point de Chance pour relancer un Test afin de vous souvenir d'informations (en utilisant une Compétence de Savoir par exemple), vous le réussissez automatiquement. Si ce Test est Spectaculaire, considérez tout résultat inférieur à +1 DR comme étant égal à +1 DR."
-          },
           {
             "op": "issueDuTest",
             "skills": [
@@ -2051,6 +2138,20 @@
         "min": 9,
         "max": 9,
         "label": "Purification",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-hysh",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Marque",
+              "sum": "a63aa9f48cbab3b5"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -2069,11 +2170,21 @@
         "min": 10,
         "max": 10,
         "label": "Marque de Hysh",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-hysh",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Marque",
+              "sum": "372e471f164fde5e"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Marque de** *Hysh* **:** La rune de *Hysh* apparaît quelque part sur votre corps. Vous gagnez le Talent *Empreint de Hysh* (voir page 186)."
-          },
           {
             "op": "grantTalent",
             "talent": {
@@ -2104,23 +2215,42 @@
         "min": 1,
         "max": 1,
         "label": "Larmes de vif-argent",
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Larmes de vif-argent :** Vos larmes et votre sueur ont l'apparence du mercure. Elles coulent encore, mais sont assez troublantes."
-          }
-        ]
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-chamon",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Marque",
+              "sum": "bddae36606a3b4ab"
+            }
+          ]
+        },
+        "ops": []
       },
       {
         "id": "marque-metal-mecanique",
         "min": 2,
         "max": 2,
         "label": "Mécanique",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-chamon",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Marque",
+              "sum": "52ba29ce2469fc7d"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Mécanique :** Votre allure raide et vos mouvements saccadés mettent les animaux mal à l'aise. Lorsque vous les approchez, ils vous considèrent comme étant plus proche d'un objet que d'une créature. Les Tests d'Emprise sur les animaux subissent un malus de −2 DR."
-          },
           {
             "op": "skillDRBonus",
             "skill": {
@@ -2135,11 +2265,21 @@
         "min": 3,
         "max": 3,
         "label": "Lueur de la forge",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-chamon",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Marque",
+              "sum": "740aa4c826c2ee69"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Lueur de la forge :** Vous luisez de l'éclat faible du métal chauffé. Vous n'émettez pas de chaleur, mais vous subissez un malus de −1 DR aux Tests de Discrétion basés sur la vue."
-          },
           {
             "op": "testMod",
             "amount": -1,
@@ -2158,11 +2298,21 @@
         "min": 4,
         "max": 4,
         "label": "Au voleur !",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-chamon",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Marque",
+              "sum": "366fd047861dada0"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Au voleur ! :** Vous souffrez de paranoïa, persuadé que tout le monde essaie de voler votre argent. Vous recevez le Trait Psychologique *Préjugé (Étrangers)*."
-          },
           {
             "op": "grantPsychTrait",
             "psychType": {
@@ -2179,11 +2329,21 @@
         "min": 5,
         "max": 5,
         "label": "Langue de plomb",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-chamon",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Marque",
+              "sum": "c994bb0b6fc8226a"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Langue de plomb :** Votre voix prend une sonorité agressive, semblable à celle de métaux qui s'entrechoquent. Les Tests qui impliquent de parler, comme Ragot ou Divertissement (Chant), subissent un malus de −1 DR."
-          },
           {
             "op": "testMod",
             "amount": -1,
@@ -2259,18 +2419,28 @@
             ]
           }
         ],
-        "maison": "VDM 05 l.142 donne deux exemples des « Tests qui impliquent de parler » (Ragot, Divertissement (Chant)) sans en finir la liste. Valeur maison, révisable : Ragot, Charme, Marchandage, Commandement, Langue et chaque Spécialisation de Divertissement qui passe par la voix."
+        "maison": "VDM 05 l.150 donne deux exemples des « Tests qui impliquent de parler » (Ragot, Divertissement (Chant)) sans en finir la liste. Valeur maison, révisable : Ragot, Charme, Marchandage, Commandement, Langue et chaque Spécialisation de Divertissement qui passe par la voix."
       },
       {
         "id": "marque-metal-juste-un-peu-raide",
         "min": 6,
         "max": 6,
         "label": "Juste un peu raide",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-chamon",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Marque",
+              "sum": "c106f8ad612f2698"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Juste un peu raide :** *Chamon* se fixe sur vos articulations et rend vos mouvements difficiles. Vous subissez une pénalité de −5 à votre Agilité et de −1 à votre Mouvement."
-          },
           {
             "op": "charMod",
             "characteristic": "agilite",
@@ -2287,11 +2457,21 @@
         "min": 7,
         "max": 7,
         "label": "Orbites luisantes",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-chamon",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Marque",
+              "sum": "fe4770faa5e65011"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Orbites luisantes :** Vous yeux brûlent d'une douleur insoutenable. Vous recevez 3 États *Aveuglé*. Une fois que vous recouvrez la vue, des globes dorés remplacent vos yeux. Vous subissez −1 DR à tous les Tests de Sociabilité."
-          },
           {
             "op": "condition",
             "id": {
@@ -2311,11 +2491,21 @@
         "min": 8,
         "max": 8,
         "label": "Solidité",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-chamon",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Marque",
+              "sum": "c3ca2bcf9ca31cf2"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Solidité :** Si vous subissez des Dégâts provenant d'armes en métal, la règle selon laquelle perdez au minimum 1 Point de Blessure ne s'applique pas."
-          },
           {
             "op": "mitigateIncoming",
             "mode": "sansPlancher",
@@ -2330,6 +2520,20 @@
         "min": 9,
         "max": 9,
         "label": "Affinité métallique",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-chamon",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Marque",
+              "sum": "4b52efbdf3bce790"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -2348,11 +2552,21 @@
         "min": 10,
         "max": 10,
         "label": "Marque de Chamon",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-chamon",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Marque",
+              "sum": "3e023e13608e490e"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Marque de Chamon :** La rune de *Chamon* apparaît quelque part sur votre corps. Vous gagnez le Talent Empreint de *Chamon* (voir page 186)."
-          },
           {
             "op": "grantTalent",
             "talent": {
@@ -2794,11 +3008,21 @@
         "min": 1,
         "max": 1,
         "label": "Prévision troublante",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Marque",
+              "sum": "95eacd305a3f5115"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Prévision troublante :** Lorsque vous êtes sous pression, des visions spontanées du futur vous assaillent. Si vous échouez à n'importe quel Test basé sur la Force Mentale de 3 DR ou plus, vous tombez *À Terre* et voyez de futurs désastres perturbants."
-          },
           {
             "op": "effetsDeclenches",
             "effects": [
@@ -2839,11 +3063,21 @@
         "min": 2,
         "max": 2,
         "label": "Yeux céruléens",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Marque",
+              "sum": "15d307bf9572c5c6"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Yeux céruléens :** Vos yeux deviennent des orbites bleu pâle qui émettent une faible lueur. Ceci dérange les autres et vous subissez −1 DR à tous les Tests de Sociabilité."
-          },
           {
             "op": "charDRBonus",
             "characteristic": "sociabilite",
@@ -2856,6 +3090,20 @@
         "min": 3,
         "max": 3,
         "label": "Voix murmurée",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Marque",
+              "sum": "6e806233d87b5234"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -2868,11 +3116,21 @@
         "min": 4,
         "max": 4,
         "label": "Inconsistant",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Marque",
+              "sum": "713b84590b3e1182"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Inconsistant :** Vous devenez très légèrement transparent, ce que l'on ne peut remarquer que sous certaines lumières. Vous perdez 10 % de votre poids et subissez un malus de −5 en Force."
-          },
           {
             "op": "charMod",
             "characteristic": "force",
@@ -2885,11 +3143,21 @@
         "min": 5,
         "max": 5,
         "label": "Hautement cérébral",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Marque",
+              "sum": "2baced3e08e5bc67"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Hautement cérébral :** Lorsque vous conversez, vous semblez distrait, ayant tendance à regarder vers le ciel et exprimant avec difficulté des détails. Vous obtenez un bonus de +5 en Intelligence et un malus de −10 en Sociabilité."
-          },
           {
             "op": "charMod",
             "characteristic": "intelligence",
@@ -2907,11 +3175,21 @@
         "min": 6,
         "max": 6,
         "label": "Aura de tranquillité",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Marque",
+              "sum": "e2f1a0226f6708cb"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Aura de tranquillité :** Vous émettez une aura apaisante, mais étrange, que les autres trouvent tranquillisante. Tous les Tests d'Intimidation en votre présence subissent −1 DR."
-          },
           {
             "op": "aura",
             "rangeM": 10,
@@ -2931,18 +3209,28 @@
             ]
           }
         ],
-        "maison": "VDM 07 l.142 dit « en votre présence » sans chiffrer de distance. Valeur maison, révisable : 10 mètres, le rayon que VDM 06 l.151 donne à l’influence d’une autre Marque."
+        "maison": "VDM 07 l.151 dit « en votre présence » sans chiffrer de distance. Valeur maison, révisable : 10 mètres, le rayon que VDM 06 l.151 donne à l’influence d’une autre Marque."
       },
       {
         "id": "marque-cieux-conscience-vagabonde",
         "min": 7,
         "max": 7,
         "label": "Conscience vagabonde",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Marque",
+              "sum": "7d180760c545a06d"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Conscience vagabonde :** De temps en temps, la frontière entre votre esprit et le cosmos devient floue. Vous subissez −5 en Initiative."
-          },
           {
             "op": "charMod",
             "characteristic": "initiative",
@@ -2955,6 +3243,20 @@
         "min": 8,
         "max": 8,
         "label": "Inodore",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Marque",
+              "sum": "e0ac779944b56dc2"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -2967,6 +3269,20 @@
         "min": 9,
         "max": 9,
         "label": "Astronome",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Marque",
+              "sum": "51a711da90d947f7"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -2979,11 +3295,21 @@
         "min": 10,
         "max": 10,
         "label": "Marque d'Azyr",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Marque",
+              "sum": "fb756e75d1e844aa"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Marque d'Azyr :** La rune d'*Azyr* apparaît quelque part sur votre corps. Vous gagnez le Talent *Empreint d'Azyr* (voir page 186)."
-          },
           {
             "op": "grantTalent",
             "talent": {
@@ -3793,7 +4119,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 130,
-      "note": "VDM 10 l.143"
+      "note": "VDM 10 l.134"
     },
     "entries": [
       {
@@ -3801,6 +4127,20 @@
         "min": 1,
         "max": 1,
         "label": "Cheveux de feu",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Marque",
+              "sum": "27cce21f824df424"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -3813,23 +4153,42 @@
         "min": 2,
         "max": 2,
         "label": "Odeur d'Aqshy",
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "Odeur d'Aqshy : Vous laissez derrière vous une odeur de pain brûlé et des volutes de fumée."
-          }
-        ]
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Marque",
+              "sum": "2f1ae2ccac0a5559"
+            }
+          ]
+        },
+        "ops": []
       },
       {
         "id": "marque-feu-brume-rouge",
         "min": 3,
         "max": 3,
         "label": "Brume rouge",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Marque",
+              "sum": "3331340f3d6c8d22"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "Brume rouge : Lorsque vous recevez un État Surpris, vous devez effectuer un Test de Calme Accessible (+20). Si vous échouez et que vous êtes en situation de combat, vous entrez en Frénésie ; si vous ne l'êtes pas, vous subissez le Trait Psychologique Animosité (tout le monde) (WFJDR, page 190)."
-          },
           {
             "op": "effetsDeclenches",
             "sansEcheance": true,
@@ -3901,11 +4260,21 @@
         "min": 4,
         "max": 4,
         "label": "Vulnérabilité au froid",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Marque",
+              "sum": "b006bfea8fde1f37"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Vulnérabilité au froid :** Vous êtes incommodé par le froid. Tous les Tests que vous effectuez tant que vous subissez l'Exposition au Froid (**WFJDR**, page 181) un cran plus difficile."
-          },
           {
             "op": "tantQue",
             "when": {
@@ -3929,6 +4298,20 @@
         "min": 5,
         "max": 5,
         "label": "Aquaphobe",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Marque",
+              "sum": "b0710ce235c6c2a9"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -3941,6 +4324,20 @@
         "min": 6,
         "max": 6,
         "label": "Pyromane",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Marque",
+              "sum": "780c90a0e0be0443"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -3953,11 +4350,21 @@
         "min": 7,
         "max": 7,
         "label": "Peau luisante",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Marque",
+              "sum": "d991babab7e84a11"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Peau luisante :** Des symboles ressemblant à des tatouages brillent sous votre peau. Cet éclat s'intensifie lorsque vous éprouvez une émotion. Vous subissez −1 DR aux Tests de Discrétion basés sur la vue."
-          },
           {
             "op": "testMod",
             "amount": -1,
@@ -3976,11 +4383,21 @@
         "min": 8,
         "max": 8,
         "label": "Nourrir le feu",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Marque",
+              "sum": "6bc01599fedb6a9e"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Nourrir le feu :** Lorsque vous vous trouvez à 4 mètres ou moins d'une créature qui cumule des États *En flammes* (vous y compris), ceux-ci infligent +1 Dégât (non cumulables)."
-          },
           {
             "op": "aura",
             "rangeM": 4,
@@ -4008,11 +4425,21 @@
         "min": 9,
         "max": 9,
         "label": "Résistant au feu",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Marque",
+              "sum": "8825a1b7ac86112c"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Résistant au feu :** Doublez votre Bonus d'Endurance lorsque vous calculez des Dégâts de feu, y compris pour l'État *En flammes* et les attaques de Souffle."
-          },
           {
             "op": "mitigateIncoming",
             "mode": "degats",
@@ -4032,11 +4459,21 @@
         "min": 10,
         "max": 10,
         "label": "Marque d'Aqshy",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Marque",
+              "sum": "b94a083dcdea9d14"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Marque d'Aqshy :** La rune d'Aqshy apparaît quelque part sur votre corps. Vous gagnez le Talent *Empreint d'Aqshy*  (voir page 186)."
-          },
           {
             "op": "grantTalent",
             "talent": {
@@ -5780,7 +6217,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 21,
-      "note": "VDM 02 l.84-98 ; VDM 07 l.491"
+      "note": "VDM 02 l.84-98 ; VDM 07 l.504"
     },
     "stake": {
       "key": {

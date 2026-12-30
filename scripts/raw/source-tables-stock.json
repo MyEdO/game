@@ -324,14 +324,6 @@
     },
     {
       "famille": "banniere-suspecte",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/10 - Aqshy - Domaine du Feu.md",
-      "ref": "le-vent-flamboyant#1 :: |cheveux de feu : vos cheveux et vos sourcils prennent une teinte rouge vif et s'enchevêtrent naturellement en forme",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "banniere-suspecte",
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/11 - Ghur - Domaine de la Bete.md",
       "ref": "bete-indomptee#1 :: résultat|",
       "occurrence": 1,
@@ -5303,30 +5295,6 @@
       "famille": "table-avalee-par-titre",
       "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/22 - Les coupables.md",
       "ref": "jan - cocher vieillissant",
-      "occurrence": 1,
-      "lot": "#1384 B2",
-      "date": "2026-09-20"
-    },
-    {
-      "famille": "table-avalee-par-titre",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/04 - Hysh - Domaine de la Lumiere.md",
-      "ref": "marques arcaniques de hysh",
-      "occurrence": 1,
-      "lot": "#1384 B2",
-      "date": "2026-09-20"
-    },
-    {
-      "famille": "table-avalee-par-titre",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/05 - Chamon - Domaine du Metal.md",
-      "ref": "marques arcaniques de chamon",
-      "occurrence": 1,
-      "lot": "#1384 B2",
-      "date": "2026-09-20"
-    },
-    {
-      "famille": "table-avalee-par-titre",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/07 - Azyr - Domaine des Cieux.md",
-      "ref": "marques arcaniques d'azyr",
       "occurrence": 1,
       "lot": "#1384 B2",
       "date": "2026-09-20"

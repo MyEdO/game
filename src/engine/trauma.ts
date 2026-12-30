@@ -1388,7 +1388,7 @@ export const opsDuPorteur = <N extends OpPassive['op']>(c: Combatant, nom: N, ca
  *  pensées à qui le contraint ? LDB 47 l.342 ; EDOC 13 l.288 ; HEPG 37 l.71 */
 export const semble = (c: Combatant, forme: 'ordinaire' | 'sansTache' | 'secret', cat: Catalogue): boolean => opsDuPorteur(c, 'inapercu', cat).some((o) => o.forme === forme);
 
-/** La hauteur (m) où `c` se tient au-dessus du sol : la plus grande de ses ops `altitude`. VDM 06 l.391 ; VDM 04 l.316 */
+/** La hauteur (m) où `c` se tient au-dessus du sol : la plus grande de ses ops `altitude`. VDM 06 l.391 ; VDM 04 l.329 */
 export const altitudeDe = (c: Combatant, cat: Catalogue): number => Math.max(0, ...opsDuPorteur(c, 'altitude', cat).map((o) => o.m ?? 0));
 
 /** Ops PASSIVES de type `op` collectées (kind aplati), filtrées par mode de combinaison quand il importe :

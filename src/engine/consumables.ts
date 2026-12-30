@@ -230,7 +230,7 @@ function avecLesParticularites(flow: Flow, qualites: ItemInstance['qualities'] |
 const exposeAUneMaladie = (o: GameOp): boolean => o.op === 'exposeDisease' || (o.op === 'rollTable' && !!o.entries?.some((e) => e.ops.some(exposeAUneMaladie)));
 
 /** Le Flow d'un vivre `flow` sous son état `etat` (`etats-d-objet.json`) : ce que l'état ajoute au repas, sans rien qui rende malade quand il
- *  l'assainit. RM 48 l.119, l.179 ; VDM 10 l.464 */
+ *  l'assainit. RM 48 l.119, l.179 ; VDM 10 l.458 */
 function selonSonEtat(flow: Flow, etat: ItemInstance['etat'], cat: Catalogue): Flow {
   const { repas, sansMaladie } = (etat && entreeDe('etatsDObjet', etat.id, cat)) ?? {};
   const servi = sansMaladie ? reecrireLesOps(flow, (o) => (exposeAUneMaladie(o) ? null : o)) : flow;

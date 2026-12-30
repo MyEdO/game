@@ -428,7 +428,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
    *  liste d'ids en dur. VDM 05 *Défaut* : « Tous les Atouts de l'arme disparaissent ».
    *  La charge `augmentWeapon` porte l'énumération de polarité dans `removeType`. */
   removedTypes?: ('atout' | 'defaut')[];
-  /** Les Défauts de cette arme empirent (altération `augmentWeapon.empirerLesDefauts`). VDM 05 l.326 */
+  /** Les Défauts de cette arme empirent (altération `augmentWeapon.empirerLesDefauts`). VDM 05 l.339 */
   defautsEmpires?: true;
   /** `id` de munition REPRÉSENTATIVE de l'arme (la première de `TrappingData.munitions`), là où `subType` seul ne
    *  la nomme pas. Lu par `ammoFamilyLabel` pour le hint joueur. */
@@ -561,11 +561,11 @@ export interface WeaponEnchant {
   removeQualities?: string[];
   /** Retire toutes les qualités de ce TYPE, lu dans le registre (VDM 05 Défaut « Tous les Atouts […] disparaissent »). */
   removeType?: 'atout' | 'defaut';
-  /** VDM 05 l.326 */
+  /** VDM 05 l.339 */
   empirerLesDefauts?: true;
   /** Neutralise les AUTRES enchantements de l'arme (VDM 05 Défaut, clause gatée à +4 DR). */
   suppressEnchants?: boolean;
-  /** Son premier Dégât détruit l'objet. VDM 05 l.411 */
+  /** Son premier Dégât détruit l'objet. VDM 05 l.424 */
   fragile?: true;
   /** Passifs d'ARME conférés — MÊME vocabulaire que le `passive` d'un Atout/Défaut du registre, lu au MÊME
    *  point (`weaponPassiveOps`). VDM 05 Défaut : « −1 DR à tous les Tests pour attaquer avec elle ». */
@@ -886,7 +886,7 @@ export interface EffectSource {
   id: string;
   /** La préparation de l'objet qui l'a produit, absente pour son usage par défaut (`UsageDeConsommable`). MSRC 04 l.77-93 */
   preparation?: PreparationId;
-  /** Le lancer du sort qu'elle est : l'id de son lanceur, le DR de son Test d'Incantation et ceux alloués à son option. EDOC 13 l.443 ; VDM 10 l.517 */
+  /** Le lancer du sort qu'elle est : l'id de son lanceur, le DR de son Test d'Incantation et ceux alloués à son option. EDOC 13 l.443 ; VDM 10 l.511 */
   lancer?: { parId: string; dr: number; drDOption?: number };
   /** Le groupe ignore que c'est elle qui joue (`CodexTarget.tue`). */
   tue?: true;
@@ -975,7 +975,7 @@ export interface ActiveEffect {
   corruptionEase?: number;
   /** La parade des gains de Corruption (op `corruptionExposure.parade`), lue par `paradeDeLaCorruption`. HEPG 48 l.33 */
   corruptionParade?: ParadeDeCorruption;
-  /** Les décors que CET effet contient et la Difficulté du Test qu'engendre leur exposition (op `corruptionExposure.contenue`). VDM 04 l.511 */
+  /** Les décors que CET effet contient et la Difficulté du Test qu'engendre leur exposition (op `corruptionExposure.contenue`). VDM 04 l.524 */
   corruptionContenue?: { cibles: readonly string[]; difficulty: Difficulty };
   /** Ops RÉCURRENTES re-jouées à CHAQUE fin de Round tant que l'effet dure (op `perRound` — sorts
    *  multi-Rounds : 1 État X par Round, 1 Ration par Round de « Récolte de Rhya », etc.). `endOfRound`
@@ -984,10 +984,10 @@ export interface ActiveEffect {
   opsPerRound?: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[];
   /** Origine des ops différées portée jusqu'à leur exécution. CRB 038 l.92 */
   origineDuCoup?: 'attaque' | 'critique';
-  /** DR du Test d'Incantation qui a posé l'effet, lu par ses `opsPerRound` et ses `effects`. VDM 10 l.517 */
+  /** DR du Test d'Incantation qui a posé l'effet, lu par ses `opsPerRound` et ses `effects`. VDM 10 l.511 */
   drDIncantation?: import('./formule').DrsDuCtx['drDIncantation'];
   /** Flow joué sur le porteur quand CET effet s'achève (op `atExpiry`) : fin de Rounds (`tickDurations`), purge
-   *  d'horloge (`purgeClockEffects`), Dissipation (`dissipateSpell`) ou levée (`leverLEffetDurable`). LDB 71 l.20 ; VDM 04 l.339 ; LDB 46 l.160 */
+   *  d'horloge (`purgeClockEffects`), Dissipation (`dissipateSpell`) ou levée (`leverLEffetDurable`). LDB 71 l.20 ; VDM 04 l.352 ; LDB 46 l.160 */
   flowAtExpiry?: import('./flowCore').Flow;
   /** L'objet en jeu à la pose, que le `flowAtExpiry` retrouve (`OpsCtx.objet`) et que rejoint qui en est tenté (`tourImpose`). ISS 10 l.35 ;
    *  PDTC 27 l.15 */
@@ -1005,7 +1005,7 @@ export interface ActiveEffect {
   gesteOffert?: Omit<Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'gesteOffert' }>, 'op' | 'sansEcheance' | 'cumul'>
     & { rouvre?: number; joueAuRound?: number; cibles?: readonly string[]; cumul?: { cible: number; total: number; atteint: import('./flowCore').Flow } };
   /** CET effet tient son porteur hors du jeu tant qu'il dure (op `retirerDuJeu`), jusqu'à l'incantation suivante du même Sort
-   *  (`prochaineIncantation`), la mort du lanceur jouant alors `siLanceurMort`. VDM 07 l.260 ; VDM 09 l.384-390 */
+   *  (`prochaineIncantation`), la mort du lanceur jouant alors `siLanceurMort`. VDM 07 l.273 ; VDM 09 l.384-390 */
   retireDuJeu?: { prochaineIncantation?: true; siLanceurMort?: import('./flowCore').Flow };
   /** La manœuvre que le porteur joue une fois sans dépenser d'Avantage, et le Flow qui la suit (op `manoeuvreOfferte`), lus
    *  par `freeAttackCost` et `jouerLaManoeuvre`. ZI 13 l.619 */
@@ -1064,7 +1064,7 @@ export interface ActiveEffect {
   /** Indice du Trait `trait` changé par cet effet (op `indiceMod`) : le montant tiré à la pose, ses bornes, et l'écart que
    *  chaque instance portée a reçu, rendu par `surLesIndicesPropres` (engine/grantedTraits). LDB 85 l.98 */
   indiceMod?: { trait: string; amount: number; max?: number; min?: number; ecarts?: { instance: import('./statEntry').TraitInstance; ecart: number }[] };
-  /** Trait PSYCHOLOGIQUE accordé par cet effet (op `grantPsychTrait` à durée, VDM 10 l.326-329) : l'instance
+  /** Trait PSYCHOLOGIQUE accordé par cet effet (op `grantPsychTrait` à durée, VDM 10 l.320-323) : l'instance
    *  exacte posée dans `c.psychTraits`, retirée à l'expiration (`dropExpiredGrantedPsych`). */
   grantedPsychTrait?: import('./psychology').PsychTrait;
   /** Mutation TEMPORISÉE accordée par cet effet (op `rollMutation` à durée — Allure démoniaque,
@@ -1089,15 +1089,15 @@ export interface ActiveEffect {
   /** La forme remplace le profil entier (op `polymorph` à `entiere`) : ses Compétences tiennent lieu de celles du porteur
    *  (`competencesTenues`), dont les Talents propres sont suspendus (`effectiveTalents`). VDM 11 l.459 */
   formeEntiere?: { competences: SkillInstance[] };
-  /** La prochaine Blessure critique subie est la rangée du « 00 » (op `critiqueFatal`), consommée par elle. VDM 07 l.368 */
+  /** La prochaine Blessure critique subie est la rangée du « 00 » (op `critiqueFatal`), consommée par elle. VDM 07 l.381 */
   critiqueFatal?: boolean;
-  /** Les mètres dont le porteur est tenu au-dessus du sol (op `soulever`). VDM 04 l.316 */
+  /** Les mètres dont le porteur est tenu au-dessus du sol (op `soulever`). VDM 04 l.329 */
   souleveDe?: number;
   /** Le porteur est attiré au début du Round suivant (`attirerLesSuspendus`), puis tenu à `metres` au-dessus du combattant `parId`, qu'il suit
-   *  (`corpsEntraines`). VDM 04 l.316 */
+   *  (`corpsEntraines`). VDM 04 l.329 */
   suspendu?: { parId: string; metres: number; attire?: true };
   /** L'effet s'achève quand son porteur n'a plus cet État : à sa sortie, ou par `acheverLesEffetsSansEtat` s'il a une fin à jouer
-   *  (`flowAtExpiry`). VDM 04 l.316 ; CRB 070 l.448 */
+   *  (`flowAtExpiry`). VDM 04 l.329 ; CRB 070 l.448 */
   tantQueEtat?: Id<'etat'>;
   /** Arme INVOQUÉE temporaire (op `grantWeapon` — Arme aethyrique, Faux de Shyish, Épée ardente) :
    *  l'objet `conjured` est posé dans un SET d'armes DÉDIÉ (réutilise le système de loadouts) rendu
@@ -1292,7 +1292,7 @@ export interface ActiveEffect {
   testModDomains?: readonly string[];
   /** EXCLUT de `testModDR` les Tests de ce contexte (op `testMod.saufContexte`). HEPG 16 l.42 */
   testModSaufContexte?: ContexteDeTest;
-  /** Le `testMod` ne joue que contre un Sort qui vise le porteur (`drContreLeSortQuiVise`). VDM 05 l.269 */
+  /** Le `testMod` ne joue que contre un Sort qui vise le porteur (`drContreLeSortQuiVise`). VDM 05 l.282 */
   testModSiVise?: true;
   /** Modif. d'ATTRIBUT SECONDAIRE posé par l'op `attrMod` exécutée (Bonnet de fou « +4 Blessures »,
    *  LDB 71 l.20) — résolu numérique à l'application. `wounds` lu par `effectiveMaxWounds` ;
@@ -1374,7 +1374,7 @@ export interface ActiveEffect {
    *  en MÈTRES, recopié de l'op, lu par `combatantLights` (vision) au MÊME point que la lumière d'un
    *  objet porté — c'est là qu'il devient des cases (`rayonEnCases`). `tone` (#1245, L4) : id
    *  d'un `lightTones`, APPARENCE seule, recopié de l'op et résolu au bord du rendu ; absent = `flamme`. `feu` : ISS 12 l.10-28 ;
-   *  `perceLesTenebres` : VDM 07 l.341-354. */
+   *  `perceLesTenebres` : VDM 07 l.354-367. */
   light?: { radiusM: number; tone?: string; feu?: true; perceLesTenebres?: true };
 }
 
@@ -1738,14 +1738,14 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Ce que l'objet paraît valoir à un acheteur, jusqu'à la minute `jusquA` ou à jamais : `facteur` fois sa valeur, qui ne change pas ;
    *  `reperage` : le Test du marchand qui s'y soustrait, et `inspecte`, par marchand, s'il l'a reconnu. ISS 13 l.37-39 */
   prixFeint?: { facteur: number; jusquA?: number; reperage?: Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'prixFeint' }>['reperage']; inspecte?: Record<string, boolean> };
-  /** Une copie, que refuse le marchand dont c'est la marchandise. VDM 05 l.502-508 */
+  /** Une copie, que refuse le marchand dont c'est la marchandise. VDM 05 l.515-521 */
   replique?: true;
   /** L'objet est rangé hors du monde par le sort `sort`, comme chaque objet qu'il contient : ni poids, ni prise, ni usage tant qu'on ne
    *  l'en retire pas ; perdu passé la minute `jusquA`, ou `rendu` ; sous `parLeSort`, ce sort seul le rend. VDM 08 l.482 ; ISS 11 l.29-31 ; DSLF 018 l.51 */
   horsDuMonde?: { sort: string; jusquA?: number; rendu?: true; parLeSort?: true };
   /** Nul ne perçoit l'objet, jusqu'à la minute `jusquA` ou à demeure (`inapercu.cibleObjet`). LDB 42 l.203 */
   inapercu?: { jusquA?: number };
-  /** L'état d'un vivre ou d'un objet (`etats-d-objet.json`), jusqu'à la minute `jusquA` ou à demeure (`poserLEtatDeLObjet`). `esprit` : la créature qui y est liée. LDB 47 l.97 ; RM 48 l.179 ; VDM 10 l.464 ; HEPG 37 l.13 */
+  /** L'état d'un vivre ou d'un objet (`etats-d-objet.json`), jusqu'à la minute `jusquA` ou à demeure (`poserLEtatDeLObjet`). `esprit` : la créature qui y est liée. LDB 47 l.97 ; RM 48 l.179 ; VDM 10 l.458 ; HEPG 37 l.13 */
   etat?: { id: string; jusquA?: number; esprit?: string };
   /** Le combattant (`Combatant.id`) de qui vient l'objet : pris à son corps, volé, reçu de lui (`patchDuTransfert`), lâché par lui (`laisserTomber`). EDOC 13 l.363, l.493 */
   provenance?: string;
@@ -1877,7 +1877,7 @@ export interface CasesDuNiveau { achats: number; dotations: string[] }
 
 /** CRB 021 l.203 */
 export type CauseDuDeces =
-  /** `source` : le sort qui frappe. VDM 10 l.517 */
+  /** `source` : le sort qui frappe. VDM 10 l.511 */
   | { genre: 'coup'; assaillantId?: string; source?: EffectSource }
   | { genre: 'agonie' }
   | { genre: 'hemorragie' }
@@ -1918,7 +1918,7 @@ export type RaisonDuRetrait =
   | 'retourABord'
   /** LDB 15 l.94 */
   | 'poursuite'
-  /** VDM 07 l.260 ; VDM 09 l.384-390 */
+  /** VDM 07 l.273 ; VDM 09 l.384-390 */
   | 'horsDuMonde'
   /** EER 014 l.109 */
   | 'perche';
@@ -1945,7 +1945,7 @@ export type RaisonDeLEntree =
   | 'assailli'
   /** LDB 15 l.94 */
   | 'rejoint'
-  /** VDM 07 l.260 ; VDM 09 l.389 */
+  /** VDM 07 l.273 ; VDM 09 l.389 */
   | 'retour';
 
 /** L'Entreprise de départ d'un héros, choisie à l'Étape 5 de sa création : la sorte d'établissement qu'elle fonde, l'apport
@@ -2087,7 +2087,7 @@ export interface Combatant {
   /** Structure tirée sur la ligne Effondrement (AA 10 l.127), posé par l'applier `critiqueDeStructure`, ou détruite par l'op `kill` ; la
    *  brèche et le retrait suivent au balayage de `checkBattleOver`. */
   effondree?: boolean;
-  /** La Structure que vaut la zone de même id (`structuresDesZones`). VDM 04 l.363 ; VDM 06 l.335 */
+  /** La Structure que vaut la zone de même id (`structuresDesZones`). VDM 04 l.376 ; VDM 06 l.335 */
   zoneTenue?: true;
   /** Objet INERTE explicite (ni structure de siège, ni véhicule-coque) : une pièce SERVIE inanimée — affût
    *  d'artillerie d'un emplacement (AA/MDG 12) — qui se REND par son espèce (engin) mais n'a NI réaction de
@@ -2421,7 +2421,7 @@ export interface Combatant {
   /** Le plus fort Degré d'Exposition des décors près desquels ce combattant a commencé un tour de la rencontre,
    *  Test à la fin de celle-ci. LDB 19 l.40 ; MyEdO/game#5215 */
   corruptionExposure?: ExposureLevel;
-  /** La Difficulté du Test de `corruptionExposure`, que des décors contenus seuls lui valent (`ActiveEffect.corruptionContenue`). VDM 04 l.511 */
+  /** La Difficulté du Test de `corruptionExposure`, que des décors contenus seuls lui valent (`ActiveEffect.corruptionContenue`). VDM 04 l.524 */
   corruptionContenue?: Difficulty;
   // Maladresse (LDB 14 — Tableau des Oups !) : effets reportés au prochain Round.
   /** Modificateur de l'Action au prochain Round, lu sur la bande des Oups ! (`OupsEntry.mod`). Consommé au prochain Test d'attaque. */
@@ -2750,10 +2750,10 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; amateurs ACE 12 l.60-62 ;
  *  `dissipation` ADE II 04 l.479 ; `poison` ADE II 04 l.483 ; `toxineAmbiante` DPG 34 l.307 ; `toxineSoporifique` EDO App.2 l.139 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498 ;
  *  `contact` LDB 10 l.741, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid`, `chaleur` (`ExposureKind`) SWC 06 l.81, l.107, RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
- *  `conduite` SWC 05 l.33-45 ; `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `influence` VDM 04 l.426 ;
- *  `localiser` VDM 11 l.489 ; `empetre` VDM 11 l.475 ; `frenesie` VDM 15 l.348 ; `secondeVue` VDM 04 l.531, VDM 11 l.434 ;
+ *  `conduite` SWC 05 l.33-45 ; `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `influence` VDM 04 l.439 ;
+ *  `localiser` VDM 11 l.489 ; `empetre` VDM 11 l.475 ; `frenesie` VDM 15 l.348 ; `secondeVue` VDM 04 l.544, VDM 11 l.434 ;
  *  `pisteDeBlesse` MDG 11 l.177 ; `veracite` LDB 43 l.315 ; `mensonge` LDB 10 l.790, CRB 021 l.113 ;
- *  `aLOuie` VDM 05 l.142, VDM 10 l.150 ; `auToucher` VDM 09 l.140 ;
+ *  `aLOuie` VDM 05 l.148, VDM 10 l.144 ; `auToucher` VDM 09 l.140 ;
  *  `foule` LDB 10 l.520, CRB 021 l.490 ; `rencontreDExpedition` Lustria 88 l.60 ; `oppositionDeMelee` DPG 34 l.143 ; `desDeuxArmes` DPG 34 l.45, LDB 10 l.773 ; `pointeDeVitesse` DPG 21 l.159, DPG 29 l.58 ; `coutDeRelance` EDOC 13 l.481. */
 export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
   | 'dechiffrage' | 'detailsPrecis' | 'objetsEloignes' | 'lieuxMagiques' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'dissipation' | 'poison' | 'toxineAmbiante' | 'toxineSoporifique' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'conduite' | 'oppose' | 'mendicite'

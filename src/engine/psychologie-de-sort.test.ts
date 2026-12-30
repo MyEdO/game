@@ -1,5 +1,5 @@
 /** La psychologie qu'un Sort éteint, inspire ou fait naître (ops `immunitePsy`, `peurInspiree`, `psychDevient`,
- *  `beginPsych`). LDB 48 l.808 ; LDB 43 l.129 ; VDM 08 l.315 ; VDM 09 l.351 ; VDM 10 l.555 */
+ *  `beginPsych`). LDB 48 l.808 ; LDB 43 l.129 ; VDM 08 l.315 ; VDM 09 l.351 ; VDM 10 l.549 */
 import { describe, expect, it } from 'vitest';
 import { careers, creatures, gods, groups } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -72,7 +72,7 @@ describe('`peurInspiree` posée par un Sort', () => {
 
 describe('`beginPsych` causé par le lanceur', () => {
   const POSE: GameOp = { op: 'beginPsych', psychType: { id: 'peur' }, indice: 2, source: 'caster' };
-  it('part au crochet avec sa source, le lanceur : VDM 10 l.555', () => {
+  it('part au crochet avec sa source, le lanceur : VDM 10 l.549', () => {
     const c = horreur(), recues: unknown[] = [];
     applyOps(c, [POSE], { idNeuf: idsDeTest, auteurId: 'mage', catalogue: cat, source: SORT, onFrayeur: (_cible, frayeur, auteurId) => { recues.push([frayeur, auteurId]); return []; } });
     expect(recues).toEqual([[{ kind: 'peur', indice: 2, source: 'caster' }, 'mage']]);

@@ -71,11 +71,11 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
     ...metaDeLAttenuation, amount: { label: 'Dégâts en moins', hint: 'Négatif : en plus' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' }, ...metaDuContre,
     test: { label: 'au prix d’un Test', hint: 'Absent : d’office' }, renvoi: { label: 'un coup à 0 Dégât est renvoyé' },
   })),
-  /** VDM 04 l.495 */
+  /** VDM 04 l.508 */
   variante('Le DR seul', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('drSeul'), ...champContre,
   }), { ...metaDeLAttenuation, ...metaDuContre })),
-  /** VDM 05 l.142 */
+  /** VDM 05 l.153 */
   variante('Sans la Blessure minimale', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('sansPlancher'), ...champContre,
   }), { ...metaDeLAttenuation, ...metaDuContre })),
@@ -98,7 +98,7 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
   }), { ...metaDeLAttenuation, par: { label: 'Blessures divisées par' }, groupe: { label: 'infligées par' } })),
 ]);
 /** Le Test qui perce ce qui cache un corps (ops `inapercu`, `percer`) ; `contre` : le DR d'Incantation à battre, ou le même
- *  Test joué par l'auteur ; `talent` : seul son possesseur le joue. CRB 071 l.565-571 ; LDB 48 l.625-637 ; VDM 04 l.434 */
+ *  Test joué par l'auteur ; `talent` : seul son possesseur le joue. CRB 071 l.565-571 ; LDB 48 l.625-637 ; VDM 04 l.447 */
 export const testDeReperageSchema = nommerChamps(z.strictObject({
   ...sujetDuJetSchema.shape,
   difficulty: difficultySchema,

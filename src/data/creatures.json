@@ -126401,7 +126401,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 65,
-      "note": "VDM 04 l.483"
+      "note": "VDM 04 l.496"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -126518,7 +126518,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 101,
-      "note": "VDM 07 l.453"
+      "note": "VDM 07 l.466"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -126755,7 +126755,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 134,
-      "note": "VDM 10 l.313"
+      "note": "VDM 10 l.307"
     },
     "maison": "Mouvement, Dégâts et Peur du livre ; le reste du profil est celui du Petit élémentaire (`elementaire-petite`). Valeurs maison révisables (#6255).",
     "appearance": {
@@ -126764,7 +126764,7 @@
     "provenanceDesMilieux": {
       "maison": "Élémentaire né d’un Sort : jamais rencontré au hasard."
     },
-    "sansRecolte": "Des flammes : elles ne laissent rien (VDM 10 l.313)."
+    "sansRecolte": "Des flammes : elles ne laissent rien (VDM 10 l.307)."
   },
   {
     "id": "epee-sanguine",
@@ -126815,7 +126815,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 135,
-      "note": "VDM 10 l.399"
+      "note": "VDM 10 l.393"
     },
     "maison": "Vol, Capacité de Combat et Dégâts du livre ; Mouvement 4, Force, Endurance, Initiative et Agilité 30, Blessures 1 posés. Valeurs maison révisables (#6255).",
     "appearance": {
@@ -126824,7 +126824,7 @@
     "provenanceDesMilieux": {
       "maison": "Objet né d’un Sort : jamais rencontré au hasard."
     },
-    "sansRecolte": "De la magie : elle ne laisse aucun reste (VDM 10 l.399)."
+    "sansRecolte": "De la magie : elle ne laisse aucun reste (VDM 10 l.393)."
   },
   {
     "id": "ver-d-ambre",

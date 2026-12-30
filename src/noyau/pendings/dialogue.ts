@@ -13,7 +13,7 @@ export interface EtatDialogue {
   dialogue: Dialogue;
   nodeId: string;
   speakerId?: string;
-  /** La scène où se tient l'interlocuteur à qui l'on parle de loin (op `reveler` `parole`). VDM 07 l.382 */
+  /** La scène où se tient l'interlocuteur à qui l'on parle de loin (op `reveler` `parole`). VDM 07 l.395 */
   absent?: string;
   session: number;
 }

@@ -136,7 +136,7 @@ const actif = (b: Banc) => b.getState().battle!.order[b.getState().battle!.turn]
 /** La partie enregistrée puis relue. */
 const relire = (b: Banc): void => { const { battle } = b.getState(); b.setState({ battle: { ...structuredClone(battle!), reachable: new Map() } }); };
 
-describe('Distorsion temporelle (VDM 04 l.349)', () => {
+describe('Distorsion temporelle (VDM 04 l.362)', () => {
   const lancee = () => {
     const b = ouvrir('4e', [pion('ami1', 'heros', 4), pion('e1', 'ennemi', 9), mage(), pion('e2', 'ennemi', 10), pion('ami2', 'heros', 6, { conditions: [{ id: 'hemorragique', value: 1 }] as never }), loin()]);
     b.setState((s) => ({ battle: { ...s.battle!, turn: 2 } }));
@@ -295,7 +295,7 @@ describe('Filet d’Amyntok (LDB 48 l.353)', () => {
   });
 });
 
-describe('Halo purificateur (VDM 04 l.416)', () => {
+describe('Halo purificateur (VDM 04 l.429)', () => {
   const MAGE = { skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }] } as never;
   const sous = (halo: boolean, x = 6) => {
     const b = ouvrir('4e', [mage(), pion('sorcier', 'heros', x, MAGE), pion('ennemi', 'ennemi', 25, MAGE)]);

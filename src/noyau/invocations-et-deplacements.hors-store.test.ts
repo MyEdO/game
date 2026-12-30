@@ -1,6 +1,6 @@
 /**
  * CE QU'UN SORT INVOQUE OBÉIT À SES BORNES, ET CE QU'IL DÉPLACE À SES RÈGLES, joués par la porte du jeu.
- * VDM 09 l.433 ; VDM 10 l.311-315, l.397-399
+ * VDM 09 l.433 ; VDM 10 l.305-309, l.391-393
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { applyOps } from '../engine/ops';
@@ -58,7 +58,7 @@ describe('La laisse d’une invocation', () => {
     expect([3, 5].map((x) => atteint(c, chien.id, x))).toEqual([false, true]);
   });
 
-  it('l’élémentaire sort du feu au contact, et ne s’en éloigne pas à plus de 12 mètres (VDM 10 l.313)', () => {
+  it('l’élémentaire sort du feu au contact, et ne s’en éloigne pas à plus de 12 mètres (VDM 10 l.307)', () => {
     const refus = ({ banc, qui }: Combat) => castTargetBlock(banc.getState, qui('l'), effectiveSpellOf({ spellId: 'cognat-de-l-atre' }, qui('l'), CAT)!, qui('l'))?.refus?.motif;
     expect(refus(auCombat(E('e', 20)))).toBe('conditionDeLancement');
     const c = auCombat(E('e', 20));
@@ -71,7 +71,7 @@ describe('La laisse d’une invocation', () => {
     expect([8, 9].map((x) => atteint(c, petit, x))).toEqual([true, false]);
   });
 
-  it('l’élémentaire n’obéit qu’à la voix (VDM 10 l.313)', () => {
+  it('l’élémentaire n’obéit qu’à la voix (VDM 10 l.307)', () => {
     const agit = (muet: boolean) => {
       const c = auCombat(E('e', 20));
       scene(c, FEU);
@@ -84,7 +84,7 @@ describe('La laisse d’une invocation', () => {
     expect([agit(false), agit(true)]).toEqual([[true, false], [true, true]]);
   });
 
-  it('l’épée, sa frappe donnée, revient au lanceur (VDM 10 l.399)', () => {
+  it('l’épée, sa frappe donnée, revient au lanceur (VDM 10 l.393)', () => {
     const c = lancer(auCombat(E('e', 20)), 'epees-sanguines');
     jouerLeGeste(c, 'epees-sanguines');
     c.banc.getState().terminerLeTour();
@@ -97,7 +97,7 @@ describe('La laisse d’une invocation', () => {
   });
 });
 
-describe('L’eau jetée sur l’élémentaire (VDM 10 l.313)', () => {
+describe('L’eau jetée sur l’élémentaire (VDM 10 l.307)', () => {
   it('l’action s’offre contre lui, le détruit et dépense le contenant ; l’épée ne le blesse pas', () => {
     const c = auCombat(E('porteur', 9, { items: [{ ...itemFromTrappingById('outre-a-eau', idsDeTest)!, uid: 'outre' }] }), E('sec', 10));
     scene(c, FEU);
@@ -166,7 +166,7 @@ describe('L’ordre donné à ce qu’un sort invoque', () => {
     expect(invoque(c).dead).toBe(true);
   });
 
-  it('une seule épée à la fois sur un même adversaire (VDM 10 l.399)', () => {
+  it('une seule épée à la fois sur un même adversaire (VDM 10 l.393)', () => {
     const c = lancer(auCombat(E('e', 8), E('f', 5)), 'epees-sanguines');
     const [une] = invoques(c), autre: Combatant = { ...une, id: 'autre' };
     c.banc.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants, autre] } }));
@@ -219,7 +219,7 @@ describe('Les cibles du voisinage', () => {
   const FEU_PRIS = { conditions: [{ id: 'en-flammes', value: 1 }] } as unknown as Partial<Combatant>;
   const flammes = (c: Combat, id: string) => stacks(c.qui(id), 'en-flammes', CAT);
 
-  it('Embrasement : d’une cible déjà En flammes, trois États vont à d’autres, à 2 mètres au plus d’elle (VDM 10 l.363)', () => {
+  it('Embrasement : d’une cible déjà En flammes, trois États vont à d’autres, à 2 mètres au plus d’elle (VDM 10 l.357)', () => {
     const joue = (cible: Partial<Combatant>) => {
       const c = lancer(auCombat(E('e', 8, cible), E('a', 9), E('b', 7), E('loin', 10)), 'embrasement', { cible: 'e', elus: ['loin', 'a', 'b', 'a'] });
       return ['e', 'a', 'b', 'loin'].map((id) => flammes(c, id));
@@ -230,13 +230,13 @@ describe('Les cibles du voisinage', () => {
     expect(narrees('embrasement')).toBe(0);
   });
 
-  it('Tempête de Shemtek prudente : ses éclairs restent à (Bonus de Force Mentale) × 2 mètres du lanceur (VDM 07 l.481)', () => {
+  it('Tempête de Shemtek prudente : ses éclairs restent à (Bonus de Force Mentale) × 2 mètres du lanceur (VDM 07 l.494)', () => {
     const c = lancer(auCombat(E('pres', 5), E('loin', 7)), 'tempete-de-shemtek', { choix: 'prudente', elus: ['pres', 'loin'] });
     expect([perdues(c, 'pres') > 0, perdues(c, 'loin')]).toEqual([true, 0]);
     expect(narrees('tempete-de-shemtek')).toBe(0);
   });
 
-  it('Lames d’Azur : l’arme courte les prend au début du Round, la Longue à sa fin, la pique passe au travers (VDM 07 l.333)', () => {
+  it('Lames d’Azur : l’arme courte les prend au début du Round, la Longue à sa fin, la pique passe au travers (VDM 07 l.346)', () => {
     const joue = (reach: ReachId) => {
       const c = lancer(auCombat(E('e', 3)), 'lames-d-azur');
       c.qui('e').weapons = [{ ...armeDeTest('epee'), reach: REACH_LABELS[reach] }];
@@ -248,7 +248,7 @@ describe('Les cibles du voisinage', () => {
     expect(narrees('lames-d-azur')).toBe(0);
   });
 
-  it('Fournaise flétrissante : ôter l’armure lève un Exténué et ses PA, une seule fois (VDM 10 l.452)', () => {
+  it('Fournaise flétrissante : ôter l’armure lève un Exténué et ses PA, une seule fois (VDM 10 l.446)', () => {
     const c = lancer(auCombat(E('e', 3)), 'fournaise-fletrissante');
     const e = c.qui('e');
     e.items = [{ ...itemFromTrappingById('chemise-de-mailles', idsDeTest)!, equipped: true }];

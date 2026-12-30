@@ -347,7 +347,7 @@ export const TABLES = {
       reglerLIncantation(set, (pc) => ({ epreuvesDesOptions: { ...pc.epreuvesDesOptions, [cle]: result.success } }));
       return { applique: [] };
     },
-    // Un dé d'un Sort (`pousserLeDeDuSort`) : l'incantation figée le retient, le lancer garanti reprend. VDM 05 l.302 ; HEPG 42 l.163
+    // Un dé d'un Sort (`pousserLeDeDuSort`) : l'incantation figée le retient, le lancer garanti reprend. VDM 05 l.315 ; HEPG 42 l.163
     deDuSort: (get, set, step) => {
       const de = step.de?.result?.total;
       const cle = step.meta?.cleDuDe;

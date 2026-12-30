@@ -21,7 +21,7 @@ const doc = document(
     passive: passifsDe(mecaniqueDe({ 'charMod.min': 'admis' }).gameOp).optional(),
     effects: z.array(triggeredEffectSchema).optional(),
     note: z.string().optional(),
-    /** Elle échappe au regard sous une tenue portée au corps. VDM 04 l.533 */
+    /** Elle échappe au regard sous une tenue portée au corps. VDM 04 l.546 */
     sousLaTenue: z.literal(true).optional(),
     /** Les formes de la tête que la Mutation donne à son porteur dessiné (#4413). */
     formesDeTete: formesDeTeteSchema.optional(),

@@ -13804,9 +13804,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 65,
-      "note": "VDM 04 l.483"
+      "note": "VDM 04 l.496"
     },
-    "maison": "Trait maison des mains qui entraînent sous terre : leur prise n’ouvre que la Suffocation (VDM 04 l.483). MyEdO/game#6255",
+    "maison": "Trait maison des mains qui entraînent sous terre : leur prise n’ouvre que la Suffocation (VDM 04 l.496). MyEdO/game#6255",
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "04",
@@ -13876,9 +13876,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 135,
-      "note": "VDM 10 l.399"
+      "note": "VDM 10 l.393"
     },
-    "maison": "Trait maison de ce que rien ne blesse, pas même la magie (VDM 10 l.399 ; VDM 11 l.446, l.509). MyEdO/game#6255",
+    "maison": "Trait maison de ce que rien ne blesse, pas même la magie (VDM 10 l.393 ; VDM 11 l.446, l.509). MyEdO/game#6255",
     "horsDeLaCreation": true,
     "passive": [
       {
@@ -13949,9 +13949,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 134,
-      "note": "VDM 10 l.313"
+      "note": "VDM 10 l.307"
     },
-    "maison": "Trait maison de l’élémentaire de l’âtre : ses Dégâts mettent le feu, une pinte d’eau le détruit (VDM 10 l.313). MyEdO/game#6255",
+    "maison": "Trait maison de l’élémentaire de l’âtre : ses Dégâts mettent le feu, une pinte d’eau le détruit (VDM 10 l.307). MyEdO/game#6255",
     "horsDeLaCreation": true,
     "effects": [
       {
@@ -14022,9 +14022,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 135,
-      "note": "VDM 10 l.399"
+      "note": "VDM 10 l.393"
     },
-    "maison": "Trait maison du lanceur qui a dépensé son Action à diriger ce qu’il a invoqué ce Round (VDM 08 l.447 ; VDM 10 l.399). MyEdO/game#6255",
+    "maison": "Trait maison du lanceur qui a dépensé son Action à diriger ce qu’il a invoqué ce Round (VDM 08 l.447 ; VDM 10 l.393). MyEdO/game#6255",
     "horsDeLaCreation": true
   },
   {

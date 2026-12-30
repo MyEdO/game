@@ -70,12 +70,12 @@ export function woundsFromHit(
     if (weapon) totalDamage *= siegeMultiplier(weapon, target, cat);
     minWounds = 0;
   }
-  if (attenuationsSubies(target, 'drSeul', cat).some(({ op }) => joueContre(op.contre, source, cat))) return blessuresInfligeesPar(attaquant, target, Math.max(0, dr), cat); // VDM 04 l.495
+  if (attenuationsSubies(target, 'drSeul', cat).some(({ op }) => joueContre(op.contre, source, cat))) return blessuresInfligeesPar(attaquant, target, Math.max(0, dr), cat); // VDM 04 l.508
   // LDB 62 l.327 ; CRB 086 l.304
   const passifs = weaponPassiveOps(weapon, cat, { attaquant, cible: target });
   const dommages = passifs.filter((op): op is Extract<GameOp, { op: 'weaponDamageMod' }> => op.op === 'weaponDamageMod');
   if (dommages.some((op) => op.sansMinimumDeBlessure)
-    || attenuationsSubies(target, 'sansPlancher', cat).some(({ op }) => joueContre(op.contre, source, cat))) minWounds = 0; // VDM 05 l.142
+    || attenuationsSubies(target, 'sansPlancher', cat).some(({ op }) => joueContre(op.contre, source, cat))) minWounds = 0; // VDM 05 l.153
   const { types } = source;
   if (location) totalDamage = degatsAttenues(target, location, types, totalDamage, cat);
   const { degats, sansBlessure } = degatsReduits(target, totalDamage, source, cat);

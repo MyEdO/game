@@ -1,6 +1,6 @@
 /**
  * Ce que chaque clause de Sort vise, atteint, ajoute et attend, jouée du lancer à son effet.
- * VDM 11 l.267-271 ; VDM 07 l.368 ; EDOC 13 l.441-457 ; VDM 04 l.339 ; VDM 08 l.518 ; VDM 02 l.351 ; VDM 05 l.486 ; LDB 48 l.229, l.239 ;
+ * VDM 11 l.267-271 ; VDM 07 l.381 ; EDOC 13 l.441-457 ; VDM 04 l.352 ; VDM 08 l.518 ; VDM 02 l.351 ; VDM 05 l.499 ; LDB 48 l.229, l.239 ;
  * LDB 42 l.136, l.173 ; LDB 43 l.20, l.162, l.186, l.307 ; PDTC 35 l.51 ; AA 06 l.495 ; VDM 13 l.185-191 ;
  * LDB 15 l.84 ; CRB 037 l.45 ; LDB 40 l.19 ; LDB 46 l.119
  */
@@ -109,7 +109,7 @@ describe('Feu bleu et Feu rose de Tzeentch (EDOC 13 l.441-457)', () => {
   });
 });
 
-describe('Malédiction du Destin : Destin fatal porte à 1 mille (VDM 07 l.368)', () => {
+describe('Malédiction du Destin : Destin fatal porte à 1 mille (VDM 07 l.381)', () => {
   const maudire = (...options: string[]) => {
     const combat = auCombat({ id: 'c', x: 20, plus: { fate: 1 } });
     lancer(combat, 'malediction-du-destin', 'c', () => { if (options.length) prendre(combat.banc, 'malediction-du-destin', ...options); });
@@ -120,7 +120,7 @@ describe('Malédiction du Destin : Destin fatal porte à 1 mille (VDM 07 l.368)'
   });
 });
 
-describe('Crevasse : la chute (VDM 04 l.339)', () => {
+describe('Crevasse : la chute (VDM 04 l.352)', () => {
   const ENDURANT = { characteristics: { endurance: 60 } as Combatant['characteristics'] };
   const tomber = (esquive: number, dr = 0, plus: Partial<Combatant> = {}, de = 5) => {
     const combat = auCombat({ id: 'c', x: 3, plus });
@@ -198,7 +198,7 @@ describe('Le malus à l’Incantation épargne Contre-sort et dissipation', () =
     const { toute, reussite } = drDuPorteur(c, { teste: { skill: { id: 'langue', spec: 'magick' } }, ...plus }, false, {}, CAT);
     return [...drDesEffets(c, plus, CAT), ...toute, ...reussite].map((l) => l.dr).filter((dr) => dr < 0);
   };
-  it.each([['silence', -3], ['refraction-prismatique-de-habermas', -1]])('%s : %i DR à l’Incantation de chacun, aucun à la dissipation (VDM 02 l.351 ; VDM 05 l.486)', (id, malus) => {
+  it.each([['silence', -3], ['refraction-prismatique-de-habermas', -1]])('%s : %i DR à l’Incantation de chacun, aucun à la dissipation (VDM 02 l.351 ; VDM 05 l.499)', (id, malus) => {
     const combat = auCombat({ id: 'c', x: 3, kind: 'heros' });
     combat.qui('l').characteristics['force-mentale'] = 60;
     lancer(combat, id, 'l');

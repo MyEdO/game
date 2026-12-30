@@ -103,7 +103,7 @@ export type DeclarationAuRegime<K, D, R> = K extends keyof typeof OPS_AU_REGIME_
 export type CatalogueDePayloads<D, R> = { [K in keyof D & string]: SchemaAuRegime<K, DeclarationAuRegime<K, D[K], R>, R> };
 
 /** Les quantités qu'une op exécutée résout à la pose et qu'un passif porte déjà en nombre, comme `moveMod`
- *  (`modDeMouvementPassifSchema`). LDB 46 l.119 ; LRCC 23 l.467 ; VDM 07 l.343 */
+ *  (`modDeMouvementPassifSchema`). LDB 46 l.119 ; LRCC 23 l.467 ; VDM 07 l.356 */
 export const QUANTITES_FIGEES = {
   testMod: { amount: z.number() },
   charMod: { mod: z.number() },
@@ -338,7 +338,7 @@ const sousTypeDOptionSchema = enumNomme({ arme: 'd’arme', objet: 'd’objet' }
 /** Ce qu'une option propose, lu au catalogue et sur la cible (`deployerLesOptions`, `engine/optionsDuChoix.ts`) : une option
  *  par entrée, dont l'id remplit le gabarit `ARG_TEMPLATE` de ses effets, ou la spécialisation `choix` de son `grantTalent`.
  *  `defauts` : ceux de l'arme tenue par la cible, de la `matiere` dite ; `objets` : les objets inanimés sans magie, hors des Groupes `sauf` ; `objetsDeLaCible` : les siens, sans magie, en métal ou non (`metal`), qui portent ou non une Qualité (`avec`, `sans`), ou ceux d'un état (`enEtat`), magiques compris.
- *  LDB 48 l.134, l.446 ; VDM 03 l.480-497 ; VDM 05 l.411, l.502-508 ; VDM 09 l.447 */
+ *  LDB 48 l.134, l.446 ; VDM 03 l.480-497 ; VDM 05 l.424, l.515-521 ; VDM 09 l.447 */
 const sourceDOptionsSchema = z.discriminatedUnion('de', [
   variante('Atouts', nommerChamps(z.strictObject({ de: z.literal('atouts'), subType: sousTypeDOptionSchema }), { de: { label: 'source' }, subType: { label: 'genre' } })),
   variante('Défauts de l’arme tenue', nommerChamps(z.strictObject({ de: z.literal('defauts'), subType: sousTypeDOptionSchema, matiere: cibleObjetSchema.shape.matiere }), { de: { label: 'source' }, subType: { label: 'genre' }, matiere: { label: 'matière de l’arme', hint: 'Vide : toutes' } })),
@@ -444,7 +444,7 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     /** Les mètres qui séparent au plus deux cibles désignées, là où elles se tiennent quand on les désigne. TT 11 l.418 */
     dispersion: formuleSansTirageSchema.optional(),
     parmi: condition.optional(),
-    /** Désignables : ceux qui se tiennent à `metres` au plus de la cible touchée, elle exceptée, ou du lanceur. VDM 10 l.363 ; VDM 07 l.481 */
+    /** Désignables : ceux qui se tiennent à `metres` au plus de la cible touchée, elle exceptée, ou du lanceur. VDM 10 l.357 ; VDM 07 l.494 */
     autour: marquerProduit(nommerChamps(z.strictObject({ de: enumNomme({ cible: 'la cible', lanceur: 'le lanceur' }), metres: formuleSansTirageSchema }), {
       de: { label: 'autour de' }, metres: { label: 'rayon (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     }), 'arbreDeFlow', 'flow.repartition.autour').optional(),
@@ -601,7 +601,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     psychType: idDe('psychology').optional(),
     /** Filtre des déclencheurs de l'issue d'un Test du porteur : ces Compétences seules. LDB 47 l.342 */
     skills: listeSansCle(z.array(ref('skill')).min(1)).optional(),
-    /** Filtre des mêmes déclencheurs : la Caractéristique du Test joué. VDM 07 l.142 */
+    /** Filtre des mêmes déclencheurs : la Caractéristique du Test joué. VDM 07 l.146 */
     characteristic: charKeySchema.optional(),
     /** Filtre des mêmes déclencheurs : le Test évite une attaque ou un Sort (`JetDeTest.enDefense`, Dissipation). VDM 08 l.148 */
     enDefense: z.literal(true).optional(),

@@ -1,6 +1,6 @@
 /**
  * GESTE qu'un effet offre à son porteur tant qu'il dure : un Flow joué à son gré pour une Action, un Mouvement ou un geste
- * gratuit (`ActiveEffect.gesteOffert`, op `gesteOffert`), offert par source. MSRC 04 l.211 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.397 ; RM 48 l.83
+ * gratuit (`ActiveEffect.gesteOffert`, op `gesteOffert`), offert par source. MSRC 04 l.211 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.391 ; RM 48 l.83
  */
 import { EMPTY_FLOW, walkFlow, type Flow } from './flowCore';
 import type { RaisonDuRefus } from './journal';

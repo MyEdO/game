@@ -572,7 +572,7 @@ export const TABLES = {
       run: ouvrirLesTestsDuRound,
     },
     {
-      id: 'zones-round-tick', // VDM 10 l.277, l.480 ; VDM 15 l.358 ; LDB 48 l.100 ; EDOC 13 l.321-325
+      id: 'zones-round-tick', // VDM 10 l.271, l.474 ; VDM 15 l.358 ; LDB 48 l.100 ; EDOC 13 l.321-325
       phase: 'onRoundEnd',
       order: 77, // la Suffocation qu'une zone pose joue ce Round (`suffoquerDesLaPose`). VDM 09 l.300
       run: ({ get, set, battle, sink }) => {

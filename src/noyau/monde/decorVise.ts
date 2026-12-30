@@ -82,7 +82,7 @@ export function propEnFeu(scene: Pick<Scene, 'flags'>, e: SceneEntity, cat: Cata
   return prop?.light?.feu && leFeuBrule(scene, e.id) ? prop : undefined;
 }
 
-/** La largeur de la flamme du décor `e`, en mètres : celle de la primitive de son type qui émet, à son échelle ; 0 sans elle. VDM 10 l.412-414 */
+/** La largeur de la flamme du décor `e`, en mètres : celle de la primitive de son type qui émet, à son échelle ; 0 sans elle. VDM 10 l.406-408 */
 export function largeurDeLaFlammeM(e: SceneEntity, cat: Catalogue): number {
   const flamme = entreeDe('props', e.decor?.id, cat)?.volume.primitives.find((p) => p.emet);
   if (!flamme) return 0;

@@ -57,7 +57,7 @@ const ALLIES_SEULS = [
   'coeurs-ardents', // LDB 48 l.229
   'en-bon-ordre', // AA 06 l.501-507
   'en-terrain-dangereux', // AA 06 l.513-519
-  'distorsion-temporelle', // VDM 04 l.349
+  'distorsion-temporelle', // VDM 04 l.362
   'courage-du-loup', // PDTC 35 l.19
 ];
 

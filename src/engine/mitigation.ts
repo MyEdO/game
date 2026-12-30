@@ -52,7 +52,7 @@ export interface SourceDeDegats { types: readonly string[]; magique: boolean; pr
 
 type Portee = NonNullable<Extract<OpDAttenuation, { mode: 'degats' }>['contre']>;
 
-/** Les provenances d'une source que nomme chaque valeur de `contre.provenance`. DPG 34 l.149 ; VDM 04 l.495 */
+/** Les provenances d'une source que nomme chaque valeur de `contre.provenance`. DPG 34 l.149 ; VDM 04 l.508 */
 const PROVENANCES: Record<NonNullable<Portee['provenance']>, readonly SourceDeDegats['provenance'][]> = {
   coup: ['melee', 'distance'], distanceOuSort: ['distance', 'sort'], autre: ['autre'],
 };
@@ -70,7 +70,7 @@ export function joueContre(contre: Portee | undefined, source: SourceDeDegats | 
 }
 
 /** Les Types par lesquels une Immunité juge `source` : aucun pour un coup d'arme ; ceux de son Domaine pour un Sort qui en a,
- *  à défaut les siens ; et `magique` pour ce qui l'est. LDB 85 l.174 ; ZI 08 l.28 ; VDM 10 l.152 */
+ *  à défaut les siens ; et `magique` pour ce qui l'est. LDB 85 l.174 ; ZI 08 l.28 ; VDM 10 l.146 */
 function typesJugesParLImmunite(source: SourceDeDegats, cat: Catalogue): readonly string[] {
   if (PROVENANCES.coup.includes(source.provenance)) return [];
   const duDomaine = source.types.filter((t) => entreeDe('damageTypes', t, cat)?.domain);

@@ -54,7 +54,7 @@ export function corruptionEnJeu(etat: Jeu & { readonly catalogue?: Catalogue }, 
 }
 
 /** La puce d'une désignation : l'option retenue pour l'emplacement de carrière, le composant et son Sort, la personne
- *  désignée. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.326 */
+ *  désignée. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.320 */
 function puceDeDesignation(d: Extract<FaitVisible, { genre: 'designation' }>['designe'], cle: string, ton: Ton): Puce {
   switch (d.quoi) {
     case 'creneau': return puce(cle, 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent), t('ecran.designation.creneau'), null, ton);

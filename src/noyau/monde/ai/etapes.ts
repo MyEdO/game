@@ -152,7 +152,7 @@ export interface Choix extends Moyens {
    *  Contact). Null si aucun héros visible → bénéfice marginal contre un mannequin neutre (aiSpellValue). */
   refEnemy: Combatant | null;
   evaluationDuGeste: ReturnType<typeof evaluationDe>;
-  /** Ce que ses effets font à ses invocations, elles comptées des siens. VDM 10 l.399 */
+  /** Ce que ses effets font à ses invocations, elles comptées des siens. VDM 10 l.393 */
   invocations: Combatant[];
   /** Pas menacé au contact avec un repli (LDB 46 l.144), et sans réserve aboutie : elle se lance ou attend, aucune autre
    *  Focalisation ne la remplace (LDB 46 l.130). */

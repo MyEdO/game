@@ -238,7 +238,7 @@ export function ouvrirLaRecuperationDeMunition(get: Get, set: SetFn, tireur: Com
 
 /** Accorde les sols de la scène aux zones en jeu (`solsDesZones`), les poses permanentes `neuves` en plus, et y repose les corps dont
  *  le sol change ; ceux des zones `finies` le perdent (`subirLaPerteDuSol`), celui qu'une illusion réservait à ses dupes compris, et leurs
- *  Structures avec (`structuresDesZones`). VDM 04 l.329 ; VDM 08 l.392 */
+ *  Structures avec (`structuresDesZones`). VDM 04 l.342 ; VDM 08 l.392 */
 export function accorderLesSols(get: Get, set: SetFn, finies?: readonly BattleZone[], neuves: readonly SolPose[] = []): void {
   const { scene, battle, catalogue: cat } = get();
   if (battle) battle.combatants = structuresDesZones(battle.combatants, zonesEnJeu({ battle }), scene, cat);

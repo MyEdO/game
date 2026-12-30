@@ -118,7 +118,7 @@ export const OPS_DE_LA_DUREE = {
     if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, sortie, cat);
     // CRB 071 l.541
     const relaye = reecrireFlow(o.flow, (n) => (n.kind === 'test' ? { ...n, test: contreLIncantation(n.test, ctx) } : n));
-    // VDM 05 l.397
+    // VDM 05 l.410
     const flow = ctx.location ? reecrireLesOps(relaye, (op) => {
       if (op.op !== 'damageArmour' || !op.atHitLocation) return op;
       return { op: op.op, localisation: ctx.location };

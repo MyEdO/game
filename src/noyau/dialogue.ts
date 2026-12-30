@@ -52,7 +52,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeReponseDeDialogue } from './designations';
 import { sourceDeLaGraine } from './rollSeam';
 
-/** Les effets qu'une parole produit de loin ; toute autre réponse exige d'être sur place. VDM 07 l.382 */
+/** Les effets qu'une parole produit de loin ; toute autre réponse exige d'être sur place. VDM 07 l.395 */
 const EFFETS_DE_LA_PAROLE: ReadonlySet<unknown> = new Set(['setFlag', 'poserEtat', 'setObjective', 'clearObjective', 'poserAmbition', 'journal', 'document', 'revealClue', 'discreditClue', 'endDialogue']);
 
 /** Le dialogue `d` tel qu'il se tient de loin : les réponses sans prix ni effet sur le lieu ; un nœud qui n'en garde aucune offre de se taire. */
