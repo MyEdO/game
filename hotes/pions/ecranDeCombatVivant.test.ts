@@ -147,7 +147,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       return this.matches('.main') ? new DOMRect(0, MAIN, CHAMP, CHAMP - MAIN) : new DOMRect(0, 0, CHAMP, CHAMP);
     });
     let arret = { left: 0, top: 0 };
-    vi.spyOn(Element.prototype, 'scrollTo').mockImplementation((vers) => { arret = vers as typeof arret; });
+    vi.spyOn(Element.prototype, 'scrollTo').mockImplementation((vers) => { arret = vers as unknown as typeof arret; });
     vi.spyOn(Element.prototype, 'scrollLeft', 'get').mockImplementation(() => arret.left);
     vi.spyOn(Element.prototype, 'scrollTop', 'get').mockImplementation(() => arret.top + RESTE);
     const t = ouvrir('manuel');
