@@ -227,7 +227,7 @@ const laPremiere = <T>(suivre: (graine: number) => T, premiere: number) => (): T
   }
   throw new Error(`Aucune des ${GRAINES} graines ne mène l’expédition à son terme.`, { cause });
 };
-const surLaRoute = detenteur(laPremiere(suivreLaRoute, 37));
+const surLaRoute = detenteur(laPremiere(suivreLaRoute, 40));
 const auSite = detenteur(laPremiere(suivreAuSite, 37));
 
 /** La première partie, de `GRAINE` en montant, où le Défricheur, muni de quoi payer, engage un Garde qui reste : une recrue
