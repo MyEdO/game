@@ -319,7 +319,7 @@ describe('la conversation', () => {
     const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
     expect(corps).toEqual(expect.arrayContaining([
       expect.objectContaining({ type: 'ligne', texte: enjeu, ton: 'alerte' }),
-      expect.objectContaining({ type: 'jet', chances: { pourcent: expect.any(Number), dit: expect.stringMatching(/^\d+ % de chances/) } }),
+      expect.objectContaining({ type: 'jet', chances: { pourcent: expect.any(Number), de: expect.any(String), dit: expect.stringMatching(/^\d+ % de chances/) } }),
     ]));
   });
 

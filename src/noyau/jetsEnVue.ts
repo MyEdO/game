@@ -188,7 +188,7 @@ export interface CompositionDeJet {
 }
 
 type DonneesDeLigne =
-  | { genre: 'test'; qui: string | null; poste?: { nom: string; enjeux?: Readonly<IssuesDuJet> }; test: string; cible: number | null; jet: DeDuTest | null; sort?: ReferenceDeSort; mods?: ModLine[]; modsDR?: LigneDeDR[]; composition?: CompositionDeJet; seuil?: RollBreakdown['seuil']; /** Les sources d'Avantage et de Désavantage que porte la cible. CRB 024 l.50-54 */ sources?: readonly LigneDeSource[] }
+  | { genre: 'test'; qui: string | null; poste?: { nom: string; enjeux?: Readonly<IssuesDuJet> }; test: string; cible: number | null; jet: DeDuTest | null; sort?: ReferenceDeSort; mods?: ModLine[]; modsDR?: LigneDeDR[]; composition?: CompositionDeJet; seuil?: RollBreakdown['seuil']; /** Les sources d'Avantage et de Désavantage que porte la cible. CRB 024 l.50-54 */ sources?: readonly LigneDeSource[]; /** Ce que ce Test vaut au coup qu'il oppose, en pour cent, avant son dé (`chancesDuCoup.ts`) */ duCoup?: { but: 'toucher' | 'eviter'; chances: number } }
   | { genre: 'table'; qui: string | null; table: string; jet: { d100: number; effectif: number; ligne: string; issueDuPot?: SequencePotOutcome } | null }
   | { genre: 'de'; qui: string | null; de: string; jet: { naturel: number; total: number; lecture: string } | null };
 
@@ -826,6 +826,7 @@ type ReglagesDeLigne = {
   support?: SupportDetail;
   forcee?: boolean;
   critique?: boolean;
+  duCoup?: { but: 'toucher' | 'eviter'; chances: number };
 };
 
 const referenceDeCompetence = (ref: RefDesignee): ReferenceDeJet => ({ genre: 'competence', ...ref });
@@ -843,7 +844,7 @@ type CibleAnnoncee = { target?: number; drComptes?: number } | null | undefined;
 /** La ligne du Test `test` de `qui` : sa `cible` est le plus haut dé qui réussit (`seuilDeReussite`), ses sources sont celles du jet posé `r`, la porte des jets comprise (`jeterLeDe`),
  *  à défaut celles qu'annonce `options` avant le jet. CRB 024 l.50-54 */
 function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: CibleAnnoncee, options: ReglagesDeLigne = {}, cat: Catalogue): LigneLue {
-  const { id, reference, sort, masque, composition, seuil, mods, modsDR, forcee, critique } = options;
+  const { id, reference, sort, masque, composition, seuil, mods, modsDR, forcee, critique, duCoup } = options;
   const aide = options.support?.avantage?.[0].cause;
   const sources = (r?.sources ?? options.sources)?.map((x) => (x.cause === aide ? { ...x, by: options.support!.ids.map((qui) => ({ id: qui })) } : x));
   const c = r?.target ?? annonce?.target ?? null;
@@ -868,6 +869,7 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
     ...(!masque && mods?.length ? { mods } : {}),
     ...(!masque && modsDR?.length ? { modsDR } : {}),
     ...(!masque && sources?.length ? { sources } : {}),
+    ...(duCoup ? { duCoup } : {}),
   };
 }
 
@@ -1078,7 +1080,7 @@ function lireLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   const attaque = annonce.jet.pending;
   const lignes: LigneLue[] = [{ slot: step.id, ...ligne(pa.attackerId, attaque.label, null, attaque, {
     id: 'attaquant', reference: referenceAttaque, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources,
-    composition: compositionDuJet(attaque),
+    composition: compositionDuJet(attaque), ...(annonce.chances === null ? {} : { duCoup: { but: 'toucher', chances: annonce.chances } }),
   }, cat) }];
   const defense = annonce.defense;
   if (defense && 'pending' in defense) lignes.push(ligne(defense.pending.opposant ?? pa.targetId, defense.pending.label, null, null, {
@@ -1130,7 +1132,7 @@ function lireLaDefense(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep,
   const lignes: LigneLue[] = [ligne(d.attackerId, libelleDeLAttaqueFigee(d), attaque.jet, undefined, { id: 'attaquant', reference: referenceAttaque, masque: jetFigeRevele(s, JET_FIGE.defense(d)) ? undefined : 'roll', modsDR: attaque.modsDR }, cat)];
   if (annonce?.jet) {
     lignes.push({ slot: step.id, ...ligne(d.defenderId, annonce.test, null, annonce.jet, {
-      id: 'defenseur', reference: referenceDefense, mods: annonce.jet.mods, modsDR: annonce.jet.modsDR, sources: annonce.jet.sources, composition: compositionDuJet(annonce.jet),
+      id: 'defenseur', reference: referenceDefense, mods: annonce.jet.mods, modsDR: annonce.jet.modsDR, sources: annonce.jet.sources, composition: compositionDuJet(annonce.jet), duCoup: { but: 'eviter', chances: annonce.jet.chances },
     }, cat) });
   }
   return vue('cascade', lignes, null, undefined, d.renonce ? 'simple' : 'oppose');

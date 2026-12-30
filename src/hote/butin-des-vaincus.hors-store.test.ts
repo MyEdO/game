@@ -45,7 +45,7 @@ import { t } from '../i18n';
 import { tableTotale } from '../lib/tableTotale';
 import { lesDesA } from '../noyau/battleRng.testkit';
 
-const ENTREES = { graine: 5, regles: {}, cadence: 'auto', desFixes: false } as const;
+const ENTREES = { graine: 14, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 4;
 const JEU = { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
 const GROUPE = ['b1', 'b2', 'b3', 'b4'];

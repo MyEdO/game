@@ -28,6 +28,7 @@ import {
   etatDeLaBarre,
   catalogueDu,
   entreeDe,
+  chancesSurLaCible,
   defenseAttendueDe,
   acteursEnJeu,
   chanceDisponible,
@@ -206,9 +207,11 @@ export function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Comb
   const attaque = apercuDuPreview(() => etat);
   const actif = c.actif && porteurParId(etat, c.actif.id);
   const sujet = attaque && actif && attackTestOf(actif, attaque.weapon, attaque.kind, { cat: catalogueDu(etat) });
+  const chances = attaque && a.cible !== null ? chancesSurLaCible(etat, a.cible, attaque) : null;
   const page = attaque && actif && sujet && jetDuDuel(etat, 'jet', {
     genre: 'test', id: 'jet', etat: 'aJouer', reference: referenceDuSujet(sujet), qui: actif.id, test: testSkillLabel(sujet) ?? attaque.weapon.label,
     cible: ligneDeLApercu(attaque, catalogueDu(etat)).cible, jet: null, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources, composition: attaque,
+    ...(chances === null ? {} : { duCoup: { but: 'toucher', chances } }),
   });
   const visee = a.cible !== null && porteurEnVue(etat, a.cible) ? porteurParId(etat, a.cible) : null;
   const victime = a.cible === null ? undefined : porteurParId(etat, a.cible);

@@ -860,6 +860,7 @@ export {
   type LigneDeJet,
 } from './jetsEnVue';
 export { chancesDeLaLigne, ligneDeLApercu } from './ligneDeJet';
+export { chancesSurLaCible } from './combat/chancesDuCoup';
 export { tonDuFait } from './recapLine';
 export { defenseAttendueDe, fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, niDuSortPour, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';

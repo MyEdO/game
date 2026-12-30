@@ -402,8 +402,6 @@ export function chancesDeLaLigne(l: { cible: number | null; jet?: unknown; sourc
 export const ligneDeLApercu = ({ target, modsDR = [], sources }: { target: number; modsDR?: readonly LigneDeDR[]; sources?: readonly LigneDeSource[] }, cat: Catalogue): { cible: number; sources?: readonly LigneDeSource[] } =>
   ({ cible: seuilDeReussite({ target, drComptes: sommeDesModificateursDR(modsDR) }, undefined, cat), sources });
 
-/** Les chances du Test `l` au détail de la valeur qui le choisit ; rien sans cible. */
-export function detailDesChances(l: Parameters<typeof chancesDeLaLigne>[0], cat: Catalogue): { detail?: string } {
-  const chances = chancesDeLaLigne(l, cat);
-  return chances === null ? {} : { detail: tr('ecran.enScene.chances', { chances }) };
-}
+/** Les `chances`, en pour cent, au détail de la valeur qui les donne ; rien sans elles. */
+export const detailDesChances = (chances: number | null): { detail?: string } =>
+  (chances === null ? {} : { detail: tr('ecran.enScene.chances', { chances }) });

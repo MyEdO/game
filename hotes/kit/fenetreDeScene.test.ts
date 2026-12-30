@@ -99,7 +99,7 @@ describe('une autre fenêtre', () => {
 });
 
 describe('la fenêtre où un dé se joue', () => {
-  const jet = (reste: Partial<Jet> = {}): Jet => ({ type: 'jet', id: 'jet', ton: 'neutre', qui: 'Skritt', combattant: 's', libelle: 'Endurance', cible: '≤ 45', resultat: null, dr: null, verdict: null, modificateurs: [], detail: null, chances: { pourcent: 45, dit: '' }, ...reste }) as Jet;
+  const jet = (reste: Partial<Jet> = {}): Jet => ({ type: 'jet', id: 'jet', ton: 'neutre', qui: 'Skritt', combattant: 's', libelle: 'Endurance', cible: '≤ 45', resultat: null, dr: null, verdict: null, modificateurs: [], detail: null, chances: { pourcent: 45, de: 'de réussir', dit: '' }, ...reste }) as Jet;
   const LANCER = bouton('jetLancer@cascade', 'Lancer', 'jetLancer', ['cascade'], { focus: true });
   const enjeu = { type: 'entite', id: 'enjeu', ton: 'neutre', nom: '', elements: [puce('enjeu/0', 'réussite', 'Rien ne se passe.'), puce('enjeu/1', 'échec', 'Il gagne 1 Point de Corruption.')] } as never;
   const auDe = (reste: Partial<Jet> = {}, ...autres: VueDeLaFenetre['zones'][]) =>
@@ -111,6 +111,10 @@ describe('la fenêtre où un dé se joue', () => {
     expect([document.querySelector('.gs-jet [data-portrait]')!.getAttribute('data-portrait'), dit('.gs-jet h3'), dit('.gs-jet p'), dit('.gs-chances b')]).toEqual(['s', 'Skritt', 'Il ramasse la pierre.', '45 %']);
     expect([...document.querySelectorAll('.gs-issues > div')].map((e) => [...e.children].map((x) => x.textContent))).toEqual([['Réussite', 'Rien ne se passe.'], ['Échec', 'Il gagne 1 Point de Corruption.']]);
     expect(document.body.textContent).not.toMatch(/≤|Test simple/);
+  });
+  it('ce que donnent ses chances se dit sous elles', () => {
+    auDe({ chances: { pourcent: 6, de: 'de toucher', dit: '' } });
+    expect([dit('.gs-chances b'), dit('.gs-chances small')]).toEqual(['6 %', 'de toucher']);
   });
   it('le dé tombé, son issue prend la place des chances et ce qui en découle se lit dessous', () => {
     auDe({ resultat: '78', verdict: 'échec', ton: 'echec', chances: undefined }, { 'fenetre.corps': [jet({ resultat: '78', verdict: 'échec', ton: 'echec', chances: undefined }), puce('consequence/0', 'Corruption', '+1')], 'fenetre.gestes': [VALIDER] });
@@ -139,7 +143,7 @@ describe('la fenêtre où un dé se joue', () => {
     expect(lignes().map((l) => [l.querySelector('b')!.textContent, l.querySelector('small')!.textContent])).toEqual([['Relancer', 'Coûte 1 Point de Chance, ce jet est perdu.']]);
   });
   it('celui qui lui répond garde son visage et ses chances', () => {
-    auDe({ id: 'defense/jet' }, { 'fenetre.corps': [jet({ id: 'defense/jet' }), jet({ id: 'attaque', qui: 'Ratichon', combattant: 'r', chances: { pourcent: 38, dit: '' } })] });
+    auDe({ id: 'defense/jet' }, { 'fenetre.corps': [jet({ id: 'defense/jet' }), jet({ id: 'attaque', qui: 'Ratichon', combattant: 'r', chances: { pourcent: 38, de: 'de réussir', dit: '' } })] });
     expect([document.querySelector('.gs-autres-jets [data-portrait]')!.getAttribute('data-portrait'), dit('.gs-autres-jets b'), dit('.gs-autres-jets em')]).toEqual(['r', 'Ratichon', '38 %']);
   });
   it.each([['reussite', 'réussite', 'Échec'], ['echec', 'échec', 'Réussite']] as const)('l’échange fini en %s pour qui se défend, son adversaire finit de l’autre côté, quoi qu’ait dit son propre dé', (ton, verdict, enFace) => {
@@ -167,7 +171,7 @@ describe('la fenêtre où un dé se joue', () => {
     const tombe = { resultat: '12', verdict: 'réussite', ton: 'reussite', chances: undefined } as const;
     auDe(tombe, { 'fenetre.corps': [jet(tombe), ligne('cible', vise), { ...puce('consequence/blessures/0', 'Blessures', '−5'), detail: 'Ratichon · Blessures' } as never, ligne('issue', compte)], 'fenetre.gestes': [VALIDER] });
     const enBulle = document.querySelector<HTMLElement>('.gs-issue')!.dataset.bulle!.includes(compte);
-    expect([document.querySelector('.gs-jet')!.textContent!.includes(compte), enBulle, dit('.gs-puces')]).toEqual([enPhrase, !enPhrase, 'Blessures −5']);
+    expect([document.querySelector('.gs-ce-qui-suit')?.textContent === compte, enBulle, dit('.gs-puces')]).toEqual([enPhrase, !enPhrase, 'Blessures −5']);
   });
   it('plusieurs au même Test : l’origine et les issues une fois, une ligne chacun avec sa Chance, un seul geste pour tous les dés', () => {
     const rangees = [jet({ id: 'jets/0/0', reserves: [] }), jet({ id: 'jets/0/1', qui: 'Ratichon', combattant: 'r', reserves: [{ id: 'chance', libelle: 'Chance', valeur: '2' }] as never })];

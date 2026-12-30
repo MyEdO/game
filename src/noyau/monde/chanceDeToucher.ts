@@ -13,6 +13,7 @@ import {
   combatValue,
   attackModifiers,
   combineMods,
+  drDuCoupOppose,
   psychDRAdjust,
   woundsFromHit,
   type AttackModOpts,
@@ -39,7 +40,6 @@ import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { modulationDeLaFiche } from '../../engine/apportsDeLaFiche';
 import { vientDeMagie } from '../../engine/ops/passifs';
 import {
-  avecDR,
   avecSource,
   issueModulee,
   resolveOpposed,
@@ -56,7 +56,7 @@ import { memoParIdentite } from '../../lib/memoParIdentite';
 import { sansEsquive } from '../../engine/jambes';
 import { sourceDuCoup } from '../../engine/typesDeDegats';
 import { incomingDamageNullified, traitsContre } from '../../engine/mitigation';
-import { attackDRAdjust, craftTestDRAdjust, parryDRAdjust, qualityDamageStep, vsDefenseDRAdjust } from '../../engine/qualities/dispatch';
+import { attackDRAdjust, qualityDamageStep } from '../../engine/qualities/dispatch';
 import { wardSaves } from '../../engine/traits/dispatch';
 import { toucheeDOffice } from '../../engine/structures';
 import { mesureDesFiches } from '../../engine/fichesFigees';
@@ -88,6 +88,7 @@ export function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: 
   return { cible, modulation: modulationDeLaFiche(attacker, { ...jetDAttaque(attacker, weapon, opts.kind, cat), attaque: { mode: opts.kind, contre: target.id, ...(opts.location ? { visee: opts.location } : {}) } }, cible, cat, { monture: opts.monture }), dOffice: opts.kind === 'melee' && toucheeDOffice(target, opts.emplacement, cat) };
 }
 
+/** La chance (0 à 1) de réussir l'attaque attendue, que rien n'oppose. */
 export const chancesDeToucher = ({ cible, modulation, dOffice }: NonNullable<ReturnType<typeof attaqueAttendue>>, cat: Catalogue): number =>
   (dOffice ? 1 : modulation ? probabiliteDeReussite(cible, getTestPolicy(cat), cat, modulation) : 0);
 
@@ -135,25 +136,33 @@ function issuesDuDe(cible: Cible, modulation: ModulationDuJet, cat: Catalogue): 
   return issues;
 }
 
-/** Les `issues` d'un jet fait avec `arme`, ses Tests ratés au DR que ses Qualités leur donnent. LDB 60 l.58 */
-function issuesDeLArme(issues: readonly PartDuDe[], arme: Weapon | undefined, cat: Catalogue): readonly PartDuDe[] {
-  const dr = craftTestDRAdjust(arme, false, cat);
-  return dr ? issues.map(({ issue, part }) => ({ issue: issue.success ? issue : bumpSL(issue, dr, getTestPolicy(cat)), part })) : issues;
+/** Un camp du Test opposé d'un coup : la valeur nue qu'il teste et les issues de son dé. */
+export type CampDuCoup = { base: number; issues: readonly PartDuDe[] };
+
+/** Le camp d'un jet à venir contre `cible`, modulé par `modulation`, à la valeur nue `base`. */
+export const campDuCoup = (base: number, cible: Cible, modulation: ModulationDuJet, cat: Catalogue): CampDuCoup => ({ base, issues: issuesDuDe(cible, modulation, cat) });
+
+/** La chance que `attaque` l'emporte sur `defense`, chaque DR aux ajouts du coup (`drDuCoupOppose`). LDB 12 l.160 ; CRB 024 l.81-83 */
+export function chanceDEmporter(attaque: CampDuCoup, defense: CampDuCoup, ajouts: ReturnType<typeof drDuCoupOppose>, cat: Catalogue): number {
+  const policy = getTestPolicy(cat);
+  const auDR = ({ base, issues }: CampDuCoup, ajout: (reussi: boolean) => number) =>
+    issues.map(({ issue, part }) => { const dr = ajout(issue.success); return { issue: { ...(dr ? bumpSL(issue, dr, policy) : issue), base }, part }; });
+  const reponses = auDR(defense, ajouts.defense);
+  return auDR(attaque, ajouts.attaque).reduce((n, a) => n + a.part * reponses.reduce((k, d) => k + (resolveOpposed(a.issue, d.issue, policy).attackerWins ? d.part : 0), 0), 0);
 }
 
 /** Les défenses de `cible` contre l'arme de mêlée `weapon` : la Parade et l'Esquive qui lui restent, à leur cible modifiée.
  *  CRB 021 l.9 ; CRB 021 l.63 */
-function defensesAttendues(cible: Combatant, weapon: Weapon, cat: Catalogue): { base: number; issues: readonly PartDuDe[] }[] {
+function defensesAttendues(cible: Combatant, weapon: Weapon, cat: Catalogue): (CampDuCoup & { mode: 'parade' | 'esquive'; parante: Weapon | undefined })[] {
   return (['parade', 'esquive'] as const).filter((mode) => !(mode === 'parade' ? esquiveSeule(cible, cat) : sansEsquive(cible))).flatMap((mode) => {
     const parante = mode === 'parade' ? defaultParryWeapon(cible, cat) : undefined;
     const m = defenseTargetMods(cible, mode, undefined, parante, weapon, cat);
     const [seule, base] = uneFoisParFiche(cible, ['defense', mode], cat, () => [defenseValue(cible, mode, parante, undefined, cat), defenseBaseValue(cible, mode, parante, undefined, cat)]);
     const valeur = seule + combineMods(m.mods, cat);
     if (!Number.isFinite(valeur)) return [];
-    const duTest = (mode === 'parade' ? cibleDuJetDeCombat : cibleDuTest)(valeur, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR));
-    const visee = avecDR(m.sources.reduce(avecSource, duTest), vsDefenseDRAdjust(weapon, cat) + (mode === 'parade' ? parryDRAdjust(parante, weapon, cat) : 0));
+    const visee = m.sources.reduce(avecSource, (mode === 'parade' ? cibleDuJetDeCombat : cibleDuTest)(valeur, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR)));
     const modulation = modulationDeLaFiche(cible, { teste: mode === 'parade' ? attackTestOf(cible, parante, 'melee', { enOpposition: true, cat }) : { skill: ESQUIVE }, enDefense: true, ...(parante ? { arme: parante } : {}) }, visee, cat);
-    return modulation ? [{ base, issues: issuesDeLArme(issuesDuDe(visee, modulation, cat), parante, cat) }] : [];
+    return modulation ? [{ ...campDuCoup(base, visee, modulation, cat), mode, parante }] : [];
   });
 }
 
@@ -162,12 +171,9 @@ function defensesAttendues(cible: Combatant, weapon: Weapon, cat: Catalogue): { 
 export function chanceEnMelee(attacker: Combatant, target: Combatant, weapon: Weapon, attaque: NonNullable<ReturnType<typeof attaqueAttendue>>, cat: Catalogue): number {
   if (!attaque.modulation) return 0;
   if (isHelplessTarget(target, cat)) return 1;
-  const policy = getTestPolicy(cat);
-  const base = uneFoisParFiche(attacker, ['base', weapon], cat, () => combatBaseValue(attacker, 'melee', weapon, { cat }));
-  const coups = issuesDeLArme(issuesDuDe(avecDR(attaque.cible, psychDRAdjust(attacker, target, cat) + attackDRAdjust(weapon, false, cat)), attaque.modulation, cat), weapon, cat);
-  const contre = (defense: ReturnType<typeof defensesAttendues>[number]): number => coups.reduce((n, coup) => n + coup.part * defense.issues.reduce((k, d) =>
-    k + (resolveOpposed({ ...coup.issue, base }, { ...d.issue, base: defense.base }, policy).attackerWins ? d.part : 0), 0), 0);
-  const chances = uneFoisParFiche(target, ['defenses', weapon], cat, () => defensesAttendues(target, weapon, cat)).map(contre);
+  const coup = campDuCoup(uneFoisParFiche(attacker, ['base', weapon], cat, () => combatBaseValue(attacker, 'melee', weapon, { cat })), attaque.cible, attaque.modulation, cat);
+  const chances = uneFoisParFiche(target, ['defenses', weapon], cat, () => defensesAttendues(target, weapon, cat))
+    .map((defense) => chanceDEmporter(coup, defense, drDuCoupOppose(attacker, target, weapon, { jeteur: target, mode: defense.mode, parryWeapon: defense.parante }, cat), cat));
   return chances.length ? Math.min(...chances) : chancesDeToucher(attaque, cat);
 }
 

@@ -201,8 +201,8 @@ export interface Jet {
   critique?: true;
   /** ce que le dé tombé de cette rangée a fait, quand plusieurs jettent ensemble. */
   suites?: Puce[];
-  /** les chances d'un Test que le dé attend, en pour cent et en phrase, dans la scène où l'on marche. */
-  chances?: { pourcent: number; dit: string };
+  /** les chances d'un Test que le dé attend, en pour cent, à quoi (`de réussir`, `de toucher`) et en phrase, dans la scène où l'on marche. */
+  chances?: { pourcent: number; de: string; dit: string };
   /** les modificateurs de la cible ou des DR, une puce par part. */
   modificateurs: Puce[];
   /** la composition de la cible (base, Difficulté et ses paliers, écrêtage) et ce que le dé deviendrait, une ligne par part. */

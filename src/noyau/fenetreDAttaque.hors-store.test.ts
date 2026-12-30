@@ -148,7 +148,7 @@ it('la Localisation visée dit ses chances sous le cœur de la partie (LDB 14 l.
       return [null, 'tete'].map((lieu) => Number.parseInt(options.find((o) => o.valeur === lieu)!.detail!, 10));
     };
     const [auHasard, tete] = chances(CATALOGUE);
-    expect(auHasard - tete).toBe(20);
+    expect(tete).toBeLessThan(auHasard);
     const cinquieme = chances(composer(bibliothequeDe(CATALOGUE), { ...CATALOGUE.composition, coeur: '5e' }));
     expect(cinquieme[1]).toBeLessThan(cinquieme[0]);
   } finally {

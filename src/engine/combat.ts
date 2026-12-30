@@ -1675,6 +1675,21 @@ export function finishMelee(
   return combineOpposed(attacker, defender, weapon, atk, def, defenseMode, atkBd, derivation, { location, dmgProxy, parryWeapon, defenseEnv, withhold, sub, bouclierDuBinome, compoDefense }, cat);
 }
 
+/** Ce que l'arme, la parade et la situation ajoutent au DR de chaque camp d'un coup opposé, selon que son Test réussit.
+ *  LDB 62 l.223, l.240, l.331 */
+export function drDuCoupOppose(
+  attacker: Combatant, defender: Combatant, weapon: Weapon,
+  { jeteur, mode, parryWeapon, bouclierDuBinome }: { jeteur: Combatant; mode: DefenseMode; parryWeapon: Weapon | undefined; bouclierDuBinome?: Weapon },
+  cat: Catalogue,
+): Record<'attaque' | 'defense', (reussi: boolean) => number> {
+  const bouclierNul = assautFausse(defender, weapon.type, 'bouclierSansEffet', cat); // HEPG 42 l.69
+  const duDefenseur = vsDefenseDRAdjust(weapon, cat) + drContreLeRalenti(attacker) + bonusDOpposition(bouclierNul ? sansBouclier(jeteur, cat) : jeteur, mode, bouclierNul ? undefined : bouclierDuBinome, weapon.type, cat);
+  return {
+    attaque: (reussi) => drDuTestDAttaque(attacker, defender, weapon, reussi, cat),
+    defense: (reussi) => duDefenseur + (mode === 'parade' ? parryDRAdjust(parryWeapon, weapon, cat) + craftTestDRAdjust(parryWeapon, reussi, cat) : 0),
+  };
+}
+
 /** Le départage du Test opposé d'un coup, ajustements de DR hors lignes compris.
  *  LDB 12 l.160 ; LDB 62 l.223, l.240, l.331 */
 function departagerLeCoup(
@@ -1682,10 +1697,8 @@ function departagerLeCoup(
   { atk, atkBd, def, defBd, jeteur, mode, parryWeapon, bouclierDuBinome }: { atk: TestResult; atkBd: RollBreakdown; def: TestResult; defBd: RollBreakdown; jeteur: Combatant; mode: DefenseMode; parryWeapon: Weapon | undefined; bouclierDuBinome: Weapon | undefined },
   cat: Catalogue,
 ): OpposedResult {
-  const atkSL = attackTestDR(attacker, defender, weapon, atkBd, cat);
-  const bouclierNul = assautFausse(defender, weapon.type, 'bouclierSansEffet', cat); // HEPG 42 l.69
-  const defSL = defBd.sl + vsDefenseDRAdjust(weapon, cat) + drContreLeRalenti(attacker) + bonusDOpposition(bouclierNul ? sansBouclier(jeteur, cat) : jeteur, mode, bouclierNul ? undefined : bouclierDuBinome, weapon.type, cat)
-    + (mode === 'parade' ? parryDRAdjust(parryWeapon, weapon, cat) + craftTestDRAdjust(parryWeapon, defBd.success, cat) : 0);
+  const ajouts = drDuCoupOppose(attacker, defender, weapon, { jeteur, mode, parryWeapon, bouclierDuBinome }, cat);
+  const [atkSL, defSL] = [atkBd.sl + ajouts.attaque(atkBd.success), defBd.sl + ajouts.defense(defBd.success)];
   const policy = getTestPolicy(cat);
   const auDR = (t: TestResult, ligne: RollBreakdown, dr: number) => bumpSL(t, sommeDesDRComptes(t, ligne.modsDR) + dr - ligne.sl, policy);
   return resolveOpposed(auDR(atk, atkBd, atkSL), auDR(def, defBd, defSL), policy);
@@ -1710,7 +1723,7 @@ export function toucheSansLaLigne(
  * Cœur PARTAGÉ du Test OPPOSÉ — à partir des jets d'attaque/défense DÉJÀ obtenus + du breakdown
  * d'attaque `atkBd` (libellé « Corps à corps » vs « Projectiles », construit par l'appelant avec SES
  * mods : la mêlée via `finishMelee`, le tir DÉFENDU via `resolveRanged`). Ajustements de DR hors lignes :
- * `vsDefenseDRAdjust`, `bonusDOpposition`, `parryDRAdjust`, `craftTestDRAdjust`, `attackTestDR` ;
+ * `vsDefenseDRAdjust`, `bonusDOpposition`, `parryDRAdjust`, `craftTestDRAdjust`, `drDuTestDAttaque` ;
  * `protectriceQuiCompte` et `bouclierQuiCompte` aux dégâts.
  * LDB 62 l.223, l.240, l.296, l.331 ; LDB 12 l.160 ; CRB 087 l.34
  */
@@ -1820,10 +1833,10 @@ export function resolveMeleePassive(
   return passiveOutcome(attacker, defender, weapon, atk, atkBd, 'melee', derivation, location, dmgProxy, withhold);
 }
 
-/** DR du Test d'ATTAQUE, ajustements compris : SOURCE UNIQUE du Test opposé (`combineOpposed`) et de
- *  l'attaque passive (`passiveOutcome`). LDB 60 l.22/58 ; LDB 62 l.323/288 ; LDB 21 */
-function attackTestDR(attacker: Combatant, defender: Combatant, weapon: Weapon, atk: RollBreakdown, cat: Catalogue): number {
-  return atk.sl + craftTestDRAdjust(weapon, atk.success, cat) + attackDRAdjust(weapon, atk.success, cat) + psychDRAdjust(attacker, defender, cat);
+/** Ce que l'arme et la psychologie ajoutent au DR du Test d'ATTAQUE, réussi ou non : SOURCE UNIQUE du Test opposé
+ *  (`drDuCoupOppose`) et de l'attaque passive (`passiveOutcome`). LDB 60 l.22/58 ; LDB 62 l.323/288 ; LDB 21 */
+function drDuTestDAttaque(attacker: Combatant, defender: Combatant, weapon: Weapon, reussi: boolean, cat: Catalogue): number {
+  return craftTestDRAdjust(weapon, reussi, cat) + attackDRAdjust(weapon, reussi, cat) + psychDRAdjust(attacker, defender, cat);
 }
 
 /** Ce jet d'attaque compte-t-il le DR d'un défenseur qui ne jette pas (`attackModifiers`) ? DPG 28 l.23 */
@@ -1846,7 +1859,7 @@ function passiveOutcome(
   const cat = catalogueDu(derivation);
   if (kind === 'melee') [atk, atkBd] = sansEchecDeLArme(weapon, attacker, atk, atkBd, cat);
   const dOffice = !atkBd.success && kind === 'melee' && toucheeDOffice(defender, derivation.emplacement, cat);
-  const dr = Math.max(dOffice ? 0 : -Infinity, attackTestDR(attacker, defender, weapon, atkBd, cat));
+  const dr = Math.max(dOffice ? 0 : -Infinity, atkBd.sl + drDuTestDAttaque(attacker, defender, weapon, atkBd.success, cat));
   // DPG 28 l.23 ; EW 19 l.116 ; LDB 13 l.125 ; LDB 15 l.63 ; arbitrage A6 du 2026-10-13 (#1765, commentaire 6142721431).
   if (contreUnImmobile(atkBd) ? dr <= 0 : !atkBd.success && !dOffice) return {
     hit: false,

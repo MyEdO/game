@@ -15,6 +15,8 @@ import { avantageDiffere, coupDApresLElan, spendableAdvantage } from './combat/a
 import type { FaitApplique } from '../engine/faits';
 import { cibleDeLaDefense, defenseEnCours, defenseSubOf, parryWeaponOf } from './combat/oppositionDuCoup';
 import { ligneDeDefense } from './combat/apercu';
+import { chancesDEviter } from './combat/chancesDuCoup';
+import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import { detailDesChances, type RollLineParts } from './ligneDeJet';
 import { faitsAuJet } from './combat/critique';
 import { difficultyText } from './difficultyText';
@@ -75,8 +77,8 @@ export interface FenetreDeDefense {
   /** Le défenseur renonce à s'opposer : aucun jet. CRB 036 l.187 */
   renonce: boolean;
   /** Le jet de la réaction avant le dé, monté comme le flux le jette (`ligneDeDefense`), et le texte de sa
-   *  Difficulté (`difficultyText`) ; `null` une fois jeté, ou sans jet (`renonce`). */
-  jet: (ReturnType<typeof ligneDeDefense> & { difficulte: string }) | null;
+   *  Difficulté (`difficultyText`), et ses chances d'éviter le coup (`chancesDEviter`) ; `null` une fois jeté, ou sans jet (`renonce`). */
+  jet: (ReturnType<typeof ligneDeDefense> & { difficulte: string; chances: number }) | null;
   /** L'issue du coup une fois jeté : son genre, `attaque` quand il ne touche pas sans que la défense l'emporte (LDB 12 l.160 ;
    *  EERC 030 l.39), son entrée au jet (`coupAuJet`) et ses faits prévus (`faitsAuJet`) ; `null` avant le dé. */
   issue: { genre: 'critique' | 'degats' | 'attaque' | 'parade' | 'esquive'; coup: EntreeDuCoup; faits: FaitApplique[] } | null;
@@ -106,14 +108,13 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const armesDeParade = defenseur.weapons.filter((w) => w.type === 'melee' && !isUnarmed(w) && !!w.uid);
   const parade = parryWeaponOf(defenseur, pd, cat);
   // Le jet du mode `mode`, sa Compétence substituée `competence` posée comme le réglage `cascade.reaction` la pose.
-  const ligneDu = (mode: DefenseMode, competence = pd.competenceSubstituee) => ligneDeDefense(defenseur, {
-    mode, parryWeapon: parade, vsWeapon: pd.weapon, defenseEnv: pd.defenseEnv,
-    sub: defenseSubOf(s, defenseur, { ...pd, mode, competenceSubstituee: competence }),
-  }, cat);
-  const auDe = (l: RollLineParts) => {
-    const vue = { cible: seuilDeReussite(l, undefined, cat), ...(l.sources?.length ? { sources: l.sources } : {}) };
-    return { ...vue, ...detailDesChances(vue, cat) };
+  const ligneDu = (mode: DefenseMode, competence = pd.competenceSubstituee) => {
+    const sub = defenseSubOf(s, defenseur, { ...pd, mode, competenceSubstituee: competence });
+    const ligne = ligneDeDefense(defenseur, { mode, parryWeapon: parade, vsWeapon: pd.weapon, defenseEnv: pd.defenseEnv, sub }, cat);
+    return { ...ligne, chances: chancesDEviter(s, attaquant, defenseur, cible, pd, { mode, parryWeapon: parade, sub, ligne, revele: jetFigeRevele(s, JET_FIGE.defense(pd)) }) };
   };
+  const auDe = (l: ReturnType<typeof ligneDu>) =>
+    ({ cible: seuilDeReussite(l, undefined, cat), ...(l.sources?.length ? { sources: l.sources } : {}), ...detailDesChances(l.chances) });
   const reactions: ChoixDeReaction['options'] = [
     ...(['parade', 'esquive'] as const).filter(ouvert).map((m) => ({ valeur: m, libelle: DEFENSE_LABEL[m], ...auDe(ligneDu(m)) })),
     ...substituees.map(({ valeur, libelle, competence }) => ({ valeur, libelle, ...auDe(ligneDu('substituee', competence)) })),

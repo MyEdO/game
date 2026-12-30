@@ -14,7 +14,7 @@ import { pucesDeScene, rondDeScene } from './piecesDeScene';
 type Zones = Partial<ZonesDeLEcran>;
 
 /** Ce que le kit écrit lui-même au jet. */
-const MOTS = { reussir: 'de réussir', enFace: 'En face', avec: 'Les autres', gagne: 'Réussite', perd: 'Échec' };
+const MOTS = { enFace: 'En face', avec: 'Les autres', gagne: 'Réussite', perd: 'Échec' };
 /** Ce que la fenêtre tait : le genre du Test, l'écart que l'issue dit déjà, la table nommée une seconde fois, un dé nu. */
 export const TUS = /^(sorte|drNet|tirage(\/dit)?|relance|issue\/(table|nom))$/;
 /** Les autres dés d'un tirage, que son dé dit en bulle. */
@@ -35,7 +35,7 @@ const sensDe = (ton: Ton): string => (ton === 'reussite' || ton === 'echec' ? ` 
 /** Les chances du jet `j` qui attend son dé, ou son issue `mot` une fois tombé, le `compte` du coup en bulle ; `dr` : celui qu'on compare aux autres jets. */
 function chancesOuIssue(j: Jet, mot: { texte: string; ton: Ton } | null, compte: string, dr: string | null): string {
   if (mot) return `<div class="gs-issue${sensDe(mot.ton)}" data-bulle="${esc(calcul(j, compte))}"><b>${esc(mot.texte)}</b>${dr ? `<small>${esc(dr)}</small>` : ''}</div>`;
-  return j.chances ? `<div class="gs-chances" data-bulle="${esc(calcul(j))}"><b>${j.chances.pourcent} %</b><small>${MOTS.reussir}</small></div>` : '';
+  return j.chances ? `<div class="gs-chances" data-bulle="${esc(calcul(j))}"><b>${j.chances.pourcent} %</b><small>${esc(j.chances.de)}</small></div>` : '';
 }
 
 /** Quelqu'un, à côté de qui tient la fenêtre : son visage, son nom, ce qu'on en `dit`, puis `bout`. */
@@ -69,14 +69,17 @@ export function jetDeScene(z: Zones, question: string, d: DessinsDeLHote): strin
   // Le compte d'un coup que les puces chiffrent déjà passe en bulle, sauf s'il a touché un autre que sa cible.
   const vise = coup.find((l) => l.id === 'cible')?.texte ?? '', blesses = suites.filter((p) => p.id.includes('/blessures/')).map((p) => p.detail?.split(' · ')[0] ?? '');
   const compte = blesses.length && blesses.every((x) => vise.includes(x)) ? lignes.find((l) => l.id === 'issue') : undefined;
-  const dits = [question, defend ? '' : unies(coup.map((l) => l.texte)), ...lignes.filter((l) => l !== tranche && l !== compte && !DU_COUP.has(l.id)).flatMap((l) => [l.texte, l.detail]), ...duTirage.map((l) => l.texte)].filter(Boolean);
+  const tente = [question, defend ? '' : unies(coup.map((l) => l.texte))].filter(Boolean);
+  const dit = [...lignes.filter((l) => l !== tranche && l !== compte && !DU_COUP.has(l.id)).flatMap((l) => [l.texte, l.detail]), ...duTirage.map((l) => l.texte)].filter(Boolean);
+  // L'issue d'un coup se raconte sous elle, à toute la largeur.
+  const dessous = issue !== null && coup.length > 0, dits = dessous ? tente : [...tente, ...dit];
   const duDe = tables.find((e) => e.id === 'tirage')?.elements ?? [], deNu = de(duDe, 'puce').find((p) => p.id === 'de')?.valeur, autresDes = de(duDe, 'ligne').filter((l) => DU_MEME_TIRAGE.test(l.id)).map((l) => l.texte);
   const libelles = dits.length || !jet ? dits : [jet.libelle];
   const enFace = testeurs.filter((x) => x !== courant).map((x) => contre(x.jet, issue?.ton)), duel = enFace.some((j) => OPPOSE.test(j.id));
   const reste = corps.filter((e) => !['entite', 'puce', 'ligne', 'jet', 'choix', 'liste', 'bouton'].includes(e.type));
   return `<div class="gs-jet">${qui ? rondDeScene(qui, undefined, d) : ''}<div>${nom && nom !== titre ? `<h3>${esc(nom)}</h3>` : ''}${paragraphes(libelles)}${jet?.reserves?.length && !tombe ? `<small>${esc(jet.reserves.map(puceDite).join(' · '))}</small>` : ''}</div>${
     jet && (jet.cible !== null || issue) ? chancesOuIssue(jet, issue, compte?.texte ?? '', enFace.length && !duel ? jet.dr : null) : deNu ? `<div class="gs-chances"${autresDes.length ? ` data-bulle="${esc(autresDes.join('\n'))}"` : ''}><b>${esc(deNu)}</b></div>` : ''}</div>`
-    + (tombe ? '' : issuesDuTest(enjeux)) + enPuces(suites) + tables.map((e) => laTable(e, [titre, nom, ...libelles])).join('')
+    + (dessous && dit.length ? `<div class="gs-ce-qui-suit">${paragraphes(dit)}</div>` : '') + (tombe ? '' : issuesDuTest(enjeux)) + enPuces(suites) + tables.map((e) => laTable(e, [titre, nom, ...libelles, ...dit])).join('')
     + (presents.length ? `<ul class="gs-autres-jets">${presents.map((e) => auPres(e.id.split('/')[1], e.nom, de(e.elements, 'ligne').filter((l) => !l.id.startsWith('issue/')).map((l) => l.texte).join(' · '), enPuces(de(e.elements, 'puce').filter((p) => p.id === 'blessures')), d)).join('')}</ul>` : '')
     + autres(duel ? MOTS.enFace : MOTS.avec, enFace, defend ? coup.find((l) => l.id === 'arme')?.texte ?? '' : '', !duel, d)
     + (reste.length ? `<div class="gs-pieces">${dessinerLesElements(reste, d)}</div>` : '');
