@@ -164,7 +164,7 @@ export function attackWeaponOf(resolveTrapping: TrappingResolver, scene: Scene |
   // peut donc être introuvable et rendre la main à l'auto-choix. `firedWeapon` : pending pas encore
   // lancé (`openAttackCascade`, `frapperEnBalayage`) ou 2ᵉ frappe (`frapperDeLaSecondeArme`).
   const arme = freeNatural ?? pa.weapon ?? firedWeapon(resolveTrapping, scene, attacker, target, pa.weaponUid, battle?.combatants, pa.harpoonRopeCut, pa.atoutChoisi, cat, !!pa.center);
-  const auDe: Weapon = pa.deImpose === undefined ? arme : { ...arme, critiqueChoisi: true };
+  const auDe: Weapon = { ...arme, ...(pa.deImpose === undefined ? {} : { critiqueChoisi: true }), ...(pa.interrupt ? { horsDeLAction: 'tirRapide' } : {}) };
   const enMain: Weapon = pa.dualSecond ? enSecondeMain(auDe) : pa.dualMode ? { ...auDe, desDeuxArmes: true } : auDe;
   // DPG 21 l.203
   if (pa.tourbillon && !enMain.sansCritique) return { ...enMain, sansCritique: true };

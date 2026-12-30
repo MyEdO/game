@@ -33,6 +33,7 @@ import { aurasDuCombat } from './monde/auras';
 import { faitsDeLArmeAdverse, fireBoisson, applyTriggeredEffects } from './triggeredEffects';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const cat = catalogueDuProcessus();
 const arme = (id: string): Weapon => weaponFromItem(itemFromTrappingById(id, idsDeTest)!, 'main');
@@ -202,7 +203,7 @@ describe('Tourbillon de mort (DPG 21 l.203-205)', () => {
     second.dead = undefined; projeterLesEtats(second, []); second.pos = { x: 10, y: 11 };
     for (const f of [E, second]) { f.wounds = { ...f.wounds, current: f.wounds.max }; engage(H, f); }
     const avant = [E, second].map((c) => c.wounds.current);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     const offert = !!fenetreDAttaque(banc.getState())?.tourbillon;
     if (on) banc.getState().jetRegler('cascade', 'tourbillon', true, idDeLAttaque(banc.getState()));
     seedBattleRng(4);
@@ -224,7 +225,7 @@ describe('Tourbillon de mort (DPG 21 l.203-205)', () => {
   it('il exclut les autres options de l’attaque, et elles l’excluent', () => {
     const { banc, H, E } = duel(['tourbillon-de-mort']);
     H.fortune = 1;
-    openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     banc.getState().jetRegler('cascade', 'retenirSesCoups', true, idDeLAttaque(banc.getState()));
     banc.getState().jetRegler('cascade', 'tourbillon', true, idDeLAttaque(banc.getState()));
     expect(attaqueEnCours(banc.getState())).toMatchObject({ tourbillon: true, withhold: false });

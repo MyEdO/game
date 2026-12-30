@@ -24,6 +24,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { capterLeJournal } from '../hote/journal.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { jeterAuRound, testEtendu } from './testEtendu.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -137,7 +138,7 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
 /** Test de GROUPE hors scène (`openPartyTest`) : la même porte, le réglage `cascade.participants`. LDB 12 l.187-200 ; #6561 */
 describe('Test de groupe — la porte compose le jet des participants', () => {
   beforeEach(() => { banc.setState({ battle: null, pendingCascade: null }); });
-  const franchir = () => openPartyTest(banc.getState, banc.setState, { skill: { id: 'athletisme' }, actionLabel: 'Franchir le mur', difficulty: 'intermediaire', stake: { key: { dataset: 'combat', kind: 'mutation' } } }, cleDeFixture('testDeGroupe'));
+  const franchir = () => openPartyTest(banc.getState, banc.setState, { skill: { id: 'athletisme' }, actionLabel: fixtureText('Franchir le mur'), difficulty: 'intermediaire', stake: { key: { dataset: 'combat', kind: 'mutation' } } }, cleDeFixture('testDeGroupe'));
   const etape = () => banc.getState().pendingCascade!.participants[0];
 
   it('défaut : le plus fort, soutenu par les moins forts ; retirer un aidant réécrit le Soutien et ses noms', () => {

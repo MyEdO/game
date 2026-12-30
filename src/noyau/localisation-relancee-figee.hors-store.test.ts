@@ -16,6 +16,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -132,7 +133,7 @@ describe('Localisation relancée — défense pilotée, `openSurfacedDefense` (T
     for (let seed = 1; seed <= 300; seed++) {
       const { enemy, hero } = duel(seed, 0);
       const g = banc.getState;
-      openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+      openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
       lancerLAttaque(g());
       const ouverture = attaqueEnCours(g())?.result?.critLocation;
       g().jetValider('cascade');

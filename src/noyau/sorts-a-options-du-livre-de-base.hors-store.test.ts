@@ -13,7 +13,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { objetsAPrix } from '../engine/items/inventaire';
 import { castInfo, castPenaltyLine, castPenaltyMod, castingValue, focalisationValue, priereFeraitPecher, type CastResult } from '../engine/magic';
-import { liveMorphRef } from '../engine/polymorph';
+import { liveMorphRef } from '../engine/formeDEmprunt';
 import { tailleCourante } from '../engine/size';
 import { actorStatus } from '../engine/social';
 import { effectiveTalents } from '../engine/talentsPossedes';

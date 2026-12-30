@@ -125,7 +125,6 @@ export const combat = {
   'souffle.enjeu.difficulte': ' ({difficulte})',
   'souffle.enjeu.equipement': 'toutes les Armures et Armes portées subissent 1 Dégât',
   'souffle.enjeu.fumee': 'la zone se remplit de fumée qui bloque les Lignes de vue pendant autant de Rounds que le Bonus d’Endurance du souffleur',
-  'manv.smokeZone': 'Fumée',
   'fx.resists': 'Résiste',
   'fx.dodge': 'Esquive',
   // ── Phase C : narration des actions de combat (noyau/combat/gestes). ──

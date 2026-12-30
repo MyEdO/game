@@ -11,7 +11,16 @@ import { testScene } from '../scenes/test-fixture';
 import { stacks, projeterLesEtats } from '../engine/conditions';
 import { restoreFortune } from '../engine/fortune';
 import { applyActiveEffect } from '../engine/effetsActifs';
-import { fortuneMax, resolveMax, maximaDesReserves, reporterLaHausseDesMaxima, reservesPropres, resilienceDe, varierLaReserve } from '../engine/talentEffects';
+import {
+  fortuneMax,
+  resolveMax,
+  maximaDesReserves,
+  reporterLaHausseDesMaxima,
+  reservesPropres,
+  resilienceDe,
+  varierLaReserve,
+  varierLIndice,
+} from '../engine/talentEffects';
 import { actorInfluenceView, fermetureDeLaResilience } from './fluxDeJet/fermetures';
 import type { Combatant, ConditionInstance } from '../engine/types';
 import { reniementAPoser, reniementDu, trancherLeReniement } from './corruptionDue.testkit';
@@ -85,7 +94,7 @@ describe('Réserves d\'un héros 5e (CRB 116 l.35)', () => {
   it('un Point de Résilience accordé pour toujours : la Résilience en 4e, le Destin en 5e (LDB 17 l.85 ; CRB 116 l.35)', () => {
     const gagner = (h: Combatant) => {
       const avant = [h.resilience ?? 0, h.fate ?? 0, resilienceDe(h)];
-      varierLaReserve(h, 'resilience', 1);
+      varierLIndice(h, 'resilience', 1);
       return [h.resilience ?? 0, h.fate ?? 0, resilienceDe(h)].map((n, i) => n - avant[i]);
     };
     expect([gagner(heros()), gagner(en5e(heros()))]).toEqual([[1, 0, 1], [0, 1, 1]]);

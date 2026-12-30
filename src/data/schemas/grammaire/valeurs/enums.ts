@@ -142,6 +142,17 @@ export const contexteDeTestSchema = enumNomme({
   reparation: 'pour réparer un objet',
   pointeDeVitesse: 'pour pousser un appareil à sa pointe de vitesse',
   coutDeRelance: 'pour payer une relance',
+  briserUnObjet: 'pour forcer ou briser un objet inanimé',
+  faim: 'pour résister à la faim',
+  soif: 'pour résister à la soif',
+  marcheForcee: 'pour tenir une marche forcée',
+  poursuite: 'dans une poursuite',
+  fuite: 'pour fuir une poursuite',
+  sorcier: 'pour reconnaître un lanceur de sorts',
+  artefactMagique: 'pour reconnaître un objet magique',
+  frappeReactive: 'pour frapper avant celui qui charge',
+  assommer: 'pour assommer d’un coup à la tête',
+  jeuDeCartes: 'à un jeu de cartes',
 } satisfies Record<ContexteDeTest, string>);
 
 /** L'issue d'un Test. LDB 12 l.11 ; MDG 15 l.273-285 ; HEPG 51 l.197-208 */

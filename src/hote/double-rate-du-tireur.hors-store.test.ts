@@ -15,6 +15,7 @@ import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
 import { attaqueEnCours } from '../noyau/combat/attaqueEnCours';
 import { lancerLAttaque } from '../noyau/attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 60, uid: 'arc', qualities: [{ id: 'dangereuse' }] };
 
@@ -26,7 +27,7 @@ it('au 5e, la Maladresse d’un tir dévié dit le 91 du Test joué, pas le 19 d
   const B = mk('B', 6, { kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, engagedWith: ['C'] });
   const C = mk('C', 7, { engagedWith: ['B'] });
   poser(banc, [A, B, C], A.id);
-  openAttackCascade(getState, setState, { attackerId: A.id, targetId: B.id, location: null, result: null, weaponUid: ARC.uid, tirImmobile: true }, 'Attaque', 'action/attaquer');
+  openAttackCascade(getState, setState, { attackerId: A.id, targetId: B.id, location: null, result: null, weaponUid: ARC.uid, tirImmobile: true }, fixtureText('Attaque'), 'action/attaquer');
   imposerLesD100(19);
   lancerLAttaque(getState());
   expect(attaqueEnCours(getState()), 'prémisse : un double raté').toMatchObject({ targetId: 'B', result: { attackerRoll: 91 } });

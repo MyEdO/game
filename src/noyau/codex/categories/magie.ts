@@ -41,6 +41,9 @@ import { avecSigne } from '../../../lib/avecSigne';
 import type { CastingNumberMod } from '../../../engine/castingNumber';
 import { libelleDesPAIgnores } from '../../../engine/armourBypass';
 import { degatsContreDits, effectsSection, spellFlowSection, surincantationSection } from '../describe';
+import { sectionsDesFlows } from '../flowsDesChamps';
+import { file as fichierDomaines } from '../../../data/schemas/defs/magie/domains';
+import { file as fichierSorts } from '../../../data/schemas/defs/magie/spells';
 import { graviteDuTirageSchema } from '../../../data/schemas/grammaire/valeurs/plages';
 import { garanti } from '../../../lib/garanti';
 import { matiereDArmureSchema } from '../../../data/schemas/grammaire/valeurs/armure';
@@ -322,6 +325,7 @@ export const CATEGORIES_MAGIE = {
           sections: sections(
             p.testMods?.length ? { title: tr('codex.fiche.modificateursDeTest'), layout: 'list', rows: p.testMods.map((m) => testModRow(m, cat)) } : null,
             niModsSection(p.niMods, cat),
+            ...sectionsDesFlows(fichierPhenomenes, p, ['offres'], cat, ['phenomena']),
             p.tableId || p.fluxTableId
               ? {
                 title: tr('codex.fiche.tableAssociee'), layout: 'list',
@@ -383,6 +387,7 @@ export const CATEGORIES_MAGIE = {
         chips(tr('codex.fiche.tableDesImparfaites'), d.contrecoup?.imparfaites ? [idRefRow('imparfaites', d.contrecoup.imparfaites.table.id, undefined, undefined, cat)] : []),
         effectsSection(d.effects, ETATS_DU_CODEX, tr('codex.fiche.ridersALaTouche'), cat),
         surincantationSection(d.surincantation, ETATS_DU_CODEX, cat),
+        ...sectionsDesFlows(fichierDomaines, d, ['surmenage'], cat),
         ...reverseSections('domains', d.id, bibliotheque, cat),
       ),
     }, cat)),
@@ -414,6 +419,7 @@ export const CATEGORIES_MAGIE = {
         effectsSection(s.declenches, ETATS_DU_CODEX, tr('codex.fiche.aLaSuiteDuSort'), cat),
         spellFlowSection(s.voisins?.effects, ETATS_DU_CODEX, tr('codex.fiche.autresCiblesDeLaZone'), cat),
         spellFlowSection(s.echec, ETATS_DU_CODEX, tr('codex.fiche.effetsDeLEchec'), cat),
+        ...sectionsDesFlows(fichierSorts, s, ['ritual', 'target'], cat),
         surincantationSection(s.surincantation, ETATS_DU_CODEX, cat),
         ...reverseSections('spells', s.id, bibliotheque, cat),
       ),

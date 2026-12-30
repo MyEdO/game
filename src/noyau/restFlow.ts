@@ -563,7 +563,7 @@ const extenueSurEchec = bandeDeNuit((get, _set, _band, row, hero) => (row.result
 export function etapeDeMarcheForcee(h: Combatant, temps: Weather | undefined, cat: Catalogue): BuiltCascadeStep | undefined {
   const test = testDeRegle('temps-de-voyage', 'marche-forcee', cat);
   return monoStep({ id: `march-${h.id}`, kind: 'marche-forcee', actor: h, label: dataLabel(test.label), icon: 'voyage/a-pied',
-    difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill, contexte: 'etat' }, temps } }, cat);
+    difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill, contexte: 'marcheForcee' }, temps } }, cat);
 }
 
 /** Les Tests de marche forcée des marcheurs `ids` encore en vie du groupe. LDB 51 l.195 */

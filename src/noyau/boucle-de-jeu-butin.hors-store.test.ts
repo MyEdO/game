@@ -23,6 +23,7 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { banc, jeterLEvaluation, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 poserLeBancDeJeu();
 
@@ -406,7 +407,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
 
   it('giveTrapping AVEC heroId (don d’auteur ciblé) : direct sur le héros, pas de fenêtre', () => {
     lootScene();
-    applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' }, heroId: 'a' }], 'Test');
+    applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' }, heroId: 'a' }], fixtureText('Test'));
     const st = banc.getState();
     expect(st.pendingLoot).toBeNull();
     expect((st.party[0].items ?? []).map((i) => i.label)).toEqual(['Dague']);
@@ -415,7 +416,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
   it('en combat : applyEffectsLoot passe en direct (pas de fenêtre — Ramasser/victoire ont leurs flux)', () => {
     lootScene();
     banc.setState({ battle: { combatants: [] } as unknown as BattleState });
-    applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' } }], 'Test');
+    applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' } }], fixtureText('Test'));
     expect(banc.getState().pendingLoot).toBeNull();
     expect((banc.getState().party[0].items ?? []).map((i) => i.label)).toEqual(['Dague']);
   });
@@ -469,7 +470,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
   it('Détection sur un objet NON magique : « aucune aura », tentative du détecteur consommée', () => {
     lootScene();
     banc.setState({ party: [looter({ talents: [{ talentId: 'detection-d-artefact', times: 1 }] } as Partial<Combatant>)] });
-    applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' } }], 'Sac');
+    applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' } }], fixtureText('Sac'));
     banc.getState().evaluerLObjet(banc.getState().pendingLoot!.gear[0].uid, 'detection');
     jeterLEvaluation(5);
     const line = banc.getState().pendingLoot!.gear[0];
@@ -495,7 +496,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
   it('fenêtres successives : le butin s’AJOUTE à la fenêtre ouverte (pas d’écrasement)', () => {
     lootScene();
     banc.getState().interagirAvecLEntite('coffre');
-    applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' } }], 'Sac oublié');
+    applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' } }], fixtureText('Sac oublié'));
     const pl = banc.getState().pendingLoot!;
     expect(pl.title).toBe('Coffre de la garnison'); // la 1re fenêtre garde son titre
     expect(pl.gear.map((g) => g.label)).toEqual(['Épée', 'Dague']);

@@ -7,6 +7,7 @@
  * Chaque table et chaque Activité se lit au catalogue de la partie (`catalogueDu`).
  * Lustria 84 l.9-51 ; Lustria 85 l.23-51 ; MyEdO/game#7014, MyEdO/game#6501, MyEdO/game#7442, MyEdO/game#5274.
  */
+import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -442,7 +443,7 @@ const visiteDeLEtape = ({ closes, vague, voieLibre, jour }: EtatDuSite): Cascade
 
 /** Le dé `etape` d'un site : `dOffice`, à la visite d'une compagnie, il tombe sur place, tenue par un siège ou non ; sinon dans sa
  *  fenêtre. MyEdO/game#7875 */
-function jouerALaVisite(get: Get, set: Set, etape: BuiltCascadeStep, title: string, dOffice: boolean): void {
+function jouerALaVisite(get: Get, set: Set, etape: BuiltCascadeStep, title: PlayerText, dOffice: boolean): void {
   if (dOffice) runCascadeImmediate(get, set, [etape], { title, purpose: 'test', arret: 'horsOrdres' });
   else openSequence(get, set, { title, icon: etape.icon ?? 'interface/rechercher', purpose: 'test', steps: [etape] });
 }
@@ -465,7 +466,7 @@ function tenterLaFouille(get: Get, set: Set, hero: Combatant, def: ActivityDef, 
     stake: stakeRef('activite', def.id, undefined, cat),
     meta: { activityId: def.id, differeLaSuite: true, ...(visite ? { visite: visiteDeLEtape(visite) } : {}) },
   }, cat);
-  if (etape) jouerALaVisite(get, set, etape, def.label, !!visite);
+  if (etape) jouerALaVisite(get, set, etape, dataLabel(def.label), !!visite);
 }
 
 /** La fouille `fouille` ouverte au héros du groupe (`tenterLaFouille`), puis ses jours passent au groupe.
@@ -490,7 +491,7 @@ function ouvrirLaDecouverte(get: Get, set: Set, id: string, table: string | unde
     stake: stakeRef('flux', 'site-decouverte', undefined, get().catalogue),
     meta,
   });
-  if (etape) jouerALaVisite(get, set, etape, label, meta.compagnie !== undefined);
+  if (etape) jouerALaVisite(get, set, etape, dataLabel(label), meta.compagnie !== undefined);
 }
 
 /** La rangée du site inconnu `ici` (`siteIci`) dont court une rumeur fausse (`rumeurSurLeSite`), sans dé : la première de sa table,

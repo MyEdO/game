@@ -53,6 +53,7 @@ import type { GesteDuNoyau } from './actionsDuNoyau';
 import { isArcaneSpell, ventDuDomaine } from '../engine/magic';
 import { toMoney } from '../engine/money';
 import { garanti } from '../lib/garanti';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -274,6 +275,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   ficheOptionNonOfferte: [{ option: 'absente' }],
   ficheTalentAuDelaDuMaxi: [{ ref: 'petit' }],
   ficheTalentInterditALEspece: [{ ref: 'petit' }],
+  ficheCaracteristiqueInexistante: [{ ref: 'capacite-de-tir' }],
   ficheTalentIncompatible: [{ ref: 'petit' }],
   incompatible: [{ avec: { type: 'talent', id: 'petit' } }, { avec: { type: 'skill', id: 'savoir' } }],
   carrierePrealable: [{ carrieres: ['devin', 'mystique'] }],
@@ -542,7 +544,7 @@ describe('la cascade sans fenêtre trace le refus d’une ligne non tentable en 
       ligne: { test: { skill: { id: 'ragot' } }, refus },
     })!;
     const avant = banc.getState().journal.length;
-    startCascade(banc.getState, banc.setState, { title: 'X', purpose: 'test', steps: [step] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('X'), purpose: 'test', steps: [step] });
     banc.getState().jetValider('cascade');
     expect(journalApres(avant)).toEqual([entreeDeRefus(refus)]);
   });

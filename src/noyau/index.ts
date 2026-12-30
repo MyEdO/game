@@ -75,7 +75,6 @@ export { isPrayerFamily } from '../engine/combatFeatures/types';
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { nomDeLObjetOuvre } from '../engine/ouvrages';
 export { uniteDeScore } from '../engine/tavernGame';
-export { texteDeLIssueDuPot } from './sequenceCore';
 export { activiteDeMecenat } from './verdictsDInterlude/offre';
 export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
@@ -302,7 +301,7 @@ export { essaiPour, itemsEncumbrance, maxEncumbrance, totalEncumbrance } from '.
 export { gabaritDObjet, itemFromTrappingById, type ObjetDAuteur, type GabaritDObjet } from '../engine/items/gabarit';
 export { isOffHandEligible, setADeuxMains } from '../engine/items/maniement';
 export { itemLabel } from '../engine/items/don';
-export { loadoutCreate, loadoutLabel, loadoutSetSlot, profilDArmeDuGabarit } from '../engine/items/lots';
+export { loadoutCreate, loadoutSetSlot, profilDArmeDuGabarit } from '../engine/items/lots';
 export { preparerLesObjetsDuCatalogue, type DotationResolue } from '../engine/items/dotations';
 export { unitesDeLObjet, unitesDuTrapping, valeurDeLObjet } from '../engine/items/inventaire';
 export { paDeLaPiece } from '../engine/pieceDArmure';
@@ -1073,6 +1072,7 @@ export {
   libelleDuParametre,
   libelleDuLitteral,
   libelleDeLaFenetre,
+  nomDeLaPanoplie,
 } from './libelles';
 export {
   argumentsPosesDuGeste,
@@ -1196,9 +1196,10 @@ export {
   elaguerLePersiste,
   lireLesRetraits,
   cumulerLesRetraits,
-  nommerLesRetraits,
+  DATASETS_A_ENTREE,
   rienDElague,
   sansPilotageInconnu,
+  type DatasetAEntree,
   type RetraitsDElagage,
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';

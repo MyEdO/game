@@ -58,7 +58,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     deuxSieges([h1, h2]);
     openBand(banc.getState, banc.setState, {
       stake: { authored: 'Le Test.' },
-      id: 'peur', kind: 'psychologieDeRencontre', label: fixtureText('Peur'), title: 'Peur', purpose: 'test',
+      id: 'peur', kind: 'psychologieDeRencontre', label: fixtureText('Peur'), title: fixtureText('Peur'), purpose: 'test',
       difficulty: 'intermediaire',
       porteurs: [{ actor: h1, ligne: { test: { characteristic: 'force-mentale' } } }, { actor: h2, ligne: { test: { characteristic: 'force-mentale' } } }],
     });
@@ -77,7 +77,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     deuxSieges([h1, hero('H2')]);
     openBand(banc.getState, banc.setState, {
       stake: { authored: 'Le Test.' },
-      id: 'resistance', kind: cleDeFixture('upkeepTest'), label: fixtureText('Résistance'), title: 'Entretien', purpose: 'upkeep',
+      id: 'resistance', kind: cleDeFixture('upkeepTest'), label: fixtureText('Résistance'), title: fixtureText('Entretien'), purpose: 'upkeep',
       difficulty: 'intermediaire',
       porteurs: [{ actor: h1, ligne: { test: { characteristic: 'endurance' } } }],
     });
@@ -96,7 +96,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     setCadence('rapide');
     openBand(banc.getState, banc.setState, {
       stake: { authored: 'Le Test.' },
-      id: 'peur', kind: 'psychologieDeRencontre', label: fixtureText('Peur'), title: 'Peur', purpose: 'test',
+      id: 'peur', kind: 'psychologieDeRencontre', label: fixtureText('Peur'), title: fixtureText('Peur'), purpose: 'test',
       difficulty: 'intermediaire',
       porteurs: [{ actor: h1, ligne: { test: { characteristic: 'force-mentale' } } }, { actor: h2, ligne: { test: { characteristic: 'force-mentale' } } }],
     });
@@ -114,7 +114,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     deuxSieges([h1, hero('H2', { aiControlled: true } as Partial<Combatant>)]);
     openBand(banc.getState, banc.setState, {
       stake: { authored: 'Le Test.' },
-      id: 'surprise', kind: 'testDeclencheEnBande', label: fixtureText('Surprise'), title: 'Surprise', purpose: 'combat',
+      id: 'surprise', kind: 'testDeclencheEnBande', label: fixtureText('Surprise'), title: fixtureText('Surprise'), purpose: 'combat',
       rows: [
         { teste: TESTE_DE_TEST, id: 'H1', base: 40, target: 40, result: null, difficulty: 'intermediaire' },
         { teste: TESTE_DE_TEST, id: 'H2', base: 30, target: 30, result: null, difficulty: 'intermediaire' },
@@ -133,7 +133,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     const fige = { roll: 12, target: 40, sl: drFixe(2), success: verdictFixe(true) };
     openBand(banc.getState, banc.setState, {
       stake: { authored: 'Le Test.' },
-      id: 'oppose', kind: 'testDeclencheEnBande', label: fixtureText('Opposé gelé'), title: 'Opposé', purpose: 'combat',
+      id: 'oppose', kind: 'testDeclencheEnBande', label: fixtureText('Opposé gelé'), title: fixtureText('Opposé'), purpose: 'combat',
       rows: [
         { teste: TESTE_DE_TEST, id: 'H1', base: 40, target: 40, result: fige, difficulty: 'intermediaire' },
         { teste: TESTE_DE_TEST, id: 'H2', base: 30, target: 30, result: null, difficulty: 'intermediaire' },
@@ -150,7 +150,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     deuxSieges([h1, hero('H2')]);
     expect(() => openBand(banc.getState, banc.setState, {
       stake: { authored: 'Le Test.' },
-      id: 'orpheline', kind: cleDeFixture('k'), label: fixtureText('L'), title: 'T', purpose: 'test',
+      id: 'orpheline', kind: cleDeFixture('k'), label: fixtureText('L'), title: fixtureText('T'), purpose: 'test',
       rows: [{ teste: TESTE_DE_TEST, id: 'FANTOME', base: 30, target: 30, result: null, difficulty: 'intermediaire' }],
     })).toThrow(/sans combattant/);
     expect(banc.getState().pendingCascade, 'plus aucune rangée ⇒ aucune bande').toBeNull();
@@ -160,7 +160,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     deuxSieges([hero('H1')]);
     openBand(banc.getState, banc.setState, {
       stake: { authored: 'Le Test.' },
-      id: 'vide', kind: cleDeFixture('k'), label: fixtureText('L'), title: 'T', purpose: 'test', difficulty: 'intermediaire', porteurs: [],
+      id: 'vide', kind: cleDeFixture('k'), label: fixtureText('L'), title: fixtureText('T'), purpose: 'test', difficulty: 'intermediaire', porteurs: [],
     });
     expect(banc.getState().pendingCascade).toBeNull();
   });
@@ -171,7 +171,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     setCadence('manuel');
     openBand(banc.getState, banc.setState, {
       stake: { authored: 'Le Test.' },
-      id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: 'Scorbut', purpose: 'test',
+      id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: fixtureText('Scorbut'), purpose: 'test',
       difficulty: 'intermediaire',
       porteurs: [{ actor: h1, ligne: { test: { characteristic: 'endurance' } } }, { monde: 'L’équipage', ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
     });
@@ -189,7 +189,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     setCadence('rapide');
     openBand(banc.getState, banc.setState, {
       stake: { authored: 'Le Test.' },
-      id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: 'Scorbut', purpose: 'test',
+      id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: fixtureText('Scorbut'), purpose: 'test',
       difficulty: 'intermediaire',
       porteurs: [{ monde: 'L’équipage', ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
     });
@@ -219,7 +219,7 @@ describe('#1262 — openChoice : une décision PORTÉE, jamais partagée', () =>
   it('le choix porte son PORTEUR et AUCUN `groupOwner` — la fenêtre va au siège qui le tient', () => {
     deuxSieges([hero('H1'), hero('H2')]);
     openChoice(banc.getState, banc.setState, {
-      id: 'deviation', kind: 'deviation', label: fixtureText('Dévier ?'), title: 'Coup Critique', purpose: 'combat',
+      id: 'deviation', kind: 'deviation', label: fixtureText('Dévier ?'), title: fixtureText('Coup Critique'), purpose: 'combat',
       actorId: 'H1',
       options: [{ key: 'devier', label: fixtureText('Dévier (−1 PA)') }, { key: 'subir', label: fixtureText('Subir') }],
       defaultChoice: 'subir',
@@ -238,7 +238,7 @@ describe('#1262 — openChoice : une décision PORTÉE, jamais partagée', () =>
     setCadence('rapide');
     try {
       openChoice(banc.getState, banc.setState, {
-        id: 'payer', kind: cleDeFixture('pick'), label: fixtureText('Payer ?'), title: 'Prix', purpose: 'test', icon: 'interface/reflexion',
+        id: 'payer', kind: cleDeFixture('pick'), label: fixtureText('Payer ?'), title: fixtureText('Prix'), purpose: 'test', icon: 'interface/reflexion',
         actorId: 'H1', options: [{ key: 'oui', label: fixtureText('Payer') }, { key: 'non', label: fixtureText('Renoncer') }], defaultChoice: 'oui',
       });
     } finally {
@@ -251,7 +251,7 @@ describe('#1262 — openChoice : une décision PORTÉE, jamais partagée', () =>
   it('PORTEUR oublié → signalé (DEV : throw ; en PROD la décision se dégrade au lieu de disparaître)', () => {
     deuxSieges([hero('H1')]);
     expect(() => openChoice(banc.getState, banc.setState, {
-      id: 'orphelin', kind: cleDeFixture('pick'), label: fixtureText('Choix'), title: 'T', purpose: 'test',
+      id: 'orphelin', kind: cleDeFixture('pick'), label: fixtureText('Choix'), title: fixtureText('T'), purpose: 'test',
       actorId: '', options: [{ key: 'a', label: fixtureText('A') }],
     })).toThrow(/sans PORTEUR/);
     expect(banc.getState().pendingCascade).toBeNull();
@@ -273,7 +273,7 @@ describe('#1262 — openChoice : une décision PORTÉE, jamais partagée', () =>
   it('forme DÉGRADÉE (choix sans porteur) : la fenêtre EXISTE et échoit à l’hôte — l’invité voit celle d’autrui, jamais une fenêtre morte', () => {
     const sansPorteur: CascadeStep = { id: 'degrade', kind: cleDeFixture('pick'), label: fixtureText('Choix'), options: [{ key: 'a', label: fixtureText('A') }, { key: 'b', label: fixtureText('B') }] };
     deuxSieges([hero('H1'), hero('H2')]);
-    expect(() => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [sansPorteur] })).not.toThrow();
+    expect(() => startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [sansPorteur] })).not.toThrow();
     expect(banc.getState().pendingCascade, 'une décision supprimée serait pire qu’une fenêtre à l’hôte').not.toBeNull();
     const owner = modalOwnerOf(banc.getState()) ?? undefined;
     expect(owner).toBeUndefined();
@@ -290,7 +290,7 @@ describe('#1262 — « `result` ⇒ close » ne vaut QU’À L’OUVERTURE', () 
     deuxSieges([h1, h2]);
     openBand(banc.getState, banc.setState, {
       stake: { authored: 'Le Test.' },
-      id: 'peur', kind: 'psychologieDeRencontre', label: fixtureText('Peur'), title: 'Peur', purpose: 'test',
+      id: 'peur', kind: 'psychologieDeRencontre', label: fixtureText('Peur'), title: fixtureText('Peur'), purpose: 'test',
       difficulty: 'intermediaire',
       porteurs: [{ actor: h1, ligne: { test: { characteristic: 'force-mentale' } } }, { actor: h2, ligne: { test: { characteristic: 'force-mentale' } } }],
     });
@@ -307,7 +307,7 @@ describe('#4243 — la rangée de MONDE se JOUE comme toute rangée', () => {
     setCadence('manuel');
     openBand(banc.getState, banc.setState, {
       stake: { authored: 'Le Test.' },
-      id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: 'Scorbut', purpose: 'test',
+      id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: fixtureText('Scorbut'), purpose: 'test',
       difficulty: 'intermediaire',
       porteurs: [{ monde: 'L’équipage', ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
     });

@@ -20,6 +20,7 @@ import type { Combatant, Weapon, Main } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { attackModesFor } from '../engine/combatFeatures/dispatch';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -89,7 +90,7 @@ function deroule(): { issue: string; ouverts?: string[]; doubleMain: string[] } 
       const t = !s.battle.acted && s.battle.combatants.find((x) => campOf(x) !== campOf(actif) && vivant(x) && adj(actif, x));
       if (t) {
         const paire = attackModesFor(actif).includes('dual-wield') ? { dualMode: true, weaponUid: actif.weapons[0].uid } : {};
-        openAttackCascade(g, banc.setState, { attackerId: actif.id, targetId: t.id, location: null, result: null, ...paire }, 'Attaque', 'action/attaquer');
+        openAttackCascade(g, banc.setState, { attackerId: actif.id, targetId: t.id, location: null, result: null, ...paire }, fixtureText('Attaque'), 'action/attaquer');
         continue;
       }
       g().terminerLeTour(); banc.avancer(100); continue;

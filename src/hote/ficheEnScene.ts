@@ -22,6 +22,7 @@ import {
 import { testSkillLabel } from '../data/index';
 import { enPhrase, enTete, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
+import { valeurOuTiret } from '../lib/valeurOuTiret';
 import { garanti } from '../lib/garanti';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import { bandeEnScene, type MembreDeLaBande } from './enScene';
@@ -64,7 +65,7 @@ function testDeLArme(f: FicheDuPorteur, a: Arme): PartDuCalcul[] {
   if (!a.avances && !a.modificateurs.length) return [];
   const carac = garanti(f.caracteristiques.find((c) => c.cle === a.caracteristique), a.caracteristique, 'Caractéristique de la fiche');
   return [
-    { nom: carac.libelle, valeur: String(carac.valeur) },
+    { nom: carac.libelle, valeur: valeurOuTiret(carac.valeur) },
     ...(a.avances ? [{ nom: testSkillLabel(a.teste), valeur: avecSigne(a.avances) }] : []),
     ...a.modificateurs.map((m) => ({ nom: m.libelle, valeur: avecSigne(m.valeur) })),
     { nom: t('ecran.statbloc.test'), valeur: String(a.valeur) },
@@ -96,7 +97,7 @@ export function ficheEnScene(etat: Partie, ouverte: FicheOuverte): FicheEnScene 
     bourse: membre ? f.bourse : null,
     caracs: [...achatsDuHeros(etat, f.id)?.caracs.values() ?? []].flatMap((o) => {
       const c = f.caracteristiques.find((x) => x.cle === o.id);
-      return c ? [{ cle: c.cle, nom: c.libelle, valeur: c.valeur, px: o.cout, refus: humanizeRefus(o.refus, cat) }] : [];
+      return c && c.valeur !== null ? [{ cle: c.cle, nom: c.libelle, valeur: c.valeur, px: o.cout, refus: humanizeRefus(o.refus, cat) }] : [];
     }),
     arme: volet,
     textes: textes.length || !dite ? textes : texteDe(dite, null),

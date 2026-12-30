@@ -17,6 +17,7 @@ import { draineCascade } from './cascade.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -59,7 +60,7 @@ describe('le maillon maladroit d’un PNJ qui balaie (#5590)', () => {
     const get = banc.getState;
     // 10 : le coup primaire touche ; 96 : la défense de h1 rate ; 88 : le maillon, raté et double, est une Maladresse.
     imposerLesD100(10, 96, 88);
-    openAttackCascade(get, banc.setState, { attackerId: pnj.id, targetId: h1.id, location: null, result: null, weaponUid: 'crocs' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(get, banc.setState, { attackerId: pnj.id, targetId: h1.id, location: null, result: null, weaponUid: 'crocs' }, fixtureText('Attaque'), 'action/attaquer');
     expect(auCurseur(), 'prémisse : la défense du coup primaire').toEqual(['jetDeDefense', h1.id]);
     jouerLaDefense(get);
 
@@ -78,7 +79,7 @@ describe('la retraite pendant la défense du maillon (#5590)', () => {
     const { pnj, h1, h2 } = auContact();
     const get = banc.getState;
     imposerLesD100(10, 96, 88);
-    openAttackCascade(get, banc.setState, { attackerId: pnj.id, targetId: h1.id, location: null, result: null, weaponUid: 'crocs' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(get, banc.setState, { attackerId: pnj.id, targetId: h1.id, location: null, result: null, weaponUid: 'crocs' }, fixtureText('Attaque'), 'action/attaquer');
     jouerLaDefense(get);
     expect([defenseEnCours(get())?.defenderId, get().pendingCascade?.purpose], 'prémisse : la défense du maillon tient la main').toEqual([h2.id, 'combat']);
 

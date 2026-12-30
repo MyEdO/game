@@ -657,7 +657,7 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
       party: [hero], battle: null,
       pendingCascade: cascadeDeTest([
         { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'dt', kind: 'maladie-test-quotidien', actorId: hero.id, base: 0, target: 5, rollLabel: 'Endurance', result: null, meta: { source: { kind: 'maladie', id: 'x' } } },
-      ], { title: 'Entretien' }),
+      ], { title: fixtureText('Entretien') }),
     });
     banc.getState().jetLancer('cascade');
     expect(hasCondition(banc.getState().party[0], 'sonne', cat)).toBe(true); // Crampes réagissent au Test d'Endurance raté
@@ -673,6 +673,7 @@ import { jetDe, MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { lesDesA } from './battleRng.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16)', () => {
   const wpn = (c: Combatant): Weapon => c.weapons?.[0] ?? ({ label: 'Poing', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as Weapon);

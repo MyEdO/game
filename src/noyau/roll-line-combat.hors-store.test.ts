@@ -34,6 +34,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe } from '../engine/modLine.testkit';
 import { rangeeDuRole, forcerLeRole } from './equipageEnCombat.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -121,7 +122,7 @@ describe('Main ensanglantée (`testerLaMain`) — cible montée sur la valeur de
     const dex = testValue(brute, { characteristic: 'dexterite' });
     expect(dex, 'l’État sépare la Dextérité nue de la valeur jetée').toBeLessThan(effectiveChar(brute, 'dexterite'));
 
-    openAttackCascade(get, set, { attackerId: 'br', targetId: 'br', location: null, result: null } as never, 'Attaquer', 'action/attaquer');
+    openAttackCascade(get, set, { attackerId: 'br', targetId: 'br', location: null, result: null } as never, fixtureText('Attaquer'), 'action/attaquer');
     const e = garanti(etapeDuGenre(get, 'mainEnsanglantee'), 'mainEnsanglantee', 'étape');
     expect((e.base ?? 0) + (e.mods ?? []).reduce((n, m) => n + m.value, 0)).toBe(dex);
     expect(e.target).toBe(clampTarget(cibleDuTest(dex + modificateurDeDifficulte('accessible', '4e'))).target);
@@ -171,7 +172,7 @@ describe('Fin de rencontre (combat/finDeCombat) — Contraction et Corruption', 
     const resVal = effectiveChar(patient, 'endurance') + 10;
     const diff: Difficulty = 'difficile';
 
-    openContractionCascade(get, set, patient, 'infection-mineure', diff, 'Infection');
+    openContractionCascade(get, set, patient, 'infection-mineure', diff, fixtureText('Infection'));
     // #1117 L4 : bande d'UN porteur — l'arithmétique du jet vit sur la RANGÉE.
     const row = get().pendingCascade!.participants[0].participants![0];
     expect(row.base).toBe(resVal);
@@ -186,7 +187,7 @@ describe('Fin de rencontre (combat/finDeCombat) — Contraction et Corruption', 
     const patient = hero({ skills: [{ id: 'resistance', advances: 17, characteristic: 'endurance' }] as never });
     banc.setState({ party: [patient], battle: null, pendingCascade: null });
 
-    openContractionCascade(get, set, patient, disease, 'facile', 'Contraction');
+    openContractionCascade(get, set, patient, disease, 'facile', fixtureText('Contraction'));
 
     const [row] = get().pendingCascade!.participants[0].participants!;
     expect(row).toMatchObject({ base: 40, target: 80, label: 'Endurance', menace: 'maladie' });

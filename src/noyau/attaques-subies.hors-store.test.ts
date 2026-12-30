@@ -471,7 +471,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(stacks(g().party[0], 'sonne')).toBe(2);
     const lecture = () => jetsEnVue(g()).find((v) => v.flux === 'cascade')?.lignes;
     expect(lecture()).toMatchObject([{ genre: 'test', qui: H.id, test: 'Résistance', etat: 'aJouer', jet: null }]);
-    const d100 = Math.floor(machoires.target! / 10) * 10 - 5;
+    const d100 = Math.floor(machoires.target! / 10) * 10; // DR 0, plus celui du Niveau de Mâchoires d'acier au Test qu'il pose. LDB 10 l.673
     imposerLesD100(d100, 20);
     g().jetLancer('cascade', machoires.id);
     expect(lecture()).toMatchObject([{ qui: H.id, etat: 'revele', jet: { d100, dr: 1, verdict: 'reussite' } }]);

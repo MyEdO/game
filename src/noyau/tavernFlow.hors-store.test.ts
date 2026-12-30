@@ -498,7 +498,7 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     expect(adv(a.id)).toBe(0);
   });
 
-  it('ABANDON : le résultat dit le cumul du tableau de marque, plancher 0, et les manches JOUÉES (LDB 12 l.174)', () => {
+  it('ABANDON : le résultat dit le cumul de la séquence, plancher 0, et les manches JOUÉES (LDB 12 l.174)', () => {
     const [a, b] = endurants();
     banc.setState({ party: [a, b] });
     get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });

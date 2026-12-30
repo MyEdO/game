@@ -6,7 +6,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { effectiveChar } from './characteristics';
 import { effectiveMovement } from './encumbrance';
 import { endOfRound } from './conditions';
-import { liveMorphRef } from './polymorph';
+import { liveMorphRef } from './formeDEmprunt';
 import { hasTraitKey } from './traits/dispatch';
 import { findManeuverById } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

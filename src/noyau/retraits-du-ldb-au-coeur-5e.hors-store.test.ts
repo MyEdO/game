@@ -104,10 +104,11 @@ describe('la relance d’un résultat choisi par « Je ne faillirai pas ! » (CR
     runFlow(b.getState, b.setState, testFlow({ characteristic: 'force', difficulty: 'intermediaire', noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
     b.getState().jetForcerLaReussite('cascade', idDuTest(b.getState()));
     expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).relancer).toBe('jetImpose');
+    const { fortune } = b.getState().party[0];
     imposerLesD100(95);
     b.getState().jetRelancer('cascade', idDuTest(b.getState()));
     expect({ success: testOuvert(b.getState())?.success, rerolled: testOuvert(b.getState())?.rerolled, fortune: b.getState().party[0].fortune, fate: b.getState().party[0].fate })
-      .toEqual({ success: true, rerolled: undefined, fortune: 3, fate: 2 });
+      .toEqual({ success: true, rerolled: undefined, fortune, fate: 2 });
   });
 });
 

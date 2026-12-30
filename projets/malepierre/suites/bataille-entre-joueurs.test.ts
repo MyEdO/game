@@ -83,6 +83,7 @@ import type { AttaqueDue } from '../../../src/noyau/pendings/attaque';
 import { oppositionEnCours } from '../../../src/noyau/oppositionAuSort.testkit';
 import { idDeLIncantation, jeterLIncantation } from '../../../src/noyau/incantation.testkit';
 import { incantationEnCours } from '../../../src/noyau/etapeDIncantation';
+import { fixtureText } from '../../../src/i18n/fixtureText';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -777,7 +778,7 @@ describe('la bataille entre deux joueurs', () => {
       },
     });
     const de = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-    const attaquer = (pa: object) => openAttackCascade(banc.getState, banc.setState, { attackerId: carl, targetId: cible, location: null, result: null, ...pa } as AttaqueDue, 'Attaque', 'action/attaquer');
+    const attaquer = (pa: object) => openAttackCascade(banc.getState, banc.setState, { attackerId: carl, targetId: cible, location: null, result: null, ...pa } as AttaqueDue, fixtureText('Attaque'), 'action/attaquer');
     return { banc, carl, cible, de, attaquer };
   }
 
@@ -823,7 +824,7 @@ describe('la bataille entre deux joueurs', () => {
     banc.setState({ battle: { ...banc.getState().battle!, combatants: banc.getState().battle!.combatants.map((c) => (c.id === id ? { ...c, ...plus } : c)) } });
   const frapper = (banc: BancDeCarl, de: string, sur: string, flat: number) => {
     changer(banc, de, { weapons: [{ label: 'masse', uid: 'masse', type: 'melee', hand: 'main', hands: 1, damage: { plusBF: false, flat }, qualities: [] }] as unknown as Combatant['weapons'] });
-    openAttackCascade(banc.getState, banc.setState, { attackerId: de, targetId: sur, location: 'corps', result: null, weaponUid: 'masse' } as AttaqueDue, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: de, targetId: sur, location: 'corps', result: null, weaponUid: 'masse' } as AttaqueDue, fixtureText('Attaque'), 'action/attaquer');
     withActingSeat(siegeDuCombattant(banc.getState(), de0(banc, de))!, () => { lancerLAttaque(banc.getState()); banc.getState().jetImposerLeResultat('cascade', 21, idDeLAttaque(banc.getState())); banc.getState().jetValider('cascade'); });
     expect(defenseEnCours(banc.getState())?.defenderId).toBe(sur);
   };

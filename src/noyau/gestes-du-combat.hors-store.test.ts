@@ -172,7 +172,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
   it('l’entrée en Frénésie de l’IA nomme la Frénésie sur son jet et sur sa pose', () => {
     poser(banc, [combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 } }), combattant({ id: 'h', pos: { x: 6, y: 5 } })], 'e');
     deDeCombat(5);
-    ouvrirLEtape(g, banc.setState, etapeDeFrenesie(g, g().battle!.combatants.find((c) => c.id === 'e')!)!, 'Frénésie');
+    ouvrirLEtape(g, banc.setState, etapeDeFrenesie(g, g().battle!.combatants.find((c) => c.id === 'e')!)!, fixtureText('Frénésie'));
     expect(gestes(), 'le jet et la pose de la Frénésie').toEqual([['e', action('frenesie')], ['e', action('frenesie')]]);
   });
 
@@ -203,7 +203,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     poser(banc, [combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, skills: langue, talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] as never }), maudit], 'e');
     deDeCombat(5);
     const e = g().battle!.combatants.find((c) => c.id === 'e')!;
-    ouvrirLEtape(g, banc.setState, ouvertureDeLaDissipation(g, e, { spellId: 'malefice', casterId: 'x', ni: 9, label: 'Maléfice' } as never)!, 'Dissipation');
+    ouvrirLEtape(g, banc.setState, ouvertureDeLaDissipation(g, e, { spellId: 'malefice', casterId: 'x', ni: 9, label: 'Maléfice' } as never)!, fixtureText('Dissipation'));
     expect(gestes(), 'le jet et la dissipation').toEqual([['e', action('dissipation-sort')], ['e', action('dissipation-sort')]]);
   });
 
@@ -272,7 +272,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
   it('la Frénésie paie l’Action', () => {
     poser(banc, [combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 } }), combattant({ id: 'h', pos: { x: 6, y: 5 } })], 'e');
     deDeCombat(5);
-    ouvrirLEtape(g, banc.setState, etapeDeFrenesie(g, g().battle!.combatants.find((c) => c.id === 'e')!)!, 'Frénésie');
+    ouvrirLEtape(g, banc.setState, etapeDeFrenesie(g, g().battle!.combatants.find((c) => c.id === 'e')!)!, fixtureText('Frénésie'));
     draineCascade(g, 5);
     expect(cout()).toEqual([true, 0]);
   });
@@ -282,7 +282,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
     poser(banc, [combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, skills: langue, talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] as never }), combattant({ id: 'h', pos: { x: 9, y: 9 } })], 'e');
     deDeCombat(5);
     const e = g().battle!.combatants.find((c) => c.id === 'e')!;
-    ouvrirLEtape(g, banc.setState, ouvertureDeLaDissipation(g, e, { spellId: 'malefice', casterId: 'x', ni: 9, label: 'Maléfice' } as never)!, 'Dissipation');
+    ouvrirLEtape(g, banc.setState, ouvertureDeLaDissipation(g, e, { spellId: 'malefice', casterId: 'x', ni: 9, label: 'Maléfice' } as never)!, fixtureText('Dissipation'));
     draineCascade(g, 5);
     expect(cout()).toEqual([true, 0]);
   });

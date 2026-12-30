@@ -66,7 +66,7 @@ export interface TermesDeBradage { pct: number | null; facteur: number; refus: R
  *  « Conclure », son défaut, ou « Refuser le marché » (`step.chosen`) ; avant le dé, elle s'annule (`annulable`).
  *  MSRC 13 l.127, l.158 ; MDG 15 l.334, l.384 ; LDB 12 l.187-200 ; CRB 028 l.182 */
 export function etapeDeMarchandage(
-  s: Jeu, marchandeurs: readonly Combatant[], kind: GenreDEtape, actionLabel: string, stake: StakeRef, meta: CascadeStepMeta,
+  s: Jeu, marchandeurs: readonly Combatant[], kind: GenreDEtape, actionLabel: PlayerText, stake: StakeRef, meta: CascadeStepMeta,
   annulable: NonNullable<CascadeStep['annulable']>, cat: Catalogue = catalogueDuProcessus(), soutiens: readonly Combatant[] = s.party, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT,
 ): BuiltCascadeStep {
   return garanti(monoStep({
@@ -253,7 +253,7 @@ export function etapeDeLaMoitie(s: Jeu, kind: GenreDEtape, lotId: string, enc: n
  *  `etapeDeLaMoitie`) : sa fenêtre ne dépend pas de la cadence (`openSequence`), et suit l'étape en cours de validation
  *  (`idDeLEtapeEnValidation`) au lieu d'entrer dans sa séquence, quand un siège tient son porteur (`tenuParUnHumain`).
  *  MyEdO/game#7103 */
-export function ouvrirLeChoixDeNegoce(get: Get, set: Set, etape: BuiltCascadeStep, titre: string): void {
+export function ouvrirLeChoixDeNegoce(get: Get, set: Set, etape: BuiltCascadeStep, titre: PlayerText): void {
   const ouvrir = () => { openSequence(get, set, { title: titre, purpose: 'test', steps: [etape] }); };
   if (idDeLEtapeEnValidation() === null || !tenuParUnHumain(get(), etape.actorId)) ouvrir();
   else programmer(ouvrir, 0);

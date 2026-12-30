@@ -30,7 +30,7 @@ import {
 } from '../engine/faits';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { argentEnMots, formatMoney, fromBrass } from '../engine/money';
-import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
+import { varierLaReserve, varierLIndice } from '../engine/talentEffects';
 import { faitsDe } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { rollMiscast, type TirageDeFiasco } from '../engine/miscast';
@@ -173,7 +173,7 @@ describe('le journal rédige une réserve par le champ que le modèle de l’éd
     it(`${progression} : la perte de Résilience et la Détermination dépensée écrivent le champ du modèle, que la phrase nomme par la fiche`, () => {
       const h = combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [], ...(progression === '5e' ? { progression } : {}), fate: 3, fortune: 3, resilience: 2, resolve: 2, fortuneDeBase: 3 });
       const { reserves } = modeleDe(h);
-      const perte = garanti(perdreUnPointDeResilience(h), h.id, 'perte de Résilience');
+      const [perte] = varierLIndice(h, 'perteDeResilience', -1);
       const depense = garanti(varierLaReserve(h, 'determination', -1), h.id, 'Détermination dépensée');
       expect([perte.champ, depense.champ]).toEqual([reserves.perteDeResilience, reserves.determination]);
       expect([perte.valeur, depense.valeur]).toEqual([-1, -1]);

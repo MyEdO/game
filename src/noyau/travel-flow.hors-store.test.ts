@@ -744,7 +744,7 @@ describe('#270 — allure forcée (attelage) : une seule chaîne d’étapes, te
 describe('#341 — épreuve de traversée d’un temps à l’ouverture de l’Étape', () => {
   /** Ouvre l'épreuve du temps `temps` et rend la bande de Tests qu'elle a poussée. */
   const ouvrirLEpreuve = (temps: Weather) => {
-    startCascade(get, set, { title: 'Traversée', purpose: 'travelDay', steps: etapeDeLEpreuve(get(), 'groupe', temps, 0) });
+    startCascade(get, set, { title: fixtureText('Traversée'), purpose: 'travelDay', steps: etapeDeLEpreuve(get(), 'groupe', temps, 0) });
     if (!get().pendingCascade?.participants.some((s) => s.kind === 'testDeChacun')) get().jetValider('cascade');
     return garanti(get().pendingCascade?.participants.find((s) => s.kind === 'testDeChacun'), temps, 'bande de l’épreuve');
   };
@@ -2113,7 +2113,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
       })))!;
       const peril = monoStep({ id: 'peril-survie', kind: 'etapePoste', actor: a, label: t('step.stagePostes'), difficulty: 'accessible',
         stake: stakeRef('voyage', 'route-peripetie-survie', undefined, get().catalogue), ligne: { test: { skill: { id: 'survie-en-exterieur' } } } })!;
-      jouerLaJournee(get, set, [bande, peril], { title: 'Jour', purpose: 'travelDay' }, commandee);
+      jouerLaJournee(get, set, [bande, peril], { title: fixtureText('Jour'), purpose: 'travelDay' }, commandee);
       const pc = get().pendingCascade;
       if (!commandee) {
         expect(pc?.participants[pc.cursor].kind, 'jour par jour : arrêt sur la bande').toBe('etapePosteEnBande');

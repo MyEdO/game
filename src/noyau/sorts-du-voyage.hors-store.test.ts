@@ -114,7 +114,7 @@ describe('Voie des terres sauvages', () => {
   /** `id` rate un Test d'Activité `activite` et tente de le relancer. */
   function relancer(b: Banc, id: string, activite: string): boolean {
     b.setState({ pendingCascade: null });
-    startCascade(b.getState, b.setState, { title: 'X', purpose: 'test', steps: [bandStep({ id: 'postes', kind: 'etapePosteEnBande', meta: {} } as never, [{
+    startCascade(b.getState, b.setState, { title: fixtureText('X'), purpose: 'test', steps: [bandStep({ id: 'postes', kind: 'etapePosteEnBande', meta: {} } as never, [{
       id, label: 'Pistage', difficulty: 'intermediaire', teste: { skill: { id: 'pistage' } }, interactive: true, target: 40, base: 40, result: { roll: 100, target: 40, sl: -6, success: false } as CascadeRoll, cadreDuTest: { activite: { id: activite, milieux: [] } },
     }] as never)!] });
     const lue = () => b.getState().pendingCascade!.participants[0].participants![0].rerolled;

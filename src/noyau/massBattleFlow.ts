@@ -629,7 +629,7 @@ export function openMassBattleActivity(get: Get, set: Set, heroId: string, activ
   if (!mb || mb.phase !== 'prep' || !def || !hero) return;
   if (refuseSi(get, set, (s) => refusDePrepaDeBataille(mb, hero, def, cat) ?? refusDActivite(s, heroId))) return;
   const step = preJetDePreparation(get, mb, hero, def);
-  if (step) ouvrirLEtape(get, set, step, def.label);
+  if (step) ouvrirLEtape(get, set, step, dataLabel(def.label));
 }
 
 // ── Scènes cinématiques (l.116-225) ──────────────────────────────────────────────────────────────
@@ -671,7 +671,7 @@ function openMassBattleScene(get: Get, set: Set, sceneId: string): void {
   const scene = battleSceneById(sceneId, cat)!;
   if (estUneSceneDeCombat(scene)) { startBattleCombat(get, set, scene); return; }
   ouvrirLEtape(get, set, etapeDeBataille(get, mb, scene.sceneKind === 'hold' ? BATTLE_HOLD_KIND : BATTLE_SCENE_KIND, scene,
-    activityModLines(massBattleThreatPenalty(mb, cat), t('mbf.modThreat')), {}, { membres: assignedHeroesFor(mb, get().party, scene.id) }), scene.label);
+    activityModLines(massBattleThreatPenalty(mb, cat), t('mbf.modThreat')), {}, { membres: assignedHeroesFor(mb, get().party, scene.id) }), dataLabel(scene.label));
 }
 
 // ── Rassemblement (ADE II 08 l.122) ──────────────────────────────────────────────────────────────
@@ -696,7 +696,7 @@ function openMassBattleRally(get: Get, set: Set): void {
   const def = activityById('rassemblement', get().catalogue);
   if (!def) return;
   const hero = heroDuRassemblement(mb, get().party)!;
-  ouvrirLEtape(get, set, etapeDeBataille(get, mb, BATTLE_RALLY_KIND, def, [], {}, groupeDUnSeul(hero)), def.label);
+  ouvrirLEtape(get, set, etapeDeBataille(get, mb, BATTLE_RALLY_KIND, def, [], {}, groupeDUnSeul(hero)), dataLabel(def.label));
 }
 
 // ── Application des issues (les appliers des genres d'étape de la bataille, `TABLES`) ──────────────────

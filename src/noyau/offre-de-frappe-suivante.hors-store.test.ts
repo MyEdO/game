@@ -25,6 +25,7 @@ import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours, reglerLAttaque } from './combat/attaqueEnCours';
 import { attaqueOrpheline } from './etapeDAttaque';
 import { incantationOrpheline } from './etapeDIncantation';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -63,7 +64,7 @@ function frappePrimaire(): string[] {
     const st = pc?.participants[pc.cursor];
     if (attaqueOrpheline(s, st) || incantationOrpheline(s, st)) fautes.push(st!.id);
   });
-  openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, 'Attaque', 'action/attaquer');
+  openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
   reglerLAttaque(banc.getState, banc.setState, { passe: PASSE,  result: touche(), defenseEnv: { parade: [], esquive: [] } });
   g().jetValider('cascade');
   jouerLaFrappe(g, 12);

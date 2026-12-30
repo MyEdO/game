@@ -15,7 +15,9 @@
  *  - IMMÉDIAT (`runCascadeImmediate`) — repos de plusieurs jours, reprise auto, triche de recette :
  *    on lance chaque étape (RNG, sans influence) et on applique sa conséquence, sans modale.
  */
+import { t } from '../i18n';
 import { stepInteraction } from './interactionDEtape';
+import type { SequencePotOutcome } from '../engine/sequenceVocab';
 import { campDuJet, entreeDeRefus, type AttenteDEtape, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { nomDeLAidant } from './entreprises';
@@ -295,12 +297,13 @@ export interface TableStepDef {
    *
    *  `ctx` — CONTEXTE DU TIRAGE, transmis par le résolveur quand son pilote en a un (`{ get }`).
    *  Il existe parce qu'une ligne de table ne dit pas toujours la même chose selon l'ÉTAT au moment
-   *  du dé : une même fourchette peut porter deux issues (atteindre un nombre cible, ou le passer au
-   *  joueur suivant — `NADJ 16 l.17`), et un libellé figé à la DÉCLARATION annoncerait la
-   *  fourchette au lieu de ce qui vient d'arriver. Le socle ne connaît toujours aucun domaine : il
-   *  transmet l'accès, il ne lit rien. Absent (résolveur PUR, moteur hors store) : la table rend son
-   *  libellé de fourchette — toute implémentation doit rester correcte sans `ctx`. */
+   *  du dé, et un libellé figé à la DÉCLARATION annoncerait la fourchette au lieu de ce qui vient
+   *  d'arriver. Le socle ne connaît aucun domaine : il transmet l'accès, il ne lit rien. Absent (résolveur
+   *  PUR, moteur hors store) : la table rend son libellé de fourchette — toute implémentation doit rester
+   *  correcte sans `ctx`. */
   lines: (effectiveRoll: number, ctx?: TableStepCtx) => string[];
+  /** L'issue qu'un tour de pot donne au dé EFFECTIF, lue sur l'état au moment du dé. `NADJ 16 l.17` */
+  issueDuPot?: (effectiveRoll: number, ctx: TableStepCtx) => SequencePotOutcome | undefined;
   /** Catégorie Codex où vivent les LIGNES de cette table (`criticalsTete`, `mutations`,
    *  `artilleryMisfire`…). Déclarée ICI parce que la table est le seul endroit qui la connaisse : un
    *  même `kind` d'étape tire sur N tables (une Blessure critique se joue sur celle de SA
@@ -450,7 +453,8 @@ export function lireLaTable(def: TableStepDef, decl: CascadeTableDecl, de: Casca
     );
   }
   const row = findTableEntry(def.rows, die);
-  return { roll: de.roll, die, id: row.id, lines: def.lines(die, ctx) };
+  const issueDuPot = ctx && def.issueDuPot?.(die, ctx);
+  return { roll: de.roll, die, id: row.id, lines: def.lines(die, ctx), ...(issueDuPot ? { issueDuPot } : {}) };
 }
 
 /**
@@ -657,19 +661,22 @@ const malusNomme = (l: Parameters<typeof malusDeLaLigne>[0]): Pick<JetDeTest, 'm
 /** Le cadre que range une étape ou une rangée, pour son jet. LDB 10 l.19 */
 const cadreRange = (p: Pick<RollParticipant, 'cadreDuTest'>): Pick<JetDeTest, 'cadre'> => (p.cadreDuTest ? { cadre: p.cadreDuTest } : {});
 
+/** Une étape ou une rangée à cible de DR jette un Test étendu. LDB 12 l.174 */
+const etenduRange = (p: Pick<RollParticipant, 'extendedDrTarget'>): Pick<JetDeTest, 'etendu'> => (p.extendedDrTarget !== undefined ? { etendu: true } : {});
+
 /** Le jet de Test d'une étape (#4848) : son porteur (`null` pour une étape du MONDE), ce qu'elle teste, son cadre, ses malus
  *  nommés et l'Avantage que son geste dépense (`meta.avantage`). */
 export function jetDeLEtape(st: CascadeTestStep): JetDeTest {
   const elanEngage = st.meta?.avantage;
   return {
-    porteur: st.actorId ?? null, teste: st.teste, ...cadreRange(st), ...contexteDuJet(st), ...malusNomme(st),
+    porteur: st.actorId ?? null, teste: st.teste, ...cadreRange(st), ...contexteDuJet(st), ...etenduRange(st), ...malusNomme(st),
     ...(typeof elanEngage === 'number' && elanEngage ? { elanEngage } : {}),
   };
 }
 
 /** Le jet de Test d'une rangée de bande (#4848) : son porteur (`null` pour le MONDE), ce qu'elle teste et son cadre. */
 export function jetDeLaRangee(p: BatchParticipant): JetDeTest {
-  return { porteur: p.id === WORLD_STEP_OWNER ? null : p.id, teste: p.teste, ...cadreRange(p), ...contexteDuJet(p), ...malusNomme(p) };
+  return { porteur: p.id === WORLD_STEP_OWNER ? null : p.id, teste: p.teste, ...cadreRange(p), ...contexteDuJet(p), ...etenduRange(p), ...malusNomme(p) };
 }
 
 /** Le jet de la seconde lecture `second` du Test combiné de `jet`, au même cadre. LDB 12 l.206 */
@@ -1371,7 +1378,7 @@ export function compteurDeSequence(s: Pick<Jeu, 'pendingCascade'>, purpose?: Pen
 
 /** La séquence de `purpose` qu'ouvrent les étapes `etapes`, la première prêtant son `label` et son `icon` à la fenêtre. */
 const ouvrirSur = (get: Get, etapes: CascadeStep[], purpose: PendingCascade['purpose']): PendingCascade =>
-  poserLeCurseur(get, { title: etapes[0].label ?? 'Conséquences', icon: etapes[0].icon ?? 'action/attaquer', purpose, cursor: 0, participants: etapes, seq: etapes.length });
+  poserLeCurseur(get, { title: etapes[0].label ?? t('fenetre.consequences'), icon: etapes[0].icon ?? 'action/attaquer', purpose, cursor: 0, participants: etapes, seq: etapes.length });
 
 /** Les `etapes`, la première depuis le rang `des` que `joindre` réunit à `neuve` remplacée par leur réunion ; `null` si aucune. */
 function jointe(etapes: readonly CascadeStep[], des: number, neuve: CascadeStep, joindre: (tenue: CascadeStep, neuve: CascadeStep) => CascadeStep | null): CascadeStep[] | null {
@@ -1543,7 +1550,7 @@ function assertIdsUniques(steps: readonly CascadeStep[], dejaLa: readonly Cascad
 export function startCascade(
   get: Get,
   set: Set,
-  opts: BornesDuFragment & { title: string; icon?: IconId; purpose: PendingCascade['purpose']; steps: CascadeStep[] },
+  opts: BornesDuFragment & { title: PlayerText; icon?: IconId; purpose: PendingCascade['purpose']; steps: CascadeStep[] },
 ): void {
   const { title, icon, purpose, steps, ...bornes } = opts;
   if (!steps.length) return;
@@ -2652,7 +2659,7 @@ export function runCascadeImmediate(
   return r.steps;
 }
 
-type ContexteDuPilote = { title: string; purpose: PendingCascade['purpose']; rowSurface?: RowSurface; arret?: ReprisePilote['arret'] };
+type ContexteDuPilote = { title: PlayerText; purpose: PendingCascade['purpose']; rowSurface?: RowSurface; arret?: ReprisePilote['arret'] };
 
 /** Le contexte de lancement que la séquence parquée emporte (`ReprisePilote`). */
 function repriseDe(ctx: ContexteDuPilote | undefined): ReprisePilote {
@@ -2716,7 +2723,7 @@ function piloteImmediat(
   let seq = seqInitial;
   let collectees: BornesDuFragment = {}; // celles des fragments collectés par les appliers
   const purpose = ctx?.purpose ?? 'test';
-  const parquee = (cursor: number, title: string): SequenceDuPilote => ({
+  const parquee = (cursor: number, title: PlayerText): SequenceDuPilote => ({
     title, purpose, ...fusionnerLesBornes(bornesInitiales, collectees),
     participants: finSurArret ? [...cur, finSurArret] : cur,
     seq: seq + (finSurArret ? 1 : 0), cursor, piloteImmediat: repriseDe(ctx),
@@ -2777,7 +2784,7 @@ function piloteImmediat(
     // à résoudre avant la conséquence (`quantityStep` naît avec son nombre d'ouverture). Une incantation au jet tombé, que
     // son Contre-sort a devancée, se clôt aussi par son geste.
     if (!stepReady(cur[i], get()) || (cur[i].meta?.incantation && !cur[i].committed)) {
-      parquer(parquee(i, ctx?.title ?? choix.label ?? 'Choix'));
+      parquer(parquee(i, ctx?.title ?? choix.label ?? t('fenetre.choix')));
       jouerLeJetDOffice(get, cur[i]);
       return undefined;
     }
@@ -2801,13 +2808,13 @@ function piloteImmediat(
     // cette étape, se confie à sa fermeture, qui la rend à CE pilote (`reprendreLePilote`). Sans contexte, la reprise ne
     // lit pas le titre (`piloterDepuisLeCurseur`). #6173
     if (!gesteALEntree && gesteOuvert(get())) {
-      confierAuGeste(set, [{ verbe: 'reprendreLePilote', sequence: parquee(i + 1, ctx?.title ?? '') }]);
+      confierAuGeste(set, [{ verbe: 'reprendreLePilote', sequence: parquee(i + 1, ctx?.title ?? t('fenetre.consequences')) }]);
       return undefined;
     }
     // La séquence ouverte ou étendue par l'applier passe avant la suite du pilote. La reprise partagée
     // lui rend le slot s'il est libre ; à sa clôture, le pilote reprend au curseur qu'il a parqué.
     if ((ctx || finSurArret) && !combatALEntree && r.aOuvertOuEtendu) {
-      parquerAuRang(r.rangDeParcage, parquee(i + 1, ctx?.title ?? ''));
+      parquerAuRang(r.rangDeParcage, parquee(i + 1, ctx?.title ?? t('fenetre.consequences')));
       conduireLaSequenceSansSiege(get, set);
       reprendreLaPile(get, set);
       return undefined;

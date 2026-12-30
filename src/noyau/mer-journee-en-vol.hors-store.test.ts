@@ -86,7 +86,7 @@ describe('journée commandée parquée sur une décision : le jour clos garde le
     const h = get().party[0];
     const bande = buildBand(get, { stake: { authored: 'Le Test.' }, id: 'bande-pv', kind: 'equipage-orientation', label: fixtureText('Orientation'), difficulty: 'intermediaire', porteurs: [{ actor: h, ligne: { test: { skill: { id: 'equipage-orientation' }, characteristic: 'intelligence' } } }] })!;
     const decision: CascadeStep = { id: 'decision', kind: cleDeFixture('progression-choix-test'), label: fixtureText('Décision'), options: [{ key: 'a', label: fixtureText('A') }, { key: 'b', label: fixtureText('B') }] };
-    expect(runCascadeImmediate(get, set, [decision, bande], { title: 'Jour', purpose: 'travelDay', rowSurface: 'pv' })).toBeUndefined();
+    expect(runCascadeImmediate(get, set, [decision, bande], { title: fixtureText('Jour'), purpose: 'travelDay', rowSurface: 'pv' })).toBeUndefined();
 
     get().jetRegler('cascade', 'choix', 'a', 'decision');
     get().jetValider('cascade');
@@ -535,7 +535,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
         const { committed: _c, outcome: _o, table, ...decl } = etape;
         const tableDeclaree = table ? (({ result: _r, ...d }) => d)(table) : undefined;
         freshState();
-        startCascade(get, set, { title: 'possession', purpose: 'travelDay', steps: [{ ...decl, ...(tableDeclaree ? { table: tableDeclaree } : {}) } as never] });
+        startCascade(get, set, { title: fixtureText('possession'), purpose: 'travelDay', steps: [{ ...decl, ...(tableDeclaree ? { table: tableDeclaree } : {}) } as never] });
         return { ...releve, proprietaire: modalOwnerOf(get() as never) };
       };
       const naturel = bras(() => jourOuLaTableTire(EV, cadence));

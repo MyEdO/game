@@ -1,3 +1,4 @@
+import type { PlayerText } from '../../i18n/playerText';
 import { cleDeLaCible } from '../../engine/cibleDesignee';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -223,7 +224,7 @@ import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe, enfonceursDeLaPorte 
  *  s'applique à la bourse ET s'affiche, sauf celui qu'apporte un membre entré par ce lot (`engagerAGages`) ; les textes `journal` du lot deviennent le texte
  *  d'ambiance de la fenêtre. Sans butin (ou en combat : Ramasser/victoire ont leurs flux, ou porté par
  *  une compagnie hors du groupe, `porteurDuFlow` : MyEdO/game#7312), strictement équivalent à applyEffects. Fenêtre déjà ouverte → le butin s'y AJOUTE. */
-export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title: string, issue?: IssueDeTest, porteur?: PorteurDuFlow): SignalDeSuite {
+export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title: PlayerText, issue?: IssueDeTest, porteur?: PorteurDuFlow): SignalDeSuite {
   const etat = get();
   if (etat.battle) return applyEffects(get, set, effects, issue, undefined, porteur);
   if (porteurDuFlow(etat, porteur?.heroId)) return applyEffects(get, set, effects, issue, title, porteur);
@@ -400,7 +401,7 @@ export function jouerLaPetitePriere(env: EffectEnv, e: Extract<Effect, { type: '
 export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff.titreDeFlux'), porteur?: PorteurDuFlow, issue?: IssueDeTest): SignalDeSuite {
   const batch: Effect[] = [];
   const flush = (): SignalDeSuite => {
-    return batch.length ? applyEffectsLoot(get, set, batch.splice(0), label, issue, porteur) : undefined;
+    return batch.length ? applyEffectsLoot(get, set, batch.splice(0), dataLabel(label), issue, porteur) : undefined;
   };
   const suiteDuTest = { ...(porteur !== undefined ? { porteur } : {}), ...(issue !== undefined ? { issue } : {}) };
   const confier = (flow: Flow): ArretDeFlow<SignalDeSuite> => {
@@ -1132,7 +1133,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   inflictPsychology: {
     group: 'Afflictions', label: libelleEffet('inflictPsychology'), icon: 'drapeau/peur',
-    make: () => ({ type: 'inflictPsychology', kind: 'peur', indice: 1, label: 'Une vision terrifiante', target: 'groupe' }),
+    make: () => ({ type: 'inflictPsychology', kind: 'peur', indice: 1, label: t('eff.defaut.vision'), target: 'groupe' }),
     refusDOuverture: (e, s) => refusSansCible(exposesALaPsychologie(effectTargets(s, e.target ?? 'groupe', e.heroId), catalogueDu(s))),
     apply: (e, env) => {
       // Source de Peur/Terreur SCÉNIQUE (apparition, présage) : MÊME cascade de Tests de Calme que la
@@ -1432,7 +1433,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   offrirDesRecrues: {
     group: 'Combat & social', label: libelleEffet('offrirDesRecrues'), icon: 'interface/ajouter',
-    make: () => ({ type: 'offrirDesRecrues', profil: '', label: 'Candidats' }),
+    make: () => ({ type: 'offrirDesRecrues', profil: '', label: t('eff.defaut.recrues') }),
     refusDOuverture: (e, s) => refusDOffrirDesRecrues(s, e.profil),
     apply: (e, env) => { offrirDesRecrues(env.get, env.set, e.profil, e.label); },
   },
@@ -1479,7 +1480,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const chasseur = env.hero(env.porteurId);
       if (!chasseur) return;
       const porteur: PorteurDuFlow = { heroId: chasseur.id, ...(env.source === undefined ? {} : { source: env.source }), ...(env.activite === undefined ? {} : { activite: env.activite }) };
-      openChoice(env.get, env.set, { ...choixDeChasse(env.get(), idDansLaSequence(env.get, CHASSE, 'test'), chasseur, porteur, e), title: env.label ?? libelleEffet('chasser'), purpose: 'test' });
+      openChoice(env.get, env.set, { ...choixDeChasse(env.get(), idDansLaSequence(env.get, CHASSE, 'test'), chasseur, porteur, e), title: dataLabel(env.label, libelleEffet('chasser')), purpose: 'test' });
     },
   },
   openPort: {
@@ -1579,7 +1580,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   forceDoor: {
     group: 'Tests', label: libelleEffet('forceDoor'), icon: 'action/enfoncer',
-    make: () => ({ type: 'forceDoor', label: 'Porte', doorBE: 3, doorB: 10, flag: '' }),
+    make: () => ({ type: 'forceDoor', label: t('eff.defaut.porte'), doorBE: 3, doorB: 10, flag: '' }),
     refusDOuverture: (_e, s) => (enfonceursDeLaPorte(s).length ? null : { motif: 'sansHerosVivant' }),
     apply: (e, env) => {
       // Enfoncer une PORTE/objet à plusieurs (EDO Append. 2) : tout le groupe vivant frappe.

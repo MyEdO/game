@@ -537,7 +537,7 @@ export const valeurDeLaCompetence = (char: Statbloc['char'], id: string, avances
 /** Le profil `char` où chaque Caractéristique chiffrée gagne ce que `plus` lui donne. */
 function augmente(char: Statbloc['char'], plus: Readonly<Partial<Record<CharKey, number>>>): Statbloc['char'] {
   const neuf = { ...char };
-  for (const k of CHAR_KEYS) if (neuf[k] !== undefined) neuf[k] += plus[k] ?? 0;
+  for (const k of CHAR_KEYS) if (typeof neuf[k] === 'number') neuf[k] += plus[k] ?? 0;
   return neuf;
 }
 
@@ -844,8 +844,8 @@ function niveauActuel(ent: SceneEntity) {
 
 /** Une Caractéristique de la grille de `ent` : son profil (avant ses carrières ; d'un héros, sa valeur stockée sans ses Augmentations), ses
  *  augmentations, ses modificateurs (Talents, Traits, mutations : la valeur effective moins le profil augmenté), son
- *  total (`effectiveChar`), et si sa carrière actuelle la fait progresser. MyEdO/game#5815 */
-export interface CaracteristiqueDeLaGrille { cle: CharKey; abrege: string; libelle: string; profil: number; augm: number; modif: number; total: number; deCarriere: boolean }
+ *  total (`effectiveChar`, `null` sans elle), et si sa carrière actuelle la fait progresser. MyEdO/game#5815 */
+export interface CaracteristiqueDeLaGrille { cle: CharKey; abrege: string; libelle: string; profil: number; augm: number; modif: number; total: number | null; deCarriere: boolean }
 
 /** La grille des Caractéristiques de `ent`, son Mouvement et ses Blessures, lues sur sa fiche (`ficheEditee`, `ficheDuCombattant`) ;
  *  `undefined` s'il est refusé. MyEdO/game#5815 */
@@ -860,7 +860,7 @@ export function grilleDuPersonnage(ent: SceneEntity): { caracteristiques: Caract
   return {
     caracteristiques: f.caracteristiques.map((x) => {
       const profil = base[x.cle] ?? 0;
-      return { cle: x.cle, abrege: x.abrege, libelle: x.libelle, profil, augm: c.characteristics[x.cle] - profil, modif: x.valeur - c.characteristics[x.cle], total: x.valeur, deCarriere: deCarriere.has(x.cle) };
+      return { cle: x.cle, abrege: x.abrege, libelle: x.libelle, profil, augm: c.characteristics[x.cle] - profil, modif: (x.valeur ?? 0) - c.characteristics[x.cle], total: x.valeur, deCarriere: deCarriere.has(x.cle) };
     }),
     mouvement: f.mouvement,
     blessures: f.blessures[1],
@@ -875,11 +875,11 @@ export function sourcesDesModificateurs(ent: SceneEntity): { source: string; abr
   return ficheDuCombattant(c, () => undefined, catalogue())!.caracteristiques.flatMap((x) => charModLines(c, x.cle, catalogue()).map((l) => ({ source: l.label, abrege: x.abrege, valeur: l.value })));
 }
 
-/** `ent`, hors statbloc, où la Caractéristique `k` a `voulues` augmentations : celles qu'écrit l'auteur (`heros.charAdvances`
- *  d'un PNJ façon PJ, sinon `combat.charAdvances` par-dessus le profil du bestiaire et son parcours) changées de l'écart
- *  à celles que montre sa grille. MyEdO/game#5815 */
+/** `ent`, hors statbloc, où la Caractéristique `k` a `voulues` augmentations : celles qu'écrit l'auteur, changées de
+ *  l'écart à celles que montre sa grille ; inchangé, sans cette Caractéristique. MyEdO/game#5815, #5912 */
 export function aLAugmentationDeCaracteristique(ent: SceneEntity, k: CharKey, voulues: number): SceneEntity {
-  const montree = grilleDuPersonnage(ent)?.caracteristiques.find((x) => x.cle === k)?.augm ?? 0;
+  const { total, augm: montree } = grilleDuPersonnage(ent)?.caracteristiques.find((x) => x.cle === k) ?? { total: 0, augm: 0 };
+  if (total === null) return ent;
   const { [k]: actuelles = 0, ...autres } = (ent.heros ? ent.heros.charAdvances : ent.combat?.charAdvances) ?? {};
   const n = actuelles + voulues - montree;
   const avances = n > 0 ? { ...autres, [k]: n } : autres;

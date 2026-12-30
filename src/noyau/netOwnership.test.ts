@@ -23,6 +23,7 @@ import { ACTIVITE_KIND } from './interlude/activite';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { TAILLE_DU_GROUPE_DE_TEST } from './banc.testkit';
 import { etapeDIncantation } from './incantation.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
@@ -173,7 +174,7 @@ describe('possession réseau (netOwnership)', () => {
     // (absent pour un entretien de Round) → `seatOwns(…, undefined)` = l'hôte, et le verbe
     // d'acquittement est celui de la cascade (`jetValider('cascade')`).
     const s = base({
-      pendingCascade: cascadeDeTest([{ id: 'r', kind: 'round', reveal: { kind: 'round', title: 'x', lines: [] } }]),
+      pendingCascade: cascadeDeTest([{ id: 'r', kind: 'round', reveal: { kind: 'round', title: fixtureText('x'), lines: [] } }]),
     });
     expect(intentAllowedFor(s, 0, 'jetValider', ['cascade'])).toBe(true);
     expect(intentAllowedFor(s, 1, 'jetValider', ['cascade'])).toBe(false);

@@ -346,7 +346,7 @@ describe('Poursuite terrestre (#95)', () => {
     setCadence(mode);
     heroes();
     banc.setState({ suspendedCascades: [] });
-    startCascade(banc.getState, banc.setState, { title: 'Journée', purpose: 'test', steps: [displayStep({ id: 'hote-1', kind: cleDeFixture('reveal'), label: fixtureText('Une ombre'), worldOwner: true })] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Journée'), purpose: 'test', steps: [displayStep({ id: 'hote-1', kind: cleDeFixture('reveal'), label: fixtureText('Une ombre'), worldOwner: true })] });
     startGroundPursuit(banc.getState, banc.setState, { partyRole: 'pursuing', distance: 5, skill: 'athletisme', foes: [{ id: PERSONNAGE_DE_SCENE }] });
     expect(banc.getState().suspendedCascades.map((c) => c.purpose), 'la cascade hôte est parquée sous la poursuite').toEqual(['test']);
     banc.getState().jetRegler('cascade', 'abandon', true);
@@ -461,7 +461,7 @@ describe('Poursuite — une manche bandifiée se possède comme la manche vive',
     const deux = pursuitBands([mono(a, '1'), mono(b, '1')]);
     expect(deux).toHaveLength(1);
     expect(deux[0].groupOwner, 'deux coureurs : fenêtre de groupe').toBe(true);
-    startCascade(banc.getState, banc.setState, { title: 'Manche', purpose: 'sequence', steps: deux });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Manche'), purpose: 'sequence', steps: deux });
     expect(modalOwnerOf(banc.getState()), 'jamais `undefined` : c’était la fenêtre hôte-seul').toBe('*');
 
     banc.setState({ pendingCascade: null });

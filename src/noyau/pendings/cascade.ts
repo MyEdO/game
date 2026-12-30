@@ -2,6 +2,7 @@ import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { IconId } from '../../data/schemas/icons';
 import type { Difficulty, LigneDeDR } from '../../engine/types';
 import type { DiceSpec } from '../../engine/dice';
+import type { SequencePotOutcome } from '../../engine/sequenceVocab';
 import type { EntreeDuJournal, RefusNonTentable } from '../../engine/journal';
 import type { EchecSansJet, JetPose, CibleMesuree } from '../../engine/tests';
 import type { ModLine, IssueDuGroupe } from '../../engine/combat';
@@ -206,6 +207,8 @@ export interface CascadeTableResult {
   die: number;
   id: string;
   lines: string[];
+  /** L'issue du tour de pot (`TableStepDef.issueDuPot`), que l'hôte rédige. */
+  issueDuPot?: SequencePotOutcome;
 }
 
 /** Déclaration de tirage DÉJÀ RÉSOLU — `result` requis (et non nul). Ce que RAPPORTE une surface qui
@@ -257,7 +260,7 @@ export type SequenceDuPilote = PendingCascade & { piloteImmediat: ReprisePilote 
  * pilote la FINALISATION (reprise de voyage…). Même fabrique que le Test Étendu — seule la sémantique
  * d'étape (conséquence par `kind` au lieu d'un cumul de DR) change. */
 export interface PendingCascade extends MultiPending<CascadeStep> {
-  title: string;
+  title: PlayerText;
   icon?: IconId;
   /** Index de l'étape courante dans `participants`. */
   cursor: number;

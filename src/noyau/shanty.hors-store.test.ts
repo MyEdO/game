@@ -24,7 +24,6 @@ import { sommeDesModificateursDR, type Combatant, type SkillInstance } from '../
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { FIN } from '../engine/journal.testkit';
-import { t } from '../i18n';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { jeterLeRole } from './equipageEnCombat.testkit';
 
@@ -165,8 +164,8 @@ describe('Flux « Chanson de marin » (Talent, MDG 09 l.32-40)', () => {
     const st = banc.getState();
     const bard = st.battle!.combatants.find((c) => c.id === 'barde')!;
     const marinC = st.battle!.combatants.find((c) => c.id === 'marin')!;
-    const L = t('crew.shantyLabel', { label: CHANT.label });
-    expect(endShanty(banc.getState, bard)).toEqual([FIN(bard, L), FIN(marinC, L)]);
+    const chant = { kind: 'chansonDeMarin', id: CHANT.id } as const;
+    expect(endShanty(banc.getState, bard)).toEqual([FIN(bard, CHANT.label, chant), FIN(marinC, CHANT.label, chant)]);
     for (const c of st.battle!.combatants) expect(skillDRBonus(c, { id: 'corps-a-corps' })).toBe(0);
     expect(bard.singingShanty).toBeUndefined();
   });
@@ -178,7 +177,7 @@ describe('Flux « Chanson de marin » (Talent, MDG 09 l.32-40)', () => {
     const bard = st.battle!.combatants.find((c) => c.id === 'barde')!;
     const marinC = st.battle!.combatants.find((c) => c.id === 'marin')!;
     const shantyId = bard.singingShanty!.shantyId;
-    const label = bard.singingShanty!.label;
+    const { label } = CHANT;
     for (const c of [bard, marinC]) {
       expect((c.activeEffects ?? []).length).toBeGreaterThan(0);
       expect((c.activeEffects ?? []).every((e) => e.effectId === shantyId)).toBe(true);

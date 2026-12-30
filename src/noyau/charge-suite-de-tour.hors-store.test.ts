@@ -104,7 +104,7 @@ function jouerLaSequence(borne = 40): void {
 /** Une fenêtre NEUTRE (séquence d'affichage) qui tient la main du combat dans toute cadence : un choix sans défaut
  *  authoré attend le joueur (`combatAuto.ts`). */
 function ouvrirUneFenetreNeutre(acteurId: string): void {
-  startCascade(g, banc.setState, { title: 'T', purpose: 'combat', steps: [{ id: 'aff', kind: cleDeFixture('display'), actorId: acteurId, options: [{ key: 'ok', label: fixtureText('OK') }] }] });
+  startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [{ id: 'aff', kind: cleDeFixture('display'), actorId: acteurId, options: [{ key: 'ok', label: fixtureText('OK') }] }] });
 }
 
 /** Le joueur tranche et valide l'unique étape de la fenêtre neutre : la séquence se clôt (`jetValider('cascade')`). */

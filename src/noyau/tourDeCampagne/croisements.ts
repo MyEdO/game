@@ -1,3 +1,4 @@
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { tempsSubiPar } from '../meteoDuLieu';
 import type { Get, Set } from '../flowTypes';
 import type { Compagnie, Jeu } from '../etat';
@@ -285,7 +286,7 @@ export function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
     }
     if (heures <= base + 1e-9 || !entreeOfferteDe('regles', 'temps-de-voyage', catalogue)) continue;
     const etapes = membres.flatMap((h) => etapeDeMarcheForcee(h, tempsSubiPar(get(), h.id), catalogue) ?? []);
-    openSequence(get, set, { title: testDeRegle('temps-de-voyage', 'marche-forcee', catalogue).label, purpose: 'test', steps: nightBands(etapes) });
+    openSequence(get, set, { title: dataLabel(testDeRegle('temps-de-voyage', 'marche-forcee', catalogue).label), purpose: 'test', steps: nightBands(etapes) });
   }
   const tranchesJugees = tranches[tranches.length - 1].rang + 1;
   avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { ...tour.trajets[id]!, tranchesJugees } } }));

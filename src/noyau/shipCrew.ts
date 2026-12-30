@@ -557,9 +557,6 @@ export function chanteurDuNavire(ship: Combatant, battle: BattleState, cat: Cata
     .sort((a, b) => knownShanties(b, cat).length - knownShanties(a, cat).length)[0];
 }
 
-/** Préfixe d'identité des effets de chanson (retrait ciblé à l'interruption — MDG 09 l.38). */
-const SHANTY_LABEL = (label: string): string => t('crew.shantyLabel', { label });
-
 /** MDG 09 l.36. */
 export const TEST_DE_CHANSON = { skill: { id: 'divertissement', spec: 'chant' } } as const;
 
@@ -632,17 +629,17 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
   const { catalogue } = get();
   const shanty = entreeDe('seaShanties', shantyId, catalogue);
   if (!shanty) return [];
-  const label = SHANTY_LABEL(shanty.label);
+  const chant = { label: dataLabel(shanty.label), source: { kind: 'chansonDeMarin', id: shantyId } } as const;
   const minutes = dureeDeChanson(sl);
   const until = get().gameTime + minutes;
   const { equipage, officiers } = auditoireDuChant(get, ship);
   const lines: EntreeDuJournal[] = [entreeDeGeste({ id: singer.id, nom: nomDe(singer) }, { verbe: 'entonner', chanson: { category: 'seaShanties', id: shantyId } })];
-  for (const c of equipage) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
+  for (const c of equipage) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, ...chant, effectId: shantyId, defaultUntilTime: until, catalogue }));
   if (shanty.captainOps?.length) {
-    for (const c of officiers) lines.push(...applyOps(c, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
+    for (const c of officiers) lines.push(...applyOps(c, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, ...chant, effectId: shantyId, defaultUntilTime: until, catalogue }));
     if (!officiers.length) lines.push(entreeDeSansObjet(dataLabel(shanty.label), { motif: 'roleSansTitulaire', role: 'capitaine' }));
   }
-  singer.singingShanty = { shantyId, label };
+  singer.singingShanty = { shantyId };
   return lines;
 }
 

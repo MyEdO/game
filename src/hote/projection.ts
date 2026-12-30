@@ -1410,7 +1410,7 @@ export function laCarteAttend(etat: EtatPourLaProjection): boolean {
 /** Ce que la carte attend du joueur au tour de son actif (`consigneDuCiblage`), en mots ; `null` sous un ciblage ordinaire. */
 export function consigneDeLaCarte(etat: EtatPourLaProjection): string | null {
   const attendue = etatDeLaBarre(etat).forme === 'spectatrice' ? null : consigneDuCiblage(() => etat);
-  return attendue && t('consigne.phase', { phase: attendue.phase, consigne: t(attendue.consigne) });
+  return attendue && t('consigne.phase', { phase: t(attendue.phase), consigne: t(attendue.consigne) });
 }
 
 /** Ce que le geste `arme` de l'actif, nommé à sa barre, attend du joueur : sa cible, d'aller en prendre une s'il n'y en a aucune (`vises`), ou l'endroit où il se joue ;

@@ -21,6 +21,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -140,7 +141,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
   it('K1 attaque PILOTÉE : l’attaque figée, sans défense au résultat', () => {
     const { enemy, hero } = setup(false, 1, 0);
     const g = banc.getState;
-    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g());
     g().jetValider('cascade');
     const suite = suiteDeLaFenetre();
@@ -201,7 +202,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     expect(JSON.parse(JSON.stringify(machine))).toEqual(machine);
     const { enemy: e2, hero } = setup(false, 1, 0);
     const g = banc.getState;
-    openAttackCascade(g, banc.setState, { attackerId: e2.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: e2.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g());
     g().jetValider('cascade');
     const pilotee = suiteDeLaFenetre();
@@ -254,7 +255,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
   it('K6 pilotée : l’attaque est rendue au chemin d’application unique', () => {
     const { enemy, hero } = setup(false, 1, 0);
     const g = banc.getState;
-    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g());
     g().jetValider('cascade');
     jouerLaDefense(g);
@@ -267,7 +268,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
   it('K6 pilotée dont l’attaquant a quitté le combat : la fenêtre se ferme sans appliquer', () => {
     const { enemy, hero } = setup(false, 1, 0);
     const g = banc.getState;
-    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g());
     g().jetValider('cascade');
     g().jetLancer('cascade', idDeLaDefense(g()));

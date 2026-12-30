@@ -9,7 +9,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../engine/characteristics';
 import { stacks } from '../engine/conditions';
 import { weaponFromItem } from '../engine/items/lots';
-import { liveMorphRef } from '../engine/polymorph';
+import { liveMorphRef } from '../engine/formeDEmprunt';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { castCommitZone } from './combat/lancement';

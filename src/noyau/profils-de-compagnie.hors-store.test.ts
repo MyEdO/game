@@ -9,12 +9,10 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { compagnieParId } from './compagnies';
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
-import { nommerLesRetraits } from './persistance/elagage';
 import { refusDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
 import { ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../hote/partie';
 import { formulaSchema } from '../data/schemas/grammaire/valeurs/formules';
 import { catalogueDeTest, livreDe, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { t } from '../i18n';
 import { jeuBranche } from './branchement';
 import type { EtatDeJeu } from './etat';
 import type { RuleValue } from '../engine/policy';
@@ -240,13 +238,13 @@ describe('le pilotage d’une compagnie', () => {
     const lire = (profils: JeuOuvert['profilsDeCompagnie']) => {
       const { partie, retraits } = rouvrirLaSauvegarde(lue, jeu(profils), () => {});
       try {
-        return [compagnieParId(partie.etat(), bande.id), retraits && nommerLesRetraits(retraits)];
+        return [compagnieParId(partie.etat(), bande.id), retraits];
       } finally {
         partie.fermer();
       }
     };
     expect(lire({ pillards: PROFIL }), 'profil déclaré : pilotage gardé, rien de retiré').toEqual([pilotee, null]);
-    expect(lire({})).toEqual([bande, t('elagage.profils', { ids: 'pillards' })]);
+    expect(lire({})).toEqual([bande, { regles: [], etats: [], groupes: [], entrees: {}, profils: ['pillards'] }]);
   });
 });
 

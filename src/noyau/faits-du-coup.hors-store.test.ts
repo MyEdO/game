@@ -30,6 +30,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
 import { attaquePosee, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -193,7 +194,7 @@ describe('la prévision de défense est ce que la validation applique', () => {
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     } as unknown as BattleState;
     banc.setState({ battle, mode: 'battle', scene: testScene(), pendingCascade: null, net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } });
-    openAttackCascade(g, banc.setState, { attackerId: 'e1', targetId: 'h1', location: null, result: null }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: 'e1', targetId: 'h1', location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g());
     g().jetValider('cascade');
     g().jetLancer('cascade', idDeLaDefense(g()));

@@ -326,7 +326,7 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
     saisir(el, String(Number(el.value) + 5));
     const ent = ecrite(racine);
     expect(ent.combat?.charAdvances).toEqual({ [k]: 5 });
-    expect(ficheDuNoyau(ent).caracteristiques.find((x) => x.cle === k)!.valeur).toBe(avant + 5);
+    expect(ficheDuNoyau(ent).caracteristiques.find((x) => x.cle === k)!.valeur).toBe(avant! + 5);
   });
 });
 

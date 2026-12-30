@@ -5,6 +5,7 @@ import { sansInsecables, texteDe } from '../../../src/lib/insecables.testkit';
 import { expect } from 'vitest';
 import { stockageWeb } from '../../../src/hote/stockageWeb';
 import { tableTotale } from '../../../src/lib/tableTotale';
+import { valeurOuTiret } from '../../../src/lib/valeurOuTiret';
 import { emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur, type SceneEntity } from '../../../src/noyau';
 import type { ListeDAtelier as Branche } from '../../../hotes/pions/pageDAtelier';
 import { jouerDansLEdition } from '../../../src/hote/editeur/gestes';
@@ -224,7 +225,7 @@ export function montreLaFiche(racine: HTMLElement, ent: SceneEntity): void {
   const noms = (liste: readonly { libelle: string }[]) => liste.map((x) => sansInsecables(x.libelle));
   expect([nomMontre(racine), racine.querySelector('.gs-personnages .fautes')]).toEqual([f.nom, null]);
   const scores = de(combat, '.gs-scores > *').map(seul), reserves = scores.splice(1 + f.caracteristiques.length);
-  expect(scores).toEqual([f.mouvement, ...f.caracteristiques.map((x) => x.valeur)].map(String));
+  expect(scores).toEqual([String(f.mouvement), ...f.caracteristiques.map((x) => valeurOuTiret(x.valeur))]);
   expect(reserves.every((x) => x === '0') && reserves.length, 'des réserves de Points toutes vides').toBeFalsy();
   expect(texteDe(combat.querySelector('.gs-mesure em'))).toBe(`${f.blessures[0]} sur ${f.blessures[1]}`);
   expect(de(combat, '.gs-tuiles .gs-tuile').map((l) => [texteDe(l.querySelector('b')), seul(l.children[1])]), 'chaque attaque et son Test').toEqual(f.armes.map((a) => [sansInsecables(a.libelle), String(a.valeur)]));

@@ -73,7 +73,7 @@ describe('chaque voie du dé d’une étape', () => {
     const h = porteur('calme', over, nu);
     banc.setState({ battle: null, party: [h], pendingCascade: null });
     const st = monoStep({ id: 'mono', kind: KIND, actor: h, label: fixtureText('Mono'), difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue'), ligne: { valeur: 50, valeurEtrangere: true }, teste: { skill: { id: 'calme' } }, menace: 'maladie', ...(cadreDuTest ? { cadreDuTest } : {}), ...(domaine ? { domaine } : {}) }, g().catalogue)!;
-    startCascade(g, banc.setState, { title: 'T', purpose: 'test', steps: [meta ? { ...st, meta: { ...st.meta, ...meta } } : st] });
+    startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [meta ? { ...st, meta: { ...st.meta, ...meta } } : st] });
   };
   const issue = ({ jouer, ...etape }: Voie, nu: boolean): [number, boolean] => {
     ouvrir(etape, nu);
@@ -133,7 +133,7 @@ describe('chaque voie du dé d’une étape', () => {
       const e = porteur('calme', { kind: 'ennemi' }, nu);
       banc.setState({ battle: { combatants: [e], order: ['P'], turn: 0, round: 1, log: [] } as never, party: [], pendingCascade: null });
       imposerLesD100(de);
-      startCascade(g, banc.setState, { title: 'T', purpose: 'combat', steps: [monoStep({ id: 'mono', kind: KIND, actor: e, label: fixtureText('Mono'), difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue'), ligne: { valeur: 50, valeurEtrangere: true }, teste: { skill: { id: 'calme' } } })!] });
+      startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [monoStep({ id: 'mono', kind: KIND, actor: e, label: fixtureText('Mono'), difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue'), ligne: { valeur: 50, valeurEtrangere: true }, teste: { skill: { id: 'calme' } } })!] });
       return resultat().sl;
     };
     expect(dr(false) - dr(true)).toBe(attendu);

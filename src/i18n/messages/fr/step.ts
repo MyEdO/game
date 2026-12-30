@@ -94,7 +94,6 @@ export const step = {
   'step.cibleAcquise': '{name} : choisir la Cible de son Trait psychologique acquis',
   'step.traitDeTraumatisme': '{name} : choisir le Trait psychologique de son Trauma',
   'step.manche': 'Manche {n} — {quoi}',
-  'step.fraction': '{n}/{m}',
   'step.prolonger': 'Prolonger {quoi}',
   'step.prolongerQ': 'Prolonger {quoi} ?',
   'step.terreur': 'Terreur',

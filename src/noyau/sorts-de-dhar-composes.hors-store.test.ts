@@ -29,6 +29,7 @@ import { poserLesSorts } from './sortDeTest.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { fixtureText } from '../i18n/fixtureText';
 
 const RIEN = enSequence();
 const CALME = { id: 'calme' };
@@ -279,7 +280,7 @@ describe('Le Test avant un acte hostile (TOS 28 l.13)', () => {
     const jouer = (de: number) => {
       const { banc } = ouvrir({}, [], { weapons: [{ uid: 'arc', label: 'Arc', type: 'distance', damage: { flat: 4, plusBF: false }, range: 60, qualities: [] }] });
       incanterEnCombat(banc, CHARME);
-      openAttackCascade(banc.getState, banc.setState, { attackerId: 'lanceur', targetId: 'cible', location: null, result: null, interrupt: true, tirImmobile: true, weaponUid: 'arc' }, 'Tir rapide', 'action/tirer');
+      openAttackCascade(banc.getState, banc.setState, { attackerId: 'lanceur', targetId: 'cible', location: null, result: null, interrupt: true, tirImmobile: true, weaponUid: 'arc' }, fixtureText('Tir rapide'), 'action/tirer');
       const vue = avanceEtapeCascade(banc.getState, () => de);
       banc.jusquA((e) => !!attaqueEnCours(e), 5);
       return [vue, !!attaqueEnCours(banc.getState())];

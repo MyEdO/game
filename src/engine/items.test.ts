@@ -1,13 +1,13 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { recomputeLoadout, ensureDefaultLoadout, tientUneArme } from './items/armesDuPorteur';
+import { armesDuSet, recomputeLoadout, ensureDefaultLoadout, tientUneArme } from './items/armesDuPorteur';
 import { totalEncumbrance, maxEncumbrance, emptyArmour } from './items/charge';
 import { itemFromTrappingById } from './items/gabarit';
 import { damageArmour, deviatableArmourAt, endommagerLEquipementPorte } from './items/usure';
 import { buildWeapon, reachIdOf, reachRankOf, isUnarmed } from './items/arme';
 import { weaponHands, isOffHandEligible } from './items/maniement';
-import { activeLoadout, loadoutCreate, loadoutDelete, loadoutSetActive, loadoutSetSlot, loadoutLabel } from './items/lots';
+import { activeLoadout, loadoutCreate, loadoutDelete, loadoutSetActive, loadoutSetSlot } from './items/lots';
 import { unarmedWeapon } from './items/mainsNues';
 import { itemLabel, customTrapping } from './items/don';
 import { wornArmourPoints } from './items/armure';
@@ -145,22 +145,6 @@ describe('mutateurs de loadout (purs)', () => {
     const lo = c.loadouts!.find((l) => l.id === id)!;
     expect(lo.main).toBe('e');
     expect(lo.secondaire).toBeUndefined();
-  });
-});
-
-describe('loadoutLabel (auto-étiquetage par contenu)', () => {
-  const it_ = (uid: string, name: string): ItemInstance =>
-    ({ uid, label: name, kind: 'melee', qualities: [], enc: 1, equipped: true, hands: 1 } as ItemInstance);
-  const c = ({ items: [it_('e', 'Épée'), it_('b', 'Bouclier')] } as unknown) as Combatant;
-
-  it('main + secondaire → « X + Y »', () => {
-    expect(loadoutLabel({ id: 'l', main: 'e', secondaire: 'b' }, c, CAT)).toBe('Épée + Bouclier');
-  });
-  it('main seule → « X »', () => {
-    expect(loadoutLabel({ id: 'l', main: 'e' }, c, CAT)).toBe('Épée');
-  });
-  it('set vide → « Mains nues »', () => {
-    expect(loadoutLabel({ id: 'l' }, c, CAT)).toBe('Mains nues');
   });
 });
 
@@ -326,7 +310,7 @@ describe('ensureDefaultLoadout', () => {
   it('sans aucune arme, un seul set, vide', () => {
     const c = hero([]);
     ensureDefaultLoadout(c, CAT);
-    expect([c.loadouts!.map((l) => loadoutLabel(l, c, CAT)), c.activeLoadoutId]).toEqual([['Mains nues'], c.loadouts![0].id]);
+    expect([c.loadouts!.map((l) => armesDuSet(c, l, CAT)), c.activeLoadoutId]).toEqual([[[]], c.loadouts![0].id]);
   });
 
   it('héros sans arme distance équipée : actif = Set I ; sans mêlée : actif = Set II', () => {

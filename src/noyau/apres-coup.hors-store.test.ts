@@ -42,6 +42,7 @@ import type { DefenseDue } from './pendings/defense';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { attaquePosee, lancerLAttaque } from './attaque.testkit';
 import { reglerLAttaque } from './combat/attaqueEnCours';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -229,7 +230,7 @@ function duel(): { h: Combatant; e: Combatant } {
 describe('Maladresse de l’ATTAQUANT : une écriture, au temps `oupsAttaquant` (LDB 14 l.19)', () => {
   it('héros qui rate sur un double : UNE Maladresse, AVANT la suite (Action de la manœuvre rendue ensuite)', () => {
     const { h, e } = duel();
-    openAttackCascade(g, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'sw', freeManeuverId: 'morsure' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'sw', freeManeuverId: 'morsure' }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g());
     reglerLAttaque(banc.getState, banc.setState, { passe: PASSE,  defenseEnv: { parade: [], esquive: [] }, result: {
       hit: true, attackerRoll: 33, netSL: 1, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null,

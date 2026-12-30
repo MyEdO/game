@@ -763,7 +763,7 @@ describe('Magie — compétences Avancées (gating)', () => {
 
   it('le Trait « Lanceur de Sorts » (LDB 85 : « La créature peut lancer des Sorts ») dispense de la Compétence', () => {
     const c = caster({ intelligence: 95 }); // statbloc de bestiaire : aucune Compétence
-    c.traits = [{ id: 'lanceur-de-sorts', arg: 'Sorcellerie' }];
+    c.traits = [{ id: 'lanceur-de-sorts', arg: 'sorcellerie' }];
     expect(knowsCastingSkill(c, { id: 'langue', spec: 'magick' })).toBe(true);
     const res = resolveCasting(c, FLECHETTE, d100(makeRNG(1)), undefined, undefined, undefined, undefined, {});
     expect(['echec', 'sousLeNi', 'lance']).toContain(issueDuJetDIncantation(FLECHETTE, res).genre); // le Test se fait sur Int seule

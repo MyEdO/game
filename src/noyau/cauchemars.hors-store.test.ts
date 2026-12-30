@@ -52,7 +52,7 @@ describe('Cauchemar de la nuit (LDB 21 l.95)', () => {
       { id: 'bande-cauchemar', kind: 'cauchemar', label: fixtureText('Cauchemars'), aggregate: 'none',
         participants: [{ difficulty: 'facile', teste: { skill: { id: 'calme' } }, id: h.id, interactive: true, label: 'Calme', base: 35, target: 75,
           result: { roll: reussi ? 20 : 90, target: 75, sl: drFixe(reussi ? 5 : -2), success: verdictFixe(reussi) } }] },
-    ], { title: 'Nuit', purpose: 'night' }) });
+    ], { title: fixtureText('Nuit'), purpose: 'night' }) });
     banc.getState().jetValider('cascade');
     return faitsDExtenue(banc.getState().journal);
   };

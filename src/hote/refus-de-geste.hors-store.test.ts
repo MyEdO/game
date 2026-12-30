@@ -30,6 +30,7 @@ import { composerLeJeu } from './catalogue';
 import { envoyerLIntention, jouerLAppel } from './geste';
 import type { RaisonDuRefus } from '../engine/journal';
 import { lancerLAttaque } from '../noyau/attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -88,7 +89,7 @@ function combat({ blizzard = false }: { blizzard?: boolean } = {}) {
 describe('en combat, le refus se dit au siège qui contrôle l’acteur, à lui seul', () => {
   it('attaquant contrôlé localement, le tir que la rencontre interdit au jet : le refus posé, journal et `battle.log` inchangés', () => {
     const { banc, h, e, arbalete } = combat();
-    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, fixtureText('Attaque'), 'action/attaquer');
     const avant = banc.getState();
     lancerLAttaque(banc.getState());
     const apres = banc.getState();
@@ -99,7 +100,7 @@ describe('en combat, le refus se dit au siège qui contrôle l’acteur, à lui 
     const { banc, h, e, arbalete } = combat({ blizzard: true });
     const raison = { motif: 'tirEmpecheParLeTemps', arme: dataLabel(arbalete.label) };
     const plan = attackPlan(banc.getState, h, e);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(banc.getState());
     expect([plan, banc.getState().refus?.raison]).toEqual([{ kind: 'bloque', reason: raison }, raison]);
   });
@@ -107,7 +108,7 @@ describe('en combat, le refus se dit au siège qui contrôle l’acteur, à lui 
   it('sous ce temps, la fenêtre d’attaque et le survol disent le temps, pas la Ligne de Vue (É6, EDOC 08 l.127)', () => {
     const { banc, h, e, arbalete } = combat({ blizzard: true });
     const survol = hoverTargeting(banc.getState, h, e);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, fixtureText('Attaque'), 'action/attaquer');
     expect([survol, fenetreDAttaque(banc.getState())?.bloque]).toEqual([{ kind: 'invalid', reason: 'tirEmpecheParLeTemps' }, { motif: 'tirEmpecheParLeTemps', arme: dataLabel(arbalete.label) }]);
   });
 

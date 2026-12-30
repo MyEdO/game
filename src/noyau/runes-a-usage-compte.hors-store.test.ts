@@ -37,6 +37,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { idDeLIncantation } from './incantation.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { fixtureText } from '../i18n/fixtureText';
 
 const SORT = sortDeTest('sort-dissipe-par-resistance', { label: 'Fléchette de test', cn: 2 });
 poserLesSorts(SORT);
@@ -268,7 +269,7 @@ describe('runes d’ingénierie à usage compté (DPG 34 l.383, l.437)', () => {
     const { chef, cible } = piece(EMBROCHEMENT);
     const ouvrir = (): Banc => {
       const banc = auCombat([chef, cible]);
-      openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', weaponUid: 'poste', location: null, result: null }, 'Attaque', 'action/attaquer' as never);
+      openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', weaponUid: 'poste', location: null, result: null }, fixtureText('Attaque'), 'action/attaquer' as never);
       return banc;
     };
     const banc = ouvrir();

@@ -327,7 +327,7 @@ describe('#1852 — étape ORPHELINE : le curseur ne s’y pose jamais', () => {
       pendingCascade: cascadeDeTest([
         { id: 'affichage', kind: cleDeFixture('display'), actorId: 'h', label: fixtureText('X') },
         { id: 'attaque-jet-1', kind: 'jetDAttaque', actorId: 'h' }, // ORPHELINE : ni coup, ni enchaînement
-      ], { title: 'Défense', purpose: 'combat' }),
+      ], { title: fixtureText('Défense'), purpose: 'combat' }),
     });
     expect(() => banc.getState().jetValider('cascade')).toThrow(/orphelin/);
   });
@@ -345,19 +345,19 @@ describe('#1852 — garde d’unicité d’id d’étape (portes `startCascade` 
   const affichage = (id: string): CascadeStep => ({ id, kind: cleDeFixture('display'), actorId: 'h' });
 
   it('deux étapes du MÊME id dans une séquence : refus bruyant', () => {
-    expect(() => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [affichage('a'), affichage('a')] }))
+    expect(() => startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [affichage('a'), affichage('a')] }))
       .toThrow(/même id/);
   });
 
   it('un APPEND qui rejoue l’id d’une étape déjà dans la séquence : même refus', () => {
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [affichage('a')] });
-    expect(() => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [affichage('a')] }))
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [affichage('a')] });
+    expect(() => startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [affichage('a')] }))
       .toThrow(/même id/);
   });
 
   it('un id DÉRIVÉ du compteur de la séquence ne collisionne pas (`idDansLaSequence`)', () => {
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [affichage(idDansLaSequence(banc.getState, 'x-jet', 'combat'))] });
-    expect(() => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [affichage(idDansLaSequence(banc.getState, 'x-jet', 'combat'))] }))
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [affichage(idDansLaSequence(banc.getState, 'x-jet', 'combat'))] });
+    expect(() => startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [affichage(idDansLaSequence(banc.getState, 'x-jet', 'combat'))] }))
       .not.toThrow();
     expect(banc.getState().pendingCascade!.participants.map((s) => s.id)).toEqual(['x-jet-0', 'x-jet-1']);
   });

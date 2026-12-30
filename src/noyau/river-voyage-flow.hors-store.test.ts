@@ -1013,7 +1013,7 @@ describe('descente end-to-end — le Reik jusqu\'à Altdorf (cascades jour + nui
 describe('#270 / #1657 B3-2 — Critique au gréement : le coup à l’équipage passe par la porte', () => {
   function riggingFailStep(actorId: string) {
     return cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'rig', kind: 'fleuveGreement', actorId, rollLabel: 'Voile', base: 40, target: 40,
-      result: { roll: 90, target: 40, sl: drFixe(-5), success: verdictFixe(false) } }], { title: 'Journée', purpose: 'travelDay' });
+      result: { roll: 90, target: 40, sl: drFixe(-5), success: verdictFixe(false) } }], { title: fixtureText('Journée'), purpose: 'travelDay' });
   }
 
   /** MSRC 07 l.78 : « Toute personne présente sur le pont » — la rangée vise la STATION, et personne

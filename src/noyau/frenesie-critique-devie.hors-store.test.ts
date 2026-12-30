@@ -17,6 +17,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 // LDB 21 l.33 — la Frénésie avec un Coup Critique dévié au jet 1, puis le balayage (Frappe mortelle).
 const H = 'soldat-de-test';
@@ -65,7 +66,7 @@ function monte() {
   expect(g().battle!.acted).toBe(false);
 
   g().ensemencerLeTirage(seedDuCritique());
-  openAttackCascade(g, banc.setState, { attackerId: H, targetId: gob.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+  openAttackCascade(g, banc.setState, { attackerId: H, targetId: gob.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
   lancerLAttaque(g());
   expect(attaqueEnCours(g())?.result?.critical, 'le jet 1 doit être un Coup Critique').toBe(true);
   g().jetValider('cascade');
