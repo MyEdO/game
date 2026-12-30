@@ -78,6 +78,8 @@ export const aUnSortOffensif = (spells: readonly Pick<CastableSpell, 'data' | 's
 export function gardeSaDistance(c: Pick<Combatant, 'weapons'>, spells: readonly Pick<CastableSpell, 'data' | 'supportUid'>[], banRanged = false, cat?: Catalogue): boolean {
   return aUnSortOffensif(spells, cat) || (!banRanged && c.weapons.some((w) => w.type === 'distance'));
 }
+/** Un geste d'arête du joueur ou un saut, sans l'adversaire qu'il rapproche. */
+export type GesteDArete = Omit<Extract<EnemyAction, { kind: 'franchir' }>, 'thenTargetId'> | Omit<Extract<EnemyAction, { kind: 'saut' }>, 'thenTargetId'>;
 export type EnemyAction =
   | { kind: 'incantation'; targetId: string; spell: string; supportUid?: string } // incantation offensive sur la cible
   | { kind: 'incantationDeZone'; spell: string; supportUid?: string; center: PoseDeZone['centre'] } // sort de ZONE (ZdE) auto-posé sur un point couvrant ≥2 héros

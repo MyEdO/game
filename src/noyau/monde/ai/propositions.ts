@@ -24,6 +24,7 @@ import {
   acharnement,
   frappableAuContact,
   meleeLibreContre,
+  engage,
 } from './lecture';
 import {
   tourDesInvocations,
@@ -208,13 +209,14 @@ export function proposerLesDeuxArmes(ia: Choix): void {
  *  GARDE « un coup jouable prime » (plan §6) : elle ne fait FEU sur RIEN ce tour. Son utilité est une échelle de POSITION
  *  (couvert/danger), incommensurable avec l'échelle Blessures d'une attaque ; le seul biais `TIER` ne suffit pas (il ne
  *  départage qu'à utilité ÉGALE). Elle attend donc qu'aucune attaque jouable d'utilité > 0 n'existe : un Carreau à 29 %
- *  vaut mieux qu'un repli pour un cran de couvert. */
+ *  vaut mieux qu'un repli pour un cran de couvert. Son Action prise, plus rien ne l'attend : il se replace, arme vide comprise. */
 export function proposerLaReposition(ia: Choix): void {
-  const { refEnemy } = ia;
-  const hasPlayableAttack = ia.candidates.some(
+  const { refEnemy, input: { sansAction } } = ia;
+  const hasPlayableAttack = !sansAction && ia.candidates.some(
     (c) => (c.kind === 'incantation' || c.kind === 'incantationDeZone' || c.kind === 'attaqueDeZone' || c.kind === 'tir' || c.kind === 'melee') && c.utility > 0,
   );
-  if ((!ia.canCast && !ia.canShoot) || ia.committingPrep || ia.frenzied || hasPlayableAttack || !refEnemy) return;
+  const libre = sansAction ? (ia.hasRanged || ia.canCast) && !engage(ia) : (ia.canCast || ia.canShoot) && !ia.committingPrep;
+  if (!libre || ia.frenzied || hasPlayableAttack || !refEnemy) return;
   const posHere = positionValue(ia, ia.pos, refEnemy);
   for (const k of ia.reach.keys()) {
     if (k === ia.hereKey) continue;

@@ -410,7 +410,7 @@ const NOMMES = [
   'creature|vehicle|trapping',
   'cru|infusion|cataplasme|potion|onguent|onguent-partiel|enduit',
   // `grandeurSchema` (#5599) : les grandeurs du cœur discrétionnaire de l'IA de combat, clés des poids d'une doctrine.
-  'damageDealt|threat|killSecure|overkill|flankRear|coverGain|preferredRange|approachDist|dangerAvoid|cohesion|objectif',
+  'damageDealt|threat|killSecure|overkill|flankRear|coverGain|highGround|preferredRange|approachDist|dangerAvoid|cohesion|objectif',
   'danger|blessure',
   // `allureSchema` (#6432) : l'allure d'un corps humanoïde d'une race de rendu (`raceAppearance.json`).
   'debout|voute|brute|os',
