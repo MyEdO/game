@@ -4,8 +4,8 @@ import { filtrerLesDomaines } from './domaines';
 import { planche } from './planche';
 
 /** Les modules du kit et leurs exports : tout module de `hotes/kit/` hors tests et outils de test, hors la planche et hors les outils de
- *  peinture (`peinture.ts`), qui ne rendent aucune pièce. */
-const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.ts', '!./*.testkit.ts', '!./planche.ts', '!./peinture.ts'], { eager: true });
+ *  peinture (`peinture.ts`, `encre.ts`), qui ne rendent aucune pièce. */
+const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.ts', '!./*.testkit.ts', '!./planche.ts', '!./peinture.ts', '!./encre.ts'], { eager: true });
 /** Les exports du kit qui ne sont pas une primitive de la planche : outils DOM, interprètes du type de l'hôte, gabarits et
  *  pièces de gabarit. Un par ligne, triés. #5041 */
 const OUTILS = new Set([
@@ -336,6 +336,7 @@ const OUTILS = new Set([
   'teteQuiQuitte',
   'texteDe',
   'texteDeLaLigne',
+  'texteDeLigne',
   'texteSurvole',
   'textesDe',
   'themePose',

@@ -5,7 +5,6 @@
  */
 import type { PlayerText } from '../i18n/playerText';
 import { type Id, type RefASpecialisation } from './schemas/grammaire/ref';
-import { premierOffert } from './schemas/catalogue/semences';
 import * as objetsSousCatalogue from './schemas/catalogue/objets';
 import { cibleCodex } from './schemas/catalogue/references';
 import type { BrancheDeDotation } from './schemas/catalogue/objets';
@@ -117,7 +116,6 @@ export {
   astres,
   type AxisData,
   bandesDe,
-  type BookData,
   books,
   buildings,
   calendarIntercalary,
@@ -142,13 +140,11 @@ export {
   crewMorale,
   type CrewRoleData,
   crewRoles,
-  type CrewTestTypeData,
   crewTestTypes,
   critiquesDeCoque,
   croissances,
   defautsDeCompilation,
   details,
-  type DiseaseDef,
   diseaseLabel,
   disponibilite,
   type DoctrineData,
@@ -185,13 +181,10 @@ export {
   findTraitById,
   findTrappingEnVente,
   findVehicleById,
-  type GabaritDeCreature,
   gabarits,
   gardeRobe,
   generateurs,
-  type GodData,
   gods,
-  type GroupData,
   type GroupeDArme,
   groups,
   jauges,
@@ -222,11 +215,9 @@ export {
   milieux,
   modelesDeBatiment,
   motivations,
-  type MutationData,
   mutations,
   mutationTables,
   NAVAL_TRAITS,
-  type NavalPortData,
   navalPorts,
   offertASonEdition,
   optionsDeCreation,
@@ -245,7 +236,6 @@ export {
   propulsions,
   type PsychologyData,
   qualities,
-  type QualityData,
   raceAppearance,
   races,
   recolte,
@@ -262,7 +252,6 @@ export {
   seaNavigation,
   seaPerils,
   seaShanties,
-  type SeaShantyData,
   seasonLabel,
   semencesDeScene,
   shipConstruction,
@@ -277,7 +266,6 @@ export {
   type SpeciesData,
   type SpellData,
   spells,
-  type StarData,
   starDie,
   stars,
   starSubDie,
@@ -287,7 +275,6 @@ export {
   structureAppearances,
   structures,
   SYMPTOM_SEVERITIES,
-  type SymptomData,
   symptomLabel,
   symptoms,
   tableauDesCheveux,
@@ -311,7 +298,6 @@ export {
   vents,
   visibilites,
   voiesDeDeplacement,
-  type WeaponGroupData,
   weaponGroups,
   weather,
   weatherConditions,
@@ -334,18 +320,14 @@ export {
   conditionLabel,
   creatureSemee,
   cultIds,
-  type DamageTypeData,
   damageTypes,
-  entreeDeCategorie,
   entryKey,
   especesCrb,
   etatsDObjet,
-  findBreathTypeById,
   findById,
   findCareerById,
   findConditionById,
   findCreatureById,
-  findDamageTypeById,
   findFicheDeVehicule,
   findGodById,
   findGroupById,
@@ -374,7 +356,6 @@ export {
   specCatalogOf,
   specDeRefByLabel,
   specIdByLabel,
-  speciesSize,
   specLabel,
   specPoolOf,
   structureCriticalsLabel,
@@ -743,9 +724,8 @@ export function tableDesRacesAleatoires(races: ReadonlySet<string>): (typeof esp
  *  NADJ 53 l.5) — app-owned éditable au Codex (`setDataset`), même référence ; chaque rangée tire l'une des deux
  *  natures (`affinerDataset` de `schemas/defs/sante/mutation-nature.ts`). */
 export const mutationNature = datasetDe<typeof tableauDeLaNatureDeMutation>(mutationNatureJson);
-export { premierOffert };
 export type { PorteurDeSexe } from './schemas/catalogue/libelles';
-export type { SkillRef, TalentRef } from './schemas/catalogue/refFormatLivre';
+export type { SkillRef } from './schemas/catalogue/refFormatLivre';
 export type { SkillRefDesignee } from './schemas/defs-scenes/communs';
 export { isNamed } from './schemas/catalogue/porteurs';
 export { groupeDeLArme } from './schemas/catalogue/objets';
@@ -770,7 +750,7 @@ export { estMention } from './schemas/catalogue/objets';
 export type { BrancheDeDotation } from './schemas/catalogue/objets';
 
 export { dataLabel } from './schemas/dataLabel';
-export { libelleOuAbsence, specEntryLabel, type AdvancementRef } from './schemas/catalogue/libelles';
+export { specEntryLabel, type AdvancementRef } from './schemas/catalogue/libelles';
 /** Le nom que montre l'affichage pour la cible `ref` (`libelles.ts`), sous le catalogue du processus. */
 export const libelleDeLaCible = (ref: Parameters<typeof libelleDeLaCibleSousCatalogue>[0]): PlayerText => libelleDeLaCibleSousCatalogue(ref, catalogueDuProcessus());
 export { qualityInstance } from './schemas/catalogue/objets';

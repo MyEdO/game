@@ -31,8 +31,23 @@ import {
   volute,
 } from './peinture';
 import { VISUELS_DE_L_IMPACT } from './visuelsDeLImpact';
-import { corps, enVol, type FaiseurDeProjectile, traine, VISUELS_DU_SORT_ET_DE_LA_BETE } from './visuelsDuSort';
-import { bouffee, CORPS, crepitement, type Dessin, type Encre, type FaiseurDeVisuel, foudroyer, type Point, SABLE, TERRE } from './encre';
+import { VISUELS_DU_SORT_ET_DE_LA_BETE } from './visuelsDuSort';
+import {
+  bouffee,
+  CORPS,
+  corps,
+  crepitement,
+  type Dessin,
+  type Encre,
+  enVol,
+  type FaiseurDeProjectile,
+  type FaiseurDeVisuel,
+  foudroyer,
+  type Point,
+  SABLE,
+  TERRE,
+  traine,
+} from './encre';
 
 /** Les visuels d'une phase, chacun peint au pied de la figure ou sur la case qu'il touche, par le nom que lui donne le
  *  catalogue des rendus. */

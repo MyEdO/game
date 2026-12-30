@@ -1,5 +1,5 @@
 /** L’encre d’un effet : ses couleurs et ses traits communs. */
-import { brisee, ENCRE, hachures, LUMIERE, melange, tache, trace } from './peinture';
+import { bosses, brisee, ENCRE, hachures, hasard, LUMIERE, melange, pinceau, tache, trace, volute } from './peinture';
 
 /** Un point du repère de ce que le calque couvre. */
 export type Point = readonly [number, number];
@@ -58,3 +58,36 @@ export function bouffee(ctx: CanvasRenderingContext2D, x: number, y: number, ray
 // ─── Les visuels d'une phase ──────────────────────────────────────────────────────────────────────────────────
 
 export type FaiseurDeVisuel = (x: number, y: number, e: Required<Encre>) => Dessin;
+
+// ─── Ce qui vole ──────────────────────────────────────────────────────────────────────────────────────────────
+
+/** La place d'un vol de `de` à `vers` à la part `u` de sa durée, haussé de sa cloche `h` à mi-vol. */
+export const enVol = (de: Point, vers: Point, u: number, h: number): Point => [de[0] + (vers[0] - de[0]) * u, de[1] + (vers[1] - de[1]) * u - 4 * h * u * (1 - u)];
+/** La traîne d'un vol : les places des parts `u - longueur` à `u`. */
+export const traine = (de: Point, vers: Point, u: number, h: number, longueur: number, n = 6): Point[] =>
+  Array.from({ length: n }, (_, i) => enVol(de, vers, Math.max(0, u - longueur * (1 - i / (n - 1))), h));
+
+export type FaiseurDeProjectile = (de: Point, vers: Point, v: Required<Vol>) => Dessin;
+
+/** Un corps qui vole en tournant (`tours`), peint par `corps` à sa place, et sa traîne de fumée (`fumee`). */
+export const corps = (peindre: (ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, k: number, couleur: string, b: readonly number[]) => void, tours: number, fumee: boolean): FaiseurDeProjectile =>
+  (de, vers, { couleur, echelle: k, dureeMs, cloche: h, graine }) => {
+    const r = hasard(graine);
+    const b = bosses(r, 7, 0.45);
+    const nuees = Array.from({ length: 6 }, () => bosses(r, 7, 0.5));
+    return {
+      dureeMs,
+      peindre(ctx, ms) {
+        const u = ms / dureeMs;
+        if (fumee) nuees.forEach((nb, i) => {
+          const v = u - (i + 1) * 0.07;
+          if (v < 0) return;
+          const [px, py] = enVol(de, vers, v, h);
+          volute(ctx, px, py - i * 1.5 * k, (3 + i * 1.3) * k, nb, '#6a645a', 1 - i / 6);
+        });
+        else pinceau(ctx, traine(de, vers, u, h, 0.16), 3 * k, melange(ENCRE, ENCRE, 0, 0.3), true);
+        const [x, y] = enVol(de, vers, u, h);
+        peindre(ctx, x, y, u * tours * Math.PI * 2, k, couleur, b);
+      },
+    };
+  };
