@@ -559,7 +559,6 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
    *  pas (loi du refus visible au point du geste, arbitrage 2026-08-19). */
   'equipage-suffisant': (ctx) =>
     (pushSlot(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).undercrew ? no({ motif: 'pushUndercrew' }) : ok),
-  'navire-action': ({ battle }) => (battle.acted ? no({ motif: 'actionSpent' }) : ok),
   // ── PRÉALABLES DE VERBE : le prédicat même que lit le verbe, pour que l'offre refuse ce qu'il refuse.
   /** L'arme de la case (`args.weaponUid`), ou à défaut une arme du Tour, est à recharger par un porteur à l'Action
    *  libre (`rechargeDuTour`, lu par `rechargerLArme`) ; sinon, la munition qui manque à la sienne (`munitionQuiManque`). */

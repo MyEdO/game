@@ -146,7 +146,8 @@ function plancherFranchi(planchers: GrilleDesPlanchers, index: number, hIn: numb
 /** Ce qui arrête un regard sur la grille, lu par la vue, la lumière et le tir. `walls` : arêtes occultantes cardinales, clé
  *  `x,y,côté,z`. `aretes` : par arête cardinale (`edgeOf`), les hauteurs (m) et la couche `[pied, sommet, z]`
  *  (`etendueDeLArete`, `sommetDeLArete`) de ses arêtes occultantes. `sols` : le sol plein de chaque colonne, la surface (m) de sa
- *  couche la plus basse, `-Infinity` sans plancher (`plancherPresent`). */
+ *  couche la plus basse, celle du premier pont au-dessus d'une coque (`TerrainDef.coqueDeNavire`), `-Infinity` sans plancher
+ *  (`plancherPresent`). */
 export interface Occ extends GrilleDesMasses {
   walls: Set<string>;
   aretes: Map<string, (readonly [pied: number, sommet: number, z: number])[]>;

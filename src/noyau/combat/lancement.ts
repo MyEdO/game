@@ -1,6 +1,7 @@
 /** Lancer un Sort : la zone posée, le renoncement, le Sort garanti ou tiré au hasard. */
 
 import type { Get, Set as SetFn } from '../flowTypes';
+import { voileDuLieu } from '../meteoDuLieu';
 import { type Jeteur, issueAgregee } from '../../engine/tests';
 import { garanti } from '../../lib/garanti';
 import { attaqueDeLEtape, etapeDAttaqueCourante } from '../etapeDAttaque';
@@ -114,7 +115,7 @@ export function lancerLAttaque(get: Get, set: SetFn, jeter: Jeteur): void {
   // L'arme réglée dans la fenêtre change ceux que le coup atteint. LDB 40 l.29-31
   const passe = pa.suite?.passe ?? franchirLaPorte(get, set, attacker, atteintsDeLAttaque(get, pa).map(agressionDe), { verbe: 'jetLancer', args: ['cascade', etape.id] }, pa.cleave ? { enchaine: true } : {});
   if (!passe) return;
-  const weapon = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue);
+  const weapon = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue, voileDuLieu(get(), attacker));
   surprendreParLInvisible(get, attacker, target);
   applyIncomingAdvantage(get, attacker, target, weapon); // LDB 14 l.204 ; LDB 16 l.125, avant le jet
   const prix = pa.tourbillon ? tourbillonOffert(get()) : undefined;

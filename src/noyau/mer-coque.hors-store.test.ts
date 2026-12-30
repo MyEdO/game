@@ -34,6 +34,8 @@ import { carteDeMer } from './carteDeMer.testkit';
 import { avecLaPosition } from './compagnies';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { freshState, get, set, banc, troisHeros, poserLeBancDeMer } from '../voyageEnMer.testkit';
+import { withBourseMoney } from '../engine/bourse';
+import { toMoney } from '../engine/money';
 
 poserLeBancDeMer();
 
@@ -287,9 +289,11 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.142)', () => {
       ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), mode: 'exploration', travelPlan: null, pendingRest: null, travelRecap: null,
       vessel: { ...get().vessel!, escale: lieuDeTest('A') },
     });
+    set({ party: get().party.map((h) => withBourseMoney(h, toMoney({ gold: 1000 }), idsDeTest)) });
     get().reparerLeNavire();
+    draineCascade(get);
     expect(get().vessel!.criticals).toEqual([]);
-    set({ party: troisHeros() });
+    set({ party: troisHeros(), vessel: { ...get().vessel!, crew: [{ role: 'mousse', count: 15 }] } });
     seedBattleRng(1);
     expect(jouerLaJourneeAvecCritique()).toEqual({ m: 5, milles: 90, dr: 0 });
   }
@@ -325,15 +329,15 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.142)', () => {
     expect(resultat.dr).toEqual(expect.any(Number));
   });
 
-  it('installe la voile improvisée en dix heures, puis fait route à 25 % le reste du jour (MDG 13 l.690, l.716)', () => {
-    expect(jouerLaJourneeAvecCritique(auGreement(10), { reparer: true })).toEqual({ m: 1.25, milles: 13, dr: 0 });
+  it('installe la voile improvisée en dix heures, puis fait route à 25 % le reste du jour, sans bras pour la nuit après la chute du mât (MDG 13 l.690, l.716 ; MDG 15 l.76)', () => {
+    expect(jouerLaJourneeAvecCritique(auGreement(10), { reparer: true })).toEqual({ m: 1.25, milles: 6, dr: 0 });
     expect(get().vessel!.criticals).toEqual([reparerDeFortune(MAT_BRISE)]);
     expect(get().travelPlan?.log?.[0]?.lines.filter((ligne) => reparee(ligne.entree))).toHaveLength(1);
   });
 
   it.each([false, true])('deux mâts brisés demandent une seule voile de secours au jour 1 (voiles détruites : %s)', (voilesDetruites) => {
     const resultat = jouerLaJourneeAvecCritique(auGreement(10), { reparer: true, critiquesAvant: voilesDetruites ? [10, 7] : [10] });
-    expect(resultat).toEqual(voilesDetruites ? { m: 0, milles: 0, dr: undefined } : { m: 1.25, milles: 13, dr: 0 });
+    expect(resultat).toEqual(voilesDetruites ? { m: 0, milles: 0, dr: undefined } : { m: 1.25, milles: 6, dr: 0 });
     const deFortune = reparerDeFortune(MAT_BRISE);
     expect(get().vessel!.criticals).toEqual(voilesDetruites ? [deFortune, 'voiles-detruites', deFortune] : [deFortune, deFortune]);
     expect(get().travelPlan!.log?.[0]?.lines.filter((ligne) => reparee(ligne.entree))).toHaveLength(1);

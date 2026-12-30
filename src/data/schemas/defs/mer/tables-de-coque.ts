@@ -9,6 +9,7 @@ import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { affinerAvecCatalogues, ref } from '../../grammaire/ref';
 import { entreeDe } from '../../catalogue/catalogue';
+import { critiquesDeLaTable } from '../../catalogue/shipCriticals';
 import { feuDeCoqueSchema, souffleDeCoqueSchema, reparationsDeCoqueSchema, tablesDeChuteSchema, tirageDeCoqueSchema } from '../../grammaire/localisation';
 
 export const file = 'tables-de-coque.json';
@@ -74,10 +75,14 @@ const doc = document(
       const ecarts = ecartsDeCouverture<{ min: number; max: number }>(tirage.entries, 1, 100, (r) => `la rangée ${r.min}-${r.max}`);
       if (ecarts.length) ctx.addIssue({ code: 'custom', path: ['tirage', 'entries'], message: `${file} › ${id} : les rangées ne couvrent pas le d100 d'un seul tenant — ${ecarts.join(' ; ')}.` });
     }), (lire) => {
-      const cat = lire.catalogueLu('localisationDeCoque');
+      const cat = lire.catalogueLu('localisationDeCoque', 'critiques-de-coque.json');
       return (v, ctx) => {
-        const { id, parDefaut } = v as { id: string; parDefaut?: { id: string } };
+        const { id, parDefaut, tirage } = v as { id: string; parDefaut?: { id: string }; tirage?: z.output<typeof tirageDeCoqueSchema> };
         if (entreeDe('localisationsDeCoque', parDefaut?.id, cat())?.frappeEquipage) ctx.addIssue({ code: 'custom', path: ['parDefaut'], message: `${id} : la localisation par défaut frappe l’équipage` });
+        const sansCritique = (localisation: string) => !entreeDe('localisationsDeCoque', localisation, cat())?.frappeEquipage && !critiquesDeLaTable(id, localisation, cat())
+          && !(parDefaut && critiquesDeLaTable(id, parDefaut.id, cat())?.document.entries.some((r) => r.siVise?.some((s) => s.localisation.id === localisation)));
+        const tirees = [...(parDefaut ? [parDefaut] : []), ...(tirage?.entries ?? []).flatMap((r) => Object.values(r).filter((x) => typeof x === 'object'))];
+        for (const localisation of new Set(tirees.map((l) => l.id).filter(sansCritique))) ctx.addIssue({ code: 'custom', path: ['tirage'], message: `${file} › ${id} : aucun Critique de « ${localisation} » pour cette table (critiques-de-coque.json)` });
       };
     }),
   },

@@ -8,6 +8,7 @@
  * `netOwnership.jetFigeRevele` sur `JET_FIGE` gouverne les faits du dé figé et de l'opposition (#990).
  */
 import { categorieDeLEntreeDeLEnjeu, interpolerLEnjeu, type IssuesDuJet } from '../data/schemas/catalogue/enjeux';
+import { voileDuLieu } from './meteoDuLieu';
 import type { Jeu } from './etat';
 import { marchandageEnVue, type MarchandageEnVue } from './marchandageEnVue';
 import { activityById, type GenreDeDepot } from '../engine/activities';
@@ -1063,7 +1064,7 @@ function lireLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   const attaquant = actorIn(s, pa.attackerId);
   const cible = actorIn(s, pa.targetId);
   const arme = s.battle && attaquant && cible
-    ? attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, s.battle, attaquant, cible, pa, cat)
+    ? attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, s.battle, attaquant, cible, pa, cat, voileDuLieu(s, attaquant))
     : pa.weapon;
   const referenceAttaque = referenceDeLAttaque(attaquant, arme, cat);
   if (pa.result) {

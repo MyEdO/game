@@ -2618,7 +2618,7 @@
     "type": "stakes",
     "label": "Réparations au port",
     "cascade": "voyage",
-    "template": "Réussite : la coque regagne {degats} Blessures. Réussite ou échec : {heures} heures de travail, et le constructeur continue jusqu’à la coque pleine.",
+    "template": "Réussite : la coque regagne {degats} Blessures. Réussite ou échec : {heures} heures de travail, et le constructeur continue jusqu’à la coque pleine ; les Critiques prennent ensuite leurs heures.",
     "form": "descripteur",
     "rule": {
       "id": "reparer-les-navires",
@@ -2627,7 +2627,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.639-641"
+      "note": "MDG 13 l.639-641, l.690"
     }
   },
   {

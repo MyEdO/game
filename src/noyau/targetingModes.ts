@@ -287,7 +287,7 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side:
   if (eaux.length === quiTirent.length) return { reason: 'los', refus: { motif: eaux[0]! } };
   const voient = piecesQuiVoient(get, ship, side, target);
   const crew = (s.battle?.combatants ?? []).filter((c) => ship.crewIds?.includes(c.id));
-  const distance = distanceDeCombat(s.scene, ship, target, cat);
+  const distance = distanceDeCombat(s.scene, ship, target, cat, voileDuLieu(s, ship));
   const metres = sceneMetresPerTile(s.scene);
   const aPortee = (voient.length ? voient : quiTirent).flatMap((poste) => {
     const portee = porteeDeLaPiece(ship, poste, crew, { merScale: isMerScene(s.scene) }, cat);
@@ -616,7 +616,7 @@ function cleaveAffordance(get: Get, _active: Combatant, target: Combatant): Hove
   const atk = inBattleId(battle, pc.attackerId);
   if (!atk || !ciblesDuBalayage(s).some((c) => c.id === target.id)) return { kind: 'none' };
   const cat = s.catalogue;
-  const weapon = firedWeapon(objetDuNarratif(s.campaignNarratif, cat), s.scene, atk, target, undefined, battle.combatants, undefined, undefined, cat); // MÊME résolution que la chaîne (resolveAttack, aucun weaponUid)
+  const weapon = firedWeapon(objetDuNarratif(s.campaignNarratif, cat), s.scene, atk, target, undefined, battle.combatants, undefined, undefined, cat, false, voileDuLieu(s, atk)); // MÊME résolution que la chaîne (resolveAttack, aucun weaponUid)
   // L'enchaînement est une VRAIE frappe : son réticule porte la valeur et la Difficulté du jet qu'il
   // ouvrira, comme le ciblage ordinaire (`attackAffordance`) — un interlude n'est pas un ciblage aveugle.
   const p = previewAttack(get, atk, target);

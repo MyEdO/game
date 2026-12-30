@@ -49,6 +49,7 @@ import {
   shipboardSouls,
   porteursABord,
   propulsionEnJeu,
+  vogueDeNuit,
 } from '../shipCrew';
 import { buildAuthorPerilSteps } from '../authorPerils';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
@@ -242,7 +243,7 @@ export function startFastVoyage(
   const plan = buildSeaPlan(get, routeId, fromPlaceId, toPlaceId, route, opts);
   if (!plan) return false;
   const cat = get().catalogue;
-  const days = dureeDeTraversee(plan.km, mDeCroisiere(navireDeLaCoque(plan.vehicle!), plan.vehicle!.voie, cat), cat, millesDuCourant(get, plan));
+  const days = dureeDeTraversee(plan.km, mDeCroisiere(navireDeLaCoque(plan.vehicle!), plan.vehicle!.voie, cat), vogueDeNuit(get, plan.vehicle!), cat, millesDuCourant(get, plan));
   if (days === JOURS_DE_MER_INESTIMABLES) return false;
   const weeks = semainesCompletes(days, get().catalogue); // « par semaine passée en mer » (l.28)
   set({ travelPlan: { ...plan, sea: { ...plan.sea!, fast: { days, weeks } } }, worldMapOpen: false, travelRecap: null, ...quitterLeLieu(get()) });
@@ -492,10 +493,11 @@ export function applySeaProgress(get: Get, set: Set, progressionDR: number, caus
   const eff = effectiveSeaM(get);
   if (eff.m == null || plan.sea!.sailsDown) { patchSea(get, set, { milesToday: 0 }); return; }
   const cat = get().catalogue;
-  const miles = Math.round(seaMilesPerDay(eff.m, regle('mer-voguer-de-nuit', cat), progressionDR, cat));
+  const deNuit = vogueDeNuit(get, plan.vehicle!);
+  const miles = Math.round(seaMilesPerDay(eff.m, deNuit, progressionDR, cat));
   // `effMToday` PERSISTE le M effectif qui a servi à CETTE Progression, pour que le Test de survitesse (#443)
   // le lise sans le recalculer après coup.
-  patchSea(get, set, { milesToday: miles, effMToday: eff.m, modeToday: eff.propulsion.propulsion.id, causeDuJour: { cause: cause === 'test' && eff.propulsion.remorque ? 'remorque' : cause } });
+  patchSea(get, set, { milesToday: miles, effMToday: eff.m, modeToday: eff.propulsion.propulsion.id, causeDuJour: { cause: cause === 'test' && eff.propulsion.remorque ? 'remorque' : cause, ...(deNuit || !regle('mer-voguer-de-nuit', cat) ? {} : { deJour: true }) } });
 }
 
 /** Lignes de conclusion d'une séquence RÉSOLUE D'OFFICE (aucune fenêtre ne les a montrées) : celles des
@@ -677,7 +679,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
     hullDelta: hull.wounds.current - sea.hullAtDayStart,
     morale: shipMoraleScore(get, hull), humeur: scoreDHumeur(get().vessel?.jauges, get().catalogue),
     waterLitres: get().vessel?.waterLitres,
-    daysLeft: joursDeMer(plan.km - kmDone, mDeCroisiere(navireDeLaCoque(hull), plan.vehicle!.voie, get().catalogue), get().catalogue, millesDuCourant(get)),
+    daysLeft: joursDeMer(plan.km - kmDone, mDeCroisiere(navireDeLaCoque(hull), plan.vehicle!.voie, get().catalogue), vogueDeNuit(get, hull), get().catalogue, millesDuCourant(get)),
     ...(sea.causeDuJour ? { progression: sea.causeDuJour } : {}),
     ...(arret && miles !== sea.milesToday ? { panne: { minutes: Math.round(arret.minutes), perdus: sea.milesToday - miles } } : {}),
   };

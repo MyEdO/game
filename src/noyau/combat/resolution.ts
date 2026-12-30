@@ -1,4 +1,5 @@
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import { voileDuLieu } from '../meteoDuLieu';
 import { nomDe } from '../../engine/nom';
 import { nomEnVue } from '../visionDuGroupe';
 import type { Jeu } from '../etat';
@@ -181,7 +182,7 @@ export function resolveAttack(
   // La série d'attaques subies déclare le contact de mêlée, sans case (MDG 15 l.144).
   if (weapon.type === 'melee' && !auContactDeLaSerie(s, attacker, target)) {
     const grille = garanti(battle, attacker.id, 'combat de la mêlée');
-    if (distanceDeLAttaque({ scene: s.scene, battle: grille }, attacker, target, weapon, cat) > reachTiles(weapon, echelleDe(s.scene))) return null;
+    if (distanceDeLAttaque({ ...s, battle: grille }, attacker, target, weapon, cat) > reachTiles(weapon, echelleDe(s.scene))) return null;
   }
   // LDB 16 l.125
   const { env, blocked, flankRear } = attackEnv(get, attacker, target, weapon, { dansLeTas, tirImmobile });
@@ -365,7 +366,7 @@ export function resolveDualSecond(
   const cat = s.catalogue;
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   // L'arme que lira l'application (`attackWeaponOf`) : munition et règles contextuelles de Groupe (LDB 62) comprises.
-  const arme = enSecondeMain(firedWeapon(resolveTrapping, s.scene, attacker, target, offWeapon.uid, s.battle?.combatants, undefined, undefined, cat));
+  const arme = enSecondeMain(firedWeapon(resolveTrapping, s.scene, attacker, target, offWeapon.uid, s.battle?.combatants, undefined, undefined, cat, false, voileDuLieu(s, attacker)));
   surprendreParLInvisible(get, attacker, target);
   applyIncomingAdvantage(get, attacker, target, arme); // LDB 14 l.204 ; LDB 16 l.125
   const { env } = attackEnv(get, attacker, target, arme, {});
@@ -413,7 +414,7 @@ export function resolveDualSecond(
 export const apercuDeLaSeconde = (get: Get<JeuAvecCatalogue>, attacker: Combatant, target: Combatant, off: Weapon): AttackPreview => {
   const s = get();
   const cat = catalogueDu(s);
-  return previewAttack(get, attacker, target, undefined, { weapon: enSecondeMain(firedWeapon(objetDuNarratif(s.campaignNarratif, cat), s.scene, attacker, target, off.uid, s.battle?.combatants, undefined, undefined, cat)) });
+  return previewAttack(get, attacker, target, undefined, { weapon: enSecondeMain(firedWeapon(objetDuNarratif(s.campaignNarratif, cat), s.scene, attacker, target, off.uid, s.battle?.combatants, undefined, undefined, cat, false, voileDuLieu(s, attacker))) });
 };
 
 /** Cibles de la 2ᵉ frappe du Maniement de deux armes : aucune si l'arme secondaire ne peut plus frapper

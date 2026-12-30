@@ -90,6 +90,15 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
     expect(banc.getState().pendingCascade).toBeNull();
   });
 
+  it('une localisation que la table de la coque ne porte pas se lit à sa localisation par défaut (MDG 13 l.582)', () => {
+    const barge: Combatant = { ...vehicleCombatant(findVehicleById('barge-fluviale')!)!, kind: 'heros' };
+    const banc = enBataille([barge]);
+    expect(ouvrirLesCritiques(banc.getState, banc.setState, { file: [{ id: 'cargaison' }], coqueId: barge.id })).toEqual(expect.arrayContaining([
+      expect.objectContaining({ raison: { motif: 'critiqueEcartee', cause: 'inapplicable', localisation: 'cargaison', vers: 'coque' } }),
+      expect.objectContaining({ critique: expect.objectContaining({ localisation: 'coque' }) }),
+    ]));
+  });
+
   it('un Critique de gréement en combat réduit le M de la manœuvre et suit l’UID de campagne', () => {
     const s: Combatant = { ...ship(), id: 'de-campagne' };
     const autre: Combatant = { ...ship(), id: 'autre' };

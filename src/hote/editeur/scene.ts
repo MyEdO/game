@@ -24,7 +24,6 @@ import {
   porteurDuProjet,
   refusDeRetrait,
   allMusicDefs,
-  ciblesDAncreDeBataille,
   groupesDuLieu,
   couchagesAuChoix,
   couchagesDeLaScene,
@@ -105,30 +104,6 @@ const musiqueDeLaScene = (scene: Scene): Choix[] => (['ambient', 'combat'] as co
   ], 'liste');
 });
 
-/** Les ancres de bataille de la scène éditée de la session `s` : la ligne qui dit qu'elle n'en a aucune, ou de chacune
- *  sa Scène de Round en liste (`ciblesDAncreDeBataille`), sa case, la poser à la case pointée (refusé sans case
- *  pointée), la retirer ; puis en liste, chaque Scène de Round à ancrer. */
-function ancresDeBataille(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
-  const stations = sceneEditee(s).stations ?? [];
-  const cibles = ciblesDAncreDeBataille(s.catalogue);
-  const sur = (p: NonNullable<PatchDeScene['stations']>): GesteDEdition => ({ geste: 'scene', patch: { stations: p } });
-  const p = s.pointee;
-  return [
-    ligne('scene/stations', t(stations.length ? 'ecran.editeur.scene.stations' : 'ecran.editeur.scene.stations.aucune')),
-    ...stations.flatMap((st, rang) => {
-      const id = `scene/stations/${rang}`;
-      const n = rang + 1;
-      return [
-        choix(id, t('ecran.editeur.scene.station', { rang: n }), cibles.map((c) => boutonDEdition(`${id}/${c.id}`, c.label, sur({ rang, sceneId: c.id }), st.sceneId === c.id)), 'liste'),
-        ligne(`${id}/position`, t('ecran.editeur.scene.station.position', { rang: n, x: st.pos.x, y: st.pos.y, z: st.pos.z ?? 0 })),
-        boutonDEdition(`${id}/pointee`, t('ecran.editeur.scene.station.pointee', { rang: n }), sur({ rang, pos: p ? { x: p.x, y: p.y, ...(p.z ? { z: p.z } : {}) } : st.pos }), false, p ? null : t('ecran.editeur.scene.station.sansCase')),
-        boutonDEdition(`${id}/retirer`, t('ecran.editeur.scene.station.retirer', { rang: n }), sur({ retirer: rang })),
-      ];
-    }),
-    choix('scene/stations/ajouter', t('ecran.editeur.scene.stations.ajouter'), cibles.map((c) => boutonDEdition(`scene/stations/ajouter/${c.id}`, c.label, sur({ ajouter: c.id }))), 'liste'),
-  ];
-}
-
 /** L'inspecteur de la scène éditée de la session `s`, sans sélection : le formulaire qui la nomme, celui qui la décrit ;
  *  sa grille, largeur et hauteur à la réglette ; les entrées de fiche qu'elle couvre ; les groupes du lieu
  *  (`groupesDuLieu`) ; son ambiance, son échelle, son déplacement (par cases ou libre), sa lumière ambiante, son nord, son environnement, son temps, sa visibilité et son Intégrité ; sa
@@ -137,7 +112,7 @@ function ancresDeBataille(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
  *  chacun de ses bâtiments, de ses quais, de ses pontons et de ses tracés du terrain, celui qui change son identifiant ; la matière de chaque partie de son relief ; sa toiture par
  *  défaut ; son repos sur place, et, s'il offre l'auberge, ses couchages (`boutonsDesCouchages`), ses couchages déclarés à retirer ;
  *  ses drapeaux de départ, et le
- *  formulaire qui en ajoute un ; ses ancres de bataille. */
+ *  formulaire qui en ajoute un. */
 function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (Choix | Ligne | Bouton | Formulaire)[] {
   const scene = sceneEditee(s);
   const sur = (patch: PatchDeScene): GesteDEdition => ({ geste: 'scene', patch });
@@ -213,6 +188,5 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
       choix('scene/drapeau/retirer', t('ecran.editeur.scene.drapeau.retirer'), Object.keys(scene.flags).map((cle) => boutonDEdition(`scene/drapeau/retirer/${cle}`, cle, sur({ drapeaux: { [cle]: null } }))), 'liste'),
     ] : []),
     formulaireAUnChamp('drapeau', t('ecran.editeur.scene.drapeau.ajouter'), 'cle', t('ecran.editeur.scene.drapeau.cle'), '', false),
-    ...ancresDeBataille(s),
   ];
 }

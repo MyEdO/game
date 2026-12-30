@@ -121,6 +121,7 @@ export const voyage = {
   'fleuve.malusDEncombrement': ' (malus −{total} Enc : {boat} bateau + {cargo} cargaison)',
   'recap.mer.cause.test': 'Progression au Test du jour.',
   'recap.mer.cause.manqueDeBras': "Progression au plancher de Manque de bras : aucun membre d'équipage apte.",
+  'recap.mer.deJour': 'Trop peu de bras pour voguer de nuit : la distance du jour est divisée par deux.',
   'recap.mer.cause.avaries': 'Les avaries du gréement empêchent le navire de se déplacer.',
   'recap.mer.cause.echoue': "Le navire reste échoué : aucune progression tant qu'il n'est pas dégagé.",
   'recap.mer.cause.remorque': 'Encalminé, une embarcation de bord remorque le navire à la rame.',

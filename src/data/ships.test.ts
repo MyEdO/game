@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { findNavalTrait, findVehicleById, vehicles, voiesDeDeplacement } from './index';
+import { schema as schemaDesTablesDeCoque } from './schemas/defs/mer/tables-de-coque';
 import { schema as schemaDesVehicules } from './schemas/defs/voyage/vehicles';
 import { vehicleCombatant } from '../engine/vehicle';
 import { installCost, rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
@@ -146,6 +147,13 @@ describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisati
     expect(sous('navire').error?.issues.map((i) => i.message)).toEqual([expect.stringContaining('aucune des siennes n\'a de colonne')]);
   });
 
+  it('un tirage ne nomme pas une localisation sans Critique pour sa table (MDG 13 l.571-582)', () => {
+    const { desc: _prose, ...navire } = garanti(tables.find((x) => x.id === 'navire'), 'navire', 'table de coque') as { desc?: unknown; tirage: { entries: object[] } };
+    const sous = (voile: string) => parserSousCatalogue(schemaDesTablesDeCoque, [{ ...navire, tirage: { ...navire.tirage, entries: navire.tirage.entries.map((r, i) => (i === 1 ? { ...r, voile: { id: voile } } : r)) } }], cat);
+    expect(sous('greement').success).toBe(true);
+    expect(sous('gouvernail').error?.issues.map((i) => i.message)).toEqual([expect.stringContaining('aucun Critique de « gouvernail »')]);
+  });
+
   it('la localisation par défaut d’une table a son document (MDG 13 l.582 ; MSRC 07 l.70 ; EW 19 l.124)', () => {
     expect(tables.flatMap(({ id, parDefaut }) => (parDefaut ? [[id, critiquesDeLaTable(id, parDefaut.id, cat)?.document.id]] : [])))
       .toEqual([['navire', 'navire-coque'], ['navire-fluvial', 'navire-fluvial-coque'], ['engin-a-vapeur', 'engin-a-vapeur-rouages'], ['dirigeable', 'aeronef-coque'], ['gyrocoptere', 'aeronef-coque']]);
@@ -230,6 +238,6 @@ describe('Navires des Hauts elfes (HEPG 11 l.37-44 ; HEPG 13 l.11-15)', () => {
     const enRoute = { vehicleId: id };
     expect(refusDAppareiller(enRoute, capacity)).toBeNull();
     expect(mDeCroisiere(enRoute)).toBe(m);
-    expect(joursDeMer(1000, mDeCroisiere(enRoute))).toBe(jours);
+    expect(joursDeMer(1000, mDeCroisiere(enRoute), true)).toBe(jours);
   });
 });

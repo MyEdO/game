@@ -38,7 +38,7 @@ import type { CascadeStep } from './pendings/cascade';
 import { choiceStep, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
 import { coqueDuNavireDeCampagne, persistHullWounds } from './voyageEnMer/coque';
 import { millesDeCroisiere } from './voyageEnMer/traversee';
-import { navigationDuNavire, propulsionEnJeu } from './shipCrew';
+import { navigationDuNavire, propulsionEnJeu, vogueDeNuit } from './shipCrew';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { avancerLeTrajet } from './travelFlow';
@@ -280,7 +280,7 @@ function faireUnPas(get: Get, set: SetFn, coque: Combatant): BuiltCascadeStep[] 
   const minutes = reserveEpuisee(get()) ? 1 : pasDeLaReserve(get, PAS_DE_PLONGEE);
   const { catalogue } = get(), plan = garanti(get().travelPlan, coque.id, 'traversée de la plongée');
   const { m, avarie } = propulsionEnJeu(get, coque);
-  const milles = avarie.bloque ? 0 : (millesDeCroisiere(mApresAvarie(m, avarie), catalogue) * minutes) / MINUTES_PER_DAY;
+  const milles = avarie.bloque ? 0 : (millesDeCroisiere(mApresAvarie(m, avarie), vogueDeNuit(get, coque), catalogue) * minutes) / MINUTES_PER_DAY;
   set({ travelPlan: { ...plan, kmDone: Math.min(plan.km, plan.kmDone + milles) } });
   return avancerLeTrajet(get, minutes, 'plongee');
 }

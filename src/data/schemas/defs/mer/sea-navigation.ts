@@ -115,6 +115,8 @@ const champs = {
   longsVoyages: nommerChamps(z.strictObject({
     millesParJourParM: z.number(),
     sansVoguerDeNuitDiviseur: z.number(),
+    /** MDG 12 l.41-43 ; MDG 15 l.76 */
+    bordeesDeNuit: z.number().positive(),
     progressionPctParDR: z.number(),
     source: sourceRefSchema,
     vivresDeCale: z.array(ref('trapping')).min(1),
@@ -123,6 +125,7 @@ const champs = {
   }), {
     millesParJourParM: { label: 'Milles par jour et par point de Mouvement' },
     sansVoguerDeNuitDiviseur: { label: 'Diviseur sans navigation de nuit' },
+    bordeesDeNuit: { label: 'Bordées pour voguer de nuit', hint: 'Combien de fois le minimum requis (É) se relaie pour naviguer jour et nuit, sans dépasser l’Équipage du navire' },
     progressionPctParDR: { label: 'Progression par DR (%)' },
     source: { label: 'Source' },
     vivresDeCale: { label: 'Vivres de la cale, dans l’ordre où l’équipage les mange', texte: { regime: 'technique' } },

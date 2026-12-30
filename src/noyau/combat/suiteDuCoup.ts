@@ -1,6 +1,7 @@
 /** Les coups qu'un coup entraîne : bordée, tourbillon, enchaînement, seconde arme, attaque gratuite. */
 
 import type { Get, Set as SetFn } from '../flowTypes';
+import { voileDuLieu } from '../meteoDuLieu';
 import type { ChaineDeBalayage, EnchainementDuCoup, SuiteDeCoup, TirsDeBordee, ToucheDeTourbillon } from '../pendings/coup';
 import { cleaveTargets, depenserLeTirDeBordee, drainerLesGratuites, maybeHeroCleave, ouvrirLeBalayageDuTour, placerSurLaCaseLiberee } from './attaque';
 import { inBattleId, porteurParId } from '../monde/combatants';
@@ -110,7 +111,7 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
   const { scene, campaignNarratif, catalogue: cat } = get();
   const chambered = tir.weapon.uid === undefined ? undefined : posteDeLaBataille(tir.weapon.uid, battle.combatants)?.poste.chambered; // DPG 24 l.19
   const weapon = armeALaBandeDuTir({ ...tir.weapon, chambered }, {
-    distanceTiles: distanceDeCombat(scene, tireur, cible, cat), rangeM: porteeDeTir(objetDuNarratif(campaignNarratif, cat), tireur, tir.weapon, cat), metresPerTile: sceneMetresPerTile(scene), ignorees: reglesIgnorees(tireur, tir.weapon, cat), tireur, cible,
+    distanceTiles: distanceDeCombat(scene, tireur, cible, cat, voileDuLieu(get(), tireur)), rangeM: porteeDeTir(objetDuNarratif(campaignNarratif, cat), tireur, tir.weapon, cat), metresPerTile: sceneMetresPerTile(scene), ignorees: reglesIgnorees(tireur, tir.weapon, cat), tireur, cible,
   }, cat);
   const res: AttackResult = toucheAuJetPose(tireur, cible, weapon, jetDePiece(tir.issue, tir.de), tir.issue.sl, { ...provenanceDuCoup(get(), tireur, cible), catalogue: cat });
   if (tir.depense?.firedAmmo) res.munition = { ...tir.depense.firedAmmo, qty: 1 };
@@ -148,10 +149,10 @@ export function runCleaveChain(get: Get, set: SetFn, attacker: Combatant, chain:
   for (let n = chain.n; n < chain.bcc; n++) {
     const battle = get().battle;
     if (!battle || battle.over) break;
-    const next = cleaveTargets(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, hitIds, get().catalogue)[0];
+    const next = cleaveTargets({ ...get(), battle }, attacker, hitIds)[0];
     if (!next) break;
     hitIds = [...hitIds, next.id];
-    const arme = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, attacker, next, undefined, battle.combatants, undefined, undefined, get().catalogue);
+    const arme = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, attacker, next, undefined, battle.combatants, undefined, undefined, get().catalogue, false, voileDuLieu(get(), attacker));
     // Un prêtre que la machine conduit n'enchaîne pas sur qui son dieu protège. LDB 40 l.25-31 ; LDB 41 l.76
     const faits = atteintsDuCoup(get, attacker, next, arme).map(agressionDe);
     const passe = enfreint(auteurDeLActe(battle, attacker, get().catalogue), faits, get().gameTime, get().catalogue) ? null : franchirLaConscience(get, set, attacker, faits, { enchaine: true });
@@ -332,7 +333,7 @@ export function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op
   if (arme.type !== 'melee' && !(autreMain && canFireWhileEngaged(arme, cat))) return undefined;
   if (op.weapon === 'choc' && !jetDeLAuteur?.success) return undefined;
   if (op.surLeJetDeLAuteur && !jetDeLAuteur?.success) return undefined;
-  if (op.surLeJetDeLAuteur && !fa.designee && distanceDeLAttaque({ scene: get().scene, battle: garanti(get().battle, actor.id, 'combat de la frappe') }, actor, target, arme, cat) > reachTiles(arme, sceneMetresPerTile(get().scene))) return undefined;
+  if (op.surLeJetDeLAuteur && !fa.designee && distanceDeLAttaque({ ...get(), battle: garanti(get().battle, actor.id, 'combat de la frappe') }, actor, target, arme, cat) > reachTiles(arme, sceneMetresPerTile(get().scene))) return undefined;
   // CRB 086 l.246
   const sansOpposition = !!autreMain && !!fa.apresLeCoup?.touche && porteLaParade(actor, arme, cat);
   if (!attaqueGratuiteOffrable(get, actor, op, fa)) return undefined;

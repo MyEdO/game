@@ -17,8 +17,7 @@
       "max": 35,
       "id": "ebrechee",
       "label": "Ébréchée",
-      "blessures": 0,
-      "trivial": true,
+      "blessures": "triviale",
       "note": "Choisissez au hasard un seul Personnage qui se trouve sur la Structure ou l'utilise comme couvert. Il est frappé par des débris volant dans les airs et subit une quantité de Dégâts égale au Bonus d'Endurance de la Structure elle-même."
     },
     {
@@ -74,8 +73,7 @@
       "max": null,
       "id": "effondrement",
       "label": "Effondrement",
-      "blessures": null,
-      "destroyed": true,
+      "blessures": "detruite",
       "note": "La Structure entière s'écroule. Les Personnages qui l'utilisaient comme couvert sont frappés par des débris volant dans les airs et subissent une quantité de Dégâts égale au Bonus d'Endurance de la Structure elle-même. Les Personnages qui se trouvent sur ou dans la Structure doivent effectuer un Test d'Athlétisme Intermédiaire (+0) pour savoir s'ils chutent puis subir des Dégâts comme s'ils avaient été touchés par une arme avec une Force égale aux Blessures restantes de la Structure. Toute pièce d'artillerie (ou autre équipement lourd) tombe de la Structure et n'est plus utilisable avant d'être réparée."
     }
   ]

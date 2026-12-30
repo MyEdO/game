@@ -22,8 +22,8 @@ export function lireCritiqueDeStructure(roll: number, cat: Catalogue): Structure
   const entry = findTableEntry(tableDesCritiquesDeStructure(cat), roll);
   const critique: CritiqueDeStructure = {
     rangee: { category: CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, id: entry.id },
-    ...(entry.trivial ? { triviale: true as const } : {}),
-    ...(entry.destroyed ? { effondree: true as const } : {}),
+    ...(entry.blessures === 'triviale' ? { triviale: true as const } : {}),
+    ...(entry.blessures === 'detruite' ? { effondree: true as const } : {}),
   };
-  return { critique, wounds: entry.destroyed ? 0 : Math.max(0, entry.blessures ?? 0) };
+  return { critique, wounds: typeof entry.blessures === 'number' ? entry.blessures : 0 };
 }

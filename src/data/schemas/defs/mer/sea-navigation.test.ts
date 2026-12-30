@@ -54,7 +54,7 @@ const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
     ],
   },
   longsVoyages: {
-    millesParJourParM: 1, sansVoguerDeNuitDiviseur: 1, progressionPctParDR: 1, source, maison: 'Configuration de test',
+    millesParJourParM: 1, sansVoguerDeNuitDiviseur: 1, bordeesDeNuit: 1, progressionPctParDR: 1, source, maison: 'Configuration de test',
     vivresDeCale: [{ id: idDeFixtureSousCatalogue('trapping', vivres.id, undefined, cat) }],
     tonneauDeCale: { id: idDeFixtureSousCatalogue('trapping', tonneau.id, undefined, cat) },
   },

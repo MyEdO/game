@@ -320,7 +320,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/scenes#projet', ref: '.scenes[].seatAssignments{}{}|kind=entite', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].seatAssignments{}{}|kind=groupe', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].startMessage', occurrence: 1 },
-  { fichier: 'src/scenes#projet', ref: '.scenes[].stations[]', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].triggers[]', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.worldMap', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.worldMap.params', occurrence: 1 },

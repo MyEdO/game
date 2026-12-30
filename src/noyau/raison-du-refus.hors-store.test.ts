@@ -717,14 +717,6 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
     ]);
   });
 
-  it('la gate `navire-action` dit l’Action déjà dépensée', () => {
-    const navire = combattantDeTest({ id: 'navire', label: 'Charrette' });
-    poserLeCombat(banc, [navire], navire.id);
-    const battle = { ...banc.getState().battle!, acted: true };
-    expect(ACTION_GATES['navire-action']({ active: navire, battle, scene: null, gameTime: 0 }))
-      .toEqual({ ok: false, reason: { motif: 'actionSpent' } });
-  });
-
   it('la table rédige les raisons du registre, la clé de Focalisation choisie par le Vent du sort', () => {
     const cat = banc.getState().catalogue;
     const sorts = collectionDuCatalogue('spells', cat).filter((s) => isArcaneSpell(s));

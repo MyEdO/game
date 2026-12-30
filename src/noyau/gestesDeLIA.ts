@@ -751,7 +751,7 @@ const approvisionner: ValeurDuGeste = (x, { args: { weaponUid, ammoUid } }) => {
     const poste = servi ? tireur.mannedPoste : undefined;
     if (choisir) choisirLaMunition(resolveTrapping, tireur, arc, ammoUid, poste, cat);
     loadWeapon(resolveTrapping, tireur, arc, poste, cat);
-    return degatsDeLaFrappe({ combattants, scene: s.scene, resolveTrapping }, tireur, foe, firedWeapon(resolveTrapping, s.scene, tireur, foe, arc.uid, combattants, undefined, undefined, cat), { dist: distanceDeContact(s.scene, moi, foe, cat) });
+    return degatsDeLaFrappe({ combattants, scene: s.scene, resolveTrapping }, tireur, foe, firedWeapon(resolveTrapping, s.scene, tireur, foe, arc.uid, combattants, undefined, undefined, cat, false, voileDuLieu(s, tireur)), { dist: distanceDeContact(s.scene, moi, foe, cat) });
   };
   return [{ valeur: HORIZON_DE_BENEFICE * (tir(true) - tir(false)) }];
 };

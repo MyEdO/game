@@ -75,7 +75,7 @@ const doc = document(
     ...metaDesVues,
   },
   {
-    codex: { keys: ['siegeEngines', 'massBattleWarMachines'] },
+    codex: { keys: ['siegeEngines'] },
     edit: { dataset: 'siegeEngines' },
   },
   {

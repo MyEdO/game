@@ -283,7 +283,7 @@ describe('les Détroits et les Tourbillons en voyage', () => {
     const b = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), graine: 4, desFixes: true, etat: {
       party: [{ ...HEROS, id: 'mage' }], scene: emptyScene('port-a', 2, 2), worldMap: { ...carteDeMer, routes: [route] },
       ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }), gameTime: 160 * 1440 + 480, lastUpkeepDay: 160,
-      vessel: { uid: 'n', vehicleId: 'cogue', jauges: moralDeTest(), daysToEvent: 9 },
+      vessel: { uid: 'n', vehicleId: 'cogue', jauges: moralDeTest(), daysToEvent: 9, crew: [{ role: 'mousse', count: 15 }] },
     } });
     b.getState().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour', fast });
     if (kmDone) b.setState((s) => ({ travelPlan: { ...s.travelPlan!, kmDone } }));

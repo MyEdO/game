@@ -72,9 +72,9 @@ describe('cleaveTargets — cibles de balayage adjacentes (pur)', () => {
     const ally = at('ennemi', 'E2', 4, 5); // même camp que l'attaquant
     const battle = { combatants: [attacker, adj1, adj2, far, dead, ally] } as unknown as BattleState;
 
-    expect(cleaveTargets(findTrappingById, banc.getState().scene, battle, attacker, []).map((c) => c.id).sort()).toEqual(['H1', 'H2']);
+    expect(cleaveTargets({ ...banc.getState(), battle }, attacker, []).map((c) => c.id).sort()).toEqual(['H1', 'H2']);
     // une cible déjà frappée ce balayage est exclue
-    expect(cleaveTargets(findTrappingById, banc.getState().scene, battle, attacker, ['H1']).map((c) => c.id)).toEqual(['H2']);
+    expect(cleaveTargets({ ...banc.getState(), battle }, attacker, ['H1']).map((c) => c.id)).toEqual(['H2']);
   });
 });
 
@@ -172,7 +172,7 @@ describe('Balayage en combat (store)', () => {
     expect(reluDans(get, suivante).wounds.current).toBeLessThan(60);
     expect(reluDans(get, suivante).wounds.current).toBeGreaterThan(0);
     expect(isOutOfAction(reluDans(get, reserve!))).toBe(false);
-    expect(cleaveTargets(findTrappingById, get().scene, get().battle!, reluDans(get, hero), [primaire.id, suivante.id]).map((c) => c.id)).toEqual([reserve!.id]);
+    expect(cleaveTargets({ ...get(), battle: get().battle! }, reluDans(get, hero), [primaire.id, suivante.id]).map((c) => c.id)).toEqual([reserve!.id]);
     expect(get().pendingCleave).toBeNull();
   });
 

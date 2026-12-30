@@ -1,5 +1,6 @@
 /** Le coup d'une attaque pilotée, résolu à son jet final. */
 import type { Get, Set } from '../flowTypes';
+import { voileDuLieu } from '../meteoDuLieu';
 import type { AttaqueJetee } from '../pendings/attaque';
 import { MAIN_RENDUE, type SignalDeSuite } from '../effets/marche';
 import { porteurParId } from '../monde/combatants';
@@ -42,7 +43,7 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
   // Arme RÉELLEMENT employée (arme naturelle d'une manœuvre de trait comprise) : primitive
   // PARTAGÉE avec la modale d'attaque (#1026) — deux résolutions divergentes rendraient deux
   // verdicts d'interposition opposés pour le même `pa`.
-  const portee = attacker && target ? attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue) : undefined;
+  const portee = attacker && target ? attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue, voileDuLieu(get(), attacker)) : undefined;
   // Défense SURFACÉE du défenseur (#989) : le jet d'attaquant est FINAL (influence jouée) — SA fenêtre de
   // défense s'interpose AVANT toute application : son étape est la suite immédiate de l'hôte, et
   // rend la main ICI avec le résultat opposé → un seul chemin d'application, l'interruption Tir

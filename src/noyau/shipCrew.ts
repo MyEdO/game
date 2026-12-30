@@ -17,6 +17,7 @@ import {
 import { accorderLaStation } from './stationABord';
 import { journaliser } from './combatLog';
 import type { Combatant } from '../engine/types';
+import { navigationMaritime } from '../engine/seaNavigation';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -501,6 +502,15 @@ function effectifDuNavire(get: Get, ship: Combatant, combatants: Combatant[]): {
   const named = (ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c && !tireLaCoque(c, catalogue));
   const valides = exposedCrew(named);
   return { minimum, presents: Math.max(0, nominal - (named.length - valides.length)) + brasDeLEquipage(valides, voie, catalogue) - valides.length };
+}
+
+/** Le navire `ship` vogue-t-il de nuit : ses installations (`mer-voguer-de-nuit`), et assez de bras pour relayer son minimum requis
+ *  (`bordeesDeNuit`), au plus sa Caractéristique Équipage. MDG 12 l.21, l.41-43 ; MDG 15 l.76 */
+export function vogueDeNuit(get: Get, ship: Combatant): boolean {
+  const { catalogue } = get();
+  if (!regle('mer-voguer-de-nuit', catalogue)) return false;
+  const { minimum, presents } = effectifDuNavire(get, ship, []);
+  return presents >= Math.min(minimum * navigationMaritime(catalogue).longsVoyages.bordeesDeNuit, profilNavalDe(ship, catalogue)?.crew ?? minimum);
 }
 
 /** Les marins que la Caractéristique Équipage de `ship` compte en plus de ceux `aFiche` qui ne le tirent pas (`tireLaCoque`).

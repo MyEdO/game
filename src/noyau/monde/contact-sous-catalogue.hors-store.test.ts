@@ -104,7 +104,8 @@ describe('contact et couvert sous le catalogue de la partie', () => {
     expect(decorsEnCase(scene, 2, 2, court)).toEqual([]);
     expect(decorsEnCase(scene, 2, 2, long)).toEqual(couverture);
     expect(decorsEnCaseEtage(scene, 2, 2, 0, long)).toEqual([meuble]);
-    expect(entitesEnCaseEtage(scene, 2, 2, 0, long)).toEqual([]);
+    expect(entitesEnCaseEtage(scene, 2, 2, 0, long)).toEqual([meuble]);
+    expect(entitesEnCaseEtage(scene, 2, 2, 0, court)).toEqual([]);
     expect(lineOfSightCover(scene, de, vers, [], undefined, long)).toEqual({ blocked: false, cover: 'moyenne' });
     expect(lineOfSightCover(scene, de, vers, [], undefined, court)).toEqual({ blocked: false, cover: 'none' });
   });

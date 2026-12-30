@@ -629,9 +629,9 @@ export const CATEGORIES_EFFETS = {
       return tableOuverte(collectionDuCatalogue('structureCriticals', cat)).map((c) => ({
         id: c.id, label: c.label, sub: bandeAuDe(de, c.min, c.max), desc: c.note,
         meta: facts(
-          c.blessures != null ? fact(tr('codex.fiche.blessures'), c.blessures) : null,
-          c.trivial ? fact(tr('codex.fiche.type'), tr('codex.fiche.trivialeT')) : null,
-          c.destroyed ? fact(tr('codex.fiche.effondrement'), tr('codex.fiche.oui')) : null,
+          c.blessures === 'triviale' ? fact(tr('codex.fiche.type'), tr('codex.fiche.trivialeT'))
+          : c.blessures === 'detruite' ? fact(tr('codex.fiche.effondrement'), tr('codex.fiche.oui'))
+          : fact(tr('codex.fiche.blessures'), c.blessures),
         ),
       }));
     },

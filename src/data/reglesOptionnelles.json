@@ -2819,11 +2819,11 @@
     "type": "reglesOptionnelles",
     "label": "Voguer de nuit",
     "ref": "MDG 15 l.76",
-    "maison": "MDG 15 l.76 exige « un équipage suffisant et des installations adéquates ». Ce réglage considère par défaut que le navire de campagne remplit ces conditions (MDG 14 l.39).",
+    "maison": "MDG 15 l.76 exige « un équipage suffisant et des installations adéquates ». Ce réglage dit que le navire de campagne a les installations ; l'équipage se compte (`bordeesDeNuit`, `sea-navigation.json`).",
     "group": "Voyage",
     "kind": "flag",
     "default": true,
-    "hint": "Le navire de campagne, avec assez d’équipage et les installations voulues, peut naviguer de nuit et couvre sa pleine distance. Désactivée, la distance quotidienne est divisée par deux."
+    "hint": "Le navire de campagne a les installations pour naviguer de nuit : avec assez de bras pour deux bordées de son équipage minimum (É), au plus son Équipage, il couvre sa pleine distance. Faute de bras, ou règle désactivée, la distance quotidienne est divisée par deux."
   },
   {
     "id": "voyage-attraper-froid",

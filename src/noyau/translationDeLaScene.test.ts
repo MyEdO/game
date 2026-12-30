@@ -34,7 +34,6 @@ const TOUT_POSITIONNE: Scene = {
     { id: 'pnj', kind: 'personnage', vehicule: { id: 'caraque' }, pos: { x: 4, y: 5 }, postes: [{ engin: { id: 'canon' }, anchor: { x: 5, y: 5 } }] },
     { id: 'tonneau', kind: 'prop', pos: { x: 6, y: 2 }, calage: { x: 0.5, y: -0.5 } },
   ],
-  stations: [{ sceneId: 'bataille', pos: { x: 7, y: 7 } }],
   triggers: [{
     id: 'piege',
     rect: { x: 2, y: 6, w: 1, h: 1 },
@@ -86,7 +85,6 @@ const DECALES: readonly (readonly [string, string])[] = [
   ['.entities.1.pos.x', '.entities.1.pos.y'],
   ['.entities.1.postes.0.anchor.x', '.entities.1.postes.0.anchor.y'],
   ['.entities.2.pos.x', '.entities.2.pos.y'],
-  ['.stations.0.pos.x', '.stations.0.pos.y'],
   ['.triggers.0.rect.x', '.triggers.0.rect.y'],
   ['.triggers.0.flow.etapes.0.effet.x', '.triggers.0.flow.etapes.0.effet.y'],
   ['.triggers.0.flow.etapes.1.effet.to.x', '.triggers.0.flow.etapes.1.effet.to.y'],

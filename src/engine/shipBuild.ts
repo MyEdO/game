@@ -272,6 +272,11 @@ export function piecesDeLaReparation(wounds: number, lissage: boolean, cat: Cata
   return Math.ceil(Math.ceil(wounds / blessuresParTranche) * encParTranche * facteurDeLissage(lissage, cat));
 }
 
+/** Prix (CO) des matériaux que `nombre` Critiques prennent au chantier d'un navire de `longueurM` : sa Taille en Enc chacun, au tarif des
+ *  Blessures que ces pièces rendraient (maison, #4438). MDG 15 l.305 ; MDG 13 l.641 */
+export const prixDesCritiquesAuChantier = (nombre: number, longueurM: number, cat: Catalogue): number =>
+  nombre * prixDeLaReparation(blessuresPayeesParLesPieces(longueurM, false, cat), false, cat);
+
 /** Blessures que `enc` Enc de pièces détachées de navire paient au plus, en tranches entières (réciproque de
  *  `piecesDeLaReparation`). MDG 15 l.305 ; MDG 12 l.295 */
 export function blessuresPayeesParLesPieces(enc: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number {

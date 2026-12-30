@@ -144,6 +144,7 @@ const doc = document(
     hazards: { label: 'Aléas de bataille', hint: "Table de tirage d'incidents de la bataille de masse" },
   },
   {
+    codex: { vues: ['massBattleWarMachines'] },
     edit: { niche: { categories: { massBattlePowerEstimate: 'powerEstimate', massBattleMightModifiers: 'mightModifiers', massBattleStructures: 'structures', massBattleTravaux: 'travaux', massBattleHazards: 'hazards.entries' } } },
   },
 );

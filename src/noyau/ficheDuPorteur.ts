@@ -39,6 +39,9 @@ import {
   nomEnVue,
   nomObserve,
 } from './visionDuGroupe';
+import { cibleDeLaDotation } from '../data/schemas/catalogue/references';
+import type { TrappingRef } from '../data/schemas/grammaire/reference';
+import { gabaritDObjet } from '../engine/items/gabarit';
 import { identiteDeCiblage, libelleDePsy, libelleDeTalent, type NomDIndividu } from '../engine/psych/ciblage';
 import { parsePsychTraits } from '../engine/psych/registry';
 import { effectivePsychTraits, type PsychTrait } from '../engine/psychology';
@@ -99,6 +102,7 @@ import {
   refLabel,
   skillInstanceLabel,
   sourceRefLabel,
+  trappingRefLabel,
 } from '../data/schemas/catalogue/libelles';
 import type { Accord } from '../data/schemas/grammaire/valeurs/motifs';
 import type { NatureDeMention } from '../data/schemas/grammaire/valeurs/monnaie';
@@ -185,6 +189,26 @@ export const estEquipee = (p: Pick<PossessionDeLaFiche, 'etat'>): boolean => p.e
 export const iconeDeLObjet = (x: SourceDeForme & { subType?: string; weaponGroup?: string }, cat: Catalogue): string =>
   entreeDe('trappings', x.trappingId, cat)?.icon ?? entreeDe('apparences', formeResolue(x, cat), cat)?.icon
     ?? entreeDe('weaponGroups', groupeDeLArme(x, cat), cat)?.icon ?? 'objet/divers';
+
+/** L'icône de ce qu'une dotation donne, par la catégorie Codex de sa fiche ; un objet, celle de sa forme (`iconeDeLObjet`). */
+const ICONE_DE_LA_DOTATION: Readonly<Record<string, (id: string, cat: Catalogue) => string | undefined>> = {
+  creatures: () => 'scenario/bestiaire',
+  vehicles: (id, cat) => entreeDe('vehicles', id, cat)?.icon,
+  siegeEngines: (id, cat) => entreeDe('weaponGroups', groupeDeLArme(entreeDe('siegeEngines', id, cat) ?? {}, cat), cat)?.icon,
+  trappings: (id, cat) => iconeDeLObjet(gabaritDObjet(id, undefined, undefined, cat) ?? {}, cat),
+};
+
+/** Une dotation, objet ou possession, nommée à la fiche du Codex qu'elle désigne (`cibleDeLaDotation`). */
+export function renvoyableDeLaDotation(ref: TrappingRef, cat: Catalogue): Renvoyable {
+  const { category, id } = cibleDeLaDotation(ref) ?? { category: 'trappings', id: undefined };
+  return renvoyable(category, id, trappingRefLabel(ref, cat), cat);
+}
+
+/** Une dotation (`renvoyableDeLaDotation`) et son icône. */
+export function dotationEnVue(ref: TrappingRef, cat: Catalogue): Renvoyable & Pick<PossessionDeLaFiche, 'icone'> {
+  const cible = cibleDeLaDotation(ref);
+  return { ...renvoyableDeLaDotation(ref, cat), icone: (cible && ICONE_DE_LA_DOTATION[cible.category]?.(cible.id, cat)) ?? iconeDeLObjet({}, cat) };
+}
 
 /** Les mentions d'une nature (`mentionsParNature`) : sa nature, son libellé de rubrique, et chacune, son libellé et son
  *  nombre. */

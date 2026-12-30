@@ -289,7 +289,7 @@ describe('(E) Affordance IA — un combattant IA adjacent PEUT servir', () => {
       party: [], partyPos: { x: 0, y: 0 }, facing: {}, scene: groundScene() as never, gameTime: 0, lightLevel: 1,
     });
     const aiInput = buildAiInput(enemy, banc.getState);
-    expect(aiInput.servablePostes).toEqual([{ hullId: 'emplacement', posteUid: poste.item.uid }]);
+    expect(aiInput.servablePostes).toEqual([poste.item.uid]);
   });
 
   it('`chooseEnemyAction` PEUT retourner `manPoste` (faute d’attaque/approche jouable)', () => {
@@ -297,9 +297,9 @@ describe('(E) Affordance IA — un combattant IA adjacent PEUT servir', () => {
     enemy.movement = 0; // immobile → aucune approche ; sans arme → aucune attaque
     const far = mkEnemyTarget('hero', 1, 1);
     far.kind = 'heros' as never;
-    const action = chooseEnemyAction(input(enemy, [far], { servablePostes: [{ hullId: 'emplacement', posteUid: 'baliste-x' }] }));
+    const action = chooseEnemyAction(input(enemy, [far], { servablePostes: ['baliste-x'] }));
     expect(action.kind).toBe('servirLePoste');
-    expect(action).toMatchObject({ hullId: 'emplacement', posteUid: 'baliste-x' });
+    expect(action).toMatchObject({ posteUid: 'baliste-x' });
   });
 
   it('le tour de l’IA prend la pièce sans dépenser l’Action, puis re-décide (LDB 13 l.106, arbitrage #3595)', () => {
