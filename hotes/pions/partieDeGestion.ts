@@ -22,7 +22,7 @@ import type { TitreDuJeu } from '../../src/hote/accueil';
 import type { JeuQuiRelitSesSauvegardes, lireLaSauvegarde } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import type { VueDuDepart } from '../kit/departDeScene';
-import { dansLaCarte } from '../kit/elements';
+import { dansLaCarte, elementDe } from '../kit/elements';
 import type { VueDuRecrutement } from '../kit/recrutementDeScene';
 import { racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { demarrerLaColonie, type Colonie } from './colonie';
@@ -51,7 +51,7 @@ export type DepartDuGroupe = { depart: Omit<VueDuDepart, 'refus' | 'outils'> } |
 /** Le poste que la fenêtre `corps` recrute, ou la route qu'elle prépare et ses gestes. */
 function departDuGroupe(etat: Etat, { 'fenetre.corps': corps, 'fenetre.gestes': gestes }: Pick<ZonesDeLEcran, 'fenetre.corps' | 'fenetre.gestes'>): DepartDuGroupe | null {
   const offre = corps.filter((e) => /^(recrutement|candidat)\/|^(affiche|retour)$/.test(e.id));
-  if (offre.some((e) => e.id === 'recrutement/poste')) {
+  if (elementDe(offre, 'ligne', 'recrutement/poste')) {
     const { membres, bourse, places } = groupeEnScene(etat);
     return { recrutement: { offre, membres, bagages: [bourse, places] } };
   }
