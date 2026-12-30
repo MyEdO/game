@@ -53,7 +53,7 @@ function tenirLeParcours(g: Gestion, v: Panneau, c: Cadre): (() => void) | null 
   const tires = avant && desDuParcours(g).map((e) => e.textContent);
   const zones = { ...v.zones, ...(deALancer(v.zones['fenetre.corps'], v.zones['fenetre.gestes']) ? {} : v.duJet) };
   const avis = v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '';
-  return () => c.poser(monterLeGabarit('parcours', zones, g.dessins, { pressee, tire, avis, coin: c.coin, disposition: v.disposition, garde: v.garde }), () => {
+  return () => c.poser(monterLeGabarit('parcours', zones, g.dessins, { pressee, tire, avis, coin: c.coin, garde: v.garde }), () => {
     tracerLaFrise(g.vue);
     // Un dé qui vient de tomber roule à sa place.
     const tombes = tires ? desDuParcours(g).filter((e, k) => e.textContent && e.textContent !== tires[k]) : [];

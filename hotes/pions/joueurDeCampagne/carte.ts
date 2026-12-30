@@ -7,8 +7,7 @@ import { t } from '../../../src/i18n';
 import { quandDuMonde } from '../../../src/hote/projection';
 import { bandeEnScene, bourseDeLaBande, enScene, jourDeRoute } from '../../../src/hote/enScene';
 import { dessinDeLIcone } from '../../../src/hote/icones';
-import { cartesDesHeros } from '../../kit/lieuOuvert';
-import { dessinerLesElements, journalAuPied } from '../../kit/elements';
+import { carteDeLEntite, dansLaCarte, dessinerLesElements, journalAuPied } from '../../kit/elements';
 import { glose } from '../../kit/textes';
 import type { GesteEnRond } from '../../kit/kit';
 import { carteEnScene } from '../../../src/hote/carteEnScene';
@@ -53,7 +52,7 @@ export const surLaCarte = (seance: Seance, monde: EcranDeLaCarte['monde'], suivi
       nom: lieuEnVue ?? (voyage ? t('ecran.enScene.enRoute', { lieu: nomDe(voyage.vers) }) : 'En route'),
       sous: quandDuMonde(etat(seance).gameTime), marque: voyage ? jourDeRoute(etat(seance), voyage) : numero !== undefined ? `${aLaSemaine(seance) ? 'Semaine' : 'Jour'} ${numero}` : undefined, icone: dessinDeLIcone('expedition/cartographie'),
     },
-    monde: voyage ? { ...monde, compagnies: monde.compagnies.filter((c) => 'marche' in c.ou) } : monde, motifs: motifsDesPlans(), rencontres: [], socle: cartesDesHeros(heros, seance.dessins),
+    monde: voyage ? { ...monde, compagnies: monde.compagnies.filter((c) => 'marche' in c.ou) } : monde, motifs: motifsDesPlans(), rencontres: [], socle: heros.map((h) => carteDeLEntite({ ...h, elements: h.elements.filter(dansLaCarte) }, seance.dessins)),
     panneaux: [...(employeur ? [{
       id: 'employeur', nom: employeur.label, icone: dessinDeLIcone('expedition/cartographie'),
       contenu: quitter ? dessinerLesElements(quitter.elements, seance.dessins) : glose({ texte: 'Vous pourrez la quitter à son prochain arrêt.' }),

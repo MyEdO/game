@@ -112,12 +112,11 @@ const auParcours: Geste = (g, cible) => {
 };
 
 const aBord: Geste = (g, cible) => {
-  const presse = pres(cible, '[data-bord], [data-bord-heros], #bord [data-a="onglet"]');
+  const presse = pres(cible, '[data-bord], [data-bord-membre]');
   if (!presse || !g.escale || presse.matches(':disabled')) return false;
-  const { bord, bordHeros, a, k } = presse.dataset;
+  const { bord, bordMembre } = presse.dataset;
   if (bord) g.bord.postes = bord === 'postes';
-  if (bordHeros) g.bord.membre = bordHeros;
-  g.bord.station = a === 'onglet' ? k === 'onglet-2' : g.bord.station && !bord;
+  if (bordMembre) g.bord.membre = bordMembre;
   afficher(g, g.escale);
   return true;
 };
@@ -125,23 +124,22 @@ const aBord: Geste = (g, cible) => {
 const aLaBataille: Geste = (g, cible) => {
   const scene = pres(cible, '[data-bataille]')?.dataset.bataille;
   if (scene === undefined || !g.escale) return false;
-  g.scene = g.scene === scene ? '' : scene;
+  g.scene = scene;
   afficher(g, g.escale);
-  if (g.scene) g.vue.querySelector('[data-piece="fenetre"]')?.scrollIntoView({ block: 'nearest' });
   return true;
 };
 
 const aLaTableDeJeu: Geste = (g, cible) => {
-  const presse = pres(cible, '[data-nuit-table], [data-nuit-joueur]');
+  const presse = pres(cible, '[data-table], [data-table-joueur]');
   if (!presse || !g.escale) return false;
-  const { nuitTable: table, nuitJoueur: joueur } = presse.dataset;
+  const { table, tableJoueur: joueur } = presse.dataset;
   g.tableDeJeu = table ? { table } : { ...g.tableDeJeu, joueur };
   afficher(g, g.escale);
   return true;
 };
 
 const surLaCarte: Geste = (g, cible) => {
-  const presse = pres(cible, '.carte-ouverte :is([data-carte-lieu], [data-lieu], [data-carte-moyen])');
+  const presse = pres(cible, '.gs-sur-la-carte :is([data-carte-lieu], [data-lieu], [data-carte-moyen])');
   if (!g.surLeMonde || !presse || presse.matches('[data-jeu]') || !g.montree) return false;
   const { carteLieu = presse.dataset.lieu, carteMoyen: moyen, carteClasse: classe } = presse.dataset;
   const { tenue, vue } = g.surLeMonde;
@@ -150,12 +148,19 @@ const surLaCarte: Geste = (g, cible) => {
   return true;
 };
 
+const auComptoir: Geste = (g, cible) => {
+  const presse = pres(cible, '[data-regard]')?.dataset.regard;
+  if (!presse || !g.montree) return false;
+  g.regard = { ...g.regard, ...(JSON.parse(presse) as Partial<Gestion['regard']>) };
+  afficher(g, g.montree);
+  return true;
+};
+
 const auCommerce: Geste = (g, cible) => {
   if (!g.negoce) return false;
   const presse = pres(cible, '[data-commerce-service], [data-commerce-choisi], [data-commerce-voie]');
-  if (!presse || presse.closest('[inert]')) return true;
+  if (!presse) return true;
   g.negoce.tenue = tenueAuClic(g.negoce.tenue, presse.dataset);
-  g.negoce.montrer = presse.dataset.commerceService ? '[data-piece="hotes"]' : '[data-piece="page"], .compte';
   // Le geste que la même pièce porte se joue ensuite, et sa vue redessine la page.
   if (!cible.closest('[data-jeu]')) afficher(g, g.negoce.vue);
   return true;
@@ -176,7 +181,7 @@ const aLaColonie: Geste = (g, cible) => {
 /** Les gestes de la page, le premier à qui le clic revient. */
 const GESTES: readonly Geste[] = [
   choisirUneAmbition, auCarnet, auTableau, auLieu, aLaFiche, auCompendium, auDossier, auParcours, aBord, aLaBataille,
-  aLaTableDeJeu, surLaCarte, auCommerce, aLaColonie,
+  aLaTableDeJeu, surLaCarte, auComptoir, auCommerce, aLaColonie,
 ];
 
 export const cliquerSurLaVue = (g: Gestion, ev: Event): void => {

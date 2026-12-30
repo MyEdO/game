@@ -61,7 +61,6 @@ import { avecSigne } from '../../lib/avecSigne';
 import { listeEt, t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { ordreEnVue } from '../projection';
-import type { Projection } from '../projection';
 import type { GesteDeLaFenetre } from '../gestes';
 import { cibleCodex } from '../../data/schemas/catalogue/references';
 import { apercuDuRenvoyable } from '../ficheDePnj';
@@ -70,7 +69,7 @@ import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, 
 import { listesDeGarnitures, nomDePastille, viderLeRapide } from '../rapides';
 import { ligneDeLEvenement, ligneDeLObjectif } from '../objectif';
 import { CHOIX_EN_BOUTONS, jauge, ligne, puce, puceDElan, TOUCHES_RAPIDES } from '../elements';
-import type { Bouton, Choix, Element, Entite, FicheOuverte, Formulaire, Ligne, Puce, Ton, Touche } from '../elements';
+import type { Bouton, Choix, Element, Entite, FicheOuverte, Ligne, Puce, Ton, Touche } from '../elements';
 import type { Combat } from './fenetreDeJet';
 import { jetDuDuel, estDuGroupe } from './fenetreDeJet';
 import type { ZonesDeLEcran } from './zones';
@@ -460,21 +459,6 @@ export function zonesDuTour(
     'combat.ordre': c ? ordreDuTour(etat, c, ouverte) : [],
     'journal.titre': c ? [{ type: 'entite', id: 'journal', ton: 'neutre', nom: t('ecran.journal'), elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
   };
-}
-
-/** Les gestes de la fenêtre `gestes` qu'une carte porte : en route (`Projection.voyage`), chaque bouton qui désigne un héros du
- *  groupe et chaque choix de sa rangée (`rangeeDe`), sur la carte de ce héros ; `restants` : les autres. */
-export function gestesDesCartes(etat: Jeu, p: Projection, gestes: (Bouton | Choix | Formulaire)[], rangeeDe: (id: string) => string | undefined): { restants: (Bouton | Choix | Formulaire)[]; parHeros: Map<string, (Bouton | Choix)[]> } {
-  const parHeros = new Map<string, (Bouton | Choix)[]>();
-  if (!p.voyage) return { restants: gestes, parHeros };
-  const groupe = new Set(etat.party.map((h) => h.id));
-  const restants: (Bouton | Choix | Formulaire)[] = [];
-  for (const g of gestes) {
-    const h = g.type === 'bouton' && 'args' in g.jeu ? g.jeu.args.find((a): a is string => typeof a === 'string' && groupe.has(a)) : rangeeDe(g.id);
-    if (h !== undefined && groupe.has(h) && g.type !== 'formulaire') parHeros.set(h, [...(parHeros.get(h) ?? []), g]);
-    else restants.push(g);
-  }
-  return { restants, parHeros };
 }
 
 /** La dépense de réserve (`characteristics.options`) que joue chaque influence d'un jet, et le champ que paie le modèle du testeur. LDB 17 l.23-24, l.68 ; CRB 025 l.9-10, l.32 */

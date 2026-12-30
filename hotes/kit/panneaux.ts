@@ -2,7 +2,6 @@
  *  autre gabarit ne le montre. MyEdO/game#5205, MyEdO/game#7160 */
 import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
-import { decisionDuGroupe } from './decision';
 import { dessinerLesElements, type DessinsDeLHote } from './elements';
 import type { Gabarit } from './gabarits';
 import { cadre, esc, plaque } from './kit';
@@ -26,16 +25,10 @@ const AU_RUBAN: ReadonlySet<string> = new Set(['fenetre.titre', 'journal.titre']
 
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
 
-/** Les zones `z`, chaque panneau qui montre quelque chose dans un cadre, son titre au ruban ; la fenêtre, en décision du
- *  groupe quand sa `disposition` en est une (`decisionDuGroupe`) ; le carnet d'enquête, sa pastille qui ouvre son
+/** Les zones `z`, chaque panneau qui montre quelque chose dans un cadre, son titre au ruban ; le carnet d'enquête, sa pastille qui ouvre son
  *  gabarit (`data-a="carnet"`). */
-export function panneaux(z: Zones, d: DessinsDeLHote, { disposition = '' }: { disposition?: string } = {}): string {
+export function panneaux(z: Zones, d: DessinsDeLHote): string {
   return PANNEAUX.cadres.flatMap(({ zones }) => {
-    if (zones[0] === 'fenetre.titre') {
-      const fenetre = { 'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [], 'fenetre.gestes': [], ...z };
-      const decision = decisionDuGroupe(fenetre, d, disposition);
-      if (decision) return [decision];
-    }
     if (zones[0] === 'carnet.titre') {
       return (z['carnet.titre'] ?? []).map((e) => plaque(`${dessinerLesElements(e.elements, d)}${esc(e.nom)}`, 'data-a="carnet"'));
     }

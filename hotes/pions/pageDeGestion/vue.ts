@@ -1,6 +1,7 @@
 /** Les vues que montre la page de gestion d'une compagnie. MyEdO/game#5236 */
 import type { ZonesDuCompendium } from '../../../src/hote/compendium';
 import type { TenueAuCommerce } from '../../../src/hote/commerce';
+import type { ComptoirEnScene, RegardAuComptoir } from '../../../src/hote/comptoirEnScene';
 import type { DomaineEnVue } from '../../../src/hote/domaines';
 import type { ZonesDeLaSuite } from '../../../src/hote/ecran/ensemble';
 import type { ZonesDeLEcran } from '../../../src/hote/ecran/zones';
@@ -10,8 +11,10 @@ import type { VueDeLAccueil } from '../../kit/accueilDeScene';
 import type { VueDeLaTable, VueDuSalon } from '../../kit/enLigneDeScene';
 import type { VueDeLaFaction } from '../../kit/factionDeScene';
 import type { monterLeGabarit } from '../../kit/gabarits';
-import type { PagesDuLieu } from '../../kit/lieuOuvert';
+import type { GesteEnRond } from '../../kit/kit';
+import type { VueDuLieu } from '../../kit/lieuDeScene';
 import type { MondeAMontrer } from '../carte';
+import type { DepartDuGroupe } from '../partieDeGestion';
 import type { MenuEnScene } from '../pauseDeScene';
 
 export type ZonesDuPanneau = ZonesDeLEcran & Partial<ZonesDeLaSuite>;
@@ -28,8 +31,8 @@ export type Vue = { refus: string | null; menu?: MenuEnScene } & (
   | { type: 'salon' } & Omit<VueDuSalon, 'refus'>
   | { type: 'table' } & Omit<VueDeLaTable, 'refus'>
   | { type: 'compendium'; zones: ZonesDuCompendium }
-  | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; sortie?: PagesDuLieu['sortie']; avis?: string; colonie?: DomaineEnVue }
-  | { type: 'panneau'; disposition?: string; scene?: { rencontre: RencontreEnScene | null; gravure?: string | null }; garde?: true; monde: MondeAMontrer | null; surLaCarte?: true; auCarnet?: () => void; rolesDeRoute?: string; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: DomaineEnVue } }
+  | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; sortie?: GesteEnRond; avis?: string; colonie?: DomaineEnVue }
+  | { type: 'panneau'; disposition?: string; scene?: { rencontre: RencontreEnScene | null; gravure?: string | null }; garde?: true; monde: MondeAMontrer | null; auCarnet?: () => void; auLieu?: Pick<VueDuLieu, 'sortie' | 'appel' | 'nouvelles'>; comptoir?: (regard: RegardAuComptoir) => ComptoirEnScene | null; depart?: DepartDuGroupe | null; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: DomaineEnVue } }
 );
 
 export type Panneau = Extract<Vue, { type: 'panneau' }>;

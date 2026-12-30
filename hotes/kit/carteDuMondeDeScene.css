@@ -1,0 +1,23 @@
+/* La carte du monde en scène (`carteDuMondeDeScene.ts`, MyEdO/game#7801) : la feuille et ses étiquettes à gauche, le lieu visé à droite ; la carte
+   qui tient lieu de fond. */
+.gs-surface { position: absolute; inset: 0; z-index: -1; }
+.gs-surface::after { content: ""; position: absolute; inset: 0; background: rgba(var(--gs-fond), .45); }
+.gs-surface > *, .gs-feuille > :not(.gs-etiquette) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gs-monde { background: rgb(var(--gs-fond)); }
+.gs-route > .gs-sur-la-carte { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(36 * var(--u)); align-items: start; padding: 0 calc(48 * var(--u)) calc(42 * var(--u)); }
+.gs-sur-la-carte > .gs-panneau { max-height: 100%; }
+.gs-feuille { position: relative; overflow: hidden; width: calc(var(--largeur) * var(--u)); height: calc(var(--hauteur) * var(--u)); box-shadow: 0 0 0 1px rgba(var(--gs-contour), .8), 0 6px 24px rgb(var(--gs-contour)); }
+.gs-chrome .gs-etiquette { position: absolute; padding: calc(9 * var(--u)) calc(16 * var(--u)); border: 1px solid var(--gs-rond); background: rgba(var(--gs-fond), .9); color: var(--gs-os); font: max(15px, calc(22 * var(--u)))/1.15 "Alegreya Sans", sans-serif; white-space: nowrap; cursor: pointer; transform: translateY(calc(-100% - 18 * var(--u))); }
+.gs-etiquette.centre { transform: translate(-50%, calc(-100% - 18 * var(--u))); --pointe: 50%; }
+.gs-etiquette.dessous { transform: translateY(calc(18 * var(--u))); }
+.gs-etiquette.dessous.centre { transform: translate(-50%, calc(18 * var(--u))); }
+.gs-etiquette::after { content: ""; position: absolute; left: var(--pointe); bottom: calc(-7 * var(--u)); width: calc(12 * var(--u)); height: calc(12 * var(--u)); background: inherit; transform: translateX(-50%) rotate(45deg); }
+.gs-etiquette.dessous::after { bottom: auto; top: calc(-7 * var(--u)); }
+.gs-etiquette > em { font-style: normal; color: var(--gs-or); }
+.gs-etiquette.ici { color: var(--gs-or-vif); }
+.gs-etiquette:is(:hover, [aria-pressed="true"]) { z-index: 1; border-color: var(--gs-or-vif); }
+@media (max-width: 899px) and (orientation: portrait) {
+  .gs-route > .gs-sur-la-carte { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 5fr) minmax(0, 6fr); gap: calc(14 * var(--u)); padding: 0 0 env(safe-area-inset-bottom); }
+  .gs-defile { height: 100%; overflow: auto; }
+  .gs-sur-la-carte > .gs-panneau { align-self: end; }
+}

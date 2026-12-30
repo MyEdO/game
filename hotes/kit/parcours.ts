@@ -8,8 +8,8 @@
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Element, Entite, Ligne } from '../../src/hote/elements';
-import { fenetreDeLaScene } from './decision';
 import { CADRES, auxPlaces, cadreA, ecran, place } from './ecran';
+import { epreuveDuGroupe, fenetreHorsDuCombat } from './epreuve';
 import { bandeDuGroupe, dessinerLesElements, elementsDeLaPlace, type DessinsDeLHote } from './elements';
 import { friseDesEtapes, gestesDePas, registreDesEtapes } from './etapes';
 import type { PlaceDuGabarit } from './gabarits';
@@ -72,10 +72,10 @@ const rubanDu = (ruban: DispositionDeLEtape['detail']['ruban'], pressee: Element
  *  détail a sa pièce du pressé, `presse`) ; le registre de son porteur (la page du bouton qui l'ouvre), les gestes de
  *  pas au coin, `o.avis`, la bulle du refus que l'hôte dit (`bulle`), sur celui qui avance, le groupe en bande, sauf quand la zone `horsGroupe` est présente, et, au coin
  *  bas-droit de l'écran, ce que l'hôte y pose (`o.coin`, `coins`) ; `o.garde`, le parcours fermé se garde ; la fenêtre qui tient la main
- *  (`fenetreDeLaScene`, à la disposition `o.disposition`) devant le parcours, inerte sous elle ; le dé en main
+ *  (`epreuveDuGroupe`, `fenetreHorsDuCombat`) devant le parcours, inerte sous elle ; le dé en main
  *  (`deEnMain`), lui, à la place de l'élément qui l'a appelé (`o.tire`, à défaut le tirage de l'étape), les rangées qu'il
  *  laisse poser jouables à la leur, le reste inerte. Vide sans étape ouverte. */
-export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: DessinsDeLHote, o: { pressee?: string; tire?: string; avis?: string; disposition?: string; coin?: string; garde?: boolean } = {}): string {
+export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: DessinsDeLHote, o: { pressee?: string; tire?: string; avis?: string; coin?: string; garde?: boolean } = {}): string {
   const lues: Partial<Record<string, readonly Element[]>> = z;
   const zone = (nom: keyof Parcours['zones']) => lues[p.zones[nom]] ?? [];
   const etapes = zone('etapes').find((l): l is Ligne & { etapes: Bouton[] } => l.type === 'ligne' && !!l.etapes)?.etapes;
@@ -110,10 +110,11 @@ export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: Des
   if (auDe) contenus[auDe] = enMain;
   const inertes = auDe ? places.map(([nom]) => nom).filter((nom) => nom !== auDe && !posables(nom).length) : [];
   const sousLeDe = auDe ? ' inert' : '';
-  const fenetre = gestes.length && !auDe ? fenetreDeLaScene({
+  const tenues = {
     'fenetre.titre': z['fenetre.titre'] ?? [], 'fenetre.etape': z['fenetre.etape'] ?? [], 'fenetre.corps': z['fenetre.corps'] ?? [],
     'fenetre.reglages': z['fenetre.reglages'] ?? [], 'fenetre.gestes': gestes,
-  }, d, o.disposition ?? '') : '';
+  };
+  const fenetre = gestes.length && !auDe ? epreuveDuGroupe(tenues, d) || fenetreHorsDuCombat(tenues, d) : '';
   const cadres = [
     '<div id="mur" class="bois"></div>',
     `<div class="place-cadre" ${place(CADRES.etapes)}>${cadre(friseDesEtapes(etapes, ouvrir, d, o.garde), { fond: 'bois', attrs: `id="etapes" data-piece="etapes"${sousLeDe}` })}</div>`,
