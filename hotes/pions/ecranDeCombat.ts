@@ -38,6 +38,7 @@ import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource } from '../../src/hote/desAuJournal';
 import { redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
+import { poserLeCamp } from './campDuPion';
 import { deploiementEnVue, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
 import { esc, jauge, plaque, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
@@ -118,14 +119,6 @@ export const gisant = (c: CombattantProjete): boolean => !c.sorti && c.horsDActi
 /** La figure du pion est-elle couchée : resté dans la rencontre (pas `sorti`), il gît ou il porte une marque qui couche
  *  son porteur (`MarqueDEtat.couche`) ? */
 export const seCouche = (c: CombattantProjete, marques: Pas['marques'][string] = []): boolean => !c.sorti && (gisant(c) || marques.some((m) => m.couche));
-
-/** Les camps qu'un pion a pris (`poserLeCamp`). */
-const CLASSES_DU_CAMP = /^(?:camp-(?:groupe|ennemis|neutre)|du-.+)$/;
-/** Pose sur le pion `el` le camp de `c` et sa bannière, à la place de ceux qu'il portait. MyEdO/game#5275 */
-function poserLeCamp(el: HTMLElement, c: CombattantProjete): void {
-  el.classList.remove(...[...el.classList].filter((x) => CLASSES_DU_CAMP.test(x)));
-  el.classList.add(`camp-${c.camp}`, ...(c.banniere ? [`du-${c.banniere.camp}`] : []));
-}
 
 /** Pose sur le pion `el` la figurine de `c`, ou son jeton si le monde le porte, redessinée quand change ce dont elle se dessine. */
 function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean): void {
