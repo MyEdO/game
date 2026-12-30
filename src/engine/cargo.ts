@@ -296,8 +296,16 @@ export function carriersColocated(a: PorteurLocalise, b: PorteurLocalise): boole
 export function transferCargo(
   from: CargoCarrier, to: CargoCarrier, lotId: string, enc: number, idNeuf: FabriqueDId,
 ): { from: CargoCarrier; to: CargoCarrier; moved: number } {
+  return carriersColocated(from, to) ? passerLeLot(from, to, lotId, enc, idNeuf) : { from, to, moved: 0 };
+}
+
+/** Passe jusqu'à `enc` points du lot `lotId` d'un porteur à un autre, où qu'ils soient : `transferCargo` sans sa co-localisation, ce que
+ *  fait qui prend la cargaison d'un navire abordé. Nouveaux porteurs. */
+export function passerLeLot(
+  from: CargoCarrier, to: CargoCarrier, lotId: string, enc: number, idNeuf: FabriqueDId,
+): { from: CargoCarrier; to: CargoCarrier; moved: number } {
   const lot = from.cargo.find((l) => l.uid === lotId);
-  if (!lot || !carriersColocated(from, to)) return { from, to, moved: 0 };
+  if (!lot) return { from, to, moved: 0 };
   const { remaining, taken } = splitCargo([lot], lot.cargoId, Math.min(Math.max(0, enc), carrierFreeEnc(to)));
   const [part] = taken;
   if (!part) return { from, to, moved: 0 };

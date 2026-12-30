@@ -11,7 +11,8 @@ import type { Attitude } from '../../data/schemas/grammaire/faction';
 import { reclame } from '../griefs';
 import { compagnieParId, enLice, hommesDebout, membresDebout } from '../compagnies';
 import { estTenueParUnSiege } from '../sieges';
-import { designeLaRoute, designeLeLieu, enVille } from '../worldMap';
+import { designeLaRoute, designeLeLieu, enVille, routeEnMer } from '../worldMap';
+import { seNavigue } from '../bateauDuVoyage';
 import { baseHoursPerDay, etapesDuJour, seuilDEtape, seuilPasse } from '../travelFlow';
 import { heuresMarchees, marcheursDe, minuteDeMarche, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
 import type { TrancheDeMarche } from '../voyageursDuTrajet';
@@ -35,9 +36,8 @@ import { hommesDeLaPlace, hommesDuCamp, placeAssiegee } from '../placeAssiegee';
 import type { PlaceAssiegee } from '../placeAssiegee';
 import { regardDe } from '../vueDesBandes';
 import { entreeOfferteDe } from '../../data/schemas/catalogue/catalogue';
-import { vaSurLeFleuve } from '../../engine/coque';
 import type { Guet, MarcheDuTour } from './ordres';
-import { ordresPossibles, marchesAnnoncees, refusDOrdonner } from './ordres';
+import { ordresPossibles, marchesAnnoncees, refusDOrdonner, seGuette } from './ordres';
 import type { OrdreDeCampagne, RencontreDuTour, TrajetDuTour, OuDeLaRencontre } from './etat';
 import { dureeDuTour } from './reglage';
 import { avecLeTour } from './journal';
@@ -47,7 +47,7 @@ import { avecLeTour } from './journal';
 export function guetATenir(s: Jeu, c: Compagnie): Guet | undefined {
   const guets = ordresPossibles(s, c.id).filter((o): o is Guet => o.verbe === 'embusquer');
   const marches = marchesAnnoncees(s);
-  return guets.flatMap((guet) => proiesDe(s, c, guet, marches).map(({ proie, minute }) => ({ guet, minute, valeur: cargaisonDe(s, proie)?.valeur ?? 0 })))
+  return guets.flatMap((guet) => proiesDe(s, c, guet, marches).map(({ proie, minute }) => ({ guet, minute, valeur: cargaisonDe(s, proie, marches[proie]?.bateau !== undefined)?.valeur ?? 0 })))
     .sort((a, b) => b.valeur - a.valeur || a.minute - b.minute)[0]?.guet;
 }
 
@@ -254,7 +254,7 @@ function croisementsEntre(s: Jeu, ids: readonly IdDeCompagnie[]): number[] {
 /** Les embuscades du tour de `s` pour une compagnie à l'ordre `guet` : chaque proie que les marches `marches` mènent sur la route guettée, ou au lieu guetté par leur dernière route, et
  *  la minute de ce tour où elle en passe le milieu (`minuteDuSeuil`), sauf quand sa dernière rencontre (`aConfronterDepuis`) l'y a laissée, dans l'ordre de ces minutes. Une proie est une compagnie en
  *  lice (`enLice`) d'une autre faction, que la bande `bande` ne tient pas pour alliée (`estAllieDe`) et qui ne la surpasse pas
- *  en membres debout, l'une des deux au moins hors d'un siège (`estTenueParUnSiege`). Valeurs maison du tour. PUR.
+ *  en membres debout ; en mer, elle passe sur son propre bateau (`TrajetDuTour.bateau`), devant une bande qui a encore le sien (`seGuette`) ; aucune sur un fleuve (`seNavigue`) ; l'une des deux au moins hors d'un siège (`estTenueParUnSiege`). Valeurs maison du tour. PUR.
  *  DSLF 099 l.7 ; MyEdO/game#7467 */
 function proiesDe(s: Jeu & Partial<CatalogueDeLaPartie>, bande: Compagnie, guet: Guet, marches: Readonly<Record<IdDeCompagnie, MarcheDuTour | undefined>>): { proie: IdDeCompagnie; minute: number }[] {
   const { debut } = s.tourDeCampagne!;
@@ -263,7 +263,8 @@ function proiesDe(s: Jeu & Partial<CatalogueDeLaPartie>, bande: Compagnie, guet:
   return s.compagnies.flatMap((c) => {
     const tr = marches[c.id];
     if (!tr || !('lieu' in guet ? tr.vers.lieu === guet.lieu && !tr.piste : tr.route === guet.route) || c.id === bande.id || !enLice(s, c) || membresDebout(s, c.id).length > force) return [];
-    if (vaSurLeFleuve(tr.mode, relations.cat)) return [];
+    const route = garanti(s.worldMap?.routes.find((r) => r.id === tr.route), tr.route, 'route de la proie');
+    if (seNavigue(route, relations.cat) || (routeEnMer(route, relations.cat) && (tr.bateau === undefined || !seGuette(s, bande, route)))) return [];
     if ((bande.faction !== undefined && bande.faction === c.faction) || estAllieDe(relations, bande, c)) return [];
     if (estTenueParUnSiege(s, bande.id) && estTenueParUnSiege(s, c.id)) return [];
     if (partFaite(tr, tr.aConfronterDepuis) + 2 / (60 * tr.heures) >= 1 / 2) return [];

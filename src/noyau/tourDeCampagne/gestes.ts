@@ -45,7 +45,7 @@ export function gesteDeMarcher(s: Jeu, compagnie: IdDeCompagnie, route: MapRoute
  *  ADE II 08 l.75, l.102 ; MyEdO/game#7467 ; MyEdO/game#7710 */
 export function gestesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu): (GesteFermable & { ordre: 'embusquer' | Approche; donne: boolean })[] {
   const c = compagnieParId(s, compagnie);
-  const offerts: OrdreDeCampagne[] = [...(seGuette(s, route) ? [{ verbe: 'embusquer' as const, route: route.id }] : []), ...(c ? ordresDApprocher(s, { ...c, assiege: undefined }, lieu, [route]) : [])];
+  const offerts: OrdreDeCampagne[] = [...(seGuette(s, c, route) ? [{ verbe: 'embusquer' as const, route: route.id }] : []), ...(c ? ordresDApprocher(s, { ...c, assiege: undefined }, lieu, [route]) : [])];
   return offerts.flatMap((offert) => {
     if (offert.verbe !== 'embusquer' && !estUneApproche(offert)) return [];
     const recu = s.tourDeCampagne?.ordres[compagnie];

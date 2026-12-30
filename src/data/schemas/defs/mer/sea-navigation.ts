@@ -9,6 +9,7 @@ import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { tirageSchema } from '../../grammaire/valeurs/des';
 import { ref } from '../../grammaire/ref';
+import { guetEnMerSchema } from '../../grammaire/guetEnMer';
 import { palierDeSalissuresSchema, zoneDeMerSchema } from '../../grammaire/zoneDeMer';
 import { listeCle } from '../../grammaire/collection-cle';
 import { facesDuDe } from '../../../../engine/tables';
@@ -143,6 +144,7 @@ const champs = {
     drDeltas: z.array(nommerChamps(tableRange.extend({ delta: z.number(), source: sourceRefSchema }), { ...metaDesChamps(tableRange, { exigees: true }), delta: { label: 'Variation' }, source: { label: 'Source' } })),
     lowMPenalty: z.array(nommerChamps(z.strictObject({ m: z.number(), dr: z.number(), source: sourceRefSchema }), { m: { label: 'Mouvement' }, dr: { label: 'Degrés de Réussite' }, source: { label: 'Source' } })),
     voileSansProfil: z.number().int().min(1),
+    guet: guetEnMerSchema,
     maison: maisonSchema,
   }), {
     distanceUnitM: { label: 'Unité de distance (m)' },
@@ -151,6 +153,7 @@ const champs = {
     drDeltas: { label: 'Variations de DR' },
     lowMPenalty: { label: 'Pénalité de faible Mouvement' },
     voileSansProfil: { label: 'Voile du Poursuivant sans profil' },
+    guet: { label: 'Guet d’une route de mer' },
     maison: { label: 'Arbitrage maison' },
   }),
   reparation: nommerChamps(z.strictObject({
@@ -226,6 +229,10 @@ const doc = document(
           [['phares', 'voirLaLumiere'], d.phares?.voirLaLumiere ?? [], 'ouverte', 15],
           ...(cap && deDuCap ? [[['orientation', 'changementDeCap', 'entries'], cap.entries, totalDuDe(deDuCap, deDuCap.n), facesDuDe(deDuCap) + (d.orientation?.bonusDeDeriveMajeure ?? 0)] as [string[], Bande[], number, number]] : []),
         ];
+        const echappement = d.poursuite?.guet?.echappement;
+        if (echappement !== undefined && !d.poursuite?.escapeDistances?.some(({ id }) => id === echappement)) {
+          ctx.addIssue({ code: 'custom', path: ['poursuite', 'guet', 'echappement'], message: `sea-navigation.json › poursuite.guet.echappement : « ${echappement} » n’est pas une rangée d’escapeDistances.` });
+        }
         for (const [path, bandes, depuis, jusqua] of tables) {
           const ecarts = ecartsDeCouverture(bandes, depuis, jusqua, (b) => `la rangée n° ${bandes.indexOf(b) + 1}`);
           if (ecarts.length) {

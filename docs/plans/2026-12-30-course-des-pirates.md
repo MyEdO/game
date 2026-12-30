@@ -45,10 +45,10 @@ Les deux refus portaient chaque fois sur l'équipage que l'IA lève, jamais sur 
 
 | Valeur | Choix | D'où |
 |---|---|---|
-| Une manche | dix Rounds, l'écart multiplié par dix | MDG 13 l.356 |
+| Une manche | dix Rounds, l'écart multiplié par dix | MDG 13 l.355 |
 | Distance qui fait échapper | 30, « faible lumière, fjords ou criques », lue par l'id de sa rangée (`faible-lumiere-fjords`) | MDG 13 l.363-369 ; le guet se tient aux criques de la côte, valeur maison |
 | Distance de départ | 10 ; 20 si la proie a repéré la bande ; en donnée, à côté des seuils (`sea-navigation.json`, `poursuite`) | maison (« le MJ définit un nombre », MDG 13 l.361) : un seul écart net de dix rattrape la proie surprise, un seul la sauve si elle a repéré |
-| Tirer pendant la course | non | maison : à cent ou deux cents mètres, MDG 13 l.356-358 fait repasser au Round dès que les équipages peuvent agir l'un sur l'autre ; au tour de campagne, nul ne tire avant l'abordage |
+| Tirer pendant la course | non | maison : à cent ou deux cents mètres, MDG 13 l.355-357 fait repasser au Round dès que les équipages peuvent agir l'un sur l'autre ; au tour de campagne, nul ne tire avant l'abordage |
 | Le vent | ignoré | maison : les deux navires courent le même |
 | Le contrat | dix lances (7,5 CO), caution 8 CO, rendue avec 6 CO de plus à la livraison ; une commande tous les seize jours | Port Reaver demande des armes, Lustria 86 l.60 ; tarifs d'adaptation, à la forme de la commande du Naufragé |
 | Un marchand de Skeggi à Port Reaver | reçu contre le péage | maison : Lustria 23 l.7 refoule ou coule qui n'arbore pas le pavillon pirate, l.9 laisse faire escale contre un tribut |

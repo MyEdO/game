@@ -396,6 +396,24 @@
     }
    },
    {
+    "id": "commande-de-port-reaver",
+    "label": "La commande de Port Reaver",
+    "maison": "Dix lances tous les seize jours : Port Reaver demande des armes (Lustria 86 l.60), valeur d’adaptation MyEdO/game#8024",
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "attendue",
+       "label": "Attendue"
+      },
+      {
+       "id": "confiee",
+       "label": "Confiée"
+      }
+     ]
+    }
+   },
+   {
     "id": "peage-de-port-reaver",
     "label": "Le péage de Port Reaver",
     "maison": "« Requires paying the Captain-in-Chief’s tribute » (Lustria 23 l.9), sans chiffre : deux couronnes d’or par groupe pour huit jours, valeur d’adaptation MyEdO/game#7984",
@@ -8144,6 +8162,21 @@
          "note": "Vingt charges, une journée de marche. Trois couronnes de caution, rendues à l’arrivée avec deux de plus"
         },
         {
+         "id": "r-port-reaver",
+         "label": "« J’ai un bateau. Vous avez quelque chose à livrer ? »",
+         "when": {
+          "kind": "bateau",
+          "possede": true
+         },
+         "offre": {
+          "etablissement": {
+           "id": "comptoir-du-negociant"
+          },
+          "offre": "armer-port-reaver"
+         },
+         "note": "Dix lances pour Port Reaver, par la mer. Huit couronnes de caution, rendues à l’arrivée avec six de plus"
+        },
+        {
          "id": "r3",
          "label": "« Comment devient-on riche, ici ? »",
          "next": {
@@ -9216,6 +9249,21 @@
           "offre": "ravitailler-le-cast-away"
          },
          "note": "Vingt charges, une journée de marche. Trois couronnes de caution, rendues à l’arrivée avec deux de plus"
+        },
+        {
+         "id": "r-port-reaver",
+         "label": "« J’ai un bateau. Vous avez quelque chose à livrer ? »",
+         "when": {
+          "kind": "bateau",
+          "possede": true
+         },
+         "offre": {
+          "etablissement": {
+           "id": "comptoir-du-negociant"
+          },
+          "offre": "armer-port-reaver"
+         },
+         "note": "Dix lances pour Port Reaver, par la mer. Huit couronnes de caution, rendues à l’arrivée avec six de plus"
         },
         {
          "id": "r1",
@@ -40493,6 +40541,832 @@
    },
    "lisiere": {
     "id": "jungle-de-lustrie"
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-plateau-mer",
+   "label": "Deux ponts",
+   "dimensions": {
+    "w": 28,
+    "h": 22
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "mat-1",
+     "kind": "prop",
+     "decor": {
+      "id": "mat-de-navire"
+     },
+     "pos": {
+      "x": 12,
+      "y": 7
+     }
+    },
+    {
+     "id": "mat-2",
+     "kind": "prop",
+     "decor": {
+      "id": "mat-de-navire"
+     },
+     "pos": {
+      "x": 14,
+      "y": 12
+     }
+    },
+    {
+     "id": "barre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "barre-de-navire"
+     },
+     "pos": {
+      "x": 5,
+      "y": 7
+     }
+    },
+    {
+     "id": "barre-2",
+     "kind": "prop",
+     "decor": {
+      "id": "barre-de-navire"
+     },
+     "pos": {
+      "x": 21,
+      "y": 13
+     }
+    },
+    {
+     "id": "cordage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rouleau-de-cordage"
+     },
+     "pos": {
+      "x": 10,
+      "y": 6
+     }
+    },
+    {
+     "id": "cordage-2",
+     "kind": "prop",
+     "decor": {
+      "id": "rouleau-de-cordage"
+     },
+     "pos": {
+      "x": 18,
+      "y": 14
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 14,
+      "y": 8
+     }
+    },
+    {
+     "id": "caisse-2",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 11,
+      "y": 13
+     }
+    },
+    {
+     "id": "tonneau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 9,
+      "y": 8
+     }
+    },
+    {
+     "id": "tonneau-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 16,
+      "y": 11
+     }
+    },
+    {
+     "id": "grappin-1",
+     "kind": "prop",
+     "decor": {
+      "id": "grappin"
+     },
+     "pos": {
+      "x": 10,
+      "y": 9
+     }
+    },
+    {
+     "id": "grappin-2",
+     "kind": "prop",
+     "decor": {
+      "id": "grappin"
+     },
+     "pos": {
+      "x": 15,
+      "y": 9
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 9,
+      "y": 13
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Deux navires bord à bord, tenus par les grappins ; trois planches passent de l’un à l’autre.",
+   "entryPoints": {
+    "adverse": {
+     "x": 17,
+     "y": 7
+    }
+   },
+   "zoneJouable": {
+    "x": 3,
+    "y": 3,
+    "w": 22,
+    "h": 16
+   },
+   "lisiere": {
+    "id": "large-de-skeggi"
    }
   },
   {
@@ -124471,6 +125345,168 @@
          "texte": "Le négociant n’a rien à faire livrer : la commande du mois est déjà partie, ou il a fermé boutique."
         },
         "exclusif": true
+       },
+       {
+        "id": "armer-port-reaver",
+        "label": "Livrer dix lances à Port Reaver",
+        "price": {
+         "montant": {
+          "brass": 1920
+         },
+         "payeur": "groupe"
+        },
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "giveTrapping",
+            "objet": {
+             "id": "lance"
+            },
+            "count": 5,
+            "price": {
+             "gold": 0,
+             "silver": 0,
+             "brass": 180
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "giveTrapping",
+            "objet": {
+             "id": "lance"
+            },
+            "count": 5,
+            "price": {
+             "gold": 0,
+             "silver": 0,
+             "brass": 180
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "poserEtat",
+            "etat": "commande-de-port-reaver",
+            "value": "confiee"
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "delayedEffect",
+            "afterDays": 16,
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "poserEtat",
+              "etat": "commande-de-port-reaver",
+              "value": "attendue"
+             }
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "setObjective",
+            "id": "livraison-de-port-reaver",
+            "titre": "Livrer les lances à Port Reaver",
+            "desc": "Porter dix lances par la mer jusqu’à Port Reaver, sur votre navire : la négociante de la Playa rend la caution de 8 couronnes d’or et en paie 6 de plus.",
+            "afterDays": 16,
+            "when": {
+             "kind": "all",
+             "of": [
+              {
+               "kind": "hasItem",
+               "objet": {
+                "id": "lance"
+               },
+               "count": 10
+              },
+              {
+               "kind": "position",
+               "lieu": {
+                "lieu": {
+                 "id": "port-reaver"
+                }
+               }
+              }
+             ]
+            },
+            "poseur": {
+             "faction": {
+              "id": "maisonnee-du-negociant"
+             }
+            },
+            "montantAuSolde": {
+             "brass": 3360
+            },
+            "auSolde": {
+             "kind": "sequence",
+             "etapes": [
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                 {
+                  "op": "payerEnObjets",
+                  "objet": {
+                   "id": "lance"
+                  },
+                  "count": 10
+                 }
+                ]
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "sessionEnd"
+               }
+              }
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "bateau",
+           "possede": true
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "etat",
+            "etat": "commande-de-port-reaver",
+            "value": "confiee"
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "etat",
+            "etat": "politique-du-negociant",
+            "value": "fermer"
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "La négociante ne confie ses lances qu’à qui a son navire à quai, et pas plus d’une commande à la fois."
+        },
+        "exclusif": true
        }
       ],
       "scene": {
@@ -126702,6 +127738,12 @@
     },
     "refus": {
      "texte": "Vous ne savez pas encore quels bateaux descendent vers le sud."
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-mer"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -126739,6 +127781,12 @@
     },
     "refus": {
      "texte": "Vous ne savez pas encore quels bateaux descendent vers le sud."
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-mer"
+     },
+     "encounter": "rencontre"
     }
    }
   ],

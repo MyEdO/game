@@ -12,12 +12,13 @@ import { aCourtDeVivres, etapesAssurees } from '../engine/provisions';
 import { abriterDeLExposition, fixerLEcheanceDExposition } from '../engine/exposure';
 import { temperatureDef, weatherCondition, weatherRef, type Weather } from '../engine/travelStages';
 import type { Combatant, ContexteDeTest, ReverseQuery } from '../engine/types';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { vaSurLeFleuve } from '../engine/coque';
 import { bateauDeLaCompagnie, passifsDuBateau, passifsDuModele } from './bateauDuVoyage';
 import { compagnieDeLaPlace, compagnieDeLaPossession, effectifDesVoyageurs, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
+import type { IdDeCompagnie } from './designations';
 import { testConcerneLaCible } from './cibleDesignee';
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
 import { etapeResumee, profilDeVoyageDeLaRoute, profilDeVoyageIci, routeEnMer, type MapRoute } from './worldMap';
@@ -187,6 +188,17 @@ export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: numb
   });
 }
 
+/** Le trajet `trajet` sur la route `route`, le bateau qui le portait perdu : en mer, à bord du premier navire qui passe ; sur l'eau d'un fleuve, à pied,
+ *  le long de la rive. PUR. Lustria 83 l.133 */
+export const trajetSansBateau = ({ bateau: _perdu, ...trajet }: TrajetDuTour, route: MapRoute, cat: Catalogue): TrajetDuTour =>
+  ({ ...trajet, mode: routeEnMer(route, cat) ? route.modes[0] : 'pied' });
+
+/** Le bateau `uid` n'est-il plus à la compagnie `id`. PUR. */
+export function bateauPerdu(s: Pick<EtatObserve, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, id: IdDeCompagnie, uid: string): boolean {
+  const bateau = s.possessions.find((p) => p.uid === uid && !p.destroyed);
+  return !bateau || compagnieDeLaPossession(s, bateau) !== id;
+}
+
 /** Le bateau `uid` n'est plus à ceux qui comptaient sur lui : la compagnie qu'il portait finit son trajet à pied, le long de la rive, une Étape
  *  de plus ; en mer, elle rebrousse chemin (`rebrousse`) à bord du premier navire qui passe ; l'ordre de partir sur lui tombe. Lustria 83 l.133 ; l'Étape et le
  *  retour en mer sont des valeurs maison */
@@ -196,10 +208,9 @@ function perdreLeBateau(get: Get, set: Set, uid: string): void {
   const ordres = Object.fromEntries(Object.entries(tour.ordres).filter(([, o]) => !(o?.verbe === 'deplacer' && o.bateau === uid)));
   const [compagnie, porte] = Object.entries(tour.trajets).find(([, t]) => t?.bateau === uid) ?? [];
   if (compagnie === undefined || !porte) return void set({ tourDeCampagne: { ...tour, ordres } });
-  const { bateau: _perdu, ...trajet } = porte;
-  const route = garanti(get().worldMap?.routes.find((r) => r.id === trajet.route), trajet.route, 'route du trajet');
-  const apres: TrajetDuTour = routeEnMer(route, get().catalogue) ? { ...rebrousse(trajet, get().gameTime), mode: route.modes[0] } : { ...trajet, mode: 'pied' };
-  set({ tourDeCampagne: { ...tour, ordres, trajets: { ...tour.trajets, [compagnie]: apres } } });
+  const route = garanti(get().worldMap?.routes.find((r) => r.id === porte.route), porte.route, 'route du trajet');
+  const trajet = trajetSansBateau(porte, route, get().catalogue);
+  set({ tourDeCampagne: { ...tour, ordres, trajets: { ...tour.trajets, [compagnie]: routeEnMer(route, get().catalogue) ? rebrousse(trajet, get().gameTime) : trajet } } });
   if (trajet.etapes !== undefined) changerLesEtapes(set, { compagnie }, 1);
 }
 
@@ -209,10 +220,7 @@ export function quitterLesBateauxPerdus(get: Get, set: Set): void {
   const s = get();
   const { ordres = {}, trajets = {} } = s.tourDeCampagne ?? {};
   const nommes = [...Object.entries(trajets).map(([id, t]) => [id, t?.bateau] as const), ...Object.entries(ordres).map(([id, o]) => [id, o?.verbe === 'deplacer' ? o.bateau : undefined] as const)];
-  for (const [compagnie, uid] of nommes) {
-    const bateau = s.possessions.find((p) => p.uid === uid && !p.destroyed);
-    if (uid !== undefined && (!bateau || compagnieDeLaPossession(s, bateau) !== compagnie)) perdreLeBateau(get, set, uid);
-  }
+  for (const [compagnie, uid] of nommes) if (uid !== undefined && bateauPerdu(s, compagnie, uid)) perdreLeBateau(get, set, uid);
 }
 
 /** Clés `<idPorteur>|<idMaladie>` des maladies que portent les `voyageurs` et leurs bêtes et serviteurs (`betesHorsRencontre`) :

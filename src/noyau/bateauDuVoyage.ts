@@ -17,6 +17,8 @@ import { possessionCapacity, possessionLabel, possessionLoadEnc, type Possession
 import { effectiveSize, sizeShipboardEnc } from '../engine/size';
 import type { BateauDesVoyageurs } from '../engine/travelStages';
 import { vehicleCombatant } from '../engine/vehicle';
+import { propulsionAvarieeDuNavire, type PropulsionEnVigueur } from '../engine/shipCritical';
+import { peutTenter } from '../engine/skills';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { compagnieDeLaPossession, compagnieParId, effectifDeLaCompagnie, possessionLaOuEstLeGroupe } from './compagnies';
@@ -93,6 +95,24 @@ export function bateauxDeLaRoute(s: EtatDuBateau, id: IdDeCompagnie, route: MapR
 /** Le bateau `uid` de la compagnie `id`, s'il peut prendre d'ici la route `route` ; `undefined` sans lui, ou sans `uid`. PUR. */
 export const bateauDeLaRoute = (s: EtatDuBateau, id: IdDeCompagnie, route: MapRoute, uid: IdDePossession | undefined): BateauPossede | undefined =>
   (uid === undefined ? undefined : bateauxDeLaRoute(s, id, route).find((p) => p.uid === uid));
+
+/** Une propulsion du bateau, `menee` quand il avance par elle à la main de sa compagnie. */
+export type PropulsionTenue = PropulsionEnVigueur & { menee: boolean };
+
+/** La propulsion du bateau `p` de la compagnie `id` sur la route `route` : la première qui le meut encore, que ses bras servent et que l'un
+ *  d'eux sait mener (`menee`) ; à défaut la première qui le meut. PUR. MDG 13 l.17-24 ; MDG 12 l.21 ; LDB 09 l.30 */
+export function propulsionTenue(s: EtatDuQuai, id: IdDeCompagnie, p: BateauPossede, route: MapRoute): PropulsionTenue | null {
+  const cat = catalogueDu(s);
+  const bras = gensABord(s, id).filter((h) => !isOutOfAction(h, cat));
+  const tenue = ({ crew, competence }: Pick<PropulsionEnVigueur, 'crew' | 'competence'>) => crew <= bras.length && bras.some((h) => peutTenter(h, { skill: competence }, cat));
+  const propulsion = propulsionAvarieeDuNavire(p.vehicleId, p.upgrades, route.voie?.id, coqueDuBateau(p, cat), undefined, cat, (x) => !tenue(x));
+  return propulsion && { ...propulsion, menee: !propulsion.avarie.bloque && tenue(propulsion) };
+}
+
+/** Le bateau d'où la compagnie `id` guette d'ici la route `route` : le premier de ceux qui peuvent la prendre (`bateauxDeLaRoute`), qui part
+ *  (`refusDeNaviguer`) et qu'elle sait mener (`propulsionTenue`) ; `undefined` sans lui. PUR. Valeur maison. MyEdO/game#8024 */
+export const bateauDuGuet = (s: EtatDuBateau, id: IdDeCompagnie, route: MapRoute): BateauPossede | undefined =>
+  bateauxDeLaRoute(s, id, route).find((p) => refusDeNaviguer(s, id, p) === null && !!propulsionTenue(s, id, p, route)?.menee);
 
 const coqueAbimee = (p: BateauPossede): boolean => !!p.wounds && p.wounds.current < p.wounds.max;
 

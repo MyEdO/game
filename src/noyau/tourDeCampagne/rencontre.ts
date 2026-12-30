@@ -20,11 +20,11 @@ import { participantDeLaCompagnie, compagnieParId, effectifDeLaCompagnie, membre
 import { enceinteDuLieu } from '../constructionsDuLieu';
 import type { EtatDesCompagnies } from '../compagnies';
 import { estTenueParUnSiege, joueursDeLaRencontre, nomDuSiege, siegesDeLaRencontre, tenuParUnHumain } from '../sieges';
-import { placeById, routeEnMer } from '../worldMap';
+import { placeById } from '../worldMap';
 import { bandeRendue } from '../partDesCles';
 import type { BandeRendue } from '../partDesCles';
 import type { MarquePosee } from '../../engine/croissances';
-import { rebrousse } from '../voyageursDuTrajet';
+import { bateauPerdu, rebrousse, trajetSansBateau } from '../voyageursDuTrajet';
 import { garanti } from '../../lib/garanti';
 import { detrousser, prendreLaCargaison } from '../embuscade';
 import { biensTenus } from '../developpement';
@@ -126,7 +126,7 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     if (!Object.keys(s.profilsDeCompagnie).includes(profil)) return { motif: 'leveeProfilInconnu', faction, profil };
   }
   const porte = (doc: Scene, rencontre: string) => doc.encounters?.some((e) => e.id === rencontre && e.adversaire !== undefined);
-  for (const route of (s.worldMap?.routes ?? []).filter((x) => !routeEnMer(x, catalogueDu(s)))) {
+  for (const route of s.worldMap?.routes ?? []) {
     if (!route.ambush) return { motif: 'routeSansPlateau', route: route.id };
     const { scene: { id: scene }, encounter: rencontre } = route.ambush;
     const doc = sceneDe(scene);
@@ -467,17 +467,19 @@ export function vaincreAuLieu(get: Get, set: Set, vainqueur: readonly IdDeCompag
 
 /** L'après de la rencontre en chemin `r` à l'issue `issue`, à sa minute `m` (`RencontreDuTour.minute`) : chaque trajet
  *  de ses compagnies reste à confronter depuis `m` (`aConfronterDepuis`) ; chaque trajet du camp vaincu d'une compagnie
- *  à membre vivant rebrousse chemin (`rebrousse`). Valeur maison du tour, plan § 3.13. */
+ *  à membre vivant rebrousse chemin (`rebrousse`), sans le bateau que le vainqueur lui a pris (`trajetSansBateau`). Valeur maison du tour, plan § 3.13. */
 export function apresLaRencontreEnChemin(get: Get, set: Set, r: Extract<RencontreDuTour, { camps: unknown }> & { route: IdDeRoute; minute: number }, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue']): void {
   const s = get();
   const m = r.minute;
   const { trajets } = s.tourDeCampagne!;
   const vaincus = vainqueurEtVaincu(r, issue)?.[1] ?? [];
+  const route = garanti(s.worldMap?.routes.find((x) => x.id === r.route), r.route, 'route de la rencontre');
   const apres = compagniesDe(r).flatMap((id): [IdDeCompagnie, TrajetDuTour][] => {
     const tr = trajets[id];
     if (!tr) return [];
     if (!vaincus.includes(id) || !aUnMembreVivant(s, id)) return [[id, { ...tr, aConfronterDepuis: m }]];
-    return [[id, rebrousse(tr, m)]];
+    const sien = tr.bateau !== undefined && bateauPerdu(s, id, tr.bateau) ? trajetSansBateau(tr, route, catalogueDu(s)) : tr;
+    return [[id, rebrousse(sien, m)]];
   });
   avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, ...Object.fromEntries(apres) } }));
 }

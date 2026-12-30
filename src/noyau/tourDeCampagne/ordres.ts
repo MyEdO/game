@@ -34,6 +34,7 @@ import type { Approche } from '../approches';
 import { accueille, campDe, lieuxAPortee, seParcourt } from '../camps';
 import { peutAssaillir } from '../placeAssiegee';
 import { refusSansPisteur, seSuit } from '../pistage';
+import { bateauDuGuet } from '../bateauDuVoyage';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { OrdreDeCampagne, TrajetDuTour } from './etat';
 import type { OrdreDuCamp } from './marche';
@@ -97,10 +98,10 @@ export function marchesAnnoncees(s: Jeu): Record<IdDeCompagnie, MarcheDuTour | u
   return { ...Object.fromEntries(annoncees), ...trajets };
 }
 
-/** La route `route` se guette-t-elle : une route de terre, hors d'une ville (`enVille`). Valeur maison du tour. PUR.
- *  DSLF 099 l.7 */
-export const seGuette = (s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute): boolean =>
-  !routeEnMer(route, catalogueDu(s)) && !!route.modes?.some((m) => m === 'pied') && !enVille(s.worldMap, { route: route.id }, catalogueDu(s));
+/** La route `route` se guette-t-elle : une route de terre, hors d'une ville (`enVille`), ou une route de mer, par la compagnie `c` qui a son bateau pour
+ *  la guetter (`bateauDuGuet`). Valeur maison du tour. PUR. DSLF 099 l.7 ; MyEdO/game#8024 */
+export const seGuette = (s: Jeu & Partial<CatalogueDeLaPartie>, c: Pick<Compagnie, 'id'> | undefined, route: MapRoute): boolean =>
+  (routeEnMer(route, catalogueDu(s)) ? !!c && bateauDuGuet(s, c.id, route) !== undefined : !!route.modes?.some((m) => m === 'pied') && !enVille(s.worldMap, { route: route.id }, catalogueDu(s)));
 
 type OrdreDApproche = Extract<OrdreDeCampagne, { verbe: Approche }>;
 export const estUneApproche = (ordre: OrdreDeCampagne): ordre is OrdreDApproche => (APPROCHES as readonly string[]).includes(ordre.verbe);
@@ -134,7 +135,7 @@ export function ordresPossibles(s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampag
   const camp = campDe(s, c!);
   if (camp !== undefined) return camp === lieu ? [...surPlace, ...ordresDuCamp(s, c!)] : [TENIR];
   const routes = routesOuvertes(s, compagnie)(lieu);
-  return [...surPlace, ...routes.filter((r) => seGuette(s, r)).map((r): OrdreDeCampagne => ({ verbe: 'embusquer', route: r.id })), ...ordresDApprocher(s, c!, lieu, routes), ...routes.flatMap((r) => faconsDeLaCompagnie(s, compagnie, r, lieu)
+  return [...surPlace, ...routes.filter((r) => seGuette(s, c, r)).map((r): OrdreDeCampagne => ({ verbe: 'embusquer', route: r.id })), ...ordresDApprocher(s, c!, lieu, routes), ...routes.flatMap((r) => faconsDeLaCompagnie(s, compagnie, r, lieu)
     .map((facon): OrdreDeCampagne => ({ verbe: 'deplacer', route: r.id, vers: { lieu: otherEnd(r, lieu) }, ...facon })))];
 }
 

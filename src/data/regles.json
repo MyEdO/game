@@ -12755,6 +12755,30 @@
     }
   },
   {
+    "id": "course-poursuite-en-mer",
+    "type": "regles",
+    "label": "Course-poursuite en mer",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "course-poursuite",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "26031a4dfcb6384e"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 109,
+      "note": "MDG 13 l.354-375"
+    }
+  },
+  {
     "id": "embuscade-de-hors-la-loi",
     "type": "regles",
     "label": "Embuscade de hors-la-loi",
@@ -12777,7 +12801,7 @@
       "page": 100,
       "note": "DSLF 099 l.7"
     },
-    "maison": "Au tour de campagne, la compagnie qui guette une route y attend au milieu, une route de terre hors d’une ville ; elle laisse passer qui la surpasse en nombre, et ne tend qu’une embuscade par tour. Le barrage n’attend que des voyageurs montés ou en voiture, et il y faut un bandit qui sache poser un piège : sans lui, qui a repéré l’embuscade passe, les autres sont arrêtés. (MyEdO/game#7467).",
+    "maison": "Au tour de campagne, la compagnie qui guette une route y attend au milieu, hors d’une ville ; elle laisse passer qui la surpasse en nombre, et ne tend qu’une embuscade par tour. Sur terre, le barrage n’attend que des voyageurs montés ou en voiture, et il y faut un bandit qui sache poser un piège : sans lui, qui a repéré l’embuscade passe, les autres sont arrêtés. Une route de mer se guette de son propre navire, avec qui sait le mener : les proies sont ceux qui passent sur le leur, et une course-poursuite remplace le barrage. (MyEdO/game#7467, MyEdO/game#8024).",
     "tests": [
       {
         "id": "reperer",
@@ -12996,7 +13020,7 @@
       "page": 100,
       "note": "DSLF 099 l.13"
     },
-    "maison": "Au tour de campagne, la bourse prise est la mieux garnie des voyageurs, et non un tirage à la table des bourses ; un objet à prix de plus par DR net après le premier, le plus cher d’abord, ceux qu’ils ont sur le dos en dernier. Qui refuse se bat ; battu, il perd sa bourse seule. La compagnie d’un joueur cède sa bourse de son plein gré, ou se bat : menacée avec succès, elle a Peur au début du combat, et n’est pas détroussée une fois battue (MyEdO/game#7467).",
+    "maison": "Au tour de campagne, la bourse prise est la mieux garnie des voyageurs, et non un tirage à la table des bourses ; un objet à prix de plus par DR net après le premier, le plus cher d’abord, ceux qu’ils ont sur le dos en dernier. Qui refuse se bat ; battu, il perd sa bourse et sa cargaison. En mer, qui cède perd aussi ce que la cale de l’autre peut porter, et garde son navire ; qui se bat et perd laisse son navire. La compagnie d’un joueur cède de son plein gré, ou se bat : menacée avec succès, elle a Peur au début du combat, et n’est pas détroussée une fois battue (MyEdO/game#7467, MyEdO/game#7625, MyEdO/game#8024).",
     "tests": [
       {
         "id": "menacer",

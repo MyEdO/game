@@ -59,7 +59,7 @@ const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
     tonneauDeCale: { id: idDeFixtureSousCatalogue('trapping', tonneau.id, undefined, cat) },
   },
   poursuite: {
-    distanceUnitM: 1, voileSansProfil: 1, escapeDistances: [], lowMPenalty: [], source, maison: 'Configuration de test',
+    distanceUnitM: 1, voileSansProfil: 1, escapeDistances: [{ id: 'large', label: 'Large', distance: 3, source }], guet: { echappement: 'large', surprise: 1, reperee: 2, rounds: 1 }, lowMPenalty: [], source, maison: 'Configuration de test',
     drDeltas: [
       { min: null, max: -1, delta: -1, source },
       { min: 0, max: 1, delta: 0, source },
@@ -82,6 +82,12 @@ type Doc = ReturnType<typeof clone>;
 describe('sea-navigation.json — chaque table couvre son domaine d’un seul tenant', () => {
   it('le schéma accepte les cinq tables complètes sous le catalogue de test', () => {
     expect(parserSousCatalogue(schema, doc, cat).error?.issues).toBeUndefined();
+  });
+
+  it('refuse au guet une Distance d’échappement absente de sa table', () => {
+    const egare = clone();
+    egare.poursuite.guet.echappement = 'absente';
+    expect(parserSousCatalogue(schema, egare, cat).error?.issues).toEqual([expect.objectContaining({ path: ['poursuite', 'guet', 'echappement'] })]);
   });
 
   it.each([

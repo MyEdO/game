@@ -20,12 +20,14 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { valeurDeLObjet } from '../engine/items/inventaire';
 import { poserLesDes } from '../engine/desDesTests.testkit';
+import { navigationMaritime } from '../engine/seaNavigation';
 import { skillCharacteristicById } from '../engine/character';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { catalogueDu } from '../engine/catalogueDu';
 import { avanceEtapeCascade, draineCascade, jeteursAuChoix, retenirLesParticipants } from './cascade.testkit';
 import { compagnieParId, placeDuHeros } from './compagnies';
+import { poursuiteEnVue } from './embuscade';
 import { heros } from './herosDeRencontre.testkit';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -49,6 +51,7 @@ import {
 } from './tourDeCampagne.testkit';
 import { avecSesReprises, draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { Possession } from '../engine/possession';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { WorldMap } from './worldMap';
@@ -61,10 +64,20 @@ const jeuDesBandes = (reglage: Partial<ReglageDuTour> = {}): JeuOuvert => {
   return { ...j, profilsDeCompagnie: { ...j.profilsDeCompagnie, detrousseurs: DETROUSSEURS } } as never;
 };
 
+const [NEF, NEF_A_VOILE] = ['nef-des-embuscades', 'nef-a-voile-des-embuscades'];
+/** Un navire de mer à la voile, un homme à la manœuvre, vingt d'encombrement en cale. */
+const A_VOILE = {
+  id: NEF_A_VOILE, type: 'vehicles', label: NEF_A_VOILE, source: { book: 'mer-des-griffes', page: 1 }, enc: 1, voies: [{ voie: { id: 'maritime' } }], travel: { movement: 4, classes: [{ id: 'a-bord', label: 'À bord', brassPerKm: 2 }] }, hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' },
+  manoeuvre: 0, ship: { crew: 1, longueurM: 12, capacity: 20, traits: [] },
+  propulsions: [{ propulsion: { id: 'voile' }, m: 4, crew: 1, spec: 'drakkar' }],
+};
+/** Le même, qui va aussi aux avirons, aussi vite. */
+const A_VOILE_ET_RAMES = { ...A_VOILE, id: NEF, label: NEF, propulsions: [...A_VOILE.propulsions, { propulsion: { id: 'avirons' }, m: 4, crew: 1 }] };
+
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
   bibliotheque = bibliothequeDeLHote();
-  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'], 'mass-battle.json': BATAILLE_DE_FIXTURE } as never);
+  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'], 'mass-battle.json': BATAILLE_DE_FIXTURE, 'vehicles.json': [...BIBLIOTHEQUE['vehicles.json'] as unknown[], A_VOILE, A_VOILE_ET_RAMES] } as never);
 });
 afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
@@ -139,7 +152,7 @@ describe('guetter une route', () => {
     sur(ouvrir([{ ...BANDE, ...SIEGE }], {}, ville ? enVilleSur(carte(route)) : carte(route)), (b) => { motif = refusDOrdonner(b.r.partie.etat(), b.ids[0], guet)?.motif; });
     return motif;
   };
-  it('une route de terre se guette ; ni la mer, ni le fleuve, ni une route en ville', () => {
+  it('une route de terre se guette ; ni la mer sans navire, ni le fleuve, ni une route en ville', () => {
     expect(refusDuGuet({})).toBeUndefined();
     expect([refusDuGuet({ voie: { id: 'maritime' }, modes: ['mer'] }), refusDuGuet({ voie: { id: 'fluvial' }, modes: ['barge-fluviale'] }), refusDuGuet({}, true)]).toEqual(['ordreNonOffert', 'ordreNonOffert', 'ordreNonOffert']);
   });
@@ -320,6 +333,107 @@ describe('une compagnie tenue par un siège', () => {
       b.r = rouverteChangee(b.r, (data) => data, JOUEES);
       draineLeTour(b.r, 100, undefined, () => 'ceder');
       expect([embuscades(b).map((f) => f[2]), sous(b, 'b1')]).toEqual([['detroussement'], 100]);
+    });
+  });
+});
+
+describe('en mer (MDG 13 l.354-402 ; MyEdO/game#8024)', () => {
+  const MER = { voie: { id: 'maritime' as const }, modes: [NEF] as never };
+  const JOUEES = jeuDesBandes({ rencontres: 'jouees' });
+  const NON_REPEREE = { perception: 99, discretion: 1 };
+  /** Le membre `h` à 40 partout, sachant la seule Compétence `skill`. */
+  const matelot = (skill: { id: string; spec?: string }) => (h: Combatant): Combatant => ({
+    ...h, talents: [], characteristics: tableTotale(Object.keys(h.characteristics) as (keyof Combatant['characteristics'])[], () => 40),
+    skills: [{ ...skill, characteristic: skillCharacteristicById(skill.id), advances: 5 } as SkillInstance],
+  });
+  const [VOILIER, RAMEUR] = [matelot({ id: 'voile', spec: 'drakkar' }), matelot({ id: 'ramer' })];
+  const navire = (uid: string, ownerId: string, lieu: typeof X, cale: readonly [number, number][] = [], vehicleId = NEF): Possession => ({
+    uid, nature: 'navire', vehicleId, ownerId, location: { kind: 'au-lieu', ref: { lieu } }, items: [], jauges: {},
+    cargo: cale.map(([enc, basePriceGold], i) => ({ uid: `${uid}-lot-${i}`, cargoId: 'sel', enc, basePriceGold })),
+  }) as Possession;
+  const [CHASSEUR, MARCHAND] = [navire('chasseur', 'b1', X, [[7, 1]]), navire('marchand', 'p1', Y, [[10, 1], [8, 5]])];
+  /** Le banc `ouvrir` sur la carte dont la route X-Y est de mer, les navires `navires` à quai. */
+  const enMer = (troupes: readonly Troupe[], navires: readonly Possession[], changer: Record<string, (h: Combatant) => Combatant> = { b1: VOILIER, p1: RAMEUR }, jeuOuvert = JOUEES, cadence: 'auto' | 'manuel' = 'auto'): Banc => {
+    const b = ouvrir(troupes, changer, carte(MER), jeuOuvert, cadence);
+    b.r = rouverteChangee(b.r, (data) => ({ ...data, possessions: [...(data.possessions ?? []), ...navires] as never }), jeuOuvert);
+    return b;
+  };
+  const surMer = { verbe: 'deplacer', route: XY, vers: { lieu: X }, mode: NEF, bateau: 'marchand' } as OrdreDeCampagne;
+  const bord = (b: Banc, uid: string) => garanti(b.r.partie.etat().possessions.find((p) => p.uid === uid), uid, 'navire');
+  const cale = (b: Banc, uid: string) => (bord(b, uid).cargo ?? []).map((l) => l.enc);
+  const course = (b: Banc, des: Des, choix?: string) => jouerLeTour(b, { [b.ids[0]]: guet, [b.ids[1]]: surMer }, des, choix);
+
+  it('se guette d’un navire à quai, tenu par qui sait le mener', () => {
+    const offert = (navires: readonly Possession[], changer: Record<string, (h: Combatant) => Combatant>) => {
+      let refus: string | undefined;
+      sur(enMer([{ ...BANDE, ...SIEGE }], navires, changer), (b) => { refus = refusDOrdonner(b.r.partie.etat(), b.ids[0], guet)?.motif; });
+      return refus;
+    };
+    expect([offert([CHASSEUR], { b1: VOILIER }), offert([CHASSEUR], { b1: RAMEUR }), offert([], { b1: VOILIER }), offert([navire('chasseur', 'b1', X, [], NEF_A_VOILE)], { b1: RAMEUR }), offert([navire('ailleurs', 'b1', Y)], { b1: VOILIER })])
+      .toEqual([undefined, undefined, 'ordreNonOffert', 'ordreNonOffert', 'ordreNonOffert']);
+  });
+
+  it('la proie rattrapée cède sa bourse et de sa cale ce que celle de la bande charge, le plus cher d’abord ; elle garde son navire et sa route', () => {
+    sur(enMer([BANDE, PROIE], [CHASSEUR, MARCHAND], { b1: VOILIER, p1: (h) => RAMEUR(avecLaBourse(100)(h)) }), (b) => {
+      const [bande, proie] = b.ids;
+      const jets = course(b, { ...NON_REPEREE, voile: 1, ramer: 99, intimidation: 1, calme: 99 });
+      expect([[...jets], embuscades(b)]).toEqual([['perception', 'discretion', 'voile', 'ramer', 'intimidation', 'calme'], [[bande, proie, 'detroussement']]]);
+      expect([sous(b, 'b1'), cale(b, 'chasseur'), cale(b, 'marchand')]).toEqual([100, [7, 8, 5], [5]]);
+      expect([bord(b, 'marchand').ownerId, b.r.partie.etat().tourDeCampagne!.trajets[proie]]).toEqual(['p1', expect.objectContaining({ vers: { lieu: X }, bateau: 'marchand' })]);
+    });
+  });
+
+  it('la proie qui distance la bande passe ; à écart nul, une manche de plus', () => {
+    const issue = (voile: number[], ramer: number[]) => {
+      let rendu: unknown;
+      sur(enMer([BANDE, PROIE], [CHASSEUR, MARCHAND]), (b) => {
+        const jets = course(b, { ...NON_REPEREE, voile, ramer, intimidation: 1, calme: 99 });
+        rendu = [jets.filter((j) => j === 'voile').length, embuscades(b).map((f) => f[2])];
+      });
+      return rendu;
+    };
+    expect([issue([99], [1]), issue([45, 1], [45, 99])]).toEqual([[1, ['evitee']], [2, ['detroussement']]]);
+  });
+
+  it('un équipage qui ne sait pas mener son navire ne jette rien, et il est rattrapé', () => {
+    sur(enMer([BANDE, PROIE], [CHASSEUR, navire('marchand', 'p1', Y, [], NEF_A_VOILE)]), (b) => {
+      const jets = jouerLeTour(b, { [b.ids[0]]: guet, [b.ids[1]]: { ...surMer, mode: NEF_A_VOILE } as OrdreDeCampagne }, { ...NON_REPEREE, voile: 40, intimidation: 1, calme: 99 });
+      expect([jets.filter((j) => j === 'voile').length, embuscades(b).map((f) => f[2])]).toEqual([1, ['detroussement']]);
+    });
+  });
+
+  it('ne s’en prend pas au passager d’un navire de ligne', () => {
+    sur(enMer([BANDE, PROIE], [CHASSEUR], { b1: VOILIER, p1: avecLaBourse(100_000) }), (b) => {
+      jouerLeTour(b, { [b.ids[0]]: guet, [b.ids[1]]: versX(NEF) }, NON_REPEREE);
+      expect([b.r.partie.etat().tourDeCampagne!.trajets[b.ids[1]]?.mode, embuscades(b)]).toEqual([NEF, []]);
+    });
+  });
+
+  it('battue, la proie perd son navire, qui s’amarre au port de la bande, et fait demi-tour une seule fois ; tenue par un siège, elle le garde', () => {
+    const battue = (proie: Troupe) => {
+      let rendu: unknown;
+      sur(enMer([BANDE, proie], [CHASSEUR, MARCHAND]), (b) => {
+        course(b, { ...NON_REPEREE, voile: 1, ramer: 99, intimidation: 99, calme: 1 });
+        const [rencontre] = b.r.partie.etat().tourDeCampagne!.rencontres;
+        expect(rencontre).toMatchObject({ route: XY });
+        const auPremierCamp = 'camps' in rencontre && rencontre.camps[0][0] === b.ids[0];
+        expect(avecSesReprises(b.r, b.r.partie.rendreLaRencontre(rapport(b, auPremierCamp ? 'victoire' : 'defaite'))).issue).toBe('appliquee');
+        const { ownerId, location } = bord(b, 'marchand');
+        rendu = [ownerId, location, b.r.partie.etat().tourDeCampagne!.trajets[b.ids[1]]?.vers];
+      });
+      return rendu;
+    };
+    expect(battue(PROIE)).toEqual(['b1', { kind: 'au-lieu', ref: { lieu: X } }, { lieu: Y }]);
+    expect(battue({ ...PROIE, ...SIEGE })).toEqual(['p1', expect.anything(), { lieu: Y }]);
+  });
+
+  it('au siège, la fenêtre de la manche montre l’écart entre les deux navires', () => {
+    sur(enMer([BANDE, { ...PROIE, ...SIEGE }], [CHASSEUR, MARCHAND], undefined, JOUEES, 'manuel'), (b) => {
+      resoudre(b, { [b.ids[0]]: guet, [b.ids[1]]: surMer }, { ...NON_REPEREE, voile: 45, ramer: 45 });
+      const { guet: { surprise, echappement }, escapeDistances } = navigationMaritime(catalogueDu(b.r.partie.etat())).poursuite;
+      expect(poursuiteEnVue(b.r.partie.etat())).toBeNull();
+      for (let i = 0; i < 8 && !poursuiteEnVue(b.r.partie.etat()); i++) avanceEtapeCascade(b.r.partie.etat);
+      expect(poursuiteEnVue(b.r.partie.etat())).toMatchObject({ fuit: true, distance: surprise, echappement: escapeDistances.find((d) => d.id === echappement)!.distance });
     });
   });
 });

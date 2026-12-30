@@ -98,7 +98,8 @@ function landCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'comp
  *  biens (`chargeHorsVrac`). MDG 12 l.21-37 ; MyEdO/game#8024 */
 const porteursAQuai = (s: CarrierStateSlice, cat: Catalogue): CargoCarrier[] => bateauxAQuai(s, s.compagnieDuGroupe).map((p) => porteurAQuai(s, p, cat));
 
-const porteurAQuai = (s: CarrierStateSlice, p: NavirePossede, cat: Catalogue): CargoCarrier =>
+/** Le porteur qu'est le bateau `p` de la compagnie du groupe, sa cale moins ce qu'y prennent ses gens et ses biens (`chargeHorsVrac`). PUR. */
+export const porteurAQuai = (s: CarrierStateSlice, p: NavirePossede, cat: Catalogue): CargoCarrier =>
   possessionCarrier(s, p, possessionCapacity(p, cat) ?? 0, cat, chargeHorsVrac({ ...s, catalogue: cat }, s.compagnieDuGroupe, p));
 
 /** Un navire du groupe qui commerce au port : celui de campagne, ou l'un de ceux qu'il possède. */

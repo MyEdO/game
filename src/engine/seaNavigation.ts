@@ -230,3 +230,13 @@ export function pursuitDistanceGain(baseM: number, dr: number, metresParPoint: n
   const base = Math.max(1, Math.floor(metres / seaNavigation.poursuite.distanceUnitM));
   return base + findTableEntry(tables(seaNavigation).drDeltas, dr).delta;
 }
+
+/** Un bord d'une Poursuite à une manche : le Mouvement de son navire, le DR net de son Test de Navigation ; `arrete`, il n'avance pas. */
+export interface BordEnPoursuite { m: number; dr: number; arrete?: boolean }
+
+/** Ce qu'une manche change à la Distance qui sépare la `cible` du `poursuivant` : ce que l'une avance, moins ce qu'avance l'autre. PUR.
+ *  MDG 13 l.375-400 */
+export function ecartDeLaManche(cible: BordEnPoursuite, poursuivant: BordEnPoursuite, metresParPoint: number, cat: Catalogue = catalogueDuProcessus()): number {
+  const avance = ({ m, dr, arrete }: BordEnPoursuite) => (arrete ? 0 : pursuitDistanceGain(m, dr + pursuitLowMPenalty(m, cat), metresParPoint, cat));
+  return avance(cible) - avance(poursuivant);
+}

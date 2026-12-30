@@ -855,7 +855,13 @@
       "note": "MDG 13 l.361, « Navigation maritime » — COURSE-POURSUITE, 1 point de Distance = 10 mètres"
     },
     "voileSansProfil": 51,
-    "maison": "Un navire hostile dont ni le chef ni l'équipage n'ont de profil à Voile (MDG 15 l.141, l.147 n'en donnent pas) mène sa Poursuite avec la Voile 51 du profil Marin (MDG 14 l.321)."
+    "maison": "Un navire hostile dont ni le chef ni l'équipage n'ont de profil à Voile (MDG 15 l.141, l.147 n'en donnent pas) mène sa Poursuite avec la Voile 51 du profil Marin (MDG 14 l.321). Au tour de campagne, un navire qui guette une route de mer attend aux criques de la côte : sa proie lui échappe à la Distance de cette rangée ; elle part à 100 mètres devant lui, à 200 si elle l’a repéré (MDG 13 l.361 laisse ce nombre au Meneur). Chaque manche vaut dix Rounds (MDG 13 l.355), nul ne tire avant l’abordage, et le vent, le même pour les deux, ne compte pas (MyEdO/game#8024).",
+    "guet": {
+      "echappement": "faible-lumiere-fjords",
+      "surprise": 10,
+      "reperee": 20,
+      "rounds": 10
+    }
   },
   "reparation": {
     "portCostGoldPerWound": 1,
