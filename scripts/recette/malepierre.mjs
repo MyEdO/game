@@ -95,8 +95,7 @@ const debordements = (page) => page.evaluate(() => {
     const marche = document.createTreeWalker(cadre, NodeFilter.SHOW_TEXT)
     for (let n = marche.nextNode(); n; n = marche.nextNode()) {
       const e = n.parentElement
-      if (!n.data.trim() || e.closest('svg, .hors-vue')) continue
-      if ([...function* () { for (let p = e; p !== scene; p = p.parentElement) yield p }()].some((p) => getComputedStyle(p).opacity === '0')) continue
+      if (!n.data.trim() || e.closest('svg, .hors-vue') || !e.checkVisibility({ opacityProperty: true })) continue
       const etendue = document.createRange()
       etendue.selectNodeContents(n)
       if (!etendue.getClientRects().length) continue
