@@ -62,7 +62,7 @@ const REUSSITE_AVANT = { op: 'issueDeSeance', issues: ['reussite'], moment: 'ava
 const SANS_MALUS = { sansMalusParSeance: true } as const;
 
 const heros = (over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => {
-  const h = combattantDeTest({ id: 'H', kind: 'heros', fortune: 0, talents: [{ talentId: TALENT, times: 1 }], ...over });
+  const h = combattantDeTest({ id: 'H', camp: 'groupe', fortune: 0, talents: [{ talentId: TALENT, times: 1 }], ...over });
   h.characteristics.force = 40;
   return h;
 };
@@ -233,7 +233,7 @@ describe('la réussite d’office contre une menace, prise avant le jet (CRB 021
 });
 
 describe('un porteur qu’aucun siège ne tient use de ses Talents de lui-même', () => {
-  const pnj = (over: Parameters<typeof combattantDeTest>[0]) => combattantDeTest({ id: 'P', kind: 'pnj', ...over });
+  const pnj = (over: Parameters<typeof combattantDeTest>[0]) => combattantDeTest({ id: 'P', camp: 'neutre', ...over });
   const jeter = (c: Combatant, malus: number, menace?: string) => jeterLeTest({
     porteur: c.id, teste: { characteristic: 'force' }, malus: { valeur: 0, dr: malus }, ...(menace ? { menace: menace as never } : {}),
   }, cibleDuTest(50 as never, 'intermediaire'), battleRng());
@@ -364,7 +364,7 @@ describe('les Blessures guéries en plus par Test (CRB 021 l.534)', () => {
   const soigner = (healerId: 'H' | 'A', success: boolean) => {
     const b = seul(cat, heros({ wounds: blessuresDeBase(20, 5), skills: healerId === 'H' ? GUERISON : [] }));
     const bandages = garanti(itemFromTrappingById('bandages', idsDeTest), 'bandages', 'Bandages');
-    const autre = combattantDeTest({ id: 'A', kind: 'heros', skills: healerId === 'A' ? GUERISON : [], items: [bandages] });
+    const autre = combattantDeTest({ id: 'A', camp: 'groupe', skills: healerId === 'A' ? GUERISON : [], items: [bandages] });
     b.setState({ party: [b.getState().party[0], autre], medic: { patientId: 'H' } });
     poserLIssue(b, { roll: 20, success: verdictFixe(success), sl: drFixe(success ? 2 : -2) });
     expect(soinTenu(b.getState())?.healerId).toBe(healerId);

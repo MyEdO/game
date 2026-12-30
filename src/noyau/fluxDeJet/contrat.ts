@@ -2,7 +2,7 @@
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { RollLineParts } from '../ligneDeJet';
-import type { Combatant, ContexteDeTest, Difficulty, LigneDeSource, ReverseQuery } from '../../engine/types';
+import type { Combatant, Difficulty, LigneDeSource, ReverseQuery } from '../../engine/types';
 import {
   type CadreDuTest,
   type CeQueTeste,
@@ -14,6 +14,7 @@ import {
   type TestResult,
   type VerdictDuJet,
   cibleDe,
+  type ContexteDuJet,
 } from '../../engine/tests';
 import type { SourceDUsage } from '../../engine/issueDeSeance';
 import type { MenaceId } from '../../engine/menace';
@@ -265,7 +266,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     /** Le genre du jet, hors d'une défense que dit `enDefense`, pour la relance que garde son porteur (`relanceTenueDe`). TT 11 l.96, l.104 */
     jetRelance?: JetRelance;
     /** Le contexte du Test que jette le dé du slot, quand le slot ne le porte pas (`contexteDuJet`). */
-    contexte?: (s: JeuLu, slot: Slot, actor: Combatant | undefined, p: P) => Pick<JetDeTest, 'contexte' | 'domaine' | 'chaosMagic' | 'enDefense' | 'relanceOfferte'>;
+    contexte?: (s: JeuLu, slot: Slot, actor: Combatant | undefined, p: P) => Pick<JetDeTest, 'contexte' | 'domaine' | 'chaosMagic' | 'enDefense' | 'relanceOfferte' | 'arme' | 'attaque'>;
     /** Le dé est au choix de l'acteur par la règle, sans l'option « Dés fixés » ni dépense : cible sans défense
      *  (`deAuChoixContre`). CRB 036 l.183 */
     auChoix?: (s: JeuLu, p: P) => boolean;
@@ -450,7 +451,7 @@ export type Commit<P> = (patch: Partial<P>, opts?: { rerolled?: boolean; tenue?:
 
 /** État d'UN jet dans un groupe (mêmes drapeaux d'influence que le mono). Les flux concrets
  *  l'ÉTENDENT pour porter leur résultat. */
-export interface RollParticipant extends PendingBase {
+export interface RollParticipant extends PendingBase, Omit<ContexteDuJet, 'menace' | 'relanceOfferte' | 'attaque' | 'etendu'> {
   /** Combattant qui lance ce jet. */
   id: string;
   /** Libellé de rangée (sinon le nom du combattant). */
@@ -467,16 +468,6 @@ export interface RollParticipant extends PendingBase {
   extendedDrTarget?: number;
   /** Cumul AVANT ce jet d'un Test étendu. EDOC 053 l.35 ; LDB 12 l.174 */
   extendedDrDone?: number;
-  /** Contexte du Test de CE jet (`rollStep`), lu par la porte des jets (`JetDeTest`). LDB 09 l.126 */
-  contexte?: ContexteDeTest;
-  /** Sous le contexte `psych`, le Trait Psychologique que CE jet résiste (`rollStep`). CRB 028 l.220 */
-  psych?: string;
-  /** Le Domaine où CE jet lance ou focalise un Sort (`JetDeTest.domaine`). */
-  domaine?: string;
-  /** CE jet défend son porteur (`JetDeTest.enDefense`). CRB 036 l.175 */
-  enDefense?: true;
-  /** Ce Sort est d'un Domaine du Chaos (`JetDeTest.chaosMagic`). */
-  chaosMagic?: true;
 }
 
 /** Le pending d'un flux multi (parallèle ou séquentiel) porte SES slots. Le câblage vit dans

@@ -39,6 +39,7 @@ import { charKeySchema, sizeCategorySchema } from '../valeurs/profil';
 import { dureeEnJoursSchema, motCleDAttaqueSchema } from '../valeurs/durees';
 import {
   formulaSchema,
+  formuleNommee,
   formuleLieeOuRelueSchema,
   formuleLieeSchema,
   formuleSansActeurSchema,
@@ -50,6 +51,7 @@ import { axeDuCielSchema, meteoImposeeSchema } from '../valeurs/meteo';
 import { proseNommee } from '../prose';
 import { graviteSchema, issueDuDelitSchema } from '../justice';
 import { issueDeDefautSchema } from '../fabrication';
+import { facteurDeLaJaugeSchema, refuserLeFacteurInconnu } from '../jauge';
 import { departDuContactSchema } from '../contacts';
 import { relationSchema } from '../faction';
 import { champsDeCible, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE } from '../cibleDesignee';
@@ -1185,6 +1187,14 @@ export const DECLARATIONS_D_OPS = {
    *  réglage du tour de campagne (`ReglageDuTour.levees`), sous leur plafond ; cachées, à l'entour du lieu du héros visé.
    *  Rien sans levée de cette faction. DSLF 104 l.69 ; MyEdO/game#7467 */
   leverDesCompagnies: nommerChamps(z.strictObject({ op: z.literal('leverDesCompagnies'), faction: ref('faction'), count: z.number().int().min(1), countParDR: perSLSchema.optional() }), { op: { label: "opération" }, faction: { label: "faction" }, count: { label: "nombre" }, countParDR: { label: "nombre par DR" } }),
+  /** `jaugeDeCampagne` — op du MONDE : la jauge de porteur `campagne` que tient la compagnie du porteur du Flow
+   *  (`noyau/jaugesDeCampagne.ts`) varie de `delta`, atteint `score`, ou compte son `facteur`. EER 007 l.226-240 ; MyEdO/game#7486 */
+  jaugeDeCampagne: nommerChamps(z.strictObject({ op: z.literal('jaugeDeCampagne'), jauge: ref('jauge', undefined, 'campagne'), delta: formuleNommee.optional(), score: z.number().int().optional(), facteur: facteurDeLaJaugeSchema.optional() })
+    .refine((o) => [o.delta, o.score, o.facteur].filter((x) => x !== undefined).length === 1, { message: 'jaugeDeCampagne : « delta », « score » ou « facteur », exactement un des trois.' })
+    .check(raffinementDeCatalogue((lire) => {
+      const cat = lire.catalogueLu('jauge');
+      return (o, ctx) => { if (o.facteur) refuserLeFacteurInconnu(o.jauge.id, o.facteur.id, cat(), ctx, ['facteur', 'id']); };
+    })), { op: { label: "opération" }, jauge: { label: "jauge" }, delta: { label: "variation" }, score: { label: "score atteint" }, facteur: { label: "facteur", texte: { regime: "technique" } } }),
   /** Ops du MONDE des CONTACTS (`OPS_DES_CONTACTS`, `engine/famillesDOps.ts`), jouées sur chaque héros visé
    *  (`noyau/contacts.ts`). `etablirUnContact` — il établit un Contact de chaque sorte de `sortes` là où il se trouve, ses
    *  qualités tirées, ou resserre d'un cran la relation de celui qu'il y a ; la composition d'une Activité n'en garde
@@ -1896,7 +1906,7 @@ export const DECLARATIONS_D_OPS = {
   gainAdvantage: nommerChamps(z.strictObject({ op: z.literal('gainAdvantage'), amount: formulaSchema, /** DPG 34 l.407 */ tantQuAuPoste: z.literal(true).optional() }), { op: { label: "opération"  }, tantQuAuPoste: { label: 'perdu en quittant la pièce', hint: 'Ou en devenant Engagé' }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   /** CRB 071 l.87 */
   gainFocus: nommerChamps(z.strictObject({ op: z.literal('gainFocus'), amount: formulaSchema }), { op: { label: "opération"  }, amount: { label: "DR gagnés" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
-  topUpAdvantage: nommerChamps(z.strictObject({ op: z.literal('topUpAdvantage'), amount: formuleOuIndice, feedOpposingPool: z.boolean().optional() }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, feedOpposingPool: { label: "réserve adverse" } }),
+  topUpAdvantage: nommerChamps(z.strictObject({ op: z.literal('topUpAdvantage'), amount: formuleOuIndice }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   spendAdvantage: nommerChamps(z.strictObject({ op: z.literal('spendAdvantage'), amount: z.number().optional() }), { op: { label: "opération"  }, amount: { label: "quantité" } }),
   /** Aucun Sort du Domaine `domain` ne vise plus le corps. Sans `domain`, le corps d'un mort est perdu, à jamais ou `jours` jours :
    *  aucun Sort ne le vise ni ne le relève, et rien ne le reconstitue. LDB 42 l.78, l.94, l.110 ; LDB 48 l.544 ; CRB 067 l.77, l.93, l.107 ; CRB 071 l.139 ;

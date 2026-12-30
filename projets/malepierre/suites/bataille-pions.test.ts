@@ -26,7 +26,7 @@ describe('la bataille des ruines posée pas à pas sur le plateau des pions', ()
       expect([...conteneur.querySelectorAll<HTMLElement>('.pion')].map((el) => el.dataset.id).sort()).toEqual(pionsDu(pas).map((c) => c.id).sort());
     }
     const dernier = issue.pas[issue.pas.length - 1]!;
-    const vaincus = dernier.plateau.filter((c) => (issue.issue === 'victoire' ? c.camp !== 'heros' : c.camp === 'heros'));
+    const vaincus = dernier.plateau.filter((c) => (issue.issue === 'victoire' ? c.camp !== 'groupe' : c.camp === 'groupe'));
     const dessin = (id: string) => conteneur.querySelector(`.pion[data-id="${id}"]`)!.classList;
     for (const c of vaincus) {
       expect(c.horsCombat || gisant(c), `${c.id} reste dans la rencontre`).toBe(true);

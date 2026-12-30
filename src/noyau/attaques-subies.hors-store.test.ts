@@ -122,7 +122,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const s = banc.getState();
     expect(s.battle).toBeNull();
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 7, avant: H });
-    expect(s.serieSubie!.assaillant).toMatchObject({ label: 'Rats géants', kind: 'ennemi' });
+    expect(s.serieSubie!.assaillant).toMatchObject({ label: 'Rats géants', camp: 'ennemis' });
     expect(s.serieSubie!.assaillant.pos).toBeUndefined();
     expect(s.party[0]).not.toBe(H);
     expect(s.party[0]).toEqual(entreeEnRencontre(H, []));
@@ -471,7 +471,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(stacks(g().party[0], 'sonne')).toBe(2);
     const lecture = () => jetsEnVue(g()).find((v) => v.flux === 'cascade')?.lignes;
     expect(lecture()).toMatchObject([{ genre: 'test', qui: H.id, test: 'Résistance', etat: 'aJouer', jet: null }]);
-    const d100 = Math.floor(machoires.target! / 10) * 10 - 5;
+    const d100 = Math.floor(machoires.target! / 10) * 10; // DR 0, plus celui du Niveau de Mâchoires d'acier au Test qu'il pose. LDB 10 l.671
     imposerLesD100(d100, 20);
     g().jetLancer('cascade', machoires.id);
     expect(lecture()).toMatchObject([{ qui: H.id, etat: 'revele', jet: { d100, dr: 1, verdict: 'reussite' } }]);
@@ -822,7 +822,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const assaillant = s.serieSubie!.assaillant;
     expect(s.journal.slice(oups + 1), 'après la rangée, la pose du tour perdu, puis rien : l’attaque décomptée se tait').toEqual([{
       sorte: 'fait', nom, source: { entite: { kind: 'regle', id: 'maladresse-tableau-des-oups' } },
-      fait: { genre: 'effet', cible: assaillant.id, camp: 'hostile', op: { op: 'loseTurn', what: 'action' }, valeur: 1 },
+      fait: { genre: 'effet', cible: assaillant.id, camp: 'ennemis', op: { op: 'loseTurn', what: 'action' }, valeur: 1 },
     }]);
     expect(s.serieSubie).toMatchObject({ restantes: 1 });
     expect(s.serieSubie!.assaillant.loseNextAction).toBeUndefined();
@@ -956,7 +956,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
 
   it('le membre tiré au registre prend le profil de son rôle, en camp `pnj`, nommé par son rôle ; la série le frappe, le groupe intact (MDG 79 l.65 ; MDG 77 l.22-97)', () => {
     const { banc, H, membre } = serieSurLeMembre({ crew: [{ role: 'timonier', count: 15 }] }, touches, 1);
-    expect(membre()).toMatchObject({ creatureId: 'marin', kind: 'pnj', label: 'Timonier' });
+    expect(membre()).toMatchObject({ creatureId: 'marin', camp: 'neutre', label: 'Timonier' });
     expect(membre().wounds.current).toBeLessThan(membre().wounds.max);
     const s = banc.getState();
     expect(s.serieSubie).toBeNull();
@@ -1131,8 +1131,8 @@ describe('la série d’attaques subies d’une victoire (#5663)', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const bataille = banc.getState().battle!;
-    const [heros] = bataille.combatants.filter((c) => c.kind === 'heros');
-    for (const c of bataille.combatants) if (c.kind === 'ennemi') { c.traits = (c.traits ?? []).filter((x) => x.id !== 'corruption'); c.dead = true; }
+    const [heros] = bataille.combatants.filter((c) => c.camp === 'groupe');
+    for (const c of bataille.combatants) if (c.camp === 'ennemis') { c.traits = (c.traits ?? []).filter((x) => x.id !== 'corruption'); c.dead = true; }
     heros.corruption = 0;
     banc.setState({ battle: { ...bataille, onVictory: flowFromEffects([attaques('heros', heros.id)]) }, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [] });
     checkBattleOver(banc.getState, banc.setState);

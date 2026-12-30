@@ -159,7 +159,7 @@ export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): Geste
     out.push({ libelle: t('exploration.saut', { x: a.x, y: a.y }), gestes: [{ verbe: 'cliquerLaCase', args: [a] }] });
   }
   for (const trig of scene.triggers) {
-    if (trig.camp === 'ennemis' || s.flags[marqueDuDeclencheur(trig.id)]) continue;
+    if ((trig.camp ?? 'groupe') !== 'groupe' || s.flags[marqueDuDeclencheur(trig.id)]) continue;
     const sortie = flowEffects(trig.flow).find(estTransition);
     if (!sortie) continue;
     const marche = marcheVers(s, chemins, { x: trig.rect.x, y: trig.rect.y, z: trig.rect.z ?? 0 });

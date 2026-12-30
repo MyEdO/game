@@ -39,7 +39,7 @@ describe('marchand.reparer dit la dépense et l’objet remis en état par leurs
     const banc = ouvrirLeBanc({ catalogue });
     const lame = { uid: 'l1', trappingId: 'lame-de-fixture', label: fixtureText('Lame de fixture'), kind: 'melee', damage: { plusBF: true, flat: 4 },
       damageTaken: 1, qualities: [], enc: 1, equipped: false } as ItemInstance;
-    const h = combattantDeTest({ id: 'h1', label: 'Hardi', kind: 'heros', conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(12), items: [lame] });
+    const h = combattantDeTest({ id: 'h1', label: 'Hardi', camp: 'groupe', conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(12), items: [lame] });
     const scene = emptyScene('echoppe-de-fixture', 4, 4);
     scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'artisan-de-fixture' }, settlement: 'ville', guild: false, marketMode: 'sans-disponibilite', tenirComptes: false } });
     banc.setState({ party: [h], scene });

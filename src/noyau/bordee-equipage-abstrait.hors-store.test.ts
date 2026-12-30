@@ -16,10 +16,10 @@ import type { Combatant, ShipPoste } from '../engine/types';
 
 const cat = catalogueDuProcessus();
 const VALEURS = { 'capacite-de-combat': 30, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
-const marin = (id: string): Combatant => combattantDeTest({ id, label: id, kind: 'pnj', characteristics: VALEURS, wounds: blessuresDeBase(90), advantage: elanFixe(0),
+const marin = (id: string): Combatant => combattantDeTest({ id, label: id, camp: 'neutre', characteristics: VALEURS, wounds: blessuresDeBase(90), advantage: elanFixe(0),
   skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }], talents: [], weapons: [], conditions: [], movement: 4, pos: { x: 5, y: 5 } });
-const coque = (id: string, kind: 'heros' | 'ennemi', x: number, suite: Partial<Combatant>): Combatant =>
-  combattantDeTest({ id, label: id, kind, bodyShape: 'vehicule', creatureId: 'knarr', pos: { x, y: 5 }, wounds: blessuresDeBase(90), conditions: [], weapons: [], skills: [], talents: [], crewIds: [], ...suite });
+const coque = (id: string, camp: 'groupe' | 'ennemis', x: number, suite: Partial<Combatant>): Combatant =>
+  combattantDeTest({ id, label: id, camp, bodyShape: 'vehicule', creatureId: 'knarr', pos: { x, y: 5 }, wounds: blessuresDeBase(90), conditions: [], weapons: [], skills: [], talents: [], crewIds: [], ...suite });
 const scene = (metresPerTile: number) => ({ id: 's', name: 's', dimensions: { w: 40, h: 20 }, ambiance: 'jour', metresPerTile, layers: [{ z: 0, tiles: new Array(800).fill('eau') }], entities: [], dialogues: [], triggers: [], encounters: [] });
 
 /** Un navire à une pièce que nul n'est nommé pour servir, son coffre garni de deux boulets, face à une coque à `distance` cases. */
@@ -28,9 +28,9 @@ function monter(distance: number, { metresPerTile = 10, piece = {}, jeu }: { met
   seedBattleRng(7);
   const poste = hydratePoste({ side: 'tribord', engin: { id: 'canon-moyen' }, munitions: { 'boulet-et-poudre': 2 }, selectedAmmo: { id: 'boulet-et-poudre' } } as never, 'canon', cat);
   Object.assign(poste.item, piece);
-  const navire = coque('navire', 'heros', 5, { crewIds: ['m1', 'm2'], postes: [poste] });
-  const heros: Combatant = { ...marin('heros'), kind: 'heros', pos: { x: 0, y: 0 } };
-  banc.setState({ battle: { combatants: [navire, marin('m1'), marin('m2'), coque('cible', 'ennemi', 5 + distance, { crewIds: ['e1'] }), { ...marin('e1'), kind: 'ennemi' }, heros], order: ['navire'], turn: 0, round: 1, acted: false, log: [] } as never,
+  const navire = coque('navire', 'groupe', 5, { crewIds: ['m1', 'm2'], postes: [poste] });
+  const heros: Combatant = { ...marin('heros'), camp: 'groupe', pos: { x: 0, y: 0 } };
+  banc.setState({ battle: { combatants: [navire, marin('m1'), marin('m2'), coque('cible', 'ennemis', 5 + distance, { crewIds: ['e1'] }), { ...marin('e1'), camp: 'ennemis' }, heros], order: ['navire'], turn: 0, round: 1, acted: false, log: [] } as never,
     party: [heros], facing: { navire: 'N' }, refus: null, scene: scene(metresPerTile) as never });
   return banc;
 }

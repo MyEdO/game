@@ -45,7 +45,7 @@ const cat = catalogueAvec({
 
 /** Un héros d'Endurance 30 qui porte les objets `ids`, chacun d'uid son id. */
 function porteur(...ids: string[]): Combatant {
-  const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
+  const c = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe' });
   c.items = ids.map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id, equipped: true }));
   recomputeLoadout(c, cat);
   return c;
@@ -55,7 +55,7 @@ const pions = (c: Combatant, id: string): number => c.conditions.filter((e) => e
 describe('Dégâts en moins (ADE II 21 l.481)', () => {
   const PROJECTILE = { id: 'projectile', type: 'spells', label: 'Projectile', missile: true, damage: 12 } as unknown as SpellData;
   const INCANTATION: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };
-  const parProjectile = (c: Combatant): number => evaluateMissile(combattantDeTest({ id: 'm', kind: 'ennemi' }), c, PROJECTILE, INCANTATION, undefined, 0, cat).woundsLost!;
+  const parProjectile = (c: Combatant): number => evaluateMissile(combattantDeTest({ id: 'm', camp: 'ennemis' }), c, PROJECTILE, INCANTATION, undefined, 0, cat).woundsLost!;
 
   it('un coup d’arme et un Projectile magique en retranchent autant, au minimum une Blessure', () => {
     const [nu, protege] = [porteur(), porteur('cuivre')];
@@ -69,7 +69,7 @@ describe('Dégâts en moins (ADE II 21 l.481)', () => {
 describe('Blessures divisées contre une créature (ADE II 21 l.466)', () => {
   const PROJECTILE = { id: 'projectile', type: 'spells', label: 'Projectile', missile: true, damage: 12 } as unknown as SpellData;
   const INCANTATION: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };
-  const auteurDe = (...groups: string[]): Combatant => combattantDeTest({ id: 'a', kind: 'ennemi', groups });
+  const auteurDe = (...groups: string[]): Combatant => combattantDeTest({ id: 'a', camp: 'ennemis', groups });
   const grenouille = auteurDe(GRENOUILLES);
   /** Le porteur d'une bague par Groupe de `specs`, `undefined` pour une bague sans Groupe. */
   const bague = (...specs: (string | undefined)[]): Combatant => {
@@ -121,7 +121,7 @@ describe('objet qui se brise à la place de l’armure (ADE II 21 l.478)', () =>
 
 describe('immunité à un Trait Psychologique (ADE II 21 l.482)', () => {
   it('la Peur ne prend plus, la Terreur si', () => {
-    const ogre = sourceCombattant(combattantDeTest({ id: 'o', kind: 'ennemi' }));
+    const ogre = sourceCombattant(combattantDeTest({ id: 'o', camp: 'ennemis' }));
     expect(psychImmuneToFrom(porteur('argent'), ogre, 'peur', cat)).toBe(true);
     expect(psychImmuneToFrom(porteur('argent'), ogre, 'terreur', cat)).toBe(false);
     expect(psychImmuneToFrom(porteur(), ogre, 'peur', cat)).toBe(false);

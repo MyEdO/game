@@ -870,7 +870,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     id: r.id,
     label: r.label,
-    kind: 'heros',
+    camp: 'groupe',
     species: sp.id,
     career: r.career,
     groups: groupsFor({ speciesId: sp.id }, cat), // Groupes déclarés par l'espèce ; carrière, classe, culte et Traits lus en direct (`groupesDe`). LDB 21

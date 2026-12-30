@@ -1,3 +1,4 @@
+import type { PlayerText } from '../../i18n/playerText';
 import { bandeDeLaMinuterie } from '../bandesDeJoueurs';
 import { preparerLEntretienQuotidien } from '../horloge';
 import { jouerLEntretienDesRoundsEcoules } from '../outOfCombatUpkeep';
@@ -66,7 +67,7 @@ export function jouerLesBandesDeSanteEnMer(
   set: Set,
   steps: BuiltCascadeStep[],
   purpose: 'seaExposure' | 'seaHealth',
-  title: string,
+  title: PlayerText,
 ): CascadeStep[] | undefined {
   const sequence = { title, purpose };
   return traverseeCommandee(get())
@@ -125,7 +126,7 @@ function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: num
     noteSeaLine(get, set, entretien.log);
     const steps = [...entretien.steps, ...buildScurvySteps(get, set, avant)];
     if (steps.length
-      && !jouerLesBandesDeSanteEnMer(get, set, steps, 'seaHealth', 'Entretien quotidien')) return false;
+      && !jouerLesBandesDeSanteEnMer(get, set, steps, 'seaHealth', t('upkeep.quotidien'))) return false;
   }
   return !checkPartyWiped(get, set);
 }

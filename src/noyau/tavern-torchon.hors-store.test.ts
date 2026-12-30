@@ -39,11 +39,11 @@ const TORCHON = garanti(findTavernGameById(TORCHON_DE_FIXTURE.id, catalogue), TO
 const BAS = fixtureText('Bas (fixture)');
 const MILIEU = fixtureText('Milieu (fixture)');
 const HAUT = fixtureText('Haut (fixture)');
-const OPPOSANTS = { opponent: { kind: 'profil', id: 'humain' }, allyProfil: 'humain' } as const;
+const OPPOSANTS = { opponent: { nature: 'profil', id: 'humain' }, allyProfil: 'humain' } as const;
 
 /** Les `n` héros de la partie, `s0` surchargé par `s0`. */
 function heros(n: number, s0: SurchargeDeCombattant = {}): Combatant[] {
-  return Array.from({ length: n }, (_, i) => combattantDeTest({ id: `s${i}`, label: `Siège ${i}`, kind: 'heros', ...(i === 0 ? s0 : {}) }));
+  return Array.from({ length: n }, (_, i) => combattantDeTest({ id: `s${i}`, label: `Siège ${i}`, camp: 'groupe', ...(i === 0 ? s0 : {}) }));
 }
 
 /** `party` à la table du jeu de fixture, `party[0]` à l'invitation. */

@@ -118,7 +118,7 @@ describe('le combat quitté se clôt sans issue (#5612)', () => {
     inBattleId(g().battle!, E.id)!.dead = true;
     checkBattleOver(g, banc.setState);
     draineCascade(g);
-    expect(g().battle!.over, 'prémisse : victoire reportée').toBe('victoire');
+    expect(g().battle!.over?.groupe, 'prémisse : victoire reportée').toBe('victoire');
     applyEffects(g, banc.setState, [{ type: 'ops', on: 'heros', heroId: H.id, ops: [gameOpSchema.parse({ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true })] }]);
     const apresLeReport = g().party[0].wounds.current;
     expect(apresLeReport, 'prémisse : l’écriture d’après le report touche le groupe').toBeLessThan(inBattleId(g().battle!, H.id)!.wounds.current);

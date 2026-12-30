@@ -29,13 +29,13 @@ const TELEPORTE_LA_ZONE = { ...sortQuiTeleporte('teleporte-la-zone-de-test', 'ta
 
 function ouvrirLeCombat() {
   const lanceur = combattantDeTest({
-    id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 2, y: 4 },
+    id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 2, y: 4 },
     characteristics: { intelligence: 50, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }],
     spells: [TELEPORTE_LA_CIBLE.id, TELEPORTE_LE_LANCEUR.id, TELEPORTE_LA_ZONE.id],
   });
-  const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 6, y: 4 } });
-  const voisine = combattantDeTest({ id: 'voisine', label: 'Voisine', kind: 'ennemi', pos: { x: 7, y: 4 } });
+  const cible = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', pos: { x: 6, y: 4 } });
+  const voisine = combattantDeTest({ id: 'voisine', label: 'Voisine', camp: 'ennemis', pos: { x: 7, y: 4 } });
   const order = [lanceur.id, cible.id, voisine.id];
   const battle: BattleState = {
     combatants: [lanceur, cible, voisine], order, baseOrder: order, turn: 0, round: 1,

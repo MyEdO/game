@@ -10,7 +10,7 @@ import { marcheEnScene } from './marcheEnScene';
 
 function aLaHalle() {
   const banc = ouvrirLeBanc();
-  aLaHalleDeTest(banc.getState, banc.setState as never, [combattantDeTest({ id: 'anna', label: 'Anna', kind: 'heros' })]);
+  aLaHalleDeTest(banc.getState, banc.setState as never, [combattantDeTest({ id: 'anna', label: 'Anna', camp: 'groupe' })]);
   const page = (regard: Partial<RegardAuComptoir> = {}) => marcheEnScene(banc.getState() as never, { ...REGARD_NEUF, ...regard });
   const jouer = (jeu: JeuDeLHote | null | undefined) => {
     const { type, args } = garanti(jeu ?? undefined, 'geste', 'à la page') as Appel;

@@ -59,6 +59,7 @@ import { drainPendingLog } from '../effets/journal';
 import { emettreHorsSurete } from '../effets/ops';
 import { emitCombatEvent } from '../combatEvents';
 import { jouerLesEvenementsDuRound } from '../effets/declencheurs';
+import { tenuesDuRound } from '../objectifDeBataille';
 import { jouerLesAttaquesDuDebutDeRound } from './gratuites';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
@@ -507,6 +508,15 @@ export const TABLES = {
       phase: 'onRoundEnd',
       order: 22,
       run: ({ get, set }) => tirerLeFlux(get, set),
+    },
+    {
+      id: 'zones-tenues', // MyEdO/game#5210
+      phase: 'onRoundEnd',
+      order: 24,
+      run: ({ get }) => {
+        const s = get(), { battle } = s;
+        if (battle) battle.tenues = tenuesDuRound(s, battle, s.scene, s.catalogue);
+      },
     },
     {
       id: 'fire-round-start-triggers', // effets « début de Round » authorés du Round qui s'ouvre (`fireRoundStartTriggers`)

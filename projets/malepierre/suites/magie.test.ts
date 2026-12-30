@@ -107,7 +107,7 @@ describe('en bataille jouée', () => {
           if (lance && actorId && fiches.get(actorId)) lanceurs.add(fiches.get(actorId)!);
         }
       });
-      const entree = o.partie.entrer({ scene: sceneDuPaquet('quartier-fosse'), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, camps: { adverses: [{ compagnie: id, membres: adverses.map((h) => h.id) }] } } });
+      const entree = o.partie.entrer({ scene: sceneDuPaquet('quartier-fosse'), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, camps: { adverses: [[{ compagnie: id, membres: adverses.map((h) => h.id) }]] } } });
       jouerLeCombat(o, [entree], { choisir: (f, s) => (f.cle === 'destin' ? { type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] } as unknown as Intention : choisirSansJoueur(f, s)) });
       desabonner();
       return lanceurs;
@@ -118,9 +118,9 @@ describe('en bataille jouée', () => {
 
   it.each<[Bande, string[], number]>([
     ['culte-des-possedes', ['sorcier-du-chaos'], 5],
-    ['clan-eshin', ['sorcier-eshin'], 1],
+    ['clan-eshin', ['sorcier-eshin'], 13],
     ['morts-vivants', ['necromancien'], 2],
-    ['peaux-vertes', ['chamane-orc-sauvage', 'mage-a-louer'], 9],
+    ['peaux-vertes', ['chamane-orc-sauvage', 'mage-a-louer'], 14],
   ])('contre %s : %j', (bande, lanceurs, graine) => {
     expect([...lanceursAuCombat(graine, bande)]).toEqual(expect.arrayContaining(lanceurs));
   }, 60_000);

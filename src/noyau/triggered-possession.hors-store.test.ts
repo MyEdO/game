@@ -56,8 +56,8 @@ function setupCoop(opts: { gmSeat?: number; vivants?: number } = {}): { H: Comba
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
   enemies.slice(opts.vivants ?? 1).forEach((e) => (e.dead = true));
   const vivants = enemies.slice(0, opts.vivants ?? 1);
   H.pos = { x: 10, y: 10 };

@@ -34,6 +34,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe } from '../engine/modLine.testkit';
 import { rangeeDuRole, forcerLeRole } from './equipageEnCombat.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -56,7 +57,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 
 function hero(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
-    id: 'h1', label: 'Héros', kind: 'heros',
+    id: 'h1', label: 'Héros', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 40, force: 35, endurance: 40, initiative: 30, agilite: 30, dexterite: 32, intelligence: 40, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -82,7 +83,7 @@ const arbalete = {
 function setBattle(combatants: Combatant[], activeId: string) {
   const order = combatants.map((c) => c.id);
   banc.setState({
-    mode: 'battle', party: combatants.filter((c) => c.kind === 'heros'),
+    mode: 'battle', party: combatants.filter((c) => c.camp === 'groupe'),
     battle: {
       combatants, order, baseOrder: order, turn: order.indexOf(activeId), round: 1,
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false,
@@ -121,7 +122,7 @@ describe('Main ensanglantée (`testerLaMain`) — cible montée sur la valeur de
     const dex = testValue(brute, { characteristic: 'dexterite' });
     expect(dex, 'l’État sépare la Dextérité nue de la valeur jetée').toBeLessThan(effectiveChar(brute, 'dexterite'));
 
-    openAttackCascade(get, set, { attackerId: 'br', targetId: 'br', location: null, result: null } as never, 'Attaquer', 'action/attaquer');
+    openAttackCascade(get, set, { attackerId: 'br', targetId: 'br', location: null, result: null } as never, fixtureText('Attaquer'), 'action/attaquer');
     const e = garanti(etapeDuGenre(get, 'mainEnsanglantee'), 'mainEnsanglantee', 'étape');
     expect((e.base ?? 0) + (e.mods ?? []).reduce((n, m) => n + m.value, 0)).toBe(dex);
     expect(e.target).toBe(clampTarget(cibleDuTest(dex + modificateurDeDifficulte('accessible', '4e'))).target);
@@ -171,7 +172,7 @@ describe('Fin de rencontre (combat/finDeCombat) — Contraction et Corruption', 
     const resVal = effectiveChar(patient, 'endurance') + 10;
     const diff: Difficulty = 'difficile';
 
-    openContractionCascade(get, set, patient, 'infection-mineure', diff, 'Infection');
+    openContractionCascade(get, set, patient, 'infection-mineure', diff, fixtureText('Infection'));
     // #1117 L4 : bande d'UN porteur — l'arithmétique du jet vit sur la RANGÉE.
     const row = get().pendingCascade!.participants[0].participants![0];
     expect(row.base).toBe(resVal);
@@ -186,7 +187,7 @@ describe('Fin de rencontre (combat/finDeCombat) — Contraction et Corruption', 
     const patient = hero({ skills: [{ id: 'resistance', advances: 17, characteristic: 'endurance' }] as never });
     banc.setState({ party: [patient], battle: null, pendingCascade: null });
 
-    openContractionCascade(get, set, patient, disease, 'facile', 'Contraction');
+    openContractionCascade(get, set, patient, disease, 'facile', fixtureText('Contraction'));
 
     const [row] = get().pendingCascade!.participants[0].participants!;
     expect(row).toMatchObject({ base: 40, target: 80, label: 'Endurance', menace: 'maladie' });
@@ -197,11 +198,11 @@ describe('Fin de rencontre (combat/finDeCombat) — Contraction et Corruption', 
       id: 'sv', label: 'Survivant', conditions: ETAT, tookCriticalThisFight: true,
       skills: [{ id: 'resistance', advances: 10, characteristic: 'endurance' }] as never,
     } as never);
-    const bete = hero({ id: 'be', label: 'Bête', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, dead: true, traits: [{ id: 'corruption', arg: 'mineure' }] } as never);
+    const bete = hero({ id: 'be', label: 'Bête', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, dead: true, traits: [{ id: 'corruption', arg: 'mineure' }] } as never);
     setBattle([survivant, bete], 'sv');
     survivant.diseaseExposure = [{ disease: 'courante-galopante', difficulty: 'intermediaire' }] as never;
 
-    openCombatEndCascade(get, set, 'victoire');
+    openCombatEndCascade(get, set, { groupe: 'victoire', ennemis: 'defaite' });
     const steps = get().pendingCascade?.participants ?? [];
     const penalite = combatTestPenalty(survivant);
     expect(penalite, 'l’État doit peser sur les Tests de COMBAT — sinon la fixture ne prouve rien').toBeLessThan(0);

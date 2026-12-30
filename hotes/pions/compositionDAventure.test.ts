@@ -11,7 +11,7 @@ import { buste } from './figures';
 
 /** Une séquelle de fixture. */
 const sequelle = (uid: string, label: string, issue: Pick<Trauma, 'recoveryDays' | 'needsSurgery'> = {}): Trauma => ({ uid, label, location: 'brasG', ...issue });
-const de = (traumas: Trauma[]) => sequellesDe(combattantDeTest({ id: 'a', label: 'Ansgar', kind: 'heros', traumas })).map((s) => [s.label, s.n, s.issue]);
+const de = (traumas: Trauma[]) => sequellesDe(combattantDeTest({ id: 'a', label: 'Ansgar', camp: 'groupe', traumas })).map((s) => [s.label, s.n, s.issue]);
 
 describe('les séquelles d’un membre (#5205)', () => {
   it('une par nature : leur nombre, et la plus longue convalescence, la chirurgie ou la permanence', () => {
@@ -26,7 +26,7 @@ describe('le buste d’un membre (#6425)', () => {
   it('a au hameau le visage qu’il a au combat, et chacun le sien', () => {
     const membres = Array.from({ length: 8 }, (_, i) => ({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }), id: `membre-${i}` }));
     const auHameau = membres.map((c) => rendre(busteDuMembre(c)));
-    expect(auHameau).toEqual(membres.map((c) => buste({ ...apparenceDuCombattant(c), id: c.id }, 'heros')));
+    expect(auHameau).toEqual(membres.map((c) => buste({ ...apparenceDuCombattant(c), id: c.id }, 'groupe')));
     expect(new Set(auHameau).size).toBeGreaterThan(4);
   });
 });

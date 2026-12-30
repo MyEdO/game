@@ -61,7 +61,7 @@ function ouvrir(sort: Pick<EntreeVivante<SpellData>, 'id'>, { dissipation = fals
   const sousLeBord = spawnEnemy({ ref: 'humain' }, 'ennemi-en-bas', { ...bord, z: 0 }, sourceDeLaGraine);
   sousLeBord.skills = [];
   const neutre = spawnEnemy({ ref: 'humain' }, 'neutre', { x: 10, y: 5, z: 1 }, sourceDeLaGraine);
-  neutre.kind = 'pnj';
+  neutre.camp = 'neutre';
   neutre.skills = [];
 
   const scene = { ...emptyScene('banc-ancrage', 20, 20), metresPerTile };

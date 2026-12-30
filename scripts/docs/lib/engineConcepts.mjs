@@ -288,6 +288,8 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/structures.ts', 'Structures (siège)'],
   ['src/engine/suffocation.ts', 'Suffocation'],
   ['src/engine/tables.ts', 'Tables d100 (lookup)'],
+  ['src/engine/caracteristiqueInexistante.ts', 'Caractéristiques et bonus'],
+  ['src/engine/formeDEmprunt.ts', 'Métamorphose, forme alternative'],
   ['src/engine/talentsPossedes.ts', 'Talents possédés, octroyés et passifs'],
   ['src/engine/talentEffects.ts', 'Effets de talent'],
   ['src/engine/sequenceVocab.ts', 'Séquence — vocabulaire de donnée (table, effets de manche, phases)'],

@@ -32,8 +32,8 @@ describe('Battement & Distraire — le verdict d’offre porte la condition de C
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     enemies.slice(1).forEach((e) => (e.dead = true));
     const E = enemies[0];
     H.pos = { x: 5, y: 10 };
@@ -67,7 +67,7 @@ describe('Battement & Distraire — le verdict d’offre porte la condition de C
     expect(etape?.meta?.opposed?.attackerId, 'le dispatcher ouvre bien sur cet adversaire').toBe(E.id);
     banc.getState().jetAnnuler('cascade');
     const b2 = banc.getState().battle!;
-    b2.combatants.filter((c) => c.kind === 'ennemi').forEach((c) => (c.dead = true));
+    b2.combatants.filter((c) => c.camp === 'ennemis').forEach((c) => (c.dead = true));
     banc.setState({ battle: { ...b2 } });
     const refus = actionGate('distraire', ctx(H));
     expect(refus.ok, 'plus aucun adversaire actif : le dispatcher n’aurait rien à traiter').toBe(false);

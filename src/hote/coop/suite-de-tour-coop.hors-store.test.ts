@@ -36,8 +36,8 @@ afterEach(resetCadence);
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
-const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [sword], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(40),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 
@@ -54,14 +54,14 @@ function etatDeCharge(chargeur: Combatant, charge: Combatant) {
   charge.talents = [{ talentId: 'frappe-reactive', times: 1 }] as never;
   charge.characteristics.initiative = 99;
   const tiers = [chargeur, charge].some((c) => c.id === 'h2') ? 'allie' : 'h2';
-  const combatants = [chargeur, charge, mk(tiers, 'heros', { x: 9, y: 9 })];
+  const combatants = [chargeur, charge, mk(tiers, 'groupe', { x: 9, y: 9 })];
   const ids = combatants.map((c) => c.id);
   const battle = {
     combatants, order: ids, baseOrder: ids, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
   return {
-    battle, mode: 'battle' as const, scene: testScene(), party: combatants.filter((c) => c.kind === 'heros'), net: NET('hote', 0),
+    battle, mode: 'battle' as const, scene: testScene(), party: combatants.filter((c) => c.camp === 'groupe'), net: NET('hote', 0),
   };
 }
 
@@ -166,8 +166,8 @@ function rejouerChezLInvite(liaison: ReturnType<typeof relierLeBanc>, cadenceInv
 
 describe('#3058 — coop : le tour d’IA de l’hôte charge un porteur de Frappe réactive', () => {
   for (const [nom, chargeur, charge] of [
-    ['l’IA ennemie de l’hôte charge un héros de l’hôte', () => mk('e', 'ennemi', { x: 0, y: 0 }), () => mk('h', 'heros', { x: 0, y: 0 })],
-    ['le héros de l’hôte, en Auto-combat, charge un ennemi', () => mk('h', 'heros', { x: 0, y: 0 }), () => mk('e', 'ennemi', { x: 0, y: 0 })],
+    ['l’IA ennemie de l’hôte charge un héros de l’hôte', () => mk('e', 'ennemis', { x: 0, y: 0 }), () => mk('h', 'groupe', { x: 0, y: 0 })],
+    ['le héros de l’hôte, en Auto-combat, charge un ennemi', () => mk('h', 'groupe', { x: 0, y: 0 }), () => mk('e', 'ennemis', { x: 0, y: 0 })],
   ] as const) {
     it(`${nom} (graine 2) : chez l’hôte, UNE décision, UNE frappe, le tour avance ; l’invité applique le tour d’IA diffusé`, () => {
       const c = chargeur();
@@ -193,13 +193,13 @@ describe('#3058 — coop : le tour d’IA de l’hôte charge un porteur de Frap
 
 describe('#3157 — l’hôte seul exécute le tour automatique', () => {
   it.each([
-    { chargeur: 'h2', genre: 'heros', charge: 'e' },
-    { chargeur: 'e', genre: 'ennemi', charge: 'h2' },
+    { chargeur: 'h2', genre: 'groupe', charge: 'e' },
+    { chargeur: 'e', genre: 'ennemis', charge: 'h2' },
   ] as const)('charge de $chargeur sur $charge (graine 2)', ({ chargeur, genre, charge }) => {
     const { liaison, tour, decisions, frappes } = surUnBancHorsTest((banc) => {
-      poserLaCharge(banc, mk(chargeur, genre, { x: 0, y: 0 }), mk(charge, genre === 'heros' ? 'ennemi' : 'heros', { x: 0, y: 0 }), 'auto');
+      poserLaCharge(banc, mk(chargeur, genre, { x: 0, y: 0 }), mk(charge, genre === 'groupe' ? 'ennemis' : 'groupe', { x: 0, y: 0 }), 'auto');
       const liaison = relierLeBanc(banc);
-      const tour = jouerUnTour(banc, liaison, genre === 'heros');
+      const tour = jouerUnTour(banc, liaison, genre === 'groupe');
       liaison.cloreLeBancHote();
       return { liaison, tour, decisions: decisionsDuTour(chargeur), frappes: frappesDuTour(chargeur, banc.getState().battle!.log) };
     });
@@ -209,7 +209,7 @@ describe('#3157 — l’hôte seul exécute le tour automatique', () => {
       decisions: 1, armements: 1, frappes: 1, tours: [0, 1],
     });
     expect(tour.defense, 'LDB 10 l.498').toBe('h2');
-    if (genre === 'heros') {
+    if (genre === 'groupe') {
       expect(tour.contestation, 'l’intention tardive ne termine pas le tour').toEqual({ avant: 0, apres: 0 });
       expect(liaison.refus).toHaveLength(1);
     }
@@ -231,7 +231,7 @@ describe('#3157 — l’hôte seul exécute le tour automatique', () => {
     { hote: 'rapide', invite: 'auto', controle: true },
   ] as const)('hôte $hote, invité $invite : le premier instantané décide le contrôle du tour', ({ hote, invite, controle }) => {
     const liaison = surUnBancHorsTest((banc) => {
-      poserLaCharge(banc, mk('h2', 'heros', { x: 0, y: 0 }), mk('e', 'ennemi', { x: 0, y: 0 }), hote);
+      poserLaCharge(banc, mk('h2', 'groupe', { x: 0, y: 0 }), mk('e', 'ennemis', { x: 0, y: 0 }), hote);
       const liaison = relierLeBanc(banc);
       liaison.cloreLeBancHote();
       return liaison;
@@ -245,11 +245,11 @@ describe('#3157 — l’hôte seul exécute le tour automatique', () => {
 
 describe('#3839 — la suite du déplacement de combat appartient à l’hôte', () => {
   it.each([
-    { chargeur: 'h2', genre: 'heros', charge: 'e' },
-    { chargeur: 'e', genre: 'ennemi', charge: 'h2' },
+    { chargeur: 'h2', genre: 'groupe', charge: 'e' },
+    { chargeur: 'e', genre: 'ennemis', charge: 'h2' },
   ] as const)('charge de $chargeur : le jeton passe dans l’horloge d’un hôte sans rendu', ({ chargeur, genre, charge }) => {
     clearAiTurnLog();
-    const etat = etatDeCharge(mk(chargeur, genre, { x: 0, y: 0 }), mk(charge, genre === 'heros' ? 'ennemi' : 'heros', { x: 0, y: 0 }));
+    const etat = etatDeCharge(mk(chargeur, genre, { x: 0, y: 0 }), mk(charge, genre === 'groupe' ? 'ennemis' : 'groupe', { x: 0, y: 0 }));
     const hote = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', ...etat }, { ...ENTREES_DU_BANC, graine: 2, cadence: 'auto' });
     const liaison = relierLeBanc({ getState: hote.etat });
     const jetons = tenueDesJetons(hote);
@@ -297,8 +297,8 @@ describe('#3059 — coop : seul l’hôte rejoue la frappe pilotée d’un invit
   it('l’invité charge par intent (graine 4) ; chez l’invité, la frappe parquée de l’instantané ne se rejoue pas, même fenêtre close', () => {
     const banc = ouvrirLeBanc({ cadence: 'manuel' });
     seedBattleRng(4);
-    const h = mk('h', 'heros', { x: 4, y: 0 });
-    const e = mk('e', 'ennemi', { x: 0, y: 0 });
+    const h = mk('h', 'groupe', { x: 4, y: 0 });
+    const e = mk('e', 'ennemis', { x: 0, y: 0 });
     e.talents = [{ talentId: 'frappe-reactive', times: 1 }] as never;
     e.characteristics.initiative = 99;
     const ids = [h.id, e.id];
@@ -321,9 +321,9 @@ describe('#3059 — coop : seul l’hôte rejoue la frappe pilotée d’un invit
 
 describe('#3235 — le verdict de l’hôte revient au siège qui a joué', () => {
   it('dit une fois chaque refus à son auteur, même si son miroir diffère de l’état qui juge', () => {
-    const h = mk('h2', 'heros', { x: 10, y: 10 });
-    const proche = mk('proche', 'ennemi', { x: 11, y: 10 });
-    const loin = mk('loin', 'ennemi', { x: 13, y: 10 });
+    const h = mk('h2', 'groupe', { x: 10, y: 10 });
+    const proche = mk('proche', 'ennemis', { x: 11, y: 10 });
+    const loin = mk('loin', 'ennemis', { x: 13, y: 10 });
     const ids = [h.id, proche.id, loin.id];
     const battle = {
       combatants: [h, proche, loin], order: ids, baseOrder: ids, turn: 0, round: 1,

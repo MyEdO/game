@@ -33,7 +33,7 @@ it('arme et paie la Chirurgie selon le catalogue de sa partie', () => {
   const ouvrirInfirmerie = () => {
     const banc = ouvrirLeBanc({ catalogue: a });
     const patient = combattantDeTest({
-      id: 'patient', kind: 'heros',
+      id: 'patient', camp: 'groupe',
       conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }],
     });
     banc.setState({ mode: 'exploration', party: [patient] });
@@ -76,12 +76,12 @@ function operationDuCoeur({ talent = true, animal = false, aa = false, soinUtili
   const catalogue = aa ? composer(livreDe(cat), { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } }) : cat;
   const banc = ouvrirLeBanc({ catalogue, desFixes: true });
   const doc = combattantDeTest({
-    id: 'doc', kind: 'heros', talents: talent ? [{ talentId: 'chirurgie', times: 1 }] : [],
+    id: 'doc', camp: 'groupe', talents: talent ? [{ talentId: 'chirurgie', times: 1 }] : [],
     skills: [{ id: 'guerison', advances: 20, characteristic: 'intelligence' },
       { id: 'soin-aux-animaux', advances: 10, characteristic: 'intelligence' }],
   });
   const patient = combattantDeTest({
-    id: 'patient', kind: 'heros', wounds: blessuresDeBase(12, 2), soinRencontreUtilise: soinUtilise,
+    id: 'patient', camp: 'groupe', wounds: blessuresDeBase(12, 2), soinRencontreUtilise: soinUtilise,
     ...(animal ? { groups: ['bete'], traits: [{ id: 'bestial' }] } : {}),
     traumas: [{ uid: 'plaie-1', label: 'Lésion', location: 'brasG', needsSurgery: true },
       ...(deuxPlaies ? [{ uid: 'plaie-2', label: 'Autre lésion', location: 'brasG' as const, needsSurgery: true }] : [])],
@@ -151,10 +151,10 @@ it('la chirurgie ne répare que la plaie choisie sur un même membre', () => {
 describe.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.27 · %s', (test) => {
   it.each(['fracture', 'dechirure', 'munition-logee', 'reeducation'] as const)('le double raté blesse sans rouvrir le soin de l’incident en %s', (acte) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), desFixes: true });
-    const doc = combattantDeTest({ id: 'doc', kind: 'heros', skills: [{ id: test, advances: 10, characteristic: 'intelligence' }] });
+    const doc = combattantDeTest({ id: 'doc', camp: 'groupe', skills: [{ id: test, advances: 10, characteristic: 'intelligence' }] });
     const patient = combattantDeTest({
       ...(test === 'soin-aux-animaux' ? { groups: ['bete'], traits: [{ id: 'bestial' }] } : {}),
-      id: 'patient', kind: 'heros', wounds: blessuresDeBase(12, 2), soinRencontreUtilise: true,
+      id: 'patient', camp: 'groupe', wounds: blessuresDeBase(12, 2), soinRencontreUtilise: true,
       conditions: acte === 'munition-logee' ? [{ id: 'munition-logee', value: 1 }] : [],
       traumas: acte === 'munition-logee' ? [] : [{
         uid: 'plaie-1', label: 'Lésion', location: 'brasG', crb: true,

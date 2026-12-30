@@ -32,7 +32,7 @@ const LANCE = arme('lance', 'Longue');
 const DAGUE = arme('dague', 'Très courte');
 const IMPROVISEE = arme('improvisee', 'Variable');
 const mk = (id: string, x: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y: 1 }, wounds: blessuresDeBase(30), characteristics: { 'capacite-de-combat': 40 }, ...over });
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y: 1 }, wounds: blessuresDeBase(30), characteristics: { 'capacite-de-combat': 40 }, ...over });
 /** Un pareur en (2, 1) : son Corps à corps passe son Esquive, sa meilleure défense est la Parade. */
 const pareur = (over: Parameters<typeof combattantDeTest>[0] = {}) =>
   mk('d', 2, { weapons: [EPEE], characteristics: { 'capacite-de-combat': 50, agilite: 10 }, ...over });

@@ -28,7 +28,7 @@ const VENDRE = 'trouver-un-client';
 const objet = (id: string, qty = 1): ItemInstance => ({ ...garanti(itemFromTrappingById(id, idsDeTest), id, 'objet'), qty });
 const alchimiste = (talents: string[] = [], items: ItemInstance[] = [objet('laboratoire-alchimique')]): Combatant =>
   withBourseMoney({
-    ...combattantDeTest({ id: 'A', label: 'A', kind: 'heros', skills: [{ id: 'metier', spec: 'alchimiste', characteristic: 'dexterite', advances: 20 }], items }),
+    ...combattantDeTest({ id: 'A', label: 'A', camp: 'groupe', skills: [{ id: 'metier', spec: 'alchimiste', characteristic: 'dexterite', advances: 20 }], items }),
     talents: talents.map((id) => ({ talentId: id, times: 1 })),
   }, { gold: 50, silver: 0, brass: 0 }, idsDeTest);
 

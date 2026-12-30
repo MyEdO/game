@@ -65,7 +65,7 @@ function lancer(combat: Combat, id: string, { cible, en, choix, de = 50, prises,
 const perdues = (combat: Combat, id: string, au = 60) => au - combat.qui(id).wounds.current;
 const zones = ({ banc }: Combat) => zonesEnJeu(banc.getState());
 const couvre = (c: Combat, x: number) => casesCouvrent(zones(c)[0].tiles, { pos: { x, y: 4 } }, c.banc.getState().scene, CAT);
-const E = (id: string, x: number, plus: Partial<Combatant> = {}, kind: Combatant['kind'] = 'ennemi') => ({ id, x, kind, plus });
+const E = (id: string, x: number, plus: Partial<Combatant> = {}, camp: Combatant['camp'] = 'ennemis') => ({ id, x, camp, plus });
 const narrees = (id: string) => JSON.stringify([sort(id).effects, sort(id).surincantation]).match(/"op":"narrative"/g)?.length ?? 0;
 /** Lève le Sort `id` du lanceur, chaque dé à `de`. */
 const lever = ({ banc, qui }: Combat, id: string, de = 50) => lesDesA(de, de, () => { leverLeSort(banc.getState, banc.setState, banc.getState().battle!.combatants, { spellId: id, casterId: qui('l').id }, false); draineCascade(banc.getState); });
@@ -90,7 +90,7 @@ const dites = ({ banc }: Combat) => { const s = banc.getState(); return [...s.jo
 const nuit = { gameTime: 23 * 60 };
 
 describe('Ghyran, le Domaine de la Vie', () => {
-  it.each([['l’ennemi qui résiste', E('c', 3), REUSSIT, false], ['l’ennemi qui rate', E('c', 3), RATE, true], ['l’allié, sans Test', E('c', 3, {}, 'heros'), REUSSIT, true]] as const)('Transformation en arbre : %s (VDM 39 l.243)', (_, c, de, arbre) => {
+  it.each([['l’ennemi qui résiste', E('c', 3), REUSSIT, false], ['l’ennemi qui rate', E('c', 3), RATE, true], ['l’allié, sans Test', E('c', 3, {}, 'groupe'), REUSSIT, true]] as const)('Transformation en arbre : %s (VDM 39 l.243)', (_, c, de, arbre) => {
     const { qui } = lancer(auCombat(c), 'transformation-en-arbre', { cible: 'c', de });
     const x = qui('c'), g = conditionGating(x, CAT);
     expect([effectiveChar(x, 'endurance', CAT) === 70, !!g.noAction, g.movement === 'none', !!sansVoix(x, CAT), hasTrait(x.traits, 'inflammable', CAT)]).toEqual(Array(5).fill(arbre));
@@ -187,7 +187,7 @@ describe('Azyr, le Domaine des Cieux', () => {
   });
 
   it('Prédiction prodigieuse : la relance aux alliés, ou deux jets aux adversaires, au camp choisi (VDM 45 l.187)', () => {
-    const vers = (camp: 'allies' | 'ennemis') => lancer(auCombat(E('a', 4, {}, 'heros'), E('e', 5)), 'prediction-prodigieuse', { avant: ({ banc }) => banc.getState().jetRegler('cascade', 'choixDeCibles', camp, idDeLIncantation(banc.getState())) });
+    const vers = (camp: 'allies' | 'ennemis') => lancer(auCombat(E('a', 4, {}, 'groupe'), E('e', 5)), 'prediction-prodigieuse', { avant: ({ banc }) => banc.getState().jetRegler('cascade', 'choixDeCibles', camp, idDeLIncantation(banc.getState())) });
     const relance = (c: Combat, id: string) => c.qui(id).activeEffects?.some((e) => e.freeReroll) ?? false;
     const deux = (c: Combat, id: string) => [jetteDeuxFois(c.qui(id), { teste: { skill: { id: 'langue' } }, contexte: 'incantation' } as never, CAT), jetteDeuxFois(c.qui(id), { teste: { skill: { id: 'focalisation' } } } as never, CAT), jetteDeuxFois(c.qui(id), { teste: { skill: { id: 'langue' } }, contexte: 'dissipation' } as never, CAT), jetteDeuxFois(c.qui(id), { teste: { skill: { id: 'calme' } } } as never, CAT)];
     const bien = vers('allies'), mal = vers('ennemis');
@@ -222,7 +222,7 @@ describe('Ulgu, le Domaine des Ombres', () => {
   const INVISIBLE = { activeEffects: [{ label: 'x', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'inapercu', forme: 'invisible' }] }] } as never;
 
   it('Ailes grises : un mur ne retient pas la cible (VDM 51 l.17-19)', () => {
-    const combat = auCombat(E('c', 4, {}, 'heros'));
+    const combat = auCombat(E('c', 4, {}, 'groupe'));
     scene(combat, { walls: Array.from({ length: 12 }, (_x, y) => ({ x: 6, y, side: 'E', material: { id: 'pierre' } })) as never });
     lancer(combat, 'ailes-grises', { cible: 'c' });
     const b = combat.banc.getState().battle!;
@@ -238,12 +238,12 @@ describe('Ulgu, le Domaine des Ombres', () => {
   });
 
   it('Charme changeant : la fausse morte ne bouge ni ne parle et n’est plus visée ; la méconnaissable agit (VDM 51 l.47-49)', () => {
-    const sous = (choix: string) => { const c = lancer(auCombat(E('c', 3, {}, 'heros'), E('e', 5)), 'charme-changeant', { cible: 'c', choix }), g = conditionGating(c.qui('c'), CAT); return [apercoit(c.qui('e'), c.qui('c'), CAT, 'adversaire'), !!g.noAction, g.movement === 'none', !!sansVoix(c.qui('c'), CAT)]; };
+    const sous = (choix: string) => { const c = lancer(auCombat(E('c', 3, {}, 'groupe'), E('e', 5)), 'charme-changeant', { cible: 'c', choix }), g = conditionGating(c.qui('c'), CAT); return [apercoit(c.qui('e'), c.qui('c'), CAT, 'adversaire'), !!g.noAction, g.movement === 'none', !!sansVoix(c.qui('c'), CAT)]; };
     expect([sous('mort'), sous('meconnaissable'), sous('charme')]).toEqual([[false, true, true, true], [false, false, false, false], [true, false, false, false]]);
   });
 
   it('Corne d’Andar : la Peur (1) aux seuls ennemis (VDM 51 l.77)', () => {
-    const c = lancer(auCombat(E('a', 4, {}, 'heros'), E('e', 5)), 'corne-d-andar', { de: RATE });
+    const c = lancer(auCombat(E('a', 4, {}, 'groupe'), E('e', 5)), 'corne-d-andar', { de: RATE });
     expect([peur(c.qui('e')), peur(c.qui('a')), skillDRBonus(c.qui('e'), { id: 'calme' }, {}, CAT)]).toEqual([[['peur', 1]], [], -2]);
   });
 
@@ -303,18 +303,18 @@ describe('Ulgu, le Domaine des Ombres', () => {
 
   it.each([[1, true], [4, true], [5, false]] as const)('Poches profondes : à 7 DR, un objet d’Encombrement %i : %s (VDM 51 l.246)', (enc, range) => {
     const objet: ItemInstance = { ...itemFromTrappingById('dague', idsDeTest)!, uid: 'o', enc };
-    const combat = auCombat(E('c', 3, { items: [objet] } as never, 'heros'));
+    const combat = auCombat(E('c', 3, { items: [objet] } as never, 'groupe'));
     lancer(combat, 'poches-profondes', { cible: 'c' });
     expect(!!combat.qui('c').items!.find((i) => i.uid === 'o')?.horsDuMonde).toBe(range);
   });
 
   it('Pont des ombres : les volontaires quittent le plateau, et arrivent au Round suivant (VDM 51 l.258-260)', () => {
-    const c = lancer(auCombat(E('a', 5, {}, 'heros'), E('e', 6)), 'pont-des-ombres', { en: { x: 5, y: 4 } });
+    const c = lancer(auCombat(E('a', 5, {}, 'groupe'), E('e', 6)), 'pont-des-ombres', { en: { x: 5, y: 4 } });
     expect(c.banc.getState().battle!.teleportes?.map((t) => t.id)).toEqual(['a']);
   });
 
   it('Substance de l’Ombre : invisible et Éthéré dans la pénombre, jusqu’à ce qu’il en sorte (VDM 51 l.292-296)', () => {
-    const combat = auCombat(E('c', 3, {}, 'heros'), E('e', 12));
+    const combat = auCombat(E('c', 3, {}, 'groupe'), E('e', 12));
     combat.banc.setState({ lightLevel: 0.2 });
     lancer(combat, 'substance-de-l-ombre', { cible: 'c', choix: 'cible' });
     const lu = () => [hasTrait(combat.qui('c').traits, 'ethere', CAT), apercoit(combat.qui('e'), combat.qui('c'), CAT)];
@@ -327,7 +327,7 @@ describe('Ulgu, le Domaine des Ombres', () => {
   it('Traître de Tarn : l’adversaire vaincu change de camp ; le neutre, +2 DR de Sociabilité avec lui seul (VDM 51 l.308-310)', () => {
     const c = lancer(auCombat(E('c', 4)), 'traitre-de-tarn', { cible: 'c', de: RATE });
     expect(campOf(c.qui('c'))).toBe(campOf(c.qui('l')));
-    const n = lancer(auCombat(E('c', 4, {}, 'pnj')), 'traitre-de-tarn', { cible: 'c' });
+    const n = lancer(auCombat(E('c', 4, {}, 'neutre')), 'traitre-de-tarn', { cible: 'c' });
     expect([campOf(n.qui('c')) === campOf(n.qui('l')), JSON.stringify(n.qui('l').activeEffects)]).toEqual([false, expect.stringContaining('"cibleDuSort":"c"')]);
   });
 });
@@ -352,7 +352,7 @@ describe('Shyish, le Domaine de la Mort', () => {
   });
 
   it('Aperçu de la mort : la cible Inconsciente, les ennemis vivants d’alentour Sonnés, nul autre ; l’Attribut Mort ajoute son Exténué (VDM 57 l.41-43)', () => {
-    const c = lancer(auCombat(E('c', 6), E('v', 7), E('m', 5, MORT_VIVANT), E('loin', 9), E('a', 4, {}, 'heros')), 'apercu-de-la-mort', { cible: 'c', de: RATE });
+    const c = lancer(auCombat(E('c', 6), E('v', 7), E('m', 5, MORT_VIVANT), E('loin', 9), E('a', 4, {}, 'groupe')), 'apercu-de-la-mort', { cible: 'c', de: RATE });
     const lu = (id: string) => { const x = c.qui(id); return [stacks(x, COND.inconscient, CAT), stacks(x, COND.sonne, CAT), stacks(x, COND.extenue, CAT), hasTrait(x.traits, 'desespoir', CAT)]; };
     expect(['c', 'v', 'm', 'loin', 'a'].map(lu)).toEqual([[1, 0, 2, true], [0, 1, 2, true], [0, 0, 0, false], [0, 0, 0, false], [0, 0, 0, false]]);
   });

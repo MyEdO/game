@@ -93,7 +93,7 @@ const roundSuivant = ({ banc }: ReturnType<typeof auCombat>) => {
 };
 
 describe('Poids des années (VDM 57 l.211-214)', () => {
-  const cible = (plus: Partial<Combatant> = {}) => auCombat({ id: 'c', x: 3, kind: 'heros', plus: { items: [
+  const cible = (plus: Partial<Combatant> = {}) => auCombat({ id: 'c', x: 3, camp: 'groupe', plus: { items: [
     objet('veste-de-cuir'), objet('dague', { qualities: [{ id: 'solide' }, { id: 'raffine' }] }), objet('epee', { qualities: [{ id: 'magique' }] }), objet('hallebarde', { enc: 9 })], ...plus } });
 
   it('effrite un objet sans magie, d’Encombrement 2 au plus', () => {
@@ -107,7 +107,7 @@ describe('Poids des années (VDM 57 l.211-214)', () => {
 
   it('un point d’Encombrement de plus tous les 2 DR', () => {
     const offre = (dr: number) => {
-      const combat = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { items: [objet('veste-de-cuir', { enc: 4 })] } });
+      const combat = auCombat({ id: 'c', x: 3, camp: 'groupe', plus: { items: [objet('veste-de-cuir', { enc: 4 })] } });
       incanter(combat, 'poids-des-annees', 'c');
       combat.banc.getState().jetRegler('cascade', 'surincantationOption', dr, idDeLIncantation(combat.banc.getState()));
       valider(combat.banc);
@@ -159,7 +159,7 @@ describe('Malédiction de douleur paralysante (LDB 49)', () => {
   describe('à la jambe, sur qui court', () => {
     /** `c`, au Bonus d'Endurance 0, court à son Tour, `avant` joué, puis le Sort lui prend une jambe. */
     const fauchee = (court: boolean, avant: (combat: ReturnType<typeof auCombat>) => void = () => {}) => {
-      const combat = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { movement: 4, characteristics: { agilite: 90, endurance: 5 } as Combatant['characteristics'] } }, { id: 'adversaire', x: 14 });
+      const combat = auCombat({ id: 'c', x: 3, camp: 'groupe', plus: { movement: 4, characteristics: { agilite: 90, endurance: 5 } as Combatant['characteristics'] } }, { id: 'adversaire', x: 14 });
       const { banc, qui } = combat;
       const order = ['c', 'l'];
       if (court) {
@@ -215,7 +215,7 @@ describe('Les rangées « inutilisable » des Blessures critiques (LDB 18 l.110-
 
 describe('Les ajouts au prochain Test (VDM 33 l.203, l.254 ; VDM 40-45)', () => {
   it('Méthode essai-erreur : +2 DR au prochain Test de la Compétence, une fois', () => {
-    const { qui } = choisir(auCombat({ id: 'c', x: 3, kind: 'heros' }), 'methode-essai-erreur', 'c', 'competence/perception');
+    const { qui } = choisir(auCombat({ id: 'c', x: 3, camp: 'groupe' }), 'methode-essai-erreur', 'c', 'competence/perception');
     const perception = jet('c', { skill: { id: 'perception' } });
     expect(tester(qui('c'), jet('c', { skill: { id: 'esquive' } }))).toEqual([2, 35]);
     expect(tester(qui('c'), perception)).toEqual([4, 35]);
@@ -263,7 +263,7 @@ describe('Les ajouts au prochain Test (VDM 33 l.203, l.254 ; VDM 40-45)', () => 
         fortune: 5, resilience: 5, characteristics: { 'force-mentale': 40, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 } as never,
         skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 45 }], spells: ['carreau'], weapons: [armeDeTest('dague')],
       });
-      const b = ouvrir(coeur, [lanceur, pion('c', 'ennemi', 6, { weapons: [armeDeTest('dague')] }), loin()]);
+      const b = ouvrir(coeur, [lanceur, pion('c', 'ennemis', 6, { weapons: [armeDeTest('dague')] }), loin()]);
       const jeter = (d: number) => {
         donnerUnTourNeuf(b, 'mage');
         lu(b, 'mage').focus = { spell: 'carreau', dr: 9 } as Combatant['focus'];
@@ -390,7 +390,7 @@ describe('La condition d’un Sort lit sa cible, jusque dans ce qu’elle fait a
 
 describe('Les contextes de Test nommés', () => {
   it('Intention inspirée : +2 DR pour résister au Charme et à l’Intimidation (VDM 22-27)', () => {
-    const c = choisir(auCombat({ id: 'c', x: 3, kind: 'heros' }), 'intention-inspiree', 'c').qui('c');
+    const c = choisir(auCombat({ id: 'c', x: 3, camp: 'groupe' }), 'intention-inspiree', 'c').qui('c');
     const dr = (competence: string) => drDesEffets(c, contexteDeQuiSOppose({ skill: { id: competence } } as never, CAT), CAT).map((l) => l.dr);
     expect([dr('charme'), dr('intimidation'), dr('commandement')]).toEqual([[2], [2], []]);
   });
@@ -431,14 +431,14 @@ describe('Les clauses sous un choix', () => {
   const etats = (c: Combatant) => (c.conditions ?? []).map((e) => e.id);
 
   it('Charme changeant, l’air mort : ni pas, ni Action, ni parole, les sens intacts (VDM 51 l.48)', () => {
-    const combat = lancer(auCombat({ id: 'c', x: 3, kind: 'heros' }), 'charme-changeant', 'c', 'mort');
+    const combat = lancer(auCombat({ id: 'c', x: 3, camp: 'groupe' }), 'charme-changeant', 'c', 'mort');
     const c = combat.qui('c');
     expect([effectiveMovement(c, CAT), !!sansVoix(c, CAT), !!conditionGating(c, CAT).noAction, etats(c)]).toEqual([0, true, true, []]);
   });
 
   /** Chut ! sur `c`, un allié contigu et un tiers à l'écart. */
   const chut = (forme: string) => {
-    const combat = auCombat({ id: 'c', x: 3, kind: 'heros' }, { id: 'loin', x: 8, kind: 'heros' });
+    const combat = auCombat({ id: 'c', x: 3, camp: 'groupe' }, { id: 'loin', x: 8, camp: 'groupe' });
     combat.qui('l').characteristics['force-mentale'] = 40;
     return choisir(combat, 'chut', 'c', forme);
   };
@@ -518,7 +518,7 @@ describe('Les clauses sous un choix', () => {
 
   /** Silence autour du lanceur, au Bonus de Force Mentale 6 : `c` à côté de lui, `loin` dehors. */
   const silence = () => {
-    const combat = auCombat({ id: 'c', x: 3, kind: 'heros' }, { id: 'loin', x: 9 });
+    const combat = auCombat({ id: 'c', x: 3, camp: 'groupe' }, { id: 'loin', x: 9 });
     combat.qui('l').characteristics['force-mentale'] = 60;
     return choisir(combat, 'silence', 'l');
   };
@@ -544,8 +544,8 @@ describe('Les clauses sous un choix', () => {
     expect(banc.getState().battle!.zones).toHaveLength(1);
   });
 
-  it.each<[string, string, Combatant['kind']]>([['lui-même', 'l', 'ennemi'], ['un allié', 'c', 'heros']])('Inscription gravée sur ce que porte %s n’inflige rien (VDM 33 l.163)', (_, cible, kind) => {
-    const combat = choisir(auCombat({ id: 'c', x: 3, kind }), 'inscription', cible);
+  it.each<[string, string, Combatant['camp']]>([['lui-même', 'l', 'ennemis'], ['un allié', 'c', 'groupe']])('Inscription gravée sur ce que porte %s n’inflige rien (VDM 33 l.163)', (_, cible, kind) => {
+    const combat = choisir(auCombat({ id: 'c', x: 3, camp: kind }), 'inscription', cible);
     const c = combat.qui(cible);
     expect([c.wounds.current, c.activeEffects ?? []]).toEqual([c.wounds.max, []]);
   });

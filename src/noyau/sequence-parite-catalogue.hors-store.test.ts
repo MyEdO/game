@@ -17,7 +17,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { t } from '../i18n';
-import { stepDetail, stepFraction, stepPrecision } from './rollSeam';
+import { stepDetail, stepPrecision } from './rollSeam';
 import { findTrappingById, dataLabel } from '../data';
 import { catalogueDuBanc } from './banc.testkit';
 import { riverForceLabel } from '../engine/riverNavigation';
@@ -59,10 +59,9 @@ const distanceDite = (p: { distance: number; escapeAt: number }): PlayerText =>
  * CONSTANTES, jamais en littéral à l'appel de `dataLabel` — le minteur du texte authored n'accepte
  * aucune prose écrite au call-site (cliquet 3, `player-text-ratchet.test.ts`), et un test ne s'exempte
  * pas d'une règle qu'il sert. */
-const JEU_OPTION = 'Bras de fer', HEROS = 'Sigrid', ADVERSAIRE = 'Brandt';
+const JEU_OPTION = 'Bras de fer';
 /** La rangée de la table de changement de cap qu'une dérive tire (MDG 64 l.18-27). */
 const RANGEE_DE_CAP = 'Le navire pique vers la côte.';
-const CAMP_MIEN = 'les Assiégeants', CAMP_SIEN = 'les Assiégés';
 
 const SEQUENCE: Site[] = [
   {
@@ -95,19 +94,9 @@ const SEQUENCE: Site[] = [
     avant: `Middenball — ${2}ᵉ mi-temps, tour ${1}/${3}`,
     apres: t('tavern.miTempsTitre', { jeu: 'Middenball', phase: 2, n: 1, total: 3 }),
   },
-  {
-    site: 'tavernFlow.ts — SequenceBoardCamp.label (camps asymétriques, mien)',
-    avant: `${HEROS} (${CAMP_MIEN})`,
-    apres: stepPrecision(dataLabel(HEROS), dataLabel(CAMP_MIEN)),
-  },
-  {
-    site: 'tavernFlow.ts — SequenceBoardCamp.label (camps asymétriques, sien)',
-    avant: `${ADVERSAIRE} (${CAMP_SIEN})`,
-    apres: stepPrecision(dataLabel(ADVERSAIRE), dataLabel(CAMP_SIEN)),
-  },
 ];
 
-/* ── V8b₂ : les positions rougies par le MARQUAGE `PlayerText` du contrat (8 positions) ──────────
+/* ── V8b₂ : les positions rougies par le MARQUAGE `PlayerText` du contrat ──────────
  * Le lot précédent avait migré ces textes par relecture ; celui-ci les rend IMPOSSIBLES à réécrire au
  * flux (le type les refuse). Ce que le type ne dit pas, c'est que la phrase n'a pas bougé — d'où ces
  * entrées, au même standard que les précédentes. */
@@ -138,26 +127,6 @@ const MARQUAGE: Site[] = [
     site: 'hote/journal.ts — compte d’un tour d’équipe (but de l’ADVERSAIRE)',
     avant: `${JEU_EQUIPE} — tour ${TOUR.n} : ${TOUR.mien} DR contre ${TOUR.sien} — BUT pour ${ADVERSAIRE2} !`,
     apres: redigerLEntree(entreeDeCompte({ ...TOUR_D_EQUIPE, but: 'adversaire', adversaire: { id: 'habitue', nom: ADVERSAIRE2 } }))!,
-  },
-  {
-    site: 'tavernFlow.ts — SequenceBoard.phase (fraction PUREMENT numérique)',
-    avant: `${2}/${2}`,
-    apres: stepFraction(2, 2),
-  },
-  {
-    site: 'SequencePanel.tsx — compteur, partie OUVERTE (aucun total prévu)',
-    avant: `Manche ${4}`,
-    apres: t('seqPanel.manche', { n: 4 }),
-  },
-  {
-    site: 'SequencePanel.tsx — compteur, total prévu et pas de phase',
-    avant: `Manche ${3}/${6}`,
-    apres: t('seqPanel.manche', { n: stepFraction(3, 6) }),
-  },
-  {
-    site: 'SequencePanel.tsx — compteur, total prévu ET phase',
-    avant: `Manche ${3}/${6} · phase ${'1/2'}`,
-    apres: t('seqPanel.manchePhase', { n: stepFraction(3, 6), phase: stepFraction(1, 2) }),
   },
   {
     site: 'tavernGame.ts — uniteDeScore, repli d’unité d’un jeu sans scoreUnit (des DR)',
@@ -463,15 +432,15 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
   });
 
   it('le recensement couvre les TROIS lots — un site migré s’y ajoute', () => {
-    expect(SEQUENCE.length, 'les 8 positions de séquence migrées (V8b)').toBe(8);
-    expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
+    expect(SEQUENCE.length, 'les 6 positions de séquence migrées (V8b)').toBe(6);
+    expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂)').toBe(5);
     expect(COMBAT.length, 'les littéraux de combat/ rendus au catalogue (V8c₀)').toBe(4);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse)').toBe(7);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(8);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(5);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(8);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(10);
-    expect(TOUS.length).toBe(59);
+    expect(TOUS.length).toBe(53);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

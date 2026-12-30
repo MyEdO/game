@@ -51,10 +51,10 @@ function catalogue(coeur: '4e' | '5e' = '4e'): Catalogue {
 }
 
 const SCENE = { id: 's', label: 'Plaine', dimensions: { w: 40, h: 3 }, layers: [{ z: 0, tiles: Array(120).fill('sol') }], entities: [], dialogues: [], triggers: [] } as unknown as Scene;
-const pion = (id: string, kind: Combatant['kind'], x: number, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, kind, label: id, pos: { x, y: 1 }, wounds: blessuresDeBase(40), ...over });
+const pion = (id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant> = {}): Combatant =>
+  combattantDeTest({ id, camp, label: id, pos: { x, y: 1 }, wounds: blessuresDeBase(40), ...over });
 const focalisation = (spec: string) => ({ id: 'focalisation', spec, characteristic: 'force-mentale', advances: 60 });
-const mage = (over: Partial<Combatant> = {}) => pion('w', 'heros', 1, {
+const mage = (over: Partial<Combatant> = {}) => pion('w', 'groupe', 1, {
   characteristics: { 'force-mentale': 10, intelligence: 60 } as never,
   skills: [...[DOMAINE_A.id, DOMAINE_C.id].map(focalisation), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }] as never,
   spells: [SORT_A.id, SORT_B.id, SORT_C.id, SORT_COMMUN.id], ...over,
@@ -65,7 +65,7 @@ function poser(c: Combatant, { autres = [], enCombat = false, lieu }: { autres?:
   const tous = [c, ...autres];
   banc.setState({
     mode: 'exploration', enSceneDepuis: 0, scene: { ...SCENE, ...(lieu ? { magie: { phenomena: [{ id: lieu }] } } : {}) } as never,
-    party: tous.filter((x) => x.kind === 'heros'), pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], journal: [], flags: {},
+    party: tous.filter((x) => x.camp === 'groupe'), pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], journal: [], flags: {},
     battle: enCombat ? { combatants: tous, order: tous.map((x) => x.id), turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false } as never : null,
   });
 }
@@ -122,14 +122,14 @@ describe('le dé d’un Test canalisé par le Vent noir (EDOC 100 l.5-7)', () =>
   });
 
   it('33 : le double coûte une Influence mineure au seul lanceur', () => {
-    const autres = [pion('ami', 'heros', 2)];
+    const autres = [pion('ami', 'groupe', 2)];
     expect(incanter(33, SORT_A.id, mage(), { autres })).toEqual({ tirages: [['mineure', null]], influences: ['w'] });
   });
 });
 
 describe('la zone (EDOC 100 l.7)', () => {
   /** Trois voisins dans le rayon, un mort-vivant dans le rayon, un vivant hors de lui. */
-  const voisins = () => [pion('v1', 'heros', 2), pion('v2', 'ennemi', 3), pion('v3', 'ennemi', 4), pion('mort', 'ennemi', 2, ZOMBIE), pion('loin', 'ennemi', 30)];
+  const voisins = () => [pion('v1', 'groupe', 2), pion('v2', 'ennemis', 3), pion('v3', 'ennemis', 4), pion('mort', 'ennemis', 2, ZOMBIE), pion('loin', 'ennemis', 30)];
 
   it('frappe les vivants du rayon, d’un seul tirage, et épargne le mort-vivant', () => {
     const vu = incanter(18, SORT_A.id, mage(), { autres: voisins(), enCombat: true });

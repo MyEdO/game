@@ -13,6 +13,7 @@
  * vit dans l'applier `'psychologieDeRencontre'`, appliquée RANGÉE PAR RANGÉE. La Détermination (immunité,
  * LDB 17 l.59) est offerte dans la fenêtre de la bande (`fenetreDeDetermination`), jouée par `depenserLaDetermination`.
  */
+import { t } from '../i18n';
 import type { IconId } from '../data/schemas/icons';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { PlayerText } from '../i18n/playerText';
@@ -190,7 +191,7 @@ export function openEncounterPsych(get: Get, set: Set): void {
   dues.push(...calmesDesGensDuLieu(get, set, s.scene.id, rencontres));
   const steps = psychBands(get, cat)(aJouer(get, set, dues));
   if (!steps.length) return;
-  openSequence(get, set, { title: 'Sang-froid', icon: 'drapeau/peur', purpose: 'test', steps });
+  openSequence(get, set, { title: t('fenetre.sangFroid'), icon: 'drapeau/peur', purpose: 'test', steps });
   libererLesPnjsHeberges(get, set);
 }
 
@@ -243,7 +244,7 @@ export function openScriptedPsych(get: Get, set: Set, kind: Extract<Effect, { ty
   }
   const steps = psychBands(get, s.catalogue)(aJouer(get, set, dues));
   if (!steps.length) return;
-  startCascade(get, set, { title: 'Sang-froid', icon: 'drapeau/peur', purpose: 'test', steps });
+  startCascade(get, set, { title: t('fenetre.sangFroid'), icon: 'drapeau/peur', purpose: 'test', steps });
 }
 
 /** Applique à `hero` les conséquences de la branche `outcome` du Test de Psychologie `stake` (`psychBranchOps`), sous

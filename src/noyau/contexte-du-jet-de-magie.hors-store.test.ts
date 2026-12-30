@@ -70,7 +70,7 @@ const MER = { travelPlan: { mode: 'mer', sea: { weather: { vent: 'violente-tempe
 
 function lanceur(over: Parameters<typeof combattantDeTest>[0] = {}): Combatant {
   return combattantDeTest({
-    id: 'w', label: 'W', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x: 2, y: 5 }, wounds: blessuresDeBase(20), weapons: [MELEE],
+    id: 'w', label: 'W', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, pos: { x: 2, y: 5 }, wounds: blessuresDeBase(20), weapons: [MELEE],
     characteristics: { intelligence: 45, 'force-mentale': 45, sociabilite: 45 },
     skills: [
       { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 },
@@ -84,10 +84,10 @@ function lanceur(over: Parameters<typeof combattantDeTest>[0] = {}): Combatant {
 
 /** `w` face à `h`, que protège l'aura de `p` ; `loin`, hors de l'aura. LDB 43 l.145 */
 function auCombat(w: Combatant, etat: { vents?: { connusDe: Camp[] }; enMer?: boolean } = {}) {
-  const h = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', pos: { x: 8, y: 5 }, wounds: blessuresDeBase(20), weapons: [MELEE] });
-  const p = combattantDeTest({ id: 'p', label: 'P', kind: 'heros', pos: { x: 9, y: 5 }, wounds: blessuresDeBase(20), weapons: [MELEE],
+  const h = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', pos: { x: 8, y: 5 }, wounds: blessuresDeBase(20), weapons: [MELEE] });
+  const p = combattantDeTest({ id: 'p', label: 'P', camp: 'groupe', pos: { x: 9, y: 5 }, wounds: blessuresDeBase(20), weapons: [MELEE],
     activeEffects: [{ label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, castWard: { radiusM: 4, mod: WARD } }] });
-  const loin = combattantDeTest({ id: 'loin', label: 'Loin', kind: 'heros', pos: { x: 8, y: 15 }, wounds: blessuresDeBase(20), weapons: [MELEE] });
+  const loin = combattantDeTest({ id: 'loin', label: 'Loin', camp: 'groupe', pos: { x: 8, y: 15 }, wounds: blessuresDeBase(20), weapons: [MELEE] });
   const order = [w.id, h.id, p.id, loin.id];
   const battle: BattleState = {
     combatants: [w, h, p, loin], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
@@ -155,7 +155,7 @@ describe('l’aperçu annonce la cible du jet (#6825)', () => {
   });
 
   it('Vents Tourbillonnants révélés : annoncés avant le dé', () => {
-    const { w } = auCombat(lanceur(), { vents: { connusDe: ['groupe', 'hostile'] } });
+    const { w } = auCombat(lanceur(), { vents: { connusDe: ['groupe', 'ennemis'] } });
     const { avant, jet } = apercuEtJet(w, SORT_A, {});
     expect(avant.target).toBe(jet);
     expect(somme(avant)).toBe(jet);
@@ -211,7 +211,7 @@ describe('la Focalisation lit le Domaine et le lieu, comme l’Incantation (LDB 
       return { jet: etape.target, avant: vue(null), apres: vue({ roll: 20, target: etape.target!, sl: drFixe(5), success: verdictFixe(true) }) };
     };
     const jet = nue + 15 + VENTS;
-    expect(lue(['hostile'])).toEqual({ jet, avant: { cible: jet, vents: true }, apres: { cible: jet, vents: true } });
+    expect(lue(['ennemis'])).toEqual({ jet, avant: { cible: jet, vents: true }, apres: { cible: jet, vents: true } });
     expect(lue(['groupe'])).toEqual({ jet, avant: { cible: nue + 15, vents: false }, apres: { cible: jet, vents: true } });
   });
 
@@ -276,7 +276,7 @@ describe('l’estimation est la fréquence des cent dés du jet (#6820)', () => 
     const w = lanceur();
     const tus = auTour(w, { vents: { connusDe: [] } });
     expect(tus.sort.landProb(tus.loin)).toBe(frequence(w, 0));
-    const dits = auTour(w, { vents: { connusDe: ['groupe', 'hostile'] } });
+    const dits = auTour(w, { vents: { connusDe: ['groupe', 'ennemis'] } });
     expect(dits.sort.landProb(dits.loin)).toBe(frequence(w, VENTS));
     expect(frequence(w, VENTS)).not.toBe(frequence(w, 0));
   });
@@ -391,7 +391,7 @@ describe('le DR d’un effet du lanceur entre une fois à chaque jet de magie (C
 describe('une incantation réécrite se juge en mer comme son premier jet (MDG 11 l.9)', () => {
   /** L'issue au dé `de` du Sort du Domaine A en mer, puis réécrite par `reecrire`. */
   function reecrite(de: number, reecrire: () => void) {
-    const { w } = auCombat(lanceur({ kind: 'heros', fortune: 1, resolve: 1, resilience: 1, talents: [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id as never, times: 1 }] }), { enMer: true });
+    const { w } = auCombat(lanceur({ camp: 'groupe', fortune: 1, resolve: 1, resilience: 1, talents: [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id as never, times: 1 }] }), { enMer: true });
     imposerLesD100(de);
     apercuEtJet(w, SORT_A, {});
     const premier = incantationEnCours(g())!.result!;

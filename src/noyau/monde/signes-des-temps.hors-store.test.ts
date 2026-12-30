@@ -92,14 +92,14 @@ describe.each(['4e', '5e'] as const)('Les signes des temps, %s', (coeur) => {
     /** `de` : le dé que posent les joueurs ; l'allié, tenu par la machine, tire le sien. */
     const jouer = (de: number, enduranceDeLAllie: number, second = false) => {
       const banc = ouvrirLeBanc({ catalogue: cat });
-      const personnage = (id: string, x: number, kind: Combatant['kind'], endurance = 45) => {
-        const c = combattantDeTest({ id, label: id, kind, pos: { x, y: 0 } });
+      const personnage = (id: string, x: number, camp: Combatant['camp'], endurance = 45) => {
+        const c = combattantDeTest({ id, label: id, camp, pos: { x, y: 0 } });
         c.characteristics.endurance = endurance;
         return c;
       };
       const musicien = { ...naitre('tintamarre-vert'), id: 'musicien', pos: { x: 0, y: 0 } };
-      const autres = [...(second ? [{ ...naitre('tintamarre-vert'), id: 'second', pos: { x: 0, y: 0 } }] : []), personnage('heros', 10, 'heros'), personnage('loin', 11, 'heros'), personnage('allie', 5, 'ennemi', enduranceDeLAllie)];
-      banc.setState({ party: autres.filter((c) => c.kind === 'heros') });
+      const autres = [...(second ? [{ ...naitre('tintamarre-vert'), id: 'second', pos: { x: 0, y: 0 } }] : []), personnage('heros', 10, 'groupe'), personnage('loin', 11, 'groupe'), personnage('allie', 5, 'ennemis', enduranceDeLAllie)];
+      banc.setState({ party: autres.filter((c) => c.camp === 'groupe') });
       banc.getState().lancerLaScene(testScene());
       banc.getState().lancerLeCombat('enc-mutants');
       banc.getState().fenetreValider('debutDuRound');

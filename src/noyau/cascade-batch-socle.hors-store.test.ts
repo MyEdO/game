@@ -77,7 +77,7 @@ describe('CHARGE UTILE par rangée (`meta`) — l’applier lit la donnée DE LA
     const vues: { id: string; meta: unknown }[] = [];
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-meta': spyApplier(vues, (step) => ({ id: 'step', meta: (step.participants ?? []).map((p) => ({ id: p.id, ...p.meta })) })) } });
     startCascade(banc.getState, banc.setState, {
-      title: 'Bande', purpose: 'test',
+      title: fixtureText('Bande'), purpose: 'test',
       steps: [band('bande-meta', [
         row(h1.id, { meta: { psychKind: 'peur', prevDR: 2 } }),
         row(h2.id, { meta: { psychKind: 'peur', prevDR: 0 } }),
@@ -104,7 +104,7 @@ describe('DÉTERMINATION par rangée (LDB 17 l.59)', () => {
     banc.setState({ party: [h1, h2] });
     const vues: { parts: { id: string; immune?: boolean }[] }[] = [];
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-psy': spyApplier(vues, (step) => ({ parts: (step.participants ?? []).map((p) => ({ id: p.id, immune: p.immune })) })) } });
-    startCascade(banc.getState, banc.setState, { title: 'Peur', purpose: 'test', steps: [psychBand()] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Peur'), purpose: 'test', steps: [psychBand()] });
 
     banc.getState().depenserLaDetermination(h1.id, 'immuniserALaPsychologie');
     const st = banc.getState().pendingCascade!.participants[0];
@@ -125,7 +125,7 @@ describe('DÉTERMINATION par rangée (LDB 17 l.59)', () => {
     const h1 = bandHero('h1', { resolve: 2 });
     banc.setState({ party: [h1] });
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-nue': spyApplier([], () => null) } });
-    startCascade(banc.getState, banc.setState, { title: 'X', purpose: 'test', steps: [band('bande-nue', [row(h1.id)])] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('X'), purpose: 'test', steps: [band('bande-nue', [row(h1.id)])] });
     banc.getState().depenserLaDetermination(h1.id, 'immuniserALaPsychologie');
     expect(banc.getState().pendingCascade!.participants[0].participants![0].result).toBeNull();
     expect(banc.getState().party[0].resolve).toBe(2);
@@ -139,7 +139,7 @@ describe('RÉSISTANCE (Menace) par rangée (LDB 10 l.1012-1016)', () => {
     banc.setState({ party: [h1, h2] });
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-menace': spyApplier([], () => null) } });
     startCascade(banc.getState, banc.setState, {
-      title: 'Contagion', purpose: 'test',
+      title: fixtureText('Contagion'), purpose: 'test',
       steps: [band('bande-menace', [row(h1.id, { menace: 'maladie' }), row(h2.id, { menace: 'maladie' })], { menace: 'maladie' })],
     });
     banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', h1.id);
@@ -154,7 +154,7 @@ describe('RÉSISTANCE (Menace) par rangée (LDB 10 l.1012-1016)', () => {
     const h1 = bandHero('h1', { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] });
     banc.setState({ party: [h1] });
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-nue2': spyApplier([], () => null) } });
-    startCascade(banc.getState, banc.setState, { title: 'X', purpose: 'test', steps: [band('bande-nue2', [row(h1.id)])] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('X'), purpose: 'test', steps: [band('bande-nue2', [row(h1.id)])] });
     banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', h1.id);
     expect(banc.getState().pendingCascade!.participants[0].participants![0].result).toBeNull();
     expect(banc.getState().party[0].usagesDeSeance).toBeUndefined();
@@ -208,7 +208,7 @@ describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la P
     const h2 = bandHero('h2', { diseases: [{ ...COLIQUE }] });
     banc.setState({ party: [h1, h2] });
     startCascade(banc.getState, banc.setState, {
-      title: 'Traversée', purpose: 'test',
+      title: fixtureText('Traversée'), purpose: 'test',
       steps: [band('testDeChacun', [row(h1.id), row(h2.id)], { aggregate: 'none', meta: { flowLabel: 'Traversée', onFail: EXTENUE } })],
     });
     commitRows([LOSE(50), WIN(50)]);
@@ -226,7 +226,7 @@ describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la P
     banc.setState({ party: [h1, h2] });
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-seam': spyApplier([], () => null) } });
     startCascade(banc.getState, banc.setState, {
-      title: 'X', purpose: 'test',
+      title: fixtureText('X'), purpose: 'test',
       steps: [
         band('bande-seam', [row(h1.id), row(h2.id)], { meta: { issueTue: true } }),
         band('bande-seam', [row(h1.id, { meta: { issueTue: true } }), row(h2.id)], { id: 'bande-2' }),

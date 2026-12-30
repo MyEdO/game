@@ -165,7 +165,7 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
       expect(s.flags[CLOS]).toBe(true);
       expect(s.pendingChapterRecap?.titre).toBe(paquet.narratif!.clotures[0].titre);
       expect(s.pendingChapterRecap?.objectifs)
-        .toEqual(['Trouver une place à bord d’une diligence pour Altdorf.', 'Examiner les lieux de l’embuscade.', 'Se rendre à Altdorf.']);
+        .toEqual(['Trouver une place à bord d’une diligence pour Altdorf.', 'Examiner les lieux de l’embuscade.', 'Se rendre à Altdorf.'].map((texte) => ({ texte })));
     } finally {
       partie.fermer();
     }

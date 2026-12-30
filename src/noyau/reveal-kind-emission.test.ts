@@ -58,7 +58,7 @@ describe('garde-fou RevealEntry — un kind déclaré = un kind émis (#942 L0)'
       .split('\n').filter((l) => l.includes("kind: 'entreeEnScene'")).map((l) => l.trim());
     expect(emissions.length, 'entreeEnScene.ts doit porter les émissions d’entrée de zone').toBeGreaterThan(0);
     for (const l of emissions) {
-      expect(l, 'le titre de la carte d’entrée est le LIBELLÉ de la scène visée').toMatch(/title: \w+\.label,/);
+      expect(l, 'le titre de la carte d’entrée est le LIBELLÉ de la scène visée').toMatch(/title: dataLabel\(\w+\.label\),/);
       expect(found(l)).toEqual(['1:entreeEnScene']);
     }
     // TABLEAU annoté : chaque entrée est un producteur.

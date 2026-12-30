@@ -262,7 +262,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     banc.abandonner();
     const b = banc.getState().battle!;
     const scene = banc.getState().scene!;
-    const hero = b.combatants.find((c) => c.kind === 'heros' && !c.aiControlled && !c.inert)!;
+    const hero = b.combatants.find((c) => c.camp === 'groupe' && !c.aiControlled && !c.inert)!;
     // Placement PRODUCTION : `placeCombatant` stampe la hauteur métrique `pos.h` (= 4 m, chemin de ronde z1).
     hero.pos = { x: 8, y: MOUTH_ROW, z: 1 };          // sur le chemin de ronde, au-dessus de la courtine
     placeCombatant(hero, scene, hero.pos);            // RAFRAÎCHIT pos.h depuis le relief (4 m) — comme en production
@@ -448,10 +448,10 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     banc.abandonner();
     const b = banc.getState().battle!;
     // Archers défenseurs = héros pilotés par l'IA, armés d'un arc, sur le chemin de ronde (z1).
-    const archers = b.combatants.filter((c) => c.aiControlled && c.kind === 'heros' && !c.inert && !c.mannedPoste);
+    const archers = b.combatants.filter((c) => c.aiControlled && c.camp === 'groupe' && !c.inert && !c.mannedPoste);
     expect(archers.length).toBe(5); // 4 archers 'A' + 1 guetteur 'G'
     for (const archer of archers) {
-      expect(archer.kind).toBe('heros');         // côté héros
+      expect(archer.camp).toBe('groupe');         // côté héros
       expect(archer.aiControlled).toBe(true);    // … mais piloté par l'IA (le joueur ne le micro-gère pas)
       expect(archer.weapons.some((w) => w.type === 'distance')).toBe(true); // armé d'un arc
       expect(b.order).toContain(archer.id);      // … et l'archer allié-IA A un tour
@@ -509,11 +509,11 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     // Servants de REMPART (affûts du chemin de ronde, z1) : alliés pilotés par l'IA.
     const crewRempart = crewAt(1);
     expect(crewRempart.length).toBeGreaterThan(0);
-    for (const id of crewRempart) expect(by(id)).toEqual({ entityId: { id: id }, side: 'allie', ai: true });
+    for (const id of crewRempart) expect(by(id)).toEqual({ entityId: { id: id }, camp: 'groupe', ai: true });
     // Servants de la BATTERIE assaillante (z0) : ennemis (pas d'IA-flag → agissent comme ennemis normaux).
     const crewBatterie = crewAt(0);
     expect(crewBatterie.length).toBeGreaterThan(0);
-    for (const id of crewBatterie) expect(by(id)).toEqual({ entityId: { id: id }, side: 'ennemi' });
+    for (const id of crewBatterie) expect(by(id)).toEqual({ entityId: { id: id }, camp: 'ennemis' });
     // Emplacements (rempart alliés / batterie ennemis) : INERTES, enrôlés SANS `ai`.
     const empls = scenarioConstruit.scene.entities.filter((e) => e.postes?.length);
     expect(empls.length).toBe(4);
@@ -525,6 +525,6 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     // Gobelins fantassins : 6 ennemis (marqueurs 'o').
     const gobs = scenarioConstruit.scene.entities.filter((e) => e.creature?.id === 'gobelin');
     expect(gobs.length).toBe(6);
-    for (const g of gobs) expect(by(g.id)).toEqual({ entityId: { id: g.id }, side: 'ennemi' });
+    for (const g of gobs) expect(by(g.id)).toEqual({ entityId: { id: g.id }, camp: 'ennemis' });
   });
 });

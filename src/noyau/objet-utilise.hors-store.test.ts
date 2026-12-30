@@ -57,7 +57,7 @@ const FOCALISATION = { id: 'focalisation', spec: 'aqshy', characteristic: 'force
 
 function heros(items: ItemInstance[], over: Parameters<typeof combattantDeTest>[0] = {}): Combatant {
   const c = combattantDeTest({
-    id: 'h', label: 'Porteur', kind: 'heros', pos: { x: 1, y: 1 }, items, wounds: blessuresDeBase(40, 30),
+    id: 'h', label: 'Porteur', camp: 'groupe', pos: { x: 1, y: 1 }, items, wounds: blessuresDeBase(40, 30),
     loadouts: [{ main: items.find((i) => i.kind === 'melee')?.uid }] as unknown as Combatant['loadouts'], ...over,
   });
   recomputeLoadout(c, banc.getState().catalogue);
@@ -65,7 +65,7 @@ function heros(items: ItemInstance[], over: Parameters<typeof combattantDeTest>[
 }
 const enScene = (c: Combatant) => banc.setState({ party: [c], battle: null });
 const enCombat = (c: Combatant) => {
-  const e = combattantDeTest({ id: 'e', label: 'Adversaire', kind: 'ennemi', pos: { x: 2, y: 1 }, wounds: blessuresDeBase(40) });
+  const e = combattantDeTest({ id: 'e', label: 'Adversaire', camp: 'ennemis', pos: { x: 2, y: 1 }, wounds: blessuresDeBase(40) });
   const ids = [c.id, e.id];
   banc.setState({
     party: [c], mode: 'battle', scene: testScene(),
@@ -261,7 +261,7 @@ describe('les munitions à poudre noire d’Aux Armes', () => {
     const c = heros([porte(arme, 'arme', 'solide', { qualities: [] }), porte(munition, 'f', 'solide', { qty: 3, qualities: [] })], { loadouts: [{ main: 'arme' }] as unknown as Combatant['loadouts'] });
     enCombat(c);
     const battle = banc.getState().battle!;
-    const allie = combattantDeTest({ id: 'a', label: 'Allié', kind: 'pnj', pos: voisin, wounds: blessuresDeBase(40) });
+    const allie = combattantDeTest({ id: 'a', label: 'Allié', camp: 'neutre', pos: voisin, wounds: blessuresDeBase(40) });
     banc.setState({ battle: { ...battle, combatants: [...battle.combatants, allie], order: [...battle.order, 'a'] } });
   };
   const tirer = (res: AttackResult, d100: number) => lesDesA(5, d100, () => { tirerLaMunition(res); draineCascade(banc.getState); });

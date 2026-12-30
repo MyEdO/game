@@ -166,7 +166,7 @@ describe('un geste sans effet se refuse (`regle`) et ne s’écrit pas', () => {
     const r = lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, fixture('defaite-dome.jsonl'));
     const rejouee = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, r.entete, r.gestes);
     try {
-      expect(rejouee.partie.etat().battle?.over, 'témoin : la partie va jusqu’à la défaite').toBe('defaite');
+      expect(rejouee.partie.etat().battle?.over?.groupe, 'témoin : la partie va jusqu’à la défaite').toBe('defaite');
     } finally {
       rejouee.partie.fermer();
     }

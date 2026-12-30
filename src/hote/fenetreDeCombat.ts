@@ -345,11 +345,11 @@ const viseeDuTerrain = (etat: Partie, z: Pick<Fenetre, 'fenetre.gestes'>): strin
 /** La fenêtre laisse-t-elle la main au terrain, où l'on place les siens ou désigne une cible ? */
 export const seJoueAuTerrain = (etat: Partie, z: Pick<Fenetre, 'fenetre.gestes'>): boolean => seDeploie(etat) || viseeDuTerrain(etat, z) !== null;
 
-/** Où se livre la bataille du tour, et les bandes d'en face. */
+/** Où se livre la bataille du tour, et les bandes de tous les camps d'en face. */
 function contreQui(etat: Partie): Ligne[] {
   const rencontre = etat.tourDeCampagne?.rencontres[0];
   if (!rencontre || !('camps' in rencontre)) return [];
-  const enFace = rencontre.camps.find((camp) => !camp.includes(etat.compagnieDuGroupe)) ?? [];
+  const enFace = rencontre.camps.filter((camp) => !camp.includes(etat.compagnieDuGroupe)).flat();
   return [ligne('ou', t('ecran.deploiement.ou', { lieu: nomDuLieuDe(etat, rencontre), bandes: listeEt(enFace.flatMap((id) => compagnieParId(etat, id)?.label ?? [])) }))];
 }
 

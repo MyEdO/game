@@ -38,8 +38,8 @@ function setup(spells: string[], n = 1, magick = true) {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
   enemies.slice(n).forEach((e) => (e.dead = true));
   const cibles = enemies.slice(0, n);
   cibles.forEach((E, i) => {

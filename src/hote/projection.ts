@@ -20,6 +20,7 @@ import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { listeEt, t } from '../i18n';
 import { texteDeLaRevelation } from './journalDesRevelations';
+import { banniereDe, banniereDuCombattant, campEnVue, type Banniere, type CampEnVue } from './campDuCombattant';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import type { PlayerText } from '../i18n/playerText';
 import { avecSigne } from '../lib/avecSigne';
@@ -84,8 +85,11 @@ import {
   armedIntentPortee,
   porteesDuTour,
   tileFromKey,
-  campDuGroupe,
-  avanceDuTrait,
+  blocDuCamp,
+  blocDuGroupe,
+  blocEnTete,
+  type IssueDuCamp,
+  issueEnVue,
   capEnCombat,
   fermeturesDeLaFenetre,
   combattantEnVue,
@@ -121,7 +125,6 @@ import {
   toutesLesAretesDeLaScene,
   dessinsDesAretes,
   masqueDuRegard,
-  campOf,
   casesDuGroupe,
   coquesDeLaScene,
   provenanceDesNavires,
@@ -236,6 +239,7 @@ import {
   type EndroitDeLaCarte,
   interlocuteursEnScene,
   estATousLesSieges,
+  avanceDuTrait,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -370,7 +374,9 @@ export function marqueAuNiveau(plan: Pick<PlanMisEnPage, 'echelleSansNom'>, l: P
 export interface CombattantProjete {
   id: string;
   nom: string;
-  camp: Combatant['kind'];
+  camp: CampEnVue;
+  /** Le camp nommé où il se bat, quand la bataille en oppose plus de deux (`banniereDe`) ; `null` sinon. */
+  banniere: Banniere | null;
   pb: [courant: number, max: number];
   avantage: number;
   /** L'unité de `avantage` (`uniteDElan`). */
@@ -568,9 +574,9 @@ export interface TerrainEnVue {
    *  (`Scene.lisiere`, semée par `sceneEnJeu`). MyEdO/game#6441 MyEdO/game#6459 */
   zoneJouable: RectDeCases;
   /** Les buts au sol de l'objectif de la bataille (`butsAuSol`) : leurs cases, à la couche montrée ou à la plus basse d'une
-   *  case inconnue, le camp qui en a l'avantage (celui d'une arrivée, celui qui tient un lieu, `null` à égalité) et le nom
-   *  d'un lieu. Vide sans but au sol. MyEdO/game#5215 */
-  buts: { cases: [x: number, y: number, z: number][]; camp: 'groupe' | 'ennemis' | null; nom: string | null }[];
+   *  case inconnue, le camp qui en a l'avantage (celui d'une arrivée, celui qui tient un lieu, `null` à égalité), sa bannière
+   *  (`banniereDe`) et le nom d'un lieu. Vide sans but au sol. MyEdO/game#5215 */
+  buts: { cases: [x: number, y: number, z: number][]; camp: Exclude<CampEnVue, 'neutre'> | null; banniere: Banniere | null; nom: string | null }[];
   /** L'état dont la scène est au déplacement libre (`Scene.deplacement`), que l'hôte bâtit en 3D : ce terrain n'a alors
    *  aucune case. MyEdO/game#7456 */
   libre?: Jeu & { readonly catalogue: Catalogue };
@@ -700,7 +706,7 @@ export interface Projection {
     tour: number | null;
     /** Les combattants de l'ordre du tour en vue (`ordreEnVue`). */
     tours: number;
-    fin: NonNullable<Jeu['battle']>['over'];
+    fin: IssueDuCamp | null;
     /** L'actif, `null` quand il n'est pas en vue (`combattantEnVue`). */
     actif: (CombattantProjete & { action: 'libre' | 'prise'; mouvement: [restant: number, total: number] }) | null;
     /** L'aperçu du premier clic du champ (`battle.preview`), que le second confirme. */
@@ -841,12 +847,6 @@ export function apparenceEnVue(etat: Parameters<typeof capEnCombat>[0] & { battl
   return { ...apparenceDuCombattant(c, cat, !!etat.battle), vue: vehicule && vueDuVehicule(vehicule, cat) };
 }
 
-/** Le camp courant du combattant `c` (`campOf`) par les yeux de qui la bataille se voit (`campDuGroupe`) : `heros` s'il en est. MyEdO/game#6358 */
-export const campEnVue = (etat: Parameters<typeof campDuGroupe>[0], c: Parameters<typeof campOf>[0]): Combatant['kind'] => {
-  const camp = campOf(c);
-  return camp === 'neutre' ? 'pnj' : (camp === 'groupe') === (campDuGroupe(etat) !== 'hostile') ? 'heros' : 'ennemi';
-};
-
 /** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur
  *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre ; `nom` : celui que le groupe lui connaît. #4860 ; #7465 */
 function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant | undefined, nom: string = garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté')): CombattantProjete {
@@ -858,6 +858,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
   return {
     nom,
     camp: campEnVue(etat, c),
+    banniere: banniereDuCombattant(etat, c),
     pb: [corps.wounds.current, corps.wounds.max],
     avantage: elanDe(c),
     uniteDElan: uniteDElan(cat),
@@ -1114,13 +1115,15 @@ const casesDesPions = (etat: EtatPourLaProjection): { groupe: Pt[]; autres: Pt[]
   ],
 });
 
-/** Les buts au sol de la bataille de `etat` (`butsAuSol`), au camp qui en a l'avantage, lu du camp du groupe (`campDuGroupe`). */
+/** Les buts au sol de la bataille de `etat` (`butsAuSol`), au bloc qui en a l'avantage (`blocEnTete`), lu de celui du groupe (`blocDuGroupe`). */
 const butsEnVue = (etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): TerrainEnVue['buts'] => {
-  const [nous, eux] = campDuGroupe(etat) === 'hostile' ? ['ennemis', 'groupe'] as const : ['groupe', 'ennemis'] as const;
-  return (etat.battle ? butsAuSol(etat, etat.battle.victoryCondition, etat.battle, scene, cat) : []).map(({ cases, nom, debout, arrivee }) => ({
-    cases: cases.map((p) => [p.x, p.y, p.z ?? 0]), nom: nom ?? null,
-    camp: arrivee ? (arrivee.camp === nous ? 'groupe' : 'ennemis') : debout[nous] === debout[eux] ? null : debout[nous] > debout[eux] ? 'groupe' : 'ennemis',
-  }));
+  return (etat.battle ? butsAuSol(etat, etat.battle.victoryCondition, etat.battle, scene, cat) : []).map(({ cases, nom, debout, arrivee }) => {
+    const camp = arrivee?.camp ?? blocEnTete(debout);
+    return {
+      cases: cases.map((p) => [p.x, p.y, p.z ?? 0]), nom: nom ?? null,
+      camp: camp ? (blocDuCamp(etat.battle!, camp) === blocDuGroupe(etat) ? 'groupe' : 'ennemis') : null, banniere: camp ? banniereDe(etat, camp) : null,
+    };
+  });
 };
 
 /** La hauteur du buste d'un corps au-dessus de ses pieds, en mètres. */
@@ -1410,7 +1413,7 @@ export function laCarteAttend(etat: EtatPourLaProjection): boolean {
 /** Ce que la carte attend du joueur au tour de son actif (`consigneDuCiblage`), en mots ; `null` sous un ciblage ordinaire. */
 export function consigneDeLaCarte(etat: EtatPourLaProjection): string | null {
   const attendue = etatDeLaBarre(etat).forme === 'spectatrice' ? null : consigneDuCiblage(() => etat);
-  return attendue && t('consigne.phase', { phase: attendue.phase, consigne: t(attendue.consigne) });
+  return attendue && t('consigne.phase', { phase: t(attendue.phase), consigne: t(attendue.consigne) });
 }
 
 /** Ce que le geste `arme` de l'actif, nommé à sa barre, attend du joueur : sa cible, d'aller en prendre une s'il n'y en a aucune (`vises`), ou l'endroit où il se joue ;
@@ -1549,7 +1552,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
     combat: b && tour
       ? {
           ...tour,
-          fin: b.over,
+          fin: issueEnVue(etat),
           actif: actif && mvt ? { ...combattant(etat, actif, actif), action: b.acted ? 'prise' : 'libre', mouvement: [mvt.restant, mvt.total] } : null,
           apercu: apercuDe(etat),
           barre: { forme: barre.forme, raison: barre.forme === 'ouverte' ? null : barre.raison },

@@ -183,8 +183,8 @@ describe('les Points cédés (VDM 83 l.61)', () => {
     expect(reserves(banc)).toEqual([destin + 1, resilience + 1]);
     expect([mage(banc).fate, mage(banc).resilience]).toEqual([1, 0]);
     expect(familier(banc).corps).toMatchObject({ fortune: destin + 1, resolve: resilience + 1 });
-    const pertes = JSON.stringify(banc.getState().journal).match(/"genre":"reserve"/g);
-    expect(pertes).toHaveLength(2);
+    const pertes = [...JSON.stringify(banc.getState().journal).matchAll(/"genre":"reserve"[^}]*"champ":"(\w+)"/g)].map((m) => m[1]);
+    expect(pertes, 'chaque Point cédé, puis celui que sa réserve ne contient plus (LDB 17 l.7)').toEqual(['fate', 'fortune', 'resilience', 'resolve']);
   });
 
   it('deux Points de Destin vont tous deux au Destin', () => {

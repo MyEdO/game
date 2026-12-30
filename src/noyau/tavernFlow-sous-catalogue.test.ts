@@ -72,7 +72,7 @@ describe('flux de taverne sous le catalogue de la partie', () => {
     });
     const a = catalogueDesProfils(37, 46);
     const b = catalogueDesProfils(52, 31);
-    const joueur = combattantDeTest({ kind: 'heros' });
+    const joueur = combattantDeTest({ camp: 'groupe' });
     const banc = ouvrirLeBanc({ catalogue: a });
     ouvrirLeBanc({ catalogue: commun });
     const jouer = (cat: Catalogue) => {
@@ -80,7 +80,7 @@ describe('flux de taverne sous le catalogue de la partie', () => {
       banc.setState({ party: [joueur], sequence: null, pendingCascade: null });
       expect(banc.getState().catalogue).toBe(cat);
       expect(catalogueDuProcessus()).toBe(commun);
-      banc.getState().jouerALaTaverne(joueur.id, { gameId: TORCHON_DE_FIXTURE.id, opponent: { kind: 'profil', id: visAVis }, allyProfil: allie });
+      banc.getState().jouerALaTaverne(joueur.id, { gameId: TORCHON_DE_FIXTURE.id, opponent: { nature: 'profil', id: visAVis }, allyProfil: allie });
       const partie = activeSequence<{ opponentValue: number; allyValue: number }>(banc.getState)?.chargeUtile;
       return [partie?.opponentValue, partie?.allyValue];
     };

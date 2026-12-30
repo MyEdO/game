@@ -33,27 +33,27 @@ describe.each(COEURS)('Tomber de sa monture, au cœur %s', (coeur, catalogue) =>
     seedBattleRng(8);
   });
 
-  /** Un couple en bataille, le cavalier `kind`, sa monture craintive ou non, face à un adversaire lointain. */
-  function couple({ kind = 'ennemi', nerveux = false, taille = 'grande', agilite = 200, perception = 200 }: {
-    kind?: 'heros' | 'ennemi'; nerveux?: boolean; taille?: SizeCategory; agilite?: number; perception?: number;
+  /** Un couple en bataille, le cavalier `camp`, sa monture craintive ou non, face à un adversaire lointain. */
+  function couple({ camp = 'ennemis', nerveux = false, taille = 'grande', agilite = 200, perception = 200 }: {
+    camp?: 'groupe' | 'ennemis'; nerveux?: boolean; taille?: SizeCategory; agilite?: number; perception?: number;
   } = {}) {
-    const cavalier = kind === 'heros' ? tousLesHerosDeScenario(idsDeTest)[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', { x: 5, y: 5 }, sourceDeLaGraine, undefined, cat);
+    const cavalier = camp === 'groupe' ? tousLesHerosDeScenario(idsDeTest)[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', { x: 5, y: 5 }, sourceDeLaGraine, undefined, cat);
     cavalier.pos = { x: 5, y: 5 };
     cavalier.initiative = 50;
     cavalier.characteristics.agilite = agilite;
     const monture = spawnEnemy({ ref: 'cheval' }, 'monture', { x: 6, y: 5 }, sourceDeLaGraine, undefined, cat);
     monture.traits = [{ id: 'taille', arg: taille }, { id: 'dresse-monture' }, ...(nerveux ? [{ id: 'nerveux' }] : [])];
     monture.size = taille;
-    monture.kind = cavalier.kind;
+    monture.camp = cavalier.camp;
     monture.initiative = 30;
     monture.characteristics.initiative = perception;
     const adverse = spawnEnemy({ ref: 'humain' }, 'adverse', { x: 1, y: 1 }, sourceDeLaGraine, undefined, cat);
-    adverse.kind = kind === 'heros' ? 'ennemi' : 'heros';
+    adverse.camp = camp === 'groupe' ? 'ennemis' : 'groupe';
     adverse.initiative = 40;
     const monteSansTour = nerveux && coeur === '4e';
     const order = [cavalier.id, 'adverse', ...(monteSansTour ? [] : ['monture'])];
     banc.setState({
-      scene: testScene(), party: kind === 'heros' ? [cavalier] : [],
+      scene: testScene(), party: camp === 'groupe' ? [cavalier] : [],
       battle: {
         combatants: [cavalier, monture, adverse], order, baseOrder: [...order], turn: 0, round: 1, action: null, selectedSpellId: null,
         reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -102,7 +102,7 @@ describe.each(COEURS)('Tomber de sa monture, au cœur %s', (coeur, catalogue) =>
   });
 
   it('un héros tombe d’abord, puis lance le dé de sa chute à la porte (4e), ou la subit sans dé (5e)', () => {
-    const { cavalier } = couple({ kind: 'heros' });
+    const { cavalier } = couple({ camp: 'groupe' });
     subir(cavalier, 'a-terre');
     expect(cavalier.mountId).toBeUndefined();
     expect(etapes().filter((e) => e.kind !== 'testDeclenche')).toHaveLength(coeur === '4e' ? 1 : 0);
@@ -112,7 +112,7 @@ describe.each(COEURS)('Tomber de sa monture, au cœur %s', (coeur, catalogue) =>
     ['surpris', 'cavalier', false, 'facile'], ['sonne', 'cavalier', false, 'intermediaire'],
     ['surpris', 'monture', true, 'facile'], ['empetre', 'monture', true, 'intermediaire'],
   ] as const)('%s subi par %s : le cavalier teste Chevaucher %s (AA 69 l.23-31)', (etat, qui, nerveux, difficulte) => {
-    const { cavalier, monture } = couple({ kind: 'heros', nerveux });
+    const { cavalier, monture } = couple({ camp: 'groupe', nerveux });
     subir(qui === 'cavalier' ? cavalier : monture, etat);
     expect(cavalier.mountId).toBe('monture');
     expect(etapes()).toMatchObject([{ kind: 'testDeclenche', actorId: cavalier.id, difficulty: difficulte }]);
@@ -126,14 +126,14 @@ describe.each(COEURS)('Tomber de sa monture, au cœur %s', (coeur, catalogue) =>
   });
 
   it.each(['surpris', 'empetre'])('la monture sans Nerveux qui subit %s ne menace pas son cavalier (AA 69 l.25, l.31)', (etat) => {
-    const { cavalier, monture } = couple({ kind: 'heros' });
+    const { cavalier, monture } = couple({ camp: 'groupe' });
     subir(monture, etat);
     expect(etapes()).toEqual([]);
     expect(cavalier.mountId).toBe('monture');
   });
 
   it('la monture Nerveuse Empêtrée ne fait rien tester au cavalier Empêtré lui aussi (AA 69 l.31)', () => {
-    const { cavalier, monture } = couple({ kind: 'heros', nerveux: true });
+    const { cavalier, monture } = couple({ camp: 'groupe', nerveux: true });
     subir(cavalier, 'empetre');
     subir(monture, 'empetre');
     expect(etapes()).toEqual([]);
@@ -205,13 +205,13 @@ describe.each(COEURS)('Tomber de sa monture, au cœur %s', (coeur, catalogue) =>
   });
 
   it('le cavalier Empêtré que rien ne retient ne teste rien (AA 69 l.29)', () => {
-    const { cavalier } = couple({ kind: 'heros' });
+    const { cavalier } = couple({ camp: 'groupe' });
     subir(cavalier, 'empetre');
     expect(etapes()).toEqual([]);
   });
 
   it('le héros retenu teste Chevaucher Intermédiaire pour s’accrocher (AA 69 l.29)', () => {
-    const { cavalier } = couple({ kind: 'heros' });
+    const { cavalier } = couple({ camp: 'groupe' });
     poserLEtat(cavalier, etat('empetre'), 1, cat, { auteur: 'adverse' });
     expect(etapes()).toMatchObject([{ kind: 'testDeclenche', actorId: cavalier.id, difficulty: 'intermediaire' }]);
   });

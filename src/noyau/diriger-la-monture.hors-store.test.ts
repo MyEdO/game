@@ -36,17 +36,17 @@ let cavalier: Combatant, monture: Combatant, premier: Combatant, second: Combata
 const relire = () => { [cavalier, monture, premier, second] = banc.getState().battle!.combatants; };
 
 /** Le couple au contact de `premier` et de `second`, au tour du cavalier. */
-function selle({ traits = [], emerite = false, camp = 'heros' as 'heros' | 'ennemi', loin = false, monteALOrdre = false }: { traits?: string[]; emerite?: boolean; camp?: 'heros' | 'ennemi'; loin?: boolean; monteALOrdre?: boolean } = {}) {
+function selle({ traits = [], emerite = false, camp = 'groupe' as 'groupe' | 'ennemis', loin = false, monteALOrdre = false }: { traits?: string[]; emerite?: boolean; camp?: 'groupe' | 'ennemis'; loin?: boolean; monteALOrdre?: boolean } = {}) {
   const heros = tousLesHerosDeScenario(idsDeTest);
-  cavalier = camp === 'heros' ? heros[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', CENTRE, sourceDeLaGraine, undefined, cat);
+  cavalier = camp === 'groupe' ? heros[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', CENTRE, sourceDeLaGraine, undefined, cat);
   cavalier.pos = { ...CENTRE };
   cavalier.weapons = [EPEE];
   cavalier.talents = (emerite ? [{ talentId: 'cavalier-emerite', times: 1 }] : []) as never;
   cavalier.skills = [...cavalier.skills.filter((s) => s.id !== 'chevaucher'), { id: 'chevaucher', spec: 'cheval', advances: 30 }] as never;
   monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', CENTRE, sourceDeLaGraine, undefined, cat);
-  monture.kind = cavalier.kind;
+  monture.camp = cavalier.camp;
   monture.traits = [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }, ...traits.map((id) => ({ id }))];
-  const adverses = camp === 'heros' ? ['premier', 'second'].map((id) => spawnEnemy({ ref: 'humain' }, id, CENTRE, sourceDeLaGraine, undefined, cat)) : heros.slice(0, 2);
+  const adverses = camp === 'groupe' ? ['premier', 'second'].map((id) => spawnEnemy({ ref: 'humain' }, id, CENTRE, sourceDeLaGraine, undefined, cat)) : heros.slice(0, 2);
   [premier, second] = adverses;
   premier.pos = { x: CENTRE.x + (loin ? 9 : 2), y: CENTRE.y };
   second.pos = { x: CENTRE.x + (loin ? 9 : 2), y: CENTRE.y + 1 };
@@ -56,7 +56,7 @@ function selle({ traits = [], emerite = false, camp = 'heros' as 'heros' | 'enne
   const scene = testScene();
   banc.setState({
     scene: { ...scene, dimensions: { w: 24, h: 24 }, layers: [{ ...scene.layers[0], tiles: Array.from({ length: 576 }, () => 'herbe') }] } as never,
-    party: camp === 'heros' ? [cavalier] : adverses,
+    party: camp === 'groupe' ? [cavalier] : adverses,
     battle: {
       combatants, order, baseOrder: [...order], turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -219,7 +219,7 @@ describe('la monture dirigée au cœur 4e', () => {
   });
 
   it('l’adversaire émérite fait attaquer sa monture en plus de sa propre attaque', () => {
-    selle({ camp: 'ennemi', emerite: true, traits: [GUERRE, NERVEUX] });
+    selle({ camp: 'ennemis', emerite: true, traits: [GUERRE, NERVEUX] });
     runEnemyAI(banc.getState, banc.setState, cavalier.id);
     banc.reprendreTout();
     expect(defenseEnCours(banc.getState()), 'prémisse : le cavalier frappe d’abord').toMatchObject({ attackerId: cavalier.id });

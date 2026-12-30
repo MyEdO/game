@@ -178,7 +178,7 @@ const NOMMES = [
   // `incidentDeBete.deces` (#7465) : la cause dont la bête meurt sur un Échec, LDB 22 l.103.
   'maladie',
   // `jauges.json › porteur` : qui tient la jauge.
-  'navire|personnage|lieu|pays|vehicule|chef|avisDeChef|relation',
+  'navire|personnage|lieu|pays|vehicule|chef|avisDeChef|relation|campagne',
   // Le terme de Formule `reserve` : la réserve du véhicule de l'auteur, EW 18 l.7-9.
   'score|marge',
   // `jauges.json › circonstances[].fait` (#7672, #7711) : le constat qu'une jauge de lieu ou de chef lit. EERC 108 l.17 ; AA 19 l.11
@@ -415,6 +415,8 @@ const NOMMES = [
   'danger|blessure',
   // `allureSchema` (#6432) : l'allure d'un corps humanoïde d'une race de rendu (`raceAppearance.json`).
   'debout|voute|brute|os',
+  // `circonstanceDuTestSchema` (#6817) : la circonstance du Test que nomme la ligne « Tests » d'un Talent.
+  'defense|charge|auContact|attaqueSupplementaire|tirRapide|viseLaTete|armeDEquipe|enSelle|testEtendu',
   'voiles|autres',
   'voile|avirons',
   // `autreAllureSchema` (#6485) : l'allure autre que debout d'une coupe de pièce de la garde-robe (`allures`).
@@ -504,7 +506,7 @@ const NOMMES = [
   'presenceDuGuet|taille',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|tenirSaPlace|etatBrise|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|objetsEloignes|lieuxMagiques|equipage|apaiserLEquipage|endormissement|incantation|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|poison|toxineAmbiante|toxineSoporifique|contraction|document|intrigue|contact|oppositionDeMelee|desDeuxArmes|etat|froid|conduite|chaleur|rencontreDExpedition|oppose|jeuDEsprit|mendicite|influence|localiser|empetre|frenesie|secondeVue|pisteDeBlesse|veracite|mensonge|foule|potDeVin|reparation|pointeDeVitesse|coutDeRelance',
+  'psych|tenirSaPlace|etatBrise|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|objetsEloignes|lieuxMagiques|equipage|apaiserLEquipage|endormissement|incantation|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|poison|toxineAmbiante|toxineSoporifique|contraction|document|intrigue|contact|oppositionDeMelee|desDeuxArmes|etat|froid|conduite|chaleur|rencontreDExpedition|oppose|jeuDEsprit|mendicite|influence|localiser|empetre|frenesie|secondeVue|pisteDeBlesse|veracite|mensonge|foule|potDeVin|reparation|pointeDeVitesse|coutDeRelance|briserUnObjet|faim|soif|marcheForcee|poursuite|fuite|sorcier|artefactMagique|frappeReactive|assommer|jeuDeCartes',
   // `methodes-d-intrigue` (#7489) : la précision d'un levier, la réponse devinée, les contextes d'un acte. HEPG 51 l.151-160, l.212-219
   'indice|raison|degre',
   'humeur|tout',
@@ -622,7 +624,7 @@ const NOMMES = [
   'moitieDuMouvement',
   'nuit|voyage|flux|combat',
   'noise|magic',
-  'soi|allie|adversaire|groupe|neutre|hostile',
+  'soi|allie|adversaire|groupe|neutre|ennemis',
   'target|caster|victime',
   // `giveTrapping.provenance` (#6255) : de qui ou de quoi vient l'objet donné. EDOC 104 l.102 ; DSLF 079 l.25
   'target|nature',
@@ -761,6 +763,8 @@ const NOMMES = [
   'groupe|porteurs|heros|navire|membreAuHasard|participants|compagnonsTemoins|ciblesDuSort|target|caster',
   // `payeurSchema` (`grammaire/mecanique/valeursDOp.ts`, #5468) : qui paie un prix.
   'groupe|heros|compagnie',
+  // `campSchema` (#5210) : les camps d'une rencontre.
+  'groupe|ennemis|camp-3|camp-4|camp-5|camp-6',
   // `capaciteDeTraitSchema` (#4056) : une capacité de Trait, nommée par le libellé de son champ (`traits.suppressesCapabilities`).
   Object.keys(traitCapabilitiesSchema.shape).join('|'),
   // `capaciteDObjetSchema` (#4056) : une capacité d'objet, nommée par le libellé de son champ (`skills.tool.capability`).
@@ -936,7 +940,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'nuit|voyage|meteo|flux|activite|combat',
   'none|half|crawl',
   'oppose|etendu',
-  'groupe|ennemis',
   'groupe|heros',
   'pas|trot|galop',
   'rafle-le-pot|reprend-mise|cible-ou-passe|remise-ou-abandon|quitte-la-manche',

@@ -120,7 +120,7 @@ function settle(): void {
 /** Le chef de la première pièce servie du groupe et sa pièce, l'arme d'artillerie que `applyShipPostes` dérive de son
  *  poste au démarrage. */
 function servant(): { gunner: Combatant; piece: Weapon } {
-  const gunner = banc.getState().battle!.combatants.find((c) => c.kind === 'heros' && c.mannedPoste)!;
+  const gunner = banc.getState().battle!.combatants.find((c) => c.camp === 'groupe' && c.mannedPoste)!;
   return { gunner, piece: gunner.weapons.find((w) => w.uid === gunner.mannedPoste!.item.uid)! };
 }
 
@@ -164,7 +164,7 @@ function aLaBaliste(scene: Scene): Scene {
  */
 describe('resolveShipUnits — le navire est une UNITÉ (naufrage OU abordage)', () => {
   const mk = (id: string, patch: Partial<Combatant> = {}): Combatant =>
-    (blessuresSurLeProfil({ id, name: id, kind: 'ennemi', wounds: blessuresDeBase(10), conditions: [], weapons: [], ...patch })) as unknown as Combatant;
+    (blessuresSurLeProfil({ id, name: id, camp: 'ennemis', wounds: blessuresDeBase(10), conditions: [], weapons: [], ...patch })) as unknown as Combatant;
 
   it('coque à 0 PB sans État naufrage → reste en jeu, l\'équipage aussi (MDG 70 l.5)', () => {
     const hull = mk('h', { bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', wounds: blessuresDeBase(50, 0), crewIds: ['a', 'b'] });
@@ -181,7 +181,7 @@ describe('resolveShipUnits — le navire est une UNITÉ (naufrage OU abordage)',
     const lines = resolveShipUnits([hull, a, b]);
     expect(a.outOfRencontre).toBe(true);
     expect(b.outOfRencontre).toBe(true);
-    expect(lines.map((e) => (e.sorte === 'fait' ? e.fait : e)), 'un retrait par marin').toEqual(['a', 'b'].map((cible) => ({ genre: 'presence', cible, camp: 'hostile', raison: 'naufrage', valeur: -1 })));
+    expect(lines.map((e) => (e.sorte === 'fait' ? e.fait : e)), 'un retrait par marin').toEqual(['a', 'b'].map((cible) => ({ genre: 'presence', cible, camp: 'ennemis', raison: 'naufrage', valeur: -1 })));
   });
 
   it('équipage TOUT vaincu → la coque intacte est prise et quitte le combat (outOfRencontre)', () => {
@@ -190,7 +190,7 @@ describe('resolveShipUnits — le navire est une UNITÉ (naufrage OU abordage)',
     const lines = resolveShipUnits([hull, a, b]);
     expect(hull.outOfRencontre).toBe(true);
     expect(isOutOfAction(hull)).toBe(true);
-    expect(lines.map((e) => (e.sorte === 'fait' ? e.fait : e))).toEqual([{ genre: 'presence', cible: 'h', camp: 'hostile', raison: 'prise', valeur: -1 }]);
+    expect(lines.map((e) => (e.sorte === 'fait' ? e.fait : e))).toEqual([{ genre: 'presence', cible: 'h', camp: 'ennemis', raison: 'prise', valeur: -1 }]);
   });
 
   it('coque SANS équipage déclaré → jamais « prise » d\'office (résolue par ses seules Blessures)', () => {
@@ -243,7 +243,7 @@ describe('Combat naval e2e — VICTOIRE par ABORDAGE', () => {
     settle();
     const b2 = banc.getState().battle!;
     expect(isOutOfAction(byId(b2, COGUE))).toBe(true);
-    expect(b2.over).toBe('victoire');
+    expect(b2.over?.groupe).toBe('victoire');
   });
 });
 
@@ -258,7 +258,7 @@ describe('Affordance de tir de pièce servie — ok / range / arc (chemin joueur
     launch(2399460293, scene);
     const get = () => banc.getState();
     const battle = get().battle!;
-    const gunner = battle.combatants.find((c) => c.kind === 'heros' && c.mannedPoste)!;
+    const gunner = battle.combatants.find((c) => c.camp === 'groupe' && c.mannedPoste)!;
     const cogue = byId(battle, COGUE);
     const barge = byId(battle, BARGE);
     expect(capEnCombat(get(), barge.id)).toBe('N'); // cap authoré appliqué (arc tribord = plein Est)
@@ -318,7 +318,7 @@ describe('Combat naval e2e — VICTOIRE par PRISE sous le feu du pierrier', () =
     expect(cogue.wounds.current).toBeLessThan(cogue.wounds.max);
     expect(stacks(cogue, 'naufrage')).toBe(0);
     expect(cogue.exitReason).toBe('prise');
-    expect(b.over).toBe('victoire');
+    expect(b.over?.groupe).toBe('victoire');
   });
 });
 
@@ -360,6 +360,6 @@ describe('Combat naval e2e — VICTOIRE par NAUFRAGE', () => {
     expect(naufrage.map((l) => l.entree.sorte === 'fait' && [l.entree.fait.cible, l.entree.source?.entite])).toEqual([[COGUE, { kind: 'etat', id: 'inondation' }]]);
     for (const id of crewIds) expect(byId(b, id).exitReason, id).toBe('naufrage');
     expect(isOutOfAction(byId(b, COGUE))).toBe(true);
-    expect(b.over).toBe('victoire');
+    expect(b.over?.groupe).toBe('victoire');
   });
 });

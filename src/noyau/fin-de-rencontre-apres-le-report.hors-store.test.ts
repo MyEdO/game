@@ -58,7 +58,7 @@ interface Fixture {
   /** L'ennemi porte le Trait Corruption (Mineure) : la bande d'Exposition de fin s'ouvre. */
   corrupteur: boolean;
   onVictory?: Effect[];
-  /** Un PNJ allié à fiche de personnage (`kind:'heros'`), hors `party`, au seuil. */
+  /** Un PNJ allié à fiche de personnage (`camp: 'groupe'`), hors `party`, au seuil. */
   allieHorsGroupe?: boolean;
   /** Une Zone `noCorruption` couvre la case du premier héros. LDB 48 l.391 */
   zoneSansCorruption?: boolean;
@@ -82,8 +82,8 @@ function rencontre(f: Fixture): { H: Combatant[]; allie?: Combatant } {
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
-  const H = b.combatants.filter((c) => c.kind === 'heros' && party.some((h) => h.id === c.id));
-  const E = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.filter((c) => c.camp === 'groupe' && party.some((h) => h.id === c.id));
+  const E = b.combatants.filter((c) => c.camp === 'ennemis');
   E.forEach((e) => {
     e.traits = f.corrupteur ? [{ id: 'corruption', arg: 'mineure' }] as Combatant['traits'] : (e.traits ?? []).filter((t) => t.id !== 'corruption');
     e.dead = true;
@@ -129,7 +129,7 @@ describe('#4860 — les fenêtres de fin ouvertes après le report écrivent `pa
   it('(1) seuil raté, Résilience, « Je te renie ! » : la Résilience dépensée est celle du groupe, aucune mutation', () => {
     const { H } = rencontre({ auSeuil: 1, resilience: 2, corrupteur: false, onVictory: UN_POINT_A_TOUS });
     checkBattleOver(g, banc.setState);
-    expect(g().battle!.over).toBe('victoire');
+    expect(g().battle!.over?.groupe).toBe('victoire');
     seuilRate();
     const groupeAvant = g().party;
     trancherLeReniement(g, true);
@@ -180,7 +180,7 @@ describe('#4860 — les fenêtres de fin ouvertes après le report écrivent `pa
       avanceEtapeCascade(g);
     }
     expect(bandes.size).toBe(1);
-    expect(g().battle!.over, 'chemin : le report fait').toBe('victoire');
+    expect(g().battle!.over?.groupe, 'chemin : le report fait').toBe('victoire');
   });
 
   it('(8) après la dernière fenêtre et la sortie de l’écran de victoire, le groupe garde les écritures ; `actorIn` rend sa copie', () => {
@@ -203,7 +203,7 @@ describe('#4860 — `onVictory` écrit `party`', () => {
     ] as Effect[] });
     const xp = duGroupe(H[0].id).xp ?? 0;
     checkBattleOver(g, banc.setState);
-    expect(g().battle!.over).toBe('victoire');
+    expect(g().battle!.over?.groupe).toBe('victoire');
     expect(duGroupe(H[0].id).corruption).toBe(2);
     expect(duGroupe(H[0].id).xp).toBe(xp + 10);
     expect(g().pendingVictory?.xp[H[0].id]).toBe(10);
@@ -215,7 +215,7 @@ describe('#4860 — `onVictory` écrit `party`', () => {
       { type: 'ops', on: 'heros', heroId: '', ops: [{ op: 'px', amount: 25 }] },
     ] as Effect[] });
     checkBattleOver(g, banc.setState);
-    expect(g().battle!.over).toBe('victoire');
+    expect(g().battle!.over?.groupe).toBe('victoire');
     expect(g().pendingVictory?.xp).toEqual({ [H[0].id]: 35, [H[1].id]: 10 });
   });
 
@@ -247,7 +247,7 @@ describe('#4860 — l’univers d’un acteur après le report', () => {
   it('(I) `actorIn` et `porteurParId` rendent la copie du groupe', () => {
     const { H } = rencontre({ auSeuil: 0, resilience: 0, corrupteur: false });
     checkBattleOver(g, banc.setState);
-    expect(g().battle!.over).toBe('victoire');
+    expect(g().battle!.over?.groupe).toBe('victoire');
     H.forEach((h, i) => {
       expect(actorIn(g(), h.id)).toBe(g().party[i]);
       expect(porteurParId(g(), h.id)).toBe(g().party[i]);
@@ -270,11 +270,11 @@ describe('#4860 — l’univers d’un acteur après le report', () => {
 
 
 describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
-  for (const tour of ['ennemi', 'heros'] as const) it(`(D) dernier héros frappé à mort au tour ${tour === 'ennemi' ? 'de l’ennemi' : 'du héros'}, siège humain, « Meurs un autre jour » : le report suit, le groupe porte le Destin débité sans champ de rencontre`, () => {
+  for (const tour of ['ennemis', 'groupe'] as const) it(`(D) dernier héros frappé à mort au tour ${tour === 'ennemis' ? 'de l’ennemi' : 'du héros'}, siège humain, « Meurs un autre jour » : le report suit, le groupe porte le Destin débité sans champ de rencontre`, () => {
     banc.recomposer(catalogueDeCibleInconsciente('mort-auto', SANS_DEROUTE));
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     const b = g().battle!;
-    banc.setState({ battle: { ...b, turn: b.order.indexOf(tour === 'ennemi' ? E.id : H.id), acted: false },
+    banc.setState({ battle: { ...b, turn: b.order.indexOf(tour === 'ennemis' ? E.id : H.id), acted: false },
       net: { ...initialNet(), mode: 'hote', mySeat: 0, slots: [0, 0, 0, 0], ownership: {} } } as never);
     const posDuGroupe = structuredClone(g().party[0].pos);
     const fate = H.fate ?? 0;
@@ -286,7 +286,7 @@ describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
     expect(g().battle!.over, 'la défaite attend le Destin').toBeFalsy();
     g().fenetreChoisir('destin', 'issue', 'survivre');
     banc.jusquA((s) => !!s.battle?.over, 20);
-    expect(g().battle!.over).toBe('defaite');
+    expect(g().battle!.over?.groupe).toBe('defaite');
     expect(g().party[0].fate).toBe(fate - 1);
     expect(g().party[0].outOfRencontre).toBeFalsy();
     expect(g().party[0].pos).toEqual(posDuGroupe);
@@ -295,7 +295,7 @@ describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
   it('(V) le Sort du héros abat le dernier ennemi et met un allié à Destin hors de combat : la victoire attend « Meurs un autre jour », le groupe porte le Destin débité sans champ de rencontre', () => {
     banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' })); // AA 45 l.43
     const T2 = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 });
-    const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), T2] }, 'enc-mutants', 'heros');
+    const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), T2] }, 'enc-mutants', 'groupe');
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, slots: [0, 0, 0, 0], ownership: {} } } as never);
     H.talents = [...H.talents, { talentId: 'diction-instinctive', times: 1 }];
     T!.wounds.current = 1;
@@ -312,7 +312,7 @@ describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
     g().fenetreChoisir('destin', 'issue', 'survivre');
     draineCascade(g);
     banc.jusquA((s) => !!s.battle?.over, 20);
-    expect(g().battle!.over).toBe('victoire');
+    expect(g().battle!.over?.groupe).toBe('victoire');
     const duGroupeT = g().party.find((h) => h.id === T!.id)!;
     expect(duGroupeT.fate).toBe(fate - 1);
     expect(duGroupeT.outOfRencontre).toBeFalsy();
@@ -330,7 +330,7 @@ describe('#4860 — les champs de rencontre se lisent sur la file après le repo
     onTestFinished(desabonner);
     frapper(banc, H, E, [5, 99]);
     jouerLaBande(true);
-    expect(g().battle!.over).toBe('victoire');
+    expect(g().battle!.over?.groupe).toBe('victoire');
     expect(inBattleId(g().battle, H.id)?.pos, 'chemin : la case de terrain').toBeDefined();
     expect(porteurParId(g(), H.id)?.pos, 'chemin : la copie du groupe n’a pas la case de terrain').not.toEqual(inBattleId(g().battle, H.id)?.pos);
     expect(effetsDeLAppel(g(), evenements)).toContainEqual(expect.objectContaining({ quoi: 'coup', de: H.id, vers: E.id }));
@@ -343,7 +343,7 @@ describe('#4860 — les champs de rencontre se lisent sur la file après le repo
     ] as Effect[] });
     const posDuGroupe = structuredClone(g().party[0].pos);
     checkBattleOver(g, banc.setState);
-    expect(g().battle!.over).toBe('victoire');
+    expect(g().battle!.over?.groupe).toBe('victoire');
     expect(posDuGroupe, 'chemin : l’atterrissage change la case').not.toEqual(to);
     expect(duGroupe(H[0].id).pos).toEqual(posDuGroupe);
   });
@@ -355,7 +355,7 @@ describe('#4860 — les champs de rencontre se lisent sur la file après le repo
     H[0].corruption = corruptionThreshold(H[0]);
     H[1].corruption = 0;
     checkBattleOver(g, banc.setState);
-    expect(g().battle!.over).toBe('victoire');
+    expect(g().battle!.over?.groupe).toBe('victoire');
     seuilRate();
     draineCascade(g);
     expect(duGroupe(H[0].id).damned, 'chemin : la mutation d’office damne H0 au groupe').toBe(true);
@@ -396,7 +396,7 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
     expect(!!inBattleId(g().battle, 'pos-a'), 'chemin : la bête engagée est dans la file').toBe(location.kind === 'avec-son-proprietaire');
     checkBattleOver(g, banc.setState);
     jouerLaBande(false);
-    expect(g().battle!.over).toBe('victoire');
+    expect(g().battle!.over?.groupe).toBe('victoire');
     expect(corruptionDue(g())).toMatchObject({ heroId: 'pos-a', kind: 'seuil' });
     seuilRate();
   };
@@ -445,7 +445,7 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
   it('une bête sans lien, engagée : un effet joué après le report va à sa possession', () => {
     rencontre({ auSeuil: 0, resilience: 0, corrupteur: false, bete: (maitre) => ({ ...naitre(maitre, SITUATIONS.engagée, 0, false), learnedTraits: ['dresse-dompte', 'dresse-magie'] }) });
     checkBattleOver(g, banc.setState);
-    expect(g().battle!.over).toBe('victoire');
+    expect(g().battle!.over?.groupe).toBe('victoire');
     poserLEtat(actorIn(g(), 'pos-a')!, COND.extenue, 1, g().catalogue);
     banc.setState(touchActors(g()));
     expect(possession().corps!.conditions).toMatchObject([{ id: COND.extenue }]);
@@ -478,7 +478,7 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
     const ids = [H[0].id, 'pos-a'];
     for (const id of ids) inBattleId(g().battle, id)!.wounds.current = 1;
     checkBattleOver(g, banc.setState);
-    expect(g().battle!.over).toBe('victoire');
+    expect(g().battle!.over?.groupe).toBe('victoire');
     for (const id of ids) poserLEtat(actorIn(g(), id)!, COND.sonne, 1, g().catalogue);
     banc.setState(touchActors(g()));
     const vus = () => plateauEnVue(g()).filter((c) => ids.includes(c.id));

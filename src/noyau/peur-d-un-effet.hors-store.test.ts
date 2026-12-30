@@ -67,8 +67,8 @@ const dues = (id = 'cible') => collectRoundEndPsych(banc.getState, relu(id), g()
 
 function combat(coeur: Coeur, cible: Partial<Combatant> = {}, auteur: Partial<Combatant> = {}): void {
   banc = ouvrirLeBanc({ catalogue: catalogue(coeur), desFixes: true });
-  const a = combattantDeTest({ id: 'auteur', label: 'Auteur', kind: 'ennemi', pos: { x: 1, y: 1 }, wounds: blessuresDeBase(30), ...auteur });
-  const c = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'heros', pos: { x: 4, y: 1 }, wounds: blessuresDeBase(30), characteristics: { 'force-mentale': 30 }, ...cible });
+  const a = combattantDeTest({ id: 'auteur', label: 'Auteur', camp: 'ennemis', pos: { x: 1, y: 1 }, wounds: blessuresDeBase(30), ...auteur });
+  const c = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'groupe', pos: { x: 4, y: 1 }, wounds: blessuresDeBase(30), characteristics: { 'force-mentale': 30 }, ...cible });
   const order = [a.id, c.id];
   banc.setState({
     mode: 'battle', scene: { ...emptyScene('scene-test', 12, 3), metresPerTile: 1 }, party: [structuredClone(c)], pendingCascade: null,
@@ -187,7 +187,7 @@ describe('un Sort qui provoque la Peur en est la source, pas son lanceur (VDM 51
     relu('auteur').dead = true;
     checkBattleOver(banc.getState, banc.setState);
     draineCascade(banc.getState, 60, () => 1);
-    expect([g().battle!.over, g().party[0].psychState ?? []]).toEqual(['victoire', []]);
+    expect([g().battle!.over?.groupe, g().party[0].psychState ?? []]).toEqual(['victoire', []]);
   });
 
   it('aucune entité de scène ne prend l’id d’une étiquette de Sort', () => {
@@ -223,10 +223,10 @@ describe('la source surmontée en un seul Test par Sans Peur (LDB 10 l.1047)', (
 
 describe('qui l’éprouve (LDB 21 l.41, l.56)', () => {
   it.each([['4e', 'peur', true], ['4e', 'terreur', true], ['5e', 'peur', false], ['5e', 'terreur', false]] as const)('%s, %s de l’auteur sur un allié connu : %s (CRB 041 l.23, l.41-43)', (coeur, type, eprouvee) => {
-    for (const [kind, attendue] of [['ennemi', eprouvee], ['heros', true]] as const) {
-      combat(coeur, { kind });
+    for (const [camp, attendue] of [['ennemis', eprouvee], ['groupe', true]] as const) {
+      combat(coeur, { camp });
       poser(2, MANOEUVRE, 'auteur', 'cible', type);
-      expect(peurs().length + draineCascade(banc.getState, 60, () => 99).length > 0, kind).toBe(attendue);
+      expect(peurs().length + draineCascade(banc.getState, 60, () => 99).length > 0, camp).toBe(attendue);
     }
   });
 
@@ -286,7 +286,7 @@ describe('la Peur d’un Sort se tient au milieu de sa zone, et finit avec elle 
 
   it('la zone d’un autre lanceur porte sa propre Peur', () => {
     combat('4e');
-    const autre = combattantDeTest({ id: 'autre', label: 'Autre', kind: 'ennemi', pos: { x: 11, y: 1 }, wounds: blessuresDeBase(30) });
+    const autre = combattantDeTest({ id: 'autre', label: 'Autre', camp: 'ennemis', pos: { x: 11, y: 1 }, wounds: blessuresDeBase(30) });
     g().battle!.combatants.push(autre);
     hanter(8);
     hanter(1, 9, 'autre');
@@ -410,7 +410,7 @@ describe('sur le Soleil violet du livre (VDM 57 l.62-66 ; VDM 10 l.78-97)', () =
   /** Le Soleil violet part de l'auteur vers l'est ; ses dés : direction, mètres ; chaque autre à 1. */
   const des = (direction: number, metres: number): PoseDe => (e) => (e.kind === 'vortexDirection' ? direction : e.kind === 'vortexDistance' ? metres : 1);
   const soleil = (direction: number, metres: number, largeur = 30, cible: Partial<Combatant> = {}, drDOption = 4, coeur: Coeur = '4e') => {
-    combat(coeur, { kind: 'ennemi', wounds: blessuresDeBase(90), pos: { x: 6, y: 5 }, characteristics: profilDeTest({ 'force-mentale': 1 }), ...cible }, { kind: 'heros', pos: { x: 2, y: 5 }, characteristics: profilDeTest({ 'force-mentale': 20 }) });
+    combat(coeur, { camp: 'ennemis', wounds: blessuresDeBase(90), pos: { x: 6, y: 5 }, characteristics: profilDeTest({ 'force-mentale': 1 }), ...cible }, { camp: 'groupe', pos: { x: 2, y: 5 }, characteristics: profilDeTest({ 'force-mentale': 20 }) });
     banc.setState({ scene: { ...emptyScene('scene-test', largeur, 11), metresPerTile: 1 } });
     const sort = garanti(effectiveSpellOf({ spellId: CENDRE_DU_LIVRE }, relu('auteur'), g().catalogue), CENDRE_DU_LIVRE, 'sort');
     applyCast(banc.getState, banc.setState, PASSE, relu('auteur'), [], sort, { cast: true, roll: 10, target: 90, sl: drFixe(4), isCritical: false, isFumble: false }, false, undefined, { drDOption });
@@ -443,7 +443,7 @@ describe('sur le Soleil violet du livre (VDM 57 l.62-66 ; VDM 10 l.78-97)', () =
   });
 
   it('le nuage qui blesse la cible lui offre son Destin (CRB 025 l.25)', () => {
-    soleil(4, 8, 30, { kind: 'heros', important: true, fate: 1 }, 4, '5e');
+    soleil(4, 8, 30, { camp: 'groupe', important: true, fate: 1 }, 4, '5e');
     expect([g().pendingFateSave?.source, relu('cible').wounds.current]).toEqual(['avantLesDegats', 90]);
   });
 

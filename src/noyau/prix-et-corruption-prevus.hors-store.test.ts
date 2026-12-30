@@ -89,7 +89,7 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
 
   it('qui ne reçoit pas la Corruption (LDB 19 l.29, l.70) : rien de prévu, rien d’appliqué', () => {
     const h = expositionRatee();
-    const sansRegles = { ...h, kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, followsCharacterRules: false } as Combatant;
+    const sansRegles = { ...h, camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, followsCharacterRules: false } as Combatant;
     set({ party: [sansRegles] });
     expect(consequences()).toEqual([]);
     get().jetValider('cascade');

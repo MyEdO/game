@@ -88,7 +88,7 @@ describe('schéma des options d’un Sort', () => {
     refuse(groupe({ kind: 'all', of: [AVEUGLE_AU_LANCEUR, { kind: 'not', of: surLaCible }] }), 'se juge sur le lanceur');
     refuse(groupe({ ...AVEUGLE_AU_LANCEUR, value: { who: 'target', field: 'advantage' } }), 'se juge sur le lanceur');
     refuse(groupe({ kind: 'engaged' }), 'se juge sur le lanceur');
-    refuse(groupe({ kind: 'relation', who: 'caster', is: 'hostile' }), 'se juge sur le lanceur');
+    refuse(groupe({ kind: 'relation', who: 'caster', is: 'ennemis' }), 'se juge sur le lanceur');
   });
 
   it('refuse deux échelles, une échelle sans clause, une clause « de: option » et un cap au choix dans une option', () => {

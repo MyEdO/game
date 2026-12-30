@@ -88,7 +88,7 @@ const instance = (id: string, uid: string, qualities: QualityInstance[], champs:
   return { ...it, uid, qualities: [...it.qualities, ...qualities], ...champs };
 };
 function heros(items: ItemInstance[], champs: Partial<Combatant> = {}): Combatant {
-  const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', items, ...champs });
+  const c = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', items, ...champs });
   const lame = items.find((i) => i.kind === 'melee' || i.kind === 'distance');
   if (lame) { c.loadouts = [{ id: 'l', label: 'l', main: lame.uid, secondaire: null }] as never; c.activeLoadoutId = 'l'; }
   recomputeLoadout(c, cat);
@@ -110,7 +110,7 @@ const mordu = (id: string, uid = 'o', champs: Partial<ItemInstance> = {}): ItemI
 describe('ce qui dort n’agit plus, le reste agit', () => {
   it('arme : ses Dégâts et ce qu’elle blesse par sa seule magie', () => {
     const b = partie(heros([mordu('lame')]));
-    const spectre = combattantDeTest({ id: 's', kind: 'ennemi', traits: [{ id: 'spectral' }] });
+    const spectre = combattantDeTest({ id: 's', camp: 'ennemis', traits: [{ id: 'spectral' }] });
     const lu = () => { const c = porteur(b); return { bf: bonusDeForce(c, cat), agilite: effectiveChar(c, 'agilite', cat), magique: estMagique(c.weapons[0], cat), sansEffet: incomingDamageNullified(spectre, sourceDuCoup(c.weapons[0], c, cat), cat) }; };
     const jour = lu();
     b.setState({ gameTime: MINUIT });

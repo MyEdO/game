@@ -38,7 +38,7 @@ const g = () => banc.getState();
 
 /** Un héros à Endurance 43 (Bonus d'Endurance 4), porteur de `over`. */
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  Object.assign(combattantDeTest({ id, label: id, kind: 'heros', characteristics: { endurance: 43 } }), over);
+  Object.assign(combattantDeTest({ id, label: id, camp: 'groupe', characteristics: { endurance: 43 } }), over);
 
 /** Un effet qui ajoute 2 DR aux Tests réussis de la Caractéristique de fixture (`TESTE_DE_TEST`). */
 const DEUX_DR: Partial<Combatant> = { activeEffects: [{ label: 'Œil vif', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ characteristic: 'capacite-de-combat', bonus: 2, surReussite: true }] }] as never };
@@ -76,7 +76,7 @@ describe('étape mono opposée roulée au curseur', () => {
   it('le dé du curseur se ré-oppose au jet figé, comme celui de la fenêtre', () => {
     banc.setState({ party: [] });
     imposerLesD100(30);
-    startCascade(g, banc.setState, { title: 'T', purpose: 'test', steps: [mono(combattantDeTest({ id: 'pnj', label: 'pnj', kind: 'ennemi' }), fige(5, true))] });
+    startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [mono(combattantDeTest({ id: 'pnj', label: 'pnj', camp: 'ennemis' }), fige(5, true))] });
     const jet = etape().result as CascadeRoll;
     expect(jet.roll, 'prémisse : le curseur a roulé le dé imposé').toBe(30);
     expect(jet.sl, 'prémisse : le DR propre du défenseur').toBe(2);
@@ -91,7 +91,7 @@ describe('rangée de bande', () => {
     const a = heros('a'); const b = heros('b');
     banc.setState({ party: [a, b] });
     imposerLesD100(40, 40);
-    startCascade(g, banc.setState, { title: 'T', purpose: 'test', steps: [bande([rangee('a', { meta: { modificateurDR: 2 } }), rangee('b')], { meta: fige(30) })] });
+    startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [bande([rangee('a', { meta: { modificateurDR: 2 } }), rangee('b')], { meta: fige(30) })] });
     lancerLesRangees('a', 'b');
     expect(jetDe('b').success, 'prémisse : DR +1 contre DR +2 figé, la rangée nue perd').toBe(false);
     expect(jetDe('a').sl).toBe(3);
@@ -103,7 +103,7 @@ describe('rangée de bande', () => {
     const a = heros('a', { talents, ...DEUX_DR }); const b = heros('b', { talents });
     banc.setState({ party: [a, b] });
     startCascade(g, banc.setState, {
-      title: 'T', purpose: 'test',
+      title: fixtureText('T'), purpose: 'test',
       steps: [bande([rangee('a', { menace: 'maladie' }), rangee('b', { menace: 'maladie' })], { menace: 'maladie' })],
     });
     g().jetDeciderLIssue('cascadeEnBande', 'reussite', 'a');
@@ -121,7 +121,7 @@ describe('cœur 5e : la réussite se juge après tous les DR (CRB 024 l.58-63)',
     banc.setState({ party: [a, b] });
     imposerLesD100(55, 55);
     startCascade(g, banc.setState, {
-      title: 'T', purpose: 'test',
+      title: fixtureText('T'), purpose: 'test',
       steps: [bande([rangee('a', { meta: { modificateurDR: 1 } }), rangee('b', { meta: { modificateurDR: 1 } })])],
     });
     lancerLesRangees('a', 'b');
@@ -134,7 +134,7 @@ describe('cœur 5e : la réussite se juge après tous les DR (CRB 024 l.58-63)',
   it('le dé fixé égal au dé naturel rend la même issue : les modificateurs ne se recomptent pas', () => {
     banc.setState({ party: [heros('a', DEUX_DR)] });
     imposerLesD100(55);
-    startCascade(g, banc.setState, { title: 'T', purpose: 'test', steps: [bande([rangee('a', { meta: { modificateurDR: 1 } })])] });
+    startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [bande([rangee('a', { meta: { modificateurDR: 1 } })])] });
     lancerLesRangees('a');
     const issue = (r: CascadeRoll) => ({ sl: r.sl, success: r.success, drComptes: r.drComptes ?? 0, drDeReussite: r.drDeReussite ?? 0 });
     const naturel = issue(jetDe('a'));
@@ -159,7 +159,7 @@ const calme = (actor: Combatant, kind: GenreDEtape, over: Pick<CascadeStep, 'met
 /** L'issue du d100 `de` de l'étape `st`. */
 function jouer(st: BuiltCascadeStep, de: number): CascadeRoll {
   imposerLesD100(de);
-  startCascade(g, banc.setState, { title: 'T', purpose: 'test', steps: [st] });
+  startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [st] });
   g().jetLancer('cascade', 'mono');
   return etape().result as CascadeRoll;
 }
@@ -176,7 +176,7 @@ describe('le Talent lié à la Compétence de l’étape, quel que soit son genr
     const a = deuxFois('a');
     banc.setState({ party: [a] });
     imposerLesD100(30);
-    startCascade(g, banc.setState, { title: 'T', purpose: 'test', steps: [calme(a, KIND)] });
+    startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [calme(a, KIND)] });
     banc.setState({ party: [{ ...a, talents: [] }] });
     g().jetLancer('cascade', 'mono');
     expect((etape().result as CascadeRoll).sl).toBe(2);
@@ -241,7 +241,7 @@ describe('cœur 5e à la Chance « +1 DR » : le DR du porteur, déjà jugé, ne
   const enBande = (de: number) => {
     banc.setState({ party: [chanceux()], pendingCascade: null });
     imposerLesD100(de);
-    startCascade(g, banc.setState, { title: 'T', purpose: 'test', steps: [bande([rangee('a')])] });
+    startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [bande([rangee('a')])] });
     lancerLesRangees('a');
     const avant = issue(jetDe('a'));
     g().jetAjouterUnDR('cascadeEnBande', 'a');

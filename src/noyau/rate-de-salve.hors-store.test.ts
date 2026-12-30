@@ -60,7 +60,7 @@ function lancer({ engin = 'orgue-de-test', restants = 4, gens = [], dehors }: { 
   const corps: [string, number, number][] = [['cible', 10, 3], ...gens];
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [60, 24], terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [char, ...corps.map((x) => homme(...x))],
-    encounters: [{ id: 'e', members: [{ entityId: { id: 'char' }, side: 'allie' }, ...corps.map(([id]) => ({ entityId: { id } }))] }],
+    encounters: [{ id: 'e', members: [{ entityId: { id: 'char' }, camp: 'groupe' }, ...corps.map(([id]) => ({ entityId: { id } }))] }],
   }, cat()));
   g().lancerLeCombat('e', undefined, { noSurprise: true });
   lancerLeRoundDu(banc);

@@ -60,7 +60,7 @@ describe('Faveur rompue (LDB 23 l.139 ; CRB 048 l.206) : la rupture, puis le Niv
 
   /** MUTATION : `raison: 'sansRevenus'` posée par `breakFavor` (`noyau/favorFlow.ts`) — rouge. */
   it('C14 — Niveau 3, la rumeur se répand : la Faveur rompue, puis le Niveau 2 au parjure', () => {
-    const h = combattantDeTest({ id: 'h1', label: 'Hardi', kind: 'heros', careerLevel: 3 });
+    const h = combattantDeTest({ id: 'h1', label: 'Hardi', camp: 'groupe', careerLevel: 3 });
     const { banc, contractee, favorId } = avecUneFaveur(h);
     expect(contractee).toEqual([{ sorte: 'faveur', issue: 'contractee', nom: nomDe(h), niveau: 'majeure', owedTo: CREANCIER }]);
     expect(rompre(banc, h, favorId)).toEqual([
@@ -70,16 +70,16 @@ describe('Faveur rompue (LDB 23 l.139 ; CRB 048 l.206) : la rupture, puis le Niv
   });
 
   it('la rumeur tue (règle maison désactivée), ou le Niveau déjà à 0 : la seule rupture', () => {
-    const tue = combattantDeTest({ id: 'h1', label: 'Hardi', kind: 'heros', careerLevel: 3 });
+    const tue = combattantDeTest({ id: 'h1', label: 'Hardi', camp: 'groupe', careerLevel: 3 });
     const silence = avecUneFaveur(tue, false);
     expect(rompre(silence.banc, tue, silence.favorId)).toEqual([rompue(tue)]);
-    const auPlancher = combattantDeTest({ id: 'h1', label: 'Hardi', kind: 'heros', careerLevel: 0 });
+    const auPlancher = combattantDeTest({ id: 'h1', label: 'Hardi', camp: 'groupe', careerLevel: 0 });
     const plancher = avecUneFaveur(auPlancher);
     expect(rompre(plancher.banc, auPlancher, plancher.favorId)).toEqual([rompue(auPlancher)]);
   });
 
   it('modèle 5e, Argentier d’Argent 2 : la rupture coûte un Échelon et dit le Statut où elle ramène, sans Niveau perdu', () => {
-    const h = combattantDeTest({ id: 'h1', label: 'Hardi', kind: 'heros', progression: '5e', career: ARGENTIER, careerLevel: 1 });
+    const h = combattantDeTest({ id: 'h1', label: 'Hardi', camp: 'groupe', progression: '5e', career: ARGENTIER, careerLevel: 1 });
     const { banc, favorId } = avecUneFaveur(h);
     expect(rompre(banc, h, favorId)).toEqual([{ ...rompue(h), statut: { tier: 'bronze', standing: 2 } }]);
   });
@@ -99,7 +99,7 @@ describe('À l’interlude : la Faveur avancée puis acquittée, et le Niveau de
 
   /** Le héros au dernier Niveau, le 3e, de la carrière de fixture (Bronze 2), de la progression `progression`. */
   const auDernierNiveau = (progression?: '5e') => combattantDeTest({
-    id: 'h1', label: 'Hardi', kind: 'heros', career: CARRIERE, careerLevel: 3, skills: [{ id: 'ragot', advances: 0, characteristic: 'sociabilite' }], ...(progression ? { progression } : {}),
+    id: 'h1', label: 'Hardi', camp: 'groupe', career: CARRIERE, careerLevel: 3, skills: [{ id: 'ragot', advances: 0, characteristic: 'sociabilite' }], ...(progression ? { progression } : {}),
   });
 
   /** Le banc du héros `h`, le groupe à la ville de fixture. */

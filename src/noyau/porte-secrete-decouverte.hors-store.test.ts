@@ -48,7 +48,7 @@ function plan(opts: { id?: string; face?: 'porteuse' | 'voisine' | 'les-deux'; l
 const seg = (): WallSeg => banc.getState().scene!.walls!.find((w) => w.x === 5 && w.y === 2)!;
 /** LDB 12 l.195 */
 const heros = () => ['A', 'B'].map((label) => combattantDeTest({
-  id: label.toLowerCase(), label, kind: 'heros',
+  id: label.toLowerCase(), label, camp: 'groupe',
   skills: [{ id: 'perception', characteristic: 'initiative', advances: 5 }],
 }));
 
@@ -176,8 +176,8 @@ describe('porte secrète — combat : aucune découverte', () => {
     banc.abandonner();
     const sc = plan();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    b.combatants.filter((c) => c.camp === 'ennemis').forEach((e) => (e.dead = true));
     H.engagedWith = [];
     placeCombatant(H, sc, { x: 3, y: 2 });
     banc.setState({

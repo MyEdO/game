@@ -34,7 +34,7 @@ type SpellData = EntreeDuDataset<'spells'>;
  *  montant ici, le coup donné et le coup reçu que l'IA mesure. */
 export const GENERIC_DUMMY = memoParIdentite((cat: Catalogue): Combatant => {
   const sansBlessures: Omit<Combatant, 'wounds'> = {
-    id: '__ai-dummy__', label: 'cible', kind: 'ennemi',
+    id: '__ai-dummy__', label: 'cible', camp: 'ennemis',
     characteristics: tableTotale(CHAR_KEYS, () => 30),
     advantage: ELAN_NUL, conditions: [], weapons: [{ label: 'arme', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }], armour: {} as ArmourPoints,
     skills: [], talents: [], movement: 4,

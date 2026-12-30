@@ -185,7 +185,7 @@ export function vehiculeEnRencontre(s: Pick<Jeu, 'travelPlan' | 'possessions' | 
   if (!possede || !coque) return undefined;
   const { pos } = aBordDeLui[0], station = propulsionDeRoute(possede.vehicleId, cat)?.station?.id;
   const betes = station ? betesAttelees(s, possede.uid).map((p): Combatant => ({ ...projeterLaBete(p, pos && { ...pos }, cat), station })) : [];
-  return { coque: { ...coque, kind: 'heros', pos: pos && { ...pos }, crewIds: [...aBordDeLui, ...betes].map((c) => c.id) }, betes };
+  return { coque: { ...coque, camp: 'groupe', pos: pos && { ...pos }, crewIds: [...aBordDeLui, ...betes].map((c) => c.id) }, betes };
 }
 
 /** Pourquoi le véhicule possédé `p` ne prend pas la route : hors d'usage, sous son attelage ou son équipage minimum, une bête
@@ -252,7 +252,7 @@ export function naitreLAttelageLoue(mode: TravelMode, cat: Catalogue): Combatant
   const ref = garanti(mountProfileById(trait.montureId, cat)?.creatureIds[0], trait.montureId, 'bête de trait');
   return Array.from({ length: trait.count }, (_, i) => {
     const bete = spawnEnemy({ ref }, `attelage-${i + 1}`, undefined, sourceSansDe, undefined, cat);
-    return { ...bete, kind: 'heros' as const, label: trait.count > 1 ? t('attelage.beteNumerotee', { bete: dataLabel(bete.label), n: i + 1 }) : bete.label };
+    return { ...bete, camp: 'groupe' as const, label: trait.count > 1 ? t('attelage.beteNumerotee', { bete: dataLabel(bete.label), n: i + 1 }) : bete.label };
   });
 }
 

@@ -14303,7 +14303,7 @@
         {
           "kind": "relation",
           "who": "target",
-          "is": "hostile"
+          "is": "ennemis"
         },
         {
           "kind": "not",

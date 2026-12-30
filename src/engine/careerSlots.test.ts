@@ -38,7 +38,7 @@ const hero = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'h',
     name: 'H',
-    kind: 'heros',
+    camp: 'groupe',
     career: 'C1',
     careerLevel: 1,
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
@@ -436,7 +436,7 @@ describe('`competenceDeGain` : l’emplacement que désigne le `gain` du Niveau 
   const sousLesNiveaux = (niveaux: NiveauDeCarriere[]) =>
     catalogueDeTest({
       ...livre,
-      'skills.json': [...livre['skills.json'], ...['cs-a', 'cs-b', 'cs-c', 'cs-d'].map((id) => ({ id, type: 'skills' as const, label: `Compétence ${id}`, characteristic: 'force' as const, acces: 'base' as const, specs: [], source: careerLevels[0].source }))],
+      'skills.json': [...(livre['skills.json'] ?? []), ...['cs-a', 'cs-b', 'cs-c', 'cs-d'].map((id) => ({ id, type: 'skills' as const, label: `Compétence ${id}`, characteristic: 'force' as const, acces: 'base' as const, specs: [], source: { book: 'livre-de-base', page: 1 } }))],
       'careerLevels.json': [...careerLevels, ...niveaux],
     });
 

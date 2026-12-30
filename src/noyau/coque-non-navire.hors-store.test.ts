@@ -87,7 +87,7 @@ describe('coque routière (EDOC 047 l.25) : ni Critique, ni collision, ni IA de 
 
   it("une diligence ENNEMIE à son tour face à un navire de héros ne joue pas l'IA de navire et ne lève pas", () => {
     const nav = cogue('nav', { x: 3, y: 5 });
-    nav.kind = 'heros';
+    nav.camp = 'groupe';
     const dil = diligence('dil', { x: 10, y: 5 });
     poser([nav, dil], { facing: { nav: 'E', dil: 'W' } });
     banc.setState({ battle: { ...banc.getState().battle!, turn: 1 } });
@@ -108,7 +108,7 @@ describe('coque routière au combat : la scène porte son corps, que seule la co
     banc.getState().lancerLaScene(cour);
     banc.getState().lancerLeCombat('enc', undefined, { noSurprise: true });
     const s = banc.getState();
-    return { dil: s.battle!.combatants.find((c) => c.id === 'dil')!, heros: s.battle!.combatants.find((c) => c.kind === 'heros')! };
+    return { dil: s.battle!.combatants.find((c) => c.id === 'dil')!, heros: s.battle!.combatants.find((c) => c.camp === 'groupe')! };
   };
   it('une avance déplace la diligence et son entité, ses cases tenues par la scène seule, celles qu’elle quitte rendues', () => {
     const { dil, heros } = auCombat();

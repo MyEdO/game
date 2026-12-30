@@ -15,7 +15,7 @@ import { ouvrirLaChanson } from './chansonDeMarin';
 import { auditoireDuChant, chansonsConnues, chanteurDuNavire } from '../shipCrew';
 import { inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
-import { campOf, effectivelyHostile } from '../../engine/relations';
+import { campOf, effectivelyHostile, seCombattent } from '../../engine/relations';
 import { mannedPosteWeapon } from '../../engine/items/postes';
 import { porteeDeTir } from '../../engine/items/munitions';
 import { doitRemonter, piecesSousLEau, veutPlonger } from '../plongee';
@@ -110,11 +110,10 @@ function prisSousLaBombe(get: Get, tireur: Combatant, w: Weapon, pt: Pt): Combat
 /** La case de `cases` où la bombe de `tireur` prend le plus d'adversaires et personne d'autre, aucun que son dieu lui interdise
  *  (`ciblesInterdites`), la première à égalité, et leur nombre. DPG 27 l.115 ; LDB 40 l.25-31 */
 export function meilleurLargage(get: Get, tireur: Combatant, w: Weapon, cases: readonly Pt[]): { pt: Pt; pris: number } | undefined {
-  const adverse = campOf(tireur) === 'hostile' ? 'groupe' : 'hostile';
   const interdites = ciblesInterdites(get, tireur);
   const poses = cases.flatMap((pt) => {
     const pris = prisSousLaBombe(get, tireur, w, pt);
-    return pris.length && pris.every((c) => campOf(c) === adverse && !interdites.has(c.id)) ? [{ pt, pris: pris.length }] : [];
+    return pris.length && pris.every((c) => seCombattent(campOf(tireur), campOf(c)) && !interdites.has(c.id)) ? [{ pt, pris: pris.length }] : [];
   });
   return poses.length ? poses.reduce((a, b) => (b.pris > a.pris ? b : a)) : undefined;
 }
@@ -199,14 +198,13 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
   }
   const cat = get().catalogue;
   if (servirSesPieces(get, ship, cat)) return 'fenetre';
-  const campAdverse = campOf(ship) === 'hostile' ? 'groupe' : 'hostile';
   const appareil = estUnAeronef(ship.creatureId, cat);
   if (appareil && !ship.altitude) {
     if (altitudeDuDecollage(ship, cat)) jouerSousLePiloteIA(get, meneur, (a) => a.decoller());
     return null;
   }
   const surTerre = appareil && !isMerScene(scene);
-  const adverses = battle.combatants.filter((c) => campOf(c) === campAdverse && !isOutOfAction(c, cat) && c.pos);
+  const adverses = battle.combatants.filter((c) => seCombattent(campOf(ship), campOf(c)) && !isOutOfAction(c, cat) && c.pos);
   const coques = adverses.filter((c) => isVehicle(c)), betes = adverses.filter((c) => tireLaCoque(c, cat) && estNavire(shipOfCrew(battle.combatants, c.id) ?? c, cat));
   const pieces = piecesQuiTirent(get, ship).filter((p) => !surTerre || isPosteManned(p, battle.combatants));
   // DPG 30 l.107, l.115

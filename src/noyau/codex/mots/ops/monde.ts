@@ -1,12 +1,13 @@
 /** Les phrases des ops : le monde, ses lieux, ses gens et sa justice. */
 import { t } from '../../../../i18n';
 import { careerLabelFor, refLabel } from '../../../../data/schemas/catalogue/libelles';
-import { humanizeFormula, montantEnSous, plural } from '../nombres';
+import { humanizeFormula, montantEnSous, palierDuScore, plural } from '../nombres';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { graviteSchema } from '../../../../data/schemas/grammaire/justice';
 import { avecSigne } from '../../../../lib/avecSigne';
 import { type MotsDesOps, humanizeOp } from '../../humanize';
-import { compagnieEcrite, factionEcrite, lieuEcrit, relationEcrite, tenantEcrit } from '../noms';
+import { compagnieEcrite, factionEcrite, libelleDuFacteur, lieuEcrit, relationEcrite, tenantEcrit } from '../noms';
+import { garanti } from '../../../../lib/garanti';
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 
 export const MOTS_DU_MONDE = {
@@ -43,6 +44,12 @@ export const MOTS_DU_MONDE = {
   alliePerdu: () => t('codex.op.alliePerdu'),
   rumeur: () => t('codex.op.rumeur'),
   leverDesCompagnies: (o, cat) => t(o.countParDR ? 'codex.op.leverDesCompagnies.parDR' : 'codex.op.leverDesCompagnies', { n: o.count, s: plural(o.count, '', 's'), faction: refLabel('factions', o.faction, undefined, cat) }),
+  jaugeDeCampagne: (o, cat) => {
+    const jauge = refLabel('jauges', o.jauge, undefined, cat);
+    return o.facteur ? t('codex.op.jauge.facteur', { jauge, nom: libelleDuFacteur(o.jauge.id, o.facteur.id, cat) })
+      : o.score !== undefined ? t('codex.op.jauge.score', { jauge, palier: palierDuScore(o.jauge.id, o.score, cat) })
+      : t('codex.op.jauge', { jauge, delta: typeof o.delta === 'number' ? avecSigne(o.delta) : humanizeFormula(garanti(o.delta, o.jauge.id, 'variation'), cat) });
+  },
   rangeeDeTable: (o, cat) => t('codex.op.rangeeDeTable', { valeur: o.value, table: refLabel('effectTables', o.table, undefined, cat) }),
   emprisonner: (o, cat) => t(`codex.op.emprisonner.${o.geole}`) + (o.terme === undefined ? '' : 'jours' in o.terme
     ? t('codex.op.emprisonner.jours', { jours: humanizeFormula(o.terme.jours, cat), s: plural(o.terme.jours, '', 's'), ops: o.terme.puis.map((op) => humanizeOp(op, cat)).join(' ; ') })

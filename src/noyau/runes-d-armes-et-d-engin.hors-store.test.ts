@@ -34,6 +34,7 @@ import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { oppositionEnCours } from './oppositionAuSort.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { incantationPosee, jeterLIncantation } from './incantation.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const FLECHE = sortDeTest('fleche-d-ombre-7464', { label: 'Flèche d’ombre', cn: 0, range: { kind: 'distance', value: 40, unite: 'm' },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' }, value: 1 }] } } });
@@ -54,7 +55,7 @@ const LAME = [{ id: 'corps-a-corps', spec: 'base', advances: 5 }] as Combatant['
 const corps = (id: string, x: number, items: ItemInstance[], reste: Partial<Combatant> = {}): Combatant => {
   const [main, autre] = items.filter((i) => i.kind === 'melee');
   const c = combattantDeTest({
-    id, kind: id.startsWith('e') ? 'ennemi' : 'heros', pos: { x, y: 0 }, characteristics: CARACS, wounds: blessuresDeBase(60), items, skills: LAME,
+    id, camp: id.startsWith('e') ? 'ennemis' : 'groupe', pos: { x, y: 0 }, characteristics: CARACS, wounds: blessuresDeBase(60), items, skills: LAME,
     loadouts: [{ id: 'main', main: main?.uid, secondaire: autre?.uid }] as Combatant['loadouts'], activeLoadoutId: 'main', ...reste,
   });
   recomputeLoadout(c);
@@ -66,7 +67,7 @@ function auCombat(combatants: Combatant[], ...faces: number[]): Banc {
 function engager(banc: Banc, combatants: Combatant[], ...faces: number[]): Banc {
   const order = combatants.map((c) => c.id);
   banc.setState({
-    mode: 'battle', scene: { ...emptyScene('forge', 60, 4), metresPerTile: 1 }, party: combatants.filter((c) => c.kind === 'heros'), journal: [], pendingCascade: null, suspendedCascades: [], gameTime: 12 * 60,
+    mode: 'battle', scene: { ...emptyScene('forge', 60, 4), metresPerTile: 1 }, party: combatants.filter((c) => c.camp === 'groupe'), journal: [], pendingCascade: null, suspendedCascades: [], gameTime: 12 * 60,
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
   });
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
@@ -76,7 +77,7 @@ const enJeu = (banc: Banc, id: string): Combatant => banc.getState().battle!.com
 const enFlammes = (c: Combatant): number => c.conditions.find((x) => x.id === 'en-flammes')?.value ?? 0;
 /** L'attaque de `a` sur `c` à l'arme `arme`, déclarée, jetée au dé `de` et appliquée. */
 function attaquer(banc: Banc, a: string, c: string, arme: Weapon, de: number, regler?: (banc: Banc) => void, location: HitLocation | null = 'corps'): AttackResult {
-  openAttackCascade(banc.getState, banc.setState, { attackerId: a, targetId: c, weaponUid: arme.uid, location, result: null }, 'Attaque', 'action/attaquer' as never);
+  openAttackCascade(banc.getState, banc.setState, { attackerId: a, targetId: c, weaponUid: arme.uid, location, result: null }, fixtureText('Attaque'), 'action/attaquer' as never);
   regler?.(banc);
   poserBattleRng(deDeLaPartie(desEnSuite([de], { ensuite: 50 })));
   lancerLAttaque(banc.getState());
@@ -163,7 +164,7 @@ describe('Fureur (DPG 34 l.45 ; LDB 10 l.761-769)', () => {
   });
   it('sans la rune, une arme seule n’offre pas les deux frappes', () => {
     const banc = duel([grave('epee')], { talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] });
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', weaponUid: 'epee', location: null, result: null }, 'Attaque', 'action/attaquer' as never);
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', weaponUid: 'epee', location: null, result: null }, fixtureText('Attaque'), 'action/attaquer' as never);
     expect(fenetreDAttaque(banc.getState())!.deuxArmes).toBeNull();
   });
   it('la ligne « Tests » du Talent compte aux deux armes, un DR par Niveau, et là seulement', () => {
@@ -266,7 +267,7 @@ describe('les runes d’ingénierie', () => {
   const batterie = (runes: string[], servants: Partial<Combatant> = NAIN, qualites: ItemInstance['qualities'] = []) => {
     const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h', 'h2'] }, 'piece', catalogueDuBanc());
     poste.item = { ...poste.item, qualities: [...poste.item.qualities, ...qualites, ...runes.map((id) => ({ id }))] };
-    const affut = combattantDeTest({ id: 'affut', kind: 'pnj', pos: { x: 10, y: 0 }, inert: true, wounds: blessuresDeBase(0), postes: [poste] });
+    const affut = combattantDeTest({ id: 'affut', camp: 'neutre', pos: { x: 10, y: 0 }, inert: true, wounds: blessuresDeBase(0), postes: [poste] });
     const chef = corps('h', 9, [], { ...servants, mannedPoste: poste });
     return [chef, corps('h2', 11, [], servants), affut];
   };

@@ -53,7 +53,7 @@ import type { IdDeReponseDeDialogue } from './designations';
 import { sourceDeLaGraine } from './rollSeam';
 
 /** Les effets qu'une parole produit de loin ; toute autre réponse exige d'être sur place. VDM 45 l.147 */
-const EFFETS_DE_LA_PAROLE: ReadonlySet<unknown> = new Set(['setFlag', 'poserEtat', 'setObjective', 'clearObjective', 'poserAmbition', 'journal', 'document', 'revealClue', 'discreditClue', 'endDialogue']);
+const EFFETS_DE_LA_PAROLE: ReadonlySet<unknown> = new Set(['setFlag', 'poserEtat', 'setObjective', 'clearObjective', 'revelerLesObjectifs', 'poserAmbition', 'journal', 'document', 'revealClue', 'discreditClue', 'endDialogue']);
 
 /** Le dialogue `d` tel qu'il se tient de loin : les réponses sans prix ni effet sur le lieu ; un nœud qui n'en garde aucune offre de se taire. */
 function aDistance(d: Dialogue): Dialogue {
@@ -295,7 +295,7 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
 export function libelleDuTestAnnonce(test: TestAnnonce, cat: Catalogue = catalogueDuProcessus()): string {
   const quoi = testSkillLabel(test, cat) ?? '';
   const diff = libelleDeDifficulte(test.difficulty, coeurDeLaPartie(cat));
-  if (test.drCible != null) return t('dlg.testTagCumul', { quoi, diff, dr: test.drCible });
+  if (test.drCible != null) return t('dlg.testTagCumul', { quoi, diff, cumul: t('jet.compteDR', { n: test.drCible }) });
   return t(test.interlocuteur ? 'dlg.testTagInterlocuteur' : 'dlg.testTag', { quoi, diff });
 }
 

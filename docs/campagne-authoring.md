@@ -43,6 +43,12 @@ Câblé par des **Effects** (`src/data/schemas/defs-scenes/effets.ts`), jamais e
   un facteur RÉEL de cette jauge (`src/data/jauges.json`), jamais un delta brut anonyme ; celui du Moral
   (`moral-d-equipage`, jauge à `cadence`) se note et se tire au recalcul de la semaine. Une jauge dont le `porteur` est `personnage` se
   déplace par la même op sur un héros (`on: 'heros'`).
+- Une jauge dont le `porteur` est `campagne` (#7486) est un score de la compagnie : son départ est sa `base`, ses paliers nommés
+  portent les passifs de ses membres. `{ op: 'jaugeDeCampagne', jauge: { id }, delta | score | facteur }`, sur `on: 'heros'`, la
+  déplace pour la compagnie du héros qui porte le Flow ; la Condition `{ kind: 'jaugeDeCampagne', jauge: { id }, paliers: [id] }`
+  se lit partout où une Condition se lit. Un passif `testMod` à `groupes`, ou sous `interlocuteur`, dépend de la personne en face. Le carnet
+  montre, sous « Compagnie », la jauge déplacée dont le palier porte des effets. Deux scores se comparent par une seule jauge, les
+  points d’un camp en plus, ceux de l’autre en moins : `siege-de-diesdorf`.
 - `saboteurDR` (dans `[-5,0]`) — malus discret aux Tests d'équipage de COMBAT ; s'authore SUR le
   `setVessel`. Effet de combat SEULEMENT : le pipeline de voyage ne lit aucun `GameOp`.
 - `crew` — roster SALARIÉ (`{ role, count }`, barème `wage`). `role` ∈ ids RÉELS de
@@ -245,13 +251,25 @@ ou quand aucun adversaire ne reste ; sans `targetId`, chaque adversaire) · `fir
 sang — la première cible neutralisée clôt le combat, `threshold?` = seuil de Blessures ; le tir est banni
 par défaut, duel). `onVictory` = un `Flow` (aplati en Effets).
 
+**Plusieurs camps** (MyEdO/game#5210, MyEdO/game#5275 ; exemple `src/scenes/test-scenarios/trois-camps.ts`) :
+
+- `members[].camp` dit le camp de chacun : `groupe`, `ennemis` (défaut) ou un camp tiers, `camp-3` à `camp-6`. Deux camps se
+  battent, sauf alliance. Chacun a son issue : celle du groupe est celle de la partie, `onVictory` se joue à sa victoire.
+- `EncounterDef.camps` ne nomme que les camps qui ont quelque chose en propre : `label`, `avec` (l'allié à l'ouverture ; deux
+  alliés gagnent ensemble), `victoire` et `fuite` (une Condition qui, vraie, le fait gagner ou fuir) et `deroute` (sa morale).
+- Deux Conditions lisent un camp en combat : `forceDuCamp` (la part de ses combattants encore en lice) et `lieuTenu` (une zone
+  qu'il tient depuis N Rounds de suite). Tenir une zone N Rounds : `victoire: { kind: "lieuTenu", … }`. Porter un objet à une
+  zone : un `Trigger.camp` sur la zone dont le `when` vérifie l'objet du mobile, et qui pose un drapeau que lit `victoire`.
+  Sortir par un bord : `reachZone`, son rectangle au bord.
+
 **Ce qui arrive pendant le combat** (MyEdO/game#5211 ; exemple `src/scenes/test-scenarios/renforts.ts`) :
 
-- `Trigger.camp` (`groupe` ou `ennemis`) fait jouer un déclencheur de zone en combat, quand un combattant de ce camp y
+- `Trigger.camp` (l'un des camps) fait jouer un déclencheur de zone en combat, quand un combattant de ce camp y
   entre, par quelque déplacement que ce soit. Sans `camp`, le déclencheur ne joue qu'en exploration ; `camp: "ennemis"` ne
   joue qu'en combat. Pour une zone qui agit sur qui la traverse ou s'y tient (Test, dégâts, terrain), c'est `effectZones`.
-- `EncounterDef.auRound` = une liste de `{ round, when?, flow }`, chacun joué une fois à l'ouverture de son Round, si
-  `when` est vrai. Le Round se compte depuis l'ouverture de la bataille ; celui d'une rencontre entrée en renfort s'y ajoute
+- `EncounterDef.auRound` = une liste de `{ round?, when?, flow }`, chacun joué une fois à l'ouverture de son Round, si
+  `when` est vrai ; sans `round`, `when` est obligatoire et l'évènement joue au premier Round qui s'ouvre quand il devient vrai.
+  Le Round se compte depuis l'ouverture de la bataille ; celui d'une rencontre entrée en renfort s'y ajoute
   et, son Round passé, joue à l'ouverture du suivant.
 - `startCombat` dans l'un de ces Flows fait entrer la rencontre visée en **renfort** : ses membres pas encore en lice, posés à
   leur case (ou à côté si elle est tenue), prennent leur rang d'Initiative et agissent dès que leur rang vient. Son
@@ -260,10 +278,12 @@ par défaut, duel). `onVictory` = un `Flow` (aplati en Effets).
 - Un effet qui quitte le combat (`transition`, `transitionBack`, `startDialogue`, `openWorldMap`, `rest`, `interlude`,
   `startMassBattle`, champ `horsDuCombat` de son handler) est une erreur de l'éditeur dans ces Flows ; `onVictory` le garde
   pour la sortie du combat.
+- L'Effet `changerDeBloc` `{ camp, avec? }` noue une alliance avec `avec`, ou, sans lui, rompt celle du camp. Il ne se joue qu'en
+  combat, le journal le dit, et le ciblage, l'IA, les engagements, l'Avantage de groupe et la victoire suivent aussitôt.
 - Un délai en Rounds se pose par `auRound` ; un délai en minutes, qui court aussi hors du combat, par `delayedEffect` et son
   `cancelFlag`.
 
-`EncounterDef.siege` (`groupe` ou `ennemis`, le camp qui donne l'assaut) est un champ **SÉPARÉ** :
+`EncounterDef.siege` (le camp qui donne l'assaut) est un champ **SÉPARÉ** :
 il ouvre les structures destructibles de la scène (porte, mur) au choix de cible de l'IA de ce camp, jamais à celle du
 défenseur. Absent, aucun camp ne les vise ; un objectif `destroyStructure` ne l'active PAS. Lu par `assiege`
 (`src/noyau/combat/vueIA.ts`), consommé par `buildAiInput` ; sans effet sur les dégâts, l'immunité
@@ -485,8 +505,15 @@ groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `o
   vrai à chaque relecture depuis au moins ces jours avant le solde ; une relecture fausse, ou re-poser l’objectif,
   remet la tenue à zéro (`Objective.tenue`). Une compagnie de l’IA dont l’objectif a pour `when` une `position` y
   marche et y reste (but `defendre`).
-- `clearObjective { id? }` — solde l’objectif `id` du porteur du Flow (`porteurDuFlow`, la partie pour le groupe), ou
-  tous les siens si `id` absent ; ceux d’un autre porteur restent.
+- `clearObjective { id? }` — solde l’objectif `id` du porteur du Flow (`porteurDuFlow`, la partie pour le groupe) et celui du
+  héros qui le porte, ou tous ceux du premier si `id` absent ; ceux d’un autre porteur restent.
+- `setObjective { …, secret: true }` — un objectif secret (#5278). Posé par le Flow d’un héros, il lui appartient, et le seul
+  siège qui le tient le voit : au carnet, à la scène, au récap, dans l’instantané de la coop (`objectifsEnVue`, `vueDuSiege`,
+  `src/noyau/objectifsSecrets.ts`). Sans héros, il est à la partie, et seules les autres bandes l’ignorent. Sa pose, son solde et sa paie
+  ne le nomment pas au journal. Pour que chaque joueur tire ou choisisse le sien : un nœud `choix` à `chacunParmi`, dont
+  chaque option pose l’objectif ; les options offertes se voient de tous, ce que chacun prend non.
+- `revelerLesObjectifs { id? }` — lève le secret, de la pile comme des soldés, et le dit à tous : l’objectif `id`, ou tous. Il se
+  place où l’auteur veut, sous une Condition au besoin. Le récap d’une bande révèle d’abord les siens, et ceux de tous quand il ferme la partie.
 - `engendrer { generateur, entityId?, lieu?, des?, relance? }` — tire une à une, à la porte des jets, les étapes d’un générateur composé
   (`generateurs.json`, `noyau/engendrer.ts`, MyEdO/game#7489) ; la suite du Flow attend la dernière. Sortie « affaire » :
   un objectif d’`id` celui du générateur, `titre` son libellé, récit chaque étape et sa rangée, dés gardés
@@ -807,7 +834,8 @@ sa scène d'entrée ; à `clotures` vide, elle ne se ferme jamais.
   vivants, date) ; l'Effet `clearObjective` DÉPLACE désormais l'objectif soldé dans `objectifsSoldes`
   au lieu de le perdre. Le récap en dérive PX du chapitre, chronique, tombés en chemin et
   lieux révélés, puis sa validation (`fenetreValider('finDeChapitre')`) termine la séance (`terminerLaSeance`),
-  sans fenêtre. Aucun journal parallèle n'est écrit.
+  sans fenêtre. Aucun journal parallèle n'est écrit. Les objectifs soldés d'un héros du groupe y sont, à son nom : les secrets de la
+  bande se révèlent juste avant, ceux de tous quand sa fin ferme la partie.
 - **`recits`** (`recitDeRangeeSchema`, `src/data/schemas/defs-scenes/narratif.ts`) : `rangee` (id d'une rangée de table),
   `prose`, `source?` ; quand le dé y tombe, la fenêtre dit ce récit à la place de la prose de la table, dont les effets
   restent les siens. Une rencontre de voyage dont le livre n'est qu'en VO y reçoit sa narration maison.

@@ -117,7 +117,7 @@ import type { SeaVoyageState } from './voyageEnMer/etat';
 import type { Dir8 } from '../geometry/dir8';
 import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { choisirLaMunition } from '../engine/items/munitions';
-import { campOf } from '../engine/relations';
+import { bandeDe } from '../engine/relations';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
 import { pnjSansCase, spawnEnemy } from './monde/spawn';
@@ -459,7 +459,7 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
   const pjs = s.party.map((h) => actorIn(s, h.id) ?? h).filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), s));
   const { crew, troupe } = shipboardSouls(s);
   if (!s.vessel || !(crew + troupe)) return pjs;
-  const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
+  const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), camp: 'groupe', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
   const rangee: BandPorteur = { monde: t('crew.lEquipage'), ligne: { test: RESISTANCE, valeur: regle('mer-resistance-de-l-equipage', s.catalogue) } };
   return [...pjs, {
     id: WORLD_STEP_OWNER,
@@ -557,9 +557,6 @@ export function chanteurDuNavire(ship: Combatant, battle: BattleState, cat: Cata
     .sort((a, b) => knownShanties(b, cat).length - knownShanties(a, cat).length)[0];
 }
 
-/** Préfixe d'identité des effets de chanson (retrait ciblé à l'interruption — MDG 39 l.38). */
-const SHANTY_LABEL = (label: string): string => t('crew.shantyLabel', { label });
-
 /** MDG 39 l.36. */
 export const TEST_DE_CHANSON = { skill: { id: 'divertissement', spec: 'chant' } } as const;
 
@@ -632,17 +629,17 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
   const { catalogue } = get();
   const shanty = entreeDe('seaShanties', shantyId, catalogue);
   if (!shanty) return [];
-  const label = SHANTY_LABEL(shanty.label);
+  const chant = { label: dataLabel(shanty.label), source: { kind: 'chansonDeMarin', id: shantyId } } as const;
   const minutes = dureeDeChanson(sl);
   const until = get().gameTime + minutes;
   const { equipage, officiers } = auditoireDuChant(get, ship);
   const lines: EntreeDuJournal[] = [entreeDeGeste({ id: singer.id, nom: nomDe(singer) }, { verbe: 'entonner', chanson: { category: 'seaShanties', id: shantyId } })];
-  for (const c of equipage) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
+  for (const c of equipage) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, ...chant, effectId: shantyId, defaultUntilTime: until, catalogue }));
   if (shanty.captainOps?.length) {
-    for (const c of officiers) lines.push(...applyOps(c, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
+    for (const c of officiers) lines.push(...applyOps(c, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, ...chant, effectId: shantyId, defaultUntilTime: until, catalogue }));
     if (!officiers.length) lines.push(entreeDeSansObjet(dataLabel(shanty.label), { motif: 'roleSansTitulaire', role: 'capitaine' }));
   }
-  singer.singingShanty = { shantyId, label };
+  singer.singingShanty = { shantyId };
   return lines;
 }
 
@@ -716,12 +713,12 @@ export function monterLesVagues(s: Jeu & CatalogueDeLaPartie, battle: BattleStat
   const { cases: ponts } = provenanceDesNavires(scene, cat);
   for (const hull of [...battle.combatants]) {
     const r = hull.reserveDAbordage;
-    if (!r?.restant || !hull.pos || !hull.crewIds?.length || isOutOfAction(hull) || aFuiLeCombat(s, battle, campOf(hull), cat)) continue;
+    if (!r?.restant || !hull.pos || !hull.crewIds?.length || isOutOfAction(hull) || aFuiLeCombat(s, battle, bandeDe(hull), cat)) continue;
     if (!hull.crewIds.every((id) => { const c = inBattleId(battle, id); return !c || isOutOfAction(c) || tireLaCoque(c, cat); })) continue;
     const base = battle.combatants.length;
     const marin = (i: number): Combatant => {
       const c = spawnEnemy({ ref: r.ref }, `${hull.id}-vague-${base}-${i}`, undefined, sourceSansDe, undefined, cat);
-      c.kind = hull.kind;
+      c.camp = hull.camp;
       return c;
     };
     const premier = marin(0);

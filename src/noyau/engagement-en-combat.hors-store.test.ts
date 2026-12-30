@@ -41,9 +41,9 @@ function combat(n: number, vivants = 1): { heros: Combatant[]; ennemi: Combatant
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const battle = banc.getState().battle!;
-  const ennemis = battle.combatants.filter((c) => c.kind === 'ennemi');
+  const ennemis = battle.combatants.filter((c) => c.camp === 'ennemis');
   for (const e of ennemis.slice(vivants)) e.dead = true;
-  return { heros: battle.combatants.filter((c) => c.kind === 'heros'), ennemi: ennemis[0], ennemis: ennemis.slice(0, vivants) };
+  return { heros: battle.combatants.filter((c) => c.camp === 'groupe'), ennemi: ennemis[0], ennemis: ennemis.slice(0, vivants) };
 }
 
 const aSonTour = (c: Combatant) => {
@@ -159,20 +159,20 @@ describe('Engagé, on ne frappe au Corps à corps que ses Engagés (LDB 13 l.90,
 
 describe('Le verrou de l’Engagement aux deux cœurs, l’Allonge au 5e (LDB 13 l.114 ; CRB 036 l.5 ; CRB 086 l.42-43)', () => {
   const PIQUE: Weapon = { uid: 'pique', label: 'Pique', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hand: 'main', hands: 2, reach: 'Très longue' } as Weapon;
-  const mk = (id: string, kind: 'heros' | 'ennemi', x: number, y: number) =>
-    combattantDeTest({ id, label: id, kind, pos: { x, y }, weapons: [PIQUE], characteristics: { 'capacite-de-combat': 40 }, size: 'moyenne' });
+  const mk = (id: string, camp: 'groupe' | 'ennemis', x: number, y: number) =>
+    combattantDeTest({ id, label: id, camp, pos: { x, y }, weapons: [PIQUE], characteristics: { 'capacite-de-combat': 40 }, size: 'moyenne' });
   /** Une scène à 2 m la case, `combattants` posés, le tour au premier. */
   function arene(cat: Catalogue, combattants: Combatant[]) {
     const b = ouvrirLeBanc({ catalogue: cat });
     const ordre = combattants.map((c) => c.id);
-    b.setState({ scene: { ...emptyScene('s', 16, 12, cat), metresPerTile: 2 }, party: combattants.filter((c) => c.kind === 'heros'), battle: {
+    b.setState({ scene: { ...emptyScene('s', 16, 12, cat), metresPerTile: 2 }, party: combattants.filter((c) => c.camp === 'groupe'), battle: {
       combatants: combattants, order: ordre, baseOrder: ordre, turn: 0, round: 1, log: [], over: null, ...etatDeTourNeuf(),
     } as never });
     return b;
   }
   /** `a` (Pique, Allonge 2 cases) Engagé avec `b` au contact ; `c` à 2 cases ; `d` à 3 cases : le refus du geste de `a`. */
   function porte(cat: Catalogue) {
-    const [a, b, c, d] = [mk('a', 'heros', 6, 6), mk('b', 'ennemi', 7, 6), mk('c', 'ennemi', 6, 8), mk('d', 'ennemi', 6, 9)];
+    const [a, b, c, d] = [mk('a', 'groupe', 6, 6), mk('b', 'ennemis', 7, 6), mk('c', 'ennemis', 6, 8), mk('d', 'ennemis', 6, 9)];
     engage(a, b);
     const { getState: get } = arene(cat, [a, b, c, d]);
     return (cible: Combatant) => {
@@ -183,7 +183,7 @@ describe('Le verrou de l’Engagement aux deux cœurs, l’Allonge au 5e (LDB 13
   /** Décision isolée de l'ennemi `e` sous `cat`, au contact de `h1` et `h2`, Engagé avec celui qu'il ne préfère pas : sa
    *  cible, et celle qu'il préfère. */
   function choixDeLIA(cat: Catalogue) {
-    const [e, h1, h2] = [mk('e', 'ennemi', 10, 10), mk('h1', 'heros', 11, 10), mk('h2', 'heros', 10, 11)];
+    const [e, h1, h2] = [mk('e', 'ennemis', 10, 10), mk('h1', 'groupe', 11, 10), mk('h2', 'groupe', 10, 11)];
     const scene = { ...emptyScene('s', 16, 12, cat), metresPerTile: 2 };
     const decider = () => chooseEnemyAction({ catalogue: cat, enemy: e, heroes: [h1, h2], combatants: [e, h1, h2], scene,
       env: { blocked: new Set(['11,10', '10,11']) }, movement: 0, manoeuvresSurSoiOffertes: [], spells: [] });
@@ -195,7 +195,7 @@ describe('Le verrou de l’Engagement aux deux cœurs, l’Allonge au 5e (LDB 13
   }
   /** La monture `m` menée par `r`, Engagée avec `h1`, au contact de `h1` et de `h2`, nommé le premier : la cible de sa frappe. */
   function cibleDeLaMonture(cat: Catalogue) {
-    const [m, r, h2, h1] = [mk('m', 'ennemi', 10, 10), mk('r', 'ennemi', 10, 10), mk('h2', 'heros', 10, 11), mk('h1', 'heros', 11, 10)];
+    const [m, r, h2, h1] = [mk('m', 'ennemis', 10, 10), mk('r', 'ennemis', 10, 10), mk('h2', 'groupe', 10, 11), mk('h1', 'groupe', 11, 10)];
     mountUp(r, m, []);
     engage(m, h1);
     for (const h of [h1, h2]) h.psychState = [{ type: 'peur', sourceId: 'm', indice: 1 }] as never; // déjà intimidés : la frappe est le meilleur geste
@@ -207,16 +207,16 @@ describe('Le verrou de l’Engagement aux deux cœurs, l’Allonge au 5e (LDB 13
 
   it('au 4e, Engagé avec b, la porte du geste refuse c à portée d’Allonge, et la monture menée frappe son Engagée', () => {
     const refus = porte(catalogueDuBanc(SANS_DEROUTE));
-    expect(refus(mk('b', 'ennemi', 0, 0))).toBeNull();
-    expect(refus(mk('c', 'ennemi', 0, 0))).toMatchObject({ reason: 'engaged' });
+    expect(refus(mk('b', 'ennemis', 0, 0))).toBeNull();
+    expect(refus(mk('c', 'ennemis', 0, 0))).toMatchObject({ reason: 'engaged' });
     expect(cibleDeLaMonture(catalogueDuBanc(SANS_DEROUTE))).toBe('h1');
   });
 
   it('au 5e, c à portée d’Allonge est ouverte malgré l’Engagement, d hors d’Allonge refusée, et la monture menée frappe l’autre', () => {
     const refus = porte(catalogueDuJeu5e());
-    expect(refus(mk('b', 'ennemi', 0, 0))).toBeNull();
-    expect(refus(mk('c', 'ennemi', 0, 0))).toBeNull();
-    expect(refus(mk('d', 'ennemi', 0, 0))).toMatchObject({ reason: 'engaged' }); // CRB 035 l.45
+    expect(refus(mk('b', 'ennemis', 0, 0))).toBeNull();
+    expect(refus(mk('c', 'ennemis', 0, 0))).toBeNull();
+    expect(refus(mk('d', 'ennemis', 0, 0))).toMatchObject({ reason: 'engaged' }); // CRB 035 l.45
     expect(cibleDeLaMonture(catalogueDuJeu5e())).toBe('h2');
   });
 

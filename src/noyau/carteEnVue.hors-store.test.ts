@@ -190,7 +190,7 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, le t
   it('un établissement nomme les détenus qu’il garde (MyEdO/game#7420)', () => {
     const { id } = carte().places.find((p) => p.id === BOURG)!.services![0];
     const nu = monde()!.lieux.find((l) => l.id === BOURG)!.etablissements[0];
-    const detenu = (nom: string): Detenu => ({ heros: combattantDeTest({ id: nom, label: nom, kind: 'heros' }), compagnie: 'bande', lieu: { lieu: BOURG, etablissement: id }, geole: 'poste', gravite: 'mineur', depuis: 0 });
+    const detenu = (nom: string): Detenu => ({ heros: combattantDeTest({ id: nom, label: nom, camp: 'groupe' }), compagnie: 'bande', lieu: { lieu: BOURG, etablissement: id }, geole: 'poste', gravite: 'mineur', depuis: 0 });
     expect(monde([detenu('Ulla'), detenu('Rolf')])?.lieux.find((l) => l.id === BOURG)?.etablissements[0]).toBe(`${nu} (en captivité : Ulla, Rolf)`);
   });
 });
@@ -200,7 +200,7 @@ describe('les compagnies sur le plan du monde (#5858) : chacune à son lieu, ou 
   const COL = lieuDeTest('col');
   /** Une femme de la carrière du Soldat : son nom s'accorde (#7525). */
   const SOLDATE = { career: 'soldat', appearance: { species: especeDApparence('humains'), sex: 'F' } } satisfies Partial<Combatant>;
-  const membre = (id: string, label: string, o: Partial<Combatant> = {}) => ({ heros: combattantDeTest({ id, label, kind: 'heros', ...o }), lieu: null });
+  const membre = (id: string, label: string, o: Partial<Combatant> = {}) => ({ heros: combattantDeTest({ id, label, camp: 'groupe', ...o }), lieu: null });
 
   /** Le plan d'une partie où la bande de la guilde se tient au col, la colonne marche du bourg au col depuis la minute 0
    *  pour arriver à la minute 240, la partie à la minute 60, et la compagnie sans membre se tient au bourg. */

@@ -10,7 +10,7 @@ import { ouvrirLeBanc } from '../banc.testkit';
 import type { Get } from '../flowTypes';
 
 const mk = (over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({ id: 'c', name: 'C', kind: 'ennemi', conditions: [], skills: [], characteristics: { force: 40, agilite: 35 } as never,
+  (blessuresSurLeProfil({ id: 'c', name: 'C', camp: 'ennemis', conditions: [], skills: [], characteristics: { force: 40, agilite: 35 } as never,
      wounds: blessuresDeBase(10), ...over }) as unknown as Combatant);
 
 const source = { book: 'livre-de-base', page: 167 } as const;
@@ -126,7 +126,7 @@ it('retire les pions de l’État privé et applique la sortie déclarée dans l
   let courant = sansSortie;
   const get: Get = () => ({ catalogue: courant, forgerUnId: idsDeTest }) as ReturnType<Get>;
   const jouer = () => {
-    const porteur = combattantDeTest({ id: 'c', kind: 'heros', conditions: [{ id, value: 2 }] });
+    const porteur = combattantDeTest({ id: 'c', camp: 'groupe', conditions: [{ id, value: 2 }] });
     const faits = faitsDe(appliquerLaRecuperation(get, () => {}, porteur, id, { success: true, netSL: 1 }, { kind: 'action', id: 'liberation' }));
     return { pions: porteur.conditions.map(({ id, value }) => ({ id, value })), faits };
   };
@@ -157,7 +157,7 @@ describe('ce qui suit un État que son Test lève (`recover.ensuite`, MDG 56 l.1
       { ...etat, id: suite, label: 'Trace' }, { ...etat, id: emportee, label: 'Emporté' }, { ...etat, id: suivant, label: 'Suivant' },
     ],
   });
-  const porteur = (value: number) => combattantDeTest({ id: 'c', kind: 'heros', conditions: [{ id, value }, { id: emportee, value: 3 }] });
+  const porteur = (value: number) => combattantDeTest({ id: 'c', camp: 'groupe', conditions: [{ id, value }, { id: emportee, value: 3 }] });
   const portes = (c: Combatant) => c.conditions.map(({ id: e, value }) => [e, value]);
 
   it('le Test qui le lève joue sa sortie, puis ses suites au DR du Test', () => {

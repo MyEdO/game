@@ -51,7 +51,7 @@ const PLASTRON = { uid: 'plastron', kind: 'armor', label: 'Plastron', equipped: 
 function lanceur(champs: Partial<Combatant> = {}): Combatant {
   const focalisation = (spec: string) => ({ id: 'focalisation', spec, characteristic: 'force-mentale', advances: 10 });
   return combattantDeTest({
-    id: 'w', label: 'W', kind: 'heros', characteristics: { 'force-mentale': 50, intelligence: 60 },
+    id: 'w', label: 'W', camp: 'groupe', characteristics: { 'force-mentale': 50, intelligence: 60 },
     skills: [focalisation(DOMAINE_A.id), focalisation(DOMAINE_B.id), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }] as never,
     spells: [SORT_A.id, SORT_B.id], ...champs,
   });

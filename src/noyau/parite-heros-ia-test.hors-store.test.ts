@@ -20,6 +20,7 @@ import type { Combatant } from '../engine/types';
 import { jouerPourLIA } from './cascade';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { fixtureText } from '../i18n/fixtureText';
 
 /** Le trait de fixture qui permet d'entrer en Frénésie. */
 const FRENETIQUE = 'frenetique-de-la-fixture';
@@ -125,12 +126,12 @@ describe('même Test, héros et IA Sonnés ×3 : même cible (LDB 16 l.125)', ()
   it('Main ensanglantée (Test de Dextérité Accessible, AA 46 l.49)', () => {
     const { H, E } = jumeauxSonnes();
     H.handGates = ['main'];
-    openAttackCascade(g, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     const cible = g().pendingCascade!.participants.find((st) => st.kind === 'mainEnsanglantee')!.target!;
     memeCible(cible, 50, (de) => {
       const jumeaux = jumeauxSonnes();
       jumeaux.E.handGates = ['main'];
-      return premierJetDeLIA(de, jumeaux.E, () => openAttackCascade(g, banc.setState, { attackerId: jumeaux.E.id, targetId: jumeaux.H.id, location: null, result: null }, 'Attaque', 'action/attaquer'));
+      return premierJetDeLIA(de, jumeaux.E, () => openAttackCascade(g, banc.setState, { attackerId: jumeaux.E.id, targetId: jumeaux.H.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer'));
     });
   });
 });

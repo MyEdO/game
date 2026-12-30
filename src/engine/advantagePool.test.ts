@@ -2,8 +2,8 @@ import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import {
-  advantageCampOf, emptyPools, addToPool, mirrorPools, initialAdvantagePools, outnumberAdvantage,
-  dominationTransfer, groupAdvantage,
+  addToPool, mirrorPools, initialAdvantagePools, outnumberAdvantage,
+  dominationTransfer, groupAdvantage, reserveOuVerse, type AdvantagePools,
 } from './advantagePool';
 import {
   sourceDeLaCapacite, advantageTransferWeight, reloadGrantsAssessAdvantage,
@@ -15,29 +15,30 @@ import { itemFromTrappingById } from './items/gabarit';
 import { weaponFromItem } from './items/lots';
 
 const mk = (over: Partial<Combatant> = {}): Combatant =>
-  ({ kind: 'heros', advantage: elanFixe(0), talents: [], activeEffects: [], ...over }) as unknown as Combatant;
-const withTalent = (id: string, kind: Combatant['kind'] = 'heros') =>
-  mk({ kind, talents: [{ talentId: id, times: 1 }] as never });
+  ({ camp: 'groupe', advantage: elanFixe(0), talents: [], activeEffects: [], ...over }) as unknown as Combatant;
+const withTalent = (id: string, camp: Combatant['camp'] = 'groupe') =>
+  mk({ camp, talents: [{ talentId: id, times: 1 }] as never });
 
 describe('advantagePool — camp & réserves (AA 84 l.11-13)', () => {
-  it('advantageCampOf : héros/allié → alliés ; enemy/npc → adversaires', () => {
-    expect(advantageCampOf({ kind: 'heros' })).toBe('allies');
-    expect(advantageCampOf({ kind: 'ennemi' })).toBe('adversaires');
-    expect(advantageCampOf({ kind: 'pnj' })).toBe('adversaires');
+  it('chacun verse à la réserve de son bloc, un neutre à celle du premier adverse au groupe', () => {
+    const trois: AdvantagePools = { groupe: 0, 'camp-3': 0, ennemis: 0 };
+    const verse = (pools: AdvantagePools, camp: Combatant['camp'], bloc?: Combatant['bloc']) => reserveOuVerse(pools, mk({ camp, ...(bloc ? { bloc } : {}) }));
+    expect([verse(trois, 'groupe'), verse(trois, 'ennemis'), verse(trois, 'camp-3'), verse(trois, 'neutre')]).toEqual(['groupe', 'ennemis', 'camp-3', 'camp-3']);
+    expect(verse({ groupe: 0, ennemis: 0 }, 'camp-3', 'groupe'), 'un camp allié verse à la réserve de son bloc').toBe('groupe');
   });
 
   it('addToPool ajoute et ne descend jamais sous 0', () => {
-    const p = emptyPools();
-    addToPool(p, 'allies', 3);
-    expect(p.allies).toBe(3);
-    addToPool(p, 'allies', -5);
-    expect(p.allies).toBe(0);
+    const p: AdvantagePools = { groupe: 0, ennemis: 0 };
+    addToPool(p, 'groupe', 3);
+    expect(p.groupe).toBe(3);
+    addToPool(p, 'groupe', -5);
+    expect(p.groupe).toBe(0);
   });
 
   it('mirrorPools projette la réserve du camp sur chaque combattant', () => {
-    const a = mk({ kind: 'heros', advantage: elanFixe(0)});
-    const b = mk({ kind: 'ennemi', advantage: elanFixe(0)});
-    const p = { allies: 4, adversaires: 2 };
+    const a = mk({ camp: 'groupe', advantage: elanFixe(0)});
+    const b = mk({ camp: 'ennemis', advantage: elanFixe(0)});
+    const p: AdvantagePools = { groupe: 4, ennemis: 2 };
     mirrorPools(p, [a, b]);
     expect(a.advantage).toBe(4);
     expect(b.advantage).toBe(2);
@@ -55,19 +56,19 @@ describe('initialAdvantagePools — table d’Avantage initial (AA 84 l.51-63)',
 
   it('exemple canon (AA 84 l.65) : surprise alliés +2 ; surnombre ×2 adversaires +2 ; menace manticore adversaires +3', () => {
     // 5 aventuriers surprennent, mais 10 gobelins (×2) + chamane sur manticore (menace très dangereuse).
-    const p = initialAdvantagePools({
-      surprise: 'allies',
-      outnumber: { camp: 'adversaires', ratio: 11 / 5 },
-      threat: { camp: 'adversaires', tier: 'tresDangereuse' },
+    const p = initialAdvantagePools(['groupe', 'ennemis'], {
+      surprise: 'groupe',
+      outnumber: { camp: 'ennemis', ratio: 11 / 5 },
+      threat: { camp: 'ennemis', tier: 'tresDangereuse' },
     });
-    expect(p.allies).toBe(2); // surprise
-    expect(p.adversaires).toBe(5); // 2 (surnombre) + 3 (manticore)
+    expect(p.groupe).toBe(2); // surprise
+    expect(p.ennemis).toBe(5); // 2 (surnombre) + 3 (manticore)
   });
 
   it('Terrain léger/lourd et Manœuvrabilité', () => {
-    expect(initialAdvantagePools({ terrain: { camp: 'allies', heavy: false } }).allies).toBe(1);
-    expect(initialAdvantagePools({ terrain: { camp: 'allies', heavy: true } }).allies).toBe(2);
-    expect(initialAdvantagePools({ maneuverability: 'adversaires' }).adversaires).toBe(2);
+    expect(initialAdvantagePools(['groupe', 'ennemis'], { terrain: { camp: 'groupe', heavy: false } }).groupe).toBe(1);
+    expect(initialAdvantagePools(['groupe', 'ennemis'], { terrain: { camp: 'groupe', heavy: true } }).groupe).toBe(2);
+    expect(initialAdvantagePools(['groupe', 'ennemis'], { maneuverability: 'ennemis' }).ennemis).toBe(2);
   });
 });
 
@@ -76,32 +77,40 @@ describe('dominationTransfer — perte d’Avantage (AA 84 l.43)', () => {
   const one = () => 1;
 
   it('camp majoritaire prend 1 Avantage au défavorisé', () => {
-    const pools = { allies: 2, adversaires: 3 };
+    const pools: AdvantagePools = { groupe: 2, ennemis: 3 };
     // 2 alliés vs 1 adversaire → alliés dominent.
-    const r = dominationTransfer(pools, [mk({ kind: 'heros' }), mk({ kind: 'heros' }), mk({ kind: 'ennemi' })], always, one);
-    expect(r).toEqual({ dominant: 'allies', pris: true });
-    expect(pools).toEqual({ allies: 3, adversaires: 2 });
+    const r = dominationTransfer(pools, [mk({ camp: 'groupe' }), mk({ camp: 'groupe' }), mk({ camp: 'ennemis' })], always, one);
+    expect(r).toEqual({ dominant: 'groupe', faible: 'ennemis', pris: true });
+    expect(pools).toEqual({ groupe: 3, ennemis: 2 });
   });
 
   it('réserve du défavorisé vide → le dominant gagne 1 (sans transfert)', () => {
-    const pools = { allies: 0, adversaires: 0 };
-    expect(dominationTransfer(pools, [mk({ kind: 'ennemi' }), mk({ kind: 'ennemi' }), mk({ kind: 'heros' })], always, one)).toEqual({ dominant: 'adversaires', pris: false });
-    expect(pools).toEqual({ allies: 0, adversaires: 1 }); // adversaires dominent (2 vs 1), alliés vides
+    const pools: AdvantagePools = { groupe: 0, ennemis: 0 };
+    expect(dominationTransfer(pools, [mk({ camp: 'ennemis' }), mk({ camp: 'ennemis' }), mk({ camp: 'groupe' })], always, one)).toEqual({ dominant: 'ennemis', faible: 'groupe', pris: false });
+    expect(pools).toEqual({ groupe: 0, ennemis: 1 }); // adversaires dominent (2 vs 1), alliés vides
   });
 
   it('égalité de combattants → pas de transfert (arbitrage MJ non modélisé)', () => {
-    const pools = { allies: 2, adversaires: 2 };
-    const r = dominationTransfer(pools, [mk({ kind: 'heros' }), mk({ kind: 'ennemi' })], always, one);
+    const pools: AdvantagePools = { groupe: 2, ennemis: 2 };
+    const r = dominationTransfer(pools, [mk({ camp: 'groupe' }), mk({ camp: 'ennemis' })], always, one);
     expect(r).toBeNull();
-    expect(pools).toEqual({ allies: 2, adversaires: 2 });
+    expect(pools).toEqual({ groupe: 2, ennemis: 2 });
+  });
+
+  it('à trois camps, le plus nombreux prend au moins nombreux ; à égalité de tête, personne', () => {
+    const camps = (...n: [Combatant['camp'], number][]) => n.flatMap(([camp, x]) => Array.from({ length: x }, () => mk({ camp })));
+    const pools: AdvantagePools = { groupe: 2, ennemis: 2, 'camp-3': 2 };
+    expect(dominationTransfer(pools, camps(['groupe', 2], ['ennemis', 3], ['camp-3', 1]), always, one)).toEqual({ dominant: 'ennemis', faible: 'camp-3', pris: true });
+    expect(pools).toEqual({ groupe: 2, ennemis: 3, 'camp-3': 1 });
+    expect(dominationTransfer(pools, camps(['groupe', 3], ['ennemis', 3], ['camp-3', 1]), always, one)).toBeNull();
   });
 
   it('Coude-à-coude compte pour deux (AA 86 l.43) : 1 allié pondéré 2 égale 2 adversaires → égalité', () => {
-    const pools = { allies: 1, adversaires: 1 };
-    const weightOf = (c: Combatant) => (c.kind === 'heros' ? 2 : 1);
-    const r = dominationTransfer(pools, [mk({ kind: 'heros' }), mk({ kind: 'ennemi' }), mk({ kind: 'ennemi' })], always, weightOf);
+    const pools: AdvantagePools = { groupe: 1, ennemis: 1 };
+    const weightOf = (c: Combatant) => (c.camp === 'groupe' ? 2 : 1);
+    const r = dominationTransfer(pools, [mk({ camp: 'groupe' }), mk({ camp: 'ennemis' }), mk({ camp: 'ennemis' })], always, weightOf);
     expect(r).toBeNull(); // 2 (allié Coude-à-coude) == 2 (deux adversaires)
-    expect(pools).toEqual({ allies: 1, adversaires: 1 });
+    expect(pools).toEqual({ groupe: 1, ennemis: 1 });
   });
 });
 

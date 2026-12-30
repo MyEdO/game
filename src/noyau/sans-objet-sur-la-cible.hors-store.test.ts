@@ -24,7 +24,7 @@ describe('l’IA ne valorise pas une op sans objet sur sa cible (#6720)', () => 
     { op: 'deitySkillMod', mod: -10, pick: 'all', durationHours: 1 },
   ])('$op sur une cible où elle n’a rien à viser vaut 0', (o) => {
     const lanceur = combattantDeTest({ id: 'lanceur' });
-    const cible = combattantDeTest({ id: 'cible', kind: 'ennemi' });
+    const cible = combattantDeTest({ id: 'cible', camp: 'ennemis' });
     expect(opValue(o, lanceur, cible, { refEnemy: null, horizon: 1, catalogue: catalogueDuBanc() })).toBe(0);
   });
 });
@@ -39,7 +39,7 @@ describe('un consommable sans objet sur le buveur est refusé, l’objet gardé 
     }, cat);
     const narratif = { ...emptyNarratif(), objets: [huile] };
     const objet = { ...itemFromGive({ trappingId: huile.id }, idsDeTest, undefined, objetDuNarratif(narratif, cat)), uid: 'huile-1' };
-    const h = combattantDeTest({ id: 'buveur', label: 'Buveur', kind: 'heros', items: [objet] });
+    const h = combattantDeTest({ id: 'buveur', label: 'Buveur', camp: 'groupe', items: [objet] });
     const banc = ouvrirLeBanc({ etat: { party: [h], campaignNarratif: narratif } });
     const dit = ditParLeGeste(banc, () => banc.getState().utiliserLObjet('huile-1'));
     expect(dit.journal).toEqual([]);

@@ -6,7 +6,7 @@ import type { ActiveEffect } from '../types';
 import { caracHorsDuPool, effectPool, effectiveChar, modEntreBornes } from '../characteristics';
 import { EFFET_DU_RABAIS_D_INTERMEDE, applyActiveEffect } from '../effetsActifs';
 import { slBonus } from '../formule';
-import { POINTS_ACCORDES, ecrireLaReserve, varierLaReserve } from '../talentEffects';
+import { POINTS_ACCORDES, ecrireLaReserve, varierCeQueDitLaDonnee } from '../talentEffects';
 import { ciblesTombees, cleDeDe, desDeclaresDe, sousVueDesDes, viseLeGroupe } from '../faitsDOp';
 import { estOpAChoix, resoudreLeChoixDOp } from '../opAChoix';
 import { choixDuTrait, tablesDuTirage, traitsOctroyes } from '../traitOctroye';
@@ -50,17 +50,16 @@ export const OPS_DE_LA_FICHE = {
     const n = o.amount + slBonus(ctx, o.parDR);
     if ((o.jusquAuDebutDuProchainTour || o.finDeRencontre) && ctx.round === undefined) return;
     const accorde = n > 0 && (o.temporary || o.jusquAuDebutDuProchainTour || o.finDeRencontre) ? POINTS_ACCORDES[o.resource] : undefined;
-    const fait = accorde ? ecrireLaReserve(target, o.resource, n, cat) : varierLaReserve(target, o.resource, n, cat);
+    if (!accorde) return varierCeQueDitLaDonnee(target, o.resource, n, cat).forEach((fait) => emettre(target, fait));
+    const fait = ecrireLaReserve(target, o.resource, n, cat);
     if (!fait) return;
-    const duree: Duration | undefined = !accorde ? undefined : o.temporary ? durationFromCtx(ctx)
+    const duree: Duration = o.temporary ? durationFromCtx(ctx)
       : o.jusquAuDebutDuProchainTour ? jusquAuDebutDuProchainTourDe(target.id) : { scale: 'permanent' };
-    if (accorde && duree) {
-      target.activeEffects = target.activeEffects ?? [];
-      target.activeEffects.push({
-        label: nomDeSource(ctx), bonus: 0, duration: duree, [accorde]: n,
-        ...(o.finDeRencontre ? { finDeRencontre: true } : {}),
-      });
-    }
+    target.activeEffects = target.activeEffects ?? [];
+    target.activeEffects.push({
+      label: nomDeSource(ctx), bonus: 0, duration: duree, [accorde]: n,
+      ...(o.finDeRencontre ? { finDeRencontre: true } : {}),
+    });
     emettre(target, { ...fait, ...dureeDuFait(o.finDeRencontre ? undefined : duree) });
   },
   identiteDEmprunt: (o, { target, ctx, appliquer }) => {

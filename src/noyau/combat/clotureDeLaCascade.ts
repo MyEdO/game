@@ -1,7 +1,8 @@
 /** La clôture de la cascade : l'étape validée, la suite de la séquence, et les tables du jeu que ces étapes déclarent. */
 import type { Get, Set } from '../flowTypes';
 import { advanceCascade, confierLaBorne, finalizeCascade, parqueeHorsDeSaScene, reprendreLaPile, reprendreLePilote } from '../cascade';
-import { confierLaSuite, gesteOuvert, jouerLesClotures } from '../effets/suites';
+import { gesteOuvert } from '../effets/gesteHorsCascade';
+import { confierLaSuite, jouerLesClotures } from '../effets/suites';
 import { checkPartyWiped } from '../partyWipe';
 import { continueRestNights } from '../restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from '../riverVoyageFlow';

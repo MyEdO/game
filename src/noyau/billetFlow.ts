@@ -15,10 +15,10 @@ import { billetImplicite, type TarifDePassage, type TravelMode } from '../engine
 import type { BargainOutcome } from '../engine/bargain';
 import { t } from '../i18n';
 import { skillBaseValue } from '../engine/skills';
-import { pnjAuPreset } from './monde/sceneNpc';
-import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
-import { ouvrirMarchandage } from './merchantFlow';
-import { sourceSansDe } from './rollSeam';
+import { entreeDeRefus } from '../engine/journal';
+import { sansLesHais } from './accueil';
+import { ouvrirMarchandage, refusSansNegociateur } from './merchantFlow';
+import { vendeurAuPreset } from './monde/sceneNpc';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 
 /** Le billet payé que le groupe tient en main : ses routes restantes, dans l'ordre du trajet. */
@@ -122,10 +122,16 @@ export function marchanderLeBillet(get: Get, set: Set, routeId: string, vehicule
   if (get().battle || get().pendingCascade) return;
   const offre = offreIci(get, routeId, vehicule);
   if (!offre || offre.couvert || !offre.vendeurPresetId || offre.issue) return;
-  const { campaignNarratif } = get();
-  const vendeur = pnjAuPreset(offre.vendeurPresetId, `vendeur-${offre.cle}`, presetDuNarratif(campaignNarratif), sourceSansDe, objetDuNarratif(campaignNarratif));
+  const s = get();
+  const vendeur = vendeurAuPreset(s, offre.vendeurPresetId);
   if (!vendeur) return;
-  ouvrirMarchandage(get, set, { kind: 'billet', routeId, vehicule, depuis: offre.depuis, titre: t('out.bargainTitreBillet') }, { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, { skill: { id: 'marchandage' } }) }, get().party);
+  const negociateurs = sansLesHais(s, vendeur, s.party);
+  const refus = refusSansNegociateur(negociateurs, s.catalogue);
+  if (refus) return void s.ecrireAuJournal(entreeDeRefus(refus));
+  ouvrirMarchandage(
+    get, set, { kind: 'billet', routeId, vehicule, depuis: offre.depuis, vendeur: offre.vendeurPresetId, titre: t('out.bargainTitreBillet') },
+    { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, { skill: { id: 'marchandage' } }) }, negociateurs,
+  );
 }
 
 export function creerActionsDuBillet(get: Get, set: Set) {

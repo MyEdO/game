@@ -33,7 +33,7 @@ const GUARD_CREATURE = 'predateur-sanglant';
 const CANCEL_FLAG = 'ghur-source-securisee';
 
 const guardian = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'gardien', label: 'Prédateur sanglant', kind: 'ennemi', creatureId: GUARD_CREATURE, porteurDeFiche: { ref: GUARD_CREATURE },
+  id: 'gardien', label: 'Prédateur sanglant', camp: 'ennemis', creatureId: GUARD_CREATURE, porteurDeFiche: { ref: GUARD_CREATURE },
   characteristics: { 'capacite-de-combat': 56, 'capacite-de-tir': 0, force: 75, endurance: 62, initiative: 45, agilite: 49, dexterite: 15, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
   wounds: blessuresDeBase(104, 0), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   traits: [{ id: 'gardien-eternel' }], weapons: [], armour: { corps: 0 }, pos: { x: 6, y: 6 }, dead: true,
@@ -77,7 +77,7 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
     expect(days).toBeLessThanOrEqual(10); // d10
     expect(se[0].respawn?.summon.porteur).toEqual({ ref: GUARD_CREATURE }); // « self » → la fiche du défunt (son porteur)
     expect(se[0].cancelFlag).toBe(CANCEL_FLAG); // précautions désamorçables
-    const fait = { genre: 'presence', cible: 'gardien', camp: 'hostile', raison: 'reconstitution', valeur: 1 };
+    const fait = { genre: 'presence', cible: 'gardien', camp: 'ennemis', raison: 'reconstitution', valeur: 1 };
     expect(h.state().battle.log, 'la reconstitution à venir, dite').toContainEqual(expect.objectContaining({ entree: { sorte: 'differe', echeance: { jours: days }, fait, nom: 'Prédateur sanglant' } }));
   });
 
@@ -117,9 +117,9 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
     expect(respawned).toHaveLength(1);
     expect(respawned[0].id).toBe('gardien'); // à la place de son cadavre
     expect(h.state().battle.combatants).toHaveLength(1);
-    expect(respawned[0].kind).toBe('ennemi'); // même camp que le défunt → hostile au groupe
+    expect(respawned[0].camp).toBe('ennemis'); // même camp que le défunt → hostile au groupe
     expect(faitsDe(h.state().journal), 'l’incarnation nouvelle entre, nommée par elle-même (#6867)')
-      .toEqual([{ genre: 'presence', cible: respawned[0].id, camp: 'hostile', raison: 'reconstitution', valeur: 1 }]);
+      .toEqual([{ genre: 'presence', cible: respawned[0].id, camp: 'ennemis', raison: 'reconstitution', valeur: 1 }]);
     expect(h.state().scheduledEffects).toHaveLength(0);
   });
 
@@ -140,7 +140,7 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
 
 describe('Gardien éternel — reconstitué hors rencontre, il garde son lieu (Middenheim 38 p.115)', () => {
   beforeEach(() => seedBattleRng(20260627));
-  const HEROS = combattantDeTest({ id: 'h', kind: 'heros', label: 'Kurt', wounds: blessuresDeBase(20) });
+  const HEROS = combattantDeTest({ id: 'h', camp: 'groupe', label: 'Kurt', wounds: blessuresDeBase(20) });
   const ailleurs = (): Scene => ({ ...scene(), id: 'ailleurs' });
   /** Le Gardien tombé, la rencontre close, l'échéance franchie pendant que le groupe se tient dans `lieu`. */
   const echoirDans = (lieu: Scene, etat: Record<string, unknown> = {}) => {
@@ -150,13 +150,13 @@ describe('Gardien éternel — reconstitué hors rencontre, il garde son lieu (M
     jouerLesAppelsEnAttente(h.get, h.set);
     return h;
   };
-  const revenus = (h: ReturnType<typeof harness>) => (h.state().battle?.combatants ?? []).filter((c: Combatant) => c.kind === 'ennemi');
+  const revenus = (h: ReturnType<typeof harness>) => (h.state().battle?.combatants ?? []).filter((c: Combatant) => c.camp === 'ennemis');
 
   it('le groupe resté sur place le voit revenir où il est tombé : le combat s’ouvre', () => {
     const h = echoirDans(scene());
     expect(h.state().mode).toBe('battle');
     expect(revenus(h).map((c: Combatant) => [c.creatureId, c.pos!.x, c.pos!.y])).toEqual([[GUARD_CREATURE, 6, 6]]);
-    expect(faitsDe(h.state().battle.log.flatMap((l: { entree?: EntreeDuJournal }) => l.entree ?? [])).filter((f) => f.genre === 'presence')).toEqual([{ genre: 'presence', cible: revenus(h)[0].id, camp: 'hostile', raison: 'reconstitution', valeur: 1 }]);
+    expect(faitsDe(h.state().battle.log.flatMap((l: { entree?: EntreeDuJournal }) => l.entree ?? [])).filter((f) => f.genre === 'presence')).toEqual([{ genre: 'presence', cible: revenus(h)[0].id, camp: 'ennemis', raison: 'reconstitution', valeur: 1 }]);
     expect([h.state().scheduledEffects, h.state().scene.entities, h.state().scene.encounters]).toEqual([[], [], []]);
   });
 

@@ -129,7 +129,7 @@ function membresDeLaRencontre(s: SessionDEdition, enc: DonneeDuPorteur['rencontr
     ligne('rencontre/membres', t('ecran.editeur.rencontre.membres', { n: membres.length })),
     ...membres.map((m) => {
       const ent = entites.find((e) => e.id === m.entityId.id);
-      const valeurs = { nom: ent ? nomALEcran(s, ent) : m.entityId.id, cote: t(`ecran.editeur.rencontre.${m.side === 'allie' ? 'allie' : 'ennemi'}`) };
+      const valeurs = { nom: ent ? nomALEcran(s, ent) : m.entityId.id, cote: t(`ecran.editeur.rencontre.${m.camp ?? 'ennemis'}`) };
       return ligne(`rencontre/membre/${m.entityId.id}`, t(m.mount ? 'ecran.editeur.rencontre.membre.monture' : 'ecran.editeur.rencontre.membre', valeurs));
     }),
   ];

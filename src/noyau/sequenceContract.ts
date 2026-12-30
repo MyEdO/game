@@ -133,14 +133,9 @@ export type EtatDeFamille<K extends keyof SequenceFamilies> = SequenceState<Sequ
  * à montrer (cadence auto, aucun siège humain sur le porteur) — l'orchestrateur résout d'office au
  * lieu d'ouvrir une fenêtre que personne ne joue.
  *
- * LE TEXTE DES POSITIONS D'AFFICHAGE d'un système (#1318 V8b₂) — `title` ici,
- * `SequenceBoard.title`/`phase`/`unit`/`pot` et `SequenceBoardCamp.label`/`note` plus bas : ces huit
- * positions sont MARQUÉES `PlayerText`, donc seul un minteur les remplit (catalogue `t()`, fabriques
- * t()-backed de `rollSeam` — `stepDetail`, `stepPrecision`, `stepManche`, `stepFraction`… — ou
- * `dataLabel` pour un libellé authoré). Un gabarit FR écrit au flux NE COMPILE PLUS. Le murage
- * S'ARRÊTE AU CONTRAT : `PlayerText` reste assignable vers `string`, donc l'UI, `PendingCascade.title`
- * et la réhydratation des saves ne changent ni de type ni de cast. Garde de parité octet de la
- * migration : `noyau/sequence-parite-catalogue.hors-store.test.ts`.
+ * `title` est `PlayerText` (#1318 V8b₂) : seul un minteur le remplit (catalogue `t()`, fabriques t()-backed de
+ * `rollSeam` — `stepDetail`, `stepPrecision`, `stepManche`… — ou `dataLabel` pour un libellé authoré). Garde de parité
+ * octet de la migration : `noyau/sequence-parite-catalogue.hors-store.test.ts`.
  *
  * `log` du verdict : des lignes de JOURNAL, pas une position d'affichage du contrat, écrites à la
  * clôture (`closeSequenceRound`, `sequenceCore.ts`).
@@ -187,37 +182,6 @@ export interface SequenceCloseCtx<P> {
   mancheClose: MancheClose;
 }
 
-/** UN CAMP au TABLEAU DE MARQUE d'une séquence — ce qu'une fenêtre de manche montre du score en
- *  cours. `label` est de l'AFFICHAGE ; `id` est la clé de camp de l'accumulateur. */
-export interface SequenceBoardCamp {
-  id: string;
-  label: PlayerText;
-  score: number;
-  /** Score à atteindre (cumul vers cible) — absent : le camp n'a pas de jauge, juste un score. */
-  target?: number;
-  /** Complément d'une ligne (buts marqués, acquis de manche, joueur sorti de la manche) — AFFICHAGE. */
-  note?: PlayerText;
-}
-
-/** TABLEAU DE MARQUE d'une séquence EN COURS : ce que le système accepte de montrer pendant ses
- *  manches (score par camp, manche N/M, phase). Sans lui, une partie de six manches est AVEUGLE. */
-export interface SequenceBoard {
-  title: PlayerText;
-  camps: readonly SequenceBoardCamp[];
-  manche: number;
-  /** (5) POT en jeu, DÉJÀ LIBELLÉ par le système (l'argent se formate chez lui, `engine/money`) —
-   *  AFFICHAGE : l'UI ne convertit ni ne totalise rien. Absent : la séquence ne joue pas d'argent. */
-  pot?: PlayerText;
-  /** Nombre de manches PRÉVUES (phases × manches, ou borne déclarée) — absent : partie ouverte. */
-  manches?: number;
-  /** Phase courante, déjà libellée par le système (« 1ʳᵉ mi-temps »). */
-  phase?: PlayerText;
-  /** UNITÉ du score, au pluriel, déjà libellée par le système (« quilles », « points », « pièces
-   *  prises »). AFFICHAGE : l'UI l'écrit telle quelle. Absente : des DR (l'unité par défaut d'une
-   *  séquence de Tests). Une famille qui ne compte pas des DR le DIT — sinon le tableau ment. */
-  unit?: PlayerText;
-}
-
 /**
  * LA DÉCLARATION D'UN SYSTÈME — les trois seules choses qu'il doit à l'orchestrateur.
  *  · `manche`  : sa manche (des étapes MINTÉES — un littéral d'étape n'entre pas) ;
@@ -235,10 +199,6 @@ export interface SequenceDef<P = unknown> {
    *  `seq.manche` y est la DERNIÈRE manche JOUÉE : un abandon entre deux Tests rend la manche ouverte
    *  et non jouée (`abandonSequence`). */
   denouer?: (get: Get, set: Set, seq: SequenceState<P>, issue: string) => void;
-  /** TABLEAU DE MARQUE (affichage seul, PUR) — le système NOMME ses camps ; l'UI ne dérive rien. Il les
-   *  nomme VIA LE CATALOGUE (fabriques t()-backed) : le littéral FR inline au flux est proscrit, avec
-   *  l'angle mort et la limite v1 dits plus haut (#1318 V8b). */
-  tableau?: (get: Get, seq: SequenceState<P>) => SequenceBoard | undefined;
   /** ABANDON que la séquence OFFRE au joueur — libellé court, info-bulle, et l'ISSUE que `denouer`
    *  joue. Absent : la séquence ne s'abandonne pas. */
   abandon?: (seq: SequenceState<P>, manche: SequenceAbandonCtx) => SequenceAbandon;

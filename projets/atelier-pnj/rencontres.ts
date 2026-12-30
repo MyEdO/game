@@ -18,12 +18,11 @@ import {
   sousTitreDeCarriere,
   sousTitreDOffice,
   titreDeCarriere,
-  type Equipe,
   type Scene,
   type SceneEntity,
 } from './atelier';
 import { mesurerLaRencontre, type MesureDeLaRencontre } from './combatDeRencontre';
-import type { PnjGarde, RencontreGardee } from './mesPnj';
+import type { CampDeLAtelier, PnjGarde, RencontreGardee } from './mesPnj';
 import { faceALAutreCamp, poser, type Ancrage, type APoser } from './pose';
 import { candidatsDuMilieu, valeurDuCamp, valeurDUnGroupeNeuf } from './tirage';
 
@@ -34,8 +33,8 @@ export interface Ligne { ids: string[]; nom: string; sousTitre: string; nombre: 
 /** Un membre de la rencontre à lancer : l'entité de la scène, et son appartenance. */
 export interface Enrole { entite: SceneEntity; membre: NonNullable<Scene['encounters'][number]['members']>[number] }
 
-/** Le camp de l'enrôlé, ennemi d'office. */
-export const campDe = ({ membre }: Enrole): Equipe => membre.side ?? 'ennemi';
+/** Le camp de l'enrôlé, `ennemis` d'office. */
+export const campDe = ({ membre }: Enrole): CampDeLAtelier => (membre.camp === 'groupe' ? 'groupe' : 'ennemis');
 
 /** Les membres de la rencontre à lancer de `r`, dans l'ordre où ils y sont entrés. */
 export function membresDe({ scene, combat }: RencontreGardee): Enrole[] {
@@ -60,7 +59,7 @@ const aLaBarre = (ent: SceneEntity, barre: Barre | undefined): SceneEntity => (b
 /** La rencontre `r` et les PNJ gardés `mes`, chacun aux raccourcis que lui laissent les `combattants` d'un combat : l'exemplaire
  *  aux siens, le PNJ gardé à ceux de son exemplaire (`pnjDe`). MyEdO/game#7796 */
 export function auxBarresDuCombat(r: RencontreGardee, mes: readonly PnjGarde[], combattants: IssueDuCombat['combattants']): { rencontre: RencontreGardee; mes: PnjGarde[] } {
-  const barres = new Map(combattants.flatMap((c) => (c.kind === 'heros' && c.barre ? [[c.id, c.barre] as const] : [])));
+  const barres = new Map(combattants.flatMap((c) => (c.camp === 'groupe' && c.barre ? [[c.id, c.barre] as const] : [])));
   const parPnj = new Map(r.scene.entities.flatMap((x) => (barres.has(x.id) ? [[jsonCanonique(pnjDe(x)), barres.get(x.id)] as const] : [])));
   return {
     rencontre: { ...r, scene: { ...r.scene, entities: r.scene.entities.map((x) => aLaBarre(x, barres.get(x.id))) } },
@@ -70,7 +69,7 @@ export function auxBarresDuCombat(r: RencontreGardee, mes: readonly PnjGarde[], 
 /** Ce que deux exemplaires d'une ligne ont d'égal : le PNJ (`pnjDe`) et son appartenance, pilotage compris. */
 function cleDe(x: Enrole): string {
   const { entityId: _e, ...membre } = x.membre;
-  return jsonCanonique({ ...pnjDe(x.entite), membre: { ...membre, side: campDe(x) } });
+  return jsonCanonique({ ...pnjDe(x.entite), membre: { ...membre, camp: campDe(x) } });
 }
 
 /** Vrai si la rencontre à lancer de `r` tient, à l'un ou l'autre camp, un exemplaire de `ent` (`pnjDe`) ou un membre de
@@ -79,7 +78,7 @@ export const tientDeja = (r: RencontreGardee, ent: SceneEntity): boolean => memb
   (ent.label !== undefined && entite.label === ent.label) || jsonCanonique(pnjDe(entite)) === jsonCanonique(pnjDe(ent)));
 
 /** Les membres du camp `camp` de `r`, réunis par ligne (`cleDe`). */
-function lignesDe(r: RencontreGardee, camp: Equipe): Enrole[][] {
+function lignesDe(r: RencontreGardee, camp: CampDeLAtelier): Enrole[][] {
   const lignes = new Map<string, Enrole[]>();
   for (const m of membresDe(r)) if (campDe(m) === camp) lignes.set(cleDe(m), [...(lignes.get(cleDe(m)) ?? []), m]);
   return [...lignes.values()];
@@ -87,7 +86,7 @@ function lignesDe(r: RencontreGardee, camp: Equipe): Enrole[][] {
 
 /** La ligne de `r` qui tient l'exemplaire d'id `id`. */
 const ligneDe = (r: RencontreGardee, id: string): Enrole[] =>
-  (['allie', 'ennemi'] as const).flatMap((camp) => lignesDe(r, camp)).find((l) => l.some((m) => m.entite.id === id))!;
+  (['groupe', 'ennemis'] as const).flatMap((camp) => lignesDe(r, camp)).find((l) => l.some((m) => m.entite.id === id))!;
 
 /** Le nom d'une ligne de `nombre` exemplaires de `ent` : son nom, sans numéro à plusieurs ; sans nom, son
  *  Niveau de carrière, ou son profil. */
@@ -97,14 +96,14 @@ function nomDeLaLigne(ent: SceneEntity, nombre: number): string {
 }
 
 /** Les deux camps de la rencontre à lancer de `r` : leurs lignes et leur valeur (`valeurDuCamp`). */
-export function lireLaRencontre(r: RencontreGardee): Record<Equipe, { lignes: Ligne[]; valeur: number }> {
-  const lire = (camp: Equipe) => ({
+export function lireLaRencontre(r: RencontreGardee): Record<CampDeLAtelier, { lignes: Ligne[]; valeur: number }> {
+  const lire = (camp: CampDeLAtelier) => ({
     lignes: lignesDe(r, camp).map((l): Ligne => ({
       ids: l.map((m) => m.entite.id), nom: nomDeLaLigne(l[0].entite, l.length), sousTitre: sousTitreDeCarriere(l[0].entite) ?? sousTitreDOffice(l[0].entite), nombre: l.length,
     })),
     valeur: valeurDuCamp(r.scene, r.combat, camp),
   });
-  return { allie: lire('allie'), ennemi: lire('ennemi') };
+  return { groupe: lire('groupe'), ennemis: lire('ennemis') };
 }
 
 /** `fois` exemplaires de `ent` à poser parmi les personnages de `scene` : chaque nommé son nom, numéroté s'il est pris ;
@@ -123,13 +122,13 @@ function exemplaires(scene: Scene, ent: SceneEntity, fois: number): APoser[] {
 
 /** `r` où chaque PNJ `aPoser` est posé autant de fois qu'il le dit au camp `camp`, à côté de sa ligne s'il en a une,
  *  sinon face à l'autre camp ; allié et `ia`, tenu par l'IA. Rend aussi les ids posés. */
-function poserAuCamp(r: RencontreGardee, camp: Equipe, aPoser: readonly (APoser & { ia?: boolean })[]): Resultat & { ids: string[] } {
+function poserAuCamp(r: RencontreGardee, camp: CampDeLAtelier, aPoser: readonly (APoser & { ia?: boolean })[]): Resultat & { ids: string[] } {
   let rencontre = r;
   const ids: string[] = [];
   const refus: string[] = [];
   for (const { entite: brute, fois, ia } of aPoser) {
     const entite = nomme(brute, brute.label ?? '');
-    const cle = cleDe({ entite, membre: { entityId: { id: entite.id }, side: camp, ...(ia ? { ai: true } : {}) } });
+    const cle = cleDe({ entite, membre: { entityId: { id: entite.id }, camp, ...(ia ? { ai: true } : {}) } });
     const voisin = lignesDe(rencontre, camp).find((l) => cleDe(l[0]) === cle)?.slice(-1)[0].entite;
     const ancrage: Ancrage = (s, ...ou) => (voisin && (voisin.z ?? 0) === s.z ? voisin.pos : faceALAutreCamp(s, ...ou));
     const posee = poser(editionDeLaRencontre(r.nom, rencontre.scene), exemplaires(rencontre.scene, entite, fois), { combat: rencontre.combat, camp, ancrage });
@@ -149,7 +148,7 @@ function sansLesExemplaires(r: RencontreGardee, ids: readonly string[]): Rencont
 }
 
 /** `r` où le PNJ `entite` entre `fois` fois au camp `camp`, dans sa ligne s'il y est déjà. */
-export function ajouter(r: RencontreGardee, camp: Equipe, entite: SceneEntity, fois: number): Resultat {
+export function ajouter(r: RencontreGardee, camp: CampDeLAtelier, entite: SceneEntity, fois: number): Resultat {
   const { rencontre, refus } = poserAuCamp(r, camp, [{ entite: memePersonne(entite), fois }]);
   return { rencontre, refus };
 }
@@ -164,7 +163,7 @@ export function reglerLeNombre(r: RencontreGardee, id: string, nombre: number): 
 }
 
 /** `r` où la ligne de l'exemplaire `id` passe au camp `camp`, chacun sur sa case. */
-export function changerDeCamp(r: RencontreGardee, id: string, camp: Equipe): Resultat {
+export function changerDeCamp(r: RencontreGardee, id: string, camp: CampDeLAtelier): Resultat {
   const session = ligneDe(r, id).reduce((s, { entite }) =>
     editer(editer(s, { geste: 'selectionner', porteur: { sorte: 'entite', id: entite.id } }), { geste: 'membre', patch: { rencontre: r.combat, camp } }), editionDeLaRencontre(r.nom, r.scene));
   return { rencontre: { ...r, scene: sceneEditee(session) }, refus: [] };
@@ -174,7 +173,7 @@ export function changerDeCamp(r: RencontreGardee, id: string, camp: Equipe): Res
 export function changerDeTerrain(r: RencontreGardee, terrain: Omit<RencontreGardee, 'nom'>): Resultat {
   let rencontre: RencontreGardee = { nom: r.nom, ...terrain };
   const refus: string[] = [];
-  for (const camp of ['allie', 'ennemi'] as const) {
+  for (const camp of ['groupe', 'ennemis'] as const) {
     const posee = poserAuCamp(rencontre, camp, lignesDe(r, camp).map((l) => ({ entite: memePersonne(l[0].entite), fois: l.length, ia: l[0].membre.ai })));
     rencontre = posee.rencontre;
     refus.push(...posee.refus);
@@ -206,7 +205,7 @@ export const intactsDuTirage = (r: RencontreGardee, memoire: MemoireDuTirage): E
 /** La valeur que vise un tirage au danger `danger` : celle des alliés de `r`, sinon d'un groupe neuf tiré sur `graine`,
  *  à la part du danger. */
 export function viseeDuTirage(r: RencontreGardee, danger: Danger, graine: number): { valeur: number; source: 'campDEnFace' | 'groupeNeuf' } {
-  const enFace = valeurDuCamp(r.scene, r.combat, 'allie');
+  const enFace = valeurDuCamp(r.scene, r.combat, 'groupe');
   return { valeur: (enFace || valeurDUnGroupeNeuf(graine)) * DANGERS.find((d) => d.id === danger)!.part, source: enFace ? 'campDEnFace' : 'groupeNeuf' };
 }
 
@@ -226,7 +225,7 @@ export function tirer(r: RencontreGardee, { lieu, danger, graine }: Ordre, prece
   const bande = tirerUneBande(sourceDeLaGraine(`bande:${graine}`), candidats, { valeur: visee.valeur, effectifMax: EFFECTIF_MAX });
   const valeur = bande.reduce((s, b) => s + b.effectif * candidats.find((c) => c.profil === b.profil)!.valeur, 0);
   if (!bande.length) return { rencontre: r, refus: [`Aucun profil de ce lieu ne vaut ${Math.floor(visee.valeur)} ou moins.`], visee, bande, valeur, memoire: precedent };
-  const { rencontre, refus, ids } = poserAuCamp(sansLesExemplaires(r, intactsDuTirage(r, precedent).map((m) => m.entite.id)), 'ennemi', bande.map((b) => ({ entite: personnageDuProfil(b.profil), fois: b.effectif })));
+  const { rencontre, refus, ids } = poserAuCamp(sansLesExemplaires(r, intactsDuTirage(r, precedent).map((m) => m.entite.id)), 'ennemis', bande.map((b) => ({ entite: personnageDuProfil(b.profil), fois: b.effectif })));
   if (!ids.length) return { rencontre: r, refus, visee, bande, valeur, memoire: precedent };
   return { rencontre, refus, visee, bande, valeur, memoire: membresDe(rencontre).filter((m) => ids.includes(m.entite.id)) };
 }
@@ -303,7 +302,7 @@ export function lireLaMesure(m: Omit<MesureDeLaRencontre, 'joues'>): { danger: D
   const part = m.victoires / m.combats;
   const erreur = Math.sqrt((part * (1 - part)) / m.combats);
   const [doux, dur] = [part + erreur, part - erreur].map((x) => findTierEntry(DANGERS, Math.max(0, x))!.libelle);
-  const { engages, horsDeCombat, morts, fuites } = m.parCamp.allie;
+  const { engages, horsDeCombat, morts, fuites } = m.parCamp.groupe;
   const pertes = [...enMoyenne(horsDeCombat + morts, ['tombe', 'tombent']), ...enMoyenne(fuites, ['s’enfuit', 's’enfuient'])];
   return {
     danger: dangerDe(m).id,

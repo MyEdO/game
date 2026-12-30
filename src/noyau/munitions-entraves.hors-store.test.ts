@@ -61,7 +61,7 @@ function ouvrirLeCombat(armeId: string, munitionId?: string, { ancienneSauvegard
   if (ancienneSauvegarde) delete objet.defaultAmmo;
   const munition = munitionId ? itemFromTrappingById(munitionId, idsDeTest)! : undefined;
   const heros = combattantDeTest({
-    id: 'tireur', kind: 'heros', pos: { x: 2, y: 2 },
+    id: 'tireur', camp: 'groupe', pos: { x: 2, y: 2 },
     characteristics: { 'capacite-de-tir': 60, force: 40 },
     skills: [{ id: 'projectiles', spec: 'entraves', characteristic: 'capacite-de-tir', advances: 0 }],
     items: munition ? [objet, munition] : [objet],
@@ -70,7 +70,7 @@ function ouvrirLeCombat(armeId: string, munitionId?: string, { ancienneSauvegard
   recomputeLoadout(heros);
   const arme = heros.weapons.find((w) => w.uid === objet.uid)!;
   loadWeapon(findTrappingById, heros, arme);
-  const cible = combattantDeTest({ id: 'cible', kind: 'ennemi', pos: { x: 5, y: 2 } });
+  const cible = combattantDeTest({ id: 'cible', camp: 'ennemis', pos: { x: 5, y: 2 } });
   const battle: BattleState = {
     combatants: [heros, cible], order: [heros.id, cible.id], turn: 0, round: 1,
     action: null, selectedSpellId: null, reachable: new Map(),
@@ -172,7 +172,7 @@ describe('Arme de campagne qui nomme son projectile (#2967 ; #4360)', () => {
     });
     const banc = ouvrirLeBanc({ graine: 2 });
     const hero = combattantDeTest({
-      id: 'tireur', kind: 'heros', characteristics: { 'capacite-de-tir': 60, force: 40, initiative: 90 },
+      id: 'tireur', camp: 'groupe', characteristics: { 'capacite-de-tir': 60, force: 40, initiative: 90 },
     });
     banc.setState({ party: [hero] });
     banc.actions.chargerLeProjet({ scenes: projet.scenes, entryId: scene.id, narratif: projet.narratif, projet });

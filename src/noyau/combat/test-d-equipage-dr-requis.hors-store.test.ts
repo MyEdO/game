@@ -51,7 +51,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 beforeEach(() => {
   banc = ouvrirLeBanc({ catalogue: CAT });
   seedBattleRng(1);
-  const marin = (id: string) => combattantDeTest({ id, label: id, kind: 'heros', skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 20 }] });
+  const marin = (id: string) => combattantDeTest({ id, label: id, camp: 'groupe', skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 20 }] });
   set({ party: [marin('m1'), marin('m2')], scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null, travelPlan: null, pendingCascade: null, suspendedCascades: [], flags: {}, journal: [], worldMap: seaMap, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), gameTime: 480,
     vessel: { uid: 'navire-1', vehicleId: NAVIRE, jauges: moralDeTest() } } as never);

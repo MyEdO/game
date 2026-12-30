@@ -23,6 +23,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -41,7 +42,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 
 function hero(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
-    id: 'h1', label: 'Héros', kind: 'heros',
+    id: 'h1', label: 'Héros', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 35, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -144,7 +145,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     const nue = skillBaseValue(affame, { skill: { id: 'resistance' }, characteristic: 'endurance' });
     const jetee = testValue(affame, { skill: { id: 'resistance' }, characteristic: 'endurance' });
     expect(jetee, 'l’État sépare la nue de la valeur jetée — sinon le test ne prouve rien').toBeLessThan(nue);
-    expect(faim!.test, 'le producteur NOMME son Test (LDB 18 l.340)').toEqual({ skill: { id: 'resistance' }, characteristic: 'endurance' });
+    expect(faim!.test, 'le producteur NOMME son Test (LDB 18 l.340)').toEqual({ skill: { id: 'resistance' }, characteristic: 'endurance', contexte: 'faim' });
     expect(faim!.base, 'Niveau de Compétence NU (LDB 09 l.17), plus la valeur fondue').toBe(nue);
 
     const mods = faim!.mods ?? [];
@@ -300,7 +301,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     fresh([transi]);
     set({ scene: { ...scene, weather: { id: 'blizzard' } } } as never);
     const { steps } = buildNightCascade(get, set, restPending([transi], 'dehors'), { fedDaily: 'offert' });
-    startCascade(get, set, { title: 'Nuit', purpose: 'night', steps });
+    startCascade(get, set, { title: fixtureText('Nuit'), purpose: 'night', steps });
     const expo = draineEtapes(get, 60, () => 1).filter((s) => s.kind === 'exposition-nocturne');
     expect(expo.length, 'une nuit extrême SOUS TENTE garde le rythme difficile').toBeGreaterThan(0);
     const st = jetDe(expo[0]);

@@ -5,8 +5,8 @@
  *  l'écarte et le dit. À retirer le 2027-06-03. MyEdO/game#7507 */
 import { z } from 'zod';
 import { estObjet } from '../../src/lib/objet.mjs';
-import { editionDeLaRencontre, fautesDuPersonnage, sceneEditee, type Equipe, type SceneEntity } from './atelier';
-import { FORMAT, lireLesRencontres, rencontreNeuve, type Conversion, type RencontreGardee } from './mesPnj';
+import { editionDeLaRencontre, fautesDuPersonnage, sceneEditee, type SceneEntity } from './atelier';
+import { FORMAT, lireLesRencontres, rencontreNeuve, type Conversion, type RencontreGardee, type CampDeLAtelier } from './mesPnj';
 import { auCoinNordOuest, poser, type APoser } from './pose';
 import { tientDeja, type Resultat } from './rencontres';
 
@@ -16,11 +16,11 @@ export const CLE_DU_STOCKAGE_V4 = 'atelier-des-pnj-v4';
 export const CLE_DU_PNJ_EN_COURS_V4 = 'atelier-des-pnj-v4-en-cours';
 
 /** Un PNJ rangé à poser, sa rencontre et son camp. */
-export interface PnjRange extends APoser { rencontre: string; camp: Equipe }
+export interface PnjRange extends APoser { rencontre: string; camp: CampDeLAtelier }
 
 /** L'enveloppe brute `x` sans la rencontre qu'elle nomme, et son PNJ à poser au camp `camp`, `fois` fois, s'il est
  *  rangé et que le noyau l'admet. */
-export function sansSaRencontre(x: Record<string, unknown>, camp: Equipe, fois: number): { enveloppe: Record<string, unknown>; range: PnjRange[] } {
+export function sansSaRencontre(x: Record<string, unknown>, camp: CampDeLAtelier, fois: number): { enveloppe: Record<string, unknown>; range: PnjRange[] } {
   const { rencontre, ...enveloppe } = x;
   if (typeof rencontre !== 'string') return { enveloppe: x, range: [] };
   const entite = enveloppe.entite as SceneEntity;
@@ -64,7 +64,7 @@ export function convertirLeDocumentV4(brut: unknown): Conversion {
   const ranges: PnjRange[] = [];
   const pnj = doc.data.pnj.map((x) => {
     if (!estObjet(x)) return x;
-    const { enveloppe, range } = sansSaRencontre(x, 'ennemi', 1);
+    const { enveloppe, range } = sansSaRencontre(x, 'ennemis', 1);
     ranges.push(...range);
     return enveloppe;
   });

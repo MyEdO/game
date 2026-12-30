@@ -10,8 +10,8 @@ import {
   CAREER_SKILLS_ADVANCED,
   niveauAcheve,
   seuilsDAchevement,
-  caracteristiqueInexistante,
 } from '../../engine/advancement';
+import { caracteristiqueInexistante } from '../../engine/caracteristiqueInexistante';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { bourseOf, withBourseMoney } from '../../engine/bourse';
 import { casesDuNiveau, couvre } from '../../engine/casesDeCarriere';

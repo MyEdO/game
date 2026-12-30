@@ -81,7 +81,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
       id: 'enc-naval',
       members: [
         { entityId: { id: COGUE } },
-        { entityId: { id: 'barge-du-groupe' }, side: 'allie' },
+        { entityId: { id: 'barge-du-groupe' }, camp: 'groupe' },
         ...EQUIPAGE.map((id) => ({ entityId: { id } })),
       ],
     },

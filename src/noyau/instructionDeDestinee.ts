@@ -63,7 +63,7 @@ function alliesDuDefunt(s: Jeu, defunt: Combatant, compagnie: ReturnType<typeof 
 
 /** Les personnages joueurs morts pour de bon, à leur copie en jeu : le mort d'une bataille de masse attend sa victoire. */
 export function defuntsDesJoueurs(s: Jeu): Combatant[] {
-  const combatDeMasseProvisoire = !!s.massBattle?.combatScene && s.battle?.over !== 'victoire';
+  const combatDeMasseProvisoire = !!s.massBattle?.combatScene && s.battle?.over?.groupe !== 'victoire';
   const enJeu = acteursEnJeu(s);
   return herosPlaces(s).flatMap((h) => {
     if (!estPersonnageJoueur(h) || (combatDeMasseProvisoire && inBattleId(s.battle, h.id))) return [];

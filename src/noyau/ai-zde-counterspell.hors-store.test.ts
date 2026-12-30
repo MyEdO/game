@@ -56,7 +56,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
 
   function setupZoneAwaitingCounter() {
     const e = spawnEnemy({ ref: 'humain' }, 'caster', { x: 5, y: 5 }, sourceDeLaGraine);
-    e.kind = 'ennemi';
+    e.camp = 'ennemis';
     e.characteristics.intelligence = 60; e.characteristics['force-mentale'] = 60;
     e.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 } as never];
     const spell = PROJECTILE_DE_ZONE; // Projectile magique à ZdE

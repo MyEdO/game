@@ -104,8 +104,8 @@ const scene = (metresPerTile: number, vehiculeDuGroupe: string, equipage: readon
   ],
   dialogues: [], triggers: [], flags: {},
   encounters: [{ id: 'enc', members: [
-    { entityId: { id: 'coque-ennemie' }, side: 'ennemi' }, { entityId: { id: 'gabier' }, side: 'ennemi' },
-    { entityId: { id: COQUE }, side: 'allie', ...(vehiculeDuGroupe === NEF ? { navireDeCampagne: true } : {}) },
+    { entityId: { id: 'coque-ennemie' }, camp: 'ennemis' }, { entityId: { id: 'gabier' }, camp: 'ennemis' },
+    { entityId: { id: COQUE }, camp: 'groupe', ...(vehiculeDuGroupe === NEF ? { navireDeCampagne: true } : {}) },
   ] }],
 } as unknown as Scene);
 

@@ -22,6 +22,7 @@ import { elanDe } from '../engine/elan';
 import { faitsDe } from '../engine/faits';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
+import { fixtureText } from '../i18n/fixtureText';
 
 const OPTION = 'combat-aa-avantage-groupe';
 const ARC = { label: 'Arc', type: 'distance', range: 60, damage: { plusBF: false, flat: 4 }, qualities: [], uid: 'arc' } as unknown as Weapon;
@@ -40,7 +41,7 @@ function duel(enGroupe = false): { H: Combatant; E: Combatant } {
   const battle = g().battle!;
   const tiers = { ...structuredClone(vif(E)), id: 'tiers', dead: false, pos: { x: 18, y: 18 }, engagedWith: [] };
   const combatants = [...battle.combatants, tiers];
-  const pools = enGroupe ? { allies: 0, adversaires: 0 } : undefined;
+  const pools = enGroupe ? { groupe: 0, ennemis: 0 } : undefined;
   if (pools) mirrorPools(pools, combatants);
   banc.setState({ battle: { ...battle, combatants, order: [...battle.order, tiers.id], ...(pools ? { advantagePools: pools } : {}) } });
   return { H: vif(H), E: vif(E) };
@@ -66,7 +67,7 @@ describe('Surprise (LDB 14 l.202 ; AA 84 l.21)', () => {
     const sansLui = previewAttack(g, H, { ...E, conditions: [] }).target;
     expect(annonce).toBe(sansLui + 30); // +20 de l'État (LDB 16 l.135), +10 de l'Avantage (LDB 14 l.213)
     imposerLesD100(5, 95);
-    openAttackCascade(g, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g());
     expect([elanDe(vif(H)), attaqueEnCours(g())?.result?.attackerDetail?.target]).toEqual([1, annonce]);
   });
@@ -76,7 +77,7 @@ describe('Surprise (LDB 14 l.202 ; AA 84 l.21)', () => {
     surprendre(E);
     expect(previewAttack(g, H, E).target).toBe(previewAttack(g, H, { ...E, conditions: [] }).target + 20);
     applyIncomingAdvantage(g, H, E, MELEE);
-    expect(g().battle!.advantagePools).toEqual({ allies: 1, adversaires: 0 });
+    expect(g().battle!.advantagePools).toEqual({ groupe: 1, ennemis: 0 });
   });
 
   it('l’IA compte le gain dans sa chance de toucher', () => {
@@ -108,7 +109,7 @@ describe('Victoire (LDB 14 l.205 ; AA 84 l.23)', () => {
     const { H, E } = duel(true);
     Object.assign(E, rang);
     abattre(E, H);
-    expect(g().battle!.advantagePools).toEqual({ allies: gain, adversaires: 0 });
+    expect(g().battle!.advantagePools).toEqual({ groupe: gain, ennemis: 0 });
   });
 
   it('sans vainqueur, personne ne gagne ; achever un PNJ important déjà hors de combat ne donne rien', () => {

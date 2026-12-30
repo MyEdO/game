@@ -205,7 +205,7 @@ export function traiterAvecUneFranche(get: Get, set: Set, id: IdDeCompagnie, fra
   const refus = refusEnversUneFranche(s, id, franche, geste);
   if (refus) return void refuserGeste(get, set, refus);
   const c = compagnieParId(s, franche)!;
-  const { label: title } = garanti(entreeDe('regles', REGLE_DES_FRANCHES.id, s.catalogue), REGLE_DES_FRANCHES.id, 'règle des compagnies franches');
+  const title = dataLabel(garanti(entreeDe('regles', REGLE_DES_FRANCHES.id, s.catalogue), REGLE_DES_FRANCHES.id, 'règle des compagnies franches').label);
   switch (geste) {
     case 'engager':
       payerLesGages(get, set, prixDeLEngagement(s, id, c), { libelle: t('bourse.source.franche') }, { compagnie: id });

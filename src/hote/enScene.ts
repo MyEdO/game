@@ -47,6 +47,7 @@ import {
   nuitsDeTroupe,
   objectifEnTete,
   objectifsDeLaPartie,
+  objectifsEnVue,
   porteursEnVue,
   poursuitesEnVue,
   previsualiserLeTest,
@@ -540,7 +541,7 @@ function tableEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   if (!joueur || joueur.options.length !== 1) return null;
   const [table] = tables, [{ nom, valeur, refus }] = joueur.options, bilan = s.tavernGames?.result;
   return {
-    orateur: valeur.kind === 'pnj' ? { id: valeur.id, nom, visage: true } : null,
+    orateur: valeur.nature === 'pnj' ? { id: valeur.id, nom, visage: true } : null,
     replique: bilan ? t(`ecran.enScene.jeu.${bilan.resultat.winner}`, { nom }) : t('ecran.enScene.jeu.regle', { jeu: table.nom, test: table.test }),
     reponses: [
       ...MISES.map((n) => n * joueur.mise).filter((mise, i) => !i || mise <= joueur.bourse).map((mise): ReponseEnScene => ({
@@ -635,7 +636,8 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   const meneur = meneurDuMonde(s);
   const tenues = [...(meneur ? ambitionsDuPorteur(s, { heros: meneur.id }) : []), ...ambitionsDuPorteur(s, undefined)].filter((a) => a.enPile.length);
   const etapes = new Set(tenues.flatMap((a) => a.enPile.map((e) => e.id)));
-  const pile = [...objectifsDeLaPartie(s.objectives), ...s.objectives.filter((o) => o.porteur && 'heros' in o.porteur && o.porteur.heros === meneur?.id)];
+  const enVue = objectifsEnVue(s, s.net.mySeat, s.objectives);
+  const pile = [...objectifsDeLaPartie(enVue), ...enVue.filter((o) => o.porteur && 'heros' in o.porteur && o.porteur.heros === meneur?.id)];
   const ouverts = pile.filter((o) => !etapes.has(o.id)), but = objectifEnTete(ouverts);
   const ouMene = (o: (typeof pile)[number]): string | null => (o.vers && o.vers.lieu.id === ici?.id ? t('ecran.enScene.ici') : s.worldMap?.places.find((p) => p.id === o.vers?.lieu.id)?.label ?? null);
   const libres = effectifDeLaCompagnie(s, s.compagnieDuGroupe);

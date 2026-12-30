@@ -10,7 +10,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 
 const mk = (characteristics: Partial<Characteristics> = {}): Combatant => combattantDeTest({
-  id: 'x', label: 'X', kind: 'ennemi', characteristics: { endurance: 40, ...characteristics }, armour: { corps: 5 } as Combatant['armour'],
+  id: 'x', label: 'X', camp: 'ennemis', characteristics: { endurance: 40, ...characteristics }, armour: { corps: 5 } as Combatant['armour'],
   wounds: blessuresDeBase(10),
 });
 

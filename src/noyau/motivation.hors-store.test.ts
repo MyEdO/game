@@ -223,7 +223,7 @@ describe('chaque Test joué dit son issue une fois, à sa clôture', () => {
   it('le Test combiné n’est réussi que si ses deux lectures le sont (LDB 12 l.206)', () => {
     const jouer = (cibleDePerception: number): number | undefined => {
       const h = seul({ motivation: 'plus-maline-que-les-autorites' });
-      startCascade(banc.getState, banc.setState, { title: 'Repérage', icon: 'navigation/des', purpose: 'test', steps: [{
+      startCascade(banc.getState, banc.setState, { title: fixtureText('Repérage'), icon: 'navigation/des', purpose: 'test', steps: [{
         id: 'reperage', kind: cleDeFixture('sonde-muette'), actorId: h.id, icon: 'navigation/des', label: fixtureText('Repérage'), teste: { skill: { id: 'discretion' } }, base: 70, target: 70, difficulty: 'intermediaire', rollLabel: 'Discrétion',
         second: { label: 'Perception', teste: { skill: { id: 'perception' } }, base: cibleDePerception, target: cibleDePerception, difficulty: 'intermediaire' },
         result: { roll: 52, target: 70, sl: drFixe(2), success: verdictFixe(true), secondeLecture: evaluateTest(52, cibleBrute({ roll: 52, target: cibleDePerception })) },
@@ -237,7 +237,7 @@ describe('chaque Test joué dit son issue une fois, à sa clôture', () => {
   /** L'incantation du sort `spellId` par le héros, son jet posé : ce qui lit ensuite sa Détermination. */
   const incanter = (metier: Parameters<typeof herosDeScenario>[1], motivation: string, spellId: string, reussi: boolean, zone: boolean): (() => number | undefined) => {
     const c = Object.assign(herosDeScenario(idsDeTest, metier), { resilience: 3, resolve: 0, motivation, pos: { x: 5, y: 5, z: 0 }, spells: [spellId] });
-    const ennemi = { ...blessuresSurLeProfil(herosDeScenario(idsDeTest, 'soldat')), id: 'ennemi', kind: 'ennemi' as const, pos: { x: 40, y: 40, z: 0 }, wounds: blessuresDeBase(40), advantage: elanFixe(0) };
+    const ennemi = { ...blessuresSurLeProfil(herosDeScenario(idsDeTest, 'soldat')), id: 'ennemi', camp: 'ennemis' as const, pos: { x: 40, y: 40, z: 0 }, wounds: blessuresDeBase(40), advantage: elanFixe(0) };
     banc.setState({
       scene: undefined, party: [], gameTime: 10 * MINUTES_PER_DAY,
       battle: { combatants: [c, ennemi], order: [c.id, ennemi.id], baseOrder: [c.id, ennemi.id], turn: 0, round: 1, action: 'incantation', selectedSpellId: spellId, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, zones: [] },

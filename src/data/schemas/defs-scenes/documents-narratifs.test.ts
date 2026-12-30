@@ -32,7 +32,7 @@ const ENTREE_DE: { readonly [K in CleDeRegistreNarratif]: (id: string) => Jouet 
   presetsPnj: (id) => ({ id, base: { id: 'gobelin' } }),
   objets: (id) => objetDeCampagne({ id }, CAT),
   documents: (id) => ({ id, titre: 'Un document', prose: 'Un texte.' }),
-  etats: (id) => ({ id, label: 'Un état', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 16 l.17' }, forme: { kind: 'heros' } }),
+  etats: (id) => ({ id, label: 'Un état', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 16 l.17' }, forme: { kind: 'membre' } }),
   ambitions: (id) => ({ id, titre: 'Une Ambition', desc: 'Une Ambition.', sorte: { id: 'ambition-longue' }, etapes: [{ id: `${id}-etape`, desc: 'Une étape.', when: { kind: 'flag', expr: 'fait' } }] }),
   origines: (id) => ({ id, titre: 'Une origine', desc: 'Une origine.' }),
   clotures: (id) => ({ id, titre: 'Une fin', when: { kind: 'flag', expr: 'fait' } }),
@@ -170,7 +170,7 @@ describe('références narratives des Effects — résolues au parse du projet',
 
 // EDO 16 l.17 (référence à un héros) ; EDO 09 l.163 (issue énumérée).
 describe('états de campagne (#2539) — lus et posés résolus au parse du projet', () => {
-  const SOSIE = { id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 16 l.17' }, forme: { kind: 'heros' } };
+  const SOSIE = { id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 16 l.17' }, forme: { kind: 'membre' } };
   const ISSUE = { id: 'issue', label: 'Issue', source: { book: 'ennemi-dans-l-ombre', page: 17, note: 'EDO 09 l.163' }, forme: { kind: 'enum', valeurs: [{ id: 'relache', label: 'Relâché' }, { id: 'condamne', label: 'Condamné' }] } };
   const avecEtats = (scenes: Jouet[]): Jouet =>
     projet({ narratif: narratif({ documents: [LETTRE], indices: [INDICE], etats: [SOSIE, ISSUE] }), scenes });

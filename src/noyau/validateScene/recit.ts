@@ -37,6 +37,7 @@ export const vocabulaireDuTag = (cat: Catalogue): VocabulaireDuTag => ({
   competence: (id) => entreeDe('skills', id, cat)?.label,
   carac: CHAR_LABELS,
   difficultes: libellesDesDifficultes(coeurDeLaPartie(cat)),
+  drCumule: (n) => t('jet.compteDR', { n }),
   monnaie: { formater: formatMoney, epeler: spellMoney },
 });
 
@@ -85,12 +86,13 @@ function validerLArbre(v: SceneValidee, flow: Flow, refId: string, scope: Portee
   });
 }
 
-/** Refuse à l'arbre `flow`, joué en combat, chaque effet qui ne s'y joue pas (`EffectHandler.horsDuCombat`). MyEdO/game#5211 */
-function validerLeFlowDeCombat({ signaler }: SceneValidee, flow: Flow, refId: string, scope: Portee, porteur: string): void {
+/** Refuse à l'arbre `flow`, joué au moment `moment`, chaque effet qui n'y joue pas (`EffectHandler.moment`). MyEdO/game#5211 ;
+ *  MyEdO/game#5275 */
+function validerLeMoment({ signaler }: SceneValidee, moment: NonNullable<EffectHandler['moment']>, flow: Flow, refId: string, scope: Portee, porteur: string): void {
   walkFlow(flow, (node) => {
     if (node.kind !== 'effet') return;
-    const { horsDuCombat, label } = EFFECT_HANDLERS[node.effet.type];
-    if (horsDuCombat) signaler('error', scope, refId, `${porteur} : l’effet « ${label} » ne se joue pas en combat`);
+    const { moment: sien, label } = EFFECT_HANDLERS[node.effet.type];
+    if (sien && sien !== moment) signaler('error', scope, refId, `${porteur} : l’effet « ${label} » ne se joue ${moment === 'enCombat' ? 'pas en combat' : 'qu’en combat'}`);
   });
 }
 
@@ -111,7 +113,7 @@ export function validerLesArbres(v: SceneValidee): ReadonlySet<string> {
   const ouverts = new Set(s.entities.flatMap((e) => (e.dialogueId ? [e.dialogueId.id] : [])));
   for (const { id, rect, camp, flow } of s.triggers) {
     if (!dedans(rect.x, rect.y) || !dedans(rect.x + rect.w - 1, rect.y + rect.h - 1)) signaler('warn', 'trigger', id, `Zone « ${id} » déborde de la carte`);
-    if (camp) validerLeFlowDeCombat(v, flow, id, 'trigger', `Zone « ${id} »`);
+    validerLeMoment(v, camp ? 'enCombat' : 'horsDuCombat', flow, id, 'trigger', `Zone « ${id} »`);
   }
   for (const r of racinesDeFlow(s)) validerLArbre(v, r.flow as Flow, r.porteur.id, r.porteur.genre, ouverts);
   for (const { condition, porteur } of sitesDeLaScene(s).conditions)
@@ -151,7 +153,8 @@ export function validerLesRencontres(v: SceneValidee): void {
   for (const e of s.encounters) {
     // `flattenFlow` applique `onVictory` à plat à la victoire (`finishVictory`), et lève sur un nœud interactif.
     if (e.onVictory && flowHasTest(e.onVictory)) signaler('error', 'encounter', e.id, `Rencontre « ${e.id} » : onVictory ne peut pas contenir de jet interactif (Test/Choix) — il est appliqué à plat à la victoire`);
-    for (const { round, flow } of e.auRound ?? []) validerLeFlowDeCombat(v, flow, e.id, 'encounter', `Rencontre « ${e.id} », Round ${round}`);
+    if (e.onVictory) validerLeMoment(v, 'horsDuCombat', e.onVictory, e.id, 'encounter', `Rencontre « ${e.id} », à la victoire`);
+    for (const { round, flow } of e.auRound ?? []) validerLeMoment(v, 'enCombat', flow, e.id, 'encounter', `Rencontre « ${e.id} », ${round === undefined ? 'évènement sous condition' : `Round ${round}`}`);
     for (const { entityId } of e.members ?? []) {
       const membre = parId.get(entityId.id);
       if (membre) validerLEmpreinte(v, membre, corps);

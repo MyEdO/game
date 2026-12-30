@@ -85,7 +85,7 @@ function sceneDeLaSoeur(id = 'chez-la-soeur'): Scene {
   return {
     ...sc, id,
     entities: [sc.entities.find((e) => e.kind === 'heroStart')!, SOEUR, BRUTE],
-    encounters: [{ id: 'enc-allie', members: membres({ side: 'allie' }) }, { id: 'enc-adverse', members: membres({}) }],
+    encounters: [{ id: 'enc-allie', members: membres({ camp: 'groupe' }) }, { id: 'enc-adverse', members: membres({}) }],
   };
 }
 const AILLEURS: Scene = { ...testScene(), id: 'ailleurs', entities: testScene().entities.filter((e) => e.kind === 'heroStart'), encounters: [] };
@@ -236,7 +236,7 @@ describe('la prêtresse que sa Colère laisse Inconsciente', () => {
     expect(EFFECT_HANDLERS.castSpell.refusDOuverture!(priere(), s())).toEqual(refusNePeutTenter(soeur(), { action: dataLabel(PRIERE.label) }));
     const soin: Extract<Effect, { type: 'medicalAid' }> = { type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }], entityId: { id: 'soeur' } };
     expect(EFFECT_HANDLERS.medicalAid.refusDOuverture!(soin, s())).toEqual(refusNePeutTenter(soeur(), { skill: { id: HEAL_SKILL } }));
-    expect(refusDeJouer(s(), s().party[0].id, { gameId: LUTTE.id, opponent: { kind: 'pnj', id: 'soeur' } }, s().catalogue)).toEqual(refusNePeutTenter(soeur(), { action: dataLabel(LUTTE.label) }));
+    expect(refusDeJouer(s(), s().party[0].id, { gameId: LUTTE.id, opponent: { nature: 'pnj', id: 'soeur' } }, s().catalogue)).toEqual(refusNePeutTenter(soeur(), { action: dataLabel(LUTTE.label) }));
   });
 });
 
@@ -289,11 +289,11 @@ describe('le PNJ qui sort d’un combat garde sa fiche', () => {
   it('alliée à la première rencontre, adverse à la seconde : son camp suit la déclaration du membre', () => {
     monte();
     combat('enc-allie');
-    expect(cbt('soeur').kind).toBe('heros');
+    expect(cbt('soeur').camp).toBe('groupe');
     frapper('soeur', [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }]);
     fin();
     combat('enc-adverse');
-    expect(cbt('soeur').kind).toBe('ennemi');
+    expect(cbt('soeur').camp).toBe('ennemis');
   });
 });
 
@@ -304,7 +304,7 @@ describe('l’adversaire de taverne garde sa fiche', () => {
     const [a] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
     banc.setState({ party: [a], battle: null, pendingCascade: null, journal: [] });
     s().lancerLaScene(sceneDeLaSoeur());
-    s().jouerALaTaverne(a.id, { gameId: LUTTE.id, opponent: { kind: 'pnj', id: 'soeur' } });
+    s().jouerALaTaverne(a.id, { gameId: LUTTE.id, opponent: { nature: 'pnj', id: 'soeur' } });
     const be = bonus(soeur().characteristics.endurance);
     // Aucun camp n'approche des 10 DR : chaque manche passe sans vainqueur.
     for (let manche = 1; manche <= be; manche++) avanceEtapeCascade(s, () => 95);
@@ -316,7 +316,7 @@ describe('l’adversaire de taverne garde sa fiche', () => {
     banc.setState({ party: [a], battle: null, pendingCascade: null, journal: [] });
     s().lancerLaScene(sceneDeLaSoeur());
     imposerLesD100(...Array<number>(40).fill(99));
-    s().jouerALaTaverne(a.id, { gameId: BEUVERIE.id, opponent: { kind: 'pnj', id: 'soeur' } });
+    s().jouerALaTaverne(a.id, { gameId: BEUVERIE.id, opponent: { nature: 'pnj', id: 'soeur' } });
     const seq = s().sequence!;
     const combined = { echecs: { joueur: 0, adversaire: 2 }, effacements: { joueur: 0, adversaire: 0 }, tour: 1 };
     banc.setState({ sequence: { ...seq, chargeUtile: { ...(seq.chargeUtile as object), combined } } as typeof seq });

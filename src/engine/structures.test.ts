@@ -185,7 +185,7 @@ describe('Bonus d’Endurance compté par catégorie de Taille (AA 77 l.7)', () 
 
   it('La touche porte le terme du BE multiplié, que le journal dit', () => {
     const mur = struct('mur-de-chateau');
-    const humain = combattantDeTest({ id: 'humain', label: 'Humain', kind: 'heros', bodyShape: 'humanoide' });
+    const humain = combattantDeTest({ id: 'humain', label: 'Humain', camp: 'groupe', bodyShape: 'humanoide' });
     const atk = { roll: 5, target: 100, success: verdictFixe(true), sl: drFixe(5), isDouble: false };
     expect(resolveMeleePassive(humain, mur, epee, atk, { catalogue: CAT }).issue)
       .toMatchObject({ structure: { be: 6, mult: 3, taille: 'enorme', tailleAttaquant: 'moyenne' } });
@@ -197,7 +197,7 @@ describe('Bonus d’Endurance compté par catégorie de Taille (AA 77 l.7)', () 
 });
 
 describe('La touche chiffrée porte ses termes (ADE II 29 l.183 ; AA 77 l.7)', () => {
-  const humain = combattantDeTest({ id: 'humain', label: 'Humain', kind: 'heros', bodyShape: 'humanoide' });
+  const humain = combattantDeTest({ id: 'humain', label: 'Humain', camp: 'groupe', bodyShape: 'humanoide' });
   const atk = { roll: 5, target: 100, success: verdictFixe(true), sl: drFixe(5), isDouble: false };
   const marteauDeSiege = mkWeapon({ label: 'Marteau de siège', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'siege' }] });
   const coup = (cible: Combatant, arme: Weapon) => resolveMeleePassive(humain, cible, arme, atk, { catalogue: CAT });
@@ -217,7 +217,7 @@ describe('La touche chiffrée porte ses termes (ADE II 29 l.183 ; AA 77 l.7)', (
 
   it('Sur un personnage : BE et PA déduits', () => {
     const cible = combattantDeTest({
-      id: 'cible', label: 'Cible', kind: 'heros', bodyShape: 'humanoide', size: 'moyenne',
+      id: 'cible', label: 'Cible', camp: 'groupe', bodyShape: 'humanoide', size: 'moyenne',
       characteristics: { endurance: 42 },
     });
     const arme = { ...epee, damage: { plusBF: true, flat: 4 } };

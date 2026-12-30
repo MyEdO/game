@@ -40,10 +40,10 @@ afterEach(() => poserBattleRng(rngAvant));
  *  `combats` ouvertures. */
 function reactions(cat: Catalogue, temoin: Partial<Combatant>, { d100 = 5, rangee = false, mur = false, combats = 1, honnie = { id: 'honnie-fx' } as object } = {}) {
   const banc = ouvrirLeBanc({ catalogue: cat });
-  const h = combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 1, y: 1 }, items: [{ ...arme('honnie'), qualities: [honnie] } as ItemInstance, arme('nue')],
+  const h = combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 1, y: 1 }, items: [{ ...arme('honnie'), qualities: [honnie] } as ItemInstance, arme('nue')],
     loadouts: [{ id: 'main', main: rangee ? 'nue' : 'honnie' }, { id: 'autre', main: rangee ? 'honnie' : 'nue' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
   recomputeLoadout(h, cat);
-  const t = combattantDeTest({ id: 't', kind: 'ennemi', pos: { x: 5, y: 1 }, groups: [JETE], ...temoin });
+  const t = combattantDeTest({ id: 't', camp: 'ennemis', pos: { x: 5, y: 1 }, groups: [JETE], ...temoin });
   const vide = emptyScene('s', 9, 3, cat);
   const scene = mur ? { ...vide, walls: [0, 1, 2].map((y) => ({ x: 3, y, side: 'E' })) } : vide;
   const battle = { combatants: [h, t], order: ['h', 't'], baseOrder: ['h', 't'], turn: 0, round: 1, log: [], zones: [], ...etatDeTourNeuf() };
@@ -66,14 +66,14 @@ describe.each(COEURS)('les adversaires qui reconnaissent l’arme (ADE II 21 l.2
     const honnie = { id: 'honnie-de-fx', arg: AUTRE };
     expect([reactions(cat, { groups: [AUTRE] }, { honnie }), reactions(cat, {}, { honnie })]).toEqual([[HAINE], []]);
   });
-  it('un compagnon du porteur, qui le connaît, ne réagit pas', () => expect(reactions(cat, { kind: 'heros' })).toEqual([]));
+  it('un compagnon du porteur, qui le connaît, ne réagit pas', () => expect(reactions(cat, { camp: 'groupe' })).toEqual([]));
   it('derrière un mur, il ne la voit pas', () => expect(reactions(cat, {}, { mur: true })).toEqual([]));
   it('au combat suivant, il ne hait pas deux fois', () => expect(reactions(cat, {}, { combats: 2 })).toEqual([HAINE]));
 });
 
 describe.each(COEURS)('le Statut prêté au porteur (ADE II 21 l.267), cœur %s', (_nom, cat) => {
   const porteur = (...ids: string[]) => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros', items: [arme('epee', ...ids)], loadouts: [{ id: 'main', main: 'epee' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe', items: [arme('epee', ...ids)], loadouts: [{ id: 'main', main: 'epee' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
     recomputeLoadout(c, cat);
     return c;
   };

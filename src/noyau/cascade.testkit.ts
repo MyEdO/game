@@ -5,6 +5,7 @@
  * suite ou kit au sens d'`estSuiteVitest`/`estKitDeTest` (`scripts/guards/lib/fichierVitest.mjs`) —
  * module de test, pas de périmètre runtime.
  */
+import { t } from '../i18n';
 import { applierDe, deStepResolved, rollTableStep, roulerDeEtape, roulerLeDeNu, tableStepResolved, type CascadeApplier } from './cascade';
 import { stepInteraction } from './interactionDEtape';
 import type { Get, Set } from './flowTypes';
@@ -66,7 +67,7 @@ export function cascadeDeTest(
   participants: CascadeStep[],
   champs: Partial<Omit<PendingCascade, 'participants' | 'seq'>> = {},
 ): PendingCascade {
-  return { title: 'Test', purpose: 'test', cursor: 0, ...champs, participants, seq: participants.length };
+  return { title: t('jet.test'), purpose: 'test', cursor: 0, ...champs, participants, seq: participants.length };
 }
 
 /** Ce qu'il faut porter pour être JUGEABLE par `inexplique` — les quatre grandeurs d'une ligne de jet,

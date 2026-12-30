@@ -2,6 +2,7 @@
 import type { Combatant, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testValue, type TestDesigne } from '../engine/skills';
+import type { JetDeTest } from '../engine/tests';
 import { attackTestOf } from '../engine/combat';
 import { itemCapability } from '../engine/capabilities';
 import { weaponFromItem } from '../engine/items/lots';
@@ -28,10 +29,10 @@ export const armeDEnfoncement = (actor: Combatant, { armes }: Pick<PorteAEnfonce
   armesDEnfoncement(actor, cat).find((w) => w.uid === armes[actor.id]);
 
 /** Le Test dont `actor` frappe la porte, et sa valeur. EDO 80 l.15 */
-export function testDEnfoncement(actor: Combatant, porte: Pick<PorteAEnfoncer, 'armes'>, cat: Catalogue): { test: TestDesigne; valeur: number } {
+export function testDEnfoncement(actor: Combatant, porte: Pick<PorteAEnfoncer, 'armes'>, cat: Catalogue): { test: TestDesigne & Pick<JetDeTest, 'contexte' | 'arme'>; valeur: number } {
   const arme = armeDEnfoncement(actor, porte, cat);
   const test = arme ? attackTestOf(actor, arme, arme.type, { cat }) : TEST_A_MAINS_NUES;
-  return { test, valeur: testValue(actor, test, undefined, cat) };
+  return { test: { ...test, contexte: 'briserUnObjet', ...(arme ? { arme } : {}) }, valeur: testValue(actor, test, undefined, cat) };
 }
 
 /** Ce qu'un Round ôte à la porte, et ce qu'il lui laisse : elle cède à 0. EDO 80 l.11-17 */

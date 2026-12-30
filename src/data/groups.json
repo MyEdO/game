@@ -298,6 +298,26 @@
     "label": "Ulricain"
   },
   {
+    "id": "sigmarite-militant",
+    "type": "groups",
+    "label": "Sigmarite militant"
+  },
+  {
+    "id": "sigmarite-modere",
+    "type": "groups",
+    "label": "Sigmarite modéré"
+  },
+  {
+    "id": "ulricain-modere",
+    "type": "groups",
+    "label": "Ulricain modéré"
+  },
+  {
+    "id": "ulricain-militant",
+    "type": "groups",
+    "label": "Ulricain militant"
+  },
+  {
     "id": "manannite",
     "type": "groups",
     "label": "Manannite"

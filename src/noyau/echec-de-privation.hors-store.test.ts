@@ -13,7 +13,7 @@ import { combatReduit, heroDuDuel } from './combatDeTest.testkit';
 import { touchActors } from './combatOrParty';
 import { testScene } from '../scenes/test-fixture';
 
-const heros = (pb: number, reste: Partial<Combatant> = {}): Combatant => combattantDeTest({ id: 'h', label: 'H', kind: 'heros', fate: 0, wounds: blessuresDeBase(20, pb), characteristics: { endurance: 30 }, ...reste } as never);
+const heros = (pb: number, reste: Partial<Combatant> = {}): Combatant => combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', fate: 0, wounds: blessuresDeBase(20, pb), characteristics: { endurance: 30 }, ...reste } as never);
 const bancDe = (c: Combatant, catalogue = catalogueDuBanc()) => ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true, etat: { party: [c] } });
 const h = (banc: ReturnType<typeof bancDe>) => banc.getState().party[0];
 /** Impose `days` jours de `besoin` au groupe, chaque dé posé à son tour sur `des`, et rend les étapes jouées. */

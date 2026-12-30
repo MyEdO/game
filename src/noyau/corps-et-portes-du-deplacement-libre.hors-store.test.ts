@@ -118,7 +118,7 @@ describe('le niveau et la place d’un corps', () => {
 });
 
 describe('une porte de la ville s’actionne au contact', () => {
-  const heros = combattantDeTest({ id: 'heros', kind: 'heros', camp: 'groupe' } as Partial<Combatant>);
+  const heros = combattantDeTest({ id: 'heros', camp: 'groupe' } as Partial<Combatant>);
   const figurant = (p: { x: number; y: number }): SceneEntity => ({ id: 'figurant', kind: 'personnage', creature: { id: 'humain' }, pos: p }) as SceneEntity;
 
   /** La partie sur `scene`, le mobile du monde (le groupe, ou l'actif du combat) en `p`. */
@@ -171,7 +171,7 @@ describe('une porte de la ville s’actionne au contact', () => {
   it('l’IA qu’elle enferme s’écarte de sa course, puis l’ouvre, d’un côté comme de l’autre (#7605)', () => {
     const arme = { weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }], movement: 4 } as unknown as Partial<Combatant>;
     const decision = (ici: Pt, la: Pt) => {
-      const moi = pose(ici, { ...arme, id: 'moi', kind: 'ennemi' }), lui = pose(la, { ...arme, id: 'lui', kind: 'heros' });
+      const moi = pose(ici, { ...arme, id: 'moi', camp: 'ennemis' }), lui = pose(la, { ...arme, id: 'lui', camp: 'groupe' });
       const p = auMonde('battle', ici, rue, [lui]), battle = { ...p.g().battle!, combatants: [moi, lui], order: ['moi', 'lui'], movementUsed: 0, reachable: new Map() };
       return chooseEnemyAction({ enemy: moi, heroes: [lui], scene: rue, env: moveEnv(rue, battle, moi, cat), movement: 4, spells: [], manoeuvresSurSoiOffertes: [], perceived: () => new Set(), catalogue: cat });
     };

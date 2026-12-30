@@ -38,14 +38,14 @@ poserLeDataset('spells', (livre) => [
   }) as unknown as (typeof livre)[number]),
 ]);
 
-const mage = (id: string, kind: Combatant['kind'], x: number): Combatant => combattantDeTest({
-  id, label: id, kind, pos: { x, y: 10 }, characteristics: { intelligence: 60, 'force-mentale': 40, endurance: 30 },
+const mage = (id: string, camp: Combatant['camp'], x: number): Combatant => combattantDeTest({
+  id, label: id, camp, pos: { x, y: 10 }, characteristics: { intelligence: 60, 'force-mentale': 40, endurance: 30 },
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }],
   talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }], spells: SORTS,
 });
 
-function ouvrir(kind: Combatant['kind'] = 'heros', enCombat = true, coeur: '4e' | '5e' = '4e') {
-  const participants = [mage('a', kind, 5), mage('b', kind, 3), combattantDeTest({ id: 'cible', label: 'cible', kind: kind === 'heros' ? 'ennemi' : 'heros', pos: { x: 12, y: 21 } })];
+function ouvrir(camp: Combatant['camp'] = 'groupe', enCombat = true, coeur: '4e' | '5e' = '4e') {
+  const participants = [mage('a', camp, 5), mage('b', camp, 3), combattantDeTest({ id: 'cible', label: 'cible', camp: camp === 'groupe' ? 'ennemis' : 'groupe', pos: { x: 12, y: 21 } })];
   const order = participants.map((c) => c.id);
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true });
   const { catalogue } = banc.getState();
@@ -56,7 +56,7 @@ function ouvrir(kind: Combatant['kind'] = 'heros', enCombat = true, coeur: '4e' 
   } as BattleState;
   banc.setState({
     ...(enCombat ? { mode: 'battle' as const, battle } : { battle: null }),
-    scene: { ...emptyScene('sort-actif', 24, 24), metresPerTile: 2 } as Scene, party: participants.filter((c) => c.kind === 'heros'), net: { ...banc.getState().net, gmSeat: 0 },
+    scene: { ...emptyScene('sort-actif', 24, 24), metresPerTile: 2 } as Scene, party: participants.filter((c) => c.camp === 'groupe'), net: { ...banc.getState().net, gmSeat: 0 },
   });
   return banc;
 }
@@ -95,7 +95,7 @@ describe('un Sort actif ne se relance pas (LDB 46 l.122)', () => {
   });
 
   it.each([MUR, TORNADE, ARMURE, FANTOMES])('l’IA ne se le voit pas offrir, l’autre lanceur si : %s', (id) => {
-    const banc = ouvrir('ennemi');
+    const banc = ouvrir('ennemis');
     const offerts = (qui: string) => buildAiInput(lu(banc, qui), banc.getState).spells.map((s) => s.id);
     expect(offerts('a')).toContain(id);
     lancer(banc, id);
@@ -104,7 +104,7 @@ describe('un Sort actif ne se relance pas (LDB 46 l.122)', () => {
   });
 
   it('hors combat, l’effet porté par un allié refuse aussi', () => {
-    const banc = ouvrir('heros', false);
+    const banc = ouvrir('groupe', false);
     lancer(banc, ARMURE);
     expect(refus(banc, ARMURE)).toEqual(DEJA(ARMURE));
     banc.getState().incanterLeSort('a', ARMURE);
@@ -137,7 +137,7 @@ describe('un Sort actif ne se relance pas (LDB 46 l.122)', () => {
 
   it('la Prière suit la même règle (LDB 40 l.17), aux deux cœurs (CRB 065 l.17) ; le Sort, au seul cœur 4e', () => {
     for (const coeur of ['4e', '5e'] as const) {
-      const banc = ouvrir('heros', true, coeur);
+      const banc = ouvrir('groupe', true, coeur);
       lancer(banc, BENEDICTION);
       expect(refus(banc, BENEDICTION), coeur).toEqual(DEJA(BENEDICTION));
       expect(refus(banc, BENEDICTION, 'b'), coeur).toBeNull();

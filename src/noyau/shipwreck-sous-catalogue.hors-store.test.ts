@@ -49,11 +49,11 @@ const catB = catalogue(b);
 const allerRetour = [{ temoin: a, cat: catA }, { temoin: b, cat: catB }, { temoin: a, cat: catA }];
 
 function nageur(id: string, aiControlled = false) {
-  return combattantDeTest({ id, label: id, kind: 'heros', aiControlled, characteristics: { force: 52 } });
+  return combattantDeTest({ id, label: id, camp: 'groupe', aiControlled, characteristics: { force: 52 } });
 }
 
 function inconscient() {
-  return combattantDeTest({ id: 'Marin', label: 'Marin', kind: 'heros', conditions: [{ id: 'inconscient', value: 1 }] });
+  return combattantDeTest({ id: 'Marin', label: 'Marin', camp: 'groupe', conditions: [{ id: 'inconscient', value: 1 }] });
 }
 
 let banc: Banc;

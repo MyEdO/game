@@ -22,7 +22,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const hero = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    id: 'a', label: 'A', kind: 'heros',
+    id: 'a', label: 'A', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -37,7 +37,7 @@ function setBattle(combatants: Combatant[]) {
  *  étapes INFLUENÇABLES pour les héros conscients (cadence manuelle), jouées jusqu'à fermeture (les conséquences mutent `c.diseases`/`c.corruption`). `finishCombatEnd` n'est pas
  *  requis hors victoire ; le writeback `party` n'est PAS testé ici (on lit les combattants du `battle`). */
 function resolveCombatEnd(): void {
-  openCombatEndCascade(banc.getState, banc.setState, 'victoire');
+  openCombatEndCascade(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
   draineCascade(banc.getState, 30);
 }
 
@@ -122,7 +122,7 @@ describe('Fin de combat — règle « Utilisation des Maladies » (maladie-mode,
 });
 
 // #143 : le vrai prédicat RAW de la boucle de fin de combat est « suit les règles de Personnage »
-// (LDB 18 l.5 « la plupart des Personnages » ; LDB 20 l.14/200 « Personnage »), pas `kind === 'heros'` —
+// (LDB 18 l.5 « la plupart des Personnages » ; LDB 20 l.14/200 « Personnage »), pas le camp du groupe —
 // un ennemi MODÉLISÉ comme personnage (PNJ humain hostile, `followsCharacterRules`) fait ses Tests de
 // fin de combat (maladie/Corruption) comme un héros ; une créature générique en reste exemptée.
 describe('Fin de combat — prédicat personnage-vs-créature (#143, followsCharacterRules)', () => {
@@ -131,7 +131,7 @@ describe('Fin de combat — prédicat personnage-vs-créature (#143, followsChar
   const e30 = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
   const enemy = (p: Partial<Combatant>): Combatant =>
     (blessuresSurLeProfil({
-      id: 'e', label: 'E', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST,
+      id: 'e', label: 'E', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST,
       characteristics: e30,
       wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
       weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -180,8 +180,8 @@ describe('Fin de combat — prédicat personnage-vs-créature (#143, followsChar
 
   it('un allié à fiche porteur de Corruption (mineure) expose les héros, quel que soit son camp (LDB 19 l.27, l.41)', () => {
     seedBattleRng(4); // roll 93 > cible ~30 (Résistance Intermédiaire, E 30) → échec garanti → gain de Corruption
-    const allieCorrompu = enemy({ id: 'allie', kind: 'heros', traits: [{ id: 'corruption', arg: 'mineure' }] });
-    const heros = enemy({ id: 'h', kind: 'heros', porteurDeFiche: undefined });
+    const allieCorrompu = enemy({ id: 'allie', camp: 'groupe', traits: [{ id: 'corruption', arg: 'mineure' }] });
+    const heros = enemy({ id: 'h', camp: 'groupe', porteurDeFiche: undefined });
     setBattle([allieCorrompu, heros]);
     banc.setState({ party: [] });
     resolveCombatEnd();

@@ -99,6 +99,7 @@ function ouvrirLeMarchandage(vendeur: number) {
   vi.restoreAllMocks();
   const etape = etapeDuMarchandage()!;
   expect(etape.meta).toMatchObject({ routeId: T1, vehicule: 'diligence', depuis: 'la-diligence' });
+  expect(etape.vsGroups, 'face à la fiche du vendeur').toContain('humain');
   return etape;
 }
 

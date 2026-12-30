@@ -26,7 +26,7 @@ poserLesSorts(PRIERE, AUTRE);
 /** Bonus de Sociabilité du mage : 4 ; de sa cible : 1. */
 const ROUNDS = 6;
 const enPriere = (enCombat = true, option = 0, lanceur: Partial<Combatant> = {}): Banc => {
-  const cible = pion('e', 'heros', 6, { wounds: { ...blessuresDeBase(60), current: 40 }, characteristics: { 'force-mentale': 40, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 10 } } as Partial<Combatant>);
+  const cible = pion('e', 'groupe', 6, { wounds: { ...blessuresDeBase(60), current: 40 }, characteristics: { 'force-mentale': 40, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 10 } } as Partial<Combatant>);
   const b = ouvrir('4e', [mage(lanceur), cible, loin()], enCombat);
   if (enCombat) tourDe(b, 'mage');
   lancer(b, PRIERE.id, { sur: ['e'], option });

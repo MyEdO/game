@@ -29,7 +29,7 @@ describe.each(COEURS)('cœur %s', (_coeur, catalogue, drPourTrois) => {
   let banc: Banc;
   beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
   const fort = (id: string, force: number, hors = false): Combatant => {
-    const c = combattantDeTest({ id, label: id, kind: 'ennemi', dead: hors });
+    const c = combattantDeTest({ id, label: id, camp: 'ennemis', dead: hors });
     c.characteristics = { ...c.characteristics, force };
     return c;
   };

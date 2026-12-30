@@ -102,7 +102,7 @@ const catalogue = catalogueDeTest({
 
 /** Le héros du banc, Endurance 20 (BE 2), Résistance sans avance, porteur de `maladies` en phase active. */
 function bancDuMalade(maladies: { id: string; jours: number }[]): Banc {
-  const h: Combatant = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', characteristics: { endurance: 20 }, skills: [{ id: 'resistance', advances: 0, characteristic: 'endurance' }] });
+  const h: Combatant = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', characteristics: { endurance: 20 }, skills: [{ id: 'resistance', advances: 0, characteristic: 'endurance' }] });
   h.diseases = maladies.map(({ id, jours }): Disease => contractDisease(id, { incubation: 'instant', duration: enJours(jours) }, catalogue)!);
   return ouvrirLeBanc({ catalogue, desFixes: true, etat: { party: [h] } });
 }

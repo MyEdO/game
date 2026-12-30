@@ -182,7 +182,7 @@ export interface SceneEntity {
    *  En son absence, `marketRule` (`noyau/merchantFlow`) lit la règle dans ce catalogue. */
   merchant?: z.input<typeof marchandDeSceneSchema>;
   /** JOUEUR de taverne (#1279 S4) : présent = ce personnage PROPOSE une partie, et il la joue de SA
-   *  fiche (`TavernOpponent` `kind:'pnj'` — ses Caractéristiques et ses Compétences avec avances,
+   *  fiche (`TavernOpponent` `nature: 'pnj'` — ses Caractéristiques et ses Compétences avec avances,
    *  jamais une valeur recopiée). RÔLE optionnel, au même titre que `dialogue`/`merchant`.
    *
    *  Le patron est AUTHORÉ dans la source, pas inventé : `NADJ 14 l.84` — « Elle jouera une partie de

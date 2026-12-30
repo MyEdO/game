@@ -33,7 +33,7 @@ const hero = (xp: number): Combatant =>
   (blessuresSurLeProfil({
     id: 'h',
     name: 'H',
-    kind: 'heros',
+    camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(10),
     advantage: elanFixe(0),
@@ -213,8 +213,8 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
   ];
   const source = { book: 'livre-de-base' as const, page: 1 };
   const cat = catalogueAvec({
-    'skills.json': LEVELS.flatMap((l) => l.skills).map(({ id }) => ({ id, type: 'skills' as const, label: id, characteristic: 'agilite' as const, acces: 'base' as const, specs: [], source })),
-    'talents.json': LEVELS.flatMap((l) => l.talents).map(({ id }) => ({ id, type: 'talents' as const, label: id, max: 1, test: null, specs: [], source })),
+    'skills.json': LEVELS.flatMap((l) => l.skills as { id: string }[]).map(({ id }) => ({ id, type: 'skills' as const, label: id, characteristic: 'agilite' as const, acces: 'base' as const, specs: [], source })),
+    'talents.json': LEVELS.flatMap((l) => l.talents as { id: string }[]).map(({ id }) => ({ id, type: 'talents' as const, label: id, max: 1, test: null, specs: [], source })),
   });
   const completionOpts = (level: number) => ({
     skillSlots: skillSlots(LEVELS, level, cat),

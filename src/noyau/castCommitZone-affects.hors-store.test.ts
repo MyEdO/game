@@ -49,13 +49,13 @@ function caster(x: number, y: number, spellId: string, id = 'caster'): Combatant
   return h;
 }
 
-const mk = (id: string, kind: 'heros' | 'ennemi', x: number, y: number, traits: { id: string }[] = []): Combatant =>
-  (blessuresSurLeProfil({ id, label: id, name: id, kind, pos: { x, y, z: 0 }, wounds: blessuresDeBase(40), advantage: elanFixe(0),
+const mk = (id: string, camp: 'groupe' | 'ennemis', x: number, y: number, traits: { id: string }[] = []): Combatant =>
+  (blessuresSurLeProfil({ id, label: id, name: id, camp, pos: { x, y, z: 0 }, wounds: blessuresDeBase(40), advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, conditions: [], traits, talents: [], skills: [], weapons: [] })) as unknown as Combatant;
 // Ennemi hors ZdE, présent pour que le combat reste actif (une Victoire immédiate purgerait les
 // `activeEffects` de fin de combat, faussant la mesure).
-const distantFoe = (): Combatant => mk('FOE', 'ennemi', 40, 40);
+const distantFoe = (): Combatant => mk('FOE', 'ennemis', 40, 40);
 
 function setupBattle(c: Combatant, others: Combatant[], spellId: string) {
   const battle = {
@@ -87,7 +87,7 @@ describe("castCommitZone — `affects` : qui la Zone d'Effet retient", () => {
 
   it("affects relation 'allie' : l'allié dans la zone reçoit l'effet, l'ennemi dans la zone ne reçoit rien", () => {
     const c = caster(5, 5, ALLIES.id);
-    setupBattle(c, [mk('ALLIE', 'heros', 6, 5), mk('ENNEMI', 'ennemi', 4, 5), distantFoe()], ALLIES.id);
+    setupBattle(c, [mk('ALLIE', 'groupe', 6, 5), mk('ENNEMI', 'ennemis', 4, 5), distantFoe()], ALLIES.id);
     cast();
     expect(boosted('ALLIE')).toBe(true);
     expect(boosted('ENNEMI')).toBe(false);
@@ -95,7 +95,7 @@ describe("castCommitZone — `affects` : qui la Zone d'Effet retient", () => {
 
   it('sans affects : allié ET ennemi de la zone reçoivent l\'effet (LDB 47 l.28)', () => {
     const c = caster(5, 5, TOUS.id);
-    setupBattle(c, [mk('ALLIE', 'heros', 6, 5), mk('ENNEMI', 'ennemi', 4, 5), distantFoe()], TOUS.id);
+    setupBattle(c, [mk('ALLIE', 'groupe', 6, 5), mk('ENNEMI', 'ennemis', 4, 5), distantFoe()], TOUS.id);
     cast();
     expect(boosted('ALLIE')).toBe(true);
     expect(boosted('ENNEMI')).toBe(true);
@@ -104,7 +104,7 @@ describe("castCommitZone — `affects` : qui la Zone d'Effet retient", () => {
   it("affects camp 'party' + excludesCaster : l'allié reçoit, le lanceur non (les deux filtres se cumulent)", () => {
     // `party` retient TOUT héros — le lanceur compris ; seul `excludesCaster` l'écarte.
     const c = caster(5, 5, GROUPE_SAUF_LANCEUR.id);
-    setupBattle(c, [mk('ALLIE', 'heros', 6, 5), mk('ENNEMI', 'ennemi', 4, 5), distantFoe()], GROUPE_SAUF_LANCEUR.id);
+    setupBattle(c, [mk('ALLIE', 'groupe', 6, 5), mk('ENNEMI', 'ennemis', 4, 5), distantFoe()], GROUPE_SAUF_LANCEUR.id);
     cast();
     expect(boosted('ALLIE')).toBe(true);
     expect(boosted('caster')).toBe(false);
@@ -113,7 +113,7 @@ describe("castCommitZone — `affects` : qui la Zone d'Effet retient", () => {
 
   it("affects has trait : seul le porteur du trait reçoit l'effet (forme non-camp — généralité du vocabulaire Condition)", () => {
     const c = caster(5, 5, PORTEURS.id);
-    setupBattle(c, [mk('PORTEUR', 'heros', 6, 5, [{ id: 'amphibie' }]), mk('SANS-TRAIT', 'heros', 4, 5), distantFoe()], PORTEURS.id);
+    setupBattle(c, [mk('PORTEUR', 'groupe', 6, 5, [{ id: 'amphibie' }]), mk('SANS-TRAIT', 'groupe', 4, 5), distantFoe()], PORTEURS.id);
     cast();
     expect(boosted('PORTEUR')).toBe(true);
     expect(boosted('SANS-TRAIT')).toBe(false);
@@ -123,7 +123,7 @@ describe("castCommitZone — `affects` : qui la Zone d'Effet retient", () => {
   // `any(soi, allie)` retient le LANCEUR. VDM 69 l.113
   it('affects any(soi, allie) : lanceur ET allié boostés, ennemi non', () => {
     const c = caster(5, 5, SOI_ET_ALLIES.id);
-    setupBattle(c, [mk('ALLIE', 'heros', 6, 5), mk('ENNEMI', 'ennemi', 4, 5), distantFoe()], SOI_ET_ALLIES.id);
+    setupBattle(c, [mk('ALLIE', 'groupe', 6, 5), mk('ENNEMI', 'ennemis', 4, 5), distantFoe()], SOI_ET_ALLIES.id);
     cast();
     expect(boosted('caster')).toBe(true);
     expect(boosted('ALLIE')).toBe(true);

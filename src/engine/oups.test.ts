@@ -122,7 +122,7 @@ describe('incidentDeTir au cœur 5e (CRB 036 l.102-113)', () => {
 });
 
 describe('desDOups — la grappe d’une Maladresse, dans l’ordre', () => {
-  const porteur = { id: 'p', label: 'p', kind: 'heros', items: [], weapons: [] } as unknown as Combatant;
+  const porteur = { id: 'p', label: 'p', camp: 'groupe', items: [], weapons: [] } as unknown as Combatant;
 
   it('la table se tire d’abord, seule ; tirée, la Maladresse est sa rangée', () => {
     const d = desDOups(porteur, sword, { tableau: 'oups', jetDuTest: 33 }, new Map(), CAT);

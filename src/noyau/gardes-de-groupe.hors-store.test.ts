@@ -92,7 +92,7 @@ describe('Rassemblement — `refusDeRassemblement` (ADE II 29 l.13 : « tous les
 
 describe('table de taverne — `refusDeJouer` (NADJ 55 l.7)', () => {
   const alZahr = (extra: Partial<ReglageDePartie> = {}): ReglageDePartie => ({
-    gameId: 'al-zahr', opponent: { kind: 'profil', id: profilsStandard()[0] }, ...extra,
+    gameId: 'al-zahr', opponent: { nature: 'profil', id: profilsStandard()[0] }, ...extra,
   });
 
   it('challenger à 11 sous de cuivre, mise de 11 sous : la partie s’ouvre, mise entière', () => {

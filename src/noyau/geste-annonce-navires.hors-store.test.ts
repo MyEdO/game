@@ -79,11 +79,11 @@ const g = () => banc.getState();
 
 const CHARS = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const coque = (id: string, label: string, vehicule: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id, label, kind: 'pnj', bodyShape: 'vehicule', creatureId: vehicule, characteristics: CHARS, wounds: blessuresDeBase(30),
+  id, label, camp: 'neutre', bodyShape: 'vehicule', creatureId: vehicule, characteristics: CHARS, wounds: blessuresDeBase(30),
   advantage: elanFixe(0), conditions: [], weapons: [], skills: [], talents: [], ...over,
 });
 const marin = (id: string, label: string): Combatant => combattantDeTest({
-  id, label, kind: 'heros', characteristics: CHARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [], skills: [], talents: [],
+  id, label, camp: 'groupe', characteristics: CHARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [], skills: [], talents: [],
 });
 const A = (c: Pick<Combatant, 'id' | 'label'>) => ({ id: c.id, nom: c.label });
 

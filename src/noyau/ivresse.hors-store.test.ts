@@ -70,7 +70,7 @@ const ivre = (c: Combatant, de: number, heures: number) => opsAuxDes(c, [{ op: '
 
 function buveur(endurance = 30): Combatant {
   return combattantDeTest({
-    id: 'h1', label: 'Buveur', kind: 'heros', conditions: [], activeEffects: [], advantage: elanFixe(0), wounds: blessuresDeBase(12),
+    id: 'h1', label: 'Buveur', camp: 'groupe', conditions: [], activeEffects: [], advantage: elanFixe(0), wounds: blessuresDeBase(12),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   });
 }

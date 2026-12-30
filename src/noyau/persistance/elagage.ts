@@ -2,7 +2,7 @@
  * ÉLAGAGE d'un document PERSISTÉ (#1463 LD.1, #2995) — sauvegarde, roster, export de héros, règles maison du
  * stockage : ce qui nomme une règle optionnelle, un État, la Cible d'un Trait psychologique ou une entrée de dataset
  * (`CHAMPS_A_ENTREE`, `LISTES_A_ENTREE`) hors du catalogue de la partie qui le reprend (`cat`, MyEdO/game#5081) est retiré, le reste se
- * charge, et les ids retirés sont rendus pour être NOMMÉS au joueur. Le document n'est jamais jeté pour une
+ * charge, et les ids retirés sont rendus (`RetraitsDElagage`), que l'hôte nomme au joueur (`hote/retraits.ts`). Le document n'est jamais jeté pour une
  * dérive du registre ; seul un changement de FORMAT le jette (`hote/sauvegardes.ts`, `hote/roster.ts`).
  *
  * SEUL juge de ce qui se refuse : `refusDesSurcharges` (`engine/policy`) pour les surcharges, `etatsPortesInconnus`
@@ -17,9 +17,6 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import type { Combatant, ConditionInstance, ItemInstance, QualityInstance, Weapon } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type CleDeListe } from '../../data/schemas/catalogue/catalogue';
-import { DATASET_DE_L_ESPACE } from '../../data/schemas/_cles-de-dataset.generated';
-import { TYPES } from '../../data/schemas/grammaire/ref';
-import { t } from '../../i18n';
 import { Introuvable } from '../../lib/garanti';
 import { tableTotale } from '../../lib/tableTotale';
 import { lesChaines } from '../../lib/stockage';
@@ -85,8 +82,9 @@ const LISTES = Object.keys(LISTES_A_ENTREE) as ListeAEntree[];
 const PORTEURS_DE_QUALITES = ['weapons', 'items'] as const satisfies readonly (keyof Combatant)[];
 type ListeDObjets = (typeof PORTEURS_DE_QUALITES)[number];
 
-type DatasetAEntree = (typeof CHAMPS_A_ENTREE)[ChampAEntree] | (typeof LISTES_A_ENTREE)[ListeAEntree]['cle'] | 'qualities';
-const DATASETS_A_ENTREE: readonly DatasetAEntree[] = [...new Set<DatasetAEntree>([...Object.values(CHAMPS_A_ENTREE), ...LISTES.map((l) => LISTES_A_ENTREE[l].cle), 'qualities'])];
+export type DatasetAEntree = (typeof CHAMPS_A_ENTREE)[ChampAEntree] | (typeof LISTES_A_ENTREE)[ListeAEntree]['cle'] | 'qualities';
+/** Les datasets dont un combattant persisté porte l'id d'une entrée. */
+export const DATASETS_A_ENTREE: readonly DatasetAEntree[] = [...new Set<DatasetAEntree>([...Object.values(CHAMPS_A_ENTREE), ...LISTES.map((l) => LISTES_A_ENTREE[l].cle), 'qualities'])];
 
 /** Un combattant persisté, tel qu'il arrive du stockage : ses États, ses Traits psychologiques et ses ids d'entrée de
  *  dataset sont lus sans être présumés. */
@@ -192,19 +190,3 @@ export function cumulerLesRetraits(a: RetraitsDElagage | null, b: RetraitsDElaga
 /** Rien n'a été retiré. */
 export const rienDElague = (r: RetraitsDElagage): boolean =>
   r.regles.length === 0 && r.etats.length === 0 && r.groupes.length === 0 && Object.keys(r.entrees).length === 0 && r.profils.length === 0 && !r.journal?.length;
-
-/** Le nom au joueur du catalogue `cle`, celui du type d'entité dont l'espace est porté par ce dataset (`TYPES`, `DATASET_DE_L_ESPACE`). */
-const nomDuCatalogue = (cle: DatasetAEntree): string =>
-  Object.values(TYPES).find((x) => DATASET_DE_L_ESPACE[x.espace]?.cle === cle)?.catalogue ?? cle;
-
-/** Les ids retirés, NOMMÉS pour le message au joueur : « règles optionnelles a, b ; États x ; … ». */
-export function nommerLesRetraits(r: RetraitsDElagage): string {
-  return [
-    ...(r.regles.length ? [t('elagage.regles', { ids: r.regles.join(', ') })] : []),
-    ...(r.etats.length ? [t('elagage.etats', { ids: r.etats.join(', ') })] : []),
-    ...(r.groupes.length ? [t('elagage.groupes', { ids: r.groupes.join(', ') })] : []),
-    ...DATASETS_A_ENTREE.flatMap((cle) => (r.entrees[cle]?.length ? [t('elagage.entrees', { catalogues: nomDuCatalogue(cle), ids: r.entrees[cle].join(', ') })] : [])),
-    ...(r.profils.length ? [t('elagage.profils', { ids: r.profils.join(', ') })] : []),
-    ...(r.journal?.length ? [t('elagage.journal', { ids: r.journal.join(', ') })] : []),
-  ].join(' ; ');
-}

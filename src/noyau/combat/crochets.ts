@@ -33,7 +33,8 @@ import { formulaExpectation, type FormuleSansTirage } from '../../engine/ops/for
 import { durationFromCtx, type OpsCtx, type ReconstitutionTiree } from '../../engine/ops/contexte';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { sceneDuLieu } from '../magieDuLieu';
-import { applySummon, kindDeLInvoque } from '../summonFlow';
+import { blocDuCamp } from '../blocs';
+import { applySummon, campDeLInvoque } from '../summonFlow';
 import { casterTalents, domaineDeLaFamille, domaineDuLancement } from '../../engine/grimoire';
 import { effectiveChar } from '../../engine/characteristics';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
@@ -74,7 +75,7 @@ import { voileDuLieu } from '../meteoDuLieu';
 import { flyReachable, porteeFiltree, reachable, sensDepuis, tileKey, tileFromKey } from '../monde/path';
 import type { MoveEnv, pushAway, Pt } from '../monde/path';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../../engine/grid';
-import { harmOfOps, FRIENDLY_FIRE_AVERSION, bestAttackEV } from '../monde/aiSpellValue';
+import { harmOfOps, poidsDuMal, bestAttackEV } from '../monde/aiSpellValue';
 import { bus, EVT } from '../bus';
 import { moveEnv, combatantsWithinRadius, arriveeOccupee, barrieresContre, seChevauchent } from '../monde/combatGeometry';
 import { caseLibreAutourDe, displaceSmaller, occupantsDeLArrivee, placeDArrivee, applyZoneCrossings, emettreLeDeplacement } from '../combatPlacement';
@@ -638,7 +639,7 @@ function valeurDeLArrivee(scene: Scene, battle: BattleState, c: Combatant, op: O
   const occupant = surLOccupant && battle.combatants.find((o) => o.id !== c.id && o.pos && !isOutOfAction(o, cat) && seChevauchent(scene, { ...(mountOf(battle, c) ?? c), pos: positionPosee(scene, p, cat) }, o, cat));
   return (surLesEngages?.depart ? menace(surLesEngages.etats, hostilesDe(battle, c, cat, (o) => isEngagedWith(c, o, cat))) : 0)
     + (surLesEngages?.arrivee ? menace(surLesEngages.etats, auContact) : 0)
-    + (occupant ? menace(surLOccupant.etats, [occupant]) * (effectivelyHostile(c, occupant) ? 1 : -FRIENDLY_FIRE_AVERSION) : 0)
+    + (occupant ? menace(surLOccupant.etats, [occupant]) * poidsDuMal(c, occupant) : 0)
     + (op.depuisLeLanceur ? Math.max(0, ...auContact.map((o) => bestAttackEV(c, o, cat))) : 0)
     - (surLesEngages?.arrivee ? 0 : auContact.reduce((n, o) => n + bestAttackEV(o, c, cat), 0));
 }
@@ -692,7 +693,7 @@ function programmerLaReconstitution(
   if (!porteur) throw new Error(`[scheduleRespawn] « ${actor.id} » n'a été spawné d'aucune fiche : \`creature: { id: 'self' }\` ne peut le reconstituer (#1882)`);
   const respawn: ScheduledRespawn = {
     ...(enRoute ? {} : { sceneId: garanti(s.scene, actor.id, 'scène du défunt').id }),
-    caster: { id: actor.id, label: actor.label, kind: actor.kind, ...(pos ? { pos: { ...pos } } : {}) },
+    caster: { id: actor.id, label: actor.label, camp: actor.camp, ...(pos ? { pos: { ...pos } } : {}) },
     summon: { porteur, count: nombre, camp: op.camp, ...(blessures === undefined ? {} : { blessures }), ...(soi ? {} : { naissance: true as const }) },
     ...(source ? { source } : {}),
   };
@@ -702,7 +703,7 @@ function programmerLaReconstitution(
   else if (battle) battle.reconstitutions = [...(battle.reconstitutions ?? []), programmee(echeance.rounds * TIME_COST.combatRound)];
   const surLeChamp = 'jours' in echeance && echeance.jours === 0;
   if (surLeChamp && !enRoute) return [];
-  const fait: FaitApplique = { genre: 'presence', cible: actor.id, camp: soi ? campOf(actor) : campOf({ kind: kindDeLInvoque(actor, op.camp) }), raison: soi ? 'reconstitution' : 'invocation', valeur: 1 };
+  const fait: FaitApplique = { genre: 'presence', cible: actor.id, camp: soi ? campOf(actor) : blocDuCamp(battle ?? {}, campDeLInvoque(battle, actor, op.camp)), raison: soi ? 'reconstitution' : 'invocation', valeur: 1 };
   return [{ sorte: 'differe', echeance: surLeChamp ? 'prochaineScene' : echeance, fait, nom: soi ? nomDe(actor) : refLabel('creatures', op.creature, undefined, get().catalogue) }];
 }
 

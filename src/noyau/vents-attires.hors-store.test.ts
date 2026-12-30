@@ -33,14 +33,14 @@ afterEach(() => vi.restoreAllMocks());
 const venteux = (): ItemInstance => ({ ...itemFromTrappingById('dague', idsDeTest)!, uid: 'venteux', equipped: false, qualities: [{ id: 'vents-tourbillonnants' }] }) as ItemInstance;
 /** Un lanceur de Langue (Magick) 60. */
 const lanceur = (over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
-  id: 'l', label: 'Lanceur', kind: 'heros', pos: { x: 0, y: 0 }, talents: [{ talentId: 'magie-des-arcanes', times: 1 }], spells: [SORT],
+  id: 'l', label: 'Lanceur', camp: 'groupe', pos: { x: 0, y: 0 }, talents: [{ talentId: 'magie-des-arcanes', times: 1 }], spells: [SORT],
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }, { id: 'focalisation', spec: 'aqshy', characteristic: 'force-mentale', advances: 30 }], ...over,
 });
-const porteur = (x: number, kind: Combatant['kind'] = 'heros') => combattantDeTest({ id: 'p', label: 'Porteur', kind, pos: { x, y: 0 }, items: [venteux()] });
+const porteur = (x: number, camp: Combatant['camp'] = 'groupe') => combattantDeTest({ id: 'p', label: 'Porteur', camp, pos: { x, y: 0 }, items: [venteux()] });
 const combat = (vents: BattleState['windsOfMagic'], ...combatants: Combatant[]) => {
   const ids = combatants.map((c) => c.id);
   banc.setState({
-    party: combatants.filter((c) => c.kind === 'heros'), mode: 'battle', scene: testScene(),
+    party: combatants.filter((c) => c.camp === 'groupe'), mode: 'battle', scene: testScene(),
     battle: { combatants, order: ids, baseOrder: ids, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, ...(vents ? { windsOfMagic: vents } : {}) } as unknown as BattleState,
   });
 };
@@ -70,7 +70,7 @@ describe('le lancement près du porteur', () => {
   });
   it('en combat, jusqu’à 10 mètres inclus, porteur de l’un ou l’autre camp', () => {
     const limite = porteeEnCases(10, sceneMetresPerTile(testScene()));
-    for (const kind of ['heros', 'ennemi'] as const) {
+    for (const kind of ['groupe', 'ennemis'] as const) {
       const vus = [limite, limite + 1].map((x) => {
         banc.setState({ pendingCascade: null });
         combat(null, lanceur(), porteur(x, kind));
@@ -91,7 +91,7 @@ describe('le lancement près du porteur', () => {
     expect(etapes()).toEqual(['incantation']);
   });
   it('les Vents déjà tirés pour le combat valent seuls', () => {
-    combat({ roll: 8, mod: 10, connusDe: ['groupe', 'hostile'] }, lanceur({ items: [venteux()] }));
+    combat({ roll: 8, mod: 10, connusDe: ['groupe', 'ennemis'] }, lanceur({ items: [venteux()] }));
     lancer();
     expect(etapes()).toEqual(['incantation']);
     expect(incanterAuDe(1)).toEqual([NU + 10, NU + 10]);
@@ -107,13 +107,13 @@ describe('le lancement près du porteur', () => {
     expect(etapes(), 'le jet attend ses Vents').toEqual(['ventsDuLancement']);
   });
   it('un lanceur que le moteur conduit tire le vent puis incante', () => {
-    combat(null, lanceur({ kind: 'ennemi', items: [venteux()] }), porteur(9));
+    combat(null, lanceur({ camp: 'ennemis', items: [venteux()] }), porteur(9));
     lesDesA(1, 10, () => lancer());
     expect(incantationEnCours(banc.getState())).toMatchObject({ vents: { roll: 1, mod: -30 }, result: { target: NU - 30 } });
   });
   it('un héros en combat automatique tire le vent puis incante', () => {
     banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'auto' });
-    combat(null, lanceur({ items: [venteux()] }), porteur(9, 'ennemi'));
+    combat(null, lanceur({ items: [venteux()] }), porteur(9, 'ennemis'));
     let vu: unknown;
     banc.subscribe((e) => { if (incantationEnCours(e)?.result) vu ??= incantationEnCours(e); });
     lesDesA(1, 10, () => { lancer(); banc.jusquA(() => !!vu); });

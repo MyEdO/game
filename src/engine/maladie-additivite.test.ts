@@ -37,7 +37,7 @@ const cat = catalogueDeTest({
 });
 const DECOUPAGES = [[1470], [30, 1440], [600, 870], [59, 1, 1, 1409], Array.from({ length: 147 }, () => 10)];
 const equipage = (id: string, extra: Partial<PorteurDeMaladies> = {}): PorteurDeMaladies =>
-  ({ id: 'e', label: 'e', kind: 'heros', diseases: [contractDisease(id, undefined, cat)!], ...extra });
+  ({ id: 'e', label: 'e', camp: 'groupe', diseases: [contractDisease(id, undefined, cat)!], ...extra });
 const sansDe = auxDes(deFixe(3), cat);
 /** L'état que rendent les `decoupages` d'un même temps, un par découpage. */
 const parDecoupage = (decoupages: readonly number[][], jouer: (minutes: number[]) => unknown): unknown[] => decoupages.map(jouer);
@@ -45,7 +45,7 @@ const memeEtat = (etats: unknown[]) => { for (const e of etats) expect(e).toEqua
 
 describe('l’état produit ne dépend pas du découpage du pas', () => {
   it('une éclosion en cours de pas vit le reliquat : 60 min d’incubation puis 5000 de Durée, après 1470 min (LDB 20 l.12-13)', () => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros' });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe' });
     const etat = memeEtat(parDecoupage(DECOUPAGES, (pas) => {
       const h = { ...structuredClone(c), diseases: [contractDisease('rhume-commun', { incubation: enMinutes(60), duration: enMinutes(5000) }, cat)!] };
       for (const m of pas) tickDisease(h, m, sansDe, () => {}, undefined, cat);
@@ -91,7 +91,7 @@ describe('l’état produit ne dépend pas du découpage du pas', () => {
 describe('le Test de fin de Durée suspend la maladie (LDB 20 l.194 ; MDG 75 l.19)', () => {
   /** La fiche d'une Durée finie à la minute 760 du pas, avant minuit, passée d'un jour ; ses Tests dus. */
   const enFinDeDuree = () => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros' });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe' });
     c.diseases = [contractDisease(TENACE, { incubation: 'instant', duration: undefined }, cat)!];
     const porte = porteEntretien();
     tickDisease(c, 700, sansDe, porte.defer, undefined, cat);
@@ -118,7 +118,7 @@ describe('le Test de fin de Durée suspend la maladie (LDB 20 l.194 ; MDG 75 l.1
 describe('le cycle d’un minuit', () => {
   const minuit = MINUTES_PER_DAY;
   const active = (extra: Partial<Disease> = {}): PorteurDeMaladies => ({
-    id: 'e', label: 'e', kind: 'heros', diseases: [{ ...contractDisease(FRAICHE, { incubation: 'instant' }, cat)!, ...extra }],
+    id: 'e', label: 'e', camp: 'groupe', diseases: [{ ...contractDisease(FRAICHE, { incubation: 'instant' }, cat)!, ...extra }],
   });
 
   it('ne se joue pas pour une maladie née après lui', () => {
@@ -137,7 +137,7 @@ describe('le cycle d’un minuit', () => {
   });
 
   it('l’incubation retenue perd le reliquat du pas (EDOC 055 l.13)', () => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros' });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe' });
     c.diseases = [contractDisease('rhume-commun', { incubation: enMinutes(60), duration: enMinutes(5000) }, cat)!];
     vivreLesMaladies(c, 0, 1000, () => {}, { defer: () => {}, peutDeclarer: () => false, journeeActive: () => {}, finDeDuree: () => false }, cat);
     expect(c.diseases).toMatchObject([{ phase: 'incubation', minutesLeft: 0, vecueJusqua: 1000 }]);

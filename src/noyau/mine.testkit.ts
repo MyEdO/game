@@ -31,7 +31,7 @@ const comptes = (paires: readonly (readonly [string, number])[]): Record<string,
 
 /** La partie d'un héros à `lieu` dans le monde `worldMap`, sa Perception assez haute pour un filon sûr, le MJ à la table. */
 export function mineDuMonde(worldMap: WorldMap | undefined, catalogue: Catalogue, lieu: string) {
-  const heros = withBourseMoney(combattantDeTest({ id: MINEUR, label: MINEUR, kind: 'heros', characteristics: { initiative: 95 } as never }), fromBrass(400 * CO), idsDeTest);
+  const heros = withBourseMoney(combattantDeTest({ id: MINEUR, label: MINEUR, camp: 'groupe', characteristics: { initiative: 95 } as never }), fromBrass(400 * CO), idsDeTest);
   const banc: Banc = ouvrirLeBanc({ catalogue, graine: 3, desFixes: true, etat: { gameTime: 0, lastUpkeepDay: 0, party: [heros] } });
   banc.setState((s) => ({ worldMap: worldMap ?? null, ...avecLaPosition(s, { lieu: lieu as never }) }));
   mettreLeMJ(banc);

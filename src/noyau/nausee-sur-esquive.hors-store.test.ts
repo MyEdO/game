@@ -30,8 +30,8 @@ describe('Nausée : l’Esquive ratée pose le Sonné, dit par son fait à la so
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     H.wounds = blessuresDeBase(20, 20, H);
     H.diseases = [{ id: 'maladie-du-banc', phase: 'active', minutesLeft: 100, durationMinutes: 100, symptoms: [{ symptom: SYMPTOME }] }];
     banc.setState({ battle: { ...b } });
@@ -57,8 +57,8 @@ describe('Nausée : l’Esquive ratée pose le Sonné, dit par son fait à la so
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     H.wounds = blessuresDeBase(20, 20, H);
     H.diseases = [{ id: 'maladie-du-banc', phase: 'active', minutesLeft: 100, durationMinutes: 100, symptoms: [{ symptom: SYMPTOME }] }];
     banc.setState({ battle: { ...b } });

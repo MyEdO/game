@@ -272,8 +272,8 @@ describe.each(FALAISES)('franchirLArete, chute — combat, $arete', ({ climb }) 
     banc.abandonner();
     const sc = cliffScene(climb);
     const b = g().battle!;
-    const H = maj(b.combatants.find((c) => c.kind === 'heros')!);
-    b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
+    const H = maj(b.combatants.find((c) => c.camp === 'groupe')!);
+    b.combatants.filter((c) => c.camp === 'ennemis').forEach((e) => (e.dead = true));
     H.engagedWith = [];
     placeCombatant(H, sc, atPos);
     banc.setState({ scene: sc, battle: { ...b, combatants: b.combatants.map((c) => (c.id === H.id ? H : c)), turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false, movedPreAction: false, reachable: new Map(), preview: null } });

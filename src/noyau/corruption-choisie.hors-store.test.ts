@@ -73,7 +73,7 @@ const nature = (id: 'physique' | 'mentale') => natureDeMutationDe(HUMAIN, CATALO
 function bancDuHeros(opts: { talent: boolean; aiControlled: boolean }): Banc {
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   const h = combattantDeTest({
-    id: 'h', kind: 'heros', species: HUMAIN, aiControlled: opts.aiControlled,
+    id: 'h', camp: 'groupe', species: HUMAIN, aiControlled: opts.aiControlled,
     talents: opts.talent ? [{ talentId: DEUX_JETS_DE_MUTATION, times: 1 }] : [],
   });
   const mentale = mutationTableRows('mentale', CATALOGUE)[0];
@@ -152,7 +152,7 @@ describe('Corruption choisie : deux jets de mutation, le porteur garde l’un (M
 /** La politique de garde de la table de Corruption, appelée comme la porte l'appelle (`tablesPosees().politiquesDeGarde`). */
 function gardeDOffice(ecartALaLimite: number, [a, b]: readonly [string, string]): 0 | 1 {
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
-  const h = combattantDeTest({ id: 'h', kind: 'heros', species: HUMAIN, aiControlled: true });
+  const h = combattantDeTest({ id: 'h', camp: 'groupe', species: HUMAIN, aiControlled: true });
   h.characteristics['force-mentale'] = 30;
   h.mutations = [];
   while (limitesDeMutation(h, CATALOGUE).limiteMent - limitesDeMutation(h, CATALOGUE).ment > ecartALaLimite) h.mutations.push(structuredClone(mutationOfRow(SANS_MOD, 1, CATALOGUE)));
@@ -203,7 +203,7 @@ const parUneOp: Ouverture = ({ getState, setState }, h) => {
  *  dés et l'`arg` de la Haine attachée. EDOC 084 l.183 */
 function tirerLaMutationACible(talent: boolean, faces: readonly number[], ouvrir: Ouverture = parLaCorruption) {
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
-  const h = combattantDeTest({ id: 'h', kind: 'heros', species: HUMAIN, aiControlled: false, talents: talent ? [{ talentId: DEUX_JETS_DE_MUTATION, times: 1 }] : [] });
+  const h = combattantDeTest({ id: 'h', camp: 'groupe', species: HUMAIN, aiControlled: false, talents: talent ? [{ talentId: DEUX_JETS_DE_MUTATION, times: 1 }] : [] });
   banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [] });
   const avant = battleRng();
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 1 })));

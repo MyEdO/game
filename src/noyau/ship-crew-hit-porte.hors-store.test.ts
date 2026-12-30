@@ -178,7 +178,7 @@ describe('#1657 B3-2 — COMBAT NAVAL : le coup à l’équipage part par la por
   it('« Canon détaché » encaissé par une coque en combat → bande poussée dans la cascade, enjeu à SA rangée', () => {
     const party = equipage();
     baseState(party);
-    const coque: Combatant = { ...vehicleCombatant(findVehicleById('cogue')!)!, kind: 'heros' };
+    const coque: Combatant = { ...vehicleCombatant(findVehicleById('cogue')!)!, camp: 'groupe' };
     coque.crewIds = [party[0].id];
     coque.postes = [canonServi(party[0].id)];
     banc.setState({ battle: { combatants: [coque, ...party], order: [], log: [], over: null } } as never);
@@ -189,9 +189,9 @@ describe('#1657 B3-2 — COMBAT NAVAL : le coup à l’équipage part par la por
   });
 
   it('« Gouvernail » d’une barge touchée : le héros affecté à la barre encaisse 5 Dégâts moins son BE, lui seul (MSRC 29 l.43 ; #7595)', () => {
-    const [barreur, matelot] = ['barreur', 'matelot'].map((id) => combattantDeTest({ id, label: id, kind: 'heros', wounds: blessuresDeBase(20) }));
+    const [barreur, matelot] = ['barreur', 'matelot'].map((id) => combattantDeTest({ id, label: id, camp: 'groupe', wounds: blessuresDeBase(20) }));
     baseState([barreur, matelot]);
-    const coque: Combatant = { ...vehicleCombatant(findVehicleById('barge-fluviale')!)!, kind: 'heros', crewIds: [barreur.id, matelot.id] };
+    const coque: Combatant = { ...vehicleCombatant(findVehicleById('barge-fluviale')!)!, camp: 'groupe', crewIds: [barreur.id, matelot.id] };
     banc.setState({ battle: { combatants: [coque, barreur, matelot], order: [], log: [], over: null } } as never);
     get().affecterAuRoleABord(barreur.id, 'timonier');
     const lu = (id: string) => get().battle!.combatants.find((c) => c.id === id)!;
@@ -234,7 +234,7 @@ describe('#1657 B3-2 — voyage MARITIME : le coup à l’équipage s’applique
 describe('#1657 B3-2 — la porte SÉPARE : bande pour les sièges, inline JOURNALISÉ pour le reste', () => {
   /** Un marin PNJ : aucun siège ne le tient (il n'est pas du groupe) → voie inline. */
   const marin = (): Combatant => (blessuresSurLeProfil({
-    id: 'marin', name: 'Marin', label: 'Marin', kind: 'pnj',
+    id: 'marin', name: 'Marin', label: 'Marin', camp: 'neutre',
     characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 31, dexterite: 31, intelligence: 31, 'force-mentale': 31, sociabilite: 31 },
     skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [], items: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },

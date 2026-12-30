@@ -62,8 +62,8 @@ const sortsConnusSchema: z.ZodType<string[], string[]> = refs('spell');
  *  FORME DE SORTIE nue que `sortsConnusSchema`, le type moteur `CustomStatblock` porte des ids nus. #3045 */
 const groupesDuStatblocSchema: z.ZodType<string[], string[]> = refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR });
 
-/** `CustomStatblock.char` — `Partial<Record<CharKey | 'M' | 'B', number>>`. */
-export const charStatsSchema = profilChiffreSchema(valeurDeProfilSchema);
+/** `CustomStatblock.char` — `Partial<Record<CharKey | 'M' | 'B', number | null>>`, `null` pour « – ». MyEdO/game#5912 */
+export const charStatsSchema = profilChiffreSchema(valeurDeProfilSchema.nullable());
 
 /**
  * `CustomStatblock` (`engine/statblock.ts`, sa forme de sortie) — profil PNJ/bête custom d'éditeur, DOCUMENT EMBARQUÉ du

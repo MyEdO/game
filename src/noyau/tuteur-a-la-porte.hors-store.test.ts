@@ -55,7 +55,7 @@ const AUTRE = 'autre-heros';
  *  (`prises` du Talent du tuteur déjà acquises, `bourse` sous en bourse), et l'`autre` héros, `autre` sous en bourse. */
 function ouvrir(progression: CleDeProgression, bourse: number, o: { prises?: number; autre?: number; modificateurs?: ModificateurDIntermede[] } = {}): Banc {
   const heros = (id: string, sous: number, talents: { talentId: string; times: number }[] = []) =>
-    withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros', ...(progression === '5e' ? { progression } : {}), xp: 2000, talents }), fromBrass(sous), idsDeTest);
+    withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe', ...(progression === '5e' ? { progression } : {}), xp: 2000, talents }), fromBrass(sous), idsDeTest);
   const banc = ouvrirLeBanc({ desFixes: true });
   banc.setState({ party: [heros(HEROS, bourse, o.prises ? [{ talentId: TALENT, times: o.prises }] : []), ...(o.autre === undefined ? [] : [heros(AUTRE, o.autre)])], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, journal: [] });
   banc.getState().lancerLaScene(testScene());

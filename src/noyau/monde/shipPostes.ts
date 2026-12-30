@@ -14,10 +14,11 @@ import { type TrappingResolver } from '../../data/schemas/trappings.types';
 import { hasWeaponGroupSkill } from '../../engine/combat';
 import { defenseDuVehicule, isVehicle, procedureDeLaVoie, voieDePlongee, voieEnVigueur } from '../../engine/coque';
 import { tireSousLEau } from '../../engine/weaponGroup';
-import { ficheDeLaCoque, hullNavalTraits, navalDeckCover } from '../../engine/navalTraits';
+import { couvertDuPoste, ficheDeLaCoque, hullNavalTraits, navalDeckCover } from '../../engine/navalTraits';
+import { couvertLePlusProtecteur } from '../../engine/cover';
 import { isInanimate } from '../../engine/structures';
+import { couvertDuCoup, couvertDuTir } from './lineOfSight';
 import { peutTenter } from '../../engine/skills';
-import type { CoverClass } from '../../engine/types';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { exposedCrew, stationOuverte, tireLaCoque } from '../../engine/shipCritical';
 import { perdreLElanDePoste } from '../../engine/elan';
@@ -25,6 +26,7 @@ import {
   canTakeAction,
   cannotDefend,
   isOutOfAction,
+  sansCouvertDeStructure,
   hasCondition,
 } from '../../engine/conditions';
 import { aRecharger, loadRegister, weaponLoaded } from '../../engine/weaponLoad';
@@ -36,7 +38,7 @@ import {
   resolveQualities,
 } from '../../engine/qualities/dispatch';
 import { equipeDeLaPiece, serviceDeLaPiece } from '../../engine/warMachineCrew';
-import { auContact, distanceDeContact, EN_DECA_M, footprintN, footprintTiles, porteParLaScene, rayonDuCorps } from './footprint';
+import { auContact, type Corps, distanceDeContact, EN_DECA_M, footprintN, footprintTiles, porteParLaScene, rayonDuCorps } from './footprint';
 import { espaceDeLaScene } from './espaceDeLaScene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { distanceEntre, porteeEnCases } from '../../engine/grid';
@@ -60,8 +62,9 @@ import type {
   FireArc,
   Weapon,
   ContexteDeTest,
+  CoverClass,
 } from '../../engine/types';
-import { corpsEntraines } from './combatants';
+import { corpsEntraines, inBattleId } from './combatants';
 
 
 type Pt = { x: number; y: number };
@@ -170,7 +173,7 @@ export function emettreLaFormation(deplaces: readonly { mobile: Combatant; depar
 }
 
 /** Le Combattant-coque dont l'équipage (`crewIds`) inclut `crewId`, parmi `combatants` — le SUPPORT naval du
- *  servant. KIND-AGNOSTIQUE (ne regarde pas le `kind` : héros/allié/ennemi indifférent). PUR. */
+ *  servant. Quel que soit son camp. PUR. */
 export function shipOfCrew<C extends Pick<Combatant, 'crewIds'>>(combatants: readonly C[], crewId: string): C | undefined {
   return combatants.find((c) => c.crewIds?.includes(crewId));
 }
@@ -694,13 +697,32 @@ export function servantsALeurPiece<B extends { combatants: Combatant[] }>(batail
  *  IA d'un engin crewé — bélier, batterie de siège — ne charge ni ne s'approche seul, c'est le poste qui le
  *  déplace). `undefined` si `id` ne figure dans le `crewIds` d'AUCUN poste dont la coque est encore active.
  *  KIND-AGNOSTIQUE. Aucun flag miroir sur le `Combatant` : cherche directement dans `crewIds`. PUR. */
-export function crewPosteOf(id: string, combatants: Combatant[]): { hull: Combatant; poste: ShipPoste } | undefined {
+export function crewPosteOf(id: string, combatants: readonly Combatant[]): { hull: Combatant; poste: ShipPoste } | undefined {
   for (const hull of combatants) {
     if (isOutOfAction(hull)) continue;
     for (const poste of hull.postes ?? []) if ((poste.crewIds ?? []).includes(id)) return { hull, poste };
   }
   return undefined;
 }
+
+/** Couvert de `cible`, posée en `corps`, contre un tir de `tireur`, porté par `corpsDuTireur` : celui du terrain (`couvertDuTir`, aucun sur une Ligne de Vue
+ *  bouchée), le plus protecteur avec celui de la coque (`couvertDuPoste`) dont elle sert un poste (`crewPosteOf`), occupe un pont
+ *  (`provenanceDesNavires`) ou tient une station (`vehiculeDeBord`), avec celui de sa station (`stationTenue`) et celui de son bord (`couvertDuBord`). Au statut
+ *  `sansCouvertDeStructure`, ni arêtes, ni coque ; inanimée, pas de coque. MDG 56 l.170 ; MSRC 39 l.83, l.107 ; AA 76 l.15 ; #248 */
+export function couvertContreLeTir(scene: Scene, los: { cover: CoverClass; blocked: boolean }, tireur: Combatant, corpsDuTireur: Corps, corps: Corps, cible: Combatant, combattants: readonly Combatant[], cat: Catalogue): CoverClass {
+  const exposee = sansCouvertDeStructure(cible, cat);
+  const terrain = los.blocked ? 'none' : exposee ? los.cover : couvertDuTir(scene, los.cover, corpsDuTireur, corps, cat);
+  if (exposee) return terrain;
+  const servi = crewPosteOf(cible.id, combattants);
+  const navire = cible.pos && provenanceDesNavires(scene, cat).cases.get(tileKey(cible.pos.x, cible.pos.y, cible.pos.z ?? 0));
+  const coque = isInanimate(cible) ? undefined : servi?.hull ?? vehiculeDeBord(combattants, cible, cat) ?? (navire === undefined ? undefined : inBattleId({ combatants: combattants }, navire));
+  const aBord: CoverClass[] = [coque ? couvertDuPoste(coque, servi?.poste, cat) : 'none', stationTenue(combattants, cible, cat)?.cover ?? 'none', couvertDuBord(combattants, tireur, cible, cat)];
+  return aBord.reduce(couvertLePlusProtecteur, terrain);
+}
+/** Couvert de `cible`, posée en `corps`, contre un coup d'`attaquant`, porté par `corpsDeLAttaquant` : celui des arêtes
+ *  (`couvertDuCoup`), ou celui de son bord (`couvertDuBord`), que perd le statut `sansCouvertDeStructure`. */
+export const couvertContreLeCoup = (scene: Scene, attaquant: Combatant, corpsDeLAttaquant: Corps, corps: Corps, cible: Combatant, combattants: readonly Combatant[], cat: Catalogue): CoverClass =>
+  couvertLePlusProtecteur(couvertDuCoup(scene, corpsDeLAttaquant, corps, cat), sansCouvertDeStructure(cible, cat) ? 'none' : couvertDuBord(combattants, attaquant, cible, cat));
 
 /** La coque que sert `id`, combattant sans tour propre : son Action est son engagement du Round (`crewActed`), et son tour
  *  celui de la coque. MDG 72 l.32, l.48 */

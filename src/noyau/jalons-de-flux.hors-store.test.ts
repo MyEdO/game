@@ -34,8 +34,8 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
 const J = (jalon: JalonDeFlux): EntreeDuJournal => entreeDeJalon(jalon);
 const EV = (kind: CombatEvent['kind'], entree: EntreeDuJournal) => ({ kind, entree });
-const heros = (id = 'h', label = 'H'): Combatant => combattantDeTest({ id, label, kind: 'heros' });
-const ennemi = (id = 'e'): Combatant => combattantDeTest({ id, label: 'E', kind: 'ennemi', pos: { x: 3, y: 1 } });
+const heros = (id = 'h', label = 'H'): Combatant => combattantDeTest({ id, label, camp: 'groupe' });
+const ennemi = (id = 'e'): Combatant => combattantDeTest({ id, label: 'E', camp: 'ennemis', pos: { x: 3, y: 1 } });
 const jalons = (entrees: readonly EntreeDuJournal[]) => entrees.filter((e) => e.sorte === 'jalon');
 
 describe('combat : le jalon garde le `kind` de son évènement (sites 1 à 6)', () => {
@@ -61,20 +61,20 @@ describe('combat : le jalon garde le `kind` de son évènement (sites 1 à 6)', 
     poser(banc, [h, { ...e, dead: true }], h.id);
     checkBattleOver(banc.getState, banc.setState);
     const b = banc.getState().battle!;
-    expect({ over: b.over, dernier: b.log[b.log.length - 1] }).toEqual({ over: 'victoire', dernier: EV('information', J({ flux: 'combat', moment: 'cloture', issue: 'victoire' })) });
+    expect({ over: b.over, dernier: b.log[b.log.length - 1] }).toEqual({ over: { groupe: 'victoire', ennemis: 'defaite' }, dernier: EV('information', J({ flux: 'combat', moment: 'cloture', issue: 'victoire' })) });
     expect(banc.getState().journal[0], 'le bilan reste au journal de la partie (MyEdO/game#7558)').toEqual(
       J({ flux: 'combat', moment: 'bilan', issue: 'victoire', adversaires: [{ nom: 'E', nombre: 1 }], morts: [], horsDeCombat: [] }));
   });
 
   it.each([
     ['checkBattleOver', checkBattleOver],
-    ['finishCombatEnd', (get: typeof banc.getState, set: typeof banc.setState) => finishCombatEnd(get, set, 'defaite')],
+    ['finishCombatEnd', (get: typeof banc.getState, set: typeof banc.setState) => finishCombatEnd(get, set, { groupe: 'defaite', ennemis: 'victoire' })],
   ] as const)('C4 — tous les héros hors de combat, `%s` pose la défaite avec son jalon', (_site, clore) => {
     const h = heros(), e = ennemi();
     poser(banc, [{ ...h, dead: true }, e], e.id);
     clore(banc.getState, banc.setState);
     const b = banc.getState().battle!;
-    expect({ over: b.over, dernier: b.log[b.log.length - 1] }).toEqual({ over: 'defaite', dernier: EV('information', J({ flux: 'combat', moment: 'cloture', issue: 'defaite' })) });
+    expect({ over: b.over, dernier: b.log[b.log.length - 1] }).toEqual({ over: { groupe: 'defaite', ennemis: 'victoire' }, dernier: EV('information', J({ flux: 'combat', moment: 'cloture', issue: 'defaite' })) });
     expect(banc.getState().journal[0], 'le bilan reste au journal de la partie (MyEdO/game#7558)').toMatchObject(
       { sorte: 'jalon', jalon: { flux: 'combat', moment: 'bilan', issue: 'defaite', adversaires: [{ nom: 'E', nombre: 1 }] } });
   });
@@ -86,10 +86,10 @@ describe('combat : le jalon garde le `kind` de son évènement (sites 1 à 6)', 
     banc.setState({ party: [h], ...attaquePosee({ attackerId: h.id, targetId: e.id, location: null, result: null }) });
     lancerLAttaque(banc.getState());
     banc.getState().jetImposerLeResultat('cascade', 21, idDeLAttaque(banc.getState()));
-    finishCombatEnd(banc.getState, banc.setState, 'victoire');
+    finishCombatEnd(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     const b = banc.getState().battle!;
     expect({ over: b.over, dernier: b.log[b.log.length - 1] }).toEqual({
-      over: 'victoire', dernier: EV('information', { ...J({ flux: 'combat', moment: 'cloture', issue: 'victoire' }), deFixe: true }),
+      over: { groupe: 'victoire', ennemis: 'defaite' }, dernier: EV('information', { ...J({ flux: 'combat', moment: 'cloture', issue: 'victoire' }), deFixe: true }),
     });
   });
 

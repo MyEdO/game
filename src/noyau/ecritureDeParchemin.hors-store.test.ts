@@ -49,7 +49,7 @@ const neuf = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, unde
 function scribe({ lit = true, plume = true, savant = true } = {}): { h: Combatant; uid: string } {
   const feuilles = { ...neuf(VIERGE), qty: 2 };
   const h = combattantDeTest({
-    id: 'scribe', label: 'Scribe', kind: 'heros', spells: [CONNU, RITUEL], talents: lit ? [{ talentId: LIT, times: 1 }] : [], items: [feuilles, ...(plume ? [neuf(PLUME)] : [])],
+    id: 'scribe', label: 'Scribe', camp: 'groupe', spells: [CONNU, RITUEL], talents: lit ? [{ talentId: LIT, times: 1 }] : [], items: [feuilles, ...(plume ? [neuf(PLUME)] : [])],
     skills: [...(savant ? [{ id: 'savoir', spec: 'magie', characteristic: 'intelligence' as const, advances: 60 }] : []), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   });
   banc.setState({ party: [h] });
@@ -105,7 +105,7 @@ describe('écrire sur un support vierge', () => {
   });
   it('le support donné pendant le Test, rien ne s’écrit', () => {
     const { uid } = scribe();
-    banc.setState({ party: [...banc.getState().party, combattantDeTest({ id: 'ami', kind: 'heros' })] });
+    banc.setState({ party: [...banc.getState().party, combattantDeTest({ id: 'ami', camp: 'groupe' })] });
     tester(uid, 65);
     banc.actions.transmettreLObjet(uid, 'ami');
     poursuivre(65);

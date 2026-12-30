@@ -466,8 +466,7 @@ export function porteurALEquipementEffectif(c: Combatant, cat: Catalogue = catal
  *  deux armes (`attackModesFor`) ; le 2nd = 1re arme à distance (sinon vide) et, sous elle éligible à la paire et tenue
  *  à 1 main, une autre arme à distance éligible en secondaire à la même condition. Sans aucune arme, un seul set, vide.
  *  LDB 14 l.134-138 ; LDB 10 l.763-769
- *  Chaque arme restante nommée par le profil reçoit son propre set. Idempotent.
- *  Le libellé d'un set est DÉRIVÉ de son contenu à l'affichage (`loadoutLabel`). */
+ *  Chaque arme restante nommée par le profil reçoit son propre set. Idempotent. */
 export function ensureDefaultLoadout(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
   if (c.loadouts?.length) return;
   const set1: WeaponLoadout = { id: newLoadoutId(c) };

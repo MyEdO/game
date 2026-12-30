@@ -50,7 +50,7 @@ function lanceur(id: string, main: 'main' | 'secondaire' = 'main', blessures = 1
   const cat = banc.getState().catalogue;
   const item: ItemInstance = { ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id };
   const c = combattantDeTest({
-    id: 'l', label: 'Lanceur', kind: 'heros', items: [item], loadouts: [{ [main]: id }] as unknown as Combatant['loadouts'], wounds: blessuresDeBase(12, blessures),
+    id: 'l', label: 'Lanceur', camp: 'groupe', items: [item], loadouts: [{ [main]: id }] as unknown as Combatant['loadouts'], wounds: blessuresDeBase(12, blessures),
     talents: [{ talentId: 'magie-des-arcanes', times: 1 }, { talentId: 'magie-mineure', times: 1 }], spells: [SORT],
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   });
@@ -95,7 +95,7 @@ describe('ignorer une Incantation Imparfaite Mineure', () => {
 
 describe('ignorer les Vents défavorables', () => {
   const effet = { label: 'Vents', bonus: 0, duration: { scale: 'rounds', left: 3 }, effectId: EFFET, source: { kind: 'objet', id: 'des-vents' } } as unknown as ActiveEffect;
-  const vents = (mod: number) => ({ roll: 1, mod, connusDe: ['groupe' as const, 'hostile' as const] });
+  const vents = (mod: number) => ({ roll: 1, mod, connusDe: ['groupe' as const, 'ennemis' as const] });
   const SORTILEGE = { ...SORT_COMMUN, famille: 'arcane' } as SpellLike;
   const mods = (c: Combatant, sort = SORTILEGE) => [-30, 10].map((m) => windsMagicModOf(vents(m), c, sort));
 

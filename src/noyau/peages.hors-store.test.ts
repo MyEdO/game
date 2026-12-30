@@ -34,7 +34,7 @@ const carte = (over: Record<string, object> = {}): WorldMap => ({
 
 let banc: Banc;
 const poser = (brass: number, worldMap = carte()) => {
-  const heros = (id: string, argent: number): Combatant => withBourseMoney(combattantDeTest({ id, kind: 'heros' }), { gold: 0, silver: 0, brass: argent }, idsDeTest);
+  const heros = (id: string, argent: number): Combatant => withBourseMoney(combattantDeTest({ id, camp: 'groupe' }), { gold: 0, silver: 0, brass: argent }, idsDeTest);
   banc.setState({ party: [heros('a', brass), heros('b', 0)], worldMap, gameTime: 8 * 60 });
 };
 const devis = (route: number, de = A) => devisDeTrajet(banc.getState(), 'groupe', banc.getState().worldMap!.routes[route], de, 'pied');

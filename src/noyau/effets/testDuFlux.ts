@@ -13,14 +13,14 @@ import { estLigneDeDR } from '../../engine/types';
 import type { DiceSpec } from '../../engine/dice';
 import { culteDe } from '../../engine/magic';
 import { ficheDuPnjDeScene } from '../monde/sceneNpc';
-import { isSocialTest, modificateursSociauxPsy, testSocialInterdit } from '../../engine/skills';
+import { contexteDuSujet, isSocialTest, modificateursSociauxPsy, testSocialInterdit } from '../../engine/skills';
 import { drDuCapricieux, reactionAuStatutDe } from '../../engine/social';
 import type { IssueDeReaction } from '../../engine/social';
-import { cibleDe, contexteDuJet } from '../../engine/tests';
+import { cibleDe } from '../../engine/tests';
 import type { Verdict } from '../../engine/tests';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
-import { sourceInterlocuteur } from '../../engine/psychology';
+import { sourceCombattant, sourceInterlocuteur } from '../../engine/psychology';
 import { activeSeaPrecipitation } from '../voyageEnMer/journal';
 import { tempsSubiPar } from '../meteoDuLieu';
 import { ouSeTient } from '../worldMap';
@@ -83,6 +83,12 @@ function humeurCapricieuse(de: number | undefined, cat: Catalogue): LigneDeDR[] 
   return [{ label, dr, famille: 'jet', ref: regleDeLEnjeu(stakeRef('flux', 'capricieux', undefined, cat)) }];
 }
 
+/** Le PNJ à qui la scène parle (`entiteInterlocutrice`), sur sa fiche. */
+export function ficheDeLInterlocuteur(s: EtatDeJeu): Combatant | undefined {
+  const parle = entiteInterlocutrice(s);
+  return parle && ficheDuPnjDeScene(s, parle.id, accueilDuGroupe(s));
+}
+
 export function preparerLeTestDeScene(
   s: EtatDeJeu & Partial<CatalogueDeLaPartie>, spec: FlowTest, cc: ConditionCtx, parmi: readonly string[] | undefined, cat: Catalogue,
   options?: { impose: Combatant | undefined; reaction: IssueDeReaction | undefined; capricieux?: number; groupe: readonly Combatant[] | undefined; dresses: readonly string[] },
@@ -90,12 +96,11 @@ export function preparerLeTestDeScene(
   const groupe = options?.groupe ?? groupeEnJeu(s);
   const imposed = options?.impose;
   if (imposed?.dead) return undefined;
-  const groupes = isSocialTest(spec, cat) && spec.vsGroups?.length ? spec.vsGroups : undefined;
   const duStatut = (acteur: Combatant) => lignesDuStatut(s, ouSeTient(s), acteur, { ...spec, monde: cc.monde, reaction: options?.reaction }, cat);
+  const adversaire = ficheDeLInterlocuteur(s);
+  const pnj = isSocialTest(spec, cat) ? adversaire : undefined;
   // LDB 21 ; LDB 08 ; CRB 041 l.17 ; CRB 115 l.15
-  const interlocuteur = groupes && sourceInterlocuteur(groupes);
-  const parle = entiteInterlocutrice(s);
-  const adversaire = parle && ficheDuPnjDeScene(s, parle.id, accueilDuGroupe(s));
+  const interlocuteur = isSocialTest(spec, cat) && spec.vsGroups?.length ? sourceInterlocuteur(spec.vsGroups) : pnj && sourceCombattant(pnj);
   const sociauxPsy = (acteur: Combatant) => (interlocuteur ? modificateursSociauxPsy(acteur, interlocuteur, cat) : { mods: [], modsDR: [], sources: [] });
   const lignesPsy = (acteur: Combatant) => sociauxPsy(acteur).mods;
   const lignesSociales = (acteur: Combatant): ModLine[] => [...lignesPsy(acteur), ...duStatut(acteur).mods];
@@ -119,8 +124,6 @@ export function preparerLeTestDeScene(
     return { test, difficulty: (acteur: Combatant) => decisionDe(acteur, test).difficulty };
   });
   const { regarde } = spec;
-  const entite = isSocialTest(spec, cat) ? entiteInterlocutrice(s) : undefined;
-  const pnj = entite && ficheDuPnjDeScene(s, entite.id, accueilDuGroupe(s));
   // Objet catalogué : par `trappingId` STABLE.
   const outilDe = (acteur: Combatant) => (spec.tool ? acteur.items?.find((i) => i.trappingId === spec.tool && !i.destroyed) : undefined);
   const humeur = humeurCapricieuse(options?.capricieux, cat);
@@ -192,7 +195,7 @@ export function jouerLeTestSecret(get: Get, spec: FlowTest, cc: ConditionCtx, qu
   const { propose } = preparation;
   const teste = garanti(propose.teste, propose.id, 'ce que teste le Test secret');
   s.ecrireAuJournal(entreeDuJetCache(nomDe(garanti(porteurParId(s, propose.id), propose.id, 'jeteur du Test secret')), teste));
-  return tirerEnSecret({ porteur: propose.id, teste, ...contexteDuJet(spec) }, cibleDe(propose), spec.drRequis ?? 0, s.catalogue);
+  return tirerEnSecret({ porteur: propose.id, teste, ...contexteDuSujet({ ...spec, adversaire: ficheDeLInterlocuteur(s) }, s.catalogue) }, cibleDe(propose), spec.drRequis ?? 0, s.catalogue);
 }
 
 /** Le genre d'étape du Test de scène (`openSkillTest`), qu'applique `testsDeScene`. */
@@ -235,7 +238,7 @@ export function openSkillTest(
   const label = dataLabel(garanti(spec.label || testSkillLabel(spec, cat), jeu.propose.id, 'libellé du Test de scène'));
   const etape = etapeDuJeuDeGroupe({
     id: idDansLaSequence(get, 'test-jet', 'test'), kind: TEST_DE_SCENE, label, stake: enjeuDuTestDeScene(spec, porteur, cat),
-    contexte: contrepartie ?? spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, vsStatus: spec.vsStatus, etat: spec.etat, autrePartie: spec.autrePartie ?? entiteInterlocutrice(get())?.id,
+    contexte: contrepartie ?? spec.contexte, menace: spec.menace, ...contexteDuSujet({ vsGroups: spec.vsGroups, adversaire: ficheDeLInterlocuteur(get()) }, cat), vsStatus: spec.vsStatus, etat: spec.etat, autrePartie: spec.autrePartie ?? entiteInterlocutrice(get())?.id,
     ...(spec.drRequis ? { requireSL: spec.drRequis } : {}),
     ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),
     ...(opts?.cancellable ? { annulable: {} } : {}),

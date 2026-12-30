@@ -1,6 +1,6 @@
 /** Ce que l'IA d'un ennemi reçoit, ce qu'elle garde d'une décision à l'autre, et ce qu'elle rend. */
 import type { Catalogue, EntreeDuDataset } from '../../../data/schemas/catalogue/catalogue';
-import { Combatant, Weapon } from '../../../engine/types';
+import { Combatant, Weapon, type CoverClass } from '../../../engine/types';
 import type { Scene } from '../scene';
 import type { Echelle } from '../../../geometry/grid';
 import type { Franchissement } from '../../aretes';
@@ -8,6 +8,7 @@ import type { ButDeLIA } from '../../objectifDeBataille';
 import { Pt, type MoveEnv } from '../path';
 import type { IdDePorte } from '../../designations';
 import type { LosMemo, VoileDeVue } from '../lineOfSight';
+import type { AttackEnv } from '../../combat/environnement';
 import type { TrappingResolver } from '../../../data/schemas/trappings.types';
 import type { OpEvalCtx, SuitesDeLaTouche } from '../aiSpellValue';
 import { spellIsOffensive } from '../../../engine/polariteDesOps';
@@ -114,7 +115,7 @@ export interface EnemyTurnInput {
   enemy: Combatant;
   /** Héros encore en action (vivants), tous avec `pos`. */
   heroes: Combatant[];
-  /** Combattants en action de tout `kind` que vise une Cible à pulsion d'attaque de l'ennemi (`ciblesDePulsion`,
+  /** Combattants en action de tout camp que vise une Cible à pulsion d'attaque de l'ennemi (`ciblesDePulsion`,
    *  `engine/psychology.ts`) : ils rejoignent ses viviers de cible. ABSENT = aucun. #3045 */
   ciblesDePulsion?: Combatant[];
   /** Un État de l'acteur, ou de la monture qui partage son tour, lui impose de fuir (`doitFuir`). LDB 16 l.52 ; AA 67 l.48 */
@@ -244,13 +245,17 @@ export interface EnemyTurnInput {
   /** MÉMOS de la DÉCISION en cours (`MemoDeLaDecision`) : posés et repassés comme `losMemo`, renouvelés quand
    *  l'ennemi change (`nouveauMemoDeLaDecision`). ABSENT (tests purs) = des mémos locaux à l'appel. */
   memoDeLaDecision?: MemoDeLaDecision;
+  /** Ce que la résolution lirait du coup d'`arme` porté par `attaquant`, là où il est posé, sur `cible` (`attackEnv`). ABSENT
+   *  (tests purs) : l'estimation ne compte que le Surnombre. */
+  environDuCoup?: (attaquant: Combatant, cible: Combatant, arme: Weapon) => AttackEnv;
 }
 /** Ce que vaut un sort s'il aboutit, et les cases que menacent ses zones posées au contact du lanceur (`meilleurePose`). */
 export interface LancerAbouti { valeur: number; cases?: readonly PartDeZone[] }
 /** Les mémos d'UNE décision, partagés par ses ré-énumérations d'approche (`aiApproachPlan`), qui gardent l'ennemi, les
  *  héros et la scène : les distances à fermer par cible (`approcheVers`), les Blessures espérées de chaque coup
  *  d'un héros sur l'ennemi (`dangerAt`), par héros, arme et distance de tir, la menace de chaque cible (`threatOf`), par
- *  case le danger (`dangerAt`) et le couvert (`coverRank`), le contact depuis une case avec une cible (`withinMelee`),
+ *  case le danger (`dangerAt`) et le couvert face à chaque tireur (`couvertDuTireur`), par arme, cible et case ce que lirait la
+ *  résolution du coup (`environDe`), le contact depuis une case avec une cible (`withinMelee`),
  *  la route jusqu'au but (`routeAuBut`), et ce que
  *  vaut chaque sort abouti sur ceux qu'il touche (`placementsDe`). */
 export interface MemoDeLaDecision {
@@ -258,14 +263,15 @@ export interface MemoDeLaDecision {
   degatsSubis: Map<string, number>;
   menaces: Map<string, number>;
   dangers: Map<string, number>;
-  couverts: Map<string, number>;
+  couverts: Map<string, CoverClass>;
+  environs: Map<Weapon, Map<string, AttackEnv>>;
   contacts: Map<string, boolean>;
   but?: Approche | null;
   lancers: Map<string, LancerAbouti>;
 }
 /** Des mémos vierges pour une décision neuve. */
 export const nouveauMemoDeLaDecision = (): MemoDeLaDecision => ({
-  approches: new Map(), degatsSubis: new Map(), menaces: new Map(), dangers: new Map(), couverts: new Map(), contacts: new Map(), lancers: new Map(),
+  approches: new Map(), degatsSubis: new Map(), menaces: new Map(), dangers: new Map(), couverts: new Map(), environs: new Map(), contacts: new Map(), lancers: new Map(),
 });
 /** Ce qui reste à fermer depuis une case (clé) vers une cible, ou au sortir d'une porte magique ; `parLesPortes` : une route que seules des portes fermées
  *  barrent, comptée portes ouvertes (`sceneAuxPortesOuvertes`) ; `contourne` : elle évite les zones où passer blesse. */

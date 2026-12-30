@@ -39,6 +39,12 @@ import { conditionSurLaVue, conditionSchema, conditionDe } from './conditions';
 import type { Condition, ConditionDans } from './conditions';
 import { porteLaCondition } from './regimes';
 
+/** L'arme d'un Test, par son objet, par une Qualité qu'elle porte, ou par les deux. LDB 10 l.477 ; DPG 21 l.63 ; LRCC 21 l.39 */
+export const armeDuTestSchema = nommerChamps(z.strictObject({ objet: ref('trapping').optional(), qualite: ref('quality').optional() })
+  .refine((a) => a.objet !== undefined || a.qualite !== undefined, 'Nommer l’objet ou la qualité de l’arme.'), {
+  objet: { label: 'Objet' }, qualite: { label: 'Qualité' },
+});
+
 /** Les champs d'une Source de revenu neuve : son id, son nom, ses Tests de gain, sans Difficulté (celle des Revenus vaut),
  *  et son Statut ; repris par les Sources des niveaux (`grammaire/etablissement.ts`). ADE3 06 l.40 */
 export const champsDeSourceNeuve = {
@@ -307,8 +313,10 @@ const champsDeLOpposition = {
   defenderMustWin: z.boolean().optional(),
   /** La valeur contre laquelle le Test s'oppose, au lieu de celle de la fiche de l'attaquant (`ligneDeLOpposition`). TT 11 l.224 */
   value: z.number().int().positive().optional(),
+  /** Le contexte du Test de l'attaquant. DPG 21 l.53 */
+  attackerContexte: contexteDeTestSchema.optional(),
 };
-const metaDeLOpposition: MetaDesChamps<typeof champsDeLOpposition> = { attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, defenderMustWin: { label: "le défenseur doit l’emporter" }, value: { label: "valeur de l’attaquant", hint: "Absente : celle de sa fiche" } };
+const metaDeLOpposition: MetaDesChamps<typeof champsDeLOpposition> = { attackerContexte: { label: "contexte du Test de l’attaquant" }, attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, defenderMustWin: { label: "le défenseur doit l’emporter" }, value: { label: "valeur de l’attaquant", hint: "Absente : celle de sa fiche" } };
 const opposeSchema = nommerChamps(z.strictObject(champsDeLOpposition), metaDeLOpposition);
 
 /** Test OPPOSÉ d'un Sort : `drDeLAttaquant`, les DR que l'attaquant ajoute au sien ; `drCible`, le total de DR nets qu'un camp

@@ -70,7 +70,7 @@ const livre = (regles: Livre['regles'] = {}): Livre => {
 };
 
 const heros = (id: string, soigneur = false): Combatant =>
-  combattantDeTest({ id, kind: 'heros', label: id, ...(soigneur ? { skills: [{ ...SOIN_AUX_ANIMAUX }] } : {}) });
+  combattantDeTest({ id, camp: 'groupe', label: id, ...(soigneur ? { skills: [{ ...SOIN_AUX_ANIMAUX }] } : {}) });
 
 const commune = { nature: 'bete', label: 'mule', location: { kind: 'avec-son-proprietaire' } } as const;
 /** Une bête de statbloc sans profil de monture, animal sauf `animal: false` (jamais négligée). */

@@ -18,6 +18,7 @@ import { humanizeFormula } from '../mots/nombres';
 import { humanizeOp } from '../humanize';
 import { availabilitySchema, qualiteDeReposSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { avecSigne } from '../../../lib/avecSigne';
+import { valeurOuTiret } from '../../../lib/valeurOuTiret';
 import type { z } from 'zod';
 import { troupeSchema } from '../../../data/schemas/grammaire/releveGeographique';
 import type { TraitPose } from '../../../data/schemas/grammaire/reference';
@@ -25,7 +26,7 @@ import type { NomDIndividu } from '../../../engine/psych/ciblage';
 import {
   type CodexCategorySpec,
   type CodexFact,
-  type CodexItem,
+  type FicheDeSpec,
   type CodexRow,
   type CodexSection,
   ETATS_DU_CODEX,
@@ -66,6 +67,10 @@ import { garanti } from '../../../lib/garanti';
 import { attitudeSchema } from '../../../data/schemas/grammaire/faction';
 import { procedureDeVoieSchema } from '../../../data/schemas/defs/voyage/voies-de-deplacement';
 import { effectsSection, passiveSection } from '../describe';
+import { file as fichierLieuxServices } from '../../../data/schemas/defs/lieux/lieux-services';
+import { file as fichierProfilsDeVoyage } from '../../../data/schemas/defs/voyage/profils-de-voyage';
+import { sectionsDesFlows } from '../flowsDesChamps';
+import { file as fichierRegles } from '../../../data/schemas/defs/regles/regles';
 import { bookContents, libelleDUnEnginAuCodex } from '../relations';
 import { chargeDiscriminee, metaPourFichier } from '../../../data/schemas/validate';
 import { file as fichierMateriaux } from '../../../data/schemas/defs/scene/materials';
@@ -141,7 +146,7 @@ const optionDeGabaritRow = (o: NonNullable<GabaritDeCreature['options']>[number]
   return { t: 'kv', k: libelleDeLOption(o, cat), v: conditions.join(', ') || '—' };
 };
 /** Ce qu'un gabarit de créature change au profil qui le prend. CRB 113 ; TT 03 l.365-487 ; TT 10 l.95-227 */
-const gabaritDeCreatureAuCodex = (g: GabaritDeCreature, cat: Catalogue): Pick<CodexItem, 'group' | 'meta' | 'sections'> => {
+const gabaritDeCreatureAuCodex = (g: GabaritDeCreature, cat: Catalogue): Pick<FicheDeSpec, 'group' | 'meta' | 'sections'> => {
   const valeurs = CHAR_KEYS.flatMap((k): [CharKey, string][] => {
     const [bonusDuGabarit, fixee] = [g.characteristics[k], g.caracteristiquesFixees?.[k]];
     if (fixee !== undefined) return [[k, tr('codex.fiche.valeurFixee', { n: fixee })]];
@@ -156,7 +161,7 @@ const gabaritDeCreatureAuCodex = (g: GabaritDeCreature, cat: Catalogue): Pick<Co
       fact(tr('codex.fiche.mouvement'), g.movement === undefined ? undefined : avecSigne(g.movement)),
       fact(tr('codex.fiche.gabaritRequis'), g.requiert && refLabelAuCatalogue('creatureTemplates', g.requiert, undefined, cat)),
     ),
-    sections: sections(
+    sections: () => sections(
       { title: tr('codex.fiche.caracteristiquesDuGabarit'), layout: 'grid', rows: valeurs.map(([k, v]) => ({ t: 'kv', k: charAbr(k, cat), v, kref: { category: 'characteristics', id: k, label: CHAR_LABELS[k] } })) },
       chips(tr('codex.fiche.competences'), competencesDeGabaritRows(g.skills, cat)),
       chips(tr('codex.fiche.talents'), (g.talents ?? []).map((a) => ('of' in a ? advancementRow('talents', a, cat) : idRefRow('talents', a.id, a.spec, talentRefLabel(a, cat), cat)))),
@@ -189,8 +194,8 @@ const gabaritDeCreatureAuCodex = (g: GabaritDeCreature, cat: Catalogue): Pick<Co
 };
 
 /** LDB 76 l.22-45 ; LDB 85 l.391-401 ; CRB 115 l.262-272 */
-export function creatureStatblock(c: EntreeDuDataset<'creatures'>, cat: Catalogue = catalogueDuProcessus()): NonNullable<CodexItem['statblock']> {
-  const cell = (label: string, v: number | null | undefined, kref?: CodexFact['kref']): CodexFact => ({ label, value: v != null ? String(v) : '–', kref });
+export function creatureStatblock(c: EntreeDuDataset<'creatures'>, cat: Catalogue = catalogueDuProcessus()): NonNullable<FicheDeSpec['statblock']> {
+  const cell = (label: string, v: number | null | undefined, kref?: CodexFact['kref']): CodexFact => ({ label, value: valeurOuTiret(v ?? null), kref });
   const size = tailleDuProfil(c, cat);
   const wounds = typeof c.char.B === 'number'
     ? c.char.B
@@ -218,7 +223,7 @@ export const CATEGORIES_MONDE = {
           isNamed(c) ? fact(tr('codex.fiche.type'), tr('codex.fiche.individuNomme')) : null,
           recolte ? fact(tr('codex.fiche.recolte1Enc'), formatMoney(costPerEnc(recolte, cat))) : null,
         ),
-        sections: sections(
+        sections: () => sections(
           chips(tr('codex.fiche.traitsOptionnels'), (c.optionals ?? []).map((e) => (isOptionalNote(e) ? { t: 'chip', label: e.label } as CodexRow : idRefRow('traits', e.id, undefined, traitLisible(e, undefined, cat), cat)))),
           chips(tr('codex.fiche.competences'), competencesLuesSous(c.skills, cat).map((r) => idRefRow('skills', r.id, r.spec, skillRefLabel(r, cat), cat))),
           chips(tr('codex.fiche.talents'), c.talents.map((r) => idRefRow('talents', r.id, r.spec, talentRefLabel(r, cat), cat))),
@@ -258,7 +263,7 @@ export const CATEGORIES_MONDE = {
           fact(tr('codex.fiche.milice'), l.releve?.milice?.map(troupeEnClair).join(', ')),
           fact(tr('codex.fiche.note'), l.releve?.note),
         ),
-        sections: sections(
+        sections: () => sections(
           l.releve?.production && { title: tr('codex.fiche.production'), layout: 'chips', rows: l.releve.production.map((p) => cargoRow(p.cargo.id, p.nature, cat)) },
           ...reverseSections('locations', l.id, bibliotheque, cat),
         ),
@@ -270,7 +275,7 @@ export const CATEGORIES_MONDE = {
     // Le Statut, le profil et l'évolution, puis ce qui nomme la sorte de Contact, en références inverses. DSLF 043-053
     build: (bibliotheque, cat) => collectionDuCatalogue('contacts', cat).map((c) => depuisEnveloppe(c, {
       sub: libelleDuStatut(c.statut),
-      sections: sections({
+      sections: () => sections({
         title: tr('codex.fiche.contacts'),
         rows: [
           { t: 'kv', k: tr('codex.fiche.contactStatut'), v: libelleDuStatut(c.statut) },
@@ -285,7 +290,7 @@ export const CATEGORIES_MONDE = {
     // Les paliers, le commerce extérieur, puis les lieux et les Conditions qui nomment la croissance, en références
     // inverses. MyEdO/game#5480
     build: (bibliotheque, cat) => collectionDuCatalogue('croissances', cat).map((c) => depuisEnveloppe(c, {
-      sections: sections({
+      sections: () => sections({
         title: tr('codex.fiche.paliers'),
         rows: c.paliers.map((p): CodexRow => ({
           t: 'kv',
@@ -304,7 +309,7 @@ export const CATEGORIES_MONDE = {
         fact(tr('codex.fiche.affaireDelai'), tr('codex.fiche.affaireJours', { n: a.delai })), fact(tr('codex.fiche.affaireRepos'), tr('codex.fiche.affaireJours', { n: a.repos })),
         fact(tr('codex.fiche.affaireSinon'), a.issues.find((i) => i.id === a.sinon.id)?.label ?? null),
       ),
-      sections: sections({ title: tr('codex.fiche.affaireIssues'), rows: a.issues.map((i): CodexRow => ({ t: 'kv', k: i.label, v: i.coute === undefined ? '' : tr('codex.fiche.affaireCoute', { n: i.coute }) })) }),
+      sections: () => sections({ title: tr('codex.fiche.affaireIssues'), rows: a.issues.map((i): CodexRow => ({ t: 'kv', k: i.label, v: i.coute === undefined ? '' : tr('codex.fiche.affaireCoute', { n: i.coute }) })) }),
     }, cat)),
   },
   accords: {
@@ -320,29 +325,31 @@ export const CATEGORIES_MONDE = {
   milieux: {
     label: 'codex.fiche.milieux', genre: 'codex.genre.milieux', group: 'monde',
     // Les milieux fils, les herbes, les potions et les créatures qui nomment le milieu, en références inverses. MyEdO/game#5491 ; MyEdO/game#6550
-    build: (bibliotheque, cat) => collectionDuCatalogue('milieux', cat).map((m) => depuisEnveloppe(m, { sections: sections(...reverseSections('milieux', m.id, bibliotheque, cat)) }, cat)),
+    build: (bibliotheque, cat) => collectionDuCatalogue('milieux', cat).map((m) => depuisEnveloppe(m, { sections: () => sections(...reverseSections('milieux', m.id, bibliotheque, cat)) }, cat)),
   },
   terrainsDElection: {
     label: 'codex.fiche.terrainsDElection', genre: 'codex.genre.terrainsDElection', group: 'monde',
     // Ses milieux, puis ce qui nomme le terrain, en références inverses. MyEdO/game#5977
     build: (bibliotheque, cat) => collectionDuCatalogue('terrainsDElection', cat).map((e) => depuisEnveloppe(e, {
-      sections: sections({ title: tr('codex.fiche.milieux'), layout: 'chips', rows: e.milieux.map((m) => idRefRow('milieux', m, undefined, undefined, cat)) }, ...reverseSections('terrainsDElection', e.id, bibliotheque, cat)),
+      sections: () => sections({ title: tr('codex.fiche.milieux'), layout: 'chips', rows: e.milieux.map((m) => idRefRow('milieux', m, undefined, undefined, cat)) }, ...reverseSections('terrainsDElection', e.id, bibliotheque, cat)),
     }, cat)),
   },
   profilsDeVoyage: {
     label: 'codex.fiche.profilsDeVoyage', genre: 'codex.genre.profilsDeVoyage', group: 'monde',
     // Ce qui nomme le profil, en références inverses. MyEdO/game#6498
-    build: (bibliotheque, cat) => collectionDuCatalogue('profilsDeVoyage', cat).map((p) => depuisEnveloppe(p, { sections: sections(...reverseSections('profilsDeVoyage', p.id, bibliotheque, cat)) }, cat)),
+    build: (bibliotheque, cat) => collectionDuCatalogue('profilsDeVoyage', cat).map((p) => depuisEnveloppe(p, {
+      sections: () => sections(...sectionsDesFlows(fichierProfilsDeVoyage, p, ['orientation', 'arrivee'], cat), ...reverseSections('profilsDeVoyage', p.id, bibliotheque, cat)),
+    }, cat)),
   },
   reseauRoutier: {
     label: 'codex.fiche.reseauRoutier', genre: 'codex.genre.reseauRoutier', group: 'monde',
     // Les routes et les villes qui nomment l'entrée, en références inverses. MyEdO/game#7624
-    build: (bibliotheque, cat) => collectionDuCatalogue('reseauRoutier', cat).map((r) => depuisEnveloppe(r, { sections: sections(...reverseSections('reseauRoutier', r.id, bibliotheque, cat)) }, cat)),
+    build: (bibliotheque, cat) => collectionDuCatalogue('reseauRoutier', cat).map((r) => depuisEnveloppe(r, { sections: () => sections(...reverseSections('reseauRoutier', r.id, bibliotheque, cat)) }, cat)),
   },
   lisieres: {
     label: 'codex.fiche.lisieres', genre: 'codex.genre.lisieres', group: 'monde',
     // Ce qui nomme la lisière, en références inverses. MyEdO/game#6459
-    build: (bibliotheque, cat) => collectionDuCatalogue('lisieres', cat).map((l) => depuisEnveloppe(l, { sections: sections(...reverseSections('lisieres', l.id, bibliotheque, cat)) }, cat)),
+    build: (bibliotheque, cat) => collectionDuCatalogue('lisieres', cat).map((l) => depuisEnveloppe(l, { sections: () => sections(...reverseSections('lisieres', l.id, bibliotheque, cat)) }, cat)),
   },
   propulsions: {
     label: 'codex.fiche.propulsions', genre: 'codex.genre.propulsions', group: 'monde',
@@ -354,7 +361,7 @@ export const CATEGORIES_MONDE = {
         // EW 16 l.35
         fact(tr('codex.fiche.machiniste'), p.machiniste && tr('codex.fiche.testALaDifficulte', { competence: refLabelAuCatalogue('skills', p.machiniste.skill, undefined, cat), difficulte: libelleDeDifficulte(p.machiniste.difficulty, coeurDeLaPartie(cat)) })),
       ),
-      sections: sections(
+      sections: () => sections(
         ...([['codex.fiche.forcerLeRythme', p.forcerLeRythme], ['codex.fiche.forcerLeRythmeSeul', p.machiniste?.seul]] as const).map(([titre, rythmes]) =>
           rythmes && { title: tr(titre), layout: 'list' as const, rows: rythmes.map((r) => ({ t: 'kv', k: `+${r.bonusM} M`, v: libelleDeDifficulte(r.difficulty, coeurDeLaPartie(cat)) } as CodexRow)) }),
         // EW 16 l.41
@@ -373,13 +380,13 @@ export const CATEGORIES_MONDE = {
         // DPG 30 l.119
         fact(tr('codex.fiche.sentirLaLimite'), v.pression && `${refLabelAuCatalogue('skills', v.pression.anticipation.machine, undefined, cat)}, ${libelleDeDifficulte(v.pression.anticipation.difficulty, coeurDeLaPartie(cat))}`),
       ),
-      sections: sections(effectsSection(v.pression?.effects, ETATS_DU_CODEX, tr('codex.fiche.sousLaProfondeurSure'), cat), ...reverseSections('voiesDeDeplacement', v.id, bibliotheque, cat)),
+      sections: () => sections(effectsSection(v.pression?.effects, ETATS_DU_CODEX, tr('codex.fiche.sousLaProfondeurSure'), cat), ...reverseSections('voiesDeDeplacement', v.id, bibliotheque, cat)),
     }, cat)),
   },
   factions: {
     label: 'codex.fiche.factions', genre: 'codex.genre.factions', group: 'monde',
     // Ce que la faction pense d'autres factions, puis les factions qui la nomment (références inverses). #5473
-    build: (bibliotheque, cat) => collectionDuCatalogue('factions', cat).map((f) => depuisEnveloppe(f, { sections: sections(
+    build: (bibliotheque, cat) => collectionDuCatalogue('factions', cat).map((f) => depuisEnveloppe(f, { sections: () => sections(
       {
         title: tr('codex.fiche.relations'),
         rows: (f.relations ?? []).map((r) => ({ ...idRefRow('factions', r.faction.id, undefined, undefined, cat), badge: libelleDeValeur(attitudeSchema, r.attitude) } as CodexRow)),
@@ -391,7 +398,7 @@ export const CATEGORIES_MONDE = {
     label: 'codex.fiche.livres', genre: 'codex.genre.livres', group: 'monde',
     build: (bibliotheque, cat, libelleDe) => collectionDuCatalogue('books', cat).map((b) => ({
       id: b.id, label: b.label, sub: b.abbr ?? b.folder ?? undefined, group: b.folder ?? undefined, desc: b.desc ?? undefined,
-      sections: bookContents(b.id, bibliotheque, cat).map((g) => ({
+      sections: () => bookContents(b.id, bibliotheque, cat).map((g) => ({
         title: libelleDe(g.category),
         layout: 'chips' as const,
         rows: g.entries.map((e) => ({ t: 'ref', category: g.category, id: e.id, label: e.label, show: e.label } as CodexRow)),
@@ -406,7 +413,7 @@ export const CATEGORIES_MONDE = {
       meta: facts(
         fact('BE', s.char.BE), fact(tr('codex.fiche.blessures'), s.char.B), fact(tr('codex.fiche.fortifiee'), s.fortified ? tr('codex.fiche.oui') : null),
       ),
-      sections: sections(chips(tr('codex.fiche.atouts'), traitRefRows(s.traits as unknown as TraitList, undefined, cat))),
+      sections: () => sections(chips(tr('codex.fiche.atouts'), traitRefRows(s.traits as unknown as TraitList, undefined, cat))),
     }, cat)),
   },
   materials: {
@@ -455,7 +462,7 @@ export const CATEGORIES_MONDE = {
         // Les DEUX porteurs de couleur du terrain (teinte d'aperçu + arrêts de la rampe) tiennent la
         // MÊME section : ce sont des couleurs, rendues par la même rangée `couleur` (pastille peinte +
         // hex). Le titre est écrit ici : la méta d'un def nomme des CHAMPS, aucune section.
-        sections: sections({
+        sections: () => sections({
           title: tr('codex.fiche.rendu'), layout: 'list',
           rows: [
             { t: 'couleur', k: nom('swatch'), v: t.swatch } as CodexRow,
@@ -528,7 +535,7 @@ export const CATEGORIES_MONDE = {
         fact(tr('codex.vehicule.reserve'), v.reserve && refLabelAuCatalogue('jauges', v.reserve, undefined, cat)),
         fact(tr('codex.vehicule.marche'), v.marche && tr('codex.vehicule.marcheDe', { avant: v.marche.avant, arriere: v.marche.arriere, virage: v.marche.virage })),
       ),
-      sections: sections(
+      sections: () => sections(
         chips(tr('codex.fiche.competences'), (v.propulsions ?? []).map((p) => {
           const { id, spec } = garanti(entreeDe('propulsions', p.propulsion.id, cat), p.propulsion.id, 'propulsion').skill;
           return idRefRow('skills', id, p.spec ?? spec, undefined, cat);
@@ -580,7 +587,7 @@ export const CATEGORIES_MONDE = {
   seaShanties: {
     label: 'codex.fiche.chantsDeMarins', genre: 'codex.genre.chantsDeMarins', group: 'monde',
     build: (_bibliotheque, cat) => collectionDuCatalogue('seaShanties', cat).map((s) => depuisEnveloppe(s, {
-      sections: sections(passiveSection(s.crewOps, tr('codex.fiche.effetEquipage'), cat), passiveSection(s.captainOps, tr('codex.fiche.effetCapitaine'), cat)),
+      sections: () => sections(passiveSection(s.crewOps, tr('codex.fiche.effetEquipage'), cat), passiveSection(s.captainOps, tr('codex.fiche.effetCapitaine'), cat)),
     }, cat)),
   },
   stations: {
@@ -590,20 +597,20 @@ export const CATEGORIES_MONDE = {
         fact(tr('codex.fiche.traitNavalRequis'), st.requiresTrait ? refLabelAuCatalogue('navalTraits', st.requiresTrait, undefined, cat) : null),
         fact(tr('codex.fiche.penaliteDeCouvert'), COUVERT_DIFFICULTES.filter((d) => couvertDepuisDifficulte(d) === st.cover).map((d) => libelleDeDifficulte(d, coeurDeLaPartie(cat)))[0]),
       ),
-      sections: sections(passiveSection(st.passive, undefined, cat), regleChips(st.rule && { ...st.rule, type: 'regle' }, cat), chips(tr('codex.fiche.perdueSous'), (st.perdueSous ?? []).map((id) => idRefRow('etats', id, undefined, undefined, cat))), ...reverseSections('stations', st.id, bibliotheque, cat)),
+      sections: () => sections(passiveSection(st.passive, undefined, cat), regleChips(st.rule && { ...st.rule, type: 'regle' }, cat), chips(tr('codex.fiche.perdueSous'), (st.perdueSous ?? []).map((id) => idRefRow('etats', id, undefined, undefined, cat))), ...reverseSections('stations', st.id, bibliotheque, cat)),
     }, cat)),
   },
   crewRoles: {
     label: 'codex.fiche.rolesDEquipage', genre: 'codex.genre.rolesDEquipage', group: 'monde',
     build: (_bibliotheque, cat) => collectionDuCatalogue('crewRoles', cat).map((r) => depuisEnveloppe(r, {
-      sections: sections(chips(tr('codex.fiche.competences'), r.skills.map((sk) => idRefRow('skills', sk.id, sk.spec, undefined, cat)))),
+      sections: () => sections(chips(tr('codex.fiche.competences'), r.skills.map((sk) => idRefRow('skills', sk.id, sk.spec, undefined, cat)))),
     }, cat)),
   },
   crewTestTypes: {
     label: 'codex.fiche.testsDEquipageTypes', genre: 'codex.genre.testsDEquipageTypes', group: 'monde',
     build: (_bibliotheque, cat) => collectionDuCatalogue('crewTestTypes', cat).map((t) => depuisEnveloppe(t, {
       meta: facts(fact(tr('codex.fiche.roleEssentiel'), libelleDe('crewRoles', t.essential.id, cat))),
-      sections: sections(
+      sections: () => sections(
         chips(tr('codex.fiche.rolesContributeurs'), t.roles.map((id) => idRefRow('crewRoles', id, undefined, undefined, cat))),
         regleChips(t.rule, cat),
       ),
@@ -613,13 +620,14 @@ export const CATEGORIES_MONDE = {
     label: 'codex.fiche.lieuxServices', genre: 'codex.genre.lieuxServices', group: 'monde',
     // `docs/plans/2026-12-01-lieu-unique.md` § 3.3
     build: (_bibliotheque, cat) => collectionDuCatalogue('lieuxServices', cat).map((e) => depuisEnveloppe(e, {
-      sections: sections(
+      sections: () => sections(
         chips(tr('codex.fiche.ateliers'), (e.ateliers ?? []).map((id) => idRefRow('trappings', id, undefined, undefined, cat))),
         e.rafistoleur ? { title: tr('codex.fiche.rafistoleur'), rows: [{ t: 'kv', k: testSkillLabelAuCatalogue(e.rafistoleur, cat) ?? '', v: tr('codex.fiche.rafistoleur.dit', { artisan: e.rafistoleur.artisan, tarif: e.rafistoleur.tarif }) } satisfies CodexRow] } : undefined,
         e.niveaux ? {
           title: tr('codex.fiche.niveaux'),
           rows: e.niveaux.map((n, i): CodexRow => ({ t: 'kv', k: tr('codex.fiche.niveauN', { n: i + 1 }), v: niveauEnClair(n, e.marques ?? [], cat) })),
         } : null,
+        ...sectionsDesFlows(fichierLieuxServices, e, ['offres', 'evenements'], cat),
       ),
     }, cat)),
   },
@@ -631,7 +639,7 @@ export const CATEGORIES_MONDE = {
         fact(tr('codex.fiche.taille'), p.taille), fact(tr('codex.fiche.richesse'), p.richesse),
         fact(tr('codex.fiche.dirigeant'), p.dirigeant ?? null), fact(tr('codex.fiche.cosmopolite'), p.cosmopolite ? tr('codex.fiche.oui') : null),
       ),
-      sections: sections(
+      sections: () => sections(
         p.production?.length ? { title: tr('codex.fiche.production'), layout: 'chips', rows: p.production.map((id) => cargoRow(id, undefined, cat)) } : null,
         p.surplus && Object.keys(p.surplus).length ? { title: tr('codex.fiche.surplus'), layout: 'chips', rows: Object.entries(p.surplus).map(([id, q]) => cargoRow(id, q, cat)) } : null,
         p.demande && Object.keys(p.demande).length ? { title: tr('codex.fiche.demande'), layout: 'chips', rows: Object.entries(p.demande).map(([id, q]) => cargoRow(id, q, cat)) } : null,
@@ -642,7 +650,7 @@ export const CATEGORIES_MONDE = {
     label: 'codex.fiche.monturesProfilsDeVoyage', genre: 'codex.genre.monturesProfilsDeVoyage', group: 'monde',
     build: (_bibliotheque, cat) => collectionDuCatalogue('montures', cat).map((p) => depuisEnveloppe(p, {
       meta: facts(fact(tr('codex.fiche.mouvement'), p.m), fact(tr('codex.fiche.endurance'), p.e), fact(tr('codex.fiche.trotte'), p.trot ? tr('codex.fiche.oui') : tr('codex.fiche.non'))),
-      sections: sections(chips(tr('codex.fiche.betesLiees'), p.creatureIds.map((id) => idRefRow('creatures', id, undefined, undefined, cat)))),
+      sections: () => sections(chips(tr('codex.fiche.betesLiees'), p.creatureIds.map((id) => idRefRow('creatures', id, undefined, undefined, cat)))),
     }, cat)),
   },
   tavernGames: {
@@ -686,7 +694,7 @@ export const CATEGORIES_MONDE = {
     // Une règle chiffrée montre les valeurs et les Tests que le moteur lit (`engine/reglesChiffrees.ts`, #1173).
     build: (_bibliotheque, cat) => collectionDuCatalogue('regles', cat).map((r) => {
       const enVigueur = rangeesEnVigueur(r, cat);
-      const sections: CodexSection[] = [
+      const blocs: (CodexSection | null)[] = [
         ...(enVigueur.length ? [{
           title: tr('codex.fiche.valeursChiffrees'), layout: 'list' as const,
           rows: enVigueur.map(({ rangee, echelle, mod }): CodexRow => {
@@ -706,8 +714,9 @@ export const CATEGORIES_MONDE = {
         }] : []),
         ...(r.passage ? sectionsDuPassage(r.passage, cat) : []),
         ...(r.integrite ? sectionsDeLIntegrite(r.integrite, cat) : []),
+        ...sectionsDesFlows(fichierRegles, r, ['faveurDuPacte', 'tenebres', 'degatsDeChute'], cat),
       ];
-      return depuisEnveloppe(r, sections.length ? { sections } : undefined, cat);
+      return depuisEnveloppe(r, sections(...blocs).length ? { sections: () => sections(...blocs) } : undefined, cat);
     }),
   },
 } satisfies Partial<Record<CleCodex, CodexCategorySpec>>;

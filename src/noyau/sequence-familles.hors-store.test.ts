@@ -158,11 +158,11 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
   it('en combat sous « Avantage de groupe », le gain de manche passe par la réserve du camp (AA 84 l.11-13)', () => {
     setRule('combat-aa-avantage-groupe', true);
     const h = banc.getState().party[0];
-    const battle = { combatants: [h], advantagePools: { allies: 0, adversaires: 0 }, log: [] };
+    const battle = { combatants: [h], advantagePools: { groupe: 0, ennemis: 0 }, log: [] };
     const get = (() => ({ ...banc.getState(), battle, party: [h] })) as never;
     const seq = { definition: JOUTE, manche: 1, cumuls: {}, parametres: { rounds: { winner: [{ op: 'gainAdvantage', amount: 2 }] } }, chargeUtile: { lices: [], passes: [] } } as never;
     sequenceRoundOps(get, banc.setState, seq, 1, { vainqueurs: [h.id] });
-    expect(battle.advantagePools).toEqual({ allies: 2, adversaires: 0 });
+    expect(battle.advantagePools).toEqual({ groupe: 2, ennemis: 0 });
     expect(h.advantage, 'projection de la réserve').toBe(2);
   });
 
@@ -191,11 +191,11 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
     setRule('combat-aa-avantage-groupe', true);
     const h = banc.getState().party[0];
     poserLElan(h, 3);
-    const battle = { combatants: [h], advantagePools: { allies: 3, adversaires: 1 }, log: [] };
+    const battle = { combatants: [h], advantagePools: { groupe: 3, ennemis: 1 }, log: [] };
     const get = (() => ({ battle, party: [h] })) as never;
     const seq = { definition: JOUTE, manche: 1, cumuls: {}, parametres: { avantage: true }, chargeUtile: { lices: [], passes: [] } } as never;
     sequenceRoundOps(get, banc.setState, seq, 1, { perdants: [h.id], tous: [h.id] });
-    expect(battle.advantagePools).toEqual({ allies: 3, adversaires: 1 });
+    expect(battle.advantagePools).toEqual({ groupe: 3, ennemis: 1 });
     expect(h.advantage).toBe(3);
   });
 

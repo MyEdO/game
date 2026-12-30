@@ -66,11 +66,11 @@ const opsDeSauvagerie = (cat: Catalogue): GameOp[] => opsDuSort(entreeDe('spells
 /** Le héros `a` (ses `talents`) frappe la cible sans armure `c` de l'arme `qualites`, sous les d100 `faces` puis 50. */
 function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]; benit?: Benit; lieu?: HitLocation; pb?: number }, faces: readonly number[]): Banc {
   const banc = ouvrirLeBanc({ catalogue: cat });
-  const a = combattantDeTest({ id: 'a', kind: 'heros', pos: { x: 1, y: 1 }, talents: (opts.talents ?? []).map((talentId) => ({ talentId, times: 1 })) });
-  const c = combattantDeTest({ id: 'c', kind: 'ennemi', pos: { x: 2, y: 1 } });
+  const a = combattantDeTest({ id: 'a', camp: 'groupe', pos: { x: 1, y: 1 }, talents: (opts.talents ?? []).map((talentId) => ({ talentId, times: 1 })) });
+  const c = combattantDeTest({ id: 'c', camp: 'ennemis', pos: { x: 2, y: 1 } });
   if (opts.pb !== undefined) c.wounds.current = opts.pb;
   const { invocateur = a.id, absent } = opts.benit ?? {};
-  const pretre = combattantDeTest({ id: invocateur, kind: 'heros', pos: { x: 1, y: 3 } });
+  const pretre = combattantDeTest({ id: invocateur, camp: 'groupe', pos: { x: 1, y: 3 } });
   const enJeu = invocateur === a.id || absent ? [a, c] : [a, c, pretre];
   if (opts.benit) applyOps(a, opsDeSauvagerie(cat), {
     auteurId: invocateur, idNeuf: idsDeTest, caster: pretre, label: 'Bénédiction', defaultDurationRounds: 6, catalogue: cat,
@@ -80,7 +80,7 @@ function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]
     combatants: enJeu, order: enJeu.map((x) => x.id), baseOrder: enJeu.map((x) => x.id), turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test', 20, 15, cat), party: enJeu.filter((x) => x.kind === 'heros'), pendingCascade: null, suspendedCascades: [] });
+  banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test', 20, 15, cat), party: enJeu.filter((x) => x.camp === 'groupe'), pendingCascade: null, suspendedCascades: [] });
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
   applyAttackResult(banc.getState, banc.setState, a as Combatant, c as Combatant, arme(opts.qualites ?? []), { ...coupCritique, ...(opts.lieu ? { location: opts.lieu, critLocation: opts.lieu } : {}) }, { suite: { passe: PASSE } });
   return banc;
@@ -194,7 +194,7 @@ describe('Massue brise-tibias : +20 au Tableau des Critiques sur les jambes (ADE
     return banc.getState().battle!.combatants.find((c) => c.id === 'c')!.critEntriesSuffered;
   };
   const rangeeDe = (cat: Catalogue, jet: number, lieu: HitLocation) => {
-    const cible = combattantDeTest({ id: 'c', kind: 'ennemi' });
+    const cible = combattantDeTest({ id: 'c', camp: 'ennemis' });
     return resolveCritique(jeuDeCritique(false, cat), cible, lieu, { forcedRoll: jet }, cat).critique.rangee.id;
   };
   it('le jet de la jambe prend 20 de plus, celui du corps rien', () => {

@@ -18,6 +18,7 @@ import { faitsDe } from '../engine/faits';
 import { issuesDesTestsDe } from '../engine/journal.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -28,7 +29,7 @@ const SWORD = (uid: string): Weapon => ({ uid, label: 'Épée', type: 'melee', d
 const SWORD_ITEM = (uid: string): ItemInstance => ({ uid, label: 'Épée', kind: 'melee', qualities: [] } as unknown as ItemInstance);
 
 const mkHero = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'h', label: 'H', kind: 'heros', pos: { x: 0, y: 0 }, size: 'moyenne',
+  id: 'h', label: 'H', camp: 'groupe', pos: { x: 0, y: 0 }, size: 'moyenne',
   characteristics: CHARS(40), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(12),
   weapons: [SWORD('m')], items: [SWORD_ITEM('m')],
@@ -37,7 +38,7 @@ const mkHero = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProf
 }) as unknown as Combatant);
 
 const mkFoe = (id: string, over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id, label: id, kind: 'ennemi', pos: { x: 1, y: 0 }, size: 'moyenne',
+  id, label: id, camp: 'ennemis', pos: { x: 1, y: 0 }, size: 'moyenne',
   characteristics: CHARS(40), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(10),
   weapons: [SWORD('e')], items: [SWORD_ITEM('e')],
@@ -62,7 +63,7 @@ const etape = () => etapeDuGenre(banc.getState, 'mainEnsanglantee');
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 /** L'attaque de `attaquant` sur `cible`, déclarée à l'arme `weaponUid`. */
 const declarer = (attaquant: Combatant, cible: Combatant, weaponUid?: string) =>
-  openAttackCascade(banc.getState, banc.setState, { attackerId: attaquant.id, targetId: cible.id, location: null, result: null, weaponUid }, 'Attaque', 'action/attaquer');
+  openAttackCascade(banc.getState, banc.setState, { attackerId: attaquant.id, targetId: cible.id, location: null, result: null, weaponUid }, fixtureText('Attaque'), 'action/attaquer');
 /** L'étape de main courante, son d100 posé à `de`, puis validée. */
 const jeter = (de: number) => expect(avanceEtapeCascade(banc.getState, () => de)).toBe('mainEnsanglantee');
 

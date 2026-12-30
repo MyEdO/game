@@ -22,7 +22,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { CascadeApplier } from './cascade';
 import {
-  denouerLaPoursuite, DIFFICULTE_DE_LA_COURSE, drDePoursuite, enCourse, FIN_DE_POURSUITE, milieuxDeLaCourse, mouvementPar, porteurs, rangeeDeCourse,
+  CONTEXTE_DE_LA_COURSE, denouerLaPoursuite, DIFFICULTE_DE_LA_COURSE, drDePoursuite, enCourse, FIN_DE_POURSUITE, milieuxDeLaCourse, mouvementPar, porteurs, rangeeDeCourse,
   roleDansLaPoursuite, tenuParUnSiege, type CampsDePoursuite, type CoureurDePoursuite, type CoureurEnCourse, type JeuLu,
 } from './coureurs';
 import type { Get, Set } from './flowTypes';
@@ -257,7 +257,7 @@ export const TABLES = {
       const franchis = ctx.steps.filter((e) => e.kind === 'poursuiteFranchir' && e.result?.success).length;
       const franchir = monoStep({
         id: `${step.id}-franchir`, kind: 'poursuiteFranchir', icon: 'voyage/a-pied', label: dataLabel(refLabel('effectTableRows', { id: tiree.id }, undefined, cat)),
-        groupe: groupeDUnSeul(h), test: voiesDe(s, h, p, tiree.id), difficulty: DIFFICULTE_DE_LA_COURSE,
+        groupe: groupeDUnSeul(h), test: voiesDe(s, h, p, tiree.id), difficulty: DIFFICULTE_DE_LA_COURSE, contexte: CONTEXTE_DE_LA_COURSE[roleDansLaPoursuite(s, p)],
         ligne: { surLeDR: () => surLeDR, sources: () => tempsDeReste(ctx) },
         stake: combatStakeRef('poursuite-franchir', { values: { franchis, ...objectif(s, p), sinon: t(`pursuit.sinon.${roleDansLaPoursuite(s, p)}`) } }, cat),
       }, cat);

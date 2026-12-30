@@ -152,7 +152,7 @@ describe('un déclencheur d’exploration', () => {
   it('se joue dans la marche du groupe, une fois', () => {
     const banc = ouvrirLeBanc({ catalogue: cat }), g = banc.getState;
     const trigger = { id: 'guet', once: true, rect: zone, flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'vu', value: true } } } as unknown as Scene['triggers'][number];
-    const heros = combattantDeTest({ id: 'heros', kind: 'heros', camp: 'groupe' } as Partial<Combatant>);
+    const heros = combattantDeTest({ id: 'heros', camp: 'groupe' } as Partial<Combatant>);
     banc.setState({ scene: { ...rue, triggers: [trigger] }, mode: 'exploration', party: [heros], partyPos: RUE, battle: null });
     const marques = () => Object.keys(g().flags).filter((f) => f.includes('guet'));
     expect(marques()).toEqual([]);
@@ -200,8 +200,8 @@ describe('le tour de l’IA', () => {
   const PRES = { x: 31.5, y: 41.5 }, DERRIERE = { x: 27.5, y: 42 };
   function enCombat(frenetique: boolean, over: Record<string, unknown> = {}) {
     const banc = ouvrirLeBanc({ catalogue: cat });
-    const acteur = corps('acteur', RUE, { kind: 'heros', weapons: armes, psychState: frenetique ? [{ type: 'frenesie' }] : [] });
-    const adverses = [corps('pres', PRES, { kind: 'ennemi', weapons: armes }), corps('loin', PLUS_LOIN, { kind: 'ennemi', weapons: armes })];
+    const acteur = corps('acteur', RUE, { camp: 'groupe', weapons: armes, psychState: frenetique ? [{ type: 'frenesie' }] : [] });
+    const adverses = [corps('pres', PRES, { camp: 'ennemis', weapons: armes }), corps('loin', PLUS_LOIN, { camp: 'ennemis', weapons: armes })];
     banc.setState({ scene: rue, mode: 'battle', party: [acteur], partyPos: RUE, battle: {
       combatants: [acteur, ...adverses], order: ['acteur', 'pres', 'loin'], baseOrder: ['acteur', 'pres', 'loin'], turn: 0, round: 1, reachable: new Map(), log: [], over: null, action: null, acted: false, movementUsed: 0, zones: [], ...over,
     } as unknown as BattleState });
@@ -234,7 +234,7 @@ it('à l’étage, une lampe et un pas sont à la hauteur du plancher', () => {
   const plancher = positionPosee(rue, { x: 31.2, y: 37.2, z: 1 }, cat).h!;
   expect(plancher).toBeGreaterThan(2);
   expect(haut - bas).toBeCloseTo(plancher, 6);
-  const banc = ouvrirLeBanc({ catalogue: cat }), marcheur = corps('marcheur', { x: 31, y: 37, z: 1 }, { kind: 'heros' });
+  const banc = ouvrirLeBanc({ catalogue: cat }), marcheur = corps('marcheur', { x: 31, y: 37, z: 1 }, { camp: 'groupe' });
   banc.setState({ scene: rue, mode: 'battle', party: [marcheur], partyPos: RUE, battle: { combatants: [marcheur], order: ['marcheur'], turn: 0, round: 1, reachable: new Map(), log: [], over: null } as unknown as BattleState });
   const [parcours] = effetsDeLAppel(banc.getState(), [{ type: 'emis', evt: 'anim_move', payload: { id: 'marcheur', path: [{ x: 31, y: 37 }, { x: 31, y: 37, z: 1 }] } }]);
   expect(parcours).toMatchObject({ quoi: 'deplacement', cases: [{ metres: 0 }, { metres: plancher }] });

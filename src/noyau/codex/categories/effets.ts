@@ -3,7 +3,7 @@
 import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue } from '../../../data/schemas/catalogue/catalogue';
 import {
   type CodexCategorySpec,
-  type CodexItem,
+  type FicheDeSpec,
   type CodexRow,
   type CodexSection,
   ETATS_DU_CODEX,
@@ -45,6 +45,11 @@ import { humanizeCondition } from '../mots/conditions';
 import { humanizeOp } from '../humanize';
 import { type CritTableKey, type JeuDeCritique, critiqueDie } from '../../../data/schemas/catalogue/criticals';
 import { effectsSection, passiveSection, spellFlowSection } from '../describe';
+import { sectionsDesFlows } from '../flowsDesChamps';
+import { file as fichierEtats } from '../../../data/schemas/defs/combat/etats';
+import { file as fichierCritiques } from '../../../data/schemas/defs/combat/criticals';
+import { file as fichierMaladies } from '../../../data/schemas/defs/sante/maladies';
+import { file as fichierSymptomes } from '../../../data/schemas/defs/sante/symptoms';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
 import { type ShipCritEntry, rangeesDeCritiqueDeCoque } from '../../../data/schemas/catalogue/shipCriticals';
 import { garanti } from '../../../lib/garanti';
@@ -192,7 +197,7 @@ function libelleDeJet({ test }: FlowTestNode, cat: Catalogue): string {
 }
 
 /** LDB 18 l.53 ; AA 45 l.11, l.19, AA 46 l.13. */
-function critEntryItem(e: EntreeDuDataset<'criticalsTete'>, de: DeDeTable, jeu: JeuDeCritique, cat: Catalogue): CodexItem {
+function critEntryItem(e: EntreeDuDataset<'criticalsTete'>, de: DeDeTable, jeu: JeuDeCritique, cat: Catalogue): FicheDeSpec {
   const jet = e.test;
   const amputation = e.amputation?.flow;
   const jetsAmp = noeudsDeTest(amputation);
@@ -205,7 +210,7 @@ function critEntryItem(e: EntreeDuDataset<'criticalsTete'>, de: DeDeTable, jeu: 
       jetsAmp.length ? fact(jetsAmp.length > 1 ? tr('codex.fiche.jetsDAmputation') : tr('codex.fiche.jetDAmputation'), jetsAmp.map((noeud) => libelleDeJet(noeud, cat)).join(' puis ')) : null,
       e.amputation?.timing === 'postEncounter' ? fact(tr('codex.fiche.quand'), tr('codex.fiche.uneFoisLaRencontreTerminee')) : null,
     ),
-    sections: sections(
+    sections: () => sections(
       passiveSection(e.ops, tr('codex.fiche.effetImmediat'), cat),
       consequencesDeCritique(jet?.echec, tr('codex.fiche.siLeJetEchoue'), false, cat),
       consequencesDeCritique(jet?.reussite, tr('codex.fiche.siLeJetReussit'), false, cat),
@@ -217,6 +222,7 @@ function critEntryItem(e: EntreeDuDataset<'criticalsTete'>, de: DeDeTable, jeu: 
           consequencesDeCritique(noeud.reussite, tr('codex.fiche.siLeJetReussit2', { v }), true, cat),
         ];
       }),
+      ...sectionsDesFlows(fichierCritiques, e, ['escalation'], cat, ['entries']),
       e.traumas?.length
         ? {
             title: tr('codex.fiche.traumatismesEngendres'), layout: 'chips',
@@ -229,7 +235,7 @@ function critEntryItem(e: EntreeDuDataset<'criticalsTete'>, de: DeDeTable, jeu: 
 
 function fichesDeCritiques(
   cle: Extract<CleCodex, `criticals${string}` | `aaCriticals${string}` | `crbCriticals${string}`>, jeu: JeuDeCritique, table: CritTableKey, cat: Catalogue,
-): CodexItem[] {
+): FicheDeSpec[] {
   const entrees = collectionDuCatalogue(cle, cat);
   if (!entrees.length) return [];
   const de = critiqueDie(jeu, table, cat);
@@ -256,7 +262,7 @@ function libelleDeLaReparation(reparation: NonNullable<ShipCritEntry['reparation
   ].join(' · ');
 }
 
-function shipCritEntryItem(document: EntreeDuDataset<'critiquesDeCoque'>, e: ShipCritEntry, cat: Catalogue): CodexItem {
+function shipCritEntryItem(document: EntreeDuDataset<'critiquesDeCoque'>, e: ShipCritEntry, cat: Catalogue): FicheDeSpec {
   return depuisEnveloppe({ id: e.id, label: e.label, source: document.source, maison: document.maison }, {
     group: document.label,
     sub: bandeDuCritique(document, e),
@@ -276,7 +282,7 @@ function shipCritEntryItem(document: EntreeDuDataset<'critiquesDeCoque'>, e: Shi
       fact(tr('codex.fiche.reparation'), e.reparation && libelleDeLaReparation(e.reparation, cat)),
       e.problemeEnMarche ? fact(tr('codex.fiche.problemeEnMarche'), refLabelAuCatalogue('problemesVehicule', e.problemeEnMarche, undefined, cat)) : null,
     ),
-    sections: sections(
+    sections: () => sections(
       passiveSection(e.passive, undefined, cat),
       passiveSection(e.ops, tr('codex.fiche.effetImmediat'), cat),
       ...(e.crewHit ? sectionsDuCoup(tr('codex.fiche.coupALEquipage'), e.crewHit, cat) : []),
@@ -289,14 +295,14 @@ function shipCritEntryItem(document: EntreeDuDataset<'critiquesDeCoque'>, e: Shi
 
 /** La fiche d'une jauge : sa base, chacun de ses facteurs, son effet et ceux avec qui il ne se cumule pas, puis chacun de ses
  *  paliers et ses effets passifs, par tranche d'âge s'il en a, et ses effets déclenchés. MDG 74 l.11-71 ; MDG 79 l.7 */
-function jaugeItem(j: EntreeDuDataset<'jauges'>, bibliotheque: BibliothequeDuCodex, cat: Catalogue): CodexItem {
+function jaugeItem(j: EntreeDuDataset<'jauges'>, bibliotheque: BibliothequeDuCodex, cat: Catalogue): FicheDeSpec {
   return depuisEnveloppe(j, {
     meta: facts(
       fact(tr('codex.fiche.jaugeBase'), j.base), fact(tr('codex.fiche.jaugeUneFois'), j.once ? tr('codex.fiche.oui') : null),
       fact(tr('codex.fiche.jaugeCadence'), j.cadence ? libelleDePeriode(j.cadence) : null),
       fact(tr('codex.fiche.reparation'), j.reparation && libelleDeLaReparation(j.reparation, cat)),
     ),
-    sections: sections({
+    sections: () => sections({
       title: tr('codex.fiche.jaugeFacteurs'), layout: 'list',
       rows: j.facteurs.map((f): CodexRow => ({ t: 'kv', k: f.label, v: `${formatEffetSigne(f.effet)}${f.groupe ? tr('codex.fiche.jaugeNonCumulatif') : ''}` })),
     }, j.circonstances ? {
@@ -318,7 +324,7 @@ export const CATEGORIES_EFFETS = {
     label: 'codex.fiche.etats', genre: 'codex.genre.etats', group: 'effets',
     build: (bibliotheque, cat) => collectionDuCatalogue('etats', cat).map((e) => depuisEnveloppe(e, {
       meta: facts(fact(tr('codex.fiche.reparation'), e.reparation && libelleDeLaReparation(e.reparation, cat))),
-      sections: sections(...reverseSections('etats', e.id, bibliotheque, cat)),
+      sections: () => sections(...sectionsDesFlows(fichierEtats, e, ['effects', 'aLEcheance'], cat), ...reverseSections('etats', e.id, bibliotheque, cat)),
     }, cat)),
   },
   maladies: {
@@ -349,7 +355,7 @@ export const CATEGORIES_EFFETS = {
           duree: formatDiseaseTime(p.duration),
         })).join(' ; ') ?? null),
       ),
-      sections: sections(...[
+      sections: () => sections(...[
         { titre: tr('codex.fiche.symptomes'), symptoms: m.symptoms },
         ...(m.selonLePorteur ?? []).map((r) => ({
           titre: tr('codex.fiche.symptomesChez', { porteur: humanizeCondition(r.porteur, [], false, cat), contraction: libelleDeDifficulte(r.contractDifficulty, coeurDeLaPartie(cat)) }),
@@ -362,13 +368,13 @@ export const CATEGORIES_EFFETS = {
           t: 'kv', k: `${refLabelAuCatalogue('symptoms', { id: s.symptom }, undefined, cat)}${s.spec ? ` (${s.spec})` : ''}`,
           v: [s.gravite ? libelleDeValeur(symptomSeveritySchema, s.gravite) : null, s.difficulty ? tr('codex.fiche.test2', { v: libelleDeDifficulte(s.difficulty, coeurDeLaPartie(cat)) }) : null, s.epargne ? tr('codex.fiche.epargneDe', { v: humanizeCondition(s.epargne, [], false, cat) }) : null].filter(Boolean).join(' · ') || '—',
         } as CodexRow)),
-      })), spellFlowSection(m.aLaMort, ETATS_DU_CODEX, tr('codex.fiche.aLaMort'), cat)),
+      })), ...sectionsDesFlows(fichierMaladies, m, ['dailyTest', 'aLaMort'], cat)),
     }, cat)),
   },
   symptoms: {
     label: 'codex.fiche.symptomes', genre: 'codex.genre.symptomes', group: 'effets',
     build: (_bibliotheque, cat) => collectionDuCatalogue('symptoms', cat).map((s) => depuisEnveloppe(s, {
-      sections: sections(
+      sections: () => sections(
         remedeDuSymptomeSection(s.id, cat),
         passiveSection(s.passive, undefined, cat),
         ...symptomSeveritySchema.options.map((cle) => passiveSection(s.passiveBySeverity?.[cle], tr('codex.fiche.modificateurs2', { v: libelleDeValeur(symptomSeveritySchema, cle) }), cat)),
@@ -391,6 +397,7 @@ export const CATEGORIES_EFFETS = {
               ],
             }
           : null,
+        ...sectionsDesFlows(fichierSymptomes, s, ['effects', 'perteLocalisee', 'persistance', 'aLaFin'], cat),
       ),
     }, cat)),
   },
@@ -399,8 +406,9 @@ export const CATEGORIES_EFFETS = {
     build: (bibliotheque, cat) => collectionDuCatalogue('mutations', cat).map((m) => depuisEnveloppe(m, {
       sub: valeurFR(fichierMutations, 'kind', m.kind),
       group: valeurFR(fichierMutations, 'kind', m.kind),
-      sections: sections(
+      sections: () => sections(
         passiveSection(m.passive, undefined, cat),
+        ...sectionsDesFlows(fichierMutations, m, ['effects'], cat),
         ...reverseSections('mutations', m.id, bibliotheque, cat),
       ),
     }, cat)),
@@ -409,7 +417,7 @@ export const CATEGORIES_EFFETS = {
     label: 'codex.fiche.tablesDeCorruption', genre: 'codex.genre.tablesDeCorruption', group: 'effets',
     build: (_bibliotheque, cat) => collectionDuCatalogue('mutationTables', cat).map((t) => depuisEnveloppe(t, {
       sub: tr('codex.fiche.plages', { length: t.entries.length, die: formatDice(t.die) }),
-      sections: sections({
+      sections: () => sections({
         title: tr('codex.fiche.tirageMutation', { die: formatDice(deDeLaTableTiree(t)) }), layout: 'list',
         rows: t.entries.map((r) => {
           const label = refLabelAuCatalogue('mutations', r, undefined, cat);
@@ -422,7 +430,7 @@ export const CATEGORIES_EFFETS = {
     label: 'codex.fiche.tablesDEffets', genre: 'codex.genre.tablesDEffets', group: 'effets',
     build: (_bibliotheque, cat) => collectionDuCatalogue('effectTables', cat).map((t) => depuisEnveloppe(t, {
       sub: t.die ? tr('codex.fiche.rangeeS', { length: t.entries.length, die: formatDice(t.die) }) : tr('codex.fiche.rangeesParValeur', { length: t.entries.length }),
-      sections: sections({ title: t.die ? tr('codex.fiche.tirageEffet', { die: formatDice(t.die) }) : tr('codex.fiche.valeurEffet'), layout: 'list', rows: tableRows(t, 0, undefined, cat) }),
+      sections: () => sections({ title: t.die ? tr('codex.fiche.tirageEffet', { die: formatDice(t.die) }) : tr('codex.fiche.valeurEffet'), layout: 'list', rows: tableRows(t, 0, undefined, cat) }),
     }, cat)),
   },
   effectTableRows: {
@@ -432,9 +440,10 @@ export const CATEGORIES_EFFETS = {
     build: (_bibliotheque, cat) => rangeesNommees(cat).map(({ table, rangee }) => depuisEnveloppe({ id: rangee.id, label: rangee.label ?? rangee.id, desc: rangee.desc, source: table.source, maison: rangee.maison }, {
       group: table.label,
       sub: fourchette(rangee.min, rangee.max, facesDeLaTable(table)),
-      sections: sections(
+      sections: () => sections(
         { title: tr('codex.fiche.effet'), layout: 'list', rows: opRows(rangee.ops, undefined, cat) },
         spellFlowSection(rangee.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat),
+        spellFlowSection(rangee.enGeole?.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequencesEnGeole'), cat),
       ),
     }, cat)),
   },
@@ -461,9 +470,9 @@ export const CATEGORIES_EFFETS = {
             const valeur = m[cle];
             return fact(nom(cle), !valeur ? null : typeof valeur === 'object' ? refLabelAuCatalogue('skills', valeur, undefined, cat) : valeurFR(fichierManoeuvres, cle, valeur));
           }),
-          ...(['delaiHeures', 'ecartDeTailleMin', 'cibleVivante', 'magic', 'fumee'] as const).map((cle) => fact(nom(cle), valeurDeCharge(m[cle]))),
+          ...(['delaiHeures', 'ecartDeTailleMin', 'cibleVivante', 'magic'] as const).map((cle) => fact(nom(cle), valeurDeCharge(m[cle]))),
         ),
-        sections: sections(sectionDuCoupDeclare(m.surLAttaque, nom('surLAttaque'), cat), effectsSection(m.effects, ETATS_DU_CODEX, undefined, cat), ...reverseSections('maneuvers', m.id, bibliotheque, cat)),
+        sections: () => sections(sectionDuCoupDeclare(m.surLAttaque, nom('surLAttaque'), cat), effectsSection(m.effects, ETATS_DU_CODEX, undefined, cat), ...reverseSections('maneuvers', m.id, bibliotheque, cat)),
       }, cat));
     },
   },
@@ -478,7 +487,7 @@ export const CATEGORIES_EFFETS = {
           ...Object.entries(d.poids).map(([cle, v]) => fact(libelleDeValeur(grandeur, cle), v)),
           fact(libelleDuChamp('retreatBelow', { meta }, cat), d.retreatBelow === undefined ? undefined : `${Math.round(d.retreatBelow * 100)} %`),
         ),
-        sections: sections(...reverseSections('doctrines', d.id, bibliotheque, cat)),
+        sections: () => sections(...reverseSections('doctrines', d.id, bibliotheque, cat)),
       }, cat));
     },
   },
@@ -496,7 +505,7 @@ export const CATEGORIES_EFFETS = {
     label: 'codex.fiche.localisationsDeCoque', genre: 'codex.genre.localisationsDeCoque', group: 'effets',
     build: (bibliotheque, cat) => collectionDuCatalogue('localisationsDeCoque', cat).map((l) => depuisEnveloppe(l, {
       meta: facts(fact(tr('codex.fiche.nonVisable'), l.nonVisable ? tr('codex.fiche.oui') : null)),
-      sections: sections(...reverseSections('localisationsDeCoque', l.id, bibliotheque, cat)),
+      sections: () => sections(...reverseSections('localisationsDeCoque', l.id, bibliotheque, cat)),
     }, cat)),
   },
   tablesDeCoque: {
@@ -511,7 +520,7 @@ export const CATEGORIES_EFFETS = {
           fact(tr('codex.fiche.critiqueAuMinimum'), table.critiqueSurBlessures?.minimum),
           fact(tr('codex.fiche.etatAZero'), table.etatAZero && refLabelAuCatalogue('etats', table.etatAZero, undefined, cat)),
         ),
-        sections: sections(
+        sections: () => sections(
           table.tirage && {
             title: tr('codex.fiche.tirageDeLaLocalisation'), layout: 'list',
             rows: table.tirage.selon === 'aucun'
@@ -536,7 +545,7 @@ export const CATEGORIES_EFFETS = {
         fact(tr('codex.genre.localisationsDeCoque'), refLabelAuCatalogue('localisationsDeCoque', d.localisation, undefined, cat)),
         fact(tr('codex.fiche.tablesDeCoque'), d.tables.map((id) => refLabelAuCatalogue('tablesDeCoque', { id }, undefined, cat)).join(' · ')),
       ),
-      sections: sections({
+      sections: () => sections({
         title: tr('codex.fiche.rangeesDeCritiqueDeCoque'), layout: 'list',
         rows: d.entries.map((r) => ({ t: 'ref', category: 'rangeesDeCritiqueDeCoque', id: r.id, label: r.label, show: r.label, badge: bandeDuCritique(d, r) } as CodexRow)),
       }),
@@ -550,14 +559,14 @@ export const CATEGORIES_EFFETS = {
   psychologies: {
     label: 'codex.fiche.etatsPsychologiques', genre: 'codex.genre.etatsPsychologiques', group: 'effets',
     build: (bibliotheque, cat) => collectionDuCatalogue('psychologies', cat).map((p) => depuisEnveloppe(p, {
-      sections: sections(passiveSection(p.passive, undefined, cat), effectsSection(p.effects, ETATS_DU_CODEX, undefined, cat), ...reverseSections('psychologies', p.id, bibliotheque, cat)),
+      sections: () => sections(passiveSection(p.passive, undefined, cat), effectsSection(p.effects, ETATS_DU_CODEX, undefined, cat), ...reverseSections('psychologies', p.id, bibliotheque, cat)),
     }, cat)),
   },
   traumas: {
     label: 'codex.fiche.traumatismesSequelles', genre: 'codex.genre.traumatismesSequelles', group: 'effets',
     build: (_bibliotheque, cat) => collectionDuCatalogue('traumas', cat).map((f) => depuisEnveloppe(f, {
       sub: f.kind ? `${f.kind === 'dechirure' ? tr('codex.fiche.dechirure') : tr('codex.fiche.fracture')}${f.gravite ? ` (${f.gravite})` : ''}` : undefined,
-      sections: sections(passiveSection(f.ops, tr('codex.fiche.effetPermanent'), cat)),
+      sections: () => sections(passiveSection(f.ops, tr('codex.fiche.effetPermanent'), cat)),
     }, cat)),
   },
   criticalsTete: {
@@ -617,7 +626,7 @@ export const CATEGORIES_EFFETS = {
     label: 'codex.fiche.actions', genre: 'codex.genre.actions', group: 'effets',
     build: (bibliotheque, cat) => collectionDuCatalogue('actions', cat).map((a) => depuisEnveloppe(a, {
       meta: facts(fact(tr('codex.fiche.coutAction'), valeurFR(fichierActions, 'coutAction', a.coutAction)), fact(tr('codex.fiche.coutDuCavalier'), a.coutDuCavalier && valeurFR(fichierActions, 'coutDuCavalier', a.coutDuCavalier))),
-      sections: sections(regleChips(a.rule, cat), ...reverseSections('actions', a.id, bibliotheque, cat)),
+      sections: () => sections(regleChips(a.rule, cat), ...reverseSections('actions', a.id, bibliotheque, cat)),
     }, cat)),
   },
   structureCriticals: {

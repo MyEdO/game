@@ -35,7 +35,7 @@ beforeEach(() => {
 });
 
 const heros = (id: string, carac: { force: number; agilite: number }) => {
-  const c = combattantDeTest({ id, kind: 'heros' });
+  const c = combattantDeTest({ id, camp: 'groupe' });
   return { ...c, characteristics: { ...c.characteristics, ...carac } };
 };
 const poser = (id: string, on: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops: [{ op: 'condition', id: { id } }] } } as never);

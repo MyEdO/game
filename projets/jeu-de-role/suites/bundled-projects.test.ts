@@ -349,7 +349,7 @@ function textesDeDesignation(projet: unknown): { chemin: string; texte: string }
 }
 
 function fautesDeDesignation(projet: ProjectDoc, fichier: string): string[] {
-  const ancres = projet.narratif.etats.flatMap((e) => (e.forme.kind === 'heros' ? e.forme.identite?.ancres ?? [] : []));
+  const ancres = projet.narratif.etats.flatMap((e) => (e.forme.kind === 'membre' ? e.forme.identite?.ancres ?? [] : []));
   if (!ancres.length) return [];
   const motif = motifEnMot(ancres);
   return textesDeDesignation(projet).filter((t) => motif.test(t.texte)).map((t) => `${fichier}${t.chemin} : « ${t.texte} »`);
@@ -357,7 +357,7 @@ function fautesDeDesignation(projet: ProjectDoc, fichier: string): string[] {
 
 describe('identité d’un état `heros` dans les paquets livrés (EDO 16 l.37-52, #686)', () => {
   const projets = bundledFiles.map((f) => ({ f, p: parseProject(lireProjetLivre(f), catalogueDuPaquet(f)) }));
-  const identites = projets.flatMap(({ f, p }) => p.narratif.etats.flatMap((e) => (e.forme.kind === 'heros' && e.forme.identite ? [{ f, p, etat: e.id, identite: e.forme.identite }] : [])));
+  const identites = projets.flatMap(({ f, p }) => p.narratif.etats.flatMap((e) => (e.forme.kind === 'membre' && e.forme.identite ? [{ f, p, etat: e.id, identite: e.forme.identite }] : [])));
 
   it('au moins une identité livrée (la garde couvre réellement quelque chose)', () => {
     expect(identites.length).toBeGreaterThan(0);

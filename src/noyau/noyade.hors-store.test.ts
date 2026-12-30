@@ -18,7 +18,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const get = () => banc.getState();
 
 const heros = (id: string, force: number): Combatant => {
-  const c = combattantDeTest({ id, label: id, kind: 'heros' });
+  const c = combattantDeTest({ id, label: id, camp: 'groupe' });
   return { ...c, characteristics: { ...c.characteristics, force, endurance: 20 } };
 };
 const etat = (id: string, nom: string) => hasCondition(get().party.find((h) => h.id === id)!, nom, get().catalogue);

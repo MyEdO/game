@@ -80,7 +80,7 @@ let banc: Banc;
 let maitre: Combatant;
 beforeEach(() => {
   banc = ouvrirLeBanc({ catalogue: cat });
-  maitre = combattantDeTest({ id: 'maitre-de-la-fixture', kind: 'heros', label: 'Maître' });
+  maitre = combattantDeTest({ id: 'maitre-de-la-fixture', camp: 'groupe', label: 'Maître' });
   banc.setState({ party: [maitre] });
 });
 

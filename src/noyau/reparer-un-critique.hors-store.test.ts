@@ -84,7 +84,7 @@ const scene = (vehicule: string, crewIds: string[]): Scene => ({
     { id: 'gabier', kind: 'personnage', pos: { x: 22, y: 2 }, statblock: { type: 'statblock', label: 'Gabier', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, agilite: 30, B: 12, M: 4 } } },
   ],
   dialogues: [], triggers: [], flags: {},
-  encounters: [{ id: 'enc', members: [{ entityId: { id: 'coque-adverse' }, side: 'ennemi' }, { entityId: { id: 'gabier' }, side: 'ennemi' }, { entityId: { id: COQUE }, side: 'allie', navireDeCampagne: true }] }],
+  encounters: [{ id: 'enc', members: [{ entityId: { id: 'coque-adverse' }, camp: 'ennemis' }, { entityId: { id: 'gabier' }, camp: 'ennemis' }, { entityId: { id: COQUE }, camp: 'groupe', navireDeCampagne: true }] }],
 });
 
 let banc: Banc;

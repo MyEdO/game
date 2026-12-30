@@ -4,7 +4,7 @@
  * identité (label/icône/faction/équipage) ; AUCUN effet de règle — la vérité mécanique reste la coque et ses
  * `postes` (cf. `monde/shipPostes.ts`). PUR.
  */
-import type { Equipe } from '../engine/relations';
+import { adverseAuGroupe, campOf, type Camp, type Equipe } from '../engine/relations';
 import type { IconId } from '../data/schemas/icons';
 import { isPosteManned } from './monde/shipPostes';
 import { battleSceneById } from './massBattleFlow';
@@ -25,7 +25,7 @@ export interface Station {
   label: string;
   /** id `ICON_DEFS` (registre `src/data/schemas/icons`) — pièce d'artillerie servie = `action/servir-l-engin`. */
   icon: IconId;
-  /** Faction dérivée du `kind` de la coque : héros → allié, ennemi → ennemi, PNJ → neutre. */
+  /** Le côté de la coque, vu du groupe : le sien, un adverse, ou neutre. */
   faction: Equipe | 'neutre';
   assignedIds: string[];
   manned: boolean;
@@ -33,7 +33,7 @@ export interface Station {
   ref: StationRef;
 }
 
-const FACTION: Record<Combatant['kind'], Station['faction']> = { heros: 'allie', ennemi: 'ennemi', pnj: 'neutre' };
+const factionDe = (camp: Camp): Station['faction'] => (camp === 'neutre' ? camp : adverseAuGroupe(camp) ? 'ennemi' : 'allie');
 
 /**
  * Indexe en Stations chaque poste des Combattants-coque (coque navale OU emplacement de siège — indifférent).
@@ -58,7 +58,7 @@ export function postesToStations(
         pos,
         label: poste.item.label,
         icon: 'action/servir-l-engin',
-        faction: FACTION[hull.kind],
+        faction: factionDe(campOf(hull)),
         assignedIds: poste.crewIds ?? [],
         manned: isPosteManned(poste, combatants),
         side: poste.side,

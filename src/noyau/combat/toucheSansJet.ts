@@ -121,7 +121,7 @@ export function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJ
     }
     encaisserLeCoup({
       get, set, auteur, cible, coup: { mode: 'sansJet', sansJet }, compte: planifie.compte, plan: planifie.plan, log: lignes, roll: touche.roll, arme: touche.arme, avantLeCoup,
-      ctx: { ...(coup.attackerId !== null ? { attackerId: coup.attackerId } : {}), ...(auteur ? { attackerKind: auteur.kind } : {}), weapon: touche.libelle, coup: sansJet },
+      ctx: { ...(coup.attackerId !== null ? { attackerId: coup.attackerId } : {}), ...(auteur ? { attackerKind: auteur.camp } : {}), weapon: touche.libelle, coup: sansJet },
     });
     if (recues > 0) checkFocusInterruption(get, set, cible); // LDB 46 l.147 ; CRB 070 l.65
   }

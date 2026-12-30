@@ -11,15 +11,15 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { toBrass, fromBrass, formatMoney } from '../engine/money';
+import { toBrass } from '../engine/money';
 import { creditBourse } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
 import { deDeLaTableTiree } from '../engine/tables';
 import { formatDice } from '../engine/dice';
-import { resolveSequencePotTurn, sequenceAbandonEtatOf, sequenceAbandonOf, sequenceBoardOf } from './sequenceCore';
-import { tavernParams, potProchain } from './tavernFlow';
+import { activeSequence, resolveSequencePotTurn, sequenceAbandonEtatOf, sequenceAbandonOf } from './sequenceCore';
+import { tavernParams, potProchain, type TavernPayload } from './tavernFlow';
 import type { Combatant } from '../engine/types';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { tableSpec, tableStepNaturalRange } from './cascade';
@@ -115,7 +115,7 @@ async function partieComptee(des: number[], opts: { ante?: number; joueurs?: num
   const a = tableDeJeu();
   const avant = toBrass(bourseOf(get().party[0]));
   get().jouerALaTaverne(a.id, {
-    gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' },
+    gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' },
     stakeBrass: ante, tablePlayers: opts.joueurs ?? 3,
   });
   const { entrees, journal, trace } = await drain({ des });
@@ -192,7 +192,7 @@ describe('Al-zahr — la partie au store', () => {
   it('partie entière : la bourse du héros bouge EXACTEMENT du solde annoncé', async () => {
     const a = tableDeJeu();
     const avant = toBrass(bourseOf(get().party[0]));
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     expect(get().sequence?.definition).toBe('tavern');
     const { entrees } = await drain();
     const res = get().tavernGames!.result!;
@@ -207,7 +207,7 @@ describe('Al-zahr — la partie au store', () => {
     const [a, b] = tousLesHerosDeScenario(idsDeTest).slice(0, 2) as [Combatant, Combatant];
     banc.setState({ party: [a, b] });
     for (const h of [a, b]) creditBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 3000 });
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'heros', id: b.id }, stakeBrass: 10, tablePlayers: 3 });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'heros', id: b.id }, stakeBrass: 10, tablePlayers: 3 });
     const cur = () => get().pendingCascade!.participants[get().pendingCascade!.cursor];
     const fermeEntreDeuxManches = (quoi: string) => {
       expect(sequenceAbandonEtatOf(get)?.refus, `${quoi} : fermé`).toEqual({ motif: 'abandonEntreDeuxManches' });
@@ -243,7 +243,7 @@ describe('Al-zahr — la partie au store', () => {
   it('ABANDON à la fenêtre d’OUVERTURE (NADJ 55 l.7) : rien n’est encore misé — la manche n’est pas jouée, la partie est perdue', () => {
     const a = tableDeJeu();
     const avant = toBrass(bourseOf(get().party[0]));
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     const cur = () => get().pendingCascade!.participants[get().pendingCascade!.cursor];
     expect(cur().kind).toBe('tavernePotCible');
     expect(sequenceAbandonOf(get), 'entre deux manches : offert').not.toBeNull();
@@ -259,7 +259,7 @@ describe('Al-zahr — la partie au store', () => {
   it('ABANDON à l’ouverture d’une manche SUIVANTE annoncée par un autre : fenêtre du challenger, la manche jouée reste soldée', () => {
     const a = tableDeJeu();
     const avant = toBrass(bourseOf(get().party[0]));
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     const cur = () => get().pendingCascade!.participants[get().pendingCascade!.cursor];
     get().jetRegler('cascade', 'choix', '7', cur().id);
     get().jetValider('cascade');
@@ -278,7 +278,7 @@ describe('Al-zahr — la partie au store', () => {
 
   it('la MISE puis la CIBLE (NADJ 55 l.7) : l’ouverture ne prend rien ; sa clôture prélève la mise de chacun, puis la cible est annoncée', () => {
     const a = tableDeJeu();
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     const payload = () => get().sequence!.chargeUtile as { pot?: number; net?: Record<string, number>; seats?: unknown[]; mises?: Record<string, number>; target?: number | null };
     expect(payload().seats).toHaveLength(3);
     expect(payload().pot, 'fenêtre d’ouverture : pot vide').toBe(0);
@@ -300,7 +300,7 @@ describe('Al-zahr — la partie au store', () => {
     const a = tableDeJeu();
     seedBattleRng(3);
     const avant = toBrass(bourseOf(get().party[0]));
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     banc.setState({ sequence: { ...get().sequence!, parametres: { ...get().sequence!.parametres, maxRounds: 8 } } });
     let sousSaMise = false;
     for (let i = 0; i < 60 && get().pendingCascade; i++) {
@@ -318,14 +318,14 @@ describe('Al-zahr — la partie au store', () => {
 
   it('mise plafonnée à la bourse du challenger', () => {
     const a = tableDeJeu(50);
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100000 });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100000 });
     expect((get().sequence!.chargeUtile as { stakeBrass: number }).stakeBrass).toBe(50);
   });
 
   it('sans le sou : aucune partie ne s’ouvre (garde explicite, la source est muette)', () => {
     const a = heros();
     banc.setState({ party: [a] });
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100 });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100 });
     expect(get().sequence).toBeNull();
     expect(get().pendingCascade).toBeNull();
     expect(get().refus?.raison).toEqual({ motif: 'potSansMise', qui: a.label });
@@ -333,7 +333,7 @@ describe('Al-zahr — la partie au store', () => {
 
   it('ÉLIMINÉ (2) : le joueur ne relance plus de la manche — les autres, si', async () => {
     const a = tableDeJeu();
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     // Cible annoncée par le héros (il ouvre la manche), puis son 1ᵉʳ lancer POSÉ à 2.
     const { trace, entrees, journal } = await drain({ des: [2] });
     const sien = trace.filter((s) => s.kind === 'tavernePotTour' && s.manche === 1 && s.actorId === a.id);
@@ -353,7 +353,7 @@ describe('Al-zahr — la partie au store', () => {
 
   it('le POT va au vainqueur : un 20 rafle les mises de la table', async () => {
     const a = tableDeJeu();
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     const { entrees } = await drain({ des: [20] });
     expect(entrees).toContainEqual({ sorte: 'compte', compte: { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'rafle', joueur: { id: a.id, nom: nomDe(a) }, montant: 300 } });
   });
@@ -379,7 +379,7 @@ describe('Al-zahr — la partie au store', () => {
     creditBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass: 5000 });
     creditBourse(get, banc.setState, b.id, { gold: 0, silver: 0, brass: 100 - toBrass(bourseOf(get().party[1])) });
     const avant = toBrass(bourseOf(get().party[0]));
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'heros', id: b.id }, stakeBrass: 100, tablePlayers: 2 });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'heros', id: b.id }, stakeBrass: 100, tablePlayers: 2 });
     return { a, b, avant, entrees: (await drain({ des: [20] })).entrees };
   }
 
@@ -416,7 +416,7 @@ describe('Al-zahr — la partie au store', () => {
   it('D2 — partie INTERROMPUE : le pot en vol revient à ceux qui l’ont mis, et l’issue suit la bourse', async () => {
     const a = tableDeJeu();
     // Borne ramenée à un seul tour : la partie est coupée le pot encore plein (artefact d'anti-boucle).
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     const avant = toBrass(bourseOf(get().party[0]));
     banc.setState({ sequence: { ...get().sequence!, parametres: { ...get().sequence!.parametres, maxRounds: 2 } } });
     const { entrees } = await drain();
@@ -427,7 +427,7 @@ describe('Al-zahr — la partie au store', () => {
 
   it('l’ENCART de résultat dit l’ISSUE au moment du jet, jamais la seule fourchette', () => {
     const a = tableDeJeu();
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     // 1) le héros ouvre la manche : il annonce la cible (défaut de l'étape de choix = 7).
     const cibleStep = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     expect(cibleStep.kind).toBe('tavernePotCible');
@@ -438,7 +438,7 @@ describe('Al-zahr — la partie au store', () => {
     expect(tour.kind).toBe('tavernePotTour');
     get().jetImposerLeResultat('cascadeTirage', 7, tour.id);
     const pose = get().pendingCascade!.participants[get().pendingCascade!.cursor];
-    expect(pose.table!.result!.lines[0], 'la rafle est annoncée à l’écran du jet').toBe('la manche est remportée, le pot est raflé');
+    expect(pose.table!.result!.issueDuPot, 'la rafle est annoncée à l’écran du jet').toEqual({ wins: true });
     // 3) le journal dit le mouvement : la rafle, par la clôture seule (le lancer la tait).
     get().jetValider('cascade');
     expect(get().journal).toContainEqual({ sorte: 'compte', compte: { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'rafle', joueur: { id: a.id, nom: nomDe(a) }, montant: 300 } });
@@ -446,7 +446,7 @@ describe('Al-zahr — la partie au store', () => {
 
   it('le tour se tire au dé de la donnée, 2d10 : naturels de 2 à 20, porté par la seule table (NADJ 55 l.7 ; #1667)', () => {
     const a = tableDeJeu();
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     const cibleStep = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     get().jetRegler('cascade', 'choix', '7', cibleStep.id);
     get().jetValider('cascade');
@@ -460,24 +460,24 @@ describe('Al-zahr — la partie au store', () => {
 
   it('un lancer qui PASSE la cible n’annonce pas une victoire (même plage, autre issue)', () => {
     const a = tableDeJeu();
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     const cibleStep = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     get().jetRegler('cascade', 'choix', '7', cibleStep.id);
     get().jetValider('cascade');
     const tour = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     get().jetImposerLeResultat('cascadeTirage', 12, tour.id); // même fourchette 7-15, cible NON atteinte
     const pose = get().pendingCascade!.participants[get().pendingCascade!.cursor];
-    expect(pose.table!.result!.lines[0]).toBe('raté : 12 devient le nombre cible du suivant');
+    expect(pose.table!.result!.issueDuPot).toEqual({ target: 12 });
   });
 
-  it('le tableau de marque montre le POT en jeu', () => {
+  it('le POT en jeu porte la mise de chaque joueur assis', () => {
     const a = tableDeJeu();
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     const cible = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     get().jetRegler('cascade', 'choix', '7', cible.id);
     get().jetValider('cascade');
-    const board = sequenceBoardOf(get);
-    expect(board?.pot).toBe(`Pot : ${formatMoney(fromBrass(300))}`);
-    expect(board?.camps).toHaveLength(3);
+    const partie = activeSequence<TavernPayload>(get)!.chargeUtile;
+    expect(partie.pot).toBe(300);
+    expect(partie.seats).toHaveLength(3);
   });
 });

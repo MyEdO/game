@@ -30,9 +30,9 @@ import { PASSE } from './laissezPasser.testkit';
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 
-const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
+const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, label: id, kind, characteristics: { ...CHARS },
+    id, label: id, camp, characteristics: { ...CHARS },
     wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
@@ -91,16 +91,16 @@ function castMissile(caster: Combatant, target: Combatant, sl: number, extraTarg
 
 describe('#1007 DIVERGENCE 3 (périmètre) — Projectile : les Blessures suivent le DR réduit (LDB 85 l.302)', () => {
   it('DIFFÉRENTIEL : sans résistance, 8 + DR 4 + BFM 3 − BE 3 = 12 Blessures', () => {
-    const w = mk('heros', 'mage');
-    const t = mk('ennemi', 'orc');
+    const w = mk('groupe', 'mage');
+    const t = mk('ennemis', 'orc');
     setBattle([w, t]);
     castMissile(w, t, 4);
     expect(t.wounds.current).toBe(30 - 12);
   });
 
   it('avec Résistance 2 : 8 + (4−2) + 3 − 3 = 10 Blessures (le DR, pas les Blessures)', () => {
-    const w = mk('heros', 'mage');
-    const t = mk('ennemi', 'orc', { traits: RM_TRAIT });
+    const w = mk('groupe', 'mage');
+    const t = mk('ennemis', 'orc', { traits: RM_TRAIT });
     setBattle([w, t]);
     castMissile(w, t, 4);
     expect(t.wounds.current).toBe(30 - 10);
@@ -109,9 +109,9 @@ describe('#1007 DIVERGENCE 3 (périmètre) — Projectile : les Blessures suiven
 
 describe('#1007 DIVERGENCE 4 — Martyr (LDB 43 l.107) : la Résistance de la cible d’origine s’applique AVANT le transfert', () => {
   const setup = (targetOver: Partial<Combatant>) => {
-    const w = mk('heros', 'mage');
-    const priest = mk('heros', 'pretre');
-    const t = mk('ennemi', 'orc', { ...targetOver, activeEffects: [{ label: 'Martyr', bonus: 0, duration: { rounds: 3 }, martyrGuard: { pretre: 'pretre', ajoutAuBE: { bonusOf: 'endurance' } } }] as never });
+    const w = mk('groupe', 'mage');
+    const priest = mk('groupe', 'pretre');
+    const t = mk('ennemis', 'orc', { ...targetOver, activeEffects: [{ label: 'Martyr', bonus: 0, duration: { rounds: 3 }, martyrGuard: { pretre: 'pretre', ajoutAuBE: { bonusOf: 'endurance' } } }] as never });
     setBattle([w, priest, t]);
     castMissile(w, t, 4);
     return { priest, t };
@@ -132,34 +132,34 @@ describe('#1007 DIVERGENCE 4 — Martyr (LDB 43 l.107) : la Résistance de la ci
 describe('#1007 DIVERGENCE 3 (périmètre) — Sort NON-Projectile : `ctx.issue` réduit → magnitude moindre', () => {
   /** `bystanders` = présents dans la bataille mais HORS des cibles du lancement (clause de zone). */
   const cast = (t: Combatant, sl: number, extraTargets: Combatant[] = [], bystanders: Combatant[] = [], ni?: number) => {
-    const w = mk('heros', 'mage');
+    const w = mk('groupe', 'mage');
     setBattle([w, t, ...extraTargets, ...bystanders]);
     applyCast(banc.getState, banc.setState, PASSE, w, [t, ...extraTargets], stateSpell(), cr(sl, ni), false);
   };
 
   it('DIFFÉRENTIEL : sans résistance, DR 6 → 1 + 3 = 4 pions d’Aveugle', () => {
-    const t = mk('ennemi', 'orc');
+    const t = mk('ennemis', 'orc');
     cast(t, 6);
     expect(pions(t, 'aveugle')).toBe(4);
   });
 
   it('avec Résistance 2 : DR 4 → 1 + 2 = 3 pions', () => {
-    const t = mk('ennemi', 'orc', { traits: RM_TRAIT });
+    const t = mk('ennemis', 'orc', { traits: RM_TRAIT });
     cast(t, 6);
     expect(pions(t, 'aveugle')).toBe(3);
   });
 
   it('ZONE (LDB 10 l.1022) : le plus haut score du TALENT vaut pour la cible qui ne le porte PAS', () => {
-    const sansTalent = mk('ennemi', 'orc');
-    const porteur = mk('ennemi', 'gobelin', { talents: rmTalent(2) }); // −4 DR
+    const sansTalent = mk('ennemis', 'orc');
+    const porteur = mk('ennemis', 'gobelin', { talents: rmTalent(2) }); // −4 DR
     cast(sansTalent, 6, [porteur]);
     expect(pions(sansTalent, 'aveugle')).toBe(2); // DR 6 − 4 = 2 → 1 + 1 pion
     expect(pions(porteur, 'aveugle')).toBe(2);    // le porteur n'applique pas non plus deux fois
   });
 
   it('ZONE — « la zone de sa cible » LUE comme les CIBLES : un porteur NON ciblé ne confère rien', () => {
-    const sansTalent = mk('ennemi', 'orc');
-    const porteur = mk('ennemi', 'gobelin', { talents: rmTalent(2) }); // −4 DR, mais hors des cibles
+    const sansTalent = mk('ennemis', 'orc');
+    const porteur = mk('ennemis', 'gobelin', { talents: rmTalent(2) }); // −4 DR, mais hors des cibles
     cast(sansTalent, 6, [], [porteur]);
     expect(pions(sansTalent, 'aveugle')).toBe(4); // DR 6 plein → 1 + 3 pions
     expect(pions(porteur, 'aveugle')).toBe(0);    // jamais touché : il n'est pas ciblé
@@ -169,14 +169,14 @@ describe('#1007 DIVERGENCE 3 (périmètre) — Sort NON-Projectile : `ctx.issue`
 describe('#1007 sous-point NI (arbitrage utilisateur 2026-07-31) — DR réduit sous le NI : le Sort n’affecte plus la cible', () => {
   /** Sort à État lancé sur `t`, NI requis figé — `extraTargets` étend le MÊME lancement. */
   const castState = (t: Combatant, sl: number, ni: number, extraTargets: Combatant[] = []) => {
-    const w = mk('heros', 'mage');
+    const w = mk('groupe', 'mage');
     setBattle([w, t, ...extraTargets]);
     applyCast(banc.getState, banc.setState, PASSE, w, [t, ...extraTargets], stateSpell(), cr(sl, ni), false);
   };
 
   it('chemin Projectile : DR 4 − 2 = 2 < NI 4 → aucune Blessure, et le journal dit la Résistance puis le NI manqué', () => {
-    const w = mk('heros', 'mage');
-    const t = mk('ennemi', 'orc', { traits: RM_TRAIT });
+    const w = mk('groupe', 'mage');
+    const t = mk('ennemis', 'orc', { traits: RM_TRAIT });
     setBattle([w, t]);
     castMissile(w, t, 4, [], 4);
     expect(t.wounds.current).toBe(30);
@@ -184,26 +184,26 @@ describe('#1007 sous-point NI (arbitrage utilisateur 2026-07-31) — DR réduit 
   });
 
   it('DIFFÉRENTIEL Projectile : la MÊME cible sans NI requis encaisse ses 10 Blessures', () => {
-    const w = mk('heros', 'mage');
-    const t = mk('ennemi', 'orc', { traits: RM_TRAIT });
+    const w = mk('groupe', 'mage');
+    const t = mk('ennemis', 'orc', { traits: RM_TRAIT });
     setBattle([w, t]);
     castMissile(w, t, 4);
     expect(t.wounds.current).toBe(30 - 10);
   });
 
   it('chemin Flow : DR 4 − 2 = 2 < NI 4 → 0 pion (témoin sans résistance : 3 pions)', () => {
-    const resistant = mk('ennemi', 'orc', { traits: RM_TRAIT });
+    const resistant = mk('ennemis', 'orc', { traits: RM_TRAIT });
     castState(resistant, 4, 4);
     expect(pions(resistant, 'aveugle')).toBe(0);
     expect(resistances()).toEqual(orcSousLeNi('ombre-test'));
-    const temoin = mk('ennemi', 'gobelin');
+    const temoin = mk('ennemis', 'gobelin');
     castState(temoin, 4, 4);
     expect(pions(temoin, 'aveugle')).toBe(3); // DR 4 → 1 + 2 pions
   });
 
   it('MIXTE — un même lancement : la cible résistante est regatée, l’autre reçoit tout', () => {
-    const resistant = mk('ennemi', 'orc', { traits: RM_TRAIT });
-    const nu = mk('ennemi', 'gobelin');
+    const resistant = mk('ennemis', 'orc', { traits: RM_TRAIT });
+    const nu = mk('ennemis', 'gobelin');
     castState(resistant, 4, 4, [nu]);
     expect(pions(resistant, 'aveugle')).toBe(0);
     expect(pions(nu, 'aveugle')).toBe(3);

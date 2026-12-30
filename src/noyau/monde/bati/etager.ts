@@ -57,8 +57,8 @@ function deTourATour(pts: readonly PointDeBati[], { a, rue }: AltitudeDeLaScene)
   };
 }
 
-/** Les `pieces` de `scene` levées, et le soubassement des maisons que la rue déchausse. */
-export function leverLesPieces(pieces: readonly PieceDeBati[], altitude: AltitudeDeLaScene, scene: Scene): PieceDeBati[] {
+/** Les `pieces` de `scene` levées, chacune au sortir de `finir`, et le soubassement des maisons que la rue déchausse. */
+export function* leverLesPieces(pieces: readonly PieceDeBati[], finir: (p: PieceDeBati) => PieceDeBati, altitude: AltitudeDeLaScene, scene: Scene): Generator<PieceDeBati> {
   const plans = emprisesDuBati(scene), clotures = new Set(scene.emprises?.filter((e) => e.batisseur?.type === 'cloture').map((e) => e.id));
   const { x0, y0, x1, y1 } = altitude.etendue, dedans = ([x, , z]: PointDeBati) => x > x0 && x < x1 && z > y0 && z < y1;
   const soubassements = atelierDeBati();
@@ -76,15 +76,17 @@ export function leverLesPieces(pieces: readonly PieceDeBati[], altitude: Altitud
     contour.forEach((p, i) => parement(soubassements, p, contour[(i + 1) % contour.length], 0, pied - h - ENFOUI_M));
   }
   const courtines = new Map<string, AltitudeDeLaScene['a']>(), courtineDe = (emprise: string) => {
-    const deja = courtines.get(emprise) ?? deTourATour(pieces.filter((p) => p.emprise === emprise).flatMap((p) => p.faces.flatMap((f) => f.pts)), altitude);
+    const deja = courtines.get(emprise) ?? deTourATour(pieces.filter((p) => p.emprise === emprise).flatMap((p) => finir(p).faces.flatMap((f) => f.pts)), altitude);
     courtines.set(emprise, deja);
     return deja;
   };
-  return [...pieces, ...soubassements.pieces].map((p) => {
+  const lever = (p: PieceDeBati): PieceDeBati => {
     const niveau = altitude.deLEmprise(p.emprise);
     // Une clôture suit la rue sur toute sa hauteur.
     const cloture = clotures.has(p.emprise), sommets = p.faces.flatMap((f) => f.pts), enfoui = sommets.some(([, y]) => y > MARCHE_M) ? ENFOUI_M : 0;
     if (niveau === undefined) return sommets.some(dedans) ? { ...p, faces: p.faces.flatMap((f) => epouser(f, cloture ? altitude.rue : courtineDe(p.emprise), cloture, enfoui)) } : p;
     return niveau ? { ...p, ...(p.usure && { usure: { ...p.usure, pied: niveau } }), faces: p.faces.map((f) => ({ ...f, pts: f.pts.map(([x, y, z]): PointDeBati => [x, y + niveau, z]) })) } : p;
-  });
+  };
+  for (const p of pieces) yield lever(finir(p));
+  for (const p of soubassements.pieces) yield lever(p);
 }

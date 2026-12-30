@@ -34,6 +34,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 /**
  * #989 — la Défense se SURFACE dès qu'un siège humain QUELCONQUE possède le défenseur : le pilote de
@@ -43,8 +44,8 @@ import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
  * Patron mk()/setup() de `ranged-defense-modal.hors-store.test.ts`.
  */
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
-const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, weapons: Weapon[]): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, weapons: Weapon[]): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons, advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 const bow: Weapon = { name: 'Arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 60, qualities: [], uid: 'bw' } as unknown as Weapon;
@@ -55,8 +56,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 function setup(enemyPos: { x: number; y: number }, enemyWeapons: Weapon[], net?: Partial<NetState>) {
   seedBattleRng(7);
-  const enemy = mk('e', 'ennemi', enemyPos, enemyWeapons);
-  const hero = mk('h', 'heros', { x: 0, y: 0 }, [sword]);
+  const enemy = mk('e', 'ennemis', enemyPos, enemyWeapons);
+  const hero = mk('h', 'groupe', { x: 0, y: 0 }, [sword]);
   const battle: BattleState = {
     combatants: [enemy, hero], order: [enemy.id, hero.id], baseOrder: [enemy.id, hero.id],
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
@@ -96,7 +97,7 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
     });
     let affiche: number | undefined;
     if (mode === 'piloté') {
-      openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: arme.uid }, 'Attaque', 'action/attaquer');
+      openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: arme.uid }, fixtureText('Attaque'), 'action/attaquer');
       lancerLAttaque(g());
       affiche = attaqueEnCours(g())?.result?.attackerDetail?.sl;
       expect(affiche).toBeDefined();
@@ -121,7 +122,7 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
     const scene = g().scene!;
     const cavalier = role === 'tireur' ? enemy : hero;
     if (role === 'tireur') [enemy.pos, hero.pos] = [hero.pos, enemy.pos];
-    const monture = mk('cheval', role === 'tireur' ? 'ennemi' : 'heros', cavalier.pos!, []);
+    const monture = mk('cheval', role === 'tireur' ? 'ennemis' : 'groupe', cavalier.pos!, []);
     monture.footprint = 2;
     mountUp(cavalier, monture, []);
     banc.setState({
@@ -179,7 +180,7 @@ describe('#989 — quadrant siège MJ : attaque PILOTÉE → la défense s’int
   it('gmSeat mêlée sur héros : l’attaque lancée puis validée interpose la fenêtre ; jetValider@defense ne fait PAS avancer le tour', () => {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword], { gmSeat: 0 });
     const g = banc.getState;
-    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
     expect(attaqueEnCours(g()), 'la cascade d’attaque est ouverte').toBeTruthy();
     lancerLAttaque(g());
     expect(attaqueEnCours(g())!.result!.defenderDetail, 'aucune défense roulée en silence au jet d’attaque').toBeUndefined();
@@ -200,7 +201,7 @@ describe('#989 — quadrant siège MJ : attaque PILOTÉE → la défense s’int
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword], { gmSeat: 0 });
     const g = banc.getState;
     banc.setState({ battle: { ...g().battle!, turn: 1 } }); // tour du héros
-    openAttackCascade(g, banc.setState, { attackerId: hero.id, targetId: enemy.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: hero.id, targetId: enemy.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g());
     g().jetValider('cascade');
     const pd = defenseEnCours(g());
@@ -226,7 +227,7 @@ describe('#1142 — la valeur NUE traverse la fenêtre de défense, dé POSÉ co
     poserLElan(enemy, 1); // +10 à l'attaque (Avantage) : la cible (55) s'écarte de la valeur nue (45)
     hero.characteristics['capacite-de-combat'] = 25; // Esquive (Agilité 40) = sa meilleure défense
     const g = banc.getState as unknown as () => Record<string, (...a: unknown[]) => void>;
-    openAttackCascade(banc.getState, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(banc.getState());
     g().jetImposerLeResultat('cascade', 21, idDeLAttaque(banc.getState())); // DR 3 côté attaque (cible 55)
     g().jetValider('cascade');
@@ -270,7 +271,7 @@ function playWindow(seed: number, pa: Partial<Omit<AttaqueDue, 'result' | 'defen
   const g = banc.getState;
   if (opts?.force) enemy.resilience = 1; // la Résilience est une RESSOURCE : sans point, `forcerLaReussite` est un no-op
   seedBattleRng(seed);
-  openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw', ...pa }, 'Attaque', 'action/attaquer');
+  openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw', ...pa }, fixtureText('Attaque'), 'action/attaquer');
   // « au lieu de lancer les dés pour un Test, vous choisissez le résultat » (LDB 17 l.68)
   if (opts?.force) g().jetForcerLaReussite('cascade', idDeLAttaque(g())); else lancerLAttaque(g());
   g().jetValider('cascade');
@@ -296,7 +297,7 @@ describe('#989 R1 — le contexte d’opposition TRAVERSE la fenêtre (pas de D�
     const { enemy, hero } = setup({ x, y: 0 }, [bow], { gmSeat: 0 });
     const g = banc.getState;
     seedBattleRng(seed);
-    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'bw', ...pa }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'bw', ...pa }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g());
     const passif = attaqueEnCours(g())!.result!;
     if (x > 1) return passif;
@@ -365,7 +366,7 @@ describe('#989 R4 — Maladresse du défenseur : UN helper, MÊME ordre (après 
     hero.wounds.current = wounds;
     const g = banc.getState;
     seedBattleRng(seed);
-    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g()); g().jetValider('cascade'); g().jetLancer('cascade', idDeLaDefense(banc.getState()));
     const res = defenseEnCours(g())!.result!;
     return { hero, res, confirm: () => g().jetValider('cascade'), state: g };
@@ -455,7 +456,7 @@ function playForcings(seed: number, opts: { atk?: boolean; def?: boolean }) {
   const g = banc.getState;
   enemy.resilience = 1; hero.resilience = 1;
   seedBattleRng(seed);
-  openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+  openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
   // Chaque forçage remplace le jet de son camp (LDB 17 l.68)
   if (opts.atk) g().jetForcerLaReussite('cascade', idDeLAttaque(g())); else lancerLAttaque(g());
   g().jetValider('cascade');
@@ -473,7 +474,7 @@ function playPosed(opts: { forceAtk?: boolean; forceDef?: boolean; atkDie?: numb
   const g = banc.getState;
   enemy.resilience = 1; hero.resilience = 1;
   seedBattleRng(opts.seed ?? 3);
-  openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+  openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
   // Chaque forçage remplace le jet de son camp (LDB 17 l.68)
   if (opts.forceAtk) g().jetForcerLaReussite('cascade', idDeLAttaque(g())); else lancerLAttaque(g());
   // « pire » = la réussite la MOINS bonne (DR naturel minimal) : sans garantie, ce dé perd l'opposition.

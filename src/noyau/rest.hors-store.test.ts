@@ -41,7 +41,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const hero = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    id: 'h', label: 'H', kind: 'heros',
+    id: 'h', label: 'H', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -109,7 +109,7 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 ; LDB 18 l.294)',
       }],
     });
     const c = combattantDeTest({
-      kind: 'heros', characteristics: { endurance: 40 }, wounds: blessuresDeBase(12, 4), advantage: elanFixe(3),
+      camp: 'groupe', characteristics: { endurance: 40 }, wounds: blessuresDeBase(12, 4), advantage: elanFixe(3),
       diseases: [{
         id: 'mal-de-repos', phase: 'active', symptoms: [{ symptom: 'malaise' }],
         minutesLeft: MINUTES_PER_DAY, durationMinutes: MINUTES_PER_DAY,

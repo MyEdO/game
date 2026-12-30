@@ -92,7 +92,7 @@ function accueillirEnScene(get: Get, set: Set): void {
   openEncounterPsych(get, set);
   signalerLesMatieres(get, set);
   const { scene } = get();
-  if (scene?.startMessage) pushReveal(get, set, { kind: 'entreeEnScene', title: scene.label, lines: [entreeDeNarration(dataLabel(scene.startMessage.texte))], sceneId: scene.id }, { own: true });
+  if (scene?.startMessage) pushReveal(get, set, { kind: 'entreeEnScene', title: dataLabel(scene.label), lines: [entreeDeNarration(dataLabel(scene.startMessage.texte))], sceneId: scene.id }, { own: true });
 }
 
 /** Le groupe arrive dans sa scène : ses PNJ naissent (`ouvrirLesNaissances`), `EVT.ARRIVEE_EN_SCENE`, puis l'accueil, qu'une

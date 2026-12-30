@@ -148,7 +148,7 @@ function seq(values: number[]): RNG {
 
 function mk(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'c', name: 'Cobaye', kind: 'ennemi', size: 'moyenne', advantage: elanFixe(0),
+    id: 'c', name: 'Cobaye', camp: 'ennemis', size: 'moyenne', advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 40, sociabilite: 30 },
     conditions: [], skills: [], talents: [], traits: [], groups: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -229,44 +229,44 @@ describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.397/1
 
 describe('Riders « à la touche » data-driven (Feu / Lumière / Mort / Vie) — gating par Conditions Flow', () => {
   it('Feu : +1 En flammes à la cible adverse, sauf Talent (Feu) ; pas sur un allié', () => {
-    const w = mk({ id: 'w', kind: 'heros' });
-    const t = mk({ id: 't', kind: 'ennemi' });
+    const w = mk({ id: 'w', camp: 'groupe' });
+    const t = mk({ id: 't', camp: 'ennemis' });
     applyDomain(w, t, 'feu');
     expect(hasCondition(t, 'en-flammes', CATALOGUE)).toBe(true);
-    const immune = mk({ id: 'i', kind: 'ennemi', talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] as Combatant['talents'] });
+    const immune = mk({ id: 'i', camp: 'ennemis', talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] as Combatant['talents'] });
     applyDomain(w, immune, 'feu');
     expect(hasCondition(immune, 'en-flammes', CATALOGUE)).toBe(false);
-    const ally = mk({ id: 'a', kind: 'heros' }); // même camp que le lanceur → pas adversaire
+    const ally = mk({ id: 'a', camp: 'groupe' }); // même camp que le lanceur → pas adversaire
     applyDomain(w, ally, 'feu');
     expect(hasCondition(ally, 'en-flammes', CATALOGUE)).toBe(false);
   });
   it('Lumière : Aveuglé + frappe BInt ignorant BE/PA sur un Mort-vivant', () => {
-    const w = mk({ id: 'w', kind: 'heros' }); // BInt 4
-    const z = mk({ id: 'z', kind: 'ennemi', traits: [{ id: 'mort-vivant' }], wounds: blessuresDeBase(10) });
+    const w = mk({ id: 'w', camp: 'groupe' }); // BInt 4
+    const z = mk({ id: 'z', camp: 'ennemis', traits: [{ id: 'mort-vivant' }], wounds: blessuresDeBase(10) });
     applyDomain(w, z, 'lumiere');
     expect(hasCondition(z, 'aveugle', CATALOGUE)).toBe(true);
     expect(z.wounds.current).toBe(6); // 4 = BInt, ignore BE+PA
   });
   it('Mort : +1 Exténué aux vivants adverses, UNE seule fois (pas déjà Exténué)', () => {
-    const w = mk({ id: 'w', kind: 'heros' });
-    const t = mk({ id: 't', kind: 'ennemi' });
+    const w = mk({ id: 'w', camp: 'groupe' });
+    const t = mk({ id: 't', camp: 'ennemis' });
     applyDomain(w, t, 'mort');
     applyDomain(w, t, 'mort');
     expect(stacks(t, 'extenue', CATALOGUE)).toBe(1);
-    const z = mk({ id: 'z', kind: 'ennemi', traits: [{ id: 'mort-vivant' }] });
+    const z = mk({ id: 'z', camp: 'ennemis', traits: [{ id: 'mort-vivant' }] });
     applyDomain(w, z, 'mort');
     expect(stacks(z, 'extenue', CATALOGUE)).toBe(0); // « cible vivante » seulement
   });
   it('Vie : purge Exténué/Hémorragique des vivants ; +BFM ignore BE/PA aux Morts-vivants', () => {
-    const w = mk({ id: 'w', kind: 'heros' }); // BFM 4
+    const w = mk({ id: 'w', camp: 'groupe' }); // BFM 4
     const ally = mk({
-      id: 'a', kind: 'heros',
+      id: 'a', camp: 'groupe',
       conditions: [{ id: 'extenue', value: 2 }, { id: 'hemorragique', value: 3 }],
     });
     applyDomain(w, ally, 'vie');
     expect(stacks(ally, 'extenue', CATALOGUE)).toBe(0);
     expect(stacks(ally, 'hemorragique', CATALOGUE)).toBe(0);
-    const z = mk({ id: 'z', kind: 'ennemi', traits: [{ id: 'mort-vivant' }], wounds: blessuresDeBase(10) });
+    const z = mk({ id: 'z', camp: 'ennemis', traits: [{ id: 'mort-vivant' }], wounds: blessuresDeBase(10) });
     applyDomain(w, z, 'vie');
     expect(z.wounds.current).toBe(6);
   });
@@ -281,20 +281,20 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
     mk({ ...over, pos: { x, y } } as Partial<Combatant>);
 
   it('arc vers les voisins (≤2 m) en perçant le métal ; épargne le Talent (Cieux), la victime, les lointains', () => {
-    const caster = mk({ id: 'w', kind: 'heros', pos: { x: 0, y: 0 } } as Partial<Combatant>); // BFM 4
-    const victim = at({ id: 'v', kind: 'ennemi' }, 5, 5);
+    const caster = mk({ id: 'w', camp: 'groupe', pos: { x: 0, y: 0 } } as Partial<Combatant>); // BFM 4
+    const victim = at({ id: 'v', camp: 'ennemis' }, 5, 5);
     // voisin en mailles (métal) : l’arc perce les PA métalliques → BFM(4) − BE(2) − 0 = 2 Blessures.
-    const nearMail = at({ id: 'n', kind: 'ennemi', items: [mail(4)],
+    const nearMail = at({ id: 'n', camp: 'ennemis', items: [mail(4)],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 4, jambeG: 0, jambeD: 0 } as Combatant['armour'],
       characteristics: { ...mk().characteristics, endurance: 20 } as Combatant['characteristics'] }, 6, 5);
     // voisin en cuir (non-métal) : rien n’est percé → BFM(4) − BE(2) − PA(4) = 0, l’armure tient.
-    const nearLeather = at({ id: 'l', kind: 'ennemi', items: [leather(4)],
+    const nearLeather = at({ id: 'l', camp: 'ennemis', items: [leather(4)],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 4, jambeG: 0, jambeD: 0 } as Combatant['armour'],
       characteristics: { ...mk().characteristics, endurance: 20 } as Combatant['characteristics'] }, 5, 6);
     // voisin avec le Talent (Cieux) : exempté par la Condition Flow `has talent`.
-    const nearTalent = at({ id: 't', kind: 'ennemi',
+    const nearTalent = at({ id: 't', camp: 'ennemis',
       talents: [{ talentId: 'magie-des-arcanes', spec: 'cieux', times: 1 }] as Combatant['talents'] }, 4, 5);
-    const farFoe = at({ id: 'f', kind: 'ennemi' }, 9, 5); // >2 m → hors arc
+    const farFoe = at({ id: 'f', camp: 'ennemis' }, 9, 5); // >2 m → hors arc
 
     const all = [caster, victim, nearMail, nearLeather, nearTalent, farFoe];
     const parTaille = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
@@ -321,7 +321,7 @@ describe('Magie des mers (MDG 11 l.7-15) — 4 Domaines, seaModifier (DomainData
   const otherSpell = { label: 'Autre', ecole: 'Magie des Arcanes', subType: 'Métal', domain: { id: 'metal' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
 
   const caster = (domainSpec: string): Combatant => mk({
-    id: 'w', kind: 'heros',
+    id: 'w', camp: 'groupe',
     skills: [
       { id: 'focalisation', spec: domainSpec, advances: 10 },
       { id: 'langue', spec: 'magick', advances: 10 },
@@ -401,7 +401,7 @@ describe('Rubrique de VENT du Domaine (VDM 23 l.25-33, folio 55) — windModifie
   const metalSpell = { label: 'Test Métal', ecole: 'Magie des Arcanes', subType: 'Métal', domain: { id: 'metal' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
 
   const wizard = (domainSpec: string): Combatant => mk({
-    id: 'w', kind: 'heros',
+    id: 'w', camp: 'groupe',
     skills: [
       { id: 'focalisation', spec: domainSpec, advances: 10 },
       { id: 'langue', spec: 'magick', advances: 10 },

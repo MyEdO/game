@@ -43,7 +43,7 @@ const sortDe = (id: string) => garanti(entreeDe('spells', id, banc.getState().ca
 
 function wiz(): Combatant {
   return combattantDeTest({
-    id: 'w', label: 'W', kind: 'heros', characteristics: { intelligence: 40, 'force-mentale': 40 },
+    id: 'w', label: 'W', camp: 'groupe', characteristics: { intelligence: 40, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 } as never],
   });
 }
@@ -82,7 +82,7 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
   });
 
   it('une PRIÈRE critique ne déclenche pas la mécanique (règle du ch.46, Tests de Langue)', () => {
-    const priest = combattantDeTest({ id: 'p', label: 'P', kind: 'heros', skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 10 } as never] });
+    const priest = combattantDeTest({ id: 'p', label: 'P', camp: 'groupe', skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 10 } as never] });
     banc.setState({ party: [priest] as Combatant[] });
     applyCast(banc.getState, banc.setState, PASSE, priest, [priest], sortDe(PRIERE.id), critRes(true, 2), false);
     expect(draineEtLit(banc.getState, texteRedige).join('\n')).not.toMatch(/Incantation Imparfaite/);
@@ -198,7 +198,7 @@ describe('Focalisation CRITIQUE (LDB 46 l.139)', () => {
 describe('Interruption de Focalisation (l.145-147) — cadence-aware', () => {
   /** Place le focaliseur dans un combat minimal (un ennemi figurant) → le routage cadence s'applique. */
   function inCombat(w: Combatant, foe?: Combatant): Combatant {
-    const enemy = foe ?? ({ ...wiz(), id: 'foe', label: 'Brute', kind: 'ennemi' } as Combatant);
+    const enemy = foe ?? ({ ...wiz(), id: 'foe', label: 'Brute', camp: 'ennemis' } as Combatant);
     const battle = {
       combatants: [w, enemy], order: [w.id, enemy.id], turn: 0, round: 1,
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false,
@@ -258,7 +258,7 @@ describe('Interruption de Focalisation (l.145-147) — cadence-aware', () => {
   });
 
   it('ENNEMI focaliseur frappé → Test `interruption-de-focalisation` résolu INLINE, et son contrecoup tiré D’OFFICE', () => {
-    const foe = { ...wiz(), id: 'caster-foe', label: 'Sorcier ennemi', kind: 'ennemi' } as Combatant;
+    const foe = { ...wiz(), id: 'caster-foe', label: 'Sorcier ennemi', camp: 'ennemis' } as Combatant;
     foe.characteristics['force-mentale'] = 1; // FM 1 : Test de la fiche du jeu raté → conséquence inline
     foe.focus = { spell: SORT_COMMUN.id, dr: 2 };
     const w = wiz();
@@ -290,7 +290,7 @@ describe('Convergence de Domaine (+1 Avantage, LDB 46 l.128)', () => {
   it('2ᵉ sort du même Vent sur la même cible dans le Round → +1 Avantage au lanceur', () => {
     const w = wiz();
     const w2 = { ...wiz(), id: 'w2', label: 'Apprentie' } as Combatant;
-    const target = { ...wiz(), id: 't', label: 'Cible', kind: 'ennemi' } as Combatant;
+    const target = { ...wiz(), id: 't', label: 'Cible', camp: 'ennemis' } as Combatant;
     const battle = {
       combatants: [w, w2, target], order: [w.id, w2.id, target.id], turn: 0, round: 1,
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false,

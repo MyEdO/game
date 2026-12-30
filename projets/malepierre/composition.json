@@ -371,7 +371,11 @@
      },
      {
       "id": "lanceur-de-sorts",
-      "arg": "Mort ou Nécromancie"
+      "arg": "mort"
+     },
+     {
+      "id": "lanceur-de-sorts",
+      "arg": "necromancie"
      },
      {
       "id": "perturbant"

@@ -77,7 +77,8 @@ import {
   pushDie,
   surfaceDuChoix,
 } from './rollSeam';
-import { cloturer, comptePorteursDeSuite, confierAuGeste, gesteOuvert } from './effets/suites';
+import { cloturer, comptePorteursDeSuite, confierAuGeste } from './effets/suites';
+import { gesteOuvert } from './effets/gesteHorsCascade';
 import { drainPendingLog } from './effets/journal';
 import { lierLaSuite } from './effets/ops';
 import { MAIN_RENDUE } from './effets/marche';

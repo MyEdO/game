@@ -31,7 +31,7 @@ const livre = (combat: Combat, coeur: Coeur = '5e', reste: Partial<Talent> = {})
   'talents.json': [{ id: TALENT, type: 'talents', label: TALENT, source: { book: coeur === '5e' ? 'core-rulebook-5e' : 'livre-de-base', page: 1 }, max: 3, test: null, combat, ...reste }],
 }, { regles: {}, coeur });
 const porteur = (over: Parameters<typeof combattantDeTest>[0] = {}, times = 1): Combatant =>
-  combattantDeTest({ id: 'porteur', kind: 'heros', size: 'moyenne', talents: [{ talentId: TALENT, times }], ...over });
+  combattantDeTest({ id: 'porteur', camp: 'groupe', size: 'moyenne', talents: [{ talentId: TALENT, times }], ...over });
 const temoin = (over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => porteur({ id: 'temoin', talents: [], ...over });
 
 const EPEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], reach: 'Moyenne' };

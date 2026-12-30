@@ -11,7 +11,7 @@ import { finirLaVisite } from '../sites';
 import { auCompteurDuMonde } from '../idsDuMonde';
 import type { RapportDeRencontre } from './rencontre';
 import { auGroupeDuMonde, refusDeRendreLaRencontre, gardes, compagniesDe, membresDe } from './rencontre';
-import { mortsDesCompagnies, journaliserLesMorts, avecLeTour } from './journal';
+import { mortsDesCompagnies, journaliserLesMorts, avecLeTour, direLesRevelations } from './journal';
 import {
   retirerLesAbsents,
   rendreLaBandeDeLAffaire,
@@ -52,6 +52,7 @@ export function rendreLaRencontre(get: Get, set: Set, rendu: RapportDeRencontre)
   if (refus) return refus;
   const monde = get();
   const { rencontres: [rencontre] } = monde.tourDeCampagne!;
+  const faits = rapport.journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
   for (const { ref, marques } of rapport.biens) ecrireLesMarques(get, set, ref, () => marques);
   if ('visite' in rencontre) {
     const { site } = garanti('site' in rapport ? rapport : undefined, rencontre.visite, 'rapport de la visite');
@@ -65,6 +66,7 @@ export function rendreLaRencontre(get: Get, set: Set, rendu: RapportDeRencontre)
     }));
     get().marquerLesIdsPortes(rapport);
     ecrireLeJournalDuRapport(get, monde, rapport);
+    direLesRevelations(get, faits);
     journaliserLesMorts(get, morts);
     finirLaVisite(set, rencontre.visite, site);
     avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
@@ -72,7 +74,7 @@ export function rendreLaRencontre(get: Get, set: Set, rendu: RapportDeRencontre)
     else reprendreLeTour(get, set);
     return null;
   }
-  const { issue, compagnies, enfuis } = garanti('issue' in rapport ? rapport : undefined, rencontre.fait, 'rapport de la rencontre');
+  const { issues, compagnies, enfuis } = garanti('issues' in rapport ? rapport : undefined, rencontre.fait, 'rapport de la rencontre');
   const ids = compagniesDe(rencontre);
   const rendues = new Map(compagnies.map((c) => [c.id, c]));
   const membres = new Set([...membresDe({ party: rapport.party, compagnies, compagnieDuGroupe: get().compagnieDuGroupe }, ids), ...gardes(rapport).map((h) => h.id)]);
@@ -90,7 +92,8 @@ export function rendreLaRencontre(get: Get, set: Set, rendu: RapportDeRencontre)
   }));
   get().marquerLesIdsPortes(rapport);
   ecrireLeJournalDuRapport(get, monde, rapport);
+  direLesRevelations(get, faits);
   reprendreCourage(get, set, ids);
-  suivreLIssue(get, set, rencontre, issue, avant, enfuis);
+  suivreLIssue(get, set, rencontre, issues, avant, enfuis);
   return null;
 }

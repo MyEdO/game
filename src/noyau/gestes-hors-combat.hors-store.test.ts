@@ -255,11 +255,12 @@ describe('simulerAchatsDeProgression', () => {
 });
 
 describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
-  /** Un sorcier à Magie mineure, BFM 2, deux sorts mineurs déjà connus : le suivant coûte 50 PX (LDB 10 l.715). */
+  /** Un sorcier à Magie mineure, deux sorts offerts à la prise, deux sorts mineurs déjà connus : le suivant coûte 50 PX (LDB 10 l.711-715). */
   const sorcier = (xp: number): Combatant => {
     const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' } });
     w.spells = ['flechette', 'choc'];
     w.characteristics['force-mentale'] = 25;
+    w.talents = w.talents.map((x) => (x.talentId === 'magie-mineure' ? { ...x, sortsOfferts: 2 } : x));
     return { ...w, xp };
   };
 
@@ -427,7 +428,7 @@ describe('un héros hors d’état d’agir n’accomplit aucun geste hors comba
       expect(refusDuVerbe(partie, 'focaliserLeSort', 'p', ARCANE)).toEqual(motif);
       expect(refusDuVerbe(partie, 'quitterLaFocalisation', 'p')).toEqual(motif);
       expect(refusDuVerbe(partie, 'dissiperLeSort', 'p', ARCANE, 'c')).toEqual(motif);
-      expect(refusDuVerbe(partie, 'jouerALaTaverne', 'p', { gameId: 'dominos', opponent: { kind: 'heros', id: 'c' } })).toMatchObject({ motif: 'nonTentable', qui: nomDe(partie.etat().party[0]) });
+      expect(refusDuVerbe(partie, 'jouerALaTaverne', 'p', { gameId: 'dominos', opponent: { nature: 'heros', id: 'c' } })).toMatchObject({ motif: 'nonTentable', qui: nomDe(partie.etat().party[0]) });
       expect(gestes.donner!.refus, 'sa potion se prend encore dans son sac').toBeNull();
       jouer(partie, gestes.donner!.choix[0].geste);
       expect(partie.etat().party[1].items!.map((x) => x.uid)).toContain('potion');

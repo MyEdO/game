@@ -482,7 +482,7 @@ function tracerLaZoneJouable(s: SessionDEdition, out: EcritureJouee[]): void {
  *  Personnage), le personnage tenant un objet (`tenirUnObjet`), un dialogue que la zone Logique y ajoute, dont l'adresse de prose d'un nœud se compose, une réponse ajoutée à chaque nœud (`REPONSE_AJOUTEE`), puis chacun de ses nœuds et de leurs réponses renommé (`identifierChaque`), une rencontre que la zone Logique y ajoute, où un
  *  personnage d'`ENROLE` et un de la première des `FICHES` s'enrôlent (`enroler`), joués à son inspecteur après un point
  *  d'entrée posé (`ANCRE`), que son adversaire ancre, le second fait monture et chevauché
- *  par le premier (`MONTURE`, `CHEVAUCHEE`), puis chacun de ses objectifs de victoire (`VICTOIRE`), et un navire que
+ *  par le premier (`MONTURE`, `CHEVAUCHEE`), puis chacun de ses objectifs de victoire (`VICTOIRE`), le premier camp qu'elle règle, et un navire que
  *  l'outil navire y pose (`NAVIRE_NEUF`) ; puis sur un
  *  personnage de la
  *  première des `FICHES` et un décor de type `DECOR` posés dans une scène neuve du projet de test, puis sur chaque
@@ -533,8 +533,9 @@ export function ecrituresJouees(out: EcritureJouee[] = []): EcritureJouee[] {
   s = jouerLInspecteur(presser(presser(cliquer(presser(s, 'outil/entry'), ANCRE.x, ANCRE.y), 'outil/select'), `logique/rencontre/${rencontre}`), out);
   jouerLInspecteur(jouer(s, gesteDuChoix(s, MONTURE, (v) => v === true)), out, [CHEVAUCHEE]);
   jouerLesVariantes(s, VICTOIRE, out);
+  consigner(s, premierBouton(s, 'valeur/camps/ajouter'), ['camps', 0], out, 'camp');
   const navire = poserUnNavire(s, NAVIRE_NEUF.x, NAVIRE_NEUF.y, out);
-  const coqueAlliee = presser(presser(navire, `rencontre/${rencontre}/enrole`), `rencontre/${rencontre}/allie`);
+  const coqueAlliee = presser(presser(navire, `rencontre/${rencontre}/enrole`), `rencontre/${rencontre}/groupe`);
   jouerLInspecteur(presser(coqueAlliee, `logique/rencontre/${rencontre}`), out, ['valeur/members/']);
   const sansGabarit = poserPersonnage(sceneNeuve(), FICHES[0][0], 5, 5);
   const combat = presser(sansGabarit, GABARITS.combat);
@@ -597,15 +598,17 @@ function narratifMisEnPlace(): SessionDEdition {
 }
 
 /** Les références que l'inspecteur d'une scène ne peut offrir qu'en présence de leurs cibles dans le projet ; le tenant
- *  d'une Condition `tenant`, désigné par un état de campagne de forme héros ou par un PNJ de la scène. */
+ *  d'une Condition `tenant`, désigné par un état de campagne de forme héros ou par un PNJ de la scène ; l'état que lit la
+ *  Condition d'un évènement de Round. */
 function ecrituresDesReferencesDeScene(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
-  const etatHeros = presser(ajouter(narratifMisEnPlace(), 'etats', []), 'etat/forme/heros');
+  const etatHeros = presser(ajouter(narratifMisEnPlace(), 'etats', []), 'etat/forme/membre');
   const scene = presser(presser(etatHeros, 'document/scene'), 'scenes/ajouter');
   const personnage = poserPersonnage(scene, FICHES[0][0], 5, 5);
   const dialogue = ajouter(personnage, 'dialogue', []);
   const rencontres = ajouter(ajouter(dialogue, 'rencontre', []), 'rencontre', []);
 
+  jouerLEtatLu(presser(rencontres, 'valeur/auRound/ajouter'), 'valeur/auRound/0/when/', out);
   const decor = cliquer(presser(presser(rencontres, 'outil/prop'), `prop/${DECOR}`), 3, 3);
   const action = presser(decor, choixDeLInspecteur(decor, ACTION_DU_DECOR).valeurs[0].id);
   const flow = jouer(action, gesteDuChoix(action, FLUX_DU_DECOR, (v) => estObjet(v) && v.kind === 'effet'));
@@ -1059,7 +1062,7 @@ export function ecrituresDuNarratif(out: EcritureJouee[] = []): EcritureJouee[] 
   const avecProfil = presser(presser(s, `logique/presetsPnj/${(porteursDe(s, 'presetsPnj')[0] as { id: string }).id}`), 'valeur/profil/trappings/ajouter');
   for (const id of choixDe(avecProfil, /^valeur\/profil\/trappings\/\d+\/forme$/)) jouerLesVariantes(avecProfil, id, out);
   const enumere = consigner(ajouter(s, 'etats', out), 'etat/forme/enum', ['forme'], out, 'kind');
-  const heros = consigner(enumere, 'etat/forme/heros', ['forme'], out, 'kind');
+  const heros = consigner(enumere, 'etat/forme/membre', ['forme'], out, 'kind');
   const avecIdentite = jouerLInspecteur(heros, out, ['valeur/forme/identite/ajouter']);
   s = repereSurLesLignes(jouerLInspecteur(avecIdentite, out), out);
   jouerLInspecteur(enumere, out);

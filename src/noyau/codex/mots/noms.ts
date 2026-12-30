@@ -122,3 +122,7 @@ export const libelleDeLEvenement = (rangee?: CodexTarget, cat: Catalogue = catal
 /** Le libellé du facteur `facteur` de la jauge `jauge`. */
 export const libelleDuFacteur = (jauge: string, facteur: string, cat: Catalogue): string =>
   garanti(entreeDe('jauges', jauge, cat)?.facteurs.find((f) => f.id === facteur), facteur, 'facteur de la jauge').label;
+
+/** Le libellé du palier `palier` de la jauge `jauge`, sinon son id. */
+export const libelleDuPalier = (jauge: string, palier: string, cat: Catalogue): string =>
+  entreeDe('jauges', jauge, cat)?.paliers?.find((p) => p.id === palier)?.label ?? palier;

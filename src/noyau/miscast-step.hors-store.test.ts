@@ -579,7 +579,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
   it('lanceur NON contrôlé par le siège local (ennemi sans siège MJ) : l’étape est POUSSÉE et le socle la résout D’OFFICE', () => {
     const hero = mageSolo();
     setDesFixes(true);
-    const npc = { ...structuredClone(hero), id: 'npc-1', kind: 'ennemi' } as Combatant;
+    const npc = { ...structuredClone(hero), id: 'npc-1', camp: 'ennemis' } as Combatant;
     projeterLesEtats(npc, []);
     banc.setState({ party: [hero, npc] });
     seedBattleRng(2);

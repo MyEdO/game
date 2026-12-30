@@ -58,7 +58,7 @@ function mageInBattle(): Combatant {
   banc.getState().lancerLeCombat('enc-mutants');
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
-  return banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!;
+  return banc.getState().battle!.combatants.find((c) => c.camp === 'groupe')!;
 }
 
 const reussite: CastResult = { cast: true, roll: 20, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };

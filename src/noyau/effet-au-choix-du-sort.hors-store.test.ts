@@ -36,13 +36,13 @@ const invoque: Creature = {
 
 function ouvrirLeCombat() {
   const lanceur = combattantDeTest({
-    id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 6, y: 6, z: 0 },
+    id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 6, y: 6, z: 0 },
     characteristics: { intelligence: 50, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }],
     spells: [SORT],
   });
-  const ennemis = [combattantDeTest({ id: 'a', label: 'A', kind: 'ennemi', pos: { x: 7, y: 6, z: 0 } }),
-    combattantDeTest({ id: 'b', label: 'B', kind: 'ennemi', pos: { x: 5, y: 6, z: 0 } })];
+  const ennemis = [combattantDeTest({ id: 'a', label: 'A', camp: 'ennemis', pos: { x: 7, y: 6, z: 0 } }),
+    combattantDeTest({ id: 'b', label: 'B', camp: 'ennemis', pos: { x: 5, y: 6, z: 0 } })];
   const participants = [lanceur, ...ennemis];
   const order = participants.map((c) => c.id);
   const battle: BattleState = {
@@ -91,7 +91,7 @@ describe('Sort à effet au choix (VDM 57 l.74)', () => {
     const { banc, lanceur } = ouvrirLeCombat();
     lancer(banc, lanceur.id, 'non');
     expect(invoques(banc)).toHaveLength(7);
-    expect(invoques(banc).every((c) => c.kind === 'ennemi')).toBe(true);
+    expect(invoques(banc).every((c) => c.camp === 'ennemis')).toBe(true);
     expect(sonnes(banc)).toEqual([]);
   });
 

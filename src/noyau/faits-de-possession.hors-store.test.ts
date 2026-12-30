@@ -56,7 +56,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 
 const objet = (id: string, uid?: string): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, ...(uid ? { uid } : {}), equipped: false });
 const heros = (id: string, label: string, items: ItemInstance[] = [], brass?: number): Combatant => {
-  const h = combattantDeTest({ kind: 'heros', id, label, items });
+  const h = combattantDeTest({ camp: 'groupe', id, label, items });
   return brass === undefined ? h : withBourseMoney(h, { gold: 0, silver: 0, brass }, idsDeTest, CAT);
 };
 /** Un objet hors catalogue au prix de `gold` couronnes : le plus précieux de son porteur. */

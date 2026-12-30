@@ -14,7 +14,7 @@ const BULLES: Bulle[] = [
   { id: 'envoyer', quand: 'semaineZero', cible: '.gs-cite [data-id="sortir"]:not([aria-disabled="true"])', texte: 'Je vous prête trois de mes gens. Deux rôdeurs tiennent ce quartier, pas plus : **envoyez-les**.' },
   // Le premier combat.
   { id: 'placer', serie: 'combat', cible: '[data-id="fenetreValider@debutDuRound"]', texte: 'Chacun sur une case dorée, puis **engagez le combat**. Vous ne partez jamais au hasard.' },
-  { id: 'deplacer', serie: 'combat', cible: '.pion.camp-heros.actif', texte: 'C’est à lui de jouer. **Les cases dorées sont à sa portée** : touchez-en une, il y va.' },
+  { id: 'deplacer', serie: 'combat', cible: '.pion.camp-groupe.actif', texte: 'C’est à lui de jouer. **Les cases dorées sont à sa portée** : touchez-en une, il y va.' },
   { id: 'charger', serie: 'combat', cible: '.main [data-id="charge"]:enabled', texte: '**Charger** porte le premier coup, avec un bonus. Touchez-le, puis l’ennemi. Trop loin ? Avancez d’abord.' },
   { id: 'attaquer', serie: 'combat', cible: `.gs-fenetre:not(:has(${DEFENSE})) .gs-chances`, texte: 'Avant de frapper, lisez **vos chances**, et ce que le coup peut faire. Puis lancez.' },
   { id: 'defendre', serie: 'combat', cible: `.gs-puces:has(${DEFENSE})`, texte: 'À lui de frapper. **Parer ou esquiver ?** Votre meilleure chance est déjà choisie.' },

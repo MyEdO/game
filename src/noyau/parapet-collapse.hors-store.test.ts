@@ -62,7 +62,7 @@ function start(scene: Scene = sceneWithParapet()) {
   banc.abandonner();
   const b = banc.getState().battle!;
   const S = b.combatants.find((c) => c.bodyShape === 'structure')!;
-  const foes = b.combatants.filter((c) => c.kind !== 'heros' && c.bodyShape !== 'structure');
+  const foes = b.combatants.filter((c) => c.camp !== 'groupe' && c.bodyShape !== 'structure');
   return { S, foes };
 }
 
@@ -141,7 +141,7 @@ describe('Effondrement de passerelle quand la structure portante est abattue', (
     draineCascade(banc.getState);
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === foes[0].id)!.pos).toMatchObject({ x: EDGE.x, y: EDGE.y, z: 1 });
-    expect(faitsDe(b.log.map((l) => l.entree)).filter((f) => f.genre === 'chute'), 'LDB 15 l.80').toEqual([{ genre: 'chute', cible: foes[0].id, camp: 'hostile', valeur: 2 }]);
+    expect(faitsDe(b.log.map((l) => l.entree)).filter((f) => f.genre === 'chute'), 'LDB 15 l.80').toEqual([{ genre: 'chute', cible: foes[0].id, camp: 'ennemis', valeur: 2 }]);
   });
 
   it('aucune surface sous la passerelle : cas NOMMÉ au journal, le corps gît à la couche de base', () => {

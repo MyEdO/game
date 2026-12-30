@@ -82,7 +82,7 @@ const carte = (kmh: number) => carteEcrite({
 
 /** Le banc d'un interlude d'automne (Brauzeit) ouvert au Hameau, et son héros, avec ou sans Savoir (Herbes). */
 function recolte(herboriste = true): { banc: Banc; h: Combatant } {
-  const h = combattantDeTest({ id: 'herboriste', label: 'Herboriste', kind: 'heros', skills: herboriste ? [{ id: 'savoir', spec: 'herbes', characteristic: 'intelligence', advances: 10 }] : [] });
+  const h = combattantDeTest({ id: 'herboriste', label: 'Herboriste', camp: 'groupe', skills: herboriste ? [{ id: 'savoir', spec: 'herbes', characteristic: 'intelligence', advances: 10 }] : [] });
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { party: [h], screen: 'interlude' } });
   banc.setState((s) => ({
     worldMap: carte(partyWalkSpeed([h])),

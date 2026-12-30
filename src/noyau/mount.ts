@@ -26,6 +26,7 @@ import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { bonusDeForce } from '../engine/characteristics';
 import { passiveMods } from '../engine/trauma';
 import { assertAttackWeapon } from '../engine/combat';
+import { weaponLoaded } from '../engine/weaponLoad';
 import { ligneDeRegle, rangeeDeRegle, rangeesDeRegle } from '../engine/reglesChiffrees';
 import type { TestDe } from '../engine/ruleRefs';
 import { cibleDeMeleeOuverte, detourneDe, disengageFrom, isEngagedWith, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
@@ -253,7 +254,7 @@ export const ARME_INTROUVABLE = { vues: 0, dites: new Set<string>() };
  *  épinglée par l'option « Servir », ou choix de l'IA), sinon la mêlée PERSONNELLE la plus UTILE à
  *  portée, hors l'arme qui tient un pion (`armeTientUnPion`, LDB 62 l.256) (`meleeWeaponInRangeList` sur `personalWeaponsOf` — géométrie propre + `structureImmune` ; la
  *  pièce de siège servie n'est JAMAIS auto-choisie, cf. `personalWeaponsOf`), sinon le fallback générique
- *  `assertAttackWeapon` (préfère une arme à distance). Remplace tout `assertAttackWeapon(weapons, adj)`
+ *  `assertAttackWeapon` (préfère une arme à distance, la première prête, `weaponLoaded`). Remplace tout `assertAttackWeapon(weapons, adj)`
  *  où `adj` était calculé PAR-ACTEUR (bug vécu : une arme personnelle héritait de l'allonge de la coque
  *  servie — #203/#210 suite). Variante `List` utilisable hors `BattleState` complet (ex. `firedWeapon`).
  *
@@ -275,8 +276,9 @@ export function pickAttackWeaponList(scene: Scene | null, combatants: Combatant[
     }
   }
   const personal = personalWeaponsOf(attacker);
-  if (!combatants) return assertAttackWeapon(personal, distanceDeContact(scene, attacker, target) <= meleeReachTiles(personal, echelleDe(scene)));
-  return meleeWeaponInRangeList(scene, combatants, attacker, target, personal.filter((w) => !w.uid || !armeTientUnPion(combatants, w.uid))) ?? assertAttackWeapon(personal, false);
+  const parDefaut = (auContact: boolean) => (auContact ? undefined : personal.find((w) => w.type === 'distance' && weaponLoaded(attacker, w))) ?? assertAttackWeapon(personal, auContact);
+  if (!combatants) return parDefaut(distanceDeContact(scene, attacker, target) <= meleeReachTiles(personal, echelleDe(scene)));
+  return meleeWeaponInRangeList(scene, combatants, attacker, target, personal.filter((w) => !w.uid || !armeTientUnPion(combatants, w.uid))) ?? parDefaut(false);
 }
 export function pickAttackWeapon(scene: Scene | null, battle: BattleState, attacker: Combatant, target: Combatant, weaponUid?: string): Weapon {
   return pickAttackWeaponList(scene, battle.combatants, attacker, target, weaponUid);

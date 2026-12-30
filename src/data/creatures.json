@@ -3811,7 +3811,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Divers"
+        "arg": "un au choix"
       },
       {
         "id": "limicole"
@@ -8566,7 +8566,11 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Mort ou Nécromancie"
+        "arg": "mort"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "necromancie"
       },
       {
         "id": "perturbant"
@@ -9074,7 +9078,8 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Bêtes, n’importe laquelle du Chaos, Mort ou Ombres"
+        "arg": "un au choix",
+        "maison": "Choix que le livre borne à Bête, à un Domaine du Chaos, à Mort ou à Ombres (LDB 83 l.21), #6044."
       },
       {
         "id": "rage"
@@ -9889,7 +9894,15 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Chaos"
+        "arg": "nurgle"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "slaanesh"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "tzeentch"
       },
       {
         "id": "mutation"
@@ -10118,13 +10131,6 @@
     "grantGroups": [
       "cultiste"
     ],
-    "alsoIn": [
-      {
-        "book": "nuit-de-sang",
-        "page": 4,
-        "quote": "MUTANTS DU CHAOS"
-      }
-    ],
     "milieux": [
       "foret"
     ],
@@ -10180,6 +10186,216 @@
     ]
   },
   {
+    "id": "mutant-aux-yeux-pedoncules",
+    "type": "creatures",
+    "label": "Mutant aux yeux pédonculés",
+    "titre": null,
+    "folder": "Cultistes, les égarés et les damnés",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "dague",
+        "maison": "« Deux des mutants sont armés de dagues et les deux autres tiennent des massues » (NDS 04 l.31), sans dire lesquels : les deux à fourrure tiennent les massues, #6114."
+      },
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "mutation",
+        "arg": "oeil-pedoncule",
+        "maison": "Le profil décrit cette marque du Chaos sans Trait (NDS 04 l.33), #6114."
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "nuit-de-sang",
+      "page": 4,
+      "note": "NDS 04 l.24-33"
+    },
+    "appearance": {
+      "species": "humain",
+      "rendu": {
+        "id": "mutant"
+      }
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "cultiste"
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "nuit-de-sang",
+        "page": 3,
+        "note": "NDS 04 l.5"
+      }
+    }
+  },
+  {
+    "id": "mutant-aux-tentacules",
+    "type": "creatures",
+    "label": "Mutant aux tentacules",
+    "titre": null,
+    "folder": "Cultistes, les égarés et les damnés",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "dague",
+        "maison": "« Deux des mutants sont armés de dagues et les deux autres tiennent des massues » (NDS 04 l.31), sans dire lesquels : les deux à fourrure tiennent les massues, #6114."
+      },
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "tentacules",
+        "value": 6,
+        "count": 2
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "nuit-de-sang",
+      "page": 4,
+      "note": "NDS 04 l.24-33"
+    },
+    "appearance": {
+      "species": "humain",
+      "rendu": {
+        "id": "mutant"
+      }
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "cultiste"
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "nuit-de-sang",
+        "page": 3,
+        "note": "NDS 04 l.5"
+      }
+    }
+  },
+  {
+    "id": "mutant-a-fourrure",
+    "type": "creatures",
+    "label": "Mutant à fourrure",
+    "titre": null,
+    "folder": "Cultistes, les égarés et les damnés",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "shape": {
+          "id": "massue"
+        },
+        "maison": "« Deux des mutants sont armés de dagues et les deux autres tiennent des massues » (NDS 04 l.31), sans dire lesquels : les deux à fourrure tiennent les massues, #6114."
+      },
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "mutation",
+        "arg": "fourrure",
+        "maison": "Le profil décrit cette marque du Chaos sans Trait (NDS 04 l.33), #6114."
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "nuit-de-sang",
+      "page": 4,
+      "note": "NDS 04 l.24-33"
+    },
+    "appearance": {
+      "species": "humain",
+      "rendu": {
+        "id": "mutant"
+      }
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "cultiste"
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "nuit-de-sang",
+        "page": 3,
+        "note": "NDS 04 l.5"
+      }
+    }
+  },
+  {
     "id": "guerrier-du-chaos",
     "type": "creatures",
     "label": "Guerrier du Chaos",
@@ -10233,7 +10449,15 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Chaos"
+        "arg": "nurgle"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "slaanesh"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "tzeentch"
       },
       {
         "id": "maladie"
@@ -11208,7 +11432,7 @@
     "optionals": [
       {
         "id": "lanceur-de-sorts",
-        "arg": "Tzeentch"
+        "arg": "tzeentch"
       },
       {
         "id": "langue-prehensile",
@@ -11327,7 +11551,7 @@
     "optionals": [
       {
         "id": "lanceur-de-sorts",
-        "arg": "Tzeentch"
+        "arg": "tzeentch"
       },
       {
         "id": "langue-prehensile",
@@ -11450,7 +11674,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Slaanesh"
+        "arg": "slaanesh"
       },
       {
         "id": "perturbant"
@@ -11546,7 +11770,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Nurgle"
+        "arg": "nurgle"
       },
       {
         "id": "maladie",
@@ -14416,7 +14640,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Jade"
+        "arg": "vie"
       },
       {
         "id": "magique"
@@ -28113,7 +28337,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Ghyran"
+        "arg": "vie"
       },
       {
         "id": "lanceur-de-sorts-instinctif"
@@ -41365,10 +41589,6 @@
         "value": 30
       },
       {
-        "id": "marchandage",
-        "value": 40
-      },
-      {
         "id": "corps-a-corps",
         "value": 30,
         "spec": "base"
@@ -41536,10 +41756,6 @@
       {
         "id": "intimidation",
         "value": 35
-      },
-      {
-        "id": "marchandage",
-        "value": 55
       },
       {
         "id": "corps-a-corps",
@@ -42004,10 +42220,6 @@
       {
         "id": "athletisme",
         "value": 30
-      },
-      {
-        "id": "calme",
-        "value": 40
       },
       {
         "id": "intuition",
@@ -56433,10 +56645,6 @@
       {
         "id": "discretion",
         "choix": true,
-        "value": 25
-      },
-      {
-        "id": "intuition",
         "value": 25
       },
       {
@@ -86441,10 +86649,6 @@
         "value": 15
       },
       {
-        "id": "intuition",
-        "value": 15
-      },
-      {
         "id": "natation",
         "value": 65
       },
@@ -89501,7 +89705,8 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Chaos"
+        "arg": "peste",
+        "maison": "« Chaos » du bestiaire : le Domaine des prêtres de la Peste (LRCC 23 l.281-287), #6044."
       },
       {
         "id": "arme",
@@ -92988,7 +93193,12 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Ambre, Vie ou Sauvage"
+        "arg": "bete"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "vie",
+        "maison": "Le troisième Domaine que le bestiaire offre, « Sauvage », vient du Grimoire non officiel et n’est pas au catalogue, #6044."
       },
       {
         "id": "studieux-bno"
@@ -93297,7 +93507,15 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Domaine du chaos"
+        "arg": "nurgle"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "slaanesh"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "tzeentch"
       }
     ],
     "skills": [],
@@ -94338,7 +94556,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Tzeentch"
+        "arg": "tzeentch"
       },
       {
         "id": "attaque-caudale",
@@ -94465,7 +94683,19 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Chaos ou Démonologie"
+        "arg": "nurgle"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "slaanesh"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "tzeentch"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "demonologie"
       },
       {
         "id": "tentacules"
@@ -94548,7 +94778,8 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Warp"
+        "arg": "un au choix",
+        "maison": "« Warp » du bestiaire : l’un des trois Domaines skavens, Ruine, Peste ou Ruse (LRCC 23 l.19), #6044."
       },
       {
         "id": "attaque-caudale",
@@ -95028,7 +95259,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Tzeentch"
+        "arg": "tzeentch"
       }
     ],
     "skills": [],
@@ -95143,7 +95374,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Tzeentch"
+        "arg": "tzeentch"
       },
       {
         "id": "arme",
@@ -97868,7 +98099,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Divers"
+        "arg": "un au choix"
       },
       {
         "id": "territorial"
@@ -107281,11 +107512,11 @@
     "traits": [
       {
         "id": "lanceur-de-sorts",
-        "arg": "Magie mineure"
+        "arg": "mineure"
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Tzeentch"
+        "arg": "tzeentch"
       },
       {
         "id": "lanceur-de-sorts",
@@ -107534,11 +107765,11 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Magie mineure"
+        "arg": "mineure"
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Nurgle"
+        "arg": "nurgle"
       },
       {
         "id": "lanceur-de-sorts",
@@ -107795,7 +108026,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Magie mineure"
+        "arg": "mineure"
       },
       {
         "id": "lanceur-de-sorts",
@@ -108048,7 +108279,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Magie mineure"
+        "arg": "mineure"
       },
       {
         "id": "lanceur-de-sorts",
@@ -108561,7 +108792,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Nurgle"
+        "arg": "nurgle"
       },
       {
         "id": "territorial"
@@ -111617,7 +111848,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Tzeentch"
+        "arg": "tzeentch"
       },
       {
         "id": "perturbant"

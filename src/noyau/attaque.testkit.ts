@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { cascadeDeTest } from './cascade.testkit';
 import { etapeEnAttente } from './cascade';
@@ -15,7 +16,7 @@ export const etapeDAttaque = (attaque: AttaqueEnCours, id = 'attack-jet'): Casca
   avecLAttaque({ id, kind: 'jetDAttaque', actorId: attaque.attackerId, annulable: {} }, attaque);
 
 const sequenceDe = (etape: CascadeStep): { pendingCascade: PendingCascade } =>
-  ({ pendingCascade: cascadeDeTest([etape], { title: 'Attaque', icon: 'action/attaquer', purpose: 'combat' }) });
+  ({ pendingCascade: cascadeDeTest([etape], { title: t('jet.attaque'), icon: 'action/attaquer', purpose: 'combat' }) });
 
 /** La séquence de l'attaque `attaque` au curseur (`etapeDAttaque`). */
 export const attaquePosee = (attaque: AttaqueEnCours): { pendingCascade: PendingCascade } => sequenceDe(etapeDAttaque(attaque));

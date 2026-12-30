@@ -30,7 +30,7 @@ import {
 } from '../engine/faits';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { argentEnMots, formatMoney, fromBrass } from '../engine/money';
-import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
+import { varierLaReserve, varierLIndice } from '../engine/talentEffects';
 import { faitsDe } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { rollMiscast, type TirageDeFiasco } from '../engine/miscast';
@@ -81,7 +81,7 @@ import type { CodexTarget } from '../engine/ruleRefs';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 
-const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
+const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', camp: 'groupe', items: [] });
 
 describe('le journal rédige la possession et la donnée désignée', () => {
   it('l’objet reçu par `giveTrapping` se dit par son libellé au catalogue, son nombre et sa source', () => {
@@ -171,9 +171,9 @@ describe('le journal rédige la possession et la donnée désignée', () => {
 describe('le journal rédige une réserve par le champ que le modèle de l’édition écrit (LDB 17 ; CRB 116 l.35)', () => {
   for (const progression of ['4e', '5e'] as const) {
     it(`${progression} : la perte de Résilience et la Détermination dépensée écrivent le champ du modèle, que la phrase nomme par la fiche`, () => {
-      const h = combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [], ...(progression === '5e' ? { progression } : {}), fate: 3, fortune: 3, resilience: 2, resolve: 2, fortuneDeBase: 3 });
+      const h = combattantDeTest({ id: 'h', label: 'Cobaye', camp: 'groupe', items: [], ...(progression === '5e' ? { progression } : {}), fate: 3, fortune: 3, resilience: 2, resolve: 2, fortuneDeBase: 3 });
       const { reserves } = modeleDe(h);
-      const perte = garanti(perdreUnPointDeResilience(h), h.id, 'perte de Résilience');
+      const [perte] = varierLIndice(h, 'perteDeResilience', -1);
       const depense = garanti(varierLaReserve(h, 'determination', -1), h.id, 'Détermination dépensée');
       expect([perte.champ, depense.champ]).toEqual([reserves.perteDeResilience, reserves.determination]);
       expect([perte.valeur, depense.valeur]).toEqual([-1, -1]);
@@ -184,7 +184,7 @@ describe('le journal rédige une réserve par le champ que le modèle de l’éd
   }
 
   it('une réserve n’accepte que les notions qu’un producteur fait varier, et rien ne se dit sans variation', () => {
-    const h = combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [], fortune: 0 });
+    const h = combattantDeTest({ id: 'h', label: 'Cobaye', camp: 'groupe', items: [], fortune: 0 });
     // @ts-expect-error la Détermination varie par sa notion, que le modèle de l’édition mappe à son champ
     varierLaReserve(h, 'resolve', -1);
     expect(varierLaReserve(h, 'fortune', -1)).toBeNull();
@@ -1131,7 +1131,7 @@ describe('le journal rédige l’issue d’une maladie, issue par issue (LDB 20 
 });
 
 describe('le journal rédige un score du navire, l’effectif de son équipage et une solde impayée (MDG 74 l.13, MDG 77 l.11-20 ; MDG 62 l.38)', () => {
-  const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
+  const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', camp: 'groupe', items: [] });
   const PAS_DE_PAIE = { id: 'pas-de-paie', nom: 'Pas de paie' };
   it.each<[string, FaitApplique, string, string]>([
     ['Moral, facteur et bande', faitDeJauge(coque(), { id: 'moral-d-equipage', nom: 'Moral d’équipage' }, -12, 63, { facteur: PAS_DE_PAIE, bande: { id: 'satisfait', nom: 'Satisfait' } }), 'La Sirène : Moral d’équipage −12 (63) (Pas de paie) — « Satisfait ».', 'echec'],
@@ -1158,7 +1158,7 @@ describe('le journal rédige un score du navire, l’effectif de son équipage e
 });
 
 describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d’un vivre de cale et le port d’une commission (MDG 76 l.9 ; MDG 78 l.33-36, MDG 79 l.169, l.179 ; #6869)', () => {
-  const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
+  const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', camp: 'groupe', items: [] });
   const VIN = { id: 'vin', nom: 'Vin' };
   const CHARRETTE = { id: 'pos-1', nom: 'Charrette' };
   const tempete = { libelle: fixtureText('Tempête') };
@@ -1186,7 +1186,7 @@ describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d�
 });
 
 describe('le journal rédige l’Amélioration installée, une réussite, et la commission livrée (MDG 56 l.5 ; MDG 79 l.179 ; #6869)', () => {
-  const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
+  const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', camp: 'groupe', items: [] });
   const chantier = { libelle: fixtureText('Chantier') };
   it.each<[string, FaitApplique, string, string]>([
     ['une Amélioration', faitDAmelioration(coque(), { id: 'ancre', nom: 'Ancre' }, 1), 'La Sirène : Ancre installée (Chantier).', 'reussite'],
@@ -1448,8 +1448,8 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['combat, round', { flux: 'combat', moment: 'round', round: 2 }, '— Round 2 —'],
     ['combat, victoire', { flux: 'combat', moment: 'cloture', issue: 'victoire' }, 'Victoire !'],
     ['combat, défaite', { flux: 'combat', moment: 'cloture', issue: 'defaite' }, 'Défaite…'],
-    ['combat, la réserve du groupe', { flux: 'combat', moment: 'reserve', camp: 'groupe', membres: [lieu('Anna'), lieu('Clara')] }, 'Votre réserve entre dans la bataille : Anna et Clara.'],
-    ['combat, la réserve adverse', { flux: 'combat', moment: 'reserve', camp: 'ennemis', membres: [lieu('Anna')] }, 'La réserve adverse entre dans la bataille : Anna.'],
+    ['combat, la réserve du groupe', { flux: 'combat', moment: 'reserve', camp: { camp: 'groupe' }, membres: [lieu('Anna'), lieu('Clara')] }, 'Votre réserve entre dans la bataille : Anna et Clara.'],
+    ['combat, la réserve adverse', { flux: 'combat', moment: 'reserve', camp: { camp: 'ennemis' }, membres: [lieu('Anna')] }, 'La réserve adverse entre dans la bataille : Anna.'],
     ['combat gagné, sans perte', { flux: 'combat', moment: 'bilan', issue: 'victoire', adversaires: [{ nom: fixtureText('Rat'), nombre: 2 }], morts: [], horsDeCombat: [] }, 'Combat gagné contre 2 × Rat.'],
     ['combat perdu, ses pertes', { flux: 'combat', moment: 'bilan', issue: 'defaite', adversaires: [{ nom: fixtureText('Rat'), nombre: 2 }, { nom: fixtureText('Ogre'), nombre: 1 }], morts: [lieu('Anna')], horsDeCombat: [lieu('Berthold'), lieu('Clara')] },
       'Combat perdu contre 2 × Rat et Ogre. Hors de combat : Berthold et Clara. Tués : Anna.'],
@@ -1619,10 +1619,9 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     ['rythme forcé', { flux: 'voyage', quoi: 'rythmeForce', m: 2 }, 'Rythme forcé : +2 M aujourd’hui.'],
     ['travaux en heures', { flux: 'voyage', quoi: 'travaux', minutes: 180 }, 'Les travaux prennent 3 heures.'],
     ['travaux en jours', { flux: 'voyage', quoi: 'travaux', minutes: 4 * 1440 }, 'Les travaux prennent 4 jours.'],
-    ['réserve du groupe alimentée', { flux: 'combat', quoi: 'reserveAlimentee', par: { id: 'e', nom: 'Dragon' }, camp: 'allies', n: 3, total: 4 }, 'Dragon donne 3 Avantages à la réserve de votre camp, soit 4.'],
-    ['réserve adverse alimentée', { flux: 'combat', quoi: 'reserveAlimentee', par: { id: 'e', nom: 'Dragon' }, camp: 'adversaires', n: 1, total: 1 }, 'Dragon donne 1 Avantage à la réserve adverse, soit 1.'],
-    ['domination du groupe', { flux: 'combat', quoi: 'domination', camp: 'allies', pris: true, reserves: { allies: 3, adversaires: 1 } }, 'Plus nombreux, votre camp prend 1 Avantage à la réserve adverse (3 contre 1).'],
-    ['domination adverse, réserve vide', { flux: 'combat', quoi: 'domination', camp: 'adversaires', pris: false, reserves: { allies: 0, adversaires: 2 } }, 'Plus nombreux, vos adversaires gagnent 1 Avantage (2 contre 0).'],
+    ['domination du groupe', { flux: 'combat', quoi: 'domination', camp: { camp: 'groupe' }, faible: { camp: 'ennemis' }, pris: true, reserve: 3, reste: 1 }, 'Plus nombreux, votre camp prend 1 Avantage à la réserve adverse (3 contre 1).'],
+    ['domination adverse, réserve vide', { flux: 'combat', quoi: 'domination', camp: { camp: 'ennemis' }, faible: { camp: 'groupe' }, pris: false, reserve: 2, reste: 0 }, 'Plus nombreux, vos adversaires gagnent 1 Avantage (2 contre 0).'],
+    ['domination d’un camp nommé sur un autre', { flux: 'combat', quoi: 'domination', camp: { camp: 'camp-3', nom: fixtureText('Le guet') }, faible: { camp: 'camp-4', nom: fixtureText('Les mutins') }, pris: true, reserve: 3, reste: 1 }, 'Le plus nombreux prend 1 Avantage à la réserve d’un autre camp (Les mutins) : Le guet (3 contre 1).'],
   ])('%s', (_cas, compte, texte) => {
     const ambiant = catalogueBranche();
     brancherLeCatalogue(() => cat);

@@ -89,7 +89,7 @@ export function persistanceDeTest(echec: Id<'maladie'>, stupefiant: Id<'maladie'
 export function maladieAuxDes(id: string, rng: RNG, opts: Parameters<typeof contractDisease>[1] = undefined, cat: Catalogue = catalogueDuProcessus()): Disease | null {
   const dz = contractDisease(id, opts, cat);
   if (!dz?.tempsDus) return dz;
-  const porteur: PorteurDeMaladies = { id: 'porteur', label: 'Porteur', kind: 'heros', diseases: [dz] };
+  const porteur: PorteurDeMaladies = { id: 'porteur', label: 'Porteur', camp: 'groupe', diseases: [dz] };
   auxDes(rng, cat)(porteur, id, dz.tempsDus[0]);
   return dz;
 }

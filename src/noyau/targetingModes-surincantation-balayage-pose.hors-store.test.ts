@@ -37,13 +37,13 @@ const arene = () => emptyScene('arene-du-balayage', 16, 12, CAT);
 /** Le héros h1 en (6,6), un allié en (5,6) ; e1 et e2 à son contact, e3 loin. */
 function combat() {
   const hero = combattantDeTest({
-    id: 'h1', kind: 'heros', pos: { x: 6, y: 6 },
+    id: 'h1', camp: 'groupe', pos: { x: 6, y: 6 },
     weapons: [{ uid: 'arme-du-balayage', type: 'melee', label: 'Lame du balayage', reach: 'Moyenne',
       damage: { plusBF: true, flat: 2 }, qualities: [] }],
   });
-  const ally = combattantDeTest({ id: 'h2', kind: 'heros', pos: { x: 5, y: 6 } });
+  const ally = combattantDeTest({ id: 'h2', camp: 'groupe', pos: { x: 5, y: 6 } });
   const ennemi = (id: string, x: number, y: number) =>
-    combattantDeTest({ id, kind: 'ennemi', pos: { x, y }, porteurDeFiche: FICHE_DE_TEST });
+    combattantDeTest({ id, camp: 'ennemis', pos: { x, y }, porteurDeFiche: FICHE_DE_TEST });
   const e1 = ennemi('e1', 7, 6);
   const e2 = ennemi('e2', 6, 7);
   const e3 = ennemi('e3', 12, 6);

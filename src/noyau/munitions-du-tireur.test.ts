@@ -41,7 +41,7 @@ function tireur(over: SurchargeDeCombattant): { c: Combatant; arme: Weapon } {
   return { c, arme };
 }
 
-const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST });
+const cible = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST });
 
 /** Les Dégâts et les Atouts de l'arme que `c` tire. */
 function tir(c: Combatant, arme: Weapon): { degats: Weapon['damage']; atouts: string[] } {
@@ -51,14 +51,14 @@ function tir(c: Combatant, arme: Weapon): { degats: Weapon['damage']; atouts: st
 
 describe('#5252 — qui tire sa munition', () => {
   it('héros, allié à fiche, héros adverse et créature adverse tirent avec les Dégâts et l’Atout de leur munition', () => {
-    for (const over of [{ kind: 'heros' }, { kind: 'heros', porteurDeFiche: FICHE_DE_TEST }, { kind: 'ennemi' }, { kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST }] as const) {
+    for (const over of [{ camp: 'groupe' }, { camp: 'groupe', porteurDeFiche: FICHE_DE_TEST }, { camp: 'ennemis' }, { camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST }] as const) {
       const { c, arme } = tireur(over);
       expect(tir(c, arme), JSON.stringify(over)).toEqual({ degats: { plusBF: false, flat: 6 }, atouts: ['perforante'] });
     }
   });
 
   it('la créature sans munition tire son arme nue', () => {
-    const { c, arme } = tireur({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST });
+    const { c, arme } = tireur({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST });
     c.items = c.items!.filter((i) => i.kind !== 'ammo');
     expect(tir(c, arme)).toEqual({ degats: { plusBF: false, flat: 4 }, atouts: [] });
   });

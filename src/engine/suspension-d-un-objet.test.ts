@@ -26,7 +26,7 @@ describe('op suspendreLObjet (MSRC 10 l.113)', () => {
   let c: Combatant;
   let nu: ReturnType<typeof releve>;
   beforeEach(() => {
-    c = combattantDeTest({ id: 'c', label: 'C', kind: 'heros' });
+    c = combattantDeTest({ id: 'c', label: 'C', camp: 'groupe' });
     applyOps(c, [], { idNeuf: idsDeTest, auteurId: null });
     nu = releve(c);
     poser(c, [

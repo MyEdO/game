@@ -244,7 +244,7 @@ describe('le statut du groupe est lu dans le catalogue de la partie', () => {
     places: carteGatee.places.map((p) => p.id === 'bogenhafen' ? { ...p, when: seuil } : p),
     routes: carteGatee.routes.map((r) => r.id === 'altdorf-auberge-retour' ? { ...r, when: seuil, refus: { texte: raison } } : r),
   }), CAT).worldMap!;
-  const heros = combattantDeTest({ id: 'batelier-du-banc', label: 'Batelier du banc', kind: 'heros', career: carriere, careerLevel: 1 });
+  const heros = combattantDeTest({ id: 'batelier-du-banc', label: 'Batelier du banc', camp: 'groupe', career: carriere, careerLevel: 1 });
   const partie = { ...etatInitialDuJeu(0), worldMap: carteAuStatut };
   const contextes = [CAT, CAT_BRONZE, CAT].map((catalogue) => ({
     ...conditionCtxDe({ ...partie, catalogue }),

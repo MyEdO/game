@@ -41,9 +41,9 @@ export function heroDuDuel(): Combatant {
  *  comme le moteur), et rend le patch qui donne le tour au héros. */
 export function auContact(etat: EtatDeJeu): { H: Combatant; E: Combatant; patch: Pick<EtatDeJeu, 'battle'> } {
   const b = etat.battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const E = b.combatants.find((c) => c.kind === 'ennemi')!;
-  b.combatants.filter((c) => c.kind === 'ennemi' && c.id !== E.id).forEach((e) => (e.dead = true));
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const E = b.combatants.find((c) => c.camp === 'ennemis')!;
+  b.combatants.filter((c) => c.camp === 'ennemis' && c.id !== E.id).forEach((e) => (e.dead = true));
   H.pos = { x: 10, y: 10 }; E.pos = { x: 11, y: 10 };
   H.engagedWith = []; E.engagedWith = [];
   return { H, E, patch: { battle: { ...b, turn: b.order.indexOf(H.id), acted: false, movementUsed: 0 } } };
@@ -57,8 +57,8 @@ export function donnerUnTourNeuf(p: Pick<ProprietaireDuDuel, 'getState' | 'setSt
 }
 
 /** Verse aux deux camps du combat ouvert leur réserve d'Avantage, chaque combattant à celle du sien. AA 84 l.5 */
-export function verserLesReserves(p: Pick<ProprietaireDuDuel, 'getState' | 'setState'>, allies: number, adversaires: number): void {
-  const battle = { ...p.getState().battle!, advantagePools: { allies, adversaires } };
+export function verserLesReserves(p: Pick<ProprietaireDuDuel, 'getState' | 'setState'>, groupe: number, ennemis: number): void {
+  const battle = { ...p.getState().battle!, advantagePools: { groupe, ennemis } };
   mirrorPools(battle.advantagePools, battle.combatants);
   p.setState({ battle });
 }
@@ -111,12 +111,12 @@ export function heroFaceAUnEnnemi(p: ProprietaireDuDuel, scene: Scene): { H: Com
 export function combatReduit(p: ProprietaireDuDuel, scene: Scene, party: JeuDuNoyau['party'], n: number): { H: Combatant[]; E: Combatant[] } {
   ouvrirLeCombat(p, scene, party, 'enc-mutants');
   const b = p.getState().battle!;
-  const H = b.combatants.filter((c) => c.kind === 'heros');
-  const E = b.combatants.filter((c) => c.kind === 'ennemi').slice(0, n);
+  const H = b.combatants.filter((c) => c.camp === 'groupe');
+  const E = b.combatants.filter((c) => c.camp === 'ennemis').slice(0, n);
   const restent = new Set([...H, ...E].map((c) => c.id));
   H.forEach((h, i) => { h.pos = { x: 10, y: 10 + 2 * i }; h.engagedWith = []; });
   E.forEach((e, i) => { e.pos = { x: 11, y: 9 + 2 * i }; e.engagedWith = []; });
-  const bandes = Object.fromEntries(Object.entries(b.bandes ?? {}).map(([camp, bande]) => [camp, { ...bande, effectif: bande!.effectif.filter((id) => restent.has(id)) }]));
+  const bandes = Object.fromEntries(Object.entries(b.bandes ?? {}).map(([camp, bande]) => [camp, { ...bande!, effectif: bande!.effectif.filter((id) => restent.has(id)) }]));
   const order = b.order.filter((id) => restent.has(id));
   p.setState({ battle: { ...b, combatants: [...H, ...E], order, bandes, turn: order.indexOf(H[0].id), action: null, acted: false, movementUsed: 0, movedPreAction: false } });
   return { H, E };
@@ -138,14 +138,14 @@ export const INCANTATION_CRITIQUE: CastResult = { cast: true, roll: 22, target: 
  *  scénarios) ouvert chez `p`, réduit à un héros H, un ennemi E et, sur demande, un second héros ou un second ennemi T,
  *  armés de mêlée ; H joue le tour. `poser` place un combattant par `placeCombatant` et rend le tour à H. */
 export function ouvrirLeDuel(
-  p: ProprietaireDuDuel, contenu: { scene: Scene; party: JeuDuNoyau['party'] }, encId: string, tiers?: 'heros' | 'ennemi',
+  p: ProprietaireDuDuel, contenu: { scene: Scene; party: JeuDuNoyau['party'] }, encId: string, tiers?: 'groupe' | 'ennemis',
 ): { H: Combatant; E: Combatant; T: Combatant | undefined; poser: (c: Combatant, pos: Pt) => void } {
   ouvrirLeCombat(p, contenu.scene, contenu.party, encId);
   const b = p.getState().battle!;
   const unPion = (c: Combatant) => !c.inert && c.bodyShape !== 'vehicule' && footprintN(c) === 1;
-  const H = b.combatants.find((c) => c.kind === 'heros' && !c.aiControlled && unPion(c))!;
-  const E = b.combatants.find((c) => c.kind === 'ennemi' && unPion(c))!;
-  const T = tiers && b.combatants.find((c) => c.kind === tiers && c.id !== H.id && c.id !== E.id && unPion(c));
+  const H = b.combatants.find((c) => c.camp === 'groupe' && !c.aiControlled && unPion(c))!;
+  const E = b.combatants.find((c) => c.camp === 'ennemis' && unPion(c))!;
+  const T = tiers && b.combatants.find((c) => c.camp === tiers && c.id !== H.id && c.id !== E.id && unPion(c));
   for (const c of b.combatants) if (c !== H && c !== E && c !== T) c.dead = true;
   for (const c of [H, E, T]) if (c) c.weapons = [MELEE];
   const poser = (c: Combatant, pos: Pt) => {

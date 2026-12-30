@@ -21,7 +21,7 @@ const objet = (id: string, reste = {}) => ({ ...garanti(itemFromTrappingById(id,
 /** Anna, `sous` sous de cuivre et de quoi vendre ; Bern, qui a l'œil et le bras d'un archer. Le marchand ne prend que ce que `cherche` son métier, s'il est dit. */
 function auComptoir(sous = 24000, jeu = catalogueDuBanc, cherche?: 'forgeron') {
   const banc = ouvrirLeBanc({ catalogue: jeu({ 'commande-au-comptoir': true }) });
-  const membre = (id: string, over = {}) => combattantDeTest({ id, label: id, kind: 'heros', loadouts: [{ id: 'mains' }], items: [], ...over });
+  const membre = (id: string, over = {}) => combattantDeTest({ id, label: id, camp: 'groupe', loadouts: [{ id: 'mains' }], items: [], ...over });
   const scene = emptyScene('comptoir', 4, 4);
   scene.entities.push({
     id: 'forgeron', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 },

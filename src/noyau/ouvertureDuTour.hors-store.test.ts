@@ -59,7 +59,7 @@ function attendu(du: Du, H: Combatant) {
 function ouvrir(ouverture: 'round' | 'suivant', du: Du, premierHorsDeCombat = false) {
   seedBattleRng(7);
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-  const mort = g().battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
+  const mort = g().battle!.combatants.find((c) => c.camp === 'ennemis' && c.id !== E.id)!;
   poser(H, du);
   deDeCombat(100);
   if (ouverture === 'suivant') ouvrirLeTourSuivant(banc, E.id, H.id);

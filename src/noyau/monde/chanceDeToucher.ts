@@ -8,6 +8,7 @@ import { sommeDesModificateursDR, type Combatant, type LigneDeSource, type Weapo
 import { forceDuPorteur } from '../../engine/characteristics';
 import {
   attackTestOf,
+  jetDAttaque,
   circonstancesDe,
   combatValue,
   attackModifiers,
@@ -84,7 +85,7 @@ export function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: 
   const targetVal = finite(val + combineMods(m.mods, cat), NaN);
   if (!Number.isFinite(targetVal)) return null;
   const cible = [...m.sources, ...(opts.effort ? [opts.effort] : [])].reduce(avecSource, cibleDuJetDeCombat(targetVal, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR)));
-  return { cible, modulation: modulationDeLaFiche(attacker, { teste: attackTestOf(attacker, weapon, opts.kind, { cat }) }, cible, cat, { monture: opts.monture }), dOffice: opts.kind === 'melee' && toucheeDOffice(target, opts.emplacement, cat) };
+  return { cible, modulation: modulationDeLaFiche(attacker, { ...jetDAttaque(attacker, weapon, opts.kind, cat), attaque: { mode: opts.kind, contre: target.id, ...(opts.location ? { visee: opts.location } : {}) } }, cible, cat, { monture: opts.monture }), dOffice: opts.kind === 'melee' && toucheeDOffice(target, opts.emplacement, cat) };
 }
 
 export const chancesDeToucher = ({ cible, modulation, dOffice }: NonNullable<ReturnType<typeof attaqueAttendue>>, cat: Catalogue): number =>
@@ -151,7 +152,7 @@ function defensesAttendues(cible: Combatant, weapon: Weapon, cat: Catalogue): { 
     if (!Number.isFinite(valeur)) return [];
     const duTest = (mode === 'parade' ? cibleDuJetDeCombat : cibleDuTest)(valeur, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR));
     const visee = avecDR(m.sources.reduce(avecSource, duTest), vsDefenseDRAdjust(weapon, cat) + (mode === 'parade' ? parryDRAdjust(parante, weapon, cat) : 0));
-    const modulation = modulationDeLaFiche(cible, { teste: mode === 'parade' ? attackTestOf(cible, parante, 'melee', { enOpposition: true, cat }) : { skill: ESQUIVE }, enDefense: true }, visee, cat);
+    const modulation = modulationDeLaFiche(cible, { teste: mode === 'parade' ? attackTestOf(cible, parante, 'melee', { enOpposition: true, cat }) : { skill: ESQUIVE }, enDefense: true, ...(parante ? { arme: parante } : {}) }, visee, cat);
     return modulation ? [{ base, issues: issuesDeLArme(issuesDuDe(visee, modulation, cat), parante, cat) }] : [];
   });
 }

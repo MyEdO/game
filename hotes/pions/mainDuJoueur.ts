@@ -67,7 +67,7 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
   const viseur = Object.keys(cibles).length > 0;
   for (const el of plateau.querySelectorAll<HTMLElement>('.pion')) {
     const vise = el.dataset.id! in cibles;
-    const jeu = viseur && !vise && el.classList.contains('camp-heros') ? null : clicDuCombattant(designation, el.dataset.id!);
+    const jeu = viseur && !vise && el.classList.contains('camp-groupe') ? null : clicDuCombattant(designation, el.dataset.id!);
     el.classList.toggle('ciblable', vise);
     el.dataset.bulle = motsDuCombattant(etat, el.dataset.id!, vise) ?? el.dataset.bulle;
     if (jeu) el.dataset.jeu = JSON.stringify(jeu);

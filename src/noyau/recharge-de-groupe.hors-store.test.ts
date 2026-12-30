@@ -24,7 +24,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * (LDB 13 l.23, l.106 ; arbitrage du 2026-12-09 au ticket #6561).
  */
 const servant = (id: string, x: number, ct: number): Combatant => combattantDeTest({
-  id, label: id, kind: 'heros', pos: { x, y: 6 },
+  id, label: id, camp: 'groupe', pos: { x, y: 6 },
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': ct, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], talents: [], weapons: [],
   skills: [{ id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir', advances: 10 }],
@@ -38,10 +38,10 @@ function setup(cts: { chef: number; s1: number; s2: number } = { chef: 70, s1: 4
   const chef = servant('chef', 5, cts.chef);
   const s1 = servant('s1', 6, cts.s1);
   const s2 = servant('s2', 4, cts.s2);
-  const emplacement = combattantDeTest({ id: 'emplacement', label: 'Affût', kind: 'ennemi', pos: { x: 5, y: 7 }, conditions: [], weapons: [],
+  const emplacement = combattantDeTest({ id: 'emplacement', label: 'Affût', camp: 'ennemis', pos: { x: 5, y: 7 }, conditions: [], weapons: [],
     inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] });
   const adversaire = servant('adversaire', 15, 30);
-  adversaire.kind = 'ennemi';
+  adversaire.camp = 'ennemis';
   const all = [emplacement, chef, s1, s2];
   for (const c of [chef, s1, s2]) serveAtPoste(PASSE, c, poste, all);
   banc.setState({

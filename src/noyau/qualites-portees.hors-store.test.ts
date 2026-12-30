@@ -38,9 +38,9 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 
 function combat(...items: ItemInstance[]) {
   const [main, secondaire] = items.filter((i) => i.kind === 'melee').map((i) => i.uid);
-  const H = combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 1, y: 1 }, items, loadouts: [{ main, secondaire }] as Combatant['loadouts'] });
+  const H = combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 1, y: 1 }, items, loadouts: [{ main, secondaire }] as Combatant['loadouts'] });
   recomputeLoadout(H, CATALOGUE);
-  const E = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 2, y: 1 } });
+  const E = combattantDeTest({ id: 'e', camp: 'ennemis', pos: { x: 2, y: 1 } });
   seedBattleRng(1);
   banc.setState({ battle: { combatants: [H, E], order: ['h', 'e'], baseOrder: ['h', 'e'], turn: 0, round: 1, acted: false, log: [], zones: [] } as never,
     scene: { ...emptyScene('s', 10, 10), label: 's' }, party: [] });

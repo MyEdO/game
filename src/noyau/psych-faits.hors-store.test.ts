@@ -37,9 +37,9 @@ function combat(prep: (H: Combatant, E: Combatant) => void) {
   banc.abandonner();
   g().ensemencerLeTirage(2);
   const b = g().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const E = b.combatants.find((c) => c.kind === 'ennemi')!;
-  b.combatants.filter((c) => c.kind === 'ennemi' && c.id !== E.id).forEach((e) => (e.dead = true));
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const E = b.combatants.find((c) => c.camp === 'ennemis')!;
+  b.combatants.filter((c) => c.camp === 'ennemis' && c.id !== E.id).forEach((e) => (e.dead = true));
   H.pos = { x: 10, y: 10 };
   E.pos = { x: 11, y: 10 };
   for (const c of [H, E]) { c.size = 'moyenne'; c.causesPeur = undefined; c.causesTerreur = undefined; c.psychState = []; c.psychTraits = []; }

@@ -45,14 +45,14 @@ export function distanceDeReperageDeLEmbuscade(get: Get, ambush: NonNullable<Map
   const coques = membres.filter(({ entite }) => estUneCoqueNavale(entite, catalogue));
   const designees = membres.filter(({ membre }) => membre.navireDeCampagne);
   const designee = designees.length === 1 ? designees[0] : undefined;
-  const campagne = designee?.membre.side === 'allie'
+  const campagne = designee?.membre.camp === 'groupe'
     && estUneCoqueNavale(designee.entite, catalogue)
     && estLeNavireDeCampagne(travelPlan?.vehicle, vessel)
     && uidDeCampagnePourLaCoque(designee.entite.vehicule?.id, vessel) !== undefined
     ? designee : undefined;
-  const bord = campagne ?? coques.find(({ membre }) => membre.side === 'allie');
+  const bord = campagne ?? coques.find(({ membre }) => membre.camp === 'groupe');
   if (!bord) return undefined;
-  const hostiles = coques.filter(({ membre }) => membre.side !== 'allie');
+  const hostiles = coques.filter(({ membre }) => membre.camp !== 'groupe');
   if (!hostiles.length) return undefined;
   const corps = (e: SceneEntity) => ({ pos: e.pos, footprint: coteDeLEmpreinte(e, catalogue) });
   return Math.min(...hostiles.map(({ entite }) => distanceAuSol(scene, corps(bord.entite), corps(entite), catalogue))) * sceneMetresPerTile(scene);

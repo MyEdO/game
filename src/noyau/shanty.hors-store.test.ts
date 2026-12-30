@@ -24,7 +24,6 @@ import { sommeDesModificateursDR, type Combatant, type SkillInstance } from '../
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { FIN } from '../engine/journal.testkit';
-import { t } from '../i18n';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { jeterLeRole } from './equipageEnCombat.testkit';
 
@@ -41,7 +40,7 @@ const navigation = () => propulsionsDuNavire('cogue', undefined, 'maritime', cat
  */
 const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, kind: 'heros', characteristics: { ...chars },
+  (blessuresSurLeProfil({ id, name: id, camp: 'groupe', characteristics: { ...chars },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], items: [], skills: [], talents: [], weapons: [],
     fortune: 2, resilience: 2,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 }, ...over })) as unknown as Combatant;
@@ -94,14 +93,14 @@ const singer = (): Combatant => mk('barde', {
 });
 const marin = (): Combatant => mk('marin', { skills: [{ id: 'voile', characteristic: 'agilite', advances: 10 } as SkillInstance] });
 const ship = (over: Partial<Combatant> = {}): Combatant =>
-  mk('ship', { kind: 'heros', bodyShape: 'vehicule', creatureId: 'coracle', crewIds: ['barde', 'marin'], ...over });
+  mk('ship', { camp: 'groupe', bodyShape: 'vehicule', creatureId: 'coracle', crewIds: ['barde', 'marin'], ...over });
 
 /** La chanson ouverte par `chanterLaChanson`, le chanteur connaissant `connues`. */
 function openShanty(connues: readonly string[] = [CHANT.id]) {
   const barde = { ...singer(), talents: connues.map((spec) => ({ talentId: 'chanson-de-marin', spec, times: 1 })) };
   seedBattleRng(3);
   banc.setState({
-    battle: { combatants: [ship(), barde, marin(), mk('ennemi', { kind: 'ennemi' })], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
+    battle: { combatants: [ship(), barde, marin(), mk('ennemi', { camp: 'ennemis' })], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
     party: [barde, marin()], facing: { ship: 'N' }, scene: null as never, gameTime: 0,
   });
   banc.getState().chanterLaChanson('ship');
@@ -165,8 +164,8 @@ describe('Flux « Chanson de marin » (Talent, MDG 39 l.32-40)', () => {
     const st = banc.getState();
     const bard = st.battle!.combatants.find((c) => c.id === 'barde')!;
     const marinC = st.battle!.combatants.find((c) => c.id === 'marin')!;
-    const L = t('crew.shantyLabel', { label: CHANT.label });
-    expect(endShanty(banc.getState, bard)).toEqual([FIN(bard, L), FIN(marinC, L)]);
+    const chant = { kind: 'chansonDeMarin', id: CHANT.id } as const;
+    expect(endShanty(banc.getState, bard)).toEqual([FIN(bard, CHANT.label, chant), FIN(marinC, CHANT.label, chant)]);
     for (const c of st.battle!.combatants) expect(skillDRBonus(c, { id: 'corps-a-corps' })).toBe(0);
     expect(bard.singingShanty).toBeUndefined();
   });
@@ -178,7 +177,7 @@ describe('Flux « Chanson de marin » (Talent, MDG 39 l.32-40)', () => {
     const bard = st.battle!.combatants.find((c) => c.id === 'barde')!;
     const marinC = st.battle!.combatants.find((c) => c.id === 'marin')!;
     const shantyId = bard.singingShanty!.shantyId;
-    const label = bard.singingShanty!.label;
+    const { label } = CHANT;
     for (const c of [bard, marinC]) {
       expect((c.activeEffects ?? []).length).toBeGreaterThan(0);
       expect((c.activeEffects ?? []).every((e) => e.effectId === shantyId)).toBe(true);
@@ -206,7 +205,7 @@ describe('« Suivez le capitaine » : captainOps sur le SEUL titulaire du rôle 
     seedBattleRng(3);
     const capitaine = mk('cap', { skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 20 } as SkillInstance] });
     const mousse = marin();
-    const hull = mk('ship', { kind: 'pnj', bodyShape: 'vehicule', creatureId: 'coracle', crewIds: ['cap', 'marin'] });
+    const hull = mk('ship', { camp: 'neutre', bodyShape: 'vehicule', creatureId: 'coracle', crewIds: ['cap', 'marin'] });
     banc.setState({
       battle: { combatants: [hull, capitaine, mousse], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
       party: [capitaine, mousse], facing: {}, scene: null as never, gameTime: 0,
@@ -222,7 +221,7 @@ describe('« Suivez le capitaine » : captainOps sur le SEUL titulaire du rôle 
   it('sans marin au rôle Capitaine, la chanson reste sans objet pour ce rôle (#4574)', () => {
     seedBattleRng(3);
     const chanteur = mk('chanteur');
-    const hull = mk('ship', { kind: 'pnj', bodyShape: 'vehicule', creatureId: 'coracle', crewIds: [] });
+    const hull = mk('ship', { camp: 'neutre', bodyShape: 'vehicule', creatureId: 'coracle', crewIds: [] });
     banc.setState({
       battle: { combatants: [hull, chanteur], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
       party: [chanteur], facing: {}, scene: null as never, gameTime: 0,

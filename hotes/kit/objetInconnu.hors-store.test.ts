@@ -15,6 +15,7 @@ import { ficheEnScene } from '../../src/hote/ficheEnScene';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { projeter } from '../../src/hote/projection';
 import { texteAuJournal } from '../../src/hote/journal';
+import { fixtureText } from '../../src/i18n/fixtureText';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../../src/noyau/banc.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from '../../src/noyau/compagnies';
 import { applyEffectsLoot } from '../../src/noyau/effets/effets';
@@ -36,7 +37,7 @@ function banc(apprendre: (o: { lame: ItemInstance; cape: ItemInstance }, h: Retu
   const b = ouvrirLeBanc({ catalogue: catalogueDuBanc() });
   const lame = don('epee', ['de-plaies-atroces', 'objet-vampirique', 'laid'], 'lame'), cape = don('cape-du-loup', [], 'cape');
   lame.magieEndormie = { category: 'qualities', id: 'objet-vampirique' };
-  const h = combattantDeTest({ id: 'anna', label: 'Anna', kind: 'heros', items: [{ ...lame, equipped: true }, { ...cape, equipped: true }], loadouts: [{ id: 'l', main: 'lame' }], activeLoadoutId: 'l' });
+  const h = combattantDeTest({ id: 'anna', label: 'Anna', camp: 'groupe', items: [{ ...lame, equipped: true }, { ...cape, equipped: true }], loadouts: [{ id: 'l', main: 'lame' }], activeLoadoutId: 'l' });
   apprendre({ lame: h.items![0], cape: h.items![1] }, h);
   recomputeLoadout(h, b.getState().catalogue);
   b.setState({ party: [h], screen: 'campaign' });
@@ -71,7 +72,7 @@ describe('un objet non identifié tait ce que le groupe ignore', () => {
     b.setState({ merchant: null });
     applyEffectsLoot(b.getState, b.setState, [
       { type: 'giveTrapping', objet: { id: 'cape-du-loup' }, identified: false }, { type: 'giveTrapping', objet: { id: 'epee' }, qualities: ['de-plaies-atroces'], identified: false },
-    ], 'Coffre');
+    ], fixtureText('Coffre'));
     const s = b.getState();
     const ecran = (objet: string) => zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), { fiche: { porteur: 'anna', objet } }, null, []);
     const montres = {

@@ -88,7 +88,7 @@ const vehicule = (
 
 function makeHero(id: string): Combatant {
   return blessuresSurLeProfil({
-    id, label: id, kind: 'heros',
+    id, label: id, camp: 'groupe',
     characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
     items: [], talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
   }) as unknown as Combatant;

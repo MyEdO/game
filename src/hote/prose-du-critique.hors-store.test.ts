@@ -64,7 +64,7 @@ describe('la prose d’une rangée de Critique : l’hôte la lit dans la donné
     ['combattant (LDB 18)', PROSE.combattant, (log) => {
       const { H, E } = enPlace();
       const crit = resolveCritique('ldb', H, 'tete', { forcedRoll: 63 }, banc.getState().catalogue);
-      applyCriticalToTarget(H, 'tete', 0, log, banc.setState, { get: banc.getState, prerolled: crit, ctx: { attackerId: E.id, attackerKind: 'ennemi' } });
+      applyCriticalToTarget(H, 'tete', 0, log, banc.setState, { get: banc.getState, prerolled: crit, ctx: { attackerId: E.id, attackerKind: 'ennemis' } });
     }],
   ];
   it.each(cas)('fenêtre : %s', (_, prose, appliquer) => {

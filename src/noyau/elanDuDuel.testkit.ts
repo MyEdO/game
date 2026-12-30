@@ -103,7 +103,7 @@ export function herosDeLElan(label = 'H'): Combatant {
   const id = idsDeTest('hero');
   const lame = itemFromTrappingById(LAME, idsDeTest, undefined, undefined, DUEL_4E)!;
   const h = combattantDeTest({
-    id, kind: 'heros', label, size: 'moyenne', characteristics: { 'capacite-de-combat': 42, initiative: 42, endurance: 40, 'force-mentale': 40 },
+    id, camp: 'groupe', label, size: 'moyenne', characteristics: { 'capacite-de-combat': 42, initiative: 42, endurance: 40, 'force-mentale': 40 },
     fortune: 0, resilience: 0, items: [lame], loadouts: [{ id: `set-${id}`, main: lame.uid }], activeLoadoutId: `set-${id}`,
   });
   recomputeLoadout(h, DUEL_4E);

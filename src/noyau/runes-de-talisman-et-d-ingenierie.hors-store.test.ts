@@ -43,19 +43,19 @@ const grave = (id: string, rune?: string, porte = true, n = 1): ItemInstance => 
 const heros = (items: ItemInstance[], reste: Partial<Combatant> = {}): Combatant => {
   const arme = items.find((i) => i.kind === 'melee' || i.kind === 'distance');
   const c = combattantDeTest({
-    id: 'h', kind: 'heros', pos: { x: 0, y: 0 }, characteristics: { 'capacite-de-combat': 60, 'capacite-de-tir': 60, endurance: 40 }, wounds: blessuresDeBase(20), items,
+    id: 'h', camp: 'groupe', pos: { x: 0, y: 0 }, characteristics: { 'capacite-de-combat': 60, 'capacite-de-tir': 60, endurance: 40 }, wounds: blessuresDeBase(20), items,
     loadouts: [{ id: 'main', main: arme?.uid }] as Combatant['loadouts'], activeLoadoutId: 'main', ...reste,
   });
   recomputeLoadout(c);
   return c;
 };
-const ennemi = (reste: Partial<Combatant> = {}): Combatant => heros([], { id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60), ...reste });
+const ennemi = (reste: Partial<Combatant> = {}): Combatant => heros([], { id: 'e', camp: 'ennemis', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60), ...reste });
 
 function auCombat(combatants: Combatant[], de = 50, catalogue = cat): Banc {
   const banc = ouvrirLeBanc({ catalogue });
   const order = combatants.map((c) => c.id);
   banc.setState({
-    mode: 'battle', scene: emptyScene('forge', 20, 4), party: combatants.filter((c) => c.kind === 'heros'), journal: [], pendingCascade: null, suspendedCascades: [],
+    mode: 'battle', scene: emptyScene('forge', 20, 4), party: combatants.filter((c) => c.camp === 'groupe'), journal: [], pendingCascade: null, suspendedCascades: [],
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
   });
   poserBattleRng(deDeLaPartie(deFixe(de)));
@@ -183,7 +183,7 @@ describe.each(['4e', '5e'] as const)('runes d’ingénierie : les servants, cœu
     expect([1, 2, 3].map((n) => fm(n).map((v, i) => v - nue[i]))).toEqual([[10, 10, 0, 0], [20, 20, 0, 0], [30, 30, 0, 0]]);
   });
   it('Défense : -30 au tir sur tout servant, un couvert plus léger compris ; rien en mêlée (DPG 34 l.419)', () => {
-    const archer = heros([grave('arc')], { id: 'e', kind: 'ennemi', pos: { x: 9, y: 0 } });
+    const archer = heros([grave('arc')], { id: 'e', camp: 'ennemis', pos: { x: 9, y: 0 } });
     archer.characteristics['capacite-de-tir'] = 70;
     const couverts = (['moyenne', 'totale', 'couvert-ou-a-terre'] as const).flatMap((rangee) => ligneDeRegle('cible-sous-couverture', rangee, { canal: 'distance' }, sous) ?? []);
     const cibles = (rune: string, n: number, env: LigneDeModificateur[] = []) => chacun(equipage(rune, n), (c) => resolveRanged(() => undefined, archer, c, archer.weapons[0], desDe(desEnSuite([50], { ensuite: 50 })), 6, undefined, env, undefined, 2, false, undefined, { deFace: false }, sous).attackerDetail!.target);

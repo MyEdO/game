@@ -25,7 +25,7 @@ describe('Course (Courir) : étape du Test de Course', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
     H.pos = { x: 10, y: 10 };
     H.engagedWith = [];
     const turn = b.order.indexOf(H.id);
@@ -143,7 +143,7 @@ describe('Course (Courir) : étape du Test de Course', () => {
 
   it('Engagé → ouvrirLaCourse n’ouvre rien', () => {
     const { H } = setup();
-    setEngaged(H, banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi')!);
+    setEngaged(H, banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis')!);
     banc.setState({ battle: { ...banc.getState().battle! } });
     banc.getState().ouvrirLaCourse({ x: 16, y: 10 });
     expect(course()).toBeUndefined();

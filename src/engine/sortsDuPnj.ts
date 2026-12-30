@@ -23,6 +23,7 @@ import type { SourceDeDes } from './dice';
 import { sameInstance } from './grantedTraits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { listesHorsDesArcanes } from '../data/schemas/catalogue/ids';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { TraitInstance } from './statEntry';
@@ -85,8 +86,8 @@ function admisParLesQuotas(ct: CasterTalent, sp: SpellData, cat: Catalogue, quot
 function ouvertureDuDomaine(tr: TraitInstance, cat: Catalogue): ListeDeSorts['admet'] | undefined {
   const domaine = tr.arg;
   if (domaine == null || !entreeDe('traits', tr.id, cat)?.capabilities?.spellcaster) return undefined;
-  if (!entreeDe('domains', domaine, cat) && !entreeDe('gods', domaine, cat)?.chaosSpells?.length) return undefined;
-  return (sp) => domainesDuSort(sp, cat).includes(domaine);
+  if (!entreeDe('domains', domaine, cat) && !listesHorsDesArcanes(tr.id, cat).some((liste) => liste.id === domaine)) return undefined;
+  return (sp) => sp.famille === domaine || domainesDuSort(sp, cat).includes(domaine);
 }
 
 function domainesDuSort(sp: SpellData, cat: Catalogue): readonly string[] {

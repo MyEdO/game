@@ -46,7 +46,7 @@ const DEFS = [...skills, ...talents];
  *  d'effets, Activité hors combat, jeu de taverne, rôle d'équipage. */
 const PORTES_JOUEUR: [string, unknown][] = [
   ['careerLevels', careerLevels], ['species', species], ['stars', stars], ['optionsDeCreation', optionsDeCreation],
-  ['talents(passive/grantCareerSkill)', talents], ['tables', tablesJson],
+  ['talents(passive/grantCareerSkill)', talents.map(({ passive, passiveParSpec, effects }) => ({ passive, passiveParSpec, effects }))], ['tables', tablesJson],
   ['activities', activitiesJson], ['tavernGames', tavernGamesJson], ['crewRoles', crewRolesJson],
 ];
 

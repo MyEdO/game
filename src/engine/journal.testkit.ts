@@ -22,11 +22,11 @@ export const donneeDe = (e: EntreeDuJournal): FaitApplique | CodexTarget | Criti
 export const opPoseeDe = (e: EntreeDuJournal): OpAppliquee | undefined => (e.sorte === 'fait' && e.fait.genre === 'effet' && 'op' in e.fait && e.fait.valeur > 0 ? e.fait.op : undefined);
 
 /** L'entrée de la fin de l'effet de libellé `libelle` que porte `c`, posé par `entite`. */
-export const FIN = (c: Pick<Combatant, 'id' | 'label' | 'kind'>, libelle: string, entite?: EffectSource): EntreeDuJournal =>
+export const FIN = (c: Pick<Combatant, 'id' | 'label' | 'camp'>, libelle: string, entite?: EffectSource): EntreeDuJournal =>
   ({ sorte: 'fait', nom: nomDe(c), fait: { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: { ...(entite ? { entite } : {}), libelle: dataLabel(libelle) }, valeur: -1 } });
 
 /** L'entrée de la prolongation d'un Round de l'effet de libellé `libelle` que porte `c`, posé par `entite`. LDB 47 l.309 */
-export const PROL = (c: Pick<Combatant, 'id' | 'label' | 'kind'>, libelle: string, entite?: EffectSource): EntreeDuJournal =>
+export const PROL = (c: Pick<Combatant, 'id' | 'label' | 'camp'>, libelle: string, entite?: EffectSource): EntreeDuJournal =>
   ({ sorte: 'fait', nom: nomDe(c), fait: { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: { ...(entite ? { entite } : {}), libelle: dataLabel(libelle) }, valeur: 0, duree: { rounds: 1 } } });
 
 /** Vrai pour l'entrée d'une fin ou d'une prolongation d'effet actif (`FIN`, `PROL`). */
@@ -129,7 +129,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
       if (c.flux === 'interlude') return c.par.nom;
       if (c.flux === 'marche') return 'par' in c ? c.par.nom : 'port' in c ? c.port.nom : '';
       if (c.flux === 'enfoncement') return c.porte;
-      if (c.flux === 'combat') return c.quoi === 'reserveAlimentee' ? c.par.nom : '';
+      if (c.flux === 'combat') return c.quoi === 'reserveDAbordage' ? c.navire.nom : '';
       switch (c.quoi) {
         case 'touche': return `${c.lanceur.nom} ${c.rangee}`;
         case 'tour': return 'adversaire' in c ? c.adversaire.nom : '';

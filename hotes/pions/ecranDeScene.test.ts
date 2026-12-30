@@ -61,7 +61,7 @@ function aLEcran(montre = true) {
     ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, equipe: enScene(etat())!.equipe.map((m) => ({ ...m, attrs: '' })), pied: [], mener: null, fenetre, nouvelles: [], trouvaille: null, fouille: null, refus: null, chapitre: null, metier: null, choix: null, }, chemin);
   };
   if (montre) montrer(2);
-  const meneur = () => { const el = racine.querySelector<HTMLElement>('.pion.camp-heros')!; return [parseFloat(el.style.left), el.classList.contains('marche')] as const; };
+  const meneur = () => { const el = racine.querySelector<HTMLElement>('.pion.camp-groupe')!; return [parseFloat(el.style.left), el.classList.contains('marche')] as const; };
   return { racine, ecran, montrer, meneur, clics, quitter: () => vie.abort() };
 }
 
@@ -163,7 +163,7 @@ it('au téléphone, le groupe se tient au-dessus des gestes du lieu, si haut qu�
       return this.matches('.gs-lieu') ? new DOMRect(13, lieu.y, 369, lieu.h) : new DOMRect(0, 0, 0, 0);
     });
     const { racine } = aLEcran();
-    const pion = racine.querySelector<HTMLElement>('.pion.camp-heros')!, plateau = pion.closest<HTMLElement>('[style*="scale"]')!;
+    const pion = racine.querySelector<HTMLElement>('.pion.camp-groupe')!, plateau = pion.closest<HTMLElement>('[style*="scale"]')!;
     const [, y, k] = /translate\(.+px, (.+)px\) scale\((.+)\)/.exec(plateau.style.transform)!.map(Number);
     return y + parseFloat(pion.style.top) * k;
   };
@@ -257,7 +257,7 @@ it('une partie reprise s’ouvre sur sa page, sans scène montrée encore ; ferm
 
 it('au bout d’un voyage, la page se pose devant le lieu où l’on arrive ; la scène rendue y remet le groupe (#7976)', () => {
   const { racine, ecran, montrer } = aLEcran();
-  const groupe = () => racine.querySelectorAll('.pion.camp-heros').length;
+  const groupe = () => racine.querySelectorAll('.pion.camp-groupe').length;
   const parti = groupe();
   ecran.enFond({ compagnie: page }, { decor: emptyScene('ruine', 6, 6), catalogue: catalogueDuBanc() });
   expect([racine.classList.contains('en-fond'), groupe(), racine.querySelectorAll('.gs-sortie').length]).toEqual([true, 0, 0]);

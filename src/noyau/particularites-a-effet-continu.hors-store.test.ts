@@ -47,13 +47,13 @@ const epee = (uid: string, ...qualites: string[]) => ({
 const rations = (n: number): ItemInstance[] => Array.from({ length: n }, (_, i) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid: `r${i}` }));
 /** Le héros `h` qui porte `objets`, le premier en main. */
 function heros(cat: Catalogue, objets: ItemInstance[], over: Partial<Combatant> = {}): Combatant {
-  const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', pos: { x: 1, y: 1 }, characteristics: CARACTERISTIQUES, items: objets,
+  const c = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', pos: { x: 1, y: 1 }, characteristics: CARACTERISTIQUES, items: objets,
     loadouts: [{ id: 'main', main: objets[0]?.uid }] as Combatant['loadouts'], activeLoadoutId: 'main', ...over });
   recomputeLoadout(c, cat);
   return c;
 }
 const autre = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x: 2, y: 1 }, groups: ['humain'], characteristics: CARACTERISTIQUES, ...over });
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x: 2, y: 1 }, groups: ['humain'], characteristics: CARACTERISTIQUES, ...over });
 
 const rngAvant = battleRng();
 afterEach(() => { poserBattleRng(rngAvant); setCadence('manuel'); });
@@ -61,7 +61,7 @@ afterEach(() => { poserBattleRng(rngAvant); setCadence('manuel'); });
 function auCombat(cat: Catalogue, combattants: Combatant[]): Banc {
   const banc = ouvrirLeBanc({ catalogue: cat });
   const order = combattants.map((c) => c.id);
-  banc.setState({ mode: 'battle', party: combattants.filter((c) => c.kind === 'heros'), pendingLogQueue: [], scene: emptyScene('s', 9, 3, cat),
+  banc.setState({ mode: 'battle', party: combattants.filter((c) => c.camp === 'groupe'), pendingLogQueue: [], scene: emptyScene('s', 9, 3, cat),
     battle: { combatants: combattants, order, baseOrder: order, turn: 0, round: 1, log: [], zones: [], over: null, ...etatDeTourNeuf() } as never });
   return banc;
 }
@@ -101,7 +101,7 @@ describe('un cran de Difficulté compte aussi au Test qu’un effet jette d’of
   /** Le plus haut d100 qui réussit la Discrétion du porteur, jetée par `jeter`. */
   const seuil = (jeter: (banc: Banc) => void, ...qualites: string[]) => {
     const reussit = (d100: number) => {
-      const banc = auCombat(cat, [heros(cat, [epee('nue'), epee('sac', 'glissante-fx', ...qualites)], { id: 'e', kind: 'ennemi' })]);
+      const banc = auCombat(cat, [heros(cat, [epee('nue'), epee('sac', 'glissante-fx', ...qualites)], { id: 'e', camp: 'ennemis' })]);
       poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 100 ? d100 : min))));
       jeter(banc);
       return hasCondition(lu(banc, 'e'), 'a-terre');
@@ -129,8 +129,8 @@ describe.each(jumelles('nature-solitaire'))('%s : seul ou non (ADE II 21 l.168)'
   });
   it('un compagnon présent compte, mort il ne compte plus', () => {
     const bete = { groups: ['bete'] };
-    expect(duel(CAT_4E, bete, autre('ami', { kind: 'heros' }))[0]).toEqual([-1]);
-    expect(duel(CAT_4E, bete, autre('ami', { kind: 'heros', dead: true }))[0]).toEqual([1]);
+    expect(duel(CAT_4E, bete, autre('ami', { camp: 'groupe' }))[0]).toEqual([-1]);
+    expect(duel(CAT_4E, bete, autre('ami', { camp: 'groupe', dead: true }))[0]).toEqual([1]);
   });
 
   const entrees: EntreesDeLaPartie = { graine: 7, catalogue: CAT_4E, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
@@ -152,7 +152,7 @@ describe.each(jumelles('nature-solitaire'))('%s : seul ou non (ADE II 21 l.168)'
   });
   it('à l’outil d’un Test de scène, réussi ou raté', () => {
     expect(aLEtabli([])).toEqual([[1], [1]]);
-    expect(aLEtabli([autre('ami', { kind: 'heros' })])).toEqual([[-1], [-1]]);
+    expect(aLEtabli([autre('ami', { camp: 'groupe' })])).toEqual([[-1], [-1]]);
     expect(aLEtabli([], [{ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 3, y: 3 } } as never])).toEqual([[-1], [-1]]);
   });
 });
@@ -162,7 +162,7 @@ it('les présents hors combat : le groupe et la scène, le groupe seul en interl
   const scene = emptyScene('s', 9, 3, CAT_4E);
   scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 3, y: 1 } } as never);
   const h = heros(CAT_4E, []);
-  banc.setState({ party: [h, autre('ami', { kind: 'heros' })], scene, battle: null });
+  banc.setState({ party: [h, autre('ami', { camp: 'groupe' })], scene, battle: null });
   const s = banc.getState();
   expect([s, { ...s, interlude: {} as never }, { ...s, travelPlan: {} as never }].map((etat) => groupesDesPresents(etat, h).length)).toEqual([2, 1, 1]);
 });
@@ -171,8 +171,8 @@ describe.each(jumelles('phare-des-vents'))('%s : qui a Seconde vue voit le porte
   it('le voyant n’est pas surpris, son compagnon l’est', () => {
     const surpris = (...qualites: string[]) => {
       const lent = { characteristics: { ...CARACTERISTIQUES, initiative: 1 } };
-      const rodeur = heros(CAT_4E, [epee('nue'), epee('phare', ...qualites)], { id: 'e', label: 'Rôdeur', kind: 'ennemi', characteristics: { ...CARACTERISTIQUES, agilite: 90 } });
-      const banc = auCombat(CAT_4E, [heros(CAT_4E, [], { ...lent, talents: [{ talentId: 'seconde-vue', times: 1 }] as never }), autre('ami', { kind: 'heros', ...lent }), rodeur]);
+      const rodeur = heros(CAT_4E, [epee('nue'), epee('phare', ...qualites)], { id: 'e', label: 'Rôdeur', camp: 'ennemis', characteristics: { ...CARACTERISTIQUES, agilite: 90 } });
+      const banc = auCombat(CAT_4E, [heros(CAT_4E, [], { ...lent, talents: [{ talentId: 'seconde-vue', times: 1 }] as never }), autre('ami', { camp: 'groupe', ...lent }), rodeur]);
       setCadence('rapide');
       seedBattleRng(1);
       applySurprise(banc.getState, banc.setState, 'groupe');

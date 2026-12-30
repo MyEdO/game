@@ -97,7 +97,7 @@ function face(vehicule: string, role: typeof SOLDAT | typeof CHASSEUR, cat = CAT
   const garde = ouverture.etat();
   ouverture.fermer();
   const battle = garde.battle!;
-  const heros = battle.combatants.find((c) => c.kind === 'heros')!;
+  const heros = battle.combatants.find((c) => c.camp === 'groupe')!;
   heros.pos = depuis;
   if (aZero) battle.combatants.find((c) => c.id === COQUE)!.wounds.current = 0;
   poserLAltitude(battle.combatants, battle.combatants.find((c) => c.id === COQUE)!, altitude);
@@ -216,7 +216,7 @@ describe('le Critique d’un coup visé s’ouvre à l’emplacement', () => {
 describe('un aéronef encaisse comme un personnage et garde son cap (DPG 28 l.23)', () => {
   it.each([SOLDAT, CHASSEUR])('le %s le blesse ; lui seul se tourne', (role) => {
     face('dirigeable-moyen', role);
-    const heros = garanti(etat().battle!.combatants.find((c) => c.kind === 'heros'), role, 'héros').id;
+    const heros = garanti(etat().battle!.combatants.find((c) => c.camp === 'groupe'), role, 'héros').id;
     expect(etat().facing[COQUE], 'sans cap écrit : le nord').toBe('N');
     declarer();
     partie!.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(etat())] });

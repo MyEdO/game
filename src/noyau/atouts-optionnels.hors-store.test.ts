@@ -27,6 +27,7 @@ import { fenetreDAttaque } from './fenetreDAttaque';
 import { composerLeJeu } from '../hote/catalogue';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const hallebarde = (tailleAttachee = false) => weaponFromItem(itemFromTrappingRef({
   id: 'hallebarde', ...(tailleAttachee ? { qualities: [{ id: 'taille' }] } : {}),
@@ -40,7 +41,7 @@ function ouvrirLattaque(aa: boolean, usee = false) {
   if (usee) arme.damageTaken = 4;
   H.weapons = [arme];
   H.skills = [...H.skills, { id: 'corps-a-corps', spec: 'armes-d-hast', characteristic: 'capacite-de-combat', advances: 0 }];
-  openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+  openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
   const armeDuCoup = () => {
     const s = banc.getState();
     return attackWeaponOf(findTrappingById, s.scene, s.battle!, H, E, attaqueEnCours(s)!);
@@ -139,7 +140,7 @@ function ouvrirLaBaliste() {
   H.mannedPoste = poste;
   recomputeLoadout(H);
   const tirer = (atout?: 'precise' | 'volee', avant?: () => void) => {
-    openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null, weaponUid: poste.item.uid }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null, weaponUid: poste.item.uid }, fixtureText('Attaque'), 'action/attaquer');
     avant?.();
     if (atout) banc.getState().jetRegler('cascade', 'atoutOptionnel', atout, idDeLAttaque(banc.getState()));
     const s = banc.getState();

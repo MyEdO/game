@@ -33,7 +33,6 @@ import { porteursDeLaCotisation, faitsDuMouvement, mouvementDeLaBourseDuGroupe }
 import { verrousDe, verrousMis } from '../monde/scene';
 import { flowEffects } from '../../engine/flowCore';
 import { isOutOfAction, hasCondition, COND } from '../../engine/conditions';
-import { campDeNature } from '../../engine/relations';
 import type { Camp } from '../../engine/relations';
 import { ecrireLesPorteurs, lotDeLObjet, patchDuTransfert } from '../monde/carrier';
 import { garanti } from '../../lib/garanti';
@@ -97,10 +96,10 @@ export function gearFromEffects(
 /** Une ligne de butin qui donne un objet neuf (`gearFromEffects`). */
 type LigneDeDon = Extract<LootGear, { effect: object }>;
 
-/** Ceux de `combattants` qui laissent leurs possessions au vainqueur : chaque combattant du camp `vaincu` hors de combat sans
+/** Ceux de `combattants` qui laissent leurs possessions au vainqueur : chaque combattant des camps `vaincus` hors de combat sans
  *  `exitReason` et hors des `rentres`, qui survivent et regagnent leur compagnie. #5201 § 7 ; MyEdO/game#7875 */
-export const vaincusADepouiller = (combattants: readonly Combatant[], vaincu: Camp, rentres: ReadonlySet<string>, cat: Catalogue): Combatant[] =>
-  combattants.filter((c) => campDeNature(c) === vaincu && !c.exitReason && !rentres.has(c.id) && isOutOfAction(c, cat));
+export const vaincusADepouiller = (combattants: readonly Combatant[], vaincus: readonly Camp[], rentres: ReadonlySet<string>, cat: Catalogue): Combatant[] =>
+  combattants.filter((c) => vaincus.includes(c.camp) && !c.exitReason && !rentres.has(c.id) && isOutOfAction(c, cat));
 
 /** Les lignes de butin des possessions de `vaincus` : un lot (`lotDeLObjet`) par objet qu'aucun de ses contenants ne tient, que la
  *  ligne `transfert` fige, l'armure faite pour son porteur (`quitterSonPorteur`) ; leur Bourse va à `verserLesBourses`. Sous `repris`,
@@ -172,12 +171,12 @@ export const avantLesPertes = (heros: readonly Combatant[]): AvantLesPertes =>
 /** Les pertes du combat des héros réécrits `heros` (`PertesDuMembre`), depuis leur instantané `avant` et leurs
  *  combattants de la bataille `combattants` : la tranche neuve de `critEntriesSuffered`, répétitions comprises, et les
  *  séquelles de fiche (`traumaId`) dont l'`uid` est neuf : une séquelle sans fiche suit son critique, déjà compté
- *  (`stampCriticalEscalation`). Un héros sans perte n'a pas d'entrée, ni celui de l'autre camp que `camp`, qui compte aux
- *  vaincus. #5742, #7160 */
+ *  (`stampCriticalEscalation`). Un héros sans perte n'a pas d'entrée, ni celui d'un autre camp que `camp`, `groupe` pour
+ *  un héros hors de la bataille. #5742, #7160 */
 export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[], combattants: readonly Combatant[], camp: Exclude<Camp, 'neutre'>, cat: Catalogue): PertesDuMembre[] {
   return heros.flatMap((h) => {
     const c = combattants.find((x) => x.id === h.id);
-    if ((!!c && campDeNature(c) === 'hostile') !== (camp === 'hostile')) return [];
+    if ((c?.camp ?? 'groupe') !== camp) return [];
     const deja = avant.get(h.id);
     const pertes: Perte[] = [
       ...(h.dead && !deja?.mort ? [{ genre: 'mort' } as const] : []),

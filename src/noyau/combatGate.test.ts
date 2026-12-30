@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { combatAdvanceBlocked } from './combatGate';
 import type { ArbiterState } from './modalArbiter';
 import { cascadeDeTest } from './cascade.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 /**
  * Garde unique de reprise (A1) — strictement ISO aux 4 gardes historiques. Seul
@@ -25,7 +26,7 @@ describe('combatAdvanceBlocked — garde de reprise unifiée (A1, iso)', () => {
     // Ni la Maladresse ni la RÉVÉLATION ne sont des pendings à part : ce sont des ÉTAPES de
     // `pendingCascade` (#942 L8) — un seul terme les couvre toutes.
     expect(combatAdvanceBlocked(s({ pendingCascade: cascadeDeTest([]) }))).toBe(true);
-    expect(combatAdvanceBlocked(s({ pendingCascade: cascadeDeTest([{ id: 'r', kind: 'round', reveal: { kind: 'round', title: 'x', lines: [] } }]) }))).toBe(true);
+    expect(combatAdvanceBlocked(s({ pendingCascade: cascadeDeTest([{ id: 'r', kind: 'round', reveal: { kind: 'round', title: fixtureText('x'), lines: [] } }]) }))).toBe(true);
   });
 
   it('pendingRoundStart : ignoré par défaut, MAIS bloque avec {roundStart:true} (iso maybeRunEnemyTurn)', () => {

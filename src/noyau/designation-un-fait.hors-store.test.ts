@@ -40,7 +40,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 
 /** Le héros du banc, de la carrière du banc au Niveau 1. */
-const heros = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'h1', label: 'Hardi', kind: 'heros', career: CARRIERE, careerLevel: 1, ...over });
+const heros = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'h1', label: 'Hardi', camp: 'groupe', career: CARRIERE, careerLevel: 1, ...over });
 
 describe('l’emplacement de carrière au choix désigné (LDB 09 l.34-44 ; CRB 045 l.25)', () => {
   const niveaux = () => levelsForCareer(CARRIERE, CATALOGUE);

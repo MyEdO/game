@@ -5,6 +5,7 @@
  * le vainqueur choisit qui agit avant ; plus de deux à égalité : tri par insertion dans l'ordre d'entrée (M2 de #6968).
  * LDB 13 l.31, l.35-43 ; LDB 12 l.160 ; CRB 033 l.29 ; CRB 021 l.141 ; CRB 086 l.224
  */
+import type { PlayerText } from '../../i18n/playerText';
 import { asTest, buildBand, choiceStep, dieStep, gardeDeDeuxJets, jouerLaSequence, pousseSi, type BandPorteur, type DieStepSpec } from '../rollSeam';
 import { confierLaBorne, franchirLeTirageDOuverture } from '../cascade';
 import { comptePorteursDeSuite } from '../effets/suites';
@@ -46,7 +47,7 @@ type SuiteDeLInitiative = Pick<PendingCascade, 'ouvertureDuCombat'> | Pick<Pendi
 
 /** Joue `step` et ce qui la suit sous `suite`, qui la reprend à sa clôture ; rend `false` quand aucune étape n'a pris la
  *  main : l'appelant poursuit sur place. L'étape d'ouverture qu'aucun siège ne tient se franchit (`franchirLeTirageDOuverture`). */
-function jouerSousSaSuite(get: Get, set: SetFn, steps: readonly BuiltCascadeStep[], title: string, suite: SuiteDeLInitiative): boolean {
+function jouerSousSaSuite(get: Get, set: SetFn, steps: readonly BuiltCascadeStep[], title: PlayerText, suite: SuiteDeLInitiative): boolean {
   const avant = comptePorteursDeSuite(get());
   jouerLaSequence(get, set, { title, icon: ICONE, purpose: 'combat', steps });
   if (comptePorteursDeSuite(get()) <= avant || !confierLaBorne(get, set, suite)) return false;

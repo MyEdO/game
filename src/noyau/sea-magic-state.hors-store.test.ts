@@ -147,7 +147,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     it('un Contre-sort raté laisse au Sort le DR net du lanceur, le vent compté une fois (LDB 46 l.186)', () => {
       const apres = (travelPlan: unknown) => {
         const w = { ...wizard('cieux'), pos: { x: 1, y: 1 } };
-        const contre = combattantDeTest({ id: 'contre', label: 'Contre', kind: 'ennemi', pos: { x: 3, y: 1 } });
+        const contre = combattantDeTest({ id: 'contre', label: 'Contre', camp: 'ennemis', pos: { x: 3, y: 1 } });
         freshCastState(w, travelPlan);
         banc.setState({
           battle: { combatants: [w, contre], order: [w.id, contre.id], turn: 0, round: 1, acted: false, log: [] } as never,
@@ -182,7 +182,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     /** Valeur de Focalisation du lanceur de la fixture : FM 40 + 10 Augmentations, Test Intermédiaire. */
     const VALEUR = 50;
     const lanceurDeVie = (talents: Combatant['talents'] = [], items: Combatant['items'] = []): Combatant => combattantDeTest({
-      id: 'jade', label: 'Jade', kind: 'heros', characteristics: { 'force-mentale': 40 }, spells: [SORT_DE_VIE], talents, items,
+      id: 'jade', label: 'Jade', camp: 'groupe', characteristics: { 'force-mentale': 40 }, spells: [SORT_DE_VIE], talents, items,
       skills: [{ id: 'focalisation', spec: 'vie', characteristic: 'force-mentale', advances: 10 }],
     });
     const etape = (b: Banc) => b.getState().pendingCascade?.participants.find((st) => st.kind === 'focalisation');

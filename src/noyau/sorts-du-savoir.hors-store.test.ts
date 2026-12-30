@@ -54,7 +54,7 @@ const SECONDE_VUE = { characteristics: { initiative: 60 }, talents: [{ talentId:
 
 describe('percer un voile au prix d’un Test', () => {
   it.each([['invisible', 90, 10, true], ['invisible', 10, 90, false], ['leurre', 90, 10, true]] as const)('Lever le voile : qui se cache (%s), Force Mentale %i contre %i : aperçu %s (VDM 27 l.183)', (forme, sienne, autre, voit) => {
-    const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': sienne } as never }), pion('cache', 'ennemi', 8, { characteristics: { 'force-mentale': autre } as never }), loin()]);
+    const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': sienne } as never }), pion('cache', 'ennemis', 8, { characteristics: { 'force-mentale': autre } as never }), loin()]);
     applyOps(lu(b, 'cache'), [{ op: 'inapercu', forme } as GameOp], { idNeuf: idsDeTest, auteurId: null, catalogue: b.getState().catalogue, label: 'voile', source: { kind: 'sort', id: 'alerte' }, defaultDurationRounds: 5 });
     lancer(b, 'lever-le-voile');
     const vu = () => apercoit(lu(b, 'mage'), lu(b, 'cache'), b.getState().catalogue, 'adversaire');
@@ -66,7 +66,7 @@ describe('percer un voile au prix d’un Test', () => {
   });
 
   it.each([[90, 10, 'plein'], [10, 90, 'noir']] as const)('Lever le voile : l’obscurité magique, Force Mentale %i contre %i : %s (VDM 27 l.183)', (sienne, autre, vu) => {
-    const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': sienne } as never }), pion('sorcier', 'ennemi', 14, { characteristics: { 'force-mentale': autre } as never }), loin()]);
+    const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': sienne } as never }), pion('sorcier', 'ennemis', 14, { characteristics: { 'force-mentale': autre } as never }), loin()]);
     lancer(b, 'horreurs-noires', { auteur: 'sorcier', sur: [], centre: { x: 9, y: 5 } });
     lancer(b, 'lever-le-voile');
     const eclaire = () => eclairagePourLePorteur(b.getState() as never, lu(b, 'mage'), lu(b, 'mage').pos!, { x: 9, y: 5 }, b.getState().catalogue);
@@ -78,7 +78,7 @@ describe('percer un voile au prix d’un Test', () => {
   });
 
   it('Chevaucher l’obscurité 5e : l’éthéré et le démon voient l’esprit invisible, et lui les voit ; le mortel non (CRB 072 l.37)', () => {
-    const cachee = (id: string, plus: object) => pion(id, 'ennemi', 9, { ...plus, activeEffects: [{ label: 'x', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'inapercu', forme: 'invisible' }] }] } as never);
+    const cachee = (id: string, plus: object) => pion(id, 'ennemis', 9, { ...plus, activeEffects: [{ label: 'x', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'inapercu', forme: 'invisible' }] }] } as never);
     const b = ouvrir('5e', [mage(), cachee('spectre', { traits: [{ id: 'ethere' }] }), cachee('demon', { groups: ['demon'] }), cachee('mortel', {}), loin()]);
     lancer(b, 'chevaucher-l-obscurite');
     const esprit = b.getState().battle!.combatants.find((x) => x.summon)!, voit = (de: Combatant, a: Combatant) => apercoit(de, a, b.getState().catalogue, 'adversaire');
@@ -86,7 +86,7 @@ describe('percer un voile au prix d’un Test', () => {
   });
 
   it.each([[2, 10], [4, 10], [6, 13]])('Illusion du cœur 5e : qui a la Seconde vue doit battre les %i DR de l’Incantation, et finit en %i (CRB 071 l.527)', (dr, x) => {
-    const b = ouvrir('5e', [mage(), pion('voyant', 'ennemi', 16, SECONDE_VUE), loin()]);
+    const b = ouvrir('5e', [mage(), pion('voyant', 'ennemis', 16, SECONDE_VUE), loin()]);
     lancer(b, 'illusion', { centre: { x: 10, y: 5 }, dr });
     mener(b, 'voyant', 10, 1);
     expect(lu(b, 'voyant').pos!.x).toBe(x);
@@ -104,7 +104,7 @@ describe('lire une personne', () => {
   const BETE = { ...MUTANT, groups: ['bete'] } as unknown as Partial<Combatant>;
 
   it('Yeux de Volans : la Corruption et les mutations du corps de qui est en vue, jamais d’une bête ni d’une plante, encore après un rechargement (VDM 27 l.278)', () => {
-    const b = ouvrir('4e', [mage(), pion('mutant', 'ennemi', 8, MUTANT), pion('bete', 'ennemi', 9, BETE), pion('arbre', 'ennemi', 9, { ...MUTANT, groups: ['vegetal'] } as never), pion('sain', 'ennemi', 10), loin()]);
+    const b = ouvrir('4e', [mage(), pion('mutant', 'ennemis', 8, MUTANT), pion('bete', 'ennemis', 9, BETE), pion('arbre', 'ennemis', 9, { ...MUTANT, groups: ['vegetal'] } as never), pion('sain', 'ennemis', 10), loin()]);
     lancer(b, 'yeux-de-volans');
     const vus = () => presencesRevelees(b.getState()).map(({ id, faits }) => ({ id, faits: faits?.map((f) => ('ids' in f ? f.ids : 'points' in f ? f.points : f.quoi)) }));
     expect(vus()).toEqual([{ id: 'mutant', faits: [3, ['chair-duveteuse']] }]);
@@ -113,18 +113,18 @@ describe('lire une personne', () => {
   });
 
   it('Connais Ton Ennemi : la cible dit son profil, ses Traits, ses Compétences et ses Talents (AA 40 l.23)', () => {
-    const b = ouvrir('4e', [mage(), pion('a', 'ennemi', 7, { traits: [{ id: 'infravision' }], skills: [{ id: 'calme', characteristic: 'force-mentale', advances: 5 }], talents: [{ talentId: 'chanceux', times: 1 }] } as unknown as Partial<Combatant>), loin()]);
+    const b = ouvrir('4e', [mage(), pion('a', 'ennemis', 7, { traits: [{ id: 'infravision' }], skills: [{ id: 'calme', characteristic: 'force-mentale', advances: 5 }], talents: [{ talentId: 'chanceux', times: 1 }] } as unknown as Partial<Combatant>), loin()]);
     lancer(b, 'connais-ton-ennemi', { sur: ['a'] });
     expect(reveles(b).map((f) => f.quoi).sort()).toEqual(['competences', 'profil', 'talents', 'traits']);
   });
   it.each([[true, []], [false, ['queue']]])('Yeux de Volans : sous une tenue portée (%s), la queue échappe au regard, pas les cornes (VDM 27 l.278)', (portee, vues) => {
-    const b = ouvrir('4e', [mage(), pion('mutant', 'ennemi', 8, { corruption: 3, mutations: [{ id: 'queue', kind: 'physique' }, { id: 'cornes-asymetriques', kind: 'physique' }], items: [{ ...itemFromTrappingById('cape', idsDeTest)!, equipped: portee }] } as unknown as Partial<Combatant>), loin()]);
+    const b = ouvrir('4e', [mage(), pion('mutant', 'ennemis', 8, { corruption: 3, mutations: [{ id: 'queue', kind: 'physique' }, { id: 'cornes-asymetriques', kind: 'physique' }], items: [{ ...itemFromTrappingById('cape', idsDeTest)!, equipped: portee }] } as unknown as Partial<Combatant>), loin()]);
     lancer(b, 'yeux-de-volans');
     expect(presencesRevelees(b.getState()).flatMap(({ faits }) => faits?.flatMap((f) => ('ids' in f ? f.ids : [])))).toEqual([...vues, 'cornes-asymetriques']);
   });
 
   it.each([[0, 0], [2, 1], [4, 2]])('Dévoiler l’inconnu : à %i DR, %i Trait de la cible (VDM 33 l.120)', (dr, n) => {
-    const b = ouvrir('4e', [mage(), pion('a', 'ennemi', 7, { traits: [{ id: 'bestial' }, { id: 'infravision' }, { id: 'nerveux' }] } as unknown as Partial<Combatant>), loin()]);
+    const b = ouvrir('4e', [mage(), pion('a', 'ennemis', 7, { traits: [{ id: 'bestial' }, { id: 'infravision' }, { id: 'nerveux' }] } as unknown as Partial<Combatant>), loin()]);
     lancer(b, 'devoiler-l-inconnu', { sur: ['a'], option: dr, choix: 'corps' });
     const f = reveles(b);
     expect(f.map((x) => x.quoi)).toEqual(['sante', 'attributPhysique', ...(n ? ['traits'] : [])]);
@@ -133,14 +133,14 @@ describe('lire une personne', () => {
 
   it('Dévoiler l’inconnu : l’objet désigné de la cible s’identifie, et à 2 DR il dit son poison (VDM 33 l.120)', () => {
     const objet = (id: string, plus: object = {}) => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, identified: false as const, ...plus });
-    const b = ouvrir('4e', [mage(), pion('a', 'ennemi', 7, { items: [objet('dague'), objet('lotus-noir')] }), loin()]);
+    const b = ouvrir('4e', [mage(), pion('a', 'ennemis', 7, { items: [objet('dague'), objet('lotus-noir')] }), loin()]);
     lancer(b, 'devoiler-l-inconnu', { sur: ['a'], option: 2, choix: 'objet/lotus-noir' });
     expect(lu(b, 'a').items!.map((i) => i.identified)).toEqual([false, undefined]);
     expect(reveles(b)).toMatchObject([{ quoi: 'danger', dangers: ['poison'] }]);
   });
 
   it.each([[1, true], [99, false]])('Marionnette de chair : au sort fini, qui réussit son Intuition (dé %i) sait, à son siège, qui le tenait : %s (VDM 52-57)', (de, sait) => {
-    const b = ouvrir('4e', [pion('mage', 'ennemi', 5), pion('a', 'heros', 7, { characteristics: { 'force-mentale': 5, initiative: 60 } as never }), loin()]);
+    const b = ouvrir('4e', [pion('mage', 'ennemis', 5), pion('a', 'groupe', 7, { characteristics: { 'force-mentale': 5, initiative: 60 } as never }), loin()]);
     lancer(b, 'marionnette-de-chair', { sur: ['a'], dr: 6, de: 99 });
     lesDesA(de, de, () => { b.setState((s) => ({ gameTime: s.gameTime + 600 })); purgeClockEffects(b.getState, b.setState); draineCascade(b.getState, 20); });
     expect(revelations(b).map((e) => [e.revele, e.auSiegeDe])).toEqual(sait ? [[{ quoi: 'auteur', nom: 'a', auteur: 'mage' }, 'a']] : []);
@@ -153,7 +153,7 @@ describe('Haute Magie : voir de loin et percer les pensées', () => {
   const voitLaCase = (b: Banc, x: number) => perceivedTiles(b.getState() as never, lu(b, 'mage')).has(`${x},5,0`);
 
   it.each([[false, ['intention', 'motivation']], [true, ['parole']]] as const)('Protections sacrées, Franchise : qui entre dit sa pensée, sauf l’allié ; sous Masquer l’esprit (%s) il reste muet (HEPG 47 l.214 ; HEPG 37 l.71)', (masque, quoi) => {
-    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 14, PENSEES), pion('ami', 'heros', 13, PENSEES), loin()]);
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemis', 14, PENSEES), pion('ami', 'groupe', 13, PENSEES), loin()]);
     if (masque) applyOps(lu(b, 'e'), [{ op: 'inapercu', forme: 'secret' } as GameOp], { idNeuf: idsDeTest, auteurId: null, catalogue: b.getState().catalogue, label: 'masque', source: { kind: 'sort', id: 'masquer-l-esprit' }, defaultDurationRounds: 50 });
     lancer(b, 'protections-sacrees', { centre: { x: 6, y: 5 }, choix: 'franchise' });
     mener(b, 'ami', 6, 40);
@@ -163,7 +163,7 @@ describe('Haute Magie : voir de loin et percer les pensées', () => {
   });
 
   it('Protections sacrées, Oubli : l’ennemi perd le souvenir du lanceur, l’allié non (HEPG 47 l.211)', () => {
-    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 14), pion('ami', 'heros', 13), loin()]);
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemis', 14), pion('ami', 'groupe', 13), loin()]);
     lancer(b, 'protections-sacrees', { centre: { x: 6, y: 5 }, choix: 'oubli' });
     mener(b, 'ami', 6, 40);
     mener(b, 'e', 7, 40);
@@ -173,7 +173,7 @@ describe('Haute Magie : voir de loin et percer les pensées', () => {
 
   it('Divination par les flammes : la zone se voit à travers le mur, l’invisible n’y paraît qu’à 2 DR, un Sort n’y vise qu’à 3 DR (HEPG 45 l.149-155)', () => {
     const vue = (lance: boolean, ...prises: string[]) => {
-      const b = ouvrir('5e', [mage({ jauges: { yenlui: { score: 1 } }, activeEffects: [{ label: 'x', bonus: 0, effectId: 'offrande-de-vaul', duration: { scale: 'permanent' } }] } as never), pion('e', 'ennemi', 9), pion('i', 'ennemi', 9, { pos: { x: 9, y: 6 } } as never), loin()], true, mure);
+      const b = ouvrir('5e', [mage({ jauges: { yenlui: { score: 1 } }, activeEffects: [{ label: 'x', bonus: 0, effectId: 'offrande-de-vaul', duration: { scale: 'permanent' } }] } as never), pion('e', 'ennemis', 9), pion('i', 'ennemis', 9, { pos: { x: 9, y: 6 } } as never), loin()], true, mure);
       applyOps(lu(b, 'i'), [{ op: 'inapercu', forme: 'invisible' } as GameOp], { idNeuf: idsDeTest, auteurId: null, catalogue: b.getState().catalogue, label: 'voile', source: { kind: 'sort', id: 'alerte' }, defaultDurationRounds: 50 });
       const avant = voitLaCase(b, 9);
       if (lance) lancer(b, 'divination-par-les-flammes', { centre: { x: 9, y: 5 }, prises });
@@ -184,7 +184,7 @@ describe('Haute Magie : voir de loin et percer les pensées', () => {
 
   it('Œil invisible : le lanceur voit par lui, en transe ; 3 dégâts le détruisent, ou il s’en arrache Surpris (HEPG 42 l.181)', () => {
     const lance = () => {
-      const b = ouvrir('5e', [mage({ skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }], characteristics: { intelligence: 40 } } as never), pion('e', 'ennemi', 8), loin()]);
+      const b = ouvrir('5e', [mage({ skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }], characteristics: { intelligence: 40 } } as never), pion('e', 'ennemis', 8), loin()]);
       lancer(b, 'oeil-invisible');
       return b;
     };
@@ -238,7 +238,7 @@ describe('trouver un objet', () => {
   });
 
   it('Bibliothécaire instantané : le livre du coffre et celui du rayon se trouvent, pas la dague ni le livre hors de portée (VDM 27 l.39)', () => {
-    const b = ouvrir('4e', [mage({ characteristics: { intelligence: 10, 'force-mentale': 40 } as never }), pion('lettre', 'heros', 8, { items: [objet('document-legal')] })], false,
+    const b = ouvrir('4e', [mage({ characteristics: { intelligence: 10, 'force-mentale': 40 } as never }), pion('lettre', 'groupe', 8, { items: [objet('document-legal')] })], false,
       { entities: [decor('biblio', 9, donne('carte')), decor('armes', 9, donne('dague')), decor('loin', 25, donne('carte'))] });
     lancer(b, 'bibliothecaire-instantane-de-meissner');
     const [f] = reveles(b);
@@ -247,7 +247,7 @@ describe('trouver un objet', () => {
   });
 
   it('Prémonition : seul un objet qui fut au groupe s’offre, et le sort en dit le cap (VDM 45 l.207)', () => {
-    const b = ouvrir('4e', [mage(), pion('voleur', 'ennemi', 12, { items: [objet('dague', { provenance: 'mage' }), objet('hallebarde')] }), loin()]);
+    const b = ouvrir('4e', [mage(), pion('voleur', 'ennemis', 12, { items: [objet('dague', { provenance: 'mage' }), objet('hallebarde')] }), loin()]);
     expect(objetsPerdus(b.getState()).map((o) => o.id)).toEqual(['dague']);
     lancer(b, 'premonition', { choix: 'objet/dague' });
     expect(reveles(b)).toEqual([{ quoi: 'direction', nom: 'Dague', cap: 'E' }]);
@@ -412,14 +412,14 @@ describe('prévoir, faire pousser, déceler', () => {
   });
 
   it.each([['ligne-de-force-naturelle', undefined], ['grand-vortex', 'conditionDeLancement']])('Façon d’âme, au phénomène « %s » : refus %s (HEPG 47 l.228)', (phenomene, motif) => {
-    const b = ouvrir('4e', [mage(), pion('spectre', 'ennemi', 6, { traits: [{ id: 'ethere' }] } as never), loin()], true, { magie: { phenomena: [{ id: phenomene }] } as unknown as Scene['magie'] });
+    const b = ouvrir('4e', [mage(), pion('spectre', 'ennemis', 6, { traits: [{ id: 'ethere' }] } as never), loin()], true, { magie: { phenomena: [{ id: phenomene }] } as unknown as Scene['magie'] });
     b.setState({ enSceneDepuis: 0 });
     const sort = effectiveSpellOf({ spellId: 'facon-d-ame' }, lu(b, 'mage'), b.getState().catalogue)!;
     expect(castTargetBlock(b.getState, lu(b, 'mage'), sort, lu(b, 'spectre'))?.refus.motif).toBe(motif);
   });
 
   it('Sentir le métal : le Test de Perception nomme la matière de chaque pièce (ISS 10 l.55)', () => {
-    const b = ouvrir('4e', [mage(), pion('ferre', 'ennemi', 8, { items: [{ ...objet('jambieres-d-acier'), equipped: true }, { ...objet('plastron'), equipped: true, qualities: [{ id: 'armure-en-ithilmar' }] as never }, objet('ornements-d-or')] }), loin()]);
+    const b = ouvrir('4e', [mage(), pion('ferre', 'ennemis', 8, { items: [{ ...objet('jambieres-d-acier'), equipped: true }, { ...objet('plastron'), equipped: true, qualities: [{ id: 'armure-en-ithilmar' }] as never }, objet('ornements-d-or')] }), loin()]);
     lancer(b, 'sentir-le-metal');
     b.setState((s) => ({ battle: { ...s.battle!, ...etatDeTourNeuf(), turn: 0 } }));
     const [offre] = offresDesGestesOfferts(b.getState(), 'mage').filter((o) => o.refus === null);
@@ -446,7 +446,7 @@ describe('sentir la magie', () => {
   const ensorceler = (b: Banc, id: string, sort: string) => applyOps(lu(b, id), [{ op: 'testMod', amount: -5 } as GameOp], { idNeuf: idsDeTest, auteurId: null, catalogue: b.getState().catalogue, label: sort, source: { kind: 'sort', id: sort }, sourceSpell: { spellId: sort, casterId: 'loin', label: sort }, defaultDurationRounds: 5 } as never);
 
   it('la Seconde vue s’offre à son porteur seul, sur chaque être en vue, une fois par heure (LDB 46 l.5-15)', () => {
-    const b = ouvrir('4e', [VOYANT(), pion('a', 'ennemi', 8), pion('ami', 'heros', 6), loin()]);
+    const b = ouvrir('4e', [VOYANT(), pion('a', 'ennemis', 8), pion('ami', 'groupe', 6), loin()]);
     expect(offerts(b)).toEqual([[VUE, 'a'], [VUE, 'ami'], [VUE, 'loin']]);
     expect(offerts(b, 'ami')).toEqual([]);
     inspecter(b, 'a', 99);
@@ -459,7 +459,7 @@ describe('sentir la magie', () => {
   });
 
   it.each([[30, ['magie']], [1, ['magie', 'sorts']]])('Malédiction du paria : au dé %i, elle dit %j au siège de qui regarde (RM 48 l.347)', (de, champs) => {
-    const b = ouvrir('4e', [VOYANT(), pion('a', 'ennemi', 8), loin()]);
+    const b = ouvrir('4e', [VOYANT(), pion('a', 'ennemis', 8), loin()]);
     ensorceler(b, 'a', 'malediction-du-paria');
     inspecter(b, 'a', de);
     expect(revelations(b).map((e) => [e.revele.quoi, e.auSiegeDe])).toEqual(champs.map((c) => [c, 'mage']));
@@ -475,7 +475,7 @@ describe('sentir la magie', () => {
   });
 
   it.each([[40, { quoi: 'sorcier', oui: true }, 1], [1, { quoi: 'specialisation', domaine: 'feu' }, 2]] as const)('Perception de la magie : au dé %i, le lanceur de Sorts se sent, à 6 DR sa Focalisation (LDB 10 l.913-919)', (de, dernier, n) => {
-    const b = ouvrir('4e', [VOYANT({ talents: [{ talentId: 'perception-de-la-magie', times: 1 }] } as unknown as Partial<Combatant>), pion('a', 'ennemi', 8, SORCIER), loin()]);
+    const b = ouvrir('4e', [VOYANT({ talents: [{ talentId: 'perception-de-la-magie', times: 1 }] } as unknown as Partial<Combatant>), pion('a', 'ennemis', 8, SORCIER), loin()]);
     inspecter(b, 'a', de, 'talents/perception-de-la-magie');
     expect(reveles(b)).toHaveLength(n);
     expect(reveles(b)[n - 1]).toMatchObject(dernier);
@@ -483,7 +483,7 @@ describe('sentir la magie', () => {
   const SORCIER = { talents: [{ talentId: 'magie-des-arcanes', times: 1, spec: 'feu' }], skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 10 }] } as unknown as Partial<Combatant>;
 
   it('Vision de la Mort : elle sent Shyish, et rien d’un sort de Feu (ISS 14 l.43)', () => {
-    const b = ouvrir('4e', [mage(), pion('ami', 'heros', 6, { characteristics: { initiative: 60, 'force-mentale': 90 } as never }), pion('feu', 'ennemi', 8), pion('mort', 'ennemi', 9), loin()]);
+    const b = ouvrir('4e', [mage(), pion('ami', 'groupe', 6, { characteristics: { initiative: 60, 'force-mentale': 90 } as never }), pion('feu', 'ennemis', 8), pion('mort', 'ennemis', 9), loin()]);
     lancer(b, 'vision-de-la-mort', { sur: ['ami'], choix: 'non' });
     ensorceler(b, 'feu', 'coeurs-ardents');
     ensorceler(b, 'mort', 'caresse-de-laniph');
@@ -493,7 +493,7 @@ describe('sentir la magie', () => {
 });
 
 describe('passer inaperçu', () => {
-  const VOYANT = pion('voyant', 'heros', 8, { characteristics: { initiative: 60 } as never, talents: SECONDE_VUE.talents });
+  const VOYANT = pion('voyant', 'groupe', 8, { characteristics: { initiative: 60 } as never, talents: SECONDE_VUE.talents });
   it.each(['aura-ordinaire', 'pas-voile'])('%s : la Seconde vue ne trouve rien d’étrange à un sorcier, que l’œil voit toujours (LDB 47 l.340 ; ADE3 56 l.131)', (id) => {
     const lireLeMage = (sort?: string) => {
       const b = ouvrir('4e', [mage(), structuredClone(VOYANT), loin()]);
@@ -518,7 +518,7 @@ describe('passer inaperçu', () => {
   });
 
   it('Aspect sublime : les Yeux de Volans ne trouvent plus la mutation, mais toujours la Corruption (EDOC 103 l.27)', () => {
-    const b = ouvrir('4e', [mage(), pion('mutant', 'ennemi', 8, { corruption: 2, mutations: [{ id: 'chair-duveteuse', kind: 'physique' }] } as unknown as Partial<Combatant>), loin()]);
+    const b = ouvrir('4e', [mage(), pion('mutant', 'ennemis', 8, { corruption: 2, mutations: [{ id: 'chair-duveteuse', kind: 'physique' }] } as unknown as Partial<Combatant>), loin()]);
     lancer(b, 'yeux-de-volans');
     const vus = () => presencesRevelees(b.getState()).flatMap(({ faits }) => faits?.map((f) => f.quoi));
     expect(vus()).toEqual(['corruption', 'mutations']);
@@ -528,7 +528,7 @@ describe('passer inaperçu', () => {
 
   it('Repousser la cruauté : une bête n’attaque plus la marquée, qu’un homme voit telle quelle, jusqu’à ce qu’elle l’attaque (ISS 08 l.57)', () => {
     const bestial = { traits: [{ id: 'bestial' }], groups: ['vivant'] } as unknown as Partial<Combatant>;
-    const b = ouvrir('4e', [mage(), pion('marquee', 'heros', 6, bestial), pion('loup', 'ennemi', 7, bestial), pion('homme', 'ennemi', 8), loin()]);
+    const b = ouvrir('4e', [mage(), pion('marquee', 'groupe', 6, bestial), pion('loup', 'ennemis', 7, bestial), pion('homme', 'ennemis', 8), loin()]);
     lancer(b, 'repousser-la-cruaute', { sur: ['marquee'] });
     const vise = (id: string) => apercoit(lu(b, id), lu(b, 'marquee'), b.getState().catalogue, 'adversaire');
     expect([vise('loup'), vise('homme')]).toEqual([false, true]);

@@ -60,7 +60,7 @@ const rade = (autres: SceneEntity[] = [], deroute?: NonNullable<Scene['encounter
   }, CAT);
   s.encounters = [{
     id: 'enc',
-    members: [{ entityId: { id: 'p' } }, { entityId: { id: 'g' }, side: 'allie' }, { entityId: { id: 'l1' } }, { entityId: { id: 'l2' } }, ...autres.map((e) => ({ entityId: { id: e.id } }))],
+    members: [{ entityId: { id: 'p' } }, { entityId: { id: 'g' }, camp: 'groupe' }, { entityId: { id: 'l1' } }, { entityId: { id: 'l2' } }, ...autres.map((e) => ({ entityId: { id: e.id } }))],
     grappins: [{ coque: { id: 'p' }, target: { id: 'g' }, lanceurs: [{ id: 'l1' }, { id: 'l2' }], BE: 3, B: 8 }],
     ...(deroute ? { deroute } : {}),
   }];
@@ -79,7 +79,7 @@ beforeEach(() => {
 });
 
 const de = (id: string): Combatant => inBattleId(banc.getState().battle, id)!;
-const heros = (): Combatant => banc.getState().battle!.combatants.find((c) => c.kind === 'heros' && !c.creatureId)!;
+const heros = (): Combatant => banc.getState().battle!.combatants.find((c) => c.camp === 'groupe' && !c.creatureId)!;
 const ligneDeP = (): number => banc.getState().scene!.entities.find((e) => e.id === 'p')!.pos.y;
 const bord = (c: Combatant): string | undefined => provenanceDesNavires(banc.getState().scene!, CAT).cases.get(`${c.pos!.x},${c.pos!.y},${c.pos!.z ?? 0}`);
 
@@ -163,7 +163,7 @@ describe('les cordes à l’ouverture (MSRC 43 l.68)', () => {
     expect(combattantEnVue(banc.getState(), corde)).toBe(true);
     expect(validTargets(banc.getState).map((c) => c.id)).toContain('corde-l1');
     const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 3 }, qualities: [] } as unknown as Weapon;
-    const tireur = combattantDeTest({ id: 'tireur', kind: 'ennemi', pos: { x: 7, y: 2, z: PONT } });
+    const tireur = combattantDeTest({ id: 'tireur', camp: 'ennemis', pos: { x: 7, y: 2, z: PONT } });
     const get = (() => ({ ...banc.getState(), scene: sceneEnJeu(rade(), CAT), battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants, tireur] } })) as unknown as Get;
     expect(ligneDe(attackEnv(get, tireur, h, arc).env, refDeRegle('cible-sous-couverture'))).toBeUndefined();
   });
@@ -261,7 +261,7 @@ describe('les cordes coupées (MSRC 43 l.70 ; EDO 80 l.17)', () => {
     rompre('corde-l1');
     rompre('corde-l2');
     const b = banc.getState().battle;
-    expect(b === null || b.over === 'victoire').toBe(true);
+    expect(b === null || b.over?.groupe === 'victoire').toBe(true);
   });
 
   it('toutes rompues une fois réunies : pas d’échappée', () => {
@@ -312,12 +312,12 @@ describe('la morale de l’attaque pirate (MSRC 43 l.72-74)', () => {
   it('la morale de la rencontre est celle de ses adversaires : le groupe garde la règle optionnelle', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'vehicles.json': [bargeDuLivreDeTest()] }, { ...CAT.composition, regles: { 'deroute-seuil-premier-test': 100 } }), cadence: 'manuel', desFixes: true });
     auCombat([pirate('t1', 7, 2)], MORALE, 2);
-    const [chef, victime] = banc.getState().battle!.combatants.filter((c) => c.kind === 'heros' && !c.creatureId);
+    const [chef, victime] = banc.getState().battle!.combatants.filter((c) => c.camp === 'groupe' && !c.creatureId);
     chef.skills = [...chef.skills, { id: 'commandement', characteristic: 'sociabilite', advances: 10 }];
     abattre(victime.id, de('t1'));
     expect(deroutes().map((e) => e.meta?.bande), 'une perte du groupe sous la règle optionnelle à 100 %').toEqual([]);
     abattre('t1');
-    expect(deroutes().map((e) => [e.meta?.bande, e.difficulty])).toEqual([['hostile', 'accessible']]);
+    expect(deroutes().map((e) => [e.meta?.bande, e.difficulty])).toEqual([['ennemis', 'accessible']]);
   });
 
   it('au contact, à l’abordage : ses abordeurs relevés, un Test Intermédiaire, la fuite à plus de la moitié d’abordeurs tués', () => {
@@ -325,7 +325,7 @@ describe('la morale de l’attaque pirate (MSRC 43 l.72-74)', () => {
     for (let r = 0; r < 4; r++) finirLeRound();
     ['l1', 'l2', 't1'].forEach((id, i) => { de(id).pos = { x: 7 + i, y: 8, z: PONT }; });
     abattre('t1');
-    const bande = banc.getState().battle!.bandes!.hostile!;
+    const bande = banc.getState().battle!.bandes!.ennemis!;
     expect([bande.aLAbordage, [...(bande.abordeurs ?? [])].sort()]).toEqual([true, ['l1', 'l2', 't1']]);
     expect(difficulteDeLaDeroute()).toBe('intermediaire');
     abattre('l1');

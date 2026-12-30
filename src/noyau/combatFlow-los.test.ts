@@ -19,7 +19,7 @@ const shooter = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'A',
     name: 'Tireur',
-    kind: 'heros',
+    camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 55, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12),
     advantage: elanFixe(0),
@@ -34,7 +34,7 @@ const shooter = (over: Partial<Combatant> = {}): Combatant =>
   })) as unknown as Combatant;
 
 const target = (over: Partial<Combatant> = {}): Combatant =>
-  ({ ...shooter({ id: 'B', label: 'Cible', kind: 'ennemi', weapons: [], pos: { x: 5, y: 0 } }), ...over }) as Combatant;
+  ({ ...shooter({ id: 'B', label: 'Cible', camp: 'ennemis', weapons: [], pos: { x: 5, y: 0 } }), ...over }) as Combatant;
 
 function scene(w: number, tiles?: Record<string, string>): Scene {
   const grid = new Array(w).fill('herbe');

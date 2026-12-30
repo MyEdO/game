@@ -80,7 +80,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
 
   /** Deux coques séparées de `ecartEnCases` cases de bord à bord, la première en x = 1. */
   function abordageAvecCoques(ecartEnCases: number, metresPerTile = 1, alliees: AuthoredEnemy[] = [
-    { vehicule: { id: 'cogue' }, side: 'allie', navireDeCampagne: true, pos: { x: 1, y: 5 } },
+    { vehicule: { id: 'cogue' }, camp: 'groupe', navireDeCampagne: true, pos: { x: 1, y: 5 } },
   ]) {
     const scene = emptyScene('ls-abordage', ecartEnCases + 10, 10);
     scene.metresPerTile = metresPerTile;
@@ -133,8 +133,8 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
 
   it('Brouillard à 20 m de la coque d’embarquement malgré une autre coque déclarée à 10 m', () => {
     const rencontre = () => abordageAvecCoques(4, 5, [
-      { label: 'Coque de la Vigie', vehicule: { id: 'cogue' }, side: 'allie', pos: { x: 1, y: 5 } },
-      { label: 'Autre coque', vehicule: { id: 'langskip' }, side: 'allie', navireDeCampagne: true, pos: { x: 3, y: 5 } },
+      { label: 'Coque de la Vigie', vehicule: { id: 'cogue' }, camp: 'groupe', pos: { x: 1, y: 5 } },
+      { label: 'Autre coque', vehicule: { id: 'langskip' }, camp: 'groupe', navireDeCampagne: true, pos: { x: 3, y: 5 } },
     ]);
     const degage = jourDAbordageAvecVisibilite('degage', rencontre());
     const brouillard = jourDAbordageAvecVisibilite('brouillard', rencontre());
@@ -178,8 +178,8 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     const catB = catalogueDeTest({ ...livreDe(catA), 'vehicles.json': [hostile, repli, { ...designee, ship, propulsions, hull: undefined }] });
     const scene = avecRencontres({ ...emptyScene('ls-abordage', 19, 10), metresPerTile: 1 }, [{
       id: 'enc-abordage', enemies: [
-        { vehicule: { id: repli.id }, side: 'allie', pos: { x: 3, y: 5 } },
-        { vehicule: { id: designee.id }, side: 'allie', navireDeCampagne: true, pos: { x: 2, y: 5 } },
+        { vehicule: { id: repli.id }, camp: 'groupe', pos: { x: 3, y: 5 } },
+        { vehicule: { id: designee.id }, camp: 'groupe', navireDeCampagne: true, pos: { x: 2, y: 5 } },
         { vehicule: { id: hostile.id }, pos: { x: 15, y: 5 } },
       ],
     }]);
@@ -267,11 +267,11 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     // Victoire du combat (raccourci de test — la résolution d'attaque RÉELLE est couverte ailleurs) :
     // l'ennemi tombe, `checkBattleOver` pose `over:'victoire'` + `pendingVictory`.
     const battle = get().battle!;
-    for (const c of battle.combatants) if (c.kind === 'ennemi') c.dead = true;
+    for (const c of battle.combatants) if (c.camp === 'ennemis') c.dead = true;
     set({ battle: { ...battle } });
     checkBattleOver(get, set);
     expect(get().pendingVictory).toBeTruthy();
-    expect(get().battle?.over).toBe('victoire');
+    expect(get().battle?.over?.groupe).toBe('victoire');
     // AVANT la sortie de la victoire : la cascade-jour reste SUSPENDUE — l'écran de victoire passe devant.
     expect(get().pendingCascade).toBeNull();
     expect(get().suspendedCascades.length).toBe(1);
@@ -326,7 +326,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     expect(resumesDR(get().travelPlan!.sea!.lines), 'à l’arrêt, une bande jouée n’a pas son résumé DR aux lignes du jour').toEqual(resumesDR(get().journal));
 
     const battle = get().battle!;
-    for (const c of battle.combatants) if (c.kind === 'ennemi') c.dead = true;
+    for (const c of battle.combatants) if (c.camp === 'ennemis') c.dead = true;
     set({ battle: { ...battle } });
     checkBattleOver(get, set);
     get().fenetreFermer('victoire');
@@ -387,7 +387,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     }
     function gagner() {
       const b = get().battle!;
-      set({ pendingRoundStart: null, battle: { ...b, combatants: b.combatants.map((c) => (c.kind === 'ennemi' ? { ...c, dead: true } : c)) } } as never);
+      set({ pendingRoundStart: null, battle: { ...b, combatants: b.combatants.map((c) => (c.camp === 'ennemis' ? { ...c, dead: true } : c)) } } as never);
       checkBattleOver(get, set);
       get().fenetreFermer('victoire');
       banc.reprendreTout();

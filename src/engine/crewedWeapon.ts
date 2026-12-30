@@ -33,6 +33,7 @@ export function crewedFireWeapon(weapon: Weapon, present: number, cat: Catalogue
   return {
     ...weapon,
     qualities,
+    servieEnEquipe: true,
     reload: (weapon.reload ?? 0) * pen.reloadFactor,
     ...(redoubled ? { crewedTohitPenalty: (weapon.crewedTohitPenalty ?? 0) + crewedTeamRedoublePenalty(weapon, cat)! * redoubled } : null),
   };

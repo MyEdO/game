@@ -42,7 +42,7 @@ beforeEach(() => {
 });
 
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'heros', movement: 4, characteristics: { ...combattantDeTest({ id: 'x' }).characteristics, agilite: 25, force: 45, endurance: 45, initiative: 45 }, ...over });
+  combattantDeTest({ id, label: id, camp: 'groupe', movement: 4, characteristics: { ...combattantDeTest({ id: 'x' }).characteristics, agilite: 25, force: 45, endurance: 45, initiative: 45 }, ...over });
 
 const carte = (milieu: string): WorldMap => ({
   id: 'w', label: 'W', routes: [], regions: [{ id: 'r', label: 'Région', milieux: [milieu] }], places: [{ id: 'l', label: 'Lieu', region: { id: 'r' }, services: [] }],
@@ -413,7 +413,7 @@ describe('à l’attelage (AA 83 l.25 ; EDOC 044 l.72-105)', () => {
   /** La diligence du groupe en course, aux rênes de « a » sauf `auChoix`. */
   const cocher = ({ vehicule = true, auChoix = false } = {}) => {
     const diligence = garanti(entreeDe('vehicles', 'diligence', catalogue), 'diligence', 'véhicule');
-    banc.setState({ travelPlan: { routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'diligence', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, attelage: naitreLAttelageLoue('diligence', catalogue), ...(vehicule ? { vehicle: { ...vehicleCombatant(diligence)!, kind: 'heros' } } : {}) } } as never);
+    banc.setState({ travelPlan: { routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'diligence', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, attelage: naitreLAttelageLoue('diligence', catalogue), ...(vehicule ? { vehicle: { ...vehicleCombatant(diligence)!, camp: 'groupe' } } : {}) } } as never);
     const party = [heros('a', { skills: [{ id: 'conduite-d-attelage', advances: 1 }] as never }), heros('b')];
     banc.setState({ party } as never);
     ouvrirLaPoursuite(banc.getState, banc.setState, {

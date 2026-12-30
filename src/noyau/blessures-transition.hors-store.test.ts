@@ -30,7 +30,7 @@ afterEach(() => resetData());
 describe('écriture du store : le maximum suit, à chaque chemin de combattant de l’état', () => {
   describe.each(CHEMINS_NOMMES)('%s', (_, chemin) => {
     it.each(PORTEURS)('%s posé sans réconciliation', (_n, _champ, poser) => {
-      const c = blesseDeTest(10, { kind: 'heros' });
+      const c = blesseDeTest(10, { camp: 'groupe' });
       poser(c, plus3());
       banc.recomposerSurLaBase();
       banc.setState(poserAuChemin(banc.getState(), chemin, c));
@@ -59,7 +59,7 @@ describe('mutation de Corruption (LDB 19 l.76, l.83) : la transition réconcilie
 
 describe('la transition ne réconcilie que ce que l’écriture a remplacé, à chaque niveau du chemin', () => {
   const plus5: ActiveEffect = { label: 'Plus 5', bonus: 0, duration: { scale: 'permanent' }, attrMods: { wounds: 5 } };
-  const membre = (id: string) => ({ heros: combattantDeTest({ id, label: id, kind: 'heros' }), lieu: null });
+  const membre = (id: string) => ({ heros: combattantDeTest({ id, label: id, camp: 'groupe' }), lieu: null });
   const vus = (corps: () => void): string[] => {
     const espion = vi.spyOn(caracteristiques, 'blessuresReconciliees');
     corps();
