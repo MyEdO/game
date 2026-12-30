@@ -24,6 +24,23 @@ export function poseDesBardeaux({ box, face, rod }: AtelierDeBati) {
   };
 }
 
+/** Un bout de chandelle haut de `h`, son pied en (`x`, `y`, `z`), et sa flamme. */
+const poserLaChandelle = ({ cyl }: AtelierDeBati, x: number, y: number, z: number, h: number) => {
+  cyl(x, y, z, 0.026, h, 'flat', 0xb9a06c, 0.022, 7);
+  cyl(x, y + h + 0.005, z, 0.016, 0.035, 'glow', 0xffb04a, 0.02, 7);
+  cyl(x, y + h + 0.04, z, 0.02, 0.06, 'glow', 0xffe2a0, 0.002, 7);
+};
+
+/** Une chandelle qui brûle dans sa coupelle, du côté du dedans, sur l'appui d'une fenêtre dont le verre commence en `y`. */
+export function poseDesChandelles(atelier: AtelierDeBati) {
+  return (x: number, y: number, z: number) => atelier.horsDuMur(() => {
+    const axe = z - 0.08;
+    atelier.cyl(x, y + 0.004, axe, 0.05, 0.018, 'iron', FER, 0.07, 9);
+    poserLaChandelle(atelier, x, y + 0.02, axe, 0.13);
+    atelier.feu(x, y + 0.2, axe, 'chandelle');
+  });
+}
+
 /** Un auvent de bardeaux : son toit, sa lisse et ses liens, sans poteau. */
 export function poseDesAuvents(atelier: AtelierDeBati) {
   const { box, rod } = atelier, bardeaux = poseDesBardeaux(atelier);
@@ -39,7 +56,8 @@ export function poseDesAuvents(atelier: AtelierDeBati) {
   };
 }
 
-export function poseDesLanternes({ box, cyl, face, feu, hoop, rod }: AtelierDeBati) {
+export function poseDesLanternes(atelier: AtelierDeBati) {
+  const { box, cyl, face, feu, hoop, rod } = atelier;
   const MODELES: Readonly<Record<ModeleDeLanterne, (x: number, y: number, z: number) => void>> = {
     ronde(x, y, z) {
       rod([x, y + 0.56, z], [x, y + 0.56, z + 0.72], 0.055, 0.066, FER, 'iron');
@@ -98,6 +116,27 @@ export function poseDesLanternes({ box, cyl, face, feu, hoop, rod }: AtelierDeBa
         rod(au(r * 0.78 + 0.01, pied), au(r * 0.95 + 0.01, tete), 0.022, 0.022, noir, 'iron');
         rod(au(r + 0.02, tete + 0.02), au(r + 0.05, tete + 0.14), 0.025, 0.025, laiton, 'iron');
       }
+    },
+    falot(x, y, z) {
+      const tole = 0x2a2019, axe = z + 0.27, r = 0.088, tete = y + 0.1, pied = y - 0.17, bosse = 0.012;
+      // Le clou, tordu sous le poids, et l'anse qu'il porte.
+      rod([x, y + 0.36, z], [x + 0.006, y + 0.4, z + 0.16], 0.026, 0.026, tole, 'iron');
+      rod([x + 0.006, y + 0.4, z + 0.16], [x, y + 0.355, axe + 0.02], 0.022, 0.022, tole, 'iron');
+      const anse = Array.from({ length: 9 }, (_, i): PointDeBati => [x - 0.098 * cos((i * PI) / 8), tete + 0.03 + 0.225 * sin((i * PI) / 8), axe]);
+      for (let i = 1; i < anse.length; i++) rod(anse[i - 1], anse[i], 0.01, 0.01, tole, 'iron');
+      // Le chapeau de tôle cabossé, sa cheminée, et la cuvette.
+      cyl(x, tete, axe, r + 0.036, 0.022, 'iron', tole, r + 0.026, 9);
+      cyl(x + bosse / 2, tete + 0.02, axe, r + 0.024, 0.075, 'iron', tole, 0.04, 9);
+      cyl(x + bosse, tete + 0.09, axe, 0.036, 0.035, 'iron', tole, 0.034, 8);
+      cyl(x + bosse, tete + 0.125, axe, 0.052, 0.014, 'iron', tole, 0.03, 8);
+      cyl(x, pied - 0.035, axe, r + 0.008, 0.05, 'iron', tole, r + 0.022, 9);
+      const montant = (i: number, h: number, k = r + 0.008): PointDeBati => [x + k * cos((i * PI) / 3 + 0.2), h, axe + k * sin((i * PI) / 3 + 0.2)];
+      for (let i = 0; i < 6; i++) {
+        rod(montant(i, pied), montant(i, tete), 0.01, 0.01, tole, 'iron');
+        for (const h of [pied + 0.09, pied + 0.19]) rod(montant(i, h, r + 0.014), montant(i + 1, h, r + 0.014), 0.008, 0.01, tole, 'iron');
+      }
+      poserLaChandelle(atelier, x, pied, axe, 0.07);
+      feu(x, y - 0.05, axe, 'lanterne');
     },
   };
   return (x: number, y: number, z: number, modele: ModeleDeLanterne = 'ronde') => MODELES[modele](x, y, z);

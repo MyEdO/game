@@ -1,0 +1,13 @@
+{
+  "model": "decor--grabat.glb",
+  "model_sha256": "746a8e8642bd19fefffb93b7bc8addf27f7f93c773056fb5a921f43e9c1cf0bc",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

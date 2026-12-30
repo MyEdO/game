@@ -361,7 +361,7 @@ export interface MagieEnLecture {
   arg?: string;
   /** Le porteur est hors de tout intérieur. */
   pleinAir: boolean;
-  /** L'objet est identifié et son porteur peut parler. */
+  /** Le groupe connaît le mot de l'objet et son porteur peut parler. */
   motPrononce: boolean;
   /** Les jours pleins de respect des exigences du dieu `dieu`. */
   joursDeRespect: (dieu: string) => number;
@@ -1048,6 +1048,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   deImpose?: { when: Condition; de: 100 };
   /** La cible montée peut faire jeter sa monture à sa place, ses branches visant la cible. VDM 06 l.403 */
   parLaMonture?: true;
+  /** L'un des gens à bord du véhicule visé jette à sa place, ses branches visant le véhicule. MDG 04 l.150 */
+  parLeBord?: true;
   /** La valeur que l'auteur qui jette le Test compte au moins (`skillBaseValue`). TT 11 l.248 */
   value?: number;
   /** Le Test se refait pour chacun des pions de cet État que la cible porte quand il s'ouvre, aucun sans pion. TOS 28 l.107 */

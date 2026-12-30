@@ -14,7 +14,7 @@ import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { departEnVue, epargneDuGroupe, idsAAcheter, TOUT } from './preparerLeDepart';
-import { sePrepare } from './previsionsDeTrajet';
+import { previsionsDeTrajet, sePrepare } from './previsionsDeTrajet';
 import type { WorldMap } from './worldMap';
 
 const [BOURG, FORT] = [lieuDeTest('bourg'), lieuDeTest('fort')];
@@ -77,6 +77,21 @@ describe('Préparer le départ (MyEdO/game#5602)', () => {
     expect(refus()).toEqual(vises.map(() => ({ motif: 'absentDesEtals' })));
     banc.setState({ worldMap: carte([HEBERGEMENT], PROFILS[0], [sorte]) });
     expect(refus()).toEqual(vises.map(() => ({ motif: 'enVenteAilleurs', lieu: 'Fort' })));
+  });
+
+  it('le retour ne se prépare pas quand le bout, ou un lieu du chemin à moins d’un jour de lui, vend des vivres', () => {
+    const vend = etal();
+    const CHATEAU = lieuDeTest('chateau');
+    const allerRetour = (auFort: readonly string[], jours: number) => {
+      const { places, routes, ...reste } = carte([HEBERGEMENT], PROFILS[0], auFort);
+      const montee = { ...routes[0], id: 'montee', a: { id: FORT }, b: { id: CHATEAU }, km: 1 };
+      banc.setState({ worldMap: { ...reste, places: [...places, { ...places[1], id: CHATEAU, label: 'Château', services: [] }], routes: [...routes, montee] } });
+      const troncon = (route: (typeof routes)[number], vers: typeof BOURG, n: number) => ({ route, mode: 'pied' as const, vers, jours: n, passage: 0, peages: 0, etapes: undefined });
+      return previsionsDeTrajet(s() as never, 'groupe', {
+        aller: [troncon(routes[0], FORT, 3), troncon(montee, CHATEAU, jours)], sejour: 7, retour: [troncon(montee, FORT, jours), troncon(routes[0], BOURG, 3)],
+      }).allerRetour;
+    };
+    expect([allerRetour([vend], 0), allerRetour([vend], 1), allerRetour([], 0)]).toEqual([false, true, true]);
   });
 
   it('toute la bourse gardée, rien ne s’achète', () => {

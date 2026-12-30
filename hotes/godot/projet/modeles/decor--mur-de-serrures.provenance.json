@@ -1,0 +1,13 @@
+{
+  "model": "decor--mur-de-serrures.glb",
+  "model_sha256": "bec5b7ad41bc29d5334a2fd41db627d31fb4dfe79fd1bb941017e4d7a33477c8",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

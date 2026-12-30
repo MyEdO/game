@@ -1,0 +1,13 @@
+{
+  "model": "decor--table-a-remedes.glb",
+  "model_sha256": "1248fba5b0e71f5897b85b572d5d56bbab932fce943b54543bfb05ef5a110a6c",
+  "importe_le": "2026-12-27",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

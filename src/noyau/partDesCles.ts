@@ -86,7 +86,7 @@ export const PART_DES_CLES = {
   medic: 'partie', interlude: 'partie', massBattle: 'partie', serieSubie: 'partie', pnjsHeberges: 'partie', critiquesSuspendus: 'partie',
   cargoRaid: 'partie', document: 'partie', previousScene: 'partie', enSceneDepuis: 'partie',
   travelPlan: 'partie', billetEnMain: 'partie', marchandagesDeBillet: 'partie', travelRecap: 'partie', worldMapOpen: 'partie', cadreDeLaCarte: 'partie',
-  expositionsDesLies: 'partie', fateSaveQueue: 'partie', deferredUpkeepQueue: 'partie', suspendedCascades: 'partie', sequence: 'partie',
+  expositionsDesLies: 'partie', fateSaveQueue: 'partie', deferredUpkeepQueue: 'partie', dissipationsDHorloge: 'partie', suspendedCascades: 'partie', sequence: 'partie',
   actorAim: 'partie', actorMove: 'partie', actorAoe: 'partie', preemptAiming: 'partie',
   pendingOuverture: 'partie', pendingChapterRecap: 'partie',
   pendingSiegeAim: 'partie', pendingZoneADeplacer: 'partie', pendingInteract: 'partie',

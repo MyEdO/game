@@ -143,7 +143,7 @@ export const TABLES = {
      *  suivant ouvert s'il en reste, sinon l'op rejouée avec eux. CRB 046 l.9 */
     operationsDuMondeDe: (get, set, step, _hero, sctx) => {
       const o = opsDeLEtape(step)?.[0];
-      if (!o || (!step.de?.result && !step.chosen)) return;
+      if (!o || (!step.de?.result && !step.table?.result && !step.chosen)) return;
       const des = desDeLaGrappe(step, sctx);
       const heros = Array.isArray(step.meta?.mondeHeros) ? step.meta.mondeHeros.filter((x): x is string => typeof x === 'string') : [];
       const label = typeof step.meta?.mondeLabel === 'string' ? step.meta.mondeLabel : undefined;

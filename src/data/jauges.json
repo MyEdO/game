@@ -3786,6 +3786,240 @@
     }
   },
   {
+    "id": "experimental",
+    "type": "jauges",
+    "label": "Expérimental",
+    "porteur": "vehicule",
+    "base": 5,
+    "surete": {
+      "min": 1,
+      "max": 5
+    },
+    "facteurs": [],
+    "paliers": [
+      {
+        "min": 0,
+        "max": 0,
+        "id": "hors-de-service",
+        "label": "Hors de service : sous l’eau, le bord suffoque",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "la-cloche-de-plongee",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "8a8fd86c55d410eb"
+            }
+          ]
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 33,
+          "note": "MDG 04 l.150"
+        }
+      },
+      {
+        "min": 1,
+        "max": 5,
+        "id": "en-service",
+        "label": "En service",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "la-cloche-de-plongee",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "8a8fd86c55d410eb"
+            }
+          ]
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 33,
+          "note": "MDG 04 l.150"
+        }
+      }
+    ],
+    "reparation": {
+      "essais": [
+        {
+          "test": {
+            "skill": {
+              "id": "metier",
+              "spec": "ingenieur"
+            },
+            "difficulty": "intermediaire"
+          }
+        }
+      ],
+      "minutes": 60
+    },
+    "maison": "Le score compte ce qui peut encore se casser, l’Indice du Trait au départ. Une heure d’utilisation est une heure pleine sous l’eau, et le Test se jette par l’un de ceux qui sont à bord. Le livre ne dit pas ce que devient le bord d’une cloche qui cesse de fonctionner : son robinet d’air ne donne plus, et il suffoque jusqu’à la surface, comme quand sa coque cède. Le livre ne dit pas non plus ce que devient ce qui s’est cassé : une heure et le même Test, avec ses outils, en réparent un, comme une avarie de véhicule (EDOC 07 l.353). Valeurs maison révisables. #7491",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 33,
+      "note": "MDG 04 l.150"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-cloche-de-plongee",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "8a8fd86c55d410eb"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "on": "aBord",
+        "tousLes": {
+          "minutes": 1
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "caster",
+                  "field": "altitudeEnPieds"
+                },
+                "op": "<",
+                "value": 0
+              },
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "caster",
+                      "jauge": {
+                        "id": "experimental"
+                      }
+                    },
+                    "op": "<=",
+                    "value": 0
+                  },
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "caster",
+                      "field": "woundsCurrent"
+                    },
+                    "op": "<=",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "suffocate",
+                  "durationRounds": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onHorloge",
+        "on": "sonVehicule",
+        "tousLes": {
+          "minutes": 60
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "caster",
+                  "field": "altitudeEnPieds"
+                },
+                "op": "<",
+                "value": 0
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "caster",
+                  "jauge": {
+                    "id": "experimental"
+                  }
+                },
+                "op": ">",
+                "value": 0
+              }
+            ]
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "metier",
+                "spec": "ingenieur"
+              },
+              "difficulty": "intermediaire",
+              "parLeBord": true
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "si",
+              "condition": {
+                "kind": "maladresse"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "experimental"
+                      },
+                      "delta": -1
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "allegeance",
     "type": "jauges",
     "label": "Allégeance",

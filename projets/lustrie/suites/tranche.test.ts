@@ -13,6 +13,7 @@ import {
   ventesDuTour,
   type ReleveDeLaTranche,
 } from '../mesure';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { partie } from '../skeggi';
 
 /** Un relevé fabriqué de `pnj` PNJ à Skeggi et de `contrats` contrats remplis par l'IA, les autres lectures dans leurs
@@ -37,7 +38,7 @@ describe('le banc de la tranche', () => {
   }, 120_000);
 
   it('compte les puissances en place par faction : la compagnie relevée tient pour sa faction ; une faction sans compagnie n’y est pas (MyEdO/game#7129)', () => {
-    const o = partie.ouvrir(1);
+    const o = ouvrirAuDepartRetenu(partie)(1);
     try {
       const debut = o.partie.etat();
       const negociant = 'maisonnee-du-negociant';
@@ -52,7 +53,7 @@ describe('le banc de la tranche', () => {
   });
 
   it('compte la vente à l’étal d’une compagnie qui le tient avant le tour, même partie dans le tour : la vente précède tout départ (MyEdO/game#7129)', () => {
-    const o = partie.ouvrir(1);
+    const o = ouvrirAuDepartRetenu(partie)(1);
     try {
       const debut = o.partie.etat();
       const etal = debut.compagnies.find((c) => c.faction === 'maisonnee-du-negociant')!;
@@ -73,7 +74,7 @@ describe('le banc de la tranche', () => {
   });
 
   it('relève les combats par paire de factions, en ville et hors de la ville, et les bras de fer, sur des faits fabriqués (MyEdO/game#7191)', () => {
-    const o = partie.ouvrir(1);
+    const o = ouvrirAuDepartRetenu(partie)(1);
     try {
       const debut = o.partie.etat();
       const designe = (id: string) => ({ id, nom: id });
@@ -95,7 +96,7 @@ describe('le banc de la tranche', () => {
   });
 
   it('relève les contrats nés d’un besoin remplis par une compagnie de l’IA, sur des faits fabriqués : l’objectif que pose l’offre d’un contrat offert avant lui (MyEdO/game#7007)', () => {
-    const o = partie.ouvrir(1);
+    const o = ouvrirAuDepartRetenu(partie)(1);
     try {
       const debut = o.partie.etat();
       const designe = (id: string) => ({ id, nom: id });

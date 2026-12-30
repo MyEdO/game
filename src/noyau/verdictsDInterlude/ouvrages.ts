@@ -1,6 +1,6 @@
 import { objetsAuMonde } from '../../engine/capabilities';
+import { atelierDansLaVille } from '../ateliersDeLaVille';
 import { lieuDuHeros, atteintLaColonne, villeDuLieu } from '../worldMap';
-import { enFonction, etablissementsBatis } from '../../engine/croissances';
 import { poolDeSpecs } from '../../data/schemas/catalogue/ids';
 import { settlementSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { cleDeProgression } from '../../engine/modeleDeProgression';
@@ -206,9 +206,8 @@ export function atelierAccessible(s: EtatDInterlude, h: Combatant, activiteId: s
   if (!ici || !monde || objetsAuMonde(h).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'atelier', metier, cat))) return 'libre';
   if (modificateursDeLActivite(s, h.id, activiteId).some((m) => m.atelierOffert)) return 'libre';
   const seuil = settlementSchema.parse(regle('atelier-a-la-taille', cat));
-  const sortes = collectionDuCatalogue('lieuxServices', cat).filter((x) => x.ateliers?.some((id) => sertLeMetier({ id }, 'atelier', metier, cat))).map((x) => x.id);
-  return (s.worldMap?.places ?? []).filter((p) => memeVille(monde, p.id, ici.id)).some((p) =>
-    atteintLaColonne(p, ctx, seuil, cat) || etablissementsBatis(p, sortes, cat).some((x) => enFonction(p, x, monde))) ? 'dAutrui' : null;
+  const places = s.worldMap?.places ?? [];
+  return places.some((p) => memeVille(monde, p.id, ici.id) && atteintLaColonne(p, ctx, seuil, cat)) || atelierDansLaVille(places, ici.id, monde, metier, cat) ? 'dAutrui' : null;
 }
 
 /** Les ingrédients exotiques que `h` peut verser à une séance de son artefact (`cransDeLIngredient`). ADE II 04 l.98 ; HEPG 45 l.169 */

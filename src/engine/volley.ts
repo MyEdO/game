@@ -9,7 +9,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { lignesDuService } from './combat';
 import { issueAgregee, type TestResult } from './tests';
 import { attackDRAdjust } from './qualities/dispatch';
-import { mannedPosteWeapon } from './items/postes';
+import { auService, mannedPosteWeapon } from './items/postes';
 import { loadedAmmo, porteeDeTir, weaponWithAmmo } from './items/munitions';
 import { ligneAuDR } from './reglesChiffrees';
 import { armeServie, equipeDeLaPiece, serviceDeLaPiece } from './warMachineCrew';
@@ -47,7 +47,7 @@ function servantsDuPoste(poste: ShipPoste, crew: Combatant[], merScale: boolean 
  *  sert (`servantsDuPoste`), à défaut du navire. `null` pour une pièce sans portée. LDB 62 l.198-206 ; MDG 12 l.412-426 */
 export function porteeDeLaPiece(ship: Combatant, poste: ShipPoste, crew: Combatant[], opts: { merScale?: boolean }, cat: Catalogue): number | null {
   const weapon = mannedPosteWeapon(ship, poste, cat);
-  const tireur: Combatant = { ...(servantsDuPoste(poste, crew, opts.merScale, cat)?.tireur ?? ship), mannedPoste: poste };
+  const tireur = auService(servantsDuPoste(poste, crew, opts.merScale, cat)?.tireur ?? ship, poste);
   return weapon ? porteeDeTir((id) => entreeDe('trappings', id, cat), tireur, weapon, cat) : null;
 }
 
@@ -59,10 +59,10 @@ export function piecesServies(firingShip: Combatant, postes: readonly ShipPoste[
     const nue = servie && mannedPosteWeapon(firingShip, poste, cat);
     if (!servie || !nue) return [];
     const { tireur, servants, abstract } = servie;
-    const ammo = loadedAmmo((id) => entreeDe('trappings', id, cat), tireur.id === poste.crewIds?.[0] ? { ...tireur, mannedPoste: poste } : tireur, nue, cat);
+    const ammo = loadedAmmo((id) => entreeDe('trappings', id, cat), auService(tireur, poste), nue, cat);
     const chargee = ammo ? weaponWithAmmo(nue, ammo, cat) : nue;
     const plein = equipeDeLaPiece(chargee, cat);
-    const service = abstract ? { aptes: plein, qualifies: plein } : serviceDeLaPiece(poste, tireur, servants, cat);
+    const service = abstract ? { aptes: plein, qualifies: plein, ...(poste.instable ? { instable: true as const } : {}) } : serviceDeLaPiece(poste, tireur, servants, cat);
     const armee = armeServie(chargee, service, cat);
     return [{ tireur, weapon: sansEquipe(service.qualifies) ? armeSousLaConsequence(armee, armee.perteSansEquipe) : armee, ammo, posteUid: poste.item.uid }];
   });

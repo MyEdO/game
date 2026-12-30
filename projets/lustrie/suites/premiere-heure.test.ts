@@ -8,7 +8,7 @@ import { enScene } from '../../../src/hote/enScene';
 import { t } from '../../../src/i18n';
 import type { Jeu } from '../../../src/hote/elements';
 import { entreeDe, flowFromEffects, idDeLieuSchema, intentionDuClicDExploration, lieuDuGroupe, porteursEnVue } from '../../../src/noyau';
-import { echoppesDuLieu, servicesDuLieu } from '../../../src/noyau/lieuFlow';
+import { echoppesAchetables, servicesDuLieu } from '../../../src/noyau/lieuFlow';
 import { cheminVers } from '../../../src/noyau/tourDeCampagne/conduite';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
 import { bourseOf } from '../../../src/engine/bourse';
@@ -207,8 +207,9 @@ describe('la première heure à Skeggi', () => {
       for (const lieu of PAQUET.worldMap!.places) {
         const scene = aller(j, lieu);
         visiter(lieu.id);
-        for (const { id } of echoppesDuLieu(s())) {
-          j.o.partie.envoyer({ type: 'prendreLOffre', args: [id, 'entrer'] } as never);
+        for (const { when } of lieu.services ?? []) if (when?.kind === 'etat' && when.value) j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'poserEtat', etat: when.etat, value: when.value }]) });
+        for (const { echoppe: { id }, offre } of echoppesAchetables(s())) {
+          j.o.partie.envoyer({ type: 'prendreLOffre', args: [id, offre.id] } as never);
           expect(s().merchant, `${lieu.id} / ${id} : son échoppe s’ouvre`).toBeTruthy();
           j.o.partie.envoyer({ type: 'fenetreFermer', args: ['marchand'] } as never);
           echoppes++;

@@ -1,0 +1,13 @@
+{
+  "model": "decor--chene-sculpte.glb",
+  "model_sha256": "76f2c571d0d900a0441819092c46817c1ac1ed1f1680046cc75e52fc99178745",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

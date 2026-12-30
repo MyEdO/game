@@ -1,6 +1,7 @@
 /** LE COMBLE OÙ L'ON MARCHE : son sol, la hauteur libre sous le toit et dans les tourelles, et ce que ses murs arrêtent. */
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { carreDeLaDistanceAuSegment, dansLeContour, seCoupent } from '../../../geometry/contour';
+import { boiteDe, indexDeBoites } from '../../../geometry/indexDeBoites';
 import { EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
 import type { Emprise, Scene } from '../scene';
 import { emprisesDuBati, type Emprise3 } from './angles';
@@ -61,19 +62,20 @@ function avecTourelles(comble: Comble, plan: Emprise3, tours: ReturnType<typeof 
   }
   relever(maison, sousCoiffe);
   for (const t of tours) relever(t.contour, versant);
+  const unBord = indexDeBoites(bords.map((b) => [boiteDe([b.a, b.b], MARGE_M), b] as const), 1);
   const hauteurLibre = (x: number, z: number) => {
     const p = { x, y: z };
     let libre = Math.max(versant(p), sousCoiffe(p));
-    for (const bord of bords) {
-      if (bord.libre < libre && carreDeLaDistanceAuSegment(p, bord.a, bord.b) < MARGE_M ** 2)
-        libre = bord.libre;
-    }
+    unBord(p, p, (bord) => {
+      if (bord.libre < libre && carreDeLaDistanceAuSegment(p, bord.a, bord.b) < MARGE_M ** 2) libre = bord.libre;
+      return false;
+    });
     return libre;
   };
   return {
     ...comble, hauteurLibre,
     trajetDegage(de, vers, hauteur) {
-      if (!trajetLibre(de, vers, bords.filter((b) => b.libre < hauteur), MARGE_M)) return false;
+      if (unBord(de, vers, (b) => b.libre < hauteur && !trajetLibre(de, vers, [b], MARGE_M))) return false;
       const dx = vers.x - de.x, dz = vers.y - de.y;
       const pas = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.1));
       for (let i = 0; i <= pas; i++) {
@@ -101,7 +103,7 @@ export function combleDuPlan(plan: Emprise3, { maison, repere, comble: toit }: R
     sol: plan.h, aCiel: true, faites: [],
     hauteurLibre: (x, y) => (tours.some(({ contour }) => dansLeContour({ x, y }, contour)) ? 0 : Infinity),
   };
-  if (maison.charpente || plan.h - (maison.floors - 1) * maison.story > SALLE_SANS_COMBLE_M) return;
+  if (maison.charpente || maison.tourelles?.some((t) => t.ouverte) || plan.h - (maison.floors - 1) * maison.story > SALLE_SANS_COMBLE_M) return;
   if (maison.rise < EYE_H + MARGE_SOUS_TOIT_M && !tours.some((t) => t.sommet >= EYE_H + MARGE_SOUS_TOIT_M)) return;
   const rapport = maison.visExterieure?.rapportSommet ?? 1;
   const ca = Math.cos(repere.a) / rapport, sa = Math.sin(repere.a) / rapport;

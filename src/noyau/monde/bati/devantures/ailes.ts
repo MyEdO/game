@@ -13,7 +13,7 @@ export function habillerAiles(poste: PosteDesDevantures, emprise: Emprise, scene
   if (!spec) return;
   const { h, genre: type, floors, story } = maison;
   const id = emprise.graine;
-  const { windowAt, porteDeFacade: poserPorte } = menuiserie;
+  const { windowAt, porteTiree: poserPorte } = menuiserie;
   const bois = 0x5c3927, chene = 0x916441, bronze = 0xbd8b42, fer = 0x4c423b;
   function vantaux(u: number, y: number, b: number, h: number, c: number) {
     box(u, y + h / 2, 0.046, b + 0.19, h + 0.14, 0.147, 'ash', bois);

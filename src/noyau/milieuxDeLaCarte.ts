@@ -2,9 +2,10 @@
  * LES MILIEUX D'UN SITE DE LA CARTE (MyEdO/game#7466) : ce que lisent les règles du terrain où se tient un lieu ou une
  * route, déclaré par sa région ou dessiné par le décor de son cadre, et l'eau de ses routes ou dessinée à sa portée. PUR. VDM 12 l.147 ; MSRC 04 l.17
  */
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import {
   carreDeLEcart,
+  cordesDuContour,
   dansLeContour,
   croisement,
 } from '../geometry/contour';
@@ -12,9 +13,26 @@ import { longueurHorsDe, traceDansLaMer } from './decorDeCarte';
 import { nourrisParLesSiens, type OpDeSubsistance } from '../engine/provisions';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Combatant } from '../engine/types';
-import { auCadre, cadreDe, milieuxDe, noeudsDuCadre, ouSeTient, placeById, regionDe, type MapPlace, type OuSurLaCarte, type WorldMap } from './worldMap';
+import {
+  auCadre,
+  cadreDe,
+  milieuxDe,
+  noeudsDuCadre,
+  ouSeTient,
+  placeById,
+  regionDe,
+  type MapPlace,
+  type OuSurLaCarte,
+  type PartDeRoute,
+  type WorldMap,
+} from './worldMap';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { trouveDans } from '../engine/milieux';
+import type { IdDeCompagnie } from './designations';
+import { partFaite } from '../engine/travel';
+import { milieuDuTerrain, terrainDuMilieu, trouveDans } from '../engine/milieux';
+import { maxBy } from '../engine/pick';
+import { couperLaTrace } from '../lib/couperLaTrace';
+import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 import { procedureDeLaVoie } from '../engine/coque';
 import type { ActiviteDuTest } from '../engine/flowCore';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -45,8 +63,15 @@ function sortDesContours(points: readonly Point[], contours: readonly (readonly 
 /** Le milieu que dessine le motif `motif`. */
 const milieuDuMotif = (motif: string, cat: Catalogue): string | undefined => collectionDuCatalogue('milieux', cat).find((m) => m.motif === motif)?.id;
 
+/** La portion `part` de la ligne brisée `trace`, un point seul quand ses bornes se confondent (`couperLaTrace`). */
+function portionDeLaTrace(trace: readonly Point[], [de, a]: PartDeRoute): readonly Point[] {
+  const { fait, reste } = couperLaTrace(trace, a, 1, 1);
+  return a - de < 1e-9 ? [reste[0]] : couperLaTrace(fait, de / a, 1, 1).reste;
+}
+
 /** Le décor où se lit le site `ou` de la carte `carte`, celui de son cadre (`cadreDe`), les nœuds de ce cadre et les points du
- *  site : le lieu, ou le tracé de la route, celle de mer par la mer (`traceDansLaMer`) ; aucun sans décor ni nœud. */
+ *  site : le lieu, ou le tracé de la route, celle de mer par la mer (`traceDansLaMer`), coupé à la portion du site ; aucun
+ *  sans décor ni nœud. */
 function dessinDuSite(carte: WorldMap, ou: OuSurLaCarte, cat: Catalogue) {
   const cadre = cadreDe(carte, ou);
   const decor = cadre === null ? carte.decor : carte.regions?.find((r) => r.id === cadre)?.plan?.decor;
@@ -54,8 +79,15 @@ function dessinDuSite(carte: WorldMap, ou: OuSurLaCarte, cat: Catalogue) {
   const noeuds = noeudsDuCadre(carte, cadre);
   const bouts = ('lieu' in ou ? [ou.lieu] : route ? [route.a.id, route.b.id] : []).flatMap((lieu) => noeuds.get(lieu)?.pos ?? []).map(auCadre);
   if (!decor || !bouts.length) return undefined;
-  return { decor, noeuds, points: procedureDeLaVoie(route?.voie?.id, cat) === 'mer' ? traceDansLaMer(decor, bouts[0], bouts[1]) : bouts };
+  const trace = procedureDeLaVoie(route?.voie?.id, cat) === 'mer' ? traceDansLaMer(decor, bouts[0], bouts[1]) : bouts;
+  return { decor, noeuds, points: 'part' in ou && ou.part && trace.length > 1 ? portionDeLaTrace(trace, ou.part) : trace };
 }
+
+/** Les zones du décor `decor` qui dessinent un milieu, le leur ou celui de leur motif, et leur contour en points du cadre. */
+const zonesAMilieu = (decor: DecorDeCarte, cat: Catalogue) => decor.zones.flatMap((z) => {
+  const milieu = z.milieu?.id ?? milieuDuMotif(z.motif, cat);
+  return milieu === undefined ? [] : [{ milieu, contour: z.contour.map(auCadre) }];
+});
 
 /** Les milieux de terre du site `ou` de la carte `carte` : ceux que déclare sa région (`milieuxDe`) ; sinon ceux que dessinent,
  *  au décor de son cadre (`dessinDuSite`), les zones qui contiennent le lieu ou que touche le tracé de la route, chacune par son
@@ -66,11 +98,7 @@ function terresDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | und
   const dessin = !declares.length && carte && ou && dessinDuSite(carte, ou, cat);
   if (!dessin) return declares;
   const { decor, points } = dessin;
-  const touchees = decor.zones.flatMap((z) => {
-    const milieu = z.milieu?.id ?? milieuDuMotif(z.motif, cat);
-    const contour = z.contour.map(auCadre);
-    return milieu !== undefined && toucheLeContour(points, contour) ? [{ milieu, contour }] : [];
-  });
+  const touchees = zonesAMilieu(decor, cat).filter(({ contour }) => toucheLeContour(points, contour));
   const nu = decor.milieu && sortDesContours(points, touchees.map((z) => z.contour)) ? [decor.milieu.id] : [];
   return [...new Set([...touchees.map((z) => z.milieu).filter((m) => !entreeDe('milieux', m, cat)?.portee), ...nu])];
 }
@@ -98,10 +126,7 @@ function milieuxDessines(carte: WorldMap, ou: OuSurLaCarte, porteeDe: (milieu: E
   const { decor, noeuds, points } = dessin;
   const echelle = kmParUnite(carte, noeuds);
   const site = cotesDe(points);
-  const zones = decor.zones.map((z) => {
-    const contour = z.contour.map(auCadre);
-    return { milieu: z.milieu?.id ?? milieuDuMotif(z.motif, cat), contour, trait: [...contour, contour[0]] };
-  });
+  const zones = zonesAMilieu(decor, cat).map((z) => ({ ...z, trait: [...z.contour, z.contour[0]] }));
   const traces = [...decor.traces, ...decor.poses.map((p) => ({ motif: p.motif, points: [p.pos] }))].map((t) => ({ milieu: milieuDuMotif(t.motif, cat), contour: [], trait: t.points.map(auCadre) }));
   return [...zones, ...traces].flatMap(({ milieu, contour, trait }) => {
     const entree = entreeDe('milieux', milieu, cat);
@@ -153,19 +178,128 @@ const milieuxRetenus = memoByRef((_carte: WorldMap) => memoParIdentite((_cat: Ca
 export function milieuxAuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
   if (!carte || !ou) return [];
   const retenus = milieuxRetenus(carte)(cat);
-  const cle = 'lieu' in ou ? `lieu/${ou.lieu}` : `route/${ou.route}`;
+  const cle = 'lieu' in ou ? `lieu/${ou.lieu}` : `route/${[ou.route, ...(ou.part ?? [])].join('/')}`;
   const milieux = retenus.get(cle) ?? [...new Set([...terresDuSite(carte, ou, cat), ...eauxDuSite(carte, ou, cat)])];
   retenus.set(cle, milieux);
   return milieux;
 }
 
-type OuSeTientUnActeur = Pick<Jeu, 'scene' | 'partyPos' | 'worldMap' | 'interlude' | 'battle'> & Parameters<typeof ouSeTient>[0] & Parameters<typeof porteurDuFlow>[0] & Partial<CatalogueDeLaPartie>;
+/** Une portion d'un seul terrain du tracé d'une route : ses bornes, de 0 à son bout `a` à 1 à son bout `b`, et le milieu qui en
+ *  fait le terrain (`milieuDuTerrain`), absent où aucun n'en a. */
+export interface TronconDeRoute { readonly de: number; readonly a: number; readonly milieu: string | undefined }
 
-/** Où se tient `acteur` sous l'état `s` : le site de sa compagnie, celle du groupe sans place (`porteurDuFlow`, `ouSeTient`),
+/** Les tronçons retenus par carte (`memoByRef`) et catalogue, chaque route sous son id. */
+const tronconsRetenus = memoByRef((_carte: WorldMap) => memoParIdentite((_cat: Catalogue) => new Map<string, readonly TronconDeRoute[]>()));
+
+/** Les tronçons de la route `route` de la carte `carte`, de son bout `a` à son bout `b` : un seul du milieu que déclare sa
+ *  région (`milieuxDe`), sinon coupés aux contours des zones que son tracé traverse (`cordesDuContour`), le terrain nu du
+ *  décor où aucune ne le couvre ; lus une fois par route. PUR. MyEdO/game#5701 */
+export function tronconsDeLaRoute(carte: WorldMap, route: string, cat: Catalogue): readonly TronconDeRoute[] {
+  const retenus = tronconsRetenus(carte)(cat);
+  const troncons = retenus.get(route) ?? tronconsLus(carte, { route }, cat);
+  retenus.set(route, troncons);
+  return troncons;
+}
+
+function tronconsLus(carte: WorldMap, ou: { route: string }, cat: Catalogue): TronconDeRoute[] {
+  const declares = milieuxDe(carte, regionDe(carte, ou));
+  const dessin = declares.length ? undefined : dessinDuSite(carte, ou, cat);
+  if (!dessin || dessin.points.length < 2) return [{ de: 0, a: 1, milieu: milieuDuTerrain(declares, cat) }];
+  const { decor, points } = dessin;
+  const longueurs = cotesDe(points).map(({ a, b }) => Math.hypot(b.x - a.x, b.y - a.y));
+  const total = longueurs.reduce((n, l) => n + l, 0) || 1;
+  const cordes = zonesAMilieu(decor, cat).flatMap(({ milieu, contour }) => {
+    let avant = 0;
+    return cotesDe(points).flatMap(({ a, b }, i) => {
+      const debut = avant;
+      avant += longueurs[i];
+      return cordesDuContour(contour, a, b).map(([s, t]) => ({ milieu, de: (debut + s * longueurs[i]) / total, a: (debut + t * longueurs[i]) / total }));
+    });
+  });
+  const bornes = [...new Set([0, 1, ...cordes.flatMap((c) => [c.de, c.a])])].sort((x, y) => x - y);
+  const troncons: TronconDeRoute[] = [];
+  for (const [i, a] of bornes.slice(1).entries()) {
+    const de = bornes[i], centre = (de + a) / 2;
+    if (a - de < 1e-9) continue;
+    const couvrants = cordes.filter((c) => c.de <= centre && c.a >= centre).map((c) => c.milieu);
+    const milieu = milieuDuTerrain(couvrants.length ? couvrants : decor.milieu ? [decor.milieu.id] : [], cat);
+    const dernier = troncons[troncons.length - 1];
+    if (dernier && dernier.milieu === milieu) troncons[troncons.length - 1] = { ...dernier, a };
+    else troncons.push({ de: dernier?.a ?? 0, a, milieu });
+  }
+  return troncons;
+}
+
+/** Le milieu qui fait le terrain de voyage du site `ou` de la carte `carte`, hors des routes et sous la règle optionnelle
+ *  `voyage-en-pleine-nature` : celui de la plus grande part de sa portion de route (`tronconsDeLaRoute`), le premier à égalité ;
+ *  `undefined` à un lieu, sur une route tracée, sans terrain ou règle éteinte. PUR. DSLF 108 l.28 ; DSLF 113 l.13 ; DSLF 117 l.20 */
+export function terrainDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): string | undefined {
+  if (!carte || !ou || 'lieu' in ou || !regle('voyage-en-pleine-nature', cat)) return undefined;
+  if (!ou.horsPiste && !carte.routes.find((r) => r.id === ou.route)?.horsPiste) return undefined;
+  const [de, a] = ou.part ?? [0, 1];
+  const troncons = tronconsDeLaRoute(carte, ou.route, cat);
+  if (a - de < 1e-9) return (troncons.find((x) => de <= x.a) ?? troncons[troncons.length - 1])?.milieu;
+  const parts = new Map<string | undefined, number>();
+  for (const x of troncons) {
+    const part = Math.min(a, x.a) - Math.max(de, x.de);
+    if (part > 0) parts.set(x.milieu, (parts.get(x.milieu) ?? 0) + part);
+  }
+  return maxBy(parts, ([, part]) => part)?.item[0];
+}
+
+/** La part de sa vitesse qu'un voyageur garde sur toute la route hors-piste `route` : la moyenne harmonique de celles de ses
+ *  tronçons (`tronconsDeLaRoute`), `ailleurs` pour ceux sans terrain ; `ailleurs` partout, règle éteinte. PUR. DSLF 108 l.10-22 */
+export function vitesseDuTerrain(carte: WorldMap | null | undefined, route: string, ailleurs: number, cat: Catalogue): number {
+  if (!carte || !regle('voyage-en-pleine-nature', cat)) return ailleurs;
+  return 1 / tronconsDeLaRoute(carte, route, cat).reduce((n, { de, a, milieu }) => n + (a - de) / (terrainDuMilieu(milieu, cat)?.vitesseHorsPiste ?? ailleurs), 0);
+}
+
+/** La portion de la route `route` que couvre un trajet parti de `depuis`, de la part `de` à la part `a` de son chemin. */
+function partDeLaRoute(route: Pick<WorldMap['routes'][number], 'a'>, depuis: IdDeLieu, de: number, a: number): PartDeRoute {
+  const [debut, fin] = [de, a].map((x) => Math.min(1, Math.max(0, x)));
+  return route.a.id === depuis ? [debut, fin] : [1 - fin, 1 - debut];
+}
+
+type EnChemin = Pick<Jeu, 'worldMap' | 'gameTime' | 'travelPlan'> & Parameters<typeof ouSeTient>[0];
+
+/** La portion du trajet de la compagnie `compagnie`, par défaut celle du groupe, de la part `de` à la part `a` de son chemin, à
+ *  travers champs si son trajet l'est (`TravelPlan.contourne`) ; `undefined` sans trajet sur la carte. PUR. MyEdO/game#5701 */
+export function portionDuTrajet(s: EnChemin, de: number, a: number, compagnie: IdDeCompagnie = s.compagnieDuGroupe): OuSurLaCarte | undefined {
+  const trajet = s.tourDeCampagne?.trajets[compagnie];
+  const plan = compagnie === s.compagnieDuGroupe ? s.travelPlan : undefined;
+  const [id, depuis] = trajet ? [trajet.route, trajet.depuis.lieu] : [plan?.routeId, plan?.fromPlaceId];
+  const route = s.worldMap?.routes.find((r) => r.id === id);
+  if (!route || !depuis) return undefined;
+  return { route: route.id, part: partDeLaRoute(route, depuis, de, a), ...((trajet ?? plan)?.contourne && { horsPiste: true as const }) };
+}
+
+/** Où se tient la compagnie `compagnie` sur son chemin, par défaut celle du groupe : son lieu, sinon sa route (`ouSeTient`) à la
+ *  portion de l'Étape ouverte (`StageContext.index`), à celle de sa journée tant qu'elle se joue (`TravelPlan.recap`), ou au
+ *  point de sa part déjà faite. PUR. MyEdO/game#5701 */
+export function ouEnChemin(s: EnChemin, compagnie: IdDeCompagnie = s.compagnieDuGroupe): OuSurLaCarte | undefined {
+  const ou = ouSeTient(s, compagnie);
+  if (!ou || 'lieu' in ou) return ou;
+  const trajet = s.tourDeCampagne?.trajets[compagnie];
+  const { travelPlan: plan } = s;
+  const { stage, etapes } = trajet ?? plan ?? {};
+  if (stage && etapes) return portionDuTrajet(s, stage.index / etapes, (stage.index + 1) / etapes, compagnie) ?? ou;
+  if (trajet) {
+    const faite = partFaite(trajet, s.gameTime);
+    return portionDuTrajet(s, faite, faite, compagnie) ?? ou;
+  }
+  if (!plan) return ou;
+  const jours = plan.recap?.days ?? [];
+  return portionDuTrajet(s, (jours[jours.length - 1]?.kmFrom ?? plan.kmDone) / plan.km, plan.kmDone / plan.km) ?? ou;
+}
+
+type OuSeTientUnActeur = Pick<Jeu, 'scene' | 'partyPos' | 'worldMap' | 'interlude' | 'battle'> & EnChemin & Parameters<typeof porteurDuFlow>[0] & Partial<CatalogueDeLaPartie>;
+
+/** Où se tient `acteur` sous l'état `s` : le site de sa compagnie, celle du groupe sans place (`porteurDuFlow`, `ouSeTient`), sa portion de route sous
+ *  la règle optionnelle `voyage-en-pleine-nature` (`ouEnChemin`),
  *  et la scène où le groupe se bat ou séjourne, avec les milieux du sol de sa case. CRB 115 l.292 */
 function placeDe(s: OuSeTientUnActeur, acteur: string | undefined, cat: Catalogue) {
   const ailleurs = porteurDuFlow(s, acteur)?.compagnie;
-  const ou = ouSeTient(s, ailleurs);
+  const ou = regle('voyage-en-pleine-nature', cat) ? ouEnChemin(s, ailleurs) : ouSeTient(s, ailleurs);
   const lieu = ou && 'lieu' in ou ? s.worldMap && placeById(s.worldMap, ou.lieu) : undefined;
   const scene = !ailleurs && !s.interlude && (s.battle || !ou || 'lieu' in ou) ? s.scene : undefined;
   const pos = s.battle ? inBattleId(s.battle, acteur)?.pos : s.partyPos;

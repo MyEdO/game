@@ -139,8 +139,17 @@ const champs = {
     failCritLocation: { label: 'Localisation du critique à l’échec' },
     driftPctOfSpeed: { label: 'Dérive (% de vitesse)' },
   }),
-  encalmine: nommerChamps(z.strictObject({ currentM: z.number(), towM: z.number(), towManDR: z.number(), maison: maisonSchema.optional() }), {
+  encalmine: nommerChamps(z.strictObject({
+    currentM: z.number(),
+    towEmbarcation: ref('navalTrait'),
+    towPropulsion: ref('propulsion'),
+    towM: z.number(),
+    towManDR: z.number(),
+    maison: maisonSchema.optional(),
+  }), {
     currentM: { label: 'Mouvement du courant' },
+    towEmbarcation: { label: 'Embarcation qui remorque' },
+    towPropulsion: { label: 'Propulsion du remorqueur' },
     towM: { label: 'Mouvement de remorquage' },
     towManDR: { label: 'DR de manœuvre en remorquage' },
     maison: { label: 'Arbitrage maison' },
@@ -172,7 +181,7 @@ const doc = document(
     roseDesVents: { label: 'Rose des vents', hint: 'Tirage de la direction du vent (« dominant » = vents dominants du plan d’eau)' },
     effetDuVentGreementDelta: { label: 'Delta gréement de course', hint: 'Delta de % voiles ajouté au tableau standard, par vent relatif' },
     affaler: { label: 'Affaler les voiles', hint: 'Difficulté, localisation d’échec critique et dérive induite' },
-    encalmine: { label: 'Encalminé', hint: 'Distances et DR de remorquage en absence de vent' },
+    encalmine: { label: 'Encalminé', hint: 'Le courant et le remorquage en absence de vent' },
   },
   { codex: { keys: ['seaWeather'] }, edit: { object: 'unique' } },
 );

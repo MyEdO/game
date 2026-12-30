@@ -12,6 +12,7 @@ import { deDeLaPartie, deFixe, desEnSuite, desDe } from '../engine/dice.testkit'
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { hydratePoste } from '../engine/items/postes';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import { objetInconnu } from '../engine/items/objetInconnu.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant, HitLocation, ItemInstance, QualityInstance } from '../engine/types';
@@ -86,8 +87,8 @@ const commencer = (banc: Banc, de: number): void => {
   emitCombatEvent('onCombatStart', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, audience: [...banc.getState().battle!.combatants], sink: (entree) => banc.getState().ecrireAuJournal(entree) });
 };
 /** Un héros dont l'épée porte Découpe au défaut caché et Tranchant sans défaut, après sa première attaque au dé `de`. */
-const apresLAttaque = (de: number, reste: Partial<ItemInstance> = {}): Banc => {
-  const banc = auCombat([combattant('h', [objet('epee', [latente(DECOUPE), { id: TRANCHANT, rune: { le: 1 } }], reste)]), ennemi()]);
+const apresLAttaque = (de: number, su: (it: ItemInstance) => ItemInstance = (it) => it): Banc => {
+  const banc = auCombat([combattant('h', [su(objet('epee', [latente(DECOUPE), { id: TRANCHANT, rune: { le: 1 } }]))]), ennemi()]);
   attaquer(banc, 'h', 'e', de);
   return banc;
 };
@@ -364,6 +365,6 @@ describe('ce que la partie garde et montre', () => {
     const lues = (banc: Banc) => ficheDuPorteur(banc.getState(), 'h')!.possessions[0].runes.map((r) => r.defaut);
     expect(lues(auCombat([combattant('h', [objet('epee', [latente(DECOUPE)])])]))).toEqual([null]);
     expect(lues(apresLAttaque(DISSIPEE))).toEqual(['dissipee', null]);
-    expect(dites(apresLAttaque(DISSIPEE, { identified: false }))[0]).toMatch(/^Défaut de rune \(3\), une rune sur /);
+    expect(dites(apresLAttaque(DISSIPEE, objetInconnu))[0]).toMatch(/^Défaut de rune \(3\), une rune sur /);
   });
 });
