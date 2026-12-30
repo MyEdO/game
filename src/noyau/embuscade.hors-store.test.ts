@@ -334,6 +334,8 @@ describe('une compagnie tenue par un siège', () => {
       const acte = () => b.r.partie.etat().pendingCascade?.participants.map((e) => e.meta?.embuscade?.acte);
       while (acte()?.every((a) => a !== 'sommation')) avanceEtapeCascade(b.r.partie.etat);
       expect(acte()).toContain('sommation');
+      const somme = b.r.partie.etat().pendingCascade!.participants.find((e) => e.meta?.embuscade?.acte === 'sommation')!;
+      expect(somme.options!.map(({ key, detail }) => [key, detail]), 'refuser dit ce que vaudrait le combat (MyEdO/game#8041)').toEqual([['ceder', undefined], ['refuser', 'Puissance de bataille : 50 pour vous, 50 pour eux. Ils sont au moins aussi forts que vous.']]);
       b.r = rouverteChangee(b.r, (data) => data, JOUEES);
       draineLeTour(b.r, 100, undefined, () => 'ceder');
       expect([embuscades(b).map((f) => f[2]), sous(b, 'b1')]).toEqual([['detroussement'], 100]);

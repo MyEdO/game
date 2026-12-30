@@ -155,13 +155,13 @@ function surLesPorteursDHorloge(get: Get, set: Set, geste: (h: Combatant, place:
   const coques = coquesHorsBataille(get());
   const suivis = [...get().party, ...reserve, ...detenus, ...betesEntretenues(get()).map((b) => b.heros), ...coques, ...gardees.map((g) => g.fiche)];
   const idsSuivis = new Set(suivis.map((h) => h.id));
-  let touche = false;
+  const touches = new Set<string>();
   for (const h of avecLaBataille(get(), suivis)) {
-    touche = geste(h, { suivi: idsSuivis.has(h.id), sceneId: gardees.find((g) => g.fiche.id === h.id)?.sceneId }) || touche;
+    if (geste(h, { suivi: idsSuivis.has(h.id), sceneId: gardees.find((g) => g.fiche.id === h.id)?.sceneId })) touches.add(h.id);
   }
-  if (touche) {
+  if (touches.size) {
     const { travelPlan } = get();
-    const { compagnies, detenus: gardes } = ecrireActeur(get(), [...reserve, ...detenus].map((h) => h.id), (h) => h);
+    const { compagnies, detenus: gardes } = ecrireActeur(get(), [...reserve, ...detenus].map((h) => h.id).filter((id) => touches.has(id)), (h) => h);
     set({ party: [...get().party], compagnies, detenus: gardes, possessions: possessionsDesBetesTouchees(get()), ...(travelPlan?.vehicle && coques.includes(travelPlan.vehicle) ? { travelPlan: { ...travelPlan } } : {}) });
     garderSousLeursScenes(get, set, gardees);
     for (const coque of coques) persistHullWounds(get, set, coque);

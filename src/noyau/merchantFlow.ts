@@ -552,13 +552,16 @@ const facteurDeLaTaille = (id: string, taille: SizeCategory | undefined, cat: Ca
   return (t && versionDeLObjet(taille, versionnable(t), cat)?.prix) ?? 1;
 }
 
+/** Celui dont l'achat du `contexte` lit le Statut (`acheteurDe`) ; `undefined` hors de « Tenir les comptes ». LDB 59 l.9-11 */
+const acheteurAuStatut = (contexte: ContexteDAchat, cat: Catalogue): Combatant | undefined => (marketRule(contexte.ent, 'tenirComptes', cat) ? acheteurDe(contexte, cat) : undefined);
+
 /** Le prix ordinaire de l'article et, si elle s'applique, la réduction d'une seule unité. CRB 047 l.41 */
 function tarifsDeLigne(m: MerchantState, id: string, contexte: ContexteDAchat, offrirLeRabais: boolean, cat: Catalogue, destinataire?: Combatant) {
   const { ent, party, facteurRegional, rabaisDIntermede } = contexte;
   const facteur = facteurRegional?.(id) ?? 1;
   // La version de Taille du destinataire, à défaut celui de la répartition. #4091
   const facteurDeTaille = facteurDeLaTaille(id, tailleDeLArticle(id, destinataire ?? party[0], cat), cat);
-  const acheteur = acheteurDe(contexte, cat);
+  const acheteur = acheteurAuStatut(contexte, cat);
   const unitaire = prixDeLigne(m, id, ent, acheteur, facteur, facteurDeTaille, cat);
   if (!offrirLeRabais || rabaisDIntermede?.articleId !== id || !unitaire || !toBrass(unitaire)) {
     return { unitaire };
@@ -621,7 +624,7 @@ export function devisDuPanier(m: MerchantState, contexte: ContexteDAchat, cat: C
     ? contexte.refusAliments : null;
   const auDessusDuStatut = marketRule(contexte.ent, 'tenirComptes', cat)
     ? panier.flatMap((c, i) => (c.commande ? [] : tarifsDuPanier[i])).filter(({ unitaire }) => unitaire && toBrass(unitaire) > 0).length : 0;
-  const refusDesComptes = refusAuDessusDuStatut(acheteurDe(contexte, cat), auDessusDuStatut, !!m.bargainBuy?.won || sansMarchandage(contexte.ent, cat));
+  const refusDesComptes = refusAuDessusDuStatut(acheteurAuStatut(contexte, cat), auDessusDuStatut, !!m.bargainBuy?.won || sansMarchandage(contexte.ent, cat));
   const refus: RaisonDuRefus | null = !lignes.length ? { motif: 'panierVide' } : refusDuPrix ?? refusDesComptes ?? refusDeLaBourse ?? refusDeLaContrepartie(contexte.contrepartie, total);
   const rabaisApplique = !refus && lignes.some((l) => l.uniteEnRabais) ? rabaisDIntermede : undefined;
   return { lignes, total, refus, ...(rabaisApplique ? { rabaisApplique } : {}), ...(auDessusDuStatut ? { auDessusDuStatut } : {}) };
@@ -1341,7 +1344,7 @@ function ligneReaffectee(get: Get, set: Set, d: LigneDeRepartition, heroId: stri
   if (taille === d.prix.taille) return { ...d, heroId };
   const contexte = contexteDAchat(s, m, cat);
   const prix = (version: SizeCategory | undefined) =>
-    toBrass(prixDeLigne(m, id, contexte.ent, acheteurDe(contexte, cat), d.prix.facteur, facteurDeLaTaille(id, version, cat), cat) ?? fromBrass(0));
+    toBrass(prixDeLigne(m, id, contexte.ent, acheteurAuStatut(contexte, cat), d.prix.facteur, facteurDeLaTaille(id, version, cat), cat) ?? fromBrass(0));
   if (!reglerLEcartDeTaille(get, set, m, contexte, heroId, prix(taille) - prix(d.prix.taille), d.item.label)) return null;
   return { ...d, heroId, prix: { facteur: d.prix.facteur, ...(taille ? { taille } : {}) } };
 }

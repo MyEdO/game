@@ -785,7 +785,7 @@ function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, depuis:
     if (carte.echoue) etendu = [{ ...activite, echoue: true }];
     else if (!acheve.length) etendu = [activite];
   }
-  set(touchActors(get()));
+  set(touchActors(get(), vivants.map((h) => h.id)));
   const insert: BuiltCascadeStep[] = [];
   pousseSi(insert, choixDuCamp(get(), voyageurs, bilan.camps, bilan.premierCamp));
   return { applique: [...rations, ...nourris, ...prises, ...etendu, ...acheve], insert };

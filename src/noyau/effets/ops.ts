@@ -409,7 +409,7 @@ function programmerLesDifferees(get: Get, set: SetFn, cible: Combatant, ops: rea
 export function applyOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx) {
   programmerLesDifferees(get, set, cible, ops, ctx);
   const journal = appliquerLesOps(get, set, cible, ops, ctx);
-  set(touchActors(get()));
+  set(touchActors(get(), [cible, ...(ctx.caster ? [ctx.caster] : [])].map((c) => c.id)));
   if (!get().battle) ouvrirLesContagions(get, set, [cible.id]);
   return { applique: [...drainPendingLog(get, set).map((e) => e.entree), ...journal] };
 }

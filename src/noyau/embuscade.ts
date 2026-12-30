@@ -42,6 +42,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { partagerLeGain } from './bourseFlow';
 import { issueOpposee } from './cascade';
+import { previsionDuTour } from './prevision';
 import { faitsDeCargaison, persistCarriersCargo, porteurAQuai } from './carriers';
 import { applyEffects } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
@@ -213,7 +214,7 @@ function etapesDeLArret(s: Jeu & CatalogueDeLaPartie, { bande, proie, route, mod
   if (!estTenueParUnSiege(s, proie)) return etapesDeLaMenace(s, { bande, proie, route, mode });
   const choix = choiceStep({
     id: `embuscade-${bande}-${proie}-sommation`, kind: 'embuscade', actorId: membresDebout(s, proie)[0].id, label: t('step.sommation', { bande: designeLaCompagnie(s, bande).nom }),
-    options: [{ key: 'ceder', label: t('step.sommation.ceder') }, { key: 'refuser', label: t('step.sommation.refuser') }], defaultChoice: 'refuser',
+    options: [{ key: 'ceder', label: t('step.sommation.ceder') }, { key: 'refuser', label: t('step.sommation.refuser'), detail: previsionDuTour(s, { route }, [compagnieParId(s, proie)!], [compagnieParId(s, bande)!]) }], defaultChoice: 'refuser',
     stakeRule: { category: 'regles', id: 'detroussement' }, meta: { embuscade: { bande, proie, route, mode, acte: 'sommation' }, differeLaSuite: true },
   });
   return choix ? [choix] : [];

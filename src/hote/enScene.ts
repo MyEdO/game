@@ -210,7 +210,7 @@ function reponseEnScene(s: Partie, r: ReponseDuNoyau, cat: Catalogue): ReponseEn
       ...(r.gages ? [{ genre: 'prix' as const, texte: t('ecran.enScene.parSemaine', { prix: argentEnMots(r.gages) }) }] : []),
       ...(r.combat ? [{ genre: 'combat' as const, texte: t('ecran.enScene.combat') }] : []),
     ],
-    note: r.note ?? null,
+    note: [r.note, ...(r.combat?.avis ? [t(`prevision.${r.combat.avis}`)] : [])].filter(Boolean).join(' ') || null,
     refus: humanizeRefus(r.refus ?? null, cat),
     jeu: { type: r.geste.verbe, args: r.geste.args },
   };
@@ -404,9 +404,6 @@ function roleDeLaChose(s: Partie, id: string): string | null {
   return t(tenu.scene && tenu.scene.id !== s.scene!.id ? 'ecran.enScene.entrer' : 'ecran.enScene.approcherDe');
 }
 
-/** Ce que vaut un combat contre des adversaires `rapport` fois plus forts que le groupe. Valeurs maison. */
-const dangerEnMots = (rapport: number): string | null => (rapport >= 2 ? t('ecran.enScene.danger.perdu') : rapport >= 1 ? t('ecran.enScene.danger.risque') : null);
-
 /** Ce que tente chaque héros à la fouille `f`, puis le combat contre ce qui la garde ; un refus commun à tous se dit une fois. */
 function gestesDeLaFouille(s: Partie, f: FouilleEnVue, cat: Catalogue): ReponseEnScene[] {
   const duree = f.jours ? [{ genre: 'prix' as const, texte: t('ecran.enScene.jours', { jours: f.jours }) }] : [];
@@ -422,7 +419,7 @@ function gestesDeLaFouille(s: Partie, f: FouilleEnVue, cat: Catalogue): ReponseE
       }))),
     ...(f.combat ? [{
       id: `${f.activite}/combat`, texte: t('ecran.enScene.affronter', { engages: f.combat.engages, adversaires: listeEt(f.combat.adversaires.map(({ nom, nombre }) => `${nombre} ${nom}`)) }),
-      marques: [{ genre: 'combat' as const, texte: t('ecran.enScene.combat') }], note: dangerEnMots(f.combat.rapport), refus: humanizeRefus(f.combat.refus, cat), jeu: { type: f.combat.geste.verbe, args: f.combat.geste.args },
+      marques: [{ genre: 'combat' as const, texte: t('ecran.enScene.combat') }], note: t(`prevision.${f.combat.avis}`), refus: humanizeRefus(f.combat.refus, cat), jeu: { type: f.combat.geste.verbe, args: f.combat.geste.args },
     }] : []),
   ];
 }

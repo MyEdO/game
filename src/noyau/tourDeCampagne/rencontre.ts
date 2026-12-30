@@ -48,7 +48,7 @@ import { conditionSchema } from '../../data/schemas/grammaire/mecanique/conditio
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { sceneAuteurDuRegistre } from '../monde/registreDesScenes';
 import type { Scene } from '../monde/scene';
-import type { IssuesDuTour, ReglageDuTour, OuDeLaRencontre, RencontreDuTour, TrajetDuTour } from './etat';
+import type { CampsDuTour, IssuesDuTour, ReglageDuTour, OuDeLaRencontre, RencontreDuTour, TrajetDuTour } from './etat';
 import { dureeDuTour, leveesDu, politiquesDu, reponsesDu, equipesDu } from './reglage';
 import { aSaPlaceAuLieu, preneusesAuLieu, aPrendre, aUnMembreVivant } from './presence';
 import { nomDuLieuDe, memeLieu } from './croisements';
@@ -195,7 +195,7 @@ const rencontreDAssaut = (doc: Scene, assaillant: 'groupe' | 'ennemis') => doc.e
 
 /** Le camp de la rencontre `r` qui donne l'assaut au lieu `lieu` : celui dont aucune compagnie n'y a sa place
  *  (`aSaPlaceAuLieu`), l'autre en ayant une ; `undefined` : personne n'y tient l'enceinte contre l'autre. PUR. MyEdO/game#7566 */
-export function campAssaillant(s: Jeu, { camps }: Extract<RencontreDuTour, { camps: unknown }>, lieu: IdDeLieu): 'groupe' | 'ennemis' | undefined {
+export function campAssaillant(s: Jeu, { camps }: { readonly camps: CampsDuTour }, lieu: IdDeLieu): 'groupe' | 'ennemis' | undefined {
   const [groupe, ennemis] = camps.map((ids) => ids.some((id) => aSaPlaceAuLieu(s, garanti(compagnieParId(s, id), id, 'compagnie de la rencontre'), lieu)));
   return groupe === ennemis ? undefined : ennemis ? 'groupe' : 'ennemis';
 }

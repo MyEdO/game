@@ -41,6 +41,7 @@ import {
   type RecrueDuProfil,
   type Jeu as Partie,
   type SaveGame,
+  partieDeLAffaire,
   type MeteoDuLieu,
   fenetreDuJeu,
   gesteDeResoudreLeTour,
@@ -98,10 +99,11 @@ import {
   type ChoixDuPersonnage,
   type HerosPret,
 } from './herosPrets';
+import type { PartieAuGroupe } from './partie';
 import type { OffreDuRepaire, PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, enjeuDuTest, type IssueDeRencontre, type RencontreClose } from './rencontre';
 import { mettreAJourLeRoster, type RosterDuJeu } from './roster';
-import { sauvegardable } from './sauvegardes';
+import { aDesDesNeufs, sauvegardable } from './sauvegardes';
 import { departEnScene } from './enScene';
 import { redigerLEntree } from './journal';
 import { projeter, PROJECTION_SANS_BORNE } from './projection';
@@ -109,12 +111,15 @@ import { NOM_DE_VERBE } from './verbes.generated';
 import type { BataillesEnFond, TravailCede } from './bataillesEnFond';
 import { affaireEnAttente, bataillesAuLoin, jouerAuLoin, ouvrirLaRencontre, remettreLeRapport, rendreLeRapport } from './tour';
 
-/** Une affaire du tour ouverte dans sa partie dérivée, et les résultats de son ouverture : une rencontre, et les
- *  sièges présents qui s'y battent (`joueurs`), ou la visite du site `visite`. MyEdO/game#7024 ; MyEdO/game#6358 */
-export type AffaireOuverte = { derivee: PartieDeLHote; recus: CoupJoue['resultats'] } & (
-  | { visite: null; joueurs: readonly number[]; rendre(issue: IssueDeRencontre['issue'], panneau: PanneauDeLHote): CoupJoue }
-  | { visite: IdDeLieu; rendre(panneau: PanneauDeLHote): CoupJoue }
-);
+interface AffaireDerivee { derivee: PartieDeLHote; recus: CoupJoue['resultats'] }
+/** Une rencontre du tour ouverte dans sa partie dérivée, et les sièges présents qui s'y battent (`joueurs`) ; `rejouer` la ferme sans la
+ *  rendre au monde et la rouvre à d'autres dés. MyEdO/game#6358 ; MyEdO/game#8041 */
+export interface RencontreOuverte extends AffaireDerivee { visite: null; joueurs: readonly number[]; rendre(issue: IssueDeRencontre['issue'], panneau: PanneauDeLHote): CoupJoue; rejouer(): RencontreOuverte }
+/** La visite du site `visite` dans sa partie dérivée ; `reprendre` la ferme et la rouvre de la sauvegarde `save`. MyEdO/game#7024 ;
+ *  MyEdO/game#8041 */
+export interface VisiteOuverte extends AffaireDerivee { visite: IdDeLieu; rendre(panneau: PanneauDeLHote): CoupJoue; reprendre(save: SaveGame): VisiteOuverte }
+/** Une affaire du tour ouverte, et les résultats de son ouverture. */
+export type AffaireOuverte = RencontreOuverte | VisiteOuverte;
 
 /** Un début de la campagne : son récit, à qui il est réservé (`null` : à chacun), les héros prêts qui peuvent le vivre, et la
  *  scène du lieu où il commence. MyEdO/game#7883 */
@@ -530,16 +535,31 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       fond?.jouer(bataillesAuLoin(etat()));
       if (refusDeLaRencontreDistante(etat())) return { siege: siegesDeLaRencontre(etat(), compagniesDe(affaire)).find((siege) => siege !== 0)! };
       if ('visite' in affaire) {
+        const visitee = (derivee: PartieAuGroupe, recus: CoupJoue['resultats']): VisiteOuverte => ({
+          visite: affaire.lieu.lieu, derivee: { ...derivee, lignes: 0, jour: null }, recus,
+          rendre: (alors) => jouerLeResultat(o, rendreLeRapport(o, derivee).resultat, alors),
+          reprendre(save) {
+            derivee.partie.fermer();
+            return visitee(campagne.recharger(save), []);
+          },
+        });
         const { lancement, ...derivee } = ouvrirLaRencontre(o, campagne.contenu);
-        return { visite: affaire.lieu.lieu, derivee: { ...derivee, lignes: 0, jour: null }, recus: [lancement], rendre: (alors) => jouerLeResultat(o, rendreLeRapport(o, derivee).resultat, alors) };
+        return visitee(derivee, [lancement]);
       }
       if (rencontreAuxDesDuMonde(etat())) return { sansJoueur: rencontreSansJoueur(panneau) };
       const joueurs = joueursDeLaRencontre(etat());
-      const { lancement, ...derivee } = ouvrirLaRencontre(o, campagne.contenu);
-      return {
-        visite: null, joueurs, derivee: { ...derivee, lignes: 0, jour: null }, recus: [lancement],
-        rendre: (issue, alors) => jouerLeResultat(o, rendreLeRapport(o, derivee, issue).resultat, alors),
+      const livree = (partie: SaveGame): RencontreOuverte => {
+        const { lancement, ...derivee } = ouvrirLaRencontre(o, campagne.contenu, partie);
+        return {
+          visite: null, joueurs, derivee: { ...derivee, lignes: 0, jour: null }, recus: [lancement],
+          rendre: (issue, alors) => jouerLeResultat(o, rendreLeRapport(o, derivee, issue).resultat, alors),
+          rejouer() {
+            derivee.partie.fermer();
+            return livree(aDesDesNeufs(partie));
+          },
+        };
       };
+      return livree(partieDeLAffaire(etat()));
     },
     /** Rend au monde l'affaire que porte la partie `save`, jouée par un autre joueur, sur l'`issue` de sa rencontre, d'une
      *  visite sans issue ; lève le refus du monde. MyEdO/game#6359 */

@@ -16,7 +16,16 @@
  * quand le joueur quitte le combat (`SourceVivante.quitter`). Le projet lui donne ses mots, le
  * stockage de ses préférences et sa fin. Aucune règle n'y entre.
  */
-import { offreDePasser, recitDeLIssue, releveDuCombat, type Coup, type FaitDuCombat, type IssueDuCombat, type Pas } from '../../src/hote/combat';
+import {
+  offreDePasser,
+  offreDeRejouer,
+  recitDeLIssue,
+  releveDuCombat,
+  type Coup,
+  type FaitDuCombat,
+  type IssueDuCombat,
+  type Pas,
+} from '../../src/hote/combat';
 import { bouton, choix, type Appel, type Bouton, type Choix, type Entite, type Jeu, type PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLAppel } from '../../src/hote/geste';
 import { jouerLeJeu, resultatParReprise, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
@@ -330,6 +339,8 @@ export interface SourceVivante {
   dessins: DessinsDeLHote;
   fin: (issue: IssueDuCombat & RencontreClose) => void;
   quitter?: (faits: FaitDuCombat[]) => void;
+  /** Rejoue le combat fini, l'écran retiré ; absent, il ne se rejoue pas. MyEdO/game#8041 */
+  rejouer?: () => void;
   /** Les règles que règle un jeu qui se joue en scène : la pause du combat est celle de la scène (`ouvrirLaPauseDeScene`). */
   enScene?: PartieEnPause['reglesDuJeu'];
   /** Joue un geste à la table en ligne d'où vient la partie. */
@@ -692,6 +703,10 @@ function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
     if (enCours.pause !== null) return 'type' in jeu ? regler(jeu) : undefined;
     if ('finDuCombat' in jeu) return fermerLeCombat();
     const v = enCours.vivant;
+    if ('rejouerLeCombat' in jeu) {
+      retirerLEcran();
+      return v?.rejouer?.();
+    }
     if ('table' in jeu) return v?.aLaTable?.(jeu);
     if (v?.aRetenir.has(cleDuJeu(jeu)) && v.retenue !== cleDuJeu(jeu)) {
       v.retenue = cleDuJeu(jeu);
@@ -1117,7 +1132,7 @@ function rattraper() {
     const actif = r.pas[r.i]?.actif ?? null;
     if (v.barre.actif !== actif) v.barre = { actif, onglet: null, liste: null, garnie: null };
     if (!$('.main').querySelector('[data-jeu]')) r.mainPosee = performance.now();
-    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined, v.barre.garnie);
+    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined, v.barre.garnie, v.rejouer ? [offreDeRejouer()] : []);
     v.aRetenir = aRetenir;
     offrirLesPortes($('.pions'), plateau!, v.partie.partie.etat());
     offrirLesAretes($('.pions'), plateau!, v.partie.partie.etat(), v.dessins);

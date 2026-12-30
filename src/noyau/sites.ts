@@ -28,8 +28,8 @@ import { bourseBrass } from '../engine/bourse';
 import { catalogueDu } from '../engine/catalogueDu';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { estUnBien, faitsDe, type Applique } from '../engine/faits';
-import { effectiveChar } from '../engine/characteristics';
 import { isOutOfAction } from '../engine/conditions';
+import { avisDesForces, forceAuCombat, forceDuGroupe, type AvisDeCombat } from './prevision';
 import { refusHorsDEtatDAgir } from './refusDuTour';
 import { entreeDeDonnee, entreeDePiste, type EntreeDuJournal, type FaitDuTour, type RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
@@ -806,12 +806,9 @@ export interface FouilleEnVue {
   close: boolean;
   /** `test` : la Compétence du Test et les chances de ce héros, en pour cent ; `null` sans jet. */
   gestes: (GesteFermable & { heros: string; test: { libelle: string; chances: number } | null })[];
-  /** `rapport` : la force des adversaires sur celle des engagés (`forceAuCombat`). */
-  combat: (GesteFermable & { engages: number; adversaires: { creature: string; nom: string; nombre: number }[]; rapport: number }) | null;
+  /** `avis` : ce que vaut le combat, à la force des adversaires et du groupe (`avisDesForces`). */
+  combat: (GesteFermable & { engages: number; adversaires: { creature: string; nom: string; nombre: number }[]; avis: AvisDeCombat }) | null;
 }
-
-/** La force d'un combattant en première lecture : ses Blessures restantes par sa Capacité de Combat. Valeur maison. */
-const forceAuCombat = (blessures: number | null | undefined, capacite: number | null | undefined): number => (blessures ?? 0) * (capacite ?? 0);
 
 /** Le site où se tient le groupe : sa rangée, les règles que ses fouilles désignent (défenses et butin, #5274 A2), la
  *  piste déclarée et les fouilles de la rangée. */
@@ -841,8 +838,7 @@ function actionEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, def: ActivityDef, ra
     combat: def.adversaires && placeDeLaGarde(plateauDeLaGarde(s)) ? {
       engages: engages.length,
       adversaires: def.adversaires.map(({ id, count: nombre }) => ({ creature: id, nom: refLabel('creatures', { id }, undefined, cat), nombre })),
-      rapport: def.adversaires.reduce((n, { id, count }) => { const c = entreeDe('creatures', id, cat)?.char; return n + count * forceAuCombat(c?.B, c?.['capacite-de-combat']); }, 0)
-        / Math.max(1, engages.reduce((n, h) => n + forceAuCombat(h.wounds.current, effectiveChar(h, 'capacite-de-combat', cat)), 0)),
+      avis: avisDesForces(forceDuGroupe(s), def.adversaires.reduce((n, { id, count }) => { const c = entreeDe('creatures', id, cat)?.char; return n + count * forceAuCombat(c?.B, c?.['capacite-de-combat']); }, 0)),
       geste: { verbe: 'affronterLaGarde', args: [def.id] }, refus: refusDAffronterLaGarde(s, def.id),
     } : null,
   };

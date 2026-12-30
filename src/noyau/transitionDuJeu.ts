@@ -182,19 +182,21 @@ function objetsPresents(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): ObjetPrese
   const groupe: CibleVisee = { pos: s.partyPos, footprint: 1 };
   const enJeu = (id: string): CibleVisee | undefined => inBattleId(battle, id);
   const de = (objets: readonly ItemInstance[] | undefined, ou: CibleVisee | null, porteur?: () => string, chance?: number) =>
-    (objets ?? []).filter(estRunique).map((objet) => ({ objet, ou, ...(porteur === undefined ? {} : { porteur }), ...(chance === undefined ? {} : { chance }) }));
+    (!objets?.some(estRunique) ? [] : objets.filter(estRunique)).map((objet) => ({ objet, ou, ...(porteur === undefined ? {} : { porteur }), ...(chance === undefined ? {} : { chance }) }));
   const combattants = battle?.combatants ?? [];
-  const auSol = Object.values(objetsAuSol).flat();
+  const auSol = Object.values(objetsAuSol).flatMap((objets) => objets.filter(estRunique));
   return [
     ...combattants.flatMap((c) => [...de(c.items, c, () => nomDe(c), c.fortune), ...de(c.postes?.map((p) => p.item), c, () => nomDe(c))]),
     ...combattants.flatMap((c) => de(c.mannedPoste && [c.mannedPoste.item], c, () => nomDe(c), c.fortune)),
     ...herosPlaces(s).flatMap((h) => de(h.items, battle ? enJeu(h.id) ?? null : party.includes(h) ? groupe : null, () => nomDe(h), h.fortune)),
     ...s.possessions.flatMap((p) => {
+      const exemplaires = exemplairesDeLaPossession(p);
+      if (!exemplaires.some(estRunique)) return [];
       const proprietaire = enJeu(p.ownerId);
       const suit = possessionLaOuEstLeGroupe(s, p) || (!p.destroyed && !!proprietaire && p.location.kind === 'avec-son-proprietaire');
-      return de(exemplairesDeLaPossession(p), enJeu(p.uid) ?? (suit ? proprietaire ?? groupe : null), () => possessionLabel(p, cat));
+      return de(exemplaires, enJeu(p.uid) ?? (suit ? proprietaire ?? groupe : null), () => possessionLabel(p, cat));
     }),
-    ...objetsPoses(scene, objetsAuSol, cat).filter(({ objet }) => estRunique(objet) && auSol.includes(objet)).map(({ objet, pos }) => ({ objet, ou: { pos, footprint: 1 } })),
+    ...(auSol.length ? objetsPoses(scene, objetsAuSol, cat).filter(({ objet }) => auSol.includes(objet)) : []).map(({ objet, pos }) => ({ objet, ou: { pos, footprint: 1 } })),
     ...de(auSol, null),
   ];
 }

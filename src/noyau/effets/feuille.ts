@@ -124,7 +124,7 @@ export function jouerSurLesCibles(env: EffectEnv, cibles: readonly Combatant[], 
     const issue = applyLeafOps(env.get, env.set, c, feuille, { idNeuf: env.get().forgerUnId, ...base, ...campAdvantageHooks(env.get), ...crochetDuSol(env.get, env.set) });
     return issue === MAIN_RENDUE ? [] : issue;
   });
-  env.set(portee === undefined || env.get().battle ? touchActors(env.get())
+  env.set(portee === undefined || env.get().battle ? touchActors(env.get(), [...cibles, ...(base.caster ? [base.caster] : [])].map((c) => c.id))
     : ecrireActeur(env.get(), cibles.map((c) => c.id), (c) => ({ ...c })));
   lines.forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
   if (!env.get().battle) ouvrirLesContagions(env.get, env.set, cibles.map((c) => c.id));

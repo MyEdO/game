@@ -69,14 +69,14 @@ const sansLesAbsents = (net: Jeu['net']): Jeu['net'] =>
  *  (`engagees`), son plateau au scénario tiré (`scenarioDeLaRencontre`, `sceneDuScenario`, `poseDuScenario`, MyEdO/game#5215) ;
  *  une visite, à la scène de son lieu, sans combat (MyEdO/game#7015) : la partie dérivée, branchée, et le résultat de cette
  *  entrée (`PartieOuverte.lancement`). Elle porte le réseau du monde, sièges et compagnies attribuées compris, et se joue en `auto` aux dés du monde, sans
- *  siège d'absent (`sansLesAbsents`), quand `rencontreAuxDesDuMonde`, sinon à la cadence de la table. Lève une erreur de règle quand la rencontre attend un siège
+ *  siège d'absent (`sansLesAbsents`), quand `rencontreAuxDesDuMonde`, sinon à la cadence de la table, sur la partie `partie` de cette affaire, si elle est donnée. Lève une erreur de règle quand la rencontre attend un siège
  *  distant (`refusDeLaRencontreDistante`). MyEdO/game#5221, plan du lot B § « Hôte du tour », § « Siège distant (G6) » */
-export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): PartieOuverte {
+export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, partie?: SaveGame): PartieOuverte {
   const monde = o.partie.etat();
   const refus = refusDeLaRencontreDistante(monde);
   if (refus) throw new ErreurDeGeste('regle', humanizeRefus(refus, monde.catalogue));
   return rencontreAuxDesDuMonde(monde) ? entrerDansLAffaire(jeu, batailleAuLoin(monde), o.jetons.suivant(), { cadence: 'auto', desFixes: desFixes() })
-    : entrerDansLAffaire(jeu, { partie: partieDeLAffaire(monde), net: monde.net }, o.jetons.suivant());
+    : entrerDansLAffaire(jeu, { partie: partie ?? partieDeLAffaire(monde), net: monde.net }, o.jetons.suivant());
 }
 
 /** Une rencontre aux dés du monde, prête à se jouer hors de lui : sa partie dérivée et le réseau où elle se joue. Tout ce dont son
