@@ -7506,7 +7506,7 @@
           "effet": {
            "type": "givePossession",
            "nature": "navire",
-           "ref": {
+           "possession": {
             "id": "knarr",
             "type": "vehicle"
            },
@@ -28934,7 +28934,7 @@
           "effet": {
            "type": "givePossession",
            "nature": "navire",
-           "ref": {
+           "possession": {
             "id": "barque-fluviale",
             "type": "vehicle"
            },
@@ -28960,7 +28960,7 @@
           "effet": {
            "type": "givePossession",
            "nature": "navire",
-           "ref": {
+           "possession": {
             "id": "esquif",
             "type": "vehicle"
            },
@@ -28986,7 +28986,7 @@
           "effet": {
            "type": "givePossession",
            "nature": "navire",
-           "ref": {
+           "possession": {
             "id": "knarr",
             "type": "vehicle"
            },
