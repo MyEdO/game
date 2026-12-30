@@ -142,6 +142,7 @@ import {
 } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import { sourceDeLaGraine, sourceSansDe } from './rollSeam';
+import { refermer } from './stateFields';
 
 /** Marqueur « au repos » : valeur de `shipRole` qui dit « ce marin ne tient AUCUN rôle ». Épinglée comme un
  *  poste (ligne « Repos » du roster, `noyau/poste.reposAsPoste`), elle est respectée telle quelle par
@@ -1266,7 +1267,7 @@ export function choixDeLEquipage(get: Get, set: SetFn) {
 /** Le Conseil de bord se lève au bilan (`MODAL_DEFS.conseil.sortieFermee`) : le recalcul a déjà été appliqué à la
  *  validation de la paie. #229 */
 export function sortiesDeLEquipage(_get: Get, set: SetFn) {
-  return { conseil: () => set({ pendingCouncil: null }) } satisfies Partial<SortiesDeFenetre>;
+  return { conseil: () => set(refermer('pendingCouncil')) } satisfies Partial<SortiesDeFenetre>;
 }
 
 export function creerActionsDeLEquipage(get: Get, set: SetFn) {

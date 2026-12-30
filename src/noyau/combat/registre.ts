@@ -23,8 +23,7 @@ import { persistHullWounds } from '../voyageEnMer/coque';
 import { amortirLeCoup, toucheATrancher, armeADesarmer } from '../../engine/combat';
 import { armePlusLongue } from '../../engine/engagement';
 import { cleDeLaPriseResolue, clearGrapple, type IssueDEmpoignade } from '../../engine/grapple';
-import { groupAdvantage } from '../../engine/advantagePool';
-import { gagnerALOppose, spendableAdvantage } from './advantagePool';
+import { spendableAdvantage } from './advantagePool';
 import { dir8Schema } from '../../data/schemas/grammaire/valeurs/enums';
 import { critTableSchema } from '../../data/schemas/grammaire/valeurs/plages';
 import { hasBladeTrap } from '../../engine/qualities/dispatch';
@@ -162,7 +161,6 @@ import {
 } from './contreSort';
 import { mancheDeLEquipage, presse, compterLArret, saggrave, coutureDeLEquipage } from './equipage';
 import {
-  departagerLElan,
   ouvrirLaDispersion,
   etapeDeLArrivee,
   teleporterLeBatiment,
@@ -173,7 +171,7 @@ import {
 } from './crochets';
 import { jouerLInfluence, jouerLOrdre, opsDeLAction, opDeLaSource, ecartsDeLEsquive, ecarterLEsquiveur } from './coup';
 import { immuniseALaPeurDe, journaliserPsy, resolveCombatPsychRow, psychRowMeta } from './psychologie';
-import { perdreToutLElan, applyAuContact } from './tourPilote';
+import { applyAuContact } from './tourPilote';
 import { glisseDeLaMain, confierLaSuiteDeLEtape, ouvrirLaSerieSubie, sortirDeLaSerieSubie } from './attaque';
 import { manquerLActeHostile } from './protection';
 import { castSpell, rendreLaTouche, etapeDeDissipation, poserLIncantationRetenue } from './incantation';
@@ -326,18 +324,17 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique: [...sortie, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
-    // L'élan au verdict de l'opposition figée (`departagerLElan`), la conséquence d'une victoire (`jouerLeDesarmer`), puis
-    // le coût de l'action (`payerLesActions`). LDB 10 l.306 ; LDB 12 l.160 ; LDB 14 l.208, l.219
+    // La conséquence d'une victoire (`jouerLeDesarmer`), puis le coût de l'action (`payerLesActions`). LDB 10 l.306 ;
+    // LDB 12 l.160
     desarmer: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const battle = garanti(get().battle, step.id, 'combat du Désarmer');
       const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur du Désarmer');
       const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire du Désarmer');
-      const elan = departagerLElan(get, mover, foe, step.result).map((e) => e.entree);
       const arme = step.result.success ? armeADesarmer(foe, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue) : undefined;
       const marge = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition du Désarmer').netSL;
       const issue = arme ? jouerLeDesarmer(get, set, mover, foe, arme, marge) : { applique: [] };
-      return { applique: [...elan, ...issue.applique, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)], ...(issue.insert ? { insert: issue.insert } : {}) };
+      return { applique: [...issue.applique, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)], ...(issue.insert ? { insert: issue.insert } : {}) };
     },
     epreuveDOption: (_get, set, step) => {
       const cle = step.meta?.optionDuSort;
@@ -370,13 +367,12 @@ export const TABLES = {
     },
     // L'issue de la règle de l'action (`rule`) au DR net de l'opposition figée, sur les cibles qu'il gagne (`ciblesGagnees`) :
     // la Peur (`peurInfligee`), de sa cause, de qui ne l'ignore pas (`immuniseALaPeurDe`), ou l'influence
-    // (`ciblesDetournees`, `jouerLInfluence`), ou l'ordre (`ordre`, `jouerLOrdre`) ; l'Avantage du gagnant et les pertes du perdant ; puis l'Action
+    // (`ciblesDetournees`, `jouerLInfluence`), ou l'ordre (`ordre`, `jouerLOrdre`) ; puis l'Action
     // (`payerLesActions`). LDB 09 l.105-108, l.204, l.217-219, l.273, l.287 ; LDB 12 l.160 ; LDB 14 l.208, l.219 ; LDB 85 l.179 ; CRB 037 l.33-35 ; CRB 041 l.17
     intimider: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const battle = garanti(get().battle, step.id, 'combat d’Intimider');
       const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur d’Intimider');
-      const opposant = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'opposant d’Intimider');
       const cat = get().catalogue;
       const net = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition d’Intimider').netSL;
       const action = garanti(entreeDe('actions', garanti(step.meta?.source, step.id, 'action d’Intimider').id, cat), step.id, 'action d’Intimider');
@@ -388,11 +384,8 @@ export const TABLES = {
         : regle.ciblesDetournees ? jouerLInfluence(get, battle, mover, action.id, cibles, statuQuo ? 'statuQuo' : success ? 'gagne' : 'perdu')
         : opsDeLAction(get, battle, cibles.filter((c) => !immuniseALaPeurDe(battle, c, mover, cat)),
           opPsy.peurInfligee(garanti(regle.peurInfligee, step.id, 'Peur d’Intimider'), mover.id, net, action.id), mover, action.id);
-      const [gagnant, perdant] = success ? [mover, opposant] : [opposant, mover];
-      const gain = statuQuo ? null : gagnerALOppose(get, gagnant, mover, 'testOpposeGagne');
-      const pertes = statuQuo || groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat);
       set(touchActors(get()));
-      return { applique: [...poses, ...(gain ? [entreeDeFait(gagnant, gain, { entite: { kind: 'action', id: action.id } })] : []), ...pertes.map((e) => e.entree), ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
+      return { applique: [...poses, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
     // `resolveBattement` au Test jeté, puis l'Action (`payerLesActions`). LDB 10 l.103 ; AA 13 l.17
     battement: (get, set, step) => {
@@ -479,7 +472,7 @@ export const TABLES = {
       jouerLeSouffle(get, set, lanceur, souffle, hydrateTR(step.result, cat));
       return {};
     },
-    // L'Avantage du vainqueur et les pertes du vaincu, l'Action (`payerLesActions`), puis l'issue : la réussite insère le
+    // L'Action (`payerLesActions`), puis l'issue : la réussite insère le
     // choix du vainqueur, l'échec le laisse à l'adversaire (`armePlusLongue`), l'égalité ne change rien. LDB 62 l.176 ;
     // LDB 12 l.160 ; LDB 14 l.208, l.219 ; CRB 037 l.11, l.17 ; AA 11 l.42-44
     auContact: (get, set, step) => {
@@ -489,7 +482,7 @@ export const TABLES = {
       const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire d’Au contact');
       const ok = step.result.success;
       const [armeDuMeneur, armeAdverse] = [mover, foe].map((c) => c.weapons.find((w) => w.type === 'melee'));
-      const applique = [...departagerLElan(get, mover, foe, step.result).map((e) => e.entree), ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source), ...jouerLAgression(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer d’Au contact'), mover, foe)];
+      const applique = [...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source), ...jouerLAgression(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer d’Au contact'), mover, foe)];
       if (step.result.statuQuo) return { applique: [...applique, applyAuContact(get, set, mover, foe, null)] };
       if (!ok) return { applique: [...applique, applyAuContact(get, set, foe, mover, armePlusLongue(armeDuMeneur, armeAdverse) ? 'contact' : 'normal')] };
       const choix = choiceStep({
@@ -539,7 +532,7 @@ export const TABLES = {
       return { applique: [entreeDeGeste({ id: actor.id, nom: nomDe(actor) }, { verbe: 'briserLEmpoignade', cible: { id: foe.id, nom: nomDe(foe) } }), ...sortie] };
     },
     // Le prix du Test (la gratuite `membre`, sinon `payerLesActions`), la prise résolue ce tour (`cleDeLaPriseResolue`),
-    // l'Avantage du vainqueur et les pertes du vaincu, puis l'issue : la réussite insère le choix du vainqueur, l'égalité ne change rien. LDB 14 l.161, l.167, l.208,
+    // puis l'issue : la réussite insère le choix du vainqueur, l'égalité ne change rien. LDB 14 l.161, l.167, l.208,
     // l.219 ; LDB 12 l.160 ; LDB 85 l.405 ; AA 11 l.42-44 ; CRB 037 l.11
     empoignade: (get, set, step) => {
       if (!estJete(step.result)) return {};
@@ -554,10 +547,7 @@ export const TABLES = {
       if (membre) set({ battle: { ...get().battle!, action: null } });
       actor.freeAttacksThisTurn = { ...actor.freeAttacksThisTurn, [cleDeLaPriseResolue(foe)]: 1 };
       const { statuQuo, success } = step.result;
-      const [gagnant, perdant] = success ? [actor, foe] : [foe, actor];
-      const gain = statuQuo ? null : gagnerALOppose(get, gagnant, actor, 'testOpposeGagne');
-      const pertes = statuQuo || groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat);
-      const paye = [...applique, ...jouerLAgression(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer d’Empoignade'), actor, foe), ...(gain ? [entreeDeFait(gagnant, gain, { entite: GRAPPLE_SOURCE })] : []), ...pertes.map((e) => e.entree)];
+      const paye = [...applique, ...jouerLAgression(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer d’Empoignade'), actor, foe)];
       if (statuQuo || !success) return { applique: paye };
       const detourne = refusDuDetourne(get, actor, foe); // LDB 09 l.219
       const duTrait = detourne ? [] : (actor.traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.issuesDEmpoignade ?? []);

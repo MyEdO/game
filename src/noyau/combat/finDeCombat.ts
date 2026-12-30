@@ -166,6 +166,7 @@ import { delierLeHorsDeCombat, rebondir } from './coup';
 import type { ActionId } from './arme';
 import { poursuivreLesFrappes } from './gratuites';
 import { coupEnCours } from './defense';
+import { refermer } from '../stateFields';
 
 /**
  * COMPLÉTION de la Fuite (LDB 15 l.66-68), APRÈS que le coup gratuit soit résolu : États Brisés d'un
@@ -712,7 +713,7 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
     // Jusqu'au dernier jet d'office, la file retient les PNJ hébergés pour plusieurs Tests (#5350).
     const pilotage = momentDeLaRecuperation(get().catalogue) === 'finDuJour' ? pilote : manual;
     for (const st of nightBands(queued)) routeBandByPilot(get, set, st, steps, pilotage);
-    set({ deferredUpkeepQueue: [] });
+    set(refermer('deferredUpkeepQueue'));
   }
   // TOUTE la séquence est MINTÉE : les jets bâtis ici (`monoStep`, `combatEndBands`/`splitBandRows` →
   // `bandStep`) comme ceux venus de la file, qui est elle-même typée à la marque (#1262 V2) — la dernière

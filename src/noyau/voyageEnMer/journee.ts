@@ -140,6 +140,7 @@ import {
 import { tirageDeLEvenementDePort, accosterLeNavire } from './escale';
 import { buildBarrelSteps, buildSeasicknessSteps, buildScurvySteps } from './vivres';
 import type { SeaRecapChrome } from './etat';
+import { refermer } from '../stateFields';
 
 /** En présence d'incidents, ou d'un État que l'équipage combat d'abord, la Progression est construite sur la coque qu'ils
  *  laissent. MDG 13 l.586 ; MDG 15 l.89, l.142 */
@@ -731,7 +732,7 @@ export function openPortAt(get: Get, set: Set, to: MapPlace): void {
  *  d'Humeur (gate porté par `jouerLEvenementDePort`). Enchaîne le tirage puis la transition de scène. */
 export function trancherLaRelache(get: Get, set: Set, allow: boolean): void {
   const p = garanti(get().pendingShoreLeave, String(allow), 'relâche à terre');
-  set({ pendingShoreLeave: null });
+  set(refermer('pendingShoreLeave'));
   log(get, set, [entreeDeGeste(null, { verbe: 'accorderLaRelache', accordee: allow })]);
   const vessel = get().vessel;
   if (vessel) set({ vessel: noterLeConstat(vessel, constatDeLaRelache(allow), get().catalogue) });

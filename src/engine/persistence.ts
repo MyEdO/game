@@ -167,7 +167,7 @@ export const REPORT_DE_COMBATTANT = {
   envWeather: rencontre(REGLE), // EDOC 8 l.82
   envPrecipitation: rencontre(REGLE), // MDG 13 l.185
   engagedWith: rencontre(RELATION, []), engagesDuRoundPasse: rencontre(RELATION), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION),
-  contactWith: rencontre(RELATION), grapplingWith: rencontre(RELATION), prisesParMembre: rencontre(RELATION),
+  contactWith: rencontre(RELATION), grapplingWith: rencontre(RELATION), prisesParMembre: rencontre(RELATION), prisesDepuisSonTour: rencontre(TOUR),
   materielUse: rencontre('usure du matériel d’un véhicule, que garde `CampaignVessel.materielUse`'),
   reparationsEnCours: rencontre('ouvrage entamé sur un véhicule, que garde `CampaignVessel.reparationsEnCours`'),
   appearance: PERSISTE, appearanceOverride: PERSISTE,

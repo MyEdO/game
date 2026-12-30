@@ -252,6 +252,7 @@ import {
   pourvoirAuCamp,
   trouverLeLieuDuCamp,
 } from './nuitAuCamp';
+import { refermer } from './stateFields';
 
 /** LDB 18 l.296 ; MSRC 16 l.95 ; CRB 021 l.203 */
 interface PasDeNuit { debut: number; fin: number; minuit: boolean }
@@ -1178,7 +1179,7 @@ function dormir(get: Get, set: Set): void {
   //    nuit est reconstruite APRÈS que la précédente ait été validée, chaînée par `dispatchCascadeDone`
   //    (`combat/clotureDeLaCascade.ts`, `done.restNights`) — une nuit UNIQUE est le cas `days=1` de la même primitive.
   //    Le report de voyage du jour a déjà été lu en phase RÉGLAGES (`voyageEnVue`).
-  set({ pendingRest: null });
+  set(refermer('pendingRest'));
   openRestNight(get, set, p, p.jours, extraContagion);
 }
 
@@ -1343,7 +1344,7 @@ export function continueRestNights(get: Get, set: Set, ctx: NonNullable<PendingC
 
 /** Le repos se renonce hors halte de voyage (`MODAL_DEFS.repos.sortieFermee`). */
 export function sortiesDuRepos(_get: Get, set: Set) {
-  return { repos: () => set({ pendingRest: null }) } satisfies Partial<SortiesDeFenetre>;
+  return { repos: () => set(refermer('pendingRest')) } satisfies Partial<SortiesDeFenetre>;
 }
 
 export function validationsDuRepos(get: Get, set: Set) {

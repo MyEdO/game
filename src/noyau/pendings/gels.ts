@@ -163,6 +163,8 @@ export interface FreeAttackFreeze {
   /** L'attaque répond à l'État que l'acteur vient de gagner : son choix est toujours une étape, qui se joue après le coup
    *  en cours, et l'acteur la porte même hors de combat, à chaque gain. DPG 21 l.97, l.99 */
   auGain?: true;
+  /** Qui frappe ne gagne ni ne perd d'élan au Test opposé qui décide l'attaque. EW 18 l.37 */
+  sansElan?: true;
 }
 /** Les frappes qu'accorde une manœuvre : leur clé d'imputation, et leur désignation. #7491 */
 export type FrappesDeManoeuvre = Pick<FreeAttackFreeze, 'key' | 'designee'>;

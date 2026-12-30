@@ -68,6 +68,7 @@ import { passageARamper, seMettreATerreAuPassage } from '../../monde/passages';
 import { refusDeQuitterLeCombat } from '../sortieDuCombat';
 import { checkBattleOver } from '../finDeCombat';
 import { advanceTurn } from '../passageDuTour';
+import { refermer } from '../../stateFields';
 
 /** Un segment du Mouvement de l'actif `c`, de `cout` cases (`menerLeCouple`). Mouvement décomposable : le joueur peut
  *  re-cliquer une case OU enchaîner une Action. Le PREMIER segment du Tour capture l'état positionnel d'avant, que
@@ -301,7 +302,7 @@ export function gestesDuChamp(get: Get, set: Set) {
       // de frise, tous deux passent ICI — déclenche l'interruption hors du tour (le tireur n'est pas l'actif).
       const aiming = get().preemptAiming;
       if (aiming) {
-        set({ preemptAiming: null }); // désarme avant d'ouvrir la modale de tir
+        set(refermer('preemptAiming')); // désarme avant d'ouvrir la modale de tir
         get().declencherLeTirPreventif(aiming, id);
         return;
       }

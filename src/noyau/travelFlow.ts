@@ -223,6 +223,7 @@ import {
   type RaisonDuRefus,
 } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { refermer } from './stateFields';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {
@@ -505,7 +506,7 @@ function departureGated(get: Get): boolean {
  *  matin par la carte. Efface la porte. */
 function attendreLAube(get: Get, set: Set): void {
   const pd = get().pendingDeparture;
-  set({ pendingDeparture: null });
+  set(refermer('pendingDeparture'));
   if (!pd) return;
   ouvrirLeRepos(get, set, { places: placesOfKind('camp'), lieu: sceneLieu(get) });
 }
@@ -1651,7 +1652,7 @@ export function validationsDuVoyage(get: Get, set: Set) {
 export function sortiesDuVoyage(get: Get, set: Set) {
   return {
     carteDuMonde: () => set({ worldMapOpen: false }),
-    depart: () => set({ pendingDeparture: null }),
+    depart: () => set(refermer('pendingDeparture')),
     /** Acquitte le récit de voyage : une suite différée (`recap.then`) se joue ICI, et
      *  `reprendreLeVoyage` refuse tant que le récit n'est pas acquitté. */
     recitDeVoyage: () => {

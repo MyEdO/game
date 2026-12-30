@@ -49,7 +49,6 @@ import { armeDeLaParade, testMaladroit } from './combat/oups';
 import { attackEnv } from './combat/environnement';
 import { bestDefenseMode, contexteEnMelee } from './combat/choixDeDefense';
 import { ciblesDeLIncantation, objetsQueViseLeSort } from './combat/incantation';
-import { departagerLElan } from './combat/crochets';
 import { ecrireLaMaladresse } from './combat/passive';
 import { effectiveSpellOf, drDeSurincantation } from './combat/surincantation';
 import { ligneDeDefense } from './combat/apercu';
@@ -277,8 +276,8 @@ export const TABLES = {
       jouerLeLancer(get, set, { ...lancerRetenu, opposedOutcome });
       return {};
     },
-    /** Le verdict du contact : l'élan du Test opposé de Corps à corps, l'incantation retenue qui reprend (`jouerLeLancer`),
-     *  puis les Maladresses des deux jets. LDB 46 l.105 ; LDB 12 l.160 ; LDB 14 l.13, l.19, l.208 */
+    /** Le verdict du contact : l'incantation retenue qui reprend (`jouerLeLancer`),
+     *  puis les Maladresses des deux jets. LDB 46 l.105 ; LDB 12 l.160 ; LDB 14 l.13, l.19 */
     contactDuSort: (get, set, step) => {
       const { lancerRetenu, cibleDuSort, armeDuContact, opposed } = step.meta ?? {};
       if (!lancerRetenu || !cibleDuSort || !estJete(step.result)) return {};
@@ -288,14 +287,12 @@ export const TABLES = {
       const cibleJette = step.actorId === cible.id;
       const jete = { roll: step.result.roll, success: verdictNaturel(step.result, getTestPolicy(cat)) };
       const [jetDuLanceur, testeDuLanceur] = cibleJette && opposed ? [opposed.aT, opposed.test] : [jete, step.teste];
-      const melee = testeDuLanceur && 'skill' in testeDuLanceur && testeDuLanceur.skill?.id === weaponSkillId('melee');
-      const elan = opposed && melee ? departagerLElan(get, cibleJette ? cible : lanceur, cibleJette ? lanceur : cible, step.result) : [];
       const contact = { touche: cibleJette ? !step.result.success : step.result.success, jet: jetDuLanceur.roll };
       jouerLeLancer(get, set, { ...lancerRetenu, contacts: { ...lancerRetenu.contacts, [cible.id]: contact } });
       const arme = armeDuContact ? lanceur.weapons.find((w) => w.uid === armeDuContact) : unarmedWeapon(undefined, cat);
       maladresseAuContact(get, set, lanceur, jetDuLanceur, testeDuLanceur, arme);
       if (opposed) maladresseAuContact(get, set, cible, cibleJette ? jete : opposed.aT, cibleJette ? step.teste : opposed.test, armeDeLaParade(cible, defaultParryWeapon(cible, cat), cat));
-      return { applique: elan.map((e) => e.entree) };
+      return {};
     },
     // CRB 071 l.65
     localisationDuSort: (get, set, step) => {

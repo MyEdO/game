@@ -596,13 +596,17 @@ export function gratuiteDeLaPrise(scene: Scene | null, battle: BattleState, c: C
 }
 
 /** Pourquoi `c` ne peut pas payer le Test opposé de l'Empoignade avec `foe` : la prise déjà résolue ce tour
- *  (`cleDeLaPriseResolue`), la mêlée interdite (`refusDAttaquer`), l'Action (`refusActionIndisponible`, `refusPriereImposee`), ou la gratuite `membre` du
- *  Tentacule qui le tient (`gratuiteDeLaPrise`). LDB 14 l.161 ; LDB 40 l.71 ; LDB 85 l.405 */
+ *  (`cleDeLaPriseResolue`), la mêlée interdite (`refusDAttaquer`), l'Action (`refusActionIndisponible`, `refusPriereImposee`), que la
+ *  prise d'un Tentacule peut fermer (`priseDuTentaculeParLAction`), ou la gratuite `membre` du Tentacule qui le tient
+ *  (`gratuiteDeLaPrise`). LDB 14 l.161 ; LDB 40 l.71 ; LDB 85 l.405 ; CRB 115 l.316 */
 export function refusDuPrixDeLEmpoignade(scene: Scene | null, battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (c.freeAttacksThisTurn?.[cleDeLaPriseResolue(foe)]) return { motif: 'grappleResolved' };
   const interdite = refusDAttaquer(c, 'melee', cat);
   if (interdite) return interdite;
-  if (!membre) return refusActionIndisponible(battle, c, cat) ?? refusPriereImposee(c);
+  if (!membre) {
+    if (membreDeLaPrise(c, foe) === 'tentacules' && !regleDElanJoue('priseDuTentaculeParLAction', cat)) return { motif: 'sansCandidatDuContexte' };
+    return refusActionIndisponible(battle, c, cat) ?? refusPriereImposee(c);
+  }
   return gratuiteDeLaPrise(scene, battle, c, foe, cat)?.kind === membre ? refusHorsDEtatDAgir(c, cat) : { motif: 'sansCandidatDuContexte' };
 }
 
