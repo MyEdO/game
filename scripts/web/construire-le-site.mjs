@@ -53,8 +53,8 @@ export async function deposerLesPlateaux(site) {
   try {
     await Promise.all(Array.from({ length: PAGES_DE_FRONT }, async () => {
       const page = await navigateur.newPage({ deviceScaleFactor: 2 });
-      for (const { fichier, svg } of images) {
-        await page.setContent(`<body style="margin:0">${svg}`);
+      for (const { fichier, dessiner } of images) {
+        await page.setContent(`<body style="margin:0">${dessiner()}`);
         const { width, height } = await page.locator('svg.plateau-sol').boundingBox();
         await page.screenshot({ path: join(sortie, fichier), type: 'jpeg', quality: 82, clip: { x: 0, y: 0, width: Math.floor(width), height: Math.floor(height) } });
       }
