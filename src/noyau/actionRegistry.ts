@@ -124,7 +124,7 @@ import { surfaceTientLaMain } from './modalArbiter';
 import { ciblesDeLaVisee, ciblesDuGesteOffert, gacherLaVisee, gestesAuGreDe } from './visee';
 import type { DispellableSpell } from '../engine/dispel';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
-import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
+import { parcheminsSus, type ParcheminPorte } from '../engine/lecture';
 import { nomDuSort, refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills, elanAuPlafond } from '../engine/skillCombatApps';
 import { activeCombatant } from './combat/arme';
@@ -929,7 +929,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
       return !!spell && sIncanteEnActionGratuite(ctx.active, spell, cat);
     });
   },
-  parchemins: (ctx) => parcheminsDe(ctx.active, objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx))),
+  parchemins: (ctx) => parcheminsSus(ctx.active, objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx))),
   /** Les runes que l'actif frappe sur les objets posés à portée de main (`runesAPortee`). DPG 34 l.441-443 */
   'runes-a-frapper': (ctx) => (ctx.state ? runesAPortee({ ...ctx.state, catalogue: catalogueDuSelecteur(ctx) }, ctx.active) : []),
   /** Les États PORTÉS, au catalogue `etats` : un marqueur narratif (`NARRATIVE_MARKERS`) n'en est pas un. La réserve de

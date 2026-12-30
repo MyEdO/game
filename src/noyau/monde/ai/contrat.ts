@@ -25,7 +25,7 @@ import type { BattleZone, PartDeZone, PorteMagique, PoseDeZone } from '../zones'
  *  `spellActionValue`. `data` porte les `effects`/`opposed`/`range`/`target` lus par l'évaluateur. */
 export interface CastableSpell {
   id: string;
-  /** L'objet du lanceur où il le lit (`parcheminsDe`). ADE II 04 l.420, l.465 */
+  /** L'objet du lanceur où il le lit (`parcheminsSus`). ADE II 04 l.420, l.465 */
   supportUid?: string;
   /** Ce que l'usage réussi de cet objet coûte à son lecteur, en Blessures-équivalent (`effetsDeLaLecture`). ADE II 04 l.418 */
   prixDeLaLecture?: number;
