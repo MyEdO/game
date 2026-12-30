@@ -12,7 +12,7 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import type { BattleState, Jeu } from './etat';
 import { type Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
-import { detourneDe } from '../engine/engagement';
+import { detourneDe, isEngaged } from '../engine/engagement';
 import { attaqueImposee, conditionGating, isActionLocked, isOutOfAction, refusVerrouDAction, toursImposes } from '../engine/conditions';
 import { isInanimate } from '../engine/structures';
 import { isFrenzied } from '../engine/psychology';
@@ -26,7 +26,7 @@ import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
 import { isVehicle } from '../engine/coque';
 import { castInfoIsPrayer, prayerForActionBy, type SpellLike } from '../engine/magic';
-import { niDIncantationLibre } from '../engine/combatFeatures/dispatch';
+import { armesDuTirRapide, attaqueAvantLeRoundDe, niDIncantationLibre } from '../engine/combatFeatures/dispatch';
 import { spendableAdvantage } from './combat/advantagePool';
 import {
   mountMovement,
@@ -37,6 +37,7 @@ import {
 } from './mount';
 import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { nomDe } from '../engine/nom';
+import { garanti } from '../lib/garanti';
 import { agressionDe, enfreint } from './infraction';
 import type { RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -135,15 +136,35 @@ export function sourcesDesGratuitesDArme(c: Combatant, cat: Catalogue): EffectSo
   return out;
 }
 
+/** La clé d'imputation (`freeAttacksThisRound`) d'un Tir rapide qui prend l'unique attaque du Round. */
+export const TIR_RAPIDE = 'tir-rapide';
+
+/** `c` a pris avant le premier tour l'unique attaque de son Round (`attaqueAvantLeRound`). CRB 021 l.254 */
+export const refusAttaqueDuRound = (c: Combatant): RaisonDuRefus | null =>
+  (c.freeAttacksThisRound?.[TIR_RAPIDE] ? { motif: 'attaqueDuRoundPrise', qui: nomDe(c) } : null);
+
+/** Pourquoi `c` ne fait pas de Tir rapide dans `battle`, `null` s'il le peut : hors d'état d'agir, son Action à venir déjà
+ *  prise, sans arme qui le permette (`armesDuTirRapide`) ; sous `attaqueAvantLeRound`, Engagé, ou son rang d'Initiative
+ *  passé par le tir d'un plus lent. Verdict UNIQUE de l'offre, du geste et de l'IA. LDB 11 l.103 ; CRB 021 l.254 */
+export function refusDeTirerAvantLeRound(battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  const etat = refusHorsDEtatDAgir(c, cat);
+  if (etat) return etat;
+  if (c.loseNextAction) return { motif: 'actionSpent' };
+  if (!armesDuTirRapide(c, cat).length) return { motif: 'tirRapideSansArme', qui: nomDe(c) };
+  if (!attaqueAvantLeRoundDe(c, cat)) return null;
+  if (isEngaged(c, battle.combatants, cat)) return { motif: 'alreadyEngaged' };
+  return battle.order.slice(battle.order.indexOf(c.id) + 1).some((id) => refusAttaqueDuRound(garanti(inBattleId(battle, id), id, 'combattant de l’ordre'))) ? { motif: 'tirRapidePasse', qui: nomDe(c) } : null;
+}
+
 /** Une attaque d'Arme GRATUITE est-elle ENCORE disponible ce Round ? (compteur partagé `freeAttacksThisTurn
  *  ['arme']` sous le plafond de 1 d'une source). Lue par `availableAttacks` + CombatConsole/IsoStage/turnEconomy. */
 export const hasFreeWeaponAttack = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
-  (c.freeAttacksThisTurn?.['arme'] ?? 0) < 1 && sourcesDesGratuitesDArme(c, cat).length > 0;
+  !refusAttaqueDuRound(c) && (c.freeAttacksThisTurn?.['arme'] ?? 0) < 1 && sourcesDesGratuitesDArme(c, cat).length > 0;
 
-/** Aucune attaque d'Arme jouable : ni l'Action du Tour (`refusActionIndisponible`), ni une attaque d'Arme gratuite qui
+/** Aucune attaque d'Arme jouable : l'unique attaque du Round prise (`refusAttaqueDuRound`), ou ni l'Action du Tour (`refusActionIndisponible`), ni une attaque d'Arme gratuite qui
  *  reste (`hasFreeWeaponAttack`). LDB 13 l.14 ; LDB 21 l.33 */
 export function refusSansFrappeDArme(battle: Pick<BattleState, 'acted'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return hasFreeWeaponAttack(c, cat) ? null : refusActionIndisponible(battle, c, cat);
+  return refusAttaqueDuRound(c) ?? (hasFreeWeaponAttack(c, cat) ? null : refusActionIndisponible(battle, c, cat));
 }
 
 /** L'Action du Tour n'est pas à prendre : dépensée, ou le porteur hors d'état d'agir. LDB 13 l.14 ; LDB 16 l.125 */

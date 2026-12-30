@@ -2406,8 +2406,9 @@ export interface Combatant {
   /** La Difficulté du Test de `corruptionExposure`, que des décors contenus seuls lui valent (`ActiveEffect.corruptionContenue`). VDM 04 l.511 */
   corruptionContenue?: Difficulty;
   // Maladresse (LDB 14 — Tableau des Oups !) : effets reportés au prochain Round.
-  /** Modificateur de l'Action au prochain Round, lu sur la bande des Oups ! (`OupsEntry.mod`). Consommé au prochain Test d'attaque. */
-  nextActionPenalty?: number;
+  /** La bande des Oups ! dont son Action subit les effets au Round `round` (`OupsEntry.ops`), posés à l'ouverture de son Tour
+   *  (`poserLeMalusDeLAction`). LDB 14 l.26 ; CRB 036 l.88 */
+  malusDeLAction?: { round: number; bande: string };
   /** L'entité qui lui retire sa prochaine Action, consommée à l'ouverture de son tour (Oups! 71-80, op `loseTurn`, Tir rapide,
    *  Soutien), et si cette Action est prise par un autre geste ou perdue. VDM 02 l.139 */
   loseNextAction?: NonNullable<Combatant['loseNextMovement']> & { cause: 'prise' | 'perdue' };

@@ -23,6 +23,7 @@ import {
   atoutsRelevesDe,
   defautsIgnoresDe,
   prixDuTourbillon,
+  armesDuTirRapide,
 } from '../../engine/combatFeatures/dispatch';
 import { applyOps } from '../../engine/ops';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -37,6 +38,7 @@ import { loadRegister, weaponLoaded, objetSourceDeLArme } from '../../engine/wea
 import { weaponWithAmmo, loadedAmmo, porteeDeTir, libelleMunitionRequise, munitionQuiManque } from '../../engine/items/munitions';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { itemCapability } from '../../engine/capabilities';
+import { isUnarmed } from '../../engine/items/arme';
 import { isOutOfAction, incomingAdvantage, COND, armeTientUnPion } from '../../engine/conditions';
 import { armeDesTentacules, attaqueNaturelle } from '../../engine/creatureAttacks';
 import { capacitesDeLArmureA } from '../../engine/pieceDArmure';
@@ -314,6 +316,11 @@ export function refusDuDetourne(get: Get<JeuAvecCatalogue>, attaquant: Combatant
   return detourneDe(attaquant, cible, get().battle?.combatants ?? [], catalogueDu(get()))
     ? { motif: 'detourneDeLaCible', qui: nomDe(attaquant), cible: nomDe(cible), ...(seraAverti(attaquant, cible) ? { averti: true } : {}) } : null;
 }
+
+/** Les armes que `c` peut choisir pour le coup `pa` : celles du Tir rapide (`armesDuTirRapide`), sinon toutes celles qu'il
+ *  tient. LDB 11 l.103 ; CRB 021 l.254 */
+export const armesDuCoup = (c: Combatant, pa: Pick<AttaqueEnCours, 'interrupt'>, cat: Catalogue): Weapon[] =>
+  (pa.interrupt ? armesDuTirRapide(c, cat) : c.weapons).filter((w) => !isUnarmed(w) && !!w.uid);
 
 /** Les deux armes de `c` (`paireTenue`), chacune prête (`refusDeLArmeSansCible`) ; `undefined` sans paire.
  *  LDB 10 l.767-773 ; LDB 14 l.138 ; CRB 036 l.209 */

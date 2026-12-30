@@ -149,7 +149,7 @@ function tirRateSur(jet: number, arme: Weapon): Combatant {
 }
 const etapesDeMaladresse = (): CascadeStep[] => (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'jetDeMaladresse');
 
-const MALADRESSE: OupsResolved = { id: '10-a-votre-action-au-prochain-round', roll: 33, kind: 'actionPenalty', label: 'Vous perdez pied', mod: -10 };
+const MALADRESSE: OupsResolved = { id: '10-a-votre-action-au-prochain-round', roll: 33, kind: 'actionPenalty', label: 'Vous perdez pied', ops: [{ op: 'testMod', amount: -10, jusquALaFinDuProchainTour: true }] };
 const INCIDENT: OupsResolved = { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } };
 
 /** L'arme est-elle BRISÉE ? Elle a quitté les mains : aucun combattant ne la tient plus (`LDB 60 l.50`). */
@@ -393,7 +393,7 @@ describe('Bâclé + Solide — le dé naît à la porte, AVANT toute mutation de
     expect(st.de?.seuil, 'l’étape PORTE son seuil — la fenêtre peut le montrer').toEqual({ ...D10_AU_MOINS, indice: 9, source: { kind: 'qualite', id: 'solide' }, dome: false });
     expect(st.actorId, 'le porteur du dé est celui qui tient l’arme').toBe(hero.id);
     expect(brisee(arme), 'aucune casse avant le dé').toBeFalsy();
-    expect(hero.nextActionPenalty, 'la Maladresse elle-même attend son dé').toBeFalsy();
+    expect(hero.malusDeLAction, 'la Maladresse elle-même attend son dé').toBeUndefined();
   });
 
   it('l’étape NOMME l’arme misée — un porteur à deux armes sait laquelle son dé décide', () => {
@@ -412,7 +412,7 @@ describe('Bâclé + Solide — le dé naît à la porte, AVANT toute mutation de
     applyOups(banc.getState, banc.setState, hero, arme, MALADRESSE);
     poser(9);
     expect(brisee(arme), 'LDB 60 l.30 : « 9+ » sauve').toBeFalsy();
-    expect(hero.nextActionPenalty, 'la Maladresse, elle, s’applique bien').toBe(-10); // LDB 14 l.26
+    expect(hero.malusDeLAction?.bande, 'la Maladresse, elle, s’applique bien').toBe(MALADRESSE.id); // LDB 14 l.26
     expect(desLus).toEqual(['9 ≥ Solide (9+)']);
   });
 
@@ -657,7 +657,7 @@ describe('aucune scission par PORTEUR — un ennemi conduit par l’IA suit le M
     const total = st.de!.result!.total;
     banc.getState().jetValider('cascade');
     expect(brisee(arme), `dé ${total} : l’arme casse si et seulement si le dé rate le 9+`).toBe(total < 9);
-    expect(brute.nextActionPenalty, 'la Maladresse s’applique à la reprise').toBe(-10); // LDB 14 l.26
+    expect(brute.malusDeLAction?.bande, 'la Maladresse s’applique à la reprise').toBe(MALADRESSE.id); // LDB 14 l.26
   });
 });
 

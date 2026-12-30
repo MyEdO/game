@@ -116,15 +116,9 @@ export const combat = {
   'turn.testDAgirOptionMouvement': 'Le Mouvement (perdre l’Action)',
   // #1318 V8c₅ — « Se fatiguer » (règle optionnelle, LDB 16 l.97), `noyau/combat/roundHooks.ts`.
   // ── Phase C : narration de manœuvres de créature (noyau/combatManeuvers). ──
-  'souffle.enjeu.pa': ', PA ignorées',
-  'souffle.enjeu.paDe': ', PA ignorés : {pa}',
-  'souffle.enjeu.puis': ', puis {suites}',
-  'souffle.enjeu.et': ' et ',
-  'souffle.enjeu.etat': 'État {etat}',
-  'souffle.enjeu.parTranche': ' par tranche de {n} Blessures subies (minimum 1)',
-  'souffle.enjeu.difficulte': ' ({difficulte})',
-  'souffle.enjeu.equipement': 'toutes les Armures et Armes portées subissent 1 Dégât',
-  'souffle.enjeu.fumee': 'la zone se remplit de fumée qui bloque les Lignes de vue pendant autant de Rounds que le Bonus d’Endurance du souffleur',
+  'manv.enjeu.sansEffet': 'rien',
+  'manv.enjeu.fumee': ' Dans tous les cas, la zone se remplit de fumée qui bloque les Lignes de vue pendant {rounds} {unite}{suffocation}.',
+  'manv.enjeu.suffocation': ' ; qui s’y trouve {effet}',
   'manv.smokeZone': 'Fumée',
   'fx.resists': 'Résiste',
   'fx.dodge': 'Esquive',

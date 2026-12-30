@@ -21,7 +21,7 @@ import { composeRollLabel, stepPrecision, type RollLabelRef } from './rollSeam';
 import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { porteurParId } from './monde/combatants';
-import { attackWeaponOf, crowdEligible, tireSansEquipe, tourbillonOffert, paireDeLaDoubleFrappe, manoeuvreOfferte } from './combat/arme';
+import { armesDuCoup, attackWeaponOf, crowdEligible, tireSansEquipe, tourbillonOffert, paireDeLaDoubleFrappe, manoeuvreOfferte } from './combat/arme';
 import { victimeEnVue, refusDeLApercu, localisationAuPalierOuverte, critiqueALocaliser } from './combat/resolution';
 import { previewAttack, previewDefense } from './combat/apercu';
 import { distanceDeLAttaque, feinteDuCoupEnAttente, defenseEnv, tirImposeEnAttente } from './combat/environnement';
@@ -294,7 +294,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const res = pa.result;
   const jete = !!res;
   const tir = arme.type === 'distance';
-  const auxArmes = armeTenue ? attaquant.weapons.filter((w) => !isUnarmed(w) && !!w.uid) : [];
+  const auxArmes = armeTenue ? armesDuCoup(attaquant, pa, cat) : [];
   const vue = res ? victimeEnVue(s, attaquant, cible, arme, pa, res) : undefined;
   const hasard = vue?.eligibles;
   // Entre plusieurs éligibles, le coup se compte sur la cible.
@@ -306,7 +306,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const heros = agitEnHeros(s, attaquant);
   // LDB 10 l.767-773
   const deuxArmesPossibles = !res && armeTenue && tenuParUnHumain(s, attaquant.id) && attackModesFor(attaquant, cat).includes('dual-wield') && !!paireDeLaDoubleFrappe(get, attaquant)
-    && !pa.cleave && !pa.dualSecond && !pa.suite;
+    && !pa.cleave && !pa.dualSecond && !pa.suite && !pa.interrupt;
   // LDB 14 l.106
   const auContact = battle && !res && tir ? crowdEligible(s.scene, battle, attaquant, cible, cat) : [];
   const bonusDuTas = crowdMod(auContact.length, cat);

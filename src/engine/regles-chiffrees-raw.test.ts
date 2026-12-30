@@ -467,6 +467,6 @@ describe('valeurs chiffrées des entités — la donnée porte le nombre du livr
     expect(opDe(findSpellById('n-ecoutez-point-la-sorciere'), 'castWard')?.mod).toBe(-20);
   });
   it('Oups ! 41-60 : −10 à l’Action du prochain Round (LDB 14 l.26)', () => {
-    expect(oupsTable().find((e) => e.kind === 'actionPenalty')).toMatchObject({ min: 41, max: 60, mod: -10 });
+    expect(oupsTable().find((e) => e.kind === 'actionPenalty')).toMatchObject({ min: 41, max: 60, ops: [{ op: 'testMod', amount: -10 }] });
   });
 });

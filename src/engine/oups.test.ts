@@ -56,8 +56,8 @@ const DU_D8 = Array.from({ length: 8 }, (_, i) => i + 1);
 describe('lireLesOups (Tableau des Oups !, LDB 14 l.21-30)', () => {
   it('chaque face du dé rend sa bande', () => {
     expect(DU_D8.map((die) => lireLesOups(die, 'oups', CAT))).toEqual(DU_D8.map((die) => {
-      const { id, kind, label, mod } = oupsTable(CAT).find((e) => die >= e.min && die <= e.max)!;
-      return { id, roll: die, kind, label, ...(mod !== undefined ? { mod } : {}) };
+      const { id, kind, label, ops } = oupsTable(CAT).find((e) => die >= e.min && die <= e.max)!;
+      return { id, roll: die, kind, label, ...(ops ? { ops } : {}) };
     }));
   });
   it('l’Incident de Tir reste hors des bandes tirées', () => {

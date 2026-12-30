@@ -274,14 +274,13 @@ function interrompreParLaBlessure(cible: Combatant, cat: Catalogue): void {
 /** Le coup crédite l'attaquant plus tard : la suite le diffère, ou il vient de l'éperonnage. EW 18 l.39 */
 const avantageDiffere = (suite: SuiteDeCoup): boolean => !!(suite.deferAttackerAdvantage || suite.eperonnage);
 
-/** Le coup consomme la visée et la pénalité de Maladresse de l'attaquant, sauf la frappe passive, jouée sur un Test de défense.
+/** Le coup consomme la visée de l'attaquant, sauf la frappe passive, jouée sur un Test de défense.
  *  LDB 10 l.1037 ; LDB 85 l.71 ; LDB 14 l.61 ; CRB 036 l.175 */
 function employerLaVisee(get: Get, attacker: Combatant, suite: SuiteDeCoup): void {
   const declare = suite.enchainement;
   if ((declare?.mode === 'defenseVisee' ? declare.queue.suite.enchainement : declare)?.mode === 'apresCoup') return;
   gacherLaVisee(get().battle, attacker, 'action', get().catalogue);
   attacker.pointage = undefined;
-  attacker.nextActionPenalty = undefined;
 }
 
 /** L'attaquant qui perd l'échange sur un double réussi place tout de même un Critique. LDB 14 l.3 ; LDB 13 l.183 ; CRB 036 l.72-74 */

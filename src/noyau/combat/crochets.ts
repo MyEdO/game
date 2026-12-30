@@ -26,7 +26,7 @@ import type { FaitAccompli } from '../../engine/actesReconnus';
 import { chaosDomainOf } from '../../engine/combatFeatures/dispatch';
 import { slBonus, valeurSansTirage } from '../../engine/formule';
 import type { DrsDuCtx } from '../../engine/formule';
-import { EMPTY_FLOW, SELF_REF } from '../../engine/flowCore';
+import { EMPTY_FLOW, reecrireFlow, SELF_REF } from '../../engine/flowCore';
 import type { FlowTest } from '../../engine/flowCore';
 import { applyOps } from '../../engine/ops';
 import { formulaExpectation, type FormuleSansTirage } from '../../engine/ops/formules';
@@ -715,6 +715,7 @@ function typeDuSouffleDuSort(caster: Combatant, spell: SortJoue, souffle: Souffl
 export function souffleDuSort(caster: Combatant, spell: SortJoue, souffle: SouffleDuSort, drs: DrsDuCtx, cat: Catalogue): { type?: string; def: ManoeuvreComposee; indice: number } {
   const { type, ligne } = typeDuSouffleDuSort(caster, spell, souffle, cat);
   const composee = souffleDuType(garanti(entreeDe('maneuvers', 'souffle', cat), 'souffle', 'manœuvre du Trait Souffle'), type, undefined, cat);
+  const effects = composee.effects.map((e) => ({ ...e, flow: reecrireFlow(e.flow, (n) => (n.kind === 'effet' ? { ...n, effet: { ...n.effet, ops: n.effet.ops.map((o) => (o.op === 'wounds' ? { ...o, parDR: undefined } : o)) } } : n)) })); // LDB 46 l.101
   const mesure = (f: FormuleSansTirage): number => valeurSansTirage(f, caster, cat);
   const sansDegats = ligne !== undefined && ligne.damage === undefined;
   const { defense, ...sansDefense } = composee;
@@ -727,7 +728,7 @@ export function souffleDuSort(caster: Combatant, spell: SortJoue, souffle: Souff
       ...(souffle.range !== undefined ? { range: { plus: mesure(souffle.range) } } : {}),
       ...(souffle.radiusM !== undefined ? { blast: { plus: mesure(souffle.radiusM) } } : {}),
       ...(souffle.fumee !== undefined ? { roundsDeFumee: mesure(souffle.fumee) } : {}),
-      ...(sansDegats ? { effects: [] } : {}),
+      effects: sansDegats ? [] : effects,
     },
   };
 }

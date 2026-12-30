@@ -287,7 +287,11 @@
                     },
                     "ignoreTB": false,
                     "ignoreAP": false,
-                    "min": 1
+                    "min": 1,
+                    "parDR": {
+                      "every": 1,
+                      "amount": 1
+                    }
                   }
                 ]
               }
@@ -319,7 +323,7 @@
       "page": 340,
       "note": "LDB 85 l.209"
     },
-    "stake": "Esquive — réussie : la langue manque sa prise. Ratée : Dégâts égaux à l’Indice (Bonus d’Endurance et PA déduits), puis État Empêtré, dont la Force d’évasion est la Force de l’attaquant.",
+    "stake": "Esquive — réussie : la langue manque sa prise. Ratée : Dégâts égaux à l’Indice, +1 par DR (Bonus d’Endurance et PA déduits), puis État Empêtré, dont la Force d’évasion est la Force de l’attaquant.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "langue-prehensile"
@@ -355,7 +359,11 @@
                         },
                         "ignoreTB": false,
                         "ignoreAP": false,
-                        "min": 1
+                        "min": 1,
+                        "parDR": {
+                          "every": 1,
+                          "amount": 1
+                        }
                       }
                     ]
                   }
@@ -382,7 +390,7 @@
             }
           }
         ],
-        "stake": "Esquive — réussie : la langue manque sa prise. Ratée : Dégâts égaux au Bonus de Force (Bonus d’Endurance et PA déduits), puis État Empêtré, dont la Force d’évasion est la Force de l’attaquant.",
+        "stake": "Esquive — réussie : la langue manque sa prise. Ratée : Dégâts égaux au Bonus de Force, +1 par DR (Bonus d’Endurance et PA déduits), puis État Empêtré, dont la Force d’évasion est la Force de l’attaquant.",
         "entraine": "proieEngagee"
       }
     ]
@@ -675,14 +683,18 @@
                 },
                 "ignoreTB": false,
                 "ignoreAP": false,
-                "min": 1
+                "min": 1,
+                "parDR": {
+                  "every": 1,
+                  "amount": 1
+                }
               }
             ]
           }
         }
       }
     ],
-    "stake": "Esquive — réussie : le souffle est évité. Ratée : Dégâts d’Arme égaux à l’Indice{regleDuType}.",
+    "stake": "Esquive — réussie : le souffle est évité. Ratée : {consequence}.{fumee}",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "souffle"
@@ -699,7 +711,8 @@
         },
         "coutEnAvantage": 0,
         "trajet": null,
-        "rayonDeLaCible": null
+        "rayonDeLaCible": null,
+        "statParDefaut": 30
       }
     ]
   },
@@ -745,7 +758,11 @@
                     },
                     "ignoreTB": false,
                     "ignoreAP": false,
-                    "min": 1
+                    "min": 1,
+                    "parDR": {
+                      "every": 1,
+                      "amount": 1
+                    }
                   }
                 ]
               }
@@ -786,7 +803,7 @@
       "page": 343,
       "note": "LDB 85 l.441"
     },
-    "stake": "Esquive — réussie : la gerbe est évitée. Ratée : Dégâts d’Arme égaux au Bonus d’Endurance de l’attaquant +4 (Bonus d’Endurance et PA déduits), État Sonné, et toutes les Armures et Armes portées subissent 1 Dégât.",
+    "stake": "Esquive — réussie : la gerbe est évitée. Ratée : Dégâts d’Arme égaux au Bonus d’Endurance de l’attaquant +4, +1 par DR (Bonus d’Endurance et PA déduits), État Sonné, et toutes les Armures et Armes portées subissent 1 Dégât.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "vomissement"
@@ -873,7 +890,7 @@
         }
       }
     ],
-    "stake": "Esquive — réussie : le vomi est évité. Ratée : Dégâts égaux au Bonus d’Endurance plus le Bonus de Force Mentale de l’attaquant{regleDuType}.",
+    "stake": "Esquive — réussie : le vomi est évité. Ratée : {consequence}.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "vomissement"

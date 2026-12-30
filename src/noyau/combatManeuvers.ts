@@ -37,6 +37,9 @@ import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import { gacherLaVisee } from './visee';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { drainPendingLog, enfilerAuJournal } from './effets/journal';
+import { plural } from './codex/mots/nombres';
+import { humanizeFlow } from './codex/mots/flux';
+import { humanizeOp } from './codex/humanize';
 import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import {
@@ -79,7 +82,8 @@ import {
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { tetesDe } from '../engine/tetesMultiples';
 import type { Possession } from '../engine/possession';
-import { maneuverPaidByMovement } from '../engine/traits/dispatch';
+import { immunityTypes, maneuverPaidByMovement } from '../engine/traits/dispatch';
+import { resolveFormula } from '../engine/formule';
 import { sourceCombattant, vise } from '../engine/psychology';
 import { PSY } from '../engine/psych/registry';
 import {
@@ -92,6 +96,7 @@ import {
   type CreatureAttack,
   type ManoeuvreComposee,
   prixSurLElan,
+  auTestDe,
 } from '../engine/creatureAttacks';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs/enums';
@@ -106,6 +111,7 @@ import {
   type IncantationDuProjectile,
   sousLaResistance,
 } from '../engine/magic';
+import { trousDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { combatStakeRef, derivedStake, stakeRef, type DerivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { StakeRef } from '../data';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -191,6 +197,7 @@ import {
   hasFreeWeaponAttack,
   refusActionDepensee,
   refusActionIndisponible,
+  refusAttaqueDuRound,
   refusCoque,
   refusDAttaquer,
   refusHorsDEtatDAgir,
@@ -214,6 +221,8 @@ import {
   spellEffectOps,
   walkFlow,
   repartitionHorsDuLancer,
+  reecrireFlow,
+  reecrireLesOps,
   type BrancheOuverte,
   type Flow,
   type NoeudABranches,
@@ -494,7 +503,7 @@ export function enginMene(battle: BattleState, c: Combatant, def: ManeuverDef, c
 /** Pourquoi la manœuvre `def` est fermée à `c` : sa Condition d'ouverture (`ouverte`), jugée sur la vue de `c`
  *  (`conditionLockCtx`), son Engagement et celui où son Tour l'a trouvé (`engageAuDebutDuTour`), est fausse ; son délai court
  *  (`poserLeDelai`) ; la station qui la donne a servi ce Round (`stationAUnGeste`) ; la réserve du véhicule est sous son prix (`refusDuPrix`) ; elle conduit un véhicule hors d'usage (`vehiculeHorsDUsage`) ou dont un État ferme la conduite (`etatQuiFerme`) ; elle conduit une épave ou touche à sa réserve (`refusDeLEpave`) ; elle suit la route d'un véhicule sans attelage en ligne, à l'arrêt ou déjà avancé (`routeVers`), ou frappe du choc d'un véhicule qui n'en a pas (`vehicles.json › choc`) ; un effet interdit l'attaque qu'elle porte (`refusDAttaquer`), sans jet ni contact seulement quand il
- *  interdit toute attaque ; elle mène un engin (`enginMene`) déjà avancé, dont la réserve ne paie pas chaque point de `trace`, ou qu'elle ne peut pas suivre (`routeDuTrace`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
+ *  interdit toute attaque ; l'unique attaque du Round est prise (`refusAttaqueDuRound`) ; elle mène un engin (`enginMene`) déjà avancé, dont la réserve ne paie pas chaque point de `trace`, ou qu'elle ne peut pas suivre (`routeDuTrace`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
  *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 042 l.61 ; CRB 115 l.374 ; VDM 08 l.548 ; SWC 05 l.141 ; EW 18 l.31-35 */
 export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus(), trace = ''): RaisonDuRefus | null {
   if (def.ouverte && !evalCondition(def.ouverte, { ...conditionLockCtx(c, cat), faitsDuLieu: () => ({ engaged: adversairesEngages({ active: c, battle }, cat).length > 0 }), engageAuDebutDuTour: battle.engageAuDebutDuTour === c.id }, cat))
@@ -526,6 +535,8 @@ export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: 
   }
   const interdite = def.ciblage === 'soi' ? null : refusDAttaquer(c, def.ciblage === 'melee' ? 'melee' : def.stat ? 'distance' : 'all', cat);
   if (interdite) return interdite;
+  const prise = def.ciblage === 'soi' ? null : refusAttaqueDuRound(c);
+  if (prise) return prise;
   if (def.ciblage === 'surLeTrajet' && !battle.trajetDuTour?.length) return { motif: 'sansCandidatDuContexte' };
   return def.movement ? refusSansMouvementIntact(scene, battle, c, cat) : null;
 }
@@ -669,6 +680,7 @@ export interface AttackOption {
 /** Les attaques d'Arme que le tour donne encore à `c`, chacune gratuite ou non : celle de l'Action du Tour si elle est
  *  disponible et utilisable (`refusDuTour.ts`), et une attaque d'Arme gratuite qui reste. LDB 13 l.14 ; LDB 21 l.33 */
 export function frappesDArmeDuTour(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): { gratuite?: true }[] {
+  if (refusAttaqueDuRound(c)) return [];
   return [...(refusActionIndisponible(battle, c, cat) ? [] : [{}]), ...(hasFreeWeaponAttack(c, cat) ? [{ gratuite: true as const }] : [])];
 }
 
@@ -706,7 +718,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
   if (refusCoque(active)) return [];
   const out: AttackOption[] = [];
   // L'Action du Tour est disponible et utilisable (`refusDuTour.ts`).
-  const actionDispo = !(refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat));
+  const actionDispo = !(refusAttaqueDuRound(active) ?? refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat));
   // (0) ARME du Set actif — attaque-Action de base ET attaque CC GRATUITE de Frénésie (l.34), tant que
   //     l'Action OU la libre de Frénésie est dispo. `reach` absent → attackPlan lit l'arme tenue (Allonge,
   //     branche distance pour une arme à distance).
@@ -839,7 +851,7 @@ export function etapeDeManoeuvre(get: Get, attacker: Combatant, { attaque, cible
   const source = { kind: 'manoeuvre', id: a.def.id } as const;
   const { teste, ligne } = testDeLAttaquant(attacker, a, avantage, cat);
   return monoStep({
-    id, kind: 'manoeuvre', label: dataLabel(a.def.label), actor: attacker,
+    id, kind: 'manoeuvre', label: dataLabel(a.def.label), actor: auTestDe(attacker, a.def),
     ...('test' in ligne ? { ligne } : { teste, ligne }), difficulty: a.def.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     stake: derivedStake(source, cat),
     meta: { source, attaque, ...(cible ? { cible } : {}), avantage, passe },
@@ -969,19 +981,22 @@ export const roundsDeLaFumee = (attacker: Combatant, def: ManoeuvreComposee, cat
 export function valeurDeLaZone(scene: Scene | null, battle: BattleState, voile: VoileDeVue, possessions: Possession[], attacker: Combatant, def: ManoeuvreComposee, indice: number, cible: Combatant, cat: Catalogue, lieu: ReturnType<typeof faitsDuLieu>): number | undefined {
   const { affected, center } = ciblesDeManoeuvre(scene, battle, voile, possessions, attacker, def, cible, cat);
   if (center?.id !== cible.id) return undefined;
-  const attaque = typeof def.stat === 'object' ? testValue(attacker, { skill: def.stat }, undefined, cat) : combatValue(attacker, def.stat === 'capacite-de-combat' ? 'melee' : 'distance', undefined, cat);
+  const attaque = typeof def.stat === 'object' ? testValue(attacker, { skill: def.stat }, undefined, cat) : combatValue(auTestDe(attacker, def), def.stat === 'capacite-de-combat' ? 'melee' : 'distance', undefined, cat);
   const oppose = def.defense && def.defense !== 'resist' ? def.defense : undefined;
   const enfume = roundsDeLaFumee(attacker, def, cat) > 0;
   return affected.reduce((s, t) => s + (campOf(t) === campOf(attacker) ? -FRIENDLY_FIRE_AVERSION : 1) * (malDeLaManoeuvre(attacker, def, t, indice, cat, lieu)
     * (oppose ? chanceDeLOppose(attaque, maneuverDefenseValue(t, oppose, cat)) : 1) + (enfume ? malDeLaFumee(attacker, def, t, cat, lieu) : 0)), 0);
 }
 
-/** La touche de `def` sur `tgt`, en donnée (`ToucheDeManoeuvre`) : l'Indice de l'attaque, ou les Dégâts contre `tgt` du
- *  Projectile magique qu'elle délivre, dont l'Indice est les Dégâts du Sort. Lu par les voies silencieuse et cascade.
+/** L'Indice de l'attaque contre `tgt` : le sien, ou les Dégâts du Projectile magique qu'elle délivre. LDB 46 l.101 ; LDB 47 l.509 ; LDB 51 l.17 */
+const indiceContre = (attacker: Combatant, indice: number, projectile: IncantationDuProjectile | undefined, tgt: Combatant, cat: Catalogue): number =>
+  (projectile ? degatsDuProjectileContre(attacker, indice, projectile, tgt, cat) : indice);
+
+/** La touche de `def` sur `tgt`, en donnée (`ToucheDeManoeuvre`) : l'Indice de l'attaque (`indiceContre`). Lu par les voies silencieuse et cascade.
  *  LDB 46 l.101 ; LDB 47 l.509 ; LDB 51 l.17 */
 const toucheDeManoeuvre = (attacker: Combatant, def: ManoeuvreComposee, tgt: Combatant, indice: number, projectile: IncantationDuProjectile | undefined, issues: ToucheDeManoeuvre['issues'], cat: Catalogue): ToucheDeManoeuvre => ({
   attackerId: attacker.id, targetId: tgt.id, def: structuredClone(def),
-  indice: projectile ? degatsDuProjectileContre(attacker, indice, projectile, tgt, cat) : indice,
+  indice: indiceContre(attacker, indice, projectile, tgt, cat),
   ...(projectile ? { sort: { ...projectile.sort, drDIncantation: drDuSortContre(projectile, tgt, cat) } } : {}), ...(issues ? { issues } : {}),
 });
 
@@ -1071,7 +1086,7 @@ export function resolveManeuver(
       // ne bloque pas la Ligne de Vue à un autre étage de même (x,y).
       const cz = center.pos!.z;
       const tiles = cz ? rawTiles.map((tl) => ({ ...tl, z: cz })) : rawTiles;
-      const zone: BattleZone = { label: t('manv.smokeZone'), tiles, ...(center.altitude ? { altitude: center.altitude } : {}), duration: { scale: 'rounds', left: dur }, blocksLoS: true, vapeur: true, ...(def.suffocation ? { passive: [{ op: 'suffocate' as const }] } : {}), ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) };
+      const zone: BattleZone = { label: t('manv.smokeZone'), tiles, ...(center.altitude ? { altitude: center.altitude } : {}), duration: { scale: 'rounds', left: dur }, blocksLoS: true, vapeur: true, ...(def.suffocation ? { passive: [{ op: 'suffocate' as const }] } : {}), ...(projectile ? {} : { indemne: attacker.id }), ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) };
       lines.push(entreeDeZone(zone, 'posee', get().gameTime));
       set({ battle: { ...get().battle!, zones: sansLesVapeursChassees([...(get().battle!.zones ?? []), zone]) } });
     }
@@ -1143,6 +1158,30 @@ function maneuverDefenseLabel(tgt: Combatant, defense: NonNullable<ManeuverDef['
   return DEFENSE_LABEL[mode];
 }
 
+/** Les valeurs des trous de l'enjeu de `def` pour `hero` : ce que lui fait une défense ratée, dit par le traducteur du Codex
+ *  aux Dégâts que la touche lui porte, la règle d'un Type de Dégâts auquel il est immunisé en moins, et la fumée qui se pose.
+ *  Aucune sans trou. LDB 85 l.174, l.320-329 ; CRB 115 l.41-50 ; #6312 */
+function valeursDeLEnjeu(attacker: Combatant, def: ManoeuvreComposee, indice: number, projectile: IncantationDuProjectile | undefined, hero: Combatant, cat: Catalogue): Record<string, string> | undefined {
+  if (!trousDeLEnjeu({ dataset: 'combat', kind: 'combat-manoeuvre-defense', entryId: def.id }, cat)?.length) return undefined;
+  const contre = indiceContre(attacker, indice, projectile, hero, cat);
+  const immunites = immunityTypes(hero.traits, cat);
+  const rounds = roundsDeLaFumee(attacker, def, cat);
+  const subi = maneuverEffects(def).map((e) => humanizeFlow(reecrireFlow(
+    reecrireLesOps(e.flow, (o) => (o.op === 'wounds' ? { ...o, amount: resolveFormula(o.amount, attacker, undefined, contre, undefined, undefined, undefined, undefined, cat) } : o)),
+    (n) => {
+      if (n.kind !== 'si' || n.condition.kind !== 'not' || n.condition.of.kind !== 'has' || n.condition.of.what !== 'immunity') return n;
+      return immunites.includes(n.condition.of.ref.id) ? { kind: 'sequence', etapes: [] } : n.alors;
+    },
+  ), [], cat)).filter(Boolean).join(' ; ');
+  return {
+    consequence: subi || t('manv.enjeu.sansEffet'),
+    fumee: rounds ? t('manv.enjeu.fumee', {
+      rounds, unite: plural(rounds, t('codex.unite.round'), t('codex.unite.rounds')),
+      suffocation: def.suffocation ? t('manv.enjeu.suffocation', { effet: humanizeOp({ op: 'suffocate' }, cat) }) : '',
+    }) : '',
+  };
+}
+
 /** L'étape où se défend chacune des `cibles` de la manœuvre `def` qui peut lui réagir (`reactionDe`), contre le jet figé `atk` de
  *  l'attaquant. LDB 16 l.135 */
 function etapesDeDefense(
@@ -1154,10 +1193,11 @@ function etapesDeDefense(
   const test: TestDesigne = typeof def.stat === 'object' ? { skill: structuredClone(def.stat) } : attackTestOf(attacker, arme && freeAttackWeapon(arme, cat), def.stat === 'capacite-de-combat' ? 'melee' : 'distance', { cat });
   return cibles.flatMap((actor) => {
     const reaction = isOutOfAction(actor, cat) ? null : reactionDe(actor, defense, cat);
+    const values = reaction && valeursDeLEnjeu(attacker, def, indice, projectile, actor, cat);
     return reaction ? monoStep({
       id: `maneuverDef-${actor.id}`, kind: 'defenseDeManoeuvre', actor, enDefense: true, label, rollLabel: maneuverDefenseLabel(actor, defense, cat),
       teste: reaction.teste, difficulty: 'intermediaire', montee: rollLine({ actor, test: reaction.teste, difficulty: 'intermediaire', valeur: reaction.valeur, valeurEtrangere: true }, cat),
-      stake: combatStakeRef('combat-manoeuvre-defense', { entryId: def.id, ...(def.enjeu ? { values: def.enjeu } : {}) }, cat),
+      stake: combatStakeRef('combat-manoeuvre-defense', { entryId: def.id, ...(values ? { values } : {}) }, cat),
       meta: {
         opposed: { aT: atk, attackerId: attacker.id, attackerName: nomDe(attacker), test, attackerLabel: label },
         defenseDeManoeuvre: { attackerId: attacker.id, def: structuredClone(def), indice, spent, ...(projectile ? { projectile: structuredClone(projectile) } : {}) },

@@ -31,11 +31,12 @@ import { routeDuTrace } from '../../conduiteDeCoque';
 import { EVT, bus } from '../../bus';
 import { jouerLaManoeuvre } from '../passive';
 import { canTakeAction, isOutOfAction, peutEntrerEnFrenesie, peutPrendrePourCible, retirerLesPions } from '../../../engine/conditions';
-import { frenesieMaitrisee, hasBattement, hasDesarmer } from '../../../engine/combatFeatures/dispatch';
+import { attaqueAvantLeRoundDe, frenesieMaitrisee, hasBattement, hasDesarmer } from '../../../engine/combatFeatures/dispatch';
 import { attaqueEnCours, declarerSurLOffre } from '../attaqueEnCours';
-import { preemptShooterIds } from '../../targeting';
+import { tireursAppeles } from '../../targeting';
 import { inBattleId } from '../../monde/combatants';
-import { refusDuTirRapide } from '../tirsPreventifs';
+import { coupDuTirRapide, ouvrirLeTirRapide, refusDuTirDeclare, runPreemptShots } from '../tirsPreventifs';
+import { MAIN_RENDUE, jouerFlowEntier } from '../../effets/marche';
 import type { AttaqueDue } from '../../pendings/attaque';
 import { coupEnCours, withArmedStance } from '../defense';
 import { ciblesDuBalayage, frapperDeLaSeconde, openAttackCascade } from '../attaque';
@@ -178,22 +179,18 @@ export function gestesDAttaque(get: Get, set: Set) {
     },
     // ── Tir rapide (talent, LDB 11 l.97-103) : INTERRUPTION à distance en début de Round, hors de l'ordre d'Initiative ──
     declencherLeTirPreventif: (heroId: string, targetId: string) => {
-      const battle = get().battle;
-      if (!battle || attaqueEnCours(get()) || !preemptShooterIds(get).includes(heroId)) return;
-      const hero = garanti(inBattleId(battle, heroId), heroId, 'tireur');
+      const { battle, catalogue: cat } = get();
+      const hero = tireursAppeles(get()).find((c) => c.id === heroId);
       const target = inBattleId(battle, targetId);
-      if (!target || !peutPrendrePourCible(hero, target, get().catalogue)) return;
+      if (!battle || attaqueEnCours(get()) || !hero || !target || !peutPrendrePourCible(hero, target, cat)) return;
       // Cible VALIDE seulement — sinon on N'OUVRE PAS la modale (le tir résolu hors-tour heurterait la cascade). Le refus se
       // DIT au point du geste (`refusVisible`) : le survol, lui, ne montre plus rien sur une cible invalide (arbitrage 2026-08-24).
-      const refus = refusDuTirRapide(get, hero, target);
+      const refus = refusDuTirDeclare(get, hero, target);
       if (refus) return void refuserGeste(get, set, refus);
-      const tir: AttaqueDue = { attackerId: hero.id, targetId: target.id, location: null, result: null, interrupt: true, tirImmobile: true };
-      if (!franchirLaPorte(get, set, hero, atteintsDeLAttaque(get, withArmedStance(get, tir)).map(agressionDe), { verbe: 'declencherLeTirPreventif', args: [heroId, targetId] })) return;
-      // Le tir se résout par l'étape d'attaque du tireur, qui n'est pas l'actif : `AttaqueDue.interrupt` l'applique sans
-      // avancer le tour et épuise son tour normal (`resoudreLeCoup`).
-      // `tirImmobile: true` : l'interruption est un tir IMMOBILE d'office (elle coûte le Mouvement du tour) → pas
-      // de pénalité « Tir en bougeant » (LDB 14), qui n'aurait aucun sens hors du tour du tireur.
-      openAttackCascade(get, set, tir, 'Tir rapide', 'action/tirer');
+      if (!franchirLaPorte(get, set, hero, atteintsDeLAttaque(get, withArmedStance(get, coupDuTirRapide(get, hero, target))).map(agressionDe), { verbe: 'declencherLeTirPreventif', args: [heroId, targetId] })) return;
+      if (battle.tirsRapides || !attaqueAvantLeRoundDe(hero, cat)) return ouvrirLeTirRapide(get, set, heroId, targetId);
+      set({ battle: { ...battle, tirDeclare: { tireurId: heroId, cibleId: targetId } } });
+      jouerFlowEntier(runPreemptShots(get, set) ? MAIN_RENDUE : undefined);
     },
     // ── Action Viser : sur la cible au choix quand la visée la retient. LDB 14 l.61 ; CRB 036 l.175 ──
     prendreLaVisee: () => {

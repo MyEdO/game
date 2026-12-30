@@ -117,7 +117,7 @@ export const REPORT_DE_COMBATTANT = {
   diseaseExposure: rencontre(REGLE), // LDB 20 l.25
   corruptionExposure: rencontre(REGLE), // LDB 19 l.40
   corruptionContenue: rencontre(REGLE), // VDM 04 l.511
-  nextActionPenalty: rencontre(REGLE), // LDB 14 l.26
+  malusDeLAction: rencontre(REGLE), // LDB 14 l.26 ; CRB 036 l.88
   loseNextAction: rencontre(REGLE), // LDB 14 l.28
   loseNextMovement: rencontre(REGLE), // LDB 14 l.27
   actLastNextRound: rencontre(REGLE), // LDB 14 l.25

@@ -299,6 +299,8 @@ export interface BattleState {
   /** La boucle des Tirs rapides de l'IA en cours (`runPreemptShots`, repris par `reprendreLesTirsRapides`) : les tireurs déjà
    *  passés, le dernier étant celui qui tire. LDB 11 l.97-103 ; LDB 17 l.29-32 */
   tirsRapides?: string[];
+  /** Le Tir rapide que le joueur a déclaré à la pause, tant que des tireurs de l'IA d'un rang plus haut le devancent. CRB 021 l.254 */
+  tirDeclare?: { tireurId: string; cibleId: string };
   /** Les Actions de plus déjà prises ce Tour (`prendreLActionDePlus`). ADE II 04 l.238 */
   actionsDePlus?: number;
   /** L'une d'elles a été achetée à la réserve d'Avantage (`acheterUneAction`). AA 11 l.38 */

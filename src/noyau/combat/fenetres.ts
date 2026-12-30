@@ -31,7 +31,7 @@ import type { AttaqueEnCours } from '../pendings/attaque';
 import { attaqueEnCours, reglerLAttaque } from './attaqueEnCours';
 import { lieuxVisables } from '../fenetreDAttaque';
 import { refuserGeste, refuserGesteDuSiege } from '../refusVisible';
-import { attackWeaponOf, manoeuvreOfferte, paireDeLaDoubleFrappe } from './arme';
+import { armesDuCoup, attackWeaponOf, manoeuvreOfferte, paireDeLaDoubleFrappe } from './arme';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { atoutsAChoisir } from '../../engine/atoutsOptionnels';
 import { attackModesFor } from '../../engine/combatFeatures/dispatch';
@@ -263,8 +263,10 @@ function reglagesDeLAttaque(get: Get, set: Set) {
       reglerLAttaque(get, set, { location: vise?.location ?? null, emplacement: vise?.emplacement && { id: vise.emplacement, ...(vise.piece ? { piece: vise.piece.uid } : {}) } });
     },
     arme: (uid) => {
-      const pa = attaque();
-      if (!pa.suite) reglerLAttaque(get, set, armeRetenue(pa, uid ?? undefined));
+      const [pa, { battle, catalogue: cat }] = [attaque(), get()];
+      const attaquant = inBattleId(battle, pa.attackerId);
+      if (pa.suite || (uid && attaquant && !armesDuCoup(attaquant, pa, cat).some((w) => w.uid === uid))) return;
+      reglerLAttaque(get, set, armeRetenue(pa, uid ?? undefined));
     },
     atoutOptionnel: (id) => {
       const [pa, { battle, scene, catalogue: cat, campaignNarratif }] = [attaque(), get()];
@@ -277,7 +279,7 @@ function reglagesDeLAttaque(get: Get, set: Set) {
     },
     deuxArmes: (on) => {
       const pa = attaque();
-      if (pa.suite) return;
+      if (pa.suite || pa.interrupt) return;
       // LDB 10 l.767-773 : l'Action frappe de la main principale, la 2ᵉ frappe suit.
       const a = inBattleId(get().battle, pa.attackerId);
       const paire = a && attackModesFor(a, get().catalogue).includes('dual-wield') ? paireDeLaDoubleFrappe(get, a) : undefined;

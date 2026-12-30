@@ -15,7 +15,6 @@ import { selectedAttackOption } from './combatManeuvers';
 import { currentTargetingMode, teleporteDe, type HoverTargeting, type TilePreview } from './targetingModes';
 import { controlsCombatant } from './netOwnership';
 import { inBattleId } from './monde/combatants';
-import { canPreemptRanged } from '../engine/combatFeatures/dispatch';
 import { abordsDuCorps, arretSurLeChemin, marcheLibre, tileFromKey, tileKey, type Pt } from './monde/path';
 import { mouvementDeVol } from '../engine/encumbrance';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
@@ -28,7 +27,7 @@ import { zoneSousLeCurseur } from './combat/incantation';
 import { type JeuAvecCatalogue } from './combat/arme';
 import { porteesDuTour } from './localIntent';
 import { combatGeomOf, mountOf } from './mount';
-import { doitFuir } from './refusDuTour';
+import { doitFuir, refusDeTirerAvantLeRound } from './refusDuTour';
 import { campOf } from '../engine/relations';
 import { moveEnv } from './monde/combatGeometry';
 import { espaceDeLaScene, type CheminsLibres, type CorpsEnPlace, type MarcheDansLEspace } from './monde/espaceDeLaScene';
@@ -61,17 +60,21 @@ export function cursorActor(get: () => Jeu): Combatant | undefined {
   return undefined;
 }
 
-/** Combattants que le siège LOCAL, ou le pilote IA, contrôle et qui peuvent DÉCLENCHER Tir rapide : pendant la pause, puis, hors
- *  d'elle, celui dont la boucle de l'IA joue le tir (`BattleState.tirsRapides`) ; arme à distance chargée, pas encore tiré ce
- *  Round. Source UNIQUE de l'éligibilité (frise/badge, clavier, manette). LDB 11 l.97-103 */
-export function preemptShooterIds(get: () => Jeu): string[] {
-  const s = get();
-  const battle = s.battle;
+/** Les combattants que contrôle le siège LOCAL, ou le pilote IA, et qui sont au temps des Tirs rapides : tous pendant la pause,
+ *  celui dont la boucle de l'IA joue le tir ensuite. LDB 11 l.97-103 */
+export function tireursAppeles(s: Jeu): Combatant[] {
+  const { battle } = s;
   if (!battle || battle.over) return [];
-  return (s.pendingRoundStart ? battle.order : battle.tirsRapides?.slice(-1) ?? []).filter((id) => {
-    const c = inBattleId(battle, id);
-    return !!c && controlsCombatant(s, c) && canPreemptRanged(c) && !c.loseNextAction;
-  });
+  const appeles = battle.tirsRapides?.slice(-1) ?? (s.pendingRoundStart ? battle.order : []);
+  return appeles.flatMap((id) => inBattleId(battle, id) ?? []).filter((c) => controlsCombatant(s, c));
+}
+
+/** Combattants que le siège LOCAL, ou le pilote IA, contrôle et qui peuvent DÉCLENCHER Tir rapide : pendant la pause, puis, hors
+ *  d'elle, celui dont la boucle de l'IA joue le tir (`BattleState.tirsRapides`), que rien n'empêche (`refusDeTirerAvantLeRound`).
+ *  Source UNIQUE de l'éligibilité (frise/badge, clavier, manette). LDB 11 l.97-103 */
+export function preemptShooterIds(get: () => JeuAvecCatalogue): string[] {
+  const s = get();
+  return tireursAppeles(s).filter((c) => !refusDeTirerAvantLeRound(s.battle!, c, catalogueDu(s))).map((c) => c.id);
 }
 
 /** Combattants que le TIREUR courant (actif OU visée Tir rapide armée) peut cibler au survol selon le mode

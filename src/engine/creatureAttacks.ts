@@ -8,17 +8,15 @@
  * Le trait `Souffle` octroie la manœuvre `souffle`, que `souffleDuType` compose avec les règles de son
  * Type (`breath-types.json`).
  */
-import { libelleDesPAIgnores } from './armourBypass';
 import { activeSymptoms } from './passifsDeMaladie';
 import { traitsPortes } from './talentsPossedes';
 import { traitLisible } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { t } from '../i18n';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { reecrireFlow } from './flowCore';
 import type { TraitInstance, TraitList } from './statEntry';
 import { effectiveWeaponDamage } from './weaponDamage';
-import { libelleDeDifficulte, type Combatant, type Difficulty, type Weapon } from './types';
+import type { Combatant, Difficulty, Weapon } from './types';
 
 type BreathTypeData = EntreeDuDataset<'breathTypes'>;
 type ManeuverDef = EntreeDuDataset<'maneuvers'>;
@@ -34,11 +32,9 @@ export type AttackKind = ManeuverDef['kind'];
 /** Déclenchement RAW : action normale, gratuite (coût en Avantage), ou gratuite à la Charge. */
 export type AttackTrigger = ManeuverDef['activation'];
 
-/** L'état que la COMPOSITION d'une manœuvre pose sur son entrée de catalogue : les valeurs des trous de son
- *  enjeu (`stake`, `souffleDuType`) et les Traits que l'instance confère à ses touches. Aucune entrée de
- *  `maneuvers.json` ne le porte. */
+/** L'état que la COMPOSITION d'une manœuvre pose sur son entrée de catalogue : les Traits que l'instance confère à ses
+ *  touches, et la fumée d'un Souffle. Aucune entrée de `maneuvers.json` ne le porte. */
 export interface EtatDeComposition {
-  enjeu?: Record<string, string>;
   /** Traits que confère l'attaque (`TraitPose.confere`). ZI 03 l.75, l.77 */
   confere?: TraitInstance[];
   /** Ce que dure la fumée ; absent, le Bonus d'Endurance de l'attaquant. LDB 85 l.329 ; CRB 070 l.453 */
@@ -115,26 +111,6 @@ function opsDeLaRegle(r: BreathTypeData, difficulte: Difficulty | undefined): Op
 const paIgnores = (regles: readonly BreathTypeData[]): BreathTypeData['bypass'] =>
   regles.find((r) => r.bypass === 'all')?.bypass ?? regles.find((r) => r.bypass !== undefined)?.bypass;
 
-/** Les PA ignorés, en clair, dans l'enjeu du Souffle. */
-function enjeuDesPA(bypass: BreathTypeData['bypass']): string {
-  if (bypass === undefined) return '';
-  return bypass === 'all' ? t('souffle.enjeu.pa') : t('souffle.enjeu.paDe', { pa: libelleDesPAIgnores(bypass) });
-}
-
-/** Ce que les règles du Type font au défenseur, en clair : le trou `regleDuType` de l'enjeu du Souffle.
- *  LDB 85 l.322-329 ; MDG 16 l.226 */
-function regleDuType(regles: BreathTypeData[], difficulte: Difficulty | undefined, cat: Catalogue): string {
-  const suites = regles.flatMap((r) => [
-    ...(r.etat ? [t('souffle.enjeu.etat', { etat: entreeDe('etats', r.etat, cat)?.label ?? r.etat })
-      + (r.trancheDeBlessures ? t('souffle.enjeu.parTranche', { n: r.trancheDeBlessures }) : '')
-      + (difficulte ? t('souffle.enjeu.difficulte', { difficulte: libelleDeDifficulte(difficulte, coeurDeLaPartie(cat)) }) : '')] : []),
-    ...(r.endommageLEquipement ? [t('souffle.enjeu.equipement')] : []),
-    ...(r.fumee ? [t('souffle.enjeu.fumee')] : []),
-  ]);
-  return enjeuDesPA(paIgnores(regles))
-    + (suites.length ? t('souffle.enjeu.puis', { suites: suites.join(t('souffle.enjeu.et')) }) : '');
-}
-
 /** Une tranche de la feuille des Dégâts : ses ops, les effets qui les suivent, et le Type de Dégâts auquel une Immunité
  *  les annule. */
 interface Tranche { ops: OpDeManoeuvre[]; effects?: FluxDeManoeuvre; typeDeDegats?: BreathTypeData['typeDeDegats'] }
@@ -166,26 +142,31 @@ function feuilleTypee(feuille: NoeudDOpsDeManoeuvre, tranches: Tranche[]): FluxD
 /** La manœuvre `base` composée avec les règles, les effets et le rendu de son Type de Souffle ; sans Type, la manœuvre
  *  seule. Les règles suivent les Dégâts dans leur liste d'ops : elles lisent les Blessures subies (`woundsDealt`).
  *  Sous un Type à `testDesDegats`, Dégâts et règles ouvrent la branche d'échec de ce Test, que suivent les effets du Type.
- *  LDB 85 l.320-329 ; EDOC 13 l.237 ; LDB 51 l.17 ; TT 10 l.169 ; EERC 024 l.33 */
+ *  `sansIndice` : le Trait n'en porte aucun, et le Type qui dit ses Dégâts (`degats`) les donne.
+ *  LDB 85 l.320-329 ; CRB 115 l.41-50 ; EDOC 13 l.237 ; LDB 51 l.17 ; TT 10 l.169 ; EERC 024 l.33 */
 export function souffleDuType(
   base: ManeuverDef,
   typeId: string | undefined,
   difficulte: Difficulty | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
+  sansIndice = false,
 ): ManoeuvreComposee {
   const type = entreeDe('breathTypes', typeId, cat);
   const regles = type ? typesAppliques(type, cat) : [];
   const bypass = paIgnores(regles);
+  const degats = sansIndice ? type?.degats : undefined;
   const eprouve = regles.find((r) => r.testDesDegats);
-  const sousTest = (degats: FluxDeManoeuvre): FluxDeManoeuvre => (eprouve?.testDesDegats
+  const sousTest = (touche: FluxDeManoeuvre): FluxDeManoeuvre => (eprouve?.testDesDegats
     ? enSequence([
-      { ...eprouve.testDesDegats, echec: enSequence([degats, eprouve.testDesDegats.echec]) },
+      { ...eprouve.testDesDegats, echec: enSequence([touche, eprouve.testDesDegats.echec]) },
       ...(eprouve.effects ? [eprouve.effects] : []),
     ])
-    : degats);
+    : touche);
   const effets = (base.effects ?? []).map((e) => ({ ...e, flow: reecrireFlow(e.flow, (n) => (n.kind === 'effet' && n.effet.ops.some((o) => o.op === 'wounds')
     ? sousTest(feuilleTypee({ ...n, effet: n.effet }, [
-      { ops: n.effet.ops.map((o) => (o.op === 'wounds' ? { ...o, ...(bypass === 'all' ? { ignoreAP: true } : bypass ? { bypassArmour: bypass } : {}), ...(type?.typeDeDegats ? { typeDeDegats: type.typeDeDegats } : {}) } : o)), typeDeDegats: type?.typeDeDegats },
+      { ops: n.effet.ops.map((o) => (o.op === 'wounds'
+        ? { ...o, ...(degats !== undefined ? { amount: degats } : {}), ...(bypass === 'all' ? { ignoreAP: true } : bypass ? { bypassArmour: bypass } : {}), ...(type?.typeDeDegats ? { typeDeDegats: type.typeDeDegats } : {}) }
+        : o)), typeDeDegats: type?.typeDeDegats },
       ...regles.map((r) => ({ ops: opsDeLaRegle(r, difficulte), effects: r === eprouve ? undefined : r.effects, typeDeDegats: r.typeDeDegats })),
     ]))
     : n)) }));
@@ -196,7 +177,6 @@ export function souffleDuType(
     ...(regles.some((r) => r.fumee) ? { fumee: true } : {}),
     ...(regles.some((r) => r.suffocation) ? { suffocation: true as const } : {}),
     ...(type ? { rendu: type.rendu } : {}),
-    enjeu: { regleDuType: regleDuType(regles, difficulte, cat) },
   };
 }
 
@@ -206,7 +186,7 @@ export function souffleDuType(
 function manoeuvreDeLInstance(id: string, inst: TraitInstance, trait: TraitData, cat: Catalogue): ManoeuvreComposee | undefined {
   const def = entreeDe('maneuvers', id, cat);
   if (!def) return undefined;
-  const typee = trait.specsSource === 'breathTypes' ? souffleDuType(def, inst.arg, inst.difficulty, cat) : def;
+  const typee = trait.specsSource === 'breathTypes' ? souffleDuType(def, inst.arg, inst.difficulty, cat, inst.value == null) : def;
   const portee = trait.range && inst.range != null ? { ...typee, range: { plus: inst.range } } : typee;
   return inst.confere?.length ? { ...portee, confere: inst.confere } : portee;
 }
@@ -314,3 +294,10 @@ export function selfManeuversOf(c: Combatant, cat: Catalogue = catalogueDuProces
   ];
   return [...new Set(octrois.map((r) => r.id))].flatMap((id) => entreeDe('maneuvers', id, cat) ?? []).filter((def) => def.ciblage === 'soi');
 }
+
+/** L'attaquant tel qu'il teste la manœuvre `def` : la valeur `statParDefaut` tient lieu de la Caractéristique de test
+ *  qu'il n'a pas. CRB 115 l.41 */
+export const auTestDe = (attacker: Combatant, { stat, statParDefaut }: Pick<ManeuverDef, 'stat' | 'statParDefaut'>): Combatant =>
+  (typeof stat === 'string' && statParDefaut !== undefined && !attacker.characteristics[stat]
+    ? { ...attacker, characteristics: { ...attacker.characteristics, [stat]: statParDefaut } }
+    : attacker);

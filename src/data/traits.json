@@ -5578,6 +5578,32 @@
     ],
     "attaque": true,
     "difficulty": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "breath",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "06cca73371c65f0c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.41"
+        }
+      }
+    ],
     "value": {
       "base": 0,
       "parPoint": 100

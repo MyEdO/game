@@ -1,7 +1,7 @@
 /** Les tirs qui devancent un geste, et la perte de Focalisation qu'un coup inflige. */
 
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { Combatant } from '../../engine/types';
+import type { Combatant, Weapon } from '../../engine/types';
 import { type SpellData, firedWeapon, refusDuDetourne, resolveSpell } from './arme';
 import type { DiceSpec } from '../../engine/dice';
 import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
@@ -18,13 +18,17 @@ import { actorIn, inBattleId } from '../monde/combatants';
 import { perteDeFocalisation } from '../../engine/politiqueDIncantation';
 import { nomDe } from '../../engine/nom';
 import { checkBattleOver } from './finDeCombat';
-import { canPreemptRanged, tirRapideDe } from '../../engine/combatFeatures/dispatch';
+import { armesDuTirRapide, attaqueAvantLeRoundDe, tirRapideDe } from '../../engine/combatFeatures/dispatch';
 import { aiDriven } from '../netOwnership';
-import { canTakeAction, isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
+import { isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
 import { cibleDegagee, distanceDeCombat, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
 import { voileDuLieu } from '../meteoDuLieu';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { inFiringBand, ouvrirLeTour } from './oups';
+import { openAttackCascade } from './attaque';
+import { refuserGeste } from '../refusVisible';
+import { refusDeTirerAvantLeRound } from '../refusDuTour';
+import type { AttaqueDue } from '../pendings/attaque';
 import { jouerSousLePiloteIA } from './tourPilote';
 import { combatAdvanceBlocked } from '../combatGate';
 import { maxBy } from '../../engine/pick';
@@ -95,21 +99,30 @@ export function applyFocusInterruption(get: Get, set: SetFn, focuser: Combatant,
   enfilerAuJournal(get, set, lines, focuser.id);
 }
 
-/** Refus du Tir rapide de `tireur` sur `cible`, de son arme en main ; `voit`, sa vue du lieu. Verdict UNIQUE de
+/** L'arme du Tir rapide de `tireur` sur `cible` : sous `attaqueAvantLeRound`, la première qui le permet et qui porte
+ *  jusque-là ; sinon celle qu'il tirerait. LDB 11 l.103 ; CRB 021 l.254 */
+export function armeDuTirRapide(get: Get, tireur: Combatant, cible: Combatant): Weapon {
+  const { battle, scene, campaignNarratif, catalogue: cat } = get();
+  const resoudre = objetDuNarratif(campaignNarratif, cat);
+  const tiree = (uid?: string): Weapon => firedWeapon(resoudre, scene, tireur, cible, uid, garanti(battle, tireur.id, 'combat du Tir rapide').combatants, undefined, undefined, cat);
+  const armes = attaqueAvantLeRoundDe(tireur, cat) ? armesDuTirRapide(tireur, cat).map((w) => tiree(w.uid)) : [];
+  return armes.find((w) => inFiringBand(resoudre, scene, tireur, cible, w, cat)) ?? armes[0] ?? tiree();
+}
+
+/** Refus du Tir rapide de `tireur` sur `cible`, de son arme (`armeDuTirRapide`) ; `voit`, sa vue du lieu. Verdict UNIQUE de
  *  `declencherLeTirPreventif` et de la cible que l'IA lui donne (`cibleDuTirRapide`). LDB 11 l.97-103 ; LDB 13 l.114 */
 export function refusDuTirRapide(get: Get, tireur: Combatant, cible: Combatant, voit = vueDe(get, tireur)): RaisonDuRefus | null {
   const { scene, battle, campaignNarratif, catalogue: cat } = get();
   const combatants = garanti(battle, tireur.id, 'combat du Tir rapide').combatants;
   const detourne = refusDuDetourne(get, tireur, cible); // LDB 09 l.219
   if (detourne) return detourne;
-  const resoudre = objetDuNarratif(campaignNarratif, cat);
-  const arme = firedWeapon(resoudre, scene, tireur, cible, undefined, combatants, undefined, undefined, cat);
+  const arme = armeDuTirRapide(get, tireur, cible);
   const separation = motifDeSeparation(combatants, tireur, cible, cat, arme.uid);
   if (separation) return { motif: separation };
   if (arme.type !== 'distance') return { motif: 'tirArmeDeMelee', arme: dataLabel(arme.label) };
   const piece = refusDeLaPiece(combatants, arme.uid, cat);
   if (piece) return piece;
-  if (!inFiringBand(resoudre, scene, tireur, cible, arme, cat)) return { motif: 'cibleHorsDePortee' };
+  if (!inFiringBand(objetDuNarratif(campaignNarratif, cat), scene, tireur, cible, arme, cat)) return { motif: 'cibleHorsDePortee' };
   if (scene && tireur.pos && cible.pos && !cibleDegagee(scene, pointDeVueDe(tireur, tireur.pos), cible, voit, cat)) return { motif: 'ligneDeVueMasquee' };
   return horsDuTirEnSelle(get(), battle!, tireur, cible, arme, cat) ? { motif: 'horsDuTirEnSelle', arme: dataLabel(arme.label) } : null; // AA 09 l.40
 }
@@ -120,31 +133,32 @@ const vueDe = (get: Get, tireur: Combatant) => makeLosMemo(garanti(get().scene, 
 /** La cible que l'IA donne au Tir rapide de `tireur` : le plus proche de ceux qu'il peut viser (`refusDuTirRapide`) et que son
  *  dieu ne protège pas (`enfreint`) ; le plus proche est un choix de code. LDB 11 l.97-103 ; LDB 40 l.25-31 */
 function cibleDuTirRapide(get: Get, tireur: Combatant): Combatant | undefined {
-  const { battle, scene, gameTime, campaignNarratif, catalogue: cat } = get();
+  const { battle, scene, gameTime, catalogue: cat } = get();
   const { combatants } = battle!;
   const voit = vueDe(get, tireur);
-  const arme = (cible: Combatant) => firedWeapon(objetDuNarratif(campaignNarratif, cat), scene, tireur, cible, undefined, combatants, undefined, undefined, cat);
   return combatants
     .filter((c) => peutPrendrePourCible(tireur, c, cat) && !!c.pos)
     .sort((a, b) => distanceDeCombat(scene, tireur, a, cat) - distanceDeCombat(scene, tireur, b, cat))
-    .find((c) => !refusDuTirRapide(get, tireur, c, voit) && !enfreint(tireur, atteintsDuCoup(get, tireur, c, arme(c)).map(agressionDe), gameTime, cat));
+    .find((c) => !refusDuTirRapide(get, tireur, c, voit) && !enfreint(tireur, atteintsDuCoup(get, tireur, c, armeDuTirRapide(get, tireur, c)).map(agressionDe), gameTime, cat));
 }
 
 /**
  * Les Tirs rapides des tireurs que l'IA conduit, au geste du joueur (`declencherLeTirPreventif`), le Talent le plus élevé
- * d'abord, puis l'ouverture du Round. Boucle reprenable (#997) : `faits`, les tireurs déjà passés, celui qui tire compris, au
+ * d'abord, ou l'ordre d'Initiative sous `attaqueAvantLeRound`, puis l'ouverture du Round, ou le tir du joueur qu'ils
+ * devancent (`tirDeclare`). Boucle reprenable (#997) : `faits`, les tireurs déjà passés, celui qui tire compris, au
  * combat (`tirsRapides`), que la reprise du combat relit (`reprendreLesTirsRapides`). Rend `true` quand un tir ou le Destin
- * tient la main. LDB 11 l.97-103 ; LDB 17 l.29-32
+ * tient la main. LDB 11 l.97-103 ; LDB 17 l.29-32 ; CRB 021 l.254
  */
 export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boolean {
   if (faits.length && checkBattleOver(get, set)) return false;
   const cat = get().catalogue;
-  const niveauDuTirRapide = (c: Combatant) => garanti(tirRapideDe(c, cat), c.id, 'Tir rapide').level;
   for (;;) {
     const battle = get().battle;
     if (!battle || battle.over) return false;
-    const tireur = maxBy(battle.combatants.filter((c) => !faits.includes(c.id) && aiDriven(get(), c) && !!c.pos && canPreemptRanged(c, cat)
-      && canTakeAction(c, cat) && !c.loseNextAction && !isOutOfAction(c, cat)), niveauDuTirRapide)?.item;
+    const rang = (id: string) => battle.order.indexOf(id);
+    const devant = battle.tirDeclare ? rang(battle.tirDeclare.tireurId) : Infinity;
+    const tireur = maxBy(battle.combatants.filter((c) => !faits.includes(c.id) && aiDriven(get(), c) && !!c.pos && rang(c.id) < devant
+      && !refusDeTirerAvantLeRound(battle, c, cat)), (c) => (attaqueAvantLeRoundDe(c, cat) ? -rang(c.id) : garanti(tirRapideDe(c, cat), c.id, 'Tir rapide').level))?.item;
     if (!tireur) break;
     faits = [...faits, tireur.id];
     const cible = cibleDuTirRapide(get, tireur);
@@ -154,10 +168,38 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
     if (combatAdvanceBlocked(get())) return !get().battle?.over;
     if (get().battle!.tirsRapides?.length !== faits.length) return false; // la clôture du tir a repris la boucle
   }
-  const { tirsRapides: _finis, ...battle } = get().battle!;
+  const { tirsRapides: _finis, tirDeclare, ...battle } = get().battle!;
   set({ battle });
+  if (tirDeclare) {
+    ouvrirLeTirRapide(get, set, tirDeclare.tireurId, tirDeclare.cibleId);
+    return combatAdvanceBlocked(get());
+  }
   ouvrirLeRound(get, set);
   return false;
+}
+
+/** Pourquoi `tireur` ne fait pas ce Tir rapide sur `cible` : lui (`refusDeTirerAvantLeRound`), ou elle (`refusDuTirRapide`). */
+export const refusDuTirDeclare = (get: Get, tireur: Combatant, cible: Combatant): RaisonDuRefus | null =>
+  refusDeTirerAvantLeRound(garanti(get().battle, tireur.id, 'combat du Tir rapide'), tireur, get().catalogue) ?? refusDuTirRapide(get, tireur, cible);
+
+/** Le coup d'un Tir rapide de `tireur` sur `cible`. Il se résout par l'étape d'attaque du tireur, qui n'est pas l'actif :
+ *  `AttaqueDue.interrupt` l'applique sans avancer le tour. Hors du tour du tireur, le tir est immobile. LDB 11 l.97-103 ;
+ *  LDB 14 l.61 ; CRB 021 l.254 */
+export const coupDuTirRapide = (get: Get, tireur: Combatant, cible: Combatant): AttaqueDue => ({
+  attackerId: tireur.id, targetId: cible.id, location: null, result: null, interrupt: true, tirImmobile: true,
+  ...(attaqueAvantLeRoundDe(tireur, get().catalogue) ? { weaponUid: armeDuTirRapide(get, tireur, cible).uid } : {}),
+});
+
+/** Ouvre l'attaque du Tir rapide de `tireurId` sur `cibleId`, ou dit ce que les tirs d'avant lui ont fermé. LDB 11 l.97-103 ;
+ *  CRB 021 l.254 */
+export function ouvrirLeTirRapide(get: Get, set: SetFn, tireurId: string, cibleId: string): void {
+  const { battle, catalogue: cat } = get();
+  const tireur = garanti(inBattleId(battle, tireurId), tireurId, 'tireur');
+  const cible = garanti(inBattleId(battle, cibleId), cibleId, 'cible du Tir rapide');
+  if (!peutPrendrePourCible(tireur, cible, cat)) return;
+  const refus = refusDuTirDeclare(get, tireur, cible);
+  if (refus) return void refuserGeste(get, set, refus);
+  openAttackCascade(get, set, coupDuTirRapide(get, tireur, cible), 'Tir rapide', 'action/tirer');
 }
 
 /** La boucle des Tirs rapides de l'IA reprend à ses tireurs déjà passés (`runPreemptShots`), une fois le combat débloqué ;

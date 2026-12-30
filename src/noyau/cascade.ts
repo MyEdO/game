@@ -2811,18 +2811,16 @@ function piloteImmediat(
  * L'ÉTAPE D'ATTAQUE OU D'INCANTATION QU'AUCUN HUMAIN NE TIENT, parquée dans le slot (#3892) : elle se joue par les MÊMES verbes qu'un
  * humain sur sa fenêtre (`combatAuto.jouerLeJetDeLEtape`), sur ce slot — `sieges.tenuParUnHumain` : « leur étape se
  * résout d'office et se montre au bilan », les réglages que la décision de l'IA a posés d'abord (#5042). Une paire par manche, tant
- * qu'elle fait bouger la séquence et que le curseur reste sur cette étape non validée ; rien ne bouge : l'étape
+ * qu'elle fait bouger la séquence et que le curseur reste sur une telle étape de cet id, non validée ; rien ne bouge : l'étape
  * reste parquée. Borne : `SEQUENCE_HARD_MAX_ROUNDS` manches.
  */
 function jouerLeJetDOffice(get: Get, st: CascadeStep): void {
-  if (!(st.meta?.coup || st.meta?.incantation) || st.committed || porteursDeLEtape(st).some((id) => tenuParUnHumain(get(), id))) return;
   jouerTantQueCaBouge(() => {
     const avant = get().pendingCascade;
+    const courante = avant?.participants[avant.cursor];
+    if (courante?.id !== st.id || courante.committed || !(courante.meta?.coup || courante.meta?.incantation) || porteursDeLEtape(courante).some((id) => tenuParUnHumain(get(), id))) return false;
     jouerLeJetDeLEtape(get, st.id);
-    const p = get().pendingCascade;
-    if (p === avant) return false;
-    const courante = p?.participants[p.cursor];
-    return courante?.id === st.id && !courante.committed;
+    return get().pendingCascade !== avant;
   });
 }
 
