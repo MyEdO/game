@@ -55,7 +55,7 @@ const REGLES_PAR_LEUR_GENRE: ReadonlySet<string> = new Set([
 const OPPOSES_PAR_LE_JETEUR: ReadonlySet<string> = new Set([CONTRE_SORT_KIND]);
 
 /** L'élan de l'opposition que porte l'étape jetée `step`, rangée par rangée quand chacune a son issue. */
-export function elanDeLEtape(get: Get, step: CascadeStep): EntreeDuJournal[] {
+export function elanDeLEtape(get: Get, step: Pick<CascadeStep, 'kind' | 'meta' | 'participants' | 'aggregate' | 'actorId' | 'result' | 'teste'>): EntreeDuJournal[] {
   const { battle } = get();
   const { opposed, source, freeAttack, defenseDeManoeuvre } = step.meta ?? {};
   if (!battle || !opposed || REGLES_PAR_LEUR_GENRE.has(step.kind)) return [];

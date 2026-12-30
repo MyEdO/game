@@ -147,7 +147,7 @@ describe('un véhicule à voie et propulsions inédites', () => {
 describe('au fleuve, la descente suit la propulsion en vigueur', () => {
   /** La journée de descente de la pirogue sous `criticals`, sa cascade close sans jet. */
   const journee = (criticals: string[]) => {
-    const route = { id: 'r2', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 5000, modes: [PIROGUE], voie: { id: RIVIERE }, inns: true, perilDie: 0 } as unknown as MapRoute;
+    const route = { id: 'r2', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 5000, modes: [PIROGUE], voie: { id: RIVIERE }, aval: { id: lieuDeTest('B') }, courantNegligeable: true, inns: true, perilDie: 0 } as unknown as MapRoute;
     banc.setState({
       party: get().party.map((h, i) => (i ? h : { ...h, skills: [
         ...h.skills.filter((s) => s.id !== 'escalade' && s.id !== 'athletisme'),

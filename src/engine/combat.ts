@@ -115,7 +115,6 @@ import {
   combatTestPenaltyParts,
   drDesEtats,
   drDesEffets,
-  ligneDeLaPosture,
   drPassifs,
   desavantageDesEtats,
   sourcesDAvantage,
@@ -219,7 +218,7 @@ import {
   inversionsDeLArme,
 } from './qualities/dispatch';
 import { RULE_REF, RANGEES_DE_REGLE } from './ruleRefs';
-import { ligneDeRegle, ligneDeValeur, ligneParSeuil, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
+import { ligneDeLaPosture, ligneDeRegle, ligneDeValeur, ligneParSeuil, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
 import { spellEffectOps } from './flowCore';
 import {
   offHandPenalty,

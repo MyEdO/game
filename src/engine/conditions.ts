@@ -31,7 +31,6 @@ import {
   sommeDesModificateursDR,
   type ModLine,
   type ModificateursDuTest,
-  type LigneDeModificateur,
   verser,
   type ConditionLocks,
   type Difficulty,
@@ -76,7 +75,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { NomDeDonnee } from '../i18n/playerText';
 import type { EnvironnementDeScene, GatingDeStatut, PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { ligneDeRegle } from './reglesChiffrees';
+import { ligneDeLaPosture } from './reglesChiffrees';
 import { t } from '../i18n';
 import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, type MitigationDesBlessures, entreeDeFait, sourceDuLot } from './faits';
 import { campOf, estUnHeros } from './relations';
@@ -1505,12 +1504,6 @@ export function cransPassifs(c: Combatant, ctx: EtatTestCtx, difficulty: Difficu
     const { label, ref } = passivePartLine(m, ecart, cat);
     return [{ label, famille: 'circonstance' as const, ref, ...(POLITIQUES_DU_COEUR[coeur].echelle === 'dr' ? { dr: ecart } : { value: ecart }) }];
   });
-}
-
-/** La ligne de la posture défensive de `c` au Test de défense qui emploie `skill`, `null` hors de la Compétence choisie.
- *  LDB 13 l.108-110 ; CRB 034 l.43-45 */
-export function ligneDeLaPosture(c: Combatant, skill: RefDesignee | undefined, cat: Catalogue): LigneDeModificateur | null {
-  return c.defensiveStance && skill && refCouvre(c.defensiveStance, skill) ? ligneDeRegle('sur-la-defensive', 'sur-la-defensive', undefined, cat) : null;
 }
 
 /** Ce que les effets actifs (`drDesEffets`), les crans de Difficulté des passifs (`cransPassifs`) et, en défense, la posture

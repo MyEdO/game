@@ -170,9 +170,11 @@ export const peurInfligeeSchema = structureDuDomaine(nommerChamps(z.strictObject
  *  LDB 09 l.207, l.287 */
 export const ordreAuxEffrayesSchema = structureDuDomaine(nommerChamps(z.strictObject({
   skill: ref('skill'),
+  aUnAnimal: z.literal(true).optional(),
   effet: enumNomme({ lacherLArme: 'Lâcher son arme', fuir: 'Fuir, Brisé' }),
 }), {
   skill: { label: 'Compétence' },
+  aUnAnimal: { label: 'À un seul animal', hint: 'La Compétence se joue à la Spécialisation qui couvre l’animal, contre sa Force Mentale' },
   effet: { label: 'Ce que fait qui obéit' },
 }), { raison: 'l’ordre qu’une règle dicte à qui a peur : seul le def des Règles la compose', ticket: 6960 });
 

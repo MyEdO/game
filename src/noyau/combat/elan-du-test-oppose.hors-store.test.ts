@@ -11,8 +11,10 @@ import { testScene } from '../../scenes/test-fixture';
 import { elanDe, plafondDElan, poserLElan } from '../../engine/elan';
 import { faitsDe } from '../../engine/faits';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import type { CascadeStep } from '../pendings/cascade';
+import { issue } from '../../engine/tests.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
+import { fixtureText } from '../../i18n/fixtureText';
+import type { GenreDeCascade } from '../tablesPosees';
 import { CONTRE_SORT_KIND } from './contreSort';
 import { departagerLElan, elanDeLEtape, type CampDOppose } from './elanDeLOppose';
 
@@ -77,24 +79,24 @@ describe('le verdict d’un Test opposé', () => {
 });
 
 describe('l’étape opposée, selon son genre et qui la déclenche', () => {
-  const jet = (success: boolean) => ({ roll: success ? 5 : 95, target: 40, sl: success ? 4 : -5, success, isDouble: false });
+  const jet = (success: boolean) => ({ roll: success ? 5 : 95, target: 40, ...issue(success ? 4 : -5, success), isDouble: false });
   /** L'élan que porte une étape `kind` de Force que H remporte ou perd contre E, et ce qu'en gardent les deux et la réserve des alliés. */
-  const jouee = (coeur: Coeur, kind: string, gagne: boolean, meta: { defenderMustWin?: true; sansElan?: true } = {}, groupe = false) => {
+  const jouee = (coeur: Coeur, kind: GenreDeCascade, gagne: boolean, meta: { defenderMustWin?: true; sansElan?: true } = {}, groupe = false) => {
     const { banc, H, E } = table(coeur, groupe ? { 'combat-aa-avantage-groupe': true } : {});
     const { sansElan, ...opposed } = meta, avant = { ...banc.getState().battle!.advantagePools };
     elanDeLEtape(banc.getState, {
-      id: 'e', kind, label: 'Force', actorId: H.id, teste: FORCE, result: jet(gagne),
-      meta: { opposed: { aT: jet(false), attackerId: E.id, attackerName: E.label, test: FORCE, ...opposed }, ...(sansElan ? { freeAttack: { targetId: H.id, cap: 1, key: 'k', sansElan } } : {}) },
-    } as unknown as CascadeStep);
+      kind, actorId: H.id, teste: FORCE, result: jet(gagne),
+      meta: { opposed: { aT: jet(false), attackerId: E.id, attackerName: fixtureText(E.label), test: FORCE, ...opposed }, ...(sansElan ? { freeAttack: { targetId: H.id, cap: 1, key: 'k', sansElan } } : {}) },
+    });
     const { allies = 0, adversaires = 0 } = banc.getState().battle!.advantagePools ?? {};
     return groupe ? [allies - (avant.allies ?? 0), adversaires - (avant.adversaires ?? 0)] : [elanDe(H), elanDe(E)];
   };
 
   it.each<[Coeur, boolean, number[]]>([['4e', true, [2, 0]], ['4e', false, [0, 2]], ['5e', true, [1, 1]], ['5e', false, [1, 1]]])('%s, remportée %s : les deux camps', (coeur, gagne, elans) => {
-    for (const kind of ['distraire', 'seLiberer', 'intimider', 'contactDuSort', 'defenseDeManoeuvre', 'testDeclenche', CONTRE_SORT_KIND]) expect(jouee(coeur, kind, gagne), kind).toEqual(elans);
+    for (const kind of ['distraire', 'liberation', 'intimider', 'contactDuSort', 'defenseDeManoeuvre', 'testDeclenche', CONTRE_SORT_KIND] as const) expect(jouee(coeur, kind, gagne), kind).toEqual(elans);
   });
 
-  it.each<[string, { defenderMustWin?: true }, number[], number[]]>([
+  it.each<[GenreDeCascade, { defenderMustWin?: true }, number[], number[]]>([
     ['testDeclenche', {}, [0, 0], [0, 1]],
     ['testDeclenche', { defenderMustWin: true }, [1, 0], [0, 0]],
     ['defenseDeManoeuvre', {}, [0, 0], [0, 1]],
@@ -110,7 +112,7 @@ describe('l’étape opposée, selon son genre et qui la déclenche', () => {
   });
 
   it('l’attaque d’Avantage et l’Esquive d’un coup règlent la leur', () => {
-    for (const kind of ['coupDAvantage', 'esquiveDuJet']) expect(jouee('4e', kind, true), kind).toEqual([1, 1]);
+    for (const kind of ['coupDAvantage', 'esquiveDuJet'] as const) expect(jouee('4e', kind, true), kind).toEqual([1, 1]);
   });
 });
 

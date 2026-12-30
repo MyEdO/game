@@ -10,9 +10,10 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { modificateurDeDifficulte, montantDe, type LigneDeDR, type LigneDeModificateur, type ModLine } from './types';
+import { modificateurDeDifficulte, montantDe, type Combatant, type LigneDeDR, type LigneDeModificateur, type ModLine } from './types';
 import type { Coeur } from './modeleDeProgression';
 import { POLITIQUES_DU_COEUR, drDuPourcentage } from './politiqueDuCoeur';
 import { findTierEntry } from './tables';
@@ -131,6 +132,12 @@ export function ligneDeRegle<R extends RegleChiffree>(
 ): LigneDeModificateur | null {
   const r = rangees(id, cat).get(cle);
   return r && vise(r, opts.canal) ? ligne(id, r, opts.ajuste ? opts.ajuste(r.mod) : r.mod) : null;
+}
+
+/** La ligne de la posture défensive de `c` au Test de défense qui emploie `skill`, `null` hors de la Compétence choisie.
+ *  LDB 13 l.108-110 ; CRB 034 l.43-45 */
+export function ligneDeLaPosture(c: Combatant, skill: RefDesignee | undefined, cat: Catalogue): LigneDeModificateur | null {
+  return c.defensiveStance && skill && refCouvre(c.defensiveStance, skill) ? ligneDeRegle('sur-la-defensive', 'sur-la-defensive', undefined, cat) : null;
 }
 
 /** `l` comptée au DR d'un Test joué au seul DR, que sa rangée soit de valeur ou de DR. CRB 116 l.19 ; MDG 14 l.128 */

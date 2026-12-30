@@ -216,7 +216,7 @@ export function effrayesEnVue(battle: BattleState, scene: Scene | null, voile: V
   if (!scene || !ordre) return [];
   return [...sourcesEnVue(battle, scene, voile, mover, (s) => campOf(s) !== campOf(mover) && campOf(s) !== 'neutre' && seFaitEntendre(mover, s, cat)
     && combatSubstitute(mover, s, 'attaque', cat).some(({ skillId }) => skillId === ordre.skill.id)
-    && (ordre.skill.id === DRESSAGE ? dressageContre(mover, s, cat) !== undefined : peutTenter(s, CALME, cat)), cat)];
+    && (ordre.aUnAnimal ? dressageContre(mover, s, cat) !== undefined : peutTenter(s, CALME, cat)), cat)];
 }
 
 /** Ceux d'entre eux que l'ordre trouve encore à faire obéir : une arme à lâcher (`armeADesarmer`), ou pas déjà Brisés.
@@ -238,7 +238,7 @@ function ordonner(action: IdDIntimidation): Intimidation {
       const effrayes = auxOrdres(get, mover);
       const choisi = effrayes.find((c) => c.id === cle);
       if (!choisi) return undefined;
-      const animal = garanti(ordreEnCombat(action, cat), action, 'ordre de l’action').skill.id === DRESSAGE;
+      const animal = garanti(ordreEnCombat(action, cat), action, 'ordre de l’action').aUnAnimal;
       const cibles = animal ? [choisi] : leChoisiPuisLesPlusProches(get, mover, choisi, effrayes);
       const contre = animal ? FORCE_MENTALE : CALME;
       return etapeDIntimider(get, mover, {

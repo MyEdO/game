@@ -34,8 +34,8 @@ const SOUFFLE = {
   variants: [{ ...au5e, statParDefaut: 30 }],
 };
 const TYPES = [
-  { id: 'feu-de-test', type: 'breath-types', label: 'Feu', source, etat: 'en-flammes', typeDeDegats: { id: 'feu' }, rendu, variants: [{ ...au5e, degats: { sum: [{ bonusOf: 'force' }, 3] } }] },
-  { id: 'poison-de-test', type: 'breath-types', label: 'Poison', source, bypass: 'all', etat: 'empoisonne', rendu, variants: [{ ...au5e, degats: { sum: [{ bonusOf: 'endurance' }, 2] } }] },
+  { id: 'feu-de-test', type: 'breath-types', label: 'Feu', source, etat: 'en-flammes', typeDeDegats: { id: 'feu' }, rendu, variants: [{ ...au5e, damage: { sum: [{ bonusOf: 'force' }, 3] } }] },
+  { id: 'poison-de-test', type: 'breath-types', label: 'Poison', source, bypass: 'all', etat: 'empoisonne', rendu, variants: [{ ...au5e, damage: { sum: [{ bonusOf: 'endurance' }, 2] } }] },
   { id: 'fumee-de-test', type: 'breath-types', label: 'Fumée', source, fumee: true, suffocation: true, rendu },
 ];
 const SOUFFLEUR = { id: 'souffleur-de-test', type: 'traits', label: 'Souffle', source, indice: { label: 'Indice' }, specsSource: 'breathTypes', grantsManeuvers: [{ id: 'souffle-de-test' }], attaque: true };

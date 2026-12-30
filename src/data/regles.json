@@ -1499,6 +1499,7 @@
       "skill": {
         "id": "dressage"
       },
+      "aUnAnimal": true,
       "effet": "fuir"
     }
   },

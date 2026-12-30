@@ -88,11 +88,11 @@ export const ordonner: ValeurDuGeste = (x, { def }) => {
   const { s, battle, moi, cat } = x;
   const resoudre = objetDuNarratif(s.campaignNarratif, cat);
   const cibles = adversairesAuxOrdres(battle, s.scene, voileDuLieu(s, moi), moi, def.id, resoudre, cat);
-  const { skill, effet } = garanti(entreeDe('regles', garanti(def.rule, def.id, 'règle de l’action').id, cat)?.ordre, def.id, 'ordre de l’action');
+  const { skill, aUnAnimal, effet } = garanti(entreeDe('regles', garanti(def.rule, def.id, 'règle de l’action').id, cat)?.ordre, def.id, 'ordre de l’action');
   const mal = memoParIdentite((c: Combatant): number => (effet === 'lacherLArme'
     ? -gainDuClone(x, c, HORIZON_DE_BENEFICE, sansLArme(armeADesarmer(c, resoudre, cat)?.uid))
     : harmOfOps(moi, c, [FUITE_DE_QUI_OBEIT], cat, x.input.lieu)));
   const gain = (gagnees: readonly Combatant[]): number => gagnees.reduce((n, c) => n + Math.max(0, mal(c)), 0);
-  if (skill.id === 'intimidation') return parLInfluence(x, def.id, { skill: { id: 'intimidation' } }, CALME, cibles, gain, { perte: peurPerdue(x) });
-  return cibles.flatMap((c) => parLInfluence(x, def.id, { skill: { id: skill.id, spec: dressageContre(moi, c, cat) } }, FORCE_MENTALE, [c], gain));
+  if (aUnAnimal) return cibles.flatMap((c) => parLInfluence(x, def.id, { skill: { id: skill.id, spec: dressageContre(moi, c, cat) } }, FORCE_MENTALE, [c], gain));
+  return parLInfluence(x, def.id, { skill }, CALME, cibles, gain, { perte: peurPerdue(x) });
 };

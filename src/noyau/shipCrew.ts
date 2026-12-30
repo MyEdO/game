@@ -48,10 +48,7 @@ import { payerLesGages, porteursDeLaCotisation, refusDesPorteurs, refusDuMontant
 import { navireVise } from './navireOps';
 import { tonDuFait } from './recapLine';
 import { cadenceAutoCombat } from '../engine/cadence';
-import type {
-  DiceSpec,
-  SourceDeDes,
-} from '../engine/dice';
+import type { DiceSpec, SourceDeDes } from '../engine/dice';
 import type { PorteurDeFiche } from '../engine/statblock';
 import {
   REGISTRES_DU_BORD,

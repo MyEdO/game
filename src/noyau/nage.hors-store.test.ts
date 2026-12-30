@@ -27,7 +27,7 @@ import { noyesASecourir } from './nage';
 import { sautsDuTour } from './saut';
 
 const COEURS = ['4e', '5e'] as const satisfies readonly Coeur[];
-const NAGE_4E = { competence: { id: 'natation' }, remplace: ['athletisme'], coutDuPas: 2 };
+const NAGE_4E = { skill: { id: 'natation' }, remplace: ['athletisme'], coutDuPas: 2 };
 /** Des fiches de fixture, de forme libre. */
 const fiches = (...f: ({ id: string } & Record<string, unknown>)[]) => f;
 const LIVRE = {
