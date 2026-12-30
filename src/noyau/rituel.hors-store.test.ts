@@ -27,6 +27,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { initialNet } from './etat';
+import { refusDuRituel } from './rituelFlow';
 import {
   RITUEL,
   ACTIVITE,
@@ -416,6 +417,15 @@ describe('Le Rituel lu d’un grimoire (LDB 47 l.21 ; VDM 12 l.644-645)', () => 
     payer(banc);
     jouer(banc, 'focaliser');
     expect(etape(banc)?.extendedDrTarget).toBe((NI_PLEIN * 4) / 2);
+  });
+
+  it('un bras paralysé le refuse à qui le lit, pas à qui le sait (VDM 02 l.369)', () => {
+    const refus = (sorts: string[]) => {
+      const { banc } = ouvrir({ sorts, objets: ['baton-de-combat', 'grimoire'] });
+      heros(banc).activeEffects = [{ label: 'Bras paralysé', bonus: 0, duration: { scale: 'clock', until: 1e9 }, membreInutilisable: { partie: 'bras', main: 'secondaire' } }];
+      return refusDuRituel(banc.getState(), heros(banc), sortDe(banc, RITUEL))?.motif ?? null;
+    };
+    expect([refus([]), refus([RITUEL])]).toEqual(['grimoireMainsPrises', null]);
   });
 });
 
