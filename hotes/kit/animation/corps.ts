@@ -23,8 +23,10 @@ export interface Bras { epaule: Point; coude: Point; poignet: Point; longueurs: 
 export interface Jambe { traces: TraceDuCorps[]; hanche: Point; genou: Point; cheville: Point; semelle: readonly [talon: number, pointe: number]; sol: number; unite: number }
 /** Une robe : ses demi-largeurs, à étages égaux de la hanche au sol, et son étoffe, qui suit les jambes. */
 export interface Robe { largeurs: number[]; traces: TraceDuCorps[] }
-/** Un visage : la boîte de chacun de ses yeux, et celle de sa bouche. */
+/** Un visage : la boîte de chacun de ses yeux, aucun pour qui n'en a pas, et celle de sa bouche. */
 export interface Visage { yeux: readonly Boite[]; bouche: Boite | null }
+/** Les boîtes où se lit le haut d'un visage de `bouche` : ses yeux, ou sa bouche pour qui n'en a pas. */
+export const hautDuVisage = (yeux: readonly Boite[], bouche: Boite): readonly Boite[] => (yeux.length ? yeux : [bouche]);
 
 export interface Corps {
   /** Ses pièces, de dessous à dessus. */
@@ -175,7 +177,8 @@ function visageDe(tetes: readonly PieceDuCorps[]): Visage | null {
     const i = yeux.findIndex(([x, , l]) => b[0] < x + l && x < b[0] + b[2]);
     if (i < 0) yeux.push(b); else yeux[i] = union([yeux[i], b]);
   }
-  return yeux.length ? { yeux, bouche: du('bouche').length ? union(du('bouche')) : null } : null;
+  const bouche = du('bouche');
+  return yeux.length || bouche.length ? { yeux, bouche: bouche.length ? union(bouche) : null } : null;
 }
 
 /** L'arme que dessine `arme`, tenue en `poing`. Son angle est celui du manche qui dépasse sous le poing, son bout pris en son milieu :
@@ -201,7 +204,9 @@ function armeDe(arme: PieceDuCorps | undefined): Corps['arme'] {
 
 /** Le corps que dessinent `lues`. */
 export function corpsDe(lues: readonly Piece[]): Corps {
-  const pieces = piecesDuCorps(jambesSeparees(lues)), la = (nom: string) => pieces.find((q) => q.nom === nom);
+  /** Une troupe sur un seul socle bouge d'un bloc, ses membres dans l'ordre de leur dessin. */
+  const troupe = lues.some((q) => q.nom === 'buste-2');
+  const pieces = piecesDuCorps(troupe ? lues.map((q, i) => ({ nom: `membre-${i}`, pivot: q.pivot, traces: q.traces })) : jambesSeparees(lues)), la = (nom: string) => pieces.find((q) => q.nom === nom);
   const buste = la('buste') ?? pieces[0], bras = brasDe(pieces), visage = visageDe(pieces.filter((q) => q.nom === 'tete')), oeil = visage?.yeux[0];
   const epaule = bras?.[0].epaule[1] ?? 0;
   return {

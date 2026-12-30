@@ -5,7 +5,7 @@
  */
 import { adoucie, borne, fenetre } from '../peinture';
 import { surLArme, type Place } from './acteur';
-import type { Corps } from './corps';
+import { hautDuVisage, type Corps } from './corps';
 import {
   angleDegage,
   angleSurLEpaule,
@@ -168,7 +168,7 @@ function aSaPlace(corps: Corps, [direction, loin, angle = 0, plusBas = 0]: Prise
   const de = corps.deCote, { yeux = [], bouche } = de?.visage ?? {};
   if (!de || !bouche || loin < 0.6) return [direction, loin, angle];
   const [ex, ey] = de.epaules[1], vers = (x: number, y: number) => Math.atan2(x - ex, ey - y) / RAD;
-  const haut = Math.min(...yeux.map(([x, y]) => vers(x, y))) - 12, bas = vers(bouche[0] + bouche[2], bouche[1] + bouche[3]) + 14;
+  const haut = Math.min(...hautDuVisage(yeux, bouche).map(([x, y]) => vers(x, y))) - 12, bas = vers(bouche[0] + bouche[2], bouche[1] + bouche[3]) + 14;
   const d = direction <= haut || direction >= bas ? direction : direction < haut + (bas - haut) * 0.3 ? haut : bas;
   if (d < bas || d > 180) return [d, loin, angle];
   const l = longueurDuBras(corps.bras![1]) * loin;

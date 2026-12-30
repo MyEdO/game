@@ -3,7 +3,7 @@
  * plie du côté d'un vrai coude, et le pied qui porte ne glisse pas sur le sol. MyEdO/game#7981
  */
 import { adoucie, borne } from '../peinture';
-import type { Bras, Corps, Jambe } from './corps';
+import { hautDuVisage, type Bras, type Corps, type Jambe } from './corps';
 import type { Point } from './trace';
 
 /** Ce que joue un visage ; chaque réglage absent laisse le trait du modèle. */
@@ -115,7 +115,7 @@ const LE_PLUS_BAS = 1.2;
 export function angleDegage(corps: Corps, [x, y]: Point, angle: number): number {
   const { yeux = [], bouche } = corps.deCote?.visage ?? {};
   if (!bouche || angle < -0.5 || angle > Math.PI / 2) return angle;
-  const devant = Math.max(bouche[0] + bouche[2], ...yeux.map(([X]) => X)), yeuxA = Math.min(...yeux.map(([, Y]) => Y)), levres = y - bouche[1] - bouche[3] / 2;
+  const haut = hautDuVisage(yeux, bouche), devant = Math.max(bouche[0] + bouche[2], ...haut.map(([X]) => X)), yeuxA = Math.min(...haut.map(([, Y]) => Y)), levres = y - bouche[1] - bouche[3] / 2;
   return y < yeuxA ? angle : Math.max(angle, Math.min(LE_PLUS_BAS, Math.max(Math.atan2(devant + 11 - x, y - yeuxA), levres > 0 ? Math.atan2(devant + 1 - x, levres) : 0)));
 }
 

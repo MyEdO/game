@@ -33,10 +33,15 @@ const liens = (e: number, couleur: string, ...ys: readonly number[]) => ys.map((
 /** La poignée d'une arme à une main, de sa garde à son pommeau. */
 const poignee = (haut = -3.6, bas = 4) => cerne(`M0,${haut}V${bas}`, CUIR, 2) + trait(`M-.9,${haut + 1.6}L.9,${haut + 0.8}M-.9,${bas - 1}L.9,${bas - 1.8}`, '#8a623e', 0.5);
 
+/** L'une des deux lames rouges de Lokhir, à crocs. */
+const LAME_ROUGE = (): string => p('M-2.4,-5L-3,-18L-5,-20L-2.6,-24C-2,-31 .6,-37 5,-42C5.4,-33 4.6,-25 3.6,-17L5.4,-14L3,-11L2.6,-5Z', '#c02a2a') + dedans('M.6,-5C1,-18 1.4,-30 5,-42C5.4,-33 4.6,-25 3.6,-17L5.4,-14L3,-11L2.6,-5Z', '#7a1418')
+  + trait('M-1,-9L-1.2,-22', '#f08a7a', 0.7) + p('M-7,-7.4L-4.4,-3.6H4.4L7,-7.4L3,-5.6H-3Z', '#3a3540') + poignee() + rond(0, 5.6, 1.8, '#3a3540', C);
+
 /** Les formes d'épée à lame fine. */
 const FINES: ReadonlySet<string> = new Set(['rapiere', 'fleuret', 'epee_cour']);
 /** L'épée d'une facture, au clair ou au fourreau. */
 function epee(d: Dessin, auFourreau: boolean): string {
+  if (d.modele === 'lame_rouge' && !auFourreau) return LAME_ROUGE();
   if (d.facture === 'brutale') {
     const contour = 'M-2.6,-4.4L-3.4,-19L-5.4,-24.6L-2.8,-24.4L-3.2,-33.4L3.4,-39C8.8,-36.6 11,-29.4 10,-22L6.6,-20.4L8.6,-17L6,-8.6L2.4,-4.4Z';
     return p(contour, METAUX.brutale.sombre) + dedans('M3.4,-39C8.8,-36.6 11,-29.4 10,-22L6.6,-20.4L8.6,-17L6,-8.6L2.4,-4.4L2.8,-9.6L4.6,-17L3.6,-20.6L6,-24.6C6.6,-30 5.6,-35 3.4,-39Z', METAUX.brutale.clair)
@@ -82,13 +87,13 @@ function grandeEpee(d: Dessin): string {
 }
 
 /** Le fer d'une hache, son tranchant à droite, sa douille autour de la hampe à la hauteur `y` : barbu, ou taillé dans la tôle. */
-function ferDeHache(d: Dessin, y: number): string {
+function ferDeHache(d: Dessin, y: number, double = false): string {
   const { clair, sombre, tache: souille } = METAUX[d.facture ?? 'ordinaire'];
   const [fer, tranchant] = d.facture === 'brutale'
     ? ['M-2.6,-7L3.6,-7.6L7.4,-13.4L15,-10.6L13.4,-5L17,-2L13.8,2.2L15.6,8.6L7.8,11.4L4.4,5.4L-2.6,4.8Z', 'M10.6,-12.2L15,-10.6L13.4,-5L17,-2L13.8,2.2L15.6,8.6L10.8,10.4L11,3L12.6,-1.4L10,-5.4Z']
     : ['M-2,-4.4L3,-4.6C6.4,-5.6 9.4,-8 11.8,-10.4C14.4,-4.6 14.6,4 11.6,11C9.4,6.6 6.4,4.6 3,4.2L-2,4Z', 'M11.8,-10.4C14.4,-4.6 14.6,4 11.6,11C10.8,9.4 10,8.2 9,7.2C11,2 11,-4 9.2,-8Z'];
   return `<g transform="translate(0,${y})">${p(fer, sombre)}${dedans(tranchant, clair)}${p(fer, 'none')}${d.facture
-    ? p('M-2.6,-4L-8.8,-1.4L-2.6,1.6Z', sombre) + rond(6.4, -1, 1.2, ENCRE) + trait('M4,-5l1.4,2.6M8,4.6l1.6,2.4', souille, 1) + liens(2.2, CORDE, -5.4, 3)
+    ? double ? rond(8.4, -1, 1.2, ENCRE) + trait('M6,-6l1.4,2.6M8.6,4.6l1.6,2.4', souille, 1) : p('M-2.6,-4L-8.8,-1.4L-2.6,1.6Z', sombre) + rond(6.4, -1, 1.2, ENCRE) + trait('M4,-5l1.4,2.6M8,4.6l1.6,2.4', souille, 1) + liens(2.2, CORDE, -5.4, 3)
     : p('M-2,-3.4L-4.8,-3V2.8L-2,3.2Z', sombre) + trait('M4.6,-2.4Q7.4,-3 8.6,-4.6M4.6,2Q7,2.4 8.2,4', clair, 0.6)}</g>`;
 }
 
@@ -98,8 +103,13 @@ const marteauDeSigmar = (): string => hampe(12, -33) + liens(1.6, CUIR, 9.4, 6.4
   + [-1, 1].map((k) => p(`M${k * 12.2},-31.6L${k * 9.8},-31.1V-18.3L${k * 12.2},-17.8Z`, BRONZE)).join('')
   + p('M-3.8,-30.8H3.8V-18.6H-3.8Z', BRONZE) + trait('M0,-24.4L-2.2,-19.8M0,-24.4L2.2,-19.8', '#fff0b8', 1) + p('M0,-29.4L2.4,-25.8L0,-22.2L-2.4,-25.8Z', '#fff0b8', `stroke="${ENCRE}" stroke-width=".6"`);
 
+/** Le marteau de forge : la table carrée d'un côté, la panne en coin de l'autre, le fer noirci. */
+const marteauDeForge = (): string => hampe(12, -33, 2.4) + liens(1.7, CUIR, 6, 3, -4) + p('M-9.6,-33.6L-8.4,-34.8H3L11.6,-30.4V-28L3,-23.4H-8.4L-9.6,-24.6Z', METAUX.ordinaire.sombre)
+  + dedans('M-9.4,-33.4L-8.4,-34.4H-6V-23.8H-8.4L-9.4,-24.8Z', METAUX.ordinaire.clair) + dedans('M-6,-34.4H2.8L10.4,-30.4L2.6,-31.6H-6Z', METAUX.ordinaire.clair) + trait('M-6,-34.8V-23.4M3,-34.6V-23.6', ENCRE, 0.5) + p('M-1.8,-36.2H1.8V-33.6H-1.8Z', HAMPE);
+
 function marteau(d: Dessin): string {
   if (d.modele === 'marteau_de_sigmar') return marteauDeSigmar();
+  if (d.modele === 'marteau_de_forge') return marteauDeForge();
   const { clair, sombre } = METAUX[d.facture ?? 'ordinaire'];
   if (d.mains === 1) {
     const tete = 'M-7.4,-31L-6.4,-32H4.6L5.6,-31V-23.6L4.6,-22.6H-6.4L-7.4,-23.6Z';
@@ -112,7 +122,12 @@ function marteau(d: Dessin): string {
     + (d.facture ? trait('M-1,-36l2,3M2.6,-30l-1.4,2', METAUX[d.facture].tache, 1) : p('M-2.2,-39.6H2.2V-26.2H-2.2Z', BRONZE));
 }
 
+/** Une massue faite d'un boulet de canon cerclé au bout d'un madrier. */
+const massueAuBoulet = (): string => p('M-1.8,6.4L-2.2,-20H2.2L1.8,6.4Z', HAMPE) + dedans('M.6,6V-20H2L1.4,6Z', assombrir(HAMPE, 0.62)) + liens(1.9, CUIR, 4, 1, -2.4) + rond(0, -28, 9.2, '#3a3d45', C) + rond(-3, -31.4, 2.4, '#7d828c')
+  + trait('M-3.4,-17.6C-9,-24 -7.6,-35 0,-37.6C7.6,-35 9,-24 3.4,-17.6', ENCRE, 2.8) + trait('M-3.4,-17.6C-9,-24 -7.6,-35 0,-37.6C7.6,-35 9,-24 3.4,-17.6', FER, 1.5) + cerne('M-3,-18H3', FER, 2.4) + rond(0, -37.6, 1.2, FER, C);
+
 function massue(d: Dessin): string {
+  if (d.modele === 'massue_au_boulet') return massueAuBoulet();
   if (d.forme === 'masse' && !d.facture) {
     return cerne('M0,6V-24', FER, 2) + liens(1.5, CUIR, 3.4, 0, -3.4) + p('M-1.6,-21.6L-6.6,-24.4L-7.4,-29.6L-2.4,-34.6L0,-37L2.4,-34.6L7.4,-29.6L6.6,-24.4L1.6,-21.6Z', METAUX.ordinaire.sombre)
       + dedans('M-1.6,-21.6L-6.6,-24.4L-7.4,-29.6L-2.4,-34.6L-3.4,-29Z', METAUX.ordinaire.clair) + trait('M-3,-33.6L-3.6,-29L-1.6,-22M3,-33.6L3.6,-29L1.6,-22M0,-36.6V-22', ENCRE, 0.7) + rond(0, 7, 1.8, BRONZE, C);
@@ -156,9 +171,15 @@ function lance(d: Dessin): string {
 const LAME_DE_FAUX = (d: Dessin) => lame(d, 'M-3,-56L3,-57C14,-60 24,-56 31,-46C23,-51 13,-52.6 3,-50.4L-3,-50Z', 'M3,-52.6C14,-55 24,-52 31,-46C23,-51 13,-52.6 3,-50.4Z');
 function hallebarde(d: Dessin): string {
   const { sombre } = METAUX[d.facture ?? 'ordinaire'];
+  if (d.forme === 'attrape_coquin') {
+    const pince = 'M0,-46C-7,-48 -10.4,-53 -10.4,-59C-10.4,-64 -7.6,-68 -3.4,-70M0,-46C7,-48 10.4,-53 10.4,-59C10.4,-64 7.6,-68 3.4,-70';
+    const pointes = ([[-8.6, -64, -4.4, -61.6], [8.6, -64, 4.4, -61.6], [-9.8, -57, -5.4, -57], [9.8, -57, 5.4, -57], [-6.4, -50, -3.4, -53], [6.4, -50, 3.4, -53]] as const)
+      .map(([x, y, a, b]) => p(`M${x},${y - 1.4}L${a},${b}L${x},${y + 1.4}Z`, METAUX.ordinaire.clair, `stroke="${ENCRE}" stroke-width=".6" stroke-linejoin="round"`)).join('');
+    return hampe(40, -44) + pointes + cerne(pince, sombre, 2) + liens(1.9, FER, -45, -42, -39) + liens(1.5, CUIR, 3, 0, -3);
+  }
   if (d.forme === 'faux') return hampe(40, -54) + cerne('M.4,-8H6M.4,14H-5', HAMPE, 1.6) + LAME_DE_FAUX(d) + liens(1.7, CORDE, -50, -47.6);
   return hampe(40, -52) + lame(d, 'M-1.6,-53L0,-65L1.6,-53Z', 'M0,-53V-65L1.6,-53Z') + p('M-1.4,-52L-7.6,-49.4L-10.4,-44L-6,-45.4L-1.4,-45Z', sombre)
-    + ferDeHache({ ...d, facture: d.facture }, -48.6) + trait('M-1.5,-42V-34M1.5,-42V-34', FER, 0.9) + liens(1.5, CUIR, 3, 0, -3);
+    + ferDeHache({ ...d, facture: d.facture }, -48.6) + trait('M-.7,-42V-34M.7,-42V-34', FER, 0.7) + liens(1.5, CUIR, 3, 0, -3);
 }
 
 const lueur = (y: number, r: number, c: string) => rond(0, y, r, c, 'opacity=".18"');
@@ -172,15 +193,20 @@ const BATONS: Readonly<Partial<Record<string, string>>> = {
   baton_de_flammes: cerne('M0,40V-44', '#4a2320', 2.4) + liens(2, '#c9a14a', -42, -38, 4, -6) + p('M-6,-45H6L4.4,-39.6H-4.4Z', '#c9a14a') + lueur(-54, 13, '#ff8a3a') + p('M-5.6,-45C-10,-52 -5.6,-55 -5.4,-62C-1.6,-58.6 -.8,-60 0,-68C5.4,-61 4.6,-58.6 5.6,-57.6C6.6,-58.8 6.8,-60 6.6,-61.4C10.6,-55 9,-49 5.6,-45Z', '#ee7a22') + dedans('M-3.4,-45.6C-6,-51 -2,-54 -1,-58.6C3,-54 5.4,-50 3,-45.6Z', '#ffdc6a'),
   baton_de_lumiere: cerne('M0,40V-46', '#efe7d0', 2.2) + liens(2, '#c9a14a', -44, -34, 4, -6) + lueur(-55, 13, '#fff3b8') + cerne('M-7,-46Q-10,-56 0,-65Q10,-56 7,-46', '#c9a14a', 1.6) + p('M0,-62L4.4,-54L0,-46L-4.4,-54Z', '#fffbe6') + dedans('M0,-61L3.8,-54L0,-47Z', '#e8d79a'),
   baton_vivant: cerne('M0,40L.8,22L-.6,4L.8,-14L-.4,-32L0,-46', '#6a4a2b', 2.6) + cerne('M-.4,-36C-6,-40 -9,-46 -7.4,-54M.2,-40C6,-43 9,-50 6.6,-58M0,-45C-1,-52 1,-58 0,-62', '#6a4a2b', 1.5)
-    + ([[-8, -53, -30], [-10, -46, -70], [7, -58, 20], [9.4, -50, 60], [0, -63, 0], [-3.6, -58, -16], [4, -51, 40], [1.6, -20, 60], [-2, 2, -60]] as const).map(([x, y, a]) => `<g transform="translate(${x},${y}) rotate(${a})">${p('M0,2.6Q-3.4,-1.4 0,-5.4Q3.4,-1.4 0,2.6Z', '#6f9a34', `stroke="${ENCRE}" stroke-width=".5"`)}</g>`).join(''),
+    + ([[-8, -53, -30], [-10, -46, -70], [7, -58, 20], [9.4, -50, 60], [0, -63, 0], [-1.4, -56, -40], [2, -53, 50], [1.6, -20, 60], [-2, 2, -60]] as const).map(([x, y, a]) => `<g transform="translate(${x},${y}) rotate(${a})">${p('M0,2.6Q-3.4,-1.4 0,-5.4Q3.4,-1.4 0,2.6Z', '#6f9a34', `stroke="${ENCRE}" stroke-width=".5"`)}</g>`).join(''),
   baton_aux_bois: cerne('M0,40L.6,18L-.4,-6L.4,-40', '#5b3d24', 2.6) + cerne('M0,-40C-9,-42 -12,-50 -10,-60M-9.6,-49L-15,-54M-10.6,-55L-6,-60M0,-40C9,-42 12,-50 10,-60M9.6,-49L15,-54M10.6,-55L6,-60', OS, 1.5) + p('M-4,-46Q0,-50 4,-46L2.4,-37.4L0,-34.6L-2.4,-37.4Z', OS) + rond(-1.6, -43.6, 1, ENCRE) + rond(1.6, -43.6, 1, ENCRE)
     + cerne('M1.6,-33C6,-30 4,-24 6.4,-20', CUIR, 0.7) + p('M4.8,-20L7.4,-20.6L9,-12L6,-14Z', '#a7473a') + liens(1.7, CUIR, 3, 0, -3, -30, -27),
   baton_ombreux: cerne('M0,40V-46', '#3c424c', 2.2) + trait('M-.7,38V-44', '#7a8494', 0.6) + lueur(-54, 12, '#9aa7bd') + cerne('M0,-45C-9,-46 -10,-60 1,-63C-3,-58 -2.6,-51.6 5,-50.4C3.4,-47.4 1.8,-46 0,-45Z', '#aeb8c6', 0.6) + rond(1.6, -56, 1.7, '#dfe7f2', C) + liens(1.7, CUIR, 3, 0, -3),
-  baton_au_serpent: cerne('M0,40V-44', '#5a8fa8', 2.2) + trait('M-2.6,34Q3.6,30 2.6,24Q-3.6,20 -2.6,14Q3.6,10 2.6,4M-2.4,-14Q3.6,-18 2.6,-24Q-3.6,-28 -2.6,-34Q3.6,-38 2.4,-44', ENCRE, 3.4) + trait('M-2.6,34Q3.6,30 2.6,24Q-3.6,20 -2.6,14Q3.6,10 2.6,4M-2.4,-14Q3.6,-18 2.6,-24Q-3.6,-28 -2.6,-34Q3.6,-38 2.4,-44', '#d9b64e', 2)
+  baton_au_serpent: cerne('M0,40V-44', '#5a8fa8', 2.2) + trait('M-2.6,34Q3.6,30 2.6,24Q-3.6,20 -2.6,14Q3.6,10 2.6,4Q-3.6,0 -2.6,-6Q3.6,-11 2.6,-18Q-3.6,-24 -2.6,-31Q3.6,-37 2.4,-44', ENCRE, 3.4) + trait('M-2.6,34Q3.6,30 2.6,24Q-3.6,20 -2.6,14Q3.6,10 2.6,4Q-3.6,0 -2.6,-6Q3.6,-11 2.6,-18Q-3.6,-24 -2.6,-31Q3.6,-37 2.4,-44', '#d9b64e', 2)
     + cerne('M2.4,-43C-4,-48 -6,-56 0,-60', '#d9b64e', 2.6) + p('M-3,-58C-3,-64 5,-66 11,-61.6L9.6,-59.6L4,-59L9,-57.6L6.4,-55.4Q0,-54.4 -3,-58Z', '#d9b64e') + rond(3.2, -61.2, 0.9, '#a02c26', C) + trait('M10.4,-60.4L14,-60.8M14,-60.8L15.6,-62M14,-60.8L15.6,-59.6', '#a02c26', 0.6),
   baton_au_bucrane: cerne('M0,40L.6,18L-.6,-4L.4,-40', '#4a3524', 2.5) + cerne('M-4,-55C-12,-54 -17,-59 -16,-68M4,-55C12,-54 17,-59 16,-68', OS, 2.4) + p('M-5.4,-57Q0,-60.4 5.4,-57L4,-50L2.6,-40.6Q0,-38.6 -2.6,-40.6L-4,-50Z', OS) + dedans('M1.6,-58.8L5.4,-57L4,-50L2.6,-40.6L1,-39.8Z', '#b7ab8b') + rond(-2.4, -53, 1.4, ENCRE) + rond(2.4, -53, 1.4, ENCRE) + trait('M-.9,-43.4V-45M.9,-43.4V-45', ENCRE, 0.8)
     + p('M2,-37C6,-34 6.4,-28 5,-21C2.6,-26 1.6,-31 2,-37ZM-1.6,-36C-5,-32 -5.4,-27 -4,-20C-2,-25 -1.2,-30 -1.6,-36Z', '#3c424c') + liens(1.9, CUIR, -38, -35.4),
   baton_au_corbeau: cerne('M0,40V-48', '#4a4038', 2.3) + p('M-3,-47C-7,-49 -8,-55 -4,-58.6C-1,-61.6 4,-60.6 5.4,-57.4L14,-53.6L5.4,-53.4C4.6,-50 2,-47.4 -.6,-47Z', '#2f343c') + trait('M5.4,-55.4L12,-53.8', '#8d95a2', 0.6) + rond(1.8, -56.4, 0.9, '#d9b64e', C) + p('M-3.4,-49C-10,-49 -15,-54 -19,-63C-12,-60 -6,-60 -3.4,-56Z', '#2f343c') + trait('M-15,-58.6L-5,-51.4M-10.6,-58L-4,-53', '#6a7280', 0.7) + liens(2, '#8d95a2', -46, -43.4),
+  baton_a_la_lune: cerne('M0,40L.8,20L-.8,2L.8,-18L-.4,-44', '#5b4326', 2.3) + p('M8,-73C-6,-73 -11,-62 -9,-53.6C-7,-45.6 1,-42 9,-45.4C4.4,-46.6 2,-49 2.2,-52.4L4.2,-53.6L2.6,-55.4L7.6,-58.2L3,-61.6C2.6,-66 4.4,-70.4 8,-73Z', '#e2c14a') + dedans('M8,-73C-6,-73 -11,-62 -9,-53.6C-7,-45.6 1,-42 9,-45.4C1,-44 -5,-48.6 -5.8,-55C-6.4,-62.6 -2,-70 8,-73Z', '#b08f2c')
+    + rond(-0.6, -61.4, 1.3, ENCRE) + trait('M-3.6,-65L1,-63.6M-2.4,-50.4Q0,-49.6 2.2,-52.4M-2.8,-57.4Q-3.4,-54 -1.6,-52', ENCRE, 0.8) + cerne('M1.4,-40Q7,-38 6,-31', CORDE, 0.7) + p('M4.4,-31.6Q6,-34.6 7.8,-31.6L7.4,-27.4H4.8Z', OS) + rond(5.4, -30.4, 0.6, ENCRE) + rond(7, -30.4, 0.6, ENCRE) + liens(1.8, CUIR, -42, -39.4, 3, 0, -3),
+  baton_aux_champignons: cerne('M0,40L.8,22L-.8,4L1,-14L-.6,-32L0,-46', '#6a5236', 2.6) + ([[0, -45, 1.7, -4], [-0.6, -34, 1, -62], [0.4, -24, 0.9, 58], [0, -40, 0.8, 48], [0.4, -13, 0.7, -56]] as const).map(([x, y, k, a]) => `<g transform="translate(${x},${y}) rotate(${a}) scale(${k})">${p('M-1.6,1L-1.2,-5H1.2L1.6,1Z', '#efe4cc')}${p('M-6,-4.4C-6,-10 -2.6,-13 0,-13C2.6,-13 6,-10 6,-4.4Q0,-2.8 -6,-4.4Z', '#b8372a')}${rond(-2.4, -8, 1, '#f4ead2')}${rond(1.6, -10, 0.9, '#f4ead2')}${rond(3, -6.4, 0.8, '#f4ead2')}</g>`).join('') + liens(1.8, CUIR, 3, 0, -3),
+  baton_du_rat: cerne('M0,40L-.6,20L.6,0L-.4,-22L0,-46', '#4a3a28', 2.4) + rond(0, -58, 13, '#7dff6a', 'opacity=".18"') + trait('M0,-73L11.4,-50H-11.4Z', ENCRE, 3.4) + trait('M0,-73L11.4,-50H-11.4Z', BRONZE, 1.8) + trait('M0,-73V-50M-6,-59.6H6', ENCRE, 2.6) + trait('M0,-73V-50M-6,-59.6H6', BRONZE, 1.2) + p('M0,-62.4L3.8,-57L0,-51.6L-3.8,-57Z', '#7ee05a') + dedans('M0,-61.4L1.6,-57L0,-52.6Z', '#d6ffc4')
+    + ([-9, 9] as const).map((x) => cerne(`M${x},-49.6V-46`, BRONZE, 0.7) + p(`M${x - 2.4},-41.4L${x - 1.6},-46.4H${x + 1.6}L${x + 2.4},-41.4Z`, '#b98f3c') + rond(x, -40.8, 0.8, ENCRE)).join('') + liens(1.8, CORDE, -47, -44.4, 3, 0, -3),
   baton_a_la_faux: cerne('M0,40L.6,20L-.6,0L.4,-24L0,-54', '#3b2f2a', 2.4) + LAME_DE_FAUX({}) + trait('M-3,-46H3M-2.6,-42.6H2.6', ENCRE, 2.4) + trait('M-3,-46H3M-2.6,-42.6H2.6', OS, 1.2) + liens(1.7, '#6a3f8a', -50, 4, 1, -2),
 };
 
@@ -223,13 +249,27 @@ function arbalete({ forme }: Dessin): string {
   return forme === 'arbalete_poing' ? `<g transform="scale(.7)">${dessin}</g>` : dessin;
 }
 const pistolet = () => p('M-5.4,-11L-5.2,2.4C-4.8,5.6 -2,6.4 .8,6L4.6,7.6L6,3.6L1.8,1.6C-.4,.6 -1.4,-.6 -1.4,-2.6V-11Z', HAMPE) + p('M-5,1H-2.2V-17.6H-5Z', FER, `${C} data-arme="canon"`) + dedans('M-4.7,1H-4V-17H-4.7Z', '#a9b0bc') + p('M-5.6,-18.6H-1.6V-16.4H-5.6Z', BRONZE)
-  + cerne('M-4.6,2.2L-7,-1.4', FER, 1.1) + rond(5.2, 5.6, 1.6, BRONZE, C);
+  + cerne('M-4.4,1.2L-7,-1.6L-6,-4.8', FER, 1.2) + trait('M-1.4,-2.4C1.4,-3.4 3,-.6 1.6,1.8', BRONZE, 0.9) + rond(5.2, 5.6, 1.6, BRONZE, C);
 const fusil = () => p('M-1.8,-24H1.6L1.8,-2L3.2,5L4.4,19H-3.4L-1.8,5L-2,-2Z', HAMPE, `${C} data-arme="crosse"`) + dedans('M.4,-24H1.3L1.5,-2L2.8,5L3.9,18.6H1.4Z', assombrir(HAMPE, 0.62)) + p('M-1.4,-1H1.2V-39H-1.4Z', FER) + dedans('M-1.1,-1H-.4V-38.6H-1.1Z', '#a9b0bc')
   + p('M-2,-40.4H1.8V-37.8H-2Z', FER) + trait('M-2,-21H1.8M-2,-11H1.8', BRONZE, 1.2) + cerne('M-2.4,1.6L-5,-3.4L-3.4,-4.8', FER, 1) + trait('M-5,-3.4C-9,-1 -8,6 -4,9', CORDE, 0.8);
 const fronde = () => cerne('M0,0C-2.9,7 -1.9,13 1.9,17.4M0,0C3.9,7 5.9,12 4.9,17.4', '#d8c39a', 0.9) + rond(3.4, 17.2, 2.7, '#a8a294', C) + p('M-.4,16.6Q3.4,19.8 7,16.4Q6.2,22.6 3.2,22.8Q.2,22.4 -.4,16.6Z', CUIR);
-const fouet = () => cerne('M0,-6C3,-20 19,-27 24,-16C27.4,-7 17,-1.6 12.4,-7C9.4,-11.4 14,-15.6 18,-12.6', '#8a623e', 1.4) + cerne('M0,5V-6', CUIR, 2.4) + liens(1.5, BRONZE, 4.4, -5);
+/** Un fouet : sa lanière qui claque, ou lovée sous le manche quand il pend à la ceinture. */
+const fouet = (_: Dessin, auFourreau: boolean) => (auFourreau
+  ? cerne('M0,-5C-9,-8 -10,-26 0,-27C10,-26 9,-8 0,-5M0,-6C-6,-10 -7,-23 1,-24C8,-23 7,-10 0,-6M2,-25C5,-28 3,-31 5,-34', '#8a623e', 1.4)
+  : cerne('M0,-6C3,-20 19,-27 24,-16C27.4,-7 17,-1.6 12.4,-7C9.4,-11.4 14,-15.6 18,-12.6', '#8a623e', 1.4)) + cerne('M0,5V-6', CUIR, 2.4) + liens(1.5, BRONZE, 4.4, -5);
+/** Une chaîne de `points` en maillons. */
+const chaine = (points: readonly (readonly [number, number])[], r = 1.7) => points.map(([x, y]) => rond(x, y, r, 'none', `stroke="${ENCRE}" stroke-width="1.8"`) + rond(x, y, r, 'none', `stroke="${METAUX.ordinaire.clair}" stroke-width=".8"`)).join('');
+/** Le boulet d'un fanatique : une boule de fonte à pointes, aussi grosse que lui, au bout de sa chaîne. */
+const bouletEtChaine = () => cerne('M0,8V-10', FER, 2.4) + liens(1.8, CUIR, 5, 1, -3, -7) + chaine([[0.6, -12.6], [1.8, -15.4], [3, -18.2], [3.8, -21.2], [4.2, -24.2]])
+  + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<g transform="translate(4.6,-39) rotate(${a})">${p('M-2.6,-11L0,-18.4L2.6,-11Z', METAUX.ordinaire.clair)}</g>`).join('') + rond(4.6, -39, 12.4, METAUX.ordinaire.sombre, C) + dedans('M12,-46A11 11 0 0 1 6,-28.4A14 14 0 0 0 12,-46Z', ENCRE) + rond(0.6, -43.6, 2.6, METAUX.ordinaire.clair) + cerne('M1.6,-26.6H7', FER, 1.6);
+/** L'encensoir d'un moine de la peste : une boule de laiton ajourée à pointes, d'où fument les pestilences. */
+const encensoirDeLaPeste = () => hampe(12, -34, 2.2) + liens(1.7, CORDE, 6, 3, 0) + cerne('M-2.4,-34H2.4', BRONZE, 2) + chaine([[2.2, -36.6], [5, -37.8], [8, -37.2], [10.4, -35.2], [11.8, -32.4]], 1.5)
+  + trait('M7,-28C1,-33 4,-40 -2,-45C-4,-49 0,-52 -2,-56M17,-27C23,-32 19,-39 25,-44C27,-48 24,-51 26,-55', '#86c25a', 2.6) + trait('M7,-28C1,-33 4,-40 -2,-45C-4,-49 0,-52 -2,-56M17,-27C23,-32 19,-39 25,-44C27,-48 24,-51 26,-55', '#c6ec9c', 1)
+  + [90, 180, 270, 45, 135, 225, 315].map((a) => `<g transform="translate(12,-23.4) rotate(${a})">${p('M-1.7,-6.4L0,-11L1.7,-6.4Z', METAUX.ordinaire.clair)}</g>`).join('') + rond(12, -23.4, 7.2, '#8d7a3c', C) + ([[-3, -2], [2.6, -2.8], [0, 2.4], [4.4, 1.8], [-4, 2.6]] as const).map(([x, y]) => rond(12 + x, -23.4 + y, 1.3, '#a8f06a', C)).join('') + cerne('M5,-24.6Q12,-21.6 19,-24.6', BRONZE, 1);
 /** Le fléau d'une main et sa boule à pointes ; celui des deux mains, son battoir de bois ferré au bout de deux maillons. */
 const fleau = (d: Dessin) => {
+  if (d.modele === 'boulet_et_chaine') return bouletEtChaine();
+  if (d.modele === 'encensoir_de_la_peste') return encensoirDeLaPeste();
   if (d.mains === 2 || d.forme === 'fleau_grain') {
     const { clair, sombre } = METAUX[d.facture ?? 'ordinaire'];
     const pointes = [-20, -12, -4].map((y) => p(`M-2.6,${y + 1.4}L-6.4,${y}L-2.6,${y - 1.4}ZM2.6,${y + 1.4}L6.4,${y}L2.6,${y - 1.4}Z`, clair, `stroke="${ENCRE}" stroke-width=".6" stroke-linejoin="round"`)).join('');
@@ -256,7 +296,7 @@ const ARMES = {
   dague: { longueur: 19.4, dessin: dague },
   'grande-epee': { longueur: 60, deuxMains: [3.8, -5.2], dessin: grandeEpee },
   hache: { longueur: 35, manche: 10, dessin: (d: Dessin) => (d.forme === 'grande_hache' || d.forme === 'hache_armes'
-    ? hampe(14, -47, 2.4) + (d.facture === 'brutale' ? ferDeHache(d, -40) + p('M-2.4,-46.4L-10.4,-47L-11.6,-45.6V-35.2L-10.2,-34L-2.4,-34.8Z', METAUX.brutale.sombre) + trait('M-8.8,-46.6V-34.4', METAUX.brutale.clair, 0.9) : `<g transform="scale(-1,1)">${ferDeHache(d, -40)}</g>` + ferDeHache(d, -40)) + p('M-1.8,-46L0,-52L1.8,-46Z', METAUX[d.facture ?? 'ordinaire'].clair) + liens(1.7, CUIR, 9, 3, -3)
+    ? hampe(14, -47, 2.4) + `<g transform="scale(-1,1)">${ferDeHache(d, -40, true)}</g>` + ferDeHache(d, -40, true) + (d.facture ? liens(2.4, CORDE, -45.4, -35.4, 5, -1) : '') + p('M-1.8,-46L0,-52L1.8,-46Z', METAUX[d.facture ?? 'ordinaire'].clair) + liens(1.7, CUIR, 9, 3, -3)
     : hampe(13, -34, 2.4) + ferDeHache(d, -27) + liens(1.7, CUIR, 9.6, 6.4, 3.2)) },
   marteau: { longueur: 33.4, manche: 10, dessin: marteau },
   pioche: { longueur: 36, manche: 10, dessin: pioche },

@@ -38,6 +38,8 @@ function contourDe(traces: readonly Trace[], crane: boolean): (y: number) => rea
       rangs[r] = [Math.min(rangs[r][0], x), Math.max(rangs[r][1], x)];
     }
   });
+  /** Une hauteur que rien ne couvre, entre deux morceaux, prend le contour de celle du dessus. */
+  rangs.forEach(([g, d], i) => { if (g > d) rangs[i] = rangs[i - 1]; });
   /** Une tête a la largeur de son crâne : ses oreilles, ses cornes et les bords de son chapeau en dépassent. */
   const yeux = crane ? yeuxDe(traces) : 0, larges = rangs.map(([g, d]) => (d - g) / 2).filter((w, i) => w > 0 && (!crane || Math.abs(haut + i * PAS - yeux) < 9)).sort((a, b) => a - b), auPlus = crane ? 1.1 * larges[Math.floor(larges.length * 0.3)] : Infinity;
   return (y) => {

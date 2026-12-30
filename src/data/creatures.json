@@ -643,7 +643,14 @@
     },
     "appearance": {
       "species": "haut-elfe",
-      "tenue": "marchand-aventurier"
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-blonds"
+        }
+      },
+      "habit": {
+        "id": "habit-de-seigneur-elfe"
+      }
     },
     "grantGroups": [
       "elfe"
@@ -4080,7 +4087,7 @@
       "page": 320
     },
     "appearance": {
-      "species": "geant"
+      "species": "grand-geant"
     },
     "harvest": {
       "rarity": "rare",
@@ -6871,7 +6878,7 @@
       "species": "orc",
       "armurePortee": true,
       "habit": {
-        "id": "habit-de-guerrier-orc"
+        "id": "armure-d-orc-noir"
       }
     },
     "grantGroups": [
@@ -6938,7 +6945,10 @@
       "note": "TT 03 l.252-258"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-hobgobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -7011,7 +7021,15 @@
       "note": "TT 03 l.146-152 ; À distance : TT 03 l.108"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-gnoblar"
+      },
+      "couleurs": {
+        "peau": {
+          "id": "peau-vert-vif"
+        }
+      }
     },
     "grantGroups": [
       "peau-verte"
@@ -10689,7 +10707,7 @@
       "page": 335
     },
     "appearance": {
-      "species": "demon"
+      "species": "sanguinaire-de-khorne"
     },
     "grantGroups": [
       "demon",
@@ -11676,7 +11694,15 @@
     },
     "appearance": {
       "species": "skaven",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "habit-de-guerrier-des-clans"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-bruns"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -13162,7 +13188,10 @@
       "page": 15
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-gobelin-des-forets"
+      }
     },
     "milieux": [
       "foret"
@@ -13277,7 +13306,10 @@
       "page": 15
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-chamane-des-forets"
+      }
     },
     "milieux": [
       "foret"
@@ -14334,7 +14366,10 @@
       "page": 28
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "robe-de-gobelin-de-la-nuit"
+      }
     },
     "milieux": [
       "souterrain",
@@ -14488,18 +14523,7 @@
       "page": 30
     },
     "appearance": {
-      "species": "dragon",
-      "couleurs": {
-        "corps": {
-          "id": "ecailles-vertes"
-        },
-        "fourrure": {
-          "id": "tissu-brun"
-        },
-        "plume": {
-          "id": "vert-feuille"
-        }
-      }
+      "species": "dragon-de-la-foret"
     },
     "harvest": {
       "rarity": "exotique",
@@ -14657,21 +14681,7 @@
       "page": 31
     },
     "appearance": {
-      "species": "dragon",
-      "couleurs": {
-        "corps": {
-          "id": "tissu-orange"
-        },
-        "fourrure": {
-          "id": "tissu-cramoisi"
-        },
-        "corne": {
-          "id": "acier-poli"
-        },
-        "plume": {
-          "id": "tissu-rouille"
-        }
-      }
+      "species": "caledair"
     },
     "harvest": {
       "rarity": "unique",
@@ -14690,7 +14700,7 @@
       "id": "geant"
     },
     "appearance": {
-      "species": "geant"
+      "species": "l-abominable-halagrundsor"
     },
     "char": {
       "M": 6,
@@ -15367,7 +15377,10 @@
       "page": 41
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-chef-de-meute"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -20867,15 +20880,7 @@
       "page": 91
     },
     "appearance": {
-      "species": "dragon-barbele",
-      "couleurs": {
-        "corps": {
-          "id": "tissu-anthracite"
-        },
-        "plume": {
-          "id": "tissu-pourpre"
-        }
-      }
+      "species": "le-fantasma"
     },
     "harvest": {
       "rarity": "unique",
@@ -20891,7 +20896,10 @@
     "folder": "Zoo Impérial",
     "appearance": {
       "species": "squelette",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "armure-de-revenant"
+      }
     },
     "char": {
       "M": 4,
@@ -21121,7 +21129,10 @@
       "page": 95
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "robe-de-technomage-skryre"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -21950,7 +21961,10 @@
     },
     "appearance": {
       "species": "ogre",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "atours-d-isrogdal"
+      }
     },
     "grantGroups": [
       "ogre"
@@ -22155,7 +22169,11 @@
     },
     "appearance": {
       "species": "ogre",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "atours-d-ugrik"
+      },
+      "sex": "F"
     },
     "grantGroups": [
       "hors-la-loi",
@@ -22308,7 +22326,11 @@
       "page": 26
     },
     "appearance": {
-      "species": "ogre"
+      "species": "ogre",
+      "habit": {
+        "id": "habit-de-nazzaalta"
+      },
+      "sex": "F"
     },
     "grantGroups": [
       "ogre"
@@ -22481,7 +22503,10 @@
       "page": 26
     },
     "appearance": {
-      "species": "ogre"
+      "species": "ogre",
+      "habit": {
+        "id": "habit-d-artur"
+      }
     },
     "grantGroups": [
       "ogre"
@@ -22933,7 +22958,10 @@
     },
     "appearance": {
       "species": "skaven",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "armure-de-gnawretch"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -23072,7 +23100,10 @@
       "page": 110
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-kanker-flett"
+      }
     },
     "grantGroups": [
       "skaven",
@@ -23226,7 +23257,16 @@
       "page": 110
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-skree"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-bruns"
+        }
+      },
+      "build": 1
     },
     "grantGroups": [
       "skaven"
@@ -25432,7 +25472,14 @@
     },
     "appearance": {
       "species": "halfling",
-      "tenue": "artisan"
+      "habit": {
+        "id": "manteau-aux-clefs"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-gris"
+        }
+      }
     },
     "grantGroups": [
       "halfling"
@@ -25585,7 +25632,14 @@
     },
     "appearance": {
       "species": "nain",
-      "tenue": "receleur"
+      "habit": {
+        "id": "robe-d-alfric"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      }
     },
     "grantGroups": [
       "nain"
@@ -25739,7 +25793,10 @@
     },
     "appearance": {
       "species": "nain",
-      "tenue": "emissaire"
+      "sex": "F",
+      "habit": {
+        "id": "robe-d-agna"
+      }
     },
     "grantGroups": [
       "nain"
@@ -30155,7 +30212,9 @@
     },
     "appearance": {
       "species": "nain",
-      "tenue": "marin"
+      "habit": {
+        "id": "habit-de-long-drong"
+      }
     },
     "grantGroups": [
       "nain"
@@ -30876,7 +30935,15 @@
     },
     "appearance": {
       "species": "skaven",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "armure-de-vrisk"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -33296,8 +33363,7 @@
       "note": "DPG 26 l.17-23"
     },
     "appearance": {
-      "species": "nain",
-      "tenue": "martelier"
+      "species": "porteurs-de-pavois"
     },
     "grantGroups": [
       "nain"
@@ -60794,7 +60860,15 @@
       "page": 233
     },
     "appearance": {
-      "species": "gor"
+      "species": "gor",
+      "habit": {
+        "id": "habit-d-eclaireur-gor"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-bruns"
+        }
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -60967,7 +61041,10 @@
       "page": 234
     },
     "appearance": {
-      "species": "gor"
+      "species": "gor",
+      "habit": {
+        "id": "habit-de-chasseur-gor"
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -61146,7 +61223,10 @@
       "page": 235
     },
     "appearance": {
-      "species": "gor"
+      "species": "gor",
+      "habit": {
+        "id": "habit-de-combattant-gor"
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -61336,7 +61416,15 @@
       "page": 236
     },
     "appearance": {
-      "species": "homme-bete"
+      "species": "homme-bete",
+      "habit": {
+        "id": "habit-de-combattant-bestigor"
+      },
+      "couleurs": {
+        "yeux": {
+          "id": "yeux-or"
+        }
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -61525,7 +61613,15 @@
       "page": 238
     },
     "appearance": {
-      "species": "gor"
+      "species": "gor",
+      "habit": {
+        "id": "habit-de-chef-de-harde"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-gris"
+        }
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -61972,7 +62068,15 @@
       "page": 242
     },
     "appearance": {
-      "species": "gor"
+      "species": "gor",
+      "habit": {
+        "id": "habit-de-chef-de-guerre-gor"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -62226,7 +62330,18 @@
       "page": 244
     },
     "appearance": {
-      "species": "homme-bete"
+      "species": "homme-bete",
+      "habit": {
+        "id": "habit-de-chef-bestigor"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-blancs"
+        },
+        "yeux": {
+          "id": "yeux-rouges"
+        }
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -63691,7 +63806,10 @@
       "page": 262
     },
     "appearance": {
-      "species": "guerrier-du-chaos"
+      "species": "guerrier-du-chaos",
+      "habit": {
+        "id": "armure-de-guerrier-du-chaos"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -63917,7 +64035,10 @@
       "page": 263
     },
     "appearance": {
-      "species": "guerrier-du-chaos"
+      "species": "guerrier-du-chaos",
+      "habit": {
+        "id": "armure-de-chef-de-bande-du-chaos"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -64161,7 +64282,10 @@
       "page": 265
     },
     "appearance": {
-      "species": "guerrier-du-chaos"
+      "species": "guerrier-du-chaos",
+      "habit": {
+        "id": "armure-de-chef-de-guerre-du-chaos"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -65122,7 +65246,7 @@
       "page": 278
     },
     "appearance": {
-      "species": "demon"
+      "species": "sanguinaire-de-khorne"
     },
     "grantGroups": [
       "demon",
@@ -65259,7 +65383,7 @@
       "page": 279
     },
     "appearance": {
-      "species": "demon"
+      "species": "heraut-de-khorne"
     },
     "grantGroups": [
       "demon",
@@ -65399,7 +65523,7 @@
       "page": 280
     },
     "appearance": {
-      "species": "demon"
+      "species": "heraut-exalte-de-khorne"
     },
     "grantGroups": [
       "demon",
@@ -65548,7 +65672,7 @@
       "page": 281
     },
     "appearance": {
-      "species": "demon"
+      "species": "buveur-de-sang-de-khorne"
     },
     "grantGroups": [
       "demon",
@@ -65700,7 +65824,7 @@
       "page": 283
     },
     "appearance": {
-      "species": "demon"
+      "species": "buveur-de-sang-exalte-de-khorne"
     },
     "grantGroups": [
       "demon",
@@ -66339,7 +66463,7 @@
       "page": 291
     },
     "appearance": {
-      "species": "demon"
+      "species": "gardien-des-secrets-de-slaanesh"
     },
     "grantGroups": [
       "demon",
@@ -66514,7 +66638,7 @@
       "page": 295
     },
     "appearance": {
-      "species": "demon"
+      "species": "gardien-des-secrets-exalte-de-slaanesh"
     },
     "grantGroups": [
       "demon",
@@ -66620,7 +66744,7 @@
       "page": 299
     },
     "appearance": {
-      "species": "demon"
+      "species": "nurglings"
     },
     "grantGroups": [
       "demon",
@@ -66724,7 +66848,7 @@
       "page": 300
     },
     "appearance": {
-      "species": "demon"
+      "species": "nurglings"
     },
     "grantGroups": [
       "demon",
@@ -66847,7 +66971,7 @@
       "page": 301
     },
     "appearance": {
-      "species": "demon"
+      "species": "porte-peste-de-nurgle"
     },
     "grantGroups": [
       "demon",
@@ -66995,7 +67119,7 @@
       "page": 302
     },
     "appearance": {
-      "species": "demon"
+      "species": "heraut-de-nurgle"
     },
     "grantGroups": [
       "demon",
@@ -67152,7 +67276,7 @@
       "note": "Écart du guide au RAW : sorts du Domaine de la Peste, réservé aux skavens (LRCC 23 l.15, l.281) ; MyEdO/game#5884"
     },
     "appearance": {
-      "species": "demon"
+      "species": "heraut-exalte-de-nurgle"
     },
     "grantGroups": [
       "demon",
@@ -67320,7 +67444,7 @@
       "note": "Écart du guide au RAW : sorts du Domaine de la Peste, réservé aux skavens (LRCC 23 l.15, l.281) ; MyEdO/game#5884"
     },
     "appearance": {
-      "species": "demon"
+      "species": "grand-immonde-de-nurgle"
     },
     "grantGroups": [
       "demon",
@@ -67488,7 +67612,7 @@
       "note": "Écart du guide au RAW : sorts du Domaine de la Peste, réservé aux skavens (LRCC 23 l.15, l.281) ; MyEdO/game#5884"
     },
     "appearance": {
-      "species": "demon"
+      "species": "grand-immonde-exalte-de-nurgle"
     },
     "grantGroups": [
       "demon",
@@ -68228,7 +68352,7 @@
       "page": 323
     },
     "appearance": {
-      "species": "demon"
+      "species": "heraut-de-tzeentch"
     },
     "grantGroups": [
       "demon",
@@ -68393,7 +68517,7 @@
       "page": 325
     },
     "appearance": {
-      "species": "demon"
+      "species": "heraut-exalte-de-tzeentch"
     },
     "grantGroups": [
       "demon",
@@ -68555,7 +68679,7 @@
       "page": 328
     },
     "appearance": {
-      "species": "demon"
+      "species": "seigneur-du-changement-de-tzeentch"
     },
     "grantGroups": [
       "demon",
@@ -68718,7 +68842,7 @@
       "page": 332
     },
     "appearance": {
-      "species": "demon"
+      "species": "seigneur-du-changement-exalte-de-tzeentch"
     },
     "grantGroups": [
       "demon",
@@ -68880,7 +69004,15 @@
       "page": 337
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "loques-d-esclave-skaven"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-gris"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -69051,7 +69183,15 @@
       "page": 338
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "fers-de-skaven"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-bruns"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -69238,7 +69378,15 @@
       "page": 339
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-kapo"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-chatains"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -69441,7 +69589,10 @@
       "page": 341
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-garde-chiourme"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -69602,7 +69753,15 @@
       "page": 343
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "haillons-de-jeune-skaven"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-bruns"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -70023,7 +70182,10 @@
       "page": 345
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-chef-de-portee"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -70262,7 +70424,10 @@
       "page": 347
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-chef-de-clan-skaven"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -71273,7 +71438,10 @@
       "page": 358
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-d-apprenti-technomage"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -71499,7 +71667,10 @@
       "page": 360
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-technomage"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -71738,7 +71909,10 @@
       "page": 363
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-technomage-experimente"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -72005,7 +72179,15 @@
       "page": 366
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-d-architechnomage"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-blancs"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -72405,7 +72587,7 @@
     "appearance": {
       "species": "skaven",
       "habit": {
-        "id": "habit-d-eshin"
+        "id": "habit-de-coureur-d-egouts"
       }
     },
     "grantGroups": [
@@ -72970,7 +73152,12 @@
     "appearance": {
       "species": "skaven",
       "habit": {
-        "id": "habit-d-eshin"
+        "id": "habit-de-maitre-assassin"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
       }
     },
     "grantGroups": [
@@ -73321,7 +73508,10 @@
       "page": 385
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "bure-de-moine-de-la-peste"
+      }
     },
     "grantGroups": [
       "skaven",
@@ -73533,7 +73723,10 @@
       "page": 388
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "bure-de-grand-moine-de-la-peste"
+      }
     },
     "grantGroups": [
       "skaven",
@@ -73763,7 +73956,15 @@
       "page": 391
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "robe-de-predicateur-de-la-peste"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-gris"
+        }
+      }
     },
     "grantGroups": [
       "skaven",
@@ -73938,7 +74139,10 @@
       "page": 396
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-jeune-contremaitre"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -74155,7 +74359,10 @@
       "page": 398
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-contremaitre"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -74405,7 +74612,15 @@
       "page": 400
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-maitre-des-hybrides"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-chatains"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -74675,7 +74890,15 @@
       "page": 402
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-grand-maitre-des-hybrides"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-gris"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -75670,7 +75893,15 @@
       "note": "Écart du guide au RAW : sorts des trois Domaines skavens, LRCC 23 l.19 en ouvre un (étalon LRCC 10 l.144-154) ; MyEdO/game#5884"
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "robe-de-prophete-gris"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-gris"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -75962,7 +76193,15 @@
       "note": "Écart du guide au RAW : sorts des trois Domaines skavens, LRCC 23 l.19 en ouvre un (étalon LRCC 10 l.144-154) ; MyEdO/game#5884"
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "robe-de-prophete-gris-ancien"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-blancs"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -76129,7 +76368,10 @@
       "page": 427
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-jeune-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -76493,7 +76735,10 @@
       "page": 431
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-d-eclaireur-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -76678,7 +76923,10 @@
       "page": 433
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-d-archer-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -76862,7 +77110,10 @@
       "page": 435
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-guerrier-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -77073,7 +77324,10 @@
       "page": 437
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-quadrilleur-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -77155,7 +77409,10 @@
       "note": "EERC 035 l.27"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-plongeur"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -77435,7 +77692,10 @@
       "page": 441
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "robe-de-fanatique-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -77667,7 +77927,10 @@
       "page": 443
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-chef-de-clan-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -77943,7 +78206,10 @@
       "page": 445
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-chef-de-guerre-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -78133,7 +78399,10 @@
       "page": 447
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-chamane-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -78364,7 +78633,10 @@
       "page": 450
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-grand-chamane-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -78614,7 +78886,10 @@
       "page": 453
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-fongus-de-mork"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -78673,7 +78948,7 @@
       "page": 457
     },
     "appearance": {
-      "species": "snotling"
+      "species": "nuee-de-snotlings"
     },
     "grantGroups": [
       "peau-verte",
@@ -79025,7 +79300,11 @@
       "page": 460
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-jeune-orc"
+      },
+      "build": 0
     },
     "grantGroups": [
       "peau-verte",
@@ -79215,7 +79494,12 @@
     "appearance": {
       "species": "orc",
       "habit": {
-        "id": "habit-d-archer-orc"
+        "id": "habit-d-eclaireur-orc"
+      },
+      "couleurs": {
+        "yeux": {
+          "id": "yeux-rouges"
+        }
       }
     },
     "grantGroups": [
@@ -79593,6 +79877,11 @@
       "species": "orc",
       "habit": {
         "id": "habit-de-guerrier-orc"
+      },
+      "couleurs": {
+        "yeux": {
+          "id": "yeux-rouges"
+        }
       }
     },
     "grantGroups": [
@@ -79832,7 +80121,12 @@
     "appearance": {
       "species": "orc",
       "habit": {
-        "id": "habit-de-guerrier-orc"
+        "id": "habit-de-chef-de-clan-orc"
+      },
+      "couleurs": {
+        "yeux": {
+          "id": "yeux-or"
+        }
       }
     },
     "grantGroups": [
@@ -80111,7 +80405,7 @@
     "appearance": {
       "species": "orc",
       "habit": {
-        "id": "habit-de-guerrier-orc"
+        "id": "habit-de-chef-de-guerre-orc"
       }
     },
     "grantGroups": [
@@ -80541,7 +80835,12 @@
     "appearance": {
       "species": "orc",
       "habit": {
-        "id": "habit-de-chamane-orc"
+        "id": "habit-de-grand-chamane-orc"
+      },
+      "couleurs": {
+        "yeux": {
+          "id": "yeux-or"
+        }
       }
     },
     "grantGroups": [
@@ -80788,7 +81087,10 @@
       "page": 478
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-fongus-de-gork"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -83958,7 +84260,10 @@
       "page": 527
     },
     "appearance": {
-      "species": "goule"
+      "species": "goule",
+      "habit": {
+        "id": "haillons-de-goule"
+      }
     },
     "milieux": [
       "cimetiere"
@@ -84133,7 +84438,15 @@
       "page": 528
     },
     "appearance": {
-      "species": "goule"
+      "species": "goule",
+      "habit": {
+        "id": "habit-de-necrophage"
+      },
+      "couleurs": {
+        "peau": {
+          "id": "peau-cireuse"
+        }
+      }
     },
     "milieux": [
       "cimetiere"
@@ -84345,7 +84658,10 @@
       "page": 529
     },
     "appearance": {
-      "species": "goule"
+      "species": "goule",
+      "habit": {
+        "id": "atours-de-reine-des-cryptes"
+      }
     },
     "milieux": [
       "cimetiere"
@@ -84735,7 +85051,7 @@
       "page": 533
     },
     "appearance": {
-      "species": "zombie"
+      "species": "horde-de-zombies"
     },
     "milieux": [
       "cimetiere",
@@ -84872,7 +85188,10 @@
       "page": 535
     },
     "appearance": {
-      "species": "zombie"
+      "species": "zombie",
+      "habit": {
+        "id": "loques-de-garde-mort"
+      }
     },
     "milieux": [
       "cimetiere",
@@ -85483,7 +85802,10 @@
       "page": 540
     },
     "appearance": {
-      "species": "squelette"
+      "species": "squelette",
+      "habit": {
+        "id": "armure-de-chevalier-des-tombes"
+      }
     },
     "milieux": [
       "cimetiere",
@@ -89754,7 +90076,10 @@
       "page": 16
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "robe-de-pretre-de-la-peste"
+      }
     },
     "grantGroups": [
       "skaven",
@@ -89925,7 +90250,10 @@
       "page": 17
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-tirailleur-skaven"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -90113,7 +90441,10 @@
       "page": 18
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "armure-de-seigneur-skaven"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -90829,7 +91160,7 @@
       "page": 21
     },
     "appearance": {
-      "species": "elementaire"
+      "species": "elementaire-de-terre"
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
@@ -90896,7 +91227,7 @@
       "page": 21
     },
     "appearance": {
-      "species": "elementaire"
+      "species": "elementaire-de-terre"
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
@@ -90963,7 +91294,7 @@
       "page": 21
     },
     "appearance": {
-      "species": "elementaire"
+      "species": "elementaire-de-terre"
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
@@ -91030,7 +91361,7 @@
       "page": 22
     },
     "appearance": {
-      "species": "elementaire"
+      "species": "elementaire-de-terre"
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
@@ -91096,7 +91427,7 @@
       "page": 22
     },
     "appearance": {
-      "species": "elementaire"
+      "species": "elementaire-de-terre"
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
@@ -91728,7 +92059,7 @@
       "page": 24
     },
     "appearance": {
-      "species": "zombie"
+      "species": "momie"
     },
     "grantGroups": [
       "mort-vivant"
@@ -93530,7 +93861,7 @@
       "page": 29
     },
     "appearance": {
-      "species": "demon"
+      "species": "diablotins"
     },
     "grantGroups": [
       "demon"
@@ -94483,7 +94814,7 @@
       "page": 34
     },
     "appearance": {
-      "species": "demon"
+      "species": "fiddlespasm-axehacker-khorne"
     },
     "grantGroups": [
       "demon",
@@ -94589,7 +94920,7 @@
       "page": 34
     },
     "appearance": {
-      "species": "demon"
+      "species": "fleexgore-glutwarp-tzeentch"
     },
     "grantGroups": [
       "demon",
@@ -94700,7 +95031,10 @@
       "page": 34
     },
     "appearance": {
-      "species": "demon"
+      "species": "demon",
+      "habit": {
+        "id": "armure-de-demon-majeur"
+      }
     },
     "grantGroups": [
       "demon"
@@ -94903,7 +95237,7 @@
       "page": 36
     },
     "appearance": {
-      "species": "demon"
+      "species": "baalrukh"
     },
     "grantGroups": [
       "demon"
@@ -94997,7 +95331,7 @@
       "page": 36
     },
     "appearance": {
-      "species": "demon"
+      "species": "mabrothrax"
     },
     "grantGroups": [
       "demon"
@@ -95094,7 +95428,7 @@
       "page": 36
     },
     "appearance": {
-      "species": "demon"
+      "species": "mardagg"
     },
     "grantGroups": [
       "demon"
@@ -95186,7 +95520,7 @@
       "page": 36
     },
     "appearance": {
-      "species": "demon"
+      "species": "viydagg"
     },
     "grantGroups": [
       "demon"
@@ -95381,7 +95715,7 @@
       "page": 37
     },
     "appearance": {
-      "species": "gor"
+      "species": "tzaangor"
     },
     "grantGroups": [
       "homme-bete",
@@ -96248,7 +96582,7 @@
       "page": 39
     },
     "appearance": {
-      "species": "choses-du-bois-mort"
+      "species": "dryade"
     },
     "grantGroups": [
       "monstres",
@@ -97810,7 +98144,7 @@
       "page": 44
     },
     "appearance": {
-      "species": "zombie"
+      "species": "zombie-fongique"
     },
     "milieux": [
       "souterrain"
@@ -99414,18 +99748,7 @@
       ]
     },
     "appearance": {
-      "species": "grenouille",
-      "couleurs": {
-        "corps": {
-          "id": "tissu-olive"
-        },
-        "fourrure": {
-          "id": "tissu-brun"
-        },
-        "accent": {
-          "id": "tissu-jaune"
-        }
-      }
+      "species": "crapaud-tache"
     },
     "grantGroups": [
       "bete"
@@ -99524,18 +99847,7 @@
       ]
     },
     "appearance": {
-      "species": "grenouille",
-      "couleurs": {
-        "corps": {
-          "id": "vert-fiole"
-        },
-        "fourrure": {
-          "id": "vert-feuille"
-        },
-        "accent": {
-          "id": "tissu-orange"
-        }
-      }
+      "species": "rainette-lustrienne"
     },
     "grantGroups": [
       "bete"
@@ -101157,7 +101469,7 @@
       ]
     },
     "appearance": {
-      "species": "troglodyte"
+      "species": "troglodon"
     },
     "grantGroups": [
       "bete",
@@ -101416,7 +101728,10 @@
       ]
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-d-orc-sauvage"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -101714,7 +102029,7 @@
     "appearance": {
       "species": "orc",
       "habit": {
-        "id": "habit-de-chamane-orc"
+        "id": "habit-de-chamane-orc-sauvage"
       }
     },
     "grantGroups": [
@@ -108018,7 +108333,10 @@
       ]
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "robe-de-lord-skrolk"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -108881,7 +109199,7 @@
       ]
     },
     "appearance": {
-      "species": "demon"
+      "species": "uthl-kritchnaak"
     },
     "grantGroups": [
       "demon",
@@ -109695,7 +110013,10 @@
       ]
     },
     "appearance": {
-      "species": "goule"
+      "species": "goule",
+      "habit": {
+        "id": "robe-de-black-jens"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -110660,7 +110981,7 @@
         }
       },
       "habit": {
-        "id": "armure-druchii"
+        "id": "armure-de-lokhir"
       }
     },
     "followsCharacterRules": true,
@@ -111938,7 +112259,7 @@
       }
     ],
     "appearance": {
-      "species": "demon"
+      "species": "changelin-de-tzeentch"
     },
     "grantGroups": [
       "demon",
@@ -112034,7 +112355,7 @@
       "note": "EERC 077 l.9"
     },
     "appearance": {
-      "species": "goule"
+      "species": "mourngul"
     },
     "grantGroups": [
       "monstres"
@@ -112145,7 +112466,7 @@
       "note": "EERC 078 l.17"
     },
     "appearance": {
-      "species": "geant"
+      "species": "ettin-maudit"
     },
     "grantGroups": [
       "bete",
@@ -112575,7 +112896,10 @@
       "note": "EERC 034 l.9"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-du-tintamarre-vert"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -113616,7 +113940,7 @@
       "note": "EER 090 l.47"
     },
     "appearance": {
-      "species": "homme-bete"
+      "species": "homme-bete-a-tete-de-renard"
     },
     "grantGroups": [
       "homme-bete"
@@ -113745,7 +114069,10 @@
       "note": "EER 079 l.263"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "robe-de-chamane-jabo-fou"
+      }
     },
     "genre": {
       "id": "gobelin-de-la-nuit"
@@ -113896,7 +114223,10 @@
     },
     "appearance": {
       "species": "gobelin",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "robe-de-gobalafre-jabo-fou"
+      }
     },
     "genre": {
       "id": "gobelin-de-la-nuit"
@@ -114022,7 +114352,10 @@
       "note": "EER 079 l.315"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "robe-de-fanatique-jabo-fou"
+      }
     },
     "genre": {
       "id": "gobelin-de-la-nuit"
@@ -114107,7 +114440,10 @@
       "note": "EER 079 l.335"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "robe-de-gobelin-de-la-nuit"
+      }
     },
     "genre": {
       "id": "gobelin-de-la-nuit"
@@ -115530,7 +115866,10 @@
       "note": "EERC 126 l.7"
     },
     "appearance": {
-      "species": "zombie"
+      "species": "zombie",
+      "habit": {
+        "id": "linceul-de-zombie"
+      }
     },
     "genre": {
       "id": "zombie"
@@ -119408,7 +119747,9 @@
     },
     "appearance": {
       "species": "halfling",
-      "tenue": "voleur"
+      "habit": {
+        "id": "habit-de-voleur-halfling"
+      }
     },
     "grantGroups": [
       "criminel",
@@ -119525,7 +119866,9 @@
     },
     "appearance": {
       "species": "gnome",
-      "tenue": "colporteur"
+      "habit": {
+        "id": "habit-de-gnome"
+      }
     },
     "grantGroups": [
       "gnome"
@@ -119742,7 +120085,7 @@
       ]
     },
     "appearance": {
-      "species": "ogre"
+      "species": "engloutisseur"
     },
     "grantGroups": [
       "ogre",
@@ -120391,7 +120734,9 @@
     ],
     "appearance": {
       "species": "haut-elfe",
-      "tenue": "garde-maritime"
+      "habit": {
+        "id": "armure-d-heritier-de-mathlann"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -120629,7 +120974,9 @@
     ],
     "appearance": {
       "species": "haut-elfe",
-      "tenue": "garde-maritime"
+      "habit": {
+        "id": "armure-de-sentinelle-de-mathlann"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -120855,15 +121202,7 @@
       "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.352)."
     },
     "appearance": {
-      "species": "pieuvre-des-tourbieres",
-      "couleurs": {
-        "corps": {
-          "id": "tissu-canard"
-        },
-        "fourrure": {
-          "id": "tissu-vert-sombre"
-        }
-      }
+      "species": "kraken"
     },
     "grantGroups": [
       "bete",
@@ -121860,7 +122199,14 @@
     },
     "appearance": {
       "species": "gor",
-      "tenue": "nu"
+      "habit": {
+        "id": "habit-de-skrakk"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-roux"
+        }
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -122021,7 +122367,9 @@
     },
     "appearance": {
       "species": "gor",
-      "tenue": "nu"
+      "habit": {
+        "id": "armure-d-ungrakk"
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -122172,7 +122520,9 @@
     },
     "appearance": {
       "species": "gor",
-      "tenue": "nu"
+      "habit": {
+        "id": "habit-de-chamane-bray"
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -122299,7 +122649,9 @@
     },
     "appearance": {
       "species": "ungor",
-      "tenue": "nu"
+      "habit": {
+        "id": "habit-de-guzgog"
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -124823,7 +125175,7 @@
       "note": "EW 11 l.53-61"
     },
     "appearance": {
-      "species": "zombie"
+      "species": "momie-des-tourbieres"
     },
     "milieux": [
       "marais"
@@ -124950,7 +125302,7 @@
       "note": "EW 11 l.35-47"
     },
     "appearance": {
-      "species": "zombie"
+      "species": "liche-des-tourbieres"
     },
     "milieux": [
       "marais"
@@ -126058,7 +126410,10 @@
       "note": "Salzenmund 67 l.41-45"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "robe-de-skulka"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -126181,7 +126536,10 @@
       "note": "Salzenmund 67 l.55-57"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "robe-d-avorton-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -126421,7 +126779,10 @@
       "note": "SYL 26 l.161-173"
     },
     "appearance": {
-      "species": "squelette"
+      "species": "squelette",
+      "habit": {
+        "id": "robe-de-sorciere-morte"
+      }
     },
     "grantGroups": [
       "mort-vivant",
@@ -126527,7 +126888,15 @@
       "note": "SYL 35 l.71-81"
     },
     "appearance": {
-      "species": "goule"
+      "species": "goule",
+      "habit": {
+        "id": "bandes-de-bleme"
+      },
+      "couleurs": {
+        "peau": {
+          "id": "peau-livide"
+        }
+      }
     },
     "grantGroups": [],
     "milieux": [
@@ -126632,7 +127001,7 @@
       "note": "SYL 35 l.83-93"
     },
     "appearance": {
-      "species": "goule"
+      "species": "horreur-des-cryptes"
     },
     "grantGroups": [],
     "milieux": [

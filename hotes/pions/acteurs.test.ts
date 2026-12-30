@@ -24,6 +24,10 @@ describe('les acteurs tirés des figurines du jeu', () => {
     expect(ids(aDeuxBras, ({ corps }) => !corps.visage)).toEqual([]);
   });
 
+  it('bouge d’un bloc une troupe sur un seul socle', () => {
+    expect(acteurs.filter(({ id }) => ['horde-de-zombies', 'nuee-de-snotlings'].includes(id)).map(({ corps: { bras, jambes, deCote } }) => [bras, jambes, deCote])).toEqual([[null, null, undefined], [null, null, undefined]]);
+  });
+
   it('n’allonge jamais un bras au-delà de sa longueur, et porte la main où elle l’atteint', () => {
     for (const vue of ['face', 'profil'] as const) {
       const faux = ids(aDeuxBras, ({ corps }) => ([0, 1] as const).some((i) => [[0.4, 0.5], [0.9, 0], [-0.5, 0.6], [3, -2]].some(([u, v]) => {

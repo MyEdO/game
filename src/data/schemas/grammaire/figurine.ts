@@ -20,11 +20,14 @@ export const coupeDesManchesSchema = enumNomme({ bouffantes: 'Bouffantes', creve
 
 /** Comment le bras libre présente ce que la pièce lui met en main : levé devant lui, bas le long du corps, ou sur une hampe
  *  posée au sol. */
-export const gesteEnMainSchema = enumNomme({ leve: 'Levé', bas: 'Bas', hampe: 'Hampe au sol' });
+export const gesteEnMainSchema = enumNomme({ leve: 'Levé', bas: 'Bas', hampe: 'Hampe au sol', appui: 'Appui sous le bras' });
+
+/** Ce que le dessin d'une variante remplace du corps jusqu'au sol. */
+export const cacheDuCorpsSchema = enumNomme({ pieds: 'Les deux pieds, sous des solerets', 'jambe-gauche': 'Les pieds et la jambe gauche sous le genou, pour un pilon' });
 
 /** Comment la main libre se ferme sur ce qu'elle présente, l'origine du dessin en main au creux de sa prise : le poing autour d'un manche,
- *  les doigts repliés sur une anse, la paume sous un fond, ou le pouce devant un bord. */
-export const priseEnMainSchema = enumNomme({ poing: 'Au poing, autour d’un manche', anse: 'Par l’anse, les doigts repliés dessus', paume: 'Sur la paume, par-dessous', pouce: 'Par le bord, le pouce devant' });
+ *  les doigts repliés sur une anse, la paume sous un fond, le pouce devant un bord, ou l'objet à la place de la main. */
+export const priseEnMainSchema = enumNomme({ poing: 'Au poing, autour d’un manche', anse: 'Par l’anse, les doigts repliés dessus', paume: 'Sur la paume, par-dessous', pouce: 'Par le bord, le pouce devant', moignon: 'Au bout de l’avant-bras, à la place de la main' });
 
 /** Une partie du tronc que redessine une coupe d'allure. */
 const partieDuTroncSchema = enumNomme(LIBELLES_DU_TRONC);
