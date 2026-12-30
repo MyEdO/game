@@ -755,10 +755,10 @@ export type LanceurDuPlan<R> = (jet: JetDeSource, reprise: RepriseDuPlan<R>) => 
  *  continuent. Rend les étapes prises, objets compris (la dernière peut l'être en partie, à ses PX et points réels), les
  *  PX débités, le refus de PX qui l'a arrêté (au dernier tour, sans étape, le refus du niveau suivant) et celui de
  *  l'objet refusé. Un Talent dont l'achat est admis (`offreDAchat`) à la face de la graine tire d'abord ses dés et ceux de
- *  ses sorts inclus, un à un, par `lancer` ; `enAttente` : l'un d'eux attend un siège. MyEdO/game#5600 ; MyEdO/game#5601 ;
+ *  ses sorts inclus, un à un, par `lancer` ; `enAttente` : l'un d'eux attend un siège. `objetsSeuls` : sans une étape de PX. MyEdO/game#5600 ; MyEdO/game#5601 ;
  *  #7589 */
 export function suivreLePlan<R>(
-  canal: CanalDAchat<R>, heroId: string, lancer: LanceurDuPlan<R>, selection?: SelectionDuJeu, reprise: RepriseDuPlan<R> = { faces: {}, refusDObjet: null },
+  canal: CanalDAchat<R>, heroId: string, lancer: LanceurDuPlan<R>, selection?: SelectionDuJeu, reprise: RepriseDuPlan<R> = { faces: {}, refusDObjet: null }, objetsSeuls = false,
 ): { achats: EtapeDuPlan[]; cout: number; refus: R | RaisonDuRefus | null; refusDObjet: R | null; enAttente: boolean } {
   const membre = (): Combatant => {
     const c = membreParId(canal.etat(), heroId);
@@ -781,6 +781,7 @@ export function suivreLePlan<R>(
       if (refusDObjet) break;
       achats.push({ genre: 'objet', ref, label: garanti(entreeDe('trappings', ref.id, cat), ref.id, 'objet du plan').label, fois: 1, cout: (avant.xp ?? 0) - (membre().xp ?? 0) });
     }
+    if (objetsSeuls) return fin(null);
     let achete = false;
     const plan = etapesDuNiveau(membre(), des, selection, cat);
     for (let pas = plan.next(); !pas.done;) {

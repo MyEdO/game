@@ -158,6 +158,20 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
     }
   });
 
+  it('un équipage sans navire qui emploie un héros détaché n’est pas oublié, et le héros reste en jeu (MyEdO/game#8024)', () => {
+    const base = jeuDeLOubli(99);
+    const employeurs = { ...base.profilsDeCompagnie!.employeurs, vehicules: ['cogue'] };
+    const o = lancer(carte(), { ...base, profilsDeCompagnie: { ...base.profilsDeCompagnie, employeurs } } as JeuOuvert, {}, { ambitions: [] });
+    try {
+      const c = poserSous(o, 'Commanditaires', ['c1'], MARCHE, GUILDE, 'employeurs');
+      detacher(o);
+      resoudreLeTour(o);
+      expect(effectifDeLaCompagnie(o.partie.etat(), c).map((h) => h.id)).toEqual(['c1', 'r1']);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('elle n’est pas oubliée tant qu’elle tient : une place de sa faction, un poste, un objectif qu’elle porte, un objectif qu’elle pose, puis, son contrat soldé, un héros détaché qu’elle emploie', () => {
     const o = lancerLOubli(carte(), 2, [AMBITION]);
     const ids = {

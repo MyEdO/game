@@ -4,6 +4,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { QualityCapabilities } from '../data/schemas/defs/objets/qualities';
 import { refKey } from './careerSlots';
 import { LOCALISATIONS_DE_COUP } from './localisations';
@@ -109,6 +110,10 @@ export function lecteurDeQualites(retient: (q: QualiteDuCatalogue) => boolean): 
     return !!groupe && groupes.has(groupe);
   };
 }
+
+/** Lit si un objet a une Qualité dont `retient` garde une op passive, ses clauses comprises. ADE II 04 l.216 */
+export const lecteurDePassifsDeQualite = (retient: (op: OpPassive) => boolean): ReturnType<typeof lecteurDeQualites> =>
+  lecteurDeQualites((q) => [...(q.passive ?? []), ...(q.selonLObjet ?? []).flatMap((c) => c.passive ?? [])].some(retient));
 
 /** L'objet agit-il au fourreau ou au sac par une Qualité à portée (`agit`) ? ADE II 04 l.171, l.212 */
 const agitHorsDuPort = lecteurDeQualites((q) => q.agit !== undefined);

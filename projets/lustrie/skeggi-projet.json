@@ -8159,7 +8159,7 @@
           },
           "offre": "ravitailler-le-cast-away"
          },
-         "note": "Vingt charges, une journée de marche. Trois couronnes de caution, rendues à l’arrivée avec deux de plus"
+         "note": "Vingt charges, une journée de marche. Vous les payez trois couronnes ici, Willsen vous en donne cinq"
         },
         {
          "id": "r-port-reaver",
@@ -8174,7 +8174,7 @@
           },
           "offre": "armer-port-reaver"
          },
-         "note": "Dix lances pour Port Reaver, par la mer. Huit couronnes de caution, rendues à l’arrivée avec six de plus"
+         "note": "Dix lances à porter par la mer. Vous les payez huit couronnes ici, Sabine vous en donne quatorze à Port Reaver"
         },
         {
          "id": "r3",
@@ -9182,7 +9182,7 @@
       },
       {
        "id": "petit",
-       "desc": "« Du travail, il y en a toujours. J’ai une barque à vider : c’est lourd, c’est payé à la journée. Ou vous portez des caisses au Naufragé, mais là, il me faut une caution. »",
+       "desc": "« Du travail, il y en a toujours. J’ai une barque à vider : c’est lourd, c’est payé à la journée. Ou vous m’achetez des caisses, et vous les portez au Naufragé : Willsen vous les paiera plus cher. »",
        "choix": [
         {
          "id": "r-barque",
@@ -9248,7 +9248,7 @@
           },
           "offre": "ravitailler-le-cast-away"
          },
-         "note": "Vingt charges, une journée de marche. Trois couronnes de caution, rendues à l’arrivée avec deux de plus"
+         "note": "Vingt charges, une journée de marche. Vous les payez trois couronnes ici, Willsen vous en donne cinq"
         },
         {
          "id": "r-port-reaver",
@@ -9263,7 +9263,7 @@
           },
           "offre": "armer-port-reaver"
          },
-         "note": "Dix lances pour Port Reaver, par la mer. Huit couronnes de caution, rendues à l’arrivée avec six de plus"
+         "note": "Dix lances à porter par la mer. Vous les payez huit couronnes ici, Sabine vous en donne quatorze à Port Reaver"
         },
         {
          "id": "r1",
@@ -125259,7 +125259,7 @@
             "type": "setObjective",
             "id": "ravitaillement-du-cast-away",
             "titre": "Ravitailler le Naufragé",
-            "desc": "Porter vingt charges de marchandises au Naufragé, à une journée de marche de la Playa : le négociant de la Playa rend la caution de 3 couronnes d’or et en paie 2 de plus.",
+            "desc": "Porter vingt charges de marchandises au Naufragé, à une journée de marche de la Playa. Vous les avez payées 3 couronnes d’or à Aldegonde ; Willsen, l’aubergiste, vous en donne 5.",
             "afterDays": 16,
             "when": {
              "kind": "all",
@@ -125280,11 +125280,6 @@
                }
               }
              ]
-            },
-            "poseur": {
-             "faction": {
-              "id": "maisonnee-du-negociant"
-             }
             },
             "montantAuSolde": {
              "brass": 1200
@@ -125417,7 +125412,7 @@
             "type": "setObjective",
             "id": "livraison-de-port-reaver",
             "titre": "Livrer les lances à Port Reaver",
-            "desc": "Porter dix lances par la mer jusqu’à Port Reaver, sur votre navire : la négociante de la Playa rend la caution de 8 couronnes d’or et en paie 6 de plus.",
+            "desc": "Porter dix lances par la mer jusqu’à Port Reaver, sur votre navire. Vous les avez payées 8 couronnes d’or à Aldegonde ; Sabine, à la halle de Port Reaver, vous en donne 14.",
             "afterDays": 16,
             "when": {
              "kind": "all",
@@ -125438,11 +125433,6 @@
                }
               }
              ]
-            },
-            "poseur": {
-             "faction": {
-              "id": "maisonnee-du-negociant"
-             }
             },
             "montantAuSolde": {
              "brass": 3360

@@ -14,7 +14,7 @@ import {
 import { faitsDuLieu } from './faitsDuLieu';
 import { combatConditionCtx } from './combat/flowEval';
 import { evalCondition } from '../engine/flowCore';
-import { surFichesFigees } from '../engine/fichesFigees';
+import { relireLaFiche, surFichesFigees } from '../engine/fichesFigees';
 import { syncDerivedConditions } from '../engine/conditions';
 import { altitudeDe, passiveMods } from '../engine/trauma';
 import { synchroniserLesTraitsConferes } from '../engine/traitsConferes';
@@ -94,15 +94,19 @@ import type { Pt } from './monde/path';
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
  * Blessures réconciliées), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent, puis les objets que ces passifs endorment (`objetsSuivis`, ADE3 47 l.67),
  * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les huit premières rendent : la vision qu'elles changent est celle que le
- * propriétaire va poser.
+ * propriétaire va poser. Hors combat, les fiches que l'écriture remplace ne se collectent qu'une fois d'ici aux passifs projetés, sauf celle qu'une observation écrit (`relireLaFiche`).
  */
 export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>, dits: EntreeDuJournal[] = []): Partial<EtatDeJeu> | null {
   const objets = objetsSuivis(prev, s);
   Object.assign(objets, runesSuivies(prev, { ...s, ...objets }, dits));
   const scene = solsRendus({ ...s, scene: zonesDuCombatRendues(prev, chaisesLevees(prev, s), s) ?? s.scene });
-  const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene !== s.scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
-  Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
-  const projetes = passifsProjetesSuivis(prev, { ...s, ...ecriture });
+  const fiches: Combatant[] = [];
+  if (!s.battle) combattantsReecrits({ ...s, ...objets }, (c) => { fiches.push(c); return c; }, prev);
+  const { ecriture, projetes } = surFichesFigees(fiches, () => {
+    const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene !== s.scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
+    Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
+    return { ecriture, projetes: passifsProjetesSuivis(prev, { ...s, ...ecriture }) };
+  });
   Object.assign(ecriture, projetes);
   if (Object.keys(projetes).length) Object.assign(ecriture, objetsSuivis(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
@@ -296,7 +300,10 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
     const inchange = memes(c, voulus);
     if (inchange && sansPret(c)) return false;
     if (!inchange) c.passifsProjetes = structuredClone(voulus); // #2097
-    return synchroniserLesTraitsConferes(c, cat) || !inchange;
+    relireLaFiche(c);
+    const ecrite = synchroniserLesTraitsConferes(c, cat) || !inchange;
+    relireLaFiche(c);
+    return ecrite;
   };
   // Sans navire et à même aide des Entreprises, l'écriture d'un héros ou d'une compagnie ne touche que les passifs du groupe ou de ceux qu'elle remplace.
   const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c, champ) => {
@@ -333,6 +340,7 @@ function blessuresSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaP
     const wounds = surFichesFigees([c], () => blessuresReconciliees(c, catalogueDu(s)));
     if (wounds === c.wounds) return c;
     c.wounds = wounds;
+    relireLaFiche(c);
     return ECRIT_EN_PLACE;
   }, prev);
 }

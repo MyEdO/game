@@ -7,7 +7,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refKey } from './careerSlots';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { donsRetenus, lecteurDeQualites, qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
+import { donsRetenus, lecteurDePassifsDeQualite, qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
 import {
   passifsDeLaFiche,
   passifsDeLInstance,
@@ -53,7 +53,7 @@ export const cleDuDonDeQualite = <D extends object>({ id, instance: { arg } }: R
 function lecteurDesQualites(retient: (op: OpPassive) => boolean): (c: PorteurDObjets, cat: Catalogue) => PassifsDObjet[] {
   const sert = (op: OpPassive): boolean => duPorteur(op) && retient(op);
   /** L'objet a-t-il une Qualité qui donne une de ces ops à son porteur ? */
-  const sertSonPorteur = lecteurDeQualites((q) => [...(q.passive ?? []), ...(q.selonLObjet ?? []).flatMap((c) => c.passive ?? [])].some(sert));
+  const sertSonPorteur = lecteurDePassifsDeQualite(sert);
   return (c, cat) => {
     const dons = (c.items ?? []).filter((objet) => sertSonPorteur(objet, cat)).map((objet) => qualitesQuiServent(c, objet, cat).flatMap((q) => q.passive.filter(sert).map((op) => ({ objet, q, op }))));
     return donsRetenus(dons, ({ q, op }) => cleDuDonDeQualite(q, op)).flat()

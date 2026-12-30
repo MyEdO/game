@@ -85,10 +85,10 @@ export const armeUnNavire = (s: Pick<Jeu, 'profilsDeCompagnie'> & Partial<Catalo
   !!s.profilsDeCompagnie[profil]?.vehicules?.some((v) => entreeDe('vehicles', v, catalogueDu(s))?.ship);
 
 /** La compagnie pilotée `c` de `s`, à un lieu, que son profil arme d'un navire (`armeUnNavire`), n'en a-t-elle plus aucun, ou, à un port (`MapPlace.port`), aucun
- *  à ce quai (`bateauxAQuai`) ? PUR. MyEdO/game#8024 */
+ *  à ce quai (`bateauxAQuai`) ? Jamais tant qu'elle emploie un héros détaché (`detachesDeLaCompagnie`). PUR. MyEdO/game#8024 */
 function sansSonNavire(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): boolean {
   const lieu = c.position?.lieu;
-  if (lieu === undefined || !c.pilotage || !armeUnNavire(s, c.pilotage.profil)) return false;
+  if (lieu === undefined || !c.pilotage || !armeUnNavire(s, c.pilotage.profil) || detachesDeLaCompagnie(s, c.id).length > 0) return false;
   if (placeById(s.worldMap!, lieu)?.port) return bateauxAQuai(s, c.id).length === 0;
   return !s.possessions.some((p) => p.nature === 'navire' && !p.destroyed && compagnieDeLaPossession(s, p) === c.id);
 }

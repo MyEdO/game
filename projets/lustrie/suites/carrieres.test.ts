@@ -123,7 +123,7 @@ function bourses(x: Partie, heros: readonly string[], cie: string): number[] {
 
 /** Un tour de `x` qui paie aux héros `heros` leurs gages de la semaine (`gagesHebdo`), débités de la compagnie `cie` ; chaque
  *  bourse ne bouge que des notes de logement que le journal du tour dit (`faitDeLogement`), chacune payée par son logé, et
- *  des faits d'argent, chacun à sa source : les gages, l'étal, la caution d'un contrat. LDB 75 l.5 ; LDB 66 l.12-16 */
+ *  des faits d'argent, chacun à sa source : les gages, l'étal, le prix d'un contrat. LDB 75 l.5 ; LDB 66 l.12-16 */
 function unTourAuxGages(x: Partie, heros: readonly string[], cie: string): void {
   const s = x.partie.etat();
   const gages = heros.map((h) => toBrass(gagesHebdo(actorStatus(placeDuHeros(s, h)!.heros, s.catalogue), s.catalogue)));

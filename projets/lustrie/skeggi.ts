@@ -101,7 +101,7 @@ const PROFILS_DES_ELFES_NOIRS: Profils = {
   'corsaires-de-karond-kar': profil({ explorer: 1, chasser: 0.6, detrousser: 0.4, defendre: 0.2 }, [...creatures(6, 'elfe-noir'), ...creatures(1, 'elfe-noir-de-haute-naissance'), ...recrues(1, 'medecin', 2)], undefined, [], { portee: 40, jours: 32, rapportMin: 1 }),
 };
 
-/** Les équipages de la côte, chacun à bord de son knarr (Lustria 86 l.52, l.72) : trois marins de Skeggi, chacun de quoi avancer la caution d'une commande, qui servent et portent
+/** Les équipages de la côte, chacun à bord de son knarr (Lustria 86 l.52, l.72) : trois marins de Skeggi, chacun de quoi payer d'avance une commande, qui servent et portent
  *  celles des ports du sud ; quatre pirates de Port Reaver (Lustria 23 l.7), qui guettent la route de la mer et gardent leur port, un des leurs remplacé toutes les quatre
  *  semaines. Valeur d'adaptation MyEdO/game#8024 */
 const PROFILS_DES_EQUIPAGES: Profils = {
