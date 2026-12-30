@@ -174,7 +174,7 @@ export const contenu: ContenuDUnJeu = {
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: { 'cout-de-la-guerre': true, 'voyage-en-pleine-nature': true } },
+  composition: { proseVO: 'enClair', regles: { 'cout-de-la-guerre': true, 'voyage-en-pleine-nature': true } },
   tailleDuGroupe: 4,
   campagnes: [ubersreik],
   scenarios: [],

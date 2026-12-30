@@ -556,6 +556,11 @@ describe('la fenêtre place par place', () => {
     expect(page.querySelector('[data-place="fenetre/large"] .defile p')?.textContent).toBe('Tirez.');
   });
 
+  it('pose sur deux colonnes le texte d’une table plus long que sa place, et lui seul', () => {
+    const colonnes = (n: number) => places([table([ligne('texte', Array.from({ length: n }, (_, k) => `Ligne ${k}`).join('\n'))])]).querySelector('.defile p')!.classList.contains('en-deux');
+    expect([colonnes(4), colonnes(5)]).toEqual([false, true]);
+  });
+
   it('pose un dé sans seuil au large, ce qu’il lit et ce que l’étape en dit à côté (#7160)', () => {
     const page = places([mira([ligne('motif', 'Dégâts')]), { ...table([puce('de', 'Dégâts', '7'), ligne('lu', 'Sept'), ligne('dit/0', 'Trois Blessures.')]), id: 'tirage' }]);
     const de = page.querySelector('[data-place="fenetre/large"] .de-seul')!;

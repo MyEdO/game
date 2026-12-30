@@ -242,7 +242,7 @@ export const contenu: ContenuDUnJeu<typeof LIVRE> = {
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: { 'cout-de-la-guerre': true, 'regie-des-lieux': true, 'voyage-en-pleine-nature': true }, modifications: MODIFICATIONS, livre: LIVRE },
+  composition: { proseVO: 'enClair', regles: { 'cout-de-la-guerre': true, 'regie-des-lieux': true, 'voyage-en-pleine-nature': true }, modifications: MODIFICATIONS, livre: LIVRE },
   tailleDuGroupe: 4,
   campagnes: [chroniques],
   scenarios: [],

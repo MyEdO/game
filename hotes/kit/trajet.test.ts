@@ -158,6 +158,19 @@ it('chaque rangée qui choisit son Test porte le nom de son testeur', () => {
   expect(jeux(page).filter((j) => j !== null && 'type' in j && j.type === 'jetRegler')).toHaveLength(4);
 });
 
+it('chaque testeur de la bande garde ses gestes : ceux du Test en cours en plaques, ceux des autres repliés à leur nom', () => {
+  const quatre = (qui: string) => ['Relancer', 'Ajouter un DR', 'Réussir à coup sûr', 'Pactiser'].map((nom, k) =>
+    bouton(`jetGeste${k}@cascadeEnBande/${qui}`, nom, { type: 'jetRelancer', args: ['cascadeEnBande', qui, String(k)] }));
+  const bande = ['wanda', 'harbull', 'werner'], page = document.createElement('main');
+  page.innerHTML = epreuveDuGroupe({
+    'fenetre.corps': bande.map((qui, k) => jet({ id: `rangee/${k}`, qui, combattant: qui })), 'fenetre.gestes': [partir, ...bande.flatMap(quatre)],
+  }, dessins);
+  expect(page.querySelectorAll('#suites [data-place^="fenetre/plaque-"]'), 'les quatre gestes de Wanda et la suite').toHaveLength(5);
+  const replies = page.querySelector('.menu-de-gestes')!.textContent!;
+  expect(bande.filter((qui) => replies.includes(qui))).toEqual(['harbull', 'werner']);
+  expect(jeux(page), 'aucun geste perdu').toEqual(expect.arrayContaining([partir, ...bande.flatMap(quatre)].map((g) => g.jeu)));
+});
+
 it('projette trois cours distinctes à l’arrivée et ne propose que les gestes ouverts par le récit', () => {
   const suite = bouton('fenetreFermer@recitDeVoyage', 'Continuer', { type: 'fenetreFermer', args: ['recitDeVoyage'] });
   const cours = new Set<string>();

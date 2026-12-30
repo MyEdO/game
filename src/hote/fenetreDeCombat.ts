@@ -237,9 +237,11 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[], titre: str
   const annonces = corps.filter((e) => e.type === 'ligne' && e.id.endsWith('/enjeu'));
   const textes = (els: readonly Element[]) => els.flatMap((e) => (e.type === 'ligne' ? [e.texte] : []));
   if (premier.cible === null && !masque(premier)) {
-    const faits = consequences(etat, p);
     const table = ligneDe(premier)?.genre === 'table';
-    return tirage(etat, premier, table, [...autres.map((e) => autreJet(premier, e)), ...(premier.resultat === null ? textes(annonces) : []), ...textes(issues), ...(table ? faits.map((f) => [f.libelle, f.valeur].filter(Boolean).join(' ')) : [])], titre);
+    // Une table dit ses conséquences en toutes lettres : chacune nomme qui la subit, s'il n'est pas déjà en face.
+    const faits = !table ? [] : p.jets.flatMap((j) => faitsDuJet(etat, 'consequence', j)).map(({ fait, puce: x }) =>
+      [fait.cible === premier.combattant ? null : nomEnVue(etat, fait.cible), [x.libelle, x.valeur].filter(Boolean).join(' ')].filter(Boolean).join(t('ecran.separateur')));
+    return tirage(etat, premier, table, [...autres.map((e) => autreJet(premier, e)), ...(premier.resultat === null ? textes(annonces) : []), ...textes(issues), ...faits], titre);
   }
   const enjeux = premier.poste?.enjeux ?? [];
   const tombe = premier.resultat !== null && !masque(premier), marche = p.jets[0]?.marchandage;

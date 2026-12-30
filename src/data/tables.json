@@ -61836,7 +61836,7 @@
         "ops": [],
         "consequence": {
           "kind": "choix",
-          "invite": "Une pierre levée domine la lande. Vous en approcher ?",
+          "invite": "Une pierre levée se dresse devant vous. Vous en approcher ?",
           "options": [
             {
               "id": "oui",
