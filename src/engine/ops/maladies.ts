@@ -136,7 +136,7 @@ export const OPS_DES_MALADIES = {
   intoxicate: (o, { target, ctx, cat, sujets, sortie, absorber, imbrique, lecteurDe, applyOps }, rang) => {
     // LDB 09 l.475 ; CRB 028 l.212-214
     const de = lecteurDe(rang, desDeclaresDe(o, target, ctx));
-    const duree = o.ivre ? dureePortee(o, ctx, sujets) : undefined;
+    const duree = o.ivre || o.durationMinutes !== undefined || o.durationHours !== undefined ? dureePortee(o, ctx, sujets) : undefined;
     const bu = boire(target, o, { sl: ctx.issue?.sl, now: ctx.now ?? 0, de: () => de('ivresse'), duree }, sortie, cat);
     if (!bu) return;
     // Les ops de la rangée tirée et `tantQuIvre`, sous l'échéance de l'effet d'ivresse et marquées comme lui.

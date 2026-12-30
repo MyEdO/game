@@ -597,6 +597,7 @@ function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
     case 'provisions.jours': return { libelle: t('op.provisions.deVivres'), unite: 'jours' };
     case 'provisions.eauTonneaux': return { libelle: t('op.provisions.deEau'), unite: 'tonneaux' };
     case 'equipage.delta': return { libelle: t('op.equipage.de'), unite: 'marins' }; // MDG 15 l.244
+    case 'embuscadeDeRoute.bande': return { libelle: t('op.embuscadeDeRoute.deLaBande') }; // DSLF 113 l.27
     case 'summon.count': return { libelle: t('op.invocation.deNombre'), posee: true };
     case 'zone.durationRounds': return { libelle: t('op.zone.deDuree'), unite: 'Rounds', posee: true }; // #4202
     case 'augmentWeapon.durationRounds': return { libelle: t('op.armeAugmentee.deDuree'), unite: 'Rounds', posee: true }; // ZI 13 l.475

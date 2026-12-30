@@ -25,6 +25,8 @@ export interface ChampDuDocument {
 
 export interface FieldEditability {
   id: string;
+  /** L'identité du champ (sa déclaration, ou son type porteur et son nom), la même dans toute racine d'un même programme. */
+  cle: string;
   owner: string;
   field: string;
   /** `fichier:ligne` de la DÉCLARATION du champ. */

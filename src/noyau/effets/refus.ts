@@ -9,7 +9,7 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { attaqueSaCible } from '../../engine/magic';
 import { placeById } from '../worldMap';
 import type { IdDeLieu } from '../../lib/idDeLieu';
-import { refusDuRepos } from '../restFlow';
+import { ouvrirLeReposDuLieu, refusDuRepos } from '../restFlow';
 import { recueillirLesRumeurs, refusDesRumeurs } from '../innFlow';
 import { refusDuMarche } from '../landMarketFlow';
 import { refusDuPort } from '../portFlow';
@@ -38,7 +38,7 @@ import type { SpellData } from './contratDesEffets';
 /** Les écrans d'un établissement du lieu (`ouvrirLEtablissement`) : le refus de l'ouvrir pour la compagnie `compagnie` (par
  *  défaut celle du groupe ; seule l'échoppe la lit, #5477), et ce qui l'ouvre. */
 export const ECRANS_D_ETABLISSEMENT: Readonly<Record<Extract<Effect, { type: 'ouvrirLEtablissement' }>['ecran'], { refus(s: Jeu, etablissement: string, compagnie?: string): RaisonDuRefus | null; ouvrir(get: Get, set: SetFn, etablissement: string, effet: Extract<Effect, { type: 'ouvrirLEtablissement' }>): void }>> = {
-  repos: { refus: refusDuRepos, ouvrir: (get, _set, id) => get().ouvrirLeRepos(id) },
+  repos: { refus: refusDuRepos, ouvrir: (get, set, id) => ouvrirLeReposDuLieu(get, set, id) },
   rumeurs: { refus: refusDesRumeurs, ouvrir: (get, set, id, { difficulty }) => recueillirLesRumeurs(get, set, id, difficulty) },
   boutique: { refus: (s, id, compagnie) => refusDeLaBoutique(s, id, compagnie), ouvrir: (get, _set, id, { compagnie }) => get().ouvrirLaBoutique(id, compagnie?.id) },
   marche: { refus: (s) => refusDuMarche(s), ouvrir: (get) => get().ouvrirLeMarche() },

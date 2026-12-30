@@ -836,6 +836,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'fumee'
   | 'fuyant'
   | 'fuyards'
+  | 'gabarits'
   | 'g'
   | 'gagne'
   | 'gain'

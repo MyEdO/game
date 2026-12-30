@@ -6,7 +6,6 @@
  * rend pas. Un genre neuf : un alias et une entrée ici, rien dans l'hôte.
  */
 import { cleDeLaCible } from '../engine/cibleDesignee';
-import { pnjsEnVue } from './visionDuGroupe';
 import { ciblesDesignables } from './cibleDesignee';
 import { natureDeCibleSchema } from '../data/schemas/grammaire/cibleDesignee';
 import { objectifsDeLaPartie, type Jeu } from './etat';
@@ -37,13 +36,7 @@ import { rangeesDesSites } from '../data/schemas/catalogue/sites';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { t } from '../i18n';
 import { file as fichierActions } from '../data/schemas/defs/combat/actions';
-import {
-  cleDEntrainement,
-  entrainementOptions,
-  libelleDEntrainement,
-  cleDuTalentAApprendre,
-  specsAApprendre,
-} from '../engine/activities';
+import { cleDEntrainement, cleDuTalentAApprendre, entrainementOptions, libelleDEntrainement, specsAApprendre } from '../engine/activities';
 import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { estNeeEnPersonnage, exemplairesDeLaPossession } from '../engine/possession';
@@ -67,7 +60,6 @@ import { activeCombatant } from './combat/arme';
 import { garnituresDe } from './emplacementsRapides';
 import { fenetreDAttaque, lieuxVisables, LOCALISATIONS_A_L_ECRAN } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
-import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { NOUVEAU_CHANTIER, cleDeLOption } from './verdictsDInterlude/ouvrages';
@@ -105,10 +97,10 @@ import { libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
 import { bulkCarriers, nomDuNavire } from './carriers';
 import { offresDeCargaison } from './cargaison';
 import { libelleDuDepot, presentationDuDepot } from './interludeEnVue';
-import { nomEnVue } from './visionDuGroupe';
+import { nomEnVue, pnjsEnVue } from './visionDuGroupe';
 import { jaugeDuMoral } from '../engine/crewMorale';
 import { findCargoById } from '../engine/cargo';
-import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
+import { ambitionsDeLaPartie, objetDuNarratif } from './monde/resolveursDuNarratif';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { SEIGNEUR } from '../data/schemas/grammaire/gouvernement';
 import { leChef, lesChefs } from './viesDesChefs';

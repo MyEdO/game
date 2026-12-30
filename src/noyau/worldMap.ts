@@ -38,15 +38,13 @@ import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
 import type { EtatDeLEtablissement } from '../engine/croissances';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { constructionsDebout } from '../engine/constructions';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import { ligneeDeRegion, villeDe, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
-import { memeVille, noeudDe, type MondeEnLecture } from '../engine/factions';
-import { sertLeMetier } from '../engine/items/gabarit';
+import { noeudDe } from '../engine/factions';
 import { compagnieDeLaPlace, compagnieParId, employeurDuGroupe, placeDuHeros } from './compagnies';
 import type { IdDeCompagnie, IdDeRoute } from './designations';
 import type { IdDeLieu, IdDEtablissement, IdDeRegion } from '../lib/idDeLieu';
@@ -68,9 +66,7 @@ import { colonneDeLaTaille } from '../engine/disponibilite';
 import {
   apportsActifs,
   croissanceDuLieu,
-  enFonction,
   estUneAgglomeration,
-  etablissementsBatis,
   niveauEnVue,
   richesseEcrite,
   tailleEcrite,
@@ -479,13 +475,6 @@ export function atteintLaColonne(place: MapPlace, ctx: ConditionCtx, seuil: Sett
 export const villeQuiCommerce = (place: MapPlace, ctx: ConditionCtx, cat: Catalogue): boolean =>
   commerceDuLieu(place, ctx) && atteintLaColonne(place, ctx, 'ville', cat);
 
-/** Un établissement bâti et en fonction de la ville du lieu `lieu` ouvre-t-il un atelier du Métier `metier` (`ateliers` de sa sorte) ?
- *  LDB 23 l.76 ; EDOC 07 l.351 */
-export function atelierDansLaVille(places: readonly MapPlace[], lieu: IdDeLieu, monde: MondeEnLecture, metier: RefDesignee, cat: Catalogue): boolean {
-  const sortes = collectionDuCatalogue('lieuxServices', cat).filter((x) => x.ateliers?.some((id) => sertLeMetier({ id }, 'atelier', metier, cat))).map((x) => x.id);
-  return places.some((p) => memeVille(monde, p.id, lieu) && etablissementsBatis(p, sortes, cat).some((x) => enFonction(p, x, monde)));
-}
-
 /** La Richesse EN JEU du lieu `place` sous `ctx`, MSRC 13 l.52-60 : sa Richesse écrite (`richesseEcrite`) relevée par les
  *  paliers atteints de sa croissance, moins ce que la guerre lui a pris (`MondeEnLecture.pays`), sans descendre sous un. SEUL lecteur de la Richesse jouée d'un lieu. */
 export function richesseDuLieu(place: MapPlace, ctx: ConditionCtx): number | undefined {
@@ -545,8 +534,13 @@ export function lieuDuHeros(s: EtatDuLieuDuGroupe & Pick<EtatDeJeu, 'party' | 'd
   return place && lieuDuGroupe(s, compagnieDeLaPlace(s, place));
 }
 
-/** Où se tient la carte d'une lecture régionale : un lieu, ou une route (la halte d'un trajet). MyEdO/game#5490 */
-export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
+/** Où se tient la carte d'une lecture régionale : un lieu, ou une route (la halte d'un trajet), entière ou à la portion
+ *  `part` de son tracé, de 0 à son bout `a` à 1 à son bout `b` ; `horsPiste` : prise à travers champs. MyEdO/game#5490 ;
+ *  MyEdO/game#5701 */
+export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string; part?: PartDeRoute; horsPiste?: true };
+
+/** Une portion de route, de sa plus petite borne à sa plus grande ; un point, les deux égales. */
+export type PartDeRoute = readonly [number, number];
 
 /** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon la route de
  *  son trajet, au tour de campagne (`TourDeCampagne.trajets`) ou celui du groupe hors tour (`travelPlan`). MyEdO/game#5490, MyEdO/game#6501 */

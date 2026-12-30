@@ -18,6 +18,8 @@ export const op = {
   'op.tirageDeDivinite.de': 'Dieu tiré',
   'op.parChance.de': 'Chance de {chance} %',
   'op.posteDeNavire.de': 'Pièce touchée',
+  'op.embuscadeDeRoute.deLaBande': 'Combien sont-ils ?',
+  'op.maladieDeBete.de': 'Bête malade',
   'op.montureEnFuite.de': 'Monture en fuite',
   'op.tirageDeDivinite': '{dieu} est tiré ; ses dévots : {devots}.',
   'op.occupantEnMain': '{objet} : {bruit} se fait entendre',

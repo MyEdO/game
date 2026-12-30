@@ -15,6 +15,7 @@ import {
   type ItemInstance,
   type SaveGame, humanizeRefus,
 } from '../../../src/noyau';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { partie } from '../skeggi';
 
 /** Une partie de Skeggi ouverte. */
@@ -63,7 +64,7 @@ export const greverLePremierObjet = (c: CompagnieSauvee, depuis: number): Compag
 /** La partie de Skeggi où le groupe de `membres` héros recrutés (`recruterLeHeros`), entré dans sa campagne, se tient à la tour d'Eriksson avec les
  *  Défricheurs de la Baie, qui portent l'or de Pahuax. */
 export function leGroupeALaTour(membres = 1): Ouverte {
-  const x = partie.ouvrir(1);
+  const x = ouvrirAuDepartRetenu(partie)(1);
   const cat = x.partie.etat().catalogue;
   for (let i = 0; i < membres; i++) {
     const depart = brouillonDeLaPartie(7, i, cat);

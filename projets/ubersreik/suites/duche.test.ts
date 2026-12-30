@@ -36,7 +36,8 @@ import { contenu, ubersreik } from '../contenu';
 import habitants from '../releve/habitants.json';
 import { modeles } from '../releve/habitants/index.json';
 import { demarrer } from '../page';
-import { jouerLeTour, ouvrir as ouvrirLaPartie, partie, recharger, sauver } from '../partie';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
+import { jouerLeTour, partie, recharger, sauver } from '../partie';
 import { jouerUnAssaut } from '../../../src/hote/assaut.testkit';
 
 const CARTE = paquetDuJeu(ubersreik).worldMap!;
@@ -174,7 +175,7 @@ describe('les vies du duché', () => {
   }, 60_000);
 
   it('les brigands de Vongal guettent la route de Neufaljung et tombent sur qui la passe', () => {
-    const neuve = ouvrirLaPartie(1);
+    const neuve = ouvrirAuDepartRetenu(partie)(1);
     const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, '2026-01-01T00:00:00.000Z'))) as SaveGame;
     const voyageurs = neuve.partie.etat().compagnies.find((c) => c.faction === 'chasseurs-de-primes')!.id;
     neuve.partie.fermer();

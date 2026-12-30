@@ -9,6 +9,7 @@ import { devisDeTrajet, paquetDuJeu, toBrass } from '../../../src/noyau';
 import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
 import { carnetEnVue } from '../../../src/noyau/campagne';
 import { cadreDe } from '../../../src/noyau/worldMap';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { contenu, partie } from '../skeggi';
 import { demarrer } from '../skeggi-page';
 import { leGroupeALaTour, rechargerAvec } from './skeggi.testkit';
@@ -28,7 +29,7 @@ describe('la carte de Skeggi et Pahuax', () => {
   poserLEcranDeJsdom();
 
   it('la piste du Naufragé sort du plan de Skeggi par son bord haut, en flèche de sortie', () => {
-    const x = partie.ouvrir(1);
+    const x = ouvrirAuDepartRetenu(partie)(1);
     try {
       const plan = planDepuis(x.partie.etat(), CARTE, null, ECRAN_DE_LA_CARTE_DU_MONDE, VILLE.id);
       const bout = plan.lieux.find((l) => l.id === PISTE.b.id)!;
@@ -41,7 +42,7 @@ describe('la carte de Skeggi et Pahuax', () => {
   }, 120_000);
 
   it('le lac du Naufragé ne se passe qu’en barque : la compagnie paie l’aller, le retour y est compris (Lustria 22 l.13, MyEdO/game#7321)', () => {
-    const x = partie.ouvrir(1);
+    const x = ouvrirAuDepartRetenu(partie)(1);
     try {
       const s = x.partie.etat();
       const compagnie = s.compagnies.find((c) => c.faction === 'maisonnee-du-negociant')!.id;

@@ -1,5 +1,6 @@
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
-import { atelierDansLaVille, caleSecheDuLieu, estBateauFluvial, lieuDuGroupe, villeQuiCommerce } from '../worldMap';
+import { atelierDansLaVille } from '../ateliersDeLaVille';
+import { caleSecheDuLieu, estBateauFluvial, lieuDuGroupe, villeQuiCommerce } from '../worldMap';
 import type { InstallationsDuLieu, MapPlace } from '../worldMap';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';

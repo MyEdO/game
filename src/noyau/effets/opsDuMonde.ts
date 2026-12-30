@@ -15,7 +15,6 @@ import { marcheursDe } from '../voyageursDuTrajet';
 import { garanti } from '../../lib/garanti';
 import { membreParId, porteurDuFlow } from '../compagnies';
 import type { EffectEnv } from './environnement';
-import { effectTargets } from './cibles';
 import { equipageABord } from './equipage';
 
 /** La cotisation que l'op du monde `o` sollicite. MyEdO/game#5251 */
@@ -57,20 +56,19 @@ const rameursDuBateau = (s: Jeu, porteurId: string | undefined): Combatant[] | u
 };
 
 /** Combien d'âmes à bord tient le tirage d'un membre du bord, une face chacune : ceux que porte le bateau de la compagnie de
- *  `porteurId`, sinon les héros vivants, l'effectif PNJ, puis la troupe du groupe. MDG 15 l.144, l.148 ; MDG 14 l.15 ; Lustria 83 l.141 */
-export function amesDuBord(s: Jeu, porteurId?: string): number {
+ *  `porteurId`, sinon les héros vivants `heros`, l'effectif PNJ, puis la troupe du groupe. MDG 15 l.144, l.148 ; MDG 14 l.15 ; Lustria 83 l.141 */
+export function amesDuBord(s: Jeu, heros: readonly Combatant[], porteurId?: string): number {
   const rameurs = rameursDuBateau(s, porteurId);
   if (rameurs) return rameurs.length;
   const { crew, troupe } = shipboardSouls(s);
-  return effectTargets(s, 'groupe').length + crew + troupe;
+  return heros.length + crew + troupe;
 }
 
 /** Le membre du bord que désigne la `face` d'un dé à `amesDuBord` faces : un héros, ou un membre sans fiche à son
  *  poste (`posteDuMembre`), que porte l'équipage collectif (`porteursABord`). MDG 15 l.144, l.148 ; MDG 14 l.15 */
-export function membreTire(get: Get, set: SetFn, face: number, porteurId?: string): { heros: Combatant } | { equipage: PorteurABord; poste: PosteDuBord } {
+export function membreTire(get: Get, set: SetFn, face: number, heros: readonly Combatant[], porteurId?: string): { heros: Combatant } | { equipage: PorteurABord; poste: PosteDuBord } {
   const rameurs = rameursDuBateau(get(), porteurId);
   if (rameurs) return { heros: garanti(rameurs[face - 1], String(face), 'rameur tiré') };
-  const heros = effectTargets(get(), 'groupe');
   return face <= heros.length ? { heros: heros[face - 1] }
     : { equipage: equipageABord(get, set), poste: posteDuMembre(get(), face - 1 - heros.length) };
 }

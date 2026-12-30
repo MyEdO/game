@@ -1043,6 +1043,7 @@ export {
   forcesAPreparer,
   interludeEnVue,
   participantDeLInterlude,
+  precisionsDuParticipant,
   libelleDuDepot,
   lieuDeLActivite,
   banqueDInterlude,

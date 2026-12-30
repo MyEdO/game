@@ -1,5 +1,6 @@
 import { objetsAuMonde } from '../../engine/capabilities';
-import { atelierDansLaVille, lieuDuHeros, atteintLaColonne, villeDuLieu } from '../worldMap';
+import { atelierDansLaVille } from '../ateliersDeLaVille';
+import { lieuDuHeros, atteintLaColonne, villeDuLieu } from '../worldMap';
 import { poolDeSpecs } from '../../data/schemas/catalogue/ids';
 import { settlementSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { cleDeProgression } from '../../engine/modeleDeProgression';

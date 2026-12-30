@@ -43,7 +43,7 @@ import {
   poserLaReparationTemporaire,
 } from './voyageEnMer/reparationTemporaire';
 import { estUnAeronef } from '../engine/airNavigation';
-import { avancerLeTrajet, baseHoursPerDay, finishRecap, segmentDuVoyage, seuilDEtape, seuilPasse, stepRecapLines } from './travelFlow';
+import { avancerLeTrajet, baseHoursPerDay, finishRecap, segmentDuVoyage, stepRecapLines } from './travelFlow';
 import type { TravelPlan, TravelRecapDay } from './travelFlow';
 import type { TravelMode } from '../engine/travel';
 import { vehicleCombatant, type CombatantEnVoie } from '../engine/vehicle';
@@ -97,7 +97,7 @@ import {
 } from './rollSeam';
 import { rencontreDeLEtape, rencontresDuJour, tablesDEtape } from './rencontresDeVoyage';
 import { etapesDuTrajet, suffixeDEtape } from './travelPostes';
-import { marcheursDe } from './voyageursDuTrajet';
+import { marcheursDe, seuilDEtape, seuilPasse } from './voyageursDuTrajet';
 import { lieuDeLaRoute } from '../engine/modeleDeProgression';
 import type { BuiltCascadeStep } from './stepBrand';
 import { equipageApte } from './monde/combatants';

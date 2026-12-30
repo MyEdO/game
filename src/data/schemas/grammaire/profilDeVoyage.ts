@@ -12,7 +12,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { conditionAuxKinds } from './mecanique/conditions';
-import { ref } from './ref';
+import { ref, refs } from './ref';
 import { deDeTirageSchema } from './valeurs/des';
 import { formuleSansActeurSchema } from './valeurs/formules';
 import { structureDuDomaine } from './interne/domaine';
@@ -40,6 +40,13 @@ export const cadenceDeRencontreSchema = structureDuDomaine(nommerChamps(z.strict
   seuil: z.number().int().min(1),
 }).refine(({ die, seuil }) => seuil <= die.n * die.sides, { path: ['seuil'], message: 'le seuil dépasse la plus haute face du dé : aucune Étape ne tirerait de rencontre.' }),
 { die: { label: 'dé' }, seuil: { label: 'rencontre à partir de' } }), DU_PROFIL);
+
+/** Les rencontres d'un jour hors des routes : leur dé (`cadence`) et leurs tables, dans l'ordre où le terrain y trouve la
+ *  sienne (`lieu`), la sans-lieu valant partout. DSLF 113 l.5, l.13-57 */
+export const rencontresEnPleineNatureSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  cadence: cadenceDeRencontreSchema,
+  tables: refs('table', { min: 1 }),
+}), { cadence: { label: 'dé du jour' }, tables: { label: 'tables' } }), { raison: 'les rencontres hors des routes, que seul le profil de voyage compose', ticket: 5701 });
 
 /** Une table que tire un jour de trajet à son lieu (`tables.json › lieu`, en tout lieu sans lui), `tirages` fois, ou
  *  `sansMarcher` fois en selle ou en voiture. SYL 09 l.51-55 */
