@@ -46,8 +46,8 @@ import type { SceneEntity } from './monde/scene';
 import { modificateursSociauxPsy, peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { sourceCombattant } from '../engine/psychology';
-import { accueilDuGroupe, haisDuPnj, refusDInteragir } from './accueil';
-import { ficheDuPnjDeScene, pnjAuPreset } from './monde/sceneNpc';
+import { accueilDuGroupe, refusDInteragir, sansLesHais } from './accueil';
+import { ficheDuPnjDeScene, vendeurAuPreset } from './monde/sceneNpc';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import { appraiseEstimate } from '../engine/appraisal';
 import { hasTalent } from '../engine/magic';
@@ -127,7 +127,6 @@ import {
   openPartyTest,
   ouvrirLEtape,
   participantsDuJet,
-  sourceSansDe,
   stepDetail,
   testeurPrevu,
   worldStep,
@@ -151,7 +150,7 @@ import type { LootGear } from './pendings/butin';
 import { etapeDeMarchandage, jetDeLOpposant, marchandeurDuGroupe, oppositionDuMarchand, oppositionEnvers, VAINQUEUR_DU_GROUPE } from './negoceDeCargaison';
 import { ecrireLeGrimoire, jetsDeLIdentite } from '../engine/grimoire';
 import { desDuMJMontres, ouvrirLeLot, tirerALaGraine, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
-import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { paysDuLieu } from './paysDuLieu';
 import {
   cleDeBillet,
@@ -984,16 +983,6 @@ export const refusDuMarchand = (s: Parameters<typeof refusDInteragir>[0], entity
 
 /** La fiche du marchand de l'échoppe `m`, s'il est un personnage de la scène. */
 const ficheDuMarchand = (s: Jeu, m: MerchantState): Combatant | undefined => ficheDuPnjDeScene(s, m.entityId, accueilDuGroupe(s));
-
-/** Le vendeur de billets du preset `presetId` du narratif, sur sa fiche. EDO 01 l.142 */
-export const vendeurAuPreset = (s: EtatDeLEtal, presetId: string): Combatant | undefined =>
-  pnjAuPreset(presetId, `vendeur-${presetId}`, presetDuNarratif(s.campaignNarratif), sourceSansDe, objetDuNarratif(s.campaignNarratif, s.catalogue), s.catalogue);
-
-/** Ceux de `heros` avec qui le marchand `pnj` ne refuse pas d'interagir (`haisDuPnj`). LDB 21 l.39 */
-export function sansLesHais(s: Jeu, pnj: Combatant | undefined, heros: readonly Combatant[]): Combatant[] {
-  const hais = new Set((pnj ? haisDuPnj(s, pnj) : []).map((h) => h.heros.id));
-  return heros.filter((h) => !hais.has(h.id));
-}
 
 export function ouvrirLeMarchand(get: Get, set: Set, entityId: string): void {
   const ent = marchandDeLaScene(get(), entityId);

@@ -14,7 +14,7 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { applyEffects, runFlow } from './effets/effets';
 import { engage } from './creation/engagement.testkit';
 import { deriveChapterRecap, snapshotChapitre } from './chapitreRecap';
-import { dataLabel } from '../data/schemas/dataLabel';
+import { fixtureText } from '../i18n/fixtureText';
 import { snapshotSave } from './persistance/save';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { poserLaCampagne } from './campagne.testkit';
@@ -94,7 +94,7 @@ describe('deriveChapterRecap — le récap est une DIFFÉRENCE, pas un journal (
     const depuis = snapshotChapitre([hero('mort', 0)], 0);
     const r = deriveChapterRecap({
       cloture: CLOTURE, depuis,
-      objectifs: [{ texte: dataLabel('Passe franchie (fixture)') }],
+      objectifs: [{ texte: fixtureText('Passe franchie (fixture)') }],
       party: [hero('mort', 0, { dead: true })], lieux: [],
     });
     expect(r).toEqual({ titre: CLOTURE.titre, px: 0, objectifs: [{ texte: 'Passe franchie (fixture)' }], tombes: [{ id: 'mort', label: 'MORT' }], lieux: [] });

@@ -1,5 +1,6 @@
 /** Les OBJECTIFS SECRETS (`Objective.secret`) : qui les voit, et la partie telle que la reçoit un siège de la table. MyEdO/game#5278 */
 import { EMPTY_FLOW } from '../engine/flowCore';
+import { tableTotale } from '../lib/tableTotale';
 import type { Jeu, Objective } from './etat';
 import type { OptionPortee } from './noeudDeChoix';
 import type { PendingCascade } from './pendings/cascade';
@@ -60,5 +61,5 @@ export const vueDuSiege = <E extends Jeu>(etat: E, siege: number): E => {
     pendingCascade: etat.pendingCascade && sequenceEnVue(etat, siege, etat.pendingCascade),
     suspendedCascades: etat.suspendedCascades.map((pc) => sequenceEnVue(etat, siege, pc)),
   };
-  return { ...vue, ...Object.fromEntries(A_JOUER.map((cle) => [cle, sansLesPoses(vue[cle])])) };
+  return { ...vue, ...tableTotale(A_JOUER, (cle) => sansLesPoses(vue[cle])) };
 };

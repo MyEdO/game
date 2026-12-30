@@ -16,7 +16,9 @@ import type { BargainOutcome } from '../engine/bargain';
 import { t } from '../i18n';
 import { skillBaseValue } from '../engine/skills';
 import { entreeDeRefus } from '../engine/journal';
-import { ouvrirMarchandage, refusSansNegociateur, sansLesHais, vendeurAuPreset } from './merchantFlow';
+import { sansLesHais } from './accueil';
+import { ouvrirMarchandage, refusSansNegociateur } from './merchantFlow';
+import { vendeurAuPreset } from './monde/sceneNpc';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 
 /** Le billet payé que le groupe tient en main : ses routes restantes, dans l'ordre du trajet. */
