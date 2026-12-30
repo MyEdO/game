@@ -316,12 +316,12 @@ export const duChaos = (spell: Pick<SpellLike, 'famille'>, cat: Catalogue): Pick
 /** Le Test de lancement de `spell` par `caster` : ce qu'il teste et, pour un Sort, son contexte et son Domaine
  *  (`domaineDuLancement`), hors Prière et rune. SOURCE UNIQUE du jet, de ses relectures, de son estimation et de sa fenêtre. LDB 46 l.22-24 ;
  *  LDB 40 l.13 ; HEPG 16 l.42 */
-export function testDuLancement(caster: Combatant, spell: SpellLike, cat: Catalogue): Pick<JetDeTest, 'contexte' | 'domaine' | 'chaosMagic'> & { teste: { skill: CastInfo['skill']; characteristic: CharKey }; composeSonDR: true } {
+export function testDuLancement(caster: Combatant, spell: SpellLike, cat: Catalogue): Pick<JetDeTest, 'contexte' | 'domaine' | 'chaosMagic' | 'sort'> & { teste: { skill: CastInfo['skill']; characteristic: CharKey }; composeSonDR: true } {
   const info = castInfo(spell);
   const teste = { skill: info.skill, characteristic: castingCharKey(caster, info, cat) };
   if (castInfoIsPrayer(spell) || estUneRune(spell)) return { teste, composeSonDR: true };
   const domaine = domaineDuLancement(caster, spell, cat);
-  return { teste, contexte: 'incantation', composeSonDR: true, ...(domaine ? { domaine } : {}), ...duChaos(spell, cat) };
+  return { teste, contexte: 'incantation', composeSonDR: true, ...(spell.id === undefined ? {} : { sort: spell.id }), ...(domaine ? { domaine } : {}), ...duChaos(spell, cat) };
 }
 
 /** Le Test de lancement `test` de `c` tel que le lisent les effets et les passifs qui le bornent. LDB 46 l.119 ; HEPG 16 l.42 */

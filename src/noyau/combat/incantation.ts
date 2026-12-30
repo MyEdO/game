@@ -117,6 +117,7 @@ import {
   lectureDe,
   refusDeLier,
   runesAFrapper,
+  refusDeMain,
   refusDeTenir,
   retientLeSort,
 } from '../../engine/lecture';
@@ -549,9 +550,11 @@ export function supportDuSort(s: JeuAvecCatalogue & Pick<Jeu, 'campaignNarratif'
     return refus ? { refus } : { support: { uid, grimoire: canCastFromGrimoire(lanceur, spell, cat), inscription: true } };
   }
   if (retientLeSort(item, spell, cat)) {
-    const refus = refusDeTenir(lanceur, item) ?? refusDeLier(lanceur, spell.id, cat);
+    const refus = refusDeTenir(lanceur, item) ?? refusDeMain(lanceur, item, !!s.battle, cat) ?? refusDeLier(lanceur, spell.id, cat);
     return refus ? { refus } : { support: { uid, grimoire: canCastFromGrimoire(lanceur, spell, cat), inscription: true } };
   }
+  const main = item.sortRetenu ? refusDeMain(lanceur, item, !!s.battle, cat) : null;
+  if (main) return { refus: main };
   const tient = (condition: Condition): boolean => sousSaMagie(condition, lanceur, item, circonstancesDuGroupe(s), cat);
   const lue = lectureDe(lanceur, item, spell.id, s.gameTime, tient, objetDuNarratif(s.campaignNarratif, cat), cat);
   return 'refus' in lue ? lue : { support: lue.lecture };

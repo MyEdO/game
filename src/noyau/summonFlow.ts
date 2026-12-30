@@ -714,6 +714,13 @@ export function retirerLesInvocations(get: Get, set: SetFn, battle: BattleState,
   return a;
 }
 
+/** L'invoqué `id` s'en va, en rencontre ou en scène, et rend sa sortie ; rien de qui n'est pas invoqué. VDM 02 l.732 */
+export function renvoyerLInvoque(get: Get, set: SetFn, id: string): EntreeDuJournal[] {
+  const lui = (c: Readonly<Combatant>): boolean => c.id === id && !!c.summon;
+  const { battle } = get();
+  return [...retirerLesInvocationsEnScene(get, set, lui), ...(battle ? retirerLesInvocations(get, set, battle, lui) : [])];
+}
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   clotures: {

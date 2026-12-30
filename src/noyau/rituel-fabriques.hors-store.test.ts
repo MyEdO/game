@@ -318,6 +318,6 @@ describe('Les Fabriqués, les élémentaires mineurs et le marais-vivant (VDM 02
     expect(invoquees(banc)).toHaveLength(1);
     if (interlude) { banc.actions.ouvrirLInterlude(3); draineCascade(banc.getState, 200, poseSansEffet); pratiquer(banc.getState, id, ACTIVITE, { spellId: LIER }); } else banc.actions.focaliserLeSort(id, LIER);
     aboutir(banc, LIER);
-    expect([pierre().etat, invoquees(banc).filter((c) => !c.dead)]).toEqual([{ id: 'habite', esprit: 'elementaire-mineur' }, []]);
+    expect([pierre().etat, invoquees(banc).filter((c) => !c.dead)]).toEqual([{ id: 'habite', esprit: 'elementaire-mineur', vieDeLEsprit: expect.objectContaining({ minutes: expect.any(Number) }) }, []]);
   });
 });

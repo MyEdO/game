@@ -409,9 +409,16 @@ export function ciblesAPulsion(porteur: Combatant, cat: Catalogue = catalogueDuP
  *  s'étend à eux, alliés compris. LDB 21 l.21, l.41 ; PDTC 27 l.383 ; #3045 */
 export function ciblesDePulsion(porteur: Combatant, combattants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   const cibles = ciblesAPulsion(porteur, cat);
-  const tous = attaqueImposee(porteur, cat)?.parmi === 'tous';
+  const tous = attaqueImposee(porteur, cat, combattants)?.parmi === 'tous';
   if (!cibles.length && !tous) return [];
   return combattants.filter((c) => c.id !== porteur.id && !c.dead && !isOutOfAction(c, cat) && (tous || cibles.some((cb) => vise(cb, sourceCombattant(c), 'appartenance', porteur, cat))));
+}
+
+/** Ceux de `combattants` que `porteur` attaque sans trêve (op `tourImpose`, `acharne`), ses adversaires tombés : les êtres conscients,
+ *  alliés compris. VDM 12 l.891 */
+export function ciblesDeLAcharne(porteur: Combatant, combattants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  const imposee = attaqueImposee(porteur, cat, combattants);
+  return imposee?.acharne && imposee.parmi === 'tous' ? ciblesDePulsion(porteur, combattants, cat).filter((c) => !isInanimate(c)) : [];
 }
 
 /** `refreshDefendedPsych` pour TOUT un roster (chacun mesuré contre l'ensemble) — forme appelée par les

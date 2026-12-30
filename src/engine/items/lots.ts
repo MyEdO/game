@@ -133,6 +133,12 @@ export function casesDeMain(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   return { main: principale || secondaire, secondaire: principale && secondaire };
 }
 
+/** Les mains valides de `c` que son set actif laisse vides. VDM 12 l.743 ; LDB 18 l.263 */
+export function mainsLibres(c: Combatant, cat: Catalogue): number {
+  const cases = casesDeMain(c, cat), set = activeLoadout(c);
+  return (cases.main && !set?.main ? 1 : 0) + (cases.secondaire && !set?.secondaire && !(set && setADeuxMains(c, set, cat)) ? 1 : 0);
+}
+
 /** `c` a l'usage de ses deux mains à la fois. LDB 18 l.263 */
 export function deuxMainsUtilisables(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return casesDeMain(c, cat).main && !partieDuBrasInutilisable(c, 'secondaire') && !cannotWieldTwoHanded(c, cat);

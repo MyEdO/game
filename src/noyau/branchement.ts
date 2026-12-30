@@ -15,12 +15,12 @@ import {
   setConditionGainedHook,
   setWoundsLostHook,
   finDEffet,
-  modificateurAuChoix,
   prochainesAttaquesConsommees,
   removeActiveEffects,
 } from '../engine/conditions';
 import { consommerLesProchains, prochainsConsommes } from '../engine/prochainsModificateurs';
-import type { Applique } from '../engine/faits';
+import { bonusAuChoixDuJet } from '../engine/lecture';
+import { entreeDeFait, type Applique } from '../engine/faits';
 import { prochainTestDOffice } from '../engine/issueDeSeance';
 import type {
   ActiveEffect,
@@ -28,6 +28,7 @@ import type {
   LigneDeSource,
 } from '../engine/types';
 import { retirerLesUnites } from '../engine/items/inventaire';
+import { detruireLObjetVise } from '../engine/items/usure';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
@@ -175,28 +176,31 @@ function eteindreLesEffets(get: Get, set: Set, id: string, choisir: (porteur: Co
   get().ecrireAuJournal(dit);
 }
 
-/** Une unité de l'objet `uid` quitte `id`, dite au journal. VDM 12 l.743 */
+/** Une unité de l'objet `uid` quitte `id`, dite au journal ; habité, il se brise. VDM 12 l.743, l.746 */
 function consommerLObjet(get: Get, set: Set, id: string, uid: string): void {
   const dit: Applique = [];
   set(ecrireActeur(get(), id, (x) => {
     const porteur = structuredClone(x);
-    retirerLesUnites(porteur, { [uid]: 1 }, dit, undefined, get().catalogue);
+    const habite = porteur.items?.some((i) => i.uid === uid && i.etat?.esprit !== undefined);
+    const brise = habite ? detruireLObjetVise(porteur, uid, get().catalogue) : null; // VDM 12 l.746
+    if (brise) dit.push(entreeDeFait(porteur, brise));
+    else retirerLesUnites(porteur, { [uid]: 1 }, dit, undefined, get().catalogue);
     return porteur;
   }));
   get().ecrireAuJournal(dit);
 }
 
-/** Le bonus laissé au choix de son porteur (`modificateurAuChoix`) que joue le jet neuf `jet`, son effet éteint ou son objet consommé (VDM 12 l.743) : celui que
+/** Le bonus laissé au choix de son porteur (`bonusAuChoixDuJet`) que joue le jet neuf `jet`, son effet éteint ou son objet consommé (VDM 12 l.743) : celui que
  *  porte déjà sa cible (`jouerLeModificateur`), ou, d'un porteur qu'aucun siège humain ne tient, celui de tout jet de sa
  *  portée, politique maison. PDTC 27 l.363 */
 function bonusAuChoix(get: Get, set: Set, jet: JetDeTest, cible: Cible, { forcee }: OrigineDuJet): LigneDeSource | null {
   const s = get();
   const c = porteurDuJet(s, jet);
-  const offert = c && modificateurAuChoix(c, jet, s.catalogue);
+  const offert = c && bonusAuChoixDuJet(c, jet, !!s.battle, s.catalogue);
   const dejaJoue = !!offert && cible.sources.some((x) => x.cause === offert.source.cause);
   if (!offert || !(dejaJoue || (!forcee && !tenuParUnHumain(s, c.id)))) return null;
   if ('objet' in offert) consommerLObjet(get, set, c.id, offert.objet);
-  else eteindreLesEffets(get, set, c.id, (porteur) => { const a = modificateurAuChoix(porteur, jet, s.catalogue); return a && 'effet' in a ? [a.effet] : []; });
+  else eteindreLesEffets(get, set, c.id, (porteur) => { const a = bonusAuChoixDuJet(porteur, jet, !!s.battle, s.catalogue); return a && 'effet' in a ? [a.effet] : []; });
   return dejaJoue ? null : offert.source;
 }
 

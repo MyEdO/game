@@ -2525,6 +2525,27 @@
       {
         "op": "attackKeyword",
         "keyword": "magic"
+      },
+      {
+        "op": "tantQue",
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "territorial"
+            }
+          }
+        },
+        "passive": [
+          {
+            "op": "tourImpose",
+            "geste": "errer",
+            "sansSorcier": true
+          }
+        ]
       }
     ],
     "variants": [

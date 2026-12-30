@@ -1745,8 +1745,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   horsDuMonde?: { sort: string; jusquA?: number; rendu?: true; parLeSort?: true };
   /** Nul ne perçoit l'objet, jusqu'à la minute `jusquA` ou à demeure (`inapercu.cibleObjet`). LDB 42 l.203 */
   inapercu?: { jusquA?: number };
-  /** L'état d'un vivre ou d'un objet (`etats-d-objet.json`), jusqu'à la minute `jusquA` ou à demeure (`poserLEtatDeLObjet`). `esprit` : la créature qui y est liée. LDB 47 l.97 ; RM 48 l.179 ; VDM 10 l.464 ; HEPG 37 l.13 */
-  etat?: { id: string; jusquA?: number; esprit?: string };
+  /** L'état d'un vivre ou d'un objet (`etats-d-objet.json`), jusqu'à la minute `jusquA` ou à demeure (`poserLEtatDeLObjet`). `esprit` : la créature qui y est liée ; `vieDeLEsprit` : ce qu'il
+   *  lui restait à vivre quand on l'a liée. LDB 47 l.97 ; RM 48 l.179 ; VDM 10 l.464 ; HEPG 37 l.13 ; VDM 02 l.464 */
+  etat?: { id: string; jusquA?: number; esprit?: string; vieDeLEsprit?: { minutes: number; dureeDouble?: import('./flowCore').Condition } };
   /** Qui a lié à l'objet l'esprit de son `etat`. VDM 12 l.746 */
   lieurDeLEsprit?: string;
   /** Le Sort que retient l'esprit de l'objet, jusqu'à ce qu'il se libère. VDM 12 l.745 */

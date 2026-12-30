@@ -48,10 +48,6 @@ import { isWearable, armuresSansLeurDoublure, manqueDeDoublure } from '../engine
 import { canStow } from '../engine/items/rangement';
 import { itemLabel } from '../engine/items/don';
 import { detruireLObjetVise } from '../engine/items/usure';
-import { deSansFenetre } from './testSansFenetre';
-import { applySummon } from './summonFlow';
-import { MINUTES_PER_DAY } from '../engine/clock';
-import { isOutOfAction } from '../engine/conditions';
 import { isOffHandEligible, setADeuxMains, mainsDuPorteur } from '../engine/items/maniement';
 import { objetEtContenu } from '../engine/items/lacher';
 import { attendUnPoison, estUnPoison } from '../engine/consumables';
@@ -80,6 +76,7 @@ import {
   ecrireLesPorteurs,
   patchDuTransfert,
 } from './monde/carrier';
+import { libererLesEspritsDesObjetsBrises } from './espritsDesObjets';
 import { faitsDesGriefs } from './griefs';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
@@ -149,7 +146,7 @@ import {
 import { skillCharacteristicById } from '../engine/character';
 import { partieDuBrasInutilisable } from '../engine/bras';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
-import { blessuresReconciliees, bonus, effectiveChar } from '../engine/characteristics';
+import { blessuresReconciliees } from '../engine/characteristics';
 import {
   add,
   fromBrass,
@@ -1313,21 +1310,7 @@ export function nourrirLObjet(get: Get, set: Set, uid: string, nourrir: boolean)
   });
 }
 
-/** `hero` brise `objet` : son esprit obéit à qui l'a lié, s'il est du groupe et valide, sinon une issue se tire ; il vit autant de jours
- *  que le Bonus de Force Mentale de son maître. VDM 12 l.746 ; VDM 02 l.456-460 */
-function briserLObjetHabite(get: Get, set: Set, hero: Combatant, objet: ItemInstance, { esprit, issues }: Extract<NonNullable<ReturnType<typeof occupantDeLObjet>>, { esprit: string }>): void {
-  const { catalogue: cat, gameTime, party } = get();
-  const lieur = party.find((h) => h.id === objet.lieurDeLEsprit && !isOutOfAction(h));
-  mutLoadout(set, hero.id, (c) => { detruireLObjetVise(c, objet.uid, cat); });
-  const issue = lieur ? issues.auLieur : issues.sinon[deSansFenetre({ n: 1, sides: issues.sinon.length }) - 1];
-  if (issue === 'disparait') return;
-  const maitre = garanti(membreParId(get(), (lieur ?? hero).id), hero.id, 'maître de l’esprit');
-  const jours = Math.max(1, bonus(effectiveChar(maitre, 'force-mentale', cat)));
-  get().ecrireAuJournal(applySummon(get, set, maitre, { creature: { id: esprit as Id<'creature'> }, count: 1, camp: issue },
-    { label: itemLabel(objet, cat), jusqua: gameTime + jours * MINUTES_PER_DAY }));
-}
-
-/** Le héros qui a l'objet `uid` libère son occupant (`occupantDeLObjet`), en brisant celui qu'un esprit habite (`briserLObjetHabite`) : la Qualité qui le retient quitte l'objet, et sa
+/** Le héros qui a l'objet `uid` libère son occupant (`occupantDeLObjet`), en brisant celui qu'un esprit habite (`libererLesEspritsDesObjetsBrises`) : la Qualité qui le retient quitte l'objet, et sa
  *  table se tire pour lui. ADE II 04 l.179 */
 export function libererLOccupant(get: Get, set: Set, uid: string): void {
   if (refuseSi(get, set, refusDInventaire)) return;
@@ -1341,7 +1324,8 @@ export function libererLOccupant(get: Get, set: Set, uid: string): void {
   if (!occupant) return void refuseSi(get, set, () => ({ motif: 'objetSansOccupant', objet: dataLabel(objet.label) }));
   if ('esprit' in occupant) {
     get().ecrireAuJournal(entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'liberer', objet: objetTenu(objet) }));
-    briserLObjetHabite(get, set, hero, objet, occupant);
+    mutLoadout(set, heroId, (c) => { detruireLObjetVise(c, uid, cat); });
+    libererLesEspritsDesObjetsBrises(get, set);
     return;
   }
   mutLoadout(set, heroId, (c) => {

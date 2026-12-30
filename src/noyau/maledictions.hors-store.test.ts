@@ -11,13 +11,13 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { effectiveArmourAt } from '../engine/characteristics';
-import { isFrenzied } from '../engine/psychology';
+import { ciblesDeLAcharne, isFrenzied } from '../engine/psychology';
 import { desarmer } from './combat/desarmement';
 import { lignesDAttaqueDeLObjet, lignesDeParadeDeLObjet } from '../engine/qualities/dispatch';
 import { qualitesQuiServent } from '../engine/pieceDArmure';
 import { testValue } from '../engine/skills';
 import { gestesDesEffets } from '../engine/gesteOffert';
-import { effetAgit } from '../engine/suspension';
+import { effetAgit, effetsAgissants } from '../engine/suspension';
 import { attaqueImposee, cibleDuTesteur, combatTestPenalty, issuesDuTest } from '../engine/conditions';
 import { applyOps } from '../engine/ops';
 import { evaluateTest } from '../engine/tests';
@@ -29,6 +29,25 @@ import { degatsAuDR, type AttackResult } from '../engine/combat';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { draineCascade } from './cascade.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { checkBattleOver } from './combat/finDeCombat';
+import { cibleImposee, mouvementImpose } from './refusDuTour';
+import { advanceTurn } from './combat/passageDuTour';
+import { voileDuLieu } from './meteoDuLieu';
+import { franchirLesAuras } from './combat/entreeDansLAura';
+import { libererLesEspritsDesObjetsBrises } from './espritsDesObjets';
+import { cibleDeLaLigne, refusDEvaluation } from './merchantFlow';
+import { refusDuLancer } from './combat/incantation';
+import { jouerLIssueDuTest } from './triggeredEffects';
+import { bonusAuChoixDuJet } from '../engine/lecture';
+import { testDuLancement } from '../engine/magic';
+import { detruireLObjetVise } from '../engine/items/usure';
+import { revelerLObjet } from '../engine/items/connaissance';
+import { campOf } from '../engine/relations';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { findSpellById } from '../data';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
+import { runFlow } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
 import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
@@ -212,4 +231,246 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
   });
   const blessuresAuDR = (E: Combatant, H: Combatant, dr: number): number =>
     Math.max(1, degatsAuDR(E, weaponFromItem(objet('epee')), 62, dr, cat()) - bonusDe(H, 'endurance'));
+
+  const etats = (id: string) => acteur(id).conditions.map((x) => x.id);
+  const battle = () => banc.getState().battle!;
+  const aSonTour = (id: string) => banc.setState((x) => ({ battle: x.battle && { ...x.battle, turn: x.battle.order.indexOf(id), acted: false } }));
+
+  it('coincée, seule l’épée quitte la main : l’autre arme et le second membre servent, et la vulnérabilité finit avec l’Action (l.853)', () => {
+    const [epee, dague] = [objet('epee-de-retenue'), objet('dague')];
+    const { H, E } = setup(epee);
+    H.items = [epee, dague];
+    H.loadouts = [{ id: 'set', main: epee.uid, secondaire: dague.uid }];
+    recomputeLoadout(H);
+    acteur(E.id).items = [objet('cotte-de-mailles-de-bravoure-usurpee', [])];
+    frapper(acteur(H.id), acteur(E.id), epee, { netSL: 2 });
+    expect(acteur(H.id).weapons.map((w) => w.uid).filter((u) => u === epee.uid || u === dague.uid)).toEqual([dague.uid]);
+    const vulnerable = () => effetsAgissants(acteur(H.id)).some((e) => e.passive?.some((o) => o.op === 'incomingAttackMod'));
+    expect(vulnerable(), 'la lame coincée n’expose pas à elle seule').toBe(false);
+    aSonTour(H.id);
+    banc.actions.jouerLeGesteOffert(H.id, gestesDesEffets(acteur(H.id))[0]!.id);
+    expect(vulnerable(), 'pendant l’Action').toBe(true);
+    draineCascade(banc.getState, 200, () => 1);
+    expect(acteur(H.id).weapons.some((w) => w.uid === epee.uid)).toBe(true);
+    banc.setState((x) => ({ battle: x.battle && { ...x.battle, order: [H.id, E.id], baseOrder: [H.id, E.id], turn: 1 } }));
+    advanceTurn(banc.getState, banc.setState);
+    draineCascade(banc.getState, 200, () => 99);
+    expect(vulnerable(), 'le Round passé').toBe(false);
+  });
+
+  it('sans armure, l’épée se coince au premier Critique, pas avant (l.855)', () => {
+    const epee = objet('epee-de-retenue');
+    const { H, E } = setup(objet('cape'));
+    E.items = [epee];
+    E.loadouts = [{ id: 'set', main: epee.uid }];
+    E.activeLoadoutId = 'set';
+    recomputeLoadout(E);
+    const enMain = () => acteur(E.id).weapons.some((w) => w.uid === epee.uid);
+    frapper(E, H, epee, { netSL: 2 });
+    expect(enMain()).toBe(true);
+    frapper(acteur(E.id), acteur(H.id), epee, { netSL: 5, critical: true, attackerRoll: 44 }, 20);
+    expect(enMain()).toBe(false);
+  });
+
+  it('sous la fureur, nul ennemi debout, l’allié conscient le plus proche devient la cible, et le combat dure (l.891)', () => {
+    const hache = objet('hache-de-fureur-incessante');
+    const { H, E } = setup(hache);
+    frapper(H, E, hache, {});
+    const allie = { ...structuredClone(acteur(H.id)), id: 'allie', activeEffects: [], psychState: undefined, pos: { x: 12, y: 10 } } as Combatant;
+    battle().combatants.push(allie);
+    const cible = () => cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), null), acteur(H.id), cat())?.id;
+    expect(cible()).toBe(E.id);
+    for (const c of battle().combatants) if (c.kind === 'ennemi') { c.dead = true; c.wounds = { ...c.wounds, current: 0 }; }
+    expect(cible()).toBe('allie');
+    expect(ciblesDeLAcharne(acteur(H.id), battle().combatants, cat()).map((c) => c.id)).toEqual(['allie']);
+    expect(checkBattleOver(banc.getState, banc.setState), 'un être conscient reste').toBe(false);
+    applyOps(acteur(H.id), [{ op: 'condition', id: { id: 'sonne' }, value: 1 }] as GameOp[], { catalogue: cat(), auteurId: null, idNeuf: idsDeTest });
+    draineCascade(banc.getState);
+    expect(checkBattleOver(banc.getState, banc.setState), 'sonné').toBe(true);
+  });
+
+  it('la puanteur colle un jour : qui a l’odorat fin et entre à 6 mètres résiste ou vomit, un autre non (l.900)', () => {
+    const pistolet = objet('pistolet-de-solitude-involontaire');
+    const { H, E } = setup(pistolet);
+    H.pos = { x: 4, y: 4 };
+    battle().combatants.forEach((c, i) => { if (c.kind === 'ennemi') c.pos = { x: 30, y: 20 + i }; });
+    const [nez, sansNez] = battle().combatants.filter((c) => c.kind === 'ennemi');
+    nez!.talents = [...nez!.talents, { talentId: 'sens-aiguise', spec: 'odorat', times: 1 }];
+    const soc = () => testValue(acteur(H.id), { characteristic: 'sociabilite' }, undefined, cat());
+    const avant = soc();
+    frapper(H, E, pistolet, { netSL: 2 });
+    frapper(acteur(H.id), acteur(E.id), pistolet, { netSL: 2 });
+    expect(soc(), 'deux tirs ne s’ajoutent pas').toBe(Math.max(0, avant - 30));
+    const approcher = (c: Combatant) => {
+      const depart = c.pos!;
+      acteur(c.id).pos = { x: 5, y: 4 };
+      franchirLesAuras(banc.getState, banc.setState, acteur(c.id), depart, [{ x: 5, y: 4 }]);
+      draineCascade(banc.getState, 200, () => 99);
+      return etats(c.id).includes('sonne');
+    };
+    expect(approcher(sansNez!)).toBe(false);
+    acteur(sansNez!.id).pos = { x: 30, y: 25 };
+    expect(approcher(nez!)).toBe(true);
+  });
+
+  it.each(['capuchon', 'echarpe'])('%s sur les oreilles protège de l’assourdissement, pas du bruit (l.837)', (id) => {
+    for (const equipped of [true, false]) {
+      const marteau = objet('dechireur-de-sociabilite');
+      const { H, E } = setup(marteau);
+      E.items = [{ ...objet(id), equipped }];
+      const avant = E.wounds.current;
+      frapper(H, E, marteau, { netSL: 3, woundsLost: 0 });
+      expect([etats(E.id).includes('assourdi'), avant - acteur(E.id).wounds.current]).toEqual([!equipped, 1]);
+    }
+  });
+
+  it('la cotte ne fait trembler que si le coup touche ce qu’elle couvre, fût-ce sous une autre armure (l.814-818)', () => {
+    for (const [location, attendu] of [['corps', true], ['jambeG', false]] as const) {
+      const cotte = objet('cotte-de-mailles-de-bravoure-usurpee');
+      const { H, E } = setup(cotte);
+      H.items = [cotte, objet('jambieres-d-acier')];
+      recomputeLoadout(H);
+      frapper(E, H, objet('epee'), { location });
+      expect(effetAgit(acteur(H.id), 'bravoure-usurpee')).toBe(attendu);
+    }
+  });
+
+  it.each(['arc', 'naturelle'])('la fibule rattrape aussi le coup manqué d’une attaque : %s (l.866)', (genre) => {
+    const { H, E } = setup({ ...objet('fibule-d-attraction-non-souhaitee'), equipped: false });
+    const arme = genre === 'arc' ? weaponFromItem(objet('arc')) : { ...weaponFromItem(objet('epee')), uid: undefined, trappingId: undefined, naturelle: true } as never;
+    const jet = { label: 'Attaque', base: 40, modifier: 0, target: 40, roll: 62, sl: -2, success: false } as AttackResult['attackerDetail'];
+    applyAttackResult(banc.getState, banc.setState, E, H, arme, touche({ hit: false, attackerRoll: 62, attackerDetail: jet, netSL: -2, location: undefined, damage: undefined, woundsLost: undefined }), { suite: { passe: PASSE } });
+    expect(draineCascade(banc.getState, 200, (e) => (e.kind === 'sauvegarde' ? 10 : 99))).toContain('sauvegarde');
+  });
+
+  it('un Fabriqué sans sorcier ni Territorial erre (LDB 85 l.140)', () => {
+    const { H, E } = setup(objet('epee'));
+    const erre = () => { banc.setState((x) => ({ battle: x.battle && { ...x.battle } })); return mouvementImpose(battle(), acteur(E.id), cat())?.op.geste; };
+    expect(erre()).toBeUndefined();
+    E.traits = [...(E.traits ?? []), { id: 'fabrique' }];
+    expect(erre()).toBeUndefined();
+    E.summon = { byId: 'parti' };
+    expect(erre()).toBe('errer');
+    delete E.summon;
+    const sorcier = battle().combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
+    sorcier.talents = [...sorcier.talents, { talentId: 'magie-des-arcanes', spec: 'mort', times: 1 }];
+    expect(erre()).toBeUndefined();
+    sorcier.dead = true;
+    expect(erre()).toBe('errer');
+    E.traits = [...E.traits, { id: 'territorial' }];
+    expect(erre()).toBeUndefined();
+    void H;
+  });
+
+  const poser = (qui: Combatant, op: object, objet: string) => applyOps(qui, [op] as GameOp[], { catalogue: cat(), auteurId: null, idNeuf: idsDeTest, objet });
+  const pierreDe = (id: string) => acteur(id).items!.find((i) => i.trappingId === 'rubis-igne')!;
+  /** Un sorcier du Feu qui tient un rubis igné, dans la mêlée. */
+  const sorcier = () => {
+    const { H, E } = setup(objet('rubis-igne'));
+    H.loadouts = [{ id: 'nu' }];
+    H.activeLoadoutId = 'nu';
+    H.talents = [...H.talents, { talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
+    H.spells = ['corps-de-feu', 'almanach'];
+    recomputeLoadout(H);
+    return { H: acteur(H.id), E: acteur(E.id) };
+  };
+
+  it.each(['lieur', 'inconnu'])('la pierre brisée d’un coup libère son esprit dans la mêlée : %s (l.746)', (lie) => {
+    const { H } = sorcier();
+    poser(H, { op: 'poserLEtatDeLObjet', etat: { id: 'habite' }, esprit: { id: 'elementaire-mineur' } }, pierreDe(H.id).uid);
+    if (lie === 'inconnu') pierreDe(H.id).lieurDeLEsprit = 'parti';
+    const esprits = () => battle().combatants.filter((c) => c.creatureId === 'elementaire-mineur');
+    libererLesEspritsDesObjetsBrises(banc.getState, banc.setState);
+    expect(esprits(), 'intacte, elle le garde').toEqual([]);
+    detruireLObjetVise(acteur(H.id), pierreDe(H.id).uid, cat());
+    libererLesEspritsDesObjetsBrises(banc.getState, banc.setState);
+    draineCascade(banc.getState);
+    if (lie === 'lieur') expect(esprits().map((c) => campOf(c))).toEqual(['groupe']);
+    const venus = esprits().length;
+    libererLesEspritsDesObjetsBrises(banc.getState, banc.setState);
+    expect(esprits(), 'une seule fois').toHaveLength(venus);
+    expect(pierreDe(H.id).etat).toBeUndefined();
+  });
+
+  it('la pierre prend une main, le Composant l’autre (l.743)', () => {
+    const { H } = sorcier();
+    const jouable = () => {
+      recomputeLoadout(acteur(H.id));
+      return !!bonusAuChoixDuJet(acteur(H.id), { porteur: H.id, ...testDuLancement(acteur(H.id), findSpellById('corps-de-feu')!, cat()) }, true, cat());
+    };
+    const [epee, bouclier] = [objet('epee'), objet('bouclier')];
+    H.items!.push(epee, bouclier);
+    expect(jouable(), 'mains nues').toBe(true);
+    H.loadouts = [{ id: 'nu', main: epee.uid }];
+    expect(jouable(), 'épée seule').toBe(true);
+    H.items!.push({ ...objet('composant-d-incantation'), sortLie: 'corps-de-feu' });
+    expect(jouable(), 'épée et Composant').toBe(false);
+    H.loadouts = [{ id: 'nu' }];
+    expect(jouable(), 'Composant seul').toBe(true);
+    H.items!.pop();
+    H.loadouts = [{ id: 'nu', main: epee.uid, secondaire: bouclier.uid }];
+    expect(jouable(), 'épée et bouclier').toBe(false);
+  });
+
+  it('le mot de pouvoir se dit d’une voix, par qui le sait, pierre en main (l.745)', () => {
+    const { H } = sorcier();
+    poser(H, { op: 'poserLEtatDeLObjet', etat: { id: 'habite' }, esprit: { id: 'elementaire-mineur' } }, pierreDe(H.id).uid);
+    pierreDe(H.id).sortRetenu = 'corps-de-feu';
+    const sort = findSpellById('corps-de-feu')!;
+    const refus = () => refusDuLancer(banc.getState(), acteur(H.id), acteur(H.id), sort, pierreDe(H.id).uid)?.motif;
+    expect(refus()).toBeUndefined();
+    pierreDe(H.id).identified = false;
+    expect(refus()).toBe('motDePouvoirInconnu');
+    revelerLObjet(pierreDe(H.id));
+    expect(refus()).toBeUndefined();
+    const [epee, bouclier] = [objet('epee'), objet('bouclier')];
+    H.items!.push(epee, bouclier);
+    H.loadouts = [{ id: 'nu', main: epee.uid, secondaire: bouclier.uid }];
+    expect(refus()).toBe('mainOccupee');
+    H.loadouts = [{ id: 'nu' }];
+    poser(acteur(H.id), { op: 'sansVoix' }, pierreDe(H.id).uid);
+    expect(refus()).toBe('incantationBloquee');
+  });
+
+  it('le butin décrit sans lot dit ses Qualités à qui a la Seconde vue (l.741)', () => {
+    const { H } = setup(objet('epee'));
+    const ligne = { uid: 'l1', label: 'Pierre', effect: { type: 'giveTrapping', objet: { id: 'rubis-igne' } } } as never;
+    const cible = cibleDeLaLigne(banc.getState(), ligne);
+    expect(cible.qualities?.map((q) => q.id)).toContain('pierre-de-pouvoir');
+    H.skills = H.skills.filter((s) => s.id !== 'evaluation');
+    const refus = () => refusDEvaluation([H], { ...cible, appraiseTriedDay: 0 }, 'evaluation', 0, cat())?.motif;
+    expect(refus()).toBe('evaluationARetenter');
+    H.talents = [...H.talents, { talentId: 'seconde-vue', times: 1 }];
+    expect(refus()).toBeUndefined();
+  });
+
+  it('la maladie de l’ignominie dure jusqu’à un Test de Sociabilité, puis un jour (l.916)', () => {
+    const local = ouvrirLeBanc();
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    local.setState({ party: [hero] });
+    const lui = () => local.getState().party[0]!;
+    const ops = (findEffectTableById('vdm-maladie-coups-de-poing-maudits', local.getState().catalogue) as unknown as { entries: { ops: GameOp[] }[] }).entries[0]!.ops.map((o) => ({ ...o, apresUnTest: { id: 'sociabilite' } }));
+    jouerFlowEntier(runFlow(local.getState, local.setState, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops } } as never, 'Ignominie' as never, { heroId: lui().id }));
+    draineCascade(local.getState, 200, () => 1);
+    expect((lui().diseases ?? []).length).toBe(1);
+    const malade = () => (lui().diseases ?? []).length > 0;
+    const passer = (jours: number) => { local.actions.avancerLeTemps(jours * 1440); draineCascade(local.getState, 200, () => 1); };
+    passer(6);
+    expect(malade(), 'aucune interaction').toBe(true);
+    const test = (characteristic: 'sociabilite' | 'force') => jouerLIssueDuTest(local.getState, lui().id, { jet: { porteur: lui().id, teste: { characteristic } }, issue: { reussi: true, sl: 1 }, de: 20, set: local.setState } as never);
+    test('force');
+    passer(3);
+    expect(malade(), 'une épreuve de Force').toBe(true);
+    test('sociabilite');
+    passer(2);
+    expect(malade(), 'l’interaction passée').toBe(false);
+  });
+
+  it('au terme de son service, la bête s’en va seule : l’autre, liée du même Sort, reste (VDM 02 l.732)', () => {
+    const { H } = setup(objet('epee'));
+    const [une, autre] = battle().combatants.filter((c) => c.kind === 'ennemi');
+    for (const c of [une!, autre!]) c.summon = { byId: H.id, spellId: 'lier-une-bete-monstrueuse' } as Combatant['summon'];
+    applyOps(une!, [{ op: 'dissiper', service: true }], { catalogue: cat(), auteurId: H.id, idNeuf: idsDeTest, ...crochetsDeBlessure(banc.getState, banc.setState) });
+    expect([une!, autre!].map((c) => !!battle().combatants.some((x) => x.id === c.id))).toEqual([false, true]);
+  });
 });

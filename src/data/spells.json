@@ -69897,13 +69897,11 @@
                     "kind": "effet",
                     "effet": {
                       "type": "ops",
-                      "on": "caster",
+                      "on": "target",
                       "ops": [
                         {
                           "op": "dissiper",
-                          "sort": {
-                            "id": "lier-une-bete-monstrueuse"
-                          }
+                          "service": true
                         }
                       ]
                     }
@@ -69997,13 +69995,11 @@
                     "kind": "effet",
                     "effet": {
                       "type": "ops",
-                      "on": "caster",
+                      "on": "target",
                       "ops": [
                         {
                           "op": "dissiper",
-                          "sort": {
-                            "id": "lier-une-bete-monstrueuse"
-                          }
+                          "service": true
                         }
                       ]
                     }

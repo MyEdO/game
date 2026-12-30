@@ -207,8 +207,8 @@ export interface CadreDuTest { activite?: ActiviteDuTest; action?: string }
  *  il résiste, et les Groupes de l'interlocuteur qu'il vise. LDB 09 l.126 ; CRB 028 l.220 ; HEPG 16 l.42 ; CRB 021 l.105 ;
  *  DPG 34 l.249 ; `competenceAdverse`, la Compétence du Test auquel il s'oppose. DSLF 024 l.27 ; `malus`, les modificateurs négatifs que nomme sa
  *  ligne, quand elle est connue. CRB 021 l.652 ; `cadre`, ce qui le jette ; `composeSonDR`, un jet dont la cible porte déjà
- *  les DR nommés de son porteur. LDB 46 l.173 */
-export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly autrePartie?: string; readonly contexte?: ContexteDeTest; readonly psych?: string; readonly domaine?: string; readonly chaosMagic?: true; readonly menace?: MenaceId; readonly vsGroups?: readonly string[]; readonly vsStatus?: Status; readonly competenceAdverse?: string; readonly etat?: string; readonly malus?: MalusDuJet; readonly cadre?: CadreDuTest; readonly composeSonDR?: true;
+ *  les DR nommés de son porteur. LDB 46 l.173 ; `sort`, le Sort qu'il lance. VDM 12 l.743 */
+export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly autrePartie?: string; readonly contexte?: ContexteDeTest; readonly psych?: string; readonly domaine?: string; readonly chaosMagic?: true; readonly menace?: MenaceId; readonly vsGroups?: readonly string[]; readonly vsStatus?: Status; readonly competenceAdverse?: string; readonly etat?: string; readonly malus?: MalusDuJet; readonly cadre?: CadreDuTest; readonly composeSonDR?: true; readonly sort?: string;
   /** L'Avantage que le geste de ce Test dépense, déjà perdu à son dé (`ReverseQuery.elanEngage`). CRB 115 l.58 */
   readonly elanEngage?: number;
   /** Le porteur s'oppose par ce Test à ce qui le vise : une attaque, une manœuvre, un Sort. CRB 036 l.175 */
