@@ -42,15 +42,15 @@ it('à l’échéance, l’anse débarque une bande de six corsaires, de leur ch
   }
 }, 180_000);
 
-it('le premier débarquement se lit au journal d’un joueur, qui voit alors l’anse sur sa carte', () => {
+it('au premier débarquement, le journal du joueur dit ce que cherchent les Elfes noirs, et l’anse paraît sur sa carte', () => {
   const x = leGroupeALaTour();
   try {
     x.partie.envoyer({ type: 'ouvrirLeLieu', args: [] });
     jusquALEcheance(x);
     const s = x.partie.etat();
-    const levee = s.journal.find((e) => e.sorte === 'tour' && e.fait.genre === 'levee' && e.fait.compagnie.id === bandes(x)[0].id);
-    expect(levee).toBeDefined();
-    expect(levee?.ailleurs).toBeUndefined();
+    const dit = s.journal.find((e) => e.sorte === 'tour' && e.fait.genre === 'politique' && e.fait.faction.id === ELFES);
+    expect(dit).toBeDefined();
+    expect(dit?.ailleurs).toBeUndefined();
     expect(visiblePlaces(s.worldMap!, conditionCtxDe(s)).map((p) => p.id)).toContain(ANSE);
   } finally {
     x.partie.fermer();

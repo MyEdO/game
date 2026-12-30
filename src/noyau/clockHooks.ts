@@ -107,14 +107,19 @@ function porteursDeLHorloge(get: Get): { h: Combatant; sources: Map<string, Trig
   ];
 }
 
+/** `h` est-il la coque du navire de campagne au mouillage, rebâtie à chaque lecture (`navireVise`) ? Elle ne garde aucun repère. */
+const rebatieALaLecture = ({ vessel, travelPlan, battle }: Jeu, h: Combatant): boolean =>
+  estLeNavireDeCampagne(h, vessel) && h !== travelPlan?.vehicle && !battle?.combatants.includes(h);
+
 /** Pose à l'heure courante le repère de chaque source en minutes jamais vue : un effet actif le porte
  *  (`ActiveEffect.cadenceDepuis`), une source du corps le tient dans `Combatant.cadences`, d'où sort celle qui a disparu. Rend les
  *  porteurs relevés, chacun avec ses sources à leur clé d'après le relevé. */
 export function releverLesCadences(get: Get): ReturnType<typeof porteursDeLHorloge> {
-  const { gameTime } = get();
+  const s = get();
+  const { gameTime } = s;
   return porteursDeLHorloge(get).map((porteur) => {
     const { h, sources } = porteur;
-    if (tempsSuspendu(h)) return porteur; // ADE3 47 l.57
+    if (tempsSuspendu(h) || rebatieALaLecture(s, h)) return porteur; // ADE3 47 l.57
     let pose = false;
     const cadences: Record<string, number> = {};
     for (const [cle, { actif, effects }] of sources) {
@@ -149,7 +154,7 @@ function repereDeLaSource(h: Combatant, sources: ReadonlyMap<string, TriggerSour
 }
 
 /** Les échéances que `h` franchit en `minutes` depuis l'heure courante, dans l'ordre de ses `sources`. Une source du corps sans
- *  repère compte depuis l'origine du calendrier : celle d'une coque au mouillage, rebâtie à chaque lecture (`navireVise`). */
+ *  repère compte depuis l'origine du calendrier : celle d'une coque au mouillage (`rebatieALaLecture`). */
 function echeancesDuPorteur(get: Get, { h, sources }: ReturnType<typeof porteursDeLHorloge>[number], minutes: number): EcheanceDHorloge[] {
   const { gameTime, catalogue } = get();
   return [...sources].flatMap(([cle, { actif, effects }]) => effects.flatMap((e, rang) =>

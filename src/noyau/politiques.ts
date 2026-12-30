@@ -24,7 +24,7 @@ const estMenacee = (s: Jeu, faction: Id<'faction'>): boolean =>
 
 /** Chaque faction à politique qui a une compagnie en lice prend le premier choix recevable de la sienne quand elle n'en a pas, qu'un
  *  premier du mois est passé depuis le début du tour, que le sien ne l'est plus, ou qu'un choix `urgent` qui le précède le devient ;
- *  un choix qui change relâche le motif gardé de ses compagnies, et s'écrit au journal s'il en remplace un autre. Valeur maison.
+ *  un choix qui change relâche le motif gardé de ses compagnies, et s'écrit au journal, sauf ceux du premier tour. Valeur maison.
  *  MyEdO/game#8011 */
 export function suivreLesPolitiques(get: Get, set: Set): void {
   const { reglageDuTour, tourDeCampagne, gameTime } = get();
@@ -51,7 +51,7 @@ export function suivreLesPolitiques(get: Get, set: Set): void {
         return { ...c, pilotage };
       }),
     }));
-    if (actuelle === undefined) continue;
+    if (numero === 1) continue;
     const nom = garanti(politiqueDite(s, etat, valeur), valeur, 'valeur d’état');
     journaliser(get, { genre: 'politique', numero, faction: { id: faction, nom: refLabel('factions', { id: faction }, undefined, cat) }, choix: { id: valeur, nom } });
   }

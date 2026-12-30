@@ -26,14 +26,14 @@ const NARRATIF = { etats: [{ id: ETAT, label: 'La guilde', maison: 'fixture', fo
 const SANS_MOTIF: Compagnie['pilotage'] = { profil: 'conquerants', dernierTour: 0 };
 const politiques = (p: PolitiqueDeFaction): ReglageDuTour => ({ ...REGLAGE, politiques: { [GUILDE]: p } });
 
-/** La guilde au lieu A, sa place, un motif en tête, et une bande de la ligue au lieu `ou`, à la clôture d'un tour de `jours` jours. */
-function banc(ou = E, jours = 1) {
+/** La guilde au lieu A, sa place, un motif en tête, et une bande de la ligue au lieu `ou`, à la clôture du tour `numero`, de `jours` jours. */
+function banc(ou = E, jours = 1, numero = 2) {
   const b = ouvrirLeBanc({ catalogue: bibliothequeAvecLesFactions() });
   const bande = (id: string, faction: typeof GUILDE, lieu: typeof A): Compagnie =>
     ({ id, label: id, faction, reserve: [{ heros: combattantDeTest({ id: `h-${id}`, camp: 'groupe', label: id }), lieu: null }], position: { lieu }, richesseVersee: true, pilotage: { profil: 'conquerants', motif: { but: 'conquerir', cible: { lieu: B } } } }) as never;
   b.setState((s) => ({
     reglageDuTour: politiques(POLITIQUE), worldMap: carte(), campaignNarratif: NARRATIF, profilsDeCompagnie: { conquerants: CONQUERANTS },
-    compagnies: [...s.compagnies, bande('guilde', GUILDE, A), bande('ligue', LIGUE, ou)], tourDeCampagne: premierTour(s.gameTime - jours * MINUTES_PER_DAY, 1),
+    compagnies: [...s.compagnies, bande('guilde', GUILDE, A), bande('ligue', LIGUE, ou)], tourDeCampagne: premierTour(s.gameTime - jours * MINUTES_PER_DAY, 1, numero),
   }));
   const compagnie = (id: string) => b.getState().compagnies.find((c) => c.id === id)!;
   return {
@@ -43,11 +43,14 @@ function banc(ou = E, jours = 1) {
 }
 
 describe('la politique d’une faction', () => {
-  it('se choisit sans rien dire la première fois, au premier choix recevable', () => {
-    const { suivre, politique, dites, compagnie, b } = banc();
+  it('se choisit au premier choix recevable, sans rien dire au premier tour ; une faction qui arrive ensuite dit le sien', () => {
+    const { suivre, politique, dites, compagnie, b } = banc(E, 1, 1);
     suivre();
     expect([politique(), dites()]).toEqual(['tranquille', []]);
     expect(butsDe(b.getState(), compagnie('guilde'))).toBe(CONQUERANTS.ordres!.buts);
+    const venue = banc();
+    venue.suivre();
+    expect([venue.politique(), venue.dites()]).toEqual(['tranquille', [DITES.tranquille]]);
   });
 
   it('ne se reprend qu’au premier du mois', () => {

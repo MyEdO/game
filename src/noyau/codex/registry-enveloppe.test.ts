@@ -120,7 +120,7 @@ const CLES: Record<string, string> = {
   "modelesDeBatiment": '7ec365878940bd8f',
   "motivations": 'c1e1bb231be0c72d',
   "sortesDAmbition": 'f784a6f1114b0564',
-  "profilsDeVoyage": '9a54068cd3479026',
+  "profilsDeVoyage": '752abe9d64b8ec06',
   "propulsions": 'de209928012422c0',
   "voiesDeDeplacement": 'de209928012422c0',
   "generateurs": '9a54068cd3479026',
