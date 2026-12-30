@@ -88,13 +88,14 @@ function sauter(c: Champ, x: number): void {
   c.banc.getState().cliquerLaCase({ x, y: 3, z: 1 }, undefined, { confirm: true });
 }
 /** Le Test ouvert, jeté au DR `dr`, et sa suite. */
-function jeter(c: Champ, dr: number): void {
-  const { target } = testOuvert(c.banc.getState())!;
-  c.banc.getState().jetLancer('cascade', idDuTest(c.banc.getState()));
-  c.banc.getState().jetImposerLeResultat('cascade', (Math.floor(target! / 10) - dr) * 10, idDuTest(c.banc.getState()));
-  c.banc.getState().jetValider('cascade');
-  draineCascade(() => c.banc.getState());
+function imposer(banc: Banc, dr: number): void {
+  const { target } = testOuvert(banc.getState())!;
+  banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+  banc.getState().jetImposerLeResultat('cascade', (Math.floor(target! / 10) - dr) * 10, idDuTest(banc.getState()));
+  banc.getState().jetValider('cascade');
+  draineCascade(() => banc.getState());
 }
+const jeter = (c: Champ, dr: number): void => imposer(c.banc, dr);
 const refus = (c: Champ) => c.banc.getState().refus?.raison;
 
 describe('5e, à pied : le Mouvement en mètres à la réussite, les DR au-delà (CRB 032 l.39 ; CRB 034 l.17)', () => {
@@ -225,7 +226,7 @@ describe('4e, à pied (LDB 15 l.76)', () => {
     if (elan) c.banc.getState().cliquerLaCase({ x: BORD, y: 3, z: 1 }, undefined, { confirm: true });
     expect(c.ici('h').pos, 'témoin').toMatchObject({ x: BORD, y: 3 });
     sauter(c, BORD + 2);
-    expect(testOuvert(c.banc.getState())).toMatchObject({ difficulty, requireSL: 0 });
+    expect(testOuvert(c.banc.getState())).toMatchObject({ difficulty, requireSL: 7 });
     expect(c.b()).toMatchObject({ acted: true, movementUsed: elan + 2 });
   });
 
@@ -240,7 +241,7 @@ describe('en selle, au Mouvement de la monture (LDB 14 l.179 ; CRB 036 l.239)', 
     const arrivee = BORD + (coeur === '5e' ? 4 : 2);
     sauter(c, arrivee);
     expect([c.ici('h').pos!.x, c.ici('cheval').pos!.x]).toEqual([arrivee, arrivee]);
-    expect(testOuvert(c.banc.getState())).toMatchObject({ actorId: 'h', sujet: { skill: { id: 'chevaucher' } }, requireSL: 0 });
+    expect(testOuvert(c.banc.getState())).toMatchObject({ actorId: 'h', sujet: { skill: { id: 'chevaucher' } }, requireSL: coeur === '5e' ? 0 : 5 });
     expect(c.b()).toMatchObject({ acted, moveSnapshot: null });
     const avant = [c.ici('h').wounds.current, c.ici('cheval').wounds.current];
     jeter(c, -2);
@@ -286,6 +287,14 @@ describe('en exploration', () => {
     expect(lent.getState().refus?.raison).toEqual({ motif: 'aucunSautVersLaCase' });
   });
 
+  it.each([[0, 'tombe dans le gouffre'], [5, 'franchit']] as const)('4e, M 8 : un gouffre de 4 m demande 5 DR ; à la réussite, DR %i, il %s (LDB 15 l.76)', (dr, issue) => {
+    const banc = groupe('4e', 8, gouffre(1)), arrivee = { ...depart, x: BORD + 2 };
+    banc.getState().sauter([depart, arrivee], 1);
+    expect(testOuvert(banc.getState())).toMatchObject({ requireSL: 5, difficulty: 'intermediaire' });
+    imposer(banc, dr);
+    expect(banc.getState().partyPos).toMatchObject(issue === 'franchit' ? arrivee : { x: BORD + 1, y: 3, z: 0 });
+  });
+
   it('5e : un passage à pied se prend avant le saut ; sans lui, le chemin saute ; sans fond, il n’y en a pas', () => {
     const but = { ...depart, x: BORD + 2 };
     const chemin = (scene: Scene) => cheminsDuGroupe(scene, depart, [C('groupe', 'h', BORD)], CATALOGUES['5e']).vers(but);
@@ -311,9 +320,9 @@ describe('l’IA saute par le geste du joueur', () => {
   }
   const AGILE = { characteristics: { ...CHARS, agilite: 95 } };
 
-  it.each([['5e', 4], ['4e', 6]] as const)('au %s : au bord, elle franchit au Test', (coeur, movement) => {
+  it.each([['5e', 4, 'au Test'], ['4e', 12, 'sans Test']] as const)('au %s, M %i : au bord, elle franchit %s', (coeur, movement, comment) => {
     const { premier, x } = tour(coeur, { ...AGILE, movement });
-    expect(premier).toEqual({ x: BORD + 2, acted: true });
+    expect(premier).toEqual({ x: BORD + 2, acted: comment === 'au Test' });
     expect(x).toBeGreaterThanOrEqual(BORD + 2);
   });
 
@@ -322,7 +331,7 @@ describe('l’IA saute par le geste du joueur', () => {
     expect(tour('5e', AGILE, BORD, gouffre(1, true)).x).toBeLessThanOrEqual(BORD);
   });
 
-  it('au 4e, M 4 : aucun saut à sa portée', () => {
-    expect(tour('4e', AGILE).x).toBeLessThanOrEqual(BORD);
+  it.each([4, 6])('au 4e, M %i : la réussite seule n’en couvre aucun, elle reste de son côté', (movement) => {
+    expect(tour('4e', { ...AGILE, movement }).x).toBeLessThanOrEqual(BORD);
   });
 });
