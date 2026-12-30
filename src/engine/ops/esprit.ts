@@ -266,15 +266,21 @@ export const OPS_DE_L_ESPRIT = {
     }
     appliquer(o, duree);
   },
-  // LDB 47 l.61 ; LDB 48 l.68
-  allegeance: (o, { target, ctx, cat, sortie, appliquer }) => {
+  // LDB 47 l.61 ; LDB 48 l.68 ; VDM 02 l.573, l.728-732 ; LSS 55 l.47, l.59
+  allegeance: (o, { target, ctx, cat, sujets, sortie, appliquer }) => {
     if (!ctx.caster) return;
-    const duree = durationFromCtx(ctx);
-    appliquer(o, duree);
+    const duree = durationFromOp(o, ctx, sujets);
+    appliquer(sansDuree(o), duree);
+    if (o.conduite === 'camp') {
+      delete target.aiControlled;
+      target.activeEffects = target.activeEffects?.filter((e) => !e.allegeance);
+      return;
+    }
     target.activeEffects = [{
       label: nomDeSource(ctx), bonus: 0, duration: duree, effectId: 'allegeance',
-      allegeance: { camp: campOf(ctx.caster), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: o.prudent } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
+      allegeance: { camp: !o.contre ? campOf(ctx.caster) : campOf(ctx.caster) === 'groupe' ? 'hostile' : 'groupe', ...(o.contre ? { contre: o.contre } : {}), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: o.prudent } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
     }, ...(target.activeEffects ?? [])];
+    if (o.contre) delete target.summon;
     if (o.portage) sortie.push(...(ctx.onBetePossedee?.(target, o, ctx) ?? []));
   },
   deitySkillMod: (o, { target, ctx, cat, sujets, appliquer, lecteurDe }, rang) => {

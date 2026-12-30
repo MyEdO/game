@@ -41,6 +41,7 @@ const barriereDite = (b: NonNullable<Extract<GameOp, { op: 'zone' }>['barriere']
   t(b.deuxSens ? 'codex.op.zone.barriere.deuxSens' : 'codex.op.zone.barriere')
   + (b.test ? t('codex.op.zone.barriere.test', { test: testSkillLabel(b.test, cat) ?? t('codex.flow.unTest') }) : '')
   + (b.reussite ? t('codex.op.zone.barriere.reussite', { effet: humanizeFlow(b.reussite, [], cat) }) : '')
+  + (b.echec ? t('codex.op.zone.barriere.echec', { effet: humanizeFlow(b.echec, [], cat) }) : '')
   + (b.when ? t('codex.op.zone.barriere.si', { condition: humanizeCondition(b.when, [], false, cat) }) : '');
 
 /** Ce qu'une invocation change au profil de sa créature : les Caractéristiques et le Mouvement tirés du lanceur, les Traits ajoutés. */

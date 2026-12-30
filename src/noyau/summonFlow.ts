@@ -19,7 +19,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { Cloture } from './pendings/cloture';
 import type { ScheduledRespawn } from './pendings/echeances';
 import { pointDeCase, type Pt, tileKey } from './monde/path';
-import type { Scene, SceneEntity } from './monde/scene';
+import type { EncounterDef, Scene, SceneEntity } from './monde/scene';
 import { corpsEnPlace, occupied, placesEnCercles, tientDebout } from './monde/combatGeometry';
 import { auContact, footprintN, footprintTiles, rayonDuCorps } from './monde/footprint';
 import { actorIn, ecrireActeur, inBattleId, porteurParId } from './monde/combatants';
@@ -61,7 +61,7 @@ import { TIME_COST } from '../engine/timeCost';
 import { compteursDeRencontreRemis } from '../engine/persistence';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { slBonus, valeurAuDR, valeurSansTirage, resolveFormula } from '../engine/formule';
-import { suspendSource } from '../engine/suspension';
+import { effetAgissant, suspendSource } from '../engine/suspension';
 import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
 import {
   chebyshev,
@@ -491,6 +491,7 @@ function jouerLesRetours(get: Get, set: SetFn): void {
  *  chaque appel de la partie (`partie.ts`), sauf ceux que cette scène a déjà laissés sans place. LDB 40 l.73, l.84 */
 export function jouerLesAppelsEnAttente(get: Get, set: SetFn): void {
   jouerLesRetours(get, set);
+  attaquerLesMaitres(get, set);
   const s = get();
   const scene = sceneDuLieu(s);
   const jouable = (a: Appel): boolean => a.sansPlace !== scene?.id;
@@ -501,6 +502,22 @@ export function jouerLesAppelsEnAttente(get: Get, set: SetFn): void {
     return { ...h, ...(restent.length ? { appelsEnAttente: restent } : {}) };
   }));
   for (const h of appeles) for (const appel of h.appelsEnAttente!.filter(jouable)) jouerLAppel(get, set, h.id, appel, true);
+}
+
+/** Les créatures de la scène qui se sont retournées contre un héros (op `allegeance.contre`) l'attaquent, dès que rien ne tient la main :
+ *  adversaires désormais, elles gardent leur place et leur fiche. VDM 02 l.728-732 */
+function attaquerLesMaitres(get: Get, set: SetFn): void {
+  const s = get();
+  const scene = sceneDuLieu(s);
+  if (!scene || !sansRienEnCours(s)) return;
+  const tournees = s.fichesDesPnj.flatMap(({ sceneId, fiche }) =>
+    (sceneId === scene.id && !fiche.dead && scene.entities.some((e) => e.id === fiche.id) && effetAgissant(fiche, 'allegeance')?.allegeance?.contre ? [fiche] : []));
+  if (!tournees.length) return;
+  const encounter: EncounterDef = { id: `retournees-${tournees[0].id}`, members: tournees.map((c) => ({ entityId: { id: c.id } })) };
+  garderLesFichesDesPnj(get, set, tournees.map((c) => ({ ...c, kind: 'ennemi', activeEffects: c.activeEffects?.filter((e) => !e.allegeance) })));
+  set({ scene: { ...garanti(get().scene, scene.id, 'scène du groupe'), encounters: [...scene.encounters, encounter] } });
+  get().lancerLeCombat(encounter.id);
+  set((x) => (x.scene ? { scene: { ...x.scene, encounters: x.scene.encounters.filter((e) => e.id !== encounter.id) } } : {}));
 }
 
 /** Ouvre, dans la scène du groupe, le combat des créatures hostiles que `summon` appelle autour de lui : leur rencontre

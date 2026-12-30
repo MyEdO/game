@@ -1256,6 +1256,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'polymorphie'
   | 'port'
   | 'portage'
+  | 'portail'
   | 'porte'
   | 'portee'
   | 'portes'

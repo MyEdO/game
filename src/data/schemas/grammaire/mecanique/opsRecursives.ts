@@ -178,8 +178,9 @@ export const barriereDeSceneSchema = structureDuDomaine(nommerChamps(z.strictObj
   deuxSens: z.literal(true).optional(),
   test: z.lazy(() => testDeSceneSansVoiesSchema).optional(),
   reussite: z.lazy(() => executeesDe()).optional(),
-}).refine((b) => b.reussite === undefined || b.test !== undefined, { path: ['reussite'], message: '« reussite » est la branche du Test de la barrière : écrire « test ».' }), {
-  deuxSens: { label: "retient aussi qui veut sortir" }, test: { label: "Test pour la franchir", hint: "Vide : infranchissable" }, reussite: { label: "si le Test réussit" },
+  echec: z.lazy(() => executeesDe()).optional(),
+}).refine((b) => (b.reussite === undefined && b.echec === undefined) || b.test !== undefined, { path: ['test'], message: '« reussite » et « echec » sont les branches du Test de la barrière : écrire « test ».' }), {
+  deuxSens: { label: "retient aussi qui veut sortir" }, test: { label: "Test pour la franchir", hint: "Vide : infranchissable" }, reussite: { label: "si le Test réussit" }, echec: { label: "si le Test échoue", hint: "Il n’est pas passé" },
 }),
   { raison: 'la barrière d’une zone de scène : la scène seule la compose', ticket: 6255 });
 
@@ -444,7 +445,8 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
   /** Le Flow que joue la fin d'un effet : au terme de la durée du contexte, ou de `durationRounds` Rounds ; `effet` : l'effet
    *  durable qui le porte, que `leverLEffetDurable` lève avant ce terme, une seule pose à la fois ; `surDissipation` : à la
    *  seule Dissipation du Sort. LDB 16 l.74 ; LDB 48 l.649 */
-  atExpiry: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('atExpiry'), flow: liens.flowDuWalker(), durationRounds: formulaSchema.optional(), effet: effetDurableSchema.optional(), surDissipation: z.literal(true).optional() }).refine((o) => !(o.surDissipation && o.durationRounds !== undefined), { path: ['durationRounds'], message: 'Une fin de dissipation n’a pas d’échéance.' }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "à l’expiration" }, durationRounds: META_D_ECHEANCE.durationRounds, effet: { label: "effet durable" }, surDissipation: { label: "seulement s’il est dissipé" } }), 'declarationsDOpsRecursives', 'atExpiry'),
+  atExpiry: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('atExpiry'), flow: liens.flowDuWalker(), durationRounds: formulaSchema.optional(), /** LSS 55 l.57-58 */ durationDays: formulaSchema.optional(), effet: effetDurableSchema.optional(), surDissipation: z.literal(true).optional() }).refine((o) => !(o.surDissipation && (o.durationRounds !== undefined || o.durationDays !== undefined)), { path: ['durationRounds'], message: 'Une fin de dissipation n’a pas d’échéance.' })
+    .refine((o) => o.durationRounds === undefined || o.durationDays === undefined, { path: ['durationDays'], message: 'Une seule échéance : en Rounds ou en jours.' }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "à l’expiration" }, durationRounds: META_D_ECHEANCE.durationRounds, durationDays: { label: 'durée en jours', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, effet: { label: "effet durable" }, surDissipation: { label: "seulement s’il est dissipé" } }), 'declarationsDOpsRecursives', 'atExpiry'),
   /** Le geste que l'effet offre à son porteur tant qu'il dure : `flow`, joué à son gré pour sa part du tour (`cout`, l'Action à
    *  défaut), sur lui-même ou sur l'adversaire (`viseUnAdversaire`) ou l'être (`viseUnEtre`) en vue qu'il choisit parmi ceux que retient `parmi`, celui-ci une fois par heure chacun ; résolu, il ne se rejoue pas pendant
    *  `minutes`, que dure ce qu'il pose. Rien de ce qu'il pose ne survit à l'effet ; `cumul` : le Test du geste est étendu, en
@@ -647,9 +649,11 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
       deuxSens: z.literal(true).optional(),
       test: z.lazy(() => flowTestSchema).optional(),
       reussite: liens.flow().optional(),
-    }).refine((b) => b.reussite === undefined || b.test !== undefined, { path: ['reussite'], message: '« reussite » est la branche du Test de la barrière : écrire « test ».' }), {
+      /** VDM 02 l.579-583 */
+      echec: liens.flow().optional(),
+    }).refine((b) => (b.reussite === undefined && b.echec === undefined) || b.test !== undefined, { path: ['test'], message: '« reussite » et « echec » sont les branches du Test de la barrière : écrire « test ».' }), {
       when: { label: "ne tient que si", hint: "Vide : elle tient tous ceux que la zone concerne" }, deuxSens: { label: "retient aussi qui veut sortir" },
-      test: { label: "Test pour la franchir", hint: "Vide : infranchissable" }, reussite: { label: "si le Test réussit" },
+      test: { label: "Test pour la franchir", hint: "Vide : infranchissable" }, reussite: { label: "si le Test réussit" }, echec: { label: "si le Test échoue", hint: "Il n’est pas passé" },
     }), 'declarationsDOpsRecursives', 'zone.barriere').optional(),
     who: z.lazy(() => conditionSurLaVue('Zone')).optional(),
     noCorruption: z.boolean().optional(),

@@ -54,15 +54,19 @@ export function phenomenesALaRonde(s: EtatDesScenes & Pick<Jeu, 'worldMap'> & Pa
 /** La scène dont le groupe change la magie : celle où il se tient (`sceneDuLieu`), en intermède celle du lieu où il séjourne. LDB 23 l.5 */
 const sceneAChanger = (s: Jeu): string | undefined => (s.interlude ? lieuDuGroupe(s)?.scene.id ?? s.scene?.id : sceneDuLieu(s)?.id);
 
-/** Le crochet d'`applyOps` qui JOUE l'op `phenomene` `aDemeure` (`OpsCtx.onPhenomeneADemeure`) : écrit `Scene.magie` de la scène où se tient le groupe,
- *  ou sa mutation gardée quand une autre est en état. VDM 02 l.414-426 */
+/** Le crochet d'`applyOps` qui JOUE l'op `phenomene` `aDemeure` (`OpsCtx.onPhenomeneADemeure`) : écrit `Scene.magie` de la scène où se tient son porteur, celle du
+ *  groupe à défaut, un phénomène à rayon sur sa case, les phénomènes hors de portée laissés là, ou sa mutation gardée quand une autre est en état. VDM 02 l.414-426 */
 export function crochetDuPhenomene(get: Get, set: Set): Required<Pick<OpsCtx, 'onPhenomeneADemeure'>> {
   return {
-    onPhenomeneADemeure: (change, minutes) => {
-      const s = get(), id = sceneAChanger(s);
+    onPhenomeneADemeure: (change, minutes, porteur) => {
+      const s = get(), id = (s.battle ? undefined : s.fichesDesPnj.find(({ fiche }) => fiche.id === porteur.id)?.sceneId) ?? sceneAChanger(s);
       if (id === undefined) return [entreeDeRefus({ motif: 'horsDesLieux' })];
       const avant = magieDeLaScene(s, id);
-      const magie = { ...avant, phenomena: lieuChange(avant?.phenomena ?? [], change, s.gameTime, s.gameTime + minutes, s.catalogue) } as Scene['magie'];
+      const presents = avant?.phenomena ?? [];
+      const loin = s.scene?.id === id ? presents.filter((o) => !dansSonRayon(s, o, porteur)) : [];
+      const ici = s.battle ? porteur.pos : s.scene?.entities.find((e) => e.id === porteur.id)?.pos ?? porteur.pos ?? s.partyPos;
+      const { pose } = change, situe = pose && !pose.case && findArcanePhenomenonById(pose.id, s.catalogue)?.radiusM !== undefined && ici ? { ...change, pose: { ...pose, case: { x: ici.x, y: ici.y } } } : change;
+      const magie = { ...avant, phenomena: [...loin, ...lieuChange(presents.filter((o) => !loin.includes(o)), situe, s.gameTime, s.gameTime + minutes, s.catalogue)] } as Scene['magie'];
       if (s.scene?.id === id) set({ scene: { ...s.scene, magie } });
       else set({ sceneInstances: { ...s.sceneInstances, [id]: { ...(s.sceneInstances[id] ?? { removedEntityIds: [], flags: {} }), magie } } });
       return [];

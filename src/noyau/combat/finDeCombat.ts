@@ -356,6 +356,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
     if (c.dead && gardes[2] !== c.mortNotifiee) mortes.push(c);
   }
   if (touche) set(touchActors(get()));
+  if (mortes.length && !get().battle) libererLesPnjsHeberges(get, set); // LSS 55 l.49
   tenirLesBetesDuNavire(get, set, mortes);
   rappelerLesOrphelins(get, set);
   tenirLesObjetsDuScenario(get, set);

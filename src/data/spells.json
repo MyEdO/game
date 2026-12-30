@@ -67550,7 +67550,10 @@
     "cn": null,
     "range": null,
     "target": null,
-    "duration": null,
+    "duration": {
+      "kind": "special",
+      "texte": "Permanente"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "02",
@@ -67566,8 +67569,131 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": []
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "wall",
+            "longueurM": 2,
+            "who": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mort-vivant"
+                  }
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "fabrique"
+                    }
+                  }
+                }
+              ]
+            },
+            "barriere": {
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "tresDifficile"
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "value": {
+                        "times": {
+                          "of": {
+                            "dr": true
+                          },
+                          "facteur": -1
+                        }
+                      },
+                      "jusquALAube": true,
+                      "malgreLImmunite": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "op": "zone",
+            "shape": "wall",
+            "longueurM": 2,
+            "who": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mort-vivant"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "fabrique"
+                  }
+                }
+              ]
+            },
+            "barriere": {
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "tresDifficile"
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": {
+                        "times": {
+                          "of": {
+                            "dr": true
+                          },
+                          "facteur": -1
+                        }
+                      },
+                      "ignoreTB": true,
+                      "ignoreAP": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -67609,7 +67735,36 @@
           },
           "drCible": 20
         }
-      ]
+      ],
+      "portail": true,
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 1,
+                "ignoreTB": true,
+                "ignoreAP": true
+              }
+            ]
+          }
+        }
+      }
     },
     "conditionDeLancement": {
       "kind": "hasItem",
@@ -67618,7 +67773,21 @@
       },
       "portee": "compagnie"
     },
-    "maison": "Valeur maison (#6925) : le NI d’une créature sans Force Mentale est sa Force, comme l’entend le Trait Fabriqué (LDB 85 l.142)."
+    "maison": "Valeurs maison (#6925). Le NI d’une créature sans Force Mentale est sa Force, comme l’entend le Trait Fabriqué (LDB 85 l.142). Une créature est au-delà d’un accès quand le plus court chemin qui mène à elle le passe. Le seuil gravé est la case d’où l’on entre. La nuit de repos qui rend les États Exténué finit à l’aube, même pour qui ne dort pas. L’entité qui prend conscience du Rituel manqué attaque le groupe.",
+    "echec": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "allegeance",
+            "conduite": "soi",
+            "contre": true
+          }
+        ]
+      }
+    }
   },
   {
     "id": "graver-une-pierre-d-ogham",
@@ -94487,7 +94656,113 @@
       "components": "None",
       "conditions": "The spellcaster requires an inanimate idol of Gork (or Mork) of suitable size and mass.",
       "sacrifices": "Each Round of Channelling, the spellcaster must make an **Average (+20) Endurance** Test or permanently lose a point of either *Strength* or *Toughness*.",
-      "consequences": "The ritual fails."
+      "consequences": "The ritual fails.",
+      "traits": [
+        {
+          "trait": {
+            "id": "taille",
+            "arg": "enorme"
+          },
+          "ni": {
+            "delta": 100,
+            "source": {
+              "book": "lords-of-stone-and-steel",
+              "page": 86,
+              "note": "LSS 55 l.43"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "taille",
+            "arg": "monstrueuse"
+          },
+          "ni": {
+            "delta": 300,
+            "source": {
+              "book": "lords-of-stone-and-steel",
+              "page": 86,
+              "note": "LSS 55 l.43"
+            }
+          }
+        }
+      ],
+      "niMods": [
+        {
+          "when": {
+            "kind": "phenomene",
+            "est": [
+              "idole-de-gork",
+              "idole-de-mork"
+            ],
+            "enJeu": true
+          },
+          "modificateur": {
+            "divide": 2,
+            "round": "superieur",
+            "source": {
+              "book": "lords-of-stone-and-steel",
+              "page": 87,
+              "note": "LSS 55 l.56"
+            }
+          }
+        }
+      ],
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "choix",
+          "invite": "Que perdez-vous à jamais ?",
+          "options": [
+            {
+              "id": "force",
+              "label": "1 point de Force",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "charDamage",
+                      "characteristic": "force",
+                      "amount": 1
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "endurance",
+              "label": "1 point d’Endurance",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "charDamage",
+                      "characteristic": "endurance",
+                      "amount": 1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
     },
     "cn": 100,
     "descRef": {
@@ -94511,101 +94786,88 @@
         "on": "caster",
         "ops": [
           {
-            "op": "summon",
-            "creature": {
-              "id": "idole-sauvage"
-            },
-            "count": 1
-          },
-          {
-            "op": "effetsDeclenches",
-            "effects": [
-              {
-                "trigger": "onDeath",
-                "on": "invocation",
-                "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "rollTable",
-                        "table": {
-                          "id": "reaction-de-l-idole"
-                        }
-                      }
-                    ]
-                  }
-                }
-              }
+            "op": "phenomene",
+            "aDemeure": true,
+            "retire": [
+              "idole-de-gork",
+              "idole-de-mork"
             ]
-          }
-        ]
-      }
-    },
-    "maison": "L’Idole combat dans le camp du chaman (LSS 55 l.45) : son humeur est celle de son Trait Stupide. Le Test de Commandement par lequel le chaman la guide chaque Round (l.47) ne se joue pas, elle s’en prend toujours à ses ennemis."
-  },
-  {
-    "id": "eveiller-l-idole-enorme",
-    "type": "spells",
-    "label": "Éveiller l’idole de Gork (ou Mork) (Énorme)",
-    "ecole": "Rituel",
-    "subType": null,
-    "range": null,
-    "target": null,
-    "duration": null,
-    "source": {
-      "book": "lords-of-stone-and-steel",
-      "page": 86,
-      "note": "LSS 55 l.29-47"
-    },
-    "famille": "arcane",
-    "isRitual": true,
-    "ritual": {
-      "type": "Waaagh! Magic",
-      "domains": [
-        "waaagh-mineure",
-        "waaagh-majeure"
-      ],
-      "xp": 0,
-      "components": "None",
-      "conditions": "The spellcaster requires an inanimate idol of Gork (or Mork) of suitable size and mass.",
-      "sacrifices": "Each Round of Channelling, the spellcaster must make an **Average (+20) Endurance** Test or permanently lose a point of either *Strength* or *Toughness*.",
-      "consequences": "The ritual fails."
-    },
-    "cn": 200,
-    "descRef": {
-      "book": "lords-of-stone-and-steel",
-      "ch": "55",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "ingredients-none",
-          "secOcc": 1,
-          "b0": 2,
-          "b1": 5,
-          "sum": "f8d3bbe69ed4f919"
-        }
-      ]
-    },
-    "effects": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "on": "caster",
-        "ops": [
+          },
           {
             "op": "summon",
             "creature": {
               "id": "idole-sauvage"
             },
             "count": 1,
-            "size": "enorme"
+            "camp": "lanceur",
+            "conduite": "soi"
           },
           {
             "op": "effetsDeclenches",
             "effects": [
+              {
+                "trigger": "onRoundStart",
+                "on": "invocation",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "commandement"
+                    },
+                    "difficulty": "intermediaire",
+                    "jeteur": "auteur"
+                  },
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "allegeance",
+                          "conduite": "lanceur",
+                          "durationRounds": 1
+                        }
+                      ]
+                    }
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "rollTable",
+                          "die": {
+                            "n": 1,
+                            "sides": 10
+                          },
+                          "entries": [
+                            {
+                              "min": 1,
+                              "max": 7,
+                              "ops": []
+                            },
+                            {
+                              "min": 8,
+                              "max": 10,
+                              "ops": [
+                                {
+                                  "op": "tourImpose",
+                                  "geste": "attaquer",
+                                  "parmi": "tous",
+                                  "durationRounds": 1
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
               {
                 "trigger": "onDeath",
                 "on": "invocation",
@@ -94630,93 +94892,19 @@
         ]
       }
     },
-    "maison": "L’Idole combat dans le camp du chaman (LSS 55 l.45) : son humeur est celle de son Trait Stupide. Le Test de Commandement par lequel le chaman la guide chaque Round (l.47) ne se joue pas, elle s’en prend toujours à ses ennemis."
-  },
-  {
-    "id": "eveiller-l-idole-monstrueuse",
-    "type": "spells",
-    "label": "Éveiller l’idole de Gork (ou Mork) (Monstrueuse)",
-    "ecole": "Rituel",
-    "subType": null,
-    "range": null,
-    "target": null,
-    "duration": null,
-    "source": {
-      "book": "lords-of-stone-and-steel",
-      "page": 86,
-      "note": "LSS 55 l.29-47"
-    },
-    "famille": "arcane",
-    "isRitual": true,
-    "ritual": {
-      "type": "Waaagh! Magic",
-      "domains": [
-        "waaagh-mineure",
-        "waaagh-majeure"
-      ],
-      "xp": 0,
-      "components": "None",
-      "conditions": "The spellcaster requires an inanimate idol of Gork (or Mork) of suitable size and mass.",
-      "sacrifices": "Each Round of Channelling, the spellcaster must make an **Average (+20) Endurance** Test or permanently lose a point of either *Strength* or *Toughness*.",
-      "consequences": "The ritual fails."
-    },
-    "cn": 400,
-    "descRef": {
-      "book": "lords-of-stone-and-steel",
-      "ch": "55",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "ingredients-none",
-          "secOcc": 1,
-          "b0": 2,
-          "b1": 5,
-          "sum": "f8d3bbe69ed4f919"
-        }
+    "maison": "Valeurs maison révisables (#6925). Livrée à elle-même, l’Idole s’en prend aux ennemis du chaman, mais, trois fois sur dix, à la créature la plus proche, amie comprise : le livre laisse ces écarts au MJ (LSS 55 l.45). L’effigie qui se rassied garde la moitié de son NI, quelle que soit la Taille voulue (l.56).",
+    "plusieursExemplaires": true,
+    "conditionDeLancement": {
+      "kind": "phenomene",
+      "est": [
+        "idole-de-gork",
+        "idole-de-mork"
       ]
     },
-    "effects": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "on": "caster",
-        "ops": [
-          {
-            "op": "summon",
-            "creature": {
-              "id": "idole-sauvage"
-            },
-            "count": 1,
-            "size": "monstrueuse"
-          },
-          {
-            "op": "effetsDeclenches",
-            "effects": [
-              {
-                "trigger": "onDeath",
-                "on": "invocation",
-                "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "rollTable",
-                        "table": {
-                          "id": "reaction-de-l-idole"
-                        }
-                      }
-                    ]
-                  }
-                }
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "maison": "L’Idole combat dans le camp du chaman (LSS 55 l.45) : son humeur est celle de son Trait Stupide. Le Test de Commandement par lequel le chaman la guide chaque Round (l.47) ne se joue pas, elle s’en prend toujours à ses ennemis."
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
+    }
   },
   {
     "id": "haletha-s-joy",

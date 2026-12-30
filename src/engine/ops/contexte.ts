@@ -459,7 +459,7 @@ export interface OpsCtx {
   onEtatDuLieu?: (op: Extract<GameOp, { op: 'poserLEtatDuLieu' }>, n: number) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/magieDuLieu.crochetDuPhenomene`) : change à demeure la magie du lieu du groupe, dans `minutes` minutes, et rend
    *  le refus d'un groupe sans lieu, vide sinon. Sans crochet (moteur pur), l'op reste inerte. VDM 02 l.414-426 */
-  onPhenomeneADemeure?: (op: ChangementDuLieu, minutes: number) => EntreeDuJournal[];
+  onPhenomeneADemeure?: (op: ChangementDuLieu, minutes: number, porteur: Combatant) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/enfants.crochetDeLaConception`) : l'enfant que conçoit `parent`, qui vient de consentir, avec
    *  qui a consenti au même lancer. Sans crochet (moteur pur), le consentement tient sans effet. LDB 43 l.50 */
   onConception?: (parent: Combatant) => EntreeDuJournal[];

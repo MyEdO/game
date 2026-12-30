@@ -1,5 +1,5 @@
 /** Marche du groupe en exploration : pas, pivot, pas relatif au regard, saut et porte. */
-import { basculerLaPorteBatie, toggleDoorIn, type Scene } from './monde/scene';
+import { basculerLaPorteBatie, setDoorOpen, toggleDoorIn, type Scene } from './monde/scene';
 import { releaseSeat, RANG_MENEUR, memeCase } from './monde/seating';
 import { ecrireActeur, poserCapDuGroupe, meneurDuMonde, capDuGroupe, estDebout, inBattleId } from './monde/combatants';
 import { facingToward, rotateDir8 } from '../geometry/dir8';
@@ -9,10 +9,10 @@ import { eclairerLesPassages } from './revelation';
 import { checkTriggers } from './effets/declencheurs';
 import { jouerFlowEntier } from './effets/marche';
 import { runFlow } from './effets/effets';
-import { groupePosable, mouvementDuGroupe, optionsDeCheminDuGroupe, povStepDest, solsDuGroupe } from './monde/exploreNav';
+import { cheminsDuGroupe, groupePosable, mouvementDuGroupe, optionsDeCheminDuGroupe, povStepDest, solsDuGroupe } from './monde/exploreNav';
 import { atterrissagesDeSaut, dUnPas, pasAutour, type MoveEnv, type Pt } from './monde/path';
 import { planJump } from './monde/jumpMove';
-import { chebyshev } from '../engine/grid';
+import { chebyshev, porteeEnCases } from '../engine/grid';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { surfaceTientLaMain, type ArbiterState } from './modalArbiter';
 import { nomDe } from '../engine/nom';
@@ -23,12 +23,13 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
-import { portalsForParty, portesBatiesAuContact, type PorteBatie, type RoomPortal } from './monde/roomPortals';
+import { portalsForParty, portesBatiesAuContact, sceneAuxPortesOuvertes, type PorteBatie, type RoomPortal } from './monde/roomPortals';
 import { espaceDeLaScene, type CorpsEnPlace } from './monde/espaceDeLaScene';
 import { corpsEnPlace } from './monde/combatGeometry';
 import { rayonDeLEntite, rayonDuCorps } from './monde/footprint';
 import { applyZoneCrossings, emettreLeDeplacement } from './combatPlacement';
-import { barrierePassee, zonesEnJeu } from './monde/zones';
+import { barrierePassee, zonesEnJeu, type PoseDeZone } from './monde/zones';
+import { reperesDuReleve } from './monde/reperesDuReleve';
 import { activeCombatant } from './combat/arme';
 import { aUneActionADonner } from './combat/etapes';
 import { actifDuTour, refusDuTour } from './combat/deplacement';
@@ -37,6 +38,9 @@ import type { IdDePorte } from './designations';
 import { ouvrirParMoyen } from './verrous';
 import { moyensDOuverture, type MoyenDOuverture } from './monde/moyensDOuverture';
 import type { Combatant } from '../engine/types';
+
+/** L'épaisseur (m) du seuil d'une porte bâtie : celle d'un mur de zone. LDB 48 l.286 */
+const EPAISSEUR_D_UN_SEUIL_M = 1;
 
 /** Le pas du groupe vers `pt` est-il une MARCHE : un seul pas depuis sa place (`dUnPas`, la connectivité du
  *  pathfinder) ? La garde du verbe `deplacerLeGroupe`, que l'écran lit avant d'animer un pas. */
@@ -153,6 +157,40 @@ export function portesDuMobile(s: Pick<Jeu, 'scene' | 'mode' | 'partyPos' | 'bat
   const mains = s.mode === 'battle' ? [(s.battle && activeCombatant(s.battle)) ?? []].flat() : s.party;
   const depuis = s.mode === 'battle' ? (s.battle && activeCombatant(s.battle))?.pos : s.partyPos;
   return s.scene && depuis ? [...portalsForParty(s.scene, depuis, catalogueDu(s)), ...portesBatiesAuContact(s.scene, depuis, catalogueDu(s), Math.max(0, ...mains.map((c) => allongeDeLaPrise(c, 0, catalogueDu(s)))))] : [];
+}
+
+/** Un accès du groupe : son genre, la place de son seuil que tient une zone, et les corps qu'il sépare du groupe. */
+export interface AccesVers { id: IdDePorte; kind: RoomPortal['kind']; seuil: PoseDeZone; audela: string[] }
+
+/** Les accès du groupe (`portesDuMobile`) que passe, chaque porte poussée, son plus court chemin vers l'un de `corps`. Le seuil est la case d'où
+ *  le groupe y entre, ou l'ouverture d'une porte bâtie. VDM 02 l.571 ; valeur maison, #6925 */
+export function accesVers(s: Pick<Jeu, 'scene' | 'mode' | 'partyPos' | 'battle' | 'party'> & Partial<CatalogueDeLaPartie>, corps: readonly { id: string; pos: Pt }[]): AccesVers[] {
+  const { scene, partyPos, party } = s, cat = catalogueDu(s);
+  if (!scene || !corps.length) return [];
+  const poussees = sceneAuxPortesOuvertes(scene, cat);
+  const vers = (par: Scene, pos: Pt): Pt[] | null => { const chemin = cheminsDuGroupe(par, partyPos, party, cat).vers(pos); return chemin && [partyPos, ...chemin]; };
+  const longueur = (chemin: readonly Pt[]): number => chemin.reduce((n, p, i) => (i ? n + Math.hypot(p.x - chemin[i - 1].x, p.y - chemin[i - 1].y) : 0), 0);
+  const la = (a: Pt, b: Pt): boolean => a.x === b.x && a.y === b.y && (a.z ?? 0) === (b.z ?? 0);
+  return portesDuMobile(s).flatMap((acces): AccesVers[] => {
+    const { id, kind, verrous } = acces;
+    if ('edge' in acces) {
+      const { edge, from, to, z } = acces;
+      const ouverte = verrous ? setDoorOpen(poussees, edge.x, edge.y, edge.side, z, true) : poussees;
+      const audela = corps.filter(({ pos }) => vers(ouverte, pos)?.some((p, i, chemin) => i > 0 && la(chemin[i - 1], from) && la(p, to)));
+      return audela.length ? [{ id, kind, seuil: { centre: from, cases: [from] }, audela: audela.map((c) => c.id) }] : [];
+    }
+    const { porte } = acces;
+    const [ouverte, fermee] = verrous ? [basculerLaPorteBatie(poussees, porte), poussees] : [poussees, basculerLaPorteBatie(poussees, porte)];
+    const audela = corps.filter(({ pos }) => {
+      const [par, sans] = [vers(ouverte, pos), vers(fermee, pos)];
+      return par && (!sans || longueur(sans) > longueur(par));
+    });
+    const { enScene } = reperesDuReleve(scene), [demi, centre] = [porte.largeur / 2, enScene({ x: porte.x, y: porte.z })];
+    const bout = (n: number): Pt => ({ ...enScene({ x: porte.x - n * porte.nz, y: porte.z + n * porte.nx }), z: partyPos.z });
+    const largeur = porteeEnCases(EPAISSEUR_D_UN_SEUIL_M, echelleDe(scene));
+    const cases = [{ ...bout(-demi), forme: { kind: 'ligne' as const, longueur: porteeEnCases(porte.largeur, echelleDe(scene)), largeur }, vers: bout(demi) }];
+    return audela.length ? [{ id, kind, seuil: { centre: { ...centre, z: partyPos.z }, cases }, audela: audela.map((c) => c.id) }] : [];
+  });
 }
 
 /** Ce qui défend au siège d'actionner une porte : en combat, l'actif qu'il ne mène pas (`actifDuTour`) ; hors combat, une

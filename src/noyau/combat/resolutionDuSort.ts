@@ -401,7 +401,7 @@ function signerLeDomaine({ get, cat, caster, spell, res, battle, isSort, ancre, 
 /** Pose la zone d'un Sort lancé, ou ce qu'il laisse derrière lui quand il agit après sa pose. */
 function poserSaZone({ get, set, caster, spell, res, porte, renonce, reglages, ancre, centreDirect, slFor, drDOption, lancer, lignes }: Lancement): void {
   if (!porte || renonce) return;
-  const { pose, overcastZoneSteps: paliers = 0, overcastRangeSteps = 0 } = reglages;
+  const { pose = reglages.rituel?.portail?.seuil, overcastZoneSteps: paliers = 0, overcastRangeSteps = 0 } = reglages;
   if (agitApresSaPose(spell)) {
     poserApresLeLancer(get, set, caster, lancer(), { zone: paliers, range: overcastRangeSteps }, pose?.centre ?? (ancre?.pos && { ...ancre.pos, altitude: ancre.altitude }), lignes);
     return;

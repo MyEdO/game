@@ -383,8 +383,8 @@ export interface FaitsDuLieu {
   readonly calculDHumeur: boolean;
   /** Les milieux du site (`milieux.json`). */
   readonly milieux: readonly string[];
-  /** Les phénomènes de la magie du lieu (`arcane-phenomena.json`), et ceux des lieux à `kmALaRonde` de lui. HEPG 47 l.228 ; Lustria 53 l.136 */
-  readonly phenomenes: (kmALaRonde?: Extract<Condition, { kind: 'phenomene' }>['kmALaRonde']) => readonly string[];
+  /** Les phénomènes de la magie du lieu (`arcane-phenomena.json`), et ceux des lieux à `kmALaRonde` de lui ; `enJeu` : les seuls que le jeu y a posés. HEPG 47 l.228 ; Lustria 53 l.136 */
+  readonly phenomenes: (kmALaRonde?: Extract<Condition, { kind: 'phenomene' }>['kmALaRonde'], enJeu?: true) => readonly string[];
   /** Le palier de Saturation que déclare le lieu (`arcane-phenomena.json`). VDM 02 l.647 */
   readonly saturation: string | undefined;
   readonly enEspaceClos: boolean;
@@ -839,7 +839,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'milieu': return trouveDans(faitLu(ctx, cond.kind, 'milieux') ?? [], cond.est, cat);
     case 'phenomene': {
       const palier = faitLu(ctx, cond.kind, 'saturation');
-      return !!cond.saturation?.some((id) => id === palier) || !!cond.est?.some((id) => faitLu(ctx, cond.kind, 'phenomenes')?.(cond.kmALaRonde).includes(id));
+      return !!cond.saturation?.some((id) => id === palier) || !!cond.est?.some((id) => faitLu(ctx, cond.kind, 'phenomenes')?.(cond.kmALaRonde, cond.enJeu).includes(id));
     }
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
@@ -982,6 +982,7 @@ export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
     case 'not': return cibleLue(cond.of);
     case 'eclairage': case 'terrain': return cond.who === 'caster' ? undefined : 'case';
     case 'regarde': return cond.who ? undefined : 'corps';
+    case 'hasItem': return cond.portee === 'compagnie' && !cond.provenance ? undefined : 'corps'; // VDM 02 l.571
     case 'compare': return luDuLanceurSeul(cond.subject) && (typeof cond.value === 'number' || luDuLanceurSeul(cond.value)) ? undefined : 'corps';
     case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'ouvrage': case 'immunitePsychologique': case 'profane': return cond.who === 'caster' ? undefined : 'corps';
     default: return KINDS_SANS_CORPS.has(cond.kind) ? undefined : 'corps';

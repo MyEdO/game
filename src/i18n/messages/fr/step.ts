@@ -130,6 +130,7 @@ export const step = {
   'step.rituel': 'Rituel',
   'step.tourDuRituel': '{sort} : {dr} DR focalisés pour un NI de {ni}',
   'step.tourDuRituel.auSite': '{sort}, {site} : {dr} DR focalisés pour un NI de {ni}',
+  'step.portailDuRituel': '{sort} : seuil à graver',
   'step.creatureDuRituel': '{sort} : créature visée',
   'step.objetDuRituel': '{sort} (NI {ni}) : objet visé',
   'step.rechercheDuRituel': '{sort} (NI {ni}) : recherches',

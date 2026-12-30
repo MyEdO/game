@@ -138,6 +138,8 @@ export interface RituelEnCours {
   objet?: string;
   creature?: string;
   cn?: number;
+  /** L'accès choisi (`ritual.portail`), et le seuil qui reçoit les zones du Rituel. VDM 02 l.571 */
+  portail?: { id: string; seuil: PoseDeZone };
   recherches?: number;
   prealables?: number;
 }

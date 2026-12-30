@@ -415,7 +415,7 @@ export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, '
 /** La durée d'une pose, que son fait porte. */
 export type DureeDeLaPose = { roundsLeft: number } | { depuis: number; minutes: number } | { finDeRencontre: true };
 /** Ce que dit une pose au-delà de son État et de son compte. */
-export type ModalitesDePose = { pose?: Omit<PoseDEtat, 'derivedFrom' | 'source'>; duree?: DureeDeLaPose; source?: SourceDuFait };
+export type ModalitesDePose = { pose?: Omit<PoseDEtat, 'derivedFrom' | 'source'>; duree?: DureeDeLaPose; source?: SourceDuFait; malgreLImmunite?: true };
 
 /** La durée `d` d'une pose, à l'échéance que porte l'instance (`untilTime`). */
 const dureeDeLInstance = (d: DureeDeLaPose | undefined) => (d && 'depuis' in d ? { untilTime: d.depuis + d.minutes } : d);
@@ -1012,7 +1012,7 @@ export function immuniseALEtat(c: Combatant, id: string, cat: Catalogue): boolea
 }
 
 /** La pose de `n` pions de `id` sur `c` : son fait, l'élan que la pose fait perdre, puis ses suites, à la `source` de
- *  `m` ; sur un porteur immunisé (`immuniseALEtat`) ou qui réserve l'État à la magie (`etatReserveALaMagie`), rien que la
+ *  `m` ; sur un porteur immunisé (`immuniseALEtat`), sauf `malgreLImmunite`, ou qui réserve l'État à la magie (`etatReserveALaMagie`), rien que la
  *  raison du refus (`entreeDeSansObjet`). Un État qui peut mettre hors de combat (`ETATS_A_AUTEUR`), ou lu d'une donnée,
  *  nomme son auteur. #5347 ; LDB 16 l.7 ; CRB 042 l.55 ; VDM 13 l.514 ; #7465 */
 export function poserLEtat<N extends string>(
@@ -1020,7 +1020,7 @@ export function poserLEtat<N extends string>(
   ...[m]: [N] extends [EtatSansAuteur<N>] ? [m?: ModalitesDePose] : [m: ModalitesDePose & { auteur: string | null }]
 ): Applique;
 export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, m: ModalitesDePose & { auteur?: string | null } = {}): Applique {
-  if (n > 0 && immuniseALEtat(c, id, cat)) return [entreeDeSansObjet(nomDe(c), { op: 'condition', etat: id })];
+  if (n > 0 && !m.malgreLImmunite && immuniseALEtat(c, id, cat)) return [entreeDeSansObjet(nomDe(c), { op: 'condition', etat: id })];
   const suites: Applique = [];
   let perte: FaitDAvantage | null = null;
   const entite = m.source?.entite;

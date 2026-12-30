@@ -146,11 +146,11 @@ export const OPS_DES_ETATS = {
     } else if (clockMin != null) {
       // État à durée d'HORLOGE (Belladone/Fleur de lune : sommeil « 1d10+4/5 heures ») — échéance
       // résolue MAINTENANT depuis ctx.now, purgée par purgeClockEffects (patron castPenalty.minutes).
-      absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, duree: { depuis: ctx.now ?? 0, minutes: clockMin } }));
+      absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, malgreLImmunite: o.malgreLImmunite, duree: { depuis: ctx.now ?? 0, minutes: clockMin } }));
     } else if (rounds != null) {
-      absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, duree: { roundsLeft: rounds } }));
+      absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, malgreLImmunite: o.malgreLImmunite, duree: { roundsLeft: rounds } }));
     } else {
-      absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, duree: o.finDeRencontre ? { finDeRencontre: true } : undefined }));
+      absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, malgreLImmunite: o.malgreLImmunite, duree: o.finDeRencontre ? { finDeRencontre: true } : undefined }));
     }
     // Empoignade (LDB 14 l.159) : le flag `grapple` pose la relation symétrique entre l'attaquant
     // (`ctx.caster`) et la cible — UNE seule fois (les ré-applications perRound ne portent pas le flag).

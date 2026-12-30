@@ -793,6 +793,7 @@ export const refus = {
   'refus.rituelNonAppris': 'Rituel inconnu ou non appris : « {sort} ».',
   'refus.rituelNoSelection': '{qui} : aucun Rituel à accomplir, ni appris ni lu dans un grimoire.',
   'refus.rituelSansBete': '{sort} : {qui} n’a auprès de lui aucune bête que ce Rituel puisse viser.',
+  'refus.rituelSansPortail': '{sort} : aucune porte ni aucun passage ne sépare {qui} de la créature à viser.',
   'refus.rituelSansCreature': '{sort} : aucune créature que ce Rituel puisse viser n’est à portée de {qui}.',
   'refus.rituelPrealableManque': '{sort} : {qui} manque un Test préalable, le Rituel n’a pas lieu.',
   'refus.rituelSansFamilier': '{sort} : aucun Domaine de {qui} ne crée de familier.',

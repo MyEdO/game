@@ -353,8 +353,8 @@ export const campDeLInvocationSchema = enumNomme({ lanceur: 'celui du lanceur', 
 /** Ce qu'un combattant conduit refuse de son conducteur : l'ordre très dangereux, ou celui qui le blesserait directement. VDM 08 l.548 ;
  *  DSLF 022 l.13 */
 export const prudenceDuConduitSchema = enumNomme({ danger: 'un ordre très dangereux', blessure: 'un ordre qui le blesserait directement' });
-/** Qui joue le tour d'un combattant qu'un sort invoque ou range au camp du lanceur. LDB 48 l.68 ; PDTC 27 l.137 */
-export const conduiteDuCombattantSchema = enumNomme({ lanceur: 'par le lanceur', soi: 'de lui-même' });
+/** Qui joue le tour d'un combattant qu'un sort invoque ou range au camp du lanceur. LDB 48 l.68 ; PDTC 27 l.137 ; LSS 55 l.59 */
+export const conduiteDuCombattantSchema = enumNomme({ lanceur: 'par le lanceur', soi: 'de lui-même', camp: 'par le joueur de son camp' });
 
 /** `Recharge` (`src/engine/recharge.ts`). ADE II 04 l.465-468 ; DPG 34 l.219, l.383, l.437 */
 export const rechargeSchema = z.union([nommerChamps(z.strictObject({

@@ -448,7 +448,7 @@ const NOMMES = [
   // `depuisSchema` (`dispersion.ts`) : l'origine du décalage d'une rangée de Dispersion, LDB 14 l.142-151.
   'lanceur|cible',
   'lanceur|neutre|adverse',
-  'lanceur|soi',
+  'lanceur|soi|camp',
   // Rune naine (`fabrication.ts`) : l'issue de son défaut, puis ce qui le révèle, DPG 33 l.51-60.
   'consumee|dissipee|ephemere|usure|capricieuse',
   'attaque|coup|combat',

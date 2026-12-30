@@ -135,10 +135,10 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const route = ou && !('lieu' in ou) ? s.worldMap?.routes.find((r) => r.id === ou.route) : undefined;
         return [...milieuxAuSite(s.worldMap, ou, cat), ...(route && !route.voie && !route.horsPiste ? profilDeVoyageDeLaRoute(s.worldMap, route.id, cat).milieuxDesRoutes : [])];
       },
-      phenomenes: (kmALaRonde) => {
+      phenomenes: (kmALaRonde, enJeu) => {
         const s = get(), { phenomena = [], poses = [] } = magieDuLieu({ ...s, interlude: s.interlude ?? null }, c);
         const alentour = kmALaRonde === undefined ? [] : phenomenesALaRonde(s, valeurSansTirage(kmALaRonde, c, catalogueDu(s)));
-        return [...[...phenomena, ...poses].map(({ id }) => id), ...alentour];
+        return [...[...phenomena.filter((o) => !enJeu || o.pose), ...poses].map(({ id }) => id), ...alentour];
       },
       get saturation() {
         const s = get();

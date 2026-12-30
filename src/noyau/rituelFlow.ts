@@ -39,6 +39,7 @@ import type { CharKey, Combatant, ItemInstance } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
 import { refusDeFocalisation } from './refusDeFocalisation';
 import { magieDuLieu, sceneDuLieu } from './magieDuLieu';
 import { payerLePrix, refusDuPrix, resoudreLePrix, type ObjetsDuPrix, type PrixResolu } from './bourseFlow';
@@ -51,7 +52,10 @@ import { effectiveSpellOf, rituelAuxChoix, sorteDuRituel, sousLeRituel } from '.
 import type { JeuAvecCatalogue } from './combat/arme';
 import { hebergerLePnjGarde } from './combatPlacement';
 import { jetDuPorteurSeul } from './effets/testEtendu';
-import { creaturesPresentes } from './faitsDuLieu';
+import { caseDuCorps, creaturesPresentes } from './faitsDuLieu';
+import { accesVers, type AccesVers } from './marcheDuGroupe';
+import { facingToward } from '../geometry/dir8';
+import { echelleDe } from '../geometry/grid';
 import { presentsConnus } from './visionDuGroupe';
 import { objetsVisables } from '../engine/items/usure';
 import { fichesDuGroupe } from '../engine/optionsDuChoix';
@@ -100,12 +104,21 @@ function niDeLaCreature(sort: SpellData, ref: Referent, cat: Catalogue): number 
 /** Une créature qu'un Rituel peut prendre : sa clé, son nom, son `espece` (`creatures.json`) et le NI qu'elle lui donne. */
 interface CreatureOfferte { id: string; label: string; espece?: string; cn?: number }
 
+/** Les créatures du Groupe du Rituel `sort` que `lanceur` a devant lui. */
+const presentesDuRituel = (s: EtatDuRituel, lanceur: Combatant, { ritual }: SpellData): Combatant[] =>
+  (ritual?.creature?.presentes ? creaturesPresentes(s, ritual.creature, lanceur) : []);
+
+/** Les accès que le Rituel `sort` peut prendre (`ritual.portail`) : ceux qui séparent `lanceur` d'une de ses créatures. VDM 02 l.571 */
+const portailsDuRituel = (s: EtatDuRituel, lanceur: Combatant, sort: SpellData): AccesVers[] =>
+  (sort.ritual?.portail ? accesVers(s, presentesDuRituel(s, lanceur, sort).flatMap((c) => { const pos = caseDuCorps(s, c); return pos ? [{ id: c.id, pos }] : []; })) : []);
+
 /** Les créatures parmi lesquelles `lanceur` choisit celle du Rituel `sort` (`ritual.creature`) : des fiches du bestiaire, ou celles
- *  qu'il a devant lui. VDM 02 l.571, l.620, l.722 */
-function creaturesDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellData): CreatureOfferte[] {
+ *  qu'il a devant lui, au-delà de l'accès `choisi`, ou d'un seul à défaut, quand le Rituel en prend un. VDM 02 l.571, l.620, l.722 */
+function creaturesDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellData, choisi?: RituelEnCours['portail']): CreatureOfferte[] {
+  const portail = choisi && portailsDuRituel(s, lanceur, sort).find((p) => p.id === choisi.id);
   const cat = catalogueDu(s), source = sort.ritual?.creature;
   if (!source) return [];
-  if (source.presentes) return creaturesPresentes(s, source, lanceur).map((c) => ({ id: c.id, label: nomDe(c), espece: c.creatureId, cn: niDeLaCreature(sort, caracDuCombattant(c, cat), cat) }));
+  if (source.presentes) return presentesDuRituel(s, lanceur, sort).filter((c) => !sort.ritual?.portail || (portail ? [portail] : portailsDuRituel(s, lanceur, sort)).some((p) => p.audela.includes(c.id))).map((c) => ({ id: c.id, label: nomDe(c), espece: c.creatureId, cn: niDeLaCreature(sort, caracDuCombattant(c, cat), cat) }));
   return fichesDuGroupe(source.groupe.id, cat).map(({ id, label, char }) =>
     ({ id, label, espece: id, cn: niDeLaCreature(sort, { ...lectureDuProfil((k) => char[k] ?? 0), blessuresMax: () => char.B ?? 0 }, cat) }));
 }
@@ -252,7 +265,7 @@ export function refusDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
   if (sort.ritual?.familier && !domainesDuRituel(lanceur, sort, cat).length) return { motif: 'rituelSansFamilier', ...nomme, qui: nomDe(lanceur) };
   if (!eligibleTalent(lanceur, sort, cat) && !talentSuspenduDuSort(lanceur, sort, cat) && !sortsOuverts(lanceur, cat).some((o) => o.spell === sort.id)) return { motif: 'rituelHorsDomaine', ...nomme, qui: nomDe(lanceur) };
   const creatures = creaturesDuRituel(s, lanceur, sort);
-  if (sort.ritual?.creature && !creatures.length) return { motif: 'rituelSansCreature', ...nomme, qui: nomDe(lanceur) };
+  if (sort.ritual?.creature && !creatures.length) return { motif: sort.ritual.portail && presentesDuRituel(s, lanceur, sort).length ? 'rituelSansPortail' : 'rituelSansCreature', ...nomme, qui: nomDe(lanceur) };
   const rituel = { ...rituelNeuf(lanceur, visee.cible, sort, activite, cat), ...(creatures[0]?.cn === undefined ? {} : { cn: creatures[0].cn }) };
   const site = sitesUtiles(s, lanceur, visee.cible, sort, rituel)[0]?.site.id;
   const impossible = sort.ritual?.prealables?.find(({ test }) => !peutTenter(lanceur, { skill: test.skill }, cat));
@@ -337,7 +350,11 @@ function niDesChoix(etat: EtatDuRituel, lanceur: Combatant, sort: SpellData, rit
   return garanti(niSansFocalisation(sortLu(lanceur, sort, rituel, catalogueDu(s)), lanceur, magieDuLieu(s, lanceur), catalogueDu(s), niModsDuRituel(s, lanceur, sort, rituel.activite !== undefined, rituel)), sort.id, 'NI du Rituel');
 }
 
-/** Pose le prochain choix du Rituel `rituel` : sa sorte, sa créature, l'objet qu'il vise, le site de son Activité, la catégorie de son familier, son Domaine, ses
+/** Le nom de l'accès `p`, à son cap depuis le groupe. */
+const nomDuPortail = (s: Jeu, p: AccesVers): PlayerText => (p.seuil.centre.x === s.partyPos.x && p.seuil.centre.y === s.partyPos.y
+  ? t('opt.rituel.portail.ici') : t(`opt.rituel.portail.${p.kind}`, { direction: t(`incantation.direction.${facingToward(s.partyPos, p.seuil.centre, echelleDe(s.scene))}`) }));
+
+/** Pose le prochain choix du Rituel `rituel` : sa sorte, son accès, sa créature, l'objet qu'il vise, le site de son Activité, la catégorie de son familier, son Domaine, ses
  *  recherches, son réceptacle, puis ses Traits. Un choix à une seule issue se fait sans se poser ; sans choix, le Rituel commence. Y renoncer ne coûte rien.
  *  VDM 02 l.446-493, l.497-533, l.571, l.620, l.636, l.744, l.775 ; VDM 13 l.203-210, l.384 */
 function choisirAvantDePayer(get: Get, set: Set, lanceur: Combatant, sort: SpellData, rituel: RituelEnCours): void {
@@ -345,8 +362,8 @@ function choisirAvantDePayer(get: Get, set: Set, lanceur: Combatant, sort: Spell
   const pris = structuredClone(rituel);
   const { familier } = pris;
   const ni = (choix?: Partial<RituelEnCours>): number => niDesChoix(get(), lanceur, sort, { ...pris, ...choix });
-  const poser = (kind: 'sorteDuRituel' | 'creatureDuRituel' | 'objetDuRituel' | 'rechercheDuRituel' | 'siteDuRituel' | 'categorieDuRituel' | 'domaineDuRituel' | 'receptacleDuRituel' | 'traitsDuRituel', options: ChoiceSpec['options']): void => ouvrirLeChoix(get, set, pris, {
-    kind, label: kind === 'creatureDuRituel' ? t('step.creatureDuRituel', { sort: dataLabel(sort.label) }) : t(`step.${kind}`, { sort: dataLabel(sort.label), ni: ni() }), defaultChoice: (options.find((o) => !o.refus) ?? options[0]).key,
+  const poser = (kind: 'sorteDuRituel' | 'portailDuRituel' | 'creatureDuRituel' | 'objetDuRituel' | 'rechercheDuRituel' | 'siteDuRituel' | 'categorieDuRituel' | 'domaineDuRituel' | 'receptacleDuRituel' | 'traitsDuRituel', options: ChoiceSpec['options']): void => ouvrirLeChoix(get, set, pris, {
+    kind, label: kind === 'creatureDuRituel' || kind === 'portailDuRituel' ? t(`step.${kind}`, { sort: dataLabel(sort.label) }) : t(`step.${kind}`, { sort: dataLabel(sort.label), ni: ni() }), defaultChoice: (options.find((o) => !o.refus) ?? options[0]).key,
     options: [...options, { key: 'renoncer', label: t('opt.renoncer') }],
   });
 
@@ -354,8 +371,13 @@ function choisirAvantDePayer(get: Get, set: Set, lanceur: Combatant, sort: Spell
     const refus = refusDuPrix(get(), composantsDuRituel(get(), lanceur, sort, { sorte: x.id }));
     return { key: x.id, label: dataLabel(x.label), detail: t('opt.rituel.ni', { ni: ni({ sorte: x.id }) }), ...(refus ? { refus } : {}) };
   }));
+  if (sort.ritual?.portail && pris.portail === undefined) {
+    const portails = portailsDuRituel(get(), lanceur, sort);
+    if (portails.length !== 1) return poser('portailDuRituel', portails.map((p) => ({ key: p.id, label: nomDuPortail(get(), p), detail: t('opt.rituel.portail.audela', { creatures: creaturesDuRituel(get(), lanceur, sort, p).map((c) => c.label).join(', ') }) })));
+    pris.portail = { id: portails[0].id, seuil: portails[0].seuil };
+  }
   if (sort.ritual?.creature && pris.creature === undefined) {
-    const offertes = creaturesDuRituel(get(), lanceur, sort);
+    const offertes = creaturesDuRituel(get(), lanceur, sort, pris.portail);
     if (offertes.length !== 1) return poser('creatureDuRituel', offertes.map((c) => {
       const refus = refusDuPrix(get(), composantsDuRituel(get(), lanceur, sort, { ...pris, creature: c.espece }));
       return { key: c.id, label: dataLabel(c.label), detail: t('opt.rituel.ni', { ni: niDesChoix(get(), lanceur, sort, surLaCreature(pris, sort, c)) }), ...(refus ? { refus } : {}) };
@@ -603,7 +625,7 @@ function commencerSiPermis(get: Get, set: Set, step: CascadeStep, lanceur: Comba
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['tourDuRituel', 'preparationDuRituel', 'sorteDuRituel', 'creatureDuRituel', 'objetDuRituel', 'rechercheDuRituel', 'siteDuRituel', 'categorieDuRituel', 'domaineDuRituel', 'receptacleDuRituel', 'traitsDuRituel'] as const;
+export const GENRES_D_ETAPE = ['tourDuRituel', 'preparationDuRituel', 'sorteDuRituel', 'portailDuRituel', 'creatureDuRituel', 'objetDuRituel', 'rechercheDuRituel', 'siteDuRituel', 'categorieDuRituel', 'domaineDuRituel', 'receptacleDuRituel', 'traitsDuRituel'] as const;
 
 /** Les issues de Test étendu que ce module déclare (table `issuesDeTestEtendu`). */
 export const ISSUES_DE_TEST_ETENDU = ['prealableDuRituel', 'rechercheDuRituel'] as const;
@@ -633,8 +655,15 @@ export const TABLES = {
     },
     creatureDuRituel: (get, set, step, lanceur) => {
       const { rituel, sort } = rituelDeLEtape(get, step);
-      const choisie = lanceur && creaturesDuRituel(get(), lanceur, sort).find((c) => c.id === step.chosen);
+      const choisie = lanceur && creaturesDuRituel(get(), lanceur, sort, rituel.portail).find((c) => c.id === step.chosen);
       if (lanceur && step.chosen !== 'renoncer') choisirAvantDePayer(get, set, lanceur, sort, choisie ? surLaCreature(rituel, sort, choisie) : rituel);
+      return {};
+    },
+    /** VDM 02 l.571 */
+    portailDuRituel: (get, set, step, lanceur) => {
+      const { rituel, sort } = rituelDeLEtape(get, step);
+      const choisi = lanceur && portailsDuRituel(get(), lanceur, sort).find((p) => p.id === step.chosen);
+      if (lanceur && step.chosen !== 'renoncer') choisirAvantDePayer(get, set, lanceur, sort, choisi ? { ...rituel, portail: { id: choisi.id, seuil: choisi.seuil } } : rituel);
       return {};
     },
     sorteDuRituel: surUnChoix((rituel, cle) => ({ ...rituel, sorte: cle })),

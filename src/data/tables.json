@@ -32645,10 +32645,17 @@
         },
         "ops": [
           {
+            "op": "phenomene",
+            "aDemeure": true,
+            "pose": {
+              "id": "idole-de-gork"
+            }
+          },
+          {
             "op": "banish"
           }
         ],
-        "maison": "La moitié du NI d’un prochain Rituel tient en récit : aucune effigie n’est suivie d’un combat à l’autre."
+        "maison": "L’effigie qui se rassied est celle de Gork, que rien ne distingue de celle de Mork. #6925"
       },
       {
         "id": "idole-rage-passagere",
@@ -32669,8 +32676,41 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "L’Idole reste en scène : ses 1d10 jours de rage passent hors du combat."
+        "ops": [
+          {
+            "op": "tourImpose",
+            "geste": "attaquer",
+            "parmi": "tous"
+          },
+          {
+            "op": "atExpiry",
+            "durationDays": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "aDemeure": true,
+                    "pose": {
+                      "id": "idole-de-gork"
+                    }
+                  },
+                  {
+                    "op": "banish"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       {
         "id": "idole-rage-durable",
@@ -32691,8 +32731,47 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "L’Idole reste en scène : ses 1d10 mois de rage passent hors du combat."
+        "ops": [
+          {
+            "op": "tourImpose",
+            "geste": "attaquer",
+            "parmi": "tous"
+          },
+          {
+            "op": "atExpiry",
+            "durationDays": {
+              "times": {
+                "of": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "facteur": 33
+              }
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "aDemeure": true,
+                    "pose": {
+                      "id": "idole-de-gork"
+                    }
+                  },
+                  {
+                    "op": "banish"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "maison": "Un mois compte 33 jours, la durée moyenne d’un mois impérial. #6925"
       },
       {
         "id": "idole-possedee",
@@ -32720,8 +32799,13 @@
               "intelligence",
               "force-mentale"
             ]
+          },
+          {
+            "op": "allegeance",
+            "conduite": "camp"
           }
-        ]
+        ],
+        "maison": "Le joueur du chaman mort continue de jouer l’Idole. #6925"
       }
     ]
   },

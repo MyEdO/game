@@ -66,7 +66,7 @@ export const OPS_DE_LA_SCENE = {
       if (!ctx.onPhenomeneADemeure) return;
       const jours = dansJours === undefined ? undefined : Math.max(0, formuleDuCtx(dansJours, sujets, ctx));
       const change = { ...(pose ? { pose } : {}), ...(retire ? { retire } : {}) };
-      const refus = ctx.onPhenomeneADemeure(change, (jours ?? 0) * MINUTES_PER_DAY);
+      const refus = ctx.onPhenomeneADemeure(change, (jours ?? 0) * MINUTES_PER_DAY, target);
       if (refus.length) sortie.push(...refus);
       else appliquer({ op, aDemeure, ...change, ...(jours === undefined ? {} : { dansJours: jours }) });
       return;

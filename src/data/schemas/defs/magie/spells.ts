@@ -37,7 +37,14 @@ import { hitLocationSchema } from '../../grammaire/valeurs/armure';
 import { spellDurationSchema } from '../../grammaire/valeurs/plages';
 import { CIBLE_D_APPARTENANCE } from '../../grammaire/sousListes';
 import { creaturesDuGroupeSchema } from '../../grammaire/mecanique/fabrique';
-import { familierDuRituelSchema, niSousConditionSchema, prealableDuRituelSchema, recherchesDuRituelSchema, sorteDuRituelSchema, traitOffertSchema } from '../../grammaire/familierDuRituel';
+import {
+  familierDuRituelSchema,
+  niSousConditionSchema,
+  prealableDuRituelSchema,
+  recherchesDuRituelSchema,
+  sorteDuRituelSchema,
+  traitOffertSchema,
+} from '../../grammaire/familierDuRituel';
 import { spellOps } from '../../../../engine/flowCore';
 import { avecUnBienDeLaCibleSchema } from '../../grammaire/sort';
 
@@ -98,6 +105,8 @@ const ritualSchema = nommerChamps(z.strictObject({
   niParBeteLiee: castingNumberModSchema.optional(),
   /** Les modificateurs du NI là où leur Condition tient, au début du Rituel. VDM 02 l.541, l.738 */
   niMods: z.array(niSousConditionSchema(conditionDeLancementSchema)).min(1).optional(),
+  /** VDM 02 l.571 */
+  portail: z.literal(true).optional(),
   familier: familierDuRituelSchema.optional(),
   /** VDM 02 l.446-464 */
   sortes: z.array(sorteDuRituelSchema(spellDurationSchema, effetsDeSortSchema)).min(2).optional(),
@@ -128,6 +137,7 @@ const ritualSchema = nommerChamps(z.strictObject({
   beteEnHarmonie: { label: 'Bête visée, par son Trait d’harmonie' },
   niParBeteLiee: { label: 'Modificateur du NI par bête déjà liée' },
   niMods: { label: 'Modificateurs du NI selon le lieu' },
+  portail: { label: 'Vise un accès', hint: 'Choisi avant sa créature, qui se tient au-delà ; ses zones en gardent le seuil' },
   familier: { label: 'Familier créé', hint: 'Choix du Rituel qui crée un familier, posés avant tout paiement' },
   sortes: { label: 'Sortes au choix', hint: 'Choisie avant tout paiement ; ce qu’une sorte ne déclare pas est celui du Rituel' },
   traits: { label: 'Traits offerts', hint: 'Deux lignes du même Trait s’excluent ; à une créature invoquée, les seuls Traits facultatifs de sa fiche' },

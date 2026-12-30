@@ -664,7 +664,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     if (flowPorteUneOp(arbre, (o) => o.op === 'shipCritical')
       && (!(v.on === 'soi' || v.on === 'sonVehicule' || (typeof v.on === 'object' && 'station' in v.on && v.on.vacante)) || (DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger)))
       ctx.addIssue({ code: 'custom', path: ['on'], message: 'Un Critique de coque s’ouvre en combat, sur un véhicule : le porteur, celui où il est à bord, ou celui dont une station est vacante.' });
-    if (flowJeteParLAuteur(arbre) && !viseAuPlusUn(v.on))
+    if (flowJeteParLAuteur(arbre) && !viseAuPlusUn(v.on) && v.on !== 'invocation') // Un Test par invocation. LSS 55 l.47
       ctx.addIssue({ code: 'custom', path: ['on'], message: '`jeteur` : l’auteur jette un Test contre une seule cible, jamais sous un `on` qui en rend plusieurs.' });
     if (trigger === 'onRoundEnd' && flowJeteParLAuteur(arbre))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: '`jeteur` au déclencheur « onRoundEnd » : le collecteur des Tests différés ne les ouvre qu’au porteur.' });

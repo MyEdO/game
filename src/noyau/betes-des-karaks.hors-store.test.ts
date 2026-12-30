@@ -11,17 +11,12 @@ import { applyContraction, contractionDue } from '../engine/disease';
 import { makeRNG } from '../engine/dice';
 import { auxDes, tickDisease } from '../engine/maladie.testkit';
 import { incidentDeTir } from '../engine/oups';
-import { drFixe } from '../engine/tests.testkit';
-import type { CastResult } from '../engine/magic';
 import type { TraitInstance } from '../engine/statEntry';
 import type { Combatant, Weapon } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast } from './combat/resolutionDuSort';
-import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { draineEtapes } from './cascade.testkit';
 import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
 import { spawnEnemy } from './monde/spawn';
-import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 
 const CAT = catalogueDuProcessus();
@@ -63,33 +58,6 @@ describe('Souffle de feu de soufre (LSS 54 l.29-33)', () => {
     const souffle: TraitInstance[] = [{ id: 'souffle', value: 17, arg: 'soufre' }];
     frapper(combat(combattantDeTest({ id: 'b', kind: 'ennemi', pos: { x: 1, y: 1 }, traits: souffle })), 'souffle');
     expect(['en-flammes', 'aveugle', 'empoisonne'].map((e) => etat('h', e)?.value)).toEqual([1, 1, 2]);
-  });
-});
-
-describe('Rituel « Éveiller l’idole » (LSS 55 l.29-43)', () => {
-  const REUSSI = { cast: true, roll: 11, target: 70, sl: drFixe(2), isCritical: false, isFumble: false } satisfies CastResult;
-  it.each([['eveiller-l-idole', 100, 'grande'], ['eveiller-l-idole-enorme', 200, 'enorme'], ['eveiller-l-idole-monstrueuse', 400, 'monstrueuse']])('%s, NI %i : une Idole %s, dans le camp du chaman', (id, cn, taille) => {
-    const chaman = combat(combattantDeTest({ id: 'chaman', kind: 'ennemi', pos: { x: 1, y: 1 } }));
-    const rituel = entreeDe('spells', id, CAT)!;
-    applyCast(get, banc.setState, PASSE, chaman, [chaman], rituel, REUSSI, false, undefined, {});
-    const idoles = get().battle!.combatants.filter((c) => c.id !== 'chaman' && c.id !== 'h');
-    expect([rituel.cn, idoles.map((i) => [i.size, i.characteristics.force, i.kind])]).toEqual([cn, [[taille, 70, 'ennemi']]]);
-  });
-
-  it.each([['idole-detruite', { dead: true }], ['idole-effigie', { dead: true }], ['idole-rage-passagere', { characteristics: { intelligence: 50 } }], ['idole-possedee', { characteristics: { intelligence: 42, 'force-mentale': 61 } }]])('le chaman meurt, la table tire « %s » : %o', (rangee, attendu) => {
-    /** L'Idole après la mort du chaman, au tirage de graine `graine`, et la rangée tirée. */
-    const mort = (graine: number) => {
-      const chaman = combat(combattantDeTest({ id: 'chaman', kind: 'ennemi', pos: { x: 1, y: 1 }, characteristics: { intelligence: 42, 'force-mentale': 61 } }));
-      applyCast(get, banc.setState, PASSE, chaman, [chaman], entreeDe('spells', 'eveiller-l-idole', CAT)!, REUSSI, false, undefined, {});
-      const { id } = get().battle!.combatants.find((c) => c.summon?.byId === 'chaman')!;
-      get().ensemencerLeTirage(graine);
-      relu('chaman').dead = true;
-      constaterLesMisesHorsDeCombat(get, banc.setState);
-      const tiree = draineEtapes(get, 10).find((e) => e.table?.tableId === 'reaction-de-l-idole')?.table?.result?.id;
-      return { tiree, idole: relu(id) };
-    };
-    const vues = Array.from({ length: 40 }, (_, graine) => mort(graine + 1)).find((m) => m.tiree === rangee);
-    expect(vues?.idole).toMatchObject(attendu);
   });
 });
 

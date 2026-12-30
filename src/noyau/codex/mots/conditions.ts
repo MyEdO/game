@@ -212,7 +212,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'phenomene': return [
       ...(c.saturation ? [t(neg ? 'codex.c.saturation.non' : 'codex.c.saturation', { paliers: c.saturation.map((id) => dataLabel(garanti(findSaturationLevelById(id, cat), id, 'palier de Saturation').label)).join(t('codex.ou')) })] : []),
       ...(c.est ? [t(neg ? 'codex.c.phenomene.non' : 'codex.c.phenomene', { est: c.est.map((id) => refLabel('arcanePhenomena', { id }, undefined, cat)).join(t('codex.ou')) })] : []),
-    ].join(t(neg ? 'codex.et' : 'codex.ou')) + (c.kmALaRonde === undefined ? '' : t('codex.c.phenomene.aLaRonde', { km: humanizeFormula(c.kmALaRonde, cat) }));
+    ].join(t(neg ? 'codex.et' : 'codex.ou')) + (c.enJeu ? t('codex.c.phenomene.enJeu') : '') + (c.kmALaRonde === undefined ? '' : t('codex.c.phenomene.aLaRonde', { km: humanizeFormula(c.kmALaRonde, cat) }));
     case 'enEspaceClos': return t(neg ? 'codex.c.enEspaceClos.non' : 'codex.c.enEspaceClos');
     case 'engaged':
       if (c.auDebutDuTour) return t(neg ? 'codex.c.engaged.auDebutDuTour.non' : 'codex.c.engaged.auDebutDuTour', { qui: auteur ?? t('codex.c.engaged.auDebutDuTour.sujet') });
