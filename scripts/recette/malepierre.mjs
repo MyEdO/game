@@ -79,7 +79,7 @@ const navigateur = await lancerSousLesPolices()
  *  vue, deux textes l'un sur l'autre. */
 const debordements = (page) => page.evaluate(() => {
   const fixe = document.querySelector('.scene-fixe.entiere')
-  const scene = fixe ?? [...document.querySelectorAll('.gs-ecran')].findLast((e) => e.getClientRects().length)
+  const scene = fixe ?? [...document.querySelectorAll('.gs-ecran, .gs-cite')].findLast((e) => e.getClientRects().length)
   if (!scene) return ['aucun écran entier']
   const k = fixe ? scene.getBoundingClientRect().width / 1280 : 1, jeu = 1.5
   const maux = []

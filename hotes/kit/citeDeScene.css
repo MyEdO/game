@@ -68,3 +68,8 @@
   .gs-plaque { padding: 3px 7px 4px; }
   .gs-du-lieu > b { font-size: 18px; }
 }
+@media (max-height: 500px) and (orientation: landscape) {
+  .gs-chrome.gs-cite > .gs-bourse { left: calc(40 * var(--u)); }
+  .gs-cite > .gs-panneau { top: calc(104 * var(--u)); max-height: calc(100% - 330 * var(--u)); overflow: hidden auto; }
+  .gs-cite .gs-equipe { display: none; }
+}
