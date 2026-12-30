@@ -11,6 +11,7 @@ import {
   type TeteDessinee,
   type VueDuVehicule,
 } from '../../src/hote/projection';
+import { armePeinte } from './objetsPeints';
 import { cadreDuDessin } from './plateau';
 import { SLOTS, type Slot } from '../../src/lib/palette';
 import { hash32 } from '../../src/lib/hash';
@@ -846,6 +847,13 @@ export function buste(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): str
   const sommet = sommetDeLaTete(g) - BUSTE.marge;
   const [haut, r] = g.creature ? [hy - 15 * k, 19 * k] : [hy + sommet * k, Math.max(BUSTE.rayon, (BUSTE.bas - sommet) / HAUTEUR_DU_BUSTE) * k];
   return `<svg class="buste-fig" viewBox="${(hx * sens - r) * t} ${haut * t} ${2 * r * t} ${HAUTEUR_DU_BUSTE * r * t}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${degradeDe(g.teinte)}${figure(g, camp)}</svg>`;
+}
+
+/** L'arme que tient une figurine, peinte seule (`armePeinte`) ; `undefined` les mains nues. */
+export function armeEnMain(apparence: ApparenceDePion): string | undefined {
+  if (apparence.vue) return undefined;
+  const g = gabaritDe(apparence);
+  return g.arme && armePeinte(dessinDe(g, g.arme), longueurDe(g.arme.arme));
 }
 
 export const DEGRADES_DES_FIGURINES = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'

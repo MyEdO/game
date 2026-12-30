@@ -494,10 +494,10 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-qui > div:not(:has(input)), .gs-qui > div > small { display: none; }
   .gs-depart > .gs-panneau { grid-area: 4 / 1 / 5 / -1; }
   .gs-creation { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
-  .gs-creation > .gs-panneau:last-child:not(:only-of-type) { max-height: 40vh; }
+  .gs-creation > .gs-panneau:last-child:not(:only-of-type) { max-height: 33vh; }
   .gs-creation > .gs-panneau:only-of-type { grid-area: 3 / 1 / 5 / 2; }
-  .gs-chrome.gs-fondation > header > .gs-bourse { position: static; grid-area: 1 / 1; }
-  .gs-fondation > header > .gs-outils { grid-area: 1 / 2 / 2 / 3; }
+  .gs-fondation > header > .gs-modes { grid-area: 4 / 1 / 5 / 3; justify-self: start; margin-top: calc(12 * var(--u)); }
+  .gs-ecran.gs-fondation > header > :is(.gs-refus, .gs-dit) { grid-area: 5 / 1 / 6 / 3; }
   :is(.gs-fondation, .gs-creation) .gs-appel { min-height: 44px; }
   .gs-chrome:is(.gs-fondation, .gs-creation) .gs-scores small { font-size: 14px; }
   .gs-heros > .gs-pied { display: none; }

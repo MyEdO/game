@@ -35,6 +35,7 @@ export function recruterUnPretire(page: HTMLElement): void {
   const presser = (sel: string) => page.querySelector<HTMLElement>(sel)?.click();
   presser('.gs-panneau [data-jeu*="recruterLeHeros"]');
   expect(page.querySelector('[data-geste=commencer]'), 'la fenêtre des dés, devant le groupe à composer').toBeNull();
+  expect(page.querySelector('.vue :is([data-id^="renvoyer/"], [data-id^="modifier/"])'), 'la fenêtre des dés ne compose pas le groupe').toBeNull();
   for (let i = 0; i < 80 && !page.querySelector('[data-geste=commencer]'); i++) {
     presser(['jetValider', 'jetLancer', 'fenetreValider', 'fenetreFermer'].map((v) => `.vue [data-jeu*="${v}"]:enabled`).find((sel) => page.querySelector(sel)) ?? 'rien');
   }

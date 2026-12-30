@@ -25,6 +25,7 @@ import type { Stockage } from '../../src/lib/stockage';
 import { brancherLesElements, dessinerLesElements, joue, type DessinsDeLHote } from '../kit/elements';
 import { ajusterLaScene, place, type Rect } from '../kit/ecran';
 import { monterLeGabarit } from '../kit/gabarits';
+import { teteDeScene, tourDeScene } from '../kit/combatDeScene';
 import { chromeDuCombat, tourDeCombat } from '../kit/tour';
 import { defilerAuPied } from '../kit/listes';
 import { poserLesInsecables } from '../kit/survols';
@@ -457,13 +458,13 @@ export function mettreALEchelle() {
   }
 }
 
-/** Pose le haut du champ sous l'ordre des tours quand il tient la largeur de l'écran, en haut de l'écran sous le récit de la
+/** Pose le haut du champ sous l'ordre des tours de la scène fixe quand il tient la largeur de l'écran, en haut de l'écran sous le récit de la
  *  fin (`recitPose`), sans bouger ce que le champ montre. */
 function poserLeChampSousLOrdre() {
   const champ = $('.champ-de-bataille');
   const cadre = champ.parentElement!.getBoundingClientRect();
   const rect = (s: string) => scene?.querySelector<HTMLElement>(s)?.getBoundingClientRect();
-  const ordre = rect('#ordre'), chrome = rect('.chrome-du-combat');
+  const ordre = rect('.scene-fixe #ordre'), chrome = rect('.chrome-du-combat');
   const haut = ordre && chrome && !recitPose() && ordre.width > cadre.width / 2 ? Math.max(0, Math.round(Math.min(ordre.bottom, chrome.bottom) - cadre.top)) : 0;
   const avant = champ.offsetTop;
   if (haut === avant) return;
@@ -483,13 +484,13 @@ function basDegage(champ: HTMLElement): number {
   if (droiteCouverte(champ)) return champ.clientHeight;
   const cadre = champ.getBoundingClientRect();
   const rect = (s: string) => scene?.querySelector<HTMLElement>(s)?.getBoundingClientRect();
-  const main = rect(':is(.main, .attente-du-tour):has(#barre, #jet)'), barre = rect(':is(.main, .attente-du-tour) :is(#barre, #jet, .gs-fenetre > .gs-panneau)');
+  const main = rect(':is(.main, .attente-du-tour):has([data-piece="socle"], #jet)'), barre = rect(':is(.main, .attente-du-tour) :is([data-piece="socle"], #jet, .gs-fenetre > .gs-panneau)');
   return champ.clientHeight - (main && main.top > cadre.top ? cadre.bottom - main.top : barre?.height ?? 0);
 }
 
 /** La gauche du champ `champ` que l'ordre des tours couvre, quand il en tient la colonne. */
 function gaucheCouverte(champ: HTMLElement): number {
-  const cadre = champ.getBoundingClientRect(), ordre = scene?.querySelector<HTMLElement>('#ordre')?.getBoundingClientRect();
+  const cadre = champ.getBoundingClientRect(), ordre = scene?.querySelector<HTMLElement>('.scene-fixe #ordre')?.getBoundingClientRect();
   return ordre && ordre.width && ordre.width < Math.min(ordre.height, cadre.width / 2) ? Math.max(0, ordre.right - cadre.left) : 0;
 }
 
@@ -533,7 +534,7 @@ const gesteArme = (v: Vivant): boolean => {
  *  d'un jet montre ses `jeteurs` et l'actif ; toute autre fenêtre, ou un impact, laisse la vue où elle est. */
 function suivreLaMain(anime = false, jeteurs: readonly string[] = []) {
   if (enCours!.impact) return;
-  if (!scene!.querySelector('.main #barre')) {
+  if (!scene!.querySelector('.main [data-piece="socle"]')) {
     const duel = [...$('.pions').querySelectorAll<HTMLElement>('.pion')].filter((e) => jeteurs.includes(e.dataset.id ?? '')).concat(pionActif() ?? []).map(piedDe);
     return jeteurs.length && $('.main').querySelector('.gs-fenetre') && !duel.every(enVue) ? amenerEnVue(duel, anime) : undefined;
   }
@@ -719,7 +720,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
     <div class="annonce-du-coup" aria-live="polite"></div>
     <div class="champ-de-bataille"><div class="plateau-cadre"><div class="plateau"></div></div></div>
     <div class="zoom-du-combat"><div class="scene-fixe"><div ${place(PLACE_DU_ZOOM)}>${rondsDuZoom(DESSINS_DU_ZOOM)}</div></div></div>
-    <div class="chrome-du-combat"><div class="scene-fixe"></div></div>
+    <div class="chrome-du-combat"></div>
     ${vivante ? '<div class="main"></div><div class="attente-du-tour"></div>' : ''}
     <div class="avis-de-la-table" role="status" hidden></div>
     <div class="pause" hidden></div>
@@ -1560,10 +1561,11 @@ function poserLePasALEcran(p: Pas, anime = true) {
     const rang = p['combat.ordre'].find((e): e is Entite => e.type === 'entite' && e.id === `ordre/${p.actif}`);
     const annonce = actif ? `${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${actif.label}` : '';
     const offres = offresDuDeroule();
-    $('.attente-du-tour').innerHTML = rang || offres.length ? `<div class="scene-fixe">${tourDeCombat({
+    const zonesDuTour = {
       'combat.actif': rang ? [rang] : [],
       'combat.offres': offres.length ? offres : [choix('deroule', t('raccourci.finDeTour'), [{ ...bouton('fin-de-tour', t('raccourci.finDeTour'), { suite: [] }, false, annonce), icone: 'interface/attendre', place: 'fin' }])],
-    }, dessinsDuPas(p))}</div>` : '';
+    };
+    $('.attente-du-tour').innerHTML = !rang && !offres.length ? '' : enScene() ? tourDeScene(zonesDuTour, dessinsDuPas(p)) : `<div class="scene-fixe">${tourDeCombat(zonesDuTour, dessinsDuPas(p))}</div>`;
   }
   if (joue) {
     bouclerLesMarques(p, pions);
@@ -1597,7 +1599,7 @@ function dessinsDuPas(p: Pas): DessinsDeLHote {
   };
 }
 
-/** Pose dans sa scène fixe le chrome du combat (`chromeDuCombat`) du pas posé : son round, son ordre du tour, le journal de
+/** Pose le chrome du combat (`chromeDuCombat` dans sa scène fixe, en scène `teteDeScene`) du pas posé : son round, son ordre du tour, le journal de
  *  la file jusqu'à lui, entier quand le joueur l'ouvre (`journalOuvert`), « Passer » à la place de la fin du tour tant que l'issue figée se déroule (`offresDuDeroule` ; la source vivante le porte au tour de l'actif qu'elle pose sans main), les portraits tirés des pions du pas (`dessinsDuPas`) ; chaque
  *  ligne du journal glosée (`gloser`), la scène ajustée (`ajusterLaScene`), le journal et l'ordre du tour lus de leur pied (`defilerAuPied`), le journal entier
  *  amené en vue là où le chrome défile (au téléphone). */
@@ -1605,14 +1607,18 @@ function poserLeChrome() {
   const r = enCours!;
   const p = r.pas[r.i];
   const lignes = r.pas.slice(0, r.i + 1).flatMap((q) => q['journal.lignes']);
-  const chrome = $('.chrome-du-combat > .scene-fixe');
-  chrome.innerHTML = chromeDuCombat({ ...p, 'journal.lignes': lignes, 'combat.offres': r.vivant ? [] : offresDuDeroule() }, dessinsDuPas(p), { pressee: r.journalOuvert ? 'journal' : undefined });
-  chrome.querySelectorAll<HTMLElement>(':is(#journal, #journal-entier) p').forEach(r.gloser);
+  const chrome = $('.chrome-du-combat');
+  const montage = [{ ...p, 'journal.lignes': lignes, 'combat.offres': r.vivant ? [] : offresDuDeroule() }, dessinsDuPas(p), { pressee: r.journalOuvert ? 'journal' : undefined }] as const;
+  chrome.innerHTML = enScene() ? teteDeScene(...montage) : `<div class="scene-fixe">${chromeDuCombat(...montage)}</div>`;
+  chrome.querySelectorAll<HTMLElement>('[data-piece^="journal"] p').forEach(r.gloser);
   ajusterLaScene(HAUTEUR_DE_LA_SCENE);
   poserLeChampSousLOrdre();
   defilerAuPied(chrome);
-  if (r.journalOuvert) chrome.querySelector('#journal-entier')?.scrollIntoView?.({ block: 'nearest' });
+  if (r.journalOuvert) chrome.querySelector('[data-piece="journal-entier"]')?.scrollIntoView?.({ block: 'nearest' });
 }
+
+/** Le combat ouvert se joue-t-il à la section d'une grande scène (`.en-scene`) ? */
+const enScene = (): boolean => !!scene!.closest('.en-scene');
 
 /** Le récit de la fin du combat (`GABARITS.recit`) est-il posé sur l'écran de combat ouvert ? */
 const recitPose = (): boolean => !!enCours && [...$('.combat-ecran').children].some((e) => (e.classList.contains('main') ? [...e.children] : [e]).some((x) => x.matches('.ecran-plein, .gs-recit')));
@@ -1727,7 +1733,7 @@ function cliquer(ev: MouseEvent) {
     r.vivant!.tenu = pris;
     return offrirLeDeploiement(r.vivant!);
   }
-  const presse = cible.closest<HTMLElement>(':is(.main #barre, .pastilles-entite) :is([data-a="onglet"], [data-element="choix"], [data-element="liste"])');
+  const presse = cible.closest<HTMLElement>(':is(.main :is([data-piece="socle"], [data-piece="liste"]), .pastilles-entite) :is([data-a="onglet"], [data-element="choix"], [data-element="liste"]):not([aria-disabled="true"])');
   if (presse) {
     const { barre } = r.vivant!;
     const { k, id } = presse.dataset;
@@ -1764,7 +1770,7 @@ function auClavier(ev: KeyboardEvent) {
   if ((ev.target as Element).closest?.('input, select, textarea')) return;
   if (r.pause === null && presserDevant($('.main'), ev)) return;
   const rang = r.pause === null ? /^(?:Digit|Numpad)([1-6])$/.exec(ev.code)?.[1] : undefined;
-  if (rang) $('.main').querySelector<HTMLElement>(`#rapides .case-r:nth-child(${rang}) .plaque`)?.click();
+  if (rang) $('.main').querySelector<HTMLElement>(`.case-r:nth-child(${rang}) button`)?.click();
   else if (r.pause === null) gesteALaTouche($('.main'), nomDeLaTouche(ev))?.click();
 }
 
@@ -1777,5 +1783,5 @@ function garnir(rapide: string | null) {
 /** Pose la main, la liste ou la garniture qu'elle ouvre amenée en vue, là où la main défile (au téléphone). */
 function montrerLaListe() {
   rattraper();
-  $('.main').querySelector('#liste')?.scrollIntoView?.({ block: 'nearest' });
+  $('.main').querySelector('[data-piece="liste"]')?.scrollIntoView?.({ block: 'nearest' });
 }

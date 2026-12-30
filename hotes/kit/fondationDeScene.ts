@@ -47,7 +47,7 @@ export interface VueDeLaFondation {
 }
 
 /** Ce que le kit écrit lui-même à la page. */
-const MOTS = { recrues: 'À recruter', bande: 'Votre bande', complet: 'Plus personne ne se présente.', combat: 'Au combat', competences: 'Compétences', talents: 'Talents et traits', aNommer: 'lieutenant à nommer' };
+const MOTS = { recrues: 'À recruter', bande: 'Votre bande', complet: 'Plus personne ne se présente.', combat: 'Au combat', competences: 'Compétences', talents: 'Talents et traits', sorts: 'Sorts et prières', aNommer: 'lieutenant à nommer' };
 
 /** Le rang de `e` dans la bande, celui qu'il y tient ou celui qu'il y prendra. */
 const rangDe = (e: Entite): Puce | undefined => e.elements.find((x): x is Puce => x.type === 'puce' && x.id.startsWith('rang-de-bande/'));
@@ -81,17 +81,17 @@ function attaque(a: Entite): string {
     + pucesDeScene(qualites.map((q) => ({ nom: q.libelle, apercu: apercuDe(q.apercu) })));
 }
 
-/** La fiche de `e` : son rang et ce qu'il vaut, son profil, ses Attaques, ses Compétences, ses Talents et ses Traits, chacun à son aperçu. */
+/** La fiche de `e` : son rang et ce qu'il vaut, son profil, ses Attaques, ses sorts et ses prières, ses Compétences, ses Talents et ses Traits, chacun à son aperçu. */
 function fiche(e: Entite): string {
   const rang = rangDe(e);
   const puces = e.elements.filter((x): x is Puce => x.type === 'puce' && x !== rang);
   const parmi = (...genres: string[]) => puces.filter((p) => genres.some((g) => p.id.startsWith(`${g}/`)));
   const enPuces = (titre: string, liste: readonly Puce[]) => (liste.length ? `<h3>${titre}</h3>${pucesDeScene(liste.map((p) => ({ nom: p.libelle, valeur: p.valeur, apercu: apercuDe(p.apercu) })))}` : '');
   const attaques = e.elements.filter((x): x is Entite => x.type === 'entite' && x.id.startsWith('arme/'));
-  const suite = parmi('competence', 'talent', 'trait');
+  const suite = parmi('competence', 'talent', 'trait', 'sort');
   return (rang ? ligneDeScene({ nom: rang.libelle, dit: rang.detail, designe: designe('puce', rang.id) }) : '') + scoresDeScene(puces.filter((p) => !suite.includes(p)).map((p) => ({ valeur: p.valeur ?? '–', nom: p.libelle, apercu: apercuDe(p.apercu) })), 6)
     + (attaques.length ? `<h3>${MOTS.combat}</h3>${attaques.map(attaque).join('')}` : '')
-    + enPuces(MOTS.competences, parmi('competence')) + enPuces(MOTS.talents, parmi('talent', 'trait'));
+    + enPuces(MOTS.sorts, parmi('sort')) + enPuces(MOTS.competences, parmi('competence')) + enPuces(MOTS.talents, parmi('talent', 'trait'));
 }
 
 export function fondationDeScene({ zones: z, comptes, regardee, geste, retour, refus, equipe = MOTS.bande, outils = [], choix, demande, sousLesDes }: VueDeLaFondation, d: DessinsDeLHote): string {

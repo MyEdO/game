@@ -5,6 +5,7 @@
  * puces, la phrase de son issue. Lecteur PUR : aucune règle, aucun verbe de plus que ceux des zones reçues.
  */
 import {
+  CLIC_DU_CHAMP,
   armesDuCombattant,
   bandeCourante,
   catalogueDu,
@@ -40,7 +41,7 @@ import { type ZonesDeLEcran } from './ecran/zones';
 import { bouton, entite, ligne, puce, type Bouton, type Choix, type Element, type Jet, type Ligne, type Puce } from './elements';
 import { reservesDuPorteur } from './fiche';
 import type { FenetreADessiner } from './gestes';
-import type { Projection } from './projection';
+import { consigneDeLaCarte, type Projection } from './projection';
 import { enjeuDuTest } from './rencontre';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -335,7 +336,14 @@ function confirmer(valeurs: readonly Bouton[]): Bouton {
 }
 
 /** Le joueur place-t-il encore les siens avant le premier Round (`combattantsAPlacer`) ? */
-export const seDeploie = (etat: Partie): boolean => combattantsAPlacer(etat).length > 0;
+const seDeploie = (etat: Partie): boolean => combattantsAPlacer(etat).length > 0;
+
+/** La cible se désigne-t-elle sur le terrain, que la fenêtre laisse voir (`CLIC_DU_CHAMP`) ? */
+const seViseAuChamp = (g: Element): boolean => g.type === 'formulaire' && g.verbe === CLIC_DU_CHAMP;
+/** Ce que la fenêtre attend du terrain : la cible à y désigner ; `null` quand elle n'en attend pas. */
+const viseeDuTerrain = (etat: Partie, z: Pick<Fenetre, 'fenetre.gestes'>): string | null => (!seDeploie(etat) && z['fenetre.gestes'].some(seViseAuChamp) ? consigneDeLaCarte(etat) : null);
+/** La fenêtre laisse-t-elle la main au terrain, où l'on place les siens ou désigne une cible ? */
+export const seJoueAuTerrain = (etat: Partie, z: Pick<Fenetre, 'fenetre.gestes'>): boolean => seDeploie(etat) || viseeDuTerrain(etat, z) !== null;
 
 /** Où se livre la bataille du tour, et les bandes d'en face. */
 function contreQui(etat: Partie): Ligne[] {
@@ -360,10 +368,12 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const situe = !propre && !!fenetre.etape && fenetre.etape !== titre && !p.jets[0]?.marchandage;
   const corps = z['fenetre.corps'];
   const reglages = z['fenetre.reglages'];
+  const visee = viseeDuTerrain(etat, z);
   const rendre = (c: Element[], r = reglages, g = z['fenetre.gestes']): Fenetre => ({
     'fenetre.titre': [ligne('titre', titre)], 'fenetre.etape': situe ? [ligne('etape', fenetre.etape!)] : [],
     'fenetre.corps': c, 'fenetre.reglages': r, 'fenetre.gestes': g,
   });
+  if (visee) return rendre([ligne('consigne', visee)], [], z['fenetre.gestes'].filter((g) => !seViseAuChamp(g)));
   if (etape?.meta?.defense && fenetreDeDefense(etat)) return rendre(defense(etat, p, corps), reglages);
   const testeur = places(jetsDe(corps)).get('jet');
   if (testeur) {
@@ -397,7 +407,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const offerts = z['fenetre.gestes'].filter((g): g is Choix => g.type === 'choix')
     .map((c) => (aRetenir.includes(c) ? { ...c, valeurs: c.valeurs.map((b) => ({ ...b, presse: cleDuJeu(b.jeu) === retenue })) } : c));
   const regles = [...reglages, ...offerts].map((r) => (r.type !== 'choix' ? r : etat.pendingRoundStart ? duDebutDuRound(etat, r) : axeDuChoix(r) === 'choix' ? { ...r, libelle: '' } : r));
-  const gestes = aRetenir.length && retenue !== undefined ? [confirmer(offerts.flatMap((c) => c.valeurs))] : z['fenetre.gestes'].filter((g) => g.type !== 'choix');
+  const gestes = aRetenir.length && retenue !== undefined ? [confirmer(offerts.flatMap((c) => c.valeurs))] : z['fenetre.gestes'].filter((g) => g.type !== 'choix' && !seViseAuChamp(g));
   const sauvetage = offerts.length ? destin(etat, corps, offerts[0]) : null;
   if (sauvetage) return rendre(sauvetage.corps, sauvetage.reglages, gestes);
   const enChoix = regles.some((r) => r.type === 'choix');

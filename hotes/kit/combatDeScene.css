@@ -1,36 +1,156 @@
-/* Le combat de la grande scène (MyEdO/game#7827) : le champ en grand, l'ordre du tour en tête, une seule barre au pied, où
-   le héros, ses gestes et la fin de son tour se lisent d'un coup d'œil. Posé à la section où se joue l'histoire (`.en-scene`),
-   aux mêmes places sur un ordinateur et sur un téléphone couché. */
-@media (min-width: 900px), (orientation: landscape) {
-  .en-scene .combat-ecran > .main, .en-scene .combat-ecran > .attente-du-tour, .en-scene .chrome-du-combat, .en-scene .zoom-du-combat { inset: 0; max-height: none !important; padding: 0; overflow: visible; }
-  .en-scene .combat-ecran :is(.main, .attente-du-tour, .chrome-du-combat, .zoom-du-combat) > .scene-fixe { display: block; padding: 0; }
-  .en-scene .combat-ecran .scene-fixe > :is(#round, #ordre, #journal, #fin, #barre, #actif-portrait, #actif-nom, #liste, #apercu-cible, #apercu-sort, .avis-de-la-scene) { position: absolute !important; margin: 0; }
-}
-/* en tête : le round, puis qui joue, dans l'ordre */
-.en-scene .combat-ecran #round { left: 16px !important; top: 12px !important; width: auto !important; height: 44px !important; background: none; box-shadow: none; }
-.en-scene .combat-ecran #round::before, .en-scene .combat-ecran #round .rub, .en-scene .combat-ecran #round > i { display: none; }
-.en-scene .combat-ecran #round > .fond { height: 100%; padding: 0; }
-.en-scene .combat-ecran #round .titre { min-width: 0; font-size: 26px !important; text-shadow: 0 1px 8px rgb(var(--gs-contour)), 0 0 3px rgb(var(--gs-contour)); }
-.en-scene .combat-ecran #ordre { left: 118px !important; top: 12px !important; width: fit-content !important; max-width: calc(50% - 120px); height: auto !important; padding: 0; flex-direction: row-reverse; justify-content: flex-end; align-items: flex-start; gap: 8px; container-type: normal; }
-.en-scene .combat-ecran #ordre > .defile { flex: 0 1 auto; min-width: 0; width: auto; margin: 0; padding: 0; overflow: auto hidden; scrollbar-width: none; scroll-snap-type: x mandatory; }
-.en-scene .combat-ecran #ordre .rangs .rang { scroll-snap-align: start; }
-.en-scene .combat-ecran #ordre .rangs { flex-direction: row-reverse; gap: 8px; width: max-content; margin: 0; padding: 0; clip-path: none; }
-.en-scene .combat-ecran #ordre > .place { position: static !important; flex: none; width: auto !important; height: auto !important; clip-path: none; }
-.en-scene .combat-ecran #ordre :is(.fantome, .borne, .rangs .nom) { display: none; }
-.en-scene .combat-ecran #ordre .rang, .en-scene .combat-ecran #ordre .rang.actif { flex-direction: column; align-items: center; gap: 3px; width: auto; height: auto; }
-.en-scene .combat-ecran #ordre .rang .portrait { width: 38px; height: 44px; padding: 2px; }
-.en-scene .combat-ecran #ordre .rang.actif { flex-direction: row; gap: 8px; }
-.en-scene .combat-ecran #ordre .rang.actif .portrait { box-shadow: 0 0 0 2px var(--accent-ecrit); }
-.en-scene .combat-ecran #ordre .rang.actif .nom-propre { font-size: 20px !important; white-space: nowrap; text-shadow: 0 1px 8px rgb(var(--gs-contour)), 0 0 3px rgb(var(--gs-contour)); }
-.en-scene .combat-ecran #ordre .rangs .rang .jauge { width: 38px; margin: 0; }
-.en-scene .combat-ecran #ordre .rangs .rang .pv { display: none; }
-/* ses États sur le portrait : l'ordre du tour garde sa hauteur au-dessus de l'objectif */
-.en-scene .combat-ecran #ordre .rangs .rang { position: relative; }
-.en-scene .combat-ecran #ordre .rangs .rang .etats { position: absolute; left: 0; top: 0; height: 44px; width: 38px; margin: 0; gap: 0; flex-wrap: wrap; align-content: flex-end; }
-.en-scene .combat-ecran #ordre .rang .pv { color: var(--encre-vive); text-shadow: 0 1px 4px rgb(var(--gs-contour)); }
+/* Le combat de la grande scène (MyEdO/game#7801) : le champ en plein écran, et posés dessus la tête (l'ordre du tour, l'objectif,
+   la chronique) et la console de l'actif (`combatDeScene.ts`), aux pièces de `piecesDeScene.css`. Le reste de l'écran prend le pointeur au champ. */
+.en-scene .combat-ecran { --bord: 14px; }
+.en-scene .combat-ecran > :is(.main, .attente-du-tour):has(> .gs-combat), .en-scene .chrome-du-combat { inset: 0; max-height: none; padding: 0; overflow: visible; pointer-events: none; }
+.combat-ecran > .main > .gs-combat { pointer-events: none; }
+.gs-combat { --ombre-ecrite: 0 1px 5px rgb(var(--gs-contour)), 0 0 3px rgb(var(--gs-contour)), 0 0 10px rgb(var(--gs-contour)); font: 16px/1.3 Alegreya, serif; color: var(--gs-os); text-shadow: var(--ombre-ecrite); }
+.gs-combat :is(.etat-porte, .jeton, [data-bulle], [data-apercu], [data-jeu]) { pointer-events: auto; }
+.gs-combat button { appearance: none; border: 0; padding: 0; background: none; color: inherit; font: inherit; }
+.gs-combat button:focus-visible { outline: 2px solid var(--gs-or); outline-offset: 1px; }
 
-/* ce que le combat demande : sa bande à lui, sous l'ordre du tour */
-.en-scene .combat-ecran #objectif { left: 0 !important; top: 84px !important; width: max-content !important; max-width: min(440px, 40%); height: auto !important; padding: 0 0 0 16px; background: none; font: 500 16px/21px Alegreya, serif; text-shadow: 0 1px 5px rgb(var(--gs-contour)), 0 0 3px rgb(var(--gs-contour)), 0 0 2px rgb(var(--gs-contour)); color: var(--encre-vive); -webkit-text-stroke: 0; }
+/* le menu, son rouage peint, au rang de la chronique */
+[data-theme-du-kit] .en-scene .combat-ecran .coin-de-partie > .bouton-rond:not(:hover) { background: none; }
+[data-theme-du-kit] .en-scene .combat-ecran .coin-de-partie > .bouton-rond { box-shadow: none; }
+.en-scene .combat-ecran .coin-de-partie svg[data-primitive="picto"] { width: 34px; height: 34px; }
+
+/* en tête : le round, puis qui joue, dans l'ordre */
+.gs-tete-du-combat { position: absolute; left: 16px; top: 12px; right: 172px; display: flex; align-items: flex-start; gap: 14px; }
+.gs-combat #round { flex: none; font-size: 26px; line-height: 44px; }
+.gs-combat .gs-ordre { display: flex; gap: 8px; min-width: 0; padding: 3px; margin: -3px; overflow: auto hidden; scrollbar-width: none; scroll-snap-type: x proximity; pointer-events: auto; }
+.gs-combat .gs-ordre > .rang { position: relative; display: block; flex: none; width: 38px; scroll-snap-align: start; cursor: pointer; }
+.gs-combat .gs-ordre .portrait { width: 38px; height: 44px; box-sizing: border-box; padding: 2px; }
+.gs-combat .gs-ordre > .actif > .portrait { box-shadow: 0 0 0 2px var(--gs-or-vif); }
+.gs-combat .gs-ordre .gs-jauge { height: 4px; margin-top: 3px; }
+.gs-combat .gs-ordre small { display: block; font: 600 13px/16px "Alegreya Sans", sans-serif; text-align: center; white-space: nowrap; color: var(--gs-os); }
+.gs-combat .gs-ordre .gs-jauge > i { background: var(--gs-perte); }
+.gs-combat .gs-portes { position: absolute; inset: 0 0 auto; height: 43px; display: flex; align-items: flex-end; padding-left: 1px; }
+.gs-combat .gs-portes > .etat-porte { flex: 0 1 auto; min-width: 0; gap: 1px; }
+.gs-combat .etat-porte .sceau { width: 16px; height: 16px; }
+/* la vie d'un des vôtres, du vert de vos pages ; celle de l'adversaire garde son rouge */
+.en-scene .pion.camp-heros .pv-fig > i, .gs-combat .gs-ordre .rang:has(.portrait.heros) .gs-jauge > i { background: var(--gs-vive); }
+/* ce que le combat demande */
+.gs-combat .gs-objectif { position: absolute; left: 16px; top: 82px; max-width: min(440px, 40%); font: 500 16px/21px Alegreya, serif; }
+
+/* la chronique : son bouton au rang du menu, ses deux dernières lignes dessous ; ouverte, sa feuille */
+.gs-combat .gs-journal { position: absolute; right: 16px; top: 12px; width: 320px; pointer-events: none; }
+.gs-combat .gs-journal > .gs-icone { box-sizing: border-box; width: 44px; min-height: 44px; margin: 0 52px 10px auto; padding: 0; }
+.gs-combat .gs-journal > p { font: 400 14px/19px "Alegreya Sans", sans-serif; text-align: right; }
+.gs-combat .gs-journal > p:nth-last-of-type(n + 3) { display: none; }
+.gs-combat .gs-journal > p:nth-last-of-type(2) { color: var(--gs-os-2); }
+.gs-combat > :is(.gs-liste, .gs-chronique) { position: absolute; z-index: 6; display: flex; flex-direction: column; text-shadow: none; pointer-events: auto; }
+.gs-combat > :is(.gs-liste, .gs-chronique) > .gs-panneau { flex: 0 1 auto; padding-top: 18px; background: rgba(var(--gs-fond), .95); }
+.gs-combat > :is(.gs-liste, .gs-chronique) > .gs-panneau > h2 { margin: 0 56px 0 18px; font-size: 24px; }
+.gs-combat > :is(.gs-liste, .gs-chronique) .gs-corps :is(h3, p) { margin: 8px 18px 2px; font-size: 16px; line-height: 21px; }
+.gs-combat > .gs-liste .gs-corps > p { white-space: pre-line; }
+.gs-combat > .gs-chronique { right: 16px; top: 66px; bottom: 120px; width: 400px; }
+.gs-combat > .gs-liste { left: 50%; bottom: 158px; width: 400px; max-height: calc(100% - 220px); transform: translateX(-50%); }
+.gs-combat > .gs-liste > .croix { position: absolute; right: 12px; top: 12px; z-index: 1; }
+.gs-combat .gs-liste .gs-ligne { align-items: center; text-align: left; min-height: 44px; padding: 6px 18px; font-size: 17px; }
+.gs-combat .gs-liste .gs-ligne > svg { margin-right: 12px; }
+.gs-combat .gs-liste .gs-ligne em { font-style: normal; color: var(--gs-or); }
+
+/* au pied : qui joue et ce qui lui reste, puis ses médaillons, chacun son objet peint : son attaque, ses emplacements rapides, ses autres gestes, la fin de son tour */
+.gs-console { --m: 58px; --g: 84px; position: absolute; inset: auto 0 0; box-sizing: border-box; display: grid; grid-template-columns: minmax(150px, 1fr) auto auto auto minmax(150px, 1fr); align-items: center; gap: 4px 14px; padding: 40px 20px max(12px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, rgba(var(--gs-fond), .95) 44px); }
+.gs-actif > h2 { font-size: 26px; white-space: nowrap; }
+.gs-actif > .ennemi { color: var(--gs-perte); }
+.gs-actif > .gs-reste { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-height: 22px; font: 400 15px/20px "Alegreya Sans", sans-serif; }
+.gs-actif .jeton > b { color: var(--gs-or); }
+.gs-actif .jeton[data-jouee] { opacity: .5; text-decoration: line-through; }
+.gs-combat .gs-medaillon { position: relative; box-sizing: border-box; display: grid; place-items: center; width: var(--m); height: var(--m); border: 4px solid transparent; border-radius: var(--gs-medaillon-bord); background: var(--gs-medaillon); filter: drop-shadow(0 3px 4px rgb(var(--gs-contour))); transition: transform .12s; }
+.gs-combat .objet-peint { display: block; width: 84%; height: 84%; }
+.gs-combat .gs-medaillon:has(> .de-magie) { border: 0; background: none; }
+.gs-combat .gs-medaillon > .de-magie { width: 112%; height: 112%; margin: -6%; }
+.gs-combat .gs-medaillon > .gs-touche { position: absolute; right: -4px; bottom: -4px; min-width: 17px; height: 17px; padding: 0; border: 0; border-radius: 50%; background: rgb(var(--gs-contour)); font: 600 12px/17px "Alegreya Sans", sans-serif; text-align: center; color: var(--gs-os-2); }
+.gs-combat .gs-medaillon.vide { border: 1.5px solid var(--gs-rond); border-radius: 50%; background: rgba(var(--gs-fond), .5); filter: none; }
+.gs-combat .gs-geste { display: grid; justify-items: center; gap: 7px; font: 600 15px/17px "Alegreya Sans", sans-serif; text-align: center; }
+.gs-combat :is(.gs-geste, #fin > button):not([aria-disabled="true"]):hover > .gs-medaillon, .gs-combat button.gs-medaillon:hover { transform: translateY(-2px); }
+.gs-combat :is(.gs-medaillon.tenu, .gs-geste.tenu > .gs-medaillon, #fin.pleine .gs-medaillon) { filter: drop-shadow(0 0 2px var(--gs-lueur)) drop-shadow(0 0 7px var(--gs-lueur)); }
+.gs-combat .gs-medaillon.vide.tenu { border-color: var(--gs-lueur); filter: none; }
+.gs-combat .gs-geste.tenu { color: var(--gs-or-vif); }
+.gs-combat :is(.gs-geste, .gs-medaillon)[aria-disabled="true"], .gs-combat #fin > [aria-disabled="true"] { filter: grayscale(.85); opacity: .5; }
+.gs-attaque .gs-medaillon, .gs-combat #fin .gs-medaillon { width: var(--g); height: var(--g); }
+.gs-attaque .objet-peint { width: 100%; height: 100%; clip-path: circle(47%); }
+.gs-console > .gs-rapides { display: grid; grid-template-columns: repeat(6, 76px); align-items: start; gap: 4px; }
+.gs-rapides > .case-r { display: grid; justify-items: center; }
+.gs-combat .gs-rapides .gs-geste { gap: 5px; font: 500 13px/14px "Alegreya Sans", sans-serif; hyphens: auto; }
+.gs-combat .gs-rapides .gs-geste > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.gs-console > .gs-gestes-du-tour { display: flex; align-items: flex-start; gap: 14px; }
+.gs-gestes-du-tour > .gs-geste { max-width: 92px; }
+.gs-console > :is(.gs-rapides, .gs-gestes-du-tour) { min-height: calc(var(--m) + 42px); }
+.gs-combat #fin { position: relative; display: block; justify-self: end; pointer-events: auto; }
+.gs-combat > #fin { --g: 84px; position: absolute; right: 20px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
+.gs-combat #fin > button { display: grid; justify-items: center; gap: 7px; font: 600 15px/17px "Alegreya Sans", sans-serif; white-space: nowrap; }
+.gs-combat #fin.pleine > button { color: var(--gs-or-vif); }
+.gs-combat #fin > .bulle-refus { top: auto; bottom: calc(100% + 11px); text-shadow: none; }
+.gs-combat #fin > .bulle-refus::before { top: auto; bottom: -5px; }
+/* les autres gestes, tous en vue */
+.gs-combat > .gs-liste:has(.gs-autres) { width: 540px; }
+.gs-combat .gs-autres { --m: 56px; display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); align-items: start; gap: 16px 6px; padding: 14px 14px 18px; }
+.gs-combat .gs-autres > .gs-geste { font: 500 14px/15px "Alegreya Sans", sans-serif; }
+.gs-combat .gs-ligne > .objet-peint { flex: none; width: 34px; height: 34px; margin-right: 12px; }
+.gs-combat .gs-ligne > .de-magie { width: 42px; height: 42px; margin: 0 8px 0 -4px; }
+.gs-combat .gs-journal .objet-peint { width: 32px; height: 32px; }
+/* au tour de l'adversaire : son nom et sa vie */
+.gs-console.adverse { grid-template-columns: 1fr auto; }
+.gs-console.adverse > #fin:has(> [aria-disabled="true"]) { display: none; }
+
+/* ce qui attend un geste, ou le refuse : au-dessus de la console */
+.gs-combat > :is(.gs-dit, .gs-refus) { position: absolute; z-index: 5; left: 50%; bottom: 158px; width: max-content; max-width: min(520px, 100% - 32px); box-sizing: border-box; padding: 7px 16px; transform: translateX(-50%); text-align: center; text-shadow: none; }
+.gs-combat:has(> .gs-liste) > :is(.gs-dit, .gs-refus) { display: none; }
+/* ce qu'on vise se lit au bord, jamais sur ce qu'on vise, et ne prend aucun clic */
+.gs-combat > #apercu-cible { position: absolute; z-index: 4; left: 16px; top: 104px; text-shadow: none; }
+.gs-combat > #apercu-cible, .gs-combat > #apercu-cible * { pointer-events: none; }
+.gs-combat > #apercu-cible .apercu { position: static; }
+.gs-combat > #apercu-cible .apercu::before { display: none; }
+/* ce qui vient de se passer, sous l'objectif */
+.en-scene .combat-ecran .annonce-du-coup { top: 142px; max-width: calc(100% - 32px); }
+
+/* on rapproche le champ à la molette, ou des deux doigts */
+.en-scene .zoom-du-combat { display: none; }
+
+
+/* sur un téléphone droit : la console en trois rangs, à la largeur du pouce */
+@media (max-width: 899px) and (orientation: portrait) {
+  .gs-tete-du-combat { flex-wrap: wrap; right: 16px; gap: 4px 12px; }
+  .gs-combat #round { flex: 0 0 100%; font-size: 24px; line-height: 52px; }
+  .gs-combat .gs-objectif { left: 96px; right: 124px; top: 12px; max-width: none; display: flex; align-items: center; min-height: 52px; font-size: 15px; line-height: 17px; }
+  .gs-combat .gs-journal { width: auto; }
+  .gs-combat .gs-journal > p { display: none; }
+  .gs-combat > .gs-chronique { inset: 66px 12px auto; width: auto; max-height: calc(100% - 350px); }
+  .gs-console { --m: clamp(32px, 10vw, 46px); --g: clamp(56px, 17.6vw, 80px); grid-template-columns: auto minmax(108px, 1fr) auto auto; gap: 12px 10px; padding: 40px 14px max(14px, env(safe-area-inset-bottom, 0px)); }
+  .gs-console > .gs-actif { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+  .gs-actif > h2 { font-size: 23px; overflow: hidden; text-overflow: ellipsis; }
+  .gs-console > .gs-gestes-du-tour { flex-direction: column; align-items: center; gap: 8px; }
+  .gs-console > :is(.gs-rapides, .gs-gestes-du-tour) { min-height: 0; }
+  .gs-combat .gs-gestes-du-tour > .gs-geste { width: 58px; gap: 5px; font-size: 13px; line-height: 14px; }
+  .gs-combat .gs-gestes-du-tour > .gs-geste:nth-child(n+2) { font-size: 11px; line-height: 12px; }
+  .gs-console > .gs-rapides { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 0; }
+  .gs-combat .gs-rapides .gs-geste { gap: 3px; font-size: 11.5px; line-height: 12px; }
+  .gs-combat .gs-medaillon > .gs-touche { display: none; }
+  .gs-combat > .gs-liste:has(.gs-autres) { width: auto; }
+  .gs-combat > .gs-liste { left: 12px; right: 12px; bottom: 208px; width: auto; max-height: calc(100% - 320px); transform: none; }
+  .gs-combat > :is(.gs-dit, .gs-refus) { bottom: 204px; }
+  .gs-combat > #apercu-cible { top: 142px; }
+  .gs-combat:has(> .gs-liste) > #apercu-cible { display: none; }
+}
+/* couché, la même rangée, serrée, sans les lignes de la chronique */
+@media (max-width: 1100px) and (orientation: landscape), (max-height: 500px) {
+  .gs-combat .gs-journal > p { display: none; }
+  .gs-combat .gs-journal { width: auto; }
+  .gs-console { --m: 40px; --g: 58px; grid-template-columns: minmax(88px, 1fr) auto auto auto auto; gap: 6px 12px; padding: 24px 14px max(8px, env(safe-area-inset-bottom, 0px)); }
+  .gs-console > .gs-rapides { grid-template-columns: repeat(6, 60px); gap: 0; }
+  .gs-combat .gs-rapides .gs-geste { gap: 3px; font-size: 11.5px; line-height: 12px; }
+  .gs-combat .gs-geste, .gs-combat #fin > button { gap: 5px; font-size: 12.5px; line-height: 13px; }
+  .gs-combat .gs-medaillon > .gs-touche { display: none; }
+  .gs-actif > h2 { font-size: 20px; white-space: normal; }
+  .gs-actif > .gs-reste { gap: 0 10px; font-size: 13px; line-height: 15px; }
+  .gs-combat > .gs-chronique { bottom: 92px; }
+  .gs-combat .gs-objectif { top: 80px; }
+  .gs-combat > .gs-liste:has(.gs-autres) { left: 12px; width: calc(100% - 88px); transform: none; }
+  .gs-combat > .gs-liste { bottom: 92px; max-height: calc(100% - 110px); }
+  .gs-combat > :is(.gs-dit, .gs-refus) { bottom: 92px; }
+  .gs-combat > #apercu-cible .apercu { padding: 8px 12px; font-size: 14px; }
+}
 
 /* le nom d'un but au sol : à la taille d'une plaque, le champ agrandi */
 .en-scene .combat-ecran .nom-du-but { font-size: 14px; stroke-width: 3.5; }
@@ -43,111 +163,7 @@
 .en-scene .combat-ecran .flottant.critique { font-size: calc(30px * var(--net)); }
 .en-scene .combat-ecran .flottant.etat { font: 600 calc(17px * var(--net)) "Alegreya Sans", sans-serif; }
 
-/* en haut à droite : le zoom et la chronique, à la file du menu */
-.en-scene .zoom-du-combat .scene-fixe > [data-rect] { position: absolute !important; left: auto !important; right: 72px; top: 12px !important; width: auto !important; height: auto !important; }
-.en-scene .zoom-du-combat .ronds-du-zoom { flex-direction: row; gap: 6px; }
-.en-scene .combat-ecran #journal { left: auto !important; right: 16px; top: 12px !important; width: 330px !important; height: auto !important; pointer-events: none; }
-.en-scene .combat-ecran #journal > .rub { height: 44px; margin: 0 172px 0 0; font-size: 0 !important; }
-.en-scene .combat-ecran #journal .defile { display: block; height: auto; margin: 26px 0 0; padding: 8px 14px; overflow: visible; clip-path: none; background: none; text-shadow: 0 1px 5px rgb(var(--gs-contour)), 0 0 3px rgb(var(--gs-contour)), 0 0 2px rgb(var(--gs-contour)); }
-.en-scene .combat-ecran #journal p:nth-last-of-type(n + 3) { display: none; }
-.en-scene .combat-ecran #journal .defile:not(:has(p)) { display: none; }
-.en-scene .combat-ecran #journal p { font: 400 14px/19px var(--police-unie); text-align: right; color: var(--encre-vive); }
-.en-scene .combat-ecran #journal p.vieux { color: var(--encre-pale); }
-
-/* le bouton qui finit le tour, ou le combat */
-.en-scene .combat-ecran #fin .bouton-rond { width: 100% !important; height: 100% !important; display: flex; align-items: center; justify-content: flex-start; padding: 0 10px; }
-.en-scene .combat-ecran #fin .bouton-rond > div { width: 24px; height: 24px; flex: none; }
-.en-scene .combat-ecran #fin .bouton-rond svg { width: 24px; height: 24px; }
-.en-scene .combat-ecran #fin:not(.ferme) > .bouton-rond::after { content: attr(data-touche); position: absolute; right: 8px; top: 50%; translate: 0 -50%; padding: 0 6px; border: 1px solid currentcolor; border-radius: 2px; font: 700 14px/22px "Alegreya Sans", sans-serif; opacity: .8; }
-@media (pointer: coarse) { .en-scene .combat-ecran #fin > .bouton-rond::after { display: none; } }
-.en-scene .combat-ecran #fin > .rubrique { position: absolute; inset: 0 0 0 40px; padding: 0 !important; background: none !important; text-shadow: none; font: 500 21px/52px "Grenze Gotisch", serif !important; color: var(--encre-vive) !important; text-align: left; pointer-events: none; }
-
-.en-scene .combat-ecran #etat :is(.au-large, [data-vide], .portes:has(> em)), .en-scene .combat-ecran #etat .jeton > .v > em { display: none; }
-.en-scene .combat-ecran #rapides .case-r:has([data-a="garnir"]) { display: none; }
-.en-scene .combat-ecran #barre :is(#rapides, #gestes) { position: static !important; width: auto !important; height: auto !important; min-height: 0; margin: 0; padding: 0; display: flex; align-items: flex-end; gap: 5px; }
-.en-scene .combat-ecran #barre #rapides .case-r { position: relative; width: 62px; gap: 0; }
-/* une seule case pour tout ce qui se joue : son dessin, son nom dessous */
-.en-scene .combat-ecran #barre :is(#rapides .case-r, #gestes) > .plaque { position: relative; flex: none; width: 62px; min-width: 0; height: 58px; padding: 0; background: rgba(var(--gs-fond), .86); box-shadow: inset 0 0 0 1px var(--gs-rond); border-radius: 4px; }
-.en-scene .combat-ecran #barre :is(#rapides .case-r, #gestes) > .plaque > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; height: 100%; box-sizing: border-box; padding: 8px 2px 0; background: none; font: 500 11.5px/14px var(--police-unie); letter-spacing: 0; white-space: nowrap; color: var(--encre-vive); }
-.en-scene .combat-ecran #barre :is(#rapides, #gestes) .plaque svg { width: 24px; height: 24px; flex: none; }
-.en-scene .combat-ecran #barre #rapides .case-r > .plaque > div { padding-top: 4px; }
-.en-scene .combat-ecran #barre #rapides .case-r > .rubrique { position: absolute; left: 2px; right: 2px; bottom: 3px; max-width: none; text-align: center; font: 500 10.5px/12px var(--police-unie) !important; white-space: normal; hyphens: auto; color: var(--encre-vive) !important; overflow: hidden; pointer-events: none; }
-.en-scene .combat-ecran #barre #rapides .numero { left: 4px; top: 3px; width: auto; height: auto; padding: 0; background: none; border: 0; box-shadow: none; font: 600 11px/12px var(--police-unie); color: var(--encre-pale); }
-.en-scene .combat-ecran #barre :is(#rapides .case-r, #gestes, #gestes > .petits) > .plaque:is(:hover, .armee):not(.fermee) { background: var(--gs-touche-armee); box-shadow: inset 0 0 0 1px var(--gs-or-vif); }
-.en-scene .combat-ecran #barre :is(#rapides, #gestes) .plaque.fermee { opacity: .45; }
-.en-scene .combat-ecran #barre #gestes > .petits { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 27px); gap: 4px; margin-left: 9px; }
-.en-scene .combat-ecran #barre #gestes > .petits:empty { display: none; }
-.en-scene .combat-ecran #barre #gestes > .petits > .plaque { position: relative; width: 32px; min-width: 0; height: 27px; min-height: 0; padding: 0; background: rgba(var(--gs-fond), .86); box-shadow: inset 0 0 0 1px var(--gs-rond); border-radius: 4px; }
-.en-scene .combat-ecran #barre #gestes > .petits > .plaque > div { display: grid; place-items: center; height: 100%; min-height: 0; padding: 0; background: none; }
-.en-scene .combat-ecran #barre #gestes > .petits svg { width: 18px; height: 18px; }
-.en-scene .combat-ecran #fin > .bouton-rond.bouton-rond:hover:not(.ferme) { background: var(--gs-arme-survol); color: var(--gs-sur-arme); }
-.en-scene .combat-ecran #fin:has(> .bouton-rond:hover:not(.ferme)) > .rubrique { color: var(--gs-sur-arme) !important; }
-
-/* sur un téléphone droit : le round et les ronds au rang du menu, l'ordre du tour dessous, posés sur le champ */
-@media (max-width: 899px) and (orientation: portrait) {
-  .en-scene .combat-ecran > :is(.chrome-du-combat, .zoom-du-combat) { inset: 0; max-height: none; overflow: visible; }
-  .en-scene .combat-ecran > :is(.chrome-du-combat, .zoom-du-combat) > .scene-fixe { position: absolute; inset: 0; display: block; padding: 0; }
-  .en-scene .combat-ecran > .chrome-du-combat > .scene-fixe > :is(#round, #ordre, #journal) { position: absolute !important; margin: 0; }
-  .en-scene .combat-ecran #ordre { left: 16px !important; top: 66px !important; max-width: calc(100% - 32px); }
-  .en-scene .combat-ecran #journal .defile { display: none; }
-  .en-scene .combat-ecran #objectif { position: absolute !important; top: 132px !important; max-width: 100%; margin: 0; }
-  .en-scene .combat-ecran > .main { padding: 0; }
-  .en-scene .combat-ecran > .main > .ecran-plein.lieu > .scene-fixe { min-height: 100%; box-sizing: border-box; }
-  /* qui joue se lit déjà en tête : au pied, ses gestes seuls, la fin de son tour au rang de ses mesures */
-  .en-scene .combat-ecran .scene-fixe:has(> #barre) > :is(#actif-portrait, #actif-nom) { display: none; }
-  .en-scene .combat-ecran > :is(.main, .attente-du-tour) > .scene-fixe > #fin { width: 158px !important; height: 44px !important; padding: 0; background: none; }
-  .en-scene .combat-ecran .scene-fixe:has(> #barre) > :is(#barre, #fin) { grid-area: 1 / 1 / auto / -1; }
-  .en-scene .combat-ecran .scene-fixe:has(> #barre) { padding: 0; }
-  .en-scene .combat-ecran .scene-fixe:has(> #barre.adverse) > :is(#barre, #fin:has(> .ferme)) { display: none; }
-  .en-scene .combat-ecran .scene-fixe:has(> #barre) > #fin { place-self: start end; margin: 10px 12px 0 0; }
-  .en-scene .combat-ecran .scene-fixe:has(> #barre) > #fin > .rubrique { line-height: 44px !important; }
-  .en-scene .combat-ecran #barre > .fond > #etat { max-width: calc(100% - 166px); min-height: 46px; margin-right: 166px; }
-  .en-scene .combat-ecran #barre { box-sizing: border-box; width: 100% !important; margin: 0; padding: 8px 12px max(14px, env(safe-area-inset-bottom, 0px)) !important; }
-  .en-scene .combat-ecran #barre > .fond { height: auto !important; min-height: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; }
-  .en-scene .combat-ecran #barre > .fond > #etat { flex: 0 0 100%; }
-  .en-scene .combat-ecran #barre #gestes { flex: 0 0 100%; min-width: 0; flex-wrap: wrap; justify-content: center; align-items: stretch; }
-  /* rien ne survole au doigt : les petits gestes y disent leur nom comme les autres */
-  .en-scene .combat-ecran #barre #gestes > .petits { display: flex; flex: 0 0 100%; gap: 5px; margin: 0; overflow-x: auto; scrollbar-width: none; }
-  .en-scene .combat-ecran #barre #gestes > .petits > .plaque { display: flex; flex: none; flex-direction: column; width: 62px; height: auto; min-height: 58px; }
-  .en-scene .combat-ecran #barre #gestes > .petits > .plaque.fermee { display: none; }
-  .en-scene .combat-ecran #barre #gestes > .petits > .plaque > div { height: auto; padding: 8px 2px 3px; }
-  .en-scene .combat-ecran #barre #gestes > .petits svg { width: 24px; height: 24px; }
-  .en-scene .combat-ecran #barre #gestes > .petits > .plaque::after { content: attr(aria-label); padding: 0 2px 5px; font: 500 10.5px/12px var(--police-unie); text-align: center; hyphens: auto; color: var(--encre-vive); }
-  .en-scene .combat-ecran #tour-outils > :disabled { display: none; }
-}
 @media (min-width: 900px), (orientation: landscape) {
-  /* au pied : qui joue, ce qu'il peut faire et la fin de son tour, sur une rangée posée à même le champ */
-  .en-scene .combat-ecran #barre { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto !important; height: 88px !important; box-sizing: border-box; padding: 0; background: linear-gradient(transparent, rgba(var(--gs-fond), .82) 46%) !important; box-shadow: none; }
-  .en-scene .combat-ecran #barre > :is(i, .ruban), .en-scene .combat-ecran #barre::before, .en-scene .combat-ecran #barre::after { display: none; }
-  .en-scene .combat-ecran #barre > .fond { position: absolute; inset: auto 184px 10px 290px; width: auto !important; min-height: 0; display: flex; justify-content: center; align-items: flex-end; gap: 14px; height: auto; padding: 0 !important; background: none; }
-  .en-scene .combat-ecran #actif-portrait { left: 14px !important; top: auto !important; bottom: 10px; width: 56px !important; height: 66px !important; }
-  .en-scene .combat-ecran #actif-portrait .portrait { width: 100%; height: 100%; padding: 2px; box-sizing: border-box; }
-  .en-scene .combat-ecran #actif-nom { left: 80px !important; top: auto !important; bottom: 34px; width: 200px !important; text-align: left; }
-  .en-scene .combat-ecran #actif-nom .nom-propre { font-size: min(20px, calc(196px / var(--lettres) / .43)) !important; white-space: nowrap; }
-  .en-scene .combat-ecran #barre #etat:is(*, .avec-rapides) { position: absolute !important; left: 80px; top: auto; bottom: 10px; width: 206px !important; display: flex; flex-direction: row; align-items: center; gap: 2px 12px; white-space: nowrap; }
-  .en-scene .combat-ecran #barre > .fond > #etat { left: -206px; bottom: 0; }
-  .en-scene .combat-ecran #actif-nom .a { display: none; }
-  .en-scene .combat-ecran #etat .tiers { display: contents; }
-  .en-scene .combat-ecran #etat .jeton { gap: 6px; }
-  .en-scene .combat-ecran #etat .jeton > .v > .rubrique { padding: 0; font: 400 13px/17px var(--police-unie); }
-  .en-scene .combat-ecran #etat .jeton[data-jouee] { opacity: .4; }
-  .en-scene .combat-ecran #etat .mesure > .jauge, .en-scene .combat-ecran #barre:not(.adverse) #etat .mesure > .rub { display: none; }
-  .en-scene .combat-ecran #etat .sceau { width: 20px; height: 20px; }
-  .en-scene .combat-ecran #barre > #tour-outils { left: auto !important; right: 14px; top: auto !important; bottom: 66px; }
-  .en-scene .combat-ecran #tour-outils > :disabled { display: none; }
-  /* ce qu'une offre propose, au-dessus de la rangée */
-  .en-scene .combat-ecran #liste { left: 50% !important; top: auto !important; bottom: 92px !important; width: 300px !important; max-height: calc(100% - 190px); overflow: auto; transform: translateX(-50%); z-index: 6; }
-
-  /* la fin du tour : un grand bouton, toujours là ; plein quand il ne reste rien à faire */
-  .en-scene .combat-ecran .scene-fixe > #fin, .en-scene .combat-ecran .scene-fixe:has(> #barre) > #fin { left: auto !important; right: 14px; top: auto !important; bottom: 12px; width: 160px !important; height: 48px !important; display: block; padding: 0; background: none; z-index: 5; }
-  .en-scene .combat-ecran .scene-fixe:has(#etat [data-jouee]) > #fin .bouton-rond { border-color: transparent; background: var(--gs-arme); }
-  .en-scene .combat-ecran .scene-fixe > #fin.ferme, .en-scene .combat-ecran .scene-fixe:has(> #barre.adverse) > #fin:has(> .ferme) { display: none; }
-
-  /* ce qu'on vise se lit au bord, jamais sur ce qu'on vise, et ne prend aucun clic */
-  .en-scene .combat-ecran #apercu-cible { left: 16px !important; top: 68px !important; z-index: 6; pointer-events: none; }
-  .en-scene .combat-ecran #apercu-cible .apercu { position: static !important; pointer-events: none; }
-  .en-scene .combat-ecran #apercu-cible .apercu::before { display: none; }
-
   /* le jet : la feuille du bas, à la hauteur de ce qu'elle dit ; un camp de chaque côté, ce qui se joue au milieu, les gestes dessous */
   .en-scene .scene-fixe:has(> #jet) { overflow: visible; }
   .en-scene .scene-fixe > #jet { position: absolute !important; left: 50% !important; top: auto !important; bottom: 12px; width: min(960px, 100% - 28px) !important; height: auto !important; max-height: calc(100% - 64px); margin: 0; transform: translateX(-50%); }
@@ -176,28 +192,12 @@
   .en-scene .scene-fixe > #jet > .fond > :is([data-place="fenetre/gauche"], [data-place="fenetre/droite"]) { height: 124px !important; }
 }
 @media (max-width: 899px) and (orientation: landscape) {
-  .en-scene .scene-fixe:has(> #jet), .en-scene .combat-ecran :is(.main, .attente-du-tour, .chrome-du-combat, .zoom-du-combat) > .scene-fixe { position: absolute; inset: 0; display: block; width: 100% !important; height: 100% !important; padding: 0; }
+  .en-scene .scene-fixe:has(> #jet) { position: absolute; inset: 0; display: block; width: 100% !important; height: 100% !important; padding: 0; }
   .en-scene .scene-fixe > #jet .camp { align-content: start; }
-  .en-scene .combat-ecran #apercu-cible .apercu { padding: 8px 12px; font-size: 14px; }
-  .en-scene .combat-ecran #apercu-cible .apercu :is(h3, .nom-propre, .titre) { font-size: 20px !important; line-height: 24px; }
   .en-scene .scene-fixe > #jet > .fond { grid-template-columns: 220px minmax(0, 1fr) 220px; gap: 0 12px; padding: 14px 14px 10px; }
   .en-scene .scene-fixe > #jet > .fond:not(:has(> [data-place="fenetre/droite"])) { grid-template-columns: 220px minmax(0, 1fr); }
   .en-scene .scene-fixe > #jet > .ruban { top: -38px !important; font-size: 28px !important; line-height: 34px !important; }
-  /* la barre, serrée, sans chronique */
-  .en-scene .combat-ecran #journal .defile { display: none !important; }
-  .en-scene .combat-ecran #barre > .fond { inset: auto 154px 8px 224px; gap: 8px; }
-  .en-scene .combat-ecran #actif-portrait { width: 52px !important; height: 64px !important; }
-  .en-scene .combat-ecran #actif-nom { left: 72px !important; width: 150px !important; bottom: 34px; }
-  .en-scene .combat-ecran #actif-nom .nom-propre { font-size: min(19px, calc(146px / var(--lettres) / .43)) !important; }
-  .en-scene .combat-ecran #barre #etat:is(*, .avec-rapides) { left: 76px; bottom: 8px; width: 152px !important; gap: 0 10px; }
-  .en-scene .combat-ecran .scene-fixe > #fin, .en-scene .combat-ecran .scene-fixe:has(> #barre) > #fin { width: 146px !important; }
 }
-
-/* ce qui vient de se passer, sous l'objectif */
-.en-scene .combat-ecran .annonce-du-coup { top: 160px; max-width: calc(100% - 32px); }
-
-/* la vie d'un des vôtres, du vert de vos pages ; celle de l'adversaire garde son rouge */
-.en-scene :is(.pion.camp-heros .pv-fig > i, #ordre .rang:has(.portrait.heros) .jauge.cire > i) { background: var(--gs-vive); }
 
 /* le dé se lit au bord de l'écran : ceux qui se battent restent à côté */
 @media (min-width: 900px) and (orientation: landscape) {

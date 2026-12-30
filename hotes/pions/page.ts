@@ -22,7 +22,8 @@ import { gloserAvec, installerLesSurvols } from '../kit/survols';
 import { installerLesListesAChoisir, type ReglageDePage } from '../kit/saisies';
 import { poserLeTheme, themePose, THEMES_DU_KIT, type ThemeDuKit } from '../kit/themes';
 import { pionDeCarriere } from '../../src/hote/galerieDesPions';
-import { buste, DEGRADES_DES_FIGURINES, figurine } from './figures';
+import { armeEnMain, buste, DEGRADES_DES_FIGURINES, figurine } from './figures';
+import { objetPeint } from './objetsPeints';
 import { installerLeSignalement } from './signalement';
 
 /** Le conteneur monté par `construireUnePage`, commun aux thèmes ordinaires et au jeu en plein écran. */
@@ -61,6 +62,11 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
   figurine: (id, versLaGauche) => {
     const c = garanti(horsPartie(id) ?? combattantDeLEcran(etat(), id), id, 'combattant d’une figurine');
     return figurine({ ...apparenceDuCombattant(c, undefined, !!etat().battle), deFace: versLaGauche !== undefined }, versLaGauche ?? campEnVue(etat(), c) !== 'heros' ? 'ennemi' : 'heros');
+  },
+  objet: objetPeint,
+  arme: (id) => {
+    const c = combattantDeLEcran(etat(), id);
+    return c && armeEnMain(apparenceDuCombattant(c, undefined, !!etat().battle));
   },
   pnj: figurant,
   get motifs() { return motifsDesPlans(); },

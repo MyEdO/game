@@ -79,4 +79,19 @@ export const icons: IconFamily = [
     label: 'À mains nues',
     trace: '<path d="M4.500 9.500a1.900 1.900 0 0 1 3.800 0 1.900 1.900 0 0 1 3.800 0 1.900 1.900 0 0 1 3.800 0 1.900 1.900 0 0 1 3.800 0v4.500c0 3.600-3 6.500-7.600 6.500s-7.600-2.900-7.600-6.500zM4.500 14h6.500a2 2 0 0 0 0-4"/>',
   },
+  {
+    id: 'melee/desarmer',
+    label: 'Désarmer',
+    trace: '<path d="M8 13L20 5M11 8.500l3.500 5M10 11.500L6.500 14M4 20c0-3 2-4.500 5-4M3.500 7C5 4 8 3 11 3.500"/>',
+  },
+  {
+    id: 'melee/coup-bas',
+    label: 'Coup bas',
+    trace: '<path d="M4 7l5-3 4.500 7.500 4 .500c2 0 3 2 2.500 4l-8 3.500zM19 3v4M17 5h4M3 14l2 3"/>',
+  },
+  {
+    id: 'melee/coup-tordu',
+    label: 'Coup tordu',
+    trace: '<path d="M3 15l3-3 6 1.500-3 2 4 1-3 3.500H5z"/><circle cx="14" cy="8" r="1"/><circle cx="18" cy="6" r="1"/><circle cx="18" cy="11" r="1"/><circle cx="14" cy="3.500" r="1"/><circle cx="21" cy="8.500" r=".600"/>',
+  },
 ];

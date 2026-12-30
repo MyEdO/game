@@ -491,6 +491,7 @@ export const ecran = {
   'ecran.rapide.deja': 'déjà en {n}',
   'ecran.rapide.actions': 'Actions',
   'ecran.rapide.echange': 'Déjà en {n} : les deux cases s’échangent',
+  'ecran.rapide.benediction': 'Bénédiction de ',
   'ecran.rapide.changer': 'Une case pleine se change d’un appui long ou d’un clic droit.',
   // Le nom court de la pastille d'une offre par candidat (`offresDuCombat`, `src/hote/ecran/tour.ts`), par id d'action.
   'ecran.offre.rechargement': 'Recharger',

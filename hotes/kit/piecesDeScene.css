@@ -10,17 +10,20 @@
   --gs-socle: #d8cfb8; --gs-socle-heros: #e6d5ad; --gs-socle-ennemi: #c8452c; --gs-trait-ennemi: 3; --gs-halo: transparent; --gs-halo-cle: #e2c06a8c; --gs-seuil: #e2c06a66, #e2c06a22;
   --gs-lumiere: none; --gs-lumiere-de-l-aube: linear-gradient(#ffb27a55, #8fa6c944); --gs-lumiere-du-soir: linear-gradient(#ff9a4a66, #24365a77); --gs-lumiere-de-nuit: linear-gradient(#4a67b066, #33508f80);
   --raie: calc(22 * var(--u)); --gs-lisere: linear-gradient(#f3dc93, #c39c44 30%, #6b4a18 80%, #2a1a10); --gs-lisere-haut: 0px; --gs-lisere-epais: calc(var(--raie) / 4);
+  --gs-medaillon: radial-gradient(circle at 50% 38%, #5d4a38, #241810 72%) padding-box, linear-gradient(155deg, #f3dc93, #a8842f 55%, #6b4a18) border-box; --gs-medaillon-bord: 50%; --gs-lueur: #ffd978;
 }
 :is(.en-scene, .accueil-de-campagne) { --raie: 15px; }
 [data-theme-du-kit="clair"] :is(.grande-scene, .gs-voile, .gs-guide, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #dcd9d0; --gs-brume: .68; --gs-fond: 248, 247, 243; --gs-noir: 236, 235, 230; --gs-relief: 40, 32, 22; --gs-contour: 248, 247, 243; --gs-os: #24211d; --gs-os-2: #5d564d; --gs-voile: #7d2318; --gs-toile: #fffdf6; --gs-lune: #5d564d; --gs-or: #8a4a12; --gs-or-vif: #7d2318; --gs-perte: #9b2415;
   --gs-arme-survol: #97301f; --gs-sur-arme: #fff8f0; --gs-survol: #7d231826; --gs-choisi: linear-gradient(#8a4a120d, #8a4a1233); --gs-eclat: #8a4a1240;
   --gs-gain: #3d5a26; --gs-ferme: #8b857a; --gs-refuse: #756e63; --gs-rond: #b9b2a5; --gs-lisere: var(--gs-voile);
+  --gs-medaillon: radial-gradient(circle at 50% 38%, #fffdf6, #ddd5c3 76%) padding-box, linear-gradient(#a8652c, #7d2318) border-box; --gs-lueur: #d9822b;
 }
 [data-theme-du-kit="sombre"] :is(.grande-scene, .gs-voile, .gs-guide, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #121110; --gs-fond: 31, 29, 27; --gs-noir: 10, 9, 9; --gs-os: #e6dfd3; --gs-os-2: #b3aa9c; --gs-voile: #8a3022; --gs-toile: #e6dfd3; --gs-lune: #b3aa9c; --gs-or: #e39a7f; --gs-or-vif: #f3bda8; --gs-perte: #f0907a;
   --gs-arme-survol: #a23c2c; --gs-sur-arme: #fdeee4; --gs-survol: #8a302280; --gs-choisi: linear-gradient(#e39a7f14, #e39a7f3d); --gs-eclat: #e39a7f4d;
   --gs-ferme: #847d73; --gs-refuse: #989084; --gs-rond: #5d564e; --gs-lisere: var(--gs-voile);
+  --gs-medaillon: radial-gradient(circle at 50% 38%, #55504a, #211f1d 74%) padding-box, linear-gradient(#e39a7f, #8a3022) border-box; --gs-lueur: #f3a88c;
 }
 [data-theme-du-kit="lustrie"] :is(.grande-scene, .gs-voile, .gs-guide, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #0c1a1e; --gs-fond: 10, 22, 26; --gs-noir: 5, 9, 11; --gs-os: #f1e9d8; --gs-os-2: #b9bfb4; --gs-voile: #c23b2a; --gs-toile: #efe3c8; --gs-lune: #7fb9b2; --gs-or: #e9b757; --gs-or-vif: #ffe2a0; --gs-perte: #ffb9a6;
@@ -28,6 +31,7 @@
   --gs-gain: #9fd08a; --gs-ferme: #7f8a86; --gs-refuse: #8d9892; --gs-rond: #38555a; --gs-marque: var(--gs-toile);
   --gs-socle-heros: #7fd0c6; --gs-socle-ennemi: var(--gs-socle); --gs-trait-ennemi: 1.2; --gs-halo-cle: #e9b7578c; --gs-seuil: #e9b75766, #e9b75722;
   --gs-lisere: repeating-linear-gradient(115deg, var(--gs-voile) 0 var(--raie), var(--gs-toile) var(--raie) calc(2 * var(--raie))); --gs-lisere-epais: calc(var(--raie) / 3);
+  --gs-medaillon: radial-gradient(circle at 50% 38%, #2f6870, #0b2128 74%) padding-box, repeating-conic-gradient(#c23b2a 0 15deg, #efe3c8 15deg 30deg) border-box; --gs-lueur: #ffd978;
 }
 [data-theme-du-kit="malepierre"] :is(.grande-scene, .gs-voile, .gs-guide, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #0e0a14; --gs-fond: 15, 10, 21; --gs-noir: 8, 5, 12; --gs-os: #f4ead5; --gs-os-2: #b9b0bd; --gs-voile: #c9973c; --gs-toile: #e8d9b4; --gs-lune: #b3a4d6; --gs-or: #e5b657; --gs-or-vif: #ffe2a0; --gs-perte: #ff9d8a;
@@ -37,8 +41,9 @@
   --gs-socle-heros: #e8d9b4; --gs-socle-ennemi: #d2483a; --gs-trait-ennemi: 3; --gs-halo: #0006; --gs-halo-cle: #e5b65788; --gs-seuil: #e5b65766, #e5b65722; --gs-lumiere: linear-gradient(#5a4a8a55, #2a203a33); --gs-lumiere-de-nuit: var(--gs-lumiere);
   --gs-lisere: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1470 26' preserveAspectRatio='none' fill='none'><path d='M0 13H1470' stroke='%233b2f45' stroke-width='3'/><path d='M0 13L70 9 120 16 210 11 300 17 380 8 455 15 560 11 640 18 760 9 840 15 930 11 1010 16 1120 8 1210 15 1300 11 1390 16 1470 12' stroke='%232f7d34' stroke-width='7' opacity='.55'/><path d='M0 13L70 9 120 16 210 11 300 17 380 8 455 15 560 11 640 18 760 9 840 15 930 11 1010 16 1120 8 1210 15 1300 11 1390 16 1470 12' stroke='%237dff6a' stroke-width='2.4'/></svg>") center / 100% 100% no-repeat;
   --gs-lisere-haut: calc(var(--raie) * -.6); --gs-lisere-epais: calc(var(--raie) * 1.2);
+  --gs-medaillon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' stroke-linejoin='round'><defs><radialGradient id='a' cx='.5' cy='.36' r='.62'><stop offset='0' stop-color='%2354406f'/><stop offset='1' stop-color='%23170e22'/></radialGradient></defs><path d='M50 3L64 5 80 11 88 22 97 36 97 52 95 68 85 80 74 93 57 96 41 98 26 91 15 82 5 68 3 50 4 34 14 21 24 9 38 6Z' fill='%238b6b38' stroke='%23120a16' stroke-width='3'/><path d='M38 6L50 3 64 5 80 11 88 22 82 26 70 17 50 11 34 15 20 27 14 21 24 9Z' fill='%23cfa85a'/><path d='M97 52L95 68 85 80 78 74 86 62 89 51ZM15 82L5 68 3 50 11 52 14 66 22 77Z' fill='%234f7a5e'/><path d='M50 11L67 15 80 25 88 39 89 54 84 69 74 80 58 88 42 88 27 81 16 69 11 54 13 37 21 24 35 14Z' fill='url(%23a)' stroke='%23120a16' stroke-width='3'/><path d='M97 36L91 42 94 49 88 55 92 62M26 91L31 86 38 91 45 88' fill='none' stroke='%237dff6a' stroke-width='2.6'/><g fill='%23f0cd78' stroke='%23120a16' stroke-width='1.4'><circle cx='19' cy='19' r='3.4'/><circle cx='82' cy='17' r='3.4'/><circle cx='82' cy='84' r='3.4'/><circle cx='10' cy='74' r='3.4'/></g></svg>") center / 100% 100% no-repeat border-box; --gs-medaillon-bord: 0; --gs-lueur: #7dff6a;
 }
-:is(.grande-scene, .gs-voile, .gs-devant) { --u: clamp(.66px, min(100vw / 1540, 100vh / 1080), 1.35px); }
+:is(.grande-scene, .gs-voile, .gs-devant, .gs-combat) { --u: clamp(.66px, min(100vw / 1540, 100vh / 1080), 1.35px); }
 :is(.grande-scene, .gs-devant) button { appearance: none; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 0; }
 :is(.grande-scene, .gs-devant) button:focus-visible { outline: calc(3 * var(--u)) solid var(--gs-or); outline-offset: calc(2 * var(--u)); }
 :is(.grande-scene, .gs-devant) :is(.gs-rond, .gs-visage, .gs-buste) :is(.portrait, .portrait > div, svg.buste-fig) { display: block; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; }
@@ -323,7 +328,7 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
   .gs-tuile > span + span > small, .gs-scores small { font-size: max(14px, calc(19 * var(--u))); }
   .gs-ecran { gap: calc(18 * var(--u)); padding: calc(20 * var(--u)) calc(24 * var(--u)); }
 }
-@media (max-width: 899px) and (orientation: portrait) { :is(.grande-scene, .gs-voile, .gs-devant) { --u: calc(100vw / 720); } }
+@media (max-width: 899px) and (orientation: portrait) { :is(.grande-scene, .gs-voile, .gs-devant, .gs-combat) { --u: calc(100vw / 720); } }
 @media (max-width: 899px) and (orientation: portrait) { .gs-ecran > header:has(> .gs-bourse) > :is(h1, .gs-devise) { max-width: calc(100vw - 280 * var(--u)); } }
 @media (max-width: 899px) and (orientation: portrait) { :is(.gs-chrome, .gs-ecran > header) > .gs-bourse { left: auto; right: calc(14 * var(--u)); top: calc(84 * var(--u)); max-width: calc(330 * var(--u)); padding: calc(6 * var(--u)) calc(14 * var(--u)); } }
-@media (max-height: 500px) and (orientation: landscape) { :is(.grande-scene, .gs-voile, .gs-devant) { --u: calc(100vh / 760); } }
+@media (max-height: 500px) and (orientation: landscape) { :is(.grande-scene, .gs-voile, .gs-devant, .gs-combat) { --u: calc(100vh / 760); } }
