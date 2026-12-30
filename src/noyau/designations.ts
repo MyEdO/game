@@ -951,7 +951,7 @@ export const DESIGNATIONS = {
   IdDeRangee: { mot: 'id de rangée', lire: (s) => sansDoublon([...FLUX_A_RANGEES.flatMap((flux) => FLOWS[flux].rangees(() => s)), ...ids(herosDeLInterlude(s))]), nom: (s) => parLabel([...lesCombattants(s), ...herosDeLInterlude(s)]) },
   IdDeCompetence: { mot: 'id de Compétence', ...designationDeCollection('skills') },
   IdDeCompetenceDeDefense: {
-    mot: 'clé de Compétence de défense', lire: clesDeDefenseDeLActif, nom: (s) => { const cat = catalogueDu(s); return (cle) => refLabel('skills', parseRefKey(cle), undefined, cat); },
+    mot: 'clé de Compétence de défense', lire: clesDeDefenseDeLActif, nom: (s) => { const cat = catalogueDu(s); return (cle) => { const ref = parseRefKey(cle); return entreeDe('skills', ref.id, cat) ? refLabel('skills', ref, undefined, cat) : null; }; },
   },
   IdDeManoeuvre: { mot: 'id de Manœuvre', ...designationDeCollection('maneuvers') },
   IdDeGarniture: { mot: 'id de garniture', lire: (s) => ids(lesGarnitures(s)), nom: (s) => parLabel(lesGarnitures(s)) },
