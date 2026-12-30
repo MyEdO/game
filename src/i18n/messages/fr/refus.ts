@@ -895,6 +895,8 @@ export const refus = {
   'refus.marchandMefiant': 'Le marchand se méfie de vous : il ne marchande plus.',
   'refus.marchandageVerrouille': 'Un marché refusé ou renié : plus de marchandage jusqu’au réassort.',
   'refus.dejaMarchande': 'Ce côté du marché a déjà été marchandé.',
+  'refus.unAchatAuDessusDuStatut': '{qui} ne peut acheter qu’un objet au-dessus de son Statut par jour.',
+  'refus.marchandageAuDessusDuStatut': 'Au-dessus du Statut de {qui}, il faut d’abord gagner un Marchandage.',
   'refus.sansNegociateur': 'Personne dans le groupe ne peut marchander.',
   'refus.irreparable': '{objet} est irréparable.',
   'refus.bourseInsuffisantePourLaReparation': 'Bourse insuffisante pour réparer {objet}.',

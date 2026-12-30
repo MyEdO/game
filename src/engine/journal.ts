@@ -854,7 +854,7 @@ export type RaisonDuRefus =
   | { motif: 'stockEpuise' | 'sansPrix' | 'irreparable' | 'bourseInsuffisantePourLaReparation' | 'bourseInsuffisantePourLAjustement' | 'detectionDejaTentee'; objet: NomDeDonnee }
   | { motif: 'evaluationARetenter'; objet: NomDeDonnee; jours: number }
   | { motif: 'dressageJuge'; objet: NomDeDonnee }
-  | { motif: 'commandeDejaPassee'; qui: NomDeDonnee }
+  | { motif: 'commandeDejaPassee' | 'unAchatAuDessusDuStatut' | 'marchandageAuDessusDuStatut'; qui: NomDeDonnee }
   | { motif: 'trocExige'; n: number; objet: NomDeDonnee; dispo: number }
   | { motif: 'ecartDeTailleImpayable' | 'ecartDeTailleIrremboursable'; objet: NomDeDonnee; cout: Money }
   | { motif: 'contrepartieInsolvable'; compagnie: NomDeDonnee; montant: Money }
