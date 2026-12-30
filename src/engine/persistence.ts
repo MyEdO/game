@@ -65,7 +65,7 @@ export const REPORT_DE_COMBATTANT = {
   conscience: PERSISTE, // AA 09 l.450-471
   tirages: PERSISTE, // GMB 36 l.154-209 ; GMI 01 l.38-64
   species: PERSISTE, career: PERSISTE, faction: PERSISTE, planDeCarriere: PERSISTE, careerHistory: PERSISTE, niveauxPris: PERSISTE, offrandeAuNiveau: PERSISTE, passagesOuverts: PERSISTE,
-  offTerrain: rencontre(POSITION), escalade: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
+  offTerrain: rencontre(POSITION), dansLEau: rencontre(POSITION), escalade: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
   structureEdge: rencontre(COQUE), conduite: rencontre('allure d’une coque ou d’une monture'), inert: rencontre(COQUE), aTire: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),
   effondree: rencontre(REGLE), // AA 10 l.127
   zoneTenue: rencontre(REGLE), // VDM 04 l.363

@@ -149,6 +149,8 @@ export interface VerbesDeLaBarre {
   /** « Asperger d'eau » (MDG 16 l.19, #497) — Action DIRECTE (aucune modale) : cible explicite ou
    *  1ᵉʳ candidat éligible adjacent (patron `servirLePoste`). */
   aspergerDEau: (cibleId?: IdDeCombattant) => void;
+  /** Secourir un allié au contact qui se noie (`secourirLeNoye`). CRB 032 l.49 */
+  secourirUnNoye: (cibleId: IdDeCombattant) => void;
   /** « Sur la défensive » sur la Compétence `competence` (`competencesDeDefense`), sans elle celle de la meilleure défense.
    *  LDB 13 l.108-110 ; CRB 034 l.43-45 */
   prendreLaDefensive: (competence?: IdDeCompetenceDeDefense) => void;
@@ -168,6 +170,8 @@ export interface VerbesDeLaBarre {
   seRelever: () => void;
   /** L'actif se met À Terre au bord du passage où il ne tient pas debout. LSS 38 l.15, l.25 */
   seMettreATerre: () => void;
+  /** Finir son Mouvement en l'air, ou se poser. LDB 85 l.433 ; CRB 115 l.108 */
+  basculerLeVol: () => void;
   /** Battement `foeId` (`startBattement`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
    *  LDB 10 l.103 ; AA 13 l.17 */
   faireUnBattement: (foeId?: IdDeCombattant) => void;

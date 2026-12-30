@@ -2,6 +2,7 @@
  * LE JET D'ATTAQUE, celui que joue une étape d'attaque (`meta.coup`, `etapeDAttaque.ts`) : son cycle (`fluxDAttaque`), que le flux
  * `cascade` sert tant qu'elle est courante, sa re-dérivation à chaque influence, et l'Annuler d'avant le dé.
  */
+import { placeCombatant } from '../monde/spawn';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { relanceContre } from '../../engine/activeFlags';
@@ -198,7 +199,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
       const battle = get().battle;
       if (pa.result || !battle || !pa.chargeUndo) return;
       const u = pa.chargeUndo;
-      for (const c of battle.combatants) { const p = u.pos[c.id]; if (p) c.pos = { ...p }; } // restaure TOUS (un grand a pu en déplacer d'autres)
+      for (const c of battle.combatants) { const p = u.pos[c.id]; if (p) placeCombatant(c, get().scene, p, get().catalogue, battle); } // restaure TOUS (un grand a pu en déplacer d'autres)
       const attacker = inBattleId(battle, pa.attackerId);
       if (attacker) { attacker.gainedAdvThisRound = u.gainedAdvBefore; attacker.chargedThisTurn = u.chargedBefore; attacker.chargeAvecAvantage = u.avecAvantageBefore; delete attacker.elanDeCharge; attacker.aiming = u.visee; }
       const rendu = attacker && u.advGained ? campSpend(get, attacker, u.advGained) : null; // rend le +1 Avantage de la charge

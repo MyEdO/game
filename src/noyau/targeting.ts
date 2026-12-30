@@ -15,8 +15,7 @@ import { selectedAttackOption } from './combatManeuvers';
 import { currentTargetingMode, teleporteDe, type HoverTargeting, type TilePreview } from './targetingModes';
 import { controlsCombatant } from './netOwnership';
 import { inBattleId } from './monde/combatants';
-import { abordsDuCorps, arretSurLeChemin, marcheLibre, tileFromKey, tileKey, type Pt } from './monde/path';
-import { mouvementDeVol } from '../engine/encumbrance';
+import { abordsDuCorps, arretSurLeChemin, droitAuBut, enCourant, marcheLibre, tileFromKey, tileKey, type Pt } from './monde/path';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cordeDuDisque, eventail } from '../geometry/contour';
@@ -26,7 +25,7 @@ import { computeRunReach } from './combat/deplacement';
 import { zoneSousLeCurseur } from './combat/incantation';
 import { type JeuAvecCatalogue } from './combat/arme';
 import { porteesDuTour } from './localIntent';
-import { combatGeomOf, mountOf } from './mount';
+import { combatGeomOf, mountOf, tourDeCourse } from './mount';
 import { doitFuir, refusDeTirerAvantLeRound } from './refusDuTour';
 import { campOf } from '../engine/relations';
 import { moveEnv } from './monde/combatGeometry';
@@ -192,8 +191,8 @@ export function solDuTour(get: Get<JeuAvecCatalogue>, monTour: boolean): SolDuTo
   if (!monTour || !battle || scene?.deplacement !== 'libre' || !actif?.pos) return null;
   const cat = catalogueDu(get()), echelle = echelleDe(scene), mpt = sceneMetresPerTile(scene), espace = espaceDeLaScene(scene, cat);
   const mobile = battle.action === 'teleportation' ? teleporteDe(get()) ?? actif : actif, corps = mountOf(battle, mobile) ?? mobile;
-  const depart = mobile.pos!, env = moveEnv(scene, battle, corps, cat), rayonM = env.rayonM!, marche = marcheLibre(scene, env, cat);
-  const enLigneDroite = battle.action === 'teleportation' || mouvementDeVol(corps, cat) !== null;
+  const depart = mobile.pos!, env = tourDeCourse(battle) ? enCourant(moveEnv(scene, battle, corps, cat)) : moveEnv(scene, battle, corps, cat), enElan = enCourant(env), rayonM = env.rayonM!, marche = marcheLibre(scene, env, cat);
+  const enLigneDroite = battle.action === 'teleportation' || env.traverse?.airs === 'vol';
   const portees = porteesDuTour(get, monTour), enDeca = porteeEnCases(EN_DECA_M, echelle);
   const budgetDe = (portee: ReadonlyMap<string, number>) => (portee.size > 1 ? Math.max(...portee.values()) + enDeca : 0);
   const budgets = Object.values(portees).map(budgetDe);
@@ -215,7 +214,7 @@ export function solDuTour(get: Get<JeuAvecCatalogue>, monTour: boolean): SolDuTo
     return espace.coteDe({ ...p, z }) === null ? null : { ...p, z };
   }
   function cheminVers(but: Pt): CheminVise | null {
-    const droit = enLigneDroite ? [depart, but] : chemins.vers(but) ?? auLoin.vers(but);
+    const droit = enLigneDroite || droitAuBut(scene!, depart, but, portees.marche.has(cleDe(but)) ? env : enElan, cat) !== undefined ? [depart, but] : chemins.vers(but) ?? auLoin.vers(but);
     if (!droit || droit.length < 2) return null;
     const cout = droit.slice(1).reduce((s, p, i) => s + distanceEntre(echelle, droit[i], p), 0), cle = cleDe(but);
     const permise = portees.course.size ? portees.course : portees.marche;

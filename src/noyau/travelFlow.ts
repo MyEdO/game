@@ -525,7 +525,7 @@ function differerALAube(get: Get, set: Set, depart: Omit<NonNullable<Jeu['pendin
 }
 
 /** Réglages d'un départ choisis à la carte du monde : classe du billet, heures de route par jour, allure,
- *  rythme forcé en mer ou à la machine (`propulsions.json › forcerLeRythme`), cadence du trajet, traversée rapide. */
+ *  rythme forcé en mer, à la machine (`propulsions.json › forcerLeRythme`) ou à la rame (`rameAForcer`), cadence du trajet, traversée rapide. */
 export interface OptionsDeDepart {
   classeId?: IdDeClasseDePassage; hoursPerDay?: number; allure?: Allure; rythme?: number; fast?: boolean;
   cadence?: import('./voyageCadence').VoyageCadence;
@@ -794,7 +794,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   // EER 014 l.7-45 : un vol part de même, sans passage à payer.
   if (devis.coqueFluviale || devis.coqueAerienne) {
     const eaux = devis.coqueAerienne ? 'air' : 'fleuve';
-    const navirePlan = garanti((eaux === 'air' ? buildAirPlan : buildRiverPlan)(get, routeId, from.id, to.id, route, mode, { cadence: opts.cadence }),
+    const navirePlan = garanti((eaux === 'air' ? buildAirPlan : buildRiverPlan)(get, routeId, from.id, to.id, route, mode, { cadence: opts.cadence, rythme: opts.rythme }),
       routeId, 'plan de descente ou de vol');
     const { vessel, billetEnMain } = get();
     const appareillage: Partial<Pick<Jeu, 'vessel'>> = {};

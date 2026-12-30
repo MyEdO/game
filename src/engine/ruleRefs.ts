@@ -237,6 +237,7 @@ export const TESTS_DE_REGLE = {
   'diriger-la-monture': ['diriger'],
   'juger-le-dressage': ['juger'],
   'cavalerie-de-choc': ['esquiver'],
+  'forcer-la-rame': ['forcer'],
   saut: ['avec-elan', 'sans-elan'],
   'sauter-en-marche': ['meme-allure', 'allure-differente', 'monture-nerveuse', 'monture-montee'],
   'traine-au-sol': ['sortir-son-pied'],

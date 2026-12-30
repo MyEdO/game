@@ -57,6 +57,7 @@ import { refuseSi } from '../../verrousDeFiche';
 import { refusDeConsommer, refusHorsDuJeu } from '../../verdictDeConsommation';
 import { payerLUsage, runConsumable } from '../../consumableFlow';
 import { mountMovement } from '../../mount';
+import { noyesASecourir, secourirLeNoye } from '../../nage';
 import { echelleDe } from '../../../geometry/grid';
 import { touchActors } from '../../combatOrParty';
 import { objetTenu } from '../../../engine/items/gabarit';
@@ -298,6 +299,16 @@ export function gestesDEquipement(get: Get, set: Set) {
       target.wateredThisRound = true;
       emitCombatEvent('onAsperge', { get, set, battle, self: target, audience: [target], sink: (e) => lignes.push(e), triggerCtx: { victim: active } });
       finishPlayerAction(get, set, { auteur: active.id, action: 'aspersion' }, lignes, 'detail');
+    },
+    // CRB 032 l.49
+    secourirUnNoye: (cibleId: string) => {
+      const barre = barreDuGeste(get());
+      if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
+      const { active, battle } = barre;
+      if (refuseParSonEntree(get, set, 'sauvetage-d-un-noye', active, battle)) return;
+      const noye = noyesASecourir(get().scene, battle, active, get().catalogue).find((c) => c.id === cibleId);
+      if (!noye) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidat' });
+      secourirLeNoye(get, set, active, noye);
     },
     /** Qui se sert de l'objet `uid` (`utilisateurDeLObjet`) l'utilise (potion, drogue, bandage, outil, pièce servie), dans son usage
      *  `vise`, celui par défaut sans lui (`usageDeLObjet`), Action gratuite

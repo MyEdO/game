@@ -31,6 +31,7 @@ import { spendableAdvantage } from './combat/advantagePool';
 import {
   mountMovement,
   refusDuMouvement,
+  refusEnVol,
   sansTourPropre,
   actionDeLaMonturePrise,
   courtSansAction,
@@ -301,10 +302,10 @@ export function refusDeDirigerLaMonture(battle: BattleState, c: Combatant, cat: 
   return refusDeLActionDeLaMonture(battle, c) ?? refusHorsDEtatDAgir(monture, cat) ?? refusVerrouDAction(monture, cat);
 }
 
-/** Verdict de la Course (LDB 15 l.41 ; AA 09 l.27-30 ; CRB 035 l.37 ; CRB 036 l.239), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
+/** Verdict de la Course (LDB 15 l.41 ; LDB 85 l.435 ; AA 09 l.27-30 ; CRB 035 l.37 ; CRB 036 l.239), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
 export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const gratuite = courseGratuite(c, cat);
-  return refusCourseCourue(battle) ?? (gratuite || courtSansAction(battle, c, cat) ? null : refusActionDepensee(battle)) ?? refusDeLActionDeLaMonture(battle, c)
+  return refusEnVol(battle, c) ?? refusCourseCourue(battle) ?? (gratuite || courtSansAction(battle, c, cat) ? null : refusActionDepensee(battle)) ?? refusDeLActionDeLaMonture(battle, c)
     ?? refusDeCourseDuPorteur(battle, c, gratuite, cat) ?? refusDuBinome(scene, battle, c, cat) ?? refusSansMouvement(scene, battle, c, cat);
 }
 

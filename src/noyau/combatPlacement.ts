@@ -68,7 +68,7 @@ import { franchirLesAuras } from './combat/entreeDansLAura';
 import { signalerLesMatieres } from './metauxEtGemmes';
 import { toucherQuiEntre } from './combat/vortex';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
-import { placerLeCouple, positionPosee, terrainSousLeCorps } from './monde/spawn';
+import { placeCombatant, placerLeCouple, positionPosee, terrainSousLeCorps } from './monde/spawn';
 import { casesParcourues, combatGeomOf, corpsQuiPorte, corpsQuiRecule, mountMovement, mountOf } from './mount';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { registreAvecLesFiches } from './monde/sceneNpc';
@@ -89,7 +89,7 @@ export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState
   return { ...recul, bloque: recul.chute === undefined && recul.pushed < cases };
 }
 
-const rayonDe = (scene: Scene, c: Combatant, cat: Catalogue) => rayonDuCorps(c, sceneMetresPerTile(scene), cat);
+export const rayonDe = (scene: Scene, c: Combatant, cat: Catalogue) => rayonDuCorps(c, sceneMetresPerTile(scene), cat);
 /** `mover` dégage-t-il de son chemin `c`, de Taille strictement inférieure ? LDB 85 l.373-374 */
 const degageDeSonChemin = (mover: Combatant, c: Combatant, cat: Catalogue): boolean => sizeGap(c.size, mover.size, cat) < 0;
 
@@ -375,11 +375,12 @@ export function tomberOuSePoser(get: Get, set: SetFn, c: Combatant, metres: numb
 /** Chacun de `corps`, à sa place `pos`, perd le sol que lui donnait la scène `avant` : il tombe de la hauteur perdue, ou s'immerge
  *  dans le terrain infranchissable qui la remplace. LDB 15 l.80 ; MSRC 16 l.7-9 ; VDM 04 l.329 */
 export function subirLaPerteDuSol(get: Get, set: SetFn, avant: Scene, corps: readonly { c: Combatant; pos: Pt }[]): void {
-  const { scene, catalogue: cat } = get();
+  const { scene, battle, catalogue: cat } = get();
   if (!scene) return;
   const immerges: Combatant[] = [];
   for (const { c, pos } of corps) {
     if (c.dead) continue;
+    if (battle && c.pos) placeCombatant(c, scene, c.pos, cat, battle);
     const perte = hauteurDe(avant, pos) - hauteurDe(scene, pos), sol = terrainSousLeCorps(scene, pos, cat);
     if (perte > 0) tomberOuSePoser(get, set, c, perte);
     if (sol !== terrainSousLeCorps(avant, pos, cat) && !terrainEntree(sol, cat)?.walkable && !requiredTerrains(c, cat, () => largeurDeLEtendue(scene, pos)).includes(sol)) immerges.push(c);

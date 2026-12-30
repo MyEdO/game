@@ -188,7 +188,7 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
   bus.emit(EVT.SCENE_DIRTY);
   if (mode === 'battle') {
     const departs = chutes.map(({ c }) => ({ c, depart: { ...garanti(c.pos, c.id, 'case du sauteur') } }));
-    for (const { c } of departs) placeCombatant(c, scene, chute.to, catalogue);
+    for (const { c } of departs) placeCombatant(c, scene, chute.to, catalogue, battle);
     set(touchActors(get()));
     for (const { c, depart } of departs) applyZoneCrossings(get, set, c, depart, [{ ...chute.to }]);
   } else poserLeGroupe(get, set, { ...chute.to });
@@ -336,7 +336,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
       if (plan.kind === 'test' && !surEchelle && !libererLesMains(get, set, mover)) return void refuserGeste(get, set, { motif: 'mainsPrises', qui: nomDe(mover) });
       const accroche = plan.kind === 'free' && (enPartie || !!mover.escalade);
       if (plan.kind === 'test') gacherLaVisee(battle, activeCombatant(battle), 'action', cat);
-      else if (!accroche) placeCombatant(mover, scene, to);
+      else if (!accroche) placeCombatant(mover, scene, to, cat, battle);
       const log = plan.kind === 'free' && plan.auto && !accroche
         ? prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'escalade' })])
         : get().battle!.log;
@@ -410,7 +410,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     const fuit = fuitSonAdversaire(battle, mover, plan.to, echelle);
     if (movementRemaining(battle, mover, echelle, cat, fuit) < cout) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout, ...echelleDuFait(scene), geste: 'enjamber' });
     if (arriveeOccupee(scene, battle, mover, plan.to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
-    placeCombatant(mover, scene, plan.to);
+    placeCombatant(mover, scene, plan.to, cat, battle);
     const log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'rebord' })]);
     set({ battle: { ...battle, ...depenserLeMouvement(battle, mover, cout, cat, fuit), log, action: null, reachable: new Map(), preview: null } });
     bus.emit(EVT.SCENE_DIRTY);

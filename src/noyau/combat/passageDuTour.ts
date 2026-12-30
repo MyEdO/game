@@ -21,6 +21,7 @@ import { checkBattleOver, constaterLesMisesHorsDeCombat } from './finDeCombat';
 import { ramenerAuLanceur } from '../summonFlow';
 import { ouvrirLeDeplacementDesVortex } from './vortex';
 import { proposerLaPoursuite } from '../poursuiteDuDesengage';
+import { deciderDuVol } from './vol';
 import { OUPS, ouvrirLeTour, publierLaTransition } from './oups';
 import { ev, evDuGeste, evLines, journaliser, prolonger } from '../combatLog';
 import { nomDe } from '../../engine/nom';
@@ -107,6 +108,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   // La Charge ne vaut que pour le tour où elle a lieu (Cornes LDB 85, Épuisante LDB 62 l.319) :
   // consommée au passage au combattant suivant (filet de sécurité, l'IA la consomme aussi en chemin).
   const prevActive = inBattleId(battle, battle.order[battle.turn]);
+  if (prevActive && aiDriven(get(), prevActive) && !isOutOfAction(prevActive, get().catalogue)) deciderDuVol(get, prevActive);
   if (prevActive) effacerLesTelegraphes(get, set, prevActive.id); // les télégraphes de l'acteur sortant appartiennent au tour qui s'achève
   // Dernière porte d'irrévocabilité du déplacement (`noteApproachMove`) :
   // passer la main fige ce qui a été parcouru → les approches en attente sont dues (LDB 21 l.27).
@@ -160,7 +162,7 @@ function ouvrirLActionImmediate(get: Get, set: SetFn): boolean {
   }
   const [{ acteur, rang }] = file;
   set({ battle: { ...battle, tourEnCours: undefined, actionsImmediates: { reprise, file: file.map(({ entree }) => entree) } } });
-  publierLaTransition(set, { kind: 'tour', turn: rang, acted: false, reserveTenue: undefined, engageAuDebutDuTour: undefined, ...mouvementDonne(scene, battle, acteur, catalogue) });
+  publierLaTransition(set, { kind: 'tour', turn: rang, acted: false, reserveTenue: undefined, engageAuDebutDuTour: undefined, partiEnVol: undefined, ...mouvementDonne(scene, battle, acteur, catalogue) });
   journaliser(get, set, [], 'detail', { extra: [evDuGeste('detail', { id: acteur.id, nom: nomDe(acteur) }, { verbe: 'joue', entite: { kind: 'action', id: 'action-de-plus' } })] });
   bus.emit(EVT.SCENE_DIRTY);
   maybeRunEnemyTurn(get, set);

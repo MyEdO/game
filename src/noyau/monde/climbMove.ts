@@ -17,8 +17,9 @@ type ChuteDEscalade = Extract<Effect, { type: 'fall' }>;
 export interface EscaladeEnAttente {
   arrivee: Pt;
   chute?: ChuteDEscalade;
-  /** Les mètres qu'une réussite à 0 DR gagne en combat, vers la case de départ en `retour`. LDB 15 l.55-57 ; CRB 032 l.13-15 */
-  tour?: { gain: number; retour?: true };
+  /** Les mètres que le Test gagne à 0 DR en combat, vers la case de départ en `retour`, réussi ou non quand `sansReussite` : une
+   *  échelle. LDB 15 l.55-57 ; CRB 032 l.13-15 */
+  tour?: { gain: number; retour?: true; sansReussite?: true };
 }
 
 export type ClimbPlan =
@@ -43,8 +44,8 @@ export function planClimb(
   const chute = regle('escalade-chute-sur-echec', cat) ? chuteDEscalade(scene, from, to, tour?.gravis ?? 0, fallerId, appuiAdmissible, cat) : undefined;
   const duTour = tour && { gain: tour.gain, reste: tour.retour ? tour.gravis : metresDEscalade(scene, from, to) - tour.gravis };
   const stake = chute
-    ? combatStakeRef(duTour ? 'escalade-du-tour' : 'escalade-test', { values: { ...duTour, metres: chute.metres } }, cat)
-    : combatStakeRef(duTour ? 'escalade-du-tour-sans-chute' : 'escalade-test-sans-chute', duTour && { values: duTour }, cat);
+    ? combatStakeRef(duTour ? (echelle ? 'echelle-du-tour' : 'escalade-du-tour') : 'escalade-test', { values: { ...duTour, metres: chute.metres } }, cat)
+    : combatStakeRef(duTour ? (echelle ? 'echelle-du-tour-sans-chute' : 'escalade-du-tour-sans-chute') : 'escalade-test-sans-chute', duTour && { values: duTour }, cat);
 
   return {
     kind: 'test',
@@ -54,7 +55,7 @@ export function planClimb(
       reussite: EMPTY_FLOW,
       echec: EMPTY_FLOW,
     },
-    escalade: { arrivee: to, ...(chute ? { chute } : {}), ...(tour ? { tour: { gain: tour.gain, ...(tour.retour ? { retour: true as const } : {}) } } : {}) },
+    escalade: { arrivee: to, ...(chute ? { chute } : {}), ...(tour ? { tour: { gain: tour.gain, ...(tour.retour ? { retour: true as const } : {}), ...(echelle ? { sansReussite: true as const } : {}) } } : {}) },
   };
 }
 

@@ -53,6 +53,7 @@ import { isFrenzied, sousPeur, spendResolveForPsychImmunity } from '../engine/ps
 import { campOf, effectivelyHostile } from '../engine/relations';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { testValue, type TestDesigne } from '../engine/skills';
+import { regleDeNage } from '../engine/nage';
 import { suffocationTick } from '../engine/suffocation';
 import { effetsAgissants, suspendSource } from '../engine/suspension';
 import { reserveALIA } from '../engine/talentEffects';
@@ -90,7 +91,7 @@ import { armeDeChoc } from './conduiteDeCoque';
 import type { IdDIntimidation, IdDuCoupDAvantage } from './designations';
 import { tourEnCoursDe, type BattleState } from './etat';
 import type { Get } from './flowTypes';
-import { approcheDe, frappeDeLAction } from './frappeDeLaDecision';
+import { approche, approcheDe, frappeDeLAction } from './frappeDeLaDecision';
 import { voileDuLieu } from './meteoDuLieu';
 import { adversairesDe, degatsDeLaFrappe, frappeEsperee } from './monde/ai/frappe';
 import { chooseEnemyAction, decisionNotee } from './monde/ai';
@@ -424,11 +425,13 @@ const seRelever: ValeurDuGeste = (x) => (regleDeLaPose(x.moi.conditions.find((c)
   : [{ valeur: gainDuClone(x, x.moi, HORIZON_DE_BENEFICE, (c) => { retirerLEtat(c, COND.aTerre, 'tous', x.cat); }) }]);
 
 /** Ce que coûterait à la cible son Round de suffocation (`pertesDe`). MDG 16 l.19 ; LDB 18 l.346 */
-const asperger: ValeurDuGeste = (x, { args: { targetId } }) => {
-  const cible = garanti(inBattleId(x.battle, targetId), 'aspersion', 'cible offerte');
-  const etouffe = structuredClone(cible);
-  suffocationTick(etouffe, x.cat);
-  return [{ cible, valeur: pertesDe(x, cible, etouffe) }];
+const pertesDuManqueDAir = (x: Plateau, c: Combatant): number => { const etouffe = structuredClone(c); suffocationTick(etouffe, x.cat); return pertesDe(x, c, etouffe); };
+const asperger: ValeurDuGeste = (x, { args: { targetId } }) => { const cible = garanti(inBattleId(x.battle, targetId), 'aspersion', 'cible offerte'); return [{ cible, valeur: pertesDuManqueDAir(x, cible) }]; };
+
+/** Les Blessures que le Round de suffocation prendrait au noyé, et que lui rend le Test de nage de l'acteur, à sa chance. CRB 032 l.49 */
+const secourir: ValeurDuGeste = (x, { args: { targetId } }) => {
+  const cible = garanti(inBattleId(x.battle, targetId), 'sauvetage-d-un-noye', 'cible offerte'), sauver = regleDeNage(x.cat)?.sauvetage?.sauver.test;
+  return sauver ? [{ cible, valeur: chanceDuTest(sauver, x.moi, x.moi, sauver.difficulty, x.cat) * pertesDuManqueDAir(x, cible) }] : [];
 };
 
 // ── Les gestes de l'élan et du commandement ───────────────────────────────────────────────────────────────────
@@ -901,6 +904,9 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'posture-tas': prendreLaPosture,
   soins: soigner,
   aspersion: asperger,
+  'sauvetage-d-un-noye': secourir,
+  'rester-en-vol': { decision: 'deciderDuVol' },
+  'fin-de-vol': { horsDeLIA: 'le Mouvement qui finit sans rester en vol pose le volant' },
   'usage-objet': utiliserLObjet,
   defensive: prendreLaDefensive,
   'action-de-plus': { decision: 'poursuivreLeTour' },
@@ -997,10 +1003,11 @@ const SANS_PRISE: ReadonlySet<EnemyAction['kind']> = new Set(['fin', 'depenseDeR
 function priseDeLaDecision(x: Plateau): Record<'action' | 'mouvement', boolean> & { seuil: number } {
   const { action } = x.decision;
   const seuil = noteDe(x.decision, x.moi, x.foe, x.cat);
-  if (SANS_PRISE.has(action.kind)) return { action: false, mouvement: false, seuil };
-  if (action.kind !== 'deplacement') return { action: action.kind !== 'survol', mouvement: action.kind === 'survol', seuil };
-  const course = approcheDe(x.get, x.battle, x.input, action).allure === 'course';
-  return { action: course || frappeDeLAction(x.get, x.battle, x.input, action) > 0, mouvement: true, seuil };
+  const plan = approche(action, x.input) ? approcheDe(x.get, x.battle, x.input, action) : undefined;
+  if (SANS_PRISE.has(action.kind) && plan?.plan.kind !== 'deplacement') return { action: false, mouvement: false, seuil };
+  if (!plan) return { action: action.kind !== 'survol', mouvement: action.kind === 'survol', seuil };
+  const frappe = frappeDeLAction(x.get, x.battle, x.input, action);
+  return { action: plan.allure === 'course' || frappe > 0, mouvement: true, seuil: action.kind === 'fin' && x.foe ? Math.max(seuil, x.decision.peser(x.foe, frappe, () => frappe)) : seuil };
 }
 
 function retenir(x: Plateau, offre: Offre, e: Evaluation): GesteRetenu | null {

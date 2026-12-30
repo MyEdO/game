@@ -489,6 +489,7 @@ export const refus = {
   'refus.ligneDeVueMasquee': 'Pas de ligne de vue (cible masquée).',
   'refus.frenzyMustAttack': '{qui} est en Frénésie : il doit attaquer {cible} (le plus proche).',
   'refus.enVol': '{qui} est en vol, à une autre hauteur : aucun contact possible.',
+  'refus.pasEnVol': '{qui} n’a pas volé ce tour',
   'refus.appareilDejaManoeuvre': '{qui} a déjà manœuvré ce Round.',
   'refus.altitudeAuPlusHaut': '{qui} ne peut pas monter plus haut.',
   'refus.altitudeAuPlusBas': '{qui} ne peut pas descendre plus bas sans se poser.',

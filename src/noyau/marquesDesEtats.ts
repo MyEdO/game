@@ -9,6 +9,7 @@ import { actionDuVerbe, collectionDuCatalogue, entreeDe, type Catalogue } from '
 import { visuelDeLumiereSchema, type VisuelDeMarque } from '../data/schemas/grammaire/marque';
 import { sonDEffet, type SonDEffet } from '../data/schemas/sons/registre';
 import { isVehicle } from '../engine/coque';
+import { mouvementDeVol } from '../engine/encumbrance';
 import { afflictionsDe, isPsychAfflictionActive } from '../engine/psychology';
 import type { CATEGORY_BY_SOURCE_KIND, Combatant, EffectSource } from '../engine/types';
 import { renduDuSort } from './effetsDeLAppel';
@@ -107,7 +108,7 @@ export const cleDeLaMarque = (m: MarqueDEtat): string => `${m.id.kind}:${m.id.id
 
 /** Les marques durables que porte `c`, une par entité, ses postures de tir lues au combat `battle`, dans l'ordre : ses
  *  États, ses Psychologies actives, ses effets actifs nommés par le symptôme qu'ils octroient ou par leur source, ses postures et concentrations, le vol d'une
- *  coque (`altitude`), puis les pertes de son prochain tour ; mort, aucune. `porteur` rend un combattant par son id : le lanceur du sort qui teint
+ *  coque ou de qui vole de ses ailes (`altitude`), puis les pertes de son prochain tour ; mort, aucune. `porteur` rend un combattant par son id : le lanceur du sort qui teint
  *  la marque. */
 export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'stances'> & Partial<Pick<BattleState, 'order' | 'turn'>> | null | undefined, porteur: (id: string) => Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): MarqueDEtat[] {
   if (c.dead) return [];
@@ -124,7 +125,7 @@ export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'sta
     ...posturesDeTir(battle?.stances?.[c.id], cat).map((id) => marqueDeLEntite(id, cat)),
     ...(c.focus ? [marqueDeLEntite(actionJouee(cat, 'focaliserLeSort'), cat, { sort: c.focus.spell, lanceur: c })] : []),
     ...(c.dispel ? [marqueDeLEntite(actionJouee(cat, 'dissiperLeSort'), cat, { sort: c.dispel.spellId, lanceur: porteur(c.dispel.spellCasterId) })] : []),
-    ...(isVehicle(c) && (c.altitude ?? 0) > 0 ? [marqueDeLEntite({ kind: 'trait', id: 'vol' }, cat)] : []), // LDB 85 l.437
+    ...((c.altitude ?? 0) > 0 && (isVehicle(c) || mouvementDeVol(c, cat) !== null) ? [marqueDeLEntite({ kind: 'trait', id: 'vol' }, cat)] : []), // LDB 85 l.437
     ...pertesDuTour(c, battle).map(({ cause, perte }) => marqueDeLEntite(cause, cat, { perte })),
   ];
   const vues = new Set<string>();

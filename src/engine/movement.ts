@@ -77,6 +77,9 @@ export function drDuSaut(movement: number, metres: number, cat: Catalogue): numb
   return every * Math.ceil((metres - movement) / amount) + (apresLePremier ? 1 : 0);
 }
 
+/** Le Test de qui rattrape un sauteur sur un échec à 0 DR, `undefined` sans règle. CRB 032 l.21 */
+export const rattrapageDuSaut = (cat: Catalogue) => sautAuMouvement(cat)?.rattrapage.test;
+
 /** La Difficulté d'un saut de Difficulté `base` pour un corps de Mouvement `movement`. CRB 032 l.23 */
 export function difficulteDuSaut(base: Difficulty, movement: number, cat: Catalogue): Difficulty {
   const mesure = sautAuMouvement(cat);
