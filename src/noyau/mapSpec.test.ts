@@ -673,7 +673,7 @@ describe('buildScene — encounters `hidden` (embuscade : entités invisibles ju
   });
 });
 
-describe('buildScene — encounters : marqueurs d’Avantage initial (Manœuvrabilité/Menace/Terrain, AA 11 l.53-65)', () => {
+describe('buildScene — encounters : marqueurs d’Avantage initial (Manœuvrabilité/Menace/Terrain, AA 84 l.51-63)', () => {
   const s = buildScene({
     id: 'adv', label: 'ADV', size: [10, 6], terrain: 'herbe', heroStart: [1, 3],
     encounters: [{

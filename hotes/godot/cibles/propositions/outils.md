@@ -99,7 +99,7 @@ L'éditeur prend celles du kit (`barreDEdition`, `voletsDEdition`, `inspecteurDE
   de la vue : fiche 65,4 %, liste 21,0 %, barre 6,0 % (avant : fiche posée 29,6 %).
 - Barre : le titre, retour et suivant (suivant fermé : aucune fiche après), une seule recherche « dans tout le
   Compendium », le fil Compétences › Talents › Négociateur, la bascule « Atelier » éteinte, la croix, seule de l'écran.
-- Liste : « Talents » et son compte (187), qui ouvre l'Index ; le filtre de livre (LDB 168, VDM 8, « +6 ») ; les
+- Liste : « Talents » et son compte (187), qui ouvre l'Index ; le filtre de livre (LDB 168, VDM 46-51, « +6 ») ; les
   talents de `src/data/talents.json` dans l'ordre alphabétique, 24 rangées visibles qui défilent, la source à droite,
   « Négociateur » pointé ; le rail de lettres, N armé.
 - Fiche : nom, genre, source, « Épingler pour comparer » ; Max, Test (« Marchandage » en lien), la description

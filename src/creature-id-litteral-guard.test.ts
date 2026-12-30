@@ -9,7 +9,7 @@
  * et les STRUCTURES pour le `creatureId` d'un combattant (`inanimateCombatant`, `engine/inanimate.ts`, `creatureId: s.refId`, posé par
  * `structureCombatant`, `engine/structures.ts`, `refId: struct.id` et par le spawn des coques et engins) ; le bestiaire SEUL pour la
  * référence d'un vivant (`livingRefSchema`, `defs-scenes/effets.ts`) :
- * `ref: { id, type: 'creature' }` (`givePossession`), le `ref: { id }` d'une possession, qui n'ouvre
+ * `possession: { id, type: 'creature' }` (`givePossession`), le `ref: { id }` d'une possession, qui n'ouvre
  * jamais son objet (un `{ ref: … }` est un tirage ou une offre de Compétence), et l'adversaire de poursuite,
  * `{ id }` posé dans `foes:`. Dans une Condition `has`, `what` désigne le catalogue de `ref`. Le `ref: { id }` d'un
  * littéral `genre: 'objet'` (`AchatDObjet`, `noyau/monde/planDuNiveau.ts`) se résout aux trappings (`findTrappingById`).
@@ -23,8 +23,8 @@ import { findCreatureById, findFicheDeVehicule, findTrappingById, structures } f
 
 /** Les réfs MORTES que leur test PROUVE (refus, repli signalé) — `fichier|ligne du site` (texte, espaces réduits). */
 const MORTES_PROUVEES = new Set<string>([
-  "src/noyau/give-possession-effect.hors-store.test.ts|expect(refs({ type: 'givePossession', nature: 'bete', ref: { id: '', type: 'creature' } } as never, ctx)).toEqual([{ level: 'error', message: 'Possession → créature inexistante « (aucune) »' }]);",
-  "src/noyau/give-possession-effect.hors-store.test.ts|expect(refs({ type: 'givePossession', nature: 'bete', ref: { id: 'licorne-mauve', type: 'creature' } } as never, ctx)).toEqual([{ level: 'error', message: 'Possession → créature inexistante « licorne-mauve »' }]);",
+  "src/noyau/give-possession-effect.hors-store.test.ts|expect(refs({ type: 'givePossession', nature: 'bete', possession: { id: '', type: 'creature' } } as never, ctx)).toEqual([{ level: 'error', message: 'Possession → créature inexistante « (aucune) »' }]);",
+  "src/noyau/give-possession-effect.hors-store.test.ts|expect(refs({ type: 'givePossession', nature: 'bete', possession: { id: 'licorne-mauve', type: 'creature' } } as never, ctx)).toEqual([{ level: 'error', message: 'Possession → créature inexistante « licorne-mauve »' }]);",
   "src/noyau/validateScene-contenu.test.ts|expect(() => spawnEnemy({ ref: 'ref-qui-nexiste-nulle-part' }, 'e-1', { x: 2, y: 2 }, sourceDeLaGraine, undefined, CAT)).toThrow(RefIrresoluble);",
 ]);
 
@@ -81,7 +81,7 @@ function refsSansType(fichier: FichierSource, resout: Resolveur): RefLue[] {
 /** Chaque site et la famille qu'il admet : une créature, ou un combattant. */
 const MOTIFS: { re: RegExp; resout: Resolveur }[] = [
   { re: /spawnEnemy\(\s*\{\s*ref:\s*'([^']*)'/g, resout: creature },
-  { re: /\bref:\s*\{\s*id:\s*'([^']*)',\s*type:\s*'creature'/g, resout: creature },
+  { re: /\b(?:ref|possession):\s*\{\s*id:\s*'([^']*)',\s*type:\s*'creature'/g, resout: creature },
   { re: REF_SANS_TYPE, resout: creature },
   { re: /(?<=foes:\s*\[[^\]]*)\{\s*id:\s*'([^']*)'\s*\}/g, resout: creature },
   { re: /creatureId:\s*'([^']*)'/g, resout: refDeCombattant },

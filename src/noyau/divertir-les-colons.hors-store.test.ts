@@ -1,7 +1,7 @@
 /**
  * UNE ACTIVITÉ À `income` SOUS STATUT COMPTÉ (Entertaining, MyEdO/game#5480 lot E-b) : ouverte par l'établissement que
  * nomme son `when`, elle se teste sur SES Compétences, gagne les Revenus au Statut compté quand il passe celui du héros,
- * à son propre Statut sinon, et ne vaut pas les Revenus pour le rang. Lustria 88 l.43-52 ; LDB 23 l.191
+ * à son propre Statut sinon, et ne vaut pas les Revenus pour le rang. Lustria 88 l.43-52 ; LDB 23 l.189
  */
 import { describe, expect, it } from 'vitest';
 import { colon, colonieDeBanc, SALLE, SPECTACLE, REFUS_DE_LA_SALLE } from './colonie-lustrienne.testkit';

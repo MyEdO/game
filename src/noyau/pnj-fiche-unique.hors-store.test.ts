@@ -74,7 +74,7 @@ describe('#7426 — le PNJ que l’auteur dit important (`SceneEntity.important`
     get().lancerLaScene(auteur);
     get().lancerLeCombat('enc', undefined, { noSurprise: true });
     const sujet = (id: string) => usesSuddenDeath(get().battle!.combatants.find((c) => c.id === id)!, get().catalogue);
-    expect([sujet('chef'), sujet('sbire'), sujet('ennemi-jure')], 'une némésis est un PNJ important (LDB 14 l.207)').toEqual([false, true, false]);
+    expect([sujet('chef'), sujet('sbire'), sujet('ennemi-jure')], 'une némésis est un PNJ important (LDB 14 l.205)').toEqual([false, true, false]);
     expect(['chef', 'sbire', 'ennemi-jure'].map((id) => gainDeLaVictoire(get().battle!.combatants.find((c) => c.id === id)!))).toEqual([1, 0, 2]);
   });
 });
@@ -123,15 +123,15 @@ describe('#1882 — adversaire de poursuite et possession : une réf. RÉSOLUE, 
     expect(parserSousCatalogue(startPursuitSchema, poursuite(''), get().catalogue).success).toBe(false);
     expect(parserSousCatalogue(startPursuitSchema, poursuite('creature-fantome-xyz'), get().catalogue).success).toBe(false);
     expect(parserSousCatalogue(startPursuitSchema, poursuite('loup'), get().catalogue).success).toBe(true);
-    expect(parserSousCatalogue(givePossessionSchema, { type: 'givePossession', nature: 'vehicule', ref: { id: '', type: 'vehicle' } }, get().catalogue).success).toBe(false);
+    expect(parserSousCatalogue(givePossessionSchema, { type: 'givePossession', nature: 'vehicule', possession: { id: '', type: 'vehicle' } }, get().catalogue).success).toBe(false);
   });
 
   it('un effet NEUF sème le premier offert du catalogue, et passe son propre schéma', () => {
     const p = EFFECT_HANDLERS.startPursuit.make(get().catalogue) as ReturnType<typeof poursuite>;
     expect(entreeDe('creatures', p.foes[0].id, get().catalogue)).toBeDefined();
     expect(parserSousCatalogue(startPursuitSchema, p, get().catalogue).success).toBe(true);
-    const g = EFFECT_HANDLERS.givePossession.make(get().catalogue) as { ref: { id: string } };
-    expect(entreeDe('creatures', g.ref.id, get().catalogue)).toBeDefined();
+    const g = EFFECT_HANDLERS.givePossession.make(get().catalogue) as { possession: { id: string } };
+    expect(entreeDe('creatures', g.possession.id, get().catalogue)).toBeDefined();
     expect(parserSousCatalogue(givePossessionSchema, g, get().catalogue).success).toBe(true);
     expect(entreeDe('vehicles', '', get().catalogue)).toBeUndefined();
   });

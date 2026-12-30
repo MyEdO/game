@@ -54,12 +54,12 @@ const doc = document(
     usages: refs('activity', { min: 1 }).optional(),
     /** La faction met à sac les lieux qu'elle prend de force (`noyau/priseDuLieu.ts`). EER 068 l.51 ; MyEdO/game#7713 */
     sac: z.literal(true).optional(),
-    /** Les accords que la faction passe (`noyau/accords.ts`) ; absente : elle ne traite avec personne. LDB 54 l.84-86 ; MSR 10 l.243 ; MyEdO/game#7712 */
+    /** Les accords que la faction passe (`noyau/accords.ts`) ; absente : elle ne traite avec personne. LDB 54 l.84-86 ; MSR 80 l.73 ; MyEdO/game#7712 */
     traite: enumNomme({ accords: 'Tout, sauf un mariage', mariages: 'Tout, mariages compris' }).optional(),
     /** Ce dont se soucie la faction quand elle bâtit aux lieux qu'elle tient (`noyau/chantierDuLieu.ts`). MyEdO/game#6075 */
     penchants: themesPesesSchema.optional(),
     /** Les Signes secrets par lesquels la faction recrute : son affiche n'est lue que de qui les connaît (`litSesSignes`) ;
-     *  absents : elle recrute au grand jour. LDB 09 l.498-516 */
+     *  absents : elle recrute au grand jour. LDB 09 l.496-514 */
     signes: refOuSpec('skill').optional(),
     /** L'emblème de la faction (`emblemeDe`), porté par ses membres et montré sur la carte. MyEdO/game#5638 */
     embleme: emblemeSchema.optional(),

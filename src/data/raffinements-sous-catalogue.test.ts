@@ -96,7 +96,7 @@ const CAT_AVEC_LA_REGLE = catalogueDeTest({
   'books.json': LIVRES,
   'species.json': ESPECES,
   'races.json': RACES,
-  'reglesOptionnelles.json': [{ id: REGLE, type: 'reglesOptionnelles', label: 'Règle du livre de test', ref: 'LDT 1', group: 'Test', kind: 'flag', default: false, source: SOURCE }],
+  'reglesOptionnelles.json': [{ id: REGLE, type: 'reglesOptionnelles', label: 'Règle du livre de test', citation: 'LDT 1', group: 'Test', kind: 'flag', default: false, source: SOURCE }],
 });
 
 const messages = (schema: z.ZodType, op: unknown, cat = CAT) => parserSousCatalogue(schema, op, cat).error?.issues.map((i) => i.message) ?? [];
@@ -138,7 +138,7 @@ describe('le Trait posé (`traitInstanceSchema`) se lit dans le catalogue passé
     expect(messages(traitInstanceSchema, { id: TRAIT_A_DISTANCE, profilDArme: { reach: 'Longue' } })).toContain('L’Allonge se pose sur un profil de mêlée.');
   });
 
-  it('l’alignement d’une pose ne s’admet que sur un Trait qui tire ses mutations (EDOC 12 l.58 ; TT 10 l.153)', () => {
+  it('l’alignement d’une pose ne s’admet que sur un Trait qui tire ses mutations (EDOC 084 l.7 ; TT 10 l.153)', () => {
     expect(messages(traitInstanceSchema, { id: TRAIT_DE_MUTATION, value: 2, align: 'khorne' })).toEqual([]);
     expect(messages(traitInstanceSchema, { id: TRAIT_A_DISTANCE, align: 'khorne' })).toContain(`Trait « ${TRAIT_A_DISTANCE} » : sa def ne déclare pas « mutationAtSpawn » — « align » ne s'y pose pas.`);
   });
@@ -184,7 +184,7 @@ describe('la Cible d’individu d’une péripétie de route (`refuserLesIndivid
   /** L'entrée minimale qui fait de l'`arg` d'un Trait une Cible psy, sa `specsSource`, et les champs qu'exige son type. */
   const TRAIT_A_CIBLE = 'trait-a-cible-du-livre-de-test';
   const CAT_AU_TRAIT_A_CIBLE = catalogueDeTest({ 'traits.json': [{ id: TRAIT_A_CIBLE, type: 'traits', label: 'Trait à Cible', specsSource: 'ciblesPsy', source: SOURCE }] });
-  const peril = { label: 'Péril', chance: 10, effects: [{ type: 'givePossession', nature: 'bete', ref: { custom: { type: 'statblock', label: 'Chien', char: {}, traits: [{ id: TRAIT_A_CIBLE, arg: '@p' }] } } }] };
+  const peril = { label: 'Péril', chance: 10, effects: [{ type: 'givePossession', nature: 'bete', possession: { custom: { type: 'statblock', label: 'Chien', char: {}, traits: [{ id: TRAIT_A_CIBLE, arg: '@p' }] } } }] };
 
   it('un statbloc qui nomme un individu par un Trait à Cible du seul catalogue est refusé', () => {
     expect(messages(routePerilSchema, peril, CAT_AU_TRAIT_A_CIBLE)).toContain('Cible psy « p » : une péripétie de route n\'a pas de personnages de scène, sa Cible est un Groupe.');

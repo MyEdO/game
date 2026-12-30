@@ -51,7 +51,7 @@ const avecLesJugees = ({ semaine, jours, depense, veilleNourrie }: TrainDeVie, j
 
 /** Compte au train de vie de chaque héros vivant de `heros`, par id, les jours du lendemain de son `dernierJour` à `jour`, avec ses dépenses datées
  *  (`depenses`, héros → jour → sous de cuivre), et juge chaque semaine franchie (`avancerLeCompte`), puis applique les semaines tenues en tête de file (`appliquerLesTenues`) ; une semaine
- *  sous le seuil attend son règlement. Rend les lignes du bilan. EDO 12 l.21-30 */
+ *  sous le seuil attend son règlement. Rend les lignes du bilan. EDO 84 l.13-22 */
 export function jugerLesTrainsDeVie(
   get: Get, set: Set, heros: readonly { id: string; dernierJour: number; nourri: boolean }[], jour: number, depenses: ReadonlyMap<string, ReadonlyMap<number, number>>,
 ): { entree: EntreeDuJournal; actorId: string }[] {

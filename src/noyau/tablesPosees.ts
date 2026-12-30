@@ -140,7 +140,7 @@ export type LanceurDeSort = (get: Get, set: Set, caster: Combatant, target: Comb
 /** Le lancer GARANTI de l'Effet `castSpell` `mode:'forcerLaReussite'` (#98) : rend ses lignes de journal. */
 export type LanceurGaranti = (get: Get, set: Set, caster: Combatant, target: Combatant, spellId: string) => EntreeDuJournal[];
 
-/** Joue une op de l'occupant des objets de `porteur` qui portent la Qualité `qualite`, à la minute `now` ; rend ses lignes de journal. ADE II 04 l.179 */
+/** Joue une op de l'occupant des objets de `porteur` qui portent la Qualité `qualite`, à la minute `now` ; rend ses lignes de journal. ADE II 21 l.177 */
 export type JoueurDeLOccupant = (get: Get, set: Set, porteur: Combatant, op: OpDeLOccupant, qualite: string, now: number) => EntreeDuJournal[];
 
 /** Joue la Colère des dieux qu'appelle un Test de Prière de `c` : son dé naturel `de` (`null` : aucun dé), et sa Maladresse ; rend ses

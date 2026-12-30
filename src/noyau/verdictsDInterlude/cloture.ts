@@ -58,7 +58,7 @@ export interface DevisDeCloture {
    *  fait ; ce qui manque reste dû. DSLF 040 l.19 ; valeur maison */
   dettes: { heroId: string; due: number; payee: number }[];
   /** Ce que chaque participant reçoit après le gaspillage : ses Revenus, les fonds retirés de ses dépôts, et, sans Revenus
-   *  sous un modèle qui la porte et la règle `argent-a-gaspiller`, une seule pièce de son Échelon. LDB 23 l.172, l.191 ;
+   *  sous un modèle qui la porte et la règle `argent-a-gaspiller`, une seule pièce de son Échelon. LDB 23 l.170, l.189 ;
    *  CRB 048 l.64, l.155, l.176 ; MyEdO/game#7129 */
   revenus: MontantDeHeros[];
   revenu: number;
@@ -71,9 +71,9 @@ export interface DevisDeCloture {
   testsDeGain: string[];
   /** Les dépôts, que la clôture ne touche pas. */
   conserve: number;
-  /** Les commandes, livrées à l'ouverture du prochain interlude. LDB 23 l.182 */
+  /** Les commandes, livrées à l'ouverture du prochain interlude. LDB 23 l.180 */
   commandes: string[];
-  /** Les issues différées, posées après le repos de clôture. ACE 12 l.15 */
+  /** Les issues différées, posées après le repos de clôture. ACE 93 l.15 */
   lots: { heroId: string; lots: LotDeCloture[] }[];
   /** Le repos de la période, et l'heure de la reprise. */
   jours: number;
@@ -125,7 +125,7 @@ export function entretiensManques(s: EtatDeCloture): RefDeLieu[] {
  *  remises, ouvrages et issues différées visent les participants VIVANTS (`perHero`) ; les intérêts des Entreprises du
  *  groupe (`interetsDeCloture`), les quotas de ses membres d'un établissement (`quotasDeCloture`), puis, sous la règle
  *  `argent-a-gaspiller`, le gaspillage de toutes ses bourses après eux, et la pièce du participant sans Revenus, reste de ce gaspillage ; leurs dettes, sur ce qui leur reste ; les entretiens manqués (`entretiensManques`) ;
- *  les dépôts, ceux du groupe. LDB 21 l.108-110 ; LDB 23 l.15, l.33, l.191 ; CRB 044 l.25 ; CRB 047 l.93 ;
+ *  les dépôts, ceux du groupe. LDB 21 l.108-110 ; LDB 23 l.15, l.33, l.189 ; CRB 044 l.25 ; CRB 047 l.93 ;
  *  CRB 048 l.19, l.176 ; ADE3 07 l.19 ; MyEdO/game#7129 */
 export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
   const cat = catalogueDu(s);

@@ -1,4 +1,4 @@
-/** LDB 19 ; EDOC 12 */
+/** LDB 19 ; EDOC 079-084 */
 import type { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couvertureDuDeParDocument, rangeeDeMutationSchema } from '../../grammaire/valeurs/plages';

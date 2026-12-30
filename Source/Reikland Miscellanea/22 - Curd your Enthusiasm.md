@@ -141,15 +141,13 @@ Use the stats for Humans on **WFRP**, page 311 to represent these NPCs. Add rele
 
 Tomas is dull in appearance and mannerism. Short and slight, he has developed a noticeable pot-belly and jowls since joining the civil service. He wears dull, sensible spectacles and dull, sensible clothes. Before the destruction of his home, the most excitement he craved was finding an extra pickle in his dinner at the local tavern. He means well, but lacks all courage, especially after his plan to sweet-talk his superiors went so badly wrong.
 
-## **Anders Schuster, Klaus Schmidt**
-
-## **and Dieter Dunkel (deceased)**
+## **Anders Schuster, Klaus Schmidt and Dieter Dunkel (deceased)**
 
 Tomas's superiors are blander than Tomas, and become irate at anything spontaneous, such as hiring adventurers to investigate their misfortune. If the Characters meet Anders or Klaus, they are as stiffly polite as one can be when laid up in bed with supernatural gastroenteritis. They are still in shock at what they witnessed, and are mourning the loss of Dieter and Greta. Like Tomas, they are not (intentionally) malicious, but their insistence on protocol may make it seem otherwise.
 
 ## **Gustav Klosch, struggling artist**
 
-### **Additional Skills:** Art (Painting) 65
+**Additional Skills:** Art (Painting) 65
 
 Gustav lives alone on the top floor. He's a bundle of nerves and anxiety, only some of which is due to lean times making rent hard to earn. His work has become deeply macabre and unpopular in the last four months, which he puts down to constant strange and frightful dreams.
 
@@ -159,7 +157,7 @@ Cheese is Herbert's life. While there's little competition, Harzert's claim to b
 
 ## **Frau Duschen, widow**
 
-### **Additional Skills:** Gossip 95, Trade (Poisoner) 75
+**Additional Skills:** Gossip 95, Trade (Poisoner) 75
 
 Frau Lise Duschen lives on the floor above Harzert, with 11 children, three of their spouses, and two grandchildren. Her in-laws never fail to disappoint her, but she'd let her grandchildren get away with murder. The in-laws sometimes wonder if she already has. Frau Duschen is honest, forthright, and addicted to gossip, and her large family keeps tabs on all the neighbours. She is willing to trade gossip, but is tight-lipped about Harzert. She has designs on Harzert, and his money, but to her irritation he refuses to move on from the loss of his wife.
 

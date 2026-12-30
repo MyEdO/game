@@ -9,6 +9,8 @@ import {
   compagnieParId,
   DR_DU_CHEF_AGUERRI,
   entreeDe,
+  libelleDe,
+  refLabelSousCatalogue,
   fromBrass,
   humanizeOp,
   humanizeRefus,
@@ -81,7 +83,7 @@ const OBJETS_NOMMES = 4;
 
 function tirageEnMots(objets: { objet: string; n: number }[], cat: Catalogue): string {
   const noms = [...new Set(objets.map((o) => o.objet))].map((objet) => {
-    const nombres = objets.filter((o) => o.objet === objet).map((o) => o.n), nombre = Math.max(...nombres), min = Math.min(...nombres), nom = entreeDe('trappings', objet, cat)?.label ?? objet;
+    const nombres = objets.filter((o) => o.objet === objet).map((o) => o.n), nombre = Math.max(...nombres), min = Math.min(...nombres), nom = refLabelSousCatalogue('trappings', { id: objet }, undefined, cat);
     return min < nombre ? t('ecran.cite.gain.entre', { min, max: nombre, nom }) : nomEtNombre({ nom, nombre });
   }), reste = noms.length - OBJETS_NOMMES;
   return reste > 1 ? t('ecran.cite.autres', { noms: noms.slice(0, OBJETS_NOMMES).join(', '), n: reste, s: pluriel(reste) }) : listeEt(noms);
@@ -96,7 +98,7 @@ function atoutsDuLieu({ apports, magie, ouvertures, ferme, aguerri, fouille, tre
   const dit = (icone: Pastille['icone'], nom: string, effet: string): Pastille => ({ ...(icone && { icone }), nom, dit: effet });
   const mal = (...x: Parameters<typeof dit>): Pastille => ({ ...dit(...x), mal: true });
   const gain = (genre: GainDuLieu['genre'], ...x: Parameters<typeof dit>): GainDuLieu => ({ genre, pastille: dit(...x) });
-  const nomDe = (objet: string): string => entreeDe('trappings', objet, cat)?.label ?? objet;
+  const nomDe = (objet: string): string => refLabelSousCatalogue('trappings', { id: objet }, undefined, cat);
   const deLObjet = (genre: GainDuLieu['genre'], objet: string, nom: string, effet: string): GainDuLieu => ({ genre, pastille: objetEnPastille(objet, nom, effet, cat) });
   const parSemaine = t('ecran.cite.gain.chaqueSemaine');
   const riche = fouille?.richesse && !treve ? { objet: fouille.objet as string, n: fouille.richesse, dit: t('ecran.cite.fouille.riche', { richesse: fouille.richesse }) } : null;
@@ -122,7 +124,7 @@ function atoutsDuLieu({ apports, magie, ouvertures, ferme, aguerri, fouille, tre
         return dit('scenario/magie', domaines.every((x) => x?.famille === 'chaos') ? t('ecran.cite.effet.magieNoire', { dr }) : t('ecran.cite.effet.magie', { dr, vents: listeEt(domaines.map((x, k) => x?.label ?? vents[k])) }), t('ecran.cite.effet.focalisation', { dr }));
       }),
       ...apports.flatMap((a) => (a.genre === 'exposition' ? [mal('creature/oeil-du-chaos', t('ecran.cite.danger.corruption'), t(DANGERS[a.niveau]))]
-        : a.genre === 'hostilite' ? [mal(ecuDe(a.faction, cat), t('ecran.cite.danger.hostile', { faction: enPhrase(entreeDe('factions', a.faction, cat)?.label ?? a.faction) }), t('ecran.cite.danger.ennemi'))] : [])),
+        : a.genre === 'hostilite' ? [mal(ecuDe(a.faction, cat), t('ecran.cite.danger.hostile', { faction: enPhrase(libelleDe('factions', a.faction, cat)) }), t('ecran.cite.danger.ennemi'))] : [])),
       ...(magie.rateGrave ? [mal('interface/attention', t('ecran.cite.danger.rates'), t('ecran.cite.danger.rates.effet'))] : []),
     ],
   };

@@ -2,8 +2,6 @@
 
 # <span id="page-271-0" data-folio="270"></span>**Le canal Grünberg**
 
-X
-
 Le canal Grünberg est un ajout récent au réseau de voies navigables du Reikland. Commandé par l'Empereur Luitpold III, en tant qu'élément d'une dot importante payée au précédent Baron de Grünburg, il fut achevé en 2506 CI et a connu depuis un usage intensif. Le canal contourne les eaux peu profondes et périlleuses des marais Reiker, dominés par le Château Reikguard, et supporte à présent une grande partie du trafic fluvial de la rivière Teufel en direction d'Altdorf. Les murs de Grünburg protègent le péage à l'extrémité sud du canal, et toute barque désirant passer doit s'acquitter d'une taxe basée sur la longueur du vaisseau entrant dans le système de canaux. Les files d'attente sont fréquentes au petit jour et au crépuscule, mais sinon, le péage est peu fréquenté. À l'extrémité nord, à la périphérie de Prieze, se trouve une maison d'éclusier qui sert également de caserne et d'écurie pour les douze Patrouilleurs routiers payés pour inspecter le chemin du canal et aider les barques dans le besoin. Cette aide se présente généralement sous la forme d'une taxe de protection impromptue, qui, si elle n'est pas payée, laisse la barque concernée en proie aux attaques de bandits, attaques qui se produisent inévitablement pour ceux qui refusent de payer.
 
 # **La Teufel**

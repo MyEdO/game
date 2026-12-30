@@ -14,7 +14,7 @@ const cat = catalogueDeTest({
   'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], terrainDeTest(appui)],
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
-    { type: 'reglesOptionnelles', id: 'escalade-chute-sur-echec', label: 'Chute sur échec d’escalade', ref: 'LDB 15 l.53-57, l.80-84', group: 'Combat', kind: 'flag', default: true },
+    { type: 'reglesOptionnelles', id: 'escalade-chute-sur-echec', label: 'Chute sur échec d’escalade', citation: 'LDB 15 l.53-57, l.80-84', group: 'Combat', kind: 'flag', default: true },
   ],
   'stakes.json': [
     { type: 'stakes', id: 'escalade-test', label: 'Escalade', cascade: 'combat', source },

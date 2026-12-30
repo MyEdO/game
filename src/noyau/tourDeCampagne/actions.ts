@@ -127,7 +127,7 @@ export const TABLES = {
      *  (`mightReduction`), de la Puissance de son Test (`base`), et ses hommes avec elle (`subirLesPertes`).
      *  Où les deux camps gardent de la Puissance et des hommes, le Round suivant
      *  (`ouvrirLeRound`), jusqu'au dernier (`roundsDeLaRencontre`) ; sinon la Puissance restante la plus haute l'emporte
-     *  (`battleOutcome`), puis la suite de l'issue (`suivreLIssue`). ADE II 08 l.120, l.124 ; MyEdO/game#7010 ; MyEdO/game#7672 */
+     *  (`battleOutcome`), puis la suite de l'issue (`suivreLIssue`). ADE II 29 l.11, l.15 ; MyEdO/game#7010 ; MyEdO/game#7672 */
     escarmoucheDeRencontre: (get, set, step, _hero, ctx) => {
       const rencontre = get().tourDeCampagne!.rencontres[0];
       const round = garanti(step.meta?.roundDeBataille, step.id, 'Round de l’escarmouche');
@@ -190,7 +190,7 @@ export const TABLES = {
     },
     /** Le choix d'une bande dont on envahit un lieu (`defendreLesLieux`). MyEdO/game#5215 */
     defenseDuLieu: (get, set, step) => jugerLaDefense(get, set, step),
-    /** Le Test qui retient la troupe impayée d'une compagnie (`retenirLaTroupe`), ou la garnison d'un lieu (`retenirLaGarnison`). ADE II 08 l.56 ; MyEdO/game#7672 */
+    /** Le Test qui retient la troupe impayée d'une compagnie (`retenirLaTroupe`), ou la garnison d'un lieu (`retenirLaGarnison`). ADE II 27 l.42 ; MyEdO/game#7672 */
     solde: (get, set, step) => (step.meta?.lieu === undefined ? retenirLaTroupe(get, set, step) : retenirLaGarnison(get, set, step.meta.lieu, step)),
     /** Un acte d'une chasse du tour (`chasserLeTour`), son fuyard à un lieu voisin (`fuirAuLieuVoisin`). MyEdO/game#7467 */
     traque: (get, set, step, _hero, ctx) => jugerLaChasse(get, set, step, ctx, (id) => fuirAuLieuVoisin(get, set, id)),
@@ -275,7 +275,7 @@ export const TABLES = {
     reprendreLeTour: (get, set, { morts }) => reprendreLeTour(get, set, new Set(morts)),
     /** L'issue de la bataille où le groupe a joué la première rencontre en attente (`ouvrirLaBataille`) : le groupe
      *  rendu à sa scène, les pertes de chaque camp (`subirLesPertes`), puis la suite de son issue (`suivreLIssue`) — verbe de
-     *  CLÔTURE (#1508). ADE II 08 l.124 ; MyEdO/game#7672 */
+     *  CLÔTURE (#1508). ADE II 29 l.15 ; MyEdO/game#7672 */
     suivreLaBataille: (get, set, { issue, puissances, generalAbattu, aTenu, retour, morts, valeurs, debout, idsDebout, chefs }) => {
       const rencontre = get().tourDeCampagne!.rencontres[0];
       if ('visite' in rencontre) return;

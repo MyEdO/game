@@ -334,7 +334,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     ...tableTotale([
       'lit-a-baldaquin', 'estrade-des-musiciens',
     ], () => ({ ns: [2, 2], eo: [2, 2] })),
-    // L'hôpital Saint-Bastien et la Guilde des Marchands (Livre d'Ubersreik ch. 04 l.332-354). MyEdO/game#7264
+    // L'hôpital Saint-Bastien et la Guilde des Marchands (BIU 14 l.38-63). MyEdO/game#7264
     'cuvier-d-enfants': { ns: [2, 1], eo: [1, 2] },
     'pateres-aux-petits-manteaux': { ns: [2, 1], eo: [1, 2] },
     'coffre-a-jouets': { ns: [2, 1], eo: [1, 2] },
@@ -346,7 +346,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'bureau-aux-registres', 'octagramme-a-la-craie', 'maquette-de-la-facade', 'cote-des-cours',
       'balance-aux-echantillons', 'lits-d-enfants', 'etagere-aux-fromages',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
-    // Le Vieux Grenier à Grains et ses meuniers (Livre d'Ubersreik ch. 04 l.342-358). MyEdO/game#7264
+    // Le Vieux Grenier à Grains et ses meuniers (BIU 14 l.47-56). MyEdO/game#7264
     'sacs-de-farine': { ns: [2, 1], eo: [1, 2] },
     ...tableTotale([
       'bac-a-grain', 'crible-a-grain', 'tremie-d-ensachage', 'treuil-a-sacs', 'panneau-du-decret',

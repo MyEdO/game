@@ -2,7 +2,7 @@
 
 ## <span id="page-99-0" data-folio="100"></span>**SMITH-PRIEST OF VAUL**
 
-#### High Elf, Wood Elf
+High Elf, Wood Elf
 
 *You seek to combine the power of High Magic, the talents of the smith, and inspiration from the divine example of Vaul to become a peerless crafter of artefacts magical and mundane.*
 

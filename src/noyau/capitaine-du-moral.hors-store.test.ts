@@ -1,4 +1,4 @@
-/** Le DR de Commandement que le palier de Moral donne au capitaine du navire de campagne. MDG 14 l.187-202 */
+/** Le DR de Commandement que le palier de Moral donne au capitaine du navire de campagne. MDG 74 l.56-71 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';

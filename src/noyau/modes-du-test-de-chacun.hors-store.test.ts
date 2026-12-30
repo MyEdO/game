@@ -1,6 +1,6 @@
 /**
  * Les trois modes du Test que chaque héros fait (`chacun`) : `tous`, `unSuffit`, et `pourSoi`, dont chaque héros porte sa
- * branche ; opposé au jet unique d'un adversaire ; et la voie que chacun prend quand le Test en admet plusieurs. EDOC 08 l.227 ; Lustria 83 l.114-127
+ * branche ; opposé au jet unique d'un adversaire ; et la voie que chacun prend quand le Test en admet plusieurs. EDOC 054 l.48 ; Lustria 83 l.114-127
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -64,7 +64,7 @@ describe('les modes de `chacun`, le fort réussit et le faible échoue', () => {
 
   /** Un Test opposé à l'adversaire de la fixture, à la valeur `value`. */
   const contre = (value: number) => ({ opposed: { attacker: 'force', attackerLabel: 'Rival', value, adversaire: { id: 'humain' } } } as Partial<FlowTest>);
-  it('opposé : l’adversaire jette une fois, chaque héros se mesure à ce jet (LDB 12 l.160-166 ; EDO 01 l.202-218)', () => {
+  it('opposé : l’adversaire jette une fois, chaque héros se mesure à ce jet (LDB 12 l.160-166 ; EDO 09 l.125-141)', () => {
     jouer(test('unSuffit', contre(5)), 'groupe');
     expect(portes(), 'le fort l’emporte sur un rival faible').toEqual([[REUSSI], [REUSSI]]);
     banc.setState({ party: [heros('faible-1', { force: 20, agilite: 10 }), heros('faible-2', { force: 20, agilite: 10 })] });

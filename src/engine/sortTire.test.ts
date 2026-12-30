@@ -1,4 +1,4 @@
-/** Le Sort qu'un parchemin trouvé porte, au tirage : Domaine, puis Niveau d'Incantation au plus. ADE II 04 l.402-416 ;
+/** Le Sort qu'un parchemin trouvé porte, au tirage : Domaine, puis Niveau d'Incantation au plus. ADE II 21 l.400-414 ;
  *  MyEdO/game#741 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -62,7 +62,7 @@ describe('le Sort d’un parchemin trouvé', () => {
   });
 });
 
-describe('l’objet que donne une rangée est celui que la suite de ses ops qualifie (ADE II 04 l.436)', () => {
+describe('l’objet que donne une rangée est celui que la suite de ses ops qualifie (ADE II 21 l.434)', () => {
   const CHAINE = catalogueAvec({
     'trappings.json': [{ id: 'baton-de-test', type: 'trappings', accord: 'masculin', availability: null, price: null, label: 'Bâton', categorie: 'trapping', subType: null, qualities: [], source: SOURCE } as never],
     'qualities.json': [{ id: 'marque', type: 'qualities', label: 'Marque', polarite: 'defaut', subType: 'objet', source: SOURCE } as never],

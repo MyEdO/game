@@ -180,7 +180,7 @@
    },
    {
     "talentId": "maitre-artisan",
-    "spec": "embaumeur",
+    "spec": "explosifs",
     "times": 1
    },
    {
@@ -242,7 +242,7 @@
    },
    {
     "id": "metier",
-    "spec": "embaumeur",
+    "spec": "explosifs",
     "characteristic": "dexterite",
     "advances": 0
    },
@@ -652,7 +652,7 @@
    },
    {
     "talentId": "artiste",
-    "spec": "peinture",
+    "spec": "tatouage",
     "times": 1
    },
    {
@@ -705,7 +705,7 @@
    },
    {
     "id": "art",
-    "spec": "peinture",
+    "spec": "tatouage",
     "characteristic": "dexterite",
     "advances": 0
    },

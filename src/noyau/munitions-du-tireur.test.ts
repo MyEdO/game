@@ -1,6 +1,6 @@
 /**
  * LE TIREUR TIRE SA MUNITION (#5252, #5052) : quel que soit son camp, héros ou apparu de sa fiche, il tire la munition chargée
- * dans son arme (`loadedAmmo`) ; qui n'en porte pas tire son arme nue, sauf une arme d'équipe. LDB 62 l.121, l.231 ; LDB 85 l.9 ; LRCC 21 l.267-288
+ * dans son arme (`loadedAmmo`) ; qui n'en porte pas tire son arme nue, sauf une arme d'équipe. LDB 62 l.119, l.229 ; LDB 85 l.9 ; LRCC 21 l.267-288
  */
 import { describe, it, expect } from 'vitest';
 import { firedWeapon } from './combat/arme';

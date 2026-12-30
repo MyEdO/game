@@ -2,7 +2,7 @@
  * LE PNJ GARDÉ VIT LE TEMPS COMME UN HÉROS (#5350) : la fiche gardée d'un PNJ de scène (`fichesDesPnj`) passe ses Tests
  * différés d'entretien (récupération de la nuit, fin de maladie) et ses Rounds écoulés hors combat (agonie, fin de
  * Round), joués d'office, où que soit sa scène ; hébergé le temps de ses étapes (`pnjsHeberges`), il revient au registre
- * sous SA scène. LDB 18 l.296 ; LDB 20 l.200 ; LDB 18 l.15 ; LDB 16 l.92. La sœur, la Fièvre et la Plaie sont celles que
+ * sous SA scène. LDB 18 l.294 ; LDB 20 l.194 ; LDB 18 l.15 ; LDB 16 l.92. La sœur, la Fièvre et la Plaie sont celles que
  * ce fichier déclare (`pnjPriant.testkit.ts`).
  */
 import { faitsDe } from '../engine/faits';
@@ -79,12 +79,12 @@ function garder(changer: (c: Combatant) => void): void {
 const blesser = (n: number) => (c: Combatant): void => { applyOps(c, [{ op: 'wounds', amount: n, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: s().forgerUnId }); };
 /** La Fièvre en fin de Durée dans l'heure. */
 const fievreFinissante = (c: Combatant): void => { c.diseases = [{ id: FIEVRE.id, symptoms: [...FIEVRE.symptoms], phase: 'active', minutesLeft: 60, durationMinutes: MINUTES_PER_DAY, persistDifficulty: 'facile' } satisfies Disease]; };
-/** La cible du Test de récupération de `c` : Résistance Accessible (+20). LDB 18 l.296 */
+/** La cible du Test de récupération de `c` : Résistance Accessible (+20). LDB 18 l.294 */
 const cibleDeRecuperation = (c: Combatant): number => clampTarget(cibleDuTest(testValue(c, { skill: { id: 'resistance' } }) + modificateurDeDifficulte('accessible', '4e'))).target;
 const be = (c: Combatant): number => bonus(effectiveChar(c, 'endurance'));
 
 describe('la nuit de la sœur gardée blessée : son Test de récupération, une fois', () => {
-  it('nuit d’office : l’étape à son nom se joue d’office ; à 0 DR, sa fiche gagne BE une fois, sans journée de repos (LDB 18 l.296)', () => {
+  it('nuit d’office : l’étape à son nom se joue d’office ; à 0 DR, sa fiche gagne BE une fois, sans journée de repos (LDB 18 l.294)', () => {
     monte();
     garder(blesser(11));
     const avant = soeur();
@@ -110,7 +110,7 @@ describe('la nuit de la sœur gardée blessée : son Test de récupération, une
 });
 
 describe('la maladie de la sœur gardée guérit par son Test de fin', () => {
-  it('le jour franchi ouvre l’étape de fin de Durée ; réussie, la Fièvre quitte sa fiche gardée (LDB 20 l.200)', () => {
+  it('le jour franchi ouvre l’étape de fin de Durée ; réussie, la Fièvre quitte sa fiche gardée (LDB 20 l.194)', () => {
     monte();
     garder(fievreFinissante);
     imposerLesD100(1);
@@ -173,7 +173,7 @@ describe('les Rounds écoulés de la sœur gardée', () => {
 });
 
 describe('l’hébergement et ses sorties', () => {
-  it('sous bataille, rien n’est hébergé : la sœur hors de la bataille ne joue pas son Test, ses Blessures attendent (LDB 18 l.296)', () => {
+  it('sous bataille, rien n’est hébergé : la sœur hors de la bataille ne joue pas son Test, ses Blessures attendent (LDB 18 l.294)', () => {
     monte();
     garder(blesser(11));
     const avant = soeur();
@@ -203,7 +203,7 @@ describe('l’hébergement et ses sorties', () => {
     expect(auRegistre()?.sinPoints).toBe(2);
   });
 
-  it('avec MJ, entre deux étapes de la sœur, sa fiche se lit sur l’hébergée : la Fièvre guérie d’abord, la récupération ensuite (LDB 20 l.200 ; LDB 18 l.296)', () => {
+  it('avec MJ, entre deux étapes de la sœur, sa fiche se lit sur l’hébergée : la Fièvre guérie d’abord, la récupération ensuite (LDB 20 l.194 ; LDB 18 l.294)', () => {
     monte(AVEC_MJ);
     garder((c) => { blesser(11)(c); fievreFinissante(c); });
     s().avancerLeTemps(MINUTES_PER_DAY);

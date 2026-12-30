@@ -64,7 +64,7 @@ export function rangsDeLaBande(s: EtatDesCompagnies & Partial<Pick<Jeu, 'reglage
 }
 
 /** `h` est-il sans raison : un animal (`estUnAnimal`), une créature du Groupe `sans-raison`, ou un porteur du Trait Fabriqué. PUR.
- *  LDB 09 l.535 ; LDB 85 l.59, l.142 */
+ *  LDB 09 l.533 ; LDB 85 l.59, l.142 */
 export const sansRaison = (h: Combatant, cat: Catalogue): boolean =>
   estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h.traits, cat);
 

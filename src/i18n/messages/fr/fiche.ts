@@ -122,7 +122,7 @@ export const fiche = {
   'eff.possession.jeune': 'Jeune à {chance} % ou moins',
   'eff.combattantAuHasard.de': 'Combattant touché, au hasard',
   'eff.membreAuHasard.de': 'Membre du bord touché, au hasard',
-  // ── Exposition hydrique (MSRC 16 — Maladies transmises par l'eau). ──
+  // ── Exposition hydrique (MSRC 53-56 — Maladies transmises par l'eau). ──
   'eff.maladieDeLEau': 'Maladie transmise par l’eau',
   'eff.defaut.vision': 'Une vision terrifiante',
   'eff.defaut.recrues': 'Candidats',
@@ -289,6 +289,8 @@ export const fiche = {
   'specSrc.poison': 'Poison',
   'specSrc.terrain': 'Terrain',
   'specSrc.metier': 'Métier',
+  'specSrc.art': 'Art',
+  'specSrc.savoir': 'Savoir',
   'specSrc.astre': 'Astre',
   'specSrc.lieu': 'Lieu de la carte',
   'specSrc.creature': 'Créature',
@@ -298,7 +300,7 @@ export const fiche = {
   'traitArg.range': 'Portée',
   'traitArg.paren': '({what})',
   // ── #1318 V8c₅ — EMPLACEMENTS DE CARRIÈRE et Domaines d'Arcane (`engine/careerSlots.ts`, `slot.*`,
-  // LDB 10 « Schéma des Talents » / LDB 46 l.177, repris VDM 02 l.190-192). `reason` → `refus.designateRefused`.
+  // LDB 10 « Schéma des Talents » / LDB 46 l.180, repris VDM 10 l.190-192). `reason` → `refus.designateRefused`.
   // Emplacement de spécialisation NON DÉSIGNÉ, régime LIBRE (`LDB 09 l.40`) — porte unique de rendu
   // `data/index.ts#choixLabel`, composée par `skillRefLabel` et `advancementLabel`. #1548
   'ref.auChoix': '{base} ({mot})',
@@ -309,7 +311,13 @@ export const fiche = {
   // livre » (`data/refFormatLivre.ts`) : l'affichage et la saisie partagent la même clé.
   'ref.ou': 'ou',
   'ref.inconnue': 'Propriété inconnue',
-  // Le Savoir du lieu traversé d'un Test « de X ou de Y » (`duTrajet`). EDOC 08 l.27
+  // Un objet que la campagne définit, hors du catalogue.
+  'ref.objetDeCampagne': 'un objet de la campagne',
+  // Ce que l'argument de l'instance désigne, dit sur la fiche qui le porte. ADE II 21 l.118-133
+  'ref.argument': 'ce que la fiche précise',
+  'ref.argument.maladie': 'que la fiche précise',
+  'ref.argument.symptome': 'que la fiche précise',
+  // Le Savoir du lieu traversé d'un Test « de X ou de Y » (`duTrajet`). EDOC 050 l.9
   'ref.duLieu': '{base} du lieu',
   // Tête de « n parmi », partagée par le texte (`advancementLabel`) et les chips (`EntityChoice`).
   'ref.parmi': '{n} parmi :',

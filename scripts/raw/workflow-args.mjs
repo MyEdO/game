@@ -25,7 +25,7 @@
 // qui ouvre les dossiers de l'Atlas (`pagesDeLAtlas`) et les périmètres d'extraction.
 // DOSSIER DE CHAPITRE (#2290) — la fiche `projets/<projet>/dossiers/<ABBR>/<NN>.json` a UNE définition,
 // `ficheDeDossier` (`src/data/schemas/source/dossier.ts`) :
-//   node scripts/raw/workflow-args.mjs dossier-de-chapitre <ABBR> <NN> --worktree <abs> --date <AAAA-MM-JJ> [--compagnons <ABBR>-<NN>,…]
+//   node scripts/raw/workflow-args.mjs dossier-de-chapitre <ABBR> <NN> --fichiers <NN>[-<NN>] --worktree <abs> --date <AAAA-MM-JJ> [--compagnons <ABBR>-<NN>,…]
 //     args de `.claude/workflows/dossier-de-chapitre.js` : ses familles, chacune avec le préfixe de ses
 //     ids, son minimum d'entrées et la forme JSON d'une entrée, PROJETÉS de `ficheDeDossier` par
 //     `z.toJSONSchema` ; `commit` = la tête de l'arbre lu ;
@@ -35,7 +35,7 @@
 //   node scripts/raw/workflow-args.mjs table-simulee <ABBR> <NN> --worktree <abs> --date <AAAA-MM-JJ> --seed <graine> [--max-echanges <n>] [--personas a,b,c,d]
 //     args de `.claude/workflows/table-simulee.js`, dont `dossier` = l'OBJET de la fiche commitée chargée.
 // Les fichiers `Source/` d'un chapitre se dérivent de `chapterFile`, au lecteur reçu (`lecteur`, le disque par défaut).
-import { REGISTRE_LIVRES, chapterFile, coeursDuRegistre, domainesDe, estLivreExtrait, livreDuSigle } from './_lib.mjs'
+import { REGISTRE_LIVRES, chapterFile, coeursDuRegistre, domainesDe, estLivreExtrait, livreDuSigle, refRe } from './_lib.mjs'
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { chargerDossiers } from './lib/dossiers.mjs'
 import { dossiersDesProjets } from './lib/fichiersCitants.mjs'
@@ -173,11 +173,29 @@ function exigerChapitre(livre, chapitre) {
     throw new Error(`workflow-args: chapitre « ${chapitre} » — un numéro de chapitre, chiffres seuls (ex. 01)`)
 }
 
-/** Le fichier `Source/` d'un chapitre, ou LÈVE en le nommant. */
+/** Le fichier `Source/` de numéro `chapitre`, ou LÈVE en le nommant. */
 function fichierExige(livre, chapitre, lecteur) {
   const fichier = fichierDuChapitre(livre, chapitre, lecteur)
   if (!fichier) throw new Error(`workflow-args: ${livre} ${chapitre} n'a aucun fichier chapitre (chapterFile)`)
   return fichier
+}
+
+const PLAGE_DE_FICHIERS = /^(\d+)(?:-(\d+))?$/
+
+/** Les fichiers `Source/` d'un chapitre du livre, par leur plage de numéros (`06-12`). LÈVE en nommant la cause. */
+function fichiersDeLaPlage(livre, plage, lecteur) {
+  const m = PLAGE_DE_FICHIERS.exec(plage ?? '')
+  if (!m || Number(m[2] ?? m[1]) < Number(m[1]))
+    throw new Error(`workflow-args: --fichiers « ${plage ?? ''} » — la plage des fichiers du chapitre, <NN>[-<NN>] (ex. 06-12)`)
+  const [debut, fin] = [Number(m[1]), Number(m[2] ?? m[1])]
+  return Array.from({ length: fin - debut + 1 }, (_, i) => fichierExige(livre, String(debut + i).padStart(m[1].length, '0'), lecteur))
+}
+
+/** Les fichiers `Source/` du livre `livre` que cite la fiche, dans l'ordre du livre. LÈVE en nommant la cause. */
+function fichiersCites(livre, fiche, lecteur) {
+  const numeros = FAMILLES_DE_DOSSIER.flatMap((famille) => fiche[famille]).flatMap((e) => e.ref)
+    .map((ref) => refRe().exec(ref)).filter((m) => m[1] === livre).map((m) => m[2])
+  return [...new Set(numeros)].sort((a, b) => Number(a) - Number(b)).map((nn) => fichierExige(livre, nn, lecteur))
 }
 
 /** LÈVE sans arbre ABSOLU ou sans date `AAAA-MM-JJ` : le workflow n'a ni cwd ni horloge. */
@@ -190,12 +208,12 @@ function exigerArbreEtDate(worktree, date) {
 
 /**
  * Les `args` de `.claude/workflows/dossier-de-chapitre.js`. LÈVE en nommant la cause.
- * @param {string} livre sigle de `src/data/books.json` @param {string} chapitre numéro (`01`)
- * @param {{ worktree: string, date: string, commit: string, compagnons?: string[], lecteur?: import('../source/lieux.mjs').LecteurDesFolios }} options
- *   `commit` = la tête de l'arbre lu (`lecture.commit` de la fiche) ; `compagnons` = `<ABBR>-<NN>` ; `lecteur` = le
- *   lecteur du Source où se résout le fichier d'un chapitre
+ * @param {string} livre sigle de `src/data/books.json` @param {string} chapitre numéro que le livre imprime (`01`)
+ * @param {{ fichiers: string, worktree: string, date: string, commit: string, compagnons?: string[], lecteur?: import('../source/lieux.mjs').LecteurDesFolios }} options
+ *   `fichiers` = la plage des fichiers `Source/` du chapitre (`06-12`) ; `commit` = la tête de l'arbre lu (`lecture.commit` de la fiche) ; `compagnons` = `<ABBR>-<NN>` ; `lecteur` = le
+ *   lecteur du Source où se résolvent les fichiers
  */
-export function argsDeDossierDeChapitre(livre, chapitre, { worktree, date, commit, compagnons = [], lecteur = LECTEUR_DU_DISQUE }) {
+export function argsDeDossierDeChapitre(livre, chapitre, { fichiers, worktree, date, commit, compagnons = [], lecteur = LECTEUR_DU_DISQUE }) {
   exigerChapitre(livre, chapitre)
   exigerArbreEtDate(worktree, date)
   if (typeof commit !== 'string' || !/^[0-9a-f]{40}$/.test(commit))
@@ -207,14 +225,14 @@ export function argsDeDossierDeChapitre(livre, chapitre, { worktree, date, commi
     return fichierExige(m[1], m[2], lecteur)
   })
   return {
-    livre, chapitre, fichiers: [fichierExige(livre, chapitre, lecteur)], compagnons: fichiersCompagnons,
+    livre, chapitre, fichiers: fichiersDeLaPlage(livre, fichiers, lecteur), compagnons: fichiersCompagnons,
     worktree, date, commit, familles: famillesDeLaFiche(),
   }
 }
 
 /**
  * Les `args` de `.claude/workflows/table-simulee.js` : `dossier` = l'OBJET de la fiche commitée du
- * chapitre, chargée et gardée par `chargerDossiers` ; `typeDePointAuMJ` = la forme projetée du `type` d'un
+ * chapitre, chargée et gardée par `chargerDossiers` ; `fichiers` = ceux que la fiche cite ; `typeDePointAuMJ` = la forme projetée du `type` d'un
  * point au MJ (`famillesDeLaFiche`), d'où le workflow dérive ses catégories d'IMPRO. LÈVE sans fiche.
  * @param {{ worktree: string, date: string, seed: string, maxEchanges?: number, personas?: string[], dir?: string | string[], lecteur?: import('../source/lieux.mjs').LecteurDesFolios }} options
  */
@@ -226,7 +244,7 @@ export function argsDeTableSimulee(livre, chapitre, { worktree, date, seed, maxE
   if (!charge)
     throw new Error(`workflow-args: aucune fiche ${[dir].flat().map((d) => `${d}/${livre}/${chapitre}.json`).join(' ni ')} — un dossier de chapitre se lit (\`dossier-de-chapitre\`) et s'écrit (\`ecrire-fiche\`) avant toute table ; fiches : ${fiches.map((f) => f.chemin).join(', ') || '(aucune)'}`)
   return {
-    livre, chapitre, fichiers: [fichierExige(livre, chapitre, lecteur)], dossier: charge.fiche, typeDePointAuMJ: famillesDeLaFiche().pointsAuMJ.entree.properties.type, seed, worktree, date,
+    livre, chapitre, fichiers: fichiersCites(livre, charge.fiche, lecteur), dossier: charge.fiche, typeDePointAuMJ: famillesDeLaFiche().pointsAuMJ.entree.properties.type, seed, worktree, date,
     ...(maxEchanges === undefined ? {} : { maxEchanges }),
     ...(personas === undefined ? {} : { personas }),
   }
@@ -314,6 +332,7 @@ export function valeurDeDrapeau(args, nom) {
 /** Les commandes du dossier de chapitre, par premier argument ; tout autre premier argument est un cœur. */
 const COMMANDES_DE_DOSSIER = {
   'dossier-de-chapitre': ([livre, chapitre, ...reste]) => argsDeDossierDeChapitre(livre, chapitre, {
+    fichiers: valeurDeDrapeau(reste, '--fichiers'),
     worktree: valeurDeDrapeau(reste, '--worktree'),
     date: valeurDeDrapeau(reste, '--date'),
     commit: shaDe(depotDe(valeurDeDrapeau(reste, '--worktree') ?? '.'), 'HEAD'),
@@ -333,7 +352,7 @@ const COMMANDES_DE_DOSSIER = {
   },
 }
 const USAGE_DE_DOSSIER = [
-  'usage: node scripts/raw/workflow-args.mjs dossier-de-chapitre <ABBR> <NN> --worktree <abs> --date <AAAA-MM-JJ> [--compagnons <ABBR>-<NN>,…]',
+  'usage: node scripts/raw/workflow-args.mjs dossier-de-chapitre <ABBR> <NN> --fichiers <NN>[-<NN>] --worktree <abs> --date <AAAA-MM-JJ> [--compagnons <ABBR>-<NN>,…]',
   '       node scripts/raw/workflow-args.mjs ecrire-fiche <rendu.json> <projets/<projet>/dossiers>',
   '       node scripts/raw/workflow-args.mjs table-simulee <ABBR> <NN> --worktree <abs> --date <AAAA-MM-JJ> --seed <graine> [--max-echanges <n>] [--personas a,b,c,d]',
 ].join('\n')

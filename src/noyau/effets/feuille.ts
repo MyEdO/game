@@ -50,13 +50,13 @@ export function ouvrirLeDeDeLEffet(env: EffectEnv, demande: DemandeDe, effet: Ef
   }, grappe);
 }
 
-/** Le total jusqu'où le d100 de la Petite Prière de `priant` l'exauce. LDB 25 l.24 */
+/** Le total jusqu'où le d100 de la Petite Prière de `priant` l'exauce. LDB 25 l.22 */
 export const seuilDeLaPetitePriere = (priant: Combatant, cat: Catalogue): number =>
   1 + Math.max(0, augmentationsDe(priant, { id: 'priere' }, cat)) * Number(regle('priere-petites-bonus-par-avance', cat));
 
 /** Joue la feuille `e` sur ses cibles de scène, ses ops du monde jouées, aux dés tombés `des` ; le premier dé qui manque (op
  *  du navire, membre du bord, combattant tiré, table de l'équipage, durée) s'ouvre au monde dans la grappe `groupe`, et la feuille se rejoue une fois tombé
- *  (`effetDe`). MDG 15 l.144, l.148, l.163 ; #7587 */
+ *  (`effetDe`). MDG 79 l.65, l.69, l.84 ; #7587 */
 export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<string, number> = new Map(), groupe?: string): void {
   const on = cibleJouable(e);
   if (on === 'navire') {
@@ -111,7 +111,7 @@ export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<str
 }
 
 /** Joue la feuille `e` (`on: 'navire'`) d'un Flow de combat ou de Sort, sous son contexte `ctx` et au nom de `porteurId`, comme
- *  celle d'une scène (`jouerLaFeuille`), sur la coque que vise `cible` en bataille (`coqueEnBataille`). MDG 10 l.284 ; HEPG 46 l.137, l.175 */
+ *  celle d'une scène (`jouerLaFeuille`), sur la coque que vise `cible` en bataille (`coqueEnBataille`). MDG 50 l.55 ; HEPG 46 l.137, l.175 */
 export function jouerSurLeNavire(get: Get, set: SetFn, e: EffectOp, ctx: OpsCtx, porteurId: string, cible: Combatant | undefined): void {
   jouerLaFeuille(makeEffectEnv(get, set, ctx.issue, nomDeSource(ctx), { heroId: porteurId, ctx: porterOpsCtx(ctx), ...(cible ? { coque: cible.id } : {}) }), e);
   set(touchActors(get()));
@@ -153,7 +153,7 @@ function messageOpDesHerosHorsDesHeros(e: { on?: EffectOp['on']; ops: readonly G
 function operationImmediatePourUnMembre(o: GameOp): boolean {
   switch (o.op) {
     case 'money': return typeof o.montant.brass === 'number';
-    case 'giveTrapping': return (o.count === undefined || typeof o.count === 'number') && o.parDR === undefined && !o.price;
+    case 'giveTrapping': return (o.count === undefined || typeof o.count === 'number') && o.parDR === undefined && !o.montant;
     case 'heal': return typeof o.amount === 'number' && o.parDR === undefined;
     case 'cureCriticalWound': return o.countParDR === undefined;
     case 'removeCondition': return true;
@@ -174,13 +174,13 @@ export const reactionAuStatutActive = (spec: Pick<FlowTest, 'skill' | 'vsStatus'
   seMesureAuStatut(spec, cat) && regleActive('social-reaction-au-statut', cat) === true;
 
 /** Les lignes que l'écart des Statuts pose au Test `test` de `acteur`, qui se tient en `ou`, sous la Réaction `reaction`.
- *  LDB 08 l.57-83 ; LDB 10 l.570 ; CRB 028 l.78-82 */
+ *  LDB 08 l.57-83 ; LDB 10 l.568 ; CRB 028 l.78-82 */
 export const lignesDuStatut = (s: Pick<EtatDeJeu, 'worldMap' | 'battle'>, ou: Parameters<typeof regionsDe>[1], acteur: Combatant,
   test: Omit<Parameters<typeof modificateursDeStatut>[1], 'roundDeCombat'>, cat: Catalogue): ModificateursDuTest =>
   modificateursDeStatut(acteur, { ...test, roundDeCombat: !!s.battle }, cat, identitesDEmprunt(acteur, regionsDe(s.worldMap, ou), cat));
 
 /** Les échecs de Faim ou de Soif que l'aventure impose, un par jour, leurs dés à la porte (`appliquerLEchecDePrivation`).
- *  LDB 18 l.340-342 ; CRB 037 l.65-67 */
+ *  LDB 18 l.338-340 ; CRB 037 l.65-67 */
 export function infligerLaPrivation(besoin: Besoin) {
   return (e: Extract<Effect, { type: 'inflictHunger' | 'inflictThirst' }>, env: EffectEnv): void => {
     const sorties = env.targets(e.target ?? 'groupe', e.heroId).map((c) => appliquerLEchecDePrivation(env.get, env.set, c, besoin, Math.max(1, e.jours ?? 1)));

@@ -1,4 +1,4 @@
-/** Ce que joue un objet non identifié s'attribue à une propriété inconnue : journal, survol d'un jet, geste, offre, refus, vente. ADE II 04 l.41-52 ;
+/** Ce que joue un objet non identifié s'attribue à une propriété inconnue : journal, survol d'un jet, geste, offre, refus, vente. ADE II 21 l.41-52 ;
  *  MyEdO/game#7305 */
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

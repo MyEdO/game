@@ -1,5 +1,5 @@
 /** L'histoire d'une arme : les adversaires qui la reconnaissent, le Statut qu'elle prête à son porteur, la Corruption qu'elle répand.
- *  ADE II 04 l.256-273 ; MyEdO/game#739 */
+ *  ADE II 21 l.254-271 ; MyEdO/game#739 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -55,14 +55,14 @@ function reactions(cat: Catalogue, temoin: Partial<Combatant>, { d100 = 5, range
 }
 const HAINE = ['haine', ciblePsy.individu('h')];
 
-describe.each(COEURS)('les adversaires qui reconnaissent l’arme (l.256, l.270), cœur %s', (_nom, cat) => {
+describe.each(COEURS)('les adversaires qui reconnaissent l’arme (ADE II 21 l.254, ADE II 21 l.268), cœur %s', (_nom, cat) => {
   it('un adversaire du Groupe visé qui réussit son Test hait le porteur', () => {
     expect(reactions(cat, {})).toEqual([HAINE]);
   });
   it('au fourreau aussi', () => expect(reactions(cat, {}, { rangee: true })).toEqual([HAINE]));
   it('qui rate son Test ne la reconnaît pas', () => expect(reactions(cat, {}, { d100: 95 })).toEqual([]));
   it('d’un autre Groupe, il ne tente rien', () => expect(reactions(cat, { groups: [AUTRE] })).toEqual([]));
-  it('le Groupe que nomme l’argument de la Qualité tente seul le Test (l.267, l.270)', () => {
+  it('le Groupe que nomme l’argument de la Qualité tente seul le Test (ADE II 21 l.265, ADE II 21 l.268)', () => {
     const honnie = { id: 'honnie-de-fx', arg: AUTRE };
     expect([reactions(cat, { groups: [AUTRE] }, { honnie }), reactions(cat, {}, { honnie })]).toEqual([[HAINE], []]);
   });
@@ -71,7 +71,7 @@ describe.each(COEURS)('les adversaires qui reconnaissent l’arme (l.256, l.270)
   it('au combat suivant, il ne hait pas deux fois', () => expect(reactions(cat, {}, { combats: 2 })).toEqual([HAINE]));
 });
 
-describe.each(COEURS)('le Statut prêté au porteur (l.269), cœur %s', (_nom, cat) => {
+describe.each(COEURS)('le Statut prêté au porteur (ADE II 21 l.267), cœur %s', (_nom, cat) => {
   const porteur = (...ids: string[]) => {
     const c = combattantDeTest({ id: 'h', camp: 'groupe', items: [arme('epee', ...ids)], loadouts: [{ id: 'main', main: 'epee' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
     recomputeLoadout(c, cat);

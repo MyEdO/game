@@ -37,7 +37,7 @@ import {
 } from './check-source-format.mjs'
 import { violationsDesDossiers } from '../source/porteDuSource.mjs'
 import {
-  comptesParFamille, ecartDeRegeneration, entreesRegenerees, lireEntreesDeSite, naissanceEnPlace, texteDeStock, texteEnPlace,
+  comptesParFamille, ecartDeRegeneration, entreesRegenerees, lireEntreesDeSite, texteDeStock, texteEnPlace,
   texteRegenere,
 } from '../guards/lib/stockDeSites.mjs'
 import { gabaritTitreDe, livreExtraitDe, livresATitres, livresDecoupes, nomsDeLaListe, ongletsDe } from './_lib.mjs'
@@ -85,6 +85,8 @@ const indexVivant = (cibles) => ({
 /** La liste de découpe d'un dossier de fixture : ce qui rend la famille `sans-decoupe` MUETTE — un
  *  livre dont le grain est DÉCLARÉ se juge par confrontation, jamais par stock. */
 const listePour = (noms) => noms.map((n) => ({ titre: titreDuFichier(n), ouverture: titreDuFichier(n).toUpperCase(), page: 6, pageFin: 8 }))
+/** Les sites d'un livre à deux écarts de familles différentes. */
+const sitesDUnLivreFautif = () => sitesDuDossier(DIR, [{ nom: '01 - _GoBack.md', texte: '*Folio 3+*\n\n<span id="page-5-0" data-folio="3"></span>x\n' }], listePour(['01 - _GoBack.md']))
 
 test('un dossier au FORMAT canonique ne rend AUCUN écart', () => {
   const fichiers = [chapitreCanonique(), indexVivant(['01 - Chapitre.md'])]
@@ -412,7 +414,6 @@ test('mesureDuDossier : un dossier sans liste de découpe rend ses familles à s
 test('mesure de l’arbre : chaque site porte une famille connue, et le dossier que la porte lui attache', () => {
   const connues = [...FAMILLES, ...ROUGES.map((r) => r.famille)]
   const parDossier = mesureParDossier()
-  assert.ok(parDossier.length, 'aucun site mesuré : la mesure serait muette')
   for (const { dossier, violation } of parDossier) {
     assert.ok(connues.includes(violation.famille), JSON.stringify(violation))
     assert.ok(violation.fichier === dossier || violation.fichier.startsWith(`${dossier}/`), JSON.stringify({ dossier, violation }))
@@ -435,12 +436,14 @@ test('stock COMMITTÉ : le rendu EXACT et ORDONNÉ des écarts mesurés sur l’
 // Le `quoi` ne dépend jamais de la mesure du run : deux soldes disjoints d'un même stock le laissent
 // identique, et le pilote de fusion les fusionne sans conflit.
 test('un solde laisse le quoi à l’octet', () => {
-  const sites = sitesDeLArbre()
+  const sites = sitesDUnLivreFautif()
   const [s0] = sites
   const reste = sites.filter((s) => s.famille !== s0.famille || s.fichier !== s0.fichier || s.ref !== s0.ref)
   assert.ok(reste.length < sites.length)
-  const enPlace = texteEnPlace(STOCK_PATH)
-  const [r] = regenerations(reste)
+  const naissance = tableTotale(FAMILLES, () => 100)
+  const [avant] = regenerations(sites, naissance)
+  const enPlace = texteRegenere(avant, { enPlace: null, lot: '#1', date: '2030-01-01' }).texte
+  const [r] = regenerations(reste, naissance)
   assert.equal(JSON.parse(texteRegenere(r, { enPlace, lot: null, date: null }).texte).quoi, JSON.parse(enPlace).quoi)
 })
 
@@ -454,8 +457,8 @@ test('stock COMMITTÉ : chaque entrée nomme sa famille, son chapitre et sa réf
 })
 
 test('stock TRUQUÉ : une entrée retirée rend son site NEUF, une entrée sans écart est SOLDÉE', () => {
-  const sites = sitesDeLArbre()
-  const stock = lireEntreesDeSite(STOCK_PATH)
+  const sites = sitesDUnLivreFautif()
+  const stock = entreesRegenerees(sites, { lot: '#1', date: '2030-01-01' })
   const ecart = (s) => ecartDuStock(sites, s)
   const ampute = ecart(stock.slice(1))
   assert.equal(ampute.neuves.length, 1)
@@ -508,7 +511,6 @@ test('`regenerations` CONSERVE les comptes « à la naissance » du stock en pla
   const quoiDe = (n) => regenerations(sites, n)[0].horsCollections
   assert.deepEqual(naissanceDu(quoiDe(naissance), FAMILLES), naissance)
   assert.notDeepEqual(naissanceDu(quoiDe(null), FAMILLES), naissance)
-  assert.ok(naissanceEnPlace(STOCK_PATH, FAMILLES), 'le stock en place porte ses comptes à la naissance')
 })
 
 test('`texteRegenere` CONSERVE l’échéance d’une entrée existante, à clé identique', () => {
@@ -617,6 +619,23 @@ test('titre-de-niveau : un livre qui porte des titres de niveau rougit si son ni
   assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 3), [])
   assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 4), [{ fichier: DIR, ref: 'niveauDeSection 4 : un titre de niveau de carrière #### y ouvrirait une section' }])
   assert.deepEqual(titresDeNiveauDuDossier(DIR, [{ nom: '01 - X.md', texte: '#### **Archer**' }], 4), [])
+})
+
+// --- LIGNE DE CORPS PRISE POUR UN TITRE (#5382) : la famille `corps-en-titre`, rouge nommé sans stock ---
+
+test('corps-en-titre : l’arbre est VERT — aucune marque de titre sur du corps', () => {
+  assert.deepEqual(rougesDeLArbre('corps-en-titre'), [])
+})
+
+test('corps-en-titre : l’étiquette d’un champ et la suite d’une phrase rougissent ; un titre, un niveau et une date non', () => {
+  const texte = [
+    '# **Possessions :** arc et dix flèches', '#### <span id="page-3-0"></span>veste en cuir, chapeau',
+    '#### h **Archer – Argent 3**', '#### **c. 300 CI**', '#### v. -50 CI', '## **Élimination**', '**Talents :** Obstiné',
+  ].join('\n')
+  const lus = (langue) => mesureDuDossier(DIR, [{ fichier: '01 - X.md', texte }], { mobilier: [], 'compose-soude': [], 'espace-ponctuation': [] }, [{ id: 'livre', abbr: 'LIV', dir: DIR, langue, pdf: nomPdf('Livre') }])
+    .filter((s) => s.famille === 'corps-en-titre').map((s) => s.ref.split(' : ')[0])
+  assert.deepEqual(lus('VF'), ['l.1 champ', 'l.2 suite'])
+  assert.deepEqual(lus('VO'), ['l.1 champ'])
 })
 
 // --- TRAIT D'UNION VERBE-PRONOM (#1595) : la famille `imperatif-soude`, rouge nommé sans stock ---

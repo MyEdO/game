@@ -392,7 +392,7 @@ Quatre Activités d'entre deux aventures, ouvertes à tout Personnage (DSLF 040 
 > « Should they succeed, any Charm and Performance Tests made as their chosen identity in their next adventure benefit from +2 SL. In addition, any Character who would not normally have the *Secret Identity* Talent counts as having it for their next adventure provided that adventure takes place in the same region as the one in which they established their false identity. » — DSLF 040 l.29
 
 - *Per Status level* se lit par Standing : le maximum des Revenus du Personnage pour chaque Standing qui sépare son Statut de celui de l'identité (cinq par Échelon, LDB 08 l.9).
-- Sous le Talent, le Personnage compte aux Tests sociaux le Statut de l'identité quand il vaut mieux que le sien (LDB 10 l.564-570). Qui a le Talent en propre garde ses identités dans toute région, et prête à chaque Niveau du Talent le Statut d'une Carrière choisie, au Niveau qu'il tient dans la sienne : le livre ne dit pas lequel (valeur maison). L'identité d'une personne célèbre, plus difficile au gré du MJ, n'est pas offerte.
+- Sous le Talent, le Personnage compte aux Tests sociaux le Statut de l'identité quand il vaut mieux que le sien (LDB 10 l.562-568). Qui a le Talent en propre garde ses identités dans toute région, et prête à chaque Niveau du Talent le Statut d'une Carrière choisie, au Niveau qu'il tient dans la sienne : le livre ne dit pas lequel (valeur maison). L'identité d'une personne célèbre, plus difficile au gré du MJ, n'est pas offerte.
 
 **Campagne de rumeurs (Whisper Campaign)** — Charme Difficile (-20).
 
@@ -566,9 +566,9 @@ Le renvoi WFRP page 193 se résout par le folio : le Tableau des Événements de
 
 > « The Character may perform a single Endeavour usually restricted to a specific Class, even if he is not of that Class. » — DSLF 060 l.37
 
-Côté VF, les Activités réservées à une Classe sont les [Activités de Classe (LDB 23)](activites.md#activités-de-classe-ldb-23), qu'un Personnage hors Classe peut déjà entreprendre à Difficulté accrue (LDB 23 l.197) ; DSLF ne dit pas si cet Événement lève aussi cette pénalité.
+Côté VF, les Activités réservées à une Classe sont les [Activités de Classe (LDB 23)](activites.md#activités-de-classe-ldb-23), qu'un Personnage hors Classe peut déjà entreprendre à Difficulté accrue (LDB 23 l.195) ; DSLF ne dit pas si cet Événement lève aussi cette pénalité.
 
-« N'importe quel Personnage peut entreprendre n'importe quelle Activité de Classe » (LDB 23 l.197)
+« N'importe quel Personnage peut entreprendre n'importe quelle Activité de Classe » (LDB 23 l.195)
 
 **61-64 : Talent Is Forever** (DSLF 060 l.39).
 
@@ -576,9 +576,9 @@ Côté VF, les Activités réservées à une Classe sont les [Activités de Clas
 
 > « Alternatively, one Unusual Learning Endeavour can be carried out at half the monetary cost, but at Average Difficulty (+20%). » — DSLF 060 l.39
 
-Rapprochement VF : *Training* et *Unusual Learning* répondent par leur objet à l'[Entraînement](activites.md#entraînement) et à l'[Apprentissage Particulier](activites.md#apprentissage-particulier) ; DSLF n'en donne pas les noms VF. L'Apprentissage Particulier VF se tente à Difficile (-20) (LDB 23 l.72).
+Rapprochement VF : *Training* et *Unusual Learning* répondent par leur objet à l'[Entraînement](activites.md#entraînement) et à l'[Apprentissage Particulier](activites.md#apprentissage-particulier) ; DSLF n'en donne pas les noms VF. L'Apprentissage Particulier VF se tente à Difficile (-20) (LDB 23 l.70).
 
-« Tentez un Test **Difficile (-20)** en utilisant la Caractéristique ou la Compétence la plus pertinente pour le Talent » (LDB 23 l.72)
+« Tentez un Test **Difficile (-20)** en utilisant la Caractéristique ou la Compétence la plus pertinente pour le Talent » (LDB 23 l.70)
 
 **65-70 : A Little Birdie Told Me** (DSLF 060 l.41).
 
@@ -602,7 +602,7 @@ Rapprochement VF : *Training* et *Unusual Learning* répondent par leur objet à
 
 **Rapprochement VF : Revenus.** Plusieurs Événements jouent sur l'Activité *Income* (DSLF 060 l.9, l.13, l.35) ; côté VF, elle répond par son objet aux [Revenus](activites.md#revenus), que DSLF ne nomme pas en VF.
 
-« Certains résultats du Tableau des Événements page 193 peuvent directement affecter vos revenus. » (LDB 23 l.191)
+« Certains résultats du Tableau des Événements page 193 peuvent directement affecter vos revenus. » (LDB 23 l.189)
 
 Points de lecture : (1) le gang est appelé *Enterprise* dans les Événements criminels (DSLF 060 l.5, l.15, l.43, l.51) et dans les titres de table CRIMINAL ENTERPRISES (DSLF 059 l.15) et CRIMINAL ENTERPRISE PERKS (DSLF 066 l.29), sans que le chapitre définisse le terme ni renvoie aux Entreprises d'ADE3 ; il parle aussi de co-investisseurs (DSLF 060 l.53) et du personnage le plus investi (DSLF 060 l.5) sans règle d'investissement. (2) 29-32 et 71-75 supposent des sources de revenus du gang (DSLF 060 l.23, l.43), que le chapitre ne définit nulle part ailleurs (motif cherché dans DSLF 056-067 : source of income) ; les *Sources of Income* sont une notion du gabarit ADE3 (ADE3 12 l.15).
 
@@ -752,41 +752,41 @@ Le chapitre ne relie pas cette cotisation aux Activités du chef de gang (motifs
 
 ## Quotas des Petits Rois de Middenheim
 
-**Source :** MCLB 06 l.78-88
+**Source :** MCLB 45 l.78-88
 
 ### Règle
 
 #### Être membre › À Middenheim
 
-**Les Petits Rois** ont leurs propres règles. Cherche leurs hommes dans une taverne, avec un Test de Ragot Facile (+40). (MCLB 06 l.80)
+**Les Petits Rois** ont leurs propres règles. Cherche leurs hommes dans une taverne, avec un Test de Ragot Facile (+40). (MCLB 45 l.80)
 
-- **Chaque semaine, tu paies ton Statut.** Un Filou, Bronze 3, donne 12 sous par mois. (MCLB 06 l.82)
-- **Pris à voler sans payer** : moitié plus cher, aussi longtemps que tu as triché. (MCLB 06 l.84)
-- **Tu ne peux pas payer ?** Tu deviens leur rançonneur pour un temps. (MCLB 06 l.88)
+- **Chaque semaine, tu paies ton Statut.** Un Filou, Bronze 3, donne 12 sous par mois. (MCLB 45 l.82)
+- **Pris à voler sans payer** : moitié plus cher, aussi longtemps que tu as triché. (MCLB 45 l.84)
+- **Tu ne peux pas payer ?** Tu deviens leur rançonneur pour un temps. (MCLB 45 l.88)
 
 ### Preuves
 
-*Middenheim : la cité du Loup Blanc* chiffre pour les Petits Rois (*Low Kings*) le quota que DSLF 061 laisse général. Il donne aussi le seul Test qui mène à une organisation (MCLB 06 l.80), dans une taverne de son territoire :
+*Middenheim : la cité du Loup Blanc* chiffre pour les Petits Rois (*Low Kings*) le quota que DSLF 061 laisse général. Il donne aussi le seul Test qui mène à une organisation (MCLB 45 l.80), dans une taverne de son territoire :
 
-> « Si un Roublard souhaite profiter du parrainage de l'un des Petits Rois, il doit d'abord approcher l'un de ses hommes de main, s'enregistrer auprès de son organisation, et s'accorder avec elle sur un quota. » — MCLB 06 l.80
+> « Si un Roublard souhaite profiter du parrainage de l'un des Petits Rois, il doit d'abord approcher l'un de ses hommes de main, s'enregistrer auprès de son organisation, et s'accorder avec elle sur un quota. » — MCLB 45 l.80
 
-> « y réussir un Test de **Ragot Facile (+40)** » — MCLB 06 l.80
+> « y réussir un Test de **Ragot Facile (+40)** » — MCLB 45 l.80
 
-Le quota est hebdomadaire et ne dépend pas du Niveau de l'organisation (MCLB 06 l.82) :
+Le quota est hebdomadaire et ne dépend pas du Niveau de l'organisation (MCLB 45 l.82) :
 
-> « Le quota est égal au Statut du criminel, et doit être payé chaque semaine (bien que les rançonneurs ne viennent généralement le récupérer qu'à la fin de chaque mois). Ainsi, un Filou (Bronze 3) devra payer 12 sous de cuivre par mois, et un receleur (Argent 2) devra payer 8 pistoles d'argent par mois. » — MCLB 06 l.82
+> « Le quota est égal au Statut du criminel, et doit être payé chaque semaine (bien que les rançonneurs ne viennent généralement le récupérer qu'à la fin de chaque mois). Ainsi, un Filou (Bronze 3) devra payer 12 sous de cuivre par mois, et un receleur (Argent 2) devra payer 8 pistoles d'argent par mois. » — MCLB 45 l.82
 
-Le criminel indépendant découvert peut entrer dans le système contre un supplément (MCLB 06 l.84) :
+Le criminel indépendant découvert peut entrer dans le système contre un supplément (MCLB 45 l.84) :
 
-> « Ce supplément punitif ajoute 50 % au compte pendant une période égale à la durée estimée des opérations du criminel sur le territoire avant de se plier au quota. » — MCLB 06 l.84
+> « Ce supplément punitif ajoute 50 % au compte pendant une période égale à la durée estimée des opérations du criminel sur le territoire avant de se plier au quota. » — MCLB 45 l.84
 
-Hors du territoire, les agents de « l'Homme » exigent plutôt une amende unique, dont le montant n'est pas donné (MCLB 06 l.86).
+Hors du territoire, les agents de « l'Homme » exigent plutôt une amende unique, dont le montant n'est pas donné (MCLB 45 l.86).
 
-Un quota impayé se rembourse par le travail (MCLB 06 l.88) ; ni la durée de ce travail ni la part de dette qu'il efface ne sont chiffrées :
+Un quota impayé se rembourse par le travail (MCLB 45 l.88) ; ni la durée de ce travail ni la part de dette qu'il efface ne sont chiffrées :
 
-> « Un criminel qui ne parvient pas à payer son quota peut rembourser ses dettes en devenant provisoirement rançonneur pour le compte de son Petit Roi. » — MCLB 06 l.88
+> « Un criminel qui ne parvient pas à payer son quota peut rembourser ses dettes en devenant provisoirement rançonneur pour le compte de son Petit Roi. » — MCLB 45 l.88
 
-**Écart avec DSLF.** DSLF 061 l.11 compte une pièce du Statut par Niveau du gang et par mois ; MCLB 06 l.82 compte le Statut entier, chaque semaine. Aucun des deux passages ne renvoie à l'autre.
+**Écart avec DSLF.** DSLF 061 l.11 compte une pièce du Statut par Niveau du gang et par mois ; MCLB 45 l.82 compte le Statut entier, chaque semaine. Aucun des deux passages ne renvoie à l'autre.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecrime-organisequotas-des-petits-rois-de-middenheim)
 
@@ -967,9 +967,9 @@ Profil (DSLF 063 l.17-19), reproduit tel quel :
 
 > « **Trappings:** Impeccable dress in the latest fashion, Pet Hyenadon, Purse containing 20 Silver Shillings, Repeater Pistol loaded with Aqshy-Infused Powder (see **Up In Arms**, page 101-102), Sword » — DSLF 063 l.27
 
-Renvoi : la ligne des possessions renvoie à *Up In Arms*, page 101-102 (DSLF 063 l.27). C'est le supplément VF *Aux Armes* (AA). Ses folios 101-102 portent la table des armes à poudre, ligne Pistolet à répétition (AA 08 l.454, folio ouvert à AA 08 l.433), et la table des munitions, ligne Poudre imprégnée d'Aqshy (AA 08 l.500, folio ouvert à AA 08 l.471). La description de la poudre est au folio 104 (AA 08 l.542) : [AA : armes à poudre à canon et munitions — tables](combat.md#aa--armes-à-poudre-à-canon-et-munitions--tables).
+Renvoi : la ligne des possessions renvoie à *Up In Arms*, page 101-102 (DSLF 063 l.27). C'est le supplément VF *Aux Armes* (AA). Ses folios 101-102 portent la table des armes à poudre, ligne Pistolet à répétition (AA 62 l.23, folio ouvert à AA 62 l.3), et la table des munitions, ligne Poudre imprégnée d'Aqshy (AA 62 l.68, folio ouvert à AA 62 l.40). La description de la poudre est au folio 104 (AA 64 l.29) : [AA : armes à poudre à canon et munitions — tables](combat.md#aa--armes-à-poudre-à-canon-et-munitions--tables).
 
-« Tout Test raté incluant un 8 ou un 9 sur le dé des dizaines ou celui des unités est considéré comme une Maladresse quand vous utilisez cette poudre. » (AA 08 l.542)
+« Tout Test raté incluant un 8 ou un 9 sur le dé des dizaines ou celui des unités est considéré comme une Maladresse quand vous utilisez cette poudre. » (AA 64 l.29)
 
 Défauts du texte : le titre du profil dit SMUGGLER KING (DSLF 063 l.13), le titre de section Smuggler Queen (DSLF 063 l.3) ; le nom s'écrit *von Sperran* une fois (DSLF 063 l.11). Le titre de fichier abrège en *The Smuggler Queen* le titre de section *The Smuggler Queen of Nordland* (DSLF 063 l.3).
 

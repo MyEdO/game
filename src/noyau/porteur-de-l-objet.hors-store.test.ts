@@ -232,19 +232,19 @@ describe('poserLApparence : chaque refus est dit', () => {
 
 describe('evaluerLObjet : chaque refus est dit', () => {
   const detecteur = { talentId: 'detection-d-artefact', times: 1 };
-  it('la Détection déjà tentée par chaque détecteur (LDB 10 l.336)', () => {
+  it('la Détection déjà tentée par chaque détecteur (LDB 10 l.334)', () => {
     banc.setState({ party: [heros('a', { talents: [detecteur], items: [objet({ uid: 'inconnu', label: 'Anneau', identified: false, detectTriedBy: ['a'] })] })] });
     g().evaluerLObjet('inconnu', 'detection');
     expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'detectionDejaTentee', objet: 'Anneau' }, undefined]);
   });
 
-  it('un second détecteur tente encore l’artefact qu’un premier a sondé (LDB 10 l.336)', () => {
+  it('un second détecteur tente encore l’artefact qu’un premier a sondé (LDB 10 l.334)', () => {
     banc.setState({ party: [heros('a', { talents: [detecteur], items: [objet({ uid: 'inconnu', label: 'Anneau', identified: false, detectTriedBy: ['a'] })] }), heros('b', { talents: [detecteur] })] });
     g().evaluerLObjet('inconnu', 'detection');
     expect(etapeDEvaluation()?.actorId).toBe('b');
   });
 
-  it('chaque participant de la Détection l’a tentée, pas le seul jeteur (LDB 10 l.336 ; LDB 12 l.189)', () => {
+  it('chaque participant de la Détection l’a tentée, pas le seul jeteur (LDB 10 l.334 ; LDB 12 l.189)', () => {
     const sonde = { skills: [{ id: 'intuition', characteristic: 'initiative', advances: 10 }], talents: [detecteur] } as Partial<Combatant>;
     banc.setState({ party: [heros('a', { ...sonde, items: [objet({ uid: 'inconnu', label: 'Anneau', identified: false })] }), heros('b', sonde)] });
     g().evaluerLObjet('inconnu', 'detection');

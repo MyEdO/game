@@ -1,0 +1,13 @@
+*Pages PDF 71*
+
+## <span id="page-70-0" data-folio="70"></span>**ENTRER DANS LES ÉGOUTS**
+
+Les Personnages qui ne parviennent pas à se glisser par le même passage que le gobelin sont amenés près de la plaque d'égout notée A sur le plan. La puanteur les frappe sitôt la plaque retirée, et empire au fur et à mesure de la descente. Un puits vertical mène en bas, dans l'obscurité. Bien que des barreaux soient présents à intervalles réguliers, les murs couverts d'une matière suspecte n'inspirent pas vraiment confiance.
+
+Après environ 2,5 mètres, le puits débouche au plafond d'un collecteur d'égout principal. Afin d'atteindre les chemins de part et d'autre du canal central, le Guet fournit une échelle d'environ 2,5 mètres de long. Celle-ci doit également être passée par le puits, et est dotée de crochets à une extrémité, afin d'être fixée au barreau le plus bas une fois sa base reposant sur l'un des chemins. C'est une tâche délicate. Le premier Personnage engagé dans le puits doit effectuer un Test d'**Athlétisme Accessible (+20)** pour fixer l'échelle et descendre en toute sécurité jusque sur le chemin. Un échec signifie que le Personnage tombe dans le canal central. Les dommages dus à la chute sont réduits, passant de 7 mètres à 4 mètres grâce à l'amorti que procurent les eaux usées de la ville !
+
+## PENDANT CE TEMPS-LÀ, AILLEURS…
+
+Pendant que les Personnages profitaient de la foire, Teugen a rencontré l'un de ses contacts, qui lui a remis le dernier composant nécessaire à son rituel : un antique parchemin volé dans un lointain tombeau. Mais le temps presse, car les sept années de pouvoir accordées par le contrat qu'il a passé avec Gideon touchent à leur fin…
+
+Une fois le parchemin en sûreté, Teugen a envoyé Gideon récupérer Gottri au pilori (voir page 66), où il se languissait après sa rencontre avec les Personnages. Le nain a été amené jusqu'à Teugen, leurré par de fausses promesses d'alcool gratuit, puis il a été sacrifié afin d'invoquer un démon gardien à qui a été confié la mission de veiller sur le temple dans les égouts. Celui-ci a pour ordre de détruire toutes les créatures vivantes (sauf Teugen ou Franz Steinhäger) qui pénètrent dans le temple. Une fois l'invocation terminée, le corps de Gottri a été jeté dans un canal, où il a dérivé jusqu'à atteindre l'Emplacement S3 sur la carte. Pendant ce temps, le gobelin mutant s'est échappé et s'est réfugié dans les égouts. En atteignant le temple secret, il s'est glissé à travers la grille de la porte, espérant ainsi pouvoir s'y cacher quelques temps. Malheureusement pour lui, il a été tué et dévoré par le démon gardien.

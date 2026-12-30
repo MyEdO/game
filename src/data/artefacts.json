@@ -8,9 +8,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 51,
-      "note": "ADE II 04 l.27"
+      "note": "ADE II 21 l.27"
     },
-    "maison": "Le livre compte 2 mois (ADE II 04 l.27) ; un mois impérial de 32 ou 33 jours compte quatre semaines entières de 8 jours (EDO 12 l.32-47) : 8 semaines.",
+    "maison": "Le livre compte 2 mois (ADE II 21 l.27) ; un mois impérial de 32 ou 33 jours compte quatre semaines entières de 8 jours (EDO 84 l.24-39) : 8 semaines.",
     "cout": {
       "base": "prix",
       "facteur": 50,
@@ -31,7 +31,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 51,
-      "note": "ADE II 04 l.28"
+      "note": "ADE II 21 l.28"
     },
     "cout": {
       "base": "prix",
@@ -52,9 +52,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 51,
-      "note": "ADE II 04 l.29"
+      "note": "ADE II 21 l.29"
     },
-    "maison": "Le livre compte 4 mois (ADE II 04 l.29-30) ; un mois impérial de 32 ou 33 jours compte quatre semaines entières de 8 jours (EDO 12 l.32-47) : 16 semaines.",
+    "maison": "Le livre compte 4 mois (ADE II 21 l.29-30) ; un mois impérial de 32 ou 33 jours compte quatre semaines entières de 8 jours (EDO 84 l.24-39) : 16 semaines.",
     "cout": {
       "base": "prix",
       "facteur": 50,
@@ -74,9 +74,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 51,
-      "note": "ADE II 04 l.30"
+      "note": "ADE II 21 l.30"
     },
-    "maison": "Le livre compte 4 mois (ADE II 04 l.29-30) ; un mois impérial de 32 ou 33 jours compte quatre semaines entières de 8 jours (EDO 12 l.32-47) : 16 semaines.",
+    "maison": "Le livre compte 4 mois (ADE II 21 l.29-30) ; un mois impérial de 32 ou 33 jours compte quatre semaines entières de 8 jours (EDO 84 l.24-39) : 16 semaines.",
     "cout": {
       "base": "prix",
       "facteur": 50,
@@ -94,9 +94,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 51,
-      "note": "ADE II 04 l.31"
+      "note": "ADE II 21 l.31"
     },
-    "maison": "Le livre ne dit pas la monnaie du coût : il se compte en couronnes, comme celui des armes. La rareté qui fixe la Difficulté du Métier (ADE II 04 l.94) est celle du parchemin vierge, Commune (LDB 68 l.20). Un Sort de NI 0 compte pour un NI de 1 : son support et son travail ne sont pas gratuits.",
+    "maison": "Le livre ne dit pas la monnaie du coût : il se compte en couronnes, comme celui des armes. La rareté qui fixe la Difficulté du Métier (ADE II 21 l.94) est celle du parchemin vierge, Commune (LDB 68 l.20). Un Sort de NI 0 compte pour un NI de 1 : son support et son travail ne sont pas gratuits.",
     "cout": {
       "base": "ni",
       "facteur": 10,
@@ -114,9 +114,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 51,
-      "note": "ADE II 04 l.32"
+      "note": "ADE II 21 l.32"
     },
-    "maison": "Le livre ne dit pas la monnaie du coût : il se compte en couronnes, comme celui des armes. Aucune baguette ne porte de Sort (ADE II 04 l.448-452), quand son coût en multiplie le NI (l.32) : le NI compté est 5, la moyenne du Tableau des parchemins (l.404-416). Une baguette est un bâton court (l.442) : la rareté qui fixe la Difficulté du Métier (l.94) est celle du bâton de combat, Commune (LDB 62 l.23).",
+    "maison": "Le livre ne dit pas la monnaie du coût : il se compte en couronnes, comme celui des armes. Aucune baguette ne porte de Sort (ADE II 21 l.446-450), quand son coût en multiplie le NI (l.32) : le NI compté est 5, la moyenne du Tableau des parchemins (l.402-414). Une baguette est un bâton court (l.440) : la rareté qui fixe la Difficulté du Métier (l.94) est celle du bâton de combat, Commune (LDB 62 l.23).",
     "cout": {
       "base": "ni",
       "facteur": 50,
@@ -134,9 +134,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 51,
-      "note": "ADE II 04 l.33"
+      "note": "ADE II 21 l.33"
     },
-    "maison": "Le livre n’imprime aucun coût (ADE II 04 l.33) : celui de l’objet, 15 CO (VDM 12 l.42). La rareté qui fixe la Difficulté du Métier (ADE II 04 l.94) est celle du bâton de combat, Commune (LDB 62 l.23), sauf si l’édition en imprime une au bâton enchanté.",
+    "maison": "Le livre n’imprime aucun coût (ADE II 21 l.33) : celui de l’objet, 15 CO (VDM 73 l.5). La rareté qui fixe la Difficulté du Métier (ADE II 21 l.94) est celle du bâton de combat, Commune (LDB 62 l.23), sauf si l’édition en imprime une au bâton enchanté.",
     "semaines": 4,
     "availability": "commune"
   },
@@ -149,9 +149,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 51,
-      "note": "ADE II 04 l.34"
+      "note": "ADE II 21 l.34"
     },
-    "maison": "Le livre ne dit pas la monnaie du coût : il se compte en couronnes, comme celui des armes. Un anneau sans Sort (ADE II 04 l.466, l.468) compte pour un NI de 5, la moyenne du Tableau des parchemins (l.404-416). La rareté qui fixe la Difficulté du Métier (l.94) est celle des Bijoux, Commune (LDB 65 l.10). Un Sort de NI 0 compte pour un NI de 1 : son support et son travail ne sont pas gratuits.",
+    "maison": "Le livre ne dit pas la monnaie du coût : il se compte en couronnes, comme celui des armes. Un anneau sans Sort (ADE II 21 l.464, l.466) compte pour un NI de 5, la moyenne du Tableau des parchemins (l.402-414). La rareté qui fixe la Difficulté du Métier (l.94) est celle des Bijoux, Commune (LDB 65 l.10). Un Sort de NI 0 compte pour un NI de 1 : son support et son travail ne sont pas gratuits.",
     "cout": {
       "base": "ni",
       "facteur": 200,
@@ -170,9 +170,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 51,
-      "note": "ADE II 04 l.35"
+      "note": "ADE II 21 l.35"
     },
-    "maison": "Le livre n’imprime aucun coût et le dit « forcément très élevé » (ADE II 04 l.35, l.71) : celui de l’anneau, le plus cher du Tableau (l.34), à 1 000 CO. La rareté qui fixe la Difficulté du Métier (l.94) est celle de l’Amulette, Commune (LDB 65 l.9).",
+    "maison": "Le livre n’imprime aucun coût et le dit « forcément très élevé » (ADE II 21 l.35, l.71) : celui de l’anneau, le plus cher du Tableau (l.34), à 1 000 CO. La rareté qui fixe la Difficulté du Métier (l.94) est celle de l’Amulette, Commune (LDB 65 l.9).",
     "cout": {
       "base": "ni",
       "facteur": 200,
@@ -190,9 +190,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 51,
-      "note": "ADE II 04 l.36"
+      "note": "ADE II 21 l.36"
     },
-    "maison": "Le livre n’imprime ni coût ni délai et dit le prix « forcément très élevé » (ADE II 04 l.36, l.71) : le coût de l’anneau, le plus cher du Tableau (l.34), à 1 000 CO, et le délai du talisman (l.35), 8 semaines. « Plus rares » que les autres artefacts (l.490), ils sont Rares pour la Difficulté du Métier (l.94).",
+    "maison": "Le livre n’imprime ni coût ni délai et dit le prix « forcément très élevé » (ADE II 21 l.36, l.71) : le coût de l’anneau, le plus cher du Tableau (l.34), à 1 000 CO, et le délai du talisman (l.35), 8 semaines. « Plus rares » que les autres artefacts (l.488), ils sont Rares pour la Difficulté du Métier (l.94).",
     "cout": {
       "base": "ni",
       "facteur": 200,

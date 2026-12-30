@@ -117,11 +117,11 @@
         }
       }
     },
-    "maison": "La digestion difficile vaut 1 État Exténué pour un jour, que le livre ne chiffre pas (VDM 10 l.466). Valeur maison révisable (#6255).",
+    "maison": "La digestion difficile vaut 1 État Exténué pour un jour, que le livre ne chiffre pas (VDM 63 l.216). Valeur maison révisable (#6255).",
     "source": {
       "book": "vents-de-la-magie",
       "page": 136,
-      "note": "VDM 10 l.464"
+      "note": "VDM 63 l.214"
     }
   },
   {
@@ -177,7 +177,7 @@
       {
         "book": "vents-de-la-magie",
         "page": 33,
-        "note": "VDM 02 l.746"
+        "note": "VDM 12 l.376"
       }
     ]
   },

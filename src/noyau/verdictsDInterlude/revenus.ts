@@ -112,7 +112,7 @@ export function standingDesRevenus(s: EtatDInterlude, h: Combatant, sourceId?: I
 export interface PriseDesRevenus { statut?: StatutDesGains; sourceId?: IdDeSource; gain?: GainDeCarriere }
 
 /** Les gains que les métiers illégaux de `h` ajoutent à ses Revenus : la somme de son Niveau de carrière, une par niveau de
- *  Talent, sauf là où il s'en garde (`reserveChezLesSiens`). LDB 10 l.291-298 ; DPG 20 l.53 */
+ *  Talent, sauf là où il s'en garde (`reserveChezLesSiens`). LDB 10 l.289-296 ; DPG 20 l.53 */
 function gainsIllegaux(s: EtatDInterlude, h: Combatant): Pick<GainDeRevenus, 'de' | 'unite'>[] {
   const cat = catalogueDu(s);
   return metiersIllegaux(h, cat).flatMap(({ metier, niveau }) => {
@@ -125,7 +125,7 @@ function gainsIllegaux(s: EtatDInterlude, h: Combatant): Pick<GainDeRevenus, 'de
 
 /** Un gain de Revenus : `payoutPct` pour cent des dés `de` de pièces de `unite`, ajustés de `pct` pour cent, puis, d'un gain de Carrière
  *  (`deCarriere`), de ses Talents. LDB 08 l.110-118 ;
- *  LDB 23 l.191 ; CRB 021 l.169 */
+ *  LDB 23 l.189 ; CRB 021 l.169 */
 export interface GainDeRevenus extends ReturnType<typeof gainDeStatut> { payoutPct: number; pct: number; deCarriere?: GainDeCarriere }
 /** Les Revenus à prendre : le gain du Statut, s'il se tire deux fois, ceux des métiers illégaux (`gainsIllegaux`), tirés une
  *  fois, et les modificateurs de la période qui y pèsent. */
@@ -136,7 +136,7 @@ export const dansLaCarriere = (h: Combatant, carriere: string | undefined): Comb
 
 /** Les Revenus de `h` à `payoutPct` pour cent du gain de son Statut, ou du Statut `statut` quand il passe le sien
  *  (`statutDesGains`), au Standing accru par la période (`standingDesRevenus`), sous ses modificateurs (`revenusDeLaPeriode`) :
- *  ceux de l'interlude comme ceux d'une compagnie au travail (`gainDesRevenus.ts`). PUR. LDB 08 l.110-118 ; LDB 10 l.291-298 ; LDB 23 l.191 ;
+ *  ceux de l'interlude comme ceux d'une compagnie au travail (`gainDesRevenus.ts`). PUR. LDB 08 l.110-118 ; LDB 10 l.289-296 ; LDB 23 l.189 ;
  *  CRB 047 l.25 ; CRB 048 l.143-155 ; Lustria 88 l.52 ; ADE3 09 l.31 ; Salzenmund 71 l.95 */
 export function revenusAPrendre(s: EtatDInterlude & Partial<EtatDesEntreprises>, h: Combatant, payoutPct: number, { statut, sourceId, gain }: PriseDesRevenus = {}): RevenusAPrendre {
   const { tier, standing } = statutDesGains(actorStatus(h, catalogueDu(s)), statut);
@@ -231,7 +231,7 @@ function refusDeLaSource(s: EtatDInterlude, h: Combatant, sourceId: IdDeSource):
 /** Refus d'engager ou de poursuivre (`chantier`) l'ouvrage à DR fixe `o` de `def` : le Métier qu'exige son outillage
  *  (`refusDuMetier`) ; à l'engagement, son accès, hors de tout lieu ce qui se mène sur place, une option qui ne s'ouvre pas à `h`,
  *  les Activités de son premier Test
- *  (`activitesDeLOuvrage`), puis des matériaux hors de sa bourse. LSS 42 l.15-73 ; VDM 03 l.683-705 */
+ *  (`activitesDeLOuvrage`), puis des matériaux hors de sa bourse. LSS 42 l.15-73 ; VDM 21 l.62-84 */
 export function refusDeLOuvrageFixe(s: EtatDInterlude & EtatDuMarche, h: Combatant, def: ActivityDef, o: OuvrageFixe, chantier: Chantier | undefined, c: CompositionDActivite): RaisonDuRefus | null {
   const refus = o.outillage ? refusDuMetier(s, h, def, undefined) : null;
   if (refus || chantier) return refus;

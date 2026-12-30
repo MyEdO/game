@@ -59,7 +59,7 @@ import { nomOuAbsence } from '../../engine/nom';
 /** Le nom en vue du porteur `id`, ou son absence nommée quand il n'est plus au combat. */
 const nomDuPorteurOuAbsence = (s: Jeu, id: string): NomDeDonnee => (actorIn(s, id) ? garanti(nomEnVue(s, id), id, 'acteur du jet') : nomOuAbsence(undefined, 'combattant', id));
 
-/** Le Sort est parti sans rien à jeter : ni Test, ni Localisation d'un Projectile. ADE II 04 l.459, l.465 */
+/** Le Sort est parti sans rien à jeter : ni Test, ni Localisation d'un Projectile. ADE II 21 l.457, l.463 */
 const sortSansJet = (p: IncantationEnCours): boolean => !!p.result?.sansTest && !p.missile;
 
 /** Le Sort que lance le jet de `p`, avant toute Surincantation : un jet refait la remet à zéro (`overcastReset`). */
@@ -80,7 +80,7 @@ const lancerRepose = (jet: TestResult, repris: Pick<CastResult, 'base' | 'malepi
   ({ cast: false, isCritical: false, isFumble: false, roll: jet.roll, ...cibleMesuree(jet), sl: jet.sl, ...repris });
 
 /** Le jet d'incantation `p` de `actor` avec `n` DR de plus ; `null` sans cible, sort ou jet, ou quand un refus d'incanter n'a
- *  pas de Test auquel ajouter le DR. LDB 17 l.24, l.26 ; ADE II 04 l.452 */
+ *  pas de Test auquel ajouter le DR. LDB 17 l.24, l.24 ; ADE II 21 l.450 */
 export function incantationAvecDR(s: Jeu & Partial<CatalogueDeLaPartie>, p: IncantationEnCours, actor: Combatant, n: number): Partial<IncantationEnCours> | null {
   const cat = catalogueDu(s);
   const target = actorIn(s, p.targetId);
@@ -93,7 +93,7 @@ export function incantationAvecDR(s: Jeu & Partial<CatalogueDeLaPartie>, p: Inca
 }
 
 /** Le lanceur de l'incantation en attente perd `n` Blessures contre `n` DR (`blessuresContreDREnAttente`), et l'objet qui l'offre
- *  se décharge. ADE II 04 l.452 */
+ *  se décharge. ADE II 21 l.450 */
 export function perdreDesBlessuresContreDR(get: Get, set: Set, n: number): void {
   const pc = garanti(incantationEnCours(get()), 'incantation', 'Blessures contre DR');
   const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'Blessures contre DR');
@@ -107,7 +107,7 @@ export function perdreDesBlessuresContreDR(get: Get, set: Set, n: number): void 
 }
 
 /** Le lanceur conduit par le moteur perd le moins de Blessures qui font passer son Sort échoué, s'il lui en reste une.
- *  ADE II 04 l.452 */
+ *  ADE II 21 l.450 */
 function blessuresDuMoteurContreDR(get: Get, set: Set): void {
   const pc = incantationEnCours(get());
   const lanceur = pc && actorIn(get(), pc.casterId);
@@ -118,7 +118,7 @@ function blessuresDuMoteurContreDR(get: Get, set: Set): void {
 
 /** Le jet d'incantation `p` de `actor` réécrit au Test naturel `tr` (dé choisi, fixé ou inversé), ses modificateurs propres
  *  et la Malepierre recomptés, au plancher du NI pour la Résilience ; `null` sans cible, sort ou jet. LDB 17 l.68, l.75 ;
- *  LDB 46 l.173 */
+ *  LDB 46 l.176 */
 export function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: IncantationEnCours, actor: Combatant, tr: TestResult, resilience = false): Partial<IncantationEnCours> | null {
   const cat = catalogueDu(s);
   const t = actorIn(s, p.targetId); const spell = sortDuJet(s, p);
@@ -150,8 +150,8 @@ const FLUX = paresseux({
     // LDB 47 l.15, l.28
     clotures: { annuler: poseDeLaZone },
     colereAuCorps: true,
-    // LDB 46 l.24 (#1031) ; ADE II 04 l.181
-    refusDAnnuler: (s, p) => (p.rituel ? { motif: 'rituelEntame', qui: nomDuPorteurOuAbsence(s, p.casterId) } // VDM 02 l.391
+    // LDB 46 l.24 (#1031) ; ADE II 21 l.179
+    refusDAnnuler: (s, p) => (p.rituel ? { motif: 'rituelEntame', qui: nomDuPorteurOuAbsence(s, p.casterId) } // VDM 12 l.33
       : p.vents || (p.result && (!sortSansJet(p) || p.counterspellRouted)) ? { motif: 'castCancelLocked', qui: nomDuPorteurOuAbsence(s, p.casterId) } : null),
     rolled: (p) => !!p.result && !sortSansJet(p),
     sansJet: sortSansJet,
@@ -162,13 +162,13 @@ const FLUX = paresseux({
       const spell = sortDuJet(s, p);
       return p.result && !p.critChoice && spell && incantationCritique(p.result, spell, catalogueDu(s)) ? 'choixCritiqueDu' : null;
     },
-    // Le Contre-sort joué fige le jet du lanceur : son influence précède l'opposition. LDB 46 l.156 ; fiche
+    // Le Contre-sort joué fige le jet du lanceur : son influence précède l'opposition. LDB 46 l.159 ; fiche
     // `user-doctrine-declaration-avant-jets` ; décision #6586 du 2026-12-10
     jetFige: (p) => !!p.counterspellRouted,
     actor: (s, p) => porteurParId(s, p.casterId),
     // Résolveur UNIQUE (`caps.forced`) : jet normal (Relance Chance/Pacte) OU Résilience
     // (LDB 17 l.68) selon `forced` — plus de dérives `force`/`forceRoll` séparées. La localisation d'un
-    // Projectile suit le dé inversé (LDB 46 l.156) : choisir le dé le re-dérive (socle + accesseur).
+    // Projectile suit le dé inversé (LDB 46 l.159) : choisir le dé le re-dérive (socle + accesseur).
     // Picker : 11 → Incantation Critique seulement pour un sort (les Prières n'ont pas de Critique).
     caps: {
       forcer: true,
@@ -183,7 +183,7 @@ const FLUX = paresseux({
       write: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr) : null),
       // Voie RÉSILIENCE : le point acheté fait PARTIR le sort (DR ≥ NI, LDB 17 l.75).
       resilience: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr, true) : null),
-      // LDB 40 l.13 ; LDB 46 l.22-24 ; ADE II 04 l.465
+      // LDB 40 l.13 ; LDB 46 l.22-24 ; ADE II 21 l.463
       teste: (s, p, actor) => {
         const spell = sortDuJet(s, p);
         const info = spell && castInfo(spell);
@@ -210,7 +210,7 @@ const FLUX = paresseux({
         const cDie = bestForcedRoll(tgt);
         const dr = withCastTestDRMods(actor, 'incantation', evaluateTest(cDie, cible), { spell, sea, env }, catalogueDu(s)).sl;
         // Le jet posé (s'il existe) reste la base du re-dérivé — malepierre déjà consommée comprise. Sans jet posé, la
-        // Malepierre se compte sur le DR du dé choisi, comme au jet. LDB 46 l.173
+        // Malepierre se compte sur le DR du dé choisi, comme au jet. LDB 46 l.176
         const choisi = forcedTR({ porteur: actor.id, ...testDuLancement(actor, spell, catalogueDu(s)) }, cDie, cible, { impose: dr }, undefined, undefined, catalogueDu(s));
         const malepierreConsumed = p.result || estUneRune(spell) ? undefined : malepierreDR(Math.max(0, choisi.sl), malepierreReserveOf(actor, catalogueDu(s)));
         const force = malepierreConsumed ? bumpSL(choisi, malepierreConsumed) : choisi;
@@ -253,7 +253,7 @@ const FLUX = paresseux({
 export const fluxDIncantation = (): RollFlowHandlers => FLUX.incantation;
 
 /** L'étape d'incantation courante est jouée : `suite` d'abord, puis l'issue de son Test (`issuesDesTests`), confiée à ce qui attend
- *  encore. MSRC 16 l.146 ; LDB 17 l.81 */
+ *  encore. MSRC 56 l.9 ; LDB 17 l.81 */
 export function finirLIncantation(get: Get, set: Set, suite?: Parameters<typeof passerLEtapeCourante>[2]): void {
   const issues = FLUX.incantation.issuesDesTests(get).filter((c) => c.verbe === 'issueDuTest');
   set((s) => {

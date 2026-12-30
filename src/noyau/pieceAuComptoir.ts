@@ -1,7 +1,7 @@
 /**
  * LA PIÈCE MAGIQUE AU COMPTOIR (MyEdO/game#7875) : l'ouvrage qu'un membre de la bande commande au marchand dont le service fait
  * l'Activité (`activiteDOuvrage`), ce qui s'y compose, ce qu'il coûte, ses délais, ce que devient le produit fini et à quelles chances,
- * puis la commande passée. ADE II 04 l.79-115 ; CRB 048 l.121-123
+ * puis la commande passée. ADE II 21 l.79-115 ; CRB 048 l.121-123
  */
 import { composantsACommander, creationDArtefact, matchOutcomes, objetDeLOuvrage, porteUnSort, type ActivityDef, type OutcomeBand } from '../engine/activities';
 import type { FavorLevel } from '../engine/favor';
@@ -53,7 +53,7 @@ import { flowDeLActivite, opsDuFlow } from './verdictsDInterlude/cibles';
 
 type ActiviteDeLaPiece = ActivityDef & { flow: NonNullable<ActivityDef['flow']> };
 
-/** Ce que devient l'ouvrage au produit fini. ADE II 04 l.106-115 */
+/** Ce que devient l'ouvrage au produit fini. ADE II 21 l.106-115 */
 export type IssueDeLaPiece = 'reussie' | 'enRetard' | 'etrange' | 'recommencee' | 'perdue';
 
 /** La pièce que compose le joueur : son commanditaire, son prix, ses semaines de travail, les Activités et la Faveur que doit le commanditaire, les chances sur cent
@@ -97,7 +97,7 @@ export function pieceEnCours(s: Jeu, m: MerchantState, cat: Catalogue): { def: A
 export interface OuvrageALEchoppe { trapping: EntreeDuDataset<'trappings'>; genre: EntreeDuDataset<'artefacts'>; prix: number | undefined }
 
 /** Les ouvrages que l'échoppe `m` fait magiques : ce qu'elle vend d'armes, d'armures et de munitions, et les artefacts entiers, hors de ce dont le client fournit la matière
- *  (`composantsACommander`) et de ce que l'artisan ne sait pas forger (`saitForger`). ADE II 04 l.25-36, l.79, l.343-347 */
+ *  (`composantsACommander`) et de ce que l'artisan ne sait pas forger (`saitForger`). ADE II 21 l.25-36, l.79, l.341-345 */
 export function ouvragesALEchoppe(s: Jeu, m: MerchantState, cat: Catalogue): OuvrageALEchoppe[] {
   const lu = pieceEnCours(s, m, cat);
   if (!lu) return [];
@@ -119,7 +119,7 @@ function issueDe(flow: OutcomeBand['consequence']): IssueDeLaPiece {
   return ops.some((o) => o.op === 'rollTable') ? 'etrange' : ops.some((o) => o.op === 'retarderLOuvrage') ? 'enRetard' : 'reussie';
 }
 
-/** Les chances sur cent de chaque issue du produit fini que jettent les artisans de `def`, à leurs fiches moyennes (`facesMoyennes`). ADE II 04 l.102-115 */
+/** Les chances sur cent de chaque issue du produit fini que jettent les artisans de `def`, à leurs fiches moyennes (`facesMoyennes`). ADE II 21 l.102-115 */
 const chancesDe = memoParIdentite((cat: Catalogue) => {
   const produitFini = garanti(entreeDe('activities', creationDArtefact(cat).produitFini.id, cat), 'produit-fini', 'Activité du produit fini');
   return memoParIdentite((def: ActiviteDeLaPiece): Record<IssueDeLaPiece, number> => {
@@ -142,7 +142,7 @@ const prixDeLaPiece = (h: Combatant, def: ActiviteDeLaPiece, c: CompositionDActi
   return ouvrage && prixDeLArtefactCommande(h, def, ouvrage, cat);
 };
 
-/** Ce qui empêche de commander la pièce en cours à l'échoppe `m` : la pièce elle-même, son commanditaire, puis la bourse ; `undefined` : l'échoppe n'en fait pas. ADE II 04 l.71, l.79-85 */
+/** Ce qui empêche de commander la pièce en cours à l'échoppe `m` : la pièce elle-même, son commanditaire, puis la bourse ; `undefined` : l'échoppe n'en fait pas. ADE II 21 l.71, l.79-85 */
 export function refusDeLaPiece(s: Jeu, m: MerchantState, cat: Catalogue): RaisonDuRefus | null | undefined {
   const lu = pieceEnCours(s, m, cat);
   return lu ? refusDeLArtefact(lu.client, lu.def, lu.composition, true, cat) ?? refusDuCommanditaire(s, m, lu.nomme)
@@ -167,7 +167,7 @@ export function pieceEnVue(s: Jeu, m: MerchantState, cat: Catalogue): PieceEnVue
 }
 
 /** Commande la pièce en cours à l'échoppe ouverte : payée (`payerALEchoppe`), mise au travail par le Flow de son Activité, dont son commanditaire doit les Activités à ses
- *  prochains interludes (`pendingOrders`). ADE II 04 l.79-83 ; CRB 048 l.121-123 ; MyEdO/game#7875 */
+ *  prochains interludes (`pendingOrders`). ADE II 21 l.79-83 ; CRB 048 l.121-123 ; MyEdO/game#7875 */
 export function commanderLaPiece(get: Get, set: Ecrire): void {
   const s = get(), cat = s.catalogue;
   const m = garanti(s.merchant, 'marchand', 'échoppe ouverte');

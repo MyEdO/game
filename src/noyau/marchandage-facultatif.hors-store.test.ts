@@ -2,7 +2,7 @@
  * LE TEST DE MARCHANDAGE FACULTATIF ET LA MOITIÉ DU LOT AU CHOIX (#5264) : au port comme à la halle, le marchandeur
  * marchande ou achète au prix plein, marchande, conclut au prix proposé ou refuse la vente ; après un acheteur introuvable,
  * le meneur propose la moitié du lot ou renonce. L'opposition du marchand est figée à l'ouverture, avant le choix ; la
- * cadence Rapide laisse le choix au joueur et joue le Test choisi, l'Auto tranche au défaut (MyEdO/game#7103). MSRC 13 l.127, l.146, l.158 ; MDG 15 l.334, l.361, l.384
+ * cadence Rapide laisse le choix au joueur et joue le Test choisi, l'Auto tranche au défaut (MyEdO/game#7103). MSRC 40 l.124, l.142, l.154 ; MDG 81 l.29, l.55, l.78
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { marchandeurDuGroupe } from './negoceDeCargaison';
@@ -157,7 +157,7 @@ for (const lieu of LIEUX) {
       expect(auBilan()).toBe(true);
     });
 
-    it('« Refuser le marché » après le dé renonce à la vente : ni la bourse ni le lot ne bougent (MSRC 13 l.158 ; MDG 15 l.384)', () => {
+    it('« Refuser le marché » après le dé renonce à la vente : ni la bourse ni le lot ne bougent (MSRC 40 l.154 ; MDG 81 l.78)', () => {
       jusquALOffre();
       const test = marchander(get);
       const avant = bourse();
@@ -389,7 +389,7 @@ for (const lieu of LIEUX) {
   });
 }
 
-it('port, avec Ragot préalable : l’acheteur introuvable ne propose pas la moitié du lot (MDG 15 l.361, l.367-373)', () => {
+it('port, avec Ragot préalable : l’acheteur introuvable ne propose pas la moitié du lot (MDG 81 l.55, l.61-67)', () => {
   auPortDeTest(get, set, [marchandeur()]);
   set({ port: { ...get().port!, port: { ...structuredClone(PORT_DE_TEST), taille: 5, production: ['bois-mer'] } } });
   get().fenetreChoisir('port', 'vendre', 'lot-1');

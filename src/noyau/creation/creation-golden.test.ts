@@ -119,9 +119,9 @@ describe('création de personnage — golden (6 témoins du créateur)', () => {
   });
 });
 
-describe('40 Augmentations de carrière — plafond PAR Compétence (LDB 05 l.535)', () => {
+describe('40 Augmentations de carrière — plafond PAR Compétence (LDB 06 l.219)', () => {
   // Intendant : « Savoir (Région) » au Niveau 1 ; Voyageur aguerri (Talent d'espèce halfling de
-  // Basseronce) l'ajoute aussi (`grantCareerSkill`). C'est UNE Compétence (LDB 10 l.70, l.745, l.891 ;
+  // Basseronce) l'ajoute aussi (`grantCareerSkill`). C'est UNE Compétence (LDB 10 l.70, l.741, l.887 ;
   // LDB 11 l.206).
   const choixVoyageur = { [adresseDeCreation.especeTalent(4)]: { id: 'voyageur-aguerri' } };
   it('10 Augmentations allouées à une Compétence donnent 10, même si un Talent l\'ajoute aussi', () => {
@@ -134,7 +134,7 @@ describe('40 Augmentations de carrière — plafond PAR Compétence (LDB 05 l.53
     expect(careerSkillEntries(d, cat).filter((c) => c.designee?.id === 'savoir')).toHaveLength(1);
     expect(careerAdvTotal(d, cat)).toBe(10);
   });
-  it('une Compétence AJOUTÉE par un Talent est acquise hors des 40 Augmentations (LDB 05 l.535)', () => {
+  it('une Compétence AJOUTÉE par un Talent est acquise hors des 40 Augmentations (LDB 06 l.219)', () => {
     const base = { speciesId: 'halflings-basseronce', careerId: 'artisan', label: 'x', speciesTalentChoices: choixVoyageur };
     const entrees = competencesDeCarriere(firstLevel('artisan'), createHero({ idNeuf: idsDeTest, ...base, seed: 1 }, cat), {}, cat);
     const ajout = entrees.filter((c) => c.ajout);

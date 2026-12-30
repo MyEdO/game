@@ -8,7 +8,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 /**
- * « Vous débarrasser d'une Possession lourde annule 1 Test échoué » (LDB 18 l.332, Exposition
+ * « Vous débarrasser d'une Possession lourde annule 1 Test échoué » (LDB 18 l.330, Exposition
  * CHALEUR). Aucun seuil inventé : la Possession lourde = l'objet PORTÉ à l'Encombrement le plus
  * élevé (strictement positif).
  */
@@ -21,7 +21,7 @@ const dummy = (items: Partial<ItemInstance>[] = []): Combatant =>
     items: items as ItemInstance[],
   }) as unknown as Combatant);
 
-describe('heaviestPossession — Possession lourde (LDB 18 l.332)', () => {
+describe('heaviestPossession — Possession lourde (LDB 18 l.330)', () => {
   it('aucun objet → undefined', () => {
     expect(heaviestPossession(dummy())).toBeUndefined();
   });
@@ -51,7 +51,7 @@ describe('heaviestPossession — Possession lourde (LDB 18 l.332)', () => {
   });
 });
 
-describe('dropHeaviestPossession — se débarrasser (LDB 18 l.332)', () => {
+describe('dropHeaviestPossession — se débarrasser (LDB 18 l.330)', () => {
   const source = { libelle: fixtureText('Possession lourde') };
 
   it('rien à jeter : aucun fait, inventaire inchangé', () => {

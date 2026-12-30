@@ -9,8 +9,8 @@ const H: Designe = { id: 'h', nom: 'Hans' };
 const F: Designe = { id: 'f', nom: 'Fritz' };
 const O = { id: 'objet-de-la-fixture-6998', nom: fixtureText('Objet') };
 const P = { id: 'parade-de-la-fixture-6998', nom: fixtureText('Parade') };
-const entite = { kind: 'action', id: 'action-de-la-fixture-6998' } as const;
-const codex = { category: 'seaShanties', id: 'chanson-de-la-fixture-6998' } as const;
+const entite = { kind: 'action', id: 'attaque' } as const;
+const codex = { category: 'seaShanties', id: 'naviguons-tous-ensemble' } as const;
 
 /** Un littéral par branche de l'union, chaque option posée et absente. */
 const GESTES: readonly GesteJoue[] = [
@@ -40,7 +40,7 @@ const GESTES: readonly GesteJoue[] = [
   { verbe: 'presenterLeBillet', mode: 'mer' },
   { verbe: 'accorderLaRelache', accordee: true }, { verbe: 'accorderLaRelache', accordee: false },
   { verbe: 'demanderLaPause', levee: true }, { verbe: 'demanderLaPause', levee: false },
-  { verbe: 'renoncer', dr: 2 }, { verbe: 'entonner', chanson: codex }, { verbe: 'deblayer', obstacle: { category: 'riverPerils', id: 'peril-de-la-fixture-6998' } },
+  { verbe: 'renoncer', dr: 2 }, { verbe: 'entonner', chanson: codex }, { verbe: 'deblayer', obstacle: { category: 'riverPerils', id: 'debris' } },
   { verbe: 'formerLEquipage', competence: fixtureText('Voile'), n: 5 },
   { verbe: 'reparerLeCritique', critique: fixtureText('Critique'), pieces: 8, bois: 17 },
   { verbe: 'remettreEnEtat', critique: fixtureText('Critique') }, { verbe: 'remettreEnEtat', critique: fixtureText('Critique'), materiel: { objet: { id: 'corde' }, restants: 2 } },

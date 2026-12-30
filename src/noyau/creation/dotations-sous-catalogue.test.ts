@@ -50,9 +50,9 @@ const mainsNues: Objet = {
 
 const livre: LivreDeTest = {
   'reglesOptionnelles.json': [
-    { type: 'reglesOptionnelles', id: 'creation-5e', label: 'Création 5e', ref: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false },
-    { type: 'reglesOptionnelles', id: 'creation-signes-astraux', label: 'Signes astraux', ref: 'ADE II 03 l.36', group: 'Création', kind: 'flag', default: false },
-    { id: 'creation-plancher-des-caracteristiques', type: 'reglesOptionnelles', label: 'Plancher', ref: 'CRB 102 l.19', group: 'Création', kind: 'flag', default: true },
+    { type: 'reglesOptionnelles', id: 'creation-5e', label: 'Création 5e', citation: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'creation-signes-astraux', label: 'Signes astraux', citation: 'ADE II 18 l.9', group: 'Création', kind: 'flag', default: false },
+    { id: 'creation-plancher-des-caracteristiques', type: 'reglesOptionnelles', label: 'Plancher', citation: 'CRB 102 l.19', group: 'Création', kind: 'flag', default: true },
   ],
   'classes.json': [{
     id: CLASSE, type: 'classes', label: 'Classe de test', desc: 'Classe de test.',
@@ -221,8 +221,8 @@ it('admet et bâtit un prétiré du seul catalogue transmis à l’engagement', 
 
 it('affiche, simule et débite la même augmentation sous le catalogue d’avancement transmis', () => {
   const regles: LivreDeTest['reglesOptionnelles.json'] = [
-    { type: 'reglesOptionnelles', id: 'progression-mentor', label: 'Mentor', ref: 'LDB 07 l.89', group: 'Progression', kind: 'flag', default: false },
-    { type: 'reglesOptionnelles', id: 'progression-saut-de-niveau', label: 'Saut de niveau', ref: 'LDB 07 l.140', group: 'Progression', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'progression-mentor', label: 'Mentor', citation: 'LDB 07 l.89', group: 'Progression', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'progression-saut-de-niveau', label: 'Saut de niveau', citation: 'LDB 07 l.140', group: 'Progression', kind: 'flag', default: false },
   ];
   const catalogueDAchat = (enCarriere: boolean, coutCarac: number) => catalogueDeTest({
     ...livre,
@@ -258,7 +258,7 @@ it('juge l’ouverture de l’interlude et lit sa rangée et sa compétence de g
   const catalogueDInterlude = (ouvert: boolean, rang: string) => catalogueDeTest({
     ...livre,
     'reglesOptionnelles.json': [
-      { type: 'reglesOptionnelles', id: 'interlude-actif', label: 'Interlude', ref: 'LDB 21 l.108', group: 'Activités', kind: 'flag', default: ouvert },
+      { type: 'reglesOptionnelles', id: 'interlude-actif', label: 'Interlude', citation: 'LDB 21 l.108', group: 'Activités', kind: 'flag', default: ouvert },
     ],
     'careerLevels.json': [
       ouvert ? { ...niveau(1, []), skills: [{ id: skill }], gain: { id: skill } } : niveau(1, []),

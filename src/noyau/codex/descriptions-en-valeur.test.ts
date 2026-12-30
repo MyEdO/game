@@ -19,23 +19,27 @@ const OBJET = {
   subType: null, availability: null, qualities: [], price: null, source: SOURCE,
 };
 
+const MORSURE = { id: 'morsure' as const, type: 'traits' as const, label: 'Morsure du témoin', attaque: true as const, source: SOURCE };
+
 const A = catalogueDeTest({
   'reglesOptionnelles.json': [{
-    id: REGLE, type: 'reglesOptionnelles', label: 'Intensité du froid', ref: 'Fixture du Codex',
+    id: REGLE, type: 'reglesOptionnelles', label: 'Intensité du froid', citation: 'Fixture du Codex',
     source: SOURCE, group: 'Test', kind: 'param', default: 1, min: 1, max: 10,
   }],
   'trappings.json': [OBJET],
   'etats.json': [{ id: ETAT, type: 'etats', label: 'Frisson', source: SOURCE, marqueCouleur: '#335577' }],
+  'traits.json': [MORSURE],
   regles: { [REGLE]: 4 },
 });
 
 const B = catalogueDeTest({
   'reglesOptionnelles.json': [{
-    id: REGLE, type: 'reglesOptionnelles', label: 'Intensité de la chaleur', ref: 'Fixture du Codex',
+    id: REGLE, type: 'reglesOptionnelles', label: 'Intensité de la chaleur', citation: 'Fixture du Codex',
     source: SOURCE, group: 'Test', kind: 'param', default: 1, min: 1, max: 10,
   }],
   'trappings.json': [OBJET],
   'etats.json': [{ id: ETAT, type: 'etats', label: 'Chaleur', source: SOURCE, marqueCouleur: '#773355' }],
+  'traits.json': [MORSURE],
   regles: { [REGLE]: 7 },
 });
 
@@ -80,6 +84,7 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
           type: 'weather', id: 'meteo-de-test', label: 'Météo de test', saisons: [], physicalTestChars: [], conditions: [], temperatures: [],
           precipitations: [{ id: precipitation, label: pluie, source: SOURCE }], visibilites: [], vents: [],
         },
+        'stations.json': [{ id: station, type: 'stations', label: 'Poste du témoin', desc: 'Poste de test.', source: SOURCE }],
         'tables-de-coque.json': [{
           type: 'tables-de-coque', id: 'navire', label: 'Table de test', source: SOURCE, critiqueAZero: 'toutCoup',
           tablesDeChute: [{ id: table, label: nomTable, bandes: [{ sizes: ['moyenne'], hauteurs: { [station]: hauteur } }] }],
@@ -92,7 +97,7 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
     const b = lecture('Pluie battante', 'Chute du mât', 19);
     expect(libelleDuCiel({}, vide)).toBe('');
     expect(() => libelleDuCiel({ vent: 'calme-plat' }, a.cat)).toThrow('« calme-plat » absent de l’axe vent');
-    expect(humanizeOp(chute, vide)).toContain(table);
+    expect(() => humanizeOp(chute, vide)).toThrow(`« ${table} »`);
     for (const { cat, pluie, nomTable, hauteur } of [a, b, a]) {
       expect(humanizeOp(meteo, cat)).toContain(pluie);
       const texte = humanizeOp(chute, cat);

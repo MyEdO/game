@@ -4,12 +4,12 @@ import type { Weapon } from './types';
 import { ligneDeValeur } from './reglesChiffrees';
 
 /**
- * Équipe des machines de guerre ADE II 8 l.233 : « Les armes sans Équipe complète peuvent être
+ * Équipe des machines de guerre ADE II 29 l.124 : « Les armes sans Équipe complète peuvent être
  * utilisées avec une pénalité de –20. Elles ne peuvent être utilisées avec moins de la moitié de
  * l'Équipe nécessaire. » 3ᵉ courbe de sous-effectif — DISTINCTE de `crewedPenalty` (AA) et
  * `undercrewPenalty` (MDG) : PAS de recharge doublée, PAS de Défaut ajouté, PAS de tranches de 10 %.
  */
-describe('warMachineCrewPenalty — ADE II 8 l.233', () => {
+describe('warMachineCrewPenalty — ADE II 29 l.124', () => {
   it('Équipe au complet : aucune pénalité', () => {
     expect(warMachineCrewPenalty(4, 4)).toEqual({ incomplete: false, unusable: false });
     expect(warMachineCrewPenalty(6, 4)).toEqual({ incomplete: false, unusable: false }); // surnombre : toujours net
@@ -71,7 +71,7 @@ describe('warMachineFireWeapon — bake le malus PLAT, ORTHOGONAL à la Recharge
     expect(w.crewTeamIncomplete).toBe(true);
   });
 
-  it('la pénalité d\'Équipe incomplète est la rangée de sa règle : −20 (ADE II 8 l.233)', () => {
+  it('la pénalité d\'Équipe incomplète est la rangée de sa règle : −20 (ADE II 29 l.124)', () => {
     expect(ligneDeValeur('equipe-incomplete-machine-de-guerre', 'equipe-incomplete')!.value).toBe(-20);
   });
 

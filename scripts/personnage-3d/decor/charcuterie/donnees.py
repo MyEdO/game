@@ -1,12 +1,12 @@
 """Données de la Charcuterie de Satrioli (#7264) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe
 convexe des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 03 l.103-110 (« saucisses, salaisons, fromages importés », une cave qui sert de cellier et son
+D'après BIU 09 l.56-62 (« saucisses, salaisons, fromages importés », une cave qui sert de cellier et son
 autel de Myrmidia) et la boutique du prototype de la ville : `comptoir-du-charcutier`, `barre-a-salaisons`, `enseigne-des-salaisons`,
 `billot-de-charcutier`, `rayon-des-salaisons`, `saloir`, `autel-de-myrmidia`."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 03 l.102-110", "prototype de la ville : la charcuterie de Satrioli")
+REFERENCES = ("BIU 09 l.54-62", "prototype de la ville : la charcuterie de Satrioli")
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

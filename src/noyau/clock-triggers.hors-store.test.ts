@@ -34,7 +34,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *  - le RE-CIBLAGE ne s'empile pas : `[removeTrait, grantTrait]` laisse UNE seule instance du Trait,
  *    et ne touche QUE ce que la mutation elle-même a accordé (registre d'instance `TraitInstance.src`) ;
  *  - la BORNE d'un Trait accordé est portée par la DONNÉE (`grantTrait.durationHours`) et purgée par
- *    l'horloge — le Désespoir ne tire pas au-delà de sa semaine (VDM 09 l.279) ;
+ *    l'horloge — le Désespoir ne tire pas au-delà de sa semaine (VDM 57 l.43) ;
  *  - n nuits DORMIES sont n réveils (`sleepParty`), jamais une seule aube ;
  *  - les effets d'une mutation sont lus AU REGISTRE (`mutations.json`), jamais sur l'instance portée ;
  *  - le Test d'un effet du réveil s'ouvre à la porte des jets.
@@ -88,13 +88,13 @@ const extenue = (c: Combatant): number => (c.conditions ?? []).find((x) => x.id 
 const ecart = (): number => extenue(get().party[0]) - extenue(get().party[1]);
 
 describe('effet quotidien (`onHorloge`) — une émission PAR JOUR franchi (rattrapage compris)', () => {
-  it('trois jours sautés = trois re-ciblages de Haine sporadique (EDOC 12 l.217)', () => {
+  it('trois jours sautés = trois re-ciblages de Haine sporadique (EDOC 084 l.166)', () => {
     const h = hero('Rattrapage');
     attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), ciblesAuxDes(mutFromCatalog(HAINE_SPORADIQUE), makeRNG(7)), []);
     expect(passerLesJours([h], 0, 3)).toHaveLength(3); // un par jour franchi — jamais « un seul pour tout le saut »
   });
 
-  it('le dé de chaque jour s’ouvre à la porte, le suivant à sa chute (EDOC 12 l.217)', () => {
+  it('le dé de chaque jour s’ouvre à la porte, le suivant à sa chute (EDOC 084 l.166)', () => {
     const h = hero('Quotidien');
     attacherLaMutation(h, mutFromCatalog(HAINE_SPORADIQUE), ciblesAuxDes(mutFromCatalog(HAINE_SPORADIQUE), makeRNG(7)), []);
     atDays([h], 0, 0);
@@ -161,7 +161,7 @@ describe('Re-ciblage sans EMPILEMENT — [removeTrait, grantTrait]', () => {
 
 describe('onWake — le RÉVEIL n’est pas le franchissement de jour', () => {
 
-  it('24 h franchies SANS nuit jouée → aucun État Exténué du réveil (Désespoir, VDM 09 l.279)', () => {
+  it('24 h franchies SANS nuit jouée → aucun État Exténué du réveil (Désespoir, VDM 57 l.43)', () => {
     atDays([desespere(), hero('Témoin', 2)], 0, 1, 0); // lastNightDay = 0 : la nuit du jour 1 n'a pas été jouée
 
     runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
@@ -178,7 +178,7 @@ describe('onWake — le RÉVEIL n’est pas le franchissement de jour', () => {
   });
 });
 
-describe('BORNE du Trait accordé — la semaine du Désespoir (VDM 09 l.279) vit dans la DONNÉE', () => {
+describe('BORNE du Trait accordé — la semaine du Désespoir (VDM 57 l.43) vit dans la DONNÉE', () => {
   /** L'op RÉELLE du sort qui accorde le Trait (`apercu-de-la-mort`) — si la borne quitte la donnée, ce
    *  test rougit : rien n'est reconstruit à la main ici. */
   const grantDesespoir = () => {
@@ -210,7 +210,7 @@ describe('BORNE du Trait accordé — la semaine du Désespoir (VDM 09 l.279) vi
       if (ecart() > avant) matins++;
     }
 
-    expect(matins, 'le Désespoir tire au-delà de la semaine que le RAW lui donne (VDM 09 l.279).').toBe(7);
+    expect(matins, 'le Désespoir tire au-delà de la semaine que le RAW lui donne (VDM 57 l.43).').toBe(7);
     expect((get().party[0].traits ?? []).some((t) => t.id === 'desespoir'), 'le Trait borné est resté porté après son échéance.').toBe(false);
   });
 });

@@ -22,7 +22,7 @@ const doc = document(
     fate: z.number(),
     /** CRB 008 l.71 */
     fortune: z.number(),
-    /** CRB 015 l.16-27 ; `null` : Caractéristique inexistante, forme du profil de créature (`creatures.ts` `char`). LDB 77 l.109 */
+    /** CRB 015 l.16-27 ; `null` : Caractéristique inexistante, forme du profil de créature (`creatures.ts` `char`). LDB 77 l.107 */
     baseChar: z.record(charKeySchema, z.number().nullable()),
     /** CRB 008 l.55 */
     langues: z.array(refOuSpec('skill')),

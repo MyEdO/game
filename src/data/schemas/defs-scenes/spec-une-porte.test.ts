@@ -68,7 +68,7 @@ describe('#3081 — une seule porte juge la spécialisation, ouverte, fermée ou
     expect([...new Set(verdicts)].sort()).toEqual(['horsCatalogue', 'libelle', 'nonSpecialisable', 'null', 'sentinelle']);
   });
 
-  it('chaque statbloc et la fiche de héros prennent la prédiction du seul Talent qui prédit une mort (LDB 10 l.315)', () => {
+  it('chaque statbloc et la fiche de héros prennent la prédiction du seul Talent qui prédit une mort (LDB 10 l.313)', () => {
     const fiche = (ref: object) => fautesSous(parse(ficheDeHerosSchema, { talents: [ref] }), ['talents', 0]);
     for (const [site, fautes] of [...Object.entries(SITES), ['fiche de héros', (_: 'talents', ref: object) => fiche(ref)] as const]) {
       expect(fautes('talents', { id: 'destinee', prediction: 'Un pont brisé' }), site).toHaveLength(0);

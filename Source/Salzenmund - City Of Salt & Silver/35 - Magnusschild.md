@@ -24,9 +24,7 @@ At the eastern end of Magnusschild is the Street of the Cliff, a road which trac
 
 The Cult of Sigmar has adopted Adda the Stalwart as Nordland's first Sigmarite, so Capitular Rolf Inzerbaum is excited to hear that during excavations for a new cellar in Moltkeplatz, a gang of labourers found a long-forgotten chamber. In ancient Jutone runic script, inscriptions on an empty stone sarcophagus proclaim the glory of Adda Jutonsdattar in this, her final resting place. Among several silver and bronze artefacts is a spear, inscribed 'Adda commanded me made' with several enchanted Chaos runes. Such a revelation strikes at the heart of Nordland mythology and threatens to undermine the reputation of one of the city's most revered ancestors.
 
-#### **Chapterhouse of**
-
-### **the Templars of Sigmar**
+### **Chapterhouse of the Templars of Sigmar**
 
 The Salzenmund branch of the Witch Hunters' Order is located in a plain wooden tower uphill from the Temple of Sigmar Protector on Dunstigweg. The building contains an office, quarters, a small stable, and a large, thick-walled cellar with two secure cells and a separate subterranean chamber for interrogation.
 

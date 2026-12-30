@@ -19,16 +19,16 @@ rail de services à gauche et panneau de parchemin à droite forment le gabarit 
 
 ## Ce qui se joue la nuit (relevé aux livres)
 - Aucune règle de tour de garde aux livres. Bases : Surprise LDB 13 l.53-59 (au MJ), Rester aux aguets
-  EDOC 08 l.155-157, Vigilance LDB 13 l.63.
-- Campement : Survie en extérieur LDB 09 l.554 (abri et nourriture, +1 Personnage par DR, échec Résistance ou
+  EDOC 053 l.29-31, Vigilance LDB 13 l.63.
+- Campement : Survie en extérieur LDB 09 l.552 (abri et nourriture, +1 Personnage par DR, échec Résistance ou
   Exténué, Échec Stupéfiant au MJ) ; tente LDB 74 l.62 ; sac de couchage +20 au froid LDB 74 l.60.
-- Récupération LDB 18 l.296 ; Exténué LDB 16 l.92, l.101 (durée au MJ), LDB 61 l.48 ; Guérison LDB 09 l.256-269 ;
-  faim et soif LDB 18 l.338-342, EDOC 08 l.46 ; Exposition LDB 18 l.328-334, EDOC 08 l.90, l.139-141 ; marche forcée
+- Récupération LDB 18 l.294 ; Exténué LDB 16 l.92, l.101 (durée au MJ), LDB 61 l.48 ; Guérison LDB 09 l.256-269 ;
+  faim et soif LDB 18 l.336-340, EDOC 051 l.5 ; Exposition LDB 18 l.326-332, EDOC 052 l.43, EDOC 053 l.13-15 ; marche forcée
   LDB 51 l.195 ; péripéties LDB 51 l.208-221.
-- Activités d'Étape, une par Personnage « autour d'un feu de camp » : EDOC 08 l.131-180.
-- Mer : MDG 13 l.111, MDG 15 l.76, l.104-108, l.267, l.303-305. Fleuve : MSRC 7 l.21.
-- Auberge : qualité et prix LDB 66 l.5-28, ACE 04 l.246 ; boisson LDB 09 l.473-485 ; Pari LDB 09 l.389 ; jeux NADJ 16 ;
-  rumeurs EDOC 08 l.151-153, EDOC 09 l.19-23.
+- Activités d'Étape, une par Personnage « autour d'un feu de camp » : EDOC 053 l.5-54.
+- Mer : MDG 61 l.72, MDG 78 l.75, MDG 79 l.26-30, MDG 80 l.5, l.41-43. Fleuve : MSRC 28 l.5.
+- Auberge : qualité et prix LDB 66 l.5-28, ACE 23 l.56 ; boisson LDB 09 l.471-483 ; Pari LDB 09 l.387 ; jeux NADJ 54 ;
+  rumeurs EDOC 053 l.25-27, EDOC 055 l.11-15.
 - Au code : `src/noyau/restFlow.ts:204`, `:435`, `:562-578`, `:759` ; `travelFlow.ts:314` ; `travelPostes.ts:136`
   derrière `voyage-etapes` (défaut `false`) ; `voyageEnMer/` ; `riverVoyageFlow.ts:862` ;
   `innFlow.ts:42` ; `tavernFlow.ts:237` ; `medicFlow.ts:72`.
@@ -48,24 +48,24 @@ dans les lits d'une chambre ou les places d'un abri, et à part ceux qui restent
 - Prix du livre (LDB 66 l.12-16) : chambre commune 10 sc, chambre privée 10/–, écurie 10 sc, repas 1/–, bière la pinte
   3 sc, vin la bouteille 10 sc ; la grande chambre « coûte le double du prix et convient à 4 invités » (LDB 66 l.28).
 - Piètre, une taverne d'Altstadt (« Les tavernes bon marché et répugnantes, offrent des atmosphères enfumées sous des
-  plafonds bas », EDO 10 l.181) : chambre commune 5 sc, repas 6 sc, bière 3 sc ; avis « méfiez-vous des voleurs »
+  plafonds bas », EDO 75 l.99) : chambre commune 5 sc, repas 6 sc, bière 3 sc ; avis « méfiez-vous des voleurs »
   (« les invités qui dorment dans des chambres communes doivent se méfier des voleurs », LDB 66 l.26) et 10 % de
   Courante galopante (« Consommer des aliments et des boissons de piètre qualité comporte un risque de 10 %
   d'exposition à la *Courante galopante* », LDB 66 l.5) ; les quatre en chambre commune, 11 sc chacun.
-- Normale, La Fin du Voyage (« une vaste auberge respectable », EDO 10 l.519) : chambre commune 10 sc, chambre privée
+- Normale, La Fin du Voyage (« une vaste auberge respectable », EDO 75 l.425) : chambre commune 10 sc, chambre privée
   10/– (2 lits), grande chambre 20/– (4 lits), repas 1/–, écurie 10 sc par cheval ; avis des voleurs. Qui dort où : les
   quatre portraits dans la grande chambre, « 4 sur 4 » ; tarif par personne (#3004), la part de chacun (6/–) sous son
   nom, réglable, et le total ; « Passer la nuit ». Postes de soirée : boire (bière, la pinte 3 sc), écouter les
   rumeurs, jouer, se faire soigner (le barbier de la maison), dormir.
 - Grande, une auberge de la Dreieckeplatz (« plusieurs auberges et tavernes haut de gamme […] Les prix sont élevés en
-  conséquence (le double de ceux indiqués […] page 302) », EDO 10 l.295) : chambre privée 1 CO, grande chambre 2 CO,
+  conséquence (le double de ceux indiqués […] page 302) », EDO 75 l.209) : chambre privée 1 CO, grande chambre 2 CO,
   repas 2/– ; boire le vin, 10 sc la bouteille ; les quatre en grande chambre, 12/– chacun.
 - À valider : une seule activité de soirée par héros (transposition de l'Étape, aucun RAW) ; « Boire » demande une
-  offre au noyau (M12 de l'audit ; la règle d'ivresse existe, LDB 09 l.475) ; l'écurie n'est pas une offre du noyau
+  offre au noyau (M12 de l'audit ; la règle d'ivresse existe, LDB 09 l.473) ; l'écurie n'est pas une offre du noyau
   (`PRIX_DU_LIVRE` ne la connaît pas) ; l'offre de l'hôte à gauche, alors que les jeux montrent le rail des services de
   la maison ; les offres de chaque maison sont une donnée d'adaptation (la piètre sans chambre ni écurie, sur le modèle
-  de l'asile de nuit d'ACE 04 l.246, qui ne vend que la chambre commune et le repas ; la grande sans chambre commune) ;
-  à la Dreieckeplatz, EDO 10 l.295 double tous les prix, LDB 66 l.5 les seules chambres et repas : le vin reste au prix
+  de l'asile de nuit d'ACE 23 l.56, qui ne vend que la chambre commune et le repas ; la grande sans chambre commune) ;
+  à la Dreieckeplatz, EDO 75 l.209 double tous les prix, LDB 66 l.5 les seules chambres et repas : le vin reste au prix
   du livre ; le barbier n'est qu'à la Fin du Voyage ; tenancier et maître d'hôtel anonymes, leurs répliques sont des
   exemples ; un avis par risque, sans pictogramme propre ; le ruban de l'hôte, « La nuit et le repas », libellé neuf
   repris du service `nuit` du rail de la même maison.
@@ -76,7 +76,7 @@ dans les lits d'une chambre ou les places d'un abri, et à part ceux qui restent
 
 ### jeux-de-taverne
 - La même maison, service « Les jeux » : la table sous sa lanterne, trois joueurs PNJ, la place libre ; l'Al-zahr,
-  les fléchettes, le bras de fer (NADJ 16) ; sièges, mise, pot, « S'asseoir et lancer les dés ».
+  les fléchettes, le bras de fer (NADJ 54-69) ; sièges, mise, pot, « S'asseoir et lancer les dés ».
 - À valider : jeux proposés par maison ; mise libre (le livre ne chiffre pas) ; nombre cible et variante rapide non
   montrés.
 - À valider (#4585) : la partie d'un jeu de taverne pose la mise au pied du corps de sa page (`page/pied`), sans la
@@ -86,7 +86,7 @@ dans les lits d'une chambre ou les places d'un abri, et à part ceux qui restent
 - Clairière de nuit (lune, lisière, feu, tente, diligence dételée). La nourriture se choisit par héros, sur sa carte
   du bandeau (« Ration » ou « Rien », `src/i18n/messages/fr/`, choix de `src/noyau/restFlow.ts:163`).
 - Qui dort où : l'abri se choisit, « Petite tente », « Belle étoile » ou « Abri de fortune » (Test de Survie en
-  extérieur, LDB 09 l.554) ; les places de la petite tente (deux, toutes prises), ceux qui restent dehors, ceux qui
+  extérieur, LDB 09 l.552) ; les places de la petite tente (deux, toutes prises), ceux qui restent dehors, ceux qui
   dorment dans leur sac de couchage (+20 au froid, LDB 74 l.60) ; le temps ; « Ce que la nuit jouera » : le froid
   (Résistance), le repos ; « Passer la nuit ». La sortie « Reprendre la route ».
 - À valider : tente sans effet chiffré aux livres (LDB 74 l.62, règle maison `exposition-tente-annule`) ; le nombre
@@ -105,7 +105,7 @@ dans les lits d'une chambre ou les places d'un abri, et à part ceux qui restent
 ### services-du-lieu-medecin
 - La page des services du quartier (rail : auberge, taverne, guilde des Joailliers, guilde des Médecins, Guet),
   le cabinet en image, le docteur et son boniment ; le patient se choisit par son portrait dans le bandeau ; soins :
-  Panser (Guérison, LDB 09 l.260), Recoudre (Chirurgie, LDB 10 l.184, LDB 18 l.314).
+  Panser (Guérison, LDB 09 l.260), Recoudre (Chirurgie, LDB 10 l.182, LDB 18 l.312).
 - Payer : chaque acte se paie au lancer du Test (`src/noyau/medicFlow.ts:182`), par le bénéficiaire (#3004) :
   « À payer », « Bourse de Greta », « Payer et soigner ». La page des soins est celle des soins entre héros
   (état `soins-entre-heros`, `exploration-et-recit.md`).
@@ -128,15 +128,15 @@ dans les lits d'une chambre ou les places d'un abri, et à part ceux qui restent
   (`herosDeLInterlude`, `src/hote/ecran/interlude.ts`) : la page de campagne montre le même écran. Chaque Activité dit son lieu dans la
   donnée (`service` de `src/data/activities.json`, un lieu de `src/data/lieux-services.json`) ; le décor n'ajoute que les noms
   de la ville sur le plan (`sources/lieux-et-nuit/carte-de-la-ville.js`). Au-delà de huit lieux, deux enseignes par rang.
-- Le plan de Bögenhafen ; sept lieux épinglés, chacun une Activité (LDB 23 l.132-240) ; le lieu choisi à droite, son
+- Le plan de Bögenhafen ; sept lieux épinglés, chacun une Activité (LDB 23 l.130-238) ; le lieu choisi à droite, son
   hôte (le tenancier et sa réplique), ses seules activités et « Envoyer Mira à la taverne ».
 - À gauche, par héros : l'Événement de sa période (LDB 22 l.5, LDB 23 l.15, `evenement`) et le compteur de ses
   Activités restantes sur trois (LDB 23 l.5, `HerosDInterlude`, `src/noyau/interludeEnVue.ts`) ; l'avis de la reprise
   (LDB 23 l.13-19). La sortie est la pastille « Reprendre la route » (le noyau ne tient pas de semaine courante).
-  « Semer la dissension » dit ses deux Activités (LDB 23 l.240).
+  « Semer la dissension » dit ses deux Activités (LDB 23 l.238).
 - Le même écran porte la préparation d'une bataille de masse (`bataille-de-masse-preparation`, `combat-suite.md`).
 - À valider : le PNJ d'un lieu est une adaptation de scénario ; restriction par
-  Classe (LDB 23 l.195) ; l'effet de l'Événement n'est pas montré.
+  Classe (LDB 23 l.193) ; l'effet de l'Événement n'est pas montré.
 - À valider (#4585) : les Activités restantes et le lieu choisi sur la grille commune des colonnes, « Envoyer » au
   pied fixe ; sur la carte, la place du héros tenue vide à chaque étiquette où personne ne va : une étiquette garde sa
   largeur quel que soit son occupant.

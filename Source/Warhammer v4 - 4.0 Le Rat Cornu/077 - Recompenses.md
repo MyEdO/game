@@ -19,10 +19,10 @@ La croupe de la Bête ressemble à la fourrure d'un léopard. Son aile gauche a 
 
 Si les Personnages réussissent à tuer la Bête, ils peuvent étudier la brûlure mutée : elle est entourée de chair fortement calcinée qui brille d'une teinte verdâtre.
 
-| LA BÊTE - GRIFFON MUTÉ |                                                          |    |    |    |    |    |   |    |    |   |    |
-|------------------------|----------------------------------------------------------|----|----|----|----|----|---|----|----|---|----|
-| M                      | CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |    |    |    |    |    |   |    | B  |   |    |
-| 6                      | 55                                                       | 45 | 50 | 50 | 45 | 60 | – | 20 | 40 | – | 66 |
+| LA BÊTE - GRIFFON MUTÉ |     |     |     |     |     |     |     |     |     |     |     |
+|------------------------|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
+| M                      | CC  | CT  | F   | E   | I   | Ag  | Dex | Int | FM  | Soc | B   |
+| 6                      | 55  | 45  | 50  | 50  | 45  | 60  | –   | 20  | 40  | –   | 66  |
 
 **Traits :** Arme (Serres) +9, Armure 2, Corruption (Mineure), Langue préhensile (Dents aiguisées) +8 (10), Morsure (Bec crochu) +9, Perturbant (Cris terribles), Rage, Taille (Énorme), Vision nocturne
 

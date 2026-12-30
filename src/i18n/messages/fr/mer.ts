@@ -47,7 +47,7 @@ export const mer = {
   'plongee.descendDeBord': '{qui} reste sur le navire',
   'plongee.hisser': 'La hisser à bord',
   'plongee.resterEnSurface': 'Rester à la surface',
-  // ── #1318 V8c₃ — ÉQUIPAGE DE NAVIRE (`noyau/shipCrew.ts`, `crew.*`, MDG 09/13/14/15) : chansons de
+  // ── #1318 V8c₃ — ÉQUIPAGE DE NAVIRE (`noyau/shipCrew.ts`, `crew.*`, MDG 39-47/59-70/71-77/78-81) : chansons de
   // marin, résolution d'unité navale, Moral et solde hebdomadaire, désertion. ──
   'crew.moraleDelta': "Moral de l'équipage : {delta} ({before} → {after}).",
   'crew.moraleFacteur': '{facteur} : {delta} (Moral à {total})',
@@ -58,7 +58,7 @@ export const mer = {
   'crew.santeDeLEquipage': "Santé de l'équipage",
   'crew.maladieEnIncubation': 'en incubation',
   'crew.maladieDeclaree': 'déclarée',
-  // ── #1318 V8c₃ — VOYAGE MARITIME (`noyau/voyageEnMer/`, `sv.*`, MDG 12-15). Mêmes règles que les
+  // ── #1318 V8c₃ — VOYAGE MARITIME (`noyau/voyageEnMer/`, `sv.*`, MDG 54-81). Mêmes règles que les
   // flux de voyage déjà migrés : titres d'étape en `step.*`, journal / verdicts / libellés d'action ici.
   // L'ASPECT du vent, le CÔTÉ de dérive et les Compétences lancées (Voile/Ramer/Résistance) se lisent à la
   // donnée par `refLabel`. ──
@@ -76,7 +76,7 @@ export const mer = {
   'sv.orientation': 'Orientation (DR {dr}) : {repere}',
   'sv.orientationAuPhare': 'Orientation (DR {dr}, {signal} +{bonus}) : {repere}',
   'sv.dayTitle': 'Journée en mer',
-  // MDG 14 l.55
+  // MDG 72 l.50
   'sv.waterBarrelTainted': 'Tonneau d’eau contaminé',
   'sv.waterBarrel': 'Tonneau d’eau',
   'sv.seasickFirst': 'Mal de mer du premier voyage',
@@ -106,7 +106,7 @@ export const mer = {
   'sv.courseChange': 'Changement de cap (dérive {side}) : {desc}',
   'sv.courseChangeSansDerive': 'Changement de cap : {desc}',
   'sv.courseChangeDejaCompte': 'Changement de cap : {desc} Ce retard est déjà compté dans la traversée.',
-  // Les côtés d'un navire (`FireArc`). MDG 13 l.321
+  // Les côtés d'un navire (`FireArc`). MDG 64 l.18
   'bord.tribord': 'tribord',
   'bord.babord': 'bâbord',
   'bord.proue': 'proue',
@@ -122,7 +122,7 @@ export const mer = {
   'sv.detailFuir': 'Course-poursuite : distancer la cogue.',
   'sv.detailCombattre': 'Refuser l’abordage et se défendre — abordage immédiat.',
   'sv.detailSoumettre': 'Laisser fouiller la cale ({pct} % de la cargaison pillée) puis livrer un tribut à Stromfels.',
-  // MDG 15 l.147
+  // MDG 79 l.68
   'sv.sourcePillage': 'Pillage des forbans',
   'sv.detailLivrer': 'Un marin est emmené — perte réelle d’équipage, l’équipage est ébranlé.',
   'sv.detailRefuser': 'Les forbans passent à l’abordage.',
@@ -142,7 +142,7 @@ export const mer = {
   'sv.vent.est': 'Vent d’est',
   'sv.desertionSous': 'Désertion : chaque marin, {seuil} ou moins',
   'sv.deserteurs': 'déserteur(s)',
-  // ── #1318 V8c₄ — CRITIQUES DE NAVIRE (`engine/shipCritical.ts`, `shipCrit.*`, MDG 13). La ligne d'un
+  // ── #1318 V8c₄ — CRITIQUES DE NAVIRE (`engine/shipCritical.ts`, `shipCrit.*`, MDG 70). La ligne d'un
   // Critique de coque (entrée `critiqueDeNavire`, `redigerLEntree`, `hote/journal.ts`) dit sa localisation
   // (`localisations-de-coque.json`).
   'shipCrit.critiquesDeCoque': 'Critiques de Coque supplémentaires',
@@ -163,7 +163,7 @@ export const mer = {
   'grappins.rompue': '{name} cède.',
   'grappins.echappee': 'Toutes les lignes de grappin sont coupées : le groupe s’échappe.',
   'grappins.tientSaLigne': '{name} tient sa ligne de grappin.',
-  // ── #1318 V8c₄ — POSTES D'ÉTAPE DE VOYAGE (`noyau/travelPostes.ts`, `tp.*`, EDOC 08). La protection
+  // ── #1318 V8c₄ — POSTES D'ÉTAPE DE VOYAGE (`noyau/travelPostes.ts`, `tp.*`, EDOC 048-054). La protection
   // magique reprend `eff.meteoConjuree`/`eff.protectionDuFroid` (V8c₂ — MÊME phrase que l'Exposition du moteur),
   // et les deux libellés de Test viennent de `skills.json` (`refLabel`), plus d'un « Résistance » écrit ici.
   'tp.modWeather': 'Météo : {weather}',
@@ -190,8 +190,8 @@ export const mer = {
   'port.actionBuy': 'Achat',
   'port.actionSell': 'Vente',
   'port.buyerSearch': 'Recherche d’acheteur',
-  // ── #1318 V8c₅ — NAUFRAGE en mer (`noyau/shipwreck.ts`, `wreck.*`, MDG 13 l.672 / LDB 09 l.372 /
-  // LDB 18 l.344). La Compétence (Natation) vient de `skills.json` : jamais bakée au gabarit.
+  // ── #1318 V8c₅ — NAUFRAGE en mer (`noyau/shipwreck.ts`, `wreck.*`, MDG 70 l.23 / LDB 09 l.370 /
+  // LDB 18 l.342). La Compétence (Natation) vient de `skills.json` : jamais bakée au gabarit.
   'wreck.sinks': '{ship} sombre corps et biens.',
   'wreck.unconscious': '{name} — inconscient dans les flots : emporté sans pouvoir nager.',
   'wreck.issueSwims': 'rejoint la surface et nage vers la côte',

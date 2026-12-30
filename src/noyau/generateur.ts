@@ -142,7 +142,7 @@ function sansLesCles<T extends object>(objet: T | undefined, part: (cle: string)
 
 /** L'entité `ent` devenue le PNJ que `tirage` tire de `gen` sous `cat`, ou ses fautes (`refusDeLEntite`) : le profil
  *  standard de son espèce, porté au Niveau tiré de sa carrière, celle de l'édition (`carriereSousLEdition`). Ce que
- *  l'auteur a écrit d'autre reste. EDO 11 l.17-21 ; CRB 013 l.9-13 */
+ *  l'auteur a écrit d'autre reste. EDO 79 l.13-17 ; CRB 013 l.9-13 */
 export function avecLePnj(ent: SceneEntity, gen: GenerateurDePnj, tirage: TirageDuGenerateur, cat: Catalogue): { ent: SceneEntity } | { fautes: FauteDEntite[] } {
   const lu = relire(gen, tirage, cat);
   if ('fautes' in lu) return lu;

@@ -12,9 +12,11 @@ Ancien fervent adepte de Sigmar et garde de Middenheim, Jan s'était habitué au
 
 Jan rentra chez lui, sa foi ébranlée, et se mit à boire. C'est au Rat Noyé que le Croc Jaune le trouva, ou plus précisément, dans le caniveau ruisselant d'urine à l'extérieur de la taverne où il avait pris l'habitude de boire son salaire, en train de discuter morosement avec les rats. Jan fut séduit par la vision du culte, celle d'un Empire truffé de corruption, au bord d'un effondrement apocalyptique. Avec le zèle d'un nouveau converti, il réintégra les rangs de la Garde ; depuis, il fournit des informations au Croc Jaune.
 
-#### JAN GUTERWASS - CULTISTE MINEUR DU CROC JAUNE **M CC CT F E I Ag Dex Int FM Soc B**
+#### JAN GUTERWASS - CULTISTE MINEUR DU CROC JAUNE
 
-4 37 41 38 31 40 38 28 33 35 41 12
+| M   | CC  | CT  | F   | E   | I   | Ag  | Dex | Int | FM  | Soc | B   |
+|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
+| 4   | 37  | 41  | 38  | 31  | 40  | 38  | 28  | 33  | 35  | 41  | 12  |
 
 **Compétences :** Athlétisme 60, Corps à corps (Base) 47, Esquive 50, Projectiles (Arbalète) 61, Savoir (Skavens) 34, Signes secrets (Skavens) 35
 

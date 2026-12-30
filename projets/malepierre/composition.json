@@ -5679,7 +5679,8 @@
     "maison": "Franc-tireur de la campagne de Mordheim, profil « chevalier », valeurs d’adaptation MyEdO/game#5215.",
     "trappings": [
      {
-      "texte": "armure de plates et de mailles"
+      "id": "armure-lourde",
+      "decritLeTraitArmure": true
      },
      {
       "id": "lance-de-cavalerie"
@@ -23914,7 +23915,7 @@
      "book": "livre-de-base",
      "page": 330
     },
-    "maison": "Espèce de la campagne de Mordheim dérivée du profil standard : Caractéristiques moins 10 (LDB 77 l.109), traits hors Arme (LDB 77 l.111), valeur d’adaptation MyEdO/game#5215",
+    "maison": "Espèce de la campagne de Mordheim dérivée du profil standard : Caractéristiques moins 10 (LDB 77 l.107), traits hors Arme (LDB 77 l.109), valeur d’adaptation MyEdO/game#5215",
     "grantGroups": [
      "mort-vivant"
     ],
@@ -26731,7 +26732,7 @@
     "source": {
      "book": "archives-de-l-empire-1",
      "page": 94,
-     "note": "ADE I 08 l.141"
+     "note": "ADE I 41 l.141"
     },
     "shape": {
      "id": "marteau_guerre"
@@ -27190,7 +27191,7 @@
     "source": {
      "book": "livre-de-base",
      "page": 300,
-     "note": "LDB 63 l.58"
+     "note": "LDB 63 l.56"
     },
     "shape": {
      "id": "plastron"
@@ -27247,7 +27248,7 @@
     "id": "seul-contre-plusieurs",
     "type": "reglesOptionnelles",
     "label": "Seul contre plusieurs",
-    "ref": "MyEdO/game#5215",
+    "citation": "MyEdO/game#5215",
     "maison": "Dans Mordheim, qui se bat seul contre plusieurs, sans ami près de lui, éprouve son courage à chaque tour. Test de Calme Intermédiaire, à plus de 10 mètres de tout allié : valeurs du projet, MyEdO/game#5215",
     "group": "Psychologie",
     "kind": "flag",

@@ -1,7 +1,7 @@
 /**
  * Ce qu'un Sort fait à un corps : ses Dégâts en Formule, le Projectile qu'émettent son Flow ou un effet déclenché, celui qui
- * traverse, la mort défaite ou évitée. LDB 46 l.101 ; LDB 48 l.43, l.423 ; LDB 50 l.71 ; LRCC 23 l.257, l.301 ; VDM 06 l.268-270 ;
- * VDM 09 l.500 ; VDM 10 l.517, l.551 ; #6255
+ * traverse, la mort défaite ou évitée. LDB 46 l.104 ; LDB 48 l.43, l.421 ; LDB 50 l.71 ; LRCC 23 l.257, l.301 ; VDM 39 l.27-29 ;
+ * VDM 57 l.264 ; VDM 63 l.267, l.301 ; #6255
  */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
@@ -179,7 +179,7 @@ describe('Un Projectile qui traverse sa cible', () => {
   });
 });
 
-describe('Un Mouvement accordé (VDM 09 l.500)', () => {
+describe('Un Mouvement accordé (VDM 57 l.264)', () => {
   const MOUVEMENT = { op: 'actionSupplementaire', quoi: 'mouvement', metres: 100 };
 
   it('porte de 100 m au prochain Tour, sans offrir d’Action', () => {
@@ -195,7 +195,7 @@ describe('Un Mouvement accordé (VDM 09 l.500)', () => {
   });
 });
 
-describe('Ramener un mort à la vie (VDM 06 l.268-270)', () => {
+describe('Ramener un mort à la vie (VDM 39 l.27-29)', () => {
   poserLesSorts(...SORTS);
   /** `cible` meurt, le balayage constate, puis `minutes` passent. */
   const mourir = (minutes: number, plus: Partial<Combatant> = {}) => {

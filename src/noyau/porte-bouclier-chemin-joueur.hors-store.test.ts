@@ -1,5 +1,5 @@
 /**
- * Porte-bouclier au chemin JOUEUR (AA 13 l.84 ; LDB 13 l.151) : popin de Défense, parade au Bouclier
+ * Porte-bouclier au chemin JOUEUR (AA 86 l.79 ; LDB 13 l.151) : popin de Défense, parade au Bouclier
  * déclarée, « Dégâts » déclarés, Défense gagnée par le jet nu, le dé fixé ou le forçage. #1093.
  */
 import { elanFixe } from '../engine/elan.testkit';
@@ -72,7 +72,7 @@ function confirme(): string[] {
   return tirages;
 }
 
-/** Frappe du bouclier : BF 4 + Dégâts 2 + DR opposé − BE 4 (PA 0), AA 13 l.84 ; LDB 13 l.151. */
+/** Frappe du bouclier : BF 4 + Dégâts 2 + DR opposé − BE 4 (PA 0), AA 86 l.79 ; LDB 13 l.151. */
 function attendFrappe(): void {
   const res = defenseEnCours(G())!.result!;
   expect(res.advantageTo).toBe('defenseur');
@@ -81,7 +81,7 @@ function attendFrappe(): void {
   const tirages = confirme();
   expect(tirages.filter((t) => t === '1..100'), 'aucun d100 neuf : la frappe EST le Test opposé').toEqual([]);
   expect(cur('a1').wounds.current).toBe(PB_ORQUE - (4 + 2 + netSL - 4));
-  expect(G().battle!.advantagePools!.groupe, '−2 de la réaction ; la défense gagnée n’en rapporte pas (AA 11 l.24)').toBe(RESERVE - 2);
+  expect(G().battle!.advantagePools!.groupe, '−2 de la réaction ; la défense gagnée n’en rapporte pas (AA 84 l.24)').toBe(RESERVE - 2);
   expect(cur('d1').usedShieldReactionRound).toBe(true);
 }
 

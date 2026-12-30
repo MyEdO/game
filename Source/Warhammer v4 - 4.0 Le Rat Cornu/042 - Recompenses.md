@@ -51,9 +51,9 @@ Ce démon est une créature renfrognée à la voix sourde et emplie de souffranc
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4 | 30 | 30 | 35 | 30 | 35 | 30 | 35  | 25  | 30 | 10  | 12 |
 
-**Compétences :** Focalisation (*Dhar*) 55, Langue (Magick) 50 **Traits :** Arme (Griffes) +6, Corruption (Modérée), Démoniaque 9+, Feu de Tzeentch, Instable, Langue
+**Compétences :** Focalisation (*Dhar*) 55, Langue (Magick) 50 **Traits :** Arme (Griffes) +6, Corruption (Modérée), Démoniaque 9+, Feu de Tzeentch, Instable, Langue préhensile +3 (3 mètres), Peur 1
 
-préhensile +3 (3 mètres), Peur 1 **Sorts :** Attaques en chaîne, Carreau, Explosion
+**Sorts :** Attaques en chaîne, Carreau, Explosion
 
 ### **Theodor, Cultiste et gérant de Windhund**
 

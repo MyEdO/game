@@ -84,8 +84,8 @@ import { attaqueEnCours } from './attaqueEnCours';
 /** La garde de la sévérité d'une Blessure critique que `c` inflige avec `arme` : au choix du porteur (`capaciteDeDeuxJets` `critique`) ou de l'invocateur de l'effet qui la double
  *  (`effetDeDeuxJets`), au choix entre le jet et ses chiffres inversés (`inversionsDeLArme`), imposée au plus bas
  *  (capacité `critiqueAuPlusBas` de l'arme, ou d'une pièce que `cible` porte à `lieu`), un seul jet sans aucune ou quand
- *  un choix et le plus bas s'annulent (valeur maison, #6968). Point de fusion unique. LDB 41 l.170 ; AA 13 l.57 ;
- *  CRB 086 l.304 ; CRB 024 l.54 ; ADE II 04 l.248, l.364 ; DPG 34 l.103 ; LSS 05 l.61 */
+ *  un choix et le plus bas s'annulent (valeur maison, #6968). Point de fusion unique. LDB 41 l.170 ; AA 86 l.57 ;
+ *  CRB 086 l.304 ; CRB 024 l.54 ; ADE II 21 l.246, l.362 ; DPG 34 l.103 ; LSS 05 l.61 */
 export function gardeDuCritique(
   c: Combatant | undefined | null, arme: Weapon | undefined, cible: Combatant, lieu: HitLocation, cat: Catalogue,
 ): GardeDeSeverite | undefined {
@@ -97,7 +97,7 @@ export function gardeDuCritique(
   return auChoix;
 }
 
-/** Qui choisit entre les deux jets de sévérité de `c` : lui-même par sa capacité, sinon l'invocateur de l'effet. LDB 41 l.170 ; AA 13 l.57 */
+/** Qui choisit entre les deux jets de sévérité de `c` : lui-même par sa capacité, sinon l'invocateur de l'effet. LDB 41 l.170 ; AA 86 l.57 */
 function choixDeLaSeverite(c: Combatant, cat: Catalogue): GardeDeSeverite | undefined {
   if (capaciteDeDeuxJets(c, 'critique', cat)) return { mode: 'auChoix' };
   const effet = effetDeDeuxJets(c, 'critique');
@@ -131,7 +131,7 @@ export function activeCombatant(battle: BattleState): Combatant | undefined {
 
 /** L'Avantage que l'État du défenseur accorde à l'assaillant, lu en DONNÉES (`incomingAdvantage` →
  *  `passive` `incomingAdvantage`, kind `etat`), jamais par le nom de l'État. Le gain profite au jet en cours puis
- *  persiste : à appeler une seule fois par attaque, avant le 1er jet, pas sur une relance. LDB 14 l.204 ; LDB 16 l.125 */
+ *  persiste : à appeler une seule fois par attaque, avant le 1er jet, pas sur une relance. LDB 14 l.202 ; LDB 16 l.125 */
 export function applyIncomingAdvantage(get: Get, attacker: Combatant, target: Combatant, weapon: Weapon): void {
   const adv = incomingAdvantage(target, weapon.type, get().catalogue);
   if (adv > 0) {
@@ -141,7 +141,7 @@ export function applyIncomingAdvantage(get: Get, attacker: Combatant, target: Co
 }
 
 /** Le coup d'un invisible que `target` n'aperçoit pas : elle est Surprise, et sait qu'on l'attaque, sauf d'un corps caché (effet
- *  `memoireDeLInvisible`, qui ouvre son Test de repérage des Rounds suivants) ; celui d'un leurre le démasque à ses yeux (`demasquer`). À appeler avant le premier dé du coup. VDM 12 l.554 */
+ *  `memoireDeLInvisible`, qui ouvre son Test de repérage des Rounds suivants) ; celui d'un leurre le démasque à ses yeux (`demasquer`). À appeler avant le premier dé du coup. VDM 75 l.447 */
 export function surprendreParLInvisible(get: Get, attacker: Combatant, target: Combatant): void {
   const { battle, catalogue: cat, forgerUnId } = get();
   if (!battle || isInanimate(target) || isOutOfAction(target, cat)) return;
@@ -179,7 +179,7 @@ export function attackWeaponOf(resolveTrapping: TrappingResolver, scene: Scene |
   const enMain: Weapon = pa.dualSecond ? enSecondeMain(auDe) : pa.dualMode ? { ...auDe, desDeuxArmes: true } : auDe;
   // DPG 21 l.203
   if (pa.tourbillon && !enMain.sansCritique) return { ...enMain, sansCritique: true };
-  // AA 12 l.7-30
+  // AA 85 l.7-30
   return pa.manoeuvre ? armeDeLaManoeuvre(enMain, garanti(entreeDe('maneuvers', pa.manoeuvre, cat), pa.manoeuvre, 'manœuvre déclarée')) : enMain;
 }
 
@@ -205,7 +205,7 @@ export function tourbillonOffert(s: Jeu & Partial<CatalogueDeLaPartie>): number 
 }
 
 /** La manœuvre que l'attaque en attente offre à son attaquant de déclarer, et l'effet qu'elle usera (`manoeuvresAccordees`) :
- *  à la portée de son arme, contre l'adversaire qu'il vise ou contre qui il était Engagé au Round passé. AA 12 l.9, l.28 */
+ *  à la portée de son arme, contre l'adversaire qu'il vise ou contre qui il était Engagé au Round passé. AA 85 l.9, l.28 */
 export function manoeuvreOfferte(s: Jeu & Partial<CatalogueDeLaPartie>): ReturnType<typeof manoeuvresAccordees>[number] | undefined {
   const coup = attaqueDeLAction(s);
   if (!coup) return undefined;
@@ -214,7 +214,7 @@ export function manoeuvreOfferte(s: Jeu & Partial<CatalogueDeLaPartie>): ReturnT
   return manoeuvresAccordees(attaquant, cat).find(({ def }) => def.ciblage === arme.type && def.surLAttaque && ouverte[def.surLAttaque.apres]);
 }
 
-/** L'arme `w` de la 2ᵉ frappe du Maniement de deux armes, dans la main secondaire. LDB 10 l.765-773 ; DPG 34 l.45 */
+/** L'arme `w` de la 2ᵉ frappe du Maniement de deux armes, dans la main secondaire. LDB 10 l.761-769 ; DPG 34 l.45 */
 export const enSecondeMain = (w: Weapon): Weapon => ({ ...w, hand: 'secondaire', desDeuxArmes: true });
 
 /** Arme de l'attaque gratuite de créature `maneuverId` de `attacker` : celle du jet piloté
@@ -228,9 +228,9 @@ export function armeDeLaGratuite(attacker: Combatant, maneuverId: string, weapon
 }
 
 /** Arme effectivement tirée : mêlée au contact, distance sinon (Atout Pistolet pour tirer en Combat
- *  rapproché — LDB Armes l.297-298), AUGMENTÉE de la munition pour un héros (Dégâts + Atouts combinés).
+ *  rapproché — LDB Armes LDB 62 l.282), AUGMENTÉE de la munition pour un héros (Dégâts + Atouts combinés).
  *  Centralisé pour que résolution / Chance / application voient la MÊME arme (munition, Empaleuse, reload), à la bande de
- *  son tir (`armeALaBandeDuTir`), sauf `versUneCase`. AA 08 l.91, l.95 ; MDG 12 l.472 ; AA 10 l.169, l.171 */
+ *  son tir (`armeALaBandeDuTir`), sauf `versUneCase`. AA 49 l.15, l.19 ; MDG 58 l.35 ; AA 78 l.35, l.37 */
 export function firedWeapon(
   resolveTrapping: TrappingResolver, scene: Scene | null, attacker: Combatant, target: Combatant,
   weaponUid: string | undefined = undefined,
@@ -250,10 +250,10 @@ export function firedWeapon(
   let w = ammo ? weaponWithAmmo(base, ammo, cat, atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined) : base;
   const { surchauffe } = loadRegister(attacker, arme);
   if (surchauffe && 'flat' in w.damage) w = { ...w, damage: { ...w.damage, flat: w.damage.flat + surchauffe.damage } }; // LRC 073 l.51
-  // MDG 12 l.450-462 ; ADE II 08 l.233 ; DPG 27 l.7
+  // MDG 58 l.13-25 ; ADE II 29 l.124 ; DPG 27 l.7
   if (combatants && attacker.mannedPoste) w = armeServie(w, serviceDeLaPiece(attacker.mannedPoste, attacker, combatants, cat), cat);
   // Règles d'arme CONTEXTUELLES de Groupe (LDB 62) repliées sur le profil : Lance de cavalerie hors Charge
-  // → improvisée (l.59) ; Fléau sans la Spécialisation → Dangereuse + aucun Atout (l.146-147). Liées ICI —
+  // → improvisée (l.58) ; Fléau sans la Spécialisation → Dangereuse + aucun Atout (l.146-147). Liées ICI —
   // funnel UNIQUE attaquant ⊕ arme ⊕ contexte — donc la MÊME arme transformée sert la touche/les Dégâts
   // (`resolveAttack` → `applyHit`) ET la Maladresse sur un RATÉ : `coupAuJet.resoudreLeCoup` et l'IA RE-DÉRIVENT l'arme
   // par `firedWeapon`, si bien que `dangerousNine` voit la Dangereuse du Fléau sans compétence.
@@ -265,7 +265,7 @@ export function firedWeapon(
 }
 
 /** `attacker` tire `w` sans équipe : servants aptes de la pièce qu'il sert (`servingCrewPresent`), sinon lui et ses
- *  alliés au contact (`effectifAuContactParmi`). Faux pour une arme sans `perteSansEquipe`. AA 10 l.148 ; ZI 13 l.193 ;
+ *  alliés au contact (`effectifAuContactParmi`). Faux pour une arme sans `perteSansEquipe`. AA 78 l.15 ; ZI 44 l.55 ;
  *  #4202 */
 export function tireSansEquipe(scene: Scene | null, attacker: Combatant, w: Weapon, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!w.perteSansEquipe) return false;
@@ -280,26 +280,26 @@ export const ceQueLePorteurChange = (c: Combatant, w: Weapon, cible: Combatant |
   return { atoutsDesImprovisees: qualitesDesImprovisees(c, cat), defautsIgnores: defautsIgnoresDe(c, w, cat), qualitesConferees: qualitesGagnees(w, recus, coup, cat), passifsConferes: armureIgnoreeEnPlus(w, recus, coup, cat), atoutsReleves: atoutsRelevesDe(c, w, cat) };
 };
 
-/** LDB 62 l.176 */
+/** LDB 62 l.174 */
 export function weaponContextOf(attacker: Combatant, w: Weapon, target: Combatant | undefined = undefined, opts: { harpoonRopeCut?: boolean; sansEquipe?: boolean } | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): WeaponContext {
   const objetSource = objetSourceDeLArme(attacker, w);
   return {
     charged: !!attacker.chargedThisTurn || !!w.enCharge,
     mounted: !!attacker.mountId,
-    sansAugmentation: manieSansAugmentation(attacker, w, w.type === 'distance' ? 'distance' : 'melee', cat), // LDB 62 l.139 ; CRB 086 l.19
+    sansAugmentation: manieSansAugmentation(attacker, w, w.type === 'distance' ? 'distance' : 'melee', cat), // LDB 62 l.137 ; CRB 086 l.19
     auContact: !!target && areInContact(attacker, target),
-    improvised: !!target && ramVsNonDoor(w, target, cat), // Bélier hors-porte → improvisée (ADE II 8 l.249)
-    // Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.717) : choix joueur (`opts`, #476) GATÉ sur
+    improvised: !!target && ramVsNonDoor(w, target, cat), // Bélier hors-porte → improvisée (ADE II 29 l.140)
+    // Mode de tir « corde séparée » (Lance-harpon, ADE II 12 l.75) : choix joueur (`opts`, #476) GATÉ sur
     // la capacité de l'arme (`ItemCapabilities.ropeMode`) — jamais un id d'arme en dur.
     harpoonRopeCut: !!opts?.harpoonRopeCut && !!objetSource && itemCapability(objetSource, 'ropeMode'),
-    maniement: maniementRetenu(attacker, w, w.hands, cat), // AA 08 l.190 ; AA 08 l.343
-    sansEquipe: !!opts?.sansEquipe, // AA 10 l.148 ; ZI 13 l.193
+    maniement: maniementRetenu(attacker, w, w.hands, cat), // AA 53 l.11 ; AA 59 l.7
+    sansEquipe: !!opts?.sansEquipe, // AA 78 l.15 ; ZI 44 l.55
     cible: target, // EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33
     ...ceQueLePorteurChange(attacker, w, target, cat),
   };
 }
 
-/** Restriction d'armes à distance EFFECTIVE (#471, NADJ 06 l.181 : « la PLUPART des lois locales
+/** Restriction d'armes à distance EFFECTIVE (#471, NADJ 21 l.131 : « la PLUPART des lois locales
  *  interdisent de faire appel à des projectiles ») — SEUL point de résolution du défaut, consommé
  *  par `firedAttackBlock` (gate joueur/IA) ET `resolveAttack` (application). `banRanged` explicite
  *  PRIME (`true`/`false` = dérogation assumée par l'auteur) ; absent + `firstBlood` = interdit PAR
@@ -330,14 +330,14 @@ export function refusDuDetourne(get: Get<JeuAvecCatalogue>, attaquant: Combatant
 }
 
 /** Les deux armes de `c` (`paireTenue`), chacune prête (`refusDeLArmeSansCible`) ; `undefined` sans paire.
- *  LDB 10 l.767-773 ; LDB 14 l.138 ; CRB 036 l.209 */
+ *  LDB 10 l.763-769 ; LDB 14 l.136 ; CRB 036 l.209 */
 export function paireDesDeuxArmes(get: Get<JeuAvecCatalogue>, c: Combatant): { principale: Weapon; secondaire: Weapon } | undefined {
   const paire = paireTenue(c, catalogueDu(get()));
   return paire && !refusDeLArmeSansCible(get, c, paire.principale) && !refusDeLArmeSansCible(get, c, paire.secondaire) ? paire : undefined;
 }
 
 /** Les deux armes de la double frappe du Talent de `c` : sa paire (`paireDesDeuxArmes`), sinon l'arme tenue qui compte pour
- *  deux (`compteDouble`), prête. LDB 10 l.767-773 ; DPG 34 l.45 */
+ *  deux (`compteDouble`), prête. LDB 10 l.763-769 ; DPG 34 l.45 */
 export function paireDeLaDoubleFrappe(get: Get<JeuAvecCatalogue>, c: Combatant): { principale: Weapon; secondaire: Weapon } | undefined {
   const cat = catalogueDu(get());
   const double = (w: Weapon): boolean => w.derivedFromItem == null && resolveQualities(w, cat).some((q) => q.caps?.compteDouble) && !refusDeLArmeSansCible(get, c, w);
@@ -350,7 +350,7 @@ export function paireDeLaDoubleFrappe(get: Get<JeuAvecCatalogue>, c: Combatant):
 /** Refus d'une attaque de `active` à l'arme `w` qui ne dépendent pas de la cible : effectif de la pièce
  *  servie, portée que ses statuts interdisent (`refusDAttaquer`), arme qui entrave un combattant
  *  par un pion qu'elle tient (`armeTientUnPion`), arme impossible hors de sa Taille (`impossibleHorsDeSaTaille`), puis, pour un tir, légalité et ressource, celles de sa pièce comprises (`refusDeLaPiece`).
- *  LDB 14 l.41 ; LDB 62 l.335 ; NADJ 06 l.181 ; AA 10 l.148 ; CRB 042 l.61 ; LDB 62 l.258 ; CRB 086 l.238 ; ADE II 02 l.750 */
+ *  LDB 14 l.41 ; LDB 62 l.333 ; NADJ 21 l.131 ; AA 78 l.15 ; CRB 042 l.61 ; LDB 62 l.256 ; CRB 086 l.238 ; ADE II 12 l.108 */
 export function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w: Weapon): ReturnType<typeof firedAttackBlock> {
   const b = get().battle;
   const tir = { qui: nomDe(active), arme: dataLabel(w.label) };
@@ -360,16 +360,16 @@ export function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combat
   if (interdite) return interdite;
   if (w.uid != null && armeTientUnPion(b?.combatants ?? [], w.uid))
     return { motif: 'armeQuiEntrave', ...tir };
-  if (impossibleHorsDeSaTaille(w, active.size, catalogueDu(get()))) // ADE II 02 l.750
+  if (impossibleHorsDeSaTaille(w, active.size, catalogueDu(get()))) // ADE II 12 l.108
     return { motif: 'armeHorsDeSaTaille', ...tir };
   if (w.type !== 'distance') return null;
   if (tirInterdit(active, w, catalogueDu(get())))
     return { motif: 'sansSpecialisationDeTir', ...tir };
-  // Tir en étant *Engagé* : impossible sauf Atout d'arme Pistolet (`LDB 14 l.41`, `LDB 62 l.284-285`).
+  // Tir en étant *Engagé* : impossible sauf Atout d'arme Pistolet (`LDB 14 l.41`, `LDB 62 l.282-283`).
   // Refus AVANT les gates de ressource : recharger ne débloquerait rien.
   if (isEngaged(active, b?.combatants ?? []) && !canFireWhileEngaged(w, catalogueDu(get())))
     return { motif: 'engageSansPistolet', ...tir };
-  // Restriction d'armes à distance de la rencontre (#471, NADJ 06 l.181) — même refus AVANT tout autre
+  // Restriction d'armes à distance de la rencontre (#471, NADJ 21 l.131) — même refus AVANT tout autre
   // gate de ressource (Recharge/munition), pour ne pas dire « recharger » à une arme de toute façon bannie.
   if (banRangedActive(b)) return { motif: 'armesADistanceBannies', arme: tir.arme };
   const piece = refusDeLaPiece(b?.combatants ?? [], w.uid, catalogueDu(get()));
@@ -403,7 +403,7 @@ export function refusDuLargage(s: JeuAvecCatalogue, tireur: Combatant, arme: Wea
 }
 /** Les engagés de `cible`, `attaquant` compris, quand son tir est un tir dans la mêlée : la rangée en vigueur existe et
  *  la cible est engagée avec l'un de ceux que nomme son `engageeAvec` (un allié de l'attaquant, ou quiconque) ; aucun
- *  sinon. LDB 14 l.114 ; CRB 036 l.203 */
+ *  sinon. LDB 14 l.112 ; CRB 036 l.203 */
 export function engagesDuTirDansLaMelee(battle: BattleState, attaquant: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   const rangee = rangeeDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', cat);
   if (!rangee) return [];
@@ -412,7 +412,7 @@ export function engagesDuTirDansLaMelee(battle: BattleState, attaquant: Combatan
   return rangee.engageeAvec !== 'allie' || engages.some(allie) ? engages : [];
 }
 
-/** LDB 14 l.106. */
+/** LDB 14 l.104. */
 export function crowdEligible(scene: Scene | null, battle: BattleState, attacker: Combatant, target: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   return battle.combatants.filter(
     (c) => c.id !== attacker.id && !isOutOfAction(c, cat) && c.pos && auContact(scene, c, target, cat),

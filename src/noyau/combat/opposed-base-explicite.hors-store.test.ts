@@ -224,7 +224,7 @@ describe('ATTAQUE DU JUGE — le bonus de DR joue AVANT le départage, jamais à
     const sansBonus = resolveOpposed(aT, def);
     expect(sansBonus.decidedBy).toBe('dr');
     expect(sansBonus.winner).toBe('attaquant');
-    // +1 DR au défenseur (Piège-lame, LDB 62 l.280) : les DR s'égalisent → la nue tranche, et pour lui.
+    // +1 DR au défenseur (Piège-lame, LDB 62 l.278) : les DR s'égalisent → la nue tranche, et pour lui.
     const avecBonus = resolveOpposed(aT, bumpSL(def, 1));
     expect(avecBonus.decidedBy).toBe('valeur');
     expect(avecBonus.winner).toBe('defenseur');

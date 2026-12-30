@@ -46,7 +46,7 @@ const catDArtefacts = catalogueDeTest({
   ] as never,
 });
 
-describe('genreDArtefactDe — le genre d’artefact d’un objet du catalogue (ADE II 04 l.25-36)', () => {
+describe('genreDArtefactDe — le genre d’artefact d’un objet du catalogue (ADE II 21 l.25-36)', () => {
   it.each([
     ['melee', undefined, 'arme'], ['distance', undefined, 'arme'], ['ammunition', undefined, 'fleche'],
     ['armor', undefined, 'armure'], ['melee', true, 'bouclier'], ['trapping', undefined, undefined],

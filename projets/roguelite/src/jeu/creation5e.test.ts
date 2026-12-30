@@ -118,7 +118,7 @@ describe('recrues : la création 5e du noyau', () => {
     expect(ecarts).toEqual([]);
   }, 60_000);
 
-  it('le nom d’une recrue se tire au sexe tiré de la recrue : son prénom, et le suffixe de son patronyme nain, dans la banque de son sexe ; le nom de clan suit. LDB 05 l.621-645', () => {
+  it('le nom d’une recrue se tire au sexe tiré de la recrue : son prénom, et le suffixe de son patronyme nain, dans la banque de son sexe ; le nom de clan suit. LDB 06 l.305-329', () => {
     const ecarts: string[] = [];
     const sexes = new Set<string>();
     for (const [p, recrues] of recruesDesProfils()) {

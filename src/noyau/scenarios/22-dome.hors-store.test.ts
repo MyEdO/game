@@ -25,7 +25,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
- * DÔME (`LDB 47 l.410`) : preuve LIVE sur la scène RÉELLE du scénario — le sort du CATALOGUE (ses ops,
+ * DÔME (`LDB 47 l.408`) : preuve LIVE sur la scène RÉELLE du scénario — le sort du CATALOGUE (ses ops,
  * son Indice en donnée) pose l'aura, et c'est le vrai chemin de touche (`applyAttackResult`) qui décide.
  * Un TIR venu du dehors ouvre la sauvegarde ; le MÊME coup en MÊLÉE n'en ouvre aucune.
  */
@@ -57,7 +57,7 @@ function startDome(): { sorciere: Combatant; protegee: Combatant; archer: Combat
   return { sorciere, protegee, archer: enemies[0], orc: enemies[1] };
 }
 
-describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.410)', () => {
+describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.408)', () => {
   beforeEach(() => { seedBattleRng(1); });
 
   it('le sort pose une aura dont l’Indice vient de la DONNÉE, et sa ZdE est un DIAMÈTRE (LDB 47 l.28)', () => {

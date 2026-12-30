@@ -9,7 +9,7 @@ import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-// #1097 — l'Esquive de Désengagement (LDB 15 l.43) lit les lignes d'Esquive du contexte : monté −20 (LDB 14 l.184).
+// #1097 — l'Esquive de Désengagement (LDB 15 l.43) lit les lignes d'Esquive du contexte : monté −20 (LDB 14 l.182).
 describe('Désengagement : Esquive du cavalier', () => {
   /** La cible de l'Esquive jetée au Désengagement, le héros `monte` ou à pied. */
   function esquiver(monte: boolean): number {

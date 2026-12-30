@@ -5,7 +5,7 @@ import {
 } from '../../scripts/guards/lib/weatherTestModQuarantine.mjs';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 
-// QUARANTAINE du CANAL de la météo (EDOC 8 l.82, #341 ; MDG 13 l.185, #1936 ; #6655). Le lecteur
+// QUARANTAINE du CANAL de la météo (EDOC 052 l.35, #341 ; MDG 63 l.26, #1936 ; #6655). Le lecteur
 // `lignesDuCiel` (qui produit la ligne « Météo : … ») n'est importable QUE par les étages de Test canoniques
 // (`combat.ts` : attack/defenseModifiers/baseTestMods ; `ligneDeJet.ts` : le monteur d'une ligne de jet ;
 // `travelPostes.ts` : rangées d'Activité). Garde

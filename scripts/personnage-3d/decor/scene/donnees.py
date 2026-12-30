@@ -18,7 +18,7 @@ d'adaptation, chacune en fraction de la primitive qui la porte (son rang dans la
 - `rideau-scene` : une tringle de fer à pommes et ses anneaux ; une frise plissée et festonnée pendue à la tringle,
   bordée d'un galon doré qui suit ses plis ; deux pans plissés du sol à la frise, serrés à mi-hauteur vers le dehors
   par une embrasse de deux cordons dorés.
-- `rideau-de-box` (#7260, Livre d'Ubersreik 04 l.140) : la même tringle, courte ; un seul pan lourd, tiré sur le côté,
+- `rideau-de-box` (#7260, BIU 12 l.92) : la même tringle, courte ; un seul pan lourd, tiré sur le côté,
   pendu à ses anneaux.
 - `escalier-loge` : quatre marches de planches sur leurs joues, contremarches sous le nez ; à gauche, sur la lisse
   basse de la recette, deux pilastres à chanfreins arrêtés coiffés d'une boule de laiton, un limon et une main

@@ -1,6 +1,6 @@
 /**
  * Le contrecoup du Vent qu'un lancement canalise (`domains.contrecoup`) : ce que coûtent le dé du Test, l'Imparfaite et le
- * composant. EDOC 13 l.228-232 ; LDB 46 l.89 ; LDB 49 l.5 ; CRB 072 l.81 ; TOS 27 l.11-13
+ * composant. EDOC 100 l.3-7 ; LDB 46 l.92 ; LDB 49 l.5 ; CRB 072 l.81 ; TOS 27 l.11-13
  */
 import type { z } from 'zod';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -22,7 +22,7 @@ export interface PorteurDeChiffres { chiffres: readonly RangeeDeChiffres[]; sour
 export interface ContrecoupEnJeu { source: EffectSource; contrecoup: NonNullable<EntreeDuDataset<'domains'>['contrecoup']> }
 
 /** Les contrecoups que court un Test de `test` sur un Sort du Domaine `domaine`, canalisé par `canaux` : celui du Domaine, et
- *  ceux des Vents canalisés, au lancer les seuls qui valent pour tout Sort. EDOC 13 l.230 ; TOS 27 l.11 */
+ *  ceux des Vents canalisés, au lancer les seuls qui valent pour tout Sort. EDOC 100 l.5 ; TOS 27 l.11 */
 export function contrecoupsDuTest(domaine: string | undefined, canaux: readonly string[], test: 'incantation' | 'focalisation', cat: Catalogue = catalogueDuProcessus()): ContrecoupEnJeu[] {
   return [...new Set([...(domaine === undefined ? [] : [domaine]), ...canaux])].flatMap((id) => {
     const contrecoup = entreeDe('domains', id, cat)?.contrecoup;
@@ -31,17 +31,17 @@ export function contrecoupsDuTest(domaine: string | undefined, canaux: readonly 
   });
 }
 
-/** Le contrecoup d'un Sort du Chaos, sous son option (`regles.incantation.contrecoupDuChaos`). EDOC 13 l.293-295 */
+/** Le contrecoup d'un Sort du Chaos, sous son option (`regles.incantation.contrecoupDuChaos`). EDOC 103 l.32-34 */
 export function contrecoupDuChaos(sort: { famille?: string }, cat: Catalogue = catalogueDuProcessus()): ContrecoupEnJeu[] {
   const contrecoup = sort.famille === 'chaos' ? entreeDe('regles', 'incantation', cat)?.contrecoupDuChaos : undefined;
   return contrecoup?.gatedByRule && ouvertParSaRegle(contrecoup, cat) ? [{ source: { kind: 'regleOptionnelle', id: contrecoup.gatedByRule.id }, contrecoup }] : [];
 }
 
-/** Le coût en DR d'un pas de Surincantation sous `contrecoups`, `pas` sans eux : le plus bas. EDOC 13 l.230 */
+/** Le coût en DR d'un pas de Surincantation sous `contrecoups`, `pas` sans eux : le plus bas. EDOC 100 l.5 */
 export const pasSousLeContrecoup = (contrecoups: readonly ContrecoupEnJeu[], pas: number): number =>
   Math.min(pas, ...contrecoups.flatMap(({ contrecoup }) => contrecoup.pasDeSurincantation ?? []));
 
-/** Ce que `contrecoups` font de chaque Imparfaite de `c`, son composant utilisé (`composant`) ou non. LDB 46 l.111 ;
+/** Ce que `contrecoups` font de chaque Imparfaite de `c`, son composant utilisé (`composant`) ou non. LDB 46 l.114 ;
  *  LDB 49 l.5 ; CRB 072 l.81 ; TOS 27 l.11 ; TT 11 l.23 */
 export function regimeDeLImparfaite(c: Pick<Combatant, 'talents'>, contrecoups: readonly ContrecoupEnJeu[], composant: boolean, jetMax?: number) {
   const tous = contrecoups.map((x) => x.contrecoup);
@@ -75,7 +75,7 @@ export interface TirageDu { severite: Severite; zone?: ZoneDuContrecoup; sansRem
  * `propre` : la sévérité due aux raisons du Test (Critique, Maladresse, échec d'une incantation focalisée) ; `composant` :
  * l'ingrédient est utilisé ; `porteurs` : les chiffres en jeu, dont chacun joue sa première rangée qui vaut (aucun sans
  * dé) ; `impose` : celle qu'un effet du lanceur lie à ce double, à la place de la moindre. Une rangée qui aggrave relève la première Mineure due, et ne tire la sienne qu'à défaut.
- * LDB 46 l.89 ; LDB 49 l.5 ; VDM 02 l.157 ; EDOC 13 l.230-232, l.258 ; TOS 27 l.13
+ * LDB 46 l.92 ; LDB 49 l.5 ; VDM 10 l.157 ; EDOC 100 l.5-7, EDOC 101 l.13 ; TOS 27 l.13
  */
 export function suitesDuDe(
   test: { propre: Severite | null; roll: number; reussi: boolean; composant: boolean; impose?: Severite },

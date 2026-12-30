@@ -138,7 +138,7 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
   });
 });
 
-describe('Gardien éternel — reconstitué hors rencontre, il garde son lieu (Middenheim 04 p.115)', () => {
+describe('Gardien éternel — reconstitué hors rencontre, il garde son lieu (Middenheim 38 p.115)', () => {
   beforeEach(() => seedBattleRng(20260627));
   const HEROS = combattantDeTest({ id: 'h', camp: 'groupe', label: 'Kurt', wounds: blessuresDeBase(20) });
   const ailleurs = (): Scene => ({ ...scene(), id: 'ailleurs' });

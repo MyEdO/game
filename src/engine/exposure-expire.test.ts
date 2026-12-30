@@ -20,7 +20,7 @@ function hero(): Combatant {
   }) as Combatant;
 }
 
-describe('dissipation comptée depuis le dernier Test — politique de durée DÉCLARÉE sur l’effet (LDB 18 l.330/334)', () => {
+describe('dissipation comptée depuis le dernier Test — politique de durée DÉCLARÉE sur l’effet (LDB 18 l.328/332)', () => {
   it('PARITÉ : les pénalités d’Exposition (froid ET chaleur) sont les SEULES à déclarer `expiresOnRespite`', () => {
     for (const kind of ['froid', 'chaleur'] as const) {
       const c = hero();
