@@ -1,19 +1,15 @@
 /**
  * LES ÉLÉMENTS DE LA VUE DANS LE KIT (#5205, #5236) : le renderer web des éléments communs aux hôtes (`Element`,
  * `src/hote/elements.ts`), chaque type dans les primitives du kit. Aucun libellé : chaque texte vient de l'élément. Un
- * élément qui se joue porte son `Jeu` en JSON (`data-jeu`),  un formulaire se lit à
- * l'instant où il se joue (`jeuDuClic`). Un plan cite les dessins de ses symboles, que le projet donne
+ * élément qui se joue porte son `Jeu` en JSON (`data-jeu`), un formulaire se lit à l'instant où il se joue (`jeuDuClic`). Un plan cite les dessins de ses symboles, que le projet donne
  * (`MotifsDuProjet`), posés une fois. MyEdO/game#5628, MyEdO/game#5652
  */
 import type { Appel, Bouton, Element, Jet, Jeu, Ligne, Plan, Puce, Saisie, Ton } from '../../src/hote/elements';
-
 import { apercuDe, esc, type DessinDIcone, type portrait as portraitDuKit } from './kit';
 import { auxSeparateurs } from './listes';
 import { suivreLaPrise } from './marques';
 import { tournerLaPage, type LecteurDeTable } from './pages';
 import { installerLesListesAChoisir } from './saisies';
-
-
 
 /** Les dessins des symboles que le projet donne : le cadre de chaque dessin et chaque dessin par sa clé `<motif>/<n>`
  *  (`CADRE_DES_MOTIFS`, `DESSINS_DES_MOTIFS`). */

@@ -1,4 +1,8 @@
-/* Le plateau des pions (`plateau.ts`, `ecranDeCombat.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran de combat (`ouvrirLeCombat`) : sa scène, qui couvre la fenêtre quel que soit le projet qui la donne, son champ qui défile et ses ronds du zoom, le chrome du combat dans sa scène fixe, la vitesse, la coupure et les réglages du son, les marques des pions et leurs coups, les textes flottants (le récit de la fin, au gabarit du kit : `ecran.css`, `recit.css` ; posé, il retire le décor du combat), et en source vivante la main du joueur (`mainDuJoueur.ts`) : ses cases jouables, ses pions désignés et ses zones ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`), ses compagnies (`compagnies.ts`) et son écran (`ecranDeLaCarte.ts`). */
+/* Le plateau des pions (`plateau.ts`, `ecranDeCombat.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus. Puis l'écran
+   de combat (`ouvrirLeCombat`) : son champ qui défile, la vitesse, la coupure et les réglages du son, les marques des pions et leurs
+   coups, les textes flottants, le récit de la fin qui, posé, retire le décor du combat, et la main du joueur (`mainDuJoueur.ts`) : ses
+   cases jouables, ses pions désignés et ses zones. Puis l'écran de la bande (`bande.ts`), la carte du monde (`carte.ts`) et son écran
+   (`ecranDeLaCarte.ts`). */
 .plateau { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .plateau-sol { position: absolute; display: block; overflow: visible; }
 .champ-de-bataille .plateau-sol { will-change: transform; }
