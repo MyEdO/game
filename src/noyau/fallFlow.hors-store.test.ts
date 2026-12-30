@@ -18,7 +18,7 @@ import { nomDe } from '../engine/nom';
 import { testOuvert } from './testDeScene.testkit';
 
 /**
- * Chute VOLONTAIRE (LDB 15 l.80-84 ; LDB 13 l.86 ; EDO 01 l.231), jouée dans la cascade : `franchirLArete` ouvre au but
+ * Chute VOLONTAIRE (LDB 15 l.80-84 ; LDB 13 l.86 ; EDO 09 l.153), jouée dans la cascade : `franchirLArete` ouvre au but
  * `'test'` la chaîne des déclarations (une étape de choix par tombant tenu, l'une après l'autre), puis la bande des seuls
  * tombants qui tentent le Test d'Athlétisme ; son applier règle la chute de chacun, ses 1d10 dans la même séquence.
  */
@@ -44,7 +44,7 @@ const top = { x: 2, y: 0 };
 const foot = { x: 2, y: 1 };
 
 /** 4×3 : la chambre (1,1) à la couche 1 (4 m), murée sur trois côtés ; croisée E franchissable sur la rue (2,1) au rez,
- *  d'où l'on se suspend pour ne chuter que de `suspendu` m (EDO 01 l.231). */
+ *  d'où l'on se suspend pour ne chuter que de `suspendu` m (EDO 09 l.153). */
 function etage(suspendu: number): Scene {
   const s = emptyScene('scene-test', 4, 3);
   const tiles = new Array(12).fill('vide') as Terrain[];
@@ -172,7 +172,7 @@ describe.each(FALAISES)('franchirLArete, chute — exploration, un tombant, $are
   });
 });
 
-describe('franchirLArete, chute — exploration, le groupe tombe (EDO 01 l.231)', () => {
+describe('franchirLArete, chute — exploration, le groupe tombe (EDO 09 l.153)', () => {
   let A = '';
   let B = '';
   let C = '';

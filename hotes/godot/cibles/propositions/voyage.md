@@ -35,7 +35,7 @@ Textes repris du jeu : libellés de `src/i18n/messages/fr/` (« Arrivée à {lie
 l.3151-3167 ; « Journée de descente », « Navigation », « Vent de côté capté » l.3223-3281 ; « Journée en mer »,
 « Progression », « Coque », « Moral » l.3480-3539) ; rôles et compétences de `src/data/crew-roles.json` ; profil et
 traits de la Cogue de `src/data/vehicles.json` et `src/data/naval-traits.json` (la phrase mécanique de chaque trait,
-verbatim) ; péripétie « Voyage éreintant ! » (LDB 51 l.215) et « Barrage de débris » (MSRC 7 l.128), texte du livre.
+verbatim) ; péripétie « Voyage éreintant ! » (LDB 51 l.215) et « Barrage de débris » (MSRC 31 l.11), texte du livre.
 Les phrases de récit sur les cartes des héros et sur l'image sont des exemples de prose, pas des textes du jeu.
 
 ## evenement-de-route
@@ -89,7 +89,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   Gabarit `escale` du kit (`hotes/kit/escale.ts`).
 - Une seule entrée pour la diligence (audit §7) : la plaque du mode, sous « Partir » ; le cartouche « Lignes du
   Rochet » et son « Prendre un billet » sont retirés (le billet se paie au départ, `src/noyau/billetFlow.ts:1-9`).
-  Sous le départ, ce que la diligence coûte : le billet de La Diligence s'arrête aux Sept Rayons (EDO 01 l.142, `suite`
+  Sous le départ, ce que la diligence coûte : le billet de La Diligence s'arrête aux Sept Rayons (EDO 09 l.67, `suite`
   du billet de `projets/jeu-de-role/campagnes/diligence/diligence-projet.json`), la place vers Altdorf se paie donc au tarif du livre,
   115 km à l'extérieur à –/1 par kilomètre (LDB 51 l.184, `billetImplicite`, `src/engine/travel.ts:170`) : 9/– 7 sc.
   Un seul départ : les routes de l'étape sont à sens unique (`from`, `src/noyau/worldMap.ts:176`), aucun retour vers
@@ -107,13 +107,13 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   champs, la palissade de pieux sous sa tour de guet dans la forêt, le rempart crénelé et son portail.
 - Règle : « La majorité des auberges situées en dehors des grandes villes sont entourées d'un mur d'un type ou d'un
   autre. Il est fait de bois ou de pierre selon les régions, et mesure en général 2 à 4 mètres de haut »
-  (EDO 01 l.27).
+  (EDO 08 l.13).
 - À valider : Sept Rayons n'a aucun `services` en donnée : le cartouche « Auberge » (Entrer, Dormir, Recueillir des
   informations) et son boniment sont à écrire ; le texte de présentation du lieu est un exemple ; « billet en main »
   vers Altdorf est un exemple ; durées des départs (« 5 j », « 2 j ») en plaques ; « Ouvrir la carte » en pastille
   sous la carte du trajet ; bourses affichées sur les cartes des héros ; sortie « Explorer » ; le livre ne dit pas
   l'enceinte des Sept Rayons (« La disposition de l'Auberge des Sept Rayons ressemble beaucoup à celle de l'auberge de
-  La Diligence », EDO 02 l.184), c'est une valeur d'adaptation ; aucun champ d'enceinte au schéma du lieu
+  La Diligence », EDO 17 l.5), c'est une valeur d'adaptation ; aucun champ d'enceinte au schéma du lieu
   (`src/noyau/monde/scene.ts`) ; services et départs identiques d'un état à l'autre, quand l'image varie aussi ceux
   du lieu (hameau à pied, bourg et son forgeron).
 - À valider (#4585) : les départs dans le corps du panneau bas, qui défile ; le service d'accueil dans une case d'hôte
@@ -127,12 +127,12 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   rôles en mer ; il se pose aux postes de bord (`affecterAuRoleABord(crewId, 'timonier')`), jamais dans un bandeau de
   jet. Le billet porte à son pied la Chance qui reste à Mira. Aucune pastille « Faire halte ».
 - Règle montrée : vent modéré de côté, +5 % de vitesse seulement en louvoyant, Test de Navigation Accessible (+20)
-  (MSRC 7 l.23-39) ; Navigation = Voile sur un bateau à voile, par le personnage à la barre (MSRC 7 l.11-13) ;
+  (MSRC 28 l.7-23) ; Navigation = Voile sur un bateau à voile, par le personnage à la barre (MSRC 27 l.5-7) ;
   `src/noyau/riverVoyageFlow.ts`, étape `fleuveVirementDeBord`.
 - À valider : le vent du jour écrit dans l'objet du temps à la place de la météo ; billet du jet ouvert (« Vent de
   côté capté · +5 % de vitesse ») ; aucun état de la coque à l'écran tant qu'elle est intacte ; le fleuve prend
   aujourd'hui d'office le meilleur pilote (`riverVoyageFlow.ts:254`) : lire le poste épinglé est une dette du noyau
-  (MSRC 7 l.13) ; trajet Grünburg, Altdorf du scénario de test 15 (distance d'auteur).
+  (MSRC 27 l.7) ; trajet Grünburg, Altdorf du scénario de test 15 (distance d'auteur).
 
 ## voyage-fluvial-peril
 - Cible écrite, « L'événement de route » : même contenant ; les deux choix sont ceux que le jeu pose
@@ -142,7 +142,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   commet et dit l'acte (« Enfoncer le barrage » pour le bélier) : le choix qui coûte 10 Dégâts de coque ne part
   plus d'un seul clic. Aucune pastille « Faire halte ».
 - Règle montrée : foncer inflige +10 Dégâts au barrage ainsi qu'à la coque ; à la main, 3d10 objets à déblayer
-  (MSRC 7 l.128) ; coque de la Barge 60 (`src/data/vehicles.json`).
+  (MSRC 31 l.11) ; coque de la Barge 60 (`src/data/vehicles.json`).
 - À valider : l'état de la coque (« 60 / 60 ») écrit sur le choix qui la coûte ; le libellé de la plaque selon la
   carte choisie ; pas de sceau du dé, ce péril n'étant pas tiré devant le joueur ; ruban « Péril du fleuve » ; le
   noyau clôt l'étape à la pose du choix : l'hôte tient la sélection jusqu'à la plaque.
@@ -150,15 +150,15 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 ## voyage-en-mer
 - Cible écrite : même écran, la cogue au centre, frise en milles, nuits en croissants ; les Tests d'équipage du
   jour en pastilles sur les cartes des héros, chacun nommé par son rôle.
-- Billet « Progression » : les trois héros dont le rôle est du Test (MDG 14 l.65 : Capitaine, Chansonnier, Mousse,
+- Billet « Progression » : les trois héros dont le rôle est du Test (MDG 73 l.11 : Capitaine, Chansonnier, Mousse,
   Navigateur, Timonier), le Navigateur compris ; le rôle essentiel écrit « +2 DR ×2 = +4 », la somme juste (+6) ;
   au pied, la Chance qui reste à chacun des trois.
 - « Dossier du navire » et « Postes de bord » sont deux pastilles d'ouverture sous le panneau du navire ; le bas
   gauche reste vide : rien n'y retourne nulle part et le jour avance seul.
-- Règle montrée : Tests d'équipage, DR additionnés, le rôle essentiel compte double (MDG 14 l.10-32) ; Progression
-  menée par le Capitaine (MDG 14 l.61-65), Orientation par le Navigateur (l.86-90) ; brise fraîche et vent latéral :
-  virement de bord (MDG 13 l.275-286) ; le DR d'équipage module la progression du jour (MDG 15 l.78) ; Moral à 75
-  au départ (MDG 14 l.133-143) ; `src/noyau/voyageEnMer/`.
+- Règle montrée : Tests d'équipage, DR additionnés, le rôle essentiel compte double (MDG 72 l.6-28) ; Progression
+  menée par le Capitaine (MDG 73 l.7-11), Orientation par le Navigateur (l.31-35) ; brise fraîche et vent latéral :
+  virement de bord (MDG 63 l.112-123) ; le DR d'équipage module la progression du jour (MDG 78 l.77) ; Moral à 75
+  au départ (MDG 74 l.3-13) ; `src/noyau/voyageEnMer/`.
 - À valider : panneau « La cogue » sous la carte (Coque, Moral, Eau douce, Vivres de l'équipage, valeurs du scénario
   de test 14) ; DR du billet d'exemple ; trajet Salzenmund, Erengrad de la campagne `loup-et-saumure` (550 milles),
   « 385 milles avant Erengrad » d'exemple ; date impériale d'exemple.
@@ -177,16 +177,16 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   (« Projectiles (Poudre noire) », « Divertissement (Chant) »). Le héros se presse au bandeau puis son poste
   (charte « Désigner le héros exécutant ») : `affecterAuRoleABord(crewId, roleId | null)`.
 - Plusieurs titulaires : la Vigie, tenue par Bjorn, offre une place de plus (« + ») ; Vigies, Mousses et Artilleurs
-  se tiennent à plusieurs (MDG 14 l.37). Poste « Repos » : aucun rôle (`shipRole: 'repos'`, `shipCrew.ts:71` ;
-  Mousse facultatif, MDG 14 l.15). L'Artilleur est ouvert : le verbe ne refuse rien (`shipCrew.ts:668`).
+  se tiennent à plusieurs (MDG 72 l.32). Poste « Repos » : aucun rôle (`shipRole: 'repos'`, `shipCrew.ts:71` ;
+  Mousse facultatif, MDG 72 l.11). L'Artilleur est ouvert : le verbe ne refuse rien (`shipCrew.ts:668`).
 - Panneau « Le bord » : Moral, Coque, Eau douce, Vivres, puis « Ce que la journée jouera » : Progression (Capitaine),
   Orientation (Navigateur), Entretien (les Mousses, rôle essentiel), soit les Tests du jour (`voyageCadence.ts`,
   `KINDS_SOUS_ORDRES` ; `src/data/crew-test-types.json`). Le Test de Perception ne se joue que sur circonstance
-  (MDG 14 l.80-82), le Tir de batterie en combat : ils n'y sont plus. Aucun « Reprendre la mer » : affecter ne
+  (MDG 73 l.25-27), le Tir de batterie en combat : ils n'y sont plus. Aucun « Reprendre la mer » : affecter ne
   suspend pas la traversée.
 - « Dossier du navire » en pastille d'ouverture sous le panneau ; sortie « Revenir à la traversée ».
-- Règle montrée : les neuf rôles et leur compétence (MDG 14 l.17-32, `src/data/crew-roles.json`) ; le Capitaine,
-  rôle essentiel du Test de Progression, compte double (MDG 14 l.17-32, l.61-65) ; `src/noyau/shipCrew.ts:87`.
+- Règle montrée : les neuf rôles et leur compétence (MDG 72 l.13-28, `src/data/crew-roles.json`) ; le Capitaine,
+  rôle essentiel du Test de Progression, compte double (MDG 72 l.13-28, MDG 73 l.7-11) ; `src/noyau/shipCrew.ts:87`.
 - À valider : la place de chaque poste sur la silhouette ; les rôles tenus par les marins montrés en médaillon sans
   portrait ; le billet du rôle visé ; le rôle de chaque héros rappelé sur sa carte.
 - À valider (#4585) : chaque poste a 148 px de large au moins et une tête de la hauteur d'un portrait, que le poste
@@ -201,7 +201,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   la Vigie est vide. Greta, choisie au bandeau, ouvre le panneau « Station de Greta » : une plaque par station que
   le navire offre, « Pont » armée, la phrase du livre de la station tenue dessous.
 - Verbe : `affecterALaStation(crewId, station | null)` (`src/noyau/actionsDuNoyau.ts:405`, `src/noyau/shipCrew.ts:896`).
-- Règle montrée : les stations et leur effet lors d'un Critique de navire (MDG 13 l.712, l.728, l.749,
+- Règle montrée : les stations et leur effet lors d'un Critique de navire (MDG 70 l.62, l.77, l.97,
   `src/data/stations.json`, phrase verbatim) ; une station ne s'offre que si le navire la porte
   (`src/engine/shipCritical.ts:208`) : la Cogue offre le gréement, le pont et les avirons.
 - À valider : la station en panneau du héros choisi plutôt qu'en zone du navire ; le « Repos » comme un poste ;
@@ -217,11 +217,11 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   quatre issues.
 - Fenêtre : `fC('activitesEnMer', 'activite', …)`, `fC('activitesEnMer', 'investir', …)`,
   `fC('activitesEnMer', 'cacher', …)`, puis `fV('activitesEnMer')` (`src/noyau/seaActivities.ts`).
-- Règle montrée : Activités en mer (MDG 15 l.265-299, `src/data/activities.json`). Mise, plafond, Enc libre et
+- Règle montrée : Activités en mer (MDG 80 l.3-37, `src/data/activities.json`). Mise, plafond, Enc libre et
   seuils sont des exemples.
 - À valider : les Activités sur le gabarit des postes ; le panneau de la semaine à droite ; l'Entraînement
   d'équipage toujours fermé au noyau (`src/noyau/seaActivities.ts:103-105`) alors que le navire a des marins PNJ
-  (MDG 15 l.293-299) : écart à trancher, hors de ce lot.
+  (MDG 80 l.31-37) : écart à trancher, hors de ce lot.
 
 ## dossier-du-navire
 - Modèle : la fiche du héros (`heros.md`, `fiche-possessions`), mêmes quatre panneaux aux mêmes places (#4585) :
@@ -239,7 +239,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   trois médaillons (Équipage, Aux voiles, Héros à un poste) ; les traits sur le gabarit des armes de la fiche ;
   « Salissures » et « Avaries » écrits « aucune » quand rien n'est à dire.
 - À valider (#4585) : le profil d'une possession prend les douze colonnes fixes de la fiche, chacune l'abréviation, le
-  nom entier au survol. Abréviations du livre : M, E, B, Man (Mer de Griffe 06 l.226), Enc (EDOC 07 l.233), la bête
+  nom entier au survol. Abréviations du livre : M, E, B, Man (Mer de Griffe 29 l.96), Enc (EDOC 044 l.52), la bête
   celles de LDB (`docs/raw/4e/combat.md:2707`). Sans abréviation au livre, libellés courts à valider : « Éq »
   (Équipage), « Cap » (Capacité ; le livre dit « Contenance »), « Ch » (Chargement), « Att » (Attelage, « 1 bête »
   au survol).
@@ -280,23 +280,23 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   le bandeau du jet, avant le dé, à la place du meuble de l'actif.
 - Rangées d'équipage : la manœuvre est un Test d'équipage, un jet par héros en rôle (`src/noyau/bandeDEquipage.ts`,
   `rangeesDEquipage`). À gauche le jet de Mira, Timonier, rôle essentiel compté double ; à droite les rangées des autres
-  rôles du Test (MDG 14 l.74-76 : Capitaine, Navigateur, Mousse, Timonier, Chansonnier), Bjorn en Mousse par défaut
-  (MDG 14 l.15). Seuils d'exemple.
+  rôles du Test (MDG 73 l.19-21 : Capitaine, Navigateur, Mousse, Timonier, Chansonnier), Bjorn en Mousse par défaut
+  (MDG 72 l.11). Seuils d'exemple.
 - Virage : réglage du jet, au centre, en trois plaques (`jetRegler('cascade', 'virage', n)`,
   `src/noyau/combat/manoeuvreDuNavire.ts`) ; il ne s'applique que si le Test réussit, l'avance toujours
   (`src/noyau/shipManeuver.ts:1-11`). Les modificateurs du Test en étiquettes. Réserves de Mira, « Lancer »,
   « Résilience ».
-- Règle montrée : Test de Manœuvre, Test de Navigation modifié par la Man du bateau (MDG 13 l.119) ; l'avance suit
-  la table de Progression : moitié de M, M−1, M, M+1, M+2 (MDG 13 l.68-75) ; Peu maniable, −1 DR aux Tests de Voile
+- Règle montrée : Test de Manœuvre, Test de Navigation modifié par la Man du bateau (MDG 62 l.9) ; l'avance suit
+  la table de Progression : moitié de M, M−1, M, M+1, M+2 (MDG 61 l.32-39) ; Peu maniable, −1 DR aux Tests de Voile
   (`src/data/naval-traits.json`) ; `src/engine/shipNavigation.ts:50`.
 - À valider : le virage par crans de 45° et ses libellés (« Bâbord 45° », « Cap tenu », « Tribord 45° ») ; les
   rangées listées à droite, chacune lancée à son tour ; le navire adverse dans l'ordre avec sa Coque en barre ; cases
   dorées pour l'avance possible, cases rouges pour le bord où porte la batterie adverse ; lignes du journal
   réécrites (le jeu écrit « Bordée {side} de {ship} sur {target}… ») ; le tour de Mira hors
   manœuvre (plaques « Manœuvrer », « Bordée », « Attaque ») n'est plus l'image ; la Distance de course-poursuite
-  (MDG 13 l.353-402) se joue pendant la traversée, son écran est `course-poursuite-en-mer`.
+  (MDG 65 l.3-52) se joue pendant la traversée, son écran est `course-poursuite-en-mer`.
 
-- À valider : le Test d'équipage (DR additionnés, MDG 14 l.13) n'est ni simple, ni opposé, ni étendu : il garde la grille
+- À valider : le Test d'équipage (DR additionnés, MDG 72 l.9) n'est ni simple, ni opposé, ni étendu : il garde la grille
   commune d'avant le dé (`combat.md`) avec « Test d'équipage » en grande ligne, son réglage en ligne 1, ses notes à la
   place de la phrase, les testeurs à droite ; écart porté au ticket #4574.
 
@@ -306,8 +306,8 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   options (« Boulet et poudre » armée, « Mitraille et poudre »), et deux étiquettes (« 2 pièces à bâbord », « Un DR
   pour toutes ») ; à droite les rangées des autres rôles du Test. « Lancer », « Résilience ».
 - Étape `tirDeBatterie` (`src/noyau/combat/bordee.ts`).
-- Règle montrée : Tir de batterie, Test d'équipage (MDG 14 l.126-130) ; munitions de `src/data/trappings.json`
-  (MDG 12). Seuils d'exemple.
+- Règle montrée : Tir de batterie, Test d'équipage (MDG 73 l.71-75) ; munitions de `src/data/trappings.json`
+  (MDG 54-58). Seuils d'exemple.
 - À valider : la munition réglée dans le bandeau pour tout le bord, alors que `approvisionnerLaPiece(posteUid,
   ammoUid | null)` (`:317`) la pose pièce par pièce : réglage de flux à créer,
   `jetRegler('cascade', 'munition', ammoUid)`, qui approvisionne chaque pièce qui porte.
@@ -317,7 +317,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   centre le Test et la durée de l'effet ; à droite les chansons du jeu en cartes, la première armée.
 - Verbe `chanterLaChanson(shipId)` (`:112`), réglage `jR('cascade', 'chanson', id)`
   (`src/noyau/combat/chansonDeMarin.ts`).
-- Règle montrée : Chanson de marin (MDG 09 l.32-40, `src/data/sea-shanties.json`, titres et effets du jeu).
+- Règle montrée : Chanson de marin (MDG 39 l.32-40, `src/data/sea-shanties.json`, titres et effets du jeu).
 - À valider : les chansons en cartes dans la colonne de droite du bandeau ; « une seule chanson par quart » en
   sous-titre.
 
@@ -342,8 +342,8 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   livre, deux cartes (« Accorder la relâche », armée ; « Refuser la relâche ») et la plaque qui commet, libellée de
   la carte choisie.
 - Fenêtre : `fC('relacheATerre', 'accorder', bool)` (`src/noyau/voyageEnMer/`).
-- Règle montrée : relâche à terre, désertion sur 04 ou moins (MDG 15 l.244) ; son effet sur le Moral au prochain
-  conseil (MDG 14 l.159, l.167, l.192-202).
+- Règle montrée : relâche à terre, désertion sur 04 ou moins (MDG 79 l.164) ; son effet sur le Moral au prochain
+  conseil (MDG 74 l.29, l.37, l.61-71).
 - À valider : carte puis plaque pour un choix que le noyau clôt à la pose (l'hôte tient la sélection).
 
 ## mer-conseil-de-bord
@@ -352,7 +352,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   plaque « Payer ». À droite « Bourses du groupe » : la part de chaque héros, réglable (#3004,
   `bourse({ parts, total })`).
 - Fenêtre : `fC('conseil', 'paie', id)` puis `fF('conseil')` (`src/noyau/shipCrew.ts:402-605`).
-- Règle montrée : la paie et le Moral (MDG 14 l.139, l.147-178, `src/data/crew-morale.json`, `src/data/jauges.json`). Soldes, parts et
+- Règle montrée : la paie et le Moral (MDG 74 l.9, l.17-48, `src/data/crew-morale.json`, `src/data/jauges.json`). Soldes, parts et
   avoirs sont des exemples.
 - À valider : la part de chacun avant « Payer » ; le noyau ne la reçoit pas : `fC('conseil', 'paie', id)` débite
   sans répartition. Choix à créer, `fC('conseil', 'parts', { [heroId]: sous })`, sur le modèle de
@@ -363,11 +363,11 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   entière ; dessous, le bandeau du jet avant le dé : Aldric, au moteur, Test d'Initiative, l'enjeu au centre,
   « Lancer » et ses réserves.
 - Étape du Test d’équipage qu’un Critique au moteur ouvre, en voyage (`ouvrirLesCritiques`, `src/noyau/critiqueDeNavire.ts`).
-- Règle montrée : Fuite de vapeur, 1d10–5 Dégâts (1 minimum) qui ignorent l'Armure (MDG 12 l.324-330). Seuil et dé
+- Règle montrée : Fuite de vapeur, 1d10–5 Dégâts (1 minimum) qui ignorent l'Armure (MDG 56 l.128-134). Seuil et dé
   d'exemple.
 - Le décor porte la cogue à vapeur, au large à droite du contenant : cheminée, fumée et jet de vapeur
   (`vapeur` de l'état) ; la Propulsion à vapeur est une Amélioration posée sur
-  un bateau (MDG 12 l.305-311).
+  un bateau (MDG 56 l.109-115).
 - À valider : la panne dans le contenant d'événement de la route ; le navire petit et hors du contenant, qui tient
   le centre.
 

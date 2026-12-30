@@ -1,16 +1,78 @@
-# Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone - Index
+# Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone — Index
 
-- [Avant-propos](<01 - Avant-propos.md>) — p. 6
-- [Introduction](<02 - Introduction.md>) — p. 7-8
-- [En route vers Middenheim](<03 - En route vers Middenheim.md>) — p. 9-31
-- [Middenheim](<04 - Middenheim.md>) — p. 32-39
-- [LE PLAN MACHIAVÉLIQUE](<05 - LE PLAN MACHIAVELIQUE.md>) — p. 40-46
-- [Enquêtes préliminaires](<06 - Enquetes preliminaires.md>) — p. 47-60
-- [LE CARNAVAL](<07 - LE CARNAVAL.md>) — p. 61-79
-- [Les pouvoirs en place](<08 - Les pouvoirs en place.md>) — p. 80-98
-- [LE TRAÎTRE DÉMASQUÉ](<09 - LE TRAITRE DEMASQUE.md>) — p. 99-116
-- [Fiches de PNJ](<10 - Fiches de PNJ.md>) — p. 117-150
-- [dopplegänger](<11 - doppleganger.md>) — p. 151
-- [HYPNOTISME](<12 - HYPNOTISME.md>) — p. 152
-- [POINTS D’EXPÉRIENCE](<13 - POINTS D'EXPERIENCE.md>) — p. 153
-- [CALENDRIER DES ATTRACTIONS PRINCIPALES](<14 - CALENDRIER DES ATTRACTIONS PRINCIPALES.md>) — p. 154-167
+- [01 - Couverture](<01 - Couverture.md>) — p.1-3
+- [02 - SOMMAIRE](<02 - SOMMAIRE.md>) — p.4-5
+- [03 - CREDITS](<03 - CREDITS.md>) — p.5
+- [04 - AVANT-PROPOS](<04 - AVANT-PROPOS.md>) — p.6
+- [05 - Introduction](<05 - Introduction.md>) — p.6-7
+- [06 - L'histoire](<06 - L'histoire.md>) — p.7
+- [07 - Les chapitres](<07 - Les chapitres.md>) — p.7
+- [08 - Deroulement de l'aventure](<08 - Deroulement de l'aventure.md>) — p.7-8
+- [09 - En route vers Middenheim](<09 - En route vers Middenheim.md>) — p.9
+- [10 - Nos chemins se separent](<10 - Nos chemins se separent.md>) — p.9-10
+- [11 - Evenements optionnels](<11 - Evenements optionnels.md>) — p.11
+- [12 - Le droit chemin](<12 - Le droit chemin.md>) — p.11-12
+- [13 - Altdorf](<13 - Altdorf.md>) — p.13-14
+- [14 - Le voyage](<14 - Le voyage.md>) — p.14-19
+- [15 - L'arrivee](<15 - L'arrivee.md>) — p.20-24
+- [16 - Lieu de sejour](<16 - Lieu de sejour.md>) — p.25
+- [17 - Personnel des Armes du Templier](<17 - Personnel des Armes du Templier.md>) — p.26-29
+- [18 - L'accueil de la Main Pourpre](<18 - L'accueil de la Main Pourpre.md>) — p.29-30
+- [19 - Le comite d'accueil](<19 - Le comite d'accueil.md>) — p.30-31
+- [20 - Middenheim](<20 - Middenheim.md>) — p.31-39
+- [21 - LE PLAN MACHIAVELIQUE](<21 - LE PLAN MACHIAVELIQUE.md>) — p.39-41
+- [22 - Les Pouvoirs en place](<22 - Les Pouvoirs en place.md>) — p.42-46
+- [23 - Enquetes preliminaires](<23 - Enquetes preliminaires.md>) — p.47
+- [24 - La Main Pourpre](<24 - La Main Pourpre.md>) — p.47-49
+- [25 - Gotthard von Wittgenstein](<25 - Gotthard von Wittgenstein.md>) — p.49-50
+- [26 - Les skavens](<26 - Les skavens.md>) — p.50-51
+- [27 - Religion](<27 - Religion.md>) — p.51-53
+- [28 - Les taxes](<28 - Les taxes.md>) — p.53-59
+- [29 - LE CARNAVAL](<29 - LE CARNAVAL.md>) — p.60-61
+- [30 - Son histoire](<30 - Son histoire.md>) — p.61-62
+- [31 - La foule](<31 - La foule.md>) — p.62-63
+- [32 - Se deplacer dans la foule](<32 - Se deplacer dans la foule.md>) — p.63-64
+- [33 - Rencontres mineures au Carnaval](<33 - Rencontres mineures au Carnaval.md>) — p.64-67
+- [34 - Les grands spectacles du Carnaval](<34 - Les grands spectacles du Carnaval.md>) — p.68-79
+- [35 - Les pouvoirs en place](<35 - Les pouvoirs en place.md>) — p.80
+- [36 - Rencontre avec les PNJ](<36 - Rencontre avec les PNJ.md>) — p.80-88
+- [37 - Nastassia, l'espionne](<37 - Nastassia, l'espionne.md>) — p.89
+- [38 - Se servir de Nastassia](<38 - Se servir de Nastassia.md>) — p.89
+- [39 - Vos paupieres sont lourdes...](<39 - Vos paupieres sont lourdes....md>) — p.89-92
+- [40 - Le Chaos frappe la nuit](<40 - Le Chaos frappe la nuit.md>) — p.92-95
+- [41 - La pharmalcoologie](<41 - La pharmalcoologie.md>) — p.95-96
+- [42 - Le personnel de la Fosse](<42 - Le personnel de la Fosse.md>) — p.97
+- [43 - Clients de la Fosse](<43 - Clients de la Fosse.md>) — p.97-98
+- [44 - LE TRAITRE DEMASQUE](<44 - LE TRAITRE DEMASQUE.md>) — p.98-99
+- [45 - Pions du sorcier demoniaque](<45 - Pions du sorcier demoniaque.md>) — p.99
+- [46 - Les pions](<46 - Les pions.md>) — p.99-101
+- [47 - Le repaire des pions](<47 - Le repaire des pions.md>) — p.101-103
+- [48 - Strategie des PNJ](<48 - Strategie des PNJ.md>) — p.103
+- [49 - Apotheose a la Cour](<49 - Apotheose a la Cour.md>) — p.103-107
+- [50 - Le traitre s'enfuit](<50 - Le traitre s'enfuit.md>) — p.108-111
+- [51 - Les sbires de Wasmeier](<51 - Les sbires de Wasmeier.md>) — p.112-114
+- [52 - Conclusion](<52 - Conclusion.md>) — p.114-116
+- [53 - Fiches de PNJ](<53 - Fiches de PNJ.md>) — p.116-118
+- [54 - Le Champion du Graf - Dieter Schmiedehammer](<54 - Le Champion du Graf - Dieter Schmiedehammer.md>) — p.119-120
+- [55 - Le Menestrel de la Cour - Rallane Lafarel](<55 - Le Menestrel de la Cour - Rallane Lafarel.md>) — p.121-122
+- [56 - La Princesse - Katarina Todbringer](<56 - La Princesse - Katarina Todbringer.md>) — p.123-124
+- [57 - Le Chaperon - Hildegarde Zimperlich](<57 - Le Chaperon - Hildegarde Zimperlich.md>) — p.125
+- [58 - Lieux](<58 - Lieux.md>) — p.125-126
+- [59 - Objectifs](<59 - Objectifs.md>) — p.126
+- [60 - Les Middenmarshalls](<60 - Les Middenmarshalls.md>) — p.126-129
+- [61 - Les sorciers](<61 - Les sorciers.md>) — p.129-130
+- [62 - Albrecht Helseher, Grand Sorcier](<62 - Albrecht Helseher, Grand Sorcier.md>) — p.130
+- [63 - Janna Eberhauer, suppleante de Grand Sorcier](<63 - Janna Eberhauer, suppleante de Grand Sorcier.md>) — p.131-132
+- [64 - Le grand pretre Ar-Ulric Jarrick Valgeir](<64 - Le grand pretre Ar-Ulric Jarrick Valgeir.md>) — p.133-134
+- [65 - La Favorite - Emmanuelle Schlagen](<65 - La Favorite - Emmanuelle Schlagen.md>) — p.135-136
+- [66 - Le Chevalier Eternel - Siegfried Prunkvoll](<66 - Le Chevalier Eternel - Siegfried Prunkvoll.md>) — p.137-139
+- [67 - Grand veneur - Allavandrel Fanmaris](<67 - Grand veneur - Allavandrel Fanmaris.md>) — p.139-140
+- [68 - Le Kommission Convenor - Gotthard Wallenstein](<68 - Le Kommission Convenor - Gotthard Wallenstein.md>) — p.141-143
+- [69 - Le medecin du Baron, Herr doktor Luigi Pavarotti](<69 - Le medecin du Baron, Herr doktor Luigi Pavarotti.md>) — p.143-144
+- [70 - Les Dames de la cour](<70 - Les Dames de la cour.md>) — p.144-147
+- [71 - Les Seigneurs des Lois](<71 - Les Seigneurs des Lois.md>) — p.147-150
+- [72 - doppleganger](<72 - doppleganger.md>) — p.151
+- [73 - HYPNOTISME](<73 - HYPNOTISME.md>) — p.152
+- [74 - POINTS D'EXPERIENCE](<74 - POINTS D'EXPERIENCE.md>) — p.153
+- [75 - Objectifs narratifs](<75 - Objectifs narratifs.md>) — p.153
+- [76 - CALENDRIER DES ATTRACTIONS PRINCIPALES](<76 - CALENDRIER DES ATTRACTIONS PRINCIPALES.md>) — p.154-167

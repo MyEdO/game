@@ -14,7 +14,7 @@ const doc = document(
   'damage-types',
   famille,
   {
-    /** VDM 13 l.24, l.61 ; ZI 08 l.28 */
+    /** VDM 80 l.16, l.53 ; ZI 35 l.27 */
     domain: ref('domain').optional(),
     /** LDB 85 l.59, l.298 ; CRB 115 l.23, l.202 */
     deFeu: z.literal(true).optional(),

@@ -22,9 +22,7 @@ Pour les personnages importants de votre campagne, vous pouvez utiliser les règ
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 3 | 40 | 30 | 30 | 40 | 30 | 20 | 40  | 30  | 50 | 20  | 16 |
 
-**Traits :** Animosité (une catégorie au choix), Arme +7, Haine (peaux-vertes), Préjugé
-
-(un au choix), Résistance à la Magie, Vision nocturne
+**Traits :** Animosité (une catégorie au choix), Arme +7, Haine (peaux-vertes), Préjugé (un au choix), Résistance à la Magie, Vision nocturne
 
 **Facultatif :** À distance +8 (50), Rage
 
@@ -44,9 +42,9 @@ Pour les personnages importants de votre campagne, vous pouvez utiliser les règ
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 5 | 40 | 40 | 30 | 30 | 50 | 40 | 40  | 40  | 40 | 30  | 13 |
 
-**Traits :** Animosité (une catégorie au choix), Arme +7, Préjugé (un au choix), Vision
+**Traits :** Animosité (une catégorie au choix), Arme +7, Préjugé (un au choix), Vision nocturne
 
-nocturne **Facultatif :** À distance +9 (150), Arboricole, Furtif, Lanceur de Sorts (un au choix),
+**Facultatif :** À distance +9 (150), Arboricole, Furtif, Lanceur de Sorts (un au choix),
 
 Magique, Pisteur, Résistance magique
 

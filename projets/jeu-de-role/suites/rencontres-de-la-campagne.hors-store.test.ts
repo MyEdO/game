@@ -1,7 +1,7 @@
 /**
  * LES RENCONTRES QUE LA CAMPAGNE PRÉVOIT, jouées dans leurs scénarios : chaque rangée des tables du Reik, de l'écluse, des
- * égouts de Middenheim et de Karak Skygg, la Couronne Rouge et la Maria Borger. MSR 04 l.39-53 ; MSRC 05 l.59-186 ;
- * MSR 06 l.42-46 ; MSRC 06 l.87-130 ; MSRC 10 ; PDTC 63 l.51-58 ; LRC 093 l.17-61 ; MyEdO/game#6595
+ * égouts de Middenheim et de Karak Skygg, la Couronne Rouge et la Maria Borger. MSR 19 l.28-42 ; MSRC 15 ; MSRC 16 ; MSRC 17 ; MSRC 18 l.3-9 ;
+ * MSR 40 l.5-9 ; MSRC 25 l.3-45 ; MSRC 37 ; PDTC 63 l.51-58 ; LRC 093 l.17-61 ; MyEdO/game#6595
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
@@ -48,7 +48,7 @@ const tirees = () => journal().flatMap((e) => (e.sorte === 'donnee' && e.cible.c
 /** Combien de Tests tombent à la valeur demandée avant de réussir : une fuite étendue finit. */
 const ESSAIS = 12;
 const LE_REIK = 'rencontres-sur-le-reik';
-/** Un vent léger de travers, qui ne chavire personne. MSRC 07 l.23-33 */
+/** Un vent léger de travers, qui ne chavire personne. MSRC 28 l.7-17 */
 const VENT: Record<string, number> = { 'fleuve-vent-force': 3, 'fleuve-vent-direction': 5 };
 /** Joue ce qui est en cours : la table `table` tombe à `face`, le dé du jour ne fait de rencontre que pour celle du Reik, les premiers Tests au d100 `d100`, chaque choix à sa `rang`-ième option. */
 function derouler(table: string, face: number, d100: number, rang: number): void {
@@ -114,12 +114,12 @@ describe('le Reik', () => {
     naviguer('r-ecluse', 'rencontres-a-l-ecluse', face, d100, rang);
     return laiton() - avant;
   };
-  it('l’écluse du Stir coûte 2 CO au départ ; le bateau dégagé les rend, et le supplément en prend dix pistoles de plus (MSR 06 l.42 ; MSRC 06 l.103-118)', () => {
+  it('l’écluse du Stir coûte 2 CO au départ ; le bateau dégagé les rend, et le supplément en prend dix pistoles de plus (MSR 40 l.5 ; MSRC 25 l.19-33)', () => {
     const CO = 240;
     expect([bourse(1, 1, 0), bourse(6, 1, 0), bourse(7, 1, 0), bourse(7, 99, 0), bourse(9, 99, 0), bourse(9, 1, 1)]).toEqual([-2 * CO, -2 * CO, 0, -2 * CO, -2 * CO - 120, -2 * CO - 120]);
   });
 
-  it('sur le Stir, la barge va à 6 et chaque Test de Navigation perd 10 (MSR 06 l.46)', () => {
+  it('sur le Stir, la barge va à 6 et chaque Test de Navigation perd 10 (MSR 40 l.9)', () => {
     lancer(reik);
     banc.setState({ ...avecLaPosition(get(), { lieu: lieuDeTest('ecluse-du-stir') }), flags: { ...get().flags, [COURONNE_ROUGE]: true, [CROISEE]: true } });
     get().partirEnVoyage('r-stir', 'barge-fluviale', { cadence: 'jourParJour' });

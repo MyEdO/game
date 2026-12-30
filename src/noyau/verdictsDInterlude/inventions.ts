@@ -43,7 +43,7 @@ export function inventionsPlanifiees(h: Combatant, cat: Catalogue = catalogueDuP
 
 /** Le prix de la Commande de l'article `cle` par `h`, en sous de cuivre : celui de la Construction d'une invention
  *  qu'il a planifiée, sinon son prix listé, à la version de Taille où l'objet naît chez `h` (`facteurDePrixALaNaissance`).
- *  LDB 23 l.182 ; CRB 048 l.170 ; ADE II 02 l.748 */
+ *  LDB 23 l.180 ; CRB 048 l.170 ; ADE II 12 l.106 */
 export function prixDeLaCommande(h: Combatant, cle: IdDArticle, cat: Catalogue = catalogueDuProcessus()): number {
   const inv = inventionsPlanifiees(h, cat).find((x) => x.resultat === cle);
   if (inv) return inv.commande;
@@ -53,7 +53,7 @@ export function prixDeLaCommande(h: Combatant, cle: IdDArticle, cat: Catalogue =
 }
 
 /** Les articles que `h` peut commander, à leur prix (`prixDeLaCommande`) : les inventions qu'il a planifiées d'abord, puis le
- *  catalogue de la Commande (`orderCatalog`). LDB 23 l.178-184 ; CRB 048 l.170 */
+ *  catalogue de la Commande (`orderCatalog`). LDB 23 l.176-182 ; CRB 048 l.170 */
 export function articlesACommander(h: Combatant, cat: Catalogue = catalogueDuProcessus()): { id: IdDArticle; label: string; priceBrass: number }[] {
   const inventees = [...new Set(inventionsPlanifiees(h, cat).map((x) => x.resultat))].map((id) => garanti(entreeDe('trappings', id, cat), id, 'invention'));
   return [...inventees, ...orderCatalog(cat).filter((o) => !inventees.some((x) => x.id === o.id))]
@@ -68,7 +68,7 @@ export function refusDInvention(s: EtatDInterlude, heroId: string, def: Activity
 }
 
 /** Refus d'engager la Construction par l'Artisanat de l'invention planifiée `uid` : celui de l'Activité, un plan sans
- *  invention de l'édition, le Métier (`refusDuMetier`), puis des matériaux hors de la bourse. LDB 23 l.76 ; CRB 048 l.169 */
+ *  invention de l'édition, le Métier (`refusDuMetier`), puis des matériaux hors de la bourse. LDB 23 l.74 ; CRB 048 l.169 */
 export function refusDeConstruction(s: EtatDInterlude, h: Combatant, def: DefDeLOuvrage, uid: string): RaisonDuRefus | null {
   const inv = inventionsPlanifiees(h, catalogueDu(s)).find((x) => x.uid === uid);
   const refus = refusDActivite(s, h.id, def.id);

@@ -117,7 +117,7 @@ describe('le commerce sous le catalogue reçu', () => {
   });
 });
 
-describe('un lot entamé se vend pour ses unités (LDB 62 l.115, MyEdO/game#5571)', () => {
+describe('un lot entamé se vend pour ses unités (LDB 62 l.113, MyEdO/game#5571)', () => {
   const MUNITION = 'munition-du-marchand-temoin';
   const BUTIN = 'butin-du-marchand-temoin';
   const commun = { type: 'trappings' as const, accord: 'masculin' as const, qualities: [], availability: 'commune' as const, source: sourceObjet };

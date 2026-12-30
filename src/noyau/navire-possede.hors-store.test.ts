@@ -1,6 +1,6 @@
 /**
  * Le navire qui s'achète, se vend, s'arme et se laisse à quai, et la pièce d'un poste qui s'y échange, joués au noyau.
- * MDG 12 l.21-37, l.386-426 ; DPG 27 l.96 ; DPG 29 l.38 ; MyEdO/game#7899
+ * MDG 54 l.21-37, MDG 57 l.21-59 ; DPG 27 l.96 ; DPG 29 l.38 ; MyEdO/game#7899
  */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -60,7 +60,7 @@ function auPort(etat: Partial<EtatDeJeu> = {}, port = true): void {
     scene: { ...emptyScene('port', 2, 2), label: 'Port' },
     gameTime: 8 * 60,
     worldMap: { id: 'm', label: 'Mer', places: [
-      { id: A, label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'port' }, ...(port ? { port: resolvePortRef({ ref: PORT }) } : { services: [{ id: 'cale', kind: { id: 'chantier' } }] }) },
+      { id: A, label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'port' }, ...(port ? { port: resolvePortRef({ navalPort: { id: PORT } }) } : { services: [{ id: 'cale', kind: { id: 'chantier' } }] }) },
       { id: B, label: 'Bourg', pos: { x: 1, y: 0 } },
     ], routes: [{ id: 'r', a: { id: A }, b: { id: B }, modes: ['diligence'], km: 10 }] } as never,
     ...avecLaPosition(etatInitialDuJeu(), { lieu: A }),
@@ -99,7 +99,7 @@ describe('acheter un navire au port', () => {
     expect(get().possessions).toMatchObject([{ nature: 'navire', vehicleId: 'knarr', location: { kind: 'au-lieu', ref: { lieu: A } } }]);
   });
 
-  it('un navire exotique se commande, et arrive à quai au prochain interlude (LDB 23 l.178-184)', () => {
+  it('un navire exotique se commande, et arrive à quai au prochain interlude (LDB 23 l.176-182)', () => {
     auPort();
     expect(orderCatalog(CAT).map((o) => o.id)).toContain('nautilus');
     banc.setState({ pendingOrders: [{ genre: 'commande', heroId: get().party[0].id, articleId: 'nautilus' }] as never });

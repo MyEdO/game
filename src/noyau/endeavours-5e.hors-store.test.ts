@@ -176,7 +176,7 @@ describe('Combat Training et Levy : une relance d’un Test de combat pour l’a
   });
 });
 
-describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CRB 048 l.86-96 ; LDB 23 l.197)', () => {
+describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CRB 048 l.86-96 ; LDB 23 l.195)', () => {
   const CONSULTER = entree5e((a) => offreALOp(a, 'expertTrouve'));
   /** Le niveau de la Faveur que la branche de réussite doit à l'expert, lu dans la donnée. */
   const NIVEAU = ((): string | undefined => {
@@ -235,7 +235,7 @@ describe('Commission : l’expert d’abord, un objet par Endeavour (CRB 048 l.7
     expect([banc.getState().pendingOrders?.length, restantes(banc)]).toEqual([1, accordees(banc)]);
   });
 
-  it('héros 4e : la commande attend l’expert, que Consulter un expert fait connaître (LDB 23 l.120, l.178-184)', () => {
+  it('héros 4e : la commande attend l’expert, que Consulter un expert fait connaître (LDB 23 l.118, l.176-182)', () => {
     const commande = entree('4e', (a) => a.resolver === 'commande');
     const consulter = entree('4e', (a) => !!a.consultationLibre);
     const banc = bancDe(heros('soldat'));

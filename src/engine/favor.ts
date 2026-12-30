@@ -1,5 +1,5 @@
 /**
- * FAVEURS — LDB 23 l.139-151, « FAITES-MOI UNE FAVEUR ! ». Noyau PUR : la forme d'une Faveur due et
+ * FAVEURS — LDB 23 l.137-149, « FAITES-MOI UNE FAVEUR ! ». Noyau PUR : la forme d'une Faveur due et
  * le seuil d'Activités qui l'acquitte. Le flux (création, progression, rupture) vit dans
  * `noyau/favorFlow.ts` ; l'authoring de scène la pose par l'Effet `grantFavor`.
  */
@@ -9,10 +9,10 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 
 export type FavorLevel = 'mineure' | 'majeure' | 'importante';
 
-/** Les niveaux de Faveur, du moindre au plus haut. LDB 23 l.145-151 */
+/** Les niveaux de Faveur, du moindre au plus haut. LDB 23 l.143-149 */
 export const NIVEAUX_DE_FAVEUR: readonly FavorLevel[] = ['mineure', 'majeure', 'importante'];
 
-/** Sens d'une Faveur : `due` PAR le héros (LDB 23 l.141), `acquise`, due AU héros (LDB 22 l.12 ; CRB 047 l.85). */
+/** Sens d'une Faveur : `due` PAR le héros (LDB 23 l.139), `acquise`, due AU héros (LDB 22 l.12 ; CRB 047 l.85). */
 export type SensDeFaveur = 'due' | 'acquise';
 
 /** Une Faveur d'UN héros — la source parle au singulier (« vous », l.141 « votre Niveau ») :

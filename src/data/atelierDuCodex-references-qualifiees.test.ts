@@ -200,7 +200,7 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
     expect(specAuCatalogue('skill', competence.id, club.id, catalogueDuProcessus())).toBe(false);
     expect(specAuCatalogue('skill', competence.id, nouvelle, catalogueDuProcessus())).toBe(false);
     const compatible = {
-      ...competence, specs: [{ id: arc.id, label: 'Arc' }, { id: nouvelle, label: 'Autre spécialisation' }],
+      ...competence, specs: [{ id: arc.id, label: 'Arc', maison: 'Témoin' }, { id: nouvelle, label: 'Autre spécialisation', maison: 'Témoin' }],
     };
     verifierRefusPuisEdition(
       'skills', competence, { ...competence, specsSource: 'weaponGroupsMelee' },

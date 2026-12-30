@@ -1,6 +1,6 @@
-*Pages PDF 216*
+*Pages PDF 215-216*
 
-# **LE CULTE DE VERENA, DÉESSE DE LA SAGESSE**
+# <span id="page-214-0" data-folio="213"></span>**LE CULTE DE VERENA, DÉESSE DE LA SAGESSE**
 
 <span id="page-215-0" data-folio="214"></span>**Siège du Pouvoir :** aucun **Chef du Culte :** aucun
 

@@ -5,7 +5,7 @@
     "label": "Humain",
     "individu": "Humain",
     "groupe": "Humains",
-    "maison": "Listes de prénoms et de noms de famille choisies par l’application, dont ceux de l’écran du meneur (GMI 01 l.7) ; le livre n’en imprime que des exemples (LDB 05 l.594-607).",
+    "maison": "Listes de prénoms et de noms de famille choisies par l’application, dont ceux de l’écran du meneur (GMI 01 l.7) ; le livre n’en imprime que des exemples (LDB 06 l.278-291).",
     "maleFirstNames": [
       "Abel",
       "Abelhard",
@@ -3612,7 +3612,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 39,
-        "note": "LDB 05 l.709-711"
+        "note": "LDB 06 l.393-395"
       }
     },
     "taille": {
@@ -3630,14 +3630,14 @@
       "source": {
         "book": "livre-de-base",
         "page": 39,
-        "note": "LDB 05 l.726-728"
+        "note": "LDB 06 l.410-412"
       }
     },
     "yeux": {
       "source": {
         "book": "livre-de-base",
         "page": 40,
-        "note": "LDB 05 l.744-754 ; LDB 05 l.716"
+        "note": "LDB 06 l.428-438 ; LDB 06 l.400"
       },
       "tirages": 1,
       "entries": [
@@ -3735,7 +3735,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 40,
-        "note": "LDB 05 l.758-768"
+        "note": "LDB 06 l.442-452"
       },
       "entries": [
         {
@@ -3837,7 +3837,7 @@
     "label": "Halfling",
     "individu": "Halfling",
     "groupe": "Halflings",
-    "maison": "Listes de prénoms et de noms de clan choisies par l’application ; le livre n’en imprime que des exemples (LDB 05 l.683-699) ; prénoms et diminutifs de l’écran du meneur (GMI 01 l.18), le sexe déduit du prénom.",
+    "maison": "Listes de prénoms et de noms de clan choisies par l’application ; le livre n’en imprime que des exemples (LDB 06 l.367-383) ; prénoms et diminutifs de l’écran du meneur (GMI 01 l.18), le sexe déduit du prénom.",
     "maleFirstNames": [
       "Adam",
       "Addy",
@@ -4867,7 +4867,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 39,
-        "note": "LDB 05 l.709-711"
+        "note": "LDB 06 l.393-395"
       }
     },
     "taille": {
@@ -4879,14 +4879,14 @@
       "source": {
         "book": "livre-de-base",
         "page": 39,
-        "note": "LDB 05 l.726-728"
+        "note": "LDB 06 l.410-412"
       }
     },
     "yeux": {
       "source": {
         "book": "livre-de-base",
         "page": 40,
-        "note": "LDB 05 l.744-754 ; LDB 05 l.716"
+        "note": "LDB 06 l.428-438 ; LDB 06 l.400"
       },
       "tirages": 1,
       "entries": [
@@ -4986,7 +4986,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 40,
-        "note": "LDB 05 l.758-768"
+        "note": "LDB 06 l.442-452"
       },
       "entries": [
         {
@@ -5088,7 +5088,7 @@
     "label": "Haut-Elfe",
     "individu": "Haut elfe",
     "groupe": "Hauts elfes",
-    "maison": "Listes de prénoms et d’épithètes choisies par l’application ; le livre propose un générateur et des exemples (LDB 05 l.647-679) ; prénoms de l’écran du meneur, que le livre ne range pas par sexe (GMI 01 l.15).",
+    "maison": "Listes de prénoms et d’épithètes choisies par l’application ; le livre propose un générateur et des exemples (LDB 06 l.331-363) ; prénoms de l’écran du meneur, que le livre ne range pas par sexe (GMI 01 l.15).",
     "maleFirstNames": [
       "Adanedhel",
       "Adûnakhôr",
@@ -6597,7 +6597,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 39,
-        "note": "LDB 05 l.709-711"
+        "note": "LDB 06 l.393-395"
       }
     },
     "taille": {
@@ -6609,14 +6609,14 @@
       "source": {
         "book": "livre-de-base",
         "page": 39,
-        "note": "LDB 05 l.726-728"
+        "note": "LDB 06 l.410-412"
       }
     },
     "yeux": {
       "source": {
         "book": "livre-de-base",
         "page": 40,
-        "note": "LDB 05 l.744-754 ; LDB 05 l.716"
+        "note": "LDB 06 l.428-438 ; LDB 06 l.400"
       },
       "tirages": 2,
       "entries": [
@@ -6716,7 +6716,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 40,
-        "note": "LDB 05 l.758-768"
+        "note": "LDB 06 l.442-452"
       },
       "entries": [
         {
@@ -7213,7 +7213,7 @@
     "label": "Elfe sylvain",
     "individu": "Elfe sylvain",
     "groupe": "Elfes sylvains",
-    "maison": "Listes de prénoms et d’épithètes choisies par l’application ; le livre propose un générateur et des exemples (LDB 05 l.647-679) ; prénoms de l’écran du meneur, que le livre ne range pas par sexe (GMI 01 l.15).",
+    "maison": "Listes de prénoms et d’épithètes choisies par l’application ; le livre propose un générateur et des exemples (LDB 06 l.331-363) ; prénoms de l’écran du meneur, que le livre ne range pas par sexe (GMI 01 l.15).",
     "maleFirstNames": [
       "Adanedhel",
       "Adûnakhôr",
@@ -8713,7 +8713,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 39,
-        "note": "LDB 05 l.709-711"
+        "note": "LDB 06 l.393-395"
       }
     },
     "taille": {
@@ -8725,14 +8725,14 @@
       "source": {
         "book": "livre-de-base",
         "page": 39,
-        "note": "LDB 05 l.726-728"
+        "note": "LDB 06 l.410-412"
       }
     },
     "yeux": {
       "source": {
         "book": "livre-de-base",
         "page": 40,
-        "note": "LDB 05 l.744-754 ; LDB 05 l.716"
+        "note": "LDB 06 l.428-438 ; LDB 06 l.400"
       },
       "tirages": 2,
       "entries": [
@@ -8832,7 +8832,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 40,
-        "note": "LDB 05 l.758-768"
+        "note": "LDB 06 l.442-452"
       },
       "entries": [
         {
@@ -8934,7 +8934,7 @@
     "label": "Nain",
     "individu": "Nain",
     "groupe": "Nains",
-    "maison": "Listes de prénoms choisies par l’application, augmentées des tables du Dwarf Player’s Guide (DPG 17 l.31-72) et de l’écran du meneur (GMI 01 l.5), le Livre de Base n’en imprimant que des exemples (LDB 05 l.613-619) ; suffixes patronymiques du livre (LDB 05 l.621-631) ; noms de clan du livre (LDB 05 l.643-645) et de l’écran du meneur, ceux qui veulent dire quelque chose traduits (GMI 01 l.10).",
+    "maison": "Listes de prénoms choisies par l’application, augmentées des tables du Dwarf Player’s Guide (DPG 17 l.31-72) et de l’écran du meneur (GMI 01 l.5), le Livre de Base n’en imprimant que des exemples (LDB 06 l.297-303) ; suffixes patronymiques du livre (LDB 06 l.305-315) ; noms de clan du livre (LDB 06 l.327-329) et de l’écran du meneur, ceux qui veulent dire quelque chose traduits (GMI 01 l.10).",
     "maleFirstNames": [
       "Abrak",
       "Abrath",
@@ -11873,7 +11873,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 39,
-        "note": "LDB 05 l.709-711"
+        "note": "LDB 06 l.393-395"
       }
     },
     "taille": {
@@ -11885,14 +11885,14 @@
       "source": {
         "book": "livre-de-base",
         "page": 39,
-        "note": "LDB 05 l.726-728"
+        "note": "LDB 06 l.410-412"
       }
     },
     "yeux": {
       "source": {
         "book": "livre-de-base",
         "page": 40,
-        "note": "LDB 05 l.744-754 ; LDB 05 l.716"
+        "note": "LDB 06 l.428-438 ; LDB 06 l.400"
       },
       "tirages": 1,
       "entries": [
@@ -11992,7 +11992,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 40,
-        "note": "LDB 05 l.758-768"
+        "note": "LDB 06 l.442-452"
       },
       "entries": [
         {
@@ -12213,7 +12213,7 @@
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 88,
-      "note": "NADJ 15 l.63-72"
+      "note": "NADJ 51 l.63-72"
     },
     "maleFirstNames": [
       "Breward",
@@ -12258,7 +12258,7 @@
       "source": {
         "book": "nuits-agitees-et-dures-journees",
         "page": 89,
-        "note": "NADJ 15 l.80"
+        "note": "NADJ 51 l.80"
       }
     },
     "taille": {
@@ -12271,14 +12271,14 @@
       "source": {
         "book": "nuits-agitees-et-dures-journees",
         "page": 89,
-        "note": "NADJ 15 l.112"
+        "note": "NADJ 51 l.112"
       }
     },
     "yeux": {
       "source": {
         "book": "nuits-agitees-et-dures-journees",
         "page": 89,
-        "note": "NADJ 15 l.86-92 ; LDB 05 l.716"
+        "note": "NADJ 51 l.86-92 ; LDB 06 l.400"
       },
       "tirages": 1,
       "entries": [
@@ -12378,7 +12378,7 @@
       "source": {
         "book": "nuits-agitees-et-dures-journees",
         "page": 89,
-        "note": "NADJ 15 l.98-104 ; la couleur « Bond doré » (rangée « auburn ») est le verbatim source, coquille probable conservée (règle 5)"
+        "note": "NADJ 51 l.98-104 ; la couleur « Bond doré » (rangée « auburn ») est le verbatim source, coquille probable conservée (règle 5)"
       },
       "entries": [
         {
@@ -12483,7 +12483,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 21,
-      "note": "ADE II 02 l.327-382"
+      "note": "ADE II 08 l.226-281"
     },
     "maleFirstNames": [],
     "femaleFirstNames": [],
@@ -12704,7 +12704,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 21,
-        "note": "ADE II 02 l.278"
+        "note": "ADE II 08 l.177"
       }
     },
     "taille": {
@@ -12716,14 +12716,14 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 21,
-        "note": "ADE II 02 l.315"
+        "note": "ADE II 08 l.214"
       }
     },
     "yeux": {
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 21,
-        "note": "ADE II 02 l.286-297 ; LDB 05 l.716"
+        "note": "ADE II 08 l.185-196 ; LDB 06 l.400"
       },
       "tirages": 1,
       "entries": [
@@ -12823,7 +12823,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 21,
-        "note": "ADE II 02 l.305-311"
+        "note": "ADE II 08 l.204-210"
       },
       "entries": [
         {
@@ -12966,7 +12966,7 @@
         "sides": 10,
         "plus": 8
       },
-      "maison": "Jet d'Âge de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.709-711)"
+      "maison": "Jet d'Âge de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 06 l.393-395)"
     },
     "taille": {
       "dice": {
@@ -12974,10 +12974,10 @@
         "sides": 10,
         "plus": 90
       },
-      "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.726-728)"
+      "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 06 l.410-412)"
     },
     "yeux": {
-      "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.744-754)",
+      "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 06 l.428-438)",
       "tirages": 1,
       "entries": [
         {
@@ -13010,7 +13010,7 @@
       ]
     },
     "cheveux": {
-      "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.758-768)",
+      "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 06 l.442-452)",
       "entries": [
         {
           "id": "chauve",
@@ -13098,7 +13098,7 @@
         "sides": 10,
         "plus": 10
       },
-      "maison": "Jet d'Âge de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.709-711)"
+      "maison": "Jet d'Âge de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 06 l.393-395)"
     },
     "taille": {
       "dice": {
@@ -13106,10 +13106,10 @@
         "sides": 10,
         "plus": 160
       },
-      "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.726-728)"
+      "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 06 l.410-412)"
     },
     "yeux": {
-      "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.744-754)",
+      "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 06 l.428-438)",
       "tirages": 1,
       "entries": [
         {
@@ -13142,7 +13142,7 @@
       ]
     },
     "cheveux": {
-      "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.758-768)",
+      "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 06 l.442-452)",
       "entries": [
         {
           "id": "chauve",
@@ -13227,7 +13227,7 @@
         "sides": 10,
         "plus": 10
       },
-      "maison": "Jet d'Âge de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.709-711)"
+      "maison": "Jet d'Âge de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 06 l.393-395)"
     },
     "taille": {
       "dice": {
@@ -13235,10 +13235,10 @@
         "sides": 10,
         "plus": 145
       },
-      "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.726-728)"
+      "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 06 l.410-412)"
     },
     "yeux": {
-      "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.744-754)",
+      "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 06 l.428-438)",
       "tirages": 1,
       "entries": [
         {
@@ -13280,7 +13280,7 @@
       ]
     },
     "cheveux": {
-      "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.758-768)",
+      "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 06 l.442-452)",
       "entries": [
         {
           "id": "fauve",
@@ -13369,7 +13369,7 @@
         "sides": 10,
         "plus": 15
       },
-      "maison": "Jet d'Âge de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.709-711)"
+      "maison": "Jet d'Âge de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 06 l.393-395)"
     },
     "taille": {
       "dice": {
@@ -13377,10 +13377,10 @@
         "sides": 10,
         "plus": 150
       },
-      "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.726-728)"
+      "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 06 l.410-412)"
     },
     "yeux": {
-      "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.744-754)",
+      "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 06 l.428-438)",
       "tirages": 1,
       "entries": [
         {
@@ -13413,7 +13413,7 @@
       ]
     },
     "cheveux": {
-      "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.758-768)",
+      "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 06 l.442-452)",
       "entries": [
         {
           "id": "chauve",
@@ -13513,7 +13513,7 @@
         "sides": 10,
         "plus": 5
       },
-      "maison": "Jet d'Âge de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.709-711)"
+      "maison": "Jet d'Âge de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 06 l.393-395)"
     },
     "taille": {
       "dice": {
@@ -13521,10 +13521,10 @@
         "sides": 10,
         "plus": 140
       },
-      "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.726-728)"
+      "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 06 l.410-412)"
     },
     "yeux": {
-      "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.744-754)",
+      "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 06 l.428-438)",
       "tirages": 1,
       "entries": [
         {
@@ -13557,7 +13557,7 @@
       ]
     },
     "cheveux": {
-      "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.758-768)",
+      "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 06 l.442-452)",
       "entries": [
         {
           "id": "brun",
@@ -13802,7 +13802,7 @@
         "sides": 10,
         "plus": 30
       },
-      "maison": "Jet d’Âge des hauts elfes (LDB 05 l.709-711), que le livre n’imprime pas pour un elfe noir."
+      "maison": "Jet d’Âge des hauts elfes (LDB 06 l.393-395), que le livre n’imprime pas pour un elfe noir."
     },
     "taille": {
       "dice": {
@@ -13810,7 +13810,7 @@
         "sides": 10,
         "plus": 180
       },
-      "maison": "Jet de Taille des hauts elfes (LDB 05 l.726-728), que le livre n’imprime pas pour un elfe noir."
+      "maison": "Jet de Taille des hauts elfes (LDB 06 l.410-412), que le livre n’imprime pas pour un elfe noir."
     },
     "yeux": {
       "tirages": 2,
@@ -13906,7 +13906,7 @@
           "max": 20
         }
       ],
-      "maison": "Couleurs des yeux des hauts elfes (LDB 05 l.744-754 ; LDB 05 l.716), que le livre n’imprime pas pour un elfe noir."
+      "maison": "Couleurs des yeux des hauts elfes (LDB 06 l.428-438 ; LDB 06 l.400), que le livre n’imprime pas pour un elfe noir."
     },
     "cheveux": {
       "entries": [
@@ -14001,7 +14001,7 @@
           "max": 20
         }
       ],
-      "maison": "Couleurs des cheveux des hauts elfes (LDB 05 l.758-768), que le livre n’imprime pas pour un elfe noir."
+      "maison": "Couleurs des cheveux des hauts elfes (LDB 06 l.442-452), que le livre n’imprime pas pour un elfe noir."
     }
   }
 ]

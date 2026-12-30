@@ -1,7 +1,7 @@
 /**
  * Le prix d'un Sort en donnée (`combat.apprentissage`), sur des Talents et des Sorts de fixture : les barèmes du CRB
- * (CRB 021 l.33-43, l.117-129, l.348-358, l.468-478, l.744-746) et ceux du LDB (LDB 10 l.625, l.681-687, l.705-709,
- * l.714). #7376
+ * (CRB 021 l.33-43, l.117-129, l.348-358, l.468-478, l.744-746) et ceux du LDB (LDB 10 l.623, l.679-685, l.701-705,
+ * l.713). #7376
  */
 import { describe, expect, it } from 'vitest';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -122,13 +122,13 @@ describe('les barèmes du LDB, au PX près', () => {
   });
 });
 
-it('les Sorts mineurs de la création sont ceux qu’offre le Talent (LDB 10 l.715 ; CRB 021 l.466)', () => {
+it('les Sorts mineurs de la création sont ceux qu’offre le Talent (LDB 10 l.711 ; CRB 021 l.466)', () => {
   const offerts = (id: string, plus?: object) => { const c = lanceur([[id]], [], plus); return offertsDuTalent(c, casterTalents(c, CAT)[0], CAT); };
   expect([MINEURE, MINEURE_LDB, ARCANES_LDB].map((id) => offerts(id))).toEqual([3, 3, undefined]);
   expect(offerts(MINEURE, { characteristics: { 'force-mentale': 52 } }), 'trois, quel que soit le Bonus').toBe(3);
 });
 
-it('les Sorts qu’offre Magie mineure se comptent à l’acquisition du Talent, pas au Bonus du jour (LDB 10 l.715)', () => {
+it('les Sorts qu’offre Magie mineure se comptent à l’acquisition du Talent, pas au Bonus du jour (LDB 10 l.711)', () => {
   const acquis = (fm: number) => {
     const c = lanceur([[MINEURE_LDB]], [], { characteristics: { 'force-mentale': fm } });
     applyTalentAcquisition(c, MINEURE_LDB, undefined, CAT);

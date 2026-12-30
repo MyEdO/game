@@ -1,4 +1,4 @@
-/** CRB 038 l.19, l.27, l.31 ; LDB 09 l.521-528 ; #6899 */
+/** CRB 038 l.19, l.27, l.31 ; LDB 09 l.519-526 ; #6899 */
 import { describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { remplacerLesEntrees, sourceDuCoeur } from '../data/catalogueAvec.testkit';

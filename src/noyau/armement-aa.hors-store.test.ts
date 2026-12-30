@@ -8,26 +8,26 @@ import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 const REGLE = 'combat-aa-armement';
 const qualites = (id: string) => findTrappingById(id)?.qualities.map((q) => q.id);
 
-describe('Option commune des profils d’armement (AA 02 l.17-21 ; AA 08 l.63-77)', () => {
+describe('Option commune des profils d’armement (AA 04 l.7-11 ; AA 48 l.53-67)', () => {
   afterEach(() => resetRule(REGLE));
 
   it.each([
-    ['arme-improvisee', 91, 135],
-    ['lance-de-cavalerie', 93, 208],
-    ['fleuret', 93, 220],
-    ['brise-epee', 95, 288],
-    ['hallebarde', 96, 302],
-    ['grande-hache', 98, 360],
-    ['arquebus-a-repetition', 101, 451],
-    ['pistolet-a-repetition', 101, 454],
-    ['arquebuse', 101, 457],
-    ['long-fusil-d-hochland', 101, 463],
-    ['pistolet', 101, 464],
-    ['tromblon', 101, 466],
-    ['fleche-elfique', 98, 377],
-    ['epee-batarde', 97, 343],
-    ['main-gauche', 96, 314],
-  ] as const)('%s : la fiche garde son id et affiche la source AA p.%i, l.%i en mode AA', (id, page, ligne) => {
+    ['arme-improvisee', 91, 'AA 51 l.27'],
+    ['lance-de-cavalerie', 93, 'AA 53 l.19'],
+    ['fleuret', 93, 'AA 54 l.19'],
+    ['brise-epee', 95, 'AA 57 l.21'],
+    ['hallebarde', 96, 'AA 57 l.34'],
+    ['grande-hache', 98, 'AA 59 l.23'],
+    ['arquebus-a-repetition', 101, 'AA 62 l.20'],
+    ['pistolet-a-repetition', 101, 'AA 62 l.23'],
+    ['arquebuse', 101, 'AA 62 l.26'],
+    ['long-fusil-d-hochland', 101, 'AA 62 l.32'],
+    ['pistolet', 101, 'AA 62 l.33'],
+    ['tromblon', 101, 'AA 62 l.35'],
+    ['fleche-elfique', 98, 'AA 59 l.40'],
+    ['epee-batarde', 97, 'AA 59 l.7'],
+    ['main-gauche', 96, 'AA 57 l.46'],
+  ] as const)('%s : la fiche garde son id et affiche la source AA p.%i, %s en mode AA', (id, page, note) => {
     const base = findTrappingById(id)!;
     expect(base.source.book).toBe('livre-de-base');
     expect(codexLookupById('trappings', id)?.source?.book).toBe('LDB');
@@ -35,7 +35,7 @@ describe('Option commune des profils d’armement (AA 02 l.17-21 ; AA 08 l.63-77
     setRule(REGLE, true);
     const active = findTrappingById(id)!;
     expect(active.id).toBe(base.id);
-    expect(active.source).toEqual({ book: 'aux-armes', page, note: `AA 08 l.${ligne}` });
+    expect(active.source).toEqual({ book: 'aux-armes', page, note });
     expect(trappingsEffectifs().find((t) => t.id === id)).toBe(active);
     expect(codexLookupById('trappings', id)?.source).toEqual({ book: 'AA', page });
   });

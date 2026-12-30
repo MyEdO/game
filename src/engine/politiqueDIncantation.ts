@@ -4,7 +4,7 @@ import { garanti } from '../lib/garanti';
 type Regle = EntreeDuDataset<'regles'>;
 type Lecture<K extends keyof Regle> = readonly [fiche: string, lire: (r: Regle) => Regle[K]];
 
-/** Chaque réglage d'incantation : la fiche de `regles.json` qui le porte et sa lecture. LDB 46 ; VDM 02 ; CRB 070 */
+/** Chaque réglage d'incantation : la fiche de `regles.json` qui le porte et sa lecture. LDB 46 ; VDM 10-13 ; CRB 070 */
 const LECTURES = {
   puissanceTotale: ['incantation', (r) => r.puissanceTotale],
   forceIneluctableExigeLeNi: ['incantation', (r) => r.forceIneluctableExigeLeNi],
@@ -21,7 +21,7 @@ const LECTURES = {
 } as const satisfies { [K in keyof Regle]?: Lecture<K> };
 
 /** Ce que perd une Focalisation interrompue ou maladroite ; `undefined` : l'interruption vide la réserve, la Maladresse la
- *  laisse. LDB 46 l.140, l.144 ; CRB 070 l.63, l.65 */
+ *  laisse. LDB 46 l.143, l.147 ; CRB 070 l.63, l.65 */
 export const perteDeFocalisation = (cat: Catalogue): Regle['perteDeFocalisation'] => entreeDe('regles', 'focalisation-etendue', cat)?.perteDeFocalisation;
 
 /** Une réserve de Focalisation se garde-t-elle par un Test à la fin d'un Tour sans Focalisation ? CRB 070 l.59 */

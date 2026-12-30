@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
-import { structureDuDomaine } from './interne/domaine';
 import { conditionSchema } from './mecanique/conditions';
 import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
@@ -10,16 +9,14 @@ import { maisonSchema, sourceRefSchema } from './valeurs/source';
 import { plageOuverteSchema } from './valeurs/plages';
 import { tirageSchema } from './valeurs/des';
 
-const ADMISSION = { raison: 'une zone de mer : seule la navigation maritime la compose', ticket: 7494 };
-
 /** Un Test combiné que joue le navigateur avant de toucher un modificateur. SWC 02 l.43 */
-const prealableSchema = structureDuDomaine(nommerChamps(porteurDeTestFixe(z.strictObject({ test: testFixeSchema, second: ref('skill') }), 'skill', 'difficulty'), {
+const prealableSchema = nommerChamps(porteurDeTestFixe(z.strictObject({ test: testFixeSchema, second: ref('skill') }), 'skill', 'difficulty'), {
   test: { label: 'Test' },
   second: { label: 'Compétence combinée' },
-}), ADMISSION);
+});
 
 /** SWC 02 l.53-55 */
-const modificateurSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const modificateurSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string().min(1),
   dr: z.number().int(),
@@ -31,20 +28,20 @@ const modificateurSchema = structureDuDomaine(nommerChamps(z.strictObject({
   dr: { label: 'DR' },
   when: { label: 'Condition du navigateur' },
   prealable: { label: 'Test combiné préalable' },
-}), ADMISSION);
+});
 
 const META_DE_L_ISSUE = { kind: { label: 'Issue' } };
 
 /** SWC 02 l.63-67 */
 const issueSchema = z.discriminatedUnion('kind', [
-  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('avance'), diviseur: z.number().min(1) }), { ...META_DE_L_ISSUE, diviseur: { label: 'Diviseur du trajet restant' } }), { label: 'Avance' }), ADMISSION),
-  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('traverse') }), META_DE_L_ISSUE), { label: 'Traversée' }), ADMISSION),
-  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('attente'), heures: tirageSchema }), { ...META_DE_L_ISSUE, heures: { label: 'Heures d’attente avant un nouveau Test' } }), { label: 'Attente' }), ADMISSION),
-  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('derive'), milles: tirageSchema }), { ...META_DE_L_ISSUE, milles: { label: 'Milles d’écart à la sortie de la zone' } }), { label: 'Dérive' }), ADMISSION),
-  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('demi-tour') }), META_DE_L_ISSUE), { label: 'Demi-tour' }), ADMISSION),
+  nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('avance'), diviseur: z.number().min(1) }), { ...META_DE_L_ISSUE, diviseur: { label: 'Diviseur du trajet restant' } }), { label: 'Avance' }),
+  nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('traverse') }), META_DE_L_ISSUE), { label: 'Traversée' }),
+  nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('attente'), heures: tirageSchema }), { ...META_DE_L_ISSUE, heures: { label: 'Heures d’attente avant un nouveau Test' } }), { label: 'Attente' }),
+  nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('derive'), milles: tirageSchema }), { ...META_DE_L_ISSUE, milles: { label: 'Milles d’écart à la sortie de la zone' } }), { label: 'Dérive' }),
+  nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('demi-tour') }), META_DE_L_ISSUE), { label: 'Demi-tour' }),
 ]);
 
-const repereSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const repereSchema = nommerChamps(z.strictObject({
   ...plageOuverteSchema.shape,
   label: z.string().min(1),
   issue: issueSchema,
@@ -54,10 +51,10 @@ const repereSchema = structureDuDomaine(nommerChamps(z.strictObject({
   label: { label: 'Libellé' },
   issue: { label: 'Issue' },
   source: { label: 'Source' },
-}), ADMISSION);
+});
 
 /** Une zone de mer à sa propre table de Repères. SWC 02 l.35-67 */
-export const zoneDeMerSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const zoneDeMerSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string().min(1),
   ports: refs('navalPort', { min: 1 }),
@@ -75,10 +72,10 @@ export const zoneDeMerSchema = structureDuDomaine(nommerChamps(z.strictObject({
   reperes: { label: 'Repères' },
   source: { label: 'Source' },
   maison: { label: 'Arbitrage maison' },
-}), ADMISSION);
+});
 
-/** Un palier de Salissures de la coque, ses pénalités et son coût de nettoyage. MDG 13 l.148 */
-export const palierDeSalissuresSchema = structureDuDomaine(nommerChamps(proseAdressable(z.strictObject({
+/** Un palier de Salissures de la coque, ses pénalités et son coût de nettoyage. MDG 62 l.38 */
+export const palierDeSalissuresSchema = nommerChamps(proseAdressable(z.strictObject({
   niveau: z.number(),
   manDR: z.number(),
   mMod: z.number(),
@@ -93,4 +90,4 @@ export const palierDeSalissuresSchema = structureDuDomaine(nommerChamps(proseAdr
   repairPctOfBase: { label: 'Coût de réparation (% du prix de base)' },
   ...META_PROSE,
   source: { label: 'Source' },
-}), { raison: 'les Salissures d’une coque : seule la navigation maritime les compose', ticket: 1463 });
+});

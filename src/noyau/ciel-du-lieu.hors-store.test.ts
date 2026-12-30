@@ -19,7 +19,7 @@ import { testOuvert } from './testDeScene.testkit';
 
 /**
  * UN SEUL CIEL (#6655, #6383) : le même degré fait la même chose au jeu, que la scène l'écrive, que l'aube d'une Étape le tire
- * ou qu'un jour de mer le porte. EDOC 08 l.50-92 ; MDG 13 l.162-247
+ * ou qu'un jour de mer le porte. EDOC 052 l.5-45 ; MDG 63 l.3-87
  */
 const CAT = catalogueDuProcessus();
 const MARIN = combattantDeTest({ id: 'h1', label: 'Marin', camp: 'groupe', skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 0 }] });
@@ -49,12 +49,12 @@ function effets(etat: Partial<Jeu>) {
 const RIEN = { athletisme: [], tir: 0, vueA30m: [], exposition: 'clement', tempete: false, particules: 0 };
 
 const CAS: [string, CielEcrit, (keyof typeof PORTEURS)[], Partial<ReturnType<typeof effets>>][] = [
-  ['pluie (EDOC 08 l.76)', { temps: { id: 'pluie' } }, ['scene', 'etape'], { tir: -10, exposition: 'difficile', particules: 0.3 }],
-  ['pluie diluvienne (EDOC 08 l.82)', { temps: { id: 'pluie-diluvienne' } }, ['scene', 'etape'], { athletisme: [-10], tir: -20, exposition: 'extreme', tempete: true, particules: 0.55 }],
-  ['précipitations abondantes (MDG 13 l.187-200)', { precipitations: { id: 'abondantes' } }, ['scene', 'jourDeMer'], { athletisme: [-20], particules: 0.3 }],
-  ['température glaciale (MDG 13 l.202-224)', { temperature: { id: 'glaciale' } }, ['scene', 'jourDeMer'], { exposition: 'extreme' }],
-  ['brouillard (MDG 13 l.226-242)', { visibilite: { id: 'brouillard' } }, ['scene', 'jourDeMer'], { vueA30m: [-2] }],
-  ['violente tempête (MDG 13 l.247 ; LDB 14 l.76)', { vent: { id: 'violente-tempete' } }, ['scene', 'jourDeMer'], { tir: -20, tempete: true }],
+  ['pluie (EDOC 052 l.31)', { temps: { id: 'pluie' } }, ['scene', 'etape'], { tir: -10, exposition: 'difficile', particules: 0.3 }],
+  ['pluie diluvienne (EDOC 052 l.35)', { temps: { id: 'pluie-diluvienne' } }, ['scene', 'etape'], { athletisme: [-10], tir: -20, exposition: 'extreme', tempete: true, particules: 0.55 }],
+  ['précipitations abondantes (MDG 63 l.28-41)', { precipitations: { id: 'abondantes' } }, ['scene', 'jourDeMer'], { athletisme: [-20], particules: 0.3 }],
+  ['température glaciale (MDG 63 l.43-65)', { temperature: { id: 'glaciale' } }, ['scene', 'jourDeMer'], { exposition: 'extreme' }],
+  ['brouillard (MDG 63 l.67-83)', { visibilite: { id: 'brouillard' } }, ['scene', 'jourDeMer'], { vueA30m: [-2] }],
+  ['violente tempête (MDG 63 l.87 ; LDB 14 l.76)', { vent: { id: 'violente-tempete' } }, ['scene', 'jourDeMer'], { tir: -20, tempete: true }],
 ];
 
 describe('un degré du ciel fait la même chose, qui que ce soit qui le porte', () => {

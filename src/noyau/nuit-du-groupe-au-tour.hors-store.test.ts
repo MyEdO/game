@@ -1,7 +1,7 @@
 /**
  * LA NUIT DU GROUPE AU MONDE SOUS LE TOUR DE CAMPAGNE (MyEdO/game#7163 ; plan `docs/plans/2026-12-03-tour-de-campagne.md`
  * § 3.15, « La nuit ») : dans un jeu à tour, le groupe engagé posé à un lieu dort à chaque aube franchie en dormeur
- * (`nuitDuDormeur`, LDB 18 l.296), sa dernière aube dormie en `lastNightDay` : des tours d'un jour ne lui laissent
+ * (`nuitDuDormeur`, LDB 18 l.294), sa dernière aube dormie en `lastNightDay` : des tours d'un jour ne lui laissent
  * aucun Exténué de privation de sommeil (LDB 16 l.92, règle maison `voyage-privation-de-sommeil`). Hors jeu à tour, le
  * même temps passé sans repos garde la privation.
  *
@@ -54,7 +54,7 @@ const haltePar = (site: boolean): WorldMap => ({
 const m1 = (o: PartieAuGroupe) => o.partie.etat().party.find((h) => h.id === 'm1')!;
 
 describe('la nuit du groupe au monde sous le tour de campagne (MyEdO/game#7163 ; plan § 3.15)', () => {
-  it('des tours d’un jour : le groupe posé dort et campe à chaque aube (LDB 09 l.554, MyEdO/game#5859), aucun Exténué de privation, `lastNightDay` à la dernière aube franchie', () => {
+  it('des tours d’un jour : le groupe posé dort et campe à chaque aube (LDB 09 l.552, MyEdO/game#5859), aucun Exténué de privation, `lastNightDay` à la dernière aube franchie', () => {
     const o = groupePose({ ...REGLAGE, duree: MINUTES_PER_DAY });
     try {
       const s0 = o.partie.etat();
@@ -72,7 +72,7 @@ describe('la nuit du groupe au monde sous le tour de campagne (MyEdO/game#7163 ;
     }
   });
 
-  it.each([{ site: true, reste: 2 }, { site: false, reste: 0 }])('sous un profil à fatigue tenace, halte à explorer $site : la nuit, le Test du camp réussi, laisse $reste Exténué ; Lustria 83 l.66 ; LDB 09 l.554', ({ site, reste }) => {
+  it.each([{ site: true, reste: 2 }, { site: false, reste: 0 }])('sous un profil à fatigue tenace, halte à explorer $site : la nuit, le Test du camp réussi, laisse $reste Exténué ; Lustria 83 l.66 ; LDB 09 l.552', ({ site, reste }) => {
     const o = groupePose({ ...REGLAGE, duree: MINUTES_PER_DAY }, haltePar(site));
     try {
       poserLEtat(m1(o), 'extenue', 2, o.partie.etat().catalogue);

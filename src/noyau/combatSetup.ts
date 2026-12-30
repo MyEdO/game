@@ -19,7 +19,7 @@ import { sansTourPropre } from './mount';
 export type InitiativeDue = { par: 'de'; mod: number } | { par: 'test'; ajout: number } | { par: 'valeur'; valeur: number };
 
 /** L'Initiative de combat de `c` parmi `tous`, selon le cœur et `combat-methode-initiative`, Combat instinctif
- *  (`talentInitiativeBonus`) et arme (`bonusDInitiativeDeLArme`) compris. LDB 13 l.29, l.37-41 ; LDB 10 l.216 ;
+ *  (`talentInitiativeBonus`) et arme (`bonusDInitiativeDeLArme`) compris. LDB 13 l.29, l.37-41 ; LDB 10 l.214 ;
  *  CRB 033 l.29 ; CRB 086 l.224 */
 export function initiativeDue(c: Combatant, tous: readonly Combatant[], cat: Catalogue): InitiativeDue {
   const enCombat = initiativeEnCombat(c, tous, cat);
@@ -48,13 +48,13 @@ export const comparerLInitiative = (a: Combatant, b: Combatant, tous: readonly C
   (coeurDeLaPartie(cat) === '5e' ? comparerEn5e(a, b, tous, cat) : comparerEn4e(a, b, cat));
 
 /** `a` agit-il avant `b`, Initiative déjà fixée, une arme Lente après toute autre ; `0` pour une égalité exacte.
- *  LDB 13 l.31 ; LDB 62 l.331 ; CRB 033 l.29 */
+ *  LDB 13 l.31 ; LDB 62 l.329 ; CRB 033 l.29 */
 export const comparerLesRangs = (a: Combatant, b: Combatant, tous: readonly Combatant[], cat: Catalogue): number =>
   Number(strikesLast(a, cat)) - Number(strikesLast(b, cat)) || comparerLInitiative(a, b, tous, cat);
 
 /** `c` a-t-il son propre tour parmi `tous` : ni objet inanimé hors coque, qui reste ciblable, ni PASSAGER d'une coque à l'échelle MER
  *  (`isPassengerInBattle`), ni bête sans tour propre (`sansTourPropre`), ni aéronef que mène son pilote
- *  (`estMeneeParSonPilote`). MDG 14 ; LDB 14 l.182 ; CRB 115 l.274 ; SWC 05 l.157 ; DPG 29 l.52 */
+ *  (`estMeneeParSonPilote`). MDG 71-77 ; LDB 14 l.180 ; CRB 115 l.274 ; SWC 05 l.157 ; DPG 29 l.52 */
 export const aSonTour = (c: Combatant, tous: Combatant[], merScale: boolean, cat: Catalogue): boolean =>
   !(isInanimate(c) && !isVehicle(c)) && !isPassengerInBattle(c, tous, merScale, cat) && !sansTourPropre(tous, c, cat) && !estMeneeParSonPilote(tous, c, merScale, cat);
 

@@ -1,6 +1,6 @@
 /**
  * LES NAISSANCES HORS D'UNE SCÈNE (#7589) : le rival d'un Test opposé, la bête acquise. Dés fixés éteints, rien ne
- * s'ouvre et la fiche est celle de la graine ; allumés, la face posée est celle de la fiche. LDB 77 l.109 ; LDB 12 l.160
+ * s'ouvre et la fiche est celle de la graine ; allumés, la face posée est celle de la fiche. LDB 77 l.107 ; LDB 12 l.160
  */
 import { describe, expect, it } from 'vitest';
 import { ACTIVITIES } from '../data';
@@ -107,7 +107,7 @@ describe('la bête acquise', () => {
   const PORTES: Record<string, (banc: Banc) => string> = {
     'achat au marchand': (banc) => livrerLUnite(banc.getState, banc.setState, { kind: 'bete', id: 'destrier' } as never, banc.getState().party[0].id, 'test').uid,
     'don d’un Effet': (banc) => {
-      applyEffects(banc.getState, banc.setState, [{ type: 'givePossession', nature: 'bete', ref: { id: 'destrier', type: 'creature' } } as Effect]);
+      applyEffects(banc.getState, banc.setState, [{ type: 'givePossession', nature: 'bete', possession: { id: 'destrier', type: 'creature' } } as Effect]);
       return banc.getState().possessions.slice(-1)[0].uid;
     },
   };

@@ -6,7 +6,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const CAT = catalogueDuProcessus();
 
-// Passager d'une coque à l'échelle mer : MDG 14 l.39. Monture : LDB 14 l.182 ; AA 09 l.44-46 ; CRB 036 l.237.
+// Passager d'une coque à l'échelle mer : MDG 72 l.34. Monture : LDB 14 l.180 ; AA 67 l.29-31 ; CRB 036 l.237.
 const mk = (id: string, initiative: number, extra: Partial<Combatant> = {}): Combatant =>
   ({ id, name: id, initiative, characteristics: { initiative, agilite: 30 }, weapons: [], ...extra }) as unknown as Combatant;
 
@@ -23,7 +23,7 @@ describe('Passager au combat — équipage de navire SEULEMENT (la monture garde
     // équipage → passager UNIQUEMENT à la Mer (au person-scale/Pont, il garde son tour)
     expect(isPassengerInBattle(c1, all, true)).toBe(true);
     expect(isPassengerInBattle(c1, all, false)).toBe(false);
-    // RAW : une monture chevauchée RESTE un combattant à part entière (LDB 14 l.182) — jamais passagère
+    // RAW : une monture chevauchée RESTE un combattant à part entière (LDB 14 l.180) — jamais passagère
     expect(isPassengerInBattle(horse, all, true)).toBe(false);
     expect(isPassengerInBattle(horse, all, false)).toBe(false);
     // ni une coque, ni un cavalier, ni un combattant libre ne sont passagers
@@ -42,7 +42,7 @@ describe('Passager au combat — équipage de navire SEULEMENT (la monture garde
     expect(combatOrder(all, false, CAT)).toEqual(['c1', 'c2', 'rider', 'horse', 'ship', 'eship']);
   });
 
-  it('la monture chevauchée sans dressage de guerre n’a pas de tour à elle au cœur 4e. AA 09 l.46', () => {
+  it('la monture chevauchée sans dressage de guerre n’a pas de tour à elle au cœur 4e. AA 67 l.31', () => {
     const docile = all.map((c) => (c === horse ? mk('horse', 60, { riderId: 'rider' }) : c));
     expect(combatOrder(docile, false, CAT)).toEqual(['c1', 'c2', 'rider', 'ship', 'eship']);
   });

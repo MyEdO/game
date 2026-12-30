@@ -3,7 +3,7 @@ import { enJours, maladieAuxDes } from '../engine/maladie.testkit';
  * Le soignant et la fin d'un symptôme sur le chemin réel de l'horloge (`avancerLeTemps`) : l'entretien du jour veillé
  * diffère le Test du soignant, dont la réussite protège ce jour-là ; la guérison naturelle d'une maladie dont un
  * symptôme déclare un Test de fin l'ouvre la même nuit, et son échec lit la Localisation aux dés inversés.
- * LDB 09 l.265 ; CRB 039 l.201 ; LDB 20 l.163 ; CRB 039 l.197
+ * LDB 09 l.265 ; CRB 039 l.201 ; LDB 20 l.157 ; CRB 039 l.197
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -225,7 +225,7 @@ describe('rangée de contagion bâtie avant la protection du même jour (CRB 039
   });
 });
 
-describe('Test à la fin d’un symptôme (LDB 20 l.163 ; CRB 039 l.197)', () => {
+describe('Test à la fin d’un symptôme (LDB 20 l.157 ; CRB 039 l.197)', () => {
   it('une Vérole guérie pendant son incubation ne doit aucun Test de fin : ses Pustules n’ont jamais paru', () => {
     const h = heros('h');
     h.diseases = [maladieAuxDes('verole-du-banc', desDuTest, { incubation: enJours(1) }, sous('4e'))!];

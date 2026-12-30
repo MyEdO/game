@@ -153,10 +153,10 @@ Enfin, entre deux aventures, vous pouvez aussi changer de Carrière en utilisant
 
 | Progression                       | Coût en PX                                              |
 |-----------------------------------|---------------------------------------------------------|
-| +1 Augmentation de Talent         | 100 PX +100 PX par fois où<br>le Talent a déjà été pris |
-| Quitter une Carrière<br>Achevée   | 100 PX                                                  |
-| Quitter une Carrière<br>Inachevée | 200 PX                                                  |
-| Embrasser une nouvelle<br>Classe  | +100 PX                                                 |
+| +1 Augmentation de Talent         | 100 PX +100 PX par fois où le Talent a déjà été pris    |
+| Quitter une Carrière Achevée      | 100 PX                                                  |
+| Quitter une Carrière Inachevée    | 200 PX                                                  |
+| Embrasser une nouvelle Classe     | +100 PX                                                 |
 
 ### CHANGEMENTS ALTERNATIFS DE CARRIÈRE
 

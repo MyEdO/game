@@ -1,7 +1,7 @@
 /**
  * La création d'un artefact par l'Artisanat d'interlude (MyEdO/game#738) : un héros au Savoir (Magie) et au Métier, ou
  * deux, versent à chaque séance le DR le plus faible des deux Tests ; à la cible, les deux Tests du produit fini disent ce
- * que devient l'objet. ADE II 04 l.90-115
+ * que devient l'objet. ADE II 21 l.90-115
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -90,7 +90,7 @@ const PRET = [11, 11] as const;
 beforeEach(() => setDesFixes(true));
 afterEach(() => setDesFixes(false));
 
-describe('composer l’artefact (ADE II 04 l.25-36, l.92-94)', () => {
+describe('composer l’artefact (ADE II 21 l.25-36, l.92-94)', () => {
   it('les capacités magiques s’offrent à l’ouvrage de leur genre, et un autre ouvrage les perd', () => {
     const banc = interludeDe(createur('A', MAITRE));
     const offertes = () => reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'ajouterLaQualite', 'A').valeurs!.map((v) => v.valeur);
@@ -131,7 +131,7 @@ describe('composer l’artefact (ADE II 04 l.25-36, l.92-94)', () => {
   });
 });
 
-describe('qui fabrique (ADE II 04 l.92, l.98)', () => {
+describe('qui fabrique (ADE II 21 l.92, l.98)', () => {
   const refusDePratiquer = (banc: Banc, id: string) => refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, id);
   it.each<[string, Dons, object]>([
     ['sans le Talent', { ...MAITRE, talent: false }, { motif: 'talentManquant', talent: { id: 'magie-des-arcanes' } }],
@@ -178,7 +178,7 @@ describe('qui fabrique (ADE II 04 l.92, l.98)', () => {
   });
 });
 
-describe('mener l’ouvrage à 20 DR (ADE II 04 l.94-104)', () => {
+describe('mener l’ouvrage à 20 DR (ADE II 21 l.94-104)', () => {
   it('un sorcier-artisan seul, trois séances, une Activité chacune, puis l’épée naît chez lui', () => {
     const banc = interludeDe(createur('A', MAITRE));
     engager(banc, 'A');
@@ -265,7 +265,7 @@ describe('au cœur 5e', () => {
   });
 });
 
-describe('le produit fini (ADE II 04 l.102-115)', () => {
+describe('le produit fini (ADE II 21 l.102-115)', () => {
   /** Achève l'artefact de `A` sur les deux Tests posés à `tests` et les dés à `des`. */
   const achever = (tests: readonly number[], des: readonly number[] = [], choisir?: ChoisitCle) => {
     const banc = presqueAcheve();
@@ -331,7 +331,7 @@ describe('le produit fini (ADE II 04 l.102-115)', () => {
   });
 });
 
-describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.275-308)', () => {
+describe('l’ingrédient exotique d’une séance (ADE II 21 l.98 ; ZI 46 l.25-58)', () => {
   const PIECES = 'pieces-de-creature';
   const CHASSEUR = { id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence' as const, advances: 90 };
   const chasseur = (id: string, dons: Dons = MAITRE): Combatant => { const h = createur(id, dons); return { ...h, skills: [...h.skills, CHASSEUR] }; };

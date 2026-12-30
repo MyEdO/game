@@ -1,7 +1,7 @@
 /**
  * Les clauses de Sorts dont le moteur tenait déjà la conséquence : l'interruption d'une Focalisation (Perturber la Magie), le
  * membre considéré comme amputé le temps du Sort (Membre flétri).
- * VDM 02 l.316-326 ; VDM 09 l.413-415 ; LDB 18 l.251-277
+ * VDM 11 l.53-63 ; VDM 57 l.177-179 ; LDB 18 l.249-275
  */
 import { describe, expect, it } from 'vitest';
 import { echoirLesEffets, echuAHorloge } from '../engine/conditions';

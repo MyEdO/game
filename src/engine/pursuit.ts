@@ -15,7 +15,7 @@
  *     `pursuitLaggard` ci-dessous, et la fiche `docs/raw/4e/deplacement.md` (§ Poursuites, Étape 4).
  *
  * La résolution d'issue (`pursuitOutcome`) est la PRIMITIVE PARTAGÉE terrestre/navale (la poursuite navale
- * MDG 13 calcule son « gain » de Distance différemment — en mètres — mais franchit les MÊMES seuils).
+ * MDG 59-70 calcule son « gain » de Distance différemment — en mètres — mais franchit les MÊMES seuils).
  * PUR : ne mute rien, ne roule rien — les jets se tiennent chez l'appelant (`noyau/pursuitFlow`), qui les
  * surface. Ce module est LA source des jugements de poursuite.
  */
@@ -25,14 +25,14 @@ import type { Combatant } from './types';
 /** Seuil d'évasion terrestre RAW : « Si la Distance atteint 10+, les poursuivants ont perdu leur proie » (l.94). */
 export const PURSUIT_ESCAPE_DISTANCE = 10;
 
-/** LDB 15 l.94 ; MDG 13 l.361, l.419 */
+/** LDB 15 l.94 ; MDG 65 l.11, l.68 */
 export type IssueDePoursuite = 'caught' | 'escaped' | 'abandon';
 
 /** Comment un combattant a rompu le combat : l'Avantage qu'il y a dépensé, son Esquive, ou sa Fuite, `sansCoup` quand son
- *  adversaire renonce à le frapper pour le poursuivre. AA 10 l.422-434 */
+ *  adversaire renonce à le frapper pour le poursuivre. AA 83 l.113-123 */
 export type RuptureDeCombat = { voie: 'avantage'; depense: number } | { voie: 'esquive' } | { voie: 'fuite'; sansCoup: boolean };
 
-/** La Distance d'avance que vaut une rupture à la poursuite simple. AA 10 l.427-434 */
+/** La Distance d'avance que vaut une rupture à la poursuite simple. AA 83 l.118-123 */
 export const avanceDeRupture = (r: RuptureDeCombat): number =>
   (r.voie === 'avantage' ? r.depense : r.voie === 'fuite' && !r.sansCoup ? 3 : 1);
 /** Les Distances de départ d'une poursuite, de la proie presque à portée à la proie presque hors de portée. LDB 15 l.90 */
@@ -79,16 +79,16 @@ export interface PursuitRunner {
 }
 
 /** « le Personnage qui a obtenu le DR le plus haut » : le coureur au plus haut DR de la manche ; à égalité, le plus rapide.
- *  LDB 15 l.117 */
+ *  LDB 15 l.115 */
 export const meneurDeLaManche = (runners: readonly PursuitRunner[]): PursuitRunner | undefined =>
   [...runners].sort((a, b) => b.total - a.total || b.movement - a.movement)[0];
 
 /** L'adversaire qu'un coureur sans siège gêne : celui dont le DR décide la manche de son camp, le plus haut des poursuivants
- *  ou le plus bas des poursuivis (valeur maison, #451). LDB 15 l.93, l.117 */
+ *  ou le plus bas des poursuivis (valeur maison, #451). LDB 15 l.93, l.115 */
 export const adversaireAGener = (camp: 'poursuivants' | 'poursuivis', runners: readonly PursuitRunner[]): PursuitRunner | undefined =>
   [...runners].sort((a, b) => (camp === 'poursuivants' ? b.total - a.total : a.total - b.total))[0];
 
-/** Ce que l'Obstacle d'un adversaire ôte au DR de la manche suivante. LDB 15 l.117 */
+/** Ce que l'Obstacle d'un adversaire ôte au DR de la manche suivante. LDB 15 l.115 */
 export const DR_DE_LA_GENE = -1;
 
 /** Ce qu'une course laisse d'un adversaire qu'elle hébergeait : son id de coureur, et les champs qui en sortent. */
@@ -119,7 +119,7 @@ export function pursuitLaggard(runners: readonly PursuitRunner[]): PursuitRunner
 }
 
 /**
- * POLITIQUE DE CAMP PNJ (valeur MAISON, éditable à l'Effet `startPursuit`) — le RAW l.94 laisse ces
+ * POLITIQUE DE CAMP PNJ (valeur MAISON, éditable à l'Effet `startPursuit`) — le RAW LDB 15 l.94 laisse ces
  * trois décisions AUX CAMPS ; un camp tenu par le jeu doit donc trancher sans MJ (règle 7). Les valeurs
  * par défaut sont dans `PURSUIT_POLICY_DEFAUT` (`noyau/pursuitFlow`), et chaque scène peut les changer.
  */

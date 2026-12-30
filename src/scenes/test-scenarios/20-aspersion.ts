@@ -8,7 +8,7 @@ import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 
 /**
- * ASPERSION (MDG 16 l.19, #497) : « Asperger d'eau » (`aspergerDEau`) gate ses cibles
+ * ASPERSION (MDG 82 l.19, #497) : « Asperger d'eau » (`aspergerDEau`) gate ses cibles
  * sur `waterSprayCandidates(active, campAuContact(scene, battle, active))` — VOULU
  * (« ≥1 ALLIÉ Créature marine adjacent ») : la créature marine à asperger doit donc entrer en jeu
  * dans le MÊME camp que le héros (`campOf`) : `camp: 'groupe'` sur un membre de rencontre (`AuthoredEnemy.camp`,
@@ -36,7 +36,7 @@ function construireScene(): Scene {
   let scene = arena({ id: 'test-aspersion', label: 'Aspersion — créature marine hors de l’eau', heroStart: HERO_START });
   scene.startMessage =
     { texte: "Une anguille mâcheprise s'est échouée sur la berge, loin de l'eau, ALLIÉE égarée du groupe : hors " +
-    // MDG 16 l.19
+    // MDG 82 l.19
     "de son terrain, elle suffoque (Trait Créature marine). Le Soldat porte une outre à " +
     "eau — l'Action « Asperger d'eau » l'immunise pour le Round où elle est posée ; sans elle, l'anguille " +
     "perd 1 Blessure par Round." };
@@ -57,7 +57,7 @@ export const scenario: TestScenario = {
   icon: 'scenario/bestiaire',
   title: 'Aspersion — créature marine hors de l’eau (#497)',
   tests:
-    // MDG 16 l.19
+    // MDG 82 l.19
     "Action « Asperger d'eau » (#497) : une Créature marine ALLIÉE (anguille mâcheprise, " +
     "`camp: 'groupe'`) échouée sur la terre (`offTerrain`, aucune tuile d'eau, adjacente " +
     "AU SPAWN) suffoque Round après Round (`suffocationTick`, #477) sauf si le Soldat, outre à eau en " +

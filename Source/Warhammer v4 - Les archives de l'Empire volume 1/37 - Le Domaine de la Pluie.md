@@ -1,0 +1,21 @@
+*Pages PDF 84*
+
+## <span id="page-83-0" data-folio="83"></span>**LE DOMAINE DE LA PLUIE**
+
+- **Capitale :** le Défilé de Granite
+- **Dirigeant :** le seigneur Galenstra de la Maison Arpentenuages, Intendant du Domaine de la Pluie et Député au Grand Conseil
+- **Politique :** la Maison Arpentenuages gouvernait déjà ce domaine bien avant la Guerre de la Barbe. Même si la Grande Route du Nord se situe en dehors du territoire des Éonirs, ce sont les patrouilles des troupes du marécage de Schadensumpf qui la sécurisent, personne n'a donc jamais contesté leur autorité. Des émissaires sont parfois envoyés à Marienburg pour négocier des accords commerciaux avec les marins d'Ulthuan.
+- **Population :** 30% d'Éonirs forestiers, 25% de Middenlanders, 20% de peaux-vertes, 10% d'Éonirs Citadins, 10% d'Éonirs du jeune lignage, 5% de nains.
+
+Les étendues du sud de la Laurelorn sont humides en permanence à cause des Collines Brumeuses et du marécage de Schadensumpf attenant. Les troupes du seigneur Galenstra patrouillent le Domaine de la Pluie avec vigilance, et s'aventurent souvent de l'autre côté de la Grande Route du Nord pour combattre les peaux-vertes et les hommes-bêtes de la forêt de Drakwald. Il arrive que des guerriers éonirs émergent de la brume tels des fantômes pour offrir leur protection aux voyageurs éreintés. Les humains superstitieux du marais font des offrandes aux Éonirs, et certains les révèrent même comme des entités magiques.
+
+#### *HIC SUNT DRACONES*
+
+- Les Middenlanders racontent que des dragons vivent dans les collines qui surplombent le marécage de Schadensumpf. La bibliothèque de Tor Lithanel confirme qu'il y en a bien au moins un qui s'est installé dans la caverne de Drachenhöhle. Le prince Aesryn compte dompter le dragon dans le but d'affermir son emprise sur la forêt. Il récompensera généreusement ceux qui accepteront d'explorer la caverne, à condition bien sûr qu'ils passent sous silence ce qu'ils y trouvent et qu'ils ne réveillent pas son occupant…
+- De plus en plus de dryades et d'hommes-arbres migrent vers le Vallon de Khaine pour se nourrir du Vent d'*Aqshy*  qui y stagne. Dahlia Melaka, la Grande Prêtresse de Khaine, s'inquiète que ces esprits qui subsistent grâce à *Aqshy* puissent se retourner contre les Éonirs. Elle a donc fait quelques sacrifices de sang pour étancher leur soif. Le baron de Vorbergwerk, lui, s'inquiète des rapports de disparition de voyageurs, et est prêt à payer des mercenaires pour enquêter dans les bois.
+- Le fleuve Demst prend sa source dans un lac profond appelé le Lac des Larmes. Les Éonirs croient qu'au fond de ses eaux magiques se cache un portail qui mène à des contrées lointaines à Elthin-Arvan (le nom qu'ils donnent au Vieux Monde). L'emplacement précis de ce portail est inconnu ; certains avancent qu'il relierait la Laurelorn au royaume des dieux, d'autres murmurent qu'en regardant par le portail, on pourrait apercevoir une infime portion de Mirai. Pour les prophètes des Éonirs, le déclin progressif de la Laurelorn découle directement du tarissement de la magie du Lac des Larmes. Le Lac est protégé des intrus par Niseag, un esprit de la forêt particulièrement puissant qui adopte une forme draconique.
+
+Dans les Collines Brumeuses se trouve une forteresse asur en ruines qui surveille le Défilé de Granite. C'est de cette forteresse qu'est gouverné le domaine. En face, il y a une vallée, dont les rangées de pierres dressées sont voilées par la brume. Juste à l'est du marécage se trouve Vorbergwerk, la capitale de la baronnie du Barschland. Son emplacement est idéal pour récolter les ressources du marais, mais aussi pour commercer avec les artisans éonirs, qui viennent vendre leurs créations elfiques sur la place du marché.
+
+Plus profondément dans la Laurelorn se trouve le Vallon de Khaine, une forêt luxuriante de feuillus. Le climat y est chauffé de façon peu naturelle par *Aqshy*, le Vent de Magie rouge, attiré par un obélisque antique du nom de Rocher Sanglant. Autrefois, le vallon était consacré à Khaine, et certains guerriers éonirs font encore le pèlerinage jusqu'au site. En été, le Rocher Sanglant suinte l'*Aqshy* liquéfié, récolté par les elfes, puis utilisé comme un puissant onguent.
+

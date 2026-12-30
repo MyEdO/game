@@ -1,5 +1,5 @@
 /**
- * Influences malfaisantes — « Règle du 8 » (LDB 46 l.89) : câblage du noyau. Près d'une source de
+ * Influences malfaisantes — « Règle du 8 » (LDB 46 l.92) : câblage du noyau. Près d'une source de
  * Corruption (flag de scène/campagne `corruption`), un Test de Langue (Magick) dont le dé des unités
  * vaut 8 déclenche une Incantation Imparfaite Mineure, même si le Sort réussit par ailleurs.
  */
@@ -27,7 +27,7 @@ function castFrozen(casterId: string, spellId: string, roll: number, corruption:
   banc.getState().jetValider('cascade');
 }
 
-describe('Règle du 8 — câblage store (LDB 46 l.89)', () => {
+describe('Règle du 8 — câblage store (LDB 46 l.92)', () => {
   beforeEach(() => { banc.getState().ensemencerLeTirage(7); });
 
   it('dé des unités = 8 près d’une Corruption → Incantation Imparfaite', () => {

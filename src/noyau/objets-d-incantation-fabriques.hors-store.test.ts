@@ -1,5 +1,5 @@
 /** Fabriquer un parchemin, une baguette, un bâton ou un anneau par l'Artisanat d'interlude : son coût, le Sort qu'il porte, qui le
- *  lie, la créature qu'il vise, et l'objet qui naît. ADE II 04 l.31-34, l.92-104, l.400, l.465-468 ; VDM 12 l.71-73 ;
+ *  lie, la créature qu'il vise, et l'objet qui naît. ADE II 21 l.31-34, l.92-104, l.398, l.463-466 ; VDM 74 l.19-21 ;
  *  MyEdO/game#741 #742 */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';

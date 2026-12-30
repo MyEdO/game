@@ -3,7 +3,7 @@
  * l'Expansion et à la perte d'un niveau ; leur Conscience professionnelle ; ceux qu'un Événement fait partir, absenter ou
  * ajoute ; leur remplacement à la clôture ; le niveau que perd une Entreprise dépeuplée ; l'aide qu'ils donnent aux Tests
  * dans leur ville ; l'ordre de se mettre au travail ; ce qu'en voit chaque siège, et la sauvegarde. Sortes, Activité et
- * héros DÉCLARÉS par la suite. ADE3 06 l.42 ; ADE3 09 l.11, l.27, l.59, l.75 ; ADE3 11 l.21-23 ; AA 09 l.450-471
+ * héros DÉCLARÉS par la suite. ADE3 06 l.42 ; ADE3 09 l.11, l.27, l.59, l.75 ; ADE3 11 l.21-23 ; AA 74 l.186-206
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mettreLeMJ, type Banc } from './banc.testkit';
@@ -76,7 +76,7 @@ describe('la perte d’un niveau (ADE3 09 l.11)', () => {
     const apres = (marques: object[]) => gens(jouerOps(monter({ niveau: 3, marques }), [{ op: 'niveauPerdu' }]));
     expect([apres([{ id: 'veilleurs', compte: 1 }]), apres([honnetes('arpetes', 4), { id: 'veilleurs', compte: 2 }])]).toEqual([{ veilleurs: 1 }, { arpetes: 4, veilleurs: 2 }]);
   });
-  it('le rancunier congédié, niveau perdu ou boutique fermée, ternit la réputation de chaque investisseur (AA 09 l.462)', () => {
+  it('le rancunier congédié, niveau perdu ou boutique fermée, ternit la réputation de chaque investisseur (AA 74 l.198)', () => {
     const banc = jouerOps(monter({ niveau: 2, investisseurs: [PATRON, ASSOCIE], marques: [{ id: 'arpetes', compte: 1, conscience: 'conscience-rancunier' }, honnetes('arpetes', 1), { id: 'veilleurs', compte: 2 }] }), [{ op: 'niveauPerdu' }]);
     expect(gens(banc)).toEqual({});
     const temoin = monter();
@@ -166,7 +166,7 @@ describe('leur aide (ADE3 11 l.21-23)', () => {
   });
 });
 
-describe('l’ordre de se mettre au travail (AA 09 l.467)', () => {
+describe('l’ordre de se mettre au travail (AA 74 l.203)', () => {
   it('s’offre à qui tient l’Entreprise tant qu’un employé n’y est pas tenu, une fois', () => {
     const banc = monter({ niveau: 2, marques: PLEINE });
     expect(refusDePrendreLOffre(banc.getState(), BIEN, OFFRE_QUI_MET_AU_TRAVAIL)).toBeNull();

@@ -32,7 +32,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 const SOURCE = { book: 'livre-de-base' as const, page: 1 };
 const CATALOGUE = catalogueDeTest({
   'reglesOptionnelles.json': [
-    { id: 'creation-5e', type: 'reglesOptionnelles', label: 'Création 5e', ref: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false },
+    { id: 'creation-5e', type: 'reglesOptionnelles', label: 'Création 5e', citation: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false },
   ],
   'carrieres-aleatoires.json': [{
     id: 'humain', type: 'carrieres-aleatoires', kind: 'colonne', label: 'Carrières humaines', source: SOURCE,
@@ -244,7 +244,7 @@ describe('le pilotage d’une compagnie', () => {
       }
     };
     expect(lire({ pillards: PROFIL }), 'profil déclaré : pilotage gardé, rien de retiré').toEqual([pilotee, null]);
-    expect(lire({})).toEqual([bande, { regles: [], etats: [], groupes: [], entrees: {}, profils: ['pillards'] }]);
+    expect(lire({})).toEqual([bande, { regles: [], etats: [], groupes: [], entrees: {}, profils: ['pillards'], journal: [] }]);
   });
 });
 
@@ -260,7 +260,7 @@ describe('la fiche d’un PNJ, engagée sous le cœur de la partie (CRB 116 l.7,
     }],
     'reglesOptionnelles.json': [
       ...LIVRE_DE_SCENE['reglesOptionnelles.json'],
-      { id: 'creation-5e', type: 'reglesOptionnelles', label: 'Création 5e', ref: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false, coeur: '4e' },
+      { id: 'creation-5e', type: 'reglesOptionnelles', label: 'Création 5e', citation: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false, coeur: '4e' },
     ],
   });
   /** Le profil d'une seule recrue engagée par la fiche `fiche`. */

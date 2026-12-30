@@ -16,8 +16,8 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { issueDeMarge } from '../engine/issueDeTest';
 
 /**
- * Dé-stub d'« Allure démoniaque » (EDOC 13 l.270-280) : le Flow du sort sélectionne la colonne du Tableau
- * des aspects démoniaques (l.234-247) selon le Domaine du Chaos du lanceur (Condition `casterChaosDomain`),
+ * Dé-stub d'« Allure démoniaque » (EDOC 103 l.9-19) : le Flow du sort sélectionne la colonne du Tableau
+ * des aspects démoniaques (EDOC 100 l.9-22) selon le Domaine du Chaos du lanceur (Condition `casterChaosDomain`),
  * tire sur la table `tables.json` (op `rollTable` `tableId`), octroie le Trait à la durée du Sort, et une
  * rangée « Mutation » attache une mutation pour la durée du Sort. Dés posés, sans store.
  */
@@ -72,7 +72,7 @@ describe('Condition casterChaosDomain — 4 branches', () => {
 });
 
 describe('Allure démoniaque — Flow end-to-end (dés posés)', () => {
-  it('durée = (Bonus de Sociabilité) Rounds + (donnée du sort, marqueur « + » LDB 47 l.311/#543)', () => {
+  it('durée = (Bonus de Sociabilité) Rounds + (donnée du sort, marqueur « + » LDB 47 l.309/#543)', () => {
     expect(findSpellById('allure-demoniaque')!.duration).toEqual({ kind: 'rounds', value: { bonusOf: 'sociabilite' }, plus: true });
   });
 
@@ -92,17 +92,17 @@ describe('Allure démoniaque — Flow end-to-end (dés posés)', () => {
     const eff = (c.activeEffects ?? []).filter((e) => e.grantedTrait);
     expect(eff[0].grantedTrait!.id).toBe('souffle');
     expect(eff[0].grantedTrait!.value).toBe(9);
-    expect(eff[0].grantedTrait!.arg).toBe('feu'); // EDOC 13 l.236 : le Type `feu` du registre du Souffle
+    expect(eff[0].grantedTrait!.arg).toBe('feu'); // EDOC 100 l.11 : le Type `feu` du registre du Souffle
   });
 
-  it('Indivisible : un 1 confère Démoniaque (8), EDOC 13 l.236', () => {
+  it('Indivisible : un 1 confère Démoniaque (8), EDOC 100 l.11', () => {
     const c = caster('indivisible');
     jouer(c, 1, { defaultDurationRounds: 3 });
     const traits = (c.activeEffects ?? []).flatMap((effet) => effet.grantedTrait ? [effet.grantedTrait] : []);
     expect(traits).toEqual([expect.objectContaining({ id: 'demoniaque', value: 8 })]);
   });
 
-  it('cast MINIMAL (0 pas alloué à la Durée) → 1 seul jet sur le Tableau, MÊME à SL positif (EDOC 13 l.270-276)', () => {
+  it('cast MINIMAL (0 pas alloué à la Durée) → 1 seul jet sur le Tableau, MÊME à SL positif (EDOC 103 l.9-15)', () => {
     // Un DR ≠ NI positif (ici SL=4) ne suffit PAS à multiplier les jets : le RAW couple « refaire un
     // jet » au pas de Surincantation ALLOUÉ à la Durée (choix du joueur), jamais au DR brut du Test.
     const c = caster('nurgle');
@@ -110,7 +110,7 @@ describe('Allure démoniaque — Flow end-to-end (dés posés)', () => {
     expect((c.activeEffects ?? []).filter((e) => e.grantedTrait)).toHaveLength(1);
   });
 
-  it('2 pas alloués à la Durée → 1+2 jets sur le Tableau ET durée prolongée, « à la fois » (EDOC 13 l.276)', () => {
+  it('2 pas alloués à la Durée → 1+2 jets sur le Tableau ET durée prolongée, « à la fois » (EDOC 103 l.15)', () => {
     const c = caster('nurgle');
     // `defaultDurationRounds` porte ici la durée DÉJÀ prolongée par l'allocation (calculée par `overcastDurationParts`
     // côté `applyCast`, hors périmètre de ce Flow pur) — seule la multiplicité des jets est sous test.
@@ -121,7 +121,7 @@ describe('Allure démoniaque — Flow end-to-end (dés posés)', () => {
     expect(eff[0].duration).toEqual({ scale: 'rounds', left: 9 }); // durée prolongée du MÊME pas
   });
 
-  it('rangée Mutation (Nurgle 8) → mutation attachée POUR LA DURÉE DU SORT (EDOC 13 l.276)', () => {
+  it('rangée Mutation (Nurgle 8) → mutation attachée POUR LA DURÉE DU SORT (EDOC 103 l.15)', () => {
     const c = caster('nurgle');
     jouer(c, 8, { defaultDurationRounds: 3 });
     expect((c.mutations ?? []).length).toBe(1); // die=8 → Nurgle 8 = Mutation → rollMutation edoc-phys-nurgle

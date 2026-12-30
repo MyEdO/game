@@ -2,7 +2,7 @@
 
 ## <span id="page-89-0" data-folio="90"></span>**MAGE**
 
-#### High Elf
+High Elf
 
 *You are a student of the loremasters of the White Tower of Hoeth, practising the esoteric arts of Elven magic.*
 

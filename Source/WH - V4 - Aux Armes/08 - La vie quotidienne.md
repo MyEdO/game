@@ -1,0 +1,7 @@
+*Pages PDF 11*
+
+## <span id="page-10-0" data-folio="8"></span>**La vie quotidienne**
+
+La vie militaire quotidienne, en dehors des campagnes, varie selon le statut du régiment. De nombreuses armées, en particulier celles levées par les villes, sont placées en garnison pour patrouiller les rues. Elles sont disponibles à court terme pour répondre à tout désordre. Ces troupes sont entretenues par le régiment, avec parfois un seul jour de permission par semaine, ou peut-être une semaine sur huit. Elles sont généralement mieux entraînées, car elles n'ont guère d'autres occupations. De nombreuses garnisons ne quittent jamais leur ville d'origine. Se marier est un signe de responsabilité et de maturité, c'est pourquoi, à cette occasion, ces soldats reçoivent souvent une augmentation de salaire et sont autorisés à vivre hors de la caserne.
+
+Lorsqu'ils ne sont pas en campagne, les soldats de certains régiments, en particulier ceux qui ont été levés par des nobles ruraux ou des villes modestes, mènent une vie normale. Le régiment se réunit une fois par semaine pour l'entraînement, puis les soldats retournent à leur ferme. Ils reçoivent une petite indemnité pour cette tâche, mais sont censés gagner leur vie ailleurs. Cela convient aux commanditaires du régiment, qui peuvent prétendre disposer, en toute honnêteté, d'un millier de soldats, sans débourser un centime. Cela peut également convenir aux soldats qui feraient mieux d'exercer un autre emploi en attendant d'être mobilisés.

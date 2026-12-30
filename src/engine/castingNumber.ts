@@ -1,11 +1,11 @@
 /**
- * NIVEAU D'INCANTATION EFFECTIF — primitive UNIQUE (`VDM 02 l.379`, LDB 46).
+ * NIVEAU D'INCANTATION EFFECTIF — primitive UNIQUE (`VDM 12 l.21`, LDB 46).
  *
- * Le NI est une donnée du Sort (`SpellData.cn` — un Rituel EST un Sort, `VDM 02 l.363`/`l.379`,
- * distingué par sa seule rubrique d'anatomie `l.377-393`) que plusieurs
- * porteurs MODIFIENT : un bâton enchanté (`VDM 12 l.48`), un support de lecture (LDB 47 l.21,
- * `VDM 12 l.645`), un breuvage (`VDM 12` folio 162), un lieu (`VDM 14 l.437`, l.489, l.353), une
- * Activité (`VDM 02 l.777`). Aucun de ces porteurs n'est nommé ici : chacun apporte une liste de
+ * Le NI est une donnée du Sort (`SpellData.cn` — un Rituel EST un Sort, `VDM 12 l.5`/`l.21`,
+ * distingué par sa seule rubrique d'anatomie `VDM 12 l.19-35`) que plusieurs
+ * porteurs MODIFIENT : un bâton enchanté (`VDM 73 l.11`), un support de lecture (LDB 47 l.21,
+ * `VDM 76 l.23`), un breuvage (`VDM 75` folio 162), un lieu (`VDM 91 l.56`, VDM 93 l.27, VDM 89 l.29), une
+ * Activité (`VDM 13 l.13`). Aucun de ces porteurs n'est nommé ici : chacun apporte une liste de
  * `CastingNumberMod` en DONNÉE, et un 8ᵉ porteur ne coûte pas une ligne de moteur.
  *
  * Vocabulaire calqué sur celui de la magie environnementale (`arcane-phenomena.ts`,
@@ -18,18 +18,18 @@
 import type { SourceRef } from '../data/schemas/grammaire/valeurs/source';
 
 /** Sens d'arrondi d'une division — le RAW le CHIFFRE à chaque fois, et il DIVERGE d'un porteur à
- *  l'autre (`VDM 12` folio 162 : au supérieur ; `VDM 14 l.437` et l.489 : à l'inférieur). */
+ *  l'autre (`VDM 75` folio 162 : au supérieur ; `VDM 91 l.56` et VDM 93 l.27 : à l'inférieur). */
 export type CastingNumberRounding = 'inferieur' | 'superieur';
 
-/** Un Rituel est un Sort (`VDM 02 l.363`) ; plusieurs modificateurs ne visent pourtant QUE l'un des
- *  deux (`VDM 12 l.644-645` : ×2 un Sort, ×4 un Rituel ; `VDM 14 l.489` : les Rituels seulement).
+/** Un Rituel est un Sort (`VDM 12 l.5`) ; plusieurs modificateurs ne visent pourtant QUE l'un des
+ *  deux (`VDM 76 l.22-23` : ×2 un Sort, ×4 un Rituel ; `VDM 93 l.27` : les Rituels seulement).
  *  D'où cet axe — un TAG de l'entrée de sort, jamais une mécanique de résolution distincte. */
 export type CastingNumberKind = 'sort' | 'rituel';
 
 /**
  * À QUOI s'applique le modificateur. Les clauses de DOMAINE (`domains`, `domainsExcept`,
  * `chaosMagic`, `commun`, `spellIds`) se combinent en OU — comme `PhenomenonScope`. `kinds` est une
- * RESTRICTION préalable (ET) : « le NI des Rituels qui utilisent *Ghyran* » (`VDM 14 l.489`) ne
+ * RESTRICTION préalable (ET) : « le NI des Rituels qui utilisent *Ghyran* » (`VDM 93 l.27`) ne
  * touche pas les Sorts de Vie. Portée absente = tout NI.
  */
 export interface CastingNumberScope {
@@ -39,9 +39,9 @@ export interface CastingNumberScope {
   domainsExcept?: string[];
   /** Magie du Chaos — résolue par l'appelant, qui pose `CastingNumberSubject.chaosMagic`. */
   chaosMagic?: boolean;
-  /** Les Sorts d'Arcane communs à tous les Domaines (`SpellData.commun`). VDM 12 l.48 */
+  /** Les Sorts d'Arcane communs à tous les Domaines (`SpellData.commun`). VDM 73 l.11 */
   commun?: true;
-  /** Ids de sorts NOMMÉS par le RAW (`VDM 14 l.353`). */
+  /** Ids de sorts NOMMÉS par le RAW (`VDM 89 l.29`). */
   spellIds?: string[];
   /** Restreint le modificateur aux Sorts, ou aux Rituels. Absent = les deux. */
   kinds?: CastingNumberKind[];
@@ -53,15 +53,15 @@ export interface CastingNumberScope {
  * arrondi par `round`), puis `delta`, puis le plancher `min` du modificateur.
  */
 export interface CastingNumberMod {
-  /** NI multiplié (`VDM 12 l.645` : ×2 pour un Sort lu au grimoire, ×4 pour un Rituel). */
+  /** NI multiplié (`VDM 76 l.23` : ×2 pour un Sort lu au grimoire, ×4 pour un Rituel). */
   multiply?: number;
-  /** NI divisé (`VDM 12` folio 162 : « de moitié » = 2). Exige `round`. */
+  /** NI divisé (`VDM 75` folio 162 : « de moitié » = 2). Exige `round`. */
   divide?: number;
   /** Sens d'arrondi de `divide`, tel qu'imprimé. */
   round?: CastingNumberRounding;
-  /** Delta appliqué APRÈS le facteur (`VDM 12 l.48` : −1 ; `VDM 14 l.353` : −2). */
+  /** Delta appliqué APRÈS le facteur (`VDM 73 l.11` : −1 ; `VDM 89 l.29` : −2). */
   delta?: number;
-  /** Plancher EXPLICITE du RAW (`VDM 12 l.48` : « jusqu'à un minimum de 0 »). */
+  /** Plancher EXPLICITE du RAW (`VDM 73 l.11` : « jusqu'à un minimum de 0 »). */
   min?: number;
   scope?: CastingNumberScope;
   /** Valeur maison ÉDITABLE portant sa justification (AGENTS.md règle 7) — le sens d'arrondi que le
@@ -87,7 +87,7 @@ export interface CastingNumberSubject {
 
 /**
  * Plancher ABSOLU du NI. Le RAW ne le pose explicitement que pour le bâton enchanté
- * (`VDM 12 l.48`) ; ailleurs il est arithmétiquement neutre — la comparaison du Test d'Incantation
+ * (`VDM 73 l.11`) ; ailleurs il est arithmétiquement neutre — la comparaison du Test d'Incantation
  * est `DR ≥ NI` sur une RÉUSSITE, dont le DR est déjà ≥ 0, donc un NI négatif se comporte comme 0.
  * Le poser ici n'accorde donc rien au joueur ; il empêche seulement un NI négatif d'être AFFICHÉ.
  */

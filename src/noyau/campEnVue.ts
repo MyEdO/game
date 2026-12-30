@@ -46,7 +46,7 @@ export type ApportDuLieu =
 export interface OuvertureDuLieu { id: string; nom: string; icone?: string; vend: string | null; recrute: boolean; qui: string | null }
 
 /** Ce que la magie d'un lieu y change : les DR qu'il ajoute à la Focalisation de chaque Vent ; `rateGrave` : une Incantation imparfaite mineure
- *  des lanceurs de la bande y devient majeure. EDOC 13 l.215 ; CRB 070 l.127-129 */
+ *  des lanceurs de la bande y devient majeure. EDOC 098 l.46 ; CRB 070 l.127-129 */
 export interface MagieDuQuartier { aides: { vents: readonly string[]; dr: number }[]; rateGrave: boolean }
 
 /** Ce qu'un lieu dit des éclaireurs du groupe ; `eclairer` : y envoyer `heros`, ses chances sur cent d'y bien voir, `null` à un lieu où nul ne s'envoie ; `eclaireur` : celui qui y est déjà parti. */

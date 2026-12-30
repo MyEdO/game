@@ -147,7 +147,7 @@ const LEVEES_DU_DUCHE: NonNullable<ReglageDuTour['levees']> = {
 
 const LEVEES: NonNullable<ReglageDuTour['levees']> = { ...LEVEES_DE_LA_VILLE, ...LEVEES_DU_DUCHE };
 
-/** Les soldats de l'armée et des maisons du duché se font brigands quand nul ne les reprend. AA 02 l.103 ; valeur d'adaptation MyEdO/game#7713 */
+/** Les soldats de l'armée et des maisons du duché se font brigands quand nul ne les reprend. AA 09 l.11 ; valeur d'adaptation MyEdO/game#7713 */
 const DESERTEURS: NonNullable<ReglageDuTour['deserteurs']> = {
   faction: 'bandits', profil: 'brigands', label: 'Bande de déserteurs',
   de: ['armee-reguliere-du-reikland', 'maison-jungfreud', 'maison-aschaffenberg', 'maison-bruner', 'maison-schluessel', 'maison-schadelfaust'],
@@ -165,7 +165,7 @@ const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
 const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, deserteurs: DESERTEURS, rencontres: 'jouees', vue: 'sur-place', eclaireurs: true, pistage: true };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
- *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition où la guerre coûte (ADE II 08 l.55-56) et où le terrain compte (DSLF 113) ; sa
+ *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition où la guerre coûte (ADE II 27 l.41-42) et où le terrain compte (DSLF 113) ; sa
  *  seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu = {
   id: 'ubersreik',

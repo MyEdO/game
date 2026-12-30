@@ -81,6 +81,7 @@ export const systeme = {
   'elagage.groupes': 'Traits psychologiques envers {ids}',
   'elagage.entrees': '{catalogues} {ids}',
   'elagage.profils': 'profils de compagnie {ids}',
+  'elagage.journal': 'lignes du journal citant {ids}',
   'etats.inconnu': 'État inconnu : « {id} »',
   // Sauvegarde retirée du stockage, par CAUSE (`ObsoleteCause`, `noyau/persistance/save.ts`), sous le nom de son emplacement.
   'saveload.error.autreFormat': '{emplacement} : sauvegarde d’un autre format, retirée.',

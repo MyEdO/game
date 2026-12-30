@@ -147,7 +147,7 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
     expect(lu('AUTRE').doublons).toEqual([{ career: 'arpenteur', tables: [`${FICHIER}:5`, `${FICHIER}:13`] }]);
   });
 
-  it('un folio qui titre deux Carrières : chaque table revient à celle que nomme sa légende, sinon AMBIGU (VDM 13 l.565, l.597)', () => {
+  it('un folio qui titre deux Carrières : chaque table revient à celle que nomme sa légende, sinon AMBIGU (VDM 83 l.206, l.238)', () => {
     const lu = (legende: string) => {
       const lignes = [...bloc(76, 'ARPENTEUR'), ...bloc(76, 'GÉOMÈTRE', legende)];
       const lieu = { book: LIVRE, page: 76 };
@@ -253,6 +253,39 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
     expect({ couvertes: a.couvertes, nonCouvertes: a.nonCouvertes, violations: a.violations }).toEqual({ couvertes: 1, nonCouvertes: {}, violations: [] });
   });
 
+  it('une prose qu’aucun titre au nom de la Carrière ne porte est NOMMÉE à sa section', () => {
+    const { careers: [career], careerLevels } = donneeDeFixture();
+    const ch = CHAPITRE_FORGE.slice(0, 2);
+    const sansTitre = (titre: string) => {
+      const section = forge.lecteur.lire(LIVRE, ch)!.sections.find((s) => s.title === titre)!;
+      const descRef = { book: LIVRE, ch, parts: [{ kind: 'blocs', sec: section.slug, secOcc: section.occ, b0: 0, b1: 0, sum: '' }] };
+      return auditProgressionSchemas({ schemas: duForge.schemas, careers: [{ ...career, descRef }], careerLevels, lecteur: forge.lecteur }).sansTitre;
+    };
+    expect(sansTitre('ARPENTEUR')).toEqual([]);
+    expect(sansTitre('EXEMPLE')).toEqual([{ career: career.id, book: LIVRE, ch, ligne: 1, titres: ['EXEMPLE', ''] }]);
+  });
+
+  it('une prose sous le titre de niveau de la Carrière précédente est sans titre ; sous un titre qui enferme son seul schéma, non', () => {
+    const [tete, , legende, , ...table] = bloc(76, 'CONTREBANDIER');
+    const audit = (titre: string) => {
+      const livre = livresForges({ [livreExtraitDe(LIVRE).dir]: { [CHAPITRE_FORGE]: [tete.replace('CONTREBANDIER', titre), '', 'Prose.', '', legende.replace(/#+ /, ''), '', ...table].join('\n') } });
+      try {
+        const ch = CHAPITRE_FORGE.slice(0, 2);
+        const [section] = livre.lecteur.lire(LIVRE, ch)!.sections.filter((s) => s.title === titre);
+        const lieu = { book: LIVRE, page: 76 };
+        return auditProgressionSchemas({
+          careers: [{ id: 'arpenteur', label: 'Arpenteur', source: lieu, descRef: { book: LIVRE, ch, parts: [{ kind: 'blocs', sec: section.slug, secOcc: 1, b0: 0, b1: 0, sum: '' }] } }],
+          careerLevels: NIVEAUX.map((characteristics, i) => ({ carriere: { id: 'arpenteur' }, niveau: i + 1, source: lieu, characteristics })),
+          lecteur: livre.lecteur,
+        }).sansTitre.map((s) => s.titres[0]);
+      } finally {
+        livre.effacer();
+      }
+    };
+    expect(audit('CONTREBANDIER')).toEqual([]);
+    expect(audit('Prophète – Bronze 4')).toEqual(['Prophète – Bronze 4']);
+  });
+
   it('un sous-titre commun à deux Carrières cède au titre qui l’englobe', () => {
     const avecEspece = (folio: number, titre: string) => {
       const [tete, ...suite] = bloc(folio, titre, 'Schéma de progression');
@@ -295,6 +328,10 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
     expect(
       audit.folioEcarts.map((e) => `${e.career} (${e.book}) déclare p.${e.declare}, table au folio ${e.imprime}`),
     ).toEqual([]);
+  });
+
+  it('la prose de chaque Carrière est sous un titre à son nom (#5379)', () => {
+    expect(audit.sansTitre).toEqual([]);
   });
 
   it('chaque niveau déclare le folio de la Carrière qu’il prolonge (careers.json ⇄ careerLevels.json)', () => {

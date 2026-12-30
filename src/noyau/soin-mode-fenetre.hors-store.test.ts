@@ -3,7 +3,7 @@
  * réglage `cascade.acte` refuse un acte exactement là où la fenêtre le dit refusé, de la même raison
  * (`refusDuModeDuSoin`). Contrat sans écart à l'arbre de départ (le refus du réglage et le filtre du sélecteur
  * jugeaient déjà par `raisonDeModeDeSoinEnCombat` puis `refusDuTestDeSoin`) ; la fenêtre ne portait pas l'acte.
- * LDB 09 l.255-261 ; LDB 74 l.41 ; LDB 62 l.250 ; LDB 18 l.222.
+ * LDB 09 l.255-261 ; LDB 74 l.41 ; LDB 62 l.248 ; LDB 18 l.220.
  */
 import { lancerLeSoin, poserLIssue, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { elanFixe } from '../engine/elan.testkit';

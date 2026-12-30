@@ -418,7 +418,7 @@ function extractQuote(preceding) {
 
 // ---------- citation EN TÊTE : la réf PRÉCÈDE la citation (#2199) ----------
 // Forme `<réf>[, <réf>…][, *libellé*][)`] <lien> « … »`, le lien étant deux-points, tiret, `.** *` ou un
-// simple blanc — `> **Verbatim** (l.24) : « … »`, `LDB 05 l.345 — « … »`, `(l.184).** *« … »*`.
+// simple blanc — `> **Verbatim** (l.24) : « … »`, `LDB 18 l.344 — « … »`, `(l.184).** *« … »*`.
 // La i-ᵉ réf du groupe porte la i-ᵉ citation qui suit les deux-points. Une réf NUE (`l.X`) hérite du
 // chapitre de la réf à sigle qui la précède dans son groupe ; sans elle, `chapitre` vaut `null` et
 // l'appelant le cherche dans son paragraphe (`chapitreDuParagraphe`), puis dans l'en-tête « Sources

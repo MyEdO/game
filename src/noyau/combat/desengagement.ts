@@ -72,8 +72,8 @@ export function departLibre(ctx: CtxDeFuite, cat: Catalogue): boolean {
   return voieDeDepartLibre(ctx, cat) !== null;
 }
 
-/** Voie de l'option « Utiliser l'Avantage » : LDB 15 l.47 ; Impitoyable LDB 10 l.591 ; Retraite stratégique
- *  AA 11 l.37, AA 13 l.74 (`retreatAdvantageCost`) ; le Momentum CRB 035 l.47 ; fermée à l'acteur Encerclé
+/** Voie de l'option « Utiliser l'Avantage » : LDB 15 l.47 ; Impitoyable LDB 10 l.589 ; Retraite stratégique
+ *  AA 84 l.36, AA 86 l.71 (`retreatAdvantageCost`) ; le Momentum CRB 035 l.47 ; fermée à l'acteur Encerclé
  *  (`estEncerclee`), CRB 035 l.49. `null` = option fermée. */
 export type VoieDAvantage = 'retraite-strategique' | 'impitoyable' | 'avantage-superieur' | 'momentum';
 export function voieDAvantage(ctx: CtxDeFuite, cat: Catalogue): VoieDAvantage | null {
@@ -111,7 +111,7 @@ export function refusDEsquiveDeDesengagement({ active, battle, scene }: CtxDeFui
     ?? refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat) ?? refusPriereImposee(active);
 }
 
-/** Ce qui ferme la Fuite à l'Engagé `ctx.active`. LDB 15 l.61 ; LDB 16 l.125 ; ZI 13 l.193 ; VDM 09 l.353 */
+/** Ce qui ferme la Fuite à l'Engagé `ctx.active`. LDB 15 l.61 ; LDB 16 l.125 ; ZI 44 l.55 ; VDM 57 l.117 */
 export function refusDeFuir({ active, battle, scene }: CtxDeFuite): RaisonDuRefus | null {
   const mouvement = refusDuMouvement(battle, active, echelleDe(scene));
   return refusDeFuirSousEffet(active) ?? (mouvement && raisonDuMouvementRefuse(active, mouvement)) ?? refusDuBinome(scene, battle, active) ?? refusDeLaMontureEmportee(battle, active);

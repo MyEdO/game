@@ -1,7 +1,7 @@
 /**
  * GESTE JOUEUR au milieu d'un Flow d'auteur (#2689) : le porteur qu'il ouvre tient la main, la SUITE lui est
  * confiée (`confierLaSuite`), et sa clôture la rejoue — aucune étape posée après le geste ne se perd. Chemin réel : `runFlow` / `applyEffects`, puis le geste de clôture du noyau.
- * EDO 02 l.91 (désignation) ; LDB 12 l.172-174 (Test étendu) ; EDO Appendice 2 (porte).
+ * EDO 16 l.17 (désignation) ; LDB 12 l.172-174 (Test étendu) ; EDO Appendice 2 (porte).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';

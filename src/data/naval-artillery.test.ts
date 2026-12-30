@@ -4,7 +4,7 @@ import { findTrappingById, qualities } from './index';
 const byId = (id: string) => findTrappingById(id);
 const qIds = new Set<string>(qualities.map((q) => q.id));
 
-describe('Artillerie navale — munitions MDG 12 (verbatim) + qualité Brise-coque', () => {
+describe('Artillerie navale — munitions MDG 54-58 (verbatim) + qualité Brise-coque', () => {
   it('8 munitions navales extraites, qualités toutes définies', () => {
     const ids = ['carreau-de-baliste', 'carreau-nain-norse', 'boulet-et-poudre', 'mitraille-et-poudre',
       'bombe-de-mortier', 'bombe-incendiaire-mortier', 'balles-et-poudre-pierrier', 'petites-munitions-et-poudre-pierrier'];

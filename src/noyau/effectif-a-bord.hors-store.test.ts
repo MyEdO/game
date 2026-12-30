@@ -29,7 +29,7 @@ function auPort(profil: string, n: number): void {
 }
 const obtenu = (facteur = 'heritiers-de-mathlann-a-bord') => get().vessel!.jauges['humeur-de-manann']?.appliques?.[facteur];
 
-describe('une unité de dix Héritiers de Mathlann à bord (SWC 03 l.418)', () => {
+describe('une unité de dix Héritiers de Mathlann à bord (SWC 03 l.410)', () => {
   it.each([false, true])('au départ, traversée rapide %s : +2d10 à l’Humeur de Manann, une fois', (fast) => {
     auPort('heritier-de-mathlann', 9);
     banc.setState({ possessions: [...get().possessions, { ...get().possessions[0], uid: 'sentinelle', ref: { id: 'sentinelle-heritiere-de-mathlann' } } as Possession] });
@@ -61,7 +61,7 @@ describe('un Tisseur de tempêtes à bord (HEPG 46 l.83)', () => {
   });
 });
 
-describe('la faveur tient à l’unité qui est à bord (SWC 03 l.418)', () => {
+describe('la faveur tient à l’unité qui est à bord (SWC 03 l.410)', () => {
   const partir = () => { banc.setState({ travelPlan: null, pendingCascade: null, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }) }); get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' }); };
   it('débarquée, elle reprend ce qu’elle a donné, et le redonne au prochain embarquement', () => {
     auPort('heritier-de-mathlann', 10);
@@ -84,7 +84,7 @@ describe('la faveur tient à l’unité qui est à bord (SWC 03 l.418)', () => {
   });
 });
 
-it('le Balancier ajoute 25 % à la Contenance que lit l’embarquement (SWC 03 l.1154)', () => {
+it('le Balancier ajoute 25 % à la Contenance que lit l’embarquement (SWC 03 l.1146)', () => {
   auPort('heritier-de-mathlann', 0);
   const sans = encEmbarquable(get());
   const { capacity } = get().catalogue['vehicles.json'].find((v) => v.id === 'cogue')!.ship!;

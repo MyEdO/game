@@ -16,7 +16,7 @@ const etape = () => garanti(etapeDuGenre(banc.getState, 'dissipation'), 'dissipa
 /** Jette l'étape courante à un DR de `dr` (le d100 posé `dr` dizaines sous la cible), puis la valide. */
 const jeterAuDR = (dr: number) => avanceEtapeCascade(banc.getState, (e) => garanti(e.target, e.id, 'cible') - 10 * dr);
 
-/** Dissipation HORS COMBAT (#461, LDB 46 l.160-162) : l'étape de groupe de la cascade, sans géométrie ni Round. */
+/** Dissipation HORS COMBAT (#461, LDB 46 l.163-165) : l'étape de groupe de la cascade, sans géométrie ni Round. */
 describe('Dissipation permanente — hors combat (#461)', () => {
   const langue = { id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 20 };
   const mk = (id: string, extra: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
@@ -35,7 +35,7 @@ describe('Dissipation permanente — hors combat (#461)', () => {
     banc.setState({ party: [mk('mage'), mk('allie'), mk('cible', { talents: [], activeEffects: malediction(1, 'ennemi') })] });
   }
 
-  it('l’allié du même Domaine, retenu, soutient sans géométrie (LDB 46 l.162)', () => {
+  it('l’allié du même Domaine, retenu, soutient sans géométrie (LDB 46 l.165)', () => {
     setup();
     banc.getState().dissiperLeSort('mage', 'malefice', 'ennemi');
     expect(etape().candidats?.map((c) => c.id)).toEqual(['mage', 'allie']);
@@ -53,7 +53,7 @@ describe('Dissipation permanente — hors combat (#461)', () => {
     expect(banc.getState().pendingCascade).toBeNull();
   });
 
-  // Dissiper son PROPRE Sort (`VDM 02 l.186`), hors combat, mesuré OFF puis ON sur un jet de même DR.
+  // Dissiper son PROPRE Sort (`VDM 10 l.186`), hors combat, mesuré OFF puis ON sur un jet de même DR.
   it('dissipe son propre Sort hors combat : +1 DR cumulé seulement sous `magie-vdm-incantation`', () => {
     const roundDR = (rule: boolean) => {
       banc.setState({ party: [mk('mage', { activeEffects: malediction(3, 'mage') })] });
@@ -66,8 +66,8 @@ describe('Dissipation permanente — hors combat (#461)', () => {
         if (rule) retablirLaPartie('magie-vdm-incantation');
       }
     };
-    expect(roundDR(false)).toBe(1); // LDB 46 l.154-162
-    expect(roundDR(true)).toBe(2); // VDM 02 l.186
+    expect(roundDR(false)).toBe(1); // LDB 46 l.157-165
+    expect(roundDR(true)).toBe(2); // VDM 10 l.186
   });
 
   it('sans la compétence Langue (Magick) : aucune étape', () => {

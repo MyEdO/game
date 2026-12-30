@@ -1,6 +1,6 @@
 /**
- * Les attaques gratuites qu'une mutation donne et l'armure qu'elle interdit : une attaque d'Arme par tour (EDOC 12 l.110), une
- * attaque de Trait à la Charge (EDOC 12 l.121), celle des Cornes selon le livre (LDB 85 l.83 ; CRB 115 l.130). #4037
+ * Les attaques gratuites qu'une mutation donne et l'armure qu'elle interdit : une attaque d'Arme par tour (EDOC 084 l.59), une
+ * attaque de Trait à la Charge (EDOC 084 l.70), celle des Cornes selon le livre (LDB 85 l.83 ; CRB 115 l.130). #4037
  * Fixtures : deux mutations, et deux Traits dont les manœuvres s'ouvrent à toute Charge et à celle qui donne l'Avantage.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -61,7 +61,7 @@ const arme = (c: Combatant) => offres(c).find((o) => o.id === 'arme');
 const frapper = (cible: Combatant) => { cliquerSurLeCombattant(g, cible.id, { confirm: true }); draineCascade(g); };
 const sourcesJouees = (id: string) => g().battle!.log.filter((l) => l.kind === 'attaque' && l.actorId === id).flatMap((l) => entiteDeLaLigne(l)?.id ?? []);
 
-describe('Une attaque d’Arme gratuite par mutation (EDOC 12 l.110)', () => {
+describe('Une attaque d’Arme gratuite par mutation (EDOC 084 l.59)', () => {
   it('le héros la joue d’abord et garde son Action, puis dépense l’Action', () => {
     const { acteur, cible } = duel('H', BRAS);
     expect(arme(acteur())?.cost.action, 'la première est gratuite').toBe(false);
@@ -93,7 +93,7 @@ describe('L’attaque de Trait qu’ouvre une Charge', () => {
   const charge = (c: Combatant, avecAvantage: boolean) => { c.chargedThisTurn = true; c.chargeAvecAvantage = avecAvantage; };
   const file = (c: Combatant) => fileDesGratuites({ scene: g().scene, battle: g().battle! }, c, g().catalogue).melee;
 
-  it('toute Charge ouvre celle de la mutation, sans Avantage, et une seule fois ; hors Charge, rien (EDOC 12 l.121)', () => {
+  it('toute Charge ouvre celle de la mutation, sans Avantage, et une seule fois ; hors Charge, rien (EDOC 084 l.70)', () => {
     const { acteur, cible } = duel('H', PEAU);
     expect(offres(acteur()).some((o) => o.id === TOUTE_CHARGE)).toBe(false);
     charge(acteur(), false);
@@ -126,7 +126,7 @@ describe('L’attaque de Trait qu’ouvre une Charge', () => {
   });
 });
 
-describe('L’armure qu’une mutation interdit (EDOC 12 l.121)', () => {
+describe('L’armure qu’une mutation interdit (EDOC 084 l.70)', () => {
   it('le porteur se voit refuser son plastron, qu’il quitte à la mutation, et garde son bouclier', () => {
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     const cat = g().catalogue;

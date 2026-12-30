@@ -2,7 +2,7 @@
  * La valeur du Momentum au Test sous le cœur `5e` (#6163) : une source d'Advantage au seul Test de Corps à corps, comptée
  * à la porte des jets (`avantageDuTest`), sans bonus chiffré ; le Momentum d'un camp sans fiche est une source que porte
  * la cible du Test. Au cœur `4e`, l'Avantage vaut +10 par point. Au Contact donne et retire l'élan de l'Opposé de Corps
- * à corps. CRB 037 l.11-17 ; CRB 024 l.50-54 ; LDB 14 l.208, l.215, l.219 ; LDB 62 l.176
+ * à corps. CRB 037 l.11-17 ; CRB 024 l.50-54 ; LDB 14 l.206, l.213, l.217 ; LDB 62 l.174
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST_5E, type Banc } from './banc.testkit';
@@ -69,7 +69,7 @@ describe('Momentum au Test, cœur 5e (CRB 037 l.13)', () => {
     expect(deDuTest(CAT_5E, heros(0), attackTestOf(h, MELEE, 'melee', { cat: CAT_5E }))).toBe(61);
   });
 
-  it('ne donne aucun bonus chiffré ; au cœur 4e, l’Avantage vaut +10 par point et n’est pas une source (LDB 14 l.215)', () => {
+  it('ne donne aucun bonus chiffré ; au cœur 4e, l’Avantage vaut +10 par point et n’est pas une source (LDB 14 l.213)', () => {
     expect(advantageModLine({ advantage: elanFixe(1) }, CAT_5E)).toBeNull();
     expect(advantageModLine({ advantage: elanFixe(2) }, CAT_4E)?.value).toBe(20);
     expect(deDuTest(CAT_4E, heros(2), attackTestOf(h, MELEE, 'melee', { cat: CAT_4E }))).toBe(61);
@@ -112,7 +112,7 @@ describe('Bagarre d’un camp sans fiche, cœur 5e (CRB 037 l.13)', () => {
   });
 });
 
-describe('Au Contact donne et retire l’élan de l’Opposé de Corps à corps (LDB 62 l.176)', () => {
+describe('Au Contact donne et retire l’élan de l’Opposé de Corps à corps (LDB 62 l.174)', () => {
   /** L'Au contact du héros actif contre `foeId`, joué jusqu'au bout : le jet figé de l'adversaire et celui du héros posés
    *  pour l'`issue` du héros. */
   function jouerLAuContact(banc: Banc, foeId: string, issue: 'reussite' | 'echec'): void {
@@ -141,13 +141,13 @@ describe('Au Contact donne et retire l’élan de l’Opposé de Corps à corps 
   }
   const regles = { 'combat-longueur-arme': true };
 
-  it('cœur 4e : le vainqueur gagne +1 Avantage, le perdant perd tous les siens (LDB 14 l.208, l.219)', () => {
+  it('cœur 4e : le vainqueur gagne +1 Avantage, le perdant perd tous les siens (LDB 14 l.206, l.217)', () => {
     const cat = catalogueAvec({}, { regles });
     expect(apresAuContact(cat, 'reussite', [0, 2]), 'le héros l’emporte').toEqual([1, 0]);
     expect(apresAuContact(cat, 'echec', [2, 0]), 'l’ennemi l’emporte').toEqual([0, 1]);
   });
 
-  it('cœur 4e en Avantage de groupe : le perdant ne vide pas la réserve de son camp (AA 11 l.42-44)', () => {
+  it('cœur 4e en Avantage de groupe : le perdant ne vide pas la réserve de son camp (AA 84 l.41-43)', () => {
     setRule('combat-aa-avantage-groupe', true);
     try {
       const banc = ouvrirLeBanc({ catalogue: catalogueAvec({}, { regles: { ...regles, 'combat-aa-avantage-groupe': true } }) });

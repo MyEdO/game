@@ -9,10 +9,9 @@ import { nommerChamps } from './meta';
 import { sizeCategorySchema } from './valeurs/profil';
 import { conditionSurLaVue } from './mecanique/conditions';
 import { executeesDe, passifsDe } from './mecanique/opsRecursives';
-import { structureDuDomaine } from './interne/domaine';
 
 /** Ce que subit qui se tient là, sous la Condition jugée sur lui (`when`) : dans un passage, ou sur le champ d'une bataille
- *  (`mass-battle.json › hazards`). LSS 38 l.13-27 ; ADE II 08 l.311-322 */
+ *  (`mass-battle.json › hazards`). LSS 38 l.13-27 ; ADE II 29 l.202-213 */
 export const occupantSchema = nommerChamps(z.strictObject({
   when: conditionSurLaVue('Occupant').optional(),
   passive: passifsDe().optional(),
@@ -24,7 +23,8 @@ export const occupantSchema = nommerChamps(z.strictObject({
 });
 export type Occupant = z.output<typeof occupantSchema>;
 
-export const passageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** Le passage étroit d’un lieu. */
+export const passageSchema = nommerChamps(z.strictObject({
   debout: sizeCategorySchema,
   rampant: sizeCategorySchema.optional(),
   occupants: z.array(occupantSchema).min(1),
@@ -32,5 +32,5 @@ export const passageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   debout: { label: 'Debout jusqu’à la Taille', hint: 'Au-delà, on n’y tient qu’À Terre' },
   rampant: { label: 'À Terre jusqu’à la Taille', hint: 'Au-delà, on n’y entre pas ; absente : toutes les Tailles' },
   occupants: { label: 'Occupants' },
-}), { raison: 'le passage étroit d’un lieu, que seule la règle qui le décrit compose', ticket: 7490 });
+});
 export type Passage = z.output<typeof passageSchema>;

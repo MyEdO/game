@@ -24,7 +24,7 @@ const rampartScene = (w: number, h: number): Scene =>
     entities: [], dialogues: [], triggers: [], encounters: [],
   }) as unknown as Scene;
 
-describe('mount — combat monté (LDB 14 l.175-187)', () => {
+describe('mount — combat monté (LDB 14 l.173-185)', () => {
   it('canMount : cavalier à pied adjacent à une monture libre (et pas sinon)', () => {
     const horse = { ...mk('h', 5, 5, 'grande'), traits: [{ id: 'dresse-monture' }] }; // 2×2 (5..6 × 5..6)
     const knight = mk('k', 7, 6); // colle au bord est

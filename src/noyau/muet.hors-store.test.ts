@@ -1,6 +1,6 @@
 /**
- * QUI NE PEUT PAS PARLER (`sansVoix`) ne lance, ne contre ni ne dissipe, et focalise. LDB 46 l.117, l.156, l.160 ;
- * LDB 40 l.17 ; LDB 48 l.25 ; LDB 18 l.344-346 ; MDG 07 l.250 ; ADE3 56 l.137 ; VDM 11 l.268-280
+ * QUI NE PEUT PAS PARLER (`sansVoix`) ne lance, ne contre ni ne dissipe, et focalise. LDB 46 l.120, l.159, l.163 ;
+ * LDB 40 l.17 ; LDB 48 l.25 ; LDB 18 l.342-344 ; MDG 34 l.56 ; ADE3 56 l.137 ; VDM 69 l.30-42
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { traumaById, avecSequelles } from '../engine/trauma';
@@ -78,7 +78,7 @@ describe('la privation de parole', () => {
     expect(pouvoirs(enCombat({ activeEffects: [effet({ suffocates: true }), effet({ noBreath: true })] }))).toEqual(libre);
   });
 
-  it('la Marque de Khorne interdit la Langue (Magick) et la Focalisation, sauf pour dissiper (MDG 07 l.250)', () => {
+  it('la Marque de Khorne interdit la Langue (Magick) et la Focalisation, sauf pour dissiper (MDG 34 l.56)', () => {
     expect(pouvoirs(enCombat({ traits: [{ id: 'marque-de-khorne' }] as Combatant['traits'] })))
       .toMatchObject({ contre: true, offre: true, refusDeDissiper: null, lancer: { motif: 'incantationBloquee' }, focaliser: expect.objectContaining({}) });
   });
@@ -94,7 +94,7 @@ describe('la privation de parole', () => {
     expect(interdit(false)).toMatchObject({ lancer: refus, contre: true, offre: true, refusDeDissiper: null });
   });
 
-  it('l’interdit sans durée propre a celle de l’effet qui le pose, et finit avec lui (VDM 11 l.467)', () => {
+  it('l’interdit sans durée propre a celle de l’effet qui le pose, et finit avec lui (VDM 69 l.229)', () => {
     const pose = (duree: object) => {
       const c = lanceur('a', 'groupe');
       applyOps(c, [{ op: 'castPenalty', skill: { id: 'langue' }, blocked: true }], { rng: desDuTest, idNeuf: idsDeTest, auteurId: 'e', now: 0, catalogue: cat(), label: 'Forme témoin', ...duree, sourceSpell: { spellId: SORT.id, casterId: 'e', label: 'Forme témoin', ni: 2 } } as never);
@@ -112,7 +112,7 @@ describe('la privation de parole', () => {
     expect(lus(dissipe)[0]).toBeNull();
   });
 
-  it('de la Bête indomptée, Sort instantané, elle dure jusqu’à la dissipation (VDM 11 l.280)', () => {
+  it('de la Bête indomptée, Sort instantané, elle dure jusqu’à la dissipation (VDM 69 l.42)', () => {
     const c = lanceur('a', 'groupe');
     applyOps(c, opsDe(entreeDe('spells', 'bete-indomptee', cat())?.effects).filter((o) => o.op === 'sansVoix'), { rng: desDuTest, idNeuf: idsDeTest, auteurId: 'e', now: 0, catalogue: cat(), label: 'Malédiction témoin', sourceSpell: { spellId: SORT.id, casterId: 'e', label: 'Malédiction témoin', ni: 2 } } as never);
     expect([c.activeEffects?.[0].duration, sansVoix(c, cat()), dispellableSpellsOn([c], [], () => undefined).map((d) => d.spellId)]).toEqual([{ scale: 'permanent' }, 'Malédiction témoin', [SORT.id]]);

@@ -1,17 +1,17 @@
 """Données des échoppes du Chemin du Magicien et de l'apothicairerie qui le termine (#7264, #7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans
 l'enveloppe convexe des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 03 l.122, et les huit boutiques du prototype de la ville : le bouquiniste (`rayonnage-a-echelle`,
+D'après BIU 09 l.72, et les huit boutiques du prototype de la ville : le bouquiniste (`rayonnage-a-echelle`,
 `comptoir-du-bouquiniste`, `table-de-livres`), l'herboriste (`sechoir-a-simples`, `rayonnage-de-simples`, `claies-a-simples`), le
 faiseur de sphères (`grande-armille`, `rose-des-vents`, `ciel-etoile-au-mur`, `rayonnage-de-globes`), le copiste (`casier-a-plis`,
 `table-de-copiste`, `panier-de-rouleaux`, `modeles-d-ecriture`), le peseur (`meuble-a-tiroirs`, `comptoir-a-balance`), la marchande
 de charmes (`mur-de-charmes`, `table-de-cristaux`), le relieur (`presse-a-relier`, `cousoir`, `cuirs-pendus`) et la tresseuse de
 fleurs (`mur-de-couronnes`, `gradins-de-bouquets`, `etabli-de-tresseuse`).
 
-L'apothicairerie vient du même chapitre, l.71-80, et des Aventures à Ubersreik I, ch. 18 l.85-107."""
+L'apothicairerie vient de BIU 09 l.27-34, AU1 37 l.59-61 et AU1 38 l.3-21."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 03 l.71-80 et l.122", "Aventures à Ubersreik I, ch. 18 l.85-107", "prototype de la ville : le Chemin du Magicien")
+REFERENCES = ("BIU 09 l.27-34 et l.72", "AU1 37 l.59-61, AU1 38 l.3-21", "prototype de la ville : le Chemin du Magicien")
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

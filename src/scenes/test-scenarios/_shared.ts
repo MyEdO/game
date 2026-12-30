@@ -22,7 +22,7 @@ export function renforcerCompetence(c: Combatant, skillId: string, advances: num
   else c.skills.push({ id: skillId, ...(spec != null ? { spec } : {}), characteristic: def.characteristic, advances } as SkillInstance);
 }
 
-/** Projectiles du Groupe de l'engin servi, que possède un servant compté dans l'équipe — AA 10 l.230, AA 10 l.253.
+/** Projectiles du Groupe de l'engin servi, que possède un servant compté dans l'équipe — AA 79 l.5, AA 79 l.28.
  *  Spé = id du `weaponGroup` de l’engin. */
 export const projForPiece = (trappingId: string, cat: Catalogue): SkillRef[] => {
   const g = entreeDe('siegeEngines', trappingId, cat)?.weaponGroup?.id;
@@ -72,7 +72,7 @@ export interface TestScenario {
    *  partie (`ouvrirLaPartie`, `hote/partieDeTest.ts`) — ex. `{ 'voyage-etapes': true }` pour le Voyage par Étapes EDOC. */
   rules?: import('../../engine/policy').JeuDeRegles;
   /** Ouvre un interlude (« Entre deux aventures », LDB 23) au lancement, AVANT la bataille de masse quand il y en
-   *  a une — le budget d'Activités (max 3) qu'il alloue est CELUI dans lequel puise la préparation (ADE II 8 l.65).
+   *  a une — le budget d'Activités (max 3) qu'il alloue est CELUI dans lequel puise la préparation (ADE II 28 l.9).
    *  Sans lui, une `massBattle` démarre au Round 1 sans préparation. Valeur = nombre de semaines. */
   interludeWeeks?: number;
   /** Minute du jour où la partie du scénario s'ouvre ; absente = l'heure du début de campagne. */

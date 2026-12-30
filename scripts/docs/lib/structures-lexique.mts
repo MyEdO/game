@@ -404,10 +404,10 @@ export const CONCEPTS: readonly Concept[] = [
     id: 'profil-de-propulsion',
     label: 'profil de propulsion d’un navire (sa propulsion, son Mouvement, son équipage, la Spécialisation de sa Compétence)',
     strate: 'Valeur',
-    // Porte : `vehicles.ts › propulsions` et `ship-construction.ts › standard[].propulsions` ; MDG 12 l.133 ; MDG 13 l.18.
+    // Porte : `vehicles.ts › propulsions` et `ship-construction.ts › standard[].propulsions` ; MDG 55 l.26 ; MDG 60 l.8.
     signatures: [
       { sig: 'crew,m,propulsion', statut: 'cible', note: 'propulsion à Compétence sans Spécialisation, ou d’un plan de construction (`ship-construction.json`)' },
-      { sig: 'crew,m,propulsion,spec', statut: 'cible', note: 'propulsion d’un navire à Compétence spécialisée : `spec` = sa Spécialisation (MDG 13 l.18 ; LDB 09 l.571)' },
+      { sig: 'crew,m,propulsion,spec', statut: 'cible', note: 'propulsion d’un navire à Compétence spécialisée : `spec` = sa Spécialisation (MDG 60 l.8 ; LDB 09 l.569)' },
     ],
   },
   {
@@ -465,7 +465,7 @@ export const CONCEPTS: readonly Concept[] = [
     signatures: [
       { sig: 'sum', statut: 'cible' },
       { sig: 'sinPoints', statut: 'cible', note: 'terme « (Points de Péché) » — LDB 40 l.58/62/63/65/66/68/69/70/72/74' },
-      { sig: 'minimum,of', statut: 'cible', note: 'borne basse d’un terme — « (minimum de 1) », AA 07 l.113 / LDB 18 l.110' },
+      { sig: 'minimum,of', statut: 'cible', note: 'borne basse d’un terme — « (minimum de 1) », AA 46 l.45 / LDB 18 l.110' },
       { sig: 'of,parTranche', statut: 'cible', note: 'tranches entières d’un terme — « pour chaque tranche de 5 Blessures subies », LDB 85 l.324' },
     ],
     noyau: ['sum', 'sinPoints', 'minimum', 'parTranche'],
@@ -541,7 +541,7 @@ export const CONCEPTS: readonly Concept[] = [
   // Porte : `palierSchema` (`src/data/schemas/grammaire/valeurs/plages.ts`), lu par `findTierEntry`
   // (`src/engine/tables.ts`). #1666. Noyau MESURÉ sur les 2 racines (2026-11-06) : `seuil` ne vit que sous
   // `surincantation.entries[]`, `calendarPhases[]`, `regles[].rangees[]`, `weaponGroups[]` (palier de PA d'un
-  // Groupe d'armure) et `billets.*.marchandage.paliers[]` (EDO 01 l.142).
+  // Groupe d'armure) et `billets.*.marchandage.paliers[]` (EDO 09 l.67).
   {
     id: 'palier',
     label: 'palier d’une table à seuils (seuil)',
@@ -554,7 +554,7 @@ export const CONCEPTS: readonly Concept[] = [
     exigeCandidatureStructurelle: true,
   },
   // Porte : `marchandageDeBilletSchema` (`src/data/schemas/grammaire/route.ts`) ; `presetId` est
-  // une RÉFÉRENCE NARRATIVE (`CLES_REFERENCE_SCOPEE`). EDO 01 l.142.
+  // une RÉFÉRENCE NARRATIVE (`CLES_REFERENCE_SCOPEE`). EDO 09 l.67.
   {
     id: 'marchandage-de-billet',
     label: 'marchandage d’un billet (vendeur + paliers)',
@@ -567,7 +567,7 @@ export const CONCEPTS: readonly Concept[] = [
   // Porte : `formeDEtatSchema` (`src/data/schemas/defs-scenes/narratif.ts`), union discriminée sur `kind`
   // dont chaque branche est une ligne de `FORMES_D_ETAT` (`formes-d-etat.ts`). SITE : `forme` des documents
   // de projet (`narratif.etats[]`), MESURÉ sur les 2 racines (2026-10-16). `kind` est un noyau d'ENVELOPPE
-  // (`condition`) : `CLES_DE_VALEUR` l'écarte. EDO 02 l.91 ; EDO 01 l.241.
+  // (`condition`) : `CLES_DE_VALEUR` l'écarte. EDO 16 l.17 ; EDO 09 l.163.
   {
     id: 'forme-d-etat',
     label: 'forme d’un état de campagne (`heros` | `enum`)',
@@ -576,13 +576,13 @@ export const CONCEPTS: readonly Concept[] = [
     datasets: DATASETS_DES_PROJETS,
     signatures: [
       { sig: 'kind', statut: 'cible', note: '`heros`' },
-      { sig: 'identite,kind', statut: 'cible', note: '`heros` à identité (`identiteSchema`), EDO 02 l.112-127' },
+      { sig: 'identite,kind', statut: 'cible', note: '`heros` à identité (`identiteSchema`), EDO 16 l.37-52' },
       { sig: 'kind,valeurs', statut: 'cible', note: '`enum`, `valeurs` DÉCLARÉES' },
     ],
   },
   // Porte : `identiteSchema`, `ligneDIdentiteSchema`, `valeurDIdentiteSchema` (`src/data/schemas/grammaire/campagne.ts`),
   // sous la forme `heros` d'un état. Noyaux MESURÉS sur les 2 racines (2026-10-17) : ces clés ne vivent que
-  // sous `narratif.etats[].forme.identite`. EDO 02 l.112-127.
+  // sous `narratif.etats[].forme.identite`. EDO 16 l.37-52.
   {
     id: 'identite-de-heros',
     label: 'identité d’un état `heros` (ancres, repères, lignes)',
@@ -605,7 +605,7 @@ export const CONCEPTS: readonly Concept[] = [
     noyau: ['repere', 'value'],
   },
   // Porte : `couchageDAubergeSchema` (`src/data/schemas/grammaire/hebergement.ts`), reconnue à sa POSE : `price` est la
-  // clé de tout service payant (MyEdO/game#5468). LDB 66 l.12-16 ; LDB 66 l.28 ; ACE 04 l.246. #4277.
+  // clé de tout service payant (MyEdO/game#5468). LDB 66 l.12-16 ; LDB 66 l.28 ; ACE 23 l.56. #4277.
   {
     id: 'offre-d-auberge',
     label: 'couchage d’auberge d’un établissement (`CouchageDAuberge`)',
@@ -617,7 +617,7 @@ export const CONCEPTS: readonly Concept[] = [
     ],
   },
   // Porte : `routeBilletSchema` (`src/data/schemas/grammaire/route.ts`), reconnu à sa POSE : `price` est la clé de
-  // tout service payant (MyEdO/game#5468). EDO 01 l.142.
+  // tout service payant (MyEdO/game#5468). EDO 09 l.67.
   {
     id: 'billet-de-route',
     label: 'billet d’auteur d’une route (`RouteBillet`)',
@@ -673,7 +673,7 @@ export const CONCEPTS: readonly Concept[] = [
     noyauMin: 1,
     coPresence: ['flat', 'literal'],
   },
-  // Porte : `specialSchema` (`src/data/schemas/grammaire/jeu-de-taverne.ts`). NADJ 16 l.82.
+  // Porte : `specialSchema` (`src/data/schemas/grammaire/jeu-de-taverne.ts`). NADJ 60 l.19.
   {
     id: 'special-de-jeu',
     label: 'Spécial d’un jeu de taverne (Talent → Difficulté des Tests du jeu)',
@@ -807,7 +807,7 @@ export const CONCEPTS: readonly Concept[] = [
     strate: 'Document',
     // Porte : `poserEtatSchema` et `designerHerosSchema` (`src/data/schemas/grammaire/campagne.ts`) ;
     // `etat` est une RÉFÉRENCE NARRATIVE (`CLES_REFERENCE_SCOPEE`). Noyau MESURÉ sur les 2 racines
-    // (2026-10-16). EDO 02 l.91.
+    // (2026-10-16). EDO 16 l.17.
     signatures: [
       { sig: 'etat,type,valeur', statut: 'cible', note: '`poserEtat`' },
       { sig: 'etat,invite,type', statut: 'cible', note: '`designerHeros`' },
@@ -824,7 +824,7 @@ export const CONCEPTS: readonly Concept[] = [
     strate: 'Document',
     // Porte : `documentSchema` et `revealClueSchema` (`src/data/schemas/grammaire/campagne.ts`) ; `documentId`,
     // `indiceId` et `stade` sont des RÉFÉRENCES SCOPÉES (`CLES_REFERENCE_SCOPEE`). Noyau MESURÉ sur les 2 racines
-    // (2026-10-17) : la co-présence de `type` écarte les stades d'indice `{id, documentId}`. EDO 02 l.89-95.
+    // (2026-10-17) : la co-présence de `type` écarte les stades d'indice `{id, documentId}`. EDO 16 l.15-21.
     signatures: [
       { sig: 'documentId,type', statut: 'cible', note: '`document`' },
       { sig: 'indiceId,stade,type', statut: 'cible', note: '`revealClue` à stade' },

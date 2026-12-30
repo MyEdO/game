@@ -41,11 +41,11 @@ Le Statut indique de manière assez basique la façon dont les habitants du Vieu
 
 | 1d10 | Résultat                                                                                                                                    |
 |------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| 1-2  | Braver le Statut : le Personnage brave les conventions<br>concernant le Statut et en ignore donc les effets.                                |
-| 3-8  | Réactions classiques : le Personnage suit les règles<br>habituelles du Statut.                                                              |
-| 9-10 | Opinions extrêmes : le Personnage possède des<br>opinions extrêmes. Modifier les Tests en relation avec<br>le Statut de +/-10, en fonction. |
+| 1-2  | Braver le Statut : le Personnage brave les conventions concernant le Statut et en ignore donc les effets.                                   |
+| 3-8  | Réactions classiques : le Personnage suit les règles habituelles du Statut.                                                                 |
+| 9-10 | Opinions extrêmes : le Personnage possède des opinions extrêmes. Modifier les Tests en relation avec le Statut de +/-10, en fonction.       |
 
-#### **L e s effet s u Statut**
+#### **Les effets du Statut**
 
 Le Statut va influencer nombre de situations qui auront un impact sur votre Personnage. Bien souvent, cela va rendre certains Tests plus faciles ou plus difficiles (voir page 153). Le MJ peut jouer sur ces influences à sa convenance.
 
@@ -142,7 +142,11 @@ Voici la façon dont les différentes informations sur chaque Carrière sont pr�
 - **Aventure :** quelques trucs et astuces pour permettre à ceux qui embrassent cette Carrière de partir sur les chemins de l'aventure.
 
 
-<span id="page-54-0" data-folio="53"></span>*Charismatique et beau parleur, vous défendez votre cause face à l'ordre établi.*
+# <span id="page-54-0" data-folio="53"></span>**AGITATEUR**
+
+Halfling, Humain, Nain
+
+*Charismatique et beau parleur, vous défendez votre cause face à l'ordre établi.*
 
 Les Agitateurs font pression pour diverses causes politiques, en utilisant des affiches, en manifestant et en prenant la parole en public. Ils gagnent la sympathie et le soutien des populations les plus pauvres, mais doivent faire attention à ne pas attirer l'attention des Sigmarites ou des nains, très conservateurs. Les Agitateurs les plus dangereux parviennent à mettre à mal l'autorité de nobles, de villes, et même quelquefois de provinces entières. Les Pamphlétaires placardent des tracts sur les panneaux d'affichage ou les distribuent sur les places de marché.
 
@@ -199,9 +203,7 @@ Intimidation, Perception **Talents :** Combat déloyal, Fuite !, Menteur, Pas de
 **Compétences :** Chevaucher (Cheval), Savoir (Héraldique) **Talents :** Affable, Grand orateur, Intrigant, Savoir-vivre (au choix) **Possessions :** 3 Pamphlétaires, mécène, presse à imprimer, chapeau impressionnant
 
 
-<span id="page-55-0" data-folio="54"></span>
-
-# **ARTISAN**
+# <span id="page-55-0" data-folio="54"></span>**ARTISAN**
 
 Elfe sylvain, Halfling, Haut elfe, Humain, Nain
 
@@ -233,9 +235,9 @@ Les guildes de nains n'acceptent pas les humains en général, et les nains ont 
 
 **Compétences :** Athlétisme, Calme, Discrétion (Urbaine), Esquive, Évaluation, *Métier (au choix),* Résistance, Résistance à l'alcool
 
-**Talents :** Artiste, Infatigable, Maître artisan (au choix), Très
+**Talents :** Artiste, Infatigable, Maître artisan (au choix), Très fort
 
-fort **Possessions :** craie, pourpoint en cuir, 1d10 chiffons
+**Possessions :** craie, pourpoint en cuir, 1d10 chiffons
 
 #### ② **Artisan – Argent 1**
 
@@ -262,7 +264,11 @@ Perception, Savoir (Région), Ragot **Talents :** Costaud, Doigts de fée, Négo
 **Possessions :** guilde, vêtement de qualité
 
 
-<span id="page-56-0" data-folio="55"></span>*Ambitieux et socialement mobile, vous êtes le ciment qui unit la société urbaine.*
+# <span id="page-56-0" data-folio="55"></span>**BOURGEOIS**
+
+Halfling, Haut Elfe, Humain, Nain
+
+*Ambitieux et socialement mobile, vous êtes le ciment qui unit la société urbaine.*
 
 Les Bourgeois satisfont les florissants centres de commerce et la demande de travailleurs. Ils remplissent divers rôles pour les artisans privés ou les conseils municipaux : banquiers, employés, camelots, aubergistes, vendeurs de journaux, valets d'écurie, tenanciers d'échoppe, garde-barrières, nettoyeurs, et bien d'autres. Leurs taux de rémunération varient : certains peuvent marchander pour une commission supplémentaire, tandis que les employés civils comme les lampistes et les garde-barrières reçoivent des salaires fixes. Ils ont peu d'opportunités de promotion, mais ceux qui ont de la détermination, du bon sens et de la chance peuvent éventuellement être propriétaires ou tenir leur propre affaire.
 
@@ -294,9 +300,9 @@ Les Bourgeois font partie d'une classe croissante de citoyens disposant à la fo
 
 #### ② **Bourgeois – Argent 2**
 
-**Compétences :** Corps à corps (Bagarre), Évaluation, Musicien
+**Compétences :** Corps à corps (Bagarre), Évaluation, Musicien (au choix), Intuition, Savoir (Région), Subornation
 
-(au choix), Intuition, Savoir (Région), Subornation **Talents :** Escroquer, Négociateur, Savoir-vivre (au choix),
+**Talents :** Escroquer, Négociateur, Savoir-vivre (au choix),
 
 Sociable
 
@@ -313,7 +319,11 @@ Sociable
 **Talents :** Affable, Grand orateur, Intrigant, Présence imposante **Possessions :** chaîne officielle, diligence et valet de pied, vêtements de qualité, grand hôtel particulier avec jardins et serviteurs
 
 
-<span id="page-57-0" data-folio="56"></span>*Astucieux autant que méfiant, vous enquêtez au cœur des crimes afin d'y trouver des réponses.*
+# <span id="page-57-0" data-folio="56"></span>**ENQUÊTEUR**
+
+Halfling, Haut Elfe, Humain, Nain
+
+*Astucieux autant que méfiant, vous enquêtez au cœur des crimes afin d'y trouver des réponses.*
 
 La plupart des Enquêteurs interviennent dans des affaires de vol de propriété privée, de personnes disparues ou de meurtres, même si certains enquêtent sur les gros titres des journaux ou encore sur les cas de chantage pour se faire un peu de « bonus ». Parmi les techniques d'enquête, on trouve le pistage des empreintes de pied, les recoupements, les déductions logiques, et, si nécessaire, les fouilles illégales. Alors que les Enquêteurs laïcs agissent à la limite de la loi pour des institutions comme les chambres de commerce, les enquêteurs religieux, pour la plupart au service de Sigmar et de Verena, suivent un code éthique très strict.
 
@@ -349,25 +359,17 @@ Escalade, Intuition, *Perception*, Pistage, Ragot **Talents :** Chat de gouttiè
 
 Vivacité
 
-**Possessions :** lanterne, huile de lampe, journal, plume et
-
-encre
+**Possessions :** lanterne, huile de lampe, journal, plume et encre
 
 #### ② **Enquêteur – Argent 2**
 
-**Compétences :** Corps à corps (Bagarre), Crochetage, Escamotage, Esquive, Résistance à l'alcool, Savoir (Loi) **Talents :** Discret, Persévérant, Perspicace, Savoir-
+**Compétences :** Corps à corps (Bagarre), Crochetage, Escamotage, Esquive, Résistance à l'alcool, Savoir (Loi) **Talents :** Discret, Persévérant, Perspicace, Savoir-vivre (au choix)
 
-vivre (au choix)
-
-**Possessions :** arme simple, loupe, outils de
-
-crochetage, veste en cuir
+**Possessions :** arme simple, loupe, outils de crochetage, veste en cuir
 
 #### ③ **Maître Enquêteur – Argent 3**
 
-**Compétences :** Commandement, Évaluation, Savoir
-
-(au choix), Subornation
+**Compétences :** Commandement, Évaluation, Savoir (au choix), Subornation
 
 **Talents :** Affable, Effraction, Sixième sens, Studieux
 
@@ -377,14 +379,14 @@ crochetage, veste en cuir
 
 **Compétences :** Intimidation, Savoir (au choix)
 
-**Talents :** Lecture rapide, Savant (au choix), Sens aiguisé
-
-(au choix), Tour des souvenirs
+**Talents :** Lecture rapide, Savant (au choix), Sens aiguisé (au choix), Tour des souvenirs
 
 **Possessions :** longue vue, réseau d'informateurs
 
 
-# <span id="page-58-0" data-folio="57"></span>**MARCHAND** Halfling, Haut elfe, Humain, Nain
+# <span id="page-58-0" data-folio="57"></span>**MARCHAND**
+
+Halfling, Haut elfe, Humain, Nain
 
 *Vous êtes malin, vous savez parfaitement compter, vous achetez à bas prix et revendez au plus fort, et vous gagnez plus d'argent que la plupart n'en verront jamais.*
 
@@ -440,12 +442,14 @@ Vivacité
 
 **Compétences :** Intimidation, Savoir (au choix) **Talents :** Chanceux, Intrigant, Nanti, Volonté de fer
 
-**Possessions :** 2 bateaux de transport fluvial *ou* 4 chariots, grand
-
-domaine, 2 entrepôts, 1000 CO, vêtements de qualité
+**Possessions :** 2 bateaux de transport fluvial *ou* 4 chariots, grand domaine, 2 entrepôts, 1000 CO, vêtements de qualité
 
 
-<span id="page-59-0" data-folio="58"></span>*Vous vivez dans la rue et vous subsistez grâce à la charité des autres, vous servant de votre charisme et de votre force de persuasion.*
+# <span id="page-59-0" data-folio="58"></span>**MENDIANT**
+
+Halfling, Humain, Nain
+
+*Vous vivez dans la rue et vous subsistez grâce à la charité des autres, vous servant de votre charisme et de votre force de persuasion.*
 
 La rumeur, que l'on entend principalement dans les campagnes, prétendant que les rues d'Altdorf sont pavées d'or n'est qu'une moquerie cruelle envers ses Mendiants. Ils ne peuvent que se reposer sur la générosité des étrangers, et récupèrent les détritus issus de la fange de la ville, alors que certains dandys fanfarons n'hésitent pas à leur donner, sourire aux lèvres, quelques piécettes pour les faire déguerpir. Les lois ne leur accordent que peu de protection, et la garde n'a pas beaucoup de sympathie pour les vagabonds.
 
@@ -502,7 +506,11 @@ Les Mendiants, pour la plupart orphelins, échouent dans les rues après avoir e
 Ceux qui vivent dans la rue ne peuvent changer qu'en la quittant. Certains Mendiants n'hésiteront pas à abandonner les caniveaux derrière eux dès qu'une opportunité de partir à l'aventure se présentera à eux, tant qu'ils ne sont pas utilisés comme chair à canon. Ceux qui n'ont pas les moyens d'engager un porteur peuvent employer un autre mendiant, sachant que la débrouillardise de ces derniers est d'un grand secours lorsqu'on se retrouve affamé et sans le sou. Et, si jamais les choses tournent mal, il n'est pas bien compliqué de retourner à une vie de mendicité.
 
 
-<span id="page-60-0" data-folio="59"></span>*Vous êtes les garants de la paix et vous maintenez l'ordre parmi la populace pour que votre ville ne sombre pas dans l'anarchie.*
+# <span id="page-60-0" data-folio="59"></span>**MILICIEN**
+
+Halfling, Haut Elfe, Humain, Nain
+
+*Vous êtes les garants de la paix et vous maintenez l'ordre parmi la populace pour que votre ville ne sombre pas dans l'anarchie.*
 
 Les Miliciens sont employés par les autorités locales afin de patrouiller les rues de l'Empire. La plupart ne sont autres que des gardiens de la paix engagés volontaires et bien peu connaissent les lois qu'ils sont censés faire appliquer. La corruption est endémique, et de nombreux Miliciens s'engagent auprès des autorités dans le seul but de blesser les autres ou encore de venir en aide aux gangs de criminels du coin. Certains arrivent à tripler leurs soldes en fermant ainsi les yeux.
 
@@ -557,7 +565,11 @@ Marchandage, Savoir (Loi) **Talents :** Désarmer, Flairer les ennuis, Sans peur
 **Possessions :** cheval de selle avec selle et harnais, chapeau de qualité, arme simple de qualité, symbole de grade de qualité
 
 
-<span id="page-61-0" data-folio="60"></span>*Vous empêchez que la civilisation soit envahie par la vermine à l'aide de vos fidèles compagnons canins.*
+# <span id="page-61-0" data-folio="60"></span>**RATIER**
+
+Halfling, Humain, Nain
+
+*Vous empêchez que la civilisation soit envahie par la vermine à l'aide de vos fidèles compagnons canins.*
 
 Les Ratiers patrouillent dans toutes les villes et les cités, et ce, pour une bonne raison. Les rues de l'Empire débordent de déchets puants de nourritures diverses, le parfait terreau pour la prolifération de la vermine. Les Ratiers gagnent leur croûte en tuant ces rats, en nettoyant les caves de leurs nids et en plongeant au cœur des égouts de l'Empire, qui en sont littéralement infestés… à condition qu'ils soient assez courageux pour affronter les autres créatures qui y pullulent. Au début de leur formation, la plupart des Ratiers adoptent un chiot qu'ils entraînent à la chasse aux rats. Les Ratiers sont engagés par les villes et deviennent des Égoutiers qui partent à la chasse aux rats géants et autres nuisances souterraines. Il arrive quelquefois que des villes entières soient envahies par les rats, auquel cas elles font appel à des Exterminateurs.
 
@@ -611,14 +623,12 @@ Si vous voulez jouer un Personnage qui sait ce que sont ces « trop gros » ou �
 
 **Possessions :** assistant, grand chien féroce, sac d'appâts empoisonnés (10 doses de Brise-cœur)
 
-60
 
+# <span id="page-62-0" data-folio="61"></span>**ARTISTE**
 
-# <span id="page-62-0" data-folio="61"></span>**ARTISTE** Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
+Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
 
-*Vous possédez un talent artistique inné, un de ceux qui transcendent la* 
-
-*vie de tous les jours et qui exaltent l'âme d'autrui.*
+*Vous possédez un talent artistique inné, un de ceux qui transcendent la vie de tous les jours et qui exaltent l'âme d'autrui.*
 
 Les Artistes utilisent leurs talents – pour la peinture, la sculpture, l'écriture ou autre – pour créer des œuvres d'art raffinées. Souvent, ils débutent leur Carrière en tant qu'Étudiants en Arts auprès d'Artistes de renom, même si certains sont déjà de purs prodiges. Certains mécènes vont prendre les plus talentueux sous leur coupe alors que d'autres vont se tourner vers l'enseignement, se retrouvant à la tête de leur propre école, et faire venir les donateurs parmi les plus riches dans leurs galeries d'art à la mode.
 
@@ -663,7 +673,9 @@ Attirer les mécènes appropriés n'est pas toujours chose facile, et c'est la r
 **Compétences :** Chevaucher (Cheval), Recherche **Talents :** Ambidextre, Caïd, Lire/Écrire, Magnum Opus **Possessions :** 3 étudiants, bibliothèque (Art), grand atelier (Artiste)
 
 
-# <span id="page-63-0" data-folio="62"></span>**CONSEILLER** Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
+# <span id="page-63-0" data-folio="62"></span>**CONSEILLER**
+
+Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
 
 *Plein de sagesse et très bien renseigné, vous fournissez conseils et aides qui garantissent la prospérité de vos clients.*
 
@@ -722,7 +734,9 @@ Langue (au choix), Savoir (au choix)
 **Compétences :** Chevaucher (Cheval), Savoir (Héraldique) **Talents :** Affable, Caïd, Escroquer, Présence imposante **Possessions :** cheval de selle avec selle et harnais, costume luxueux et d'excellente qualité, suite de Conseillers et d'Assistants
 
 
-# <span id="page-64-0" data-folio="63"></span>**DUELLISTE** Haut Elfe, Humain, Nain
+# <span id="page-64-0" data-folio="63"></span>**DUELLISTE**
+
+Haut Elfe, Humain, Nain
 
 *Entre vos mains entraînées à la manier avec une précision mortelle, votre lame est un instrument de justice hérité d'une tradition des plus anciennes.*
 
@@ -772,14 +786,12 @@ Les Duellistes, qu'ils soient expérimentés ou novices, parcourent l'Empire à 
 
 #### ④ **Champion de Justice – Or 3**
 
-**Compétences :** Corps à corps (au choix), Savoir (Loi) **Talents :** Frappe blessante, Frappe réactive, Maîtrise du
-
-combat, Menaçant
+**Compétences :** Corps à corps (au choix), Savoir (Loi) **Talents :** Frappe blessante, Frappe réactive, Maîtrise du combat, Menaçant
 
 **Possessions :** 2 armes de qualité
 
 
-<span id="page-65-0" data-folio="64"></span># **ÉMISSAIRE**
+# <span id="page-65-0" data-folio="64"></span>**ÉMISSAIRE**
 
 Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
 
@@ -838,7 +850,9 @@ Savoir (Politique), Subornation
 **Possessions :** assistant, vêtements élégants de qualité supérieure, suite de Diplomates, Héraut
 
 
-<span id="page-66-0" data-folio="65"></span>Elfe sylvain, Halfling, Haut elfe, Humain, Nain
+# <span id="page-66-0" data-folio="65"></span>**ESPION**
+
+Elfe sylvain, Halfling, Haut elfe, Humain, Nain
 
 *Vous êtes les yeux et les oreilles d'un autre, révélant secrets et mensonges.*
 
@@ -885,7 +899,11 @@ On trouve, un peu partout dans le Vieux Monde, des Espions au service d'organisa
 **Possessions :** bureau et personnel, grand réseau d'Espions, d'Agents secrets et d'Informateurs
 
 
-<span id="page-67-0" data-folio="66"></span>*Vous surveillez le territoire d'autrui, vous assurant que tout y est en ordre, et, si nécessaire, protégé.*
+# <span id="page-67-0" data-folio="66"></span>**INTENDANT**
+
+Halfling, Haut Elfe, Humain, Nain
+
+*Vous surveillez le territoire d'autrui, vous assurant que tout y est en ordre, et, si nécessaire, protégé.*
 
 Les Intendants sont en charge de la maintenance des propriétés de leur employeur. Ne pas parvenir à embellir – ou, tout au moins entretenir – leurs terres ou les ravitailler régulièrement mène en général à la disgrâce. Dans certaines circonstances, plusieurs Intendants peuvent travailler de concert à l'entretien des terres d'un même employeur.
 
@@ -936,7 +954,9 @@ Savoir-vivre (au choix)
 **Possessions :** assistant, résidence de Gouverneur, serviteur
 
 
-<span id="page-68-0" data-folio="67"></span># **NOBLE** Elfe sylvain, Haut elfe, Humain, Nain
+# <span id="page-68-0" data-folio="67"></span>**NOBLE**
+
+Elfe sylvain, Haut elfe, Humain, Nain
 
 *En tant que descendant d'un noble lignage, vous vous pavanez avec fierté au-dessus de la populace.*
 
@@ -987,7 +1007,9 @@ Volonté de fer
 **Possessions :** 4 ensembles de somptueux costumes de cour, fleuret de qualité *ou* miroir à main, 500 CO, bijoux valant 500 CO, province
 
 
-# <span id="page-69-0" data-folio="68"></span>**SERVITEUR** Halfling, Humain, Nain
+# <span id="page-69-0" data-folio="68"></span>**SERVITEUR**
+
+Halfling, Humain, Nain
 
 *Vous êtes au service des puissants, et effectuez toutes sortes de tâches pour eux.*
 
@@ -1046,7 +1068,9 @@ Résistance à l'alcool, Soin aux animaux
 **Possessions :** arme simple, vêtements élégants, serviteur
 
 
-# <span id="page-70-0" data-folio="69"></span>**CAVALIER** Elfe sylvain, Haut Elfe, Humain
+# <span id="page-70-0" data-folio="69"></span>**CAVALIER**
+
+Elfe sylvain, Haut Elfe, Humain
 
 *Cavalier fringant et sans peur, vous apportez vitesse, polyvalence et adresse dans le maniement des armes sur le champ de bataille.*
 
@@ -1070,9 +1094,7 @@ Un Cavalier en service dans l'Armée impériale ne va pas tout laisser tomber su
 
 #### h **Apprenti Cavalier – Argent 2**
 
-**Compétences :** *Chevaucher (Cheval)*, Corps à corps (Base), Emprise sur les animaux, Langue (Bataille), Perception, Résistance, Soin aux animaux, Survie en extérieur **Talents :** Cavalier émérite, Claquer le fouet, Réflexes
-
-foudroyants, Vigilance
+**Compétences :** *Chevaucher (Cheval)*, Corps à corps (Base), Emprise sur les animaux, Langue (Bataille), Perception, Résistance, Soin aux animaux, Survie en extérieur **Talents :** Cavalier émérite, Claquer le fouet, Réflexes foudroyants, Vigilance
 
 **Possessions :** veste en cuir, cheval de selle avec selle et harnais
 
@@ -1099,7 +1121,11 @@ foudroyants, Vigilance
 **Talents :** Exaltant, Frappe réactive, Robuste, Tir précis **Possessions :** paquet de cartes, vêtements de qualité
 
 
-<span id="page-71-0" data-folio="70"></span>*Vous ruant dans la bataille sur un lourd destrier, vous dominez le champ de bataille, semant la peur sur votre passage.*
+# <span id="page-71-0" data-folio="70"></span>**CHEVALIER**
+
+Elfe sylvain, Haut Elfe, Humain
+
+*Vous ruant dans la bataille sur un lourd destrier, vous dominez le champ de bataille, semant la peur sur votre passage.*
 
 Beaucoup pensent que les principaux guerriers du Vieux Monde forment la cavalerie lourde. Une charge groupée est un spectacle impressionnant, mais même un unique Chevalier peut représenter une armée à lui seul. Il y a beaucoup d'ordres de chevalerie dans l'Empire, les plus célèbres étant la Reiksguard, les Loups Blancs, les Chevaliers Panthères et les Chevaliers Griffons, chacun possédant sa propre histoire glorifiée et ses puissants héros. Beaucoup de Chevaliers de l'Empire appartiennent à des ordres séculiers de Chevalerie, en partie parce que l'entraînement des lanciers lourds est trop coûteux pour la plupart des nobles. Les ordres templiers, ceux qui vouent leurs services à une seule divinité, sont tout aussi répandus, mais un peu plus indépendants. Parmi eux se trouvent un nombre incalculable d'indépendants, de chevaliers mercenaires, et de chevaliers déshonorés, la plupart vendant leur lance au plus offrant.
 
@@ -1123,9 +1149,7 @@ Les Chevaliers peuvent être envoyés à l'aventure pour remplir une mission au 
 
 #### h **Écuyer – Argent 3**
 
-**Compétences :** Athlétisme, Chevaucher (Cheval), *Corps à corps (Cavalerie)*, Emprise sur les animaux, Guérison, Métier (Maréchal-ferrant), Savoir (Héraldique), Soin aux animaux **Talents :** Cavalier émérite, Costaud, Guerrier né, Savoir-vivre
-
-(au choix)
+**Compétences :** Athlétisme, Chevaucher (Cheval), *Corps à corps (Cavalerie)*, Emprise sur les animaux, Guérison, Métier (Maréchal-ferrant), Savoir (Héraldique), Soin aux animaux **Talents :** Cavalier émérite, Costaud, Guerrier né, Savoir-vivre (au choix)
 
 **Possessions :** veste en cuir, chemise de mailles, cheval de selle avec selle et harnais, bouclier, outils de la profession (Maréchal-ferrant)
 
@@ -1154,7 +1178,11 @@ Seigneur de guerre **Possessions :** caparaçon, petite unité de Chevaliers
 **Talents :** Désarmer, Exaltant, Frappe blessante, Volonté de fer **Possessions :** grand heaume à cimier, écuyer, importante unité de Chevaliers ou plusieurs petites unités de Chevaliers
 
 
-<span id="page-72-0" data-folio="71"></span>*Votre travail est simple : garder les indésirables dehors.*
+# <span id="page-72-0" data-folio="71"></span>**GARDE**
+
+Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
+
+*Votre travail est simple : garder les indésirables dehors.*
 
 La meilleure façon de protéger quelque chose est d'y poster un garde. Monter la garde peut sembler assez facile, il suffit généralement de rester debout et ne pas faire grand-chose. Les gardes vivent et meurent, littéralement, en fonction de leur attitude au moment où ils sont obligés de passer à l'action. Les meilleurs peuvent exiger des salaires élevés et se voir confier la vie des personnalités les plus importantes de l'Empire et des objets les plus précieux. Cela comprend les Gardes de cimetière qui défendent les Jardins de Morr en pleine nuit, surveillant d'éventuels pilleurs de tombes, ainsi que les Gardes de temple, protecteurs des sites sacrés et des prêtres importants. Les marchands ont souvent besoin de Gardes locaux, pour les marchandises de valeur stockées dans les entrepôts ou en transit. Certains prétendent que les gardes du corps personnels ont les postes les plus intéressants, parce qu'ils doivent juste rester aux côtés de leurs prestigieux employeurs, et sont aux premières loges pour voir évoluer ces personnes si importantes, juste sous leurs yeux.
 
@@ -1213,7 +1241,7 @@ Langue (Bataille), Savoir (Savoir-vivre)
 Volonté de fer **Possessions :** plastron
 
 
-<span id="page-73-0" data-folio="72"></span># **GLADIATEUR**
+# <span id="page-73-0" data-folio="72"></span>**GLADIATEUR**
 
 Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
 
@@ -1270,7 +1298,9 @@ Résistance
 **Possessions :** heaume de qualité
 
 
-<span id="page-74-0" data-folio="73"></span># **PRÊTRE GUERRIER** Humain
+# <span id="page-74-0" data-folio="73"></span>**PRÊTRE GUERRIER**
+
+Humain
 
 *Vous invoquez le divin au cœur de la bataille, tuant les ennemis de l'Empire dans une fureur vertueuse.*
 
@@ -1325,7 +1355,9 @@ Seigneur de guerre
 **Possessions :** relique religieuse
 
 
-# <span id="page-75-0" data-folio="74"></span>**SOLDAT** Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
+# <span id="page-75-0" data-folio="74"></span>**SOLDAT**
+
+Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
 
 *Vous êtes payé pour vous entraîner, être discipliné et, quand c'est nécessaire, partir en guerre.*
 
@@ -1359,9 +1391,7 @@ Les Soldats ont peu de temps libre, mais ont toujours des opportunités d'aventu
 
 #### ② **Soldat – Argent 3**
 
-**Compétences :** Corps à corps (au choix), Pari, Projectiles (au choix), Ragot, Résistance à l'alcool, Survie en extérieur **Talents :** Coude-à-coude, Porte-Bouclier, Rechargement
-
-rapide, Savoir-vivre (Soldats)
+**Compétences :** Corps à corps (au choix), Pari, Projectiles (au choix), Ragot, Résistance à l'alcool, Survie en extérieur **Talents :** Coude-à-coude, Porte-Bouclier, Rechargement rapide, Savoir-vivre (Soldats)
 
 **Possessions :** arme (au choix), heaume, plastron
 
@@ -1380,7 +1410,9 @@ rapide, Savoir-vivre (Soldats)
 **Talents :** Cœur vaillant, Exaltant, Orateur, Voyageur aguerri **Possessions :** lettre de nomination, cheval de guerre léger avec selle et harnais, carte, ordres de mission, unité de Soldats, uniforme de qualité, symbole de grade
 
 
-# <span id="page-76-0" data-folio="75"></span>**SPADASSIN** Haut Elfe, Humain, Nain
+# <span id="page-76-0" data-folio="75"></span>**SPADASSIN**
+
+Haut Elfe, Humain, Nain
 
 *Un gros-bras à embaucher, pour intimider, combattre et peut-être même tuer pour de l'argent.*
 
@@ -1435,7 +1467,11 @@ Marchandage, Ragot, Résistance
 **Talents :** Ambidextre, Assaut féroce, Frappe blessante, Tir précis **Possessions :** arbalète avec dix carreaux, nécessaire de déguisement
 
 
-<span id="page-77-0" data-folio="76"></span>*Vous êtes la rage et le déshonneur incarnés, cherchant une mort digne pour recouvrer votre honneur perdu.*
+# <span id="page-77-0" data-folio="76"></span>**TUEUR**
+
+Nain
+
+*Vous êtes la rage et le déshonneur incarnés, cherchant une mort digne pour recouvrer votre honneur perdu.*
 
 Quand les nains subissent une humiliation inacceptable et perdent leur honneur, ils prêtent le Serment du Tueur et suivent la voie de Grimnir, leur dieu ancestral des guerriers. Recouvrant leurs corps de tatouages, rasant les côtés de leur tête, teignant la chevelure restante d'un orange vif, et la coiffant en pointes avec de la graisse animale, ils s'élancent par le monde, hache à la main, à la recherche d'une mort glorieuse.
 
@@ -1495,14 +1531,12 @@ Renversement
 
 **Compétences :** Intuition, Savoir (Chaos)
 
-**Talents :** Coup puissant, Effrayant, Maîtrise du combat, Très
-
-fort
+**Talents :** Coup puissant, Effrayant, Maîtrise du combat, Très fort
 
 **Possessions :** tête de dragon
 
 
-<span id="page-78-0" data-folio="77"></span># **CHASSEUR DE PRIMES**
+# <span id="page-78-0" data-folio="77"></span>**CHASSEUR DE PRIMES**
 
 Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
 
@@ -1540,9 +1574,7 @@ Les Chasseurs de primes, en fonction du criminel qu'ils recherchent, doivent que
 
 Voyageur aguerri
 
-**Possessions :** arbalète et dix carreaux, calotte en cuir, filet,
-
-mandat d'arrêt, menottes
+**Possessions :** arbalète et dix carreaux, calotte en cuir, filet, mandat d'arrêt, menottes
 
 #### ③ **Maître Chasseur de primes – Argent 5**
 
@@ -1556,12 +1588,14 @@ Tir précis **Possessions** : chemise de mailles, cheval de selle et selle
 
 **Compétences :** Conduite d'attelage, Savoir (Loi)
 
-**Talents :** Dur à cuire, Sans peur (Primes), Tir mortel, Tir sûr **Possessions :** cheval de trait et charrette, chemise de mailles,
-
-quatre paires de menottes
+**Talents :** Dur à cuire, Sans peur (Primes), Tir mortel, Tir sûr **Possessions :** cheval de trait et charrette, chemise de mailles, quatre paires de menottes
 
 
-<span id="page-79-0" data-folio="78"></span>*Obstiné, vous menez vos passagers à bon port, en vous assurant de leur sécurité, et ce, malgré les dangers permanents auxquels vous faites face.*
+# <span id="page-79-0" data-folio="78"></span>**COCHER**
+
+Halfling, Humain, Nain
+
+*Obstiné, vous menez vos passagers à bon port, en vous assurant de leur sécurité, et ce, malgré les dangers permanents auxquels vous faites face.*
 
 Pour de très nombreuses personnes, la diligence est le seul moyen permettant de voyager d'une ville à l'autre. Même si les étendues sauvages traversées jusqu'à destination vont grouiller d'hommes-bêtes, de bandits et bien pire, un Cocher courageux et opiniâtre, dont les chevaux sont frais et le fidèle tromblon chargé, pourra rendre ce voyage possible. Afin d'éviter au maximum les risques, les relais de diligence sont à la recherche permanente de vitesse, et leurs employés, ne faisant confiance à personne, sont précédés d'une réputation de rudesse chez les voyageurs. Les Cochers commencent le plus souvent en tant que Postillons, montés sur le cheval de tête d'un attelage, et par tous les temps. Certains Cochers transportent des lettres au lieu de passagers, travaillent en tant que chauffeurs pour certains nobles, conduisent des calèches ou des chariots remplis de biens, ou se retrouvent dans les plus grandes villes à piloter les omnibus. Enfin, certains deviennent complices d'évasion.
 
@@ -1597,9 +1631,7 @@ Persévérant, Voyageur aguerri
 
 **Compétences :** Intuition, Orientation, Projectiles (Poudre noire), Ragot, Résistance à l'alcool, Savoir (Région)
 
-**Talents :** Artilleur, Claquer le fouet, Imperturbable, Obstiné **Possessions :** tromblon avec dix munitions, corne de cocher,
-
-#### veste en cuir, chapeau
+**Talents :** Artilleur, Claquer le fouet, Imperturbable, Obstiné **Possessions :** tromblon avec dix munitions, corne de cocher, veste en cuir, chapeau
 
 #### ③ **Maître cocher – Argent 3**
 
@@ -1620,7 +1652,11 @@ Sens de l'orientation, Tireur de précision
 **Possessions :** parc de diligences et de chevaux, cartes
 
 
-<span id="page-80-0" data-folio="79"></span>*Plein de sagesse et à l'abri de toute ingérence, vous voyagez à travers l'Empire afin de vendre vos biens où bon vous semble, sans entraves.*
+# <span id="page-80-0" data-folio="79"></span>**COLPORTEUR**
+
+Halfling, Humain, Nain
+
+*Plein de sagesse et à l'abri de toute ingérence, vous voyagez à travers l'Empire afin de vendre vos biens où bon vous semble, sans entraves.*
 
 Les Colporteurs voyagent de villages en hameaux, proposant biens et services comme l'aiguisage des couteaux, le reprisage et autres bricolages. La plupart transportent des biens relativement bon marché qu'on trouve facilement dans les plus grandes villes, comme des rubans ou des épingles pour les cheveux. Les colporteurs sont toujours les bienvenus, même auprès des gens les plus méfiants, car chacun aime acquérir babioles et colifichets, même s'ils sont superflus.
 
@@ -1648,9 +1684,7 @@ Résistance, Survie en extérieur
 
 **Talents :** Bricoleur, Fuite !, Nomade, Pêcheur
 
-**Possessions :** sac à dos, sac de couchage, biens pour une
-
-valeur de 2d10 sous de cuivre, tente
+**Possessions :** sac à dos, sac de couchage, biens pour une valeur de 2d10 sous de cuivre, tente
 
 #### ② **Colporteur – Bronze 4**
 
@@ -1668,12 +1702,12 @@ Soin aux animaux **Talents :** Infatigable, Négociateur, Sens de l'orientation,
 
 #### ④ **Négociant itinérant – Argent 3**
 
-**Compétences :** Savoir (Géographie), Savoir (Région) **Talents :** Affable, Menteur, Obstiné, Persévérant **Possessions :** cheval de trait avec charrette, biens pour une
-
-valeur d'au moins 5d10 CO, 50 pistoles d'argent.
+**Compétences :** Savoir (Géographie), Savoir (Région) **Talents :** Affable, Menteur, Obstiné, Persévérant **Possessions :** cheval de trait avec charrette, biens pour une valeur d'au moins 5d10 CO, 50 pistoles d'argent.
 
 
-# <span id="page-81-0" data-folio="80"></span>**FLAGELLANT** Humain
+# <span id="page-81-0" data-folio="80"></span>**FLAGELLANT**
+
+Humain
 
 *Alors que vous aviez perdu tout espoir, votre souffrance et la vertu de Sigmar vous ont sauvés !*
 
@@ -1713,9 +1747,9 @@ Il n'est pas compliqué pour un Flagellant de se retrouver embarqué dans une av
 
 #### ② **Flagellant – Bronze 0**
 
-**Compétences :** Art (Icones), Athlétisme, Calme, Langue (Classique), Projectiles (Fronde), Savoir
+**Compétences :** Art (Icones), Athlétisme, Calme, Langue (Classique), Projectiles (Fronde), Savoir (l'Empire)
 
-(l'Empire) **Talents :** Dur à cuire, Endurci, Flagellant, Haine (Hérétiques)
+**Talents :** Dur à cuire, Endurci, Flagellant, Haine (Hérétiques)
 
 **Possessions :** fronde, pancarte, symbole religieux
 
@@ -1734,7 +1768,9 @@ Voyageur aguerri **Possessions :** relique
 **Possessions :** livre (Religion), partisans (dont des Pénitents, des Flagellants et des Zélotes)
 
 
-# <span id="page-82-0" data-folio="81"></span>**MESSAGER** Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
+# <span id="page-82-0" data-folio="81"></span>**MESSAGER**
+
+Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
 
 *Rapide et le pas assuré, rien ne vous empêchera de délivrer votre message en temps et en heure.*
 
@@ -1770,9 +1806,7 @@ Les messages peuvent renfermer toutes sortes d'informations, et certains peuvent
 
 #### ② **Messager – Argent 1**
 
-**Compétences :** Calme, Charme, Chevaucher (Cheval), Corps
-
-à corps (Base), Savoir (Région), Soin aux animaux
+**Compétences :** Calme, Charme, Chevaucher (Cheval), Corps à corps (Base), Savoir (Région), Soin aux animaux
 
 **Talents :** Claquer le fouet, Criminel, Sens de l'orientation,
 
@@ -1780,9 +1814,7 @@ Voyageur aguerri **Possessions :** arme simple, veste en cuir, cheval de selle a
 
 #### ③ **Estafette – Argent 3**
 
-**Compétences :** Emprise sur les animaux, Résistance à
-
-l'alcool, Subornation, Survie en extérieur
+**Compétences :** Emprise sur les animaux, Résistance à l'alcool, Subornation, Survie en extérieur
 
 **Talents :** Acrobaties équestres, Flairer les ennuis, Impitoyable,
 
@@ -1794,16 +1826,14 @@ Persévérant
 
 **Compétences :** Commandement, Intimidation
 
-**Talents :** Caïd, Haine (Hors-la-loi), Négociateur, Très
+**Talents :** Caïd, Haine (Hors-la-loi), Négociateur, Très résistant
 
-résistant
-
-**Possessions :** estafettes, chemise de mailles, nécessaire
-
-d'écriture
+**Possessions :** estafettes, chemise de mailles, nécessaire d'écriture
 
 
-# <span id="page-83-0" data-folio="82"></span>**PATROUILLEUR ROUTIER** Halfling, Humain
+# <span id="page-83-0" data-folio="82"></span>**PATROUILLEUR ROUTIER**
+
+Halfling, Humain
 
 *L'œil toujours aux aguets et la main sur la garde de votre arme, vous parcourez les grandes routes de l'Empire en faisant respecter la loi.*
 
@@ -1841,9 +1871,7 @@ Les Patrouilleurs routiers n'ont aucune difficulté à trouver de quoi partir à
 
 Voyageur aguerri
 
-**Possessions :** arme simple, chemise de mailles, cheval de selle
-
-# avec selle et harnais, corde
+**Possessions :** arme simple, chemise de mailles, cheval de selle avec selle et harnais, corde
 
 #### ③ **Sergent Patrouilleur – Argent 4**
 
@@ -1862,7 +1890,9 @@ Projectiles (Poudre noire) **Talents :** Flairer les ennuis, Haine (au choix), S
 **Possessions :** cheval de guerre léger, pistolet avec 10 munitions, chapeau et cape de qualité, unité de Patrouilleurs routiers
 
 
-# <span id="page-84-0" data-folio="83"></span>**RÉPURGATEUR** Humain
+# <span id="page-84-0" data-folio="83"></span>**RÉPURGATEUR**
+
+Humain
 
 *Vous chassez les sorcières illégales qui infestent l'Empire en usant de tous les moyens nécessaires.*
 
@@ -1896,9 +1926,7 @@ L'existence d'un Répurgateur est une aventure permanente au cours de laquelle i
 
 #### ② **Répurgateur – Argent 3**
 
-**Compétences :** Calme, Chevaucher (Cheval), Corps à corps (Base), Projectiles (au choix), Ragot, Savoir (Sorcières) **Talents :** Discret, Maniement de deux armes, Tireur de
-
-précision, Voyageur aguerri
+**Compétences :** Calme, Chevaucher (Cheval), Corps à corps (Base), Projectiles (au choix), Ragot, Savoir (Sorcières) **Talents :** Discret, Maniement de deux armes, Tireur de précision, Voyageur aguerri
 
 **Possessions :** arbalète de poing *ou* pistolet, chapeau en cuir, veste en cuir, cheval de selle avec selle et harnais, corde, épée plaquée argent
 
@@ -1984,7 +2012,9 @@ Ragot, Représentation (au choix)
 La route à perte de vue, un nouveau village chaque nuit, l'odeur du fard et les rugissements de la foule – la vie en soi est une aventure pour un Saltimbanque qui amène joie et excitation dans la triste vie de ceux qu'il divertit. Compte tenu de leur existence en marge de la société respectable, les Saltimbanques un peu curieux de ce qui les entoure auront maintes opportunités de partir à l'aventure.
 
 
-# <span id="page-86-0" data-folio="85"></span>**APOTHICAIRE** Halfling, Haut Elfe, Humain, Nain
+# <span id="page-86-0" data-folio="85"></span>**APOTHICAIRE**
+
+Halfling, Haut Elfe, Humain, Nain
 
 *Vous êtes particulièrement doué en chimie et en préparations diverses. Vous fabriquez et vendez des médicaments de toutes sortes.*
 
@@ -2018,9 +2048,7 @@ Les Apothicaires se spécialisent dans la préparation de traitements médicamen
 
 (Apothicaire), Savoir-vivre (Érudit)
 
-**Possessions :** livre (vierge), décoction de guérison, pourpoint
-
-en cuir, pilon et mortier.
+**Possessions :** livre (vierge), décoction de guérison, pourpoint en cuir, pilon et mortier.
 
 #### ② **Apothicaire – Argent 1**
 
@@ -2053,7 +2081,9 @@ Travailleur qualifié (Apothicaire) **Possessions :** apprenti, atelier, livre (
 **Possessions :** bon de commande, grand atelier
 
 
-# <span id="page-87-0" data-folio="86"></span>**ÉRUDIT** Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
+# <span id="page-87-0" data-folio="86"></span>**ÉRUDIT**
+
+Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
 
 *Vous consacrez votre vie à parfaire vos connaissances, et ce, quels que soient les chemins que vous aurez à emprunter.*
 
@@ -2081,9 +2111,7 @@ Les Érudits les plus pauvres qui ne peuvent, ou ne veulent pas enseigner auront
 
 **Compétences :** Divertissement (Narration), Langue (Classique), Marchandage, Pari, Ragot, Résistance à l'alcool,
 
-Recherche, *Savoir (au choix)* **Talents :** Doué en calcul, Lire/Écrire, Noctambule, Perspicace **Possessions :** alcool, livre, lettre de recommandation,
-
-nécessaire d'écriture
+Recherche, *Savoir (au choix)* **Talents :** Doué en calcul, Lire/Écrire, Noctambule, Perspicace **Possessions :** alcool, livre, lettre de recommandation, nécessaire d'écriture
 
 #### ② **Érudit – Argent 2**
 
@@ -2114,7 +2142,11 @@ Vivacité
 **Possessions :** étude
 
 
-<span id="page-88-0" data-folio="87"></span>*Vous créez des machines et des constructions aussi étranges qu'utiles et souvent carrément mortelles.*
+# <span id="page-88-0" data-folio="87"></span>**INGÉNIEUR**
+
+Halfling, Humain, Nain
+
+*Vous créez des machines et des constructions aussi étranges qu'utiles et souvent carrément mortelles.*
 
 Les Ingénieurs sont capables de concevoir et de fabriquer des appareils ou des structures mécaniques comme des ponts, des canaux ou même des fortifications. La plupart d'entre eux ont suivi une formation, les nains à la très rigide guilde des Ingénieurs nains, les humains dans des établissements avant-gardistes tels que l'École impériale d'Ingénieurs d'Altdorf, et ce, même si l'on déniche également certains autodidactes de talent. Les Ingénieurs humains attachent une grande importance à l'innovation et aux découvertes alors que les nains préfèrent se reposer sur des conceptions qui ont fait leurs preuves depuis des générations. Les Ingénieurs des compagnies minières sont très bien payés ; ceux de l'Armée qui entretiennent les machines de guerre de l'Empire et officient en tant que soldats du génie et constructeurs de ponts, beaucoup moins. Les Maîtres Ingénieurs doivent souvent gérer des équipes entières sur des projets de constructions ambitieux. Les Ingénieurs agréés sont les plus respectés de l'Empire, mandatés pour concevoir, tester et exécuter des Commandes impériales, telles que les Roues à aubes à vapeur, qui ont révolutionné la vitesse de transport sur les canaux du Vorbergland.
 
@@ -2173,7 +2205,9 @@ Savant (Ingénierie)
 Certains Ingénieurs effectuent des recherches dans des Forteresses naines, pour la plupart abandonnées, car elles renferment des secrets de fabrication de l'ancien temps. Ceux qui osent affronter les profondeurs de ces endroits trouvent quelquefois des merveilles datant de plusieurs millénaires, dont la plupart détournées par les gobelins et les skavens dans le but de réaliser leurs infâmes projets. Les gigantesques ponts de pierres qui surplombent ces forteresses sont tout aussi époustouflants, certains s'étirant sur plusieurs kilomètres, véritables merveilles et vestiges d'un temps révolu qui reliaient autrefois les villes, forts et fermes arables des nains.
 
 
-# <span id="page-89-0" data-folio="88"></span>**JURISTE** Halfling, Haut Elfe, Humain, Nain
+# <span id="page-89-0" data-folio="88"></span>**JURISTE**
+
+Halfling, Haut Elfe, Humain, Nain
 
 *Vous louvoyez au milieu d'un système juridique totalement déloyal, défendant vos clients et poursuivant les coupables en justice.*
 
@@ -2230,7 +2264,9 @@ Les Juristes excellent à sortir les autres du pétrin lorsque les aventuriers e
 **Possessions :** maillet, perruque ostentatoire
 
 
-# <span id="page-90-0" data-folio="89"></span>**MÉDECIN** Halfling, Haut Elfe, Humain, Nain
+# <span id="page-90-0" data-folio="89"></span>**MÉDECIN**
+
+Halfling, Haut Elfe, Humain, Nain
 
 *La main sûre et le cœur bien accroché, vous pratiquez la médecine, luttant pour sauver des vies.*
 
@@ -2262,19 +2298,15 @@ Il est de notoriété publique que les honoraires de la guilde des Médecins son
 
 **Compétences :** Calme, Conduite d'attelage, Escamotage, *Guérison*, Perception, Ragot, Résistance, Subornation
 
-**Talents :** Frappe assommante, Lire/Écrire, Pansement de
-
-fortune, Studieux,
+**Talents :** Frappe assommante, Lire/Écrire, Pansement de fortune, Studieux,
 
 **Possessions :** bandages, décoction de guérison
 
 #### ② **Médecin – Argent 3**
 
-**Compétences :** Charme, Langue (guilde), Marchandage, Métier (Barbier), Savoir (Anatomie), Savoir (Remèdes) **Talents :** Chirurgie, Criminel, Imperturbable, Savoir-vivre
+**Compétences :** Charme, Langue (guilde), Marchandage, Métier (Barbier), Savoir (Anatomie), Savoir (Remèdes) **Talents :** Chirurgie, Criminel, Imperturbable, Savoir-vivre (guilde)
 
-(guilde) **Possessions :** livre (Médecine), licence de guilde, outils de la
-
-profession (Médecin)
+**Possessions :** livre (Médecine), licence de guilde, outils de la profession (Médecin)
 
 #### ③ **Docteur en médecine – Argent 5**
 
@@ -2291,7 +2323,9 @@ Savoir-vivre (Érudits) **Possessions :** apprenti, atelier (Remèdes)
 **Possessions :** tenue d'apparat, lettre d'engagement
 
 
-# <span id="page-91-0" data-folio="90"></span>**NONNE** Humain
+# <span id="page-91-0" data-folio="90"></span>**NONNE**
+
+Humain
 
 *Vous êtes au service de votre divinité, ayant fait vœu d'une vie pieuse.*
 
@@ -2329,9 +2363,7 @@ Lorsqu'un ordre religieux découvre de terribles secrets ou une partie d'une pro
 
 Savoir-vivre (Fidèles), Visions sacrées,
 
-**Possessions :** livre (Religion), relique, outils de la profession
-
-(au choix)
+**Possessions :** livre (Religion), relique, outils de la profession (au choix)
 
 #### ③ **Abbesse – Argent 2**
 
@@ -2349,14 +2381,14 @@ Savant (Théologie)
 
 **Compétences :** Langue (au choix), Savoir (au choix)
 
-**Talents :** Âme pure, Obstiné, Présence Imposante, Volonté de
-
-fer
+**Talents :** Âme pure, Obstiné, Présence Imposante, Volonté de fer
 
 **Possessions :** ordre religieux
 
 
-# <span id="page-92-0" data-folio="91"></span>**PRÊTRE** Humain
+# <span id="page-92-0" data-folio="91"></span>**PRÊTRE**
+
+Humain
 
 *Vous portez la parole de votre dieu et assouvissez les besoins spirituels des masses.*
 
@@ -2418,12 +2450,12 @@ Divertissement (Narration), Guérison, Intimidation, Ragot.
 
 Savant (Théologie)
 
-**Possessions :** bibliothèque (Théologie), Grands Prêtres
-
-subordonnés
+**Possessions :** bibliothèque (Théologie), Grands Prêtres subordonnés
 
 
-# <span id="page-93-0" data-folio="92"></span>**SORCIER** Elfe sylvain, Haut Elfe, Humain
+# <span id="page-93-0" data-folio="92"></span>**SORCIER**
+
+Elfe sylvain, Haut Elfe, Humain
 
 *Détenteur de plein droit d'une magie aussi puissante que dangereuse, vous êtes craint des citoyens de l'Empire à qui vous inspirez la plus grande méfiance.*
 
@@ -2453,9 +2485,7 @@ Les Sorciers font d'excellents Personnages, car ils ajoutent de la puissance de 
 
 **Compétences :** Calme, Charme, Intimidation, Langue
 
-(Bataille), Langue (au choix), Ragot **Talents :** Magie des Arcanes (Domaine au choix), Détection
-
-d'artefact, Mains agiles, Sixième sens
+(Bataille), Langue (au choix), Ragot **Talents :** Magie des Arcanes (Domaine au choix), Détection d'artefact, Mains agiles, Sixième sens
 
 **Possessions :** licence magique
 
@@ -2474,7 +2504,9 @@ Menaçant, Perception de la magie
 **Compétences :** Langue (au choix), Savoir (au choix) **Talents :** Effrayant, Mage de guerre, Vigilance, Volonté de fer **Possessions :** apprenti, atelier (Magie), bibliothèque (Magie)
 
 
-# <span id="page-94-0" data-folio="93"></span>**BATELIER** Halfling, Haut Elfe, Humain, Nain
+# <span id="page-94-0" data-folio="93"></span>**BATELIER**
+
+Halfling, Haut Elfe, Humain, Nain
 
 *Vous naviguez sur les eaux dangereuses du Vieux Monde, transportant tour à tour des passagers ou des marchandises, tout en relayant les dernières nouvelles.*
 
@@ -2539,7 +2571,9 @@ Négociateur
 **Possessions :** chapeau, bateau de transport fluvial et équipage
 
 
-# <span id="page-95-0" data-folio="94"></span>**CONTREBANDIER** Halfling, Haut Elfe, Humain, Nain
+# <span id="page-95-0" data-folio="94"></span>**CONTREBANDIER**
+
+Halfling, Haut Elfe, Humain, Nain
 
 *Vous faites de la contrebande de cargaisons, cherchant à éviter les taxes et esquiver les patrouilleurs fluviaux afin d'encaisser le maximum de bénéfice.*
 
@@ -2587,12 +2621,12 @@ Pêcheur
 
 #### ④ **Roi des contrebandiers – Argent 2**
 
-**Compétences :** Commandement, Langue (au choix) **Talents :** Bon marcheur (Littoral), Caïd, Perspicace, Pied marin **Possessions :** nécessaire de déguisement, flottille de bateaux
-
-de transport fluvial
+**Compétences :** Commandement, Langue (au choix) **Talents :** Bon marcheur (Littoral), Caïd, Perspicace, Pied marin **Possessions :** nécessaire de déguisement, flottille de bateaux de transport fluvial
 
 
-# <span id="page-96-0" data-folio="95"></span>**DÉBARDEUR** Halfling, Humain, Nain
+# <span id="page-96-0" data-folio="95"></span>**DÉBARDEUR**
+
+Halfling, Humain, Nain
 
 *Même si vous déchargez les marchandises des navires contre rémunération, tout le monde sait que ce sont les Débardeurs qui font la loi sur les docks.*
 
@@ -2626,11 +2660,9 @@ Malgré la monotonie et la répétition qui régissent la vie sur les quais, cer
 
 #### ② **Débardeur – Argent 1**
 
-**Compétences :** Discrétion (Urbaine), Divertissement (Narration), Intimidation, Pari, Perception, Subornation **Talents :** Criminel, Bonnes jambes, Persévérant, Savoir-vivre
+**Compétences :** Discrétion (Urbaine), Divertissement (Narration), Intimidation, Pari, Perception, Subornation **Talents :** Criminel, Bonnes jambes, Persévérant, Savoir-vivre (guildes)
 
-(guildes) **Possessions :** licence de guilde, pourpoint en cuir, pipe et
-
-tabac, casquette de porteur
+**Possessions :** licence de guilde, pourpoint en cuir, pipe et tabac, casquette de porteur
 
 #### ③ **Contremaître – Argent 3**
 
@@ -2647,7 +2679,11 @@ tabac, casquette de porteur
 **Talents :** Caïd, Lire/Écrire, Menaçant, Numismate **Possessions :** bureau et personnel, nécessaire d'écriture
 
 
-<span id="page-97-0" data-folio="96"></span>*Les rivières sont le centre névralgique du commerce du Vieux Monde, et vous vivez en plein milieu de cette fourmilière.*
+# <span id="page-97-0" data-folio="96"></span>**FEMME DU FLEUVE**
+
+Halfling, Humain, Nain
+
+*Les rivières sont le centre névralgique du commerce du Vieux Monde, et vous vivez en plein milieu de cette fourmilière.*
 
 Les berges fertiles des grandes rivières de l'Empire sont très fortement peuplées, et les habitants qui travaillent jour et nuit sur les eaux et dans les marais proches fournissent la grande majorité du poisson frais, des anguilles et des crustacés qui vont permettre de nourrir les villes et les cités avoisinantes. À l'inverse des villages situés à l'intérieur des terres, les étrangers, qui viennent commercer ou livrer, sont très nombreux dans les villages côtiers. Les Femmes du fleuve sont de ce fait très polyvalentes et bien souvent les premières à apprendre les nouvelles en provenance des terres lointaines. Les rivières sont pourvoyeuses de bien des métiers différents. Nombreux sont ceux qui récoltent les richesses du Reik : les pêcheurs (qui utilisent des cannes, des lances ou des filets), les chasseurs d'anguilles (qui utilisent des nasses) ou encore les plongeurs pour les coquillages. La plupart vivent dans les villages riverains, draguant les lits des rivières, tractant et entretenant les milliers de navires qui parcourent le Reik.
 
@@ -2685,9 +2721,7 @@ Pêcheur, Sociable
 
 Projectiles (Lancer), Savoir (Région), Savoir (Voies fluviales)
 
-**Talents :** Infatigable, Maître artisan (Constructeur de
-
-bateaux), Marinier, Nomade
+**Talents :** Infatigable, Maître artisan (Constructeur de bateaux), Marinier, Nomade
 
 **Possessions :** piège à anguilles, pourpoint en cuir, filet, lance
 
@@ -2712,7 +2746,11 @@ Savoir (Folklore)
 **Talents :** Obstiné, Orateur, Travailleur qualifié (Constructeur de bateaux), Vivacité **Possessions :** cabane *ou* bateau de transport fluvial
 
 
-<span id="page-98-0" data-folio="97"></span>*L'appel du large et une vie passée à parcourir les mers résonnent en vous, même si de nombreux Marins du Reikland n'ont jamais vu la mer.*
+# <span id="page-98-0" data-folio="97"></span>**MARIN**
+
+Halfling, Haut Elfe, Humain, Nain
+
+*L'appel du large et une vie passée à parcourir les mers résonnent en vous, même si de nombreux Marins du Reikland n'ont jamais vu la mer.*
 
 Les Marins parcourent la haute mer dans la Marine impériale, ou se mettent au service de Marchands. Même si le Reikland ne possède aucune côte, le Reik, entre le Wasteland et Altdorf, est large de plusieurs kilomètres et emprunté par de nombreux navires de grande taille. La Première Flotte impériale, qui patrouille ces eaux, ne voit que très rarement la haute mer, en grande partie à cause du fait que les taxes à payer pour faire passer un navire de guerre par Marienburg sont exorbitantes.
 
@@ -2740,9 +2778,7 @@ Une fois Marienburg franchie, c'est le monde entier qui attend le Marin : la dan
 
 **Compétences :** Corps à corps (Bagarre), Escalade, Natation, Pari, Ramer, Résistance à l'alcool, Ragot, *Voile*
 
-**Talents :** Bon marcheur (Littoral), Infatigable, Nageur
-
-endurant, Pêcheur
+**Talents :** Bon marcheur (Littoral), Infatigable, Nageur endurant, Pêcheur
 
 **Possessions :** seau, brosse, serpillère
 
@@ -2772,12 +2808,12 @@ Voyageur aguerri
 
 **Compétences :** Charme, Orientation
 
-**Talents :** Orateur, Perspicace, Pilote, Sens de l'orientation **Possessions :** cartes maritimes, voilier et équipage, sextant,
-
-longue vue
+**Talents :** Orateur, Perspicace, Pilote, Sens de l'orientation **Possessions :** cartes maritimes, voilier et équipage, sextant, longue vue
 
 
-# <span id="page-99-0" data-folio="98"></span>**NAUFRAGEUR** Elfe sylvain, Humain, Nain
+# <span id="page-99-0" data-folio="98"></span>**NAUFRAGEUR**
+
+Elfe sylvain, Humain, Nain
 
 *Vous attirez les navires et les faites couler par le fond avant d'en récupérer le chargement.*
 
@@ -2815,9 +2851,7 @@ La préparation et l'exécution d'un naufrage est une aventure en elle-même : �
 
 Perception, Piégeage, Subornation
 
-**Talents :** Fuite !, Nageur endurant, Nomade, Trappeur **Possessions :** arme simple (Gaffe), veste en cuir, lampe
-
-tempête et huile
+**Talents :** Fuite !, Nageur endurant, Nomade, Trappeur **Possessions :** arme simple (Gaffe), veste en cuir, lampe tempête et huile
 
 #### ③ **Pirate des rivières – Bronze 5**
 
@@ -2834,7 +2868,11 @@ tempête et huile
 **Possessions :** flottille de bateaux de transport fluvial avec un équipage de Naufrageurs, tonnelet de bière, menottes
 
 
-<span id="page-100-0" data-folio="99"></span>*Vous pilotez des navires sur les eaux parmi les plus traîtres du Vieux Monde.*
+# <span id="page-100-0" data-folio="99"></span>**NAUTONIER**
+
+Halfling, Humain, Nain
+
+*Vous pilotez des navires sur les eaux parmi les plus traîtres du Vieux Monde.*
 
 Les Nautoniers sont des guides de rivières spécialisés qui connaissent sur le bout des doigts les rivières de la région. Ils sont très nombreux près des portions de rivières les plus dangereuses de l'Empire et n'hésitent pas à demander de fortes sommes pour accomplir une mission, même si certains pensent que la tâche est plutôt facile. D'autres estiment que ce n'est pas cher payé comparé à une cargaison perdue.
 
@@ -2885,7 +2923,11 @@ Savoir (Épaves) **Talents :** Pied marin, Pilote, Sens aiguisé (Vue), Très fo
 **Talents :** Nageur endurant, Persévérant, Sixième sens, Vivacité **Possessions :** canotier, petit bateau de transport fluvial
 
 
-<span id="page-101-0" data-folio="100"></span>*Infatigable et sûr de vous, vous patrouillez les rivières sans relâche, pourchassant les hors-la-loi et les fauteurs de troubles.*
+# <span id="page-101-0" data-folio="100"></span>**PATROUILLEUR FLUVIAL**
+
+Halfling, Humain
+
+*Infatigable et sûr de vous, vous patrouillez les rivières sans relâche, pourchassant les hors-la-loi et les fauteurs de troubles.*
 
 Le son d'un clairon sur une rivière annonce l'arrivée de la Patrouille fluviale impériale, groupe d'intervention armé aussi réputé pour les brutes qui la composent que pour son efficacité. La plupart des auberges et villages riverains leur gardent précieusement une place au mouillage, car, sans leur présence, les eaux resteraient sous la coupe de dangereux criminels. Ces patrouilles, surchargées de travail, se concentrent sur les crimes les plus horribles, et se contentent de résoudre les délits mineurs avec des amendes ponctuelles. Sur les principales routes de commerce, elles possèdent des navires plus importants dirigés par des Abordeurs entraînés à repousser des menaces plus importantes, comme les peaux-vertes ou les trolls.
 
@@ -2911,9 +2953,7 @@ Un Patrouilleur fluvial consciencieux, qui fouille les bâtiments et qui pousse 
 
 Natation, Perception, Ramer, Résistance, Voile
 
-**Talents :** Infatigable, Marinier, Nageur endurant, Très fort **Possessions :** arme simple (Épée), veste en cuir,
-
-uniforme
+**Talents :** Infatigable, Marinier, Nageur endurant, Très fort **Possessions :** arme simple (Épée), veste en cuir, uniforme
 
 #### ② **Patrouilleur fluvial – Argent 2**
 
@@ -2921,9 +2961,7 @@ uniforme
 
 Subornation **Talents :** Artilleur, Criminel, Pêcheur, Voyageur aguerri
 
-**Possessions :** lanterne et huile, pistolet avec dix munitions,
-
-bouclier
+**Possessions :** lanterne et huile, pistolet avec dix munitions, bouclier
 
 #### ③ **Abordeur – Argent 4**
 
@@ -2935,16 +2973,16 @@ bouclier
 
 **Compétences :** Orientation, Savoir (Loi)
 
-**Talents :** Caïd, Menaçant, Présence imposante, Sens de
+**Talents :** Caïd, Menaçant, Présence imposante, Sens de l'orientation
 
-l'orientation
-
-**Possessions :** bateaux de patrouille avec équipage, symbole de
-
-grade
+**Possessions :** bateaux de patrouille avec équipage, symbole de grade
 
 
-<span id="page-102-0" data-folio="101"></span>*Peu scrupuleux et charmant, vous séparez les imbéciles de leur argent ; et Dieu merci, les imbéciles ne manquent pas…*
+# <span id="page-102-0" data-folio="101"></span>**CHARLATAN**
+
+Halfling, Haut Elfe, Humain
+
+*Peu scrupuleux et charmant, vous séparez les imbéciles de leur argent ; et Dieu merci, les imbéciles ne manquent pas…*
 
 Un Charlatan opère dans la confiance, mais fait son beurre de la trahison. En s'attaquant aux faiblesses émotionnelles et psychologiques, les Charlatans proposent à leur « cible » un prix trop beau pour être vrai. Les privilèges sociaux ne fournissent pas de protection, et même les citoyens les plus nobles peuvent tomber dans les filets d'un Charlatan talentueux. Le manque de scrupule, allié à un don pour le mensonge, profite aussi aux Charlatans.
 
@@ -3005,7 +3043,11 @@ Sociable
 **Possessions :** nécessaire d'écriture, sceau falsifié
 
 
-<span id="page-103-0" data-folio="102"></span>*Débrouillard et intéressé, vous gagnez votre vie en vendant des marchandises illicites dans les bas-fonds de la ville.*
+# <span id="page-103-0" data-folio="102"></span>**ENTREMETTEUR**
+
+Halfling, Haut Elfe, Humain
+
+*Débrouillard et intéressé, vous gagnez votre vie en vendant des marchandises illicites dans les bas-fonds de la ville.*
 
 Les Entremetteurs guident les gens vers les établissements offrant une variété de services illégaux et immoraux. Bien que beaucoup d'humains et de nains s'opposent à ce genre d'activités, la plupart des halflings et hauts elfes sont parfaitement neutres en ce qui concerne les repaires de drogués, les bordels et autres maisons du vice.
 
@@ -3055,17 +3097,13 @@ Résistance (Maladie)
 
 **Compétences :** Calme, Évaluation, Langue (au choix),
 
-Savoir (Loi) **Talents :** Affable, Escroquer, Négociateur, Savoir-vivre
-
-(au choix) **Possessions :** un réseau de prostituées
+Savoir (Loi) **Talents :** Affable, Escroquer, Négociateur, Savoir-vivre (au choix) **Possessions :** un réseau de prostituées
 
 #### ④ **Meneur – Argent 3**
 
 **Compétences :** Commandement, Savoir (Héraldique) **Talents :** Caïd, Numismate, Perspicace, Suborneur
 
-**Possessions :** maison de ville avec discrète entrée arrière, un
-
-réseau d'Entremetteurs
+**Possessions :** maison de ville avec discrète entrée arrière, un réseau d'Entremetteurs
 
 
 # <span id="page-104-0" data-folio="103"></span>**HORS-LA-LOI**
@@ -3106,9 +3144,7 @@ Les bandes de Hors-la-loi ne sont pas toutes constituées de monstres sauvages, 
 
 **Compétences :** Discrétion (Rurale), Esquive, Guérison,
 
-Perception, Projectiles (Arc), Savoir (Région) **Talents :** Combat déloyal, Frappe assommante, Tireur de
-
-précision, Trappeur
+Perception, Projectiles (Arc), Savoir (Région) **Talents :** Combat déloyal, Frappe assommante, Tireur de précision, Trappeur
 
 **Possessions :** arc avec 10 flèches, bouclier, tente
 
@@ -3124,14 +3160,16 @@ précision, Trappeur
 
 **Compétences :** Charme, Savoir (Empire)
 
-**Talents :** Robuste, Sans peur (Patrouilleurs routiers), Tir
-
-mortel, Volonté de fer
+**Talents :** Robuste, Sans peur (Patrouilleurs routiers), Tir mortel, Volonté de fer
 
 **Possessions :** « fief » de Chefs de bande, antre
 
 
-<span id="page-105-0" data-folio="104"></span>*Vous bravez la menace de la nécromancie, volant les morts pour remplir vos propres poches.*
+# <span id="page-105-0" data-folio="104"></span>**PILLEUR DE TOMBES**
+
+Halfling, Humain
+
+*Vous bravez la menace de la nécromancie, volant les morts pour remplir vos propres poches.*
 
 Le trafic de corps et de membres est lucratif, avec une forte demande des universités et médecins pour des cadavres frais. Outre le marché scientifique, des corps sont parfois enterrés avec toutes sortes d'objets de valeur sous les stèles funéraires des tombeaux des Jardins de Morr. Parce que leur travail est évidemment illégal et sacrilège, les Pilleurs de tombes opèrent généralement sous le couvert des ténèbres. Les Trafiquants de cadavres sont réputés supprimer l'intermédiaire et choisir les mendiants et autres infortunés directement dans les rues. Les Pilleurs de tombes évitent les risques juridiques du pillage des morts récents, et se rendent à la place dans les ruines et antiques tumulus, risquant d'y croiser les morts sans repos et les brigands. Étrangement, certains Chasseurs de trésors victorieux se voient acclamés en héros, leurs trésors vendus à l'aristocratie qui les exhibe ensuite. On raconte même que la grande fortune de l'un des ordres de chevalerie provenait de plusieurs de ses membres qui avaient pillé une tombe étrangère.
 
@@ -3161,15 +3199,11 @@ Les Pilleurs de tombes embrassent facilement une vie d'aventure, en particulier 
 
 **Compétences :** Calme, *Discrétion (au choix)*, Escalade, Esquive, Intuition, Perception, Ragot, Résistance
 
-**Talents :** Chat de gouttière, Criminel, Fuite !, Infatigable **Possessions :** pied-de-biche, charrette à bras, cape à capuche,
-
-bâche en toile
+**Talents :** Chat de gouttière, Criminel, Fuite !, Infatigable **Possessions :** pied-de-biche, charrette à bras, cape à capuche, bâche en toile
 
 #### ② **Pilleur de tombes – Bronze 3**
 
-**Compétences :** Conduite d'attelage, Corps à corps (Base), Évaluation, Marchandage, Savoir (Remèdes), Subornation **Talents :** Effraction, Résistance (Maladie), Très fort, Vision
-
-nocturne
+**Compétences :** Conduite d'attelage, Corps à corps (Base), Évaluation, Marchandage, Savoir (Remèdes), Subornation **Talents :** Effraction, Résistance (Maladie), Très fort, Vision nocturne
 
 **Possessions :** sac à dos, arme simple, pelle, lampe tempête et huile
 
@@ -3190,7 +3224,11 @@ Trappeur
 **Possessions :** sac de couchage, cartes, tente, outils de la profession (Ingénieur), nécessaire d'écriture
 
 
-<span id="page-106-0" data-folio="105"></span>*Vous êtes membre d'un gang criminel organisé, collectant les dettes et extorquant de l'argent aux plus faibles.*
+# <span id="page-106-0" data-folio="105"></span>**RANÇONNEUR**
+
+Halfling, Humain, Nain
+
+*Vous êtes membre d'un gang criminel organisé, collectant les dettes et extorquant de l'argent aux plus faibles.*
 
 Les Rançonneurs extorquent de l'argent aux citoyens et aux marchands respectueux de la loi, fournissant une « protection » ou tout autre « service » frauduleux similaire. Si les « honoraires » ne sont pas payés dans les temps, les victimes, leurs familles et leur gagne-pain courent un risque considérable. Des gangs importants soudoient ou intimident les autorités locales pour qu'elles ignorent leurs activités – leurs Coupe-jarret sont toujours prêts à tuer – ou pire – pour que leurs affaires continuent de bien fonctionner. Les Coupe-jarret sont employés pour collecter des dettes de toutes sortes, en particulier celles résultant de paris perdus ou de prêts à taux élevés. Dans un monde gangréné par la pauvreté, la promesse de richesse facile est un attrait que de nombreux imbéciles sont incapables d'ignorer. Plus la corruption est organisée, plus les organisations qui les dirigent sont vastes et complexes. Alors que les plus petits trafics sont gérés par de petits gangs dont le territoire se limite à un immeuble ou deux, les plus grands peuvent comprendre des cités et même des régions entières, et les Barons du crime qui les dirigent peuvent exercer un pouvoir extraordinaire.
 
@@ -3246,7 +3284,9 @@ Les Coupe-jarret et les Rançonneurs sont toujours prêts à recourir aux menace
 
 **Possessions :** chefs de gangs subalternes, réseau d'Informateurs, vêtements et chapeau de qualité
 
-# <span id="page-107-0" data-folio="106"></span>**RECELEUR** Halfling, Humain, Nain
+# <span id="page-107-0" data-folio="106"></span>**RECELEUR**
+
+Halfling, Humain, Nain
 
 *Expert avisé en objets de valeur, vous achèterez tout, légal ou non, et inverserez la situation pour ramasser un joli profit.*
 
@@ -3288,9 +3328,7 @@ La recherche d'acheteurs et de vendeurs, ou le besoin d'échapper à une terribl
 
 Savoir (Région), Subornation
 
-**Talents :** Affable, Caïd, Doué en calcul, Frappe
-
-assommante
+**Talents :** Affable, Caïd, Doué en calcul, Frappe assommante
 
 **Possessions :** échoppe de prêteur sur gages
 
@@ -3298,11 +3336,13 @@ assommante
 
 **Compétences :** Recherche, Savoir (Héraldique)
 
-**Talents :** Combat déloyal, Menaçant, Suborneur, Volonté de
+**Talents :** Combat déloyal, Menaçant, Suborneur, Volonté de fer
 
-fer **Possessions :** gros bras, réseau d'Informateurs, entrepôt
+**Possessions :** gros bras, réseau d'Informateurs, entrepôt
 
-# <span id="page-108-0" data-folio="107"></span>**SORCIER DISSIDENT** Humain
+# <span id="page-108-0" data-folio="107"></span>**SORCIER DISSIDENT**
+
+Humain
 
 *Volontaire et ambitieux, vous vous évertuez à maîtriser la magie sans licence officielle.*
 
@@ -3342,12 +3382,16 @@ Les Sorciers dissidents mènent des existences dangereuses. Bien que certains se
 
 #### ④ **Démoniste – Bronze 5**
 
-**Compétences :** Savoir (Démonologie), Savoir (Magie) **Talents :** Chanceux, Harmonisation aethyrique, Obstiné, Très
+**Compétences :** Savoir (Démonologie), Savoir (Magie) **Talents :** Chanceux, Harmonisation aethyrique, Obstiné, Très résistant
 
-résistant **Possessions :** robes, crâne
+**Possessions :** robes, crâne
 
 
-<span id="page-109-0" data-folio="108"></span>*Vous volez les autres dans le but de remplir vos propres poches, et vous êtes plutôt doué pour ça.*
+# <span id="page-109-0" data-folio="108"></span>**VOLEUR**
+
+Halfling, Humain, Nain
+
+*Vous volez les autres dans le but de remplir vos propres poches, et vous êtes plutôt doué pour ça.*
 
 Les Voleurs dérobent toutes sortes de richesses et de biens à leurs prochains. Du plus humble tire-laine au plus rusé des cambrioleurs, l'idée d'une journée de travail honnête en échange d'un salaire respectable n'est rien de plus qu'une mauvaise blague. Les Voleurs s'organisent souvent en gangs avec des Charlatans, des Rançonneurs et des Receleurs pour s'enrichir. Les querelles acharnées entre ces organisations illicites sont réputées durer des années, ou même des décennies. Les Voleurs les plus humbles ciblent des individus, leur faisant les poches ou guettant leurs victimes dans des ruelles infestées de rats. Les Cambrioleurs évitent la confrontation en entrant par effraction dans les entreprises et les résidences, emportant des objets transportables de valeur. Les Voleurs les plus ambitieux étudient leurs cibles pendant des jours voire des semaines, allant même jusqu'à infiltrer les établissements cibles pour avoir une meilleure connaissance de la configuration des lieux. Travaillant avec d'autres Cambrioleurs professionnels, de tels experts peuvent organiser des braquages auxquels leurs pairs inférieurs ne peuvent que rêver.
 
@@ -3393,9 +3437,7 @@ Savoir (Région), Signes secrets (Voleur) **Talents :** Discret, Effraction, Mai
 
 **Compétences :** Intimidation, Pari, Projectiles (Arbalète),
 
-Subornation **Talents :** Doigts de fée, Pas de côté, Trappeur, Vision
-
-nocturne **Possessions :** arbalète de poing avec dix carreaux
+Subornation **Talents :** Doigts de fée, Pas de côté, Trappeur, Vision nocturne **Possessions :** arbalète de poing avec dix carreaux
 
 #### ④ **Cambrioleur – Argent 3**
 
@@ -3408,7 +3450,11 @@ Souplesse féline
 **Possessions :** vêtements sombres, grappin, masque *ou* écharpes
 
 
-<span id="page-110-0" data-folio="109"></span>*Vous êtes un fonctionnaire local jouissant de la confiance des dirigeants de la région pour administrer efficacement et fermement leurs terres.*
+# <span id="page-110-0" data-folio="109"></span>**BAILLI**
+
+Halfling, Humain, Nain
+
+*Vous êtes un fonctionnaire local jouissant de la confiance des dirigeants de la région pour administrer efficacement et fermement leurs terres.*
 
 Les Nobles confient aux Baillis le soin de collecter les taxes issues de leurs terres. Certains Baillis sont respectés et honnêtes, et il ne se passe pas une semaine sans qu'ils se rendent dans un temple de Sigmar. D'autres sont des tyrans qui jouissent du pouvoir conféré par leur seigneur sur leurs propriétés et possessions pour faire usage de menaces et de violences lors de l'exercice de leur profession. Les Baillis en exercice depuis longtemps deviennent souvent de fidèles serviteurs de la famille dirigeante et disposent d'avantages en nature conséquents. Les Préfets bénéficient d'un champ d'action plus important et ont de plus grandes responsabilités. Ils assurent le maintien de l'ordre au niveau des frontières du territoire de leur seigneur et résolvent les conflits, qu'ils aient pour origine des histoires de bétail ou des limites de propriétés agricoles.
 
@@ -3456,18 +3502,12 @@ La grande majorité des Baillis disposent d'une certaine liberté, ce qui leur p
 
 **Compétences :** Langue (Classique), Savoir (Loi)
 
-**Talents :** Intrigant, Perspicace, Présence imposante, Volonté
+**Talents :** Intrigant, Perspicace, Présence imposante, Volonté de fer
 
-de fer
-
-**Possessions :** bibliothèque (Loi), robes de qualité, sceau
-
-d'office
+**Possessions :** bibliothèque (Loi), robes de qualité, sceau d'office
 
 
-<span id="page-111-0" data-folio="110"></span>
-
-# **CHASSEUR**
+# <span id="page-111-0" data-folio="110"></span>**CHASSEUR**
 
 Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
 
@@ -3509,7 +3549,7 @@ L'amputation de deux doigts est l'une des peines les plus répandues appliquée 
 
 **Talents :** Œil du chasseur, Tireur de précision, Tir précis, Tir rapide
 
-# **Possessions :** arc et dix flèches
+**Possessions :** arc et dix flèches
 
 #### ③ **Pisteur – Argent 1**
 
@@ -3526,7 +3566,11 @@ L'amputation de deux doigts est l'une des peines les plus répandues appliquée 
 **Possessions :** cheval de selle avec selle et harnais, chenil avec chiens de chasse
 
 
-<span id="page-112-0" data-folio="111"></span>*Intrépide et plein de ressources, vous guidez les autres à travers les dangereuses contrées sauvages du Vieux Monde*
+# <span id="page-112-0" data-folio="111"></span>**ÉCLAIREUR**
+
+Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
+
+*Intrépide et plein de ressources, vous guidez les autres à travers les dangereuses contrées sauvages du Vieux Monde*
 
 Dans une population ou l'illettrisme est très répandu et où les cartes sont très rares, connaître la région dans laquelle on se trouve peut, pour les voyageurs, faire la différence entre la vie et la mort. Les Éclaireurs sont des experts dans l'art de trouver des trajets sécurisés au travers des coins les plus reculés et des routes boueuses de l'Empire. Les guides locaux vont accompagner leurs clients, les prévenant des dangers éventuels, partageant avec eux les ragots des villages et leur montrant les meilleurs endroits permettant de trouver de la nourriture. Les Éclaireurs les plus expérimentés resteront le plus souvent invisibles aux yeux de leurs employeurs, car ils seront toujours en amont à explorer les pistes à venir, et à tenter de repérer les éventuels dangers. Alors que la plupart des Éclaireurs demeurent sur des terres avec lesquelles ils sont familiers, certains se spécialisent dans l'escorte sur des terres non encore cartographiées. Certains Explorateurs vont quelquefois même jusqu'à s'aventurer sur des territoires dangereux et hostiles afin de compléter les blancs de leurs cartes. La majorité des Éclaireurs n'affronteront pas eux-mêmes les dangers, préférant se replier en toute discrétion pour prévenir leurs compagnons et faire en sorte que leur employeur ne se retrouve pas démuni face à la menace approchante.
 
@@ -3571,7 +3615,11 @@ Voyageur aguerri **Possessions :** arc et dix flèches, chemise de mailles
 **Compétences :** Langue (au choix), Métier (Cartographe) **Talents :** Dur à cuire, Linguistique, Persévérant, Savant (Région) **Possessions :** sélection de cartes, outils de la profession (Cartographe)
 
 
-<span id="page-113-0" data-folio="112"></span>*Botanistes de grand talent qui bénéficient de la munificence de Rhya afin de créer des remèdes soignant de nombreuses affections.*
+# <span id="page-113-0" data-folio="112"></span>**HERBORISTE**
+
+Elfe sylvain, Halfling, Haut Elfe, Humain
+
+*Botanistes de grand talent qui bénéficient de la munificence de Rhya afin de créer des remèdes soignant de nombreuses affections.*
 
 Les médicaments concoctés par les Apothicaires sont hors de prix et rarement disponibles dans l'arrière-pays reiklander. C'est pourquoi les paysans se tournent régulièrement vers le pouvoir de guérison des plantes, ramassées, traitées et administrées par les Herboristes. La transmission du savoir des Herboristes s'opère en grande majorité de façon orale, ce qui fait que, bien souvent, les dénominations des maladies vont varier d'un village à l'autre. Les Herbalistes de renom, parmi les plus expérimentés, sont dépêchés en cas de maladies mystérieuses ou particulièrement résistantes. Les Herboristes passent une grande partie de leur temps à rendre visite à ceux qui sont malades, cherchant à diagnostiquer l'affection dont ils sont atteints avant d'aller quérir les herbes nécessaires à l'élaboration du traitement. Certains Herboristes exercent leur profession moins honorablement et sont recherchés par ceux qui ne peuvent pas s'offrir certaines substances illicites onéreuses. Même s'il s'agit d'un stéréotype erroné, il existe une blague récurrente dans la profession qui dit que les Herboristes halflings ne s'intéressent qu'à l'herbe à pipe et à la racine du Destin.
 
@@ -3581,7 +3629,7 @@ Les médicaments concoctés par les Apothicaires sont hors de prix et rarement d
 
 Les Herboristes trouvent très facilement une place dans un groupe d'aventuriers ou de mercenaires grâce à leur connaissance des cataplasmes et des potions. Lorsque des maladies particulièrement virulentes se répandent, il arrive souvent que les Herboristes suprêmes envoient leurs apprentis à la recherche d'herbes rares dans des endroits reculés, et certains se retrouvent quelquefois dans des situations compliquées. L'expertise en herboristerie des elfes sylvains est devenue légendaire. Dans les Montagnes Grises, on raconte que la déesse Shallya a parcouru Athel Loren afin de leur demander conseil lorsque Ranald succombait à une maladie qu'elle était incapable de guérir. Les hauts elfes qui étudient l'herboristerie suivent les enseignements de Lileath la Vierge, et une rumeur prétend qu'il y aurait une bibliothèque elfique à Marienburg dans laquelle seraient répertoriées les utilisations médicales de toutes les plantes du Vieux Monde, même si aucun humain ne s'est encore vu accorder l'accès.
 
-#### **Schéma de Progression de <sup>l</sup>'Herboriste**
+#### **Schéma de Progression de l'Herboriste**
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
@@ -3599,9 +3647,7 @@ Les Herboristes trouvent très facilement une place dans un groupe d'aventuriers
 
 #### ② **Herboriste – Bronze 4**
 
-**Compétences :** Calme, Guérison, Marchandage, Résistance à
-
-l'alcool, Ragot, Savoir (Région)
+**Compétences :** Calme, Guérison, Marchandage, Résistance à l'alcool, Ragot, Savoir (Région)
 
 **Talents :** Costaud, Doigts de fée, Négociateur, Vivacité **Possessions :** arme simple (Faucille), cataplasme de soin, outils de la profession (Herboriste)
 
@@ -3622,7 +3668,11 @@ l'alcool, Ragot, Savoir (Région)
 Travailleur qualifié (Herboriste) **Possessions :** poney et charrette
 
 
-<span id="page-114-0" data-folio="113"></span>*C'est dans les profondeurs les plus sombres de la terre que, jour après jour, vous cassez de la pierre, un travail éreintant s'il en est.*
+# <span id="page-114-0" data-folio="113"></span>**MINEUR**
+
+Halfling, Humain, Nain
+
+*C'est dans les profondeurs les plus sombres de la terre que, jour après jour, vous cassez de la pierre, un travail éreintant s'il en est.*
 
 De nombreux Prospecteurs ont entendu des histoires sur la présence d'or dans les collines de Skaag, mais la pratique du minage dans ces tunnels sombres et dangereux est un travail très éprouvant. Les Mineurs, experts dans la fabrication de soutènements et dans l'extraction des filons de minerai qu'ils récupèrent pour revente, sont très vigilants quant aux dangers inattendus qui pourraient survenir à cause des gaz générés par les peaux-vertes. Ils sont très endurants, aussi bien physiquement que mentalement. Les Prospecteurs travaillent généralement sur commande, et possèdent une licence d'exploitation qui leur permet de partager leurs découvertes avec le seigneur local. Certaines fortunes de la noblesse se sont construites sur les richesses tirées des mines de leurs terres, et, bien souvent, les Mineurs qui travaillent dans ces exploitations sont des criminels ou des débiteurs forcés d'y travailler. Les carriers qui taillent dans la pierre à ciel ouvert ont un travail moins dangereux que ceux qui exercent sous terre, mais les accidents restent fréquents et les hommes-bêtes, susceptibles d'attaquer depuis la lisière des forêts proches, représentent un danger de tous les instants.
 
@@ -3667,7 +3717,11 @@ Aux yeux des nains, le travail à la mine n'est pas réservé aux roturiers. Au 
 **Compétences :** Charme, Commandement **Talents :** Ergoteur, Escroquer, Lire/Écrire, Obstiné **Possessions :** équipe de mineurs, nécessaire d'écriture
 
 
-<span id="page-115-0" data-folio="114"></span>*Vous possédez un certain talent pour voir le futur, ou pour convaincre les autres que c'est le cas…*
+# <span id="page-115-0" data-folio="114"></span>**MYSTIQUE**
+
+Elfe sylvain, Humain
+
+*Vous possédez un certain talent pour voir le futur, ou pour convaincre les autres que c'est le cas…*
 
 Les gens, qui cherchent des réponses dans ce monde dangereux, se tournent vers les Mystiques lorsqu'ils souhaitent avoir un aperçu de leur futur. Les caravanes itinérantes de Strigany sont monnaie courante dans le Reikland, et de nombreux habitants vont rassembler le maximum de piécettes possibles afin de se faire prédire la bonne fortune, mais également acheter des charmes et des philtres d'amour. Les Mystiques sont généralement astucieux et intuitifs, ce qui leur permet de deviner les envies et les peurs de ceux qui viennent les voir et de leur donner juste assez de réponses pour être crédibles. Les Mystiques doivent être prudents, car ils marchent sur une ligne bien ténue entre supercherie et sorcellerie hérétique. Les Mystiques font preuve de leurs capacités de bien des façons différentes : les chiromanciens et les voyants sont très nombreux chez les Strigany, mais un elfe sylvain aura plutôt tendance à interpréter les différents signes et symboles qu'il trouvera dans la nature environnante ou à s'inspirer de ses rêves et autres visions. De nombreux cultes disposent de leurs propres Prophètes et Sages, chacun prédisant le futur au travers des paradigmes de leurs croyances respectives.
 
@@ -3727,7 +3781,9 @@ Obstiné, Perception de la magie
 
 **Possessions :** outils de la profession (Astrologie)
 
-# <span id="page-116-0" data-folio="115"></span>**SORCIER DE VILLAGE** Humain
+# <span id="page-116-0" data-folio="115"></span>**SORCIER DE VILLAGE**
+
+Humain
 
 *D'une grande sagesse et nimbé d'une aura de mystère, vous guidez votre communauté grâce à une antique magie transmise de génération en génération*.
 
@@ -3783,11 +3839,11 @@ Outils de la profession (Herboriste)
 
 (Herboriste), Vision nocturne
 
-**Possessions :** assortiment de crânes d'animaux, cape de
+**Possessions :** assortiment de crânes d'animaux, cape de cérémonie et couronne de fleurs
 
-cérémonie et couronne de fleurs
+# <span id="page-117-0" data-folio="116"></span>**VILLAGEOIS**
 
-# <span id="page-117-0" data-folio="116"></span>**VILLAGEOIS** Halfling, Humain, Nain
+Halfling, Humain, Nain
 
 *Vous constituez le cœur de la vie rurale et travaillez les terres pour nourrir les populations.*
 
@@ -3821,9 +3877,9 @@ Le calme bucolique d'un village protégé est bien souvent, pour les plus jeunes
 
 #### ② **Villageois – Bronze 3**
 
-**Compétences :** Conduite d'attelage, Corps à corps (Base), Divertissement (Narration), Esquive, Marchandage, Métier
+**Compétences :** Conduite d'attelage, Corps à corps (Base), Divertissement (Narration), Esquive, Marchandage, Métier (au choix)
 
-(au choix) **Talents :** Affinité avec les animaux, Dur à cuire,
+**Talents :** Affinité avec les animaux, Dur à cuire,
 
 Persévérant, Très fort
 
@@ -3841,8 +3897,6 @@ Persévérant, Très fort
 
 **Compétences :** Intuition, Savoir (Histoire)
 
-**Talents :** Doigts de fée, Orateur, Savant (Région), Travailleur
-
-qualifié (au choix)
+**Talents :** Doigts de fée, Orateur, Savant (Région), Travailleur qualifié (au choix)
 
 **Possessions :** le respect du village

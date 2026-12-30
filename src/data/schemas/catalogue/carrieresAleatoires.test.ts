@@ -37,7 +37,7 @@ function composerLivre(nom: 'A' | 'B', faces: 10 | 100, milieu: Carriere, portio
 const livreA = composerLivre('A', 10, 'bourgeois', 'enqueteur', 'humain');
 const livreB = composerLivre('B', 100, 'enqueteur', 'bourgeois', 'nain');
 
-/** LDB 05 l.208-214 ; MDG 09 l.9 */
+/** LDB 05 l.208-214 ; MDG 39 l.9 */
 describe('lecteurs du tableau des carrières sous catalogue', () => {
   it('lit le dé de la colonne et remplace la seule étendue de la portion dans chaque livre', () => {
     for (const [cat, faces, milieu, portion] of [

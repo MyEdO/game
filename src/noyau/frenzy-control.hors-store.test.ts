@@ -14,14 +14,14 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 /**
- * Talent « Contrôle de la Frénésie » — LDB 10 l.251-255 : « Vous pouvez y mettre fin avec un Test de
+ * Talent « Contrôle de la Frénésie » — LDB 10 l.249-253 : « Vous pouvez y mettre fin avec un Test de
  * Calme réussi à la fin du Round. » 100 % DONNÉE (talents.json : effet `onRoundEnd` OPT-IN à nœud
  * `test`, gate `has psych frenesie` ; succès → endPsych + Exténué — LDB 21 : « Dès que votre Frénésie
  * s'achève, vous gagnez l'État Exténué »). Héros MANUEL → étape de CHOIX de fin de Round (« pouvez »,
  * skippable) qui pousse le Test de Calme influençable ; IA ou cadence Auto → JAMAIS exercé (sa sortie rationnelle
  * — plus d'ennemi en vue — est déjà l'effet auto de psychology.json, onTurnStart).
  */
-describe('Contrôle de la Frénésie (LDB 10 l.251-255) — fin de Round, opt-in', () => {
+describe('Contrôle de la Frénésie (LDB 10 l.249-253) — fin de Round, opt-in', () => {
   beforeEach(() => { banc.setState({ battle: null, pendingCascade: null }); });
 
   function setup(withTalent = true) {

@@ -1,29 +1,29 @@
 /**
- * CONSTRUIRE UN NAVIRE (MDG 12 l.110-166) + INSTALLATION D'AMÉLIORATIONS (l.197-366) + RÉPARATIONS
- * (ch.13 l.639-651) — couche PURE, données verbatim dans `ship-construction.json` / `naval-traits.json`
+ * CONSTRUIRE UN NAVIRE (MDG 55 l.3-59) + INSTALLATION D'AMÉLIORATIONS (MDG 56 l.3-170) + RÉPARATIONS
+ * (MDG 69 l.5-15) — couche PURE, données verbatim dans `ship-construction.json` / `naval-traits.json`
  * (`install`) / `sea-navigation.json` (`reparation`).
  *
- * Construction en 4 étapes (l.110) : « la Taille du bateau ; son mode de propulsion ; si son style
+ * Construction en 4 étapes (MDG 55 l.3) : « la Taille du bateau ; son mode de propulsion ; si son style
  * affecte ou non la manœuvrabilité, la vitesse ou l'espace pour la cargaison ; et si des Traits ou des
  * Améliorations s'appliquent au navire. »
- *  1. Taille (l.114-129) : le tableau CARACTÉRISTIQUES DE BATEAU STANDARD donne coût/équipage/M/E/B/Contenance.
- *  2. Propulsion (l.131-133) : « Choisissez la méthode de propulsion principale et réduisez le Mouvement
+ *  1. Taille (MDG 55 l.7-22) : le tableau CARACTÉRISTIQUES DE BATEAU STANDARD donne coût/équipage/M/E/B/Contenance.
+ *  2. Propulsion (MDG 55 l.24-26) : « Choisissez la méthode de propulsion principale et réduisez le Mouvement
  *     de l'autre méthode de 2 (jusqu'à un minimum de 3). À noter que les plus grandes catégories de
  *     vaisseaux ne peuvent pas être propulsés à la rame. »
- *  3. Manœuvrabilité (l.135-143) : −2 DR → −40 % ; −1 DR → −20 % ; +1 DR → +20 %.
- *  4. Vitesse (l.145-164) : Escargot… Foudroyant (M ±, Contenance ±%, Man, coût ±%).
- *  Traits de construction (l.167-193) : Peu maniable (−10 %/niveau), Renforcé (+10 E, −10 % Contenance,
+ *  3. Manœuvrabilité (MDG 55 l.28-36) : −2 DR → −40 % ; −1 DR → −20 % ; +1 DR → +20 %.
+ *  4. Vitesse (MDG 55 l.38-57) : Escargot… Foudroyant (M ±, Contenance ±%, Man, coût ±%).
+ *  Traits de construction (MDG 55 l.60-85) : Peu maniable (−10 %/niveau), Renforcé (+10 E, −10 % Contenance,
  *  +10 %/niveau), Robuste (+10 %), Solide (+30 % B, −10 % Contenance, +20 %/niveau).
  *
- * Améliorations : les six barèmes MSRC 12 l.54-135 indexent le coût et le poids sur le type de bateau.
- * MDG 12 l.197-366 porte les barèmes de longueur et les taux par tranche de 5 m ou par cabine.
- * La Coque de course prend ses tranches de 10 m sur le gabarit fluvial (MSRC 12 l.21-25).
+ * Améliorations : les six barèmes MSRC 39 l.53-131 indexent le coût et le poids sur le type de bateau.
+ * MDG 56 l.3-170 porte les barèmes de longueur et les taux par tranche de 5 m ou par cabine.
+ * La Coque de course prend ses tranches de 10 m sur le gabarit fluvial (MSRC 39 l.21-25).
  *
- * Réparations (ch.13 l.639-651) : constructeur naval au port — « 1 CO par Blessure restaurée. Chaque
+ * Réparations (MDG 69 l.5-15) : constructeur naval au port — « 1 CO par Blessure restaurée. Chaque
  * Test réussi prend 1d10 heures de travail et restaure 1d10 Blessures » ; Métier (Charpentier) à −10
- * (l.641) ; réparations TEMPORAIRES (l.647-651) : Complexe (−10) à Très Difficile (−30), 1 h et 1d10
+ * (MDG 69 l.7) ; réparations TEMPORAIRES (MDG 69 l.13-15) : Complexe (−10) à Très Difficile (−30), 1 h et 1d10
  * Blessures par réparation, puis Test d'Endurance par jour de voyage et à chaque Manœuvre — chaque
- * échec inflige 1d10−4 Dégâts. Lissage : réparation +50 % sinon perte du bénéfice (ch.12 l.295).
+ * échec inflige 1d10−4 Dégâts. Lissage : réparation +50 % sinon perte du bénéfice (MDG 56 l.99).
  */
 import { findTableEntry } from './tables';
 import { reverseRoll } from './tests';
@@ -46,13 +46,13 @@ type InstallBareme = NavalInstall['installation'];
 type InstallBand = Exclude<InstallBareme, 'modele'>['bands'][number];
 
 /** Une propulsion d'un navire sur une voie : son entrée, M, Compétence de Navigation, gréement (colonne de
- *  Localisation, MDG 13), équipage minimum (É), carburant. */
+ *  Localisation, MDG 59-70), équipage minimum (É), carburant. */
 export interface PropulsionDuNavire {
   propulsion: EntreeDuDataset<'propulsions'>;
   m: number;
   competence: RefDesignee;
   rig: ShipRig | null;
-  /** MDG 12 l.43 ; apportée par un Trait : celui de la première de conception (#2853, lecture 2). */
+  /** MDG 54 l.43 ; apportée par un Trait : celui de la première de conception (#2853, lecture 2). */
   crew: number;
   /** DPG 29 l.58 */
   pointe?: number;
@@ -60,7 +60,7 @@ export interface PropulsionDuNavire {
   carburant?: Extract<NonNullable<VehicleData['propulsions']>[number], { carburant?: unknown }>['carburant'];
 }
 
-/** Gréement des propulsions de CONCEPTION d'un véhicule, deux colonnes ensemble = `mixte` (MDG 13 l.566-580) ; `null` =
+/** Gréement des propulsions de CONCEPTION d'un véhicule, deux colonnes ensemble = `mixte` (MDG 68 l.4-18) ; `null` =
  *  aucune propulsion à colonne. PUR. */
 export function rigDuNavire(vehicule: Pick<VehicleData, 'propulsions'>, cat: Catalogue = catalogueDuProcessus()): ShipRig | null {
   const colonnes = new Set((vehicule.propulsions ?? []).flatMap((p) => entreeDe('propulsions', p.propulsion.id, cat)?.colonne ?? []));
@@ -75,8 +75,8 @@ export function estAVoiles(c: Pick<Combatant, 'creatureId'>, cat: Catalogue): bo
 }
 
 /** La table de coque d'un véhicule : la sienne, sinon celle de la voie qu'il fait quand il sait la lire, sinon celle de sa
- *  première voie. Une table sans colonne de gréement ne se lit qu'à une voie du véhicule. MSRC 07 l.48-94 ; MDG 13 l.566-580, l.654-754 ;
- *  EDOC 07 l.334 ; EER 014 l.49-58. PUR. */
+ *  première voie. Une table sans colonne de gréement ne se lit qu'à une voie du véhicule. MSRC 29 l.7-51 ; MDG 68 l.4-18, MDG 70 l.5-102 ;
+ *  EDOC 047 l.25 ; EER 014 l.49-58. PUR. */
 export function tableDeLaCoque(coque: CoqueEnVoie, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'tablesDeCoque'> | undefined {
   const vehicule = entreeDe('vehicles', coque.creatureId, cat);
   if (vehicule?.tableDeCoque) return entreeDe('tablesDeCoque', vehicule.tableDeCoque.id, cat);
@@ -88,7 +88,7 @@ export function tableDeLaCoque(coque: CoqueEnVoie, cat: Catalogue = catalogueDuP
   return (lisible ? enVoie : undefined) ?? deLaVoie(premiereVoie(coque.creatureId, cat));
 }
 
-/** Ce que la coque `coque` laisse réparer en route et au chantier : ce que dit sa fiche, sinon sa table. EER 014 l.115 ; EDOC 07 l.351-355 ; #7491. PUR. */
+/** Ce que la coque `coque` laisse réparer en route et au chantier : ce que dit sa fiche, sinon sa table. EER 014 l.115 ; EDOC 047 l.42-46 ; #7491. PUR. */
 export const reparationsDeLaCoque = (coque: CoqueEnVoie, cat: Catalogue) =>
   entreeDe('vehicles', coque.creatureId, cat)?.reparations ?? tableDeLaCoque(coque, cat)?.reparations;
 
@@ -105,15 +105,15 @@ export function etatAZeroTenu(coque: CoqueEnVoie & Pick<Combatant, 'conditions'>
 }
 
 /** La Localisation que lit sur `coque` le d100 `jet` inversé d'un coup venu du côté `cote`, à une table qui se tire selon le
- *  côté ; `undefined` pour une autre table ou un autre corps. EDOC 07 l.334 ; EER 014 l.49-58. PUR. */
+ *  côté ; `undefined` pour une autre table ou un autre corps. EDOC 047 l.25 ; EER 014 l.49-58. PUR. */
 export function localisationDeLaCoque(coque: Pick<Combatant, 'bodyShape'> & CoqueEnVoie, jet: number, cote: DerivationDeTouche['cote'], cat: Catalogue = catalogueDuProcessus()) {
   const tirage = isVehicle(coque) ? tableDeLaCoque(coque, cat)?.tirage : undefined;
   return tirage?.selon === 'cote' ? findTableEntry(tirage.entries, reverseRoll(jet))[cote ?? 'cote'].id : undefined;
 }
 
 /** Les propulsions d'un navire, désigné par son couple (id de véhicule, améliorations) comme `navalTraitsDe`, sur la voie
- *  `voie` : celles que ses Traits apportent, puis celles de sa conception, dans leur ordre. MDG 12 l.133-135, l.311 ;
- *  MSRC 12 l.255 ; MDG 13 l.17-24 ; MSRC 07 l.172-178. PUR. */
+ *  `voie` : celles que ses Traits apportent, puis celles de sa conception, dans leur ordre. MDG 55 l.26-28, MDG 56 l.115 ;
+ *  MSRC 39 l.248 ; MDG 60 l.7-14 ; MSRC 32 l.21-27. PUR. */
 export function propulsionsDuNavire(
   vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): PropulsionDuNavire[] {
@@ -140,15 +140,15 @@ export function propulsionsDuNavire(
 
 export interface ShipBuildSpec {
   size: ShipSize;
-  /** Id de la propulsion PRINCIPALE (l.131) ; les autres sont réduites de 2, min 3. */
+  /** Id de la propulsion PRINCIPALE (MDG 55 l.28) ; les autres sont réduites de 2, min 3. */
   primary: string;
   /** Garder les propulsions secondaires ? */
   secondary?: boolean;
-  /** Modificateur de Manœuvre choisi (−2/−1/0/+1 DR, l.139-143). */
+  /** Modificateur de Manœuvre choisi (−2/−1/0/+1 DR, MDG 55 l.32-36). */
   manDR?: number;
-  /** Trait de vitesse (l.149-164), défaut « moyen ». */
+  /** Trait de vitesse (MDG 55 l.42-57), défaut « moyen ». */
   speedTraitId?: string;
-  /** Traits de construction (l.167-193) : id (catalogue `naval-traits.json`) → niveau. */
+  /** Traits de construction (MDG 55 l.60-85) : id (catalogue `naval-traits.json`) → niveau. */
   traits?: { id: string; level: number }[];
 }
 
@@ -166,7 +166,7 @@ export interface ShipBuildResult {
   traits: { id: string; level: number }[];
 }
 
-/** Construit un navire par les 4 étapes RAW (ch.12 l.108-164) + Traits de construction (l.167-193).
+/** Construit un navire par les 4 étapes RAW (MDG 55 l.3-57) + Traits de construction (MDG 55 l.60-85).
  *  Les % de coût s'appliquent tous AU COÛT DE BASE (« ajoutez 10 % au coût de base ») → additifs. PUR. */
 export function buildShip(spec: ShipBuildSpec, cat: Catalogue = catalogueDuProcessus()): ShipBuildResult {
   const shipConstruction = garanti(cat['ship-construction.json'], spec.size, 'document ship-construction.json');
@@ -174,7 +174,7 @@ export function buildShip(spec: ShipBuildSpec, cat: Catalogue = catalogueDuProce
   const speed = shipConstruction.speedTraits.find((s) => s.id === (spec.speedTraitId ?? 'moyen')) ?? shipConstruction.speedTraits[3];
   const manChoice = shipConstruction.manoeuvrability.find((m) => m.manDR === (spec.manDR ?? 0)) ?? { manDR: 0, costPct: 0 };
 
-  // Étapes 2 et 4 — MDG 12 l.133-135, l.149.
+  // Étapes 2 et 4 — MDG 55 l.26-28, l.42.
   const { secondaryMinM, secondaryMalus } = shipConstruction.propulsion;
   const principale = garanti(std.propulsions.find((p) => p.propulsion.id === spec.primary), spec.primary, 'propulsion de cette Taille de bateau');
   const propulsions = [
@@ -211,12 +211,12 @@ export function buildShip(spec: ShipBuildSpec, cat: Catalogue = catalogueDuProce
   };
 }
 
-// ── Installation d'Améliorations (MDG 12 l.197-366, `NavalInstall`) ───────────────────────────
+// ── Installation d'Améliorations (MDG 56 l.3-170, `NavalInstall`) ───────────────────────────
 
 type CoqueAEquiper = { id: string; voies: VehicleData['voies']; ship?: Pick<NonNullable<VehicleData['ship']>, 'longueurM'> };
 
 /** La valeur de la bande qui nomme le véhicule `vehicleId`, sinon de celle de sa longueur ; `null` d'un véhicule sans longueur, ou d'un barème qui n'en dit aucune.
- *  MDG 12 l.197-366 ; MSRC 12 l.54-135 ; EW 20 */
+ *  MDG 56 l.3-170 ; MSRC 39 l.53-131 ; EW 20 */
 function bandValue(bands: InstallBand[], longueurM: number | undefined, vehicleId: string | undefined, cat: Catalogue): number | null {
   const parLongueur = longueurM === undefined ? [] : bands.filter((b) => b.maxLengthM !== undefined);
   const bande = bands.find((b) => b.vehicules?.some((id) => id === vehicleId))
@@ -226,7 +226,7 @@ function bandValue(bands: InstallBand[], longueurM: number | undefined, vehicleI
 }
 
 /** Coût (CO), poids (Enc) ou durée de pose (jours) : bande du type ou de la longueur, × multiplicateur
- *  `per:'5m'` (« par tranche de 5 mètres de Taille », l.225/289 — tranches ENTAMÉES comptées) ou
+ *  `per:'5m'` (« par tranche de 5 mètres de Taille », MDG 56 l.33/93 — tranches ENTAMÉES comptées) ou
  *  `per:'unite'` (× `units`). `'modele'` (Embarcation de bord) → `null` : le prix est celui du modèle
  *  embarqué, résolu par l'appelant ; `null` aussi d'un barème muet sur cette coque ; sur la durée, l'appelant lit `joursDePose` sous son catalogue. PUR. */
 export function installAmount(
@@ -242,12 +242,12 @@ export function installAmount(
   const base = bandValue(part.bands, longueurM, id, cat);
   if (base === null) return null;
   if (part.per === '5m') return base * Math.max(1, Math.ceil((longueurM ?? 0) / 5));
-  if (part.per === '10m') return base * Math.max(1, Math.ceil((longueurM ?? 0) / 10)); // MSRC 12 « pour 10 mètres » (Coque de course l.23)
+  if (part.per === '10m') return base * Math.max(1, Math.ceil((longueurM ?? 0) / 10)); // MSRC 39 « pour 10 mètres » (Coque de course MSRC 39 l.23)
   if (part.per === 'unite') return base * Math.max(1, units);
   return base;
 }
 
-/** Coût et poids de pose d'une Amélioration navale. MDG 12 l.197-366 ; MSRC 12 l.21-25, l.54-135. PUR. */
+/** Coût et poids de pose d'une Amélioration navale. MDG 56 l.3-170 ; MSRC 39 l.21-25, l.53-131. PUR. */
 export function installCost(install: NavalInstall, coque: CoqueAEquiper | number, units = 1, cat: Catalogue = catalogueDuProcessus()): { gold: number | null; enc: number | null } {
   return {
     gold: installAmount(install.installation, coque, units, install.voie?.id, cat),
@@ -255,25 +255,25 @@ export function installCost(install: NavalInstall, coque: CoqueAEquiper | number
   };
 }
 
-// ── Réparations (MDG 13 l.637-649) ────────────────────────────────────────────────────────────
+// ── Réparations (MDG 69 l.3-15) ────────────────────────────────────────────────────────────
 
-/** Facteur du coût de réparation d'une coque lissée ou non. MDG 12 l.295 */
+/** Facteur du coût de réparation d'une coque lissée ou non. MDG 56 l.99 */
 const facteurDeLissage = (lissage: boolean, cat: Catalogue): number =>
   lissage ? 1 + reparationMaritime(cat).lissageRepairSurcoutPct / 100 : 1;
 
-/** Prix au port de `wounds` Blessures restaurées, coque lissée ou non. MDG 13 l.641 ; MDG 12 l.295 */
+/** Prix au port de `wounds` Blessures restaurées, coque lissée ou non. MDG 69 l.7 ; MDG 56 l.99 */
 export const prixDeLaReparation = (wounds: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number =>
   wounds * reparationMaritime(cat).portCostGoldPerWound * facteurDeLissage(lissage, cat);
 
 /** Enc de pièces détachées de navire que coûtent `wounds` Blessures restaurées, tranche entamée comptée, arrondi
- *  au-dessus, coque lissée ou non. MDG 15 l.305 ; MDG 12 l.295 */
+ *  au-dessus, coque lissée ou non. MDG 80 l.43 ; MDG 56 l.99 */
 export function piecesDeLaReparation(wounds: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number {
   const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = reparationMaritime(cat);
   return Math.ceil(Math.ceil(wounds / blessuresParTranche) * encParTranche * facteurDeLissage(lissage, cat));
 }
 
 /** Blessures que `enc` Enc de pièces détachées de navire paient au plus, en tranches entières (réciproque de
- *  `piecesDeLaReparation`). MDG 15 l.305 ; MDG 12 l.295 */
+ *  `piecesDeLaReparation`). MDG 80 l.43 ; MDG 56 l.99 */
 export function blessuresPayeesParLesPieces(enc: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number {
   const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = reparationMaritime(cat);
   return blessuresParTranche * Math.floor(enc / (encParTranche * facteurDeLissage(lissage, cat)));

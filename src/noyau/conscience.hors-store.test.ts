@@ -92,7 +92,7 @@ describe('l’ennemi béni que conduit l’IA', () => {
     expect([defenseEnCours(g())?.attackerId, jetsDe('e'), vif('e').sinPoints ?? 0]).toEqual(['e', 1, 0]);
   });
 
-  it.each([['raté : son bombardement n’a pas lieu', 95, false], ['réussi : il part', 5, true]])('dont l’Explosion prendrait un passant nain, il passe le Test pour lui ; %s (LDB 62 l.254)', (_nom, de, part) => {
+  it.each([['raté : son bombardement n’a pas lieu', 95, false], ['réussi : il part', 5, true]])('dont l’Explosion prendrait un passant nain, il passe le Test pour lui ; %s (LDB 62 l.252)', (_nom, de, part) => {
     const bombe = [{ label: 'Bombe', type: 'distance', range: 60, damage: { flat: 6, plusBF: false }, qualities: [{ id: 'a-explosion', value: 5 }], uid: 'b' }] as never;
     bataille(brigand({ weapons: bombe, pos: { x: 3, y: 2 } }), heros({ pos: { x: 9, y: 2 } }), 'sigmar');
     for (const id of ['e', 'h']) vif(id).engagedWith = undefined;
@@ -128,7 +128,7 @@ describe('le héros béni', () => {
     expect(etapes('protection')).toHaveLength(1);
   });
 
-  it('la seconde frappe des deux armes ne refait pas le Test de la première (LDB 10 l.773)', () => {
+  it('la seconde frappe des deux armes ne refait pas le Test de la première (LDB 10 l.769)', () => {
     const lame = (uid: string, hand: string) => ({ ...(ARME as object[])[0], uid, hand, hands: 1 });
     bataille(heros({ talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }], weapons: [lame('m', 'main'), lame('o', 'secondaire')] } as never), brigand({ groups: ['nain'] } as never), 'sigmar');
     const autre = brigand({ id: 'e2', pos: { x: 2, y: 1 }, groups: ['nain'] } as never);

@@ -1,7 +1,7 @@
 /**
  * Intimider, Encourager, Seigneur de guerre et le transfert d'Avantage au cœur `4e` (#6165), joués sous le jeu des tests
  * 4e (`DUEL_4E`), depuis le LDB, chacun avec son témoin `5e` (`DUEL_5E`) : LDB 09 l.124-128, l.204-207, l.273, l.287 ;
- * LDB 10 l.1079-1085 ; LDB 14 l.208 ; LDB 21 l.9 ; LDB 85 l.179 ; M1, M3 de #6901.
+ * LDB 10 l.1075-1081 ; LDB 14 l.206 ; LDB 21 l.9 ; LDB 85 l.179 ; M1, M3 de #6901.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -42,7 +42,7 @@ import { PASSE } from './laissezPasser.testkit';
 afterEach(() => { vi.restoreAllMocks(); });
 
 /** Un Talent de fixture porteur du Seigneur de guerre : son Niveau au DR du Test de Force Mentale à son cœur 4e, la Peur
- *  résistée par le Commandement du chef à son cœur 5e. LDB 10 l.1085 ; CRB 021 l.720 */
+ *  résistée par le Commandement du chef à son cœur 5e. LDB 10 l.1081 ; CRB 021 l.720 */
 const SEIGNEUR = idDeFixture('talent', 'seigneur-de-la-fixture');
 const TALENT_SEIGNEUR = {
   id: SEIGNEUR, type: 'talents', label: 'Seigneur de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 3, test: null,
@@ -115,7 +115,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
     banc.jusquA((s) => combatAdvanceBlocked(s) || !tientLeTour(s.battle, E.id));
   }
 
-  describe('Intimider (LDB 09 l.273, l.287 ; LDB 14 l.208)', () => {
+  describe('Intimider (LDB 09 l.273, l.287 ; LDB 14 l.206)', () => {
     it('4e : opposé au meilleur Calme en vue, la Peur d’Indice 1 sur Bonus de Force + DR cibles, l’adversaire choisi d’abord, +1 Avantage au gagnant', () => {
       const { H: [H], E } = combat([herosDeLElan()], 3);
       vif(E[2]).skills = [...vif(E[2]).skills, { id: 'calme', characteristic: 'force-mentale', advances: 20 }];
@@ -221,7 +221,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       expect(calme([{ talentId: SENSIBLE, times: 1 }]) - calme([])).toBe(-2);
     });
 
-    it('4e : le Calme opposé à Intimider résiste aussi à une Compétence d’influence, aux deux voies (VDM 04 l.428)', () => {
+    it('4e : le Calme opposé à Intimider résiste aussi à une Compétence d’influence, aux deux voies (VDM 27 l.177)', () => {
       const INFLUENCE = { op: 'testMod', amount: 2, unite: 'dr', contexte: 'influence' };
       const deLIA = (ops: object[]): number => {
         const { E: [E] } = combat([herosDeLElan()], 1, IMPERTURBABLE_4E);
@@ -243,7 +243,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       expect(duHeros([INFLUENCE]) - duHeros([])).toBe(2);
     });
 
-    it('4e : un jeton contre un Trait Psychologique inverse le Calme du héros intimidé (ADE II 09 l.33)', () => {
+    it('4e : un jeton contre un Trait Psychologique inverse le Calme du héros intimidé (ADE II 34 l.11)', () => {
       const { H: [H], E: [C] } = combat([herosDeLElan()], 1, IMPERTURBABLE_4E, true);
       poser(H, [{ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }]);
       startIntimider(banc.getState, banc.setState, vif(C), 'intimider', H.id);
@@ -423,7 +423,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
     });
   });
 
-  describe('Seigneur de guerre (LDB 10 l.1079-1085)', () => {
+  describe('Seigneur de guerre (LDB 10 l.1075-1081)', () => {
     /** Ouvre le Test de Force Mentale de `A`. */
     function ouvrirLaForceMentale(A: Combatant): void {
       banc.setState({ pendingCascade: null });

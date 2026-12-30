@@ -38,7 +38,7 @@ describe('un Personnage Joueur garde la procédure de son édition', () => {
     const d = rempli(cat);
     const espece = garanti(draftSpecies(d, cat), d.speciesId, 'espèce');
     expect(procedureDe(d)).toBe(PROCEDURES_DE_CREATION[edition]);
-    expect(xpTotal(d, cat)).toBe(edition === '4e' ? 20 + 50 + 50 + 25 : 0); // LDB 04 l.91 ; LDB 05 l.210, l.337 ; ADE II 03 l.36
+    expect(xpTotal(d, cat)).toBe(edition === '4e' ? 20 + 50 + 50 + 25 : 0); // LDB 04 l.91 ; LDB 05 l.210, LDB 06 l.21 ; ADE II 18 l.9
     expect(etatCivilDuBrouillon(d, cat).px).toBe(xpTotal(d, cat));
     expect(repartition(d, 'destin', cat)).toEqual({ total: espece.fate.extra, quota: espece.fate.extra });
     const crb = edition === '5e' ? garanti(entreeDe('especesCrb', d.speciesId, cat), d.speciesId, 'espèce du CRB') : null;

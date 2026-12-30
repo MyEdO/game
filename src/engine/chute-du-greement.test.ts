@@ -22,22 +22,22 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { opsAuxDes } from './opsAuxDes.testkit';
 import { makeRNG } from './dice';
 
-// #1657 B3-2b-c — TOMBER DU GRÉEMENT (MDG 13 l.676-686).
+// #1657 B3-2b-c — TOMBER DU GRÉEMENT (MDG 70 l.27-37).
 //
 // « Plusieurs Critiques peuvent faire tomber un Personnage du gréement. Consultez le tableau qui suit
 // pour déterminer de quelle hauteur il tombe. Dans cette situation, les Personnages dans le nid-de-pie
 // doivent aussi effectuer un Test pour savoir s'ils tombent, et vont tomber d'encore plus haut que ceux
-// qui sont sur le gréement. » (l.680)
+// qui sont sur le gréement. » (MDG 70 l.31)
 //
 // Contrats POSITIFS, mesurés sur les rangées RÉELLES de `critiques-de-coque.json` (aucune fixture de
 // `crewHit` écrite ici — une rangée qui change de cible ou de Difficulté doit rougir) :
-//  1. les CINQ rangées « sous peine de tomber » (l.711/l.714/l.715/l.717/l.718) portent leur épreuve
-//     d'Athlétisme à la Difficulté IMPRIMÉE, une seule pour les DEUX présences (l.680) ;
+//  1. les CINQ rangées « sous peine de tomber » (MDG 70 l.61/l.64/l.65/l.66/l.66) portent leur épreuve
+//     d'Athlétisme à la Difficulté IMPRIMÉE, une seule pour les DEUX présences (MDG 70 l.31) ;
 //  2. « Mât brisé » sur une coque MOYENNE : le gréement ET le nid-de-pie sont dans les victimes de la
-//     MÊME épreuve ; l'échec fait tomber de 2d10 m et de 25 m (l.686-688), Dégâts 3/m + 1d10 réduits
+//     MÊME épreuve ; l'échec fait tomber de 2d10 m et de 25 m (MDG 70 l.37-39), Dégâts 3/m + 1d10 réduits
 //     par le seul BE et État À Terre si la perte dépasse le BE (LDB 15 l.80, l.84) ;
-//  3. le nid-de-pie tombe TOUJOURS de plus haut que le gréement (l.680), sur les trois bandes ;
-//  4. la table couvre les SEPT Tailles du tableau standard (MDG 12 l.124-131) — aucune coque n'a de
+//  3. le nid-de-pie tombe TOUJOURS de plus haut que le gréement (MDG 70 l.31), sur les trois bandes ;
+//  4. la table couvre les SEPT Tailles du tableau standard (MDG 55 l.17-24) — aucune coque n'a de
 //     hauteur muette ;
 //  5. hors contexte de coque, l'op NOMME son anomalie : jamais une chute de 0 m en silence ;
 //  6. la formule de chute (LDB 15 l.80) n'a qu'UN foyer dans tout `src/**`.
@@ -53,7 +53,7 @@ const marin = (id: string, over: Partial<Combatant> = {}): Combatant =>
     armour: { corps: 0 }, wounds: blessuresDeBase(200), advantage: elanFixe(0), ...over,
   })) as unknown as Combatant;
 
-/** Coque d'un véhicule RÉEL. `upgrades` = Améliorations d'INSTANCE (le nid-de-pie s'achète, MDG 12 l.299). */
+/** Coque d'un véhicule RÉEL. `upgrades` = Améliorations d'INSTANCE (le nid-de-pie s'achète, MDG 56 l.103). */
 const coque = (vehicleId: string, upgrades: { id: string }[] = []): Combatant =>
   ({ id: 'hull', bodyShape: 'vehicule', creatureId: vehicleId, upgrades } as unknown as Combatant);
 
@@ -66,23 +66,23 @@ const opsDEchec = (min: number): GameOp[] => {
   return fail.effet.ops;
 };
 
-/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 12 l.128 : 21-35) ; sa Taille est LUE, pas supposée. */
+/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 55 l.21 : 21-35) ; sa Taille est LUE, pas supposée. */
 const MOYENNE = coque('bateau-de-patrouille', [{ id: 'nid-de-pie' }]);
 
-describe('les CINQ rangées du gréement jouent leur Test (MDG 13, règle 7 : plus rien en prose seule)', () => {
+describe('les CINQ rangées du gréement jouent leur Test (MDG 70, règle 7 : plus rien en prose seule)', () => {
   const ATTENDU: [number, string, string][] = [
-    [3, 'vergue-detachee', 'accessible'], //   MDG 13 l.709
-    [6, 'greement-degrade', 'intermediaire'], // MDG 13 l.712
-    [7, 'voiles-detruites', 'accessible'], //  MDG 13 l.713
-    [9, 'vergue-brisee', 'intermediaire'], //  MDG 13 l.715
-    [10, 'mat-brise', 'complexe'], //          MDG 13 l.716
+    [3, 'vergue-detachee', 'accessible'], //   MDG 70 l.59
+    [6, 'greement-degrade', 'intermediaire'], // MDG 70 l.62
+    [7, 'voiles-detruites', 'accessible'], //  MDG 70 l.63
+    [9, 'vergue-brisee', 'intermediaire'], //  MDG 70 l.65
+    [10, 'mat-brise', 'complexe'], //          MDG 70 l.66
   ];
 
   it.each(ATTENDU)('d10 %i — « %s » : Athlétisme %s, UNE épreuve pour le gréement ET le nid-de-pie', (min, id, difficulty) => {
     const crit = rangee(min as number);
     expect(crit.critique.rangee.id).toBe(id);
     const hit = crit.crewHit!;
-    expect(hit.crewTarget, 'l.680 : « les Personnages dans le nid-de-pie doivent AUSSI effectuer un Test »')
+    expect(hit.crewTarget, 'MDG 70 l.29 : « les Personnages dans le nid-de-pie doivent AUSSI effectuer un Test »')
       .toEqual({ stations: ['greement', 'nid-de-pie'] });
     expect(hit.test!.test.skill).toEqual({ id: 'athletisme' });
     expect(hit.test!.test.difficulty).toBe(difficulty);
@@ -95,7 +95,7 @@ describe('les CINQ rangées du gréement jouent leur Test (MDG 13, règle 7 : pl
     const presenceImmediate = table.filter((e) => /se trouve dans le gréement/.test(e.note ?? '')).map((e) => e.id);
     expect(avecCoup).toEqual(ATTENDU.map(([, id]) => id));
     expect(avecCoup, 'la prose et la mécanique disent la MÊME chose').toEqual(presenceImmediate);
-    // `cordages-rompus` (l.709) dit AUSSI « sous peine de tomber du gréement », mais sa condition est
+    // `cordages-rompus` (MDG 70 l.57) dit AUSSI « sous peine de tomber du gréement », mais sa condition est
     // un GESTE À VENIR (« Si un membre d'équipage GRIMPE au gréement », 25 %) : ce n'est pas un coup à
     // l'équipage du Critique, et le moteur n'a pas de Trigger de changement de station (inventaire #1657).
     const grimpe = table.filter((e) => /grimpe au gréement/.test(e.note ?? '')).map((e) => e.id);
@@ -104,7 +104,7 @@ describe('les CINQ rangées du gréement jouent leur Test (MDG 13, règle 7 : pl
   });
 });
 
-describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA hauteur (l.684-688)', () => {
+describe('« Mât brisé » (MDG 70 l.66) : les deux présences tombent, chacune de SA hauteur (MDG 70 l.33-37)', () => {
   it('gréement ET nid-de-pie sont visés par la MÊME épreuve', () => {
     const gabier = marin('gabier', { station: 'greement' } as Partial<Combatant>);
     const vigie = marin('vigie', { camp: 'groupe', station: 'nid-de-pie' } as Partial<Combatant>);
@@ -112,11 +112,11 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
 
     const out = applyCrewHit(MOYENNE, [gabier, vigie, pontier], rangee(10).crewHit!, undefined);
     expect(out.victims, 'une épreuve, deux présences — le pont est épargné').toEqual(['gabier', 'vigie']);
-    expect(out.stationsFermees, 'le nid-de-pie est OUVERT : la coque porte l’Amélioration (MDG 12 l.299)').toEqual([]);
+    expect(out.stationsFermees, 'le nid-de-pie est OUVERT : la coque porte l’Amélioration (MDG 56 l.103)').toEqual([]);
     expect(out.testFlow, 'le nœud part par la porte, il n’est pas roulé ici').toBeTruthy();
   });
 
-  it('sans l’Amélioration « nid-de-pie », la station est FERMÉE et nommée (MDG 12 l.299)', () => {
+  it('sans l’Amélioration « nid-de-pie », la station est FERMÉE et nommée (MDG 56 l.103)', () => {
     const vigie = marin('vigie', { station: 'nid-de-pie' } as Partial<Combatant>);
     const gabier = marin('gabier', { station: 'greement' } as Partial<Combatant>);
     const out = applyCrewHit(coque('bateau-de-patrouille'), [gabier, vigie], rangee(10).crewHit!, undefined);
@@ -135,12 +135,12 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
         opsAuxDes(gabier, ops, { auteurId: null, idNeuf: idsDeTest, hull: MOYENNE }, makeRNG(seed))[0],
         opsAuxDes(vigie, ops, { auteurId: null, idNeuf: idsDeTest, hull: MOYENNE }, makeRNG(seed))[0],
       ].map((e) => (e.sorte === 'fait' && e.fait.genre === 'chute' ? e.fait : undefined));
-      expect(chutes.map((f) => f?.table), 'MDG 13 l.682').toEqual([{ id: 'tomberDuGreement' }, { id: 'tomberDuGreement' }]);
+      expect(chutes.map((f) => f?.table), 'MDG 70 l.33').toEqual([{ id: 'tomberDuGreement' }, { id: 'tomberDuGreement' }]);
       const metres = chutes.map((f) => f!.valeur);
       expect(metres[0], `seed ${seed} : gréement = 2d10 m`).toBeGreaterThanOrEqual(2);
       expect(metres[0], `seed ${seed} : gréement = 2d10 m`).toBeLessThanOrEqual(20);
       expect(metres[1], 'nid-de-pie : 25 m, hauteur FIXE du livre').toBe(25);
-      expect(metres[1], 'l.680 : « vont tomber d’encore plus haut »').toBeGreaterThan(metres[0]);
+      expect(metres[1], 'MDG 70 l.31 : « vont tomber d’encore plus haut »').toBeGreaterThan(metres[0]);
       // 3 Dégâts/m + 1d10, réduits par le BE et par lui seul (LDB 15 l.80).
       const perdu = (c: Combatant, m: number) => {
         const lost = 200 - c.wounds.current;
@@ -155,17 +155,17 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
   });
 });
 
-describe('la TABLE de hauteur (MDG 13 l.682-686) est en donnée, et elle est TOTALE', () => {
+describe('la TABLE de hauteur (MDG 70 l.33-37) est en donnée, et elle est TOTALE', () => {
   const table = findFallTable('tomberDuGreement', catalogueDuProcessus())!;
 
-  it('les SEPT Tailles du tableau standard sont couvertes (MDG 12 l.124-131) — aucune coque muette', () => {
+  it('les SEPT Tailles du tableau standard sont couvertes (MDG 55 l.17-24) — aucune coque muette', () => {
     const couvertes = table.bandes.flatMap((b) => b.sizes).sort();
     const toutes = shipConstruction.standard.map((r) => r.size).sort();
     expect(couvertes).toEqual(toutes);
     expect(new Set(couvertes).size, 'aucune Taille dans DEUX bandes').toBe(couvertes.length);
   });
 
-  it('chaque bande fait tomber le nid-de-pie de plus haut que le gréement (l.680)', () => {
+  it('chaque bande fait tomber le nid-de-pie de plus haut que le gréement (MDG 70 l.29)', () => {
     for (const b of table.bandes) {
       const des = b.hauteurs.greement as { dice: { n: number; sides: number } };
       const nid = b.hauteurs['nid-de-pie'] as number;
@@ -183,7 +183,7 @@ describe('la TABLE de hauteur (MDG 13 l.682-686) est en donnée, et elle est TOT
 /**
  * LE SCHÉMA REFUSE ce que le moteur ne saurait lire (sonde du juge de diff promue en test, #1657) :
  * la colonne d'une bande est keyée par un ID DE STATION (`stations.json`) et sa bande par une
- * TAILLE de bateau (MDG 12 l.124-131). Une coquille d'authoring (« nid-de-pi ») rendrait la station
+ * TAILLE de bateau (MDG 55 l.17-24). Une coquille d'authoring (« nid-de-pi ») rendrait la station
  * MUETTE au runtime — l'op nommerait bien son anomalie, mais au moment de la chute : le parse la
  * refuse AVANT, nominativement.
  */
@@ -205,7 +205,7 @@ describe('la table de chute est FERMÉE au parse (stations et Tailles du catalog
     expect(dit, 'le refus doit dire QUE LA CLÉ est invalide').toContain('invalid_key');
   });
 
-  it('Taille de bateau INCONNUE (« gigantesque ») → refus, le tableau standard est fermé (MDG 12 l.124-131)', () => {
+  it('Taille de bateau INCONNUE (« gigantesque ») → refus, le tableau standard est fermé (MDG 55 l.17-24)', () => {
     const d = doc();
     Object.assign(bande0(d), { tailles: ['gigantesque'] });
     expect(parserSousCatalogue(tablesDeCoqueSchema, d, catalogueDuProcessus()).success).toBe(false);

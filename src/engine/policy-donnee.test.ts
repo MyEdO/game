@@ -18,7 +18,7 @@ import { composer } from '../data/schemas/catalogue/catalogue';
  *      donnée → moteur), lue sous une partie du cœur qui l'offre (`regleOffertePour`), et `ruleDef(id)`
  *      retrouve l'entrée ;
  *  (c) CITATION — chaque entrée porte un `ref` dont l'abréviation est un `abbr` RÉEL de
- *      `books.json`, et aucune `ref` ne porte de justification en prose (celle d'une valeur maison
+ *      `books.json`, et aucune `citation` ne porte de justification en prose (celle d'une valeur maison
  *      va dans `maison`). Ce volet DOUBLE le cliquet décroissant de folios manquants
  *      (`BASELINES['reglesOptionnelles.json']`, `src/data/citation-coverage-guard.test.ts`) : tant
  *      que le folio imprimé n'est pas relevé, la citation ne peut ni disparaître en silence, ni
@@ -73,26 +73,26 @@ describe('registre des règles optionnelles — LU de src/data/reglesOptionnelle
     }).toThrow(/athletisme/);
   });
 
-  it('CITATION : le `ref` de chaque entrée nomme un livre RÉEL de books.json', () => {
-    const orphelines = OPTIONAL_RULES.filter((r) => !citesABook(r.ref)).map((r) => `${r.id} → « ${r.ref} »`);
+  it('CITATION : la `citation` de chaque entrée nomme un livre RÉEL de books.json', () => {
+    const orphelines = OPTIONAL_RULES.filter((r) => !citesABook(r.citation)).map((r) => `${r.id} → « ${r.citation} »`);
     expect(
       orphelines,
-      `Règle(s) dont le \`ref\` ne commence par aucun \`abbr\` de books.json :\n${orphelines.join('\n')}`,
+      `Règle(s) dont la \`citation\` ne commence par aucun \`abbr\` de books.json :\n${orphelines.join('\n')}`,
     ).toEqual([]);
   });
 
-  it('MORSURE — un `ref` vers un livre inventé, ou vide, ne cite rien', () => {
+  it('MORSURE — une `citation` d’un livre inventé, ou vide, ne cite rien', () => {
     expect(citesABook('LIVRE-INVENTÉ 12 l.46')).toBe(false);
     expect(citesABook('')).toBe(false);
-    expect(citesABook(OPTIONAL_RULES[0].ref)).toBe(true);
+    expect(citesABook(OPTIONAL_RULES[0].citation)).toBe(true);
   });
 
-  it('CITATION : aucune `ref` ne porte de justification en prose — elle vit dans `maison`', () => {
-    // Une `ref` qui explique (« — silence, valeur maison », « (non chiffré) ») dilue la citation et
+  it('CITATION : aucune `citation` ne porte de justification en prose — elle vit dans `maison`', () => {
+    // Une `citation` qui explique (« — silence, valeur maison », « (non chiffré) ») dilue la citation et
     // duplique `maison` : la référence est une RÉFÉRENCE. Motif étroit : tiret cadratin, parenthèse,
     // ou le mot « maison » — ce qui a été mesuré dans le stock migré (24 entrées, soldées).
-    const bavardes = OPTIONAL_RULES.filter((r) => /—|\(|maison/i.test(r.ref)).map((r) => `${r.id} → « ${r.ref} »`);
-    expect(bavardes, `\`ref\` porteuse de prose — déplacer la justification dans \`maison\` :\n${bavardes.join('\n')}`).toEqual([]);
+    const bavardes = OPTIONAL_RULES.filter((r) => /—|\(|maison/i.test(r.citation)).map((r) => `${r.id} → « ${r.citation} »`);
+    expect(bavardes, `\`citation\` porteuse de prose — déplacer la justification dans \`maison\` :\n${bavardes.join('\n')}`).toEqual([]);
   });
 
   it('CITATION : toute valeur MAISON porte sa justification (`maison` non vide)', () => {
@@ -113,7 +113,7 @@ describe('registre des règles optionnelles — LU de src/data/reglesOptionnelle
     expect(ecartsDeLaRegle({ kind: 'mode', options: ['a', 'b'], default: 'a', libelles: { a: 'A', b: 'B' } })).toEqual([]);
     expect(ecartsDeLaRegle({ kind: 'mode', options: ['a', 'b'], default: 'a', libelles: { c: 'C' } })).toEqual(['libelles : « c » n\'est pas un choix de la règle']);
     expect(ecartsDeLaRegle({ kind: 'param', min: 0, max: 100, default: 30, modificateur: 'malus' })).toEqual([]);
-    const drapeau = { id: 'sonde', type: 'reglesOptionnelles', label: 'Sonde', ref: 'LDB 12', group: 'Tests', source: { book: 'livre-de-base', page: 150 }, kind: 'flag', default: true };
+    const drapeau = { id: 'sonde', type: 'reglesOptionnelles', label: 'Sonde', citation: 'LDB 12', group: 'Tests', source: { book: 'livre-de-base', page: 150 }, kind: 'flag', default: true };
     expect(parserSousCatalogue(schema, [drapeau], catalogueDuProcessus()).error?.issues).toBeUndefined();
     const refus = parserSousCatalogue(schema, [{ ...drapeau, modificateur: 'bonus' }], catalogueDuProcessus()).error?.issues.map((i) => i.message) ?? [];
     expect(refus, 'un `modificateur` hors d’un `param`').toEqual([expect.stringMatching(/« modificateur » n’appartient qu’au\(x\) cas kind « param »/)]);

@@ -1533,7 +1533,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
   const fenetreProjetee = fenetre && {
     ...fenetre,
     // Du jet masqué, seule la validation ouverte reste : elle cède la main au Contre-sort, sa fermeture dirait le jet.
-    // LDB 46 l.156 ; fiche `user-doctrine-declaration-avant-jets`
+    // LDB 46 l.159 ; fiche `user-doctrine-declaration-avant-jets`
     gestes: fenetre.gestes.filter((g) => !fermesDuJet || g.flux !== 'cascade' || (verbeDeJetDe(g.verbe) === 'valider' && !fermesDuJet.get(cleDuGeste(g)))),
   };
   const cat = catalogueDu(etat);

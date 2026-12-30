@@ -10,7 +10,7 @@
 // `dead === false`, `!(dead || … <= 0)`, destructuration, multi-ligne, `!( … <= 0)`, `!== 0` lui
 // échappaient). Le GROUPE est ce qui borne la garde à sa classe : le moteur de combat accouple lui
 // aussi `dead` et `wounds.current <= 0`, mais pour une AUTRE notion — « vient de tomber à 0 »
-// (`applyZeroWounds`, `engine/conditions.ts`) ou « réduit la cible à 0 Blessure » (LDB 47 l.340, chaîne de
+// (`applyZeroWounds`, `engine/conditions.ts`) ou « réduit la cible à 0 Blessure » (LDB 47 l.338, chaîne de
 // rebond) — qui ne se migre PAS vers `estDebout` sans changer la règle. Ce que la garde ne voit pas :
 // une recopie sur un alias local déjà détaché du roster (`const heroes = s.party; heroes.find(…)`).
 // Module ESM pur, exécutable par `node` nu — même patron que `inBattleFind.mjs` (mécanique ici,

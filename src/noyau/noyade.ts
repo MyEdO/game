@@ -1,7 +1,7 @@
 /**
  * LA NOYADE HORS COMBAT : un héros qu'une étreinte (un État que l'op `noyade` nomme) tient sous l'eau lutte Round après Round, chacun un
  * Test opposé contre elle ; inconscient, un compagnon plonge à sa place ; libre, il reprend son souffle.
- * LDB 16 l.66 ; LDB 18 l.344-346 ; SYL 09 l.145
+ * LDB 16 l.66 ; LDB 18 l.342-344 ; SYL 09 l.145
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { causeDeLaMortLente, hasCondition, inDeathCondition, isOutOfAction, retirerLEtat } from '../engine/conditions';
@@ -40,7 +40,7 @@ function lutteur(get: Get, noye: Combatant, cat: Catalogue): Combatant | undefin
 }
 
 /** Ce qui suit `applique` pour `noye`, que tient l'État `etat` : libre, il reprend son souffle ; sinon l'étape `id` du Round, précédée de ceux que
- *  personne ne lutte. Le Destin qui le sauve de la mort le libère. LDB 18 l.346 ; LDB 17 l.29-37 */
+ *  personne ne lutte. Le Destin qui le sauve de la mort le libère. LDB 18 l.344 ; LDB 17 l.29-37 */
 function roundSuivant(get: Get, noye: Combatant, etat: string, applique: Applique, id: string): { applique: Applique; insert?: BuiltCascadeStep[] } {
   const cat = get().catalogue;
   while (!noye.dead && hasCondition(noye, etat, cat)) {
@@ -56,7 +56,7 @@ function roundSuivant(get: Get, noye: Combatant, etat: string, applique: Appliqu
   return { applique };
 }
 
-/** La fin d'un Round sous l'eau : une Blessure, l'Inconscience, puis la mort au bout du décompte. LDB 18 l.346 */
+/** La fin d'un Round sous l'eau : une Blessure, l'Inconscience, puis la mort au bout du décompte. LDB 18 l.344 */
 function finirLeRound(noye: Combatant, etat: string, applique: Applique, cat: Catalogue): void {
   applique.push(...suffocationTick(noye, cat));
   if (inDeathCondition(noye, cat) && fateSaveOrDie(noye, causeDeLaMortLente(noye), null, false, applique, cat)) {
@@ -64,7 +64,7 @@ function finirLeRound(noye: Combatant, etat: string, applique: Applique, cat: Ca
   }
 }
 
-/** Les héros `heros`, que l'État `etat` tient sous l'eau, suffoquent et se débattent. LDB 18 l.346 ; SYL 09 l.145 */
+/** Les héros `heros`, que l'État `etat` tient sous l'eau, suffoquent et se débattent. LDB 18 l.344 ; SYL 09 l.145 */
 export function seNoyer(get: Get, set: Set, heros: readonly string[], etat: string): Applique {
   const { catalogue, forgerUnId } = get();
   const applique: Applique = [];

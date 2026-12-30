@@ -1,4 +1,4 @@
-/** MDG 15 l.403-417 ; MSRC 13 l.69-78 */
+/** MDG 81 l.96-110 ; MSRC 40 l.67-76 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couvertureDuDeParDocument, rangeeDeTable } from '../../grammaire/valeurs/plages';
@@ -40,7 +40,7 @@ const doc = document(
   famille,
   { voie: voieSchema, saison: saisonSchema },
   {
-    voie: { label: 'Voie', hint: 'Le livre dont la table porte la colonne : maritime (MDG 15) ou terrestre et fluviale (MSRC 13)' },
+    voie: { label: 'Voie', hint: 'Le livre dont la table porte la colonne : maritime (MDG 81) ou terrestre et fluviale (MSRC 40)' },
     saison: { label: 'Saison', hint: 'La colonne saisonnière imprimée que tire ce document' },
   },
   {
