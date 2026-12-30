@@ -12757,21 +12757,7 @@
     },
     "icon": "navigation/campagne",
     "contexts": [
-      "voyage"
-    ],
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "intermediaire"
-      },
-      {
-        "skill": {
-          "id": "recherche"
-        },
-        "difficulty": "intermediaire"
-      }
+      "depart"
     ],
     "stake": [
       {
@@ -12781,10 +12767,108 @@
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
-    }
+    "flow": {
+      "kind": "si",
+      "condition": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "hasItem",
+            "objet": {
+              "id": "carte"
+            },
+            "duTrajet": true
+          },
+          {
+            "kind": "hasItem",
+            "objet": {
+              "id": "journal"
+            },
+            "duTrajet": true
+          },
+          {
+            "kind": "skill",
+            "id": "savoir",
+            "advances": 1,
+            "duTrajet": true
+          }
+        ]
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "survie-en-exterieur"
+          },
+          "ou": [
+            {
+              "skill": {
+                "id": "recherche"
+              },
+              "difficulty": "intermediaire"
+            }
+          ],
+          "difficulty": "intermediaire",
+          "chacun": "pourSoi"
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "effetsDeclenches",
+                "effet": "voyage-planifie",
+                "effects": [
+                  {
+                    "trigger": "onFinDuVoyage",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "effet": "voyage-planifie"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "pourLaProchaineAventure": "jusquALaFin"
+              },
+              {
+                "op": "freeReroll",
+                "count": {
+                  "dr": true
+                },
+                "enVoyage": true,
+                "tables": [
+                  "rencontres-en-pays-decouvert",
+                  "rencontres-en-montagne",
+                  "rencontres-en-foret-profonde",
+                  "rencontres-en-marais"
+                ],
+                "effet": "voyage-planifie",
+                "pourLaProchaineAventure": "jusquALaFin"
+              }
+            ]
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      }
+    },
+    "temps": {
+      "activites": 0
+    },
+    "maison": "DSLF 115 l.30 veut des cartes ou des journaux du voyage, ou un voyageur aguerri qui a suivi la route : une carte ou un journal du trajet, ou le Savoir acquis d’une région qu’il traverse. L’Activité se joue d’office au départ, sans coûter de temps."
   },
   {
     "id": "hate",
@@ -13115,10 +13199,26 @@
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
-    }
+    "issues": [
+      {
+        "on": "reussite",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "route-eclairee",
+                "durationHours": 36
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "DSLF 118 l.61 ne dit pas combien de temps vaut l’avertissement : un jour et demi, l’Étape de l’éclaireur et la suivante, ou la première rencontre défavorable. Il finit aussi avec elle quand aucun autre chemin ne l’évite."
   },
   {
     "id": "cueillir-en-pleine-nature",

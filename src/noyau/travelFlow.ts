@@ -151,6 +151,7 @@ import {
   type GroupeDuTest,
 } from './rollSeam';
 import { evenementDuTerrain, rencontresDuJour } from './rencontresDeVoyage';
+import { etapeDePlanification } from './planificationDuVoyage';
 import { COND } from '../engine/conditions';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drDuCritiqueDeNavire } from '../engine/shipCritical';
@@ -1308,7 +1309,7 @@ export function etapesDuJour(get: Get, voyageurs: VoyageursDuTrajet, kmFin: numb
   const plan = trajetDEtape(get(), voyageurs);
   if (!plan || plan.etapes === undefined || !regle('voyage-etapes', get().catalogue)) return [];
   const ouvertes = plan.etapesOuvertes ?? 0;
-  if (ouvertes === 0) return [...etapeDOrientation(get, voyageurs), ...etapeDeMeteo(get, voyageurs, 0, kmFin)];
+  if (ouvertes === 0) return [...etapeDOrientation(get, voyageurs), ...etapeDePlanification(get, voyageurs), ...etapeDeMeteo(get, voyageurs, 0, kmFin)];
   return finDEtapeAtteinte(plan, ouvertes - 1, kmFin) ? [etapeDeFinDEtape(get, voyageurs, ouvertes - 1, kmFin)] : [];
 }
 

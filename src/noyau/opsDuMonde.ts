@@ -14,7 +14,7 @@ import type { IssueDeTest } from '../engine/issueDeTest';
 import type { Combatant } from '../engine/types';
 import type { FormuleLiee } from '../engine/ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { relanceDeTable } from '../engine/activeFlags';
+import { consommerLaRelance, relanceDeTable } from '../engine/activeFlags';
 import { DECISION_DE_RELANCE, poserLesDes, cleDeDe, demandesDeDesDuMonde, type DemandeDe } from '../engine/faitsDOp';
 import {
   estOpDeLaBete,
@@ -625,13 +625,16 @@ function tirageAuLieu(get: Get, tableId: string, heroId: string, des: ContexteDu
   const tire = (face: number) => ({ jet: face, rangee: findTableEntry(table.entries, auTraitDuLieu(get(), table, heroId, face)) });
   if (jet === undefined) return demande(cle);
   const heros = membreParId(get(), heroId);
-  if (!heros || !relanceDeTable(heros, tableId)) return tire(jet);
+  const relance = heros && relanceDeTable(heros, tableId);
+  if (!relance) return tire(jet);
   const cleDeDecision = cleDeDe(0, 'decision');
   const decision = des?.get(cleDeDecision);
   if (decision === undefined) return { ...demande(cleDeDecision), decision: garanti(tire(jet).rangee.label, tableId, 'libellé de rangée') };
   if (decision === DECISION_DE_RELANCE.garder) return tire(jet);
   const second = des?.get(cleDeDe(0, 'relance'));
-  return second === undefined ? demande(cleDeDe(0, 'relance')) : tire(second);
+  if (second === undefined) return demande(cleDeDe(0, 'relance'));
+  consommerLaRelance(heros, relance);
+  return tire(second);
 }
 
 /** La table des experts d'un lieu. LDB 23 l.118-122 ; CRB 048 l.88-94 */

@@ -272,7 +272,7 @@ describe('deux Activités de front, DSLF 116 l.13', () => {
   it('le héros trouve les paires parmi ses rôles, celle qu’il tient marquée', () => {
     partir({ h: GUIDE });
     const paires = garanti(marcheursEnVue(get())[0], 'h', 'marcheur').roles.filter((r) => r.id.includes('+'));
-    expect(paires.map((r) => r.id).sort()).toEqual([`${CARTO}+naviguer`, `${A_L_EAU}+cueillir-en-pleine-nature`].sort());
+    expect(paires.map((r) => r.id).sort()).toEqual([`${CARTO}+naviguer`, `${A_L_EAU}+cueillir-en-pleine-nature`, `${A_L_EAU}+eclairer`, 'cueillir-en-pleine-nature+eclairer'].sort());
     expect(paires.filter((r) => r.tenu).map((r) => r.id)).toEqual([`${CARTO}+naviguer`]);
   });
 

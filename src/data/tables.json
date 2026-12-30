@@ -61760,7 +61760,8 @@
             }
           ]
         },
-        "maison": "Un détour de deux étapes prend deux jours. Le livre ne chiffre pas l’ouvrage qui l’évite : Test de Savoir (Ingénierie) ou de Métier (Charpentier) Complexe (−10) d’un seul Personnage"
+        "maison": "Un détour de deux étapes prend deux jours. Le livre ne chiffre pas l’ouvrage qui l’évite : Test de Savoir (Ingénierie) ou de Métier (Charpentier) Complexe (−10) d’un seul Personnage",
+        "defavorable": "subie"
       },
       {
         "min": 2,
@@ -61971,7 +61972,8 @@
               ]
             }
           }
-        }
+        },
+        "defavorable": "subie"
       },
       {
         "min": 6,
@@ -62056,7 +62058,8 @@
             }
           }
         },
-        "maison": "Tout objet qui n’est pas de métal tombe en morceaux, verre et pierre compris"
+        "maison": "Tout objet qui n’est pas de métal tombe en morceaux, verre et pierre compris",
+        "defavorable": "subie"
       },
       {
         "min": 7,
@@ -62205,7 +62208,8 @@
             }
           }
         },
-        "maison": "Les bêtes suivent le groupe : un Test de Survie en extérieur Intermédiaire (+0) d’un seul Personnage les sème ; manqué, elles l’attaquent, là où le livre ne les donne que contre un traînard ou une bête égarée"
+        "maison": "Les bêtes suivent le groupe : un Test de Survie en extérieur Intermédiaire (+0) d’un seul Personnage les sème ; manqué, elles l’attaquent, là où le livre ne les donne que contre un traînard ou une bête égarée",
+        "defavorable": "evitable"
       },
       {
         "min": 10,
@@ -62242,7 +62246,8 @@
               }
             ]
           }
-        }
+        },
+        "defavorable": "evitable"
       }
     ]
   },
@@ -62330,7 +62335,8 @@
             ]
           }
         },
-        "maison": "Le livre ne dit pas quand se refait le Test qui en guérit : une fois par heure"
+        "maison": "Le livre ne dit pas quand se refait le Test qui en guérit : une fois par heure",
+        "defavorable": "subie"
       },
       {
         "min": 7,
@@ -62424,7 +62430,8 @@
             }
           ]
         },
-        "maison": "Un détour de deux étapes prend deux jours. Les bêtes passent avec leur maître, sans Test"
+        "maison": "Un détour de deux étapes prend deux jours. Les bêtes passent avec leur maître, sans Test",
+        "defavorable": "subie"
       },
       {
         "min": 8,
@@ -62463,7 +62470,8 @@
             ]
           }
         },
-        "maison": "Le temps du jour est le Blizzard de L’Ennemi dans l’ombre — Compagnon"
+        "maison": "Le temps du jour est le Blizzard de L’Ennemi dans l’ombre — Compagnon",
+        "defavorable": "subie"
       },
       {
         "min": 9,
@@ -62552,7 +62560,8 @@
               }
             ]
           }
-        }
+        },
+        "defavorable": "evitable"
       }
     ]
   },
@@ -62737,7 +62746,8 @@
             ]
           }
         },
-        "maison": "La traversée de 3d10 mètres prend deux Rounds : deux Tests d’Esquive"
+        "maison": "La traversée de 3d10 mètres prend deux Rounds : deux Tests d’Esquive",
+        "defavorable": "evitable"
       },
       {
         "min": 7,
@@ -62881,7 +62891,8 @@
               }
             ]
           }
-        }
+        },
+        "defavorable": "evitable"
       },
       {
         "min": 9,
@@ -62943,7 +62954,8 @@
             ]
           }
         },
-        "maison": "La grande araignée est une Mangeuse d’hommes de la Drakwald ; toutes se battent à mort, comme une bête Territoriale"
+        "maison": "La grande araignée est une Mangeuse d’hommes de la Drakwald ; toutes se battent à mort, comme une bête Territoriale",
+        "defavorable": "evitable"
       },
       {
         "min": 10,
@@ -62980,7 +62992,8 @@
               }
             ]
           }
-        }
+        },
+        "defavorable": "evitable"
       }
     ]
   },
@@ -63081,7 +63094,8 @@
               }
             ]
           }
-        }
+        },
+        "defavorable": "subie"
       },
       {
         "min": 7,
@@ -63169,7 +63183,8 @@
             }
           ]
         },
-        "maison": "Un détour de deux étapes prend deux jours. La suffocation d’une Maladresse dure un Round : 1 Blessure (LDB 18 l.346). Les bêtes passent avec leur maître, et nul n’aide un compagnon"
+        "maison": "Un détour de deux étapes prend deux jours. La suffocation d’une Maladresse dure un Round : 1 Blessure (LDB 18 l.346). Les bêtes passent avec leur maître, et nul n’aide un compagnon",
+        "defavorable": "subie"
       },
       {
         "min": 8,
@@ -63267,7 +63282,8 @@
             }
           ]
         },
-        "maison": "La poche de 2d10 mètres se traverse en deux Tours : deux Tests ; ses effets passent en dix minutes ; nul n’y reste évanoui au point d’en mourir"
+        "maison": "La poche de 2d10 mètres se traverse en deux Tours : deux Tests ; ses effets passent en dix minutes ; nul n’y reste évanoui au point d’en mourir",
+        "defavorable": "evitable"
       },
       {
         "min": 9,
@@ -63356,7 +63372,8 @@
               }
             ]
           }
-        }
+        },
+        "defavorable": "evitable"
       }
     ]
   },

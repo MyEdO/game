@@ -489,7 +489,8 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
    *  qui manque comprise. LDB 23 l.118 ; CRB 048 l.90 : `trompeuse`, le conseil d'un beau parleur, le pire de deux dés
    *  (`opReroll`). PDTC 35 l.13 ; EDOC 13 l.481 ; HEPG 09 l.158 : `cadence`, la relance se rouvre au lieu de s'éteindre ; `cout`, ce que le
    *  porteur subit après chaque relance (`payerLaRelance`). DSLF 022 l.11 : `tables`, le tirage commun qu'il garde ou relance (`relanceDeTable`).
-   *  DSLF 079 l.69 : `count`, la réserve de relances ; `enVoyage`, les Tests d'Activité de voyage de la compagnie du porteur. HEPG 40 :
+   *  DSLF 079 l.69 : `count`, la réserve de relances ; `enVoyage`, les Tests d'Activité de voyage de la compagnie du porteur ; DSLF 115 l.32-35 : une même réserve
+   *  pour les deux ; `effet` : l'effet durable qui la porte, que `leverLEffetDurable` lève. HEPG 40 :
    *  `domains`, un jet du lancer d'un
    *  Sort de ces Domaines : sa Focalisation, son Incantation, son Imparfaite, sa Corruption, son surmenage ; `max`, ce que
    *  le porteur en garde d'une même source ; `aPorteeDeBras`, perdue hors de portée de bras de l'endroit où elle est posée.
@@ -498,16 +499,17 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     op: z.literal('freeReroll'), skills: z.array(ouReserve(idDe('skill'), ARG_TEMPLATE)).min(1).optional(), attaque: z.literal(true).optional(), psychTypes: refs('psychology', { min: 1 }).optional(),
     surEchecSeulement: z.literal(true).optional(), trompeuse: z.literal(true).optional(), cadence: enumNomme({ round: 'une fois par Round', illimitee: 'à chaque Test' }).optional(), cout: liens.flow().optional(),
     domains: refs('domain', { min: 1 }).optional(), max: formuleSansTirageSchema.optional(), aPorteeDeBras: z.literal(true).optional(), contreLui: enumNomme({ distance: 'à distance' }).optional(), tables: refs('table', { min: 1, sousListe: 'tiree' }).optional(),
-    count: formulaSchema.optional(), enVoyage: z.literal(true).optional(), ...champsDuModExecute,
+    count: formulaSchema.optional(), enVoyage: z.literal(true).optional(), effet: effetDurableSchema.optional(), ...champsDuModExecute,
   }).superRefine((v, ctx) => {
     if (v.cadence && v.count !== undefined) ctx.addIssue({ code: 'custom', path: ['count'], message: 'Une relance qui se rouvre à cadence ne se compte pas.' });
     if (v.cout) refuserLesLecturesDuDR(ctx, 'cout', v.cout);
-    if (v.tables && (v.skills || v.attaque || v.psychTypes || v.surEchecSeulement || v.trompeuse || v.cadence || v.cout || v.count !== undefined || v.enVoyage)) ctx.addIssue({ code: 'custom', path: ['tables'], message: 'Une relance de tables ne vaut pour aucun Test : ni Compétence, ni cadence, ni coût, ni nombre.' });
+    if (v.tables && (v.skills || v.attaque || v.psychTypes || v.surEchecSeulement || v.trompeuse || v.cadence || v.cout)) ctx.addIssue({ code: 'custom', path: ['tables'], message: 'Une relance de tables n’a ni Compétence, ni cadence, ni coût.' });
+    if (v.enVoyage && v.tables && v.count === undefined) ctx.addIssue({ code: 'custom', path: ['count'], message: 'Une relance qui vaut pour des tables et des Activités dit son nombre.' });
   }), {
     op: { label: "opération" }, skills: { label: "Compétences relancées", texte: { regime: "technique" } }, attaque: { label: 'attaques seules' }, psychTypes: { label: "psychologies résistées", hint: "Absent : tout Test", texte: { regime: "technique" } }, surEchecSeulement: { label: 'après un échec seulement' },
     trompeuse: { label: 'trompeuse', hint: 'Deux dés, le pire gardé ; rien ne la distingue en jeu' }, cadence: { label: 'cadence', hint: 'Absente : une seule relance' }, cout: { label: 'subi après chaque relance' },
-    count: { label: 'nombre de relances', hint: 'Absent : une seule' }, enVoyage: { label: 'Activités de voyage seules', hint: 'Toute la compagnie du porteur y puise' },
-    tables: { label: 'tables relancées', hint: 'Tout tirage sur elles se refait une fois, le second tient ; aucun Test', texte: { regime: 'technique' } },
+    count: { label: 'nombre de relances', hint: 'Absent : une seule' }, enVoyage: { label: 'Activités de voyage seules', hint: 'Toute la compagnie du porteur y puise' }, effet: { label: 'effet durable' },
+    tables: { label: 'tables relancées', hint: 'Un tirage sur elles se refait une fois, le second tient, tant que dure l’effet ou sa réserve ; aucun Test, hors des Activités de voyage', texte: { regime: 'technique' } },
     contreLui: { label: 'à qui l’attaque', hint: 'Toute attaque à distance qui le manque se relance, tant que l’effet dure' }, domains: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, max: { label: 'relances en réserve, au plus', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, aPorteeDeBras: { label: 'perdue en s’éloignant' },
     pourLaProchaineAventure: { label: 'pour la prochaine aventure' },
   }), 'declarationsDOpsRecursives', 'freeReroll'),

@@ -19,10 +19,10 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { t } from '../i18n';
+import { pluriel, t } from '../i18n';
 import type { TableStepDef } from './cascade';
 import { entreesDeLEmission } from './effets/journal';
-import { refusDOuvrirLeFlow } from './effets/effets';
+import { jouerLeFlowDeLaCompagnie, refusDOuvrirLeFlow } from './effets/effets';
 import { emitCombatEvent } from './combatEvents';
 import { noteEvent } from './evenementDuJour';
 import type { Jeu } from './etat';
@@ -43,15 +43,20 @@ import { compagnieParId, effectifDesVoyageurs, type VoyageursDuTrajet } from './
 import { jetSurfaced, tenuParUnHumain } from './sieges';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { enPleineNature, metaDesVoyageurs, trajetDEtape, voyageursDuMeta } from './voyageursDuTrajet';
-import type { Combatant } from '../engine/types';
+import type { ActiveEffect, Combatant } from '../engine/types';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { consommerLaRelance, relanceDeTable } from '../engine/activeFlags';
+import { finDEffet } from '../engine/conditions';
+import { effetAgissant } from '../engine/suspension';
+import { touchActors } from './combatOrParty';
 
 /** Une table de rencontre de voyage. */
 type TableDeRencontre = EntreeDuDataset<'effectTables'>;
 
 /** Les genres d'étape que ce module déclare (table `appliers`) : le dé du jour ou de l'Étape, le choix de la table, le tirage, le choix
- *  de la rencontre parmi celles tirées. */
-export const GENRES_D_ETAPE = ['rencontreDeVoyageDuJour', 'rencontreDeVoyageAuChoix', 'rencontreDeVoyage', 'rencontreRetenue'] as const;
-const [DU_JOUR, AU_CHOIX, RENCONTRE, RETENUE] = GENRES_D_ETAPE;
+ *  de la rencontre parmi celles tirées, ce qu'on fait d'une rencontre annoncée. */
+export const GENRES_D_ETAPE = ['rencontreDeVoyageDuJour', 'rencontreDeVoyageAuChoix', 'rencontreDeVoyage', 'rencontreRetenue', 'rencontrePrevue'] as const;
+const [DU_JOUR, AU_CHOIX, RENCONTRE, RETENUE, PREVUE] = GENRES_D_ETAPE;
 
 /** Les tables `ids`, au catalogue `cat`. */
 const tablesNommees = (ids: readonly string[], cat: Catalogue): TableDeRencontre[] => ids.map((id) => garanti(entreeDe('effectTables', id, cat), id, 'table de rencontre'));
@@ -78,15 +83,20 @@ const AUCUNE: Tirees = { rangees: [], jets: [] };
 /** Les rangées tirées que porte le `meta` d'une étape. */
 const tireesDuMeta = (meta: CascadeStepMeta | undefined): Tirees => ({ rangees: (meta?.rangees as string[] | undefined) ?? [], jets: (meta?.jets as JetDeRencontre[] | undefined) ?? [] });
 
+/** D'où vient un tirage hors des routes : la table du terrain (`racine`) dont une rangée y renvoie, et si une relance l'a donné (`relance`). DSLF 113 l.32 ;
+ *  DSLF 115 l.34 */
+type SuiteDuTirage = { racine?: string; relance?: true };
+const suiteDuMeta = (meta: CascadeStepMeta | undefined): SuiteDuTirage => ({ ...(meta?.racine ? { racine: String(meta.racine) } : {}), ...(meta?.relance === true ? { relance: true as const } : {}) });
+
 /** Le tirage de la table `table` pour les `voyageurs`, étape du monde d'id `id`, après les rangées `tirees`, son dé, d'un
- *  d100, `inverse` ou non. Lustria 83 l.80 */
-function tirageDeLaTable(table: TableDeRencontre, voyageurs: VoyageursDuTrajet, id: string, inverse: boolean, tirees: Tirees = AUCUNE): BuiltCascadeStep | undefined {
+ *  d100, `inverse` ou non, sa `suite` au `meta`. Lustria 83 l.80 */
+function tirageDeLaTable(table: TableDeRencontre, voyageurs: VoyageursDuTrajet, id: string, inverse: boolean, tirees: Tirees = AUCUNE, suite: SuiteDuTirage = {}): BuiltCascadeStep | undefined {
   return tableStep({
     id: tirees.jets.length ? `${id}-${tirees.jets.length + 1}` : id, kind: RENCONTRE, worldOwner: true, icon: 'interface/attention', label: dataLabel(table.label),
     table: { tableId: table.id, ...(inverse && table.die && facesDuDe(deDeLaTableTiree({ die: table.die })) === 100 ? { inverse } : {}) },
     // #2097. Le tirage en attente possède l’enjeu et sa clé, même quand un choix de camp le précède.
     stake: structuredClone(garanti(table.stake, table.id, 'enjeu de la table de rencontre')),
-    meta: { tirageDeRencontre: id, ...tirees, ...(inverse ? { deInverse: true } : {}), ...metaDesVoyageurs(voyageurs) },
+    meta: { tirageDeRencontre: id, ...tirees, ...suite, ...(inverse ? { deInverse: true } : {}), ...metaDesVoyageurs(voyageurs) },
   });
 }
 
@@ -317,6 +327,66 @@ function jouerLaRencontre(get: Get, set: Set, table: TableDeRencontre, id: strin
   return { applique: [...(refus === null ? [] : [entreeDeRefus(refus)]), ...jouerLaRangee(get, set, jouee, heros, { referent })] };
 }
 
+/** La rencontre tirée sur la `table`, sa rangée d'id `id` au jet `jet`, pour les `voyageurs`, à l'`adresse` de son tirage, la `suite` d'où il vient. */
+interface RencontreTiree extends SuiteDuTirage { table: TableDeRencontre; id: string; jet: JetDeRencontre; voyageurs: VoyageursDuTrajet; adresse: string }
+
+/** La table des `ids` où renvoie la rangée `rangee`, dont le seul effet est de la tirer ; `undefined` d'une rencontre. PUR. DSLF 113 l.32, l.42, l.52 */
+function tableDuRenvoi({ ops, consequence: c }: TableDeRencontre['entries'][number], ids: readonly string[], cat: Catalogue): TableDeRencontre | undefined {
+  const [op, ...reste] = ops.length === 0 && c?.kind === 'effet' && c.effet.type === 'ops' ? c.effet.ops : [];
+  return op?.op === 'tirageCommun' && !reste.length && op.table && ids.includes(op.table.id) ? tablesNommees([op.table.id], cat)[0] : undefined;
+}
+
+/** Les relances que gardent les `voyageurs` pour un tirage sur la table `table` (`relanceDeTable`), chacune et son porteur. DSLF 115 l.32-34 */
+const relancesDuTirage = (s: Jeu, voyageurs: VoyageursDuTrajet, table: string): { porteur: Combatant; effet: ActiveEffect }[] =>
+  effectifDesVoyageurs(s, voyageurs).flatMap((porteur) => { const effet = porteur.dead ? undefined : relanceDeTable(porteur, table); return effet ? [{ porteur, effet }] : []; });
+
+/** Ce que le profil joue hors des routes aux `voyageurs` en trajet (`enPleineNature`) ; `undefined` ailleurs. */
+function natureDuTrajet(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet): ProfilDeVoyage['enPleineNature'] {
+  const trajet = trajetDEtape(s, voyageurs);
+  return trajet && enPleineNature(s.worldMap, trajet.routeId, trajet.contourne, s.catalogue);
+}
+
+/** Joue sur les `voyageurs` les `ops` de la rencontre de libellé `label`, sous leur référent. */
+const jouerSurLesVoyageurs = (get: Get, set: Set, voyageurs: VoyageursDuTrajet, ops: GameOp[], label: string): Applique =>
+  jouerLeFlowDeLaCompagnie(get, set, referentDesVoyageurs(get(), voyageurs), { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops } }, label).applique;
+
+/** Ce que devient la rencontre `r` tirée : hors des routes, le tirage de la table où elle renvoie (`tableDuRenvoi`) ; défavorable
+ *  (`defavorable`), son annonce à qui en est prévenu (`eclaireur`, que cette rencontre consomme) et peut l'éviter, ou garde une
+ *  relance ; sinon elle se joue. Le second tirage d'une relance tient. DSLF 115 l.34 ; DSLF 118 l.61 */
+function recevoirLaRencontre(get: Get, set: Set, r: RencontreTiree): { applique?: Applique; insert?: BuiltCascadeStep[] } | undefined {
+  const { table, id, jet, voyageurs, adresse, relance } = r;
+  const { catalogue: cat } = get();
+  const jouer = () => jouerLaRencontre(get, set, table, id, jet, voyageurs);
+  const nature = natureDuTrajet(get(), voyageurs);
+  const rangee = table.entries.find((e) => e.id === id);
+  if (!nature || !rangee) return jouer();
+  const label = garanti(rangee.label, id, 'libellé de rangée');
+  const racine = r.racine ?? table.id;
+  const renvoi = tableDuRenvoi(rangee, nature.tables, cat);
+  if (renvoi) {
+    const suite = tirageDeLaTable(renvoi, voyageurs, `${adresse}-renvoi`, false, AUCUNE, { racine, ...(relance ? { relance } : {}) });
+    return { applique: [entreeDeDonnee({ category: 'effectTableRows', id }, { nature: 'rangeeCommune', jet: jet.naturel, libelle: dataLabel(label) })], insert: suite ? [suite] : [] };
+  }
+  const { eclaireur } = nature;
+  const prevenus = rangee.defavorable && eclaireur && effectifDesVoyageurs(get(), voyageurs).some((h) => !h.dead && effetAgissant(h, eclaireur.effet));
+  const applique = prevenus ? jouerSurLesVoyageurs(get, set, voyageurs, [{ op: 'leverLEffetDurable', effet: eclaireur.effet }], label) : [];
+  const relances = !rangee.defavorable || relance ? 0 : relancesDuTirage(get(), voyageurs, racine).reduce((n, { effet }) => n + (effet.regimeDeRelance?.restantes ?? 1), 0);
+  const options = [
+    ...(prevenus && !relance && rangee.defavorable === 'evitable' ? [{ key: 'eviter', label: t('step.rencontrePrevue.eviter', { n: eclaireur.detour, s: pluriel(eclaireur.detour) }) }] : []),
+    ...(relances > 0 ? [{ key: 'relancer', label: relances > 1 ? t('step.rencontrePrevue.relancer', { n: relances }) : t('step.rencontrePrevue.derniereRelance') }] : []),
+  ];
+  const referent = options.length ? referentDesVoyageurs(get(), voyageurs) : undefined;
+  const annonce = referent && choiceStep({
+    id: `${adresse}-annonce`, kind: PREVUE, actorId: referent.id, icon: 'interface/attention', label: t('step.rencontrePrevue', { rencontre: label }),
+    options: [{ key: AFFRONTER, label: t('step.rencontrePrevue.affronter') }, ...options], defaultChoice: AFFRONTER, stakeRule: { category: 'effectTableRows', id },
+    meta: { table: table.id, rangees: [id], jets: [jet], racine, tirageDeRencontre: adresse, ...metaDesVoyageurs(voyageurs) },
+  });
+  if (annonce) return { applique, insert: [annonce] };
+  return { applique: [...applique, ...jouer()?.applique ?? []] };
+}
+/** L'option d'une rencontre annoncée qui la joue. */
+const AFFRONTER = 'affronter';
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
@@ -351,17 +421,18 @@ export const TABLES = {
       const temps = trajetDEtape(get(), voyageurs)?.stage?.weather;
       const aTirer = temps === undefined ? 1 : weatherCondition(temps, get().catalogue).rencontresTirees ?? 1;
       const id = String(step.meta?.tirageDeRencontre);
+      const suite = suiteDuMeta(step.meta);
       if (tirees.jets.length < aTirer) {
-        const suite = tirageDeLaTable(table, voyageurs, id, step.meta?.deInverse === true, tirees);
-        return { insert: suite ? [suite] : [] };
+        const encore = tirageDeLaTable(table, voyageurs, id, step.meta?.deInverse === true, tirees, suite);
+        return { insert: encore ? [encore] : [] };
       }
       const distinctes = [...new Set(tirees.rangees)];
-      if (distinctes.length === 1) return jouerLaRencontre(get, set, table, tiree.id, tirees.jets[0], voyageurs);
+      if (distinctes.length === 1) return recevoirLaRencontre(get, set, { table, id: tiree.id, jet: tirees.jets[0], voyageurs, adresse: id, ...suite });
       const referent = garanti(referentDesVoyageurs(get(), voyageurs), id, 'héros référent des voyageurs');
       const choix = choiceStep({
         id: `${id}-retenue`, kind: RETENUE, actorId: referent.id, icon: 'interface/attention', label: t('step.rencontreRetenue'),
         options: table.entries.flatMap((e) => (e.id && distinctes.includes(e.id) ? [{ key: e.id, label: dataLabel(garanti(e.label, e.id, 'libellé de rangée')) }] : [])),
-        defaultChoice: distinctes[0], meta: { table: table.id, ...tirees, ...metaDesVoyageurs(voyageurs) },
+        defaultChoice: distinctes[0], meta: { table: table.id, ...tirees, ...suite, tirageDeRencontre: id, ...metaDesVoyageurs(voyageurs) },
       });
       return { insert: choix ? [choix] : [] };
     },
@@ -370,7 +441,25 @@ export const TABLES = {
       if (!step.chosen) return;
       const table = garanti(entreeDe('effectTables', String(step.meta?.table), get().catalogue), step.id, 'table de rencontre');
       const { rangees, jets } = tireesDuMeta(step.meta);
-      return jouerLaRencontre(get, set, table, step.chosen, jets[rangees.indexOf(step.chosen)], voyageursDuMeta(step.meta));
+      return recevoirLaRencontre(get, set, { table, id: step.chosen, jet: jets[rangees.indexOf(step.chosen)], voyageurs: voyageursDuMeta(step.meta), adresse: String(step.meta?.tirageDeRencontre), ...suiteDuMeta(step.meta) });
+    },
+    /** DSLF 115 l.34 ; DSLF 118 l.61 */
+    [PREVUE]: (get, set, step) => {
+      if (!step.chosen) return;
+      const { catalogue: cat } = get();
+      const voyageurs = voyageursDuMeta(step.meta);
+      const [table, racine] = [step.meta?.table, step.meta?.racine].map((id) => garanti(entreeDe('effectTables', String(id), cat), step.id, 'table de rencontre'));
+      const { rangees: [id], jets: [jet] } = tireesDuMeta(step.meta);
+      if (step.chosen === AFFRONTER) return jouerLaRencontre(get, set, table, id, jet, voyageurs);
+      if (step.chosen === 'eviter') {
+        const { detour } = garanti(natureDuTrajet(get(), voyageurs)?.eclaireur, step.id, 'détour de l’éclaireur');
+        return { applique: jouerSurLesVoyageurs(get, set, voyageurs, [{ op: 'etapes', n: detour }], garanti(table.entries.find((e) => e.id === id)?.label, id, 'libellé de rangée')) };
+      }
+      const { porteur, effet } = garanti(relancesDuTirage(get(), voyageurs, racine.id)[0], step.id, 'relance du tirage');
+      const applique = consommerLaRelance(porteur, effet) ? [finDEffet(porteur, effet)] : [];
+      set(touchActors(get(), [porteur.id]));
+      const suite = tirageDeLaTable(racine, voyageurs, `${String(step.meta?.tirageDeRencontre)}-relance`, false, AUCUNE, { relance: true });
+      return { applique, insert: suite ? [suite] : [] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDuDeDuJour, tablesDesCadences],

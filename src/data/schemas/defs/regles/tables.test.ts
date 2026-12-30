@@ -43,4 +43,11 @@ describe('tables.json — chaque table couvre son dé depuis 1', () => {
     doc[0].die = { n: 0, sides: 10 };
     expect(validateDataset('tables.json', doc, catalogueDuProcessus())).toMatch(/Dé de tirage › nombre: Trop petit/);
   });
+
+  it('REFUSE une rangée `defavorable` hors d’une table de rencontres', () => {
+    const doc = clone();
+    const autre = doc.find((t) => (t as { nature?: string }).nature !== 'rencontre')!;
+    Object.assign(autre.entries[0], { defavorable: 'evitable' });
+    expect(validateDataset('tables.json', doc, catalogueDuProcessus())).toMatch(new RegExp(autre.id));
+  });
 });

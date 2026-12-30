@@ -138,8 +138,12 @@
           "cueillir-en-pleine-nature",
           "chasser-en-pleine-nature",
           "chercher-de-l-eau-en-pleine-nature",
-          "cartographier-en-pleine-nature"
-        ]
+          "cartographier-en-pleine-nature",
+          "eclairer"
+        ],
+        "depart": {
+          "id": "planification-du-voyage"
+        }
       },
       "cadence": {
         "die": {
@@ -153,7 +157,11 @@
         "rencontres-en-foret-profonde",
         "rencontres-en-marais",
         "rencontres-en-pays-decouvert"
-      ]
+      ],
+      "eclaireur": {
+        "effet": "route-eclairee",
+        "detour": 2
+      }
     },
     "passive": [
       {

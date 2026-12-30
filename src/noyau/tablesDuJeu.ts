@@ -27,6 +27,7 @@ import { TABLES as plongee } from './plongee';
 import { TABLES as rumeursDeCommerce } from './rumeursDeCommerce';
 import { TABLES as travelFlow } from './travelFlow';
 import { TABLES as journeeEnSelle } from './journeeEnSelle';
+import { TABLES as planificationDuVoyage } from './planificationDuVoyage';
 import { TABLES as rencontresDeVoyage } from './rencontresDeVoyage';
 import { TABLES as restFlow } from './restFlow';
 import { TABLES as rituelFlow } from './rituelFlow';
@@ -227,6 +228,7 @@ function assembler() {
     problemeDeVehicule.appliers,
     machineEnRoute.appliers,
     pursuitFlow.appliers,
+    planificationDuVoyage.appliers,
     rencontresDeVoyage.appliers,
     restFlow.appliers,
     rituelFlow.appliers,

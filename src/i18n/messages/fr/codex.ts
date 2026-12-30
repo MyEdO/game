@@ -824,6 +824,7 @@ export const codex = {
   'codex.op.relanceGratuite.aPorteeDeBras': ', tant qu’il reste à portée de bras',
   'codex.op.relanceGratuite.contre': ' contre : {psychologies}',
   'codex.op.relanceGratuite.tables': 'peut refaire un tirage, le second tient ({noms})',
+  'codex.op.relanceGratuite.tables.enVoyage': 'peut relancer un Test d’Activité de voyage de sa compagnie, ou refaire un tirage ({noms})',
   'codex.op.relanceGratuite.surEchec': 'peut relancer son prochain Test raté',
   'codex.op.relanceGratuite.surEchec.competence': 'peut relancer son prochain Test raté ({noms})',
   'codex.op.critiqueFatal': 'subit son prochain Coup Critique au résultat « 00 »',

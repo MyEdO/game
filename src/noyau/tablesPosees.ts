@@ -126,6 +126,7 @@ import type * as machineEnRoute from './machineEnRoute';
 import type * as travelFlow from './travelFlow';
 import type * as journeeEnSelle from './journeeEnSelle';
 import type * as travelPostes from './travelPostes';
+import type * as planificationDuVoyage from './planificationDuVoyage';
 import type * as rencontresDeVoyage from './rencontresDeVoyage';
 import type * as chargeDeChoc from './combat/chargeDeChoc';
 import type * as contactDuSort from './contactDuSort';
@@ -248,6 +249,7 @@ export type GenreDEtape =
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
   | (typeof journeeEnSelle.GENRES_D_ETAPE)[number]
   | (typeof travelPostes.GENRES_D_ETAPE)[number]
+  | (typeof planificationDuVoyage.GENRES_D_ETAPE)[number]
   | (typeof rencontresDeVoyage.GENRES_D_ETAPE)[number]
   | (typeof creationEnCours.GENRES_D_ETAPE)[number]
   | (typeof chargeDeChoc.GENRES_D_ETAPE)[number]

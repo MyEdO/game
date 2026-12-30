@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { espionnerLesEtapes, type EtapeRelevee } from '../bancDeLExpedition.testkit';
 import { garanti } from '../lib/garanti';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
+import { setCadence } from '../engine/cadence';
 import { stacks } from '../engine/conditions';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { prixListeDeLObjet, unitesDuTrapping } from '../engine/items/inventaire';
@@ -134,6 +135,7 @@ describe('la compagnie du tour navigue hors des routes', () => {
     ['le beau temps', { ciel: 15 }, 1], ['la forêt sous le beau temps', { ciel: 15, milieu: 'foret' }, -2], ['la pluie sans rien', {}, 0],
   ])('%s pèse sur la navigation', (_, { ciel, ...depart }, dr) => {
     const c = enMarche(['naviguer', A_L_EAU], { ...depart, ecoute: true });
+    setCadence('manuel');
     jouerLeTour(c, { ga: 30 }, 1, ciel);
     expect(drDe(c, 'naviguer')).toBe(dr);
   });

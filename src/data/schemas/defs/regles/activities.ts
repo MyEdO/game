@@ -65,6 +65,7 @@ export const famille = 'entite';
 const activityContextSchema = enumNomme({
   interlude: 'Entre deux aventures',
   voyage: 'Voyage (terre)',
+  depart: 'Avant le départ (terre)',
   mer: 'Mer',
   bataille: 'Bataille — préparation',
   'bataille-round': 'Bataille — Scène de Round',
