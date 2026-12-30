@@ -72,6 +72,8 @@ import { ficheDEntite, ficheDuPnjDeScene, ficheExigeeDuPnjDeScene } from '../mon
 import { sourceSansDe } from '../rollSeam';
 import { accueilDuGroupe } from '../accueil';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne, prendreLesPieces } from '../monde/coqueDeCampagne';
+import { vagueDuBord } from '../gensDuBordEnBataille';
+import { sansLesGensDuBord } from '../voyageEnMer/bord';
 import { rechargerLesAvariesDuNavire } from '../voyageEnMer/coque';
 import { chargeDuNavireDeCampagne } from '../carriers';
 import { postesDeLaCoque } from '../../engine/vehicle';
@@ -208,7 +210,8 @@ interface MembreEnrole { m: NonNullable<EncounterDef['members']>[number]; ent: S
 /** Ouvre le combat de la rencontre `encounterId` : chaque camp formé, ses corps posés, la bataille à l'écran, puis la phase
  *  d'Initiative. Une rencontre à dés de naissance les demande d'abord (`confierAuxNaissances`). */
 export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictory?: Flow, opts?: OptionsDuCombat): void {
-  const { scene, party, partyPos, catalogue: cat } = get();
+  const { scene: lieu, party, partyPos, catalogue: cat } = get();
+  const scene = lieu && sansLesGensDuBord(lieu);
   const camps = opts?.camps;
   if (!scene || refusDeLancerLeCombat(get(), encounterId, camps)) return;
   if (confierAuxNaissances(get, set, [structuredClone({ verbe: 'lancerLeCombat', rencontre: encounterId, ...(onVictory ? { onVictory } : {}), ...(opts ? { opts } : {}) })])) return;
@@ -223,12 +226,12 @@ export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictor
     ancre: camps ? garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], encounterId, 'ancre de l’adversaire') : null,
     attend: new Set(opts?.scenario?.reserve?.membres), sortie: [],
   };
-  const { combatants, zones, amarrages, sortieDePoursuite, vehicule } = enrolerLesCombattants(ouverture);
+  const { combatants, zones, amarrages, sortieDePoursuite, vehicule, gensDuBord } = enrolerLesCombattants(ouverture);
   const surprise = enc.surprise && surpriseALOuverture(ouverture) ? enc.surprise : undefined;
   prendreLesPostures(scene, combatants, get().catalogue);
   const battle: BattleState = {
     ...batailleOuverte(ouverture, combatants, !!surprise),
-    onVictory: victoire ?? enc.onVictory, ...sortieDePoursuite, amarrages,
+    onVictory: victoire ?? enc.onVictory, ...sortieDePoursuite, amarrages, gensDuBord,
     // Pièges et hasards authorés de la scène : des zones de bataille PERMANENTES.
     zones,
   };
@@ -249,9 +252,9 @@ export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictor
   bus.emit(EVT.SCENE_DIRTY);
 }
 
-/** Tous les corps du combat, posés et armés : les héros de chaque camp, leurs machines, la rencontre, les structures, les bêtes et
- *  les cordes ; les zones où ils se tiennent, et l'entité du véhicule du trajet. */
-function enrolerLesCombattants(avant: OuvertureDuCombat): Pick<BattleState, 'combatants' | 'zones' | 'amarrages'> & { vehicule: SceneEntity | undefined; sortieDePoursuite: ReturnType<typeof entrerParLaPoursuite> | undefined } {
+/** Tous les corps du combat, posés et armés : les héros de chaque camp, leurs machines, la rencontre, les structures, les bêtes,
+ *  les gens du bord du navire de campagne et les cordes ; les zones où ils se tiennent, et l'entité du véhicule du trajet. */
+function enrolerLesCombattants(avant: OuvertureDuCombat): Pick<BattleState, 'combatants' | 'zones' | 'amarrages' | 'gensDuBord'> & { vehicule: SceneEntity | undefined; sortieDePoursuite: ReturnType<typeof entrerParLaPoursuite> | undefined } {
   const { get, cat, enc, opts, sortie } = avant;
   const { heros, adverses, batteries } = formerLesCamps(avant);
   const machines = machinesEnBatterie(avant, batteries);
@@ -271,12 +274,16 @@ function enrolerLesCombattants(avant: OuvertureDuCombat): Pick<BattleState, 'com
   const { montures, compagnons } = betesDesHeros(get(), heros.filter((h) => !h.outOfRencontre), { combatants: enPlace, zones }, sortie, aLaPiece);
   enPlace.push(...attelage, ...montures, ...compagnons);
   enPlace.push(...attelageDuNavire(o, enPlace, rencontre));
+  const coque = rencontre.find((c) => c.pos && estLeNavireDeCampagne(c, get().vessel));
+  const { corps: duBord, postes: gensDuBord } = coque ? vagueDuBord(get(), scene, coque, { combatants: enPlace, zones }, cat) : { corps: [], postes: undefined };
+  distinguerLesHomonymes(enPlace, duBord);
+  enPlace.push(...duBord.map((c) => entreeEnRencontre(c, sortie, cat)));
   // MSRC 14 l.159-161
   const { cordes, amarrages } = poserLesGrappins(enc.grappins, scene, enPlace, cat);
   const combatants = structuresDesZones([...enPlace, ...cordes], zones, scene, cat);
   if (isMerScene(scene) || get().travelPlan?.sea) embarquerLeGroupe(o, combatants, [...heros, ...compagnons]);
   installerLesCorps(o, combatants, batteries);
-  return { combatants, zones, amarrages, sortieDePoursuite, vehicule: entite };
+  return { combatants, zones, amarrages, sortieDePoursuite, vehicule: entite, gensDuBord };
 }
 
 /** `scene` avec l'entité du véhicule du trajet, qui y tient ses cases et y porte son cap comme un char d'auteur. #4471 */

@@ -128,7 +128,7 @@ type AuteurDeLaReparation = { membre: Combatant } | { equipage: true };
 function inscritQuiRepare(s: EtatAReparer, tests: readonly Pick<TestDeReparation, 'skill' | 'characteristic'>[]): Combatant | undefined {
   const cat = catalogueDu(s);
   const vus = new Set<string | undefined>();
-  for (const poste of membresExposes(s)) {
+  for (const { poste } of membresExposes(s)) {
     const { ref } = porteurDuPoste(poste, cat);
     if (vus.has(ref)) continue;
     vus.add(ref);
@@ -501,7 +501,7 @@ export function peutAvancerLOuvrage(get: Parameters<typeof navigationDuNavire>[0
 function collectifDuBord(s: EtatAReparer, coque: Combatant): CollectifDuBord | undefined {
   if (!estLeNavireDeCampagne(coque, s.vessel)) return undefined;
   const cat = catalogueDu(s);
-  const postes = membresExposes(s);
+  const postes = membresExposes(s).map((m) => m.poste);
   const parFiche = new Map<string | undefined, PosteDuBord[]>();
   for (const poste of postes) { const { ref } = porteurDuPoste(poste, cat); parFiche.set(ref, [...(parFiche.get(ref) ?? []), poste]); }
   const [nombreux] = [...parFiche.values()].sort((a, b) => b.length - a.length);

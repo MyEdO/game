@@ -8,7 +8,16 @@ import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/
 import { ajouterAuRoster, type CrewHireATerme } from '../engine/crewMorale';
 import type { DiceSpec, SourceDeDes } from '../engine/dice';
 import type { PorteurDeFiche } from '../engine/statblock';
-import { REGISTRES_DU_BORD, type CampaignVessel, type Compagnie, type Jeu, type PosteDInscrit, type PosteDuBord, type RegistreDuBord } from './etat';
+import {
+  REGISTRES_DU_BORD,
+  type BattleState,
+  type CampaignVessel,
+  type Compagnie,
+  type Jeu,
+  type PosteDInscrit,
+  type PosteDuBord,
+  type RegistreDuBord,
+} from './etat';
 import { avecLeBlesse, nombreDHommes, POSTES_DU_LIEU, troupesDe } from '../engine/effectifs';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { augmenterLaCompetence } from '../engine/character';
@@ -16,6 +25,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { Get, Set as SetFn } from './flowTypes';
 import { changerLaCompagnie, compagnieParId } from './compagnies';
 import { garanti } from '../lib/garanti';
+import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import type { CatalogueDeLaPartie, JeuDuNoyau } from './machinerieDuNoyau';
 import { pnjSansCase } from './monde/spawn';
 
@@ -91,14 +101,64 @@ const blessureAuRang = (blessures: readonly number[] | undefined, i: number): { 
 /** Ce qu'il reste de Blessures au membre du bord au `poste`, `undefined` quand aucune ne lui manque. */
 export const blessureDuMembre = (poste: PosteDuBord): number | undefined => ('homme' in poste ? poste.homme : poste).blessure;
 
-/** Les membres du bord sans fiche : les inscrits et la troupe du groupe, chacun à son poste. MDG 14 l.293-302 */
-export const membresSansFiche = (s: Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe' | 'party'>): PosteDuBord[] => {
-  const { crew, troupe } = shipboardSouls(s);
-  return Array.from({ length: crew + troupe }, (_, i) => posteDuMembre(s, i));
+/** Ce que lit le registre des gens du bord : le navire, la troupe du groupe, et ceux que la bataille tient déjà. */
+export type EtatDuBord = Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe'> & { battle?: Pick<BattleState, 'gensDuBord'> | null };
+
+/** Un membre du bord sans fiche gardée : son poste, et l'id sous lequel sa fiche et son entité se jouent. */
+export interface MembreEmbarque { id: string; poste: PosteDuBord }
+
+const RACINE_DU_BORD = 'bord/';
+
+/** L'id `id` est-il celui d'un membre du bord sans fiche gardée (`gensDuBord`) ? */
+export const estDuBord = (id: string): boolean => id.startsWith(RACINE_DU_BORD);
+
+/** La ligne du registre où compte qui tient `poste`. */
+const ligneDuPoste = (poste: PosteDuBord): string => ('homme' in poste
+  ? `${RACINE_DU_BORD}troupe/${poste.homme.poste}/${poste.homme.id}`
+  : `${RACINE_DU_BORD}${poste.registre}/${poste.role}${poste.jusqua === undefined ? '' : `/${poste.jusqua}`}`);
+
+const embarquesDe = (s: EtatDuBord): readonly MembreEmbarque[] => {
+  const engages = Object.entries(s.battle?.gensDuBord ?? {});
+  const auCombat = engages.map(([, poste]) => poste), pris = new Set(engages.map(([id]) => id));
+  const rangs = new Map<string, number>();
+  const compte = (s.vessel ? nombreDInscrits(s.vessel) : 0) + nombreDHommes(s.vessel ? troupeDuGroupe(s) : undefined);
+  return Array.from({ length: compte }, (_, i) => posteDuMembre(s, i)).flatMap((poste) => {
+    const ligne = ligneDuPoste(poste);
+    const engage = auCombat.findIndex((p) => ligneDuPoste(p) === ligne && blessureDuMembre(p) === blessureDuMembre(poste));
+    if (engage >= 0) { auCombat.splice(engage, 1); return []; }
+    let rang = rangs.get(ligne) ?? 0;
+    while (pris.has(`${ligne}/${rang}`)) rang++;
+    rangs.set(ligne, rang + 1);
+    return [{ id: `${ligne}/${rang}`, poste }];
+  });
 };
+const retenirLesEmbarques = memoParIdentiteEtDeps<CampaignVessel, readonly MembreEmbarque[]>();
+
+/** LES GENS DU BORD sans fiche gardée : les inscrits et la troupe du groupe, chacun à son poste sous un id que sa ligne et son
+ *  rang donnent, hors de ceux qui se battent (`BattleState.gensDuBord`), retranchés à l'état où ils y sont entrés.
+ *  MDG 14 l.293-302 */
+export const gensDuBord = (s: EtatDuBord): readonly MembreEmbarque[] =>
+  (s.vessel ? retenirLesEmbarques(s.vessel, [s.compagnies, s.compagnieDuGroupe, s.battle?.gensDuBord], () => embarquesDe(s)) : []);
+
+/** Tous les gens du bord sans fiche gardée, ceux qui se battent d'abord, au poste où ils y sont entrés. */
+export const tousLesGensDuBord = (s: EtatDuBord): readonly MembreEmbarque[] =>
+  [...Object.entries(s.battle?.gensDuBord ?? {}).map(([id, poste]) => ({ id, poste })), ...gensDuBord(s)];
+
+/** Le poste du membre du bord `id` : celui de son entrée en bataille quand il se bat, sinon celui de `gensDuBord`. */
+export const posteDuBord = (s: EtatDuBord, id: string): PosteDuBord | undefined =>
+  s.battle?.gensDuBord?.[id] ?? gensDuBord(s).find((m) => m.id === id)?.poste;
+
+/** L'id de la scène du navire `vessel`, où le groupe se tient en route avec les gens de son bord. */
+export const idDeLaSceneDuBord = (vessel: Pick<CampaignVessel, 'uid'>): string => `${RACINE_DU_BORD}${vessel.uid}`;
+
+/** La scène `id` est-elle celle du navire de campagne ? */
+export const estLaSceneDuBord = (s: Pick<Jeu, 'vessel'>, id: string | undefined): boolean => !!s.vessel && id === idDeLaSceneDuBord(s.vessel);
+
+/** Les postes des membres du bord sans fiche en jeu (`gensDuBord`). MDG 14 l.293-302 */
+export const membresSansFiche = (s: EtatDuBord): PosteDuBord[] => gensDuBord(s).map(({ poste }) => poste);
 
 /** Ceux d'entre eux que les Éclats peuvent atteindre, ceux à 0 Blessure exceptés (`exposedCrew`). MDG 13 l.582, l.666 */
-export const membresExposes = (s: Parameters<typeof membresSansFiche>[0]): PosteDuBord[] => membresSansFiche(s).filter((p) => blessureDuMembre(p) !== 0);
+export const membresExposes = (s: EtatDuBord): MembreEmbarque[] => gensDuBord(s).filter(({ poste }) => blessureDuMembre(poste) !== 0);
 
 /** Ce qu'il reste de Blessures à chaque blessé des inscrits et de la troupe du groupe. */
 export const blessuresDuBord = (s: Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe'>): number[] => {
@@ -124,6 +184,11 @@ export function noterLaBlessure(get: Get, set: SetFn, poste: PosteDuBord, reste:
 export const porteurDuPoste = (poste: PosteDuBord, cat: Catalogue): PorteurDeFiche =>
   ({ ref: 'homme' in poste ? poste.homme.id : garanti(entreeDe('crewRoles', poste.role, cat), poste.role, 'rôle d’équipage').profil.id });
 
+/** Le nom de qui tient `poste` : son rôle, ou le profil de l'homme de la troupe. MDG 14 l.293-302 */
+export const nomDuPoste = (poste: PosteDuBord, cat: Catalogue): string => ('homme' in poste
+  ? garanti(entreeDe('creatures', poste.homme.id, cat), poste.homme.id, 'profil d’un homme de la troupe')
+  : garanti(entreeDe('crewRoles', poste.role, cat), poste.role, 'rôle d’équipage')).label;
+
 /** Les Augmentations de `c` dans la Compétence `ref`, à sa Spécialisation. LDB 09 l.42 */
 export const augmentationsEn = (c: Pick<Combatant, 'skills'>, ref: RefDesignee): number =>
   c.skills.find((k) => k.id === ref.id && memeSpecialisation(k.spec, ref.spec))?.advances ?? 0;
@@ -140,10 +205,8 @@ export function inscritsParRole(vessel: Pick<CampaignVessel, RegistreDuBord>): M
  *  appris (`CampaignVessel.formation`) ; un homme de la troupe par son profil. MDG 14 l.305-380 ; MDG 15 l.295-299 */
 export function membreDuBord(s: Pick<Jeu, 'vessel'> & Partial<CatalogueDeLaPartie>, poste: PosteDuBord, id: string, des: SourceDeDes): Combatant {
   const cat = catalogueDu(s);
-  const nom = 'homme' in poste ? garanti(entreeDe('creatures', poste.homme.id, cat), poste.homme.id, 'profil d’un homme de la troupe').label
-    : garanti(entreeDe('crewRoles', poste.role, cat), poste.role, 'rôle d’équipage').label;
   const navire = 'homme' in poste ? null : s.vessel;
-  const membre = pnjSansCase(porteurDuPoste(poste, cat), id, nom, des, cat, navire ? propulsionsDuNavire(navire.vehicleId, navire.upgrades, undefined, cat).map((p) => p.competence) : []);
+  const membre = pnjSansCase(porteurDuPoste(poste, cat), id, nomDuPoste(poste, cat), des, cat, navire ? propulsionsDuNavire(navire.vehicleId, navire.upgrades, undefined, cat).map((p) => p.competence) : []);
   for (const { advances, plafond, ...skill } of navire?.formation ?? []) {
     const gain = Math.min(advances, plafond - augmentationsEn(membre, skill));
     if (gain > 0) augmenterLaCompetence(membre.skills, skill, gain, cat);

@@ -55,6 +55,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { estLaSceneDuBord } from './registresDuBord';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -648,13 +649,13 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
     expect(duree()).toBe(d0 - (banc.getState().gameTime - t0));
   });
 
-  it('parti de l’hospice en traversée rapide : le groupe ne s’y tient plus, la maladie ne perd qu’un jour par jour de mer', () => {
+  it('parti de l’hospice en traversée rapide : le groupe se tient à son bord, où nul ne soigne, la maladie ne perd qu’un jour par jour de mer', () => {
     const { banc, duree } = projetDeLHospice([malade()], 'hospice', 550, 'mer');
     expect(banc.getState().enSceneDepuis).not.toBeNull();
     const [d0, jour] = [duree(), dayIndex(banc.getState().gameTime)];
     banc.getState().partirEnVoyage('r1', 'mer', { fast: true });
     expect(banc.getState().travelPlan?.sea?.fast, 'la traversée rapide n’a pas appareillé').toBeTruthy();
-    expect(banc.getState().enSceneDepuis).toBeNull();
+    expect(estLaSceneDuBord(banc.getState(), banc.getState().scene?.id), 'le groupe n’est pas à son bord').toBe(true);
     draineCascade(banc.getState);
     const jours = dayIndex(banc.getState().gameTime) - jour;
     expect(jours, 'la traversée franchit plusieurs jours').toBeGreaterThan(1);

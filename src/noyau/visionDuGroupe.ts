@@ -42,6 +42,7 @@ import { coquesDeLaScene, estPoseParSesPonts, type CoqueDeLaScene } from './plan
 import { garanti } from '../lib/garanti';
 import { computeStateVisible, duCampDuGroupe, yeuxDe, yeuxDuGroupe, type VisionInput } from './visionState';
 import { sourceDeLaGraine } from './rollSeam';
+import { estDuBord } from './registresDuBord';
 
 /** La tranche d'état que lisent les lecteurs : les entrées de la vue du groupe et la mémoire de carte. */
 export type EntreesDeLaConnaissance = VisionInput & Pick<EtatDeJeu, 'explored'>;
@@ -247,14 +248,14 @@ export function pourLeLecteur<T>(valeur: T, textes: ReadonlyMap<string, string>,
   return Object.fromEntries(Object.entries(valeur).flatMap(([cle, v]) => (tus.has(cle) ? [] : [[cle, pourLeLecteur(v, textes, tus)]]))) as T;
 }
 
-/** Les personnes vues sur cette écriture, jointes à la mémoire de la scène (#4017). */
+/** Les personnes vues sur cette écriture, hors des gens du bord, jointes à la mémoire de la scène (#4017). */
 export function memoriserLesPersonnesVues(etat: EtatDesPersonnesVues): EtatDeJeu['personnesVues'] | undefined {
   const { scene, battle, personnesVues } = etat;
   if (!scene) return undefined;
   const anciensNoms = memoireDesPersonnes(etat);
   const observations: [string, PlayerText][] = [];
   const noter = (id: string, nom: PlayerText) => {
-    if (anciensNoms?.[id] !== nom) observations.push([id, nom]);
+    if (anciensNoms?.[id] !== nom && !estDuBord(id)) observations.push([id, nom]);
   };
   if (battle) {
     for (const c of battle.combatants) {

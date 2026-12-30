@@ -36,6 +36,7 @@ import { positionPosee } from './monde/spawn';
 import { porteParLaScene } from './monde/footprint';
 import { isStructure } from '../engine/structures';
 import { passifsDesPassages } from './monde/passages';
+import { avecLesGensDuBord } from './voyageEnMer/bord';
 import { passifsDuSeulPorteur } from './tenebres';
 import { passifsDeLAlea } from './aleaDeBataille';
 import {
@@ -99,7 +100,7 @@ import type { Pt } from './monde/path';
 export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>, dits: EntreeDuJournal[] = []): Partial<EtatDeJeu> | null {
   const objets = objetsSuivis(prev, s);
   Object.assign(objets, runesSuivies(prev, { ...s, ...objets }, dits));
-  const scene = solsRendus({ ...s, scene: zonesDuCombatRendues(prev, chaisesLevees(prev, s), s) ?? s.scene });
+  const scene = avecLesGensDuBord(solsRendus({ ...s, scene: zonesDuCombatRendues(prev, chaisesLevees(prev, s), s) ?? s.scene }), s, catalogueDu(s));
   const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene !== s.scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
   const projetes = passifsProjetesSuivis(prev, { ...s, ...ecriture });

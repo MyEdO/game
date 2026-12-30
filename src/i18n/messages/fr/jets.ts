@@ -359,7 +359,6 @@ export const jets = {
   'sansObjet.invocationHorsRencontre': '{name} : aucune rencontre où placer son invocation, sans effet.',
   'sansObjet.etatPendantLEtape': '{name}, {etat} pendant cette Étape, ne peut pas {activite}.',
   'sansObjet.sansRumeurNeuve': '{name} n’apprend aucune rumeur neuve sur un marché connu.',
-  'sansObjet.marinSansFiche': '{name} tombe sur un marin de l’équipage, qui n’a pas de fiche : sans effet.',
   'sansObjet.guerisonReservee': '{name} ne se soigne pas ainsi : sa nature le lui interdit.',
   'sansObjet.soinMagiqueSeul': 'Seule la magie peut soigner {name}.',
   'sansObjet.salissuresAuPire': '{name} : les Salissures sont déjà au pire (niveau {niveau}).',

@@ -19,6 +19,7 @@ import { vehicleCombatant } from '../engine/vehicle';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { voileSansProfil } from '../engine/seaNavigation';
 import { t } from '../i18n';
+import { entreeDeNarration } from '../engine/journal';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
@@ -211,7 +212,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: 'La Dent de Manann', raison: { motif: 'pillageSansCargaison' } }]);
   });
 
-  it('tribut REFUSÉ → un ABORDAGE RÉEL s’ouvre (deux coques, ennemis présents), cascade PARQUÉE derrière le combat', () => {
+  it('tribut REFUSÉ → un ABORDAGE RÉEL s’ouvre (deux coques, ennemis présents), annoncé au journal avant le combat', () => {
     // Navire hostile de l'événement (cogue pirate) porté sur l'état naval → l'abordage se DÉRIVE (aucune
     // route authorée requise). Coque de campagne = `vessel.vehicleId` (barge — coque distincte de l'ennemi).
     set({
@@ -231,14 +232,10 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     // Deux coques bord à bord : la cogue ennemie + la coque de campagne (ralliée au camp allié).
     expect(battle.combatants.filter((c) => c.creatureId === 'cogue').length).toBe(1);
     expect(battle.combatants.filter((c) => c.creatureId === 'barge-fluviale').length).toBe(1);
-    // UNE seule séquence parquée derrière le combat : la carte d'ENTRÉE de la scène d'abordage
-    // (`affichage`) — une révélation étant une étape de cascade (#942 L8), elle relève de la couture
-    // universelle de suspension et reprend au teardown. Le hail (`test`) suspendu à sa DERNIÈRE étape
-    // n'a AUCUNE étape restante : il se FINALISE (dénouement joué) au lieu d'être parqué, sinon il
-    // ressusciterait EN BILAN par-dessus le contexte qui a pris le slot (#1014). Son dénouement est
-    // inoffensif ici : `runSeaDay` sort sur `travelPlan.interrupted`, la traversée reprend par
-    // `reprendreLeVoyage` après le combat.
-    expect(get().suspendedCascades.map((c) => c.purpose)).toEqual(['affichage']);
+    // Le hail suspendu à sa DERNIÈRE étape n'a plus rien à jouer : il se FINALISE au lieu d'être parqué (#1014), et l'abordage
+    // s'annonce au journal, avant le combat : rien n'attend sa fin.
+    expect(get().suspendedCascades.map((c) => c.purpose)).toEqual([]);
+    expect(get().journal).toContainEqual(entreeDeNarration(t('sv.boardingStart', { ship: 'Cogue pirate' })));
   });
 
   it('fuir → la poursuite porte le navire hostile posé par `openPirateHail`, à son M de conception (Cogue : M 5, MDG 12)', () => {

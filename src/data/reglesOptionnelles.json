@@ -3291,16 +3291,16 @@
   {
     "id": "abordage-taille-de-vague",
     "type": "reglesOptionnelles",
-    "label": "Abordage : assaillants par vague",
+    "label": "Abordage : combattants par vague",
     "ref": "MDG 15 l.141/147",
-    "maison": "MDG 15 l.141/147 chiffre l’équipage du navire hostile sans chiffrer la VAGUE qui monte à bord : nombre maison (consigne utilisateur du 2026-11-07 : « N attends pas les arbitrages, met ce qui te semble juste »).",
+    "maison": "MDG 15 l.141/147 chiffre l’équipage du navire hostile sans chiffrer la VAGUE qui monte à bord, et MDG 13 l.419 oppose les deux équipages sans dire combien des nôtres se battent à la fois : même nombre maison des deux côtés (consigne utilisateur du 2026-11-07 : « N attends pas les arbitrages, met ce qui te semble juste »).",
     "group": "Voyage",
     "kind": "param",
     "default": 5,
     "min": 1,
     "max": 12,
     "step": 1,
-    "hint": "Nombre maximal de marins par vague d’abordage. Le navire hostile engage tout son équipage : 25 personnes pour la Cogue, 45 pour le Langskip, chef compris. Le chef accompagne la première vague. Chaque fois que le pont est dégagé, une nouvelle vague allant jusqu’à ce nombre de marins monte, tant qu’il en reste."
+    "hint": "Nombre maximal de marins qui se battent à la fois, de chaque côté. Le navire hostile engage tout son équipage : 25 personnes pour la Cogue, 45 pour le Langskip, chef compris. Le chef accompagne la première vague. Chaque fois que le pont est dégagé, une nouvelle vague allant jusqu’à ce nombre de marins monte, tant qu’il en reste. L’équipage embauché et la troupe du groupe défendent notre pont de la même façon, et la bataille n’est perdue qu’une fois le dernier d’entre eux hors de combat."
   },
   {
     "id": "cible-vulnerable-pct",

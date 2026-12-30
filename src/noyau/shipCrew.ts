@@ -20,7 +20,28 @@ import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { crewRoleValue, competencesDuRole, estCompetenceDePropulsion, undercrewPenalty, weeklyCrewWageBrass, ajouterAuRoster, payChoiceCostBrass, payChoices, isPayChoice, isFreePayChoice, freePayChoiceId, recommendedPayChoiceId, facteursDeLEncadrement, facteursDuConstat, jaugeDuMoral, scoreDuMoral, maladieFaitRage, type ConstatDuBord, type CrewAssignment, type UndercrewPenalty } from '../engine/crewMorale';
+import {
+  crewRoleValue,
+  competencesDuRole,
+  estCompetenceDePropulsion,
+  undercrewPenalty,
+  weeklyCrewWageBrass,
+  ajouterAuRoster,
+  payChoiceCostBrass,
+  payChoices,
+  isPayChoice,
+  isFreePayChoice,
+  freePayChoiceId,
+  recommendedPayChoiceId,
+  facteursDeLEncadrement,
+  facteursDuConstat,
+  jaugeDuMoral,
+  scoreDuMoral,
+  maladieFaitRage,
+  type ConstatDuBord,
+  type CrewAssignment,
+  type UndercrewPenalty,
+} from '../engine/crewMorale';
 import { fromBrass } from '../engine/money';
 import { payerLesGages, porteursDeLaCotisation, refusDesPorteurs, refusDuMontant } from './bourseFlow';
 import { navireVise } from './navireOps';
@@ -77,13 +98,13 @@ import { navireAmarreAilleurs, reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
 import type { SeaVoyageState } from './voyageEnMer/etat';
 import type { Dir8 } from '../geometry/dir8';
-import { capEnCombat, provenanceDesNavires } from './planDeNavire';
+import { capEnCombat } from './planDeNavire';
 import { choisirLaMunition } from '../engine/items/munitions';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
-import { spawnEnemy } from './monde/spawn';
+import { placeCombatant, spawnEnemy } from './monde/spawn';
 import { dechargerApresUsage, posteDeLaBataille, poserLAltitude } from './monde/shipPostes';
-import { freeTilesNear, inscrireEnBataille } from './summonFlow';
+import { inscrireEnBataille } from './summonFlow';
 import { faireEntrerLaReserve } from './entreeDesHeros';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { avecLesDus } from './maladiesALaPorte';
@@ -102,7 +123,21 @@ import {
 } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import { sourceDeLaGraine, sourceSansDe, type BandPorteur } from './rollSeam';
-import { troupeDuGroupe, shipboardSouls, inscritsDuBord, nombreDInscrits, posteDeLInscrit, posteDuMembre, membresSansFiche, blessuresDuBord, modifierUnRegistre, noterLaBlessure, membreDuBord } from './registresDuBord';
+import {
+  troupeDuGroupe,
+  shipboardSouls,
+  inscritsDuBord,
+  nombreDInscrits,
+  posteDeLInscrit,
+  posteDuMembre,
+  membresSansFiche,
+  blessuresDuBord,
+  modifierUnRegistre,
+  noterLaBlessure,
+  membreDuBord,
+} from './registresDuBord';
+import { releverLesGensDuBord, tombesDuBord } from './gensDuBordEnBataille';
+import { placesSurLePont } from './voyageEnMer/bord';
 
 /** Marqueur « au repos » : valeur de `shipRole` qui dit « ce marin ne tient AUCUN rôle ». Épinglée comme un
  *  poste (ligne « Repos » du roster, `noyau/poste.reposAsPoste`), elle est respectée telle quelle par
@@ -445,7 +480,7 @@ function effectifDuNavire(get: Get, ship: Combatant, combatants: Combatant[]): {
   const campagne = vessel && estLeNavireDeCampagne(ship, vessel) ? vessel : undefined;
   const minimum = propulsionEnJeu(get, ship).crew;
   const voie = voieEnVigueur(ship, etat.travelPlan, catalogue);
-  if (campagne) return { minimum, presents: brasDeLEquipage(equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)), voie, catalogue) + shipboardSouls(etat).crew + shipboardSouls(etat).troupe - blessuresDuBord(etat).filter((reste) => !etat.battle || reste === 0).length };
+  if (campagne) return { minimum, presents: brasDeLEquipage(equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)), voie, catalogue) + shipboardSouls(etat).crew + shipboardSouls(etat).troupe - blessuresDuBord(etat).filter((reste) => !etat.battle || reste === 0).length - tombesDuBord(etat.battle) };
   const nominal = profilNavalDe(ship, catalogue)?.crew ?? 0;
   const named = (ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c && !tireLaCoque(c, catalogue));
   const valides = exposedCrew(named);
@@ -649,21 +684,20 @@ export function resolveShipUnits(combatants: Combatant[], cat: Catalogue = catal
   return lines;
 }
 
-/** Fait entrer les renforts de la bataille : les vagues d'abordage (`monterLesVagues`), puis la réserve du scénario
+/** Fait entrer les renforts de la bataille : les vagues d'abordage (`monterLesVagues`), la relève des gens du bord (`releverLesGensDuBord`), puis la réserve du scénario
  *  (`faireEntrerLaReserve`), à partir de son Round. Appelé par `checkBattleOver`. */
 export const faireEntrerLesRenforts = (get: Get, battle: BattleState, scene: Scene): EntreeDuJournal[] =>
-  [...monterLesVagues(battle, scene, get().catalogue), ...(battle.round >= (battle.scenario?.reserve?.auRound ?? Infinity) ? faireEntrerLaReserve(get, battle) : [])];
+  [...monterLesVagues(battle, scene, get().catalogue), ...releverLesGensDuBord(get, battle, scene), ...(battle.round >= (battle.scenario?.reserve?.auRound ?? Infinity) ? faireEntrerLaReserve(get, battle) : [])];
 
 /**
  * VAGUES D'ABORDAGE : une coque dont tout l'équipage exposé (`crewIds`) est hors de combat et qui garde des
- * marins en RÉSERVE (`reserveDAbordage`) en fait monter une vague neuve, placée près d'elle (`freeTilesNear`), sur ses
- * ponts quand la scène les pose (`provenanceDesNavires`), inscrite à l'initiative après elle et rattachée à son
+ * marins en RÉSERVE (`reserveDAbordage`) en fait monter une vague neuve, placée à son bord (`placesSurLePont`),
+ * inscrite à l'initiative après elle et rattachée à son
  * équipage. Passe AVANT `resolveShipUnits`, qui sinon déclarerait la coque prise. Mute EN PLACE, renvoie le journal.
  * MDG 15 l.141, l.147
  */
 function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogue): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
-  const { cases: ponts } = provenanceDesNavires(scene, cat);
   for (const hull of [...battle.combatants]) {
     const r = hull.reserveDAbordage;
     if (!r?.restant || !hull.pos || !hull.crewIds?.length || isOutOfAction(hull)) continue;
@@ -675,10 +709,9 @@ function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogue): Ent
       return c;
     };
     const premier = marin(0);
-    const aBord = new Set([...ponts].filter(([, id]) => id === hull.id).map(([cle]) => cle));
-    const montes = freeTilesNear(scene, battle, hull.pos, Math.min(r.vague, r.restant), premier, cat, aBord.size ? aBord : undefined).map((pos, i) => {
+    const montes = placesSurLePont(scene, battle, hull, Math.min(r.vague, r.restant), premier, cat).map((pos, i) => {
       const c = i === 0 ? premier : marin(i);
-      c.pos = pos;
+      placeCombatant(c, scene, pos, cat);
       return c;
     });
     if (!montes.length) continue;

@@ -31,6 +31,7 @@ import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif'
 import { dieStep, sourceAuxFaces, sourceDeLaGraine, stepDetail } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { metaDesVoyageurs } from './voyageursDuTrajet';
+import { estDuBord } from './registresDuBord';
 
 const NAISSANCE = 'naissance';
 
@@ -108,9 +109,10 @@ export function ouvrirLesNaissances(get: Get, set: Set): void {
   faireNaitre(get, set, scene.id, scene.entities.map((ent) => ent.id));
 }
 
-/** Fait naître les PNJ `entites` de la scène `sceneId`, celle du groupe, ceux que rien ne garde encore. #7589 */
+/** Fait naître les PNJ `entites` de la scène `sceneId`, celle du groupe, ceux que rien ne garde encore, hors des gens de son
+ *  bord, que leur registre tient. #7589 */
 export function faireNaitre(get: Get, set: Set, sceneId: string, entites: readonly string[]): void {
-  const etapes = entites.flatMap((entite) => (ficheGardee(get(), sceneId, entite) ? [] : etapesDeLaNaissance(get, { sceneId, entite }, new Map())));
+  const etapes = entites.flatMap((entite) => (estDuBord(entite) || ficheGardee(get(), sceneId, entite) ? [] : etapesDeLaNaissance(get, { sceneId, entite }, new Map())));
   if (etapes.length) faireTomber(get, set, etapes, t('naissance.titre'));
 }
 

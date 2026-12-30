@@ -32,7 +32,16 @@ import { campAdvantageHooks } from '../combat/advantagePool';
 import { entreeDeSansObjet } from '../../engine/journal';
 import type { EffectEnv } from './environnement';
 import type { EffetATirer } from './equipage';
-import { porteurDeLEnv, cibleJouable, CLE_DU_MEMBRE_DU_BORD, appliquerALEquipage } from './equipage';
+import {
+  porteurDeLEnv,
+  cibleJouable,
+  CLE_DU_MEMBRE_DU_BORD,
+  rapporterLesMaladies,
+  equipageABord,
+  estOpDeMaladie,
+  jouerSurUnMembreDuBord,
+} from './equipage';
+import type { MembreEmbarque } from '../registresDuBord';
 import { pousserUnDeDuMonde, porterOpsCtx, ctxRepris, applyLeafOps } from './ops';
 import { amesDuBord, membreTire, avecSaDuree } from './opsDuMonde';
 import { ciblesDesOperations } from './refus';
@@ -76,13 +85,11 @@ export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<str
     if (!faces) return;
     const face = faces > 1 ? des.get(CLE_DU_MEMBRE_DU_BORD) : 1;
     if (face === undefined) { ouvrir({ cle: CLE_DU_MEMBRE_DU_BORD, spec: { n: 1, sides: faces }, libelle: t('eff.membreAuHasard.de') }); return; }
-    const tire = membreTire(env.get, env.set, face, heros);
-    if ('equipage' in tire) {
-      const serie = e.ops.find(estOpDAttaquesSubies);
-      if (serie) { ouvrirLeNombreDAttaquesSubies(env.set, serie, { poste: tire.poste }); return; }
+    const tire = membreTire(env.get(), face, heros);
+    if ('membre' in tire) {
       const depliees = tablesDepliees(e.ops, { ...issue, catalogue }, des);
       if (depliees.manque) ouvrir(depliees.manque);
-      else appliquerALEquipage(env, tire.equipage, e, depliees.ops);
+      else jouerSurLeMembre(env, tire.membre, e, depliees.ops);
       return;
     }
     targets = [tire.heros];
@@ -102,6 +109,17 @@ export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<str
   jouerSurLesCibles(env, targets, feuille, e.portee);
   const serie = feuille.ops.find(estOpDAttaquesSubies);
   if (serie) ouvrirLeNombreDAttaquesSubies(env.set, serie, { heros: targets[0] });
+}
+
+/** Les ops `ops` de la feuille `e` sur le `membre` du bord tiré : ses maladies à l'équipage collectif (`rapporterLesMaladies`), le reste
+ *  à sa fiche (`jouerSurUnMembreDuBord`), puis la série d'attaques qu'il subit. MDG 15 l.144, l.148 */
+function jouerSurLeMembre(env: EffectEnv, membre: MembreEmbarque, e: EffectOp, ops: readonly GameOp[]): void {
+  const { get, set } = env;
+  const maladies = ops.filter(estOpDeMaladie), siennes = ops.filter((o) => !estOpDeMaladie(o) && !estOpDAttaquesSubies(o));
+  if (maladies.length) rapporterLesMaladies(env, equipageABord(get, set), maladies);
+  if (siennes.length) get().ecrireAuJournal(jouerSurUnMembreDuBord(get, set, membre, (c) => { jouerSurLesCibles(env, [c], { ...e, ops: siennes }); return []; }), env.porteurId);
+  const serie = ops.find(estOpDAttaquesSubies);
+  if (serie) ouvrirLeNombreDAttaquesSubies(set, serie, { membre });
 }
 
 /** Joue la feuille `e` (`on: 'navire'`) d'un Flow de combat ou de Sort, sous son contexte `ctx` et au nom de `porteurId`, comme

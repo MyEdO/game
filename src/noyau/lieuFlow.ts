@@ -118,10 +118,10 @@ import { niveauxEffectifs } from './entreprises';
 import { lieuxDesMandats, offresDesMandats, type EtatDesMandats } from './mandats';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet ou d'un naufrage : l'état après l'op `deplacerCompagnie` qui l'y
- *  pose (`apresLeDeplacement`), son écran tient la main, il éprouve la région
+ *  pose (`apresLeDeplacement`), son écran tient la main, hors de la scène d'où il vient, il éprouve la région
  *  (`eprouverLaRegion`), le site qui s'y cache lui reste connu (`avecLeSiteVu`), et sa cargaison y entre (`controlerALEntree`). */
 export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
-  set({ ...apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()), lieuOuvert: true });
+  set({ ...apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()), lieuOuvert: true, enSceneDepuis: null });
   eprouverLaRegion(get, set, get().compagnieDuGroupe);
   set((s: Jeu) => ({ rumeurs: avecLeSiteVu(s, s.compagnieDuGroupe, to.id) }));
   const meneur = meneurDuMonde(get());

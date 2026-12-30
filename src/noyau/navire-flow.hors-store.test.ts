@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { candidatsDuTest, catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
-import { emptyScene } from './monde/scene';
+import { emptyScene, heightAt } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { applyEffects, runFlow } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
@@ -74,6 +74,9 @@ import { rationsDuVivre, type QuantitesDeVivres } from '../engine/provisions';
 import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
 import { setVesselSchema, adjustVesselSchema, libelleEffet } from '../data/schemas/defs-scenes/effets';
 import { capEnCombat, provenanceDesNavires } from './planDeNavire';
+import { pontPrincipal } from './voyageEnMer/bord';
+import { auContact, footprintN, footprintTiles } from './monde/footprint';
+import { inBattleId } from './monde/combatants';
 import { NAVIRE_A_PORTE, navireAPorteDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import { nomDe } from '../engine/nom';
@@ -1607,7 +1610,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.135, l.137, l.145)', 
     expect(get().travelPlan!.interrupted).toBe(true);
   });
 
-  it('la scène de combat générée contient le pont entier de la caraque sans changer l’écart aux adversaires (#3994, #3835)', () => {
+  it('la scène de combat générée contient le pont entier de la caraque, le groupe sur son pont principal et Triton dans l’eau à le toucher (#3994, #3835, #5155)', () => {
     set((etat) => ({ vessel: { ...etat.vessel!, vehicleId: 'caraque' } }));
     enMer();
     jouerFlowEntier(runFlow(get, set, consequence('triton')!, 'Triton !'));
@@ -1615,14 +1618,15 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.135, l.137, l.145)', 
     const scene = etat.scene!;
     const coque = etat.battle!.combatants.find((c) => c.creatureId === 'caraque')!;
     const triton = ennemis()[0];
-    expect(scene.dimensions).toEqual({ w: 18, h: 18 });
-    expect(coque.pos).toMatchObject({ x: 3, y: 7 });
-    expect({ x: triton.pos!.x - coque.pos!.x, y: triton.pos!.y - coque.pos!.y }).toEqual({ x: 9, y: -4 });
-    expect(capEnCombat(etat, coque.id)).toBe('N');
-    const { flottaison } = provenanceDesNavires(scene);
+    expect(capEnCombat(etat, coque.id)).toBe('E');
+    const { flottaison, cases } = provenanceDesNavires(scene);
     expect(flottaison.size).toBe(90);
-    const rangs = [...flottaison.keys()].map((c) => Number(c.split(',')[1]));
-    expect([Math.min(...rangs), Math.max(...rangs)]).toEqual([0, 17]);
+    const rangs = [...flottaison.keys()].map((c) => c.split(',').map(Number));
+    expect(rangs.every(([x, y]) => x > 0 && y > 0 && x < scene.dimensions.w - 1 && y < scene.dimensions.h - 1)).toBe(true);
+    const pont = new Set(pontPrincipal(scene, coque.id, etat.catalogue).map((c) => `${c.x},${c.y},${c.z}`));
+    for (const h of etat.party) { const { x, y, z } = inBattleId(etat.battle, h.id)!.pos!; expect(pont.has(`${x},${y},${z ?? 0}`), nomDe(h)).toBe(true); }
+    expect(footprintTiles(triton.pos!, footprintN(triton)).some((c) => cases.has(`${c.x},${c.y},0`)), 'Triton hors de la coque').toBe(false);
+    expect([...pont].some((c) => { const [x, y, z] = c.split(',').map(Number); return auContact(scene, triton, { ...inBattleId(etat.battle, etat.party[0].id)!, pos: { x, y, z, h: heightAt(scene, x, y, z) } }); })).toBe(true);
   });
 
   it('Triton vaincu : 1d10, l’Humeur de Manann gagne ou perd 2d10 (l.137-139)', () => {
@@ -1646,8 +1650,9 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.135, l.137, l.145)', 
     const avant = scoreDHumeur(get().vessel?.jauges, get().catalogue);
     jouerFlowEntier(runFlow(get, set, consequence('triton')!, 'Triton !'));
     expect(get().battle!.combatants.some((x) => x.kind === 'heros' && isInanimate(x)), 'prémisse : la coque du groupe').toBe(true);
-    for (const c of get().battle!.combatants.filter((x) => x.kind === 'heros' && !isInanimate(x))) c.dead = true;
-    expect(checkBattleOver(get, set)).toBe(true);
+    const tomber = () => { for (const c of get().battle!.combatants.filter((x) => x.kind === 'heros' && !isInanimate(x))) c.dead = true; };
+    tomber();
+    while (!checkBattleOver(get, set)) tomber();
     expect(get().battle!.over).toBe('defaite');
     expect(scoreDHumeur(get().vessel?.jauges, get().catalogue)).toBe(avant);
   });

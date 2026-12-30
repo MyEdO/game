@@ -295,8 +295,6 @@ export type RaisonSansObjet =
   | { motif: 'etatPendantLEtape'; etat: RefDesignee; activite: string }
   /** Aucun autre marché connu, ou une rumeur déjà entendue. MSRC 13 l.180 */
   | { motif: 'sansRumeurNeuve' }
-  /** Le sort tombe sur un marin sans fiche. */
-  | { motif: 'marinSansFiche' }
   /** La chute ramenée à 0 m. */
   | { motif: 'chuteSansDegat' }
   /** L'événement de port tiré puis écarté : relâche refusée, ou port au-delà de la Taille `tailleMax`. */

@@ -43,6 +43,7 @@ import { confierAuxNaissances, ouvrirLesNaissances } from './naissances';
 import type { FragmentDeTables } from './tablesPosees';
 import type { Pt } from './monde/path';
 import type { Applique } from '../engine/faits';
+import { sansLesGensDuBord } from './voyageEnMer/bord';
 
 /** La BORNE hors combat des compteurs de rencontre (`compteursDeRencontreRemis`) : la scène quittée `sceneId` les remet
  *  aux héros du groupe, dont les effets bornés à elle sortent dans `sortis` (`horsDeLaScene`), et aux fiches gardées de ses
@@ -70,7 +71,7 @@ export function instancesALaSortie(instances: Jeu['sceneInstances'], quittee: Je
   if (!quittee) return instances;
   const { [quittee.id]: _passee, ...autres } = instances;
   const auteur = sceneAuteurDuRegistre(quittee.id);
-  const mutation = auteur && mutationDeLaScene(quittee, auteur, cat);
+  const mutation = auteur && mutationDeLaScene(sansLesGensDuBord(quittee), auteur, cat);
   return mutation ? { ...autres, [quittee.id]: mutation } : autres;
 }
 

@@ -27,6 +27,7 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 import type { CoutChiffre } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { GenreDeCascade, RegleDeSucces } from '../tablesPosees';
 import type { PosteDuBord } from '../etat';
+import type { MembreEmbarque } from '../registresDuBord';
 import type { ArriveeDuDecor, CibleARenommer, DeDeNaissance, DesignationEnCours, EperonnageEnRoute, OptionAuJet, SortGaranti } from './designation';
 import type {
   BladeTrapFreeze,
@@ -484,8 +485,8 @@ export interface CascadeStepMeta {
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combat/attaque.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
   attaquesSubies?: [Extract<GameOp, { op: 'attaquesSubies' }>];
-  /** Le membre du bord sans fiche que vise l'étape (`shipCrew.posteDuMembre`). */
-  posteDuMembre?: PosteDuBord;
+  /** Le membre du bord que vise l'étape (`membreTire`). */
+  membreDuBord?: MembreEmbarque;
   /** SUITE confiée à cette étape (#2689, `effets/suites.confierLaSuite`), rejouée APRÈS sa conséquence
    *  à la DERNIÈRE étape de la grappe : si un maillon rouvre un dé, les maillons restants repartent avec
    *  lui. */
