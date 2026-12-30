@@ -6,7 +6,16 @@ import type { GardeDeSeverite } from '../pendings/critique';
 import type { AttaqueDue, AttaqueEnCours } from '../pendings/attaque';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { ev, prolonger } from '../combatLog';
-import { manieSansAugmentation, viseLaCible, canFireWhileEngaged, freeAttackWeapon, armeALaBandeDuTir, rangeBandId, paireTenue } from '../../engine/combat';
+import {
+  manieSansAugmentation,
+  tirInterdit,
+  viseLaCible,
+  canFireWhileEngaged,
+  freeAttackWeapon,
+  armeALaBandeDuTir,
+  rangeBandId,
+  paireTenue,
+} from '../../engine/combat';
 import { rangeeDeRegle } from '../../engine/reglesChiffrees';
 import { engagesDe, isEngaged, detourneDe, areInContact, seraAverti } from '../../engine/engagement';
 import { campGain } from './advantagePool';
@@ -35,7 +44,7 @@ import { apercoit, demasquer } from '../../engine/perception';
 import { bandeDe, campOf, relationBetween } from '../../engine/relations';
 import { loadRegister, weaponLoaded, objetSourceDeLArme } from '../../engine/weaponLoad';
 import { auService } from '../../engine/items/postes';
-import { weaponWithAmmo, loadedAmmo, porteeDeTir, libelleMunitionRequise, munitionQuiManque } from '../../engine/items/munitions';
+import { weaponWithAmmo, loadedAmmo, munitionDuCoup, porteeDeTir, libelleMunitionRequise, munitionQuiManque } from '../../engine/items/munitions';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { itemCapability } from '../../engine/capabilities';
 import { isOutOfAction, incomingAdvantage, COND, armeTientUnPion } from '../../engine/conditions';
@@ -59,7 +68,7 @@ import { survole } from '../shipManeuver';
 import { PIEDS_PAR_YARD } from '../../engine/airNavigation';
 import { armeServie, serviceDeLaPiece } from '../../engine/warMachineCrew';
 import { pushCrewOk } from '../siegePush';
-import { maniementRetenu, sansAugmentationDuGroupe, seLargue } from '../../engine/weaponGroup';
+import { maniementRetenu, seLargue } from '../../engine/weaponGroup';
 import type { Pt } from '../monde/path';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { memoireDeLInvisible } from './turnHooks';
@@ -235,8 +244,10 @@ export function firedWeapon(
   // personnelle (épée du chef) ne bénéficie JAMAIS de l'allonge de la coque servie.
   const arme = pickAttackWeaponList(scene, combatants, attacker, target, weaponUid);
   const base = appliquerAtoutOptionnel(arme, loadRegister(attacker, arme).atoutEntame ?? (atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined), cat);
-  const ammo = base.type === 'distance' ? loadedAmmo(resolveTrapping, attacker, base, cat) : undefined;
+  const ammo = base.type === 'distance' ? munitionDuCoup(resolveTrapping, attacker, base, cat) : undefined;
   let w = ammo ? weaponWithAmmo(base, ammo, cat, atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined) : base;
+  const { surchauffe } = loadRegister(attacker, arme);
+  if (surchauffe && 'flat' in w.damage) w = { ...w, damage: { ...w.damage, flat: w.damage.flat + surchauffe.damage } }; // LRC 073 l.51
   // MDG 58 l.13-25 ; ADE II 29 l.124 ; DPG 27 l.7
   if (combatants && attacker.mannedPoste) w = armeServie(w, serviceDeLaPiece(attacker.mannedPoste, attacker, combatants, cat), cat);
   // Règles d'arme CONTEXTUELLES de Groupe (LDB 62) repliées sur le profil : Lance de cavalerie hors Charge
@@ -350,8 +361,7 @@ export function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combat
   if (impossibleHorsDeSaTaille(w, active.size, catalogueDu(get()))) // ADE II 12 l.108
     return { motif: 'armeHorsDeSaTaille', ...tir };
   if (w.type !== 'distance') return null;
-  // Sans la Spé du Groupe, aucun Test de Projectiles, sauf un Groupe maniable sans Augmentation. LDB 62 l.178 ; CRB 086 l.104
-  if (manieSansAugmentation(active, w, 'distance', catalogueDu(get())) && !sansAugmentationDuGroupe(w, catalogueDu(get())))
+  if (tirInterdit(active, w, catalogueDu(get())))
     return { motif: 'sansSpecialisationDeTir', ...tir };
   // Tir en étant *Engagé* : impossible sauf Atout d'arme Pistolet (`LDB 14 l.41`, `LDB 62 l.282-283`).
   // Refus AVANT les gates de ressource : recharger ne débloquerait rien.

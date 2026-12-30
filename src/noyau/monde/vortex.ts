@@ -33,11 +33,12 @@ export function meilleurCap(
 ): { cap: Dir8; valeur: number; cases: PartDeZone[] } {
   const echelle = echelleDe(scene);
   const aSonAltitude = presents.filter((c) => (c.altitude ?? 0) === (caster.altitude ?? 0)); // LDB 85 l.437
-  const { distance, test } = deplacementDuVortex(v.mouvements, cat);
+  const deplacement = deplacementDuVortex(v.mouvements, cat);
+  const { distance } = deplacement;
   const avance = porteeEnCases(formulaExpectation({ dice: distance }, caster, cat), echelle);
   const trajet = (depart: Dir8, cap: Dir8): Pt[] => trajetDuVortex(centreAuContact(scene, caster, rayon, depart, cat), cap, avance, echelle);
   const vers = (depart: Dir8, cap: Dir8): number => nette(caster, spell, balayes(scene, aSonAltitude, trajet(depart, cap), rayon, cat), ctx);
-  const p = probabiliteDeReussite(cibleDuTesteur(caster, test, test.difficulty, cat), undefined, cat);
+  const p = deplacement.test ? probabiliteDeReussite(cibleDuTesteur(caster, deplacement.test, deplacement.test.difficulty, cat), undefined, cat) : 1;
   const valeur = (cap: Dir8): number => p * vers(cap, cap) + (1 - p) * DIR8_ORDER.reduce((n, tire) => n + vers(cap, tire), 0) / DIR8_ORDER.length;
   const mieux = maxBy(caps, valeur)!;
   return { cap: mieux.item, valeur: mieux.value, cases: trajet(mieux.item, mieux.item).flatMap((c) => discTiles(c, rayon, c.z, echelle)) };

@@ -118,7 +118,7 @@ export function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
   const care = soignerALArrivee(get, set, { compagnie: id }, trajet.diseasesAtStart);
   if (care.length) get().ecrireAuJournal(care);
   avecLeTour(set, (tour) => ({ ...tour, trajets: sansLaCompagnie(tour.trajets, id) }));
-  set((etat: Jeu) => avecLaRouteFinie(etat, id, trajet.route, trajet.arrivee, heuresDuJour(trajet, dayIndex(trajet.arrivee - 1))));
+  set((etat: Jeu) => avecLaRouteFinie(etat, id, trajet.route, trajet.arrivee, heuresDuJour(trajet, dayIndex(trajet.arrivee - 1), get().catalogue)));
   entrerAuLieu(get, set, id, trajet.vers, trajet.faitDuDepart);
   jouerLArrivee(get, set, { compagnie: id }, trajet.route);
   if (trajet.piste) poursuivreLaPiste(get, set, id, trajet.piste, trajet.faitDuDepart);

@@ -31,7 +31,17 @@ import { defilerAuPied } from '../kit/listes';
 import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
 import { tenirLeCombat } from './combatALEcran';
-import { idDuRang, montrerLaZone, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
+import {
+  FICHE_NEUVE,
+  idDuRang,
+  montrerLaZone,
+  pageAuClic,
+  type PageDeLaFiche,
+  porteurDuClicDroit,
+  poserLaMain,
+  RANGS_A_JOUER,
+  retirerLaMain,
+} from './mainDuJoueur';
 import { poserCeQuiCache, retirerCeQuiCache } from './devantLesPions';
 import { offrirLesAretes, offrirLesPortes, porterLesOffresDuChamp } from './offresDuChamp';
 import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
@@ -39,6 +49,8 @@ import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource } from '../../src/hote/desAuJournal';
 import { redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import { poserLeCamp } from './campDuPion';
+import { dessinDeLaCorde } from './cordeDuGrappin';
+import { coucher, gisant, poseGisante, seCouche } from './pionCouche';
 import { deploiementEnVue, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
 import { esc, jauge, plaque, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
@@ -102,24 +114,6 @@ export type PlateauDuPas = Pick<Pas, 'plateau' | 'marques' | 'terrain' | 'actif'
 /** Les pions d'un pas : chaque combattant posé, sauf la monture que son cavalier chevauche encore. */
 export const pionsDu = (p: Pick<Pas, 'plateau'>): CombattantProjete[] => p.plateau.filter((c) => c.pos && !p.plateau.some((r) => r.id === c.cavalier && !r.horsCombat));
 
-/** Un pion couché : sa figure tourne de `angle` degrés autour de son pied, vers l'arrière de son camp, puis recule de
- *  `recul` px et se lève de `levee` px (`.couche .corps`, `pions.css`). */
-const GISANT = { angle: 84, recul: 28, levee: 6 };
-/** La pose couchée d'une figure tournée vers `sens` (1 : vers la droite), sa transformation CSS. */
-const poseGisante = (sens: number) => `translate(${-sens * GISANT.recul}px, ${-GISANT.levee}px) rotate(${sens * GISANT.angle}deg)`;
-/** Le point `[x, y]` d'une figure (repère de son pied) une fois couchée vers `sens` (`poseGisante`). */
-const coucher = ([x, y]: Point, sens: number): Point => {
-  const a = (sens * GISANT.angle * Math.PI) / 180;
-  return [x * Math.cos(a) - y * Math.sin(a) - sens * GISANT.recul, x * Math.sin(a) + y * Math.cos(a) - GISANT.levee];
-};
-
-/** Le pion gît-il, éteint : resté dans la rencontre (pas `sorti`), il est hors de combat (`horsDAction`). */
-export const gisant = (c: CombattantProjete): boolean => !c.sorti && c.horsDAction;
-
-/** La figure du pion est-elle couchée : resté dans la rencontre (pas `sorti`), il gît ou il porte une marque qui couche
- *  son porteur (`MarqueDEtat.couche`) ? */
-export const seCouche = (c: CombattantProjete, marques: Pas['marques'][string] = []): boolean => !c.sorti && (gisant(c) || marques.some((m) => m.couche));
-
 /** Pose sur le pion `el` la figurine de `c`, ou son jeton si le monde le porte, redessinée quand change ce dont elle se dessine. */
 function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean): void {
   const source = parLeMonde ? jeton(c) : JSON.stringify([c.camp, c.portee, c.forme, c.vue]);
@@ -129,23 +123,6 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: bool
   if (svg) svg.outerHTML = dessin;
   else el.insertAdjacentHTML('afterbegin', dessin);
   sourcesDesFigurines.set(el, source);
-}
-
-/** Où un lanceur tient sa ligne, dans le repère de son pied : ses mains, devant lui. */
-const MAINS_DU_LANCEUR: Point = [0, -46];
-/** Ce dont fléchit une corde tendue, en part de sa longueur. */
-const FLECHE_DE_LA_CORDE = 0.06;
-
-/** La corde tendue du grappin `c`, de son anneau (`teteDeLaFigurine`) aux mains de son lanceur, à `[dx, dy]` de son pied
- *  dans son repère : dessinée derrière sa figure (`.corde`), retirée quand personne ne la tient. MyEdO/game#7418 */
-function poserLaCorde(el: HTMLElement, c: CombattantProjete, lanceur: Point | null): void {
-  el.querySelector(':scope > svg.corde')?.remove();
-  if (!lanceur) return;
-  const [ax, ay] = teteDeLaFigurine(c, c.camp);
-  const [bx, by] = [lanceur[0] + MAINS_DU_LANCEUR[0], lanceur[1] + MAINS_DU_LANCEUR[1]];
-  const milieu = [(ax + bx) / 2, (ay + by) / 2 + Math.hypot(bx - ax, by - ay) * FLECHE_DE_LA_CORDE];
-  const d = [`M${ax},${ay}`, `Q${milieu}`, `${bx},${by}`].join(' ');
-  el.insertAdjacentHTML('afterbegin', `<svg class="corde" viewBox="${-PIED_DU_PION[0]} ${-PIED_DU_PION[1]} 100 150" aria-hidden="true"><path class="cerne" d="${d}"/><path d="${d}"/><path class="toron" d="${d}"/></svg>`);
 }
 
 /** Le sol posé `sol` (`Plateau.svg`) devenu le dessin `svg` d'un plateau redessiné, sans reposer ce qui n'a pas changé :
@@ -258,7 +235,7 @@ function poserAuPlan(sol: SolDuCombat, el: HTMLElement) {
 /** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`) : son plateau, redessiné si
  *  le terrain a changé (`SolDuCombat.reprendre`), puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
  *  première pose, retiré quand le pas ne le montre plus, réduit à son jeton (`jeton`) pour un corps que le plateau
- *  montre lui-même (`TerrainEnVue.parLeMonde`), sa corde tendue s'il est une ligne tenue (`poserLaCorde`), avec son nom en bulle, sa jauge de Blessures et sa marque
+ *  montre lui-même (`TerrainEnVue.parLeMonde`), sa corde tendue s'il est une ligne tenue (`dessinDeLaCorde`), avec son nom en bulle, sa jauge de Blessures et sa marque
  *  d'actif, sans jauge pour un corps qui n'a pas de Blessures (`pb` à 0 au plus), estompé derrière les autres à un étage que
  *  la coupe ne montre pas (`SolDuCombat.auPlan`) ; sans le dessin de la carte si `dessine` est faux ; rend le sol posé. */
 export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine = true } = {}): SolDuCombat {
@@ -295,7 +272,8 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
     if (dessine && !pas.terrain.parLeMonde.includes(c.id)) poserCeQuiCache(calque, plateau, el, c, echelle, cleDuPlateau(conteneur));
     const tenue = pions.find((l) => l.id === c.lanceur);
     const mains = tenue && placeDuPion(plateau, tenue.pos![0], tenue.pos![1], tenue.empreinte, tenue.pos![2], tenue.rayonM, tenue.avance);
-    poserLaCorde(el, c, mains ? [(mains.px - place.px) / place.echelle, (mains.py - place.py) / place.echelle] : null);
+    el.querySelector(':scope > svg.corde')?.remove();
+    if (mains) el.insertAdjacentHTML('afterbegin', dessinDeLaCorde(c, [(mains.px - place.px) / place.echelle, (mains.py - place.py) / place.echelle]));
     el.classList.toggle('gisant', gisant(c));
     el.classList.toggle('inapercu', c.inapercu !== null);
     el.classList.toggle('couche', seCouche(c, pas.marques[c.id]));
@@ -381,6 +359,8 @@ interface Vivant extends SourceVivante {
   retenue: string | null;
   tenu: string | null;
   barre: { actif: string | null; onglet: string | null; liste: string | null; garnie: string | null };
+  /** Où la fiche ouverte (`panneau`) se lit. */
+  page: PageDeLaFiche;
 }
 
 /** Ce que l'écran de combat a posé du pas `pas` : ses longueurs de lignes du journal, de coups et d'effets (`poserDeLaFile`). */
@@ -679,10 +659,13 @@ function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
     if (enCours?.scene === ecran) cliquer(ev);
   });
   ecran.addEventListener('contextmenu', (ev) => {
+    if (enCours?.scene !== ecran || enCours.pause !== null) return;
     const rapide = (ev.target as Element).closest<HTMLElement>('.main [data-menu]')?.dataset.menu;
-    if (!rapide || enCours?.scene !== ecran || enCours.pause !== null) return;
+    const porteur = porteurDuClicDroit(ev.target as Element), v = enCours.vivant;
+    if (rapide) garnir(rapide);
+    else if (porteur && v && !v.enTrain && enScene()) jouerDansLaPartie(() => jouerLeJeu(v.partie, { fiche: { porteur } }, v.panneau, v.releve.relever));
+    else return;
     ev.preventDefault();
-    garnir(rapide);
   });
   addEventListener('keydown', (ev) => { if (enCours?.scene === ecran) auClavier(ev); }, { signal: vie });
   brancherLesElements(ecran, (jeu) => {
@@ -777,7 +760,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
     return planifier();
   }
   const releve = releveDuCombat(source.partie);
-  const v: Vivant = { ...source, enTrain: null, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null, retenue: null, tenu: null, aRetenir: new Set(), barre: { actif: null, onglet: null, liste: null, garnie: null } };
+  const v: Vivant = { ...source, enTrain: null, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, page: FICHE_NEUVE, refus: null, retenue: null, tenu: null, aRetenir: new Set(), barre: { actif: null, onglet: null, liste: null, garnie: null } };
   enCours = { ...etat, i: -1, pas: releve.pas, fige: null, vivant: v };
   tenirLeCombat(ecran);
   poserLeRondDuMenu();
@@ -847,6 +830,7 @@ function jouerDansLaPartie(coup: () => CoupEnTrain | CoupJoue) {
   try {
     const c = coup();
     if ('panneau' in c) {
+      if (c.panneau !== v.panneau) v.page = { ...v.page, deroule: '' };
       v.panneau = c.panneau;
       v.close = v.clore(v.partie.partie.etat());
     } else v.enTrain = avant ? aLaSuite(v, avant, c) : c;
@@ -1117,7 +1101,7 @@ function rattraper() {
     const actif = r.pas[r.i]?.actif ?? null;
     if (v.barre.actif !== actif) v.barre = { actif, onglet: null, liste: null, garnie: null };
     if (!$('.main').querySelector('[data-jeu]')) r.mainPosee = performance.now();
-    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined, v.barre.garnie);
+    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined, v.barre.garnie, v.page);
     v.aRetenir = aRetenir;
     offrirLesPortes($('.pions'), plateau!, v.partie.partie.etat());
     offrirLesAretes($('.pions'), plateau!, v.partie.partie.etat(), v.dessins);
@@ -1633,10 +1617,10 @@ function poserLeChrome() {
 /** Le combat ouvert se joue-t-il à la section d'une grande scène (`.en-scene`) ? */
 const enScene = (): boolean => !!scene!.closest('.en-scene');
 
-/** Le récit de la fin du combat (`GABARITS.recit`) est-il posé sur l'écran de combat ouvert ? */
-const recitPose = (): boolean => !!enCours && [...$('.combat-ecran').children].some((e) => (e.classList.contains('main') ? [...e.children] : [e]).some((x) => x.matches('.ecran-plein, .gs-recit')));
+/** Une page tient-elle l'écran de combat ouvert : le récit de sa fin (`GABARITS.recit`), ou la fiche d'un combattant ? */
+const recitPose = (): boolean => !!enCours && [...$('.combat-ecran').children].some((e) => (e.classList.contains('main') ? [...e.children] : [e]).some((x) => x.matches('.ecran-plein, .gs-recit, .gs-fiche')));
 
-/** Dit sur l'écran de combat ouvert si le récit de la fin du combat y est posé, par la classe `recit-pose` de
+/** Dit sur l'écran de combat ouvert si une page le tient (`recitPose`), par la classe `recit-pose` de
  *  `.combat-ecran` que lit `pions.css` (un `:has()` y ferait recalculer le style du plateau entier à chaque pas), et pose
  *  alors à l'écran la scène du récit (`ajusterLaScene`). */
 function ajusterLeRecit() {
@@ -1741,6 +1725,11 @@ function cliquer(ev: MouseEvent) {
     menerLaVue();
     amenerEnVue([piedDe(sien)], !enOrdre.dataset.jeu);
   }
+  const page = r.vivant && pageAuClic(cible, r.vivant.page);
+  if (page) {
+    r.vivant!.page = page;
+    return rattraper();
+  }
   const pris = cible.closest<HTMLElement>('.pion.a-placer')?.dataset.id;
   if (pris) {
     r.vivant!.tenu = pris;
@@ -1769,6 +1758,7 @@ function echapper() {
   const r = enCours!, v = r.vivant;
   if ($('.dialogues').firstChild) return demanderDeQuitter(false);
   if (r.pause !== null) return tenirLaPause(null);
+  if (v && !v.enTrain && v.panneau) return jouerDansLaPartie(() => jouerLeJeu(v.partie, { fiche: null }, v.panneau, v.releve.relever));
   if (v && (v.barre.liste !== null || v.barre.garnie !== null)) return garnir(null);
   if (v && !v.enTrain && gesteArme(v)) return jouerDansLaPartie(() => suivreLeResultat(v, jouerLAppel(v.partie.partie, { type: 'desarmerLeMode', args: [] })));
   return r.fige && recitPose() ? fermerLeCombat() : tenirLaPause('menu');

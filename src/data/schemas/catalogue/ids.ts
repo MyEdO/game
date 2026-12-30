@@ -54,11 +54,11 @@ export const estSpecialisable = (type: TypeEntite, id: string, cat: Catalogue): 
 /** Le refus de la spécialisation `spec` de l'entrée `id` de `type` sous `cat`, `null` si elle est admise. */
 export const refusDeSpec = (type: TypeEntite, id: string, spec: string, cat: Catalogue): RefusDeSpec | null => sous(cat).refusDeSpec(type, id, spec);
 
-/** Les listes de Sorts que nomme un Trait de lanceur hors des Domaines d'Arcane : la Magie mineure, et chaque dieu du
- *  Chaos qui offre des Sorts ; aucune pour un Trait qui n'est pas de lanceur. LDB 85 l.207 ; LDB 47 l.5-11 ; Lustria 19 l.37 */
-export const listesHorsDesArcanes = (idDuTrait: string, cat: Catalogue): { id: string; label: string }[] =>
+/** Les listes de Sorts que nomme un Trait de lanceur hors des Domaines d'Arcane : la Magie mineure, les Sorts d'Arcane communs, et
+ *  chaque dieu du Chaos qui offre des Sorts ; aucune pour un Trait qui n'est pas de lanceur. LDB 85 l.207 ; LDB 47 l.5-11, l.307 ; VDM 96 l.75 ; Lustria 19 l.37 */
+export const listesHorsDesDomaines = (idDuTrait: string, cat: Catalogue): { id: string; label: string }[] =>
   !entreeDe('traits', idDuTrait, cat)?.capabilities?.spellcaster ? [] : [
-    { id: castingKindSchema.enum.mineure, label: libelleDeValeur(castingKindSchema, castingKindSchema.enum.mineure) },
+    ...[castingKindSchema.enum.mineure, castingKindSchema.enum.arcane].map((id) => ({ id, label: libelleDeValeur(castingKindSchema, id) })),
     ...collectionDuCatalogue('gods', cat).filter((dieu) => dieu.chaosSpells?.length).map(({ id, label }) => ({ id, label })),
   ];
 

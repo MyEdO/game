@@ -42,7 +42,7 @@ import { loadedAmmo, porteeDeTir, garderLeCoup, unloadWeapon } from '../../engin
 import { consumeAmmo } from '../../engine/items/inventaire';
 import { detruireLArmeTenue } from '../../engine/items/lacher';
 import { endommagerLArmeTenue } from '../../engine/items/usure';
-import { objetTenu } from '../../engine/items/gabarit';
+import { itemFromTrappingById, objetTenu } from '../../engine/items/gabarit';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import type { JetPourToucher } from '../../engine/items/armure';
 import { crochetsDeBlessure } from './perteHorsCoup';
@@ -51,11 +51,13 @@ import { isOutOfAction, COND, sansReactionAuxEtats, poserLEtat, perteSansCritiqu
 import { zoneCovers } from '../monde/zones';
 import { immuniseAuxCritiques } from '../../engine/immunites';
 import {
-  testMaladroit,
+  armeAPoudre,
   estATirer,
   oupsTire,
   jetDuTest,
   CLE_TIRAGE,
+  CLE_RENVOI,
+  CLE_COTE,
   chargeApresIncident,
   desDOups,
   desDeBrisDeLame,
@@ -64,6 +66,8 @@ import {
   touchesDeLExplosion,
   CLE_SOLIDE,
   CLE_DE_LA_TABLE_DE_SALVE,
+  sansLaSurchauffe,
+  testMaladroit,
 } from '../../engine/oups';
 import type { Maladresse, OupsResolved, DemandeDeCasse } from '../../engine/oups';
 import { lireSalveMisfire } from '../../engine/artilleryMisfire';
@@ -74,7 +78,18 @@ import {
   echelleDesDeplacementsSubis,
 } from '../../engine/trauma';
 import { effectiveWeaponDamage, solideSaveThreshold, sauvegardeImperdable, armeSousLaConsequence } from '../../engine/weaponDamage';
-import { scatter } from '../../engine/scatter';
+import { directionDuCote, directionDuLanceur, scatter } from '../../engine/scatter';
+import type { DiceSpec } from '../../engine/dice';
+import { isThrownWeapon } from '../../engine/weaponGroup';
+import { weaponIdentity } from '../../engine/items/arme';
+import { rayonDuDisque } from '../../engine/grid';
+import type { DispersionDifferee } from '../pendings/cloture';
+import { lacherAuSol } from '../objetsAuSol';
+import { jouerSurChacun } from '../integrite';
+import { combatantsWithinRadius } from '../monde/combatGeometry';
+import { issuesDuCoup } from './focalisation';
+import { ouvrirLaDispersion } from './crochets';
+import { faireTomber } from './desarmement';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { combatStakeRef, derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -296,12 +311,21 @@ function aSaPiece(s: Jeu, c: Combatant, weapon: Weapon): Combatant {
   return piece ? { ...c, mannedPoste: piece.poste } : c;
 }
 
+/** Les combattants debout à `metres` de `c`, au-delà de `auDelaDe`, lui compris quand rien ne l'écarte. LRCC 21 l.139, l.189, l.201-202 */
+function autourDe({ battle, scene }: Jeu, c: Combatant, metres: number, cat: Catalogue, auDelaDe?: number): Combatant[] {
+  const echelle = echelleDe(scene);
+  return c.pos ? combatantsWithinRadius(scene, c.pos, c.altitude, rayonDuDisque('radius', metres, echelle), battle?.combatants ?? [], (x) => !isOutOfAction(x, cat)
+    && (auDelaDe === undefined || distanceDeCombat(scene, c, x, cat) > rayonDuDisque('radius', auDelaDe, echelle))) : [c];
+}
+
 /** Les combattants que l'Oups `r` de `c` expose : les alliés à portée d'un `hitAlly` (LDB 14 l.30), l'équipage d'une
  *  arme d'équipe hors porteur pour un Incident de tir qui explose (MDG 58 l.29 ; DPG 27 l.18), ses servants ou l'équipage exposé du
- *  navire jusqu'à son effectif (`equipeDeLaPiece`, MDG 72 l.34) ; aucun pour un autre Oups. Lu par l'application
+ *  navire jusqu'à son effectif (`equipeDeLaPiece`, MDG 72 l.34), quiconque se tient dans le rayon d'une explosion qui en a un
+ *  (LRCC 21 l.189) ; aucun pour un autre Oups. Lu par l'application
  *  (`applyOups`) et la prévision (`faitsPrevusDeLOups`). */
 function exposesDeLOups(s: Jeu, c: Combatant, weapon: Weapon, r: OupsResolved, cat: Catalogue): Combatant[] {
   if (r.kind === 'hitAlly') return alliesAtRange(objetDuNarratif(s.campaignNarratif, cat), s.scene, s.battle, c, weapon, cat);
+  if (r.explosion?.radiusM !== undefined) return autourDe(s, c, r.explosion.radiusM, cat).filter((x) => x.id !== c.id); // LRCC 21 l.189
   if (!r.explosion || ![weapon, objetSourceDeLArme(aSaPiece(s, c, weapon), weapon)].some((w) => w && qualiteACapacite(w, 'crewedTeam', cat))) return [];
   return coServants(s, c, weapon, cat);
 }
@@ -399,7 +423,7 @@ const GENRE_DE_DEMANDE = {
   touche: { genre: 'toucheDeMaladresse', enjeu: 'maladresse' },
 } as const;
 const genreDeLaDemande = ({ cle, lecture }: DemandeDeCasse): keyof typeof GENRE_DE_DEMANDE =>
-  cle === CLE_TIRAGE ? 'tirage' : lecture.kind === 'seuil' || cle === CLE_DE_LA_TABLE_DE_SALVE ? 'casse' : 'touche';
+  cle === CLE_TIRAGE || cle === CLE_RENVOI ? 'tirage' : lecture.kind === 'seuil' || cle === CLE_DE_LA_TABLE_DE_SALVE ? 'casse' : 'touche';
 
 /** Ce que l'Oups `r` de `c` fait sans dé, à lui et à ses `exposes` (`exposesDeLOups`) : la Blessure qu'il s'inflige
  *  (LDB 14 l.24) ; Sonné faute d'allié à portée (LDB 14 l.30) ; les Blessures de son Incident de tir au Bras principal
@@ -449,7 +473,9 @@ export function faitsPrevusDeLOups(s: Jeu, step: CascadeStep, cat: Catalogue): A
   const die = step.table?.result?.die;
   if (!c || die === undefined || step.casse?.reprise.mode !== 'oups') return [];
   const { weapon, maladresse } = step.casse.reprise;
-  const des = new Map(step.casse.des).set(CLE_TIRAGE, die);
+  const [attendu] = desDeLaMaladresse(s, c, weapon, maladresse, new Map(step.casse.des), cat);
+  if (!attendu) return [];
+  const des = new Map(step.casse.des).set(attendu.cle, die);
   if (desDeLaMaladresse(s, c, weapon, maladresse, des, cat).length) return [];
   const r = garanti(oupsTire(maladresse, des, cat), c.id, 'tirage de la Maladresse');
   const copie = structuredClone({ c: aSaPiece(s, c, weapon), weapon, exposes: exposesDeLOups(s, c, weapon, r, cat) });
@@ -481,6 +507,39 @@ function ouvrirLIncidentEvitable(get: Get, set: SetFn, c: Combatant, des: Readon
   return true;
 }
 
+const AUCUNE_DISTANCE: DiceSpec = Object.freeze({ n: 0, sides: 1 }); // #2097
+
+/** Ce qu'un raté propre à `weapon` fait de son projectile : une touche affaiblie de la cible du coup `coup`, ou sa chute, où il se
+ *  brise ou éclate comme au but ; `intact`, l'arme lancée reste au sol. LRCC 21 l.137-139, l.167-177 */
+function jouerLeRate(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r: OupsResolved, { toucheAffaiblie, chute }: NonNullable<OupsResolved['rate']>, des: ReadonlyMap<string, number>, degats: number, coup: QueueDuCoup): Applique {
+  const s = get();
+  const { catalogue: cat } = s;
+  const cible = porteurParId(s, coup.targetId);
+  const vers = coup.centre ?? cible?.pos;
+  if (!cible || !vers || !c.pos) return [];
+  if (toucheAffaiblie !== undefined) {
+    const sansExplosion: Weapon = { ...weapon, qualities: weapon.qualities.filter((q) => !qualiteACapacite({ ...weapon, qualities: [q] }, 'explosion', cat)) };
+    const lieu = hitLocationByShape(reverseRoll(jetDuTest(r)), cible.bodyShape, cat);
+    return toucherDeLOups(c, sansExplosion, cible, lieu, toucheAffaiblie + (jetDuTest(r) % 10), jetDeLOups(r), cat, crochetsDeBlessure(get, set).onPerteHorsCoup);
+  }
+  if (!chute) return [];
+  if (chute.intact) {
+    if (isThrownWeapon(weapon, cat) && weapon.trappingId) lacherAuSol(get, set, garanti(itemFromTrappingById(weapon.trappingId, s.forgerUnId, objetDuNarratif(s.campaignNarratif, cat), undefined, cat), weapon.trappingId, 'arme lancée'), c.pos);
+    return [];
+  }
+  const cote = des.get(CLE_COTE);
+  const d: DispersionDifferee = {
+    depuis: c.pos, vers, distance: chute.distance ?? AUCUNE_DISTANCE, unite: 'm',
+    ...(cote === undefined ? {} : { direction: directionDuCote(c.pos, vers, cote <= 5 ? 'gauche' : 'droite', cat) }),
+    chute: qualiteACapacite(weapon, 'explosion', cat)
+      ? { genre: 'explosion', passe: coup.suite.passe, attaquantId: c.id, arme: structuredClone(weapon), degats, jet: jetDeLOups(r), issue: issuesDuCoup(c, cible, weapon, coup.res, cat).attaquant, lieu: 'corps', distanceTiles: distanceDeCombat(s.scene, c, cible, cat) } // #2097
+      : { genre: 'armeLancee', attaquantId: c.id, cibleId: cible.id, arme: structuredClone(weapon) }, // #2097
+  };
+  if (chute.distance) ouvrirLaDispersion(set, d, cat);
+  else faireTomber(get, set, d, directionDuLanceur(cat), 0);
+  return [];
+}
+
 /**
  * Applique l'effet du Tableau des Oups ! au combattant `c` (mute + journalise). LDB 14 l.21-30.
  *
@@ -500,12 +559,14 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
     ouvrirDeDeCasse(set, c, reste, { des: [...des], reprise }, catalogue);
     return MAIN_RENDUE;
   }
-  const r = garanti(oupsTire(maladresse, des, catalogue), c.id, 'tirage de la Maladresse');
+  const auPoste = aSaPiece(get(), c, weapon);
+  const { surchauffe } = loadRegister(auPoste, weapon);
+  const r = sansLaSurchauffe(garanti(oupsTire(maladresse, des, catalogue), c.id, 'tirage de la Maladresse'), surchauffe);
   const log: EntreeDuJournal[] = [entreeDeDonnee({ category: r.kind === 'misfire' && entreeDuCodex('issuesDIncidentDeTir', r.id, catalogue) ? 'issuesDIncidentDeTir' : 'oups', id: r.id }, { nature: 'maladresse', nom: nomDe(c), jet: r.roll, libelle: dataLabel(r.label) })];
   // UNE Sauvegarde Solide par Maladresse (`engine/oups.desDOups`, #1764) : l'issue se DÉCIDE une fois,
   // et chaque cause de cassure la LIT — Bâclé (LDB 60 l.50), Incident de tir (LDB 14 l.34), Salve.
-  const auPoste = aSaPiece(get(), c, weapon);
   const { faits } = usureDeLOups(auPoste, weapon, r, des, catalogue);
+  if (r.kind !== 'misfire' && estATirer(maladresse) && maladresse.tableau !== 'oups' && armeAPoudre(weapon, catalogue)) effrayerDuBruit(get, set, c, (entree) => log.push(entree)); // LDB 85 l.249
   log.push(...faits.map((f) => entreeDeFait(c, f)));
   const degats = effectiveWeaponDamage(armeALaBandeDuTir(weapon, null, catalogue), forceDuPorteur(c, catalogue), catalogue) + (jetDuTest(r) % 10);
   const exposes = exposesDeLOups(get(), c, weapon, r, catalogue);
@@ -558,7 +619,11 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
         }
         log.push(...perdreLesTirs(get, set, c, weapon, salve, des, degats));
       }
-      if (!r.explosion || salve?.entry.strayFire) {
+      for (const { metres, auDelaDe, flow } of r.rate?.souffles ?? []) jouerSurChacun(get, set, autourDe(get(), c, metres, catalogue, auDelaDe), flow, { kind: 'objet', id: weaponIdentity(weapon) });
+      if (coup && r.rate) log.push(...jouerLeRate(get, set, c, weapon, r, r.rate, des, degats, coup));
+      loadRegister(auPoste, weapon, 'ecriture').surchauffe = r.rate?.surchauffe ? { ...r.rate.surchauffe, round: get().battle?.round } : r.explosion || r.rate?.detruite ? undefined : surchauffe; // LRC 073 l.49-51
+      if (r.rate?.chute && isThrownWeapon(weapon, catalogue)) break;
+      if ((!r.explosion && !r.rate?.detruite) || salve?.entry.strayFire) {
         const charge = chargeApresIncident(r, des);
         if (charge === 'chargee' || 'minuterie' in charge) {
           garderLeCoup(objetDuNarratif(get().campaignNarratif, catalogue), auPoste, weapon, coup?.res.munition, catalogue); // DPG 27 l.17 ; DPG 30 l.165-167

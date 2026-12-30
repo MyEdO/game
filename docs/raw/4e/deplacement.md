@@ -39,6 +39,7 @@
 - [Vent sur un fleuve (MSRC)](#vent-sur-un-fleuve-msrc)
 - [Dégâts et Coups Critiques d'un bateau fluvial (MSRC)](#dégâts-et-coups-critiques-dun-bateau-fluvial-msrc)
 - [Dangers et accidents du fleuve (MSRC)](#dangers-et-accidents-du-fleuve-msrc)
+- [Rencontres sur le Reik, de Kemperbad à Grissenwald (MSR)](#rencontres-sur-le-reik-de-kemperbad-à-grissenwald-msr)
 - [Écluses et péages (MSRC)](#écluses-et-péages-msrc)
 - [Voir aussi](#voir-aussi)
 - [Implémente](#implémente)
@@ -179,6 +180,10 @@ Ces règles s'appliquent en et hors combat.
   `extenueSupplementaire` d'`encumbranceTiers.json`).
 - Plafond journalier de marche forcée : **non défini par le canon** (paramétrable en jeu : 10 h/j
   par défaut).
+- **Qui la subit** : tout voyageur, « un groupe peut voyager l'équivalent de 6 heures par jour sans avoir besoin de
+  Tests de Résistance » (LDB 51 l.195), sans exception pour qui va en selle ou en voiture ; LDB 10 l.927 nomme
+  les Tests de Résistance d'une longue chevauchée. À bord d'un bateau, dont les voyages sont « souvent faciles et peut-être
+  même relaxants » (LDB 51 l.168), ou d'un aéronef, personne : valeur `maison`. MyEdO/game#6409
 
 ### Barges et courant
 
@@ -844,7 +849,8 @@ de Chevaucher, ni d’une égalité entre les deux cavaliers : autant de valeurs
 `maison` du palier 3 d'`encumbranceTiers.json`.
 
 **Fatigue du Voyage** : États *Exténué* accumulés à la **fin d'une journée de voyage**, annulés
-uniquement par un long repos. LDB 61 l.47-48.
+uniquement par un long repos. LDB 61 l.47-48. Elle frappe dans les mêmes modes que la
+[marche forcée](#marche-forcée-au-delà-de-6-hj). MyEdO/game#6409
 
 **Cumul avec marche forcée** : LDB 61 l.33
 
@@ -1542,7 +1548,7 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 |---|---|---|---|
 | Budget d'heures PAR JOUR CALENDAIRE | « 6 heures **par jour** sans Test » (l.224) — PAR JOUR, pas par trajet | `store.travelDayHours` (accumulateur UNIQUE keyé sur `dayIndex`, remis à zéro au franchissement de jour) : les heures faites à pied, en selle et en véhicule le même jour se cumulent (#4827) → budget commun, marche forcée dès que le cumul dépasse 6 h à pied (un seul Test/jour, drapeau `marched`), plafond dur au-delà de `forcedMaxHours` (halte forcée) ; endurance de monture comptée sur le jour (`heuresDeSurEndurance`) | **Corrigé #340** (avant : `partirEnVoyage` repartait à neuf par trajet — 3×4 h ne déclenchaient jamais la marche forcée). |
 | Heure de départ (terre & fleuve) | Canon muet (le budget/jour ne dit pas quand la journée commence) | Porte maison `voyage-heure-de-depart` (défaut ON) : départ à pied/en selle/fluvial JOUÉ de l'aube au crépuscule ; de nuit → « Attendre l'aube » (nuit jouée) ou annuler (`pendingDeparture`). Mer exemptée. | Valeur maison éditable (#340). |
-| Navigation fluviale de nuit (halte au crépuscule) | Canon muet (MSRC 17) | La descente JOUÉE s'arrête au crépuscule (`finishRiverDay`) et reprend à l'aube — même cadence maison que la porte de départ | Re-tag sincérité #340 : valeur maison (ne se croit plus RAW). |
+| Navigation fluviale de nuit (halte au crépuscule) | Canon muet (MSRC 27) | La descente JOUÉE s'arrête au crépuscule (`finishRiverDay`) et reprend à l'aube — même cadence maison que la porte de départ | Re-tag sincérité #340 : valeur maison (ne se croit plus RAW). |
 | Privation de sommeil | Canon muet (LDB 18 : Exténué non lié au sommeil manqué) | Règle maison `voyage-privation-de-sommeil` : chaque jour calendaire franchi sans nuit jouée (`lastNightDay`) → +1 Exténué « privation de sommeil » (via `applyOps` condition, retiré au prochain vrai repos) ; sous un tour de campagne, le groupe au monde dort à chaque aube hors combat (`runDailyUpkeep`, #7163) et seule l'aube passée en combat compte | Valeur maison éditable, activée par défaut (`src/data/reglesOptionnelles.json`, décision du 11 juillet 2026) (#340). |
 | Voguer de nuit en mer (÷2) | « La distance parcourue par jour suppose que le vaisseau en question est doté d'un équipage assez nombreux et des installations nécessaires pour pouvoir voguer de nuit. Dans le cas contraire, divisez par deux la distance couverte en un jour. » (MDG 78 l.75) | `voguerDeNuit` (`voyageEnMer/`) lit la règle maison `mer-voguer-de-nuit` (équipage abstrait, MDG 72 l.34) : ON (défaut) = distance pleine ; OFF = ÷2. Lu par la journée détaillée (`applySeaProgress`) et par `millesDeCroisiere`/`joursDeMer`/`dureeDeTraversee` : durée du voyage rapide, jours restants, estimation de la carte du monde | **Câblé #340, #3059** |
 | Plafond marche forcée | Canon muet | 10 h/j par défaut (paramétrable) | Choix documenté dans `TRAVEL_DEFAULTS.forcedMaxHours`. |
@@ -2527,6 +2533,57 @@ Localisation des coups au bateau : `MSRC 29 l.11-17`.
 > « Chaque fois qu'un de leurs membres est tué ou gravement blessé (réduit à zéro Point de Blessure) et chaque fois que la magie est utilisée contre eux, le chef des pirates doit effectuer un Test de **Commandement Accessible (+20)**, interrompant l'attaque si le Test est raté. » — `MSRC 43 l.72`
 
 > « Si les Personnages ne parviennent pas à repousser l'attaque ou à couper les lignes de grappin avant que les deux bateaux ne soient rapprochés, les pirates survivants tentent d'aborder et d'attaquer les Personnages. Pour continuer à se battre, le chef des pirates doit effectuer un Test de **Commandement Intermédiaire (+0)** chaque fois qu'un des leurs est tué ou gravement blessé et chaque fois que la magie est utilisée contre eux. Les pirates s'enfuient automatiquement si plus de la moitié de ceux qui sont montés à bord du bateau victime sont tués. » — `MSRC 43 l.74`
+
+---
+
+## Rencontres sur le Reik, de Kemperbad à Grissenwald (MSR)
+
+**Source :** MSR 25 l.7 ; MSR 19 l.32-42
+
+Un trajet de *L'Ennemi Intérieur*, dont le livre laisse les rencontres facultatives. Ses rangées sont au catalogue
+(`src/data/tables.json`).
+
+> « Quelques rencontres aléatoires peuvent venir pimenter le voyage de Kemperbad jusqu'à Grissenwald, si vous le souhaitez. Les aventuriers peuvent à tout moment croiser la route des fidèles de la secte de la Couronne Rouge (voir *La Chronologie*, p. 26), mais les risques d'affrontement sont minimes. Après plusieurs jours de voyage, le bateau des aventuriers arrive à Grissenwald. » — `MSR 25 l.7`
+
+> « Il est possible qu'un aventurier à l'œil aiguisé reconnaisse Heidlemann le long de la berge. » — `MSR 19 l.34`
+
+> « Quand Heidlemann se rend compte qu'il a été reconnu, lui et son « amie », qui n'est autre que Herzen, partent au galop avant que les aventuriers aient le temps d'atteindre la rive et de poser le pied à terre. » — `MSR 19 l.36`
+
+> « Elle paye deux loubards qui traînent sur les quais pour trouver le bateau des aventuriers et y mettre le feu à la nuit tombée. » — `MSR 19 l.40`
+
+**Implémente :** [État calculé](../implemente.generated.md#4edeplacementrencontres-sur-le-reik-de-kemperbad-a-grissenwald-msr)
+
+---
+
+## La Maria Borger, rencontre sur le fleuve (MSRC)
+
+**Source :** MSRC 15 l.25 ; MSRC 16 l.5-11 ; MSRC 17 l.47 ; MSRC 18 l.5-9
+
+> « Un Test de **Savoir (Mort-vivant) Accessible (+20)** est nécessaire pour que les Personnages puissent associer les marques rouges à une morsure de vampire » — `MSRC 15 l.25`
+
+> « Un Test de **Savoir (Héraldique) Difficile (–20)** permet de reconnaître les armoiries des Orlok, une petite famille de nobles d'Ostland » — `MSRC 16 l.5`
+
+> « Bernhardt préférerait garder le corps intact si possible. Il explique qu'il est responsable de la cargaison, et qu'il pourra s'épargner pas mal d'ennuis s'il peut prouver que c'est un vampire. » — `MSRC 16 l.11`
+
+> « Karl et Hans ont tous les deux été réduits à zéro Points de Blessure. » — `MSRC 17 l.47`
+
+> « Les temples de Morr sont toujours prêts à offrir 25 CO en échange d'informations qui mènent à l'exécution de morts-vivants et de nécromanciens. » — `MSRC 18 l.5`
+
+> « Cette rencontre vaut entre 20 et 50 Points d'Expérience par Personnage, en plus des bonus habituels pour les bonnes idées et l'interprétation. » — `MSRC 18 l.9`
+
+**Implémente :** [État calculé](../implemente.generated.md#4edeplacementla-maria-borger-rencontre-sur-le-fleuve-msrc)
+
+---
+
+## Remonter le Stir (MSR)
+
+**Source :** MSR 40 l.5-9
+
+> « Le péage de l'écluse est de 2 CO. » — `MSR 40 l.5`
+
+> « Le fort courant du cours d'eau et les nombreux remous traîtres réduisent de 25 % la vitesse d'un bateau lorsqu'il remonte le courant. Si vous utilisez les règles de navigation avancées de **Mort sur le Reik - Compagnon**, même les Personnages possédant la Compétence Voile doivent faire un Test de **Voile Intermédiaire (+0)** au début de chaque jour de trajet, comme le font d'ordinaire les Personnages sans la Compétence Voile, et tous les Personnages ont une pénalité de -10 % à leurs Tests de **Navigation** sur cette partie de la rivière. En naviguant dans le sens du courant, la vitesse du bateau peut augmenter jusqu'à 25 % (au choix des joueurs), mais la pénalité aux Tests doit augmenter d'un pourcentage égal à celui de l'augmentation de la vitesse. » — `MSR 40 l.9`
+
+**Implémente :** [État calculé](../implemente.generated.md#4edeplacementremonter-le-stir-msr)
 
 ---
 

@@ -7,7 +7,7 @@ import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import { echelleDesDeplacementsSubis } from '../engine/trauma';
 import type { Combatant } from '../engine/types';
-import { Scene, hauteurDe, heightAt, sansLesEntites } from './monde/scene';
+import { Scene, hauteurDe, heightAt, sansLesEntites, surfaceDAtterrissage } from './monde/scene';
 import { terrainEntree } from './monde/terrain';
 import { jouerLesDeclencheursDuCombat } from './effets/declencheurs';
 import { entreesDeLEmission } from './effets/journal';
@@ -69,7 +69,7 @@ import { franchirLesAuras } from './combat/entreeDansLAura';
 import { signalerLesMatieres } from './metauxEtGemmes';
 import { toucherQuiEntre } from './combat/vortex';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
-import { placerLeCouple, positionPosee, terrainSousLeCorps } from './monde/spawn';
+import { placeCombatant, placerLeCouple, positionPosee, terrainSousLeCorps } from './monde/spawn';
 import { casesParcourues, combatGeomOf, corpsQuiPorte, corpsQuiRecule, mountMovement, mountOf } from './mount';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { registreAvecLesFiches } from './monde/sceneNpc';
@@ -368,6 +368,28 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depar
  *  tomber. LDB 85 l.433-435 ; CRB 115 l.108 */
 export const peutSePoser = ({ battle, catalogue }: Pick<Jeu, 'battle'> & CatalogueDeLaPartie, c: Combatant): boolean =>
   mouvementDeVol(battle ? corpsQuiPorte(battle.combatants, c) : c, catalogue) !== null;
+
+/** La surface où se pose qui perd l'appui de la case `de` de la scène `avant`, lue dans `apres`, et la hauteur perdue en mètres ;
+ *  `sansSurface` : rien de praticable n'est dessous, il gît à la couche de base. AA 77 l.33 ; LDB 15 l.80 */
+export function sousLAppui(avant: Scene, apres: Scene, de: Pt, cat: Catalogue): { to: Pt; metres: number; sansSurface: boolean } {
+  const depart = heightAt(avant, de.x, de.y, de.z ?? 0);
+  const sol = surfaceDAtterrissage(apres, de.x, de.y, depart, 'chute', undefined, cat);
+  return sol.kind === 'surface'
+    ? { to: sol.to, metres: depart - sol.hauteur, sansSurface: false }
+    : { to: { x: de.x, y: de.y, z: 0 }, metres: Math.max(0, depart - heightAt(apres, de.x, de.y, 0)), sansSurface: true };
+}
+
+/** `c` quitte ce qui le porte pour la surface d'en dessous ; rend la hauteur de sa chute, 0 s'il se pose (`peutSePoser`).
+ *  AA 77 l.33 ; LDB 85 l.433-435 */
+export function quitterSonAppui(get: Get, c: Combatant): number {
+  const { scene, catalogue: cat } = get();
+  if (!scene || !c.pos) return 0;
+  const { to, metres } = sousLAppui(scene, scene, c.pos, cat);
+  if (metres <= 0) return 0;
+  placeCombatant(c, scene, to, cat);
+  bus.emit(EVT.SCENE_DIRTY);
+  return peutSePoser(get(), c) ? 0 : metres;
+}
 
 /** Ouvre la chute de `c` sur `metres` (`ouvrirChute`), sauf quand il peut se poser (`peutSePoser`). LDB 15 l.80 */
 export function tomberOuSePoser(get: Get, set: SetFn, c: Combatant, metres: number): void {

@@ -49,7 +49,7 @@ import { tuSi } from '../engine/ruleRefs';
  *  s'évaluent sur LUI, les Conditions de scène (flags/horloge/bourse) restent celles du monde. */
 export function drinkerCtx(s: EtatDuLieu, hero: Combatant): ConditionCtx {
   const view = buildActorView(hero, catalogueDu(s));
-  return { ...conditionCtxDe(s), roundDeCombat: !!s.battle, target: view, caster: view, faitsDuLieu: () => faitsDuLieu(() => s).duCorps(hero) };
+  return { ...conditionCtxDe(s), target: view, caster: view, faitsDuLieu: () => faitsDuLieu(() => s).duCorps(hero) };
 }
 
 /** Les ops que le Flow d'un consommable pose à son buveur, chaque `si` jugé sur lui (`cc`), chaque Test qu'il ne joue pas

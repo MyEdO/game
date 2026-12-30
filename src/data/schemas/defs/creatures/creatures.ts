@@ -230,7 +230,7 @@ const raffineLArmureDecrite = (lire: LecturesDuRaffinement) => {
 
 /** Les champs qu'une variante republie : le profil imprimé du CRB 104 à 112, le prix d'achat d'une monture au
  *  CRB 094 (#6981), le profil qu'un autre livre imprime. SWC 06 ; TOS 15 ; #7378 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'desc', 'descRef', 'char', 'traits', 'optionals', 'skills', 'talents', 'trappings', 'spells', 'purchase', 'alsoIn', 'char', 'traits', 'optionals', 'skills', 'talents', 'source', 'descRef'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'desc', 'descRef', 'titre', 'char', 'traits', 'optionals', 'skills', 'talents', 'trappings', 'spells', 'purchase', 'alsoIn'] as const;
 
 const doc = document(
   'creatures',

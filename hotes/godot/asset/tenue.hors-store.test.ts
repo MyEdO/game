@@ -73,7 +73,7 @@ describe('la tenue d’une portée (#4338)', () => {
   it('donne à chaque GLB monté la palette de la teinte de sa ligne, vide sans teinte', async () => {
     await avecModelesCommites(async (dossier) => {
       const portee = porteeDeComposition(COMPOSITION);
-      const teinte = 'ardente-de-rhuin';
+      const teinte = 'aethyrique';
       const teintee = { ...portee, portees: portee.portees.map((p) => (p.cle.id === 'grande_hache' ? { ...p, teinte } : p)) };
       const manifeste = join(dossier, 'humanoide.manifeste.json');
       const elements = await tenueDesGlb({ manifeste, portee });

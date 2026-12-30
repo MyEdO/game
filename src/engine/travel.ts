@@ -224,7 +224,7 @@ export function applyForcedMarch(c: Combatant, success: boolean, cat: Catalogue 
   return success ? [] : poserLEtat(c, 'extenue', 1, cat);
 }
 
-/** Fatigue d'Encombrement d'une journée de voyage à pied (`travelFatigue`) : États Exténué selon le palier de
+/** Fatigue d'Encombrement d'une journée de route (`travelFatigue`) : États Exténué selon le palier de
  *  surcharge, doublés quand une pièce portée le dit (`fatigueDuVoyageDoublee`). Mute `c`, rend la pose (`poserLEtat`).
  *  LDB 61 l.35-48 ; LDB 60 l.62 ; CRB 085 l.38-43, l.51 */
 export function applyTravelFatigue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Applique {

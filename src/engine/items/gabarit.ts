@@ -99,11 +99,12 @@ export const prixDeFicheDeLObjet = (i: Pick<ItemInstance, 'spec'>, t: Pick<Trapp
 
 /** Projection commune d’une fiche d’objet ou d’engin vers le gabarit du moteur. */
 export function gabaritDuCatalogue(fiche: TrappingData): GabaritDObjet {
-  const t = structuredClone(fiche); // #2097
+  const { categorie, localisation, id, label, damage, qualities, pa, enc, desc, subType, weaponGroup, munitions, derivedWeapon, hands, packSize } = fiche;
+  const t = structuredClone({ categorie, localisation, id, label, damage, qualities, pa, enc, desc, subType, weaponGroup, munitions, derivedWeapon, hands, packSize }); // #2097
   const kind = kindOf(t.categorie);
   const locs = t.localisation != null ? localisationsDeLoc(t.localisation) : undefined;
   return {
-    ...copierIntrinseques({ ...t, range: t.range ?? null }),
+    ...copierIntrinseques({ ...fiche, range: fiche.range ?? null }),
     trappingId: t.id,
     label: t.label,
     kind,

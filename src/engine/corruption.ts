@@ -79,9 +79,7 @@ export function faveurDuPacte(c: Combatant, teste: CeQueTeste | undefined, cat: 
   return undefined;
 }
 
-/** Atténue une Influence corruptrice de `steps` CRANS sur l'échelle (VDM 28-33 — Bouclier en acier doré :
- *  « réduit de 2 crans une Influence corruptrice (une Exposition Majeure en devient une Mineure par
- *  exemple) »). Sous le premier cran, l'Influence ne s'applique plus : `null`. `steps` ≤ 0 = inchangé. PUR. */
+/** L'Exposition `level` baissée de `steps` crans, `null` sous le premier (`maison` du Bouclier en acier doré). VDM 33 l.39 */
 export function easeExposure(level: ExposureLevel, steps: number): ExposureLevel | null {
   if (steps <= 0) return level;
   const i = EXPOSURE_LADDER.indexOf(level) - steps;

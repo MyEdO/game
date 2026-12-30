@@ -20,11 +20,11 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Arbalète déchargée à Recharge `indice`. */
 const arbalete = (indice: number): Weapon => ({
   uid: 'w-arb', label: 'Arbalète lourde', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 100,
-  qualities: [{ id: 'recharge', value: indice }], subType: 'Arbalète', reload: indice, loaded: false, reloadProgress: 0,
+  qualities: [{ id: 'recharge', value: indice }], subType: 'arbalete', reload: indice, loaded: false, reloadProgress: 0,
 });
 
 /** De quoi la charger. */
-const carreaux = (): ItemInstance => ({ uid: 'carreaux', kind: 'ammo', label: 'Carreaux', subType: 'Arbalète', qty: 5, qualities: [], enc: 0, equipped: false });
+const carreaux = (): ItemInstance => ({ uid: 'carreaux', kind: 'ammo', label: 'Carreaux', subType: 'arbalete', qty: 5, qualities: [], enc: 0, equipped: false });
 
 /** Le jet et la recharge que l'étape `recharge` de `id` a journalisés depuis `l0`. */
 const duRechargement = (b: Banc, id: string, l0: number): EntreeDuJournal[] =>

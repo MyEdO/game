@@ -8,7 +8,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { emptyScene, type Dialogue, type Scene } from './monde/scene';
+import { areteOcculte, emptyScene, wallIsOpen, type Dialogue, type Scene } from './monde/scene';
+import { t } from '../i18n';
 import type { RoomPortal } from './monde/roomPortals';
 import { aretesUtilisables } from './aretes';
 import { computeStateVisible } from './visionState';
@@ -126,5 +127,42 @@ describe('la porte en combat (#6097)', () => {
     expect([g().actionnerLaPorte(fermee.id), g().refus?.raison.motif]).toEqual([false, 'pasLaMain']);
     banc.setState({ mode: 'exploration', battle: null });
     expect(admis()).toEqual([0]);
+  });
+});
+
+describe('les volets d’une croisée (MDG 56 l.168)', () => {
+  /** La pièce (1,1) aux volets clos au nord, le héros devant. */
+  function devantLesVolets(battle: boolean) {
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    const scene: Scene = { ...couloir(), walls: [{ x: 1, y: 1, side: 'N', window: true, shuttered: true }] };
+    if (battle) {
+      const { H: [H], E: [E] } = combatReduit(banc, testScene(), [h], 1);
+      H.pos = { x: 1, y: 1, z: 0 };
+      E.pos = { x: 3, y: 3, z: 0 };
+      banc.setState({ scene, refus: null, battle: { ...g().battle!, turn: g().battle!.order.indexOf(H.id) } });
+    } else {
+      banc.setState({ party: [h], battle: null, journal: [] });
+      g().lancerLaScene(scene);
+      banc.setState({ partyPos: { x: 1, y: 1 } });
+    }
+    const volets = portesDuMobile(g()).find((p) => 'volets' in p)!;
+    const offre = () => [...gestesDuMobileDuTour(g()), ...gestesDExploration(g())].find((x) => x.gestes.some((y) => y.verbe === 'actionnerLaPorte' && y.args[0] === volets.id));
+    return { offre, manier: () => g().actionnerLaPorte(volets.id), voit: () => !areteOcculte(g().scene!, g().scene!.walls![0], g().catalogue) };
+  }
+
+  it('hors combat, on les ouvre et on les referme : la vue passe, jamais le pas', () => {
+    const { offre, manier, voit } = devantLesVolets(false);
+    expect([voit(), offre()?.libelle]).toEqual([false, t('arete.ouvrirLesVolets')]);
+    expect([manier(), voit(), offre()?.libelle]).toEqual([true, true, t('arete.fermerLesVolets')]);
+    expect(wallIsOpen(g().scene!, g().scene!.walls![0])).toBe(false);
+    expect([manier(), voit()]).toEqual([true, false]);
+  });
+
+  it('en combat, l’un ou l’autre prend l’Action du tour', () => {
+    const { offre, manier, voit } = devantLesVolets(true);
+    expect([g().battle!.acted, offre()?.refus, manier(), voit(), g().battle!.acted]).toEqual([false, undefined, true, true, true]);
+    const { refus } = offre()!;
+    expect(refus).toBeDefined();
+    expect([manier(), voit(), g().refus?.raison]).toEqual([false, true, refus]);
   });
 });

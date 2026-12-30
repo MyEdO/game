@@ -134,7 +134,7 @@ describe("#253 — AVANCE D'HORLOGE (avancerLeTemps) : bilan en cascade influen�
     const p = banc.getState().pendingCascade;
     expect(p).toBeTruthy();
     expect(p!.purpose).toBe('upkeep');
-    expect(p!.participants.some((s) => s.kind === 'round')).toBe(false); // pas de témoin groupé quand un jet est différé
+    banc.getState().jetValider('cascade'); // le bilan du jour, en tête (#5819)
     const faim = stepOfKind('faim');
     expect(faim).toBeTruthy();
     expect(faim!.participants!.map((r) => r.id)).toEqual(['A']);
@@ -165,6 +165,7 @@ describe("#253 — AVANCE D'HORLOGE (avancerLeTemps) : bilan en cascade influen�
 
     const p = banc.getState().pendingCascade;
     expect(p!.purpose).toBe('upkeep');
+    banc.getState().jetValider('cascade'); // le bilan du jour, en tête (#5819)
     const step = stepOfKind('dessoulage');
     expect(step).toBeTruthy();
     expect(step!.participants!.map((r) => r.id)).toEqual(['A']);

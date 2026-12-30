@@ -25,8 +25,10 @@ import { sizeGap } from '../../engine/size';
 import { refusDAttaquer } from '../refusDuTour';
 import { adversaireDeReference, peutFuir } from './desengagement';
 import { adversairesEngages } from './surnombre';
+import { jeterLeChargeur } from './chargeur';
 import { distanceDeContact, auContact } from '../monde/footprint';
-import { estUnObjetMagique, resolveQualities } from '../../engine/qualities/dispatch';
+import { estUnObjetMagique, magazineSize, resolveQualities } from '../../engine/qualities/dispatch';
+import { loadRegister } from '../../engine/weaponLoad';
 import { applyTriggeredEffects, maneuverEffects, freeAttackSourcesOf, ciblesDeLEffet, figerLEvenement, flowOffert } from '../triggeredEffects';
 import type { TriggerCtx } from '../triggeredEffects';
 import { agressionDe, enfreint, refuseParSonDieu } from '../infraction';
@@ -534,6 +536,12 @@ export function lacherLaCible(get: Get, set: SetFn, porteur: Combatant, cible: C
   return [entreeDeGeste({ id: porteur.id, nom: nomDe(porteur) }, { verbe: 'lacherPrise', cible: { id: cible.id, nom: nomDe(cible) } }), ...retrait];
 }
 
+/** L'arme en surchauffe de `c` sert au Round `round` : un de ses Rounds d'emploi passe, compté une fois. LRC 073 l.51 */
+export function compterLaSurchauffe(c: Combatant, weapon: Weapon, round: number | undefined): void {
+  const { surchauffe } = loadRegister(c, weapon);
+  if (surchauffe && surchauffe.round !== round) loadRegister(c, weapon, 'ecriture').surchauffe = { ...surchauffe, emplois: surchauffe.emplois - 1, round };
+}
+
 /** Le tir de `weapon` parti des mains de `tireur`, touché ou non, ses entrées à `log` : la pièce servie comptée pour ce Round
  *  (`unParRound`) et son prix pris à la réserve de son porteur, l'arme déchargée, la munition dépensée et
  *  notée sur le jet `coup.res` ; magique et manquant `coup.cible`, elle s'offre à la récupération. Écriture unique du coup, de la
@@ -552,19 +560,27 @@ export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Wea
   // ADE I 41 l.80
   const atoutPaye = coup && firedAmmo && battle && resolveQualities(weapon, cat).find((r) => r.id === atoutPayeDuCoup(weapon));
   const ciblesPayees = atoutPaye ? Math.min((firedAmmo.qty ?? 1) - 1, battleAreaTargets(get)(atoutPaye)({ primaryTarget: coup.cible }, cat).length) : undefined;
-  if ((weapon.reload ?? 0) > 0 && !spendChamberedRound(tireur, weapon, cat)) {
+  compterLaSurchauffe(tireur, weapon, battle?.round);
+  const chargeurTire = entreeDe('trappings', weapon.munition, cat)?.chargeurTire;
+  const premierTir = chargeurTire && (loadRegister(tireur, weapon).chambered ?? 0) >= (magazineSize(weapon, cat) ?? Infinity);
+  const videe = (weapon.reload ?? 0) > 0 && !spendChamberedRound(tireur, weapon, cat);
+  if (videe) {
     const propre = tireur.weapons.find((w) => weapon.uid != null && w.uid === weapon.uid) ?? weapon;
     dechargerApresUsage(resoudre, tireur, propre, poste, get().battle?.combatants, cat);
   }
   if (poste && battle) revelerLaPiece(poste.item.uid, battle.combatants);
   log.push(...tirerALaVapeur(get, set, weapon)); // DPG 29 l.52
   tireur.shotsThisTurn = (tireur.shotsThisTurn ?? 0) + 1; // Salve : compteur de tirs du tour (−10 cumulatif)
-  if (!firedAmmo) return {};
+  if (!firedAmmo) {
+    if (premierTir) jeterLeChargeur(set, tireur, weapon, chargeurTire);
+    return {};
+  }
   if (coup && !coup.res.hit && coup.cible.pos && estUnObjetMagique(firedAmmo, cat)) {
     ouvrirLaRecuperationDeMunition(get, set, tireur, { objet: { ...structuredClone(firedAmmo), uid: get().forgerUnId('it'), qty: 1 }, pos: { ...coup.cible.pos } });
   }
   if (coup) coup.res.munition = { ...firedAmmo, qty: 1 };
-  consumeAmmo(tireur, firedAmmo, log, { libelle: dataLabel(weapon.label) }, cat, 1 + (ciblesPayees ?? 0));
+  if (!chargeurTire || videe) consumeAmmo(tireur, firedAmmo, log, { libelle: dataLabel(weapon.label) }, cat, 1 + (ciblesPayees ?? 0)); // LRCC 21 l.274, l.288
+  if (premierTir) jeterLeChargeur(set, tireur, weapon, chargeurTire);
   return { firedAmmo, ...(ciblesPayees !== undefined ? { ciblesPayees } : {}) };
 }
 

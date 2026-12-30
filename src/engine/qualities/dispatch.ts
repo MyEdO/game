@@ -19,7 +19,7 @@ import { cibleEnVue } from '../../data/schemas/catalogue/libelles';
 import { t } from '../../i18n';
 import type { QualityCapabilities } from '../../data/schemas/defs/objets/qualities';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeDuCoeurDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { critTableKeyFor } from '../../data/schemas/catalogue/criticals';
 import { groupeDeLArme, objetOuvre, qualityInstance, supportRunique } from '../../data/schemas/catalogue/objets';
 import type { QualityRef } from '../../data/schemas/grammaire/reference';
@@ -583,10 +583,17 @@ const meilleureProtection = (
 export const bouclierQuiAFrappe = (c: Pick<Combatant, 'bouclierAFrappe'>, w: Pick<Weapon, 'uid'>): boolean =>
   c.bouclierAFrappe !== undefined && w.uid === c.bouclierAFrappe;
 
+/** Ce que la fiche en vigueur d'une arme pèse de plus que celle du cœur, dont naît l'objet (`fichePourLeGabarit`). LRCC 21 l.263 ; DPG 25 l.11 */
+function ecartDEncombrement(id: string | undefined, cat: Catalogue): number {
+  const [duCoeur, enVigueur] = [entreeDuCoeurDe('trappings', id, cat), entreeDe('trappings', id, cat)];
+  if (!duCoeur || !enVigueur || duCoeur.categorie === 'armor') return 0;
+  return typeof duCoeur.enc === 'number' && typeof enVigueur.enc === 'number' ? enVigueur.enc - duCoeur.enc : 0;
+}
+
 /** L'Encombrement de l'objet `i` : celui de sa fiche à sa Taille (`versionDeLInstance`), puis son artisanat. SEULE somme de
  *  l'Encombrement d'un objet, jamais sous 0. LDB 60 l.18, l.62 ; ADE II 12 l.106 ; ADE II 21 l.345, l.390 ; CRB 087 l.56 */
 export function encDeLObjet(i: QualityCarrier & { enc?: number; trappingId?: string; sizeFor?: SizeCategory }, cat: Catalogue = catalogueDuProcessus()): number {
-  const enc = i.enc || 0;
+  const enc = (i.enc || 0) + ecartDEncombrement(i.trappingId, cat);
   return Math.max(0, (versionDeLInstance(i, cat)?.enc(enc) ?? enc) + craftEncDelta(i, cat));
 }
 

@@ -149,7 +149,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     const cibles = (n: number) => {
       const relique = objet('r', fois(n, { id: 'rune-de-purification' }), 'relique');
       const banc = enJeu([nain([relique], FAIBLE), nain([], { id: 'n', ...FAIBLE }), nain([], { id: 'humain', groups: ['humain'], ...FAIBLE })]);
-      return etapesDExpositionHydrique(banc.getState().party, { mode: 'ingestion' }, 'expositionHydrique', cat).map((e) => e.target!);
+      return etapesDExpositionHydrique(banc.getState, banc.getState().party, { mode: 'ingestion' }, 'expositionHydrique')[0].participants!.map((r) => r.target!);
     };
     const nus = cibles(0);
     expect([1, 2, 3].map((n) => cibles(n).map((v, i) => v - nus[i]))).toEqual([[20, 20, 0], [40, 40, 0], [60, 60, 0]]);

@@ -15,7 +15,7 @@ import { actorHasSkill } from '../skills';
 import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeTrait';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, libelleDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { listesHorsDesArcanes, specAuCatalogue } from '../../data/schemas/catalogue/ids';
+import { listesHorsDesDomaines, specAuCatalogue } from '../../data/schemas/catalogue/ids';
 import { libelleDeLaCible, libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
 import type { TraitCapabilities } from '../../data/schemas/defs/creatures/traits';
 import type { PassiveMod } from '../ops/passifs';
@@ -38,7 +38,7 @@ function resolveTraitArg(def: TraitData | undefined, arg: string, cat: Catalogue
   const source = def?.specsSource;
   if (!source || ARG_JOKER.test(arg.trim())) return arg;
   const cle = arg.trim();
-  return listesHorsDesArcanes(def.id, cat).find((liste) => liste.id === cle)?.label ?? libelleDeSpecSource(source, cle, cat);
+  return listesHorsDesDomaines(def.id, cat).find((liste) => liste.id === cle)?.label ?? libelleDeSpecSource(source, cle, cat);
 }
 
 /** LDB 85 l.7, l.94, l.235 ; Middenheim 39 l.18 ; ZI 15 l.19 ; MDG 88 l.56 */

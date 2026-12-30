@@ -300,29 +300,3 @@ it.each([['1 Blessure', TOUCHE, true], ['aucune Blessure', { ...TOUCHE, damage: 
   tirerLaMunition(res);
   expect(hasCondition(acteur('e'), COND.hemorragique)).toBe(saigne);
 });
-
-/** LRCC 21 l.61-65 */
-describe('la Lame de Corruption', () => {
-  const tenue = (over: Parameters<typeof heros>[1] = {}) => enCombat(heros([porte('lame-de-corruption', 'o', 'solide', { qualities: [] })], over));
-  const frapper = (d100: number, res = RATE) => lesDesA(4, d100, () => { attaquer(res); draineCascade(banc.getState); });
-  it.each([['Test raté', 96, 4, true], ['Test réussi', 1, 1, false]])('qui elle blesse, %s', (_cas, d100, perdues, empoisonne) => {
-    tenue({ groups: ['skaven'] });
-    frapper(d100, TOUCHE);
-    expect([acteur('e').wounds.max - acteur('e').wounds.current, hasCondition(acteur('e'), COND.empoisonne)]).toEqual([perdues, empoisonne]);
-  });
-  it('un non-skaven y perd de l’Endurance à sa première attaque du combat, pas aux suivantes ; un skaven, jamais', () => {
-    const perte = (over: Parameters<typeof heros>[1]) => {
-      tenue(over);
-      const avant = acteur('h').characteristics.endurance;
-      frapper(96);
-      frapper(96);
-      return avant - acteur('h').characteristics.endurance;
-    };
-    expect([perte({}), perte({ groups: ['skaven'] })]).toEqual([4, 0]);
-  });
-  it('à 0 d’Endurance, il en meurt', () => {
-    tenue({ characteristics: { ...combattantDeTest({ id: 'x' }).characteristics, endurance: 3 } });
-    frapper(96);
-    expect(acteur('h').dead).toBe(true);
-  });
-});

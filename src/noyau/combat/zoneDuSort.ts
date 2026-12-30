@@ -169,6 +169,7 @@ function passifAuDR(op: OpPassive, drs: DrsDuCtx): OpPassive {
 
 /** La zone de l'op `pz` à la pose `pose`, autour de `centre`, posée par `caster` pour `duration`. */
 export function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op: 'zone' }>, label: SansMarqueNonAffichable, pose: Pick<BattleZone, 'tiles' | 'altitude'>, centre: Pt, duration: Duration, drs: DrsDuCtx, source?: EffectSource, domaineLance?: string, location?: HitLocation): BattleZone {
+  const { battle } = get();
   const sort = source?.kind === 'sort' ? resolveSpell(source.id, get().catalogue) : undefined;
   const domaine = domaineLance ?? (sort && domaineDuLancement(caster, sort, get().catalogue));
   return {
@@ -190,6 +191,7 @@ export function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op:
     ...(pz.cielAlentour ? { cielAlentour: pz.cielAlentour } : {}),
     ...(pz.onCross ? { onCross: pz.onCross } : {}),
     ...(pz.perRound ? { perRound: pz.perRound } : {}),
+    ...(pz.parRoundDes === 'roundSuivant' && battle ? { parRoundDes: battle.round + 1 } : {}),
     ...(pz.quiLEntend ? { quiLEntend: pz.quiLEntend, entendueAM: pz.entendueAM } : {}),
     ...(pz.quiLaVoit ? { quiLaVoit: pz.quiLaVoit } : {}),
     ...(pz.franchit ? { franchit: pz.franchit } : {}),

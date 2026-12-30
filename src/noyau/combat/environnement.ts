@@ -50,7 +50,14 @@ import {
   pickAttackWeaponList,
   tropCourteDuBord,
 } from '../mount';
-import { distanceDeCombat, lineOfSightCover, pointVise, corpsInterposes, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
+import {
+  distanceDeCombat,
+  lineOfSightCover,
+  pointVise,
+  corpsInterposes,
+  makeLosMemo,
+  pointDeVueDe,
+} from '../monde/lineOfSight';
 import type { PointDeVue } from '../monde/lineOfSight';
 import {
   couvertContreLeCoup,
@@ -109,12 +116,14 @@ export function firedAttackBlock(get: Get, active: Combatant, target: Combatant,
   const resolveTrapping = objetDuNarratif(get().campaignNarratif, get().catalogue);
   // PORTÉE MINIMALE d'une machine de siège (ADE II 29 l.142/144) : REFUS (pas un malus) si la cible est
   // plus PROCHE que la bande minimale de l'arme — machines à distance : pas de Bout Portant (ADE II 29 l.144) ;
-  // trébuchet/mortier : rien sous la Portée Courte (ADE II 29 l.142). DONNÉE générique `w.minRangeBand` (pas un flag par-machine).
-  if (w.minRangeBand) {
+  // trébuchet/mortier : rien sous la Portée Courte (ADE II 29 l.142) ; le mortier à globes compte en mètres (LRCC 21 l.255).
+  if (w.minRangeBand || w.minRangeM) {
     const distanceTiles = distanceDeLAttaque(get(), active, target, w, get().catalogue);
     const rangeM = porteeDeTir(resolveTrapping, active, w, get().catalogue);
-    if (rangeM != null && belowMinRangeBand(distanceTiles, rangeM, w.minRangeBand, sceneMetresPerTile(get().scene), active, target, get().catalogue))
-      return { motif: 'tirTropProche', arme: dataLabel(w.label), bande: dataLabel(garanti(rangeBandName(distanceTiles, rangeM, sceneMetresPerTile(get().scene), active, target, get().catalogue), w.uid, 'bande de portée du tir trop proche')) };
+    const metresPerTile = sceneMetresPerTile(get().scene);
+    const bande = rangeM == null ? null : rangeBandName(distanceTiles, rangeM, metresPerTile, active, target, get().catalogue);
+    if (rangeM != null && bande && ((w.minRangeBand && belowMinRangeBand(distanceTiles, rangeM, w.minRangeBand, metresPerTile, active, target, get().catalogue)) || distanceTiles * metresPerTile < (w.minRangeM ?? 0)))
+      return { motif: 'tirTropProche', arme: dataLabel(w.label), bande: dataLabel(bande) };
   }
   // Pièce d'artillerie à ARC (poste) : ne porte que dans son arc. NAVAL = relatif au cap de la coque support
   // (`shipOfCrew` → `capEnCombat`, `ship.pos`). EMPLACEMENT AU SOL (siège) : pas de coque (`shipOfCrew`

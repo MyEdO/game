@@ -22,17 +22,19 @@ function jambesDe(marcheurs: readonly Combatant[], possessions: Jeu['possessions
 }
 
 /** Les postes de péage de la route `route` : un tous les espacements moyens de sa sorte (`MapRoute.peage`), plus ses
- *  écluses. Valeur maison entre les bornes du livre. EDOC 059 l.7 ; MSRC 23 l.13 */
+ *  écluses ; sans espacement, ses seules écluses. Valeur maison entre les bornes du livre. EDOC 059 l.7 ; MSRC 23 l.13 ; MSR 40 l.5 */
 function postesDeLaRoute(route: MapRoute, cat: Catalogue): number {
   const poste = route.peage && entreeDe('reseauRoutier', route.peage.id, cat);
-  return poste ? Math.round(route.km / milieu(poste.espacementKmMin, poste.espacementKmMax)) + (route.ecluses ?? 0) : 0;
+  if (!poste) return 0;
+  const enChemin = poste.espacementKmMin === undefined ? 0 : Math.round(route.km / milieu(poste.espacementKmMin, poste.espacementKmMax));
+  return enChemin + (route.ecluses ?? 0);
 }
 
 /** Ce que le trajet des `voyageurs` par `route` depuis `de` en `mode` coûte de péages et d'octrois, en sous de cuivre :
- *  chaque poste (`postes`, `postesDeLaRoute`) au tarif moyen par jambe (`jambesDe`), ou au mètre de la coque `coque` qui navigue,
+ *  chaque poste (`postes`, `postesDeLaRoute`) au tarif moyen par jambe (`jambesDe`), ou de la coque `coque` qui navigue, à l'unité et au mètre,
  *  compris dans le billet d'un `passage` ; et, à l'entrée comme à la sortie, l'octroi par jambe de chaque bout qui en lève
  *  un (`octrois`), quand l'autre bout n'est pas de la même ville (`villeDuLieu`) et qu'une autre faction que la `faction` des voyageurs le tient (`tenantDe`). PUR.
- *  Valeur maison entre les bornes du livre. EDOC 059 l.7-9 ; EDOC 027 l.7 ; MSRC 23 l.9-13 */
+ *  Valeur maison entre les bornes du livre. EDOC 059 l.7-9 ; EDOC 027 l.7 ; MSRC 23 l.9-13 ; MSR 40 l.5 */
 export function peagesDuTrajet(
   s: Pick<Jeu, 'worldMap' | 'tenants' | 'possessions'> & Parameters<typeof catalogueDu>[0], route: MapRoute, de: IdDeLieu, mode: TravelMode,
   { voyageurs, coque, passage, faction }: { voyageurs: readonly Combatant[]; coque: Combatant | null; passage: boolean; faction: string | undefined },
@@ -43,7 +45,7 @@ export function peagesDuTrajet(
   const poste = route.peage && entreeDe('reseauRoutier', route.peage.id, cat);
   const bateau = entreeDe('vehicles', coque?.creatureId, cat);
   const parPoste = !poste || passage ? 0
-    : coque ? (poste.tarifBrassParMetre ?? 0) * (bateau?.voies.find((v) => v.voie.id === route.voie?.id)?.longueurM ?? bateau?.ship?.longueurM ?? 0)
+    : coque ? (poste.tarifBrassParBateau ?? 0) + (poste.tarifBrassParMetre ?? 0) * (bateau?.voies.find((v) => v.voie.id === route.voie?.id)?.longueurM ?? bateau?.ship?.longueurM ?? 0)
       : milieu(poste.tarifBrassMin, poste.tarifBrassMax) * jambes;
   const ville = villeDuLieu(s.worldMap, de);
   const dansSaVille = ville !== undefined && ville === villeDuLieu(s.worldMap, vers);

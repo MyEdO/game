@@ -65,6 +65,7 @@ export type EntityKind = z.infer<typeof entityKindSchema>;
 import type { CustomStatblock } from '../../engine/statblock';
 import { chebyshev, pasDuTrajet } from '../../engine/grid';
 import { idDeLaStructure } from '../../engine/structures';
+import { COVER_ORDER } from '../../engine/cover';
 import type { PorteDuBati } from './bati/portesDuBati';
 import type { SeatAssignments } from './seating';
 import type { BattleZone } from './zones';
@@ -231,7 +232,7 @@ export interface SceneEntity {
     gabarits?: import('../../data/schemas/grammaire/gabaritDeCreature').GabaritApplique[];
     /** Ses emplacements rapides au début du combat, recopiés sur son combattant (`Combatant.barre`). MyEdO/game#7796 */
     barre?: import('../../engine/types').DispositionConsole;
-    /** Invisible en EXPLORATION (embuscade) : n'apparaît qu'au combat. `false`/absent = PNJ visible
+    /** Invisible en EXPLORATION (embuscade, coulisses) : n'apparaît qu'au combat, ou quand `moveEntity` la déplace. `false`/absent = PNJ visible
      *  qui devient hostile au déclenchement. */
     hiddenUntilCombat?: boolean;
   };
@@ -1102,10 +1103,15 @@ export function structureDownKey(x: number, y: number, side: WallSide, z = 0): s
   return `${PREFIXE_STRUCTURE_ABATTUE}${x}_${y}_${side}_${z}`;
 }
 
-/** Les fabriques des clés de flag d'une arête (`scene.flags`) : porte, porte secrète révélée et tentée, structure abattue,
- *  verrous défaits et leur essai. */
+/** Les crans de couvert qu'une Structure d'arête peut perdre : autant de clés de flag. AA 77 l.30, l.34 */
+const CRANS_DE_COUVERT = COVER_ORDER.length - 1;
+const couvertPerduKey = (x: number, y: number, side: WallSide, z: number, rang: number): string => `__struct_couvert_${x}_${y}_${side}_${z}_${rang}`;
+
+/** Les fabriques des clés de flag d'une arête (`scene.flags`) : porte, volets, porte secrète révélée et tentée, structure abattue,
+ *  crans de couvert perdus, verrous défaits et leur essai. */
 export const FABRIQUES_DE_CLE_D_ARETE: readonly ((x: number, y: number, side: WallSide, z?: number) => string)[] = [
-  doorKey, secretKey, secretTenteKey, structureDownKey,
+  doorKey, voletsKey, secretKey, secretTenteKey, structureDownKey,
+  ...Array.from({ length: CRANS_DE_COUVERT }, (_, rang) => (x: number, y: number, side: WallSide, z = 0) => couvertPerduKey(x, y, side, z, rang)),
   (x, y, side, z) => verrouTenteKey(verrousDeLArete({ x, y, side, z }).cle),
   ...Array.from({ length: VERROUS_AU_PLUS }, (_, rang) => (x: number, y: number, side: WallSide, z?: number) => verrouKey(verrousDeLArete({ x, y, side, z }).cle, rang)),
 ];
@@ -1114,6 +1120,17 @@ export const FABRIQUES_DE_CLE_D_ARETE: readonly ((x: number, y: number, side: Wa
  *  arête abattue ne bloque plus ni la vue ni le passage (la brèche est ouverte). */
 export function structureIsDown(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
   return scene.flags?.[structureDownKey(seg.x, seg.y, seg.side, seg.z ?? 0)] === true;
+}
+
+/** Les crans de couvert que la Structure de l'arête `a` a perdus. AA 77 l.30, l.126. PUR. */
+export const cransDeCouvertPerdus = ({ flags }: Pick<Scene, 'flags'>, { x, y, side, z = 0 }: Pick<WallSeg, 'x' | 'y' | 'side' | 'z'>): number =>
+  Array.from({ length: CRANS_DE_COUVERT }, (_, rang) => flags?.[couvertPerduKey(x, y, side, z, rang)]).filter(Boolean).length;
+
+/** La scène où la Structure de l'arête `a` a perdu un cran de couvert de plus, ou tous. AA 77 l.30, l.126. PUR (nouvelle Scène). */
+export function perdreDuCouvert<S extends Pick<Scene, 'flags'>>(scene: S, a: Pick<WallSeg, 'x' | 'y' | 'side' | 'z'>, combien: 'unCran' | 'tout'): S {
+  const { x, y, side, z = 0 } = a;
+  const perdus = combien === 'tout' ? CRANS_DE_COUVERT : Math.min(CRANS_DE_COUVERT, cransDeCouvertPerdus(scene, a) + 1);
+  return { ...scene, flags: { ...scene.flags, ...Object.fromEntries(Array.from({ length: perdus }, (_, rang) => [couvertPerduKey(x, y, side, z, rang), true])) } };
 }
 
 export type VictoryCondition = z.infer<typeof victoryConditionSchema>;
@@ -1171,13 +1188,13 @@ export const estUneEchelle = (seg: WallSeg): boolean => seg.climb?.kind === 'lad
 
 /** Une arête coupe-t-elle la LIGNE DE VUE ? Frère de `wallIsOpen`, et SEUL prédicat d'opacité d'arête :
  *  une arête OUVERTE (porte ouverte, structure abattue) laisse voir, et parmi celles qui TIENNENT, seules
- *  les Structures déclarées `occulte: false` (herse à barreaux, clôture d'enclos), la croisée sans
- *  `shuttered` (arbitrage #1712, 2026-09-08) et l'arête qui ne porte qu'une échelle (`estUneEchelle`), sans porte, croisée ni Structure, à ciel ouvert sur ses cases (`casesDeFace`, `plafondDe`)
+ *  les Structures déclarées `occulte: false` (herse à barreaux, clôture d'enclos), la croisée ouverte
+ *  (`croiseeOuverte`, arbitrage #1712, 2026-09-08) et l'arête qui ne porte qu'une échelle (`estUneEchelle`), sans porte, croisée ni Structure, à ciel ouvert sur ses cases (`casesDeFace`, `plafondDe`)
  *  — sous un plancher, l'échelle de trappe reste un mur (#4106), et la paroi (`climb.kind` `surface`) en est un —, dont la falaise se voit par le relief (`lineOfSight.ts`, `footprint.ts` ; #6523), laissent voir.
  *  L’opacité n’est PAS la franchissabilité : une arête non occultante reste infranchissable
  *  (`wallBetween` ne lit jamais ce prédicat — on voit à travers une herse, on ne la traverse pas). */
 export function areteOcculte(scene: Pick<Scene, 'flags'> & SceneDuVolume, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !wallIsOpen(scene, seg) && !croiseeOuverte(seg) && !(estUneEchelle(seg) && !porteAuteur(seg) && !seg.window && !seg.structure && casesDeFace(seg, 'les-deux').every((c) => plafondDe(scene, { ...c, z: seg.z ?? 0 }, cat) === Infinity)) && entreeDe('structures', seg.structure, cat)?.occulte !== false;
+  return !wallIsOpen(scene, seg) && !croiseeOuverte(scene, seg) && !(estUneEchelle(seg) && !porteAuteur(seg) && !seg.window && !seg.structure && casesDeFace(seg, 'les-deux').every((c) => plafondDe(scene, { ...c, z: seg.z ?? 0 }, cat) === Infinity)) && entreeDe('structures', seg.structure, cat)?.occulte !== false;
 }
 
 /** Une arête sépare-t-elle deux combattants pour le CORPS À CORPS ? Celle qui coupe la vue (`areteOcculte`), ou celle
@@ -1187,8 +1204,21 @@ export function areteSepareLeCoup(scene: Pick<Scene, 'flags'> & SceneDuVolume, s
   return areteOcculte(scene, seg, cat) || (!wallIsOpen(scene, seg) && entreeDe('structures', seg.structure, cat)?.arreteLeCoup === true);
 }
 
-/** Croisée sans `shuttered` (arbitrage #1712, 2026-09-08) ; aux volets clos, l'arête est son mur. */
-export const croiseeOuverte = (seg: WallSeg): boolean => !!seg.window && !seg.shuttered;
+/** Clé de flag des volets d'une arête (`scene.flags`) : `true`, ouverts ; absent, clos comme au départ. */
+function voletsKey(x: number, y: number, side: WallSide, z = 0): string {
+  return `__volets_${x}_${y}_${side}_${z}`;
+}
+
+/** L'arête `seg` a-t-elle des volets, clos au départ (`shuttered`), qu'un geste ouvre et ferme ? MDG 56 l.168 */
+export const aDesVolets = (seg: WallSeg): boolean => !!seg.window && !!seg.shuttered;
+
+/** Croisée sans volets, ou aux volets ouverts (arbitrage #1712, 2026-09-08) ; aux volets clos, l'arête est son mur. */
+export const croiseeOuverte = ({ flags }: Pick<Scene, 'flags'>, seg: WallSeg): boolean =>
+  !!seg.window && (!seg.shuttered || flags?.[voletsKey(seg.x, seg.y, seg.side, seg.z)] === true);
+
+/** Ouvre ou ferme les volets de l'arête `seg` (`aDesVolets`). PUR (nouvelle Scène). MDG 56 l.168 */
+export const basculerLesVolets = <S extends Pick<Scene, 'flags'>>(scene: S, seg: WallSeg): S =>
+  ({ ...scene, flags: { ...scene.flags, [voletsKey(seg.x, seg.y, seg.side, seg.z)]: !croiseeOuverte(scene, seg) } });
 
 /** Arête (case, side N/E/S/O) → forme CANONIQUE de stockage (case, N|E) : le `S` de (x,y) est le `N` de (x,y+1), le `O`
  *  de (x,y) le `E` de (x-1,y). */

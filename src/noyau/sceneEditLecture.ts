@@ -1133,7 +1133,7 @@ const CHAMPS_DE_LA_RENCONTRE: CheminsOfferts = [['victoryCondition'], ['onVictor
 function champsDeLaRencontre(enc: EncounterDef, { scene, catalogue }: CadreDuPorteur): CheminsOfferts {
   const entites = new Map(scene.entities.map((e) => [e.id, e]));
   return [...CHAMPS_DE_LA_RENCONTRE, ...(enc.members ?? []).flatMap((m, i) => {
-    const champs: CheminsOfferts = [['members', i, 'mount'], ['members', i, 'ridesEntityId']];
+    const champs: CheminsOfferts = [['members', i, 'mount'], ['members', i, 'ridesEntityId'], ['members', i, 'ops']];
     return m.navireDeCampagne || (m.camp === 'groupe' && estUneCoqueNavale(entites.get(m.entityId.id), catalogue))
       ? [...champs, ['members', i, 'navireDeCampagne']]
       : champs;

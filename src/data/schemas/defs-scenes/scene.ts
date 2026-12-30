@@ -42,7 +42,7 @@ import {
 } from '../defs/commerce/merchants';
 import { acheteurSchema, exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../grammaire/offreDuMarchand';
 import { barriereDeSceneSchema, executeesDe } from '../grammaire/mecanique/opsRecursives';
-import { franchissementDeZoneSchema, lecturesDuDR, porteeDeCotisationSchema, prixSchema } from '../grammaire/mecanique/valeursDOp';
+import { franchissementDeZoneSchema, lecturesDuDR, porteeDeCotisationSchema, prixSchema, refuserLesDes } from '../grammaire/mecanique/valeursDOp';
 import { conditionSchema, conditionSurLaVue, ZONES_DE_LA_SCENE } from '../grammaire/mecanique/conditions';
 import { testDeSceneSansVoiesSchema } from '../grammaire/mecanique/tests';
 import {
@@ -338,9 +338,9 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
       gabarits: listeSansCle(z.array(gabaritAppliqueSchema)).optional(),
       /** Ses emplacements rapides au début du combat (`Combatant.barre`). MyEdO/game#7796 */
       barre: barreSchema.optional(),
-      /** Invisible en EXPLORATION (embuscade) : n'apparaît qu'au combat. */
+      /** Invisible en EXPLORATION (embuscade, coulisses) : n'apparaît qu'au combat, ou quand un effet la déplace (`moveEntity`). */
       hiddenUntilCombat: z.boolean().optional(),
-    }), { optionals: { label: "options" }, spells: { label: "sorts" , texte: { regime: "technique"} }, randomChars: { label: "caractéristiques aléatoires" }, graineDuTirage: { label: "graine du tirage" }, skills: { label: "Compétences" }, talents: { label: "Talents" }, charAdvances: { label: "Augmentations de Caractéristiques" }, gabarits: { label: "gabarits de créature" }, barre: { label: "raccourcis de combat" }, hiddenUntilCombat: { label: "caché jusqu’au combat" } })
+    }), { optionals: { label: "options" }, spells: { label: "sorts" , texte: { regime: "technique"} }, randomChars: { label: "caractéristiques aléatoires" }, graineDuTirage: { label: "graine du tirage" }, skills: { label: "Compétences" }, talents: { label: "Talents" }, charAdvances: { label: "Augmentations de Caractéristiques" }, gabarits: { label: "gabarits de créature" }, barre: { label: "raccourcis de combat" }, hiddenUntilCombat: { label: "caché jusqu’au combat ou à son entrée en scène" } })
     .optional(),
   couvre: couvreSchema.optional(),
 }), { ...META_DE_PLACE, label: { label: "libellé" , texte: { regime: "designation"} }, statblock: { label: "profil" }, presetId: { label: "profil précomposé" , texte: { regime: "technique"} }, crewIds: { label: "membres d’équipage" , texte: { regime: "technique"} }, postes: { label: "postes" }, upgrades: { label: "améliorations" }, dialogueId: { label: "dialogue" , texte: { regime: "technique"} }, amateur: { label: "amateur des arts", hint: "arbitrage maison (ACE 93 l.60-62) : contrepartie d’un Test de Sociabilité, lue par les jetons de Mécénat" }, appearance: { label: "apparence" }, anim: { label: "animation" , texte: { regime: "technique"} }, inventaire: { label: "inventaire" , texte: { regime: "technique"} }, objetsLibres: { label: "objets hors catalogue" }, carrieres: { label: "carrières", texte: { regime: "technique" } }, talentsDeCarriere: { label: "Talents de carrière", texte: { regime: "technique" } }, competencesDeCarriere: { label: "Compétences de carrière", texte: { regime: "technique" } }, dotationsDeCarriere: { label: "dotations de carrière", texte: { regime: "technique" } }, tirage: { label: "tirage du générateur" }, individu: { label: "identité des tirages" , texte: { regime: "technique"} }, light: { label: "lumière" }, merchant: { label: "marchand" }, etablissement: { label: "établissement tenu", texte: { regime: "technique"} }, tavernGame: { label: "jeu de taverne" }, usable: { label: "utilisable" }, combat: { label: "rôle au combat" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
@@ -781,7 +781,12 @@ export const encounterMemberSchema = nommerChamps(z.strictObject({
   mount: z.boolean().optional(),
   /** La monture chevauchée au spawn (pré-monté), parmi les montures de la rencontre. */
   ridesEntityId: ref(MONTURES_DE_LA_RENCONTRE).optional(),
-}), { entityId: { label: "entité" , texte: { regime: "technique"} }, camp: { label: "camp"  }, navireDeCampagne: { label: "navire de campagne" }, ai: { label: "intelligence artificielle" }, mount: { label: "monture" }, ridesEntityId: { label: "monture" , texte: { regime: "technique"} } });
+  /** Ce que le membre subit à l'ouverture de la rencontre (`applyOps`) : ses Blessures déjà perdues, ses États. EDO 14 l.17 ; EDO 16 l.9 ; EDO 19 l.33-54 */
+  ops: executeesDe().optional(),
+}).superRefine((m, ctx) => {
+  refuserLesDes(m.ops, ctx, 'ops');
+  for (const n of lecturesDuDR(m.ops)) ctx.addIssue({ code: 'custom', path: ['ops'], message: `participant « ${m.entityId.id} » : aucun Test ne lui donne ce DR, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
+}), { entityId: { label: "entité" , texte: { regime: "technique"} }, camp: { label: "camp"  }, navireDeCampagne: { label: "navire de campagne" }, ai: { label: "intelligence artificielle" }, mount: { label: "monture" }, ridesEntityId: { label: "monture" , texte: { regime: "technique"} }, ops: { label: "à l’ouverture" } });
 
 /** `EncounterDef` — les circonstances d'Avantage initial (`AA 84 l.51-63`) et la fin de combat. */
 export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({

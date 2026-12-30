@@ -19,6 +19,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { estUnHeros } from '../relations';
 import { profilDuPorteur } from '../statblock';
 import { ficheDObjetPorte } from './naissance';
+import { gabaritDObjet, instanceDuGabarit } from './gabarit';
 import { objetAuProfilEffectif } from './profilEffectif';
 
 /** Famille générique de munitions. LDB 14 l.140 ; LDB 62 l.74-76, l.99, l.101, l.106-129. */
@@ -174,17 +175,32 @@ export function loadedAmmo(
   return capture ?? selectedAmmo(resolveTrapping, c, weapon, cat);
 }
 
+/** La munition du coup de `weapon` : celle qu'elle a chargée (`loadedAmmo`), ou, d'une fiche qui n'en compte aucune, la représentative
+ *  (`Weapon.defaultAmmo`) d'une arme d'équipe, que rien ne décompte. LDB 85 l.9 ; LRCC 21 l.267-288 */
+export function munitionDuCoup(resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon, cat: Catalogue): ItemInstance | undefined {
+  const chargee = loadedAmmo(resolveTrapping, c, weapon, cat);
+  if (chargee || !weapon.defaultAmmo || !qualiteACapacite(weapon, 'crewedTeam', cat) || compteSesMunitions(resolveTrapping, c, weapon, cat)) return chargee;
+  const gabarit = gabaritDObjet(weapon.defaultAmmo, resolveTrapping, undefined, cat);
+  return gabarit ? instanceDuGabarit(gabarit, weapon.defaultAmmo) : undefined;
+}
+
 /** La munition que `w` réclame et que `c`, qui compte les siennes (`compteSesMunitions`), n'a plus ; `undefined` : rien ne lui manque.
  *  Lue par le refus de tirer, la recharge du Tour et la décision de l'IA. LDB 62 l.99, l.333 */
 export function munitionQuiManque(resolveTrapping: TrappingResolver, c: Combatant, w: Weapon, cat: Catalogue): NomDeDonnee | undefined {
   return compteSesMunitions(resolveTrapping, c, w, cat) && !loadedAmmo(resolveTrapping, c, w, cat) ? libelleMunitionRequise(resolveTrapping, w, cat) : undefined;
 }
 
+/** La Portée et les Dégâts de `w` que tire `munition` : ceux de sa munition ordinaire (`Weapon.munitionOrdinaire`) quand celle-ci n'a
+ *  pas l'Atout nommé. LRCC 21 l.185 */
+const profilSousLaMunition = (w: Weapon, munition: Pick<ItemInstance, 'qualities'>): Pick<Weapon, 'range' | 'damage'> =>
+  w.munitionOrdinaire && !munition.qualities.some((q) => q.id === w.munitionOrdinaire!.sans.id) ? w.munitionOrdinaire : w;
+
 /** Portée de TIR de l'arme `w` aux mains de `c` (mètres) : sa munition chargée (`loadedAmmo`) et le BF
  *  courant du tireur (paresseux). SOURCE UNIQUE des sites de combat (bandes, gates, IA, rendu). LDB 62. */
 export function porteeDeTir(resolveTrapping: TrappingResolver, c: Combatant, w: Weapon, cat: Catalogue = catalogueDuProcessus()): number | null {
   if (w.porteeDuBonus) return bonus(effectiveChar(c, w.porteeDuBonus, cat));
-  return effectiveWeaponRange(w, loadedAmmo(resolveTrapping, c, w, cat)?.ammoRangeMod, () => bonusDeForce(c, cat));
+  const munition = munitionDuCoup(resolveTrapping, c, w, cat);
+  return effectiveWeaponRange(munition ? profilSousLaMunition(w, munition) : w, munition?.ammoRangeMod, () => bonusDeForce(c, cat));
 }
 
 /** CHARGE une arme : pose ENSEMBLE, DANS SON REGISTRE, l'état de charge (`loaded`, `reloadProgress`,
@@ -209,7 +225,8 @@ export function loadWeapon(
   reg.atoutEntame = undefined;
   reg.minuterie = undefined;
   reg.loadedAmmoUid = captured;
-  if (weapon) reg.chambered = magazineSize(munition ? weaponWithAmmo(weapon, munition, cat) : weapon, cat); // LDB 62 l.227, l.229 ; TOS 19 l.50
+  const tiree = weapon && munitionDuCoup(resolveTrapping, c, weapon, cat);
+  if (weapon) reg.chambered = magazineSize(tiree ? weaponWithAmmo(weapon, tiree, cat) : weapon, cat); // LDB 62 l.227, l.229 ; TOS 19 l.50
 }
 
 /** La Recharge atteinte de `weapon` de `c` : un tir de plus au chargeur d'une Salve, le plein de toute autre (`loadWeapon`).
@@ -270,6 +287,11 @@ export function setReloadProgress(c: Combatant | undefined, weapon: Weapon | und
   if (reg) reg.reloadProgress = Math.max(0, dr);
 }
 
+/** Il reste `tirs` tirs au chargeur de `weapon`, DANS son registre. Mute en place. LRCC 21 l.288 */
+export function regarnirLeChargeur(c: Combatant, weapon: Weapon, tirs: number): void {
+  loadRegister(c, weapon, 'ecriture').chambered = tirs;
+}
+
 /** Choisit `uid` pour munition de `weapon` (ou de la pièce `poste`) ; rend vrai quand le coup chargé n'est plus celui
  *  choisi, l'arme à décharger par l'appelant. LDB 62 l.333 ; MDG 57 l.45-59 ; `docs/plans/2026-08-16-hud-combat.md` §1. */
 export function choisirLaMunition(
@@ -311,7 +333,7 @@ export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Cata
   const ammo = sansMagieEndormie(objetAuProfilEffectif(munition, cat), cat);
   const payants = ammo.qualities.filter((q) => entreeDe('trappings', munition.trappingId, cat)?.atoutsPayants?.some((id) => id === q.id));
   const retenu = payants.find((q) => q.id === atoutChoisi);
-  const w = weapon.damage;
+  const w = profilSousLaMunition(weapon, ammo).damage;
   const a = ammo.damage;
   const qualities: QualityInstance[] = weapon.qualities.map((q) => ({ ...q }));
   for (const q of [...ammo.qualities, ...qualitesHorsArme(munition, weapon, cat)]) {
@@ -329,7 +351,7 @@ export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Cata
     ? { plusBF: w.plusBF || (a != null && 'plusBF' in a && a.plusBF), flat: w.flat + (a != null && 'flat' in a ? a.flat : 0), ...(w.talentsInclus ? { talentsInclus: w.talentsInclus } : {}) }
     : 'aucun' in w ? (a ?? w) : w; // arme « Spécial » (literal) → inchangée
   const fusionnee: Weapon = {
-    ...weapon, damage, qualities,
+    ...weapon, range: profilSousLaMunition(weapon, ammo).range, damage, qualities,
     ...(munition.trappingId !== undefined ? { munition: munition.trappingId } : {}),
     ...(ammo.removedQualities ? { removedQualities: [...new Set([...(weapon.removedQualities ?? []), ...ammo.removedQualities])] } : {}),
     ...(ammo.onHitEffects ? { onHitEffects: [...(weapon.onHitEffects ?? []), ...ammo.onHitEffects] } : {}),

@@ -65,6 +65,15 @@ export function deplacerLEntite(scene: Scene, id: string, to: Pt, cat: Catalogue
   return normaliserLesAppuis(emporterLesObjets(scene, pose, id, cat), cat);
 }
 
+/** `scene` où l'entité `id` ne se cache plus (`combat.hiddenUntilCombat`) : elle entre en scène. PUR. */
+export const montrerLEntite = (scene: Scene, id: string): Scene => ({
+  ...scene, entities: scene.entities.map((e) => {
+    if (e.id !== id || !e.combat?.hiddenUntilCombat) return e;
+    const { hiddenUntilCombat: _, ...combat } = e.combat;
+    return { ...e, combat };
+  }),
+});
+
 /** `scene` hors du décor `id` et de ce qu'il porte. */
 export const sansLeDecor = (scene: Scene, id: string): Scene => ({ ...scene, entities: scene.entities.filter((e) => e.id !== id && e.sur !== id) });
 

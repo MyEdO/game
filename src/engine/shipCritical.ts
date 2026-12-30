@@ -32,6 +32,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { valeurSansActeur } from './formule';
 import { drDuTypeDeTest, ficheDeLaCoque, ficheEquipee, hullNavalTraits, navalTraitsDe, shipHasNavalTrait } from './navalTraits';
 import type { Applique, ObjetTenu } from './faits';
 import type { Combatant, ConditionInstance, LigneDeDR, ModLine, NavalTraitRef, ShipPoste } from './types';
@@ -202,7 +203,7 @@ export function navigationSousSesEtats(navire: PorteurDEtats | undefined, skill:
   const navigue = collectionDuCatalogue('propulsions', cat).some((p) => p.skill.id === skill.id);
   return etatsAuCatalogue(navire, cat).flatMap(({ id, passive }) => (passive ?? []).flatMap((op): LigneDeDR[] => {
     const dr = op.op === 'testMod' && op.unite === 'dr' && navigue ? op.amount
-      : op.op === 'skillDRBonus' && typeof op.bonus === 'number' && op.skill && refCouvre(op.skill, skill) ? op.bonus : 0;
+      : op.op === 'skillDRBonus' && op.skill && refCouvre(op.skill, skill) ? valeurSansActeur(op.bonus, cat) : 0;
     return dr ? [{ label: refLabel('etats', { id }, undefined, cat), famille: 'jet', dr, ref: { category: 'etats', id } }] : [];
   }));
 }
@@ -238,13 +239,13 @@ export function propulsionAvarieeDuNavire(
 
 /** Le DR que les Critiques et les États de `navire` retirent aux Tests de `skill`, Spécialisation comprise. MDG 70 l.21, l.58-62, l.97-102 */
 export function drDuCritiqueDeNavire(navire: PorteurDAvaries | undefined, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus()): number {
-  const desCritiques = passifsDesCritiques(navire?.critEntriesSuffered, cat).reduce((dr, { op }) => (op.op === 'skillDRBonus' && typeof op.bonus === 'number' && op.skill && refCouvre(op.skill, skill) ? dr + op.bonus : dr), 0);
+  const desCritiques = passifsDesCritiques(navire?.critEntriesSuffered, cat).reduce((dr, { op }) => (op.op === 'skillDRBonus' && op.skill && refCouvre(op.skill, skill) ? dr + valeurSansActeur(op.bonus, cat) : dr), 0);
   return navigationSousSesEtats(navire, skill, cat).reduce((dr, ligne) => dr + ligne.dr, desCritiques);
 }
 
 /** Le DR que les Critiques et les États de `navire` retirent au Test d'équipage `testTypeId`. MDG 70 l.100 */
 export function drDuCritiqueAuTestDEquipage(navire: PorteurDAvaries | undefined, testTypeId: string, cat: Catalogue = catalogueDuProcessus()): number {
-  return drDuTypeDeTest([...passifsDesCritiques(navire?.critEntriesSuffered, cat).map(({ op }) => op), ...etatsAuCatalogue(navire, cat).flatMap(({ passive }) => passive ?? [])], testTypeId);
+  return drDuTypeDeTest([...passifsDesCritiques(navire?.critEntriesSuffered, cat).map(({ op }) => op), ...etatsAuCatalogue(navire, cat).flatMap(({ passive }) => passive ?? [])], testTypeId, cat);
 }
 
 /** L'Enc que les Critiques `cles` font sortir de la cale à chaque Round. EER 014 l.66. PUR. */
@@ -253,8 +254,8 @@ export const encPerduParRound = (cles: readonly string[] | undefined, cat: Catal
 
 /** Les malus de cible que les États de `navire` mettent aux Tests de Navigation qui le dirigent. MSRC 29 l.43. PUR. */
 export const malusDeBarreDesEtats = (navire: PorteurDEtats | undefined, cat: Catalogue): ModLine[] =>
-  etatsAuCatalogue(navire, cat).flatMap(({ id, passive }) => (passive ?? []).flatMap((op): ModLine[] => (op.op === 'testMod' && op.unite !== 'dr' && typeof op.amount === 'number'
-    ? [{ label: refLabel('etats', { id }, undefined, cat), value: op.amount, famille: 'circonstance', ref: { category: 'etats', id } }] : [])));
+  etatsAuCatalogue(navire, cat).flatMap(({ id, passive }) => (passive ?? []).flatMap((op): ModLine[] => (op.op === 'testMod' && op.unite !== 'dr'
+    ? [{ label: refLabel('etats', { id }, undefined, cat), value: valeurSansActeur(op.amount, cat), famille: 'circonstance', ref: { category: 'etats', id } }] : [])));
 
 /** Le navire obéit-il encore à sa barre ? MDG 70 l.74. PUR. */
 export const obeitALaBarre = (navire: PorteurDEtats | undefined, cat: Catalogue): boolean => !etatsAuCatalogue(navire, cat).some((e) => e.sansVirage);

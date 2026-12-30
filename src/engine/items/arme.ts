@@ -55,6 +55,8 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   passifDArme: true,
   removedQualities: true,
   minRangeBand: true,
+  minRangeM: true,
+  munitionOrdinaire: true,
   sizeFor: true,
   requiresMastery: true,
   manieAussi: true,
@@ -87,9 +89,9 @@ export function copierIntrinseques(source: ProprietesIntrinsequesDObjet, arme = 
   const copie: ProprietesIntrinsequesDObjet = {};
   for (const cle of Object.keys(CLES_INTRINSEQUES_D_OBJET) as (keyof typeof CLES_INTRINSEQUES_D_OBJET)[]) {
     const valeur = source[cle];
-    if (valeur !== undefined && (!arme || CLES_INTRINSEQUES_D_OBJET[cle])) Object.assign(copie, { [cle]: structuredClone(valeur) });
+    if (valeur !== undefined && (!arme || CLES_INTRINSEQUES_D_OBJET[cle])) Object.assign(copie, { [cle]: valeur });
   }
-  return copie;
+  return structuredClone(copie);
 }
 
 /** La `Weapon` du moteur d'un profil d'arme de DONNÉE (`ArmeDerivee`) : ses Groupes par leur id. */

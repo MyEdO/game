@@ -33,8 +33,8 @@ import { sexeSchema } from '../../../src/data/schemas/grammaire/valeurs/apparenc
 const bundledFiles = listerProjetsLivres();
 
 /** Erreurs de contenu d'un paquet, chacune NOMMANT son fautif (scène / portée / réf) — jamais un compte. */
-function erreursDe(doc: Pick<ProjectDoc, 'scenes' | 'worldMap'>, cat?: Catalogue): string[] {
-  return validateScene(doc.scenes, doc.worldMap, undefined, cat)
+function erreursDe(doc: Pick<ProjectDoc, 'scenes' | 'worldMap' | 'narratif'>, cat?: Catalogue): string[] {
+  return validateScene(doc.scenes, doc.worldMap, doc.narratif, cat)
     .filter((w) => w.level === 'error')
     .map((w) => `${w.sceneId} [${w.scope}${w.refId ? ` ${w.refId}` : ''}] ${w.message}`);
 }
@@ -99,13 +99,14 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
    * combattant anonyme).
    * Le `label` d'entité, lui, est facultatif : les ennemis de rencontre n'en portent pas.
    */
-  it.each(bundledFiles.map((f) => [f] as const))('%s : toute entité PERSONNAGE porte un nom résoluble (réf, ou label de statbloc)', (file) => {
+  it.each(bundledFiles.map((f) => [f] as const))('%s : toute entité PERSONNAGE porte un nom résoluble (réf, preset, ou label de statbloc)', (file) => {
     const doc = parseProject(lireProjetLivre(file), catalogueDuPaquet(file));
+    const presets = new Map((doc.narratif?.presetsPnj ?? []).map((p) => [p.id, p.profil]));
     const anonymes: string[] = [];
     for (const sc of doc.scenes)
       for (const e of sc.entities) {
         if (e.kind !== 'personnage') continue;
-        if (!idDuCorps(e) && !e.statblock?.label && !e.label) anonymes.push(`${sc.id}:${e.id}`);
+        if (!idDuCorps(e) && !e.statblock?.label && !e.label && !presets.get(e.presetId ?? '')?.label) anonymes.push(`${sc.id}:${e.id}`);
       }
     expect(anonymes, 'entité(s) de personnage sans nom — le combattant spawne anonyme (spawn.ts:339)').toEqual([]);
   });

@@ -565,10 +565,10 @@ export const flowTestAJeteurSchema = testDeDonnee(
 const chacunSchema = enumNomme({ tous: 'réussi si tous réussissent', unSuffit: 'réussi si un seul réussit', pourSoi: 'chacun pour soi', compter: 'réussi si tous réussissent, la suite au nombre de réussites' });
 const champsDuTestDeChacun = { chacun: chacunSchema.optional() };
 const metaDuTestDeChacun: MetaDesChamps<typeof champsDuTestDeChacun> = { chacun: { label: 'chaque héros fait le Test' } };
-/** Les champs qu'un Test que chaque héros fait (`chacun`) exclut : le jeteur choisi, ce que lui seul regarde et ce qui s'oppose. */
+/** Les champs qu'un Test que chaque héros fait (`chacun`) exclut : le jeteur choisi et ce que lui seul regarde. */
 function borneLeTestDeChacun(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
   if (v.chacun === undefined) return;
-  for (const champ of ['testeur', 'regarde', 'opposed'])
+  for (const champ of ['testeur', 'regarde'])
     if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test que chaque héros fait : \`chacun\` exclut \`${champ}\`.` });
 }
 
@@ -649,14 +649,14 @@ function exigerDuTest(...champs: readonly ChampExigibleDuTest[]) {
 
 /** Le `porteur` dont le Test FIXE (`testFixeSchema`) exige les `champs` (`exigerDuTest`), sa sortie resserrée d'autant
  *  (`JetFixe`, `engine/flowCore.ts`) : le prédicat ne se joue que sur un porteur sans faute. Le porteur est un nœud qui
- *  compose `testFixeSchema` sous `test`, ou l'entrée d'un document (`affinerEntree`) dont le schéma le compose. */
+ *  compose `testFixeSchema` sous `test`, facultatif s'il le déclare tel, ou l'entrée d'un document (`affinerEntree`) dont le schéma le compose. */
 export function porteurDeTestFixe<S extends z.ZodType<object>, const K extends ChampExigibleDuTest>(porteur: S, ...champs: readonly K[]) {
   type Sortie = z.output<S>;
-  type Test = z.output<typeof testFixeSchema>;
+  type Exige = Required<Pick<z.output<typeof testFixeSchema>, K>>;
   const fixe = porteur.superRefine(exigerDuTest(...champs)).refine(
-    (v: Sortie): v is Sortie & { test: Required<Pick<Test, K>> } => {
+    (v: Sortie): v is Sortie & (Sortie extends { test: unknown } ? { test: Exige } : { test?: Exige }) => {
       const test: unknown = Reflect.get(v, 'test');
-      return estObjet(test) && champs.every((c) => test[c] !== undefined);
+      return test === undefined || estObjet(test) && champs.every((c) => test[c] !== undefined);
     },
     { when: (p) => p.issues.length === 0 },
   );
@@ -683,8 +683,9 @@ function declarerTestFixe<N extends z.ZodType>(porteur: N, champs: readonly Cham
 export const declarationDeTestFixe = (noeud: unknown): TestFixe | undefined =>
   typeof noeud === 'object' && noeud !== null ? TESTS_FIXES.get(noeud) : undefined;
 
-/** Ce qui déplace un vortex à son Tableau de mouvements (`deplacementDuVortex`) : sa distance et son Test de trajectoire. VDM 10 l.78-82 */
-export const deplacementDuVortexSchema = marquerProduit(nommerChamps(porteurDeTestFixe(z.strictObject({ distance: diceSpecSchema, test: testFixeSchema }), 'difficulty'), {
+/** Ce qui déplace un vortex à son Tableau de mouvements (`deplacementDuVortex`) : sa distance et son Test de trajectoire ; sans Test,
+ *  il part toujours vers le cap choisi. VDM 10 l.78-82 ; LRCC 23 l.171 */
+export const deplacementDuVortexSchema = marquerProduit(nommerChamps(porteurDeTestFixe(z.strictObject({ distance: diceSpecSchema, test: testFixeSchema.optional() }), 'difficulty'), {
   distance: { label: 'distance de chaque déplacement (m)' }, test: { label: 'Test de trajectoire' },
 }), 'deplacementDuVortexSchema', 'deplacement');
 

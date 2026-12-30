@@ -222,6 +222,8 @@ Le corps d'une entité nomme son type (#2968) : `decor` (`props.json`), et d'un 
 le valide dans son catalogue (`corpsValide`, `projets/jeu-de-role/campagnes/lib.mjs`).
 Une coque RICHE (équipage exposé `crewIds`, artillerie `postes`, améliorations `upgrades`) se pose en
 `entities` + s'enrôle via `encounters[].members` (plus expressif que le terse).
+Un membre qui ouvre la rencontre blessé, *Surpris* ou sous un autre État le porte à ses `ops` (`encounterMember.ops`), jouées à
+l'ouverture, sans dé ni DR. Exemple : `edo-ch2-mutants` (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json`).
 La bête qui tire un navire est une entité `creature` à la `station` `{ id: 'attelage' }`, nommée aux `crewIds` de la coque et enrôlée
 comme elle : posée sur sa case, elle prend place à l'eau devant la proue (`autoFormCrews`).
 

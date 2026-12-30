@@ -40,7 +40,7 @@ import {
   type Parmi,
 } from './ref';
 import { entreeDe, libelleDe, type Catalogue } from '../catalogue/catalogue';
-import { listesHorsDesArcanes, runesDeDotation } from '../catalogue/ids';
+import { listesHorsDesDomaines, runesDeDotation } from '../catalogue/ids';
 
 import { CIBLE_D_APPARTENANCE, RACINE_D_APPARENCE } from './sousListes';
 import { porteLeMarqueur, type FormeDeMarqueur } from '../catalogue/marqueurs';
@@ -319,7 +319,7 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
     if (t.arg === undefined) return;
     const refusDIndividu = regime === 'scene' ? null : `Trait « ${t.id} » : « ${t.arg} » désigne une personne de la scène ; hors d'une scène, sa Cible est un Groupe.`;
     const refusDeRegistre = argDIndividu(t.id, t.arg, cat()) ? refusDIndividu
-      : listesHorsDesArcanes(t.id, cat()).some((liste) => liste.id === t.arg) ? null
+      : listesHorsDesDomaines(t.id, cat()).some((liste) => liste.id === t.arg) ? null
       : refusDArgHorsRegistre(t.id, t.arg, specialisations.refus);
     for (const refus of [refusDArgDeTrait(t.id, t.arg, specialisations.marqueurDeLaForme), refusDeRegistre, refusDeVarianteDeCible(t.id, t.arg, cat())]) {
       if (refus) ctx.addIssue({ code: 'custom', path: ['arg'], message: refus });

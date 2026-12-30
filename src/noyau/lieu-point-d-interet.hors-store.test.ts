@@ -108,3 +108,21 @@ describe('le choix `ecranDuLieu.entrer`', () => {
     expect([g().scene?.id, g().lieuOuvert, dernier()]).toEqual(['poi-place', true, { motif: 'ecranDuLieuFerme' }]);
   });
 });
+
+describe('l’arrivée dans la scène du lieu', () => {
+  it('le groupe s’y pose et joue le déclencheur de sa case ; déjà dans la scène, fermer l’écran ne le rejoue pas', () => {
+    resetSceneRegistry();
+    banc = ouvrirLeBanc({ catalogue: CATALOGUE });
+    g().fixerLeGroupe(tousLesHerosDeScenario(idsDeTest));
+    const place = scene('poi-place');
+    place.triggers = [{ id: 'accueil', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'arrive', value: true } } }];
+    g().chargerLeProjet({ scenes: [scene('en-route'), place], entryId: 'en-route', worldMap, projet: null });
+    banc.setState((s) => ({ compagnies: s.compagnies.map((c) => ({ ...c, position: { lieu: lieuDeTest('bourg') } })), lieuOuvert: true }));
+    g().fenetreFermer('ecranDuLieu');
+    expect([g().scene?.id, g().flags.arrive]).toEqual(['poi-place', true]);
+    banc.setState({ flags: {} });
+    g().ouvrirLeLieu();
+    g().fenetreFermer('ecranDuLieu');
+    expect([g().lieuOuvert, g().flags.arrive]).toEqual([false, undefined]);
+  });
+});

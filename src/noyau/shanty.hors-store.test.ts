@@ -13,11 +13,16 @@ import { crewRoleValue, crewTestModOf } from '../engine/crewMorale';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { fenetreDeLaChanson } from './combat/chansonDeMarin';
 import { fermetureDuReglage } from './rollFlowSpecs';
-import { endShanty, applyShantyToCrew, etapeDeLaChanson, quartIndex, QUART_MINUTES } from './shipCrew';
+import { endShanty } from './finDuChant';
+import { applyShantyToCrew, etapeDeLaChanson, quartIndex, QUART_MINUTES } from './shipCrew';
+import { jouerLIssueDuTest } from './triggeredEffects';
+import { resolveFlowTest } from './combat/triggeredTest';
 import { makeRNG } from '../engine/dice';
 import { deFixe } from '../engine/dice.testkit';
 import { rollBatchParticipant } from './cascade';
-import { evaluateTest, cibleDuTest } from '../engine/tests';
+import { ECHEC_SANS_JET, evaluateTest, cibleDuTest } from '../engine/tests';
+import { issueDeTest } from '../engine/issueDeTest';
+import { EMPTY_FLOW } from '../engine/flowCore';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 
 import { sommeDesModificateursDR, type Combatant, type SkillInstance } from '../engine/types';
@@ -168,6 +173,35 @@ describe('Flux « Chanson de marin » (Talent, MDG 39 l.32-40)', () => {
     expect(endShanty(banc.getState, bard)).toEqual([FIN(bard, CHANT.label, chant), FIN(marinC, CHANT.label, chant)]);
     for (const c of st.battle!.combatants) expect(skillDRBonus(c, { id: 'corps-a-corps' })).toBe(0);
     expect(bard.singingShanty).toBeUndefined();
+  });
+
+  /** L'entonne, puis fait jouer `test` au barde ; chante-t-il encore, et son équipage en profite-t-il ? */
+  const apres = (test: (barde: Combatant) => void): boolean[] => {
+    openShanty();
+    reussir();
+    test(surLePont('barde'));
+    return [!!surLePont('barde').singingShanty, skillDRBonus(surLePont('marin'), { id: 'corps-a-corps' }) > 0];
+  };
+  const FINI = [false, false], TIENT = [true, true];
+
+  it.each([['perdu', FINI], ['gagne', TIENT], [undefined, TIENT]] as const)('Test opposé %s, son dé raté dans les trois cas : le chant %j (l.38)', (oppose, attendu) => {
+    expect(apres((barde) => jouerLIssueDuTest(banc.getState, barde, {
+      issue: issueDeTest(ECHEC_SANS_JET, { requis: 0 }, banc.getState().catalogue), de: 80, jet: { porteur: barde.id, teste: { characteristic: 'force' } }, set: banc.setState, ...(oppose ? { oppose } : {}),
+    }))).toEqual(attendu);
+  });
+
+  it.each([[99, FINI], [1, TIENT]] as const)('Test opposé joué à sa fenêtre, son dé à %i (l.38)', (de, attendu) => {
+    expect(apres((barde) => {
+      resolveFlowTest(
+        { get: banc.getState, set: banc.setState, target: barde, caster: surLePont('ennemi'), label: 'Bras de fer' },
+        { kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire', opposed: { attacker: 'force' } }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW },
+        EMPTY_FLOW,
+      );
+      const { id } = banc.getState().pendingCascade!.participants[0];
+      banc.getState().jetLancer('cascade', id);
+      banc.getState().jetImposerLeResultat('cascade', de, id);
+      banc.getState().jetValider('cascade');
+    })).toEqual(attendu);
   });
 
   it('les effets de chant portent effectId === shantyId ; endShanty retire PAR effectId (pas par libellé)', () => {

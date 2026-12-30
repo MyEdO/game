@@ -215,7 +215,7 @@ export const franchissementDeZoneSchema = enumNomme({ entree: 'en y entrant', so
  *  DSLF 018 l.49 */
 export const cibleObjetSchema = nommerChamps(z.strictObject({
   dans: enumNomme({ tenus: 'tenu ou porté', possessions: 'parmi ses possessions' }),
-  nature: enumNomme({ aliment: 'aliment', liquide: 'liquide', sauvage: 'aliment cueilli ou chassé' }).optional(),
+  nature: enumNomme({ aliment: 'aliment', liquide: 'liquide', sauvage: 'aliment cueilli ou chassé', alimentOuVetement: 'aliment ou vêtement' }).optional(),
   matiere: matiereViseeSchema.optional(),
   magique: z.boolean().optional(),
   deValeur: z.literal(true).optional(),

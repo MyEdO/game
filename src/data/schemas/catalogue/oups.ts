@@ -26,22 +26,23 @@ export const incidentDeTirDuCoeur = (cat: Catalogue) => documentDesOups(cat).inc
 /** La table de l'Incident de Tir du cœur ; absente quand le jet de la Maladresse le résout. CRB 036 l.108-113 */
 export const tableDIncidentDeTir = (cat: Catalogue) => incidentDeTirDuCoeur(cat).table;
 
-/** Une table de l'Incident de Tir : celle du cœur, ou celle des ratés d'une munition, par son id. DPG 30 l.161-167 */
+/** Une table de l'Incident de Tir : celle du cœur, ou celle des ratés d'une arme ou d'une munition, par son id. DPG 30 l.161-167 ; LRCC 21 l.137-203 */
 export type TableDIncident = 'incidentDeTir' | `incidentDeTir:${string}`;
 
-/** Les ratés de la munition `id` et la table où ils se tirent ; `undefined` : l'Incident de Tir du cœur. DPG 30 l.159-167 */
-export function incidentDeLaMunition(id: string | undefined, cat: Catalogue) {
+/** Les ratés propres à la possession `id` et la table où ils se tirent ; `undefined` : l'Incident de Tir du cœur. DPG 30 l.159-167 ; LRCC 21 l.137-203 */
+export function ratesPropresDe(id: string | undefined, cat: Catalogue) {
   const incident = entreeDe('trappings', id, cat)?.incidentDeTir;
   return incident && { ...incident, tableau: `incidentDeTir:${id!}` as const };
 }
 
+type TableDeRates = NonNullable<ReturnType<typeof ratesPropresDe>>['table'];
 /** Chaque table de l'Incident de Tir du catalogue, celle du cœur devant. CRB 036 l.108-113 ; DPG 30 l.161-167 */
-export const tablesDIncidentDeTir = memoParIdentite((cat: Catalogue): ReadonlyMap<TableDIncident, NonNullable<ReturnType<typeof incidentDeLaMunition>>['table']> => {
+export const tablesDIncidentDeTir = memoParIdentite((cat: Catalogue): ReadonlyMap<TableDIncident, TableDeRates> => {
   const duCoeur = cat['oups.json'] && tableDIncidentDeTir(cat);
-  return new Map([
+  return new Map<TableDIncident, TableDeRates>([
     ...(duCoeur ? [['incidentDeTir', duCoeur] as const] : []),
     ...(cat['trappings.json'] ? collectionDuCatalogue('trappings', cat) : []).flatMap(({ id }) => {
-      const incident = incidentDeLaMunition(id, cat);
+      const incident = ratesPropresDe(id, cat);
       return incident ? [[incident.tableau, incident.table] as const] : [];
     }),
   ]);

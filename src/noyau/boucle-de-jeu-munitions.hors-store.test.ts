@@ -314,6 +314,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   // armeUid)` choisit la munition de celle-là, et l'autre ne bouge pas.
   it('deux armes à distance tenues : recharger/choisir vise l’arme DÉSIGNÉE, l’autre garde son état', () => {
     const { H } = archer();
+    H.skills = [...H.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 5 }];
     H.items = [
       { uid: 'p1', label: 'Pistolet droit', kind: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
       { uid: 'p2', label: 'Pistolet gauche', kind: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },

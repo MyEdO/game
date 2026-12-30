@@ -21,13 +21,27 @@ export function deDeDispersion(cat: Catalogue = catalogueDuProcessus()): DeDeTab
   return deDeTirageDe<typeof dispersion>(garanti(cat['dispersion.json'], 'dispersion.json', 'document dispersion.json'));
 }
 
+const rangeesDuDiagramme = (cat: Catalogue): readonly RangeeDeDispersion[] =>
+  rangeesDe<typeof dispersion>(garanti(cat['dispersion.json'], 'dispersion.json', 'document dispersion.json'));
+
 /** La rangée du diagramme que désigne le dé de direction `direction`. LDB 14 l.142-149 */
 export function rangeeDeDispersion(direction: number, cat: Catalogue = catalogueDuProcessus()): RangeeDeDispersion {
-  return findTableEntry(rangeesDe<typeof dispersion>(garanti(cat['dispersion.json'], 'dispersion.json', 'document dispersion.json')), direction);
+  return findTableEntry(rangeesDuDiagramme(cat), direction);
 }
 
 /** La rangée décale-t-elle l'objet, donc demande-t-elle un dé de distance. LDB 14 l.149 */
 export const rangeeADistance = (r: Pick<RangeeDeDispersion, 'dx' | 'dy'>): boolean => r.dx !== 0 || r.dy !== 0;
+
+/** La direction du diagramme qui laisse ce qui tombe aux pieds du lanceur. LDB 14 l.142-149 */
+export const directionDuLanceur = (cat: Catalogue): number => garanti(rangeesDuDiagramme(cat).find((r) => r.depuis === 'lanceur'), 'dispersion.json', 'rangée du lanceur').min;
+
+/** La direction du diagramme la plus proche de la gauche, ou de la droite, d'un tir de `from` vers `to`. LRCC 21 l.138 */
+export function directionDuCote(from: Pt, to: Pt, cote: 'gauche' | 'droite', cat: Catalogue): number {
+  const sens = cote === 'droite' ? 1 : -1;
+  const [x, y] = [(from.y - to.y) * sens, (to.x - from.x) * sens];
+  const accord = ({ dx, dy }: RangeeDeDispersion) => (dx * x + dy * y) / Math.hypot(dx, dy);
+  return rangeesDuDiagramme(cat).filter(rangeeADistance).reduce((m, r) => (accord(r) > accord(m) ? r : m)).min;
+}
 
 /** La demi-distance en mètres entre `from` et `to`, plafond de la distance d'une arme de jet. LDB 14 l.149 */
 export const demiDistance = (from: Pt, to: Pt, echelle: Echelle): number => (distanceEntre(echelle, from, to) * (estContinue(echelle) ? echelle.metresParUnite : echelle)) / 2;

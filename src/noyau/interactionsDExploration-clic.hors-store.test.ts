@@ -47,6 +47,23 @@ describe('cliquerLaCase — intentions d’exploration jouées', () => {
     expect(banc.getState().flags[cleActionJouee('coffre', 'fouiller')]).toBe(true);
   });
 
+  it('rejoindre : un déclencheur qui ouvre un dialogue à l’arrivée fait tomber l’offre, sans refus', () => {
+    poser([coffre]);
+    banc.getState().cliquerLaCase(coffre.pos, coffre.id);
+    const { x, y } = banc.getState().partyPos;
+    poser([coffre]);
+    const scene = structuredClone(banc.getState().scene!);
+    scene.dialogues = [{ id: 'accueil', start: { id: 'n' }, nodes: [{ id: 'n', desc: '« Bonsoir ! »', choix: [] }] }];
+    scene.triggers = [{ id: 'seuil', rect: { x, y, w: 1, h: 1 }, once: true, flow: { kind: 'effet', effet: { type: 'startDialogue', dialogue: { id: 'accueil' } } } }];
+    banc.setState({ scene, refus: null });
+    banc.getState().cliquerLaCase(coffre.pos, coffre.id);
+    expect(banc.getState().partyPos).toMatchObject({ x, y });
+    expect(banc.getState().dialogue).not.toBeNull();
+    expect(banc.getState().refus).toBeNull();
+    expect(banc.getState().pendingInteract).toBeNull();
+    expect(banc.getState().flags[cleActionJouee('coffre', 'fouiller')]).toBeUndefined();
+  });
+
   it('refus : un figurant à portée ne parle pas, le refus le dit hors du journal, le pending tombe', () => {
     poser([figurant]);
     banc.setState({ pendingInteract: { id: 'autre', at: { x: 0, y: 0 } } } as never);

@@ -147,9 +147,21 @@ async function toutTient(page, quoi) {
  *  chaque passage. */
 const tirerSous = (contexte, graine) => contexte.addInitScript((g) => { let n = g; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647 }, graine)
 
-/** La page neuve, son écran titre posé, que `jouer` mène ; aucune erreur de page. */
+/** Retient dans `requetesSynchrones` ce que les pages de `contexte` demandent en se figeant (`complement/completer.ts`). */
+const compterLesSynchrones = (contexte) => contexte.addInitScript(() => {
+  window.requetesSynchrones = []
+  const ouvrir = XMLHttpRequest.prototype.open
+  XMLHttpRequest.prototype.open = function (...demande) {
+    if (demande[2] === false) window.requetesSynchrones.push(String(demande[1]))
+    return ouvrir.apply(this, demande)
+  }
+})
+
+/** La page neuve, son écran titre posé sans aucune requête synchrone (MyEdO/game#7977), que `jouer` mène ; aucune erreur de page. */
 async function partie(jouer) {
-  const page = await pageServie(navigateur, { sortie: racine, origine, erreurs, avant: (contexte) => tirerSous(contexte, GRAINE) }, [1280, 720], {}, '[data-piece="entrees"]')
+  const avant = async (contexte) => { await tirerSous(contexte, GRAINE); await compterLesSynchrones(contexte) }
+  const page = await pageServie(navigateur, { sortie: racine, origine, erreurs, avant }, [1280, 720], {}, '[data-piece="entrees"]')
+  assert.deepEqual(await page.evaluate(() => window.requetesSynchrones), [], 'l’écran titre attend des compléments')
   page.setDefaultTimeout(60_000)
   const clic = async (selecteur) => {
     await page.locator(selecteur).first().click()

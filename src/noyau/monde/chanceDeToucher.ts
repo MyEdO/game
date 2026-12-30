@@ -30,7 +30,7 @@ import {
 } from '../../engine/combat';
 import { porteeDeTir } from '../../engine/items/munitions';
 import { loadRegister } from '../../engine/weaponLoad';
-import { estATirer, incidentAChaqueTir, incidentDeTir, testMaladroit, touchesDeLExplosion, type Maladresse } from '../../engine/oups';
+import { drDeLExplosion, estATirer, incidentAChaqueTir, incidentDeTir, testMaladroit, touchesDeLExplosion, type Maladresse } from '../../engine/oups';
 import { tablesDIncidentDeTir } from '../../data/schemas/catalogue/oups';
 import { brasDeLaMain } from '../../engine/localisations';
 import { hasActiveFlag } from '../../engine/activeFlags';
@@ -192,7 +192,7 @@ function safeWounds(weapon: Weapon, target: Combatant, totalDamage: number, atta
 function explosionsDe(m: Maladresse, chargee: number, cat: Catalogue): readonly { dr: number; touches: number; part: number }[] {
   if (!estATirer(m)) return m.explosion ? [{ dr: m.explosion.dr, touches: touchesDeLExplosion(m, chargee), part: 1 }] : [];
   const table = m.tableau === 'oups' ? undefined : tablesDIncidentDeTir(cat).get(m.tableau);
-  return (table?.entries ?? []).flatMap(({ explosion, min, max }) => (explosion ? [{ dr: explosion.dr, touches: 1, part: (max - min + 1) / table!.die.sides }] : []));
+  return (table?.entries ?? []).flatMap(({ explosion, min, max }) => (explosion ? [{ dr: drDeLExplosion(explosion, m.jetDuTest), touches: 1, part: (max - min + 1) / table!.die.sides }] : []));
 }
 
 /** Les Blessures que le tir de `weapon` coûte en moyenne à son tireur, par l'explosion de ses Incidents de Tir (`incidentDeTir`) ;

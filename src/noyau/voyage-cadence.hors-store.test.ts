@@ -132,6 +132,20 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
     expect(typeof day.sea!.hullDelta).toBe('number');
   });
 
+  it('l’entretien du minuit se joue lui aussi sans fenêtre, ses jets au journal ; jour par jour, il s’ouvre (#4172)', () => {
+    const minuit = (cadence: VoyageCadence) => {
+      freshSea();
+      get().partirEnVoyage('r1', 'mer', { cadence });
+      set({ pendingCascade: null, pendingRest: null, journal: [], lastUpkeepDay: 0, gameTime: 23 * 60, party: get().party.map((h, i) => (i ? h : { ...h, items: [], hunger: { days: 1, tests: 0, failures: 0 } })) } as never);
+      set({ vessel: { ...get().vessel!, provisions: undefined } });
+      get().avancerLeTemps(120);
+      return [get().pendingCascade?.purpose, get().party[0].hunger?.tests];
+    };
+    expect(minuit('commande')).toEqual([undefined, 1]);
+    expect(get().journal.length).toBeGreaterThan(0);
+    expect(minuit('jourParJour')).toEqual(['upkeep', 0]);
+  });
+
   it('chaque ligne du PV NOMME la Compétence lancée (Z5), DIT sa Difficulté, et porte le rôle en PROVENANCE (#1112 G5)', () => {
     get().partirEnVoyage('r1', 'mer', { cadence: 'commande' });
     const day = get().travelPlan!.log!.slice(-1)[0]!;

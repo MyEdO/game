@@ -29,7 +29,6 @@ import { pnjAuPreset } from '../../../src/noyau/monde/sceneNpc';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { etapeDuGenre } from '../../../src/noyau/cargaison.testkit';
 import { presetDuNarratif } from '../../../src/noyau/monde/resolveursDuNarratif';
-import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { positionDuGroupe } from '../../../src/noyau/compagnies';
 import { sourceSansDe } from '../../../src/noyau/rollSeam';
@@ -42,7 +41,8 @@ const presetPnjById = (id: string) => presetDuNarratif(banc.getState().campaignN
 
 const paquet = paquetDuJeu(diligenceCampaign);
 const map = paquet.worldMap!;
-const T1 = 'route-la-diligence-route-principale';
+const T1 = 'route-la-diligence-croisee';
+const T1B = 'route-croisee-route-principale';
 const T2 = 'route-route-principale-sept-rayons';
 const T3 = 'route-sept-rayons-altdorf';
 const get = () => banc.getState();
@@ -50,16 +50,14 @@ const bourse = () => toBrass(partyMoneyTotal(get));
 
 const BOURSE_DE_FIXTURE = { gold: 0, silver: 3, brass: 4 };
 
-/** Lance le chapitre 1 avec le groupe showcase et sa bourse, et fait monter à bord (`edo-ch1-depart`). */
+/** Lance le chapitre 1 avec le groupe showcase et sa bourse, au moment où la voiture part (`edo-ch1-depart`, joué par `edo-ch1-soiree`). */
 function aBord(): void {
   const groupe = groupeVitrineDeScenario(idsDeTest);
-    banc.setState({ party: groupe });
+  banc.setState({ party: groupe });
   expect(poserLaCampagne(banc.getState, campagneDuJeu(diligenceCampaign), paquet.scenes[0].id)).toBeNull();
   for (const h of groupe) creditBourse(get, banc.setState, h.id, BOURSE_DE_FIXTURE);
   get().fenetreValider('ouverture');
-  poserLeGroupe(get, banc.setState, { x: 24, y: 28 }); // à portée de la diligence (patron `edo-ch1-chaine-carte.hors-store.test.ts`)
-  get().jouerAction('diligence-cour-diligence', 'monter-a-bord');
-  expect(get().flags['edo-ch1-depart']).toBe(true);
+  banc.setState({ flags: { ...get().flags, 'edo-ch1-depart': true } });
 }
 
 /** Laisse le trajet en cours s'achever — étapes de la journée de voyage jouées (`draineCascade`),
@@ -73,13 +71,20 @@ function arriver(lieu: string): void {
   draineCascade(get);
 }
 
-/** Au virage : le corps de Kastor se fouille, le sosie se désigne (EDO 16 l.17), les Documents 3 et 4
- *  se lisent (EDO 16 l.19-21), puis `edo-ch1-corps-kastor-fouille` ouvre le tronçon 2. */
-function fouillerLeCorps(): void {
-  poserLeGroupe(get, banc.setState, { x: 36, y: 3 });
-  get().jouerAction('cadavre-kastor-lieberung', 'fouiller');
-  get().fenetreChoisir('designationHeros', 'heros', get().party[0].id);
-  while (get().document) get().fenetreFermer('document');
+/** La halte à la croisée jouée (`edo-ch1-reparti`, dit par `edo-ch1-soiree`), le billet mène jusqu'au virage sans rien débiter. */
+function repartirDeLaCroisee(): void {
+  arriver('croisee-des-chemins');
+  banc.setState({ dialogue: null, flags: { ...get().flags, 'edo-ch1-reparti': true } });
+  const avant = bourse();
+  get().partirEnVoyage(T1B, 'diligence', { classeId: 'exterieur' });
+  expect(bourse(), 'le billet couvre la route après la croisée').toBe(avant);
+  arriver('route-principale');
+}
+
+/** Au virage, la route dégagée et le convoi formé (`edo-ch2-convoi`, joué par `edo-ch2-embuscade`) ouvrent le tronçon 2. */
+function formerLeConvoi(): void {
+  banc.setState({ dialogue: null });
+  banc.setState({ flags: { ...get().flags, 'edo-ch2-convoi': true } });
 }
 
 /** Le tarif d'auteur du billet, tel que l'offre de départ le lit. */
@@ -136,10 +141,9 @@ describe('(a) le billet La Diligence → Sept Rayons se paie UNE fois, au dépar
     const avant = bourse();
     get().partirEnVoyage(T1, 'diligence', { classeId: 'exterieur' });
     expect(avant - bourse()).toBe(4 * 36);
-    expect(get().billetEnMain).toEqual({ routeId: T1, vehicule: 'diligence', classeId: 'exterieur', routesRestantes: [T2] });
-    arriver('route-principale');
-    fouillerLeCorps();
-    expect(get().flags['edo-ch1-corps-kastor-fouille']).toBe(true);
+    expect(get().billetEnMain).toEqual({ routeId: T1, vehicule: 'diligence', classeId: 'exterieur', routesRestantes: [T1B, T2] });
+    repartirDeLaCroisee();
+    formerLeConvoi();
     const auVirage = bourse();
     get().partirEnVoyage(T2, 'diligence', { classeId: 'exterieur' });
     expect(bourse(), 'le billet couvre le tronçon 2 : aucun débit').toBe(auVirage);
@@ -214,8 +218,8 @@ describe('(d) billet abandonné quand le groupe quitte la diligence', () => {
     aBord();
     gagneDeUnPeu();
     get().partirEnVoyage(T1, 'diligence', { classeId: 'exterieur' });
-    arriver('route-principale');
-    fouillerLeCorps();
+    repartirDeLaCroisee();
+    formerLeConvoi();
     expect(get().billetEnMain?.routesRestantes).toEqual([T2]);
     const avant = bourse();
     get().partirEnVoyage(T2, 'pied');

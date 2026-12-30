@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openRoundEndCascade } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -184,8 +184,9 @@ describe('Focalisation — Test étendu, un échec cumule son DR négatif (LDB 4
   });
 });
 
-describe('Cartographie à deux (EDOC 053 l.35) : la progression suit l’ordre du résolveur', () => {
+describe('Cartographie à deux, chacun son jet au cœur 5e (EDOC 053 l.35 ; CRB 076 l.115) : la progression suit l’ordre du résolveur', () => {
   it('progression 1, échec DR −1 puis réussite DR 1 : la progression appliquée est 1', () => {
+    banc.recomposer(catalogueDuJeu5e());
     const carto = (id: string): Combatant => combattantDeTest({ id, label: id, camp: 'groupe', weapons: [unarmedWeapon()],
       skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
     banc.setState({ party: [carto('a'), carto('b')], worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,

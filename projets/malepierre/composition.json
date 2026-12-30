@@ -3011,7 +3011,10 @@
     "spells": [],
     "appearance": {
      "species": "humain",
-     "tenue": "villageois"
+     "tenue": "villageois",
+     "habit": {
+      "id": "habit-de-gladiateur-a-louer"
+     }
     },
     "followsCharacterRules": true,
     "embauche": {
@@ -3154,7 +3157,10 @@
     ],
     "spells": [],
     "appearance": {
-     "species": "ogre"
+     "species": "ogre",
+     "habit": {
+      "id": "habit-d-ogre-mercenaire"
+     }
     },
     "embauche": {
      "semaines": 4,
@@ -3272,7 +3278,10 @@
     ],
     "spells": [],
     "appearance": {
-     "species": "halfling"
+     "species": "halfling",
+     "habit": {
+      "id": "habit-d-eclaireur-halfling"
+     }
     },
     "embauche": {
      "semaines": 4,
@@ -3388,7 +3397,10 @@
     ],
     "appearance": {
      "species": "humain",
-     "tenue": "villageois"
+     "tenue": "villageois",
+     "habit": {
+      "id": "robe-de-mage-a-louer"
+     }
     },
     "followsCharacterRules": true,
     "embauche": {
@@ -3519,7 +3531,10 @@
     "spells": [],
     "appearance": {
      "species": "humain",
-     "armurePortee": true
+     "armurePortee": true,
+     "habit": {
+      "id": "habit-de-chevalier-solitaire"
+     }
     },
     "followsCharacterRules": true,
     "embauche": {
@@ -3649,7 +3664,10 @@
     ],
     "spells": [],
     "appearance": {
-     "species": "haut-elfe"
+     "species": "haut-elfe",
+     "habit": {
+      "id": "habit-d-eclaireur-elfe"
+     }
     },
     "embauche": {
      "semaines": 4,
@@ -3783,7 +3801,10 @@
     ],
     "spells": [],
     "appearance": {
-     "species": "nain"
+     "species": "nain",
+     "habit": {
+      "id": "habit-de-tueur-de-trolls"
+     }
     },
     "embauche": {
      "semaines": 4,
@@ -3994,7 +4015,10 @@
     ],
     "spells": [],
     "appearance": {
-     "species": "haut-elfe"
+     "species": "haut-elfe",
+     "habit": {
+      "id": "habit-d-aenur"
+     }
     },
     "embauche": {
      "semaines": 10,
@@ -4044,12 +4068,12 @@
      {
       "id": "arme",
       "value": 5,
-      "arg": "coup-de-poing"
+      "arg": "dague"
      },
      {
       "id": "arme",
       "value": 5,
-      "arg": "dague"
+      "arg": "coup-de-poing"
      },
      {
       "id": "a-distance",
@@ -4188,10 +4212,10 @@
       "id": "veste-de-cuir"
      },
      {
-      "id": "coup-de-poing"
+      "id": "dague"
      },
      {
-      "id": "dague"
+      "id": "coup-de-poing"
      },
      {
       "id": "couteau-de-lancer"
@@ -4199,7 +4223,10 @@
     ],
     "spells": [],
     "appearance": {
-     "species": "humain"
+     "species": "humain",
+     "habit": {
+      "id": "habit-de-johann-le-surin"
+     }
     },
     "followsCharacterRules": true,
     "embauche": {
@@ -4332,7 +4359,18 @@
     "appearance": {
      "species": "humain",
      "tenue": "villageois",
-     "sex": "F"
+     "sex": "F",
+     "habit": {
+      "id": "armure-de-bertha"
+     },
+     "couleurs": {
+      "cheveux": {
+       "id": "cheveux-blonds"
+      },
+      "yeux": {
+       "id": "yeux-bleu-pale"
+      }
+     }
     },
     "followsCharacterRules": true,
     "embauche": {
@@ -4604,7 +4642,10 @@
      "bond-sournois"
     ],
     "appearance": {
-     "species": "skaven"
+     "species": "skaven",
+     "habit": {
+      "id": "harnais-de-veskit"
+     }
     },
     "embauche": {
      "semaines": 10,
@@ -5371,6 +5412,597 @@
      "ceinture",
      "insigne",
      "bottes"
+    ]
+   },
+   {
+    "id": "habit-de-chevalier-solitaire",
+    "type": "garde-robe",
+    "label": "Habit de chevalier solitaire",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-cramoisi"
+     },
+     "vet2": {
+      "id": "tissu-ecru"
+     }
+    },
+    "variantesPieces": {
+     "casque": {
+      "id": "heaume-ferme"
+     },
+     "cape": {
+      "id": "cape-en-lambeaux"
+     }
+    }
+   },
+   {
+    "id": "tenue-habit-de-chevalier-solitaire",
+    "type": "garde-robe",
+    "label": "Habit de chevalier solitaire",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-chevalier-solitaire",
+     "type": "tenue"
+    },
+    "pieces": [
+     "plumet",
+     "casque",
+     "tabard",
+     "gants",
+     "bottes",
+     "ceinture",
+     "haut-de-chausses",
+     "cape"
+    ]
+   },
+   {
+    "id": "habit-de-gladiateur-a-louer",
+    "type": "garde-robe",
+    "label": "Habit de gladiateur à louer",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "cuir-brun"
+     },
+     "vet2": {
+      "id": "tissu-cramoisi"
+     }
+    },
+    "variantesPieces": {
+     "baudrier": {
+      "id": "baudrier-sur-torse-nu"
+     },
+     "ceinture": {
+      "id": "ceinture-large"
+     },
+     "casque": {
+      "id": "masque-de-cuir"
+     },
+     "brassards": {
+      "id": "brassards-cloutes"
+     },
+     "haut-de-chausses": {
+      "id": "haut-de-chausses-mi-parti"
+     },
+     "bottes": {
+      "id": "bottes-a-revers"
+     }
+    },
+    "masque": [
+     "plastron"
+    ]
+   },
+   {
+    "id": "tenue-habit-de-gladiateur-a-louer",
+    "type": "garde-robe",
+    "label": "Habit de gladiateur à louer",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-gladiateur-a-louer",
+     "type": "tenue"
+    },
+    "pieces": [
+     "baudrier",
+     "haut-de-chausses",
+     "bottes",
+     "ceinture",
+     "casque",
+     "pagne",
+     "brassards",
+     "tatouages"
+    ]
+   },
+   {
+    "id": "habit-d-ogre-mercenaire",
+    "type": "garde-robe",
+    "label": "Habit d’ogre mercenaire",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-cramoisi"
+     },
+     "vet2": {
+      "id": "tissu-ocre"
+     }
+    }
+   },
+   {
+    "id": "tenue-habit-d-ogre-mercenaire",
+    "type": "garde-robe",
+    "label": "Habit d’ogre mercenaire",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-d-ogre-mercenaire",
+     "type": "tenue"
+    },
+    "pieces": [
+     "braies-de-brute",
+     "manches-de-brute",
+     "baudrier-de-brute",
+     "mante-de-brute",
+     "plaque-ventrale",
+     "bottes"
+    ]
+   },
+   {
+    "id": "habit-d-eclaireur-halfling",
+    "type": "garde-robe",
+    "label": "Habit d’éclaireur halfling",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-vert-sombre"
+     },
+     "vet2": {
+      "id": "tissu-ocre"
+     }
+    },
+    "variantesPieces": {
+     "ceinture": {
+      "id": "ceinture-large"
+     },
+     "cape": {
+      "id": "cape-en-lambeaux"
+     }
+    },
+    "arme": {
+     "id": "arc"
+    }
+   },
+   {
+    "id": "tenue-habit-d-eclaireur-halfling",
+    "type": "garde-robe",
+    "label": "Habit d’éclaireur halfling",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-d-eclaireur-halfling",
+     "type": "tenue"
+    },
+    "pieces": [
+     "marmite",
+     "cape",
+     "foulard",
+     "tunique-a-manches",
+     "haut-de-chausses",
+     "ceinture",
+     "carquois",
+     "besace"
+    ]
+   },
+   {
+    "id": "robe-de-mage-a-louer",
+    "type": "garde-robe",
+    "label": "Robe de mage à louer",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-brun"
+     },
+     "vet2": {
+      "id": "tissu-ocre"
+     }
+    },
+    "variantesPieces": {
+     "cape": {
+      "id": "cape-en-lambeaux"
+     },
+     "ceinture": {
+      "id": "ceinture-large"
+     },
+     "baudrier": {
+      "id": "bandouliere-a-parchemins"
+     }
+    }
+   },
+   {
+    "id": "tenue-robe-de-mage-a-louer",
+    "type": "garde-robe",
+    "label": "Robe de mage à louer",
+    "kind": "ensemble",
+    "habille": {
+     "id": "robe-de-mage-a-louer",
+     "type": "tenue"
+    },
+    "pieces": [
+     "robe",
+     "chapeau-pointu",
+     "cape",
+     "ceinture",
+     "baudrier",
+     "bottes",
+     "grimoire-ouvert",
+     "fioles-de-ceinture"
+    ]
+   },
+   {
+    "id": "habit-d-eclaireur-elfe",
+    "type": "garde-robe",
+    "label": "Habit d’éclaireur elfe",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-vert-sauge"
+     },
+     "vet2": {
+      "id": "tissu-ecru"
+     }
+    },
+    "variantesPieces": {
+     "cape": {
+      "id": "cape-bordee"
+     },
+     "brassards": {
+      "id": "brassards-cloutes"
+     }
+    },
+    "arme": {
+     "id": "arc"
+    }
+   },
+   {
+    "id": "tenue-habit-d-eclaireur-elfe",
+    "type": "garde-robe",
+    "label": "Habit d’éclaireur elfe",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-d-eclaireur-elfe",
+     "type": "tenue"
+    },
+    "pieces": [
+     "cape",
+     "chemise",
+     "pourpoint",
+     "haut-de-chausses",
+     "bottes",
+     "ceinture",
+     "carquois",
+     "brassards"
+    ]
+   },
+   {
+    "id": "habit-de-tueur-de-trolls",
+    "type": "garde-robe",
+    "label": "Habit de tueur de trolls",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-cramoisi"
+     },
+     "vet2": {
+      "id": "tissu-ocre"
+     }
+    },
+    "variantesPieces": {
+     "haut-de-chausses": {
+      "id": "haut-de-chausses-mi-parti"
+     },
+     "ceinture": {
+      "id": "ceinture-large"
+     }
+    },
+    "arme": {
+     "id": "grande_hache"
+    },
+    "coiffure": {
+     "id": "crete"
+    }
+   },
+   {
+    "id": "tenue-habit-de-tueur-de-trolls",
+    "type": "garde-robe",
+    "label": "Habit de tueur de trolls",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-tueur-de-trolls",
+     "type": "tenue"
+    },
+    "pieces": [
+     "haut-de-chausses",
+     "ceinture",
+     "bottes",
+     "tatouages"
+    ]
+   },
+   {
+    "id": "habit-d-aenur",
+    "type": "garde-robe",
+    "label": "Habit d’Aenur",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-indigo"
+     },
+     "vet2": {
+      "id": "tissu-ecru"
+     },
+     "metal": {
+      "id": "argent"
+     }
+    },
+    "variantesPieces": {
+     "cape": {
+      "id": "cape-bordee"
+     },
+     "plastron": {
+      "id": "plastron-en-mailles"
+     },
+     "epaulieres": {
+      "id": "epaulieres-d-ithilmar"
+     },
+     "brassards": {
+      "id": "brassards-d-acier"
+     },
+     "tassettes": {
+      "id": "tassettes-en-mailles"
+     }
+    },
+    "arme": {
+     "id": "zweihander"
+    }
+   },
+   {
+    "id": "tenue-habit-d-aenur",
+    "type": "garde-robe",
+    "label": "Habit d’Aenur",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-d-aenur",
+     "type": "tenue"
+    },
+    "pieces": [
+     "cape",
+     "plastron",
+     "epaulieres",
+     "chemise",
+     "haut-de-chausses",
+     "bottes",
+     "ceinture",
+     "diademe",
+     "brassards",
+     "tassettes"
+    ]
+   },
+   {
+    "id": "habit-de-johann-le-surin",
+    "type": "garde-robe",
+    "label": "Habit de Johann le Surin",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "cuir-noir"
+     },
+     "vet2": {
+      "id": "tissu-gris"
+     }
+    },
+    "variantesPieces": {
+     "gilet": {
+      "id": "gilet-de-cuir"
+     },
+     "bottes": {
+      "id": "bottes-a-revers"
+     },
+     "ceinture": {
+      "id": "ceinture-a-boucle"
+     }
+    },
+    "coiffure": {
+     "id": "cheveux-longs"
+    }
+   },
+   {
+    "id": "tenue-habit-de-johann-le-surin",
+    "type": "garde-robe",
+    "label": "Habit de Johann le Surin",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-johann-le-surin",
+     "type": "tenue"
+    },
+    "pieces": [
+     "manteau-long",
+     "gilet",
+     "chemise",
+     "haut-de-chausses",
+     "bottes",
+     "ceinture",
+     "bandouliere-de-couteaux",
+     "bourse-en-main",
+     "balafre",
+     "foulard"
+    ]
+   },
+   {
+    "id": "armure-de-bertha",
+    "type": "garde-robe",
+    "label": "Armure de gromril de Bertha",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-ecarlate"
+     },
+     "vet2": {
+      "id": "tissu-ecru"
+     }
+    },
+    "variantesPieces": {
+     "cape": {
+      "id": "cape-bordee"
+     }
+    },
+    "arme": {
+     "id": "marteau_guerre"
+    },
+    "coiffure": {
+     "id": "cheveux-longs"
+    }
+   },
+   {
+    "id": "tenue-armure-de-bertha",
+    "type": "garde-robe",
+    "label": "Armure de gromril de Bertha",
+    "kind": "ensemble",
+    "habille": {
+     "id": "armure-de-bertha",
+     "type": "tenue"
+    },
+    "pieces": [
+     "robe",
+     "plastron-consacre",
+     "epaulieres-consacrees",
+     "cape",
+     "ceinture",
+     "sceau-de-cire",
+     "parchemins-de-ceinture",
+     "diademe"
+    ]
+   },
+   {
+    "id": "harnais-de-veskit",
+    "type": "garde-robe",
+    "label": "Harnais de Veskit",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-anthracite"
+     },
+     "vet2": {
+      "id": "tissu-vert-sombre"
+     }
+    }
+   },
+   {
+    "id": "tenue-harnais-de-veskit",
+    "type": "garde-robe",
+    "label": "Harnais de Veskit",
+    "kind": "ensemble",
+    "habille": {
+     "id": "harnais-de-veskit",
+     "type": "tenue"
+    },
+    "pieces": [
+     "manteau-d-eshin",
+     "harnais-de-skryre",
+     "oeil-de-skryre"
+    ]
+   },
+   {
+    "id": "habit-de-geolier",
+    "type": "garde-robe",
+    "label": "Habit de geôlier",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-brun"
+     },
+     "vet2": {
+      "id": "cuir-brun"
+     }
+    },
+    "variantesPieces": {
+     "tablier": {
+      "id": "tablier-de-cuir"
+     },
+     "ceinture": {
+      "id": "ceinture-large"
+     },
+     "brassards": {
+      "id": "brassards-cloutes"
+     }
+    },
+    "arme": {
+     "id": "fleau_armes"
+    }
+   },
+   {
+    "id": "tenue-habit-de-geolier",
+    "type": "garde-robe",
+    "label": "Habit de geôlier",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-geolier",
+     "type": "tenue"
+    },
+    "pieces": [
+     "cagoule-de-geolier",
+     "tablier",
+     "haut-de-chausses",
+     "bottes",
+     "ceinture",
+     "trousseau-de-clefs",
+     "brassards",
+     "tunique-sans-manches"
+    ]
+   },
+   {
+    "id": "habit-de-luthor",
+    "type": "garde-robe",
+    "label": "Habit de Luthor Wolfenbaum",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-pourpre"
+     },
+     "vet2": {
+      "id": "tissu-ecru"
+     }
+    },
+    "variantesPieces": {
+     "pourpoint": {
+      "id": "pourpoint-a-creves"
+     },
+     "bottes": {
+      "id": "bottes-a-revers"
+     },
+     "cape": {
+      "id": "cape-bordee"
+     }
+    },
+    "arme": {
+     "id": "rapiere"
+    }
+   },
+   {
+    "id": "tenue-habit-de-luthor",
+    "type": "garde-robe",
+    "label": "Habit de Luthor Wolfenbaum",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-luthor",
+     "type": "tenue"
+    },
+    "pieces": [
+     "chapeau-de-bravache",
+     "cache-oeil",
+     "cape",
+     "chemise",
+     "pourpoint",
+     "haut-de-chausses",
+     "bottes",
+     "gants",
+     "ceinture",
+     "fraise"
     ]
    }
   ],

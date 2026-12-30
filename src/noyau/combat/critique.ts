@@ -17,11 +17,9 @@ import type {
 import type { AttaqueDue } from '../pendings/attaque';
 import type { SouffleAuPoint, Suite, Cloture } from '../pendings/cloture';
 import type { CascadeTableDecl, CascadeStep, PendingCascade } from '../pendings/cascade';
-import type { CritiqueDeStructureDu, SortJoue } from '../pendings/coup';
+import type { SortJoue } from '../pendings/coup';
 import type { PendingAmorti, EffetDuCoup, QueueDuCoup } from '../pendings/suiteDuCoup';
 import type { Combatant, HitLocation, Weapon, EffectSource } from '../../engine/types';
-import { ev, prolonger } from '../combatLog';
-import type { CombatEvent } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { gainDeLaVictoire } from '../../engine/elan';
 import { entreeDeFait, faitsDe } from '../../engine/faits';
@@ -39,7 +37,7 @@ import {
   localisationATirer,
 } from '../../engine/combat';
 import type { CompteDuCoup, AttackResult } from '../../engine/combat';
-import { engagesDe, clearEngagementOf, setContact, setEngaged } from '../../engine/engagement';
+import { engagesDe, setContact, setEngaged } from '../../engine/engagement';
 import { setGrapple } from '../../engine/grapple';
 import { avantageDuCoup, avantagesAuJet, appliquerLAvantage, campGain, etatDAvantage } from './advantagePool';
 import type { AvantageDuCoup } from './advantagePool';
@@ -64,7 +62,6 @@ import { auDomaineDuLancement } from '../../engine/grimoire';
 import { ECHEC_SANS_JET } from '../../engine/tests';
 import { ouvrirLesCritiques } from '../critiqueDeNavire';
 import { isInanimate } from '../../engine/structures';
-import { lireCritiqueDeStructure } from '../../engine/structureCritical';
 import { actorIn, autresDuLien, inBattleId, porteurParId, possessionEnJeu, rencontreEngagee } from '../monde/combatants';
 import { estLieeAuMaitre, partageLaVie } from '../../engine/possession';
 import { detruireLaPossession } from '../possessionsFlow';
@@ -77,7 +74,6 @@ import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { crochetDuSol } from '../objetsAuSol';
 import { isOutOfAction, oterLesBlessures, COND, sansReactionAuxEtats, sortirDeLaRencontre, poserLEtat } from '../../engine/conditions';
 import { consumeActiveFlag, hasActiveFlag } from '../../engine/activeFlags';
-import { zonesEnJeu } from '../monde/zones';
 import { auteurDeLaCause, constaterDeces } from '../../engine/fortune';
 import { valeurDeLaReserve } from '../../engine/talentEffects';
 import {
@@ -106,26 +102,23 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { tableDeLocalisation } from '../tablesDeLocalisation';
 import type { Scene } from '../monde/scene';
-import { setStructureDown, setTileCollapsed, parapetTilesAbove, heightAt, surfaceDAtterrissage } from '../monde/scene';
 import { echelleDe } from '../../geometry/grid';
-import { placeCombatant } from '../monde/spawn';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { provenanceDuCoup } from '../planDeNavire';
 import { ouvrirLUsure } from '../usureDArmure';
+import { ouvrirLeCritiqueDeStructure } from './critiqueDeStructure';
 import { PSY } from '../../engine/psychology';
 import { ouvrirLeTrauma } from '../cibleAcquise';
 import type { Pt } from '../monde/path';
 import { porteeEnCases } from '../../engine/grid';
-import { bus, EVT } from '../bus';
 import { estDeFeu, typesDeLArme, typesDuSort } from '../../engine/typesDeDegats';
 import { emitCombatEvent } from '../combatEvents';
 import { combatantsWithinRadius } from '../monde/combatGeometry';
-import { ecrireLesZones, peutSePoser } from '../combatPlacement';
 import { resolveWeaponArea, areaTargets, blastRadiusTiles, victimesDeLAire } from '../combatArea';
 import type { AreaTargets } from '../combatArea';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { pushReveal, revealPurpose } from '../effets/journal';
-import { ouvrirChute, ouvrirLesDes, ouvrirLesEcheances } from '../effets/ops';
+import { ouvrirLesDes, ouvrirLesEcheances } from '../effets/ops';
 import { comptePorteursDeSuite, confierLaSuite } from '../effets/suites';
 import { tenuParUnHumain } from '../sieges';
 import { routeTriggeredTest } from './triggeredTest';
@@ -135,7 +128,7 @@ import { laisserTomberLesEtapes, pushStep, etapesDeLaFenetre, ouvrirAuSlotLibre 
 import { stepInteraction } from '../interactionDEtape';
 import { recompteurDuCoup } from './compteDuCoupSuspendu';
 import { confierAuCoup, memeCoup, retenirLesEffets } from './effetsDuCoup';
-import { pushTable, pushChoice, pushMono, gardeDeDeuxJets, plusBas, choiceStep, tableStep, stepPrecision } from '../rollSeam';
+import { pushChoice, pushMono, gardeDeDeuxJets, plusBas, choiceStep, tableStep, stepPrecision } from '../rollSeam';
 import type { TableSpec } from '../rollSeam';
 import { crochetDeMaladie } from '../maladiesALaPorte';
 import { ouvrirLeCritique, cloreLeCritique } from '../../engine/suiviDesCritiques';
@@ -143,7 +136,7 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { conditionsTenues } from '../soldeDuJet';
-import { accorderLesSols, echangeDevie } from './coup';
+import { echangeDevie } from './coup';
 import type { JeuAvecCatalogue } from './arme';
 import { crowdEligible, attackWeaponOf, gardeDuCritique } from './arme';
 
@@ -628,81 +621,6 @@ export function applyCriticalToTarget(
     if (!opts.finsDuCoup) finirLesCritiques(get, set, target, lot, log);
   }
   return crit.critique.mortelle ? 'letale' : 'subie'; // LDB 17 l.29
-}
-
-/** AA 77 l.24-35 */
-export const STRUCTURE_CRIT_TABLE = 'structure-criticals';
-
-/** Ouvre à la porte le Critique de Structure de `target`, au dépassement `overkill` du coup ; l'applier
- *  `critiqueDeStructure` l'applique une fois son dé tombé. AA 77 l.20-35 ; AA 45 l.15 ; LDB 18 l.17 */
-export function ouvrirLeCritiqueDeStructure(get: Get, set: SetFn, target: Combatant, overkill: number, du: Omit<CritiqueDeStructureDu, 'structureId'> = {}): void {
-  const { catalogue } = get();
-  pushTable(set, {
-    id: `critique-de-structure-${target.id}`, kind: 'critiqueDeStructure', actorId: target.id, icon: 'journal/critique', label: tr('step.critiqueStructure'),
-    table: { tableId: STRUCTURE_CRIT_TABLE, mod: severiteDuPorteur(jeuDeCritique(false, catalogue), target, overkill, catalogue), clamp: 'minimum' },
-    stake: combatStakeRef('structure-critique', undefined, catalogue),
-    meta: { differeLaSuite: true, critiqueDeStructure: { structureId: target.id, ...du } },
-  });
-}
-
-/** Applique à `target` la rangée que son Critique de Structure a tirée au dé effectif `die` ; rend le Critique, puis ce
- *  qu'il a appliqué. AA 77 l.20-35 */
-export function appliquerLeCritiqueDeStructure(get: Get, target: Combatant, die: number, auteurId: string | null): Applique {
-  const { catalogue, forgerUnId } = get();
-  const { critique, wounds } = lireCritiqueDeStructure(die, catalogue);
-  if (!critique.triviale) target.criticalWounds = (target.criticalWounds ?? 0) + 1; // AA 46 l.13
-  if (critique.effondree) target.effondree = true; // AA 77 l.35
-  const applique = wounds > 0 ? applyOps(target, [{ op: 'wounds', amount: wounds }], { idNeuf: forgerUnId, auteurId, catalogue }) : [];
-  return [{ sorte: 'critiqueDeStructure', critique }, ...applique.map((l) => ({ ...l, rattache: true as const }))];
-}
-
-/** Effondrement d'une STRUCTURE de siège (AA 77 l.35) → BRÈCHE franchissable : pose le flag
- *  `structureDown` sur l'arête (`structureEdge`), RETIRE le Combattant inerte de la bataille et re-render
- *  (SCENE_DIRTY). Appelée par le balayage de `checkBattleOver` (APRÈS le `set` qui réécrit `battle` depuis sa capture)
- *  → pas de clobber. No-op (réf inchangée pour la scène) si la cible n'a pas d'arête (structure hors scène). */
-export function collapseStructure(get: Get, set: SetFn, target: Combatant): void {
-  const e = target.structureEdge;
-  const tenues = target.zoneTenue ? zonesEnJeu(get()).filter((z) => z.id === target.id) : [];
-  if (tenues.length) { ecrireLesZones(get, set, zonesEnJeu(get()).filter((z) => !tenues.includes(z))); accorderLesSols(get, set, tenues); }
-  // QUI tombe et de QUELLE hauteur — LU AVANT la transaction, sur la scène et la file courantes : un
-  // updater Zustand est une fonction PURE de l'état, il ne remplit pas un tableau au passage (il peut
-  // être rejoué). Le 1d10 des Dégâts est un dé comme un autre et part à la porte APRÈS (#1508,
-  // `ouvrirChute`) — la transaction ci-dessous ne fait que la brèche, le déplacement et le journal.
-  const avant = get();
-  // La scène APRÈS l'effondrement (brèche + tuiles de passerelle effondrées), puis, SUR ELLE, l'atterrissage
-  // de chaque occupant (`surfaceDAtterrissage`) : la tuile effondrée n'est plus une surface.
-  const tuiles = e && avant.scene ? parapetTilesAbove(avant.scene, e, get().catalogue) : [];
-  let sceneApres = e && avant.scene ? setStructureDown(avant.scene, e.x, e.y, e.side, e.z ?? 0, true) : avant.scene;
-  for (const tl of tuiles) sceneApres = setTileCollapsed(sceneApres!, tl.x, tl.y, tl.z);
-  const tombants = !avant.scene ? [] : tuiles.flatMap((tl) => {
-    const hDepart = heightAt(avant.scene!, tl.x, tl.y, tl.z);
-    const sol = surfaceDAtterrissage(sceneApres!, tl.x, tl.y, hDepart, undefined, undefined, get().catalogue);
-    // Cas nommé `aucune-surface` (AA 77 l.33 → LDB 15 l.80, muets sur le lieu) : couche de base de la case.
-    const sansSurface = sol.kind === 'aucune-surface';
-    const to: Pt = sol.kind === 'surface' ? sol.to : { x: tl.x, y: tl.y, z: 0 };
-    const metres = Math.max(0, hDepart - (sol.kind === 'surface' ? sol.hauteur : heightAt(sceneApres!, tl.x, tl.y, 0)));
-    return (avant.battle?.combatants ?? [])
-      .filter((c) => c.id !== target.id && c.pos?.x === tl.x && c.pos?.y === tl.y && (c.pos?.z ?? 0) === tl.z)
-      .map((c) => ({ id: c.id, to, metres, sansSurface, enVol: peutSePoser(avant, c) }));
-  });
-  set((s: Jeu) => {
-    const chutes: CombatEvent[] = [];
-    const combatants = (s.battle?.combatants.filter((c) => c.id !== target.id) ?? []).map((c) => {
-      const tb = tombants.find((x) => x.id === c.id);
-      if (!tb) return c;
-      const fallen = { ...c, wounds: { ...c.wounds }, conditions: c.conditions.map((x) => ({ ...x })) };
-      placeCombatant(fallen, sceneApres, tb.to, get().catalogue); // atterrit sur la surface d'en dessous + hauteur rafraîchie
-      chutes.push(ev(tb.enVol ? 'detail' : 'degats', { sorte: 'chuteDeLaPasserelle', nom: nomDe(c), sansSurface: tb.sansSurface, enVol: tb.enVol }, c.id));
-      return fallen;
-    });
-    return { scene: sceneApres, battle: s.battle ? { ...s.battle, combatants, log: prolonger(s, s.battle.log, [ev('mort', { sorte: 'effondrementDeStructure', structure: nomDe(target) }, target.id), ...chutes]) } : s.battle };
-  });
-  for (const tb of tombants) {
-    const c = inBattleId(get().battle, tb.id);
-    if (c && !tb.enVol) ouvrirChute(get, set, c, tb.metres);
-  }
-  clearEngagementOf(get().battle?.combatants ?? [], target.id); // l'attaquant n'est plus Engagé avec la brèche
-  bus.emit(EVT.SCENE_DIRTY);
 }
 
 /** Construit la révélation d'affichage d'un Coup Critique PRÉ-TIRÉ, SANS muter la cible (pour la modale

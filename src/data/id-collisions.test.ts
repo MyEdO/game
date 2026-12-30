@@ -65,9 +65,10 @@
  *       • cargaison↔trapping : pieces-detachees-de-navire — la possession de bord (MDG 76 l.21, l.47)
  *           vs la cargaison en vrac du tableau des cargaisons (MDG 81 l.110, l.126).
  *       • créature↔décor : epouvantail — la créature animée (FOB 15 l.9) vs l'épouvantail des champs ; chien, boeuf,
- *           cheval, cochon, mouton, ours — la bête du bestiaire vs celle qui se tient dans une rue ou un enclos, sans fiche.
+ *           cheval, cochon, mouton, ours, rat — la bête du bestiaire vs celle qui se tient dans une rue ou un enclos, sans fiche.
  *       • créature↔sort : rebouteux — le PNJ rebouteux vs le Sort *Bonesetter* de la Magie naturelle (RM 48 l.23) ;
  *           ombre-errante — l'ombre qu'anime le Sort homonyme (VDM 51 l.209) ; oeil-invisible — l'œil que pose le Sort homonyme (HEPG 42 l.171).
+ *       • sort↔qualité : voile-de-contagion — le Sort de la Peste (LRCC 23 l.389) vs ce qu'il laisse sur les vêtements (LRCC 23 l.399).
  *       • sort↔trapping : malveillance — le Sort *Badwill* (RM 48 l.9) vs l'arme nommée du ZI (folio 109).
  *       • caractéristique↔trait : corruption — le compteur de Points de Corruption (LDB 19 l.7 folio
  *           182) vs le Trait de créature « Corruption (Degré) » (LDB 85 l.85 folio 338).
@@ -90,9 +91,9 @@ const KNOWN_CROSS = [
   'filet', 'flechette', 'frenesie', 'frisson-paralysant', 'fuite', 'girouette', 'grappin', 'haine', 'hamac', 'hurlement-de-la-bete-indomptable',
   'hurlement-fantomatique', 'infecte', 'langue-prehensile', 'magique', 'mal-de-mer', 'malveillance', 'marmite', 'maudit', 'mauvais-oeil',
   'morsure', 'mouton', 'mouvement', 'obsession', 'ogre', 'ombre-errante', 'oeil-invisible', 'ours', 'perturbant', 'pieces-detachees-de-navire', 'pistolet', 'poudre-impregnee-d-aqshy', 'presse-a-imprimer',
-  'protection', 'rapide', 'rebouteux', 'regard-petrifiant', 'regeneration', 'resistance', 'resistance-a-la-magie',
+  'protection', 'rapide', 'rat', 'rebouteux', 'regard-petrifiant', 'regeneration', 'resistance', 'resistance-a-la-magie',
   'rocher', 'sang-corrosif', 'siege', 'silence', 'souffle', 'taille', 'telepathie', 'tente', 'tentacules', 'toile', 'tonneau', 'vers',
-  'vision-nocturne', 'vomi-bileux', 'vomissement',
+  'vision-nocturne', 'voile-de-contagion', 'vomi-bileux', 'vomissement',
   'runes-des-cadai', 'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
   'cri-de-guerre-de-khaine', 'dague-de-khaine', 'danse-funeste-de-khaine', 'dard-de-khaine', 'lame-cachee-de-khaine', 'main-de-khaine', 'toucher-de-khaine', 'tourment-eternel-de-khaine',
   'tir-parfait-de-fanmaris', 'defense-de-leitdorf',

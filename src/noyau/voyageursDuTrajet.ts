@@ -7,14 +7,15 @@ import { abriTrouve, activitesDeVoyage, stageAssignmentFromRoles } from '../engi
 import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { terrainDuMilieu } from '../engine/milieux';
-import { heuresMarchees } from '../engine/travel';
+import { heuresMarchees, type TravelMode } from '../engine/travel';
+import { premiereVoie, estVoieTerrestre } from '../engine/coque';
 import { isOutOfAction } from '../engine/conditions';
 import type { PassiveMod } from '../engine/ops/passifs';
 import { aCourtDeVivres, etapesAssurees } from '../engine/provisions';
 import { abriterDeLExposition, fixerLEcheanceDExposition } from '../engine/exposure';
 import { temperatureDef, weatherCondition, weatherRef, type Weather } from '../engine/travelStages';
 import type { Combatant, ContexteDeTest, ReverseQuery } from '../engine/types';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { compagnieDeLaPlace, effectifDesVoyageurs, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
@@ -137,9 +138,14 @@ export function tranchesFinissantEntre(tr: TrajetDuTour, debut: number, fin: num
   return tranches;
 }
 
-/** Les heures à pied du trajet `tr` au jour `jour` : celles de sa plus longue tranche dont la marche finit ce jour-là
- *  (`tranchesFinissantEntre`), 0 dans un autre mode. PUR. LDB 51 l.195 */
-export const heuresDuJour = (tr: TrajetDuTour, jour: number): number => (tr.mode !== 'pied' ? 0
+/** Un jour de trajet en `mode` fatigue-t-il ses voyageurs (`applyTravelFatigue`, marche forcée) : par la route, à pied, en
+ *  selle ou en véhicule ; à bord d'une embarcation ou d'un aéronef, non (valeur maison, MyEdO/game#6409). LDB 61 l.33,
+ *  l.48 ; LDB 51 l.168, l.195 ; LDB 10 l.927 */
+export const fatigueSesVoyageurs = (mode: TravelMode, cat: Catalogue): boolean => mode !== 'mer' && estVoieTerrestre(premiereVoie(mode, cat), cat);
+
+/** Les heures de route du trajet `tr` au jour `jour` : celles de sa plus longue tranche dont la marche finit ce jour-là
+ *  (`tranchesFinissantEntre`), 0 dans un mode qui ne fatigue pas (`fatigueSesVoyageurs`). PUR. LDB 51 l.195 */
+export const heuresDuJour = (tr: TrajetDuTour, jour: number, cat: Catalogue): number => (!fatigueSesVoyageurs(tr.mode, cat) ? 0
   : Math.max(0, ...tranchesFinissantEntre(tr, jour * MINUTES_PER_DAY, (jour + 1) * MINUTES_PER_DAY).map((x) => x.heures)));
 
 /** La minute, comptée du départ, où les heures marchées (`heuresMarchees`) à `H` heures par jour

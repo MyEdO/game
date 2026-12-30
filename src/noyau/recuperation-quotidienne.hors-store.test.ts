@@ -147,8 +147,8 @@ describe('Résistance en fin de journée', () => {
     set({ party: [...get().party, autre] });
     get().avancerLeTemps(1);
     const jets = draineEtapes(get, 20, (e) => e.kind === 'plaie-ouverte' ? 100 : 1);
-    expect(jets.map((e) => e.kind)).toEqual(['plaie-ouverte', 'recuperation']);
-    expect(jets[1].participants?.map((row) => row.id)).toEqual(['h', 'p']);
+    expect(jets.map((e) => e.kind)).toEqual(['round', 'plaie-ouverte', 'recuperation']);
+    expect(jets[2].participants?.map((row) => row.id)).toEqual(['h', 'p']);
     expect(get().party[1].wounds.current).toBe(autre.wounds.max - 1);
   });
 

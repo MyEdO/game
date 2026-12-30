@@ -25,7 +25,8 @@ import { vehiculeHorsDUsage } from './problemeDeVehicule';
 import { monoStep, testeurPrevu } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { finirLaChaine, hoursTravelledToday, travelDayBudget, vitesseDuTrajet } from './travelFlow';
+import { hoursTravelledToday, travelDayBudget } from './routeDuJour';
+import { finirLaChaine, vitesseDuTrajet } from './travelFlow';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['rythmeForceATerreMachine', 'rythmeForceATerreRattrapage'] as const;

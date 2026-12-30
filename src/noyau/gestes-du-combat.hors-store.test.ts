@@ -107,7 +107,7 @@ function duel(): { H: Combatant; E: Combatant } {
 }
 
 /** De quoi charger l'arbalète. */
-const CARREAUX: ItemInstance[] = [{ uid: 'carreaux', kind: 'ammo', label: 'Carreaux', subType: 'Arbalète', qty: 5, qualities: [], enc: 0, equipped: false }];
+const CARREAUX: ItemInstance[] = [{ uid: 'carreaux', kind: 'ammo', label: 'Carreaux', subType: 'arbalete', qty: 5, qualities: [], enc: 0, equipped: false }];
 
 describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur', () => {
   it('la sortie d’une action du joueur (`finishPlayerAction`) nomme son action', () => {
@@ -177,7 +177,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
   });
 
   it('au tour de l’IA, la recharge nomme le rechargement sur son jet et sur son cumul', () => {
-    const arbalete = [{ uid: 'arb', label: 'Arbalète', type: 'distance', subType: 'Arbalète', damage: { plusBF: false, flat: 9 }, range: 100, qualities: [{ id: 'recharge', value: 3 }], reload: 3, loaded: false, reloadProgress: 0 }] as never;
+    const arbalete = [{ uid: 'arb', label: 'Arbalète', type: 'distance', subType: 'arbalete', damage: { plusBF: false, flat: 9 }, range: 100, qualities: [{ id: 'recharge', value: 3 }], reload: 3, loaded: false, reloadProgress: 0 }] as never;
     poser(banc, [combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, weapons: arbalete, items: CARREAUX }), combattant({ id: 'h', pos: { x: 9, y: 9 } })], 'e');
     deDeCombat(5);
     runEnemyAI(g, banc.setState, 'e');
@@ -288,7 +288,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
   });
 
   it('la recharge paie l’Action', () => {
-    const arbalete = [{ uid: 'arb', label: 'Arbalète', type: 'distance', subType: 'Arbalète', damage: { plusBF: false, flat: 9 }, range: 100, qualities: [{ id: 'recharge', value: 3 }], reload: 3, loaded: false, reloadProgress: 0 }] as never;
+    const arbalete = [{ uid: 'arb', label: 'Arbalète', type: 'distance', subType: 'arbalete', damage: { plusBF: false, flat: 9 }, range: 100, qualities: [{ id: 'recharge', value: 3 }], reload: 3, loaded: false, reloadProgress: 0 }] as never;
     poser(banc, [combattant({ id: 'h', pos: { x: 5, y: 5 }, weapons: arbalete, items: CARREAUX }), combattant({ id: 'e', camp: 'ennemis', pos: { x: 9, y: 9 } })], 'h');
     deDeCombat(5);
     g().rechargerLArme('arb');

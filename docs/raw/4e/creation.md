@@ -1444,20 +1444,20 @@ Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 202
 | `LDB 10 l.711` | Livre de Base VF corrigé, chapitre 10 — Magie mineure à la création |
 | `MCLB 53` à `MCLB 59` | Middenheim la Cité du Loup Blanc, Annexe II |
 | `ADE I ANNEXE I l.XX` | Archives de l'Empire vol. 1, Annexe I |
-| `ADE II 09 l.XX` | Les Archives de l’Empire vol. 2, chapitre 09 — Annexe I |
+| `ADE II 30 l.XX` à `ADE II 34 l.XX` | Les Archives de l’Empire vol. 2 — Annexe I |
 | `DPG 22 l.XX` | *Dwarf Player's Guide* (VO), chapitre 22 — *Grudges* |
-| `ADE II 02 l.XX` | Les Archives de l’Empire vol. 2, chapitre 02 — Les ogres |
-| `NADJ 15 l.XX` | Nuits agitées et dures journées, chapitre 15 — Gnomes |
-| `AA 02 l.XX` | Aux Armes, chapitre 02 — Introduction |
-| `AA 05 l.XX` | Aux Armes, chapitre 05 — La Tilée et les personnages tiléens |
-| `VDM 03 l.XX` | Les Vents de Magie, chapitre 03 — Travaux arcaniques |
+| `ADE II 07 l.XX` à `ADE II 16 l.XX` | Les Archives de l’Empire vol. 2 — Les ogres |
+| `NADJ 51 l.XX` à `NADJ 53 l.XX` | Nuits agitées et dures journées — Gnomes |
+| `AA 03 l.XX` à `AA 10 l.XX` | Aux Armes — Introduction |
+| `AA 22 l.XX` à `AA 25 l.XX` | Aux Armes — La Tilée et les personnages tiléens |
+| `VDM 14 l.XX` à `VDM 21 l.XX` | Les Vents de Magie — Travaux arcaniques |
 | `DPG 19 l.XX` | Dwarf Player's Guide, chapitre 19 — origines naines |
 | `HEPG 19 l.XX` | High Elf Player's Guide, chapitre 19 — Blood of Aenarion |
 | `HEPG 20 l.XX` | High Elf Player's Guide, chapitre 20 — Elders of the Asur |
-| `EDOC 16 l.XX` | L'Ennemi dans l'Ombre — Compagnon, chapitre 12 — prétirés |
-| `MSRC 19 l.XX` | Mort sur le Reik — Compagnon, chapitre 17 — prétiré |
+| `EDOC 125 l.XX` à `EDOC 145 l.XX` | L'Ennemi dans l'Ombre — Compagnon — prétirés |
+| `MSRC 67 l.XX` à `MSRC 72 l.XX` | Mort sur le Reik — Compagnon — prétiré |
 | `PDTP 01 l.XX` | Le Pouvoir derrière le Trône — Prétirés |
-| `ZI 14 l.XX` | Le Zoo impérial, Expéditions prévues — prétirés |
+| `ZI 51 l.XX` à `ZI 53 l.XX` | Le Zoo impérial, Expéditions prévues — prétirés |
 
 ---
 

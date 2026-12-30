@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { applyCriticalToTarget, ouvrirLeCritiqueDeStructure } from '../noyau/combat/critique';
+import { applyCriticalToTarget } from '../noyau/combat/critique';
+import { ouvrirLeCritiqueDeStructure } from '../noyau/combat/critiqueDeStructure';
 import { ouvrirLesCritiques } from '../noyau/critiqueDeNavire';
 import { subirLesCritiques } from '../noyau/critiqueDeNavire.testkit';
 import { findVehicleById } from '../data';

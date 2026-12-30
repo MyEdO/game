@@ -10,7 +10,10 @@ import { tableTotale } from '../../lib/tableTotale';
 import type { TraitInstance } from '../statEntry';
 import type { GabaritDObjet } from './gabarit';
 
-type ChampsDuProfilDObjet = Pick<GabaritDObjet, 'trappingId' | 'qualities' | 'damage' | 'reach' | 'manieAussi'>;
+/** Les champs d'une arme que la fiche en vigueur remplace tels quels quand elle en imprime d'autres que le cœur. */
+const CHAMPS_IMPRIMES = ['reach', 'range', 'onHitEffects', 'minRangeM', 'munitionOrdinaire'] as const satisfies readonly (keyof GabaritDObjet & keyof TrappingData)[];
+
+type ChampsDuProfilDObjet = Pick<GabaritDObjet, 'trappingId' | 'qualities' | 'damage' | 'manieAussi' | 'defaultAmmo' | (typeof CHAMPS_IMPRIMES)[number]>;
 
 export function maniementDuProfil(
   it: Pick<ChampsDuProfilDObjet, 'manieAussi'>,
@@ -41,7 +44,8 @@ export function objetAuProfilEffectif<T extends ChampsDuProfilDObjet>(it: T, cat
   return {
     ...it,
     damage: effectif.damage === duCoeur.damage ? it.damage : structuredClone(effectif.damage) ?? undefined,
-    reach: effectif.reach === duCoeur.reach ? it.reach : effectif.reach,
+    ...Object.fromEntries(CHAMPS_IMPRIMES.flatMap((cle) => (effectif[cle] === duCoeur[cle] ? [] : [[cle, structuredClone(effectif[cle])]]))),
+    ...(effectif.munitions === duCoeur.munitions ? {} : { defaultAmmo: effectif.munitions?.[0] }),
     qualities: effectif.qualities === duCoeur.qualities ? it.qualities : [
       ...effectif.qualities.map(qualityInstance),
       ...qualitesHorsGabarit(it.qualities, duCoeur.qualities),

@@ -176,11 +176,12 @@ export interface DeDeclare<C extends string = string> {
  * tombant), MDG 70 l.33-37. Partagée par la DÉCLARATION (qui annonce le dé) et par le `case 'fall'`
  * (qui le consomme) : une seconde lecture ferait diverger ce qui est annoncé de ce qui est lu.
  *
- * Rend la `Formula` de hauteur ET la référence de la table. Table inconnue, coque absente, Taille non
+ * Rend la `Formula` de hauteur ET la référence de la table, 0 du haut d'un appui, que mesure `onPerteDAppui`. Table inconnue, coque absente, Taille non
  * couverte, station sans colonne : anomalie NOMMÉE (une chute sans hauteur n'est pas une chute).
  */
 export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Combatant, ctx: OpsCtx): { hauteur: Formula; table?: { id: string } } {
   if ('metres' in o.hauteur) return { hauteur: o.hauteur.metres };
+  if ('appui' in o.hauteur) return { hauteur: 0 };
   const cat = catalogueDu(ctx);
   const table = findFallTable(o.hauteur.table.id, cat);
   if (!table) throw new Error(`op « fall » : table de hauteur inconnue « ${o.hauteur.table.id} » (tablesDeChute, tables-de-coque.json).`);

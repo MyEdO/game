@@ -91,6 +91,8 @@ export const exploration = {
   'arete.entreeInterieure': 'Entrée intérieure',
   'arete.sortieExterieure': 'Sortie extérieure',
   'arete.porteOuverte': 'Porte ouverte',
+  'arete.ouvrirLesVolets': 'Ouvrir les volets',
+  'arete.fermerLesVolets': 'Fermer les volets',
   'arete.passage': 'Passage vers une autre pièce',
   'arete.escalader': 'Escalader',
   'arete.descendreEnEscalade': 'Descendre en escalade',

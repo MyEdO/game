@@ -496,6 +496,11 @@ export function manieSansAugmentation(c: Combatant, weapon: Weapon, kind: 'melee
   return combatSkillPick(c, kind, weapon, { cat }).sansAugmentation === true;
 }
 
+/** `c` ne peut tenter aucun Test de Projectiles à `weapon` : ni la Spé de son Groupe, ni un Groupe qui se manie sans Augmentation.
+ *  LDB 62 l.178 ; LDB 62 l.333 ; MDG 57 l.9-11 ; CRB 086 l.104 */
+export const tirInterdit = (c: Combatant, weapon: Weapon, cat: Catalogue): boolean =>
+  weapon.type === 'distance' && manieSansAugmentation(c, weapon, 'distance', cat) && !sansAugmentationDuGroupe(weapon, cat);
+
 /** Mode de défense STRUCTUREL. `substituee` : une autre Compétence défend à la place de Corps à corps, en mêlée seule
  *  (`SubstitutionJetee`). LDB 09 l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 */
 export type DefenseMode = 'parade' | 'esquive' | 'substituee';
@@ -2391,12 +2396,12 @@ export function coupAApplique(res: AttackResult, grapple: boolean | undefined, c
   return grapple && toucheAvecPrise(res) && peutEtreEmpoigne(cible) ? { ...res, woundsLost: 0, autoKill: false, sansPrise: 'empoignade' } : res;
 }
 
-/** L'entrée de journal du coup `res` sur ses chiffres, au jet comme à l'application. */
-function entreeDuCoup(res: Pick<AttackResult, 'issue' | 'incidents' | 'sansPrise' | 'emplacement'>, chiffres: ChiffresDuCoup): EntreeDuCoup {
+/** L'entrée de journal du coup `res` sur ses chiffres, au jet comme à l'application ; une Structure n'a pas de Localisation. AA 77 l.13 */
+function entreeDuCoup(res: Pick<AttackResult, 'issue' | 'incidents' | 'sansPrise' | 'emplacement'>, { lieu, ...reste }: ChiffresDuCoup): EntreeDuCoup {
   const incidents = res.incidents?.length ? { incidents: res.incidents } : {};
-  return 'mitigation' in res.issue
-    ? { sorte: 'coup', issue: res.issue, chiffres: { ...chiffres, ...(res.emplacement ? { emplacement: res.emplacement } : {}) }, ...(res.sansPrise ? { sansPrise: res.sansPrise } : {}), ...incidents }
-    : { sorte: 'coup', issue: res.issue, ...incidents };
+  if (!('mitigation' in res.issue)) return { sorte: 'coup', issue: res.issue, ...incidents };
+  const chiffres: ChiffresDuCoup = { ...(lieu !== undefined && !isStructure({ bodyShape: res.issue.forme }) ? { lieu } : {}), ...reste };
+  return { sorte: 'coup', issue: res.issue, chiffres: { ...chiffres, ...(res.emplacement ? { emplacement: res.emplacement } : {}) }, ...(res.sansPrise ? { sansPrise: res.sansPrise } : {}), ...incidents };
 }
 
 /** Le coup au jet `res` tel que l'appelant le passe : son entrée de journal et `compteDuCoup`, sans les

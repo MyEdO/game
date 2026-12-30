@@ -50697,6 +50697,75 @@
         "count": {
           "fixed": 3
         }
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "hache-naine",
+            "qualities": [
+              {
+                "id": "incassable"
+              }
+            ]
+          },
+          {
+            "id": "marteau-nain",
+            "qualities": [
+              {
+                "id": "incassable"
+              }
+            ]
+          },
+          {
+            "id": "grande-hache",
+            "qualities": [
+              {
+                "id": "incassable"
+              }
+            ]
+          },
+          {
+            "id": "plastron-en-gromril",
+            "qualities": [
+              {
+                "id": "incassable"
+              }
+            ]
+          },
+          {
+            "id": "brassards-en-gromril",
+            "qualities": [
+              {
+                "id": "incassable"
+              }
+            ]
+          },
+          {
+            "id": "jambieres-en-gromril",
+            "qualities": [
+              {
+                "id": "incassable"
+              }
+            ]
+          },
+          {
+            "id": "heaume-en-gromril",
+            "qualities": [
+              {
+                "id": "incassable"
+              }
+            ]
+          },
+          {
+            "id": "heaume-ouvert-en-gromril",
+            "qualities": [
+              {
+                "id": "incassable"
+              }
+            ]
+          }
+        ]
       }
     ],
     "characteristics": [
@@ -50781,7 +50850,8 @@
           "note": "DPG 20 l.594"
         }
       }
-    ]
+    ],
+    "maison": "L’arme en gromril est une arme naine ; armes et armures en gromril ont l’Atout Incassable (LRCC 71 l.5, l.23). Valeur maison révisable."
   },
   {
     "id": "brise-fer-3",
@@ -50823,6 +50893,38 @@
     "trappings": [
       {
         "id": "grande-hache"
+      },
+      {
+        "id": "plastron-en-gromril",
+        "qualities": [
+          {
+            "id": "incassable"
+          }
+        ]
+      },
+      {
+        "id": "brassards-en-gromril",
+        "qualities": [
+          {
+            "id": "incassable"
+          }
+        ]
+      },
+      {
+        "id": "jambieres-en-gromril",
+        "qualities": [
+          {
+            "id": "incassable"
+          }
+        ]
+      },
+      {
+        "id": "heaume-en-gromril",
+        "qualities": [
+          {
+            "id": "incassable"
+          }
+        ]
       }
     ],
     "characteristics": [
@@ -50942,6 +51044,19 @@
       {
         "label": "Unité de brise-fers",
         "nature": "personne"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "hache-naine",
+            "qualityChoice": "runeMaitresse"
+          },
+          {
+            "id": "marteau-nain",
+            "qualityChoice": "runeMaitresse"
+          }
+        ]
       }
     ],
     "characteristics": [
@@ -51022,7 +51137,8 @@
           "note": "DPG 20 l.610"
         }
       }
-    ]
+    ],
+    "maison": "La Rune majeure (LRCC 70 l.45) est la rune maîtresse du Guide des nains (DPG 34), portée par une arme naine. Valeur maison révisable."
   },
   {
     "id": "pretre-voleur-1",

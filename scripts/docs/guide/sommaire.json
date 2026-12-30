@@ -452,6 +452,12 @@
         ]
       },
       {
+        "titre": "Armes des Skavens",
+        "sections": [
+          "4e/equipement#armes-du-clan-skryre-et-des-autres-clans--lrc-008-073--lrcc-21"
+        ]
+      },
+      {
         "titre": "Auberges et tavernes",
         "sections": [
           "4e/economie#taverne-engendrée-tav",
@@ -1555,6 +1561,7 @@
           "4e/combat#trait-nuée",
           "4e/bestiaire#bêtes-dulthuan-swc",
           "4e/bestiaire#où-vivent-les-morts-sans-repos-ldb-lrc-ade-i-eerc-ew-tnp",
+          "4e/bestiaire#skavens-et-cultistes-de-middenheim-et-de-karak-skygg-pdtc-lrc",
           "5e/bestiaire#localisations-dune-créature",
           "5e/bestiaire#autres-profils-du-bestiaire",
           "5e/bestiaire#montures-et-bêtes-de-guerre-de-naggaroth-tos",
@@ -1656,6 +1663,9 @@
           "4e/souterrain#état-des-galeries",
           "4e/souterrain#activités-sous-terre",
           "4e/souterrain#rencontres-sous-terre"
+        ],
+        "dites": [
+          "4e/souterrain#galeries-tenues-par-les-skavens--rencontres-bluff-et-fuite-pdtc-lrc"
         ]
       },
       {
@@ -1758,6 +1768,9 @@
           "4e/deplacement#vent-sur-un-fleuve-msrc",
           "4e/deplacement#dangers-et-accidents-du-fleuve-msrc",
           "4e/deplacement#écluses-et-péages-msrc"
+        ],
+        "dites": [
+          "4e/deplacement#rencontres-sur-le-reik-de-kemperbad-à-grissenwald-msr"
         ]
       },
       {

@@ -1,6 +1,6 @@
 
 import { type Duration, jusquALaFinDuTourDe, jusquAuDebutDuProchainTourDe } from '../duration';
-import { chargeDuTrait, durationFromCtx, durationFromOp, formuleDuCtx, poserUnPorteur, quantiteDuCtx, sansDuree } from './contexte';
+import { chargeDuTrait, dureeDeclaree, durationFromCtx, durationFromOp, formuleDuCtx, poserUnPorteur, quantiteDuCtx, sansDuree } from './contexte';
 import { type Applique, nomDeSource, sourceDuLot } from '../faits';
 import type { ActiveEffect } from '../types';
 import { caracHorsDuPool, effectPool, effectiveChar, modEntreBornes } from '../characteristics';
@@ -82,7 +82,7 @@ export const OPS_DE_LA_FICHE = {
   grantTrait: (o, { target, ctx, cat, ref, sujets, source, appliquer, lecteurDe }, rang) => {
     if (!viseLeGroupe(o, target, cat)) return; // « les Mort-vivant/Démoniaque gagnent Instable » (Bannissement)
     if (estOpAChoix(o) && ctx.onChoixDOp?.(target, o, choixDuTrait(o.trait.id, target, cat), ctx)) return;
-    const duree = o.pourLaProchaineAventure ? { scale: 'adventure' as const } : durationFromOp(o, ctx, sujets);
+    const duree = o.pourLaProchaineAventure ? { scale: 'adventure' as const } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
     for (const inst of traitsOctroyes(o, { lanceur: ref, porteur: target, cibles: ciblesTombees(tablesDuTirage(o), lecteurDe(rang, desDeclaresDe(o, target, ctx)), cat), issue: ctx.issue, drDIncantation: ctx.drDIncantation, jetDeLAuteur: ctx.jetDeLAuteur, drDOption: ctx.drDOption, src: source }, cat)) {
       const accorde = grantTrait(target, inst, ctx.idNeuf, cat);
       target.activeEffects = target.activeEffects ?? [];

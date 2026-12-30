@@ -210,6 +210,7 @@ describe('POSSESSION d’une bande de nuit (#1268)', () => {
     const faim = bandsOf('faim')[0];
     expect(faim.groupOwner, 'plus d’un porteur : la fenêtre est partagée').toBe(true);
     expect(faim.actorId, 'et n’appartient à personne en particulier').toBeUndefined();
+    get().jetValider('cascade'); // le bilan du jour, en tête
     expect(modalOwnerOf(get())).toBe('*');
   });
 
@@ -221,6 +222,7 @@ describe('POSSESSION d’une bande de nuit (#1268)', () => {
     expect(faim.actorId, 'une bande d’un seul porteur EST son porteur').toBe('h1');
     expect(faim.groupOwner).toBeUndefined();
 
+    get().jetValider('cascade'); // le bilan du jour, en tête
     // Deux sièges : le siège 1 possède le dormeur — l'hôte ne doit plus être le destinataire par défaut.
     set({ net: { ...get().net, mode: 'hote', mySeat: 0, slots: [0, 1, 0, 0], ownership: { h1: 1 } } } as never);
     expect(modalOwnerOf(get())).toBe('h1');
