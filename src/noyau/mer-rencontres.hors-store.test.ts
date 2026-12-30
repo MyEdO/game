@@ -162,7 +162,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       'crew-morale.json': origine['crew-morale.json'],
       'sea-weather.json': origine['sea-weather.json'],
       'sea-navigation.json': origine['sea-navigation.json'],
-      'sea-events.json': origine['sea-events.json'],
+      'tables.json': origine['tables.json'],
       'sea-cargo.json': origine['sea-cargo.json'],
       'sizes.json': origine['sizes.json'],
       'ship-construction.json': origine['ship-construction.json'],

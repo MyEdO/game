@@ -26,7 +26,7 @@ import { freshState, get, set, mjAuSiege1, poserLeBancDeMer } from '../voyageEnM
 poserLeBancDeMer();
 
 /** L'évènement de port tiré, au journal (MDG 15 l.126-128). */
-const estLEvenementDePort = (e: EntreeDuJournal): boolean => e.sorte === 'donnee' && e.cible.category === 'seaPortEvents';
+const estLEvenementDePort = (e: EntreeDuJournal): boolean => e.sorte === 'donnee' && e.cible.category === 'effectTableRows';
 
 describe('services portuaires (#30)', () => {
   beforeEach(freshState);

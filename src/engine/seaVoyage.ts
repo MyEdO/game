@@ -1,10 +1,10 @@
 /**
- * LONGS VOYAGES — couche PURE de MDG 15 (l.3-436), données verbatim `sea-events.json` /
+ * LONGS VOYAGES — couche PURE de MDG 15 (l.3-436), données `tables.json` (`kind: 'voyage'`) /
  * `sea-cargo.json`. Le rythme du voyage (milles/jour, Progression) vit dans `seaNavigation.ts` ; ici
  * l'HUMEUR DE MANANN, les ÉVÉNEMENTS de bord/de port et le COMMERCE MARITIME.
  *
  * RAW :
- *  - Humeur de Manann (l.83-125) : la jauge que désigne `humeur.jauge`, tenue par le navire (`jauges.ts`).
+ *  - Humeur de Manann (l.83-125) : la jauge que désigne `modDeJauge`, tenue par le navire (`jauges.ts`).
  *  - Événements de bord (l.89) : « Tous les 1d10 jours … Les lancers dans ce tableau sont modifiés
  *    par le score actuel d'Humeur de Manann ».
  *  - Événements de port (l.127-129) : à l'accostage, au dé de sa table (« dans les 2d10 heures ») ; Humeur
@@ -16,12 +16,13 @@
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { t } from '../i18n';
-import type { SeaCargoData, SeaEventsData } from '../data';
+import type { SeaCargoData } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { deDeLaTableTiree, findTableEntryIndex, tableOuverte, type DeDeTable } from './tables';
+import { findTableEntryIndex, tableOuverte } from './tables';
+import { TABLES_DE_VOYAGE } from './travelTables';
 import { DE_DIX, type DiceSpec, type LancerUnDe } from './dice';
 import { etatDeLaJauge, jaugeDuCatalogue, scoreLu, type JaugesPortees } from './jauges';
 import type { Difficulty } from './types';
@@ -69,9 +70,6 @@ export const sommeDesModificateurs = (mods: readonly ModificateurDuNavire[] | un
 export const meteosActives = <M extends { jusqua: number }>(meteos: readonly M[] | undefined, now: number): M[] =>
   (meteos ?? []).filter((m) => m.jusqua > now);
 
-/** Un Événement de bord ou d'escale (MDG 15 l.133, l.242), joué par `runFlow` (`consequence`). */
-export type SeaEventDef = SeaEventsData['boardEvents']['entries'][number];
-
 /** Palier de SURCHARGE de la cale (MDG 12 l.72-77 ; MSRC 07 l.182 ; EER 014 l.37) : `pctDepuis` = seuil en % de la Contenance, strict sauf `seuilInclus`,
  *  `mMod`/`drDeManoeuvre` = −M et −DR Manœuvre appliqués au navire. */
 type BaremeDeSurcharge = SeaCargoData['surcharge'];
@@ -80,29 +78,6 @@ type OverloadPalier = BaremeDeSurcharge['paliers'][number];
 const cargaisonsMaritimes = (cat: Catalogue): SeaCargoData =>
   garanti(cat['sea-cargo.json'], 'sea-cargo.json', 'document du commerce maritime');
 
-const evenementsMaritimes = (cat: Catalogue): SeaEventsData => {
-  const document: SeaEventsData = cat['sea-events.json'];
-  return garanti(document, 'sea-events.json', 'document des événements maritimes');
-};
-
-/** MDG 15 l.89-128/131-261 */
-const tableDesEvenementsDeBord = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).boardEvents.entries));
-export const evenementsDeBord = (cat: Catalogue = catalogueDuProcessus()) => tableDesEvenementsDeBord(cat);
-
-/** MDG 15 l.89/131-173 */
-export const deDesEvenementsDeBord = (cat: Catalogue): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).boardEvents);
-
-/** MDG 15 l.126-128/238-261 */
-export const evenementsDePort = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).portEvents.entries));
-
-/** MDG 15 l.126-128/238-261 */
-export const deDesEvenementsDePort = (cat: Catalogue): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).portEvents);
-
-/** MDG 15 l.30-37 */
-export const paliersDeVoyageRapide = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).fastVoyage.entries));
-
-/** MDG 15 l.21-37 */
-export const deDuVoyageRapide = (cat: Catalogue = catalogueDuProcessus()): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).fastVoyage);
 export const commerceDOpportunite = (cat: Catalogue): SeaCargoData['opportunite'] => cargaisonsMaritimes(cat).opportunite;
 /** La table du Prix d'offre telle que `findTableEntry` la lit (`tableOuverte`, tronc commun — sa
  *  dernière bande est OUVERTE, MDG 15 l.382 « 4 ou plus »). */
@@ -173,9 +148,22 @@ export function overloadMaxEnc(capacity: number, procedure: ProcedureDeVoie, cat
 
 // ── Humeur de Manann (l.83-125) ──────────────────────────────────────────────────────────────────
 
-/** Le score d'Humeur de Manann parmi les jauges `portees` d'un navire : celui de la jauge que désigne `humeur.jauge`. */
-export const scoreDHumeur = (portees: JaugesPortees | undefined, cat: Catalogue): number =>
-  scoreLu(etatDeLaJauge(portees, jaugeDuCatalogue(evenementsMaritimes(cat).humeur.jauge.id, cat)));
+type ModDeJauge = NonNullable<Extract<EntreeDuDataset<'effectTables'>, { kind: 'voyage' }>['modDeJauge']>;
+type MomentEnMer = Extract<keyof typeof TABLES_DE_VOYAGE, 'bord' | 'escale' | 'rapide'>;
+
+const LECTURES_DE_LA_JAUGE: Record<ModDeJauge['lecture'], (score: number) => number> = {
+  score: (score) => score, signe: Math.sign, dizaine: (score) => Math.trunc(score / 10),
+};
+
+/** Ce que la jauge du navire, parmi celles qu'il porte (`portees`), ajoute au dé de la table du `moment`. MDG 15 l.28, l.89, l.128 */
+export function modDeLaJauge(moment: MomentEnMer, portees: JaugesPortees | undefined, cat: Catalogue): number {
+  const table = entreeDe('effectTables', TABLES_DE_VOYAGE[moment], cat);
+  const { jauge, lecture } = garanti(table?.kind === 'voyage' ? table.modDeJauge : undefined, TABLES_DE_VOYAGE[moment], 'modificateur de la jauge');
+  return LECTURES_DE_LA_JAUGE[lecture](scoreLu(etatDeLaJauge(portees, jaugeDuCatalogue(jauge.id, cat)))) + 0;
+}
+
+/** Le score d'Humeur de Manann parmi les jauges `portees` d'un navire : ce qu'elle ajoute au dé des événements de bord. MDG 15 l.89 */
+export const scoreDHumeur = (portees: JaugesPortees | undefined, cat: Catalogue): number => modDeLaJauge('bord', portees, cat);
 
 // ── Événements (l.89 + l.127-129) ────────────────────────────────────────────────────────────────
 
@@ -184,19 +172,12 @@ export const JOURS_ENTRE_EVENEMENTS_DE_BORD: DiceSpec = { n: 1, sides: 10 };
 /** Les heures de l'accostage à l'événement de port. MDG 15 l.128 */
 export const HEURES_AVANT_L_EVENEMENT_DE_PORT: DiceSpec = { n: 2, sides: 10 };
 
-/** Événement de bord NOMMÉ par son `id`. Pour forcer un tirage en recette (#332). */
-export const seaBoardEventById = (id: string, cat: Catalogue = catalogueDuProcessus()): SeaEventDef | undefined => entreeDe('seaBoardEvents', id, cat);
-
-/** Ce que l'Humeur `humeur` ajoute au dé des événements de port. MDG 15 l.128 */
-export const modDeLEvenementDePort = (humeur: number, cat: Catalogue): number =>
-  (humeur === 0 ? 0 : Math.sign(humeur) * evenementsMaritimes(cat).humeur.modDePort);
-
 // ── Longs voyages TRÈS RAPIDES (l.21-37) ─────────────────────────────────────────────────────────
 
-/** Ce que les DR de la Rude épreuve, l'Humeur `manannScore` et les semaines en mer ajoutent au dé du voyage rapide.
+/** Ce que les DR de la Rude épreuve, l'Humeur de Manann (`portees`) et les semaines en mer ajoutent au dé du voyage rapide.
  *  MDG 15 l.28 */
-export const modDuVoyageRapide = (crewDR: number, manannScore: number, semaines: number): number =>
-  crewDR + Math.trunc(manannScore / 10) - semaines;
+export const modDuVoyageRapide = (crewDR: number, portees: JaugesPortees | undefined, semaines: number, cat: Catalogue): number =>
+  crewDR + modDeLaJauge('rapide', portees, cat) - semaines;
 
 // ── Commerce maritime (l.309-436) ────────────────────────────────────────────────────────────────
 

@@ -3,7 +3,7 @@
 import { meteoDuLieu } from './meteoDuLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { dayIndex } from '../engine/clock';
 import { COND, poserLEtat, stacks } from '../engine/conditions';
@@ -21,14 +21,12 @@ import {
 } from '../engine/mountTravel';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { peutTenter, refusNePeutTenter, skillBaseValue } from '../engine/skills';
-import { findTableEntry } from '../engine/tables';
-import { mountIncidentDie, sequellesDeLaBete } from '../engine/travelTables';
+import { rangeeDeVoyage, sequellesDeLaBete, TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { DIFFICULTE_PAR_DEFAUT, verser, type Combatant, type ModificateursDuTest } from '../engine/types';
 import { RESISTANCE_DE_LA_BETE } from '../engine/vehicle';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { memoParIdentite } from '../lib/memoParIdentite';
-import { pushStep, type TableStepDef } from './cascade';
+import { pushStep } from './cascade';
 import { risquerLEtrier } from './combat/etrier';
 import { routeTriggeredTest } from './combat/triggeredTest';
 import { drainPendingLog, revealPurpose } from './effets/journal';
@@ -42,6 +40,7 @@ import { designeGaranti } from './ligneDeJet';
 import { porteurParId } from './monde/combatants';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { detruireLaPossession } from './possessionsFlow';
+import { enjeuDuTirage } from './rangeesDeTable';
 import { coutureStep, monoStep, pousseSi, stepDetail, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -50,21 +49,8 @@ import { ecrireLEtatDEtape, trajetDEtape } from './voyageursDuTrajet';
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['rythmeEnSelle', 'rythmeEnSelleIncident', 'rythmeEnSelleChute', 'rythmeEnSelleEpuisement', 'rythmeEnSelleBete'] as const;
 
-/** L'id de la table des Incidents de monte. EDOC 07 l.148-155 */
-const INCIDENTS_DE_MONTE = 'incidents-monte';
-
 /** Ce qu'une étape ou une heure applique, et les étapes qui la suivent. */
 interface Suite { applique: Applique; insert: BuiltCascadeStep[] }
-
-/** La table tirable des Incidents de monte du catalogue lu. EDOC 07 l.148-155 */
-const tableDesIncidents = memoParIdentite((cat: Catalogue) => {
-  const rangees = collectionDuCatalogue('incidentsMonture', cat);
-  return new Map<string, TableStepDef>(rangees.length ? [[INCIDENTS_DE_MONTE, {
-    label: t('step.incidentDeMonte'), die: mountIncidentDie(cat),
-    rows: rangees.map(({ id, min, max }) => ({ id, min, max })),
-    lines: (die) => [dataLabel(findTableEntry(rangees, die).label)],
-  }]] : []);
-});
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -187,8 +173,8 @@ export const TABLES = {
       const insert: BuiltCascadeStep[] = [];
       pousseSi(insert, tableStep({
         id: `${step.id}-incident`, kind: 'rythmeEnSelleIncident', icon: 'voyage/en-selle',
-        label: t('step.incidentDeMonte'), actorId: possessionDeLaBete(get, uid).ownerId, table: { tableId: INCIDENTS_DE_MONTE },
-        stake: stakeRef('voyage', 'route-incident-de-monte', undefined, get().catalogue),
+        label: t('step.incidentDeMonte'), actorId: possessionDeLaBete(get, uid).ownerId, table: { tableId: TABLES_DE_VOYAGE.monte },
+        stake: enjeuDuTirage(TABLES_DE_VOYAGE.monte, get().catalogue),
         meta: { beteLiee: uid, hours },
       }));
       return { applique, insert };
@@ -203,7 +189,7 @@ export const TABLES = {
       const bete = possessionDeLaBete(get, uid);
       const dejaSubies = lignesDesSequelles(bete, cat);
       const applique = poserLaSequelle(get, set, bete, tiree.id as Id<'incidentDeMonte'>);
-      const suites = garanti(entreeDe('incidentsMonture', tiree.id, cat), tiree.id, 'Incident de monte').mount;
+      const suites = garanti(rangeeDeVoyage('monte', tiree.id, cat), tiree.id, 'Incident de monte').mount;
       if (suites?.notHealedByCare) return { applique: [...applique, ...detruireLaPossession(get, set, uid, { libelle: t('tf.abandonSurLaRoute') })] };
       if (suites?.preventsMount && applique.length) return { applique };
       if (!suites?.riderTest || bete.atteleeA !== undefined) {
@@ -253,5 +239,4 @@ export const TABLES = {
       return { applique: detruireLaPossession(get, set, garanti(step.meta?.beteLiee, step.id, 'bête effondrée'), { libelle: t('tf.mortDEpuisement') }, { genre: 'effet', source: { kind: 'etat', id: COND.extenue } }) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
-  famillesTirables: [tableDesIncidents],
 } satisfies FragmentDeTables;

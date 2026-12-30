@@ -28,7 +28,7 @@ coup », « Survivre hors du combat », « Accepter son sort », « Relancer »,
 `src/data/regles.json:2084` ; Dôme et Arme aethyrique de `src/data/spells.json` ; rôles et Compétences du Test
 d'équipage de MDG 14 l.23-27 ; « Tests de Puissance ce Round »
 (`ecran.bataille.bonus`) ; terrain et Puissances de `src/scenes/test-scenarios/13-bataille-de-masse.ts:99-104` ; Scènes de
-`src/data/activities.json` ; « Cogue pirate » de `src/data/sea-events.json:1100`. « Lancer le dé » (`verbe.cascadeTirage.lancer`), « Tout lancer » (`verbe.lancerAll`), « Poursuite — manche {n} »,
+`src/data/activities.json` ; « Cogue pirate » de `src/data/tables.json` (`cogue-pirate`). « Lancer le dé » (`verbe.cascadeTirage.lancer`), « Tout lancer » (`verbe.lancerAll`), « Poursuite — manche {n} »,
 « Rattrapés — que fait le groupe ? », « Abandonner {who} », « S'arrêter et les affronter », « Abandonner la fuite »,
 « Prendre la fuite », « Combattre », « Se soumettre », « Un prisonnier à sacrifier à Stromfels », « Livrer un membre
 d'équipage », « Refuser », « Poster », « Retirer du poste », « {armee} l’emporte », les refus « Exige une Planification réussie au préalable. » et « Exige un Repérage réussi au

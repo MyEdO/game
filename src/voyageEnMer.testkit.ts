@@ -9,7 +9,6 @@ import { avecLeCalendrierDeFixture } from './engine/profilsDeVoyageDeTest.testki
 import { catalogueDeTest, livreDe } from './data/schemas/catalogue/catalogueDeTest.testkit';
 import { tousLesHerosDeScenario } from './scenes/test-scenarios/_heros';
 import { seedBattleRng } from './noyau/battleRng';
-import type { Catalogue } from './data/schemas/catalogue/catalogue';
 import { interpolerLEnjeu, texteDeLEnjeu } from './data/schemas/catalogue/enjeux';
 import type { Combatant } from './engine/types';
 import { emptyScene } from './noyau/monde/scene';
@@ -25,6 +24,7 @@ import { lieuDeTest } from './engine/lieuDeTest.testkit';
 import { carteDeMer } from './noyau/carteDeMer.testkit';
 import { avecLaPosition } from './noyau/compagnies';
 import { moralDeTest } from './engine/moralDeTest.testkit';
+import { livreALaTable } from './engine/travelTables.testkit';
 
 /** L'entrée d'une manche de Poursuite en mer (MDG 13 l.353-369). */
 export const estMancheEnMer = (e: EntreeDuJournal): boolean => e.sorte === 'compte' && e.compte.flux === 'poursuite' && 'enMer' in e.compte;
@@ -65,16 +65,8 @@ export function enjeuDe(etape: CascadeStep['stake']) {
   return { text: interpolerLEnjeu(etape, contenu.texte), foyer: contenu.foyer };
 }
 
-type EvenementDeBordDeFixture = Omit<Catalogue['sea-events.json']['boardEvents']['entries'][number], 'consequence'> & { consequence?: unknown };
-
-export function poserLesEvenementsDeBord(entrees: EvenementDeBordDeFixture[]): void {
-  const cat = get().catalogue;
-  const doc = cat['sea-events.json'];
-  banc.recomposer(catalogueDeTest({
-    ...livreDe(cat),
-    'sea-events.json': { ...doc, boardEvents: { ...doc.boardEvents, entries: entrees as typeof doc.boardEvents.entries } },
-  }));
-}
+export const poserLesEvenementsDeBord = (entries: NonNullable<Parameters<typeof livreALaTable>[2]['entries']>): void =>
+  banc.recomposer(catalogueDeTest(livreALaTable(get().catalogue, 'bord', { entries })));
 
 export function freshState() {
   seedBattleRng(1); // jour 1 navigable → le Test de Progression se joue

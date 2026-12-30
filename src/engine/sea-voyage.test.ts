@@ -1,8 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import {
-  evenementsDePort,
-  deDesEvenementsDePort,
-  modDeLEvenementDePort,
   rollRandomCargo,
   rollCargoAvailability,
   rollMerchantSkill,
@@ -14,48 +11,48 @@ import {
   opportunityTradePct,
   cargoOverload,
   overloadNominalMaxEnc,
-  paliersDeVoyageRapide,
-  deDuVoyageRapide,
+  modDeLaJauge,
   modDuVoyageRapide,
   profilDuMarche,
   alterationsDuPort,
   type PortProfile,
   type AlterationDuMarche,
-  scoreDHumeur,
 } from './seaVoyage';
 import { cargoBasePrice, cargoTotalEnc, removeCargo } from './cargo';
 import type { RNG } from './dice';
-import { findTableEntry } from './tables';
 import { auxDes, desDuTest, desEnSuite } from './dice.testkit';
 import { lieuDeTest } from './lieuDeTest.testkit';
+import { rangeeAuTotal } from './travelTables.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
 
 const source = { book: 'livre-du-commerce-du-temoin', page: 1 };
-const rangee = (id: string, min: number | null, max: number | null) => ({ id, min, max, label: `Rangée ${id}`, desc: `Rangée ${id}.`, source });
+const rangee = (id: string, min: number | null, max: number | null) => ({ id, min, max, label: `Rangée ${id}`, desc: `Rangée ${id}.`, ops: [] });
+const tableDeVoyage = (id: string, moment: 'bord' | 'escale' | 'rapide', die: { n: number; sides: number }, lecture: 'score' | 'signe' | 'dizaine', entries: ReturnType<typeof rangee>[]) => ({
+  id, type: 'tables' as const, kind: 'voyage' as const, moment, label: `Table ${id}`, die, source, entries, modDeJauge: { jauge: { id: 'humeur-de-manann' as const }, lecture },
+  ...(lecture === 'signe' ? {} : { borneBasseOuverte: true, borneHauteOuverte: true }), stake: { key: { dataset: 'voyage' as const, kind: 'mer-evenement-de-bord' } },
+});
 const cargaison = (id: string, price: { printemps: number; ete: number; automne: number; hiver: number } | { dice: { n: number; sides: number } }) =>
   ({ id, type: 'cargoes', label: `Cargaison ${id}`, voie: 'mer', price, source }) as const;
 const prixFixe = (prix: number) => ({ printemps: prix, ete: prix, automne: prix, hiver: prix });
 const tableDeSaison = (saison: 'printemps' | 'ete', entries: { id: string; min: number; max: number }[]) =>
   ({ id: `cargaisons-${saison}`, type: 'cargaisons-aleatoires', label: `Cargaisons ${saison}`, voie: 'mer', saison, die: { n: 1, sides: 100 }, source, entries }) as const;
 
+/** Les jauges d'un navire à l'Humeur `score`. */
+const humeurA = (score: number) => ({ 'humeur-de-manann': { score } });
+
 /** Le livre du commerce maritime : l'Humeur de Manann, les Événements de port, le Voyage rapide, le commerce et ses cargaisons
  *  (MDG 15 l.21-37, l.83-128, l.308-435), aux valeurs mécaniques du chapitre. */
 const cat = catalogueDeTest({
-  'sea-events.json': {
-    id: 'sea-events', type: 'sea-events', label: 'Événements du témoin', source,
-    humeur: { jauge: { id: 'humeur-de-manann' }, modDePort: 1, source },
-    boardEvents: { die: { n: 1, sides: 100 }, entries: [rangee('bord', null, null)] },
-    fastVoyage: {
-      die: { n: 1, sides: 10 }, source,
-      entries: [rangee('desastreux', null, 0), rangee('ereintant', 1, 2), rangee('difficile', 3, 5), rangee('sans-encombre', 6, 9), rangee('parfait', 10, null)],
-    },
-    portEvents: {
-      die: { n: 2, sides: 10 },
-      entries: [rangee('bas', null, 8), rangee('pas-d-evenement', 9, 12), rangee('haut', 13, 20), rangee('saturation-de-produits', 21, null)],
-    },
-  },
+  'jauges.json': [{ id: 'humeur-de-manann', type: 'jauges', label: 'Humeur du témoin', porteur: 'navire', base: 0, facteurs: [], source }],
+  'tables.json': [
+    tableDeVoyage('evenements-de-bord', 'bord', { n: 1, sides: 100 }, 'score', [rangee('bord', null, null)]),
+    tableDeVoyage('mer-voyage-rapide', 'rapide', { n: 1, sides: 10 }, 'dizaine',
+      [rangee('desastreux', null, 0), rangee('ereintant', 1, 2), rangee('difficile', 3, 5), rangee('sans-encombre', 6, 9), rangee('parfait', 10, null)]),
+    tableDeVoyage('mer-evenement-de-port', 'escale', { n: 2, sides: 10 }, 'signe',
+      [rangee('bas', 1, 8), rangee('pas-d-evenement', 9, 12), rangee('haut', 13, 20), rangee('saturation-de-produits', 21, 21)]),
+  ],
   'sea-cargo.json': {
     id: 'sea-cargo', type: 'sea-cargo', label: 'Commerce du témoin', source,
     prixDuLivre: { encParPrix: 1, source },
@@ -104,27 +101,15 @@ const salzenmund: PortProfile = {
   demande: { 'armes-temoin': 1, 'cereales-temoin': 1 },
 };
 
-it('le voyage rapide, les événements d’escale et l’Humeur suivent le catalogue reçu', () => {
-  const rang = { id: 'temoin', min: null, max: null, desc: 'Une étape du témoin.', source };
-  const catalogueDesEvenements = (label: string, base: number, modPort: number, facesRapide: number, facesPort: number) => catalogueDeTest({
+it('ce que la jauge du navire ajoute au dé suit la lecture et la jauge du catalogue reçu', () => {
+  const lue = (base: number, lecture: 'score' | 'signe' | 'dizaine') => catalogueDeTest({
     'jauges.json': [{ id: 'humeur-de-manann', type: 'jauges', label: 'Humeur du témoin', porteur: 'navire', base, facteurs: [], source }],
-    'sea-events.json': {
-      id: 'sea-events', type: 'sea-events', label: 'Événements de test', source,
-      humeur: { jauge: { id: 'humeur-de-manann' }, modDePort: modPort, source },
-      boardEvents: { die: { n: 1, sides: 10 }, entries: [{ ...rang, label: 'Événement de bord' }] },
-      fastVoyage: { die: { n: 1, sides: facesRapide }, source, entries: [{ ...rang, label: 'Voyage rapide' }] },
-      portEvents: { die: { n: 2, sides: facesPort }, entries: [{ ...rang, label: `Escale ${label}` }] },
-    },
+    'tables.json': [tableDeVoyage('mer-voyage-rapide', 'rapide', { n: 1, sides: 10 }, lecture, [rangee('seule', null, null)])],
   });
-  const a = catalogueDesEvenements('A', 0, 1, 10, 10);
-  const b = catalogueDesEvenements('B', 7, 3, 8, 6);
-  for (const [cat, label, base, rapide, port] of [[a, 'A', 0, 10, 10], [b, 'B', 7, 8, 6], [a, 'A', 0, 10, 10]] as const) {
-    expect(scoreDHumeur(undefined, cat)).toBe(base);
-    expect(scoreDHumeur({ 'humeur-de-manann': { score: -4 } }, cat)).toBe(-4);
-    expect(deDuVoyageRapide(cat)).toMatchObject({ n: 1, sides: rapide });
-    expect(deDesEvenementsDePort(cat)).toMatchObject({ n: 2, sides: port });
-    expect(findTableEntry(evenementsDePort(cat), 2).label.endsWith(` ${label}`)).toBe(true);
+  for (const [base, lecture, mod] of [[37, 'score', 37], [37, 'signe', 1], [37, 'dizaine', 3], [-37, 'dizaine', -3], [0, 'signe', 0]] as const) {
+    expect(modDeLaJauge('rapide', undefined, lue(base, lecture)), `${base} ${lecture}`).toBe(mod);
   }
+  expect(modDeLaJauge('rapide', humeurA(-4), lue(37, 'score'))).toBe(-4);
 });
 
 it('la disponibilité, le Marchandage, le seuil de surcharge et le plafond de la cale suivent le catalogue reçu', () => {
@@ -164,8 +149,8 @@ it('la disponibilité, le Marchandage, le seuil de surcharge et le plafond de la
 
 describe('événements de port (MDG 15 l.128)', () => {
   it('l’Humeur décale le dé de ±1 selon son signe, et ce décalage choisit la rangée', () => {
-    expect([-10, 0, 15].map((humeur) => modDeLEvenementDePort(humeur, cat))).toEqual([-1, 0, 1]);
-    const rangee = (humeur: number, de: number) => findTableEntry(evenementsDePort(cat), de + modDeLEvenementDePort(humeur, cat)).id;
+    expect([-10, 0, 15].map((humeur) => modDeLaJauge('escale', humeurA(humeur), cat))).toEqual([-1, 0, 1]);
+    const rangee = (humeur: number, de: number) => rangeeAuTotal('escale', de + modDeLaJauge('escale', humeurA(humeur), cat), cat);
     expect(rangee(-10, 10)).toBe('pas-d-evenement'); // 5 + 5 − 1 = 9
     expect(rangee(15, 20)).toBe('saturation-de-produits'); // 10 + 10 + 1 = 21
   });
@@ -173,19 +158,19 @@ describe('événements de port (MDG 15 l.128)', () => {
 
 describe('longs voyages très rapides (MDG 15 l.21-37)', () => {
   const palier = (de: number, crewDR = 0, humeur = 0, semaines = 0) =>
-    findTableEntry(paliersDeVoyageRapide(cat), de + modDuVoyageRapide(crewDR, humeur, semaines)).id;
+    rangeeAuTotal('rapide', de + modDuVoyageRapide(crewDR, humeurA(humeur), semaines, cat), cat);
 
   it('d10 seul → le palier suit la table (6-9 = sans encombre, ≥10 = parfait)', () => {
     expect([7, 10, 4].map((de) => palier(de))).toEqual(['sans-encombre', 'parfait', 'difficile']);
   });
 
   it('−1 par semaine en mer (l.28) : deux semaines abaissent un d10 de 1 à −1 → désastreux', () => {
-    expect(modDuVoyageRapide(0, 0, 2)).toBe(-2);
+    expect(modDuVoyageRapide(0, undefined, 2, cat)).toBe(-2);
     expect(palier(1, 0, 0, 2)).toBe('desastreux');
   });
 
   it('dizaine SIGNÉE de l’Humeur de Manann (l.26) : +30 → +3, −23 → −2', () => {
-    expect([30, -23].map((humeur) => modDuVoyageRapide(0, humeur, 0))).toEqual([3, -2]);
+    expect([30, -23].map((humeur) => modDuVoyageRapide(0, humeurA(humeur), 0, cat))).toEqual([3, -2]);
     expect([palier(7, 0, 30), palier(5, 0, -23)]).toEqual(['parfait', 'difficile']);
   });
 

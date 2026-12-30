@@ -20,7 +20,7 @@ const get = () => banc.getState();
 const VIDE = catalogueDeTest({});
 const source = { book: 'sylvania', page: 20 };
 const PROFIL = idDeFixtureSousCatalogue('profilDeVoyage', 'profil-aux-tables-du-jour', undefined, VIDE);
-const table = (id: string) => idDeFixtureSousCatalogue('table', id, undefined, VIDE);
+const table = (id: string) => idDeFixtureSousCatalogue('table', id, 'rencontre', VIDE);
 const RIVIERE = table('jour-de-riviere');
 const MARAIS = table('jour-de-marais');
 const PARTOUT = table('jour-de-partout');

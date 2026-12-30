@@ -286,7 +286,7 @@
           "fichiers": [
             "tables.json"
           ],
-          "desc": "Tables d'effets `[min,max] → GameOp[]` référencées par l'op `rollTable` (`table: { id }`) — Tableau des aspects démoniaques (Allure démoniaque, EDOC 13) par Domaine du Chaos ; tables de rencontre de voyage (`nature: 'rencontre'` : EDOC 08, Péripéties du LDB 51, CRB 076, Lustria 83)"
+          "desc": "Tables d'effets `[min,max] → GameOp[]` référencées par l'op `rollTable` (`table: { id }`) — Tableau des aspects démoniaques (Allure démoniaque, EDOC 13) par Domaine du Chaos ; tables de rencontre de voyage (`nature: 'rencontre'` : EDOC 08, Péripéties du LDB 51, CRB 076, Lustria 83) ; tables de voyage, tirées par leur seul moment (`kind: 'voyage'` : incidents de monte et problèmes de véhicule, EDOC 07, SWC 05 ; événements de bord, d'escale et voyage rapide, MDG 15)"
         },
         {
           "fichiers": [
@@ -547,10 +547,9 @@
         },
         {
           "fichiers": [
-            "montures.json",
-            "incidents-monture.json"
+            "montures.json"
           ],
-          "desc": "Montures · incidents de monture"
+          "desc": "Montures"
         },
         {
           "fichiers": [
@@ -560,10 +559,9 @@
         },
         {
           "fichiers": [
-            "problemes-vehicule.json",
             "driving-mishap.json"
           ],
-          "desc": "Pannes de véhicule · maladresse de conduite"
+          "desc": "Maladresse de conduite"
         },
         {
           "fichiers": [
@@ -664,11 +662,10 @@
           "fichiers": [
             "sea-navigation.json",
             "sea-perils.json",
-            "sea-events.json",
             "sea-weather.json",
             "sea-cargo.json"
           ],
-          "desc": "Navigation · périls · événements · météo · règles du commerce maritimes"
+          "desc": "Navigation · périls · météo · règles du commerce maritimes"
         },
         {
           "fichiers": [

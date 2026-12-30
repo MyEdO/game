@@ -6,16 +6,18 @@ import type * as tablesDEffets from '../defs/regles/tables';
 import { deDeTirageDe, type RangeeDe } from '../rangees';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
 import type { CatalogStake } from './enjeuDeCascade';
+import { seulementNommee } from '../grammaire/valeurs/plages';
 
-type EffectTableRow = RangeeDe<typeof tablesDEffets>;
+export type EffectTableRow = RangeeDe<typeof tablesDEffets>;
 type EffectTable = EntreeDuDataset<'effectTables'>;
 type RangeeNommee = { table: EffectTable; rangee: EffectTableRow & { id: string } };
 type EffectTableLue = Omit<EffectTable, 'entries'> & { entries: (EffectTableRow & { min: number; max: number })[] };
 
+/** La table telle qu'on la tire : sans les rangées seulement nommées. SWC 05 l.95, l.171-174 */
 const projeterTable = (table: EffectTable): EffectTableLue => {
   const entries = table.borneHauteOuverte || table.borneBasseOuverte
     ? tableOuverte(table.entries)
-    : table.entries.map((rangee, i) => ({
+    : table.entries.filter((rangee) => !seulementNommee(rangee)).map((rangee, i) => ({
       ...rangee,
       min: garanti(rangee.min, table.id, `borne basse de la rangée ${i + 1} de la table d’effets fermée`),
       max: garanti(rangee.max, table.id, `borne haute de la rangée ${i + 1} de la table d’effets fermée`),
@@ -79,6 +81,10 @@ export function findEffectTableById(id: string, cat: Catalogue): EffectTableLue 
   if (!t) throw new Error(`findEffectTableById : table d'effets « ${id} » introuvable (tables.json)`);
   return tablesLues(cat)(t);
 }
+
+/** La rangée `id` de la table `table`, tirée ou seulement nommée ; `undefined` : absente. */
+export const rangeeNommee = (table: string, id: string, cat: Catalogue): EffectTableRow | undefined =>
+  entreeDe('effectTables', table, cat)?.entries.find((r) => r.id === id);
 
 /** Ce qui déplace un vortex à son Tableau de mouvements `id` : sa distance et son Test de trajectoire. VDM 02 l.78-82 */
 export const deplacementDuVortex = ({ id }: { id: string }, cat: Catalogue): NonNullable<EffectTable['deplacement']> =>

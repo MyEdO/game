@@ -88,7 +88,7 @@ import { nightBands, bandeDeNuit, ISSUES_DUES, type NightRowApplier, nextExposur
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { coutureStep, dieStep, idDansLaSequence, monoStep, choiceStep, displayStep, ligneReportee, pousseSi, tableStep } from './rollSeam';
 import { enjeuDuTirage, jouerLaRangee } from './rangeesDeTable';
-import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { rangeeNommee } from '../data/schemas/catalogue/effectTables';
 import { porteursABord, porteursDeMaladies, porteursDesBetes } from './shipCrew';
 import { slBonus } from '../engine/formule';
 import { appliquerContagion, appliquerLeRisqueDeContagion, etapesDeContagion, type ContagionSpec } from './contagion';
@@ -1587,7 +1587,7 @@ export const TABLES = {
     tableDuRepos: (get, set, step, porteur) => {
       const { tableId, result } = garanti(step.table, step.id, 'table de la nuit');
       if (!porteur || !result) return;
-      const ev = garanti(findEffectTableById(tableId, get().catalogue).entries.find((r) => r.id === result.id), result.id, 'rangée de la table de la nuit');
+      const ev = garanti(rangeeNommee(tableId, result.id, get().catalogue), result.id, 'rangée de la table de la nuit');
       return { applique: jouerLaRangee(get, set, ev, [porteur], 'chaqueHeros', step.meta?.beteLiee) };
     },
     // AA 09 l.13, l.15

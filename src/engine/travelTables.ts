@@ -1,44 +1,32 @@
-/** EDOC 07 l.150-174/259-264 */
-import { deDeLaTableTiree, type DeDeTable, type PorteurDeDe } from './tables';
-import { type RangeeDe } from '../data/schemas/rangees';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+/** Les tables que tire un moment du voyage (`tables.json`, `kind: 'voyage'`).
+ *  EDOC 07 l.148-174, l.253-286 ; SWC 05 l.91-95, l.169-174 ; MDG 15 l.30-37, l.131-174, l.238-261 */
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { rangeeNommee, type EffectTableRow } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { garanti } from '../lib/garanti';
-import type * as incidentsDeMonte from '../data/schemas/defs/voyage/incidents-monture';
-import type * as problemesDeVehicule from '../data/schemas/defs/voyage/problemes-vehicule';
 import type { sequelleDeMonteSchema } from '../data/schemas/grammaire/tablesDeVoyage';
 import type { z } from 'zod';
 import type { Allure } from './mountTravel';
 import type { Possession } from './possession';
 
-/** Rangée des Incidents de monte. EDOC 07 l.150-174 */
-export type IncidentDeMonte = RangeeDe<typeof incidentsDeMonte>;
-/** Rangée des Problèmes de véhicule. EDOC 07 l.259-264 */
-export type ProblemeDeVehicule = RangeeDe<typeof problemesDeVehicule>;
+/** La table de chaque moment du voyage. */
+export const TABLES_DE_VOYAGE = {
+  monte: 'incidents-monte', vehicule: 'problemes-vehicule', bord: 'evenements-de-bord', escale: 'mer-evenement-de-port', rapide: 'mer-voyage-rapide',
+} as const;
+/** Une rangée d'une table de voyage : son id et son nom y sont toujours. */
+export type RangeeDeVoyage = EffectTableRow & Required<Pick<EffectTableRow, 'id' | 'label'>>;
 /** Séquelle d'un Incident de monte, lue par `engine/mountTravel.ts`. EDOC 07 l.157-174 */
 export type MountIncidentEffects = z.output<typeof sequelleDeMonteSchema>;
 
-/** Dé AUTHORÉ des Incidents de monte (`incidents-monture.json`, `die`), lu VIVANT à l'appel. */
-export const mountIncidentDie = (cat: Catalogue = catalogueDuProcessus()): DeDeTable => deDeLaTableTiree(incidentsDeMonteDe(cat));
-/** Dé AUTHORÉ des Problèmes de véhicule (`problemes-vehicule.json`, `die`), lu VIVANT à l'appel. */
-export const vehicleProblemDie = (cat: Catalogue = catalogueDuProcessus()): DeDeTable => deDeLaTableTiree(problemesDeVehiculeDe(cat));
-
-const incidentsDeMonteDe = (cat: Catalogue) => {
-  const document: PorteurDeDe & { readonly entries: IncidentDeMonte[] } = cat['incidents-monture.json'];
-  return garanti(document, 'incidents-monture.json', 'document incidents-monture.json');
-};
-
-const problemesDeVehiculeDe = (cat: Catalogue) => {
-  const document: PorteurDeDe & { readonly entries: ProblemeDeVehicule[] } = cat['problemes-vehicule.json'];
-  return garanti(document, 'problemes-vehicule.json', 'document problemes-vehicule.json');
-};
+/** La rangée `id` de la table du `moment`, tirée ou seulement nommée ; `undefined` : absente. */
+export const rangeeDeVoyage = (moment: keyof typeof TABLES_DE_VOYAGE, id: string, cat: Catalogue = catalogueDuProcessus()): RangeeDeVoyage | undefined =>
+  rangeeNommee(TABLES_DE_VOYAGE[moment], id, cat) as RangeeDeVoyage | undefined;
 
 /** Ce que les séquelles d'une bête lisent d'elle : leurs ids et l'ordre de son maître. */
 export type BeteAuxSequelles = Pick<Extract<Possession, { nature: 'bete' }>, 'mountInjuries' | 'forcage'>;
 
 /** Les Incidents de monte dont la bête `p` porte la séquelle, dans l'ordre où ils sont venus. EDOC 07 l.157-174 */
-export const sequellesDeLaBete = (p: BeteAuxSequelles, cat: Catalogue = catalogueDuProcessus()): IncidentDeMonte[] =>
-  (p.mountInjuries ?? []).flatMap((id) => entreeDe('incidentsMonture', id, cat) ?? []);
+export const sequellesDeLaBete = (p: BeteAuxSequelles, cat: Catalogue = catalogueDuProcessus()): RangeeDeVoyage[] =>
+  (p.mountInjuries ?? []).flatMap((id) => rangeeDeVoyage('monte', id, cat) ?? []);
 
 /** Ce que les séquelles de la bête `p` lui interdisent ensemble : un cavalier, une charge, plus que la moitié de la marche,
  *  plus que chacune des `allures` imposées. Une séquelle à prix ou à suite (`siForcee`) n'interdit rien à la bête forcée.

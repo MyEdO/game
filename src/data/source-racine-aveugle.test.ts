@@ -31,7 +31,6 @@ const DATA_DIR = __dirname;
  */
 const RACINE_NUE = [
   'sea-weather.json',
-  'sea-events.json',
   'sea-perils.json',
   'land-cargo.json',
   'river-perils.json',
@@ -73,8 +72,11 @@ const RACINE_NUE = [
  *
  *  260 le 2026-12-22 (#7491) : les 2 paliers de `sea-navigation.json › forcerLeRythme` se lisent aux propulsions
  *  (`propulsions.json`, citées par entrée) ; `sea-navigation.json`, sans liste, SORT de la classe et porte la citation
- *  de son chapitre à la racine (MDG 13), comme `sea-cargo.json`. */
-const SOUS_ENTREES_MESUREES = 260;
+ *  de son chapitre à la racine (MDG 13), comme `sea-cargo.json`.
+ *
+ *  245 le 2026-12-30 (#6599) : les tables de `sea-events.json` sont des documents de `tables.json`, qui porte SA `source`
+ *  par table (forme `array`, sous `citation-coverage-guard.test.ts`). */
+const SOUS_ENTREES_MESUREES = 245;
 
 const lire = (f: string): unknown => JSON.parse(readFileSync(join(DATA_DIR, f), 'utf8'));
 

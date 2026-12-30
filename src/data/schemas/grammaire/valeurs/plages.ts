@@ -94,6 +94,9 @@ export type JourDuCalendrier = z.output<typeof jourDuCalendrierSchema>;
  */
 export const plageOuverteSchema = nommerChamps(z.strictObject({ min: z.number().nullable(), max: z.number().nullable() }), metaDesChamps(plageSchema, { exigees: true }));
 
+/** La rangée n'a aucune borne : aucun dé ne la tire, une référence la nomme. SWC 05 l.95, l.171-174 */
+export const seulementNommee = ({ min, max }: { min: number | null; max: number | null }): boolean => min === null && max === null;
+
 /**
  * PALIER d'une table à SEUILS — forme CANONIQUE du concept `palier`
  * (`scripts/docs/lib/structures-lexique.mts`) : un seul nombre, le `seuil` à partir duquel la rangée

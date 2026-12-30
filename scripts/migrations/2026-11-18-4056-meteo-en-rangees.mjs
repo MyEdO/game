@@ -17,9 +17,10 @@
  * écriture. Un axe déjà `{ id }` et un document sans table croisée passent. Rejouée sur l'arbre migré : no-op
  * byte-identique.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const AXES = ['precipitations', 'temperature', 'visibilite', 'vent'];
@@ -99,7 +100,7 @@ const MIGRATIONS = {
 const ecritures = [];
 for (const [fichier, migrer] of Object.entries(MIGRATIONS)) {
   const chemin = join(ROOT, 'src/data', fichier);
-  const brut = readFileSync(chemin, 'utf8');
+  const brut = documentOuVide(chemin);
   const doc = JSON.parse(brut);
   if (brut !== reserialise(doc, brut)) { arrets.push(`${fichier} : forme non canonique`); continue; }
   migrer(doc, fichier);

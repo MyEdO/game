@@ -1,12 +1,13 @@
 /** Les événements de bord : leur jour, leur carte et l'infestation de rats. MDG 15 l.15-261 */
+import { rangeeDeVoyage, TABLES_DE_VOYAGE } from '../engine/travelTables';
+import { livreALaTable, rangeesDeVoyage } from '../engine/travelTables.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees } from './banc.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { runSeaDay, continueSeaDayAfterCascade } from './voyageEnMer/journee';
-import { SEA_BOARD_EVENT_TABLE } from './voyageEnMer/tirages';
 import { seedBattleRng } from './battleRng';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
@@ -25,7 +26,6 @@ import { entreeDeDonnee, entreeDeJalon, entreeDeNarration, type EntreeDuJournal 
 import { redigerLEntree } from '../hote/journal';
 import { t } from '../i18n';
 import { applyOps } from '../engine/ops';
-import { seaBoardEventById } from '../engine/seaVoyage';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -135,7 +135,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
    *  chaque rangée de l'Extermination POSÉ à `d100(cible)`, la graine 1 posée au moment de ce jet, la
    *  face `face` au dé qui tire le membre du bord assailli. Rend l'état au dé `nombre` d'une attaque, ou à la nuit. */
   function journeeInfestee(ligne: 'infestation-de-rats-geants' | 'infestation-de-rats', d100: (cible: number) => number, face = 1) {
-    const ev = seaBoardEventById(ligne, get().catalogue)!;
+    const ev = rangeeDeVoyage('bord', ligne, get().catalogue)!;
     jouerFlowEntier(runFlow(get, set, ev.consequence!, ev.label));
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     for (let i = 0; i < 30 && !get().pendingRest; i++) {
@@ -148,7 +148,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   }
 
   it('à l’arrivée, les 1d10 heures d’Extermination sont comprises dans la journée de mer', () => {
-    const ev = seaBoardEventById('infestation-de-rats', get().catalogue)!;
+    const ev = rangeeDeVoyage('bord', 'infestation-de-rats', get().catalogue)!;
     jouerFlowEntier(runFlow(get, set, ev.consequence!, ev.label));
     set({ worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], km: 1 }] } });
     const depart = get().gameTime;
@@ -209,11 +209,10 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   });
 
   it('un événement de bord dont la conséquence porte la série : la journée l’attend, puis reprend et va jusqu’à la halte', () => {
-    const { entries } = get().catalogue['sea-events.json'].boardEvents;
-    const pose = seaBoardEventById('infestation-de-rats', get().catalogue)!.consequence!;
+    const pose = rangeeDeVoyage('bord', 'infestation-de-rats', get().catalogue)!.consequence!;
     const [infeste] = pose.kind === 'effet' && pose.effet.type === 'ops' ? pose.effet.ops : [];
     const consequence = garanti(infeste?.op === 'infestation' ? infeste.surDRNegatif : undefined, 'infestation-de-rats', 'assaut des rats');
-    poserLesEvenementsDeBord(entries.map((e) => (e.id === 'bonne-humeur' ? { ...e, consequence } : e)));
+    poserLesEvenementsDeBord(rangeesDeVoyage('bord', get().catalogue).map((e) => (e.id === 'bonne-humeur' ? { ...e, consequence } : e)));
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'bonne-humeur' } } });
     seedBattleRng(7); // l’occupant du bord tiré est un héros
@@ -300,7 +299,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   });
 
   it('le marqueur `assaillie` et `surDRNegatif` traversent une sauvegarde puis un chargement (MDG 15 l.144, l.148)', () => {
-    const ev = seaBoardEventById('infestation-de-rats-geants', get().catalogue)!;
+    const ev = rangeeDeVoyage('bord', 'infestation-de-rats-geants', get().catalogue)!;
     jouerFlowEntier(runFlow(get, set, ev.consequence!, ev.label));
     const { vessel } = get();
     const infestation = vessel!.infestation!;
@@ -328,13 +327,13 @@ function evenementDeBordTire(max = 40): CascadeStep {
 describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couvert avant #383)', () => {
   beforeEach(freshState);
 
-  it('un événement de bord FORCÉ (`forcedEventId` + `runSeaDay`) : sa source, son titre et son texte VERBATIM (`sea-events.json`), le dé de sa table, sans jet', () => {
+  it('un événement de bord FORCÉ (`forcedEventId` + `runSeaDay`) : sa source, son titre et son texte VERBATIM (`tables.json`), le dé de sa table, sans jet', () => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'calme-plat' } } });
     runSeaDay(get, set);
-    const def = seaBoardEventById('calme-plat', get().catalogue)!;
+    const def = rangeeDeVoyage('bord', 'calme-plat', get().catalogue)!;
     expect(voyageEnVue(get())!.evenements).toEqual([{
-      source: { table: SEA_BOARD_EVENT_TABLE, id: 'calme-plat' }, title: def.label, text: def.desc, de: { n: 1, sides: 100 },
+      source: { table: TABLES_DE_VOYAGE.bord, id: 'calme-plat' }, title: def.label, text: def.desc, de: { n: 1, sides: 100 },
     }]);
   });
 
@@ -347,9 +346,9 @@ describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couv
     runSeaDay(get, set);
     const etape = evenementDeBordTire();
     expect(etape.worldOwner, 'dé de MONDE : aucun acteur ne le porte').toBe(true);
-    const def = seaBoardEventById('navigation-ordinaire', get().catalogue)!;
+    const def = rangeeDeVoyage('bord', 'navigation-ordinaire', get().catalogue)!;
     expect(voyageEnVue(get())!.evenements, 'servi à l’hôte par le champ du trajet pendant le jour').toEqual([{
-      source: { table: SEA_BOARD_EVENT_TABLE, id: 'navigation-ordinaire' }, title: def.label, text: def.desc,
+      source: { table: TABLES_DE_VOYAGE.bord, id: 'navigation-ordinaire' }, title: def.label, text: def.desc,
       jet: { naturel: 70, effectif: 60 }, de: { n: 1, sides: 100 },
     }]);
   });
@@ -372,11 +371,7 @@ describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couv
   it('l’étape d’événement de bord tire au `die` de la table en donnée, jamais à un dé recopié (MDG 15 l.133 ; #1667)', () => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     const { catalogue } = get();
-    const document = catalogue['sea-events.json'];
-    banc.recomposer(catalogueDeTest({
-      ...livreDe(catalogue),
-      'sea-events.json': { ...document, boardEvents: { ...document.boardEvents, die: { n: 1, sides: 10 } } },
-    }));
+    banc.recomposer(catalogueDeTest(livreALaTable(catalogue, 'bord', { die: { n: 1, sides: 10 } })));
     set({ vessel: { ...get().vessel!, daysToEvent: 1 }, travelPlan: plan });
     runSeaDay(get, set);
     const etape = get().pendingCascade!.participants.find((s) => s.kind === 'mer-evenement-de-bord')!;
@@ -395,7 +390,7 @@ describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couv
     expect(etape.table!.result!.die).toBe(etape.table!.result!.roll - 40); // le dé EFFECTIF est décalé
   });
 
-  /** La FOURCHETTE 48-80 de la table (`sea-events.json`) rend « Navigation ordinaire », rangée narrative
+  /** La FOURCHETTE 48-80 de la table (`tables.json`) rend « Navigation ordinaire », rangée narrative
    *  (MDG 15 l.159) — mesurée par la table du jour. */
   it('dé posé à 60 (Humeur neutre) → l’entrée « Navigation ordinaire », et la journée ne raconte aucun incident', () => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
@@ -405,7 +400,7 @@ describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couv
     const tiree = evenementDeBordTire().table!.result!;
     expect(tiree.die).toBe(60);
     expect(tiree.id).toBe('navigation-ordinaire');
-    const rangee = seaBoardEventById(tiree.id, get().catalogue)!;
+    const rangee = rangeeDeVoyage('bord', tiree.id, get().catalogue)!;
     expect(rangee.consequence).toBeUndefined();
   });
 
@@ -423,8 +418,8 @@ describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couv
     const entrees = capterLesEntrees(banc);
     runSeaDay(get, set);
     const etape = evenementDeBordTire();
-    const evenement = entreeDeDonnee({ category: 'seaBoardEvents', id: 'grain-fixture' }, { nature: 'prose' });
-    expect(entrees.filter((e) => (e.sorte === 'donnee' && e.cible.category === 'seaBoardEvents') || e.sorte === 'narration'))
+    const evenement = entreeDeDonnee({ category: 'effectTableRows', id: 'grain-fixture' }, { nature: 'prose' });
+    expect(entrees.filter((e) => (e.sorte === 'donnee' && e.cible.category === 'effectTableRows') || e.sorte === 'narration'))
       .toEqual([evenement, entreeDeNarration(fixtureText('Les écoutilles sont closes (fixture).'))]);
     expect(etape.committed, 'précondition : l’étape a bien été validée').toBe(true);
     expect(etape.outcome?.map((l) => l.entree), 'la pile garde l’événement de l’étape').toEqual([evenement]);
@@ -443,8 +438,8 @@ describe('#1652 — chaque événement lit SES paramètres en donnée (MDG 15 l.
 
   it('Bonne humeur : sa `consequence` fait bouger le Moral (MDG 15 l.166 « Gagnez 2d10 Moral »)', () => {
     const moral = (delta: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'jauge', jauge: { id: 'moral-d-equipage' }, delta }] } });
-    expect(seaBoardEventById('bonne-humeur', get().catalogue)?.consequence).toEqual(moral({ sign: 1, dice: { n: 2, sides: 10 } }));
-    poserLesEvenementsDeBord(get().catalogue['sea-events.json'].boardEvents.entries.map((e) => (e.id === 'bonne-humeur' ? { ...e, consequence: moral({ sign: 1, dice: { n: 0, sides: 10, plus: 4 } }) } : e)));
+    expect(rangeeDeVoyage('bord', 'bonne-humeur', get().catalogue)?.consequence).toEqual(moral({ sign: 1, dice: { n: 2, sides: 10 } }));
+    poserLesEvenementsDeBord(rangeesDeVoyage('bord', get().catalogue).map((e) => (e.id === 'bonne-humeur' ? { ...e, consequence: moral({ sign: 1, dice: { n: 0, sides: 10, plus: 4 } }) } : e)));
     jourForce('bonne-humeur');
     expect(moralDe(get().vessel).score).toBe(75 + 4);
   });

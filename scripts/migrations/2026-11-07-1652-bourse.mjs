@@ -33,6 +33,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SEA = join(ROOT, 'src/data/sea-events.json');
@@ -154,7 +155,7 @@ function reecrire(e, consequence) {
   }
 }
 
-const brut = readFileSync(SEA, 'utf8');
+const brut = documentOuVide(SEA);
 const sea = JSON.parse(brut);
 const brutEnjeux = readFileSync(STAKES, 'utf8');
 const enjeux = JSON.parse(brutEnjeux);

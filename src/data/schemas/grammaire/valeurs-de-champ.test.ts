@@ -710,7 +710,9 @@ const NOMMES = [
   // `defs/apparence/garde-robe.ts` (#3114, #3113, #3111) : le `kind` d'une entrée, la catégorie d'une pièce, le type de ce qu'un ensemble habille.
   'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme|corps|corps-de-race',
   // `defs/regles/tables.ts` (#5481) : le `kind` d'une table.
-  'tiree|parValeur',
+  'tiree|parValeur|voyage',
+  'monte|vehicule|bord|escale|rapide',
+  'score|signe|dizaine',
   'vetement|armure|accessoire',
   'trapping|tenue',
   // `garde-robe.couvreChef` (#5408) : la pièce principale et ses ornements.

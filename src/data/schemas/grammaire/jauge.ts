@@ -5,7 +5,6 @@ import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
 import { raffinementDeCatalogue, ref } from './ref';
 import { enumNomme } from './valeurs/enums';
-import { sourceRefSchema } from './valeurs/source';
 
 /** Ce que la partie constate à un lieu chaque période d'une jauge de lieu (`noyau/humeurDesLieux.ts`), et d'un chef, d'un poste ou d'une compagnie (`noyau/viesDesChefs.ts`).
  *  EERC 103 l.13 ; EERC 108 l.5-39 ; AA 04 l.32 ; MyEdO/game#7711 */
@@ -107,13 +106,12 @@ export const facteurDuneJaugeDeLieuSchema = nommerChamps(z.strictObject({
   return ({ jauge, facteur }, ctx) => refuserLeFacteurInconnu(jauge.id, facteur.id, cat(), ctx, ['facteur', 'id']);
 })), { jauge: { label: 'Jauge du lieu' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } });
 
-/** MDG 15 l.28, l.89, l.128 */
-export const humeurLueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** Ce que la `jauge` d'un navire ajoute au dé d'une table de mer : son score, son signe, ou la dizaine de son score.
+ *  MDG 15 l.28, l.89, l.128 */
+export const modDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   jauge: ref('jauge', undefined, 'navire'),
-  modDePort: z.number(),
-  source: sourceRefSchema,
+  lecture: enumNomme({ score: 'Son score', signe: 'Un point, du signe de son score', dizaine: 'La dizaine de son score' }),
 }), {
   jauge: { label: 'Jauge lue' },
-  modDePort: { label: 'Modificateur d’événement au port' },
-  source: { label: 'Source' },
-}), { raison: 'la jauge que lisent ensemble les trois tables de mer : seul `sea-events.json` les porte', ticket: 7488 });
+  lecture: { label: 'Ce qu’elle ajoute' },
+}), { raison: 'ce que la jauge du navire ajoute au dé d’un événement de mer : seule une table de mer de `tables.json` le porte', ticket: 6599 });

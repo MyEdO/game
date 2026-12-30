@@ -538,7 +538,7 @@ sous les règles de Voyage allonge le **trajet** d'**une Étape**. Le forcer à 
 **1d10 Blessures**, sans Bonus d'Endurance ; sur **8+**, Test de **Résistance Intermédiaire (+0)** ou
 Blessure critique à une patte. EDOC 07 l.157-159.
 
-La durée d'une tentative n'est pas dite : valeur maison, un prix par jour (`incidents-monture.json`,
+La durée d'une tentative n'est pas dite : valeur maison, un prix par jour (`tables.json`,
 `boiteux`). MyEdO/game#7478.
 
 **Patte brisée** : Fracture (Majeure) + immobilisation. M divisé par 2 si guérison.
@@ -1531,7 +1531,7 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 | `src/engine/weatherTestMod.ts` | Canal unique des Tests physiques sous la météo (`weatherTestMods`, EDOC 8 l.82) ; le calcul brut y est privé (#2724). |
 | `src/engine/provisions.ts` | Faim (LDB 18 l.337-343) : consommation/jour, Test Résistance, malus, Brouet. |
 | `src/engine/encumbrance.ts` | `effectiveMovement(c)` (M après pénalités Enc), `encumbrancePenalties()` (tiers + travelFatigue). |
-| `src/noyau/travelFlow.ts` | Verdict unique d'un trajet du groupe ou d'une compagnie du tour (`refusDuTrajet`) et son devis (`devisDeTrajet`) : passage payé par passager, à sa part du passage contre travail (`partsDuPassage`, LDB 51 l.172, règle `passage-contre-travail`). Voyage jour par jour, `TravelPlan` + reprise, `TravelRecap`, cascade influençable de marche forcée, sous-système Étapes optionnel (`etapesDuJour` : chaque Étape s'ouvre et se clôt sur sa part du trajet) ; attelage forcé au pas de course (étapes `rythmeForceATerre*` : Test de Conduite d'attelage par km, Test de Résistance de chaque bête de `attelageDuTrajet`, Échec Stupéfiant → tirage des Problèmes de véhicule, `vehicleOps` et `victimes`, jouées par `src/noyau/problemeDeVehicule.ts`). |
+| `src/noyau/travelFlow.ts` | Verdict unique d'un trajet du groupe ou d'une compagnie du tour (`refusDuTrajet`) et son devis (`devisDeTrajet`) : passage payé par passager, à sa part du passage contre travail (`partsDuPassage`, LDB 51 l.172, règle `passage-contre-travail`). Voyage jour par jour, `TravelPlan` + reprise, `TravelRecap`, cascade influençable de marche forcée, sous-système Étapes optionnel (`etapesDuJour` : chaque Étape s'ouvre et se clôt sur sa part du trajet) ; attelage forcé au pas de course (étapes `rythmeForceATerre*` : Test de Conduite d'attelage par km, Test de Résistance de chaque bête de `attelageDuTrajet`, Échec Stupéfiant → tirage des Problèmes de véhicule, `ops` et `victimes`, jouées par `src/noyau/problemeDeVehicule.ts`). |
 | `src/data/vehicles.json` | Table des transports payants RAW (Diligence/Barge/Fiacre/Ferry, et la Barque au prix des modèles plus lents, LDB 51 l.178), éditable au Compendium. |
 | `src/data/montures.json` | Table « Mouvement pour les montures » + Endurance des profils (verbatim EDOC 07), liée aux trappings `animaux-et-vehicules`. |
 | `src/data/tables.json` › `peripeties` | Table des péripéties de voyage (`nature: rencontre`, LDB 51 l.210-221), tirée au seuil du jour par `src/noyau/rencontresDeVoyage.ts`. |
@@ -2854,7 +2854,7 @@ Salaires de l'équipage et parts de prise : `MDG 14 l.285-302`.
 
 **Lance 1d10.** −1 par semaine en mer, + les dizaines de l'Humeur de Manann, + les DR d'un Test d'équipage de Rude épreuve. (MDG 15 l.25-28)
 
-Table : table/seaFastVoyage
+Table : effectTables/mer-voyage-rapide
 
 **Les blessés d'une Blessure Critique du navire** sont déjà comptés dans les pertes. (MDG 15 l.49, MDG 15 l.51)
 
@@ -2922,13 +2922,13 @@ Pour un voyage de plusieurs semaines : on calcule la vitesse moyenne (modifiée 
 
 **Tous les 1d10 jours en mer.** Ajoute l'Humeur de Manann au jet. (MDG 15 l.89)
 
-Table : table/seaBoardEvents
+Table : effectTables/evenements-de-bord
 
 #### Événements › Événements de port
 
 **Dès que le navire accoste.** +1 au jet si l'Humeur de Manann est positive, −1 si elle est négative. (MDG 15 l.128)
 
-Table : table/seaPortEvents
+Table : effectTables/mer-evenement-de-port
 
 ### Preuves
 

@@ -1,3 +1,4 @@
+import { rangeesDeVoyage } from '../engine/travelTables.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { skills, traits, talents, trappings, crewTestTypes, lieuxServices } from './index';
@@ -169,7 +170,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
   });
 
   it('INCIDENTS DE MONTE — chaque suite mécanique porte exactement les entrées que le moteur nommait (EDOC 07)', () => {
-    const incidents = collectionDuCatalogue('incidentsMonture', catalogueDuProcessus());
+    const incidents = rangeesDeVoyage('monte', catalogueDuProcessus());
     const porteuses = (pred: (m: NonNullable<(typeof incidents)[number]['mount']>) => unknown): string[] =>
       incidents.filter((e) => e.mount && pred(e.mount)).map((e) => e.id);
     expect(porteuses((m) => m.riderTest)).toEqual(['sangle-cassee', 'perte-d-un-fer']);   // l.166/l.171

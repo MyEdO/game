@@ -23,7 +23,8 @@ import {
   overspeedDamage,
 } from '../../engine/seaNavigation';
 import { hasCondition, poserLEtat, retirerLEtat } from '../../engine/conditions';
-import { HEURES_AVANT_L_EVENEMENT_DE_PORT, seaBoardEventById } from '../../engine/seaVoyage';
+import { HEURES_AVANT_L_EVENEMENT_DE_PORT } from '../../engine/seaVoyage';
+import { rangeeDeVoyage } from '../../engine/travelTables';
 import { figerLeCielDuJour } from '../meteoDuLieu';
 import { facteurDeLaJauge, jaugeDuCatalogue } from '../../engine/jauges';
 import { crewTestSuccess } from '../../engine/crewMorale';
@@ -170,7 +171,7 @@ export const TABLES = {
       const tiree = step.table?.result;
       const id = tiree?.id ?? get().travelPlan?.sea?.forcedEventId;
       if (!id) return {};
-      const event = seaBoardEventById(id, get().catalogue);
+      const event = rangeeDeVoyage('bord', id, get().catalogue);
       // Avant la conséquence, qui peut ouvrir une autre séquence : le délai suivant se tire au jour suivant.
       const { daysToEvent: _ecoule, ...navire } = get().vessel ?? {};
       if (get().vessel) set({ vessel: navire as CampaignVessel });
@@ -180,7 +181,7 @@ export const TABLES = {
       const etapesPrepareesDavance = get().travelPlan?.sea
         && !steps.some((etape) => etape.meta?.construireLaProgression === true);
       if (etapesPrepareesDavance) patchSea(get, set, { sailsDown: false, milesToday: 0, effMToday: undefined, modeToday: undefined, causeDuJour: undefined });
-      const entree = entreeDeDonnee({ category: 'seaBoardEvents', id: event.id }, { nature: 'prose' });
+      const entree = entreeDeDonnee({ category: 'effectTableRows', id: event.id }, { nature: 'prose' });
       journaliser(get, set, [entree], 'information');
       resolveBoardEvent(get, set, event, tiree);
       if (etapesPrepareesDavance) pushStep(set, phaseDeProgressionDuJour(), 'travelDay');

@@ -28,6 +28,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { findEffectTableById } from '../../data/schemas/catalogue/effectTables';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
+import { seulementNommee } from '../../data/schemas/grammaire/valeurs/plages';
 import { cibleDeRef, libelleDeCible } from '../../engine/psych/ciblage';
 import { traitOctroye } from '../../engine/psych/opsPsy';
 import { t } from '../../i18n';
@@ -218,9 +219,13 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
   }
 }
 
-/** Fourchette d'une rangée de table (« 1–2 · Perte d'Initiative », « 8 · Mutation »). */
+/** La fourchette d'une rangée au dé à `faces` ; vide pour une rangée seulement nommée. SWC 05 l.95, l.171-174 */
+export const bandeDeLaRangee = (r: { min: number | null; max: number | null }, faces: number): string | undefined =>
+  seulementNommee(r) ? undefined : fourchette(r.min, r.max, faces);
+
+/** Fourchette et nom d'une rangée de table (« 1–2 · Perte d'Initiative », « 8 · Mutation »). */
 const tableRowRange = (r: { min: number | null; max: number | null; label?: string }, faces: number): string =>
-  `${fourchette(r.min, r.max, faces)}${r.label ? ` · ${r.label}` : ''}`;
+  [bandeDeLaRangee(r, faces), r.label].filter(Boolean).join(' · ');
 
 /** Les faces du dé d'une table, que ses bandes cadrent (`fourchette`) ; 0 pour une table lue par une valeur, sans dé. */
 export const facesDeLaTable = (table: { die?: DiceSpec }): number => (table.die ? facesDuDe(deDeLaTableTiree({ die: table.die })) : 0);

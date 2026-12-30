@@ -17,7 +17,7 @@ import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
  * Le balayage est FILE-BASED et exhaustif (même patron que `book-source-integrity.test.ts`) : un
  * dataset créé demain entre dans la garde sans qu'on l'y inscrive. Mesurer un seul dataset ne
  * mesurait que sa couverture — la version `spells.json` seule laissait 16 `wounds` muets dans
- * trappings / miscast / etats / domains / traits / grapple / tables / problemes-vehicule.
+ * trappings / miscast / etats / domains / traits / grapple / tables.
  *
  * PÉRIMÈTRE MESURÉ — les `wounds` écrits en DONNÉE (`src/data/*.json`), tous fichiers, toute
  * profondeur. HORS MESURE — les `wounds` construits en TypeScript, qui héritent du même défaut sans

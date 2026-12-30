@@ -4,10 +4,8 @@
  * restaure le seed d'origine.
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import { etats, seaEvents, weatherPhysicalTestChars, structureCriticalsLabel } from './index';
+import { etats, weatherPhysicalTestChars, structureCriticalsLabel } from './index';
 import { OBJECT_DATASET_KEYS, setDataset, resetData, datasetArray, ancetreDuDe, champDEnTete, deDeLaTable, setEnTete, type DatasetKey } from './overrides';
-import { modDeLEvenementDePort } from '../engine/seaVoyage';
-import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { versionDuDataset } from './versionDataset';
 import { critiqueDie } from './criticals';
 
@@ -65,9 +63,9 @@ describe('overrides — en-tête d’une catégorie de niche, porte `setEnTete` 
   });
 
   it('une racine partagée par N tables est UN nœud : écrite par l’une, lue par toutes, toutes versionnées', () => {
-    const cles = ['seaBoardEvents', 'seaPortEvents', 'seaFastVoyage'] as const;
+    const cles = ['weather', 'weatherConditions', 'weatherTemperatures'] as const;
     const v0 = cles.map(versionDuDataset);
-    setEnTete('seaPortEvents', [{ ancetre: '', champ: 'label', valeur: 'Racine écrite' }]);
+    setEnTete('weatherConditions', [{ ancetre: '', champ: 'label', valeur: 'Racine écrite' }]);
     expect(cles.map((cle) => champDEnTete(cle, '', 'label'))).toEqual(cles.map(() => 'Racine écrite'));
     cles.forEach((c, i) => expect(versionDuDataset(c), c).toBeGreaterThan(v0[i]));
     const tableaux = cles.map((cle) => datasetArray(cle));
@@ -80,8 +78,8 @@ describe('overrides — en-tête d’une catégorie de niche, porte `setEnTete` 
   });
 
   it('G1 : le pas `champ` d’un chemin de collection, sœur comprise, est hors de l’en-tête', () => {
-    expect(() => setEnTete('seaPortEvents', [{ ancetre: '', champ: 'boardEvents', valeur: {} }])).toThrow(/hors de l.en-tête/);
-    expect(() => setEnTete('seaPortEvents', [{ ancetre: 'portEvents', champ: 'entries', valeur: [] }])).toThrow(/hors de l.en-tête/);
+    expect(() => setEnTete('massBattleHazards', [{ ancetre: '', champ: 'structures', valeur: {} }])).toThrow(/hors de l.en-tête/);
+    expect(() => setEnTete('massBattleHazards', [{ ancetre: 'hazards', champ: 'entries', valeur: [] }])).toThrow(/hors de l.en-tête/);
   });
 
   it('G2 : la clé `par` d’un pas `[clé]` est hors de l’en-tête', () => {
@@ -96,22 +94,22 @@ describe('overrides — en-tête d’une catégorie de niche, porte `setEnTete` 
   });
 
   it('une écriture refusée n’écrit rien, même celles qui la précèdent dans le lot', () => {
-    expect(() => setEnTete('seaBoardEvents', [
-      { ancetre: 'boardEvents', champ: 'die', valeur: { n: 1, sides: 10 } },
-      { ancetre: '', champ: 'fastVoyage', valeur: {} },
+    expect(() => setEnTete('massBattleHazards', [
+      { ancetre: 'hazards', champ: 'die', valeur: { n: 1, sides: 20 } },
+      { ancetre: '', champ: 'structures', valeur: {} },
     ])).toThrow(/hors de l.en-tête/);
-    expect(deDeLaTable('seaBoardEvents')).toEqual({ n: 1, sides: 100 });
+    expect(deDeLaTable('massBattleHazards')).toEqual({ n: 1, sides: 10 });
   });
 
   it('resetData restaure l’en-tête : un champ modifié reprend sa graine, un champ ajouté est retiré', () => {
-    setEnTete('seaBoardEvents', [
-      { ancetre: 'boardEvents', champ: 'die', valeur: { n: 1, sides: 10 } },
+    setEnTete('massBattleHazards', [
+      { ancetre: 'hazards', champ: 'die', valeur: { n: 1, sides: 20 } },
       { ancetre: '', champ: 'ajout', valeur: 'x' },
     ]);
-    expect(champDEnTete('seaBoardEvents', '', 'ajout')).toBe('x');
+    expect(champDEnTete('massBattleHazards', '', 'ajout')).toBe('x');
     resetData();
-    expect(deDeLaTable('seaBoardEvents')).toEqual({ n: 1, sides: 100 });
-    expect(champDEnTete('seaBoardEvents', '', 'ajout')).toBeUndefined();
+    expect(deDeLaTable('massBattleHazards')).toEqual({ n: 1, sides: 10 });
+    expect(champDEnTete('massBattleHazards', '', 'ajout')).toBeUndefined();
   });
 });
 
@@ -119,7 +117,6 @@ describe('overrides — tout lecteur d’un champ d’en-tête le lit à l’app
   afterEach(() => resetData());
 
   const lecteurs: { fichier: string; cle: DatasetKey; ancetre: string; champ: string; valeur: unknown; lire: () => unknown; attendu: unknown }[] = [
-    { fichier: 'sea-events', cle: 'seaPortEvents', ancetre: '', champ: 'humeur', valeur: { ...seaEvents.humeur, modDePort: 3 }, lire: () => modDeLEvenementDePort(1, catalogueDuProcessus()), attendu: 3 },
     { fichier: 'weather', cle: 'weather', ancetre: '', champ: 'physicalTestChars', valeur: ['sociabilite'], lire: weatherPhysicalTestChars, attendu: ['sociabilite'] },
     { fichier: 'structure-criticals', cle: 'structureCriticals', ancetre: '', champ: 'label', valeur: 'Libellé écrit', lire: structureCriticalsLabel, attendu: 'Libellé écrit' },
   ];

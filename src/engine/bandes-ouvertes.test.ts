@@ -5,7 +5,7 @@ import { jaugeDuMoral } from './crewMorale';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { progressionMovement } from './shipNavigation';
 import { orientationOutcome, overspeedRow, pursuitDistanceGain } from './seaNavigation';
-import { evenementsDeBord, paliersDeVoyageRapide } from './seaVoyage';
+import { rangeeAuTotal } from './travelTables.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 
@@ -34,10 +34,10 @@ describe('bandes ouvertes — la valeur extrême tombe dans la bande extrême', 
   });
 
   it('Événements de bord et Voyage rapide (MDG 15) : « –65 ou moins », « 150 ou plus », « 0 ou moins », « 10 ou plus »', () => {
-    expect(findTableEntry(evenementsDeBord(), -1000).id).toBe('triton');
-    expect(findTableEntry(evenementsDeBord(), 1000).id).toBe('manne-de-manann');
-    expect(findTableEntry(paliersDeVoyageRapide(catalogueDuProcessus()), -1000).id).toBe('desastreux');
-    expect(findTableEntry(paliersDeVoyageRapide(catalogueDuProcessus()), 1000).id).toBe('parfait');
+    expect(rangeeAuTotal('bord', -1000, catalogueDuProcessus())).toBe('triton');
+    expect(rangeeAuTotal('bord', 1000, catalogueDuProcessus())).toBe('manne-de-manann');
+    expect(rangeeAuTotal('rapide', -1000, catalogueDuProcessus())).toBe('desastreux');
+    expect(rangeeAuTotal('rapide', 1000, catalogueDuProcessus())).toBe('parfait');
   });
 
   it('Table d’effets (VDM 12 l.433) : dé déclaré et borne haute ouverte', () => {

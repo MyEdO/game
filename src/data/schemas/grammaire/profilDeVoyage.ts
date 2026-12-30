@@ -45,13 +45,13 @@ export const cadenceDeRencontreSchema = structureDuDomaine(nommerChamps(z.strict
  *  sienne (`lieu`), la sans-lieu valant partout. DSLF 113 l.5, l.13-57 */
 export const rencontresEnPleineNatureSchema = structureDuDomaine(nommerChamps(z.strictObject({
   cadence: cadenceDeRencontreSchema,
-  tables: refs('table', { min: 1 }),
+  tables: refs('table', { min: 1, sousListe: 'rencontre' }),
 }), { cadence: { label: 'dé du jour' }, tables: { label: 'tables' } }), { raison: 'les rencontres hors des routes, que seul le profil de voyage compose', ticket: 5701 });
 
 /** Une table que tire un jour de trajet à son lieu (`tables.json › lieu`, en tout lieu sans lui), `tirages` fois, ou
  *  `sansMarcher` fois en selle ou en voiture. SYL 09 l.51-55 */
 export const tableDuJourSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  table: ref('table'),
+  table: ref('table', undefined, 'rencontre'),
   tirages: z.int().positive(),
   sansMarcher: z.int().positive().optional(),
 }), { table: { label: 'table' }, tirages: { label: 'tirages' }, sansMarcher: { label: 'tirages en selle ou en voiture' } }), TABLE_DU_PROFIL);

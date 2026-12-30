@@ -48,7 +48,7 @@ export const rechercheDeContrebandeSchema = structureDuDomaine(nommerChamps(z.st
 }), ADMISSION);
 
 /** Le tirage d'un statut et de ses cargaisons. Salzenmund 71 l.71-81 */
-export const generateurDeContrebandeSchema = tableTiree(
+export const generateurDeContrebandeSchema = structureDuDomaine(tableTiree(
   structureDuDomaine(nommerChamps(z.strictObject({
     id: z.string().min(1),
     ...plageSchema.shape,
@@ -66,7 +66,7 @@ export const generateurDeContrebandeSchema = tableTiree(
   }), ADMISSION),
   { champs: { source: sourceRefSchema }, meta: { source: { label: 'source' } } },
   {},
-);
+), ADMISSION);
 
 /** La variation du prix, en points de pourcentage signés, à une issue du Marchandage ; `pctNegociateur` la remplace pour qui
  *  porte le Talent Négociateur. */

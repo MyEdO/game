@@ -64,7 +64,9 @@ import { distanceDeRoute } from '../../engine/travel';
 import { dailyWaterLitres, seaExposureTestsPerDay, affalerDe } from '../../engine/seaWeather';
 import { seaMilesPerDay, exhaustionDifficulty } from '../../engine/seaNavigation';
 import { exposureFirstFailChars } from '../../engine/exposure';
-import { JOURS_ENTRE_EVENEMENTS_DE_BORD, scoreDHumeur } from '../../engine/seaVoyage';
+import { JOURS_ENTRE_EVENEMENTS_DE_BORD, modDeLaJauge, scoreDHumeur } from '../../engine/seaVoyage';
+import { TABLES_DE_VOYAGE } from '../../engine/travelTables';
+import { enjeuDuTirage } from '../rangeesDeTable';
 import { shipHasNavalTrait, hullNavalTraits } from '../../engine/navalTraits';
 import { traverseeCommandee } from '../voyageCadence';
 import type { VoyageCadence } from '../voyageCadence';
@@ -122,7 +124,6 @@ import { reglerLesFacteursDuBord, etapesDeLaMeteo, seaDayAllRoutine } from './me
 import {
   PALIER_RAPIDE,
   ETAPE_D_EVENEMENT_DE_BORD,
-  SEA_BOARD_EVENT_TABLE,
   SEA_BOARD_EVENT_KIND,
   PROCHAIN_EVENEMENT,
   CALCUL_DE_L_HUMEUR,
@@ -362,11 +363,11 @@ function decompterLEvenementDeBord(get: Get, set: Set): void {
 /** Le tirage de l'événement de bord : l'Humeur de Manann décale son dé. MDG 15 l.85, l.89 */
 function tirageDeLEvenementDeBord(get: Get): BuiltCascadeStep {
   const { vessel, catalogue } = get();
-  const humeur = scoreDHumeur(vessel?.jauges, catalogue);
+  const mod = modDeLaJauge('bord', vessel?.jauges, catalogue);
   return garanti(tableStep({
     ...ETAPE_D_EVENEMENT_DE_BORD(),
-    table: { tableId: SEA_BOARD_EVENT_TABLE, ...(humeur ? { mod: humeur } : {}) },
-    stake: stakeRef('voyage', SEA_BOARD_EVENT_KIND, undefined, catalogue),
+    table: { tableId: TABLES_DE_VOYAGE.bord, ...(mod ? { mod } : {}) },
+    stake: enjeuDuTirage(TABLES_DE_VOYAGE.bord, catalogue),
   }), SEA_BOARD_EVENT_KIND, 'tirage de l’événement de bord');
 }
 

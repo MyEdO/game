@@ -34,7 +34,6 @@ import seaCargo from '../../sea-cargo.json';
 import massBattle from '../../mass-battle.json';
 import navalProgression from '../../naval-progression.json';
 import riverNavigation from '../../river-navigation.json';
-import seaEvents from '../../sea-events.json';
 import seaWeather from '../../sea-weather.json';
 import advancementCosts from '../../advancementCosts.json';
 import reglesOptionnelles from '../../reglesOptionnelles.json';
@@ -300,9 +299,6 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     // se mesure, une composition débranchée ne pouvant se cacher derrière la première rencontrée.
     ['river-navigation.json', riverNavigation, ['windForces']],
     ['river-navigation.json', riverNavigation, ['windDirections']],
-    ['sea-events.json', seaEvents, ['boardEvents']],
-    ['sea-events.json', seaEvents, ['portEvents']],
-    ['sea-events.json', seaEvents, ['fastVoyage', 'entries']],
     ['sea-weather.json', seaWeather, ['table', 'entries']],
     ['sea-weather.json', seaWeather, ['roseDesVents', 'entries']],
   ];

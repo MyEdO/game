@@ -18,9 +18,10 @@
  * Aucun cardinal gelé : les tables sont éditables (#1812).
  * FORMATAGE : `serializeDataset`.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const FICHIER = `${ROOT}src/data/sea-events.json`;
@@ -58,8 +59,8 @@ function climat(o, ou) {
   gestes++;
 }
 
-const doc = JSON.parse(readFileSync(FICHIER, 'utf8'));
-const brut = readFileSync(FICHIER, 'utf8');
+const doc = JSON.parse(documentOuVide(FICHIER));
+const brut = documentOuVide(FICHIER);
 if (brut !== serializeDataset(doc)) arrets.push('sea-events.json : forme non canonique');
 
 for (const table of ['boardEvents', 'portEvents']) {

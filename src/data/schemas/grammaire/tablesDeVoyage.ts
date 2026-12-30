@@ -1,8 +1,7 @@
 /**
- * Les TABLES DE VOYAGE (EDOC 07 l.150-174, l.259-264) : les champs communs de leurs rangées et la séquelle d'un Incident
- * de monte.
+ * La séquelle d'un Incident de monte. EDOC 07 l.157-174
  *
- * Structure du domaine (`structureDuDomaine`) : la séquelle d'un Incident de monte, que seul `incidents-monture` compose.
+ * Structure du domaine (`structureDuDomaine`) : la séquelle d'un Incident de monte, que seul `tables.json` compose.
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
@@ -11,15 +10,7 @@ import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { ref } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 
-/** Les champs communs d'une rangée de table de voyage : sa fourchette au dé de sa table, son identité. */
-export const champsDeRangeeDeVoyage = { min: z.number(), max: z.number(), id: z.string(), label: z.string() };
-/** Méta des champs communs. */
-export const metaDeRangeeDeVoyage = {
-  min: { label: 'minimum' }, max: { label: 'maximum' }, id: { label: 'identifiant', texte: { regime: 'technique' } },
-  label: { label: 'libellé', texte: { regime: 'designation' } },
-} as const;
-
-const DE_LA_MONTE = { raison: 'la séquelle d’un Incident de monte, que seul `incidents-monture` compose', ticket: 4005 } as const;
+const DE_LA_MONTE = { raison: 'la séquelle d’un Incident de monte, que seul `tables.json` compose', ticket: 4005 } as const;
 
 /** Test du cavalier d'un Incident de monte, sous peine de chute de `fallM` mètres. EDOC 07 l.167, l.174 */
 const testDuCavalierSchema = structureDuDomaine(porteurDeTestFixe(nommerChamps(z.strictObject({

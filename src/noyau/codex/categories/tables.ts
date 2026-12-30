@@ -158,7 +158,7 @@ function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): 
 //    restent des CATÉGORIES-tableau (une bande/un palier = une entité, id/label ajoutés en donnée pour
 //    l'exposition, #422) ; Disponibilité & Troc est une FICHE DE RÈGLE UNIQUE (dataset-objet, patron
 //    `waterExposure`) ; Accidents de Conduite / Ivresse restent des CATÉGORIES-tableau (id/name déjà
-//    en donnée, MÊME patron que `incidentsMonture`/`problemesVehicule`). ──
+//    en donnée). ──
 
 /** Valeur d'une règle optionnelle rendue LISIBLE (un booléen se lit « Activée »/« Désactivée », pas
  *  « true ») — `RuleValue` est une union fermée booléen | nombre | chaîne. */

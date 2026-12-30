@@ -11,6 +11,7 @@ import {
   epreuveDite,
   fact,
   facts,
+  idRefRow,
   join,
   priceLabel,
   regleChips,
@@ -40,7 +41,10 @@ import { groupeDeRemedeDe, libelleDuGroupeDeRemedes } from '../../../engine/reme
 import { palierDuCoupSchema, surLAttaqueSchema } from '../../../data/schemas/grammaire/manoeuvreDuCoup';
 import { libelleDuChamp } from '../editFields';
 import { type Flow, type FlowTestNode, spellOps, walkFlow } from '../../../engine/flowCore';
-import { facesDeLaTable, opRows, tableRows } from '../opRows';
+import { bandeDeLaRangee, facesDeLaTable, opRows, tableRows } from '../opRows';
+import { sequelleDeMonteSchema } from '../../../data/schemas/grammaire/tablesDeVoyage';
+import type { MountIncidentEffects } from '../../../engine/travelTables';
+import { allureLabel } from '../../../engine/mountTravel';
 import { humanizeCondition } from '../mots/conditions';
 import { humanizeOp } from '../humanize';
 import { type CritTableKey, type JeuDeCritique, critiqueDie } from '../../../data/schemas/catalogue/criticals';
@@ -280,7 +284,7 @@ function shipCritEntryItem(document: EntreeDuDataset<'critiquesDeCoque'>, e: Shi
       fact(tr('codex.fiche.critiqueExige'), e.exige?.map((id) => refLabelAuCatalogue('navalTraits', { id }, undefined, cat)).join(', ')),
       fact(tr('codex.fiche.critiquePrive'), e.prive?.map((id) => refLabelAuCatalogue('navalTraits', { id }, undefined, cat)).join(', ')),
       fact(tr('codex.fiche.reparation'), e.reparation && libelleDeLaReparation(e.reparation, cat)),
-      e.problemeEnMarche ? fact(tr('codex.fiche.problemeEnMarche'), refLabelAuCatalogue('problemesVehicule', e.problemeEnMarche, undefined, cat)) : null,
+      e.problemeEnMarche ? fact(tr('codex.fiche.problemeEnMarche'), refLabelAuCatalogue('effectTableRows', e.problemeEnMarche, undefined, cat)) : null,
     ),
     sections: () => sections(
       passiveSection(e.passive, undefined, cat),
@@ -317,6 +321,31 @@ function jaugeItem(j: EntreeDuDataset<'jauges'>, bibliotheque: BibliothequeDuCod
       ],
     })), effectsSection(j.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat), ...reverseSections('jauges', j.id, bibliotheque, cat)),
   }, cat);
+}
+
+const nomDeLaSequelle = (cle: keyof MountIncidentEffects, cat: Catalogue): string => libelleDuChamp(cle, { noeud: sequelleDeMonteSchema, niveau: 'profondeur' }, cat);
+
+/** Les faits de la séquelle d'un Incident de monte. EDOC 07 l.157-174 */
+function faitsDeLaSequelle(sequelle: MountIncidentEffects | undefined, cat: Catalogue) {
+  if (!sequelle) return undefined;
+  const { riderTest, ridingPenalty, forcedAllure, siForcee: _enSections, ...suites } = sequelle;
+  const nom = (cle: keyof MountIncidentEffects) => nomDeLaSequelle(cle, cat);
+  return facts(
+    fact(nom('riderTest'), riderTest && tr('codex.fiche.testSinonChute', { test: epreuveDite(riderTest.test, riderTest.test.difficulty, cat), m: riderTest.fallM })),
+    fact(nom('ridingPenalty'), ridingPenalty && avecSigne(ridingPenalty)),
+    fact(nom('forcedAllure'), forcedAllure && allureLabel(forcedAllure)),
+    ...(Object.keys(suites) as (keyof typeof suites)[]).map((cle) => fact(nom(cle), valeurDeCharge(suites[cle]))),
+  );
+}
+
+/** Ce que la bête paie, et prend, d'être forcée malgré sa séquelle. EDOC 07 l.159, l.167 */
+function sectionsDeLaSequelle(sequelle: MountIncidentEffects | undefined, cat: Catalogue): CodexSection[] {
+  const { devient, price } = sequelle?.siForcee ?? {};
+  const title = nomDeLaSequelle('siForcee', cat);
+  return sections(
+    spellFlowSection(price, ETATS_DU_CODEX, title, cat),
+    devient && { title, layout: 'chips', rows: [idRefRow('effectTableRows', devient.id, undefined, undefined, cat)] },
+  );
 }
 
 export const CATEGORIES_EFFETS = {
@@ -437,11 +466,14 @@ export const CATEGORIES_EFFETS = {
     ordre: 'livre', label: 'codex.fiche.rangeesTirees', genre: 'codex.genre.rangeesTirees', group: 'effets',
     // Vue en LECTURE des rangées tirées par une étape de cascade (`rangeesNommees`) : une fiche par rangée, sa prose
     // adressée au livre, groupée par table. Édition = catégorie « Tables d'effets » (source unique).
-    build: (_bibliotheque, cat) => rangeesNommees(cat).map(({ table, rangee }) => depuisEnveloppe({ id: rangee.id, label: rangee.label ?? rangee.id, desc: rangee.desc, source: table.source, maison: rangee.maison }, {
+    build: (_bibliotheque, cat) => rangeesNommees(cat).map(({ table, rangee }) => depuisEnveloppe({ id: rangee.id, label: rangee.label ?? rangee.id, desc: rangee.desc, source: rangee.source ?? table.source, maison: rangee.maison }, {
       group: table.label,
-      sub: fourchette(rangee.min, rangee.max, facesDeLaTable(table)),
+      sub: bandeDeLaRangee(rangee, facesDeLaTable(table)),
+      meta: faitsDeLaSequelle(rangee.mount, cat),
       sections: () => sections(
-        { title: tr('codex.fiche.effet'), layout: 'list', rows: opRows(rangee.ops, undefined, cat) },
+        { title: tr(table.kind === 'voyage' ? 'codex.fiche.effetSurLeVehicule' : 'codex.fiche.effet'), layout: 'list', rows: opRows(rangee.ops, undefined, cat) },
+        ...(rangee.victimes ?? []).flatMap((v) => sectionsDuCoup(tr('codex.fiche.effetSurLesOccupants'), v, cat)),
+        ...sectionsDeLaSequelle(rangee.mount, cat),
         spellFlowSection(rangee.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat),
         spellFlowSection(rangee.enGeole?.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequencesEnGeole'), cat),
       ),

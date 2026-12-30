@@ -1,12 +1,11 @@
 /**
- * LES PROBLÈMES DE VÉHICULE : leur table, l'allure qu'ils laissent au véhicule et ce qu'ils infligent à ceux qu'il porte,
+ * LES PROBLÈMES DE VÉHICULE (`TABLES_DE_VOYAGE.vehicule`) : l'allure qu'ils laissent au véhicule et ce qu'ils infligent à ceux qu'il porte,
  * pour l'allure forcée (`travelFlow.ts`), la poursuite (`poursuiteComplexe.ts`) et le combat (op `subirUnProbleme`) ; et le
  * jeu d'un coup à plusieurs victimes, qu'un Critique de coque partage (`critiqueDeNavire.ts`). EDOC 07 l.253-286 ;
  * SWC 05 l.67, l.91-95, l.159-174
  */
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { etatAZeroTenu } from '../engine/shipBuild';
 import { hasCondition, isOutOfAction, retirerLEtat, tickDurations } from '../engine/conditions';
 import { estVoieTerrestre, isVehicle, seDeplace } from '../engine/coque';
@@ -19,13 +18,11 @@ import { maxBy } from '../engine/pick';
 import { rangeesDeRegle } from '../engine/reglesChiffrees';
 import { applyCrewHit, coupDeRangee } from '../engine/shipCritical';
 import { peutTenter, testValue, type TestDesigne } from '../engine/skills';
-import { findTableEntry } from '../engine/tables';
-import { vehicleProblemDie } from '../engine/travelTables';
+import { rangeeDeVoyage, TABLES_DE_VOYAGE } from '../engine/travelTables';
 import type { Combatant, Difficulty } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { memoParIdentite } from '../lib/memoParIdentite';
-import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
+import { accueilDuMonde, pushStep } from './cascade';
 import { bandeTriggeredTest } from './combat/triggeredTest';
 import { MAIN_RENDUE } from './effets/marche';
 import { cloturer, comptePorteursDeSuite, confierLaSuite } from './effets/suites';
@@ -39,6 +36,7 @@ import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { garderLaCoque } from './monde/coqueDeCampagne';
 import { vehiculeDeBord } from './monde/shipPostes';
 import type { Cloture } from './pendings/cloture';
+import { enjeuDuTirage } from './rangeesDeTable';
 import { tableStep } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { TravelPlan } from './travelFlow';
@@ -70,19 +68,6 @@ export function userLesDelais(vehicule: Combatant, cat: Catalogue): { journal: E
   return { journal, probleme: echus.flatMap(({ flowAtExpiry }) => spellOps(flowAtExpiry, 'target')).flatMap((o) => (o.op === 'subirUnProbleme' && o.id ? [o.id.id] : []))[0] };
 }
 
-/** L'id de la table des Problèmes de véhicule. EDOC 07 l.259-264 */
-export const PROBLEMES_DE_VEHICULE = 'problemes-vehicule';
-
-/** La table tirable des Problèmes de véhicule du catalogue lu : ses rangées à fourchette. EDOC 07 l.259-264 */
-export const tableDesProblemes = memoParIdentite((cat: Catalogue) => {
-  const rangees = collectionDuCatalogue('problemesVehicule', cat).flatMap((r) => (r.min === undefined || r.max === undefined ? [] : [{ ...r, min: r.min, max: r.max }]));
-  return new Map<string, TableStepDef>(rangees.length ? [[PROBLEMES_DE_VEHICULE, {
-    label: t('step.problemeDeVehicule'), die: vehicleProblemDie(cat),
-    rows: rangees.map(({ id, min, max }) => ({ id, min, max })),
-    lines: (die) => [dataLabel(findTableEntry(rangees, die).label)],
-  }]] : []);
-});
-
 /** Ce que teste le conducteur d'un attelage forcé. EDOC 07 l.229 */
 export const CONDUITE_D_ATTELAGE = { skill: { id: 'conduite-d-attelage' } } as const satisfies TestDesigne;
 /** La Difficulté de la reprise de contrôle d'un attelage incontrôlable. EDOC 07 l.284 */
@@ -91,8 +76,8 @@ export const DIFFICULTE_DE_REPRISE: Difficulty = 'intermediaire';
 /** La rangée `id` des Problèmes de véhicule, et l'entrée qui dit que `vehicule` la subit. */
 function problemeDuVehicule(get: Get, vehicule: Combatant, id: string) {
   const cat = get().catalogue;
-  const rangee = garanti(entreeDe('problemesVehicule', id, cat), id, 'Problème de véhicule');
-  const entree = entreeDeDonnee({ category: 'problemesVehicule', id }, { nature: 'problemeDeVehicule', vehicule: nomDe(vehicule) });
+  const rangee = garanti(rangeeDeVoyage('vehicule', id, cat), id, 'Problème de véhicule');
+  const entree = entreeDeDonnee({ category: 'effectTableRows', id }, { nature: 'problemeDeVehicule', vehicule: nomDe(vehicule) });
   return { rangee, entree };
 }
 
@@ -157,9 +142,9 @@ export function infligerLeProbleme(get: Get, set: Set, vehicule: Combatant, gens
   const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, label: rangee.label };
   if (rangee.arrete && vehicule.conduite) vehicule.conduite = { ...vehicule.conduite, allure: 0 };
   const repris = rangee.arrete ? vehicule.conditions.filter((e) => entreeDe('etats', e.id, cat)?.gating?.action === 'none').flatMap((e) => retirerLEtat(vehicule, e.id, 'tous', cat)) : [];
-  const lignes = entreesDe(get, set, () => [...avant, entree, ...repris, ...jouerDesOps(get, set, vehicule, rangee.vehicleOps ?? [], ctx),
+  const lignes = entreesDe(get, set, () => [...avant, entree, ...repris, ...jouerDesOps(get, set, vehicule, rangee.ops, ctx),
     ...(rangee.victimes ?? []).flatMap((victime, i) => {
-      const { victims, ops, testFlow } = applyCrewHit(vehicule, [...gens], coupDeRangee(victime, { category: 'problemesVehicule', id }, 'vehicule-coup-aux-siens', cat), undefined, cat);
+      const { victims, ops, testFlow } = applyCrewHit(vehicule, [...gens], coupDeRangee(victime, { category: 'effectTableRows', id }, 'vehicule-coup-aux-siens', cat), undefined, cat);
       const victimes = conducteur && 'stations' in victime.crewTarget && !victims.length ? [conducteur] : victims.flatMap((v) => gens.find((c) => c.id === v) ?? []);
       return jouerLesVictimes(get, set, { id: `probleme-${vehicule.id}-${id}-${i}`, victimes, ops, ctx, testFlow, ctxDeLEpreuve: ctx });
     })]);
@@ -208,7 +193,7 @@ export function subirUnProbleme(get: Get, set: Set, unit: Combatant, op: Extract
   if (op.id) enfilerAuJournal(get, set, subirLaRangee(get, set, coque, battle.combatants, op.id.id, op.nonMaitrise), coque.id);
   else pushStep(set, (index) => tableStep({
     id: `probleme-de-vehicule-${coque.id}-${index}`, kind: 'problemeDeVehicule', actorId: coque.id, icon: 'voyage/charrette', label: t('step.problemeDeVehicule'),
-    table: { tableId: PROBLEMES_DE_VEHICULE }, stake: stakeRef('voyage', 'route-probleme-vehicule', undefined, cat), meta: { differeLaSuite: true },
+    table: { tableId: TABLES_DE_VOYAGE.vehicule }, stake: enjeuDuTirage(TABLES_DE_VOYAGE.vehicule, cat), meta: { differeLaSuite: true },
   }), accueilDuMonde);
   return comptePorteursDeSuite(get()) > avant;
 }
@@ -256,5 +241,4 @@ export const TABLES = {
       return { applique: subirLaRangee(get, set, coque, battle.combatants, id) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
-  famillesTirables: [tableDesProblemes],
 } satisfies FragmentDeTables;

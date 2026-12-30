@@ -16,7 +16,7 @@
  * Un champ absent, une forme inattendue ou un document non canonique est un ARRÊT nominatif (exit 1),
  * AUCUNE écriture. Rejouée sur l'arbre migré : no-op byte-identique.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
@@ -31,6 +31,10 @@ const estEscale = (v) => clesExactes(v, ['die', 'entries']) && estUnDeDeTirage(v
 const estVoyageRapide = (v) => clesExactes(v, ['die', 'entries', 'source']) && estUnDeDeTirage(v.die) && Array.isArray(v.entries);
 
 const chemin = join(ROOT, 'src/data', FICHIER);
+if (!existsSync(chemin)) {
+  console.log(`${FICHIER} : no-op (fichier absent)`);
+  process.exit(0);
+}
 const brut = readFileSync(chemin, 'utf8');
 const doc = JSON.parse(brut);
 const arret = (champ, motif) => {

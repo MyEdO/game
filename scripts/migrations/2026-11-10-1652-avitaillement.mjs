@@ -24,6 +24,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SEA = join(ROOT, 'src/data/sea-events.json');
@@ -37,7 +38,7 @@ const MAISON_DES_VIVRES = `Les vivres de la cale ne sont pas typés (biscuits de
 const arrets = [];
 let gestes = 0;
 
-const brut = readFileSync(SEA, 'utf8');
+const brut = documentOuVide(SEA);
 const sea = JSON.parse(brut);
 const navBrut = readFileSync(NAV, 'utf8');
 const nav = JSON.parse(navBrut);

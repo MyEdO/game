@@ -9,7 +9,7 @@
  * Une rangée qui porte `occupantOps` et `victimes`, ou un document à écrire hors de son formatage : ARRÊT nominatif
  * (exit 1), AUCUNE écriture. IDEMPOTENT : une rangée sans `occupantOps` n'est pas un geste.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
@@ -18,6 +18,10 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const FICHIER = 'src/data/problemes-vehicule.json';
 
 const chemin = join(ROOT, FICHIER);
+if (!existsSync(chemin)) {
+  console.log(`${FICHIER} : no-op (fichier absent)`);
+  process.exit(0);
+}
 const brut = readFileSync(chemin, 'utf8');
 const doc = JSON.parse(brut);
 const canonique = brut === serializeDataset(doc);

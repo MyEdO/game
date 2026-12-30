@@ -72,7 +72,6 @@ import { CATEGORY_BY_SOURCE_KIND, type Combatant, type HitLocation, type ItemIns
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 const catalogueNaval = catalogueDuBanc();
-const evenementsMaritimes = catalogueNaval['sea-events.json'];
 
 /**
  * Familles dont l'ENJEU est POSÉ PAR LE PRODUCTEUR moteur (patron `miscast.mkTest`) — ni une exemption
@@ -95,16 +94,16 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // — le foyer est la RANGÉE (`greement-fluvial`, `canon-detache`), qui vit dans la catégorie Codex des
   // rangées de coque, jamais le document-table.
   'critiques-de-coque.json': () => enjeuxDesCoupsAEquipage(),
-  // Coup aux gens d'un véhicule accidenté : le foyer est la RANGÉE de la table des Problèmes.
-  'problemes-vehicule.json': () => catalogueNaval['problemes-vehicule.json'].entries.flatMap(({ id, victimes }) => (victimes ?? []).flatMap((v) =>
-    (v.test ? [{ entryId: id, stake: coupDeRangee(v, { category: 'problemesVehicule', id }, 'vehicule-coup-aux-siens', catalogueNaval).test?.test.stake }] : []))),
-  // `consequence` d'un événement de bord ou d'escale : le document est la TABLE (`sea-events`), le foyer est la
-  // RANGÉE, que l'enjeu authoré nomme (`entryId`) ; `runFlow` le passe tel quel à la porte du Test.
-  'sea-events.json': () => [...evenementsMaritimes.boardEvents.entries, ...evenementsMaritimes.portEvents.entries].flatMap((e) => noeudsTestDe(e.consequence).map((n) => ({ entryId: e.id, stake: n.test.stake }))),
   // `consequence` d'une rangée tirée de `tables.json` (événement d'intermède) : même raison — le foyer est la RANGÉE à
   // `id`, que son producteur nomme (`consequenceDeLaRangee`, la suite que `jouerLaRangee` passe à `runFlow`). Celui qu'arme
-  // la rangée d'une table tirée par un Sort s'enjeue au Sort, source de l'effet armé (PDTC 27 l.171).
+  // la rangée d'une table tirée par un Sort s'enjeue au Sort, source de l'effet armé (PDTC 27 l.171). Le coup aux gens d'un véhicule
+  // accidenté (`victimes`, EDOC 07 l.274) s'enjeue à sa rangée par `coupDeRangee` ; le prix d'une séquelle de monte (`siForcee.price`,
+  // EDOC 07 l.159), à l'enjeu authoré que `payerLePrixDuJour` (`journeeEnSelle.ts`) passe tel quel à `routeTriggeredTest`.
   'tables.json': () => [
+    ...rangeesNommees().flatMap(({ rangee: { id, victimes, mount } }) => [
+      ...(victimes ?? []).flatMap((v) => (v.test ? [{ entryId: id, stake: coupDeRangee(v, { category: 'effectTableRows', id }, 'vehicule-coup-aux-siens', catalogueNaval).test?.test.stake }] : [])),
+      ...noeudsTestDe(mount?.siForcee?.price).map((n) => ({ entryId: id, stake: n.test.stake })),
+    ]),
     ...rangeesNommees().flatMap(({ rangee }) => testsJouesPar(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
     ...spells.flatMap((sort) => tablesTireesPar(sort.effects).flatMap((id) => findEffectTableById(id)?.entries ?? []).flatMap((r) => testsDesOps((r.ops ?? []) as GameOp[]))
       .map((n) => ({ entryId: sort.id, stake: withDerivedStake(n.test, { kind: 'sort', id: sort.id }).stake }))),
@@ -112,9 +111,6 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // `orientation` et `arrivee` d'un profil de voyage (EDOC 08 l.27 ; EDOC 09 l.23) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
   // `etapeOrientation` (`travelPostes.ts`) le passe tel quel à `runFlow`.
   'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => [p.orientation, p.arrivee].flatMap(noeudsTestDe).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
-  // `siForcee.price` d'une séquelle de monte (EDOC 07 l.159) : le foyer est l'INCIDENT, que l'enjeu authoré nomme ;
-  // `payerLePrixDuJour` (`journeeEnSelle.ts`) le passe tel quel à `routeTriggeredTest`.
-  'incidents-monture.json': () => catalogueNaval['incidents-monture.json'].entries.flatMap((i) => noeudsTestDe(i.mount?.siForcee?.price).map((n) => ({ entryId: i.id, stake: n.test.stake }))),
   // `epreuve` et `consequence` d'un temps d'Étape (EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56) : le foyer est le TEMPS, que
   // l'enjeu authoré nomme ; `etapeEpreuve` et `etapeSuiteDuTemps` (`travelPostes.ts`) les passent tels quels à `runFlow`.
   'weather.json': () => catalogueNaval['weather.json'].conditions.flatMap((c) => [c.epreuve, c.consequence].flatMap((f) => noeudsTestDe(f)).map((n) => ({ entryId: c.id, stake: n.test.stake }))),

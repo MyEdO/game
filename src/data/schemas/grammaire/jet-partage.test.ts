@@ -4,6 +4,7 @@
  * La DÉCISION d'un Test (`decisionDuTestSchema`, #1874) l'est aussi : le Test de flux et le Test étendu la composent ;
  * le Test FIXE (`testFixeSchema`) n'en porte aucun champ.
  */
+import tables from '../../tables.json';
 import { describe, expect, it } from 'vitest';
 import {
   decisionDuTestSchema,
@@ -23,7 +24,6 @@ import { CHAMPS_DE_DECISION, type ChampDeDecision } from '../../../engine/flowCo
 import { DEFS_DE_DOCUMENT, noeudDeLEntree, noeudObjet, validateDataset } from '../validate';
 import { etats } from '../../index';
 import tavernGames from '../../tavernGames.json';
-import evenementsDeMer from '../../sea-events.json';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
@@ -136,7 +136,8 @@ describe('Test fixe d’équipage (MDG 14 l.98-104, MDG 15 l.144, l.148)', () =>
     ['infestation-de-rats-geants', 'complexe', 25],
     ['infestation-de-rats', 'intermediaire', 10],
   ])('%s compose le Test fixe et garde ses Flows', (id, difficulty, drCible) => {
-    const evenement = evenementsDeMer.boardEvents.entries.find((e) => e.id === id);
+    const rangees = tables.find((t) => t.id === 'evenements-de-bord')?.entries as readonly { id: string; consequence?: { effet?: { ops?: { op: string }[] } } }[] | undefined;
+    const evenement = rangees?.find((e) => e.id === id);
     const op = jugerSousCatalogue(catalogueDuProcessus(), () => opDeScene.parse(evenement?.consequence?.effet?.ops?.find((o) => o.op === 'infestation')));
     if (op.op !== 'infestation') throw new Error('opération d’infestation introuvable');
     expect(op).toMatchObject({
@@ -190,7 +191,7 @@ describe('`ou` — le Test « de X ou de Y » du Test de scène ; EDOC 08 l.27',
   });
 
   it.each([
-    ['crewTestType', flowTestDeSceneSchema, { crewTestType: 'affaler', stake: { key: { dataset: 'voyage', kind: 'equipage-affaler-ouragan', entryId: 'ouragan', entryCategory: 'seaBoardEvents' } } }],
+    ['crewTestType', flowTestDeSceneSchema, { crewTestType: 'affaler', stake: { key: { dataset: 'voyage', kind: 'equipage-affaler-ouragan', entryId: 'ouragan', entryCategory: 'effectTableRows' } } }],
     ['vsStatus', testDeSceneSchema, { vsStatus: { tier: 'argent', standing: 2 } }],
     ['vsGroups', testDeSceneSchema, { vsGroups: ['elfe'] }],
     ['opposed', testDeSceneSchema, { opposed: { attacker: 'force', adversaire: { id: 'homme-du-guet' } } }],

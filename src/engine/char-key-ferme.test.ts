@@ -9,11 +9,12 @@ import { schema as creaturesSchema } from '../data/schemas/defs/creatures/creatu
 import { schema as activitiesSchema } from '../data/schemas/defs/regles/activities';
 import { schema as miscastSchema } from '../data/schemas/defs/magie/miscast';
 import { schema as weatherSchema } from '../data/schemas/defs/voyage/weather';
-import { schema as incidentsMontureSchema } from '../data/schemas/defs/voyage/incidents-monture';
+import { schema as tablesSchema } from '../data/schemas/defs/regles/tables';
 import { versDisque } from '../data/schemas/grammaire/prose';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { rangeesDeVoyage } from './travelTables.testkit';
 import { saisonsDuCalendrierDeFixture } from './profilsDeVoyageDeTest.testkit';
 
 /**
@@ -81,10 +82,10 @@ describe('les champs de donnée qui nomment une Caractéristique refusent le tok
     { nom: 'weather.physicalTestChars', schema: weatherSchema,
       fixture: (carac) => ({ id: 'weather', type: 'weather', label: 'Météo fixture', saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]), physicalTestChars: [carac],
         conditions: [], temperatures: [] }) },
-    { nom: 'incidents-monture.entries[].mount.riderTest.test.characteristic', schema: incidentsMontureSchema,
-      fixture: (carac) => ({ id: 'incidents-fixture', type: 'incidents-monture', label: 'Incidents fixture', die: { n: 1, sides: 100 }, source: SOURCE,
-        entries: [{ min: 1, max: 100, id: 'incident-fixture', label: 'Incident fixture', desc: 'Fixture.',
-          mount: { riderTest: { test: { skill: { id: 'chevaucher' }, characteristic: carac, difficulty: 'complexe' }, fallM: 2 } } }] }) },
+    { nom: 'tables.entries[].mount.riderTest.test.characteristic', schema: tablesSchema,
+      fixture: (carac) => ([{ id: 'incidents-fixture', type: 'tables', kind: 'voyage', moment: 'monte', stake: { key: { dataset: 'voyage', kind: 'route-incident-de-monte' } }, label: 'Incidents fixture', die: { n: 1, sides: 100 }, source: SOURCE,
+        entries: [{ min: 1, max: 100, id: 'incident-fixture', label: 'Incident fixture', descRef: rangeesDeVoyage('monte', catalogueDuProcessus())[0].descRef, ops: [],
+          mount: { riderTest: { test: { skill: { id: 'chevaucher' }, characteristic: carac, difficulty: 'complexe' }, fallM: 2 } } }] }]) },
   ];
 
   for (const { nom, schema, fixture } of cas) {

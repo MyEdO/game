@@ -69,7 +69,6 @@ export const SANS_LIVRE_DEFINITIF: Readonly<Record<string, string>> = {
  */
 export const SOURCE_EN_PROFONDEUR: Readonly<Record<string, string>> = {
   'sea-weather': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
-  'sea-events': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
   'sea-navigation': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
   'sea-perils': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
   'sea-cargo': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',

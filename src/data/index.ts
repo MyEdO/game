@@ -347,7 +347,6 @@ import type * as actionsDef from './schemas/defs/combat/actions';
 import axesJson from './axes.json';
 import seaNavigationJson from './sea-navigation.json';
 import seaPerilsJson from './sea-perils.json';
-import seaEventsJson from './sea-events.json';
 import seaWeatherJson from './sea-weather.json';
 import shipConstructionJson from './ship-construction.json';
 import riverNavigationJson from './river-navigation.json';
@@ -365,7 +364,6 @@ import type * as reglesDef from './schemas/defs/regles/regles';
 import type * as waterExposureDef from './schemas/defs/voyage/water-exposure';
 import type * as seaPerilsDef from './schemas/defs/mer/sea-perils';
 import type * as seaShantiesDef from './schemas/defs/mer/sea-shanties';
-import type * as seaEventsDef from './schemas/defs/mer/sea-events';
 import type * as landCargoDef from './schemas/defs/commerce/land-cargo';
 import type * as contrebandeDef from './schemas/defs/commerce/contrebande';
 
@@ -501,8 +499,6 @@ const STAKE_ENTRY_POOLS = {
   imparfaiteRows: (id) => catalogueDuProcessus()['miscast.json'].some((table) => table.entries.some((r) => r.id === id)),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
-  // L'incident de monte dont la séquelle porte le Test (`siForcee.price`) : le foyer de son enjeu. EDOC 07 l.159
-  incidentsMonture: (id) => entreeDe('incidentsMonture', id, catalogueDuProcessus()) !== undefined,
   // Le temps d'Étape qui porte le Test de son épreuve ou de sa suite (`epreuve`, `consequence`) : le foyer de son enjeu.
   // EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56
   weatherConditions: (id) => entreeDe('weatherConditions', id, catalogueDuProcessus()) !== undefined,
@@ -980,9 +976,6 @@ export const seaPerils = datasetDe<typeof seaPerilsDef>(seaPerilsJson);
 export type SeaWeatherData = DatasetDe<typeof seaWeatherDef>;
 export const seaWeather = datasetDe<typeof seaWeatherDef>(seaWeatherJson);
 export const shipConstruction = datasetDe<typeof shipConstructionDef>(shipConstructionJson);
-/** Événements de bord et d'escale, Voyage rapide (MDG 15 l.32-261), lus par `engine/seaVoyage.ts`. */
-export type SeaEventsData = DatasetDe<typeof seaEventsDef>;
-export const seaEvents = datasetDe<typeof seaEventsDef>(seaEventsJson);
 
 /** MSRC 07 */
 export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigationJson);

@@ -123,6 +123,7 @@ import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { tableOuverte, type BandeOuverte } from '../engine/tables';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
+import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { weatherDie, weatherFromRoll, weatherCondition, weatherRef, type SaisonDeMeteo, type Weather } from '../engine/travelStages';
 import { type StagePosting } from '../engine/activities';
 import {
@@ -146,6 +147,7 @@ import {
   idDansLaSequence,
   type GroupeDuTest,
 } from './rollSeam';
+import { enjeuDuTirage } from './rangeesDeTable';
 import { rencontresDuJour } from './rencontresDeVoyage';
 import { COND } from '../engine/conditions';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -204,7 +206,6 @@ import {
   CONDUITE_D_ATTELAGE,
   DIFFICULTE_DE_REPRISE,
   infligerLeProbleme,
-  PROBLEMES_DE_VEHICULE,
   suiteDuProbleme,
   vehiculeAuPas,
   finirAPied,
@@ -340,7 +341,7 @@ export interface TravelPlan {
    *  (`betesAttelees`). Lues par `attelageDuTrajet`. EDOC 07 l.229-243 ; #6875 */
   attelage?: Combatant[];
   /** Coque transitoire du véhicule du trajet (`Combatant`, depuis `vehicles.json` hull) — encaisse les
-   *  Problèmes de véhicule (`vehicleOps`). Présente seulement si le trajet utilise un véhicule à coque, à l'id de sa possession s'il est au groupe.
+   *  Problèmes de véhicule (`problemeDeVehicule.ts`). Présente seulement si le trajet utilise un véhicule à coque, à l'id de sa possession s'il est au groupe.
    *  Route MARITIME : la coque du NAVIRE DE CAMPAGNE (Blessures persistées sur `vessel.wounds`, #30). */
   vehicle?: import('./monde/coqueDeCampagne').CombattantDeRencontreOuTrajet;
   /** La coque portée que le navire du trajet a mise à l'eau, à l'id de sa possession, ceux qui y sont à bord en `crewIds`
@@ -1756,8 +1757,8 @@ export const TABLES = {
       const finalKm = Math.min(kmLeft, km + restHours * walkKmh), finalHours = hours + restHours;
       const probleme = stupefiant && plan.vehicle && tableStep({
         id: `${step.id}-probleme`, kind: 'rythmeForceATerreVehicule', actorId: step.actorId, icon: 'voyage/charrette',
-        label: t('step.problemeDeVehicule'), table: { tableId: PROBLEMES_DE_VEHICULE },
-        stake: stakeRef('voyage', 'route-probleme-vehicule', undefined, get().catalogue),
+        label: t('step.problemeDeVehicule'), table: { tableId: TABLES_DE_VOYAGE.vehicule },
+        stake: enjeuDuTirage(TABLES_DE_VOYAGE.vehicule, get().catalogue),
         meta: { km: finalKm, hours: finalHours },
       });
       if (probleme) return { applique: j, insert: [...betes, probleme] };

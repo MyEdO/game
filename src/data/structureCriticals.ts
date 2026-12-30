@@ -5,7 +5,7 @@ import type * as critiquesDeStructure from './schemas/defs/combat/structure-crit
 /**
  * Blessures critiques sur une STRUCTURE — Aux Armes « Tableau des Blessures critiques sur une Structure »
  * (p.120), transcrites verbatim. 3ᵉ FAMILLE du modèle de coque, alignée sur `critiques-de-coque.json`
- * (navire) et `problemes-vehicule.json` (véhicule) : le RAW dit lui-même que Structure / Véhicule /
+ * (navire) et la table `problemes-vehicule` (véhicule) : le RAW dit lui-même que Structure / Véhicule /
  * Navire suivent le MÊME patron Endurance/Blessures + table de Critiques (AA 10 l.13/116).
  *
  * Un Critique de Structure est tiré sur un d100 (double + ≥25 % des PB retirés, ou tout coup à 0 PB).

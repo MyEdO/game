@@ -19,6 +19,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 import { cheminsDesProjetsLivres } from '../guards/lib/projetsLivres.mjs';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const CATALOGUE = 'src/data/jauges.json';
@@ -37,7 +38,7 @@ const arrets = [];
 const ecritures = [];
 let gestes = 0;
 
-const { manann } = JSON.parse(lire(EVENEMENTS));
+const { manann } = JSON.parse(documentOuVide(join(ROOT, EVENEMENTS)));
 let jauge;
 if (manann) {
   if (existsSync(join(ROOT, CATALOGUE))) arrets.push(`${CATALOGUE} : déjà là, alors que ${EVENEMENTS} porte encore « manann »`);

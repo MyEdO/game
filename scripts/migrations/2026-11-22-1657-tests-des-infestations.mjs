@@ -3,12 +3,13 @@
  * MDG 14 l.98-104 ; MDG 15 l.159-164, l.174-178.
  * Entrée : src/data/sea-events.json.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 import { porteLaTranche } from './lib/formeDAvant.mjs';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const chemin = new URL('../../src/data/sea-events.json', import.meta.url);
-const brut = readFileSync(chemin, 'utf8');
+const brut = documentOuVide(chemin);
 const evenements = JSON.parse(brut);
 let gestes = 0;
 

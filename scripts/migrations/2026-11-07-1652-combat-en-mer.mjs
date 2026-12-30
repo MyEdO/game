@@ -25,6 +25,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 import { cheminsDesProjetsLivres } from '../guards/lib/projetsLivres.mjs';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SEA = join(ROOT, 'src/data/sea-events.json');
@@ -107,7 +108,7 @@ function reecrire(e, consequence) {
 let gestes = 0;
 
 // ── sea-events.json ──────────────────────────────────────────────────────────────────────────────
-const brutSea = readFileSync(SEA, 'utf8');
+const brutSea = documentOuVide(SEA);
 const sea = JSON.parse(brutSea);
 if (brutSea !== serializeDataset(sea)) arrets.push('sea-events.json : forme non canonique');
 else {
