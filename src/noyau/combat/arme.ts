@@ -34,7 +34,7 @@ import { garanti } from '../../lib/garanti';
 import { apercoit, demasquer } from '../../engine/perception';
 import { campOf, relationBetween } from '../../engine/relations';
 import { loadRegister, weaponLoaded, objetSourceDeLArme } from '../../engine/weaponLoad';
-import { weaponWithAmmo, loadedAmmo, porteeDeTir, libelleMunitionRequise, munitionQuiManque } from '../../engine/items/munitions';
+import { weaponWithAmmo, loadedAmmo, munitionDuCoup, porteeDeTir, libelleMunitionRequise, munitionQuiManque } from '../../engine/items/munitions';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { itemCapability } from '../../engine/capabilities';
 import { isOutOfAction, incomingAdvantage, COND, armeTientUnPion } from '../../engine/conditions';
@@ -234,8 +234,10 @@ export function firedWeapon(
   // personnelle (épée du chef) ne bénéficie JAMAIS de l'allonge de la coque servie.
   const arme = pickAttackWeaponList(scene, combatants, attacker, target, weaponUid);
   const base = appliquerAtoutOptionnel(arme, loadRegister(attacker, arme).atoutEntame ?? (atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined), cat);
-  const ammo = base.type === 'distance' ? loadedAmmo(resolveTrapping, attacker, base, cat) : undefined;
+  const ammo = base.type === 'distance' ? munitionDuCoup(resolveTrapping, attacker, base, cat) : undefined;
   let w = ammo ? weaponWithAmmo(base, ammo, cat, atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined) : base;
+  const { surchauffe } = loadRegister(attacker, arme);
+  if (surchauffe && 'flat' in w.damage) w = { ...w, damage: { ...w.damage, flat: w.damage.flat + surchauffe.damage } }; // LRC 073 l.51
   // MDG 12 l.450-462 ; ADE II 08 l.233 ; DPG 27 l.7
   if (combatants && attacker.mannedPoste) w = armeServie(w, serviceDeLaPiece(attacker.mannedPoste, attacker, combatants, cat), cat);
   // Règles d'arme CONTEXTUELLES de Groupe (LDB 62) repliées sur le profil : Lance de cavalerie hors Charge

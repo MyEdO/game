@@ -244,7 +244,7 @@ export function armesAlterees(c: Combatant, armes: Weapon[], cat: Catalogue): We
   if (!ops.length) return armes;
   const valeur = (f: Formula): number => evaluer<unknown>(f, caracDuCombattant(c, cat), () => 0, undefined, undefined, undefined, undefined, cat);
   return armes.map((w) => applyEnchants(w, ops
-    .filter((o) => (!o.arme || o.arme.id === weaponIdentity(w)) && (!o.requiresWeapon || o.requiresWeapon.some((id) => id === w.shape?.id)))
+    .filter((o) => (!o.armes || o.armes.some((id) => id === weaponIdentity(w))) && (!o.requiresWeapon || o.requiresWeapon.some((id) => id === w.shape?.id)))
     .map(({ damage, damageBonus, severiteDesCritiques, ...o }) => ({ ...o, ...(damage != null ? { damage: valeur(damage) } : {}), ...(damageBonus != null ? { damageBonus: valeur(damageBonus) } : {}), ...(severiteDesCritiques != null ? { severiteDesCritiques: valeur(severiteDesCritiques) } : {}) }))));
 }
 

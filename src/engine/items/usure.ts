@@ -378,9 +378,12 @@ export interface ObjetVise {
 }
 type FiltreDObjet = NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>;
 
-/** L'objet `it` est-il de la nature `visee` : ce que dit sa fiche, ou, `sauvage`, un aliment cueilli ou chassé (`ItemInstance.sauvage`) ? DSLF 079 l.25 */
-export const deLaNatureVisee = (it: Pick<ItemInstance, 'trappingId' | 'sauvage'>, visee: NonNullable<FiltreDObjet['nature']>, cat: Catalogue): boolean =>
-  !!entreeDe('trappings', it.trappingId, cat)?.[visee === 'sauvage' ? 'aliment' : visee] && (visee !== 'sauvage' || !!it.sauvage);
+/** L'objet `it` est-il de la nature `visee` : ce que dit sa fiche, un vêtement, ou, `sauvage`, un aliment cueilli ou chassé (`ItemInstance.sauvage`) ?
+ *  DSLF 079 l.25 ; LRCC 23 l.399 */
+export function deLaNatureVisee(it: Pick<ItemInstance, 'trappingId' | 'sauvage' | 'subType'>, visee: NonNullable<FiltreDObjet['nature']>, cat: Catalogue): boolean {
+  if (visee === 'alimentOuVetement' && it.subType === 'vetements-et-accessoires') return true;
+  return !!entreeDe('trappings', it.trappingId, cat)?.[visee === 'liquide' ? visee : 'aliment'] && (visee !== 'sauvage' || !!it.sauvage);
+}
 
 /** L'objet ou l'arme `it` est-il de la matière que vise un sort, `undefined` les admettant toutes ? Le cuir et la peau sont organiques.
  *  LDB 47 l.238 ; VDM 05 l.326, l.409 */

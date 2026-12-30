@@ -243,6 +243,8 @@ export interface CascadeStepMeta {
   ambitionIds?: string[];
   /** LDB 14 l.142-151 ; CRB 021 l.195 */
   dispersion?: DispersionDifferee;
+  /** L'uid de l'arme dont le dé jette les tirs du chargeur. LRCC 21 l.288 */
+  armeDuChargeur?: string;
   /** VDM 02 l.78-97 */
   vortex?: EtapeDeVortex;
   /** La zone du tourbillon où est le navire `hullId`. MDG 13 l.512-535 */

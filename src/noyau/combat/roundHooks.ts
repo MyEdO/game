@@ -580,7 +580,8 @@ export const TABLES = {
         const voit = (c: Combatant, p: Pt): boolean => !!scene && !!c.pos && losClear(scene, pointDeVueDe(c, c.pos), p, voileDuLieu(get(), c), catalogue);
         const aCouvert = (c: Combatant, p: Pt): boolean => !!scene && aCouvertDuPoint(scene, c, p, catalogue);
         const suffocations = suffoquerDesLaPose(battle.combatants, catalogue, () => {
-          for (const zone of zonesEnJeu({ battle, scene })) {
+          for (const enJeu of zonesEnJeu({ battle, scene })) {
+            const zone = enJeu.parRoundDes !== undefined && battle.round < enJeu.parRoundDes ? { ...enJeu, perRound: undefined } : enJeu;
             const auteur = inBattleId(battle, zone.casterId);
             const aDecouvert = battle.combatants.filter((c) => !bordQuiSepare(battle.combatants, auteur, c, get().catalogue)); // EW 19 l.11-15
             for (const prise of prisesDuRound(zone, aDecouvert, scene, catalogue, voit, aCouvert)) for (const e of jouerLaPriseDeZone(get, set, prise)) sink(e.entree, prise.cible);

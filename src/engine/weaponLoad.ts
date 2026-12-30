@@ -15,6 +15,8 @@ export interface WeaponLoadState {
   chambered?: number;
   /** L'Atout au choix du chargeur entamé, que gardent ses coups restants. Lustria 38 l.23, l.33 ; HEPG 11 l.52 */
   atoutEntame?: string;
+  /** Les Dégâts de plus de l'arme qui chauffe, les Rounds d'emploi qui lui restent avant d'exploser, et le dernier compté. LRC 073 l.51 */
+  surchauffe?: { damage: number; emplois: number; round?: number };
   /** Le coup coincé dans une pièce de siège (`ShipPoste.minuterie`). DPG 30 l.165-167 */
   minuterie?: MinuterieDePiece;
 }

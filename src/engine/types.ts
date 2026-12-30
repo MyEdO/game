@@ -529,6 +529,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   chambered?: number;
   /** L'Atout au choix du chargeur entamé (`WeaponLoadState`). */
   atoutEntame?: string;
+  /** Sa surchauffe (`WeaponLoadState`). */
+  surchauffe?: import('./weaponLoad').WeaponLoadState['surchauffe'];
 }
 
 /** Enchantement d'ARME (op `augmentWeapon` — B. de Droiture, Marteau ardent, Épée de justice ;
@@ -560,6 +562,8 @@ export interface WeaponEnchant {
   suppressEnchants?: boolean;
   /** Son premier Dégât détruit l'objet. VDM 05 l.411 */
   fragile?: true;
+  /** Il ne dure que l'effet qui le tient (`ActiveEffect.enchantRef`) : l'arme passée à un autre le perd (`recevoirLObjet`). LRCC 23 l.449 */
+  passager?: true;
   /** Passifs d'ARME conférés — MÊME vocabulaire que le `passive` d'un Atout/Défaut du registre, lu au MÊME
    *  point (`weaponPassiveOps`). VDM 05 Défaut : « −1 DR à tous les Tests pour attaquer avec elle ». */
   passive?: import('../data/schemas/grammaire/mecanique/typesDesOps').OpPassive[];
@@ -1555,6 +1559,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   chambered?: number;
   /** L'Atout au choix du chargeur entamé (`WeaponLoadState`). */
   atoutEntame?: string;
+  /** Sa surchauffe (`WeaponLoadState`). */
+  surchauffe?: import('./weaponLoad').WeaponLoadState['surchauffe'];
   /** `id` du trapping de catalogue dont l'objet dérive (`TrappingData.id`) — réf STABLE posée par
    *  `itemFromTrappingById`. ABSENT = objet CUSTOM (hors-base : `customTrapping`).
    *  Source de re-dérivation (arme dérivée de prothèse, prix de revente, réparation) — ≠ name-match. */

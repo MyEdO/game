@@ -20,7 +20,7 @@ import type { Coeur } from '../engine/modeleDeProgression';
 import { runCombatFlow } from './combat/triggeredTest';
 import { spellOps, type Condition } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
-import type { ActionId, SpellData } from '../data';
+import type { SpellData } from '../data';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import {
   collectionDuCatalogue,
@@ -52,7 +52,7 @@ import { availableAttacks } from './combatManeuvers';
 import { consumeAiRanking, setAiTrace } from './monde/ai/candidats';
 import { decisionNotee } from './monde/ai';
 import type { EnemyAction } from './monde/ai/contrat';
-import type { BattleState, Jeu } from './etat';
+import type { Jeu } from './etat';
 import { inBattleId, tientLeTour } from './monde/combatants';
 import { placeCombatant } from './monde/spawn';
 import type { Scene } from './monde/scene';
@@ -66,6 +66,7 @@ import { isVehicle } from '../engine/coque';
 import { structureCombatant } from '../engine/structures';
 import { postesDeLaCoque, vehicleCombatant } from '../engine/vehicle';
 import { VOIE_D_EAU } from './voyageEnMer/coque';
+import { GESTE_A_L_ETAT, GESTE_DE_LA_DECISION, GESTE_DU_VERBE, VERBES_DE_LA_BARRE } from './iaDuContenu.gestes.testkit';
 import { RAISONS_D_ABSENCE, sansInteret, STOCK, type Famille } from './iaDuContenu.stock.testkit';
 import { offresNotees } from './gestesDeLIA';
 import { mountUp } from './mount';
@@ -86,9 +87,9 @@ const GRAINES = [1, 2] as const;
 
 /** Ce que l'entrée proposée exige de la scène : le Talent qui l'ouvre, la forme d'arme et les Groupes d'adversaires
  *  qu'elle nomme, les Groupes et les Traits que lisent ses Conditions, les Groupes de ceux qu'elle touche, les outils et les Compétences de son support. */
-interface Exigences { talents: Combatant['talents']; formes: readonly string[]; groupes: string[]; traits: string[]; siens: string[]; outils: readonly string[]; skills: Combatant['skills'] }
+interface Exigences { talents: Combatant['talents']; formes: readonly string[]; armes: readonly string[]; groupes: string[]; traits: string[]; siens: string[]; outils: readonly string[]; skills: Combatant['skills'] }
 
-const SANS_EXIGENCE: Exigences = { talents: [], formes: [], groupes: [], traits: [], siens: [], outils: [], skills: [] };
+const SANS_EXIGENCE: Exigences = { talents: [], formes: [], armes: [], groupes: [], traits: [], siens: [], outils: [], skills: [] };
 
 /** Les valeurs du champ `cle`, à toute profondeur de `noeud`, hors de ce qu'une Condition nie. */
 function valeursDuChamp(noeud: unknown, cle: string): unknown[] {
@@ -119,18 +120,23 @@ function situationsSous(cat: Catalogue) {
   const aguerris = competences.map((x) => ({ ...x, advances: 15 }));
   const arsenal = collectionDuCatalogue('trappings', cat).filter((t) => t.categorie === 'melee' || t.categorie === 'distance');
   const armeDeForme = (formes: readonly string[]): string => garanti(arsenal.find((t) => t.shape && formes.includes(t.shape.id)), formes.join(), 'arme de cette forme').id;
-  const pion = (id: string, kind: 'heros' | 'ennemi', x: number, y: number, formes: readonly string[], over: SurchargeDeCombattant = {}): Combatant => {
-    const c = combattantDeTest({ id, label: id, kind, ...(kind === 'ennemi' ? { porteurDeFiche: FICHE_DE_TEST } : {}), characteristics: PROFIL, wounds: blessuresDeBase(14), pos: { x, y }, ...over });
-    c.items = [{ ...garanti(itemFromTrappingById(armeDeForme(formes), idsDeTest, undefined, undefined, cat), formes.join(), 'arme'), equipped: true }];
+  /** `c`, l'arme `id` pour tout objet, en main. */
+  const armer = (c: Combatant, id: string): Combatant => {
+    c.items = [{ ...garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, cat), id, 'arme'), equipped: true }];
     c.loadouts = [{ id: 'set', main: c.items[0].uid }];
     c.activeLoadoutId = 'set';
     recomputeLoadout(c, cat);
     return c;
   };
+  const pion = (id: string, kind: 'heros' | 'ennemi', x: number, y: number, formes: readonly string[], over: SurchargeDeCombattant = {}): Combatant => {
+    const c = combattantDeTest({ id, label: id, kind, ...(kind === 'ennemi' ? { porteurDeFiche: FICHE_DE_TEST } : {}), characteristics: PROFIL, wounds: blessuresDeBase(14), pos: { x, y }, ...over });
+    return armer(c, armeDeForme(formes));
+  };
   const EPEE = ['epee'];
   const ARC = ['arc'];
   const porteur = (e: Exigences, over: SurchargeDeCombattant = {}, formes = EPEE) => {
     const c = pion(PORTEUR, 'ennemi', 3, 5, e.formes.length ? e.formes : formes, { talents: e.talents, skills: [...competences, ...e.skills!], ...over });
+    if (e.armes.length) armer(c, e.armes[0]);
     c.items = [...c.items!, ...e.outils.map((id) => garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, cat), id, 'outil'))];
     return c;
   };
@@ -266,6 +272,7 @@ function exigencesDuSort(sort: SpellData, ouvreurs: ReturnType<typeof talentsDeL
     skills: lecture ? [{ ...lecture.skill, characteristic: 'dexterite', advances: 40 }] : [],
     outils: (outillage?.metiers ?? []).map((spec) => garanti(collectionDuCatalogue('trappings', cat).find((o) => sertLeMetier({ id: o.id }, outillage!.role, { id: 'metier', spec }, cat)), spec, 'outils du métier').id),
     formes: valeursDuChamp(sort.effects, 'requiresWeapon').flat() as string[],
+    armes: valeursDuChamp(sort.effects, 'armes').flat() as string[],
     groupes: [...valeursDuChamp(sort.effects, 'onlyGroups').flat() as string[], ...lus('group'),
       ...valeursDuChamp(sort.effects, 'arg').filter((g) => collectionDuCatalogue('groups', cat).some(({ id }) => id === g)) as string[]].map((g) => groupePorte(g, cat)), traits: [...lus('trait'), ...(sort.target?.kind === 'bete' ? sort.target.traits : [])],
     siens: [sort.target && 'affects' in sort.target ? sort.target.affects : undefined, ...valeursDuChamp(sort.effects, 'parmi') as Condition[]].flatMap((c) => portesParLaCondition(c, 'group')).map((g) => groupePorte(g, cat)),
@@ -432,17 +439,6 @@ function etatVivant(banc: Banc): string {
   return JSON.stringify(etat);
 }
 
-/** Le geste de la barre que prend chaque décision de l'IA jouée hors du verbe de son offre ; `null` : le verbe le dit. */
-const GESTE_DE_LA_DECISION: Record<EnemyAction['kind'], ActionId | null> = {
-  incantation: 'incantation', incantationDeZone: 'incantation', focalisation: 'focalisation', tir: 'attaque', melee: 'attaque', deplacement: 'mouvement',
-  rechargement: 'rechargement', saut: 'saut', depenseDeRessource: 'determination-etat', servirLePoste: 'service-poste', poussee: 'poussee', sortieDuCombat: 'sortie-du-combat',
-  defensive: 'defensive', ramassage: 'ramassage', eteindreLaCoque: 'eteindre-la-coque',
-  franchir: null, ouvrirLaPorte: null, empoignade: null, manoeuvreSurSoi: null, gesteOffert: null, attaqueDeZone: null, survol: null, fin: null,
-};
-
-/** Les verbes que déclare la barre (`ActionDef.run`). */
-const VERBES_DE_LA_BARRE = new Set<string>((BIBLIOTHEQUE['actions.json'] as readonly { run: string }[]).map((a) => a.run));
-
 /** Ce qu’un tour de l’IA a servi, joué ou pesé au-dessus de 0 à son ouverture, et ce que la barre lui offrait ouvert : les
  *  gestes (`actions`) et leur contenu, une
  *  manœuvre (`maneuvers`) ou l'effet d'un geste offert (`gestes`). */
@@ -472,16 +468,6 @@ function gestesPeses(banc: Banc, porteur: string, offres: readonly Offre[], cont
   }
 }
 
-/** Le geste de la barre que joue le navire que mène l'IA, par le verbe du jeu. */
-const GESTE_DU_VERBE: Readonly<Record<string, ActionId>> = { tirerLaBordee: 'bordee', rechargerLArme: 'rechargement-piece' };
-
-/** Les gestes de la barre que l'IA joue d'office, sans tour ni verbe : ce que le combat en garde. */
-const GESTE_A_L_ETAT: Partial<Record<ActionId, (battle: BattleState, porteur: Combatant, avant: Combatant) => boolean>> = {
-  'reveil-de-rune': ({ runesReveillees }) => !!runesReveillees?.length,
-  'manoeuvre-du-navire': (_, porteur, avant) => isVehicle(porteur) && (porteur.pos?.x !== avant.pos?.x || porteur.pos?.y !== avant.pos?.y),
-  panoplie: (_, porteur, avant) => porteur.activeLoadoutId !== avant.activeLoadoutId,
-};
-
 /** Ce qu'un tour relevé a de propre : son lieu (`scene`), la fin de sa mise en place par les verbes du jeu (`preparer`), la
  *  graine de ses dés. */
 interface MiseEnPlace { scene?: Partial<Scene>; preparer?: () => void; graine?: number }
@@ -502,7 +488,14 @@ function releverLeTour(banc: Banc, ouverture: readonly Combatant[] | (() => stri
   preparer?.();
   const depuis = structuredClone(enJeu(banc, porteur));
   const { order, combatants } = garanti(g().battle, porteur, 'combat ouvert');
-  const autre = garanti(combatants.find((c) => order.includes(c.id) && campOf(c) !== campOf(depuis)), porteur, 'adversaire');
+  const finir = (): TourReleve => {
+    banc.abandonner();
+    banc.setState({ ...tableTotale(Object.keys(g()), () => undefined), ...depart });
+    return releve;
+  };
+  // Un effet qui range le porteur dans l'autre camp clôt le combat : son tour ne vient pas.
+  const autre = combatants.find((c) => order.includes(c.id) && campOf(c) !== campOf(depuis));
+  if (!autre) return finir();
   const tientLaMain = () => tientLeTour(g().battle, porteur);
   const moi = () => enJeu(banc, porteur);
   const contenu = ({ actionId, args }: Offre): string[] => {
@@ -543,9 +536,7 @@ function releverLeTour(banc: Banc, ouverture: readonly Combatant[] | (() => stri
     if (entite?.kind === 'action') releve.servi.add(`actions/${entite.id}`);
   }
   if (battle && acteur) for (const [id, joue] of Object.entries(GESTE_A_L_ETAT)) if (joue(battle, acteur, depuis)) releve.servi.add(`actions/${id}`);
-  banc.abandonner();
-  banc.setState({ ...tableTotale(Object.keys(g()), () => undefined), ...depart });
-  return releve;
+  return finir();
 }
 
 /** Ce qu'une Condition veut voir porté (`has`, hors d'une négation) : les ids de la nature `nature`. */
@@ -892,7 +883,8 @@ const DISQUE = { kind: 'disque', rayon: 1 } as const;
 /** `caster` lance `sort` sur `cible`, réussi, ses fenêtres drainées. */
 function lancer(banc: Banc, sort: SpellData, caster: Combatant, cible: Combatant): void {
   const centre = caster.pos && { ...caster.pos, y: caster.pos.y - 3 };
-  applyCast(banc.getState, banc.setState, PASSE, caster, [cible], sort, { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false }, false, undefined, sort.target?.kind === 'area' && centre && caster.pos ? { pose: { centre, cases: casesDeLaZdE(DISQUE, caster.pos, centre, centre.z, banc.getState().scene), forme: DISQUE } } : {});
+  const joue = { ...sort, ...(sort.duration?.kind === 'clock' && sort.duration.de ? { desDuSort: { duree: 1 } } : {}) };
+  applyCast(banc.getState, banc.setState, PASSE, caster, [cible], joue, { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false }, false, undefined, sort.target?.kind === 'area' && centre && caster.pos ? { pose: { centre, cases: casesDeLaZdE(DISQUE, caster.pos, centre, centre.z, banc.getState().scene), forme: DISQUE } } : {});
   draineCascade(banc.getState);
   donnerUnTourNeuf(banc, PORTEUR);
 }

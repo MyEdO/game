@@ -182,7 +182,8 @@ import {
 import { FRIENDLY_FIRE_AVERSION, malDeLaFumee, malDeLaManoeuvre } from './monde/aiSpellValue';
 import { chanceDeLOppose } from './monde/chanceDuTest';
 import type { faitsDuLieu } from './faitsDuLieu';
-import { clampZoneTiles, discTiles, entreeDeZone, sansLesVapeursChassees, type BattleZone } from './monde/zones';
+import { clampZoneTiles, discTiles, entreeDeZone, sansLesVapeursChassees, type BattleZone, type PartDeZone } from './monde/zones';
+import { detruireLesHordes } from './combat/vortex';
 import type { LaissezPasser } from '../engine/actesReconnus';
 import { conditionLockCtx } from '../engine/actorView';
 import { applyTriggeredEffects, effetsDesTraits, jouerLAgression, maneuverEffects, riderDesAttributs } from './triggeredEffects';
@@ -898,13 +899,14 @@ export function reactionDe(tgt: Combatant, defense: ReactionDeManoeuvre, cat: Ca
   return { teste, valeur, base: defenseBaseValue(tgt, defense === 'auto' ? bestDefenseMode(tgt, cat) : defense, undefined, undefined, cat) };
 }
 
-/** Émet la ZONE (le corps de côté `cote` ancré à `center`, ± rayon, clippée à la scène) que `de` pose, au rendu `rendu` de sa manœuvre — montre
+/** Émet et rend la ZONE (le corps de côté `cote` ancré à `center`, ± rayon, clippée à la scène) que `de` pose, au rendu `rendu` de sa manœuvre — montre
  *  pourquoi plusieurs cibles sont affectées (R7). Émis pour TOUTE manœuvre de zone (ennemi/joueur). */
-function emitAoe(get: Get, de: string, center: Pt, radius: number, rendu: string | undefined, cote = 1): void {
+function emitAoe(get: Get, de: string, center: Pt, radius: number, rendu: string | undefined, cote = 1): PartDeZone[] {
   const echelle = echelleDe(get().scene);
   const cases = footprintTiles(center, cote).flatMap((c) => discTiles(c, radius, undefined, echelle));
   const tiles = clampZoneTiles([...new Map(cases.map((c) => [tileKey(c.x, c.y), c])).values()], get().scene?.dimensions);
   bus.emit(EVT.ANIM_AOE, { de, centre: { ...center }, tiles, ...(rendu ? { rendu } : {}) });
+  return tiles;
 }
 
 /** Les cases que l'empreinte d'`attacker` a survolées ou traversées par ses Mouvements de ce Tour. SWC 06 l.83 */
@@ -1062,7 +1064,7 @@ export function resolveManeuver(
   if (def.ciblage === 'zone') {
     if (!center) { flushLog(); return false; }
     faceTarget(center); // le centre de la zone = ce que l'attaquant vise (cliqué, ou recentré sur le plus proche)
-    emitAoe(get, attacker.id, center.pos!, blast!, def.rendu?.id);
+    lines.push(...detruireLesHordes(get, set, emitAoe(get, attacker.id, center.pos!, blast!, def.rendu?.id)));
     // Fumée (LDB 85 l.329) : GÉOMÉTRIE moteur (pas un GameOp) ; aucune zone à BE 0.
     const dur = roundsDeLaFumee(attacker, def, cat);
     if (dur > 0) {
@@ -1076,10 +1078,11 @@ export function resolveManeuver(
       set({ battle: { ...get().battle!, zones: sansLesVapeursChassees([...(get().battle!.zones ?? []), zone]) } });
     }
   } else if (def.ciblage === 'adversairesAutour' || def.ciblage === 'toutAutour') {
-    emitAoe(get, attacker.id, attacker.pos, radius!, def.rendu?.id, footprintN(attacker, cat));
+    lines.push(...detruireLesHordes(get, set, emitAoe(get, attacker.id, attacker.pos, radius!, def.rendu?.id, footprintN(attacker, cat))));
   } else if (def.ciblage === 'surLeTrajet') {
     const tiles = clampZoneTiles([...casesDuTrajet(battle, attacker, cat).values()], get().scene?.dimensions);
     bus.emit(EVT.ANIM_AOE, { de: attacker.id, centre: { ...attacker.pos }, tiles, ...(def.rendu ? { rendu: def.rendu.id } : {}) });
+    lines.push(...detruireLesHordes(get, set, tiles));
   } else {
     faceTarget(center);
   }

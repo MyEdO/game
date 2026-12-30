@@ -4789,9 +4789,25 @@
         "flow": {
           "kind": "si",
           "condition": {
-            "kind": "woundsDealt",
-            "op": ">",
-            "value": 0
+            "kind": "all",
+            "of": [
+              {
+                "kind": "woundsDealt",
+                "op": ">",
+                "value": 0
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mort-vivant"
+                  }
+                }
+              }
+            ]
           },
           "alors": {
             "kind": "effet",
@@ -6097,6 +6113,72 @@
     "capabilities": {
       "alliage": "malepierre"
     }
+  },
+  {
+    "id": "voile-de-contagion",
+    "type": "qualities",
+    "label": "Voile de contagion",
+    "polarite": "defaut",
+    "subType": "objet",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "voile-de-contagion",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "52447220471962c5"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 48,
+      "note": "LRCC 23 l.399"
+    },
+    "maison": "Une exposition par jour, passée la première minute. Valeur maison révisable.",
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "minutes": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "effetDurable",
+              "id": "expose-par-un-vetement-souille"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "exposeDisease",
+                  "disease": {
+                    "id": "peste-noire"
+                  }
+                },
+                {
+                  "op": "effetDurable",
+                  "effet": "expose-par-un-vetement-souille",
+                  "durationHours": 24
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "puissance-d-un-astre",

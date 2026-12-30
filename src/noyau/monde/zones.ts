@@ -94,6 +94,8 @@ export interface BattleZone {
   /** L'allure au-delà de laquelle `onCross` prend (`franchieAuDela`). VDM 06 l.329-340 */
   franchitAuDelaDe?: OpDeZone['franchitAuDelaDe'];
   perRound?: Flow;
+  /** Le Round de combat avant lequel `perRound` ne joue pas. LRCC 23 l.347 */
+  parRoundDes?: number;
   /** Flow joué une fois par Round au nom du lanceur, autour de la zone ; Flow joué par Round sur chaque combattant qui la voit.
    *  EDOC 13 l.321-325 */
   duLanceur?: Flow;
@@ -187,7 +189,8 @@ export interface ImpactEnAttente {
 
 /** Un vortex posé : son centre et son rayon dans l'unité du plan, le Round de son dernier déplacement, le mouvement que son op déclare et le
  *  lancer qui touche ce qu'il balaie ; `touches` : ceux que son dernier déplacement a touchés, absent tant qu'il n'en a fait
- *  aucun, et `touchesAuCoeur` ceux que son cœur a touchés ; `ephemere` : il disparaît après un déplacement. VDM 02 l.70-97 ; VDM 10 l.541 */
+ *  aucun, et `touchesAuCoeur` ceux que son cœur a touchés ; `ephemere` : il disparaît après un déplacement ; `libreAu` : le Round où son
+ *  lanceur n'en a plus la conduite (`dirige.pendantRounds`). VDM 02 l.70-97 ; VDM 10 l.541 ; LRCC 23 l.171 */
 export interface VortexDeZone {
   centre: Pt;
   rayon: number;
@@ -197,6 +200,7 @@ export interface VortexDeZone {
   touches?: string[];
   touchesAuCoeur?: string[];
   ephemere?: true;
+  libreAu?: number;
 }
 
 /** Le point à `n` unités de `depart` vers `cap`, à son étage : des pas sur une grille, la distance réelle à une échelle continue. */

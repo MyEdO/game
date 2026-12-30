@@ -21111,9 +21111,9 @@
     "passive": [
       {
         "op": "augmentWeapon",
-        "arme": {
-          "id": "mains-nues"
-        },
+        "armes": [
+          "mains-nues"
+        ],
         "removeQualities": [
           "inoffensive"
         ]
@@ -21292,9 +21292,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "devastatrice"
                                   ]
@@ -21324,9 +21324,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "devastatrice"
                             ]
@@ -21433,9 +21433,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "defensive"
                                   ]
@@ -21465,9 +21465,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "defensive"
                             ]
@@ -21565,9 +21565,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "perturbante"
                                   ]
@@ -21597,9 +21597,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "perturbante"
                             ]
@@ -21688,9 +21688,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "rapide"
                                   ]
@@ -21720,9 +21720,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "rapide"
                             ]
@@ -21802,9 +21802,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "perforante"
                                   ]
@@ -21834,9 +21834,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "perforante"
                             ]
@@ -21902,9 +21902,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "precise"
                                   ]
@@ -21934,9 +21934,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "precise"
                             ]
@@ -21984,9 +21984,9 @@
                       "passive": [
                         {
                           "op": "augmentWeapon",
-                          "arme": {
-                            "id": "mains-nues"
-                          },
+                          "armes": [
+                            "mains-nues"
+                          ],
                           "addQualities": [
                             "assommante"
                           ]
@@ -22123,9 +22123,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "devastatrice"
                                   ]
@@ -22155,9 +22155,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "devastatrice"
                             ]
@@ -22264,9 +22264,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "defensive"
                                   ]
@@ -22296,9 +22296,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "defensive"
                             ]
@@ -22396,9 +22396,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "perturbante"
                                   ]
@@ -22428,9 +22428,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "perturbante"
                             ]
@@ -22519,9 +22519,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "rapide"
                                   ]
@@ -22551,9 +22551,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "rapide"
                             ]
@@ -22633,9 +22633,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "perforante"
                                   ]
@@ -22665,9 +22665,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "perforante"
                             ]
@@ -22733,9 +22733,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "precise"
                                   ]
@@ -22765,9 +22765,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "precise"
                             ]
@@ -22815,9 +22815,9 @@
                       "passive": [
                         {
                           "op": "augmentWeapon",
-                          "arme": {
-                            "id": "mains-nues"
-                          },
+                          "armes": [
+                            "mains-nues"
+                          ],
                           "addQualities": [
                             "assommante"
                           ]

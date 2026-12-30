@@ -74,6 +74,8 @@ import { stationTenue } from './monde/shipPostes';
 import type { LaissezPasser } from '../engine/actesReconnus';
 import { voileDuLieu } from './meteoDuLieu';
 import { jouerLAgression } from './triggeredEffects';
+import { discTiles } from './monde/zones';
+import { detruireLesHordes } from './combat/vortex';
 import type { Pt } from './monde/path';
 import { bordQuiSepare } from './monde/shipPostes';
 
@@ -339,7 +341,9 @@ export function resolveWeaponArea(
 ): { lines: EntreeDuJournal[] } {
   const lines: EntreeDuJournal[] = [];
   const { primaryTarget: target, weapon } = hit;
-  const { catalogue: cat } = get();
+  const { catalogue: cat, scene } = get();
+  const centre = hit.center ?? target?.pos, aires = resolveQualities(weapon, cat).filter((r) => r.caps?.explosion || r.caps?.areaFire);
+  if (centre && aires.length) lines.push(...detruireLesHordes(get, set, aires.flatMap((r) => discTiles(centre, blastRadiusTiles(r, echelleDe(scene)), centre.z, echelleDe(scene)))));
   const agresser = (victimes: readonly Combatant[]): EntreeDuJournal[] =>
     victimes.filter((v) => v.id !== hit.attacker.id).flatMap((v) => jouerLAgression(get, set, hit.passe, hit.attacker, v));
 

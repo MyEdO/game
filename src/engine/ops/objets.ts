@@ -21,7 +21,7 @@ import { detruireLArmeTenue, lacherLaTenue, objetEtContenu, quitterLePort, retir
 import { bouclierQuiCompte, estUnObjetMagique, qualiteSuperflue } from '../qualities/dispatch';
 import { LOCALISATIONS_DE_COUP, mainDuBras } from '../localisations';
 import { armourPhysiqueAt, paUnParUn } from '../armourBypass';
-import { aRetirer, armeAEnchanter, armuresARajuster, choixDeLaQualite, entreeSansObjet, objetsPerdus } from './sansObjet';
+import { aRetirer, armeAEnchanter, armesAEnchanter, armuresARajuster, choixDeLaQualite, entreeSansObjet, objetsPerdus } from './sansObjet';
 import { type Applique, type ObjetTenu, faitDArgent, faitDObjet, faitDePossession, nomDeSource, objetPossede, sourceDuLot } from '../faits';
 import { tableTotale } from '../../lib/tableTotale';
 import {
@@ -334,45 +334,49 @@ export const OPS_DES_OBJETS = {
     }
     const dmg = o.damageBonus != null ? Math.max(0, formuleDuCtx(o.damageBonus, sujets, ctx)) : undefined;
     const degats = o.damage != null ? Math.max(0, formuleDuCtx(o.damage, sujets, ctx)) : undefined;
-    const item = armeAEnchanter(target, o, ctx.source, cat)!; // `opSansObjet` : une arme tenue l'admet
     const severite = o.severiteDesCritiques != null ? formuleDuCtx(o.severiteDesCritiques, sujets, ctx) : undefined;
-    const { damageBonus: _bonus, damage: _degats, arme: _arme, matiere: _matiere, severiteDesCritiques: _severite, jusquALaFinDuProchainTour: _tour, ...enchant } = sansDuree(o);
+    const { damageBonus: _bonus, damage: _degats, armes: _armes, matiere: _matiere, severiteDesCritiques: _severite, exemplaires: _exemplaires, jusquALaFinDuProchainTour: _tour, ...enchant } = sansDuree(o);
     const posee = { ...enchant, ...(degats != null ? { damage: degats } : {}), ...(dmg ? { damageBonus: dmg } : {}), ...(severite ? { severiteDesCritiques: severite } : {}) };
-    const dosee = ajouterUneDose(item, effectRef(ctx), cat);
-    if (dosee) {
-      recomputeLoadout(target, cat);
-      const pose = target.activeEffects?.find((e) => e.enchantRef?.enchantId === dosee.id);
-      appliquer(posee, pose?.duration, objetTenu(item));
-      return;
+    let duree: Duration | undefined;
+    const armes = armesAEnchanter(target, o, ctx.source, o.exemplaires === undefined ? 1 : Math.max(0, formuleDuCtx(o.exemplaires, sujets, ctx)), cat); // `opSansObjet` : une au moins
+    for (const item of armes) {
+      const dosee = ajouterUneDose(item, effectRef(ctx), cat);
+      if (dosee) {
+        recomputeLoadout(target, cat);
+        const pose = target.activeEffects?.find((e) => e.enchantRef?.enchantId === dosee.id);
+        appliquer(posee, pose?.duration, objetTenu(item));
+        continue;
+      }
+      duree ??= dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
+      const enchantId = ctx.idNeuf('it');
+      item.enchants = [
+        ...(item.enchants ?? []),
+        {
+          id: enchantId,
+          ...(o.addQualities?.length ? { addQualities: o.addQualities } : {}),
+          ...(degats != null ? { damage: degats } : {}),
+          ...(dmg ? { damageBonus: dmg } : {}),
+          ...(severite ? { severiteDesCritiques: severite } : {}),
+          ...(o.bypass != null ? { bypass: o.bypass } : {}),
+          ...(o.onHitEffects?.length ? { onHitEffects: stampSource(o.onHitEffects, source) } : {}),
+          ...(o.removeQualities?.length ? { removeQualities: o.removeQualities } : {}),
+          ...(o.removeType != null ? { removeType: o.removeType } : {}),
+          ...(o.empirerLesDefauts ? { empirerLesDefauts: true } : {}),
+          ...(o.suppressEnchants ? { suppressEnchants: true } : {}),
+          ...(o.fragile ? { fragile: true } : {}),
+          ...(duree.scale === 'permanent' ? {} : { passager: true as const }),
+          ...(o.passive?.length ? { passive: o.passive } : {}),
+        },
+      ];
+      target.activeEffects = target.activeEffects ?? [];
+      target.activeEffects.push({
+        label: nomDeSource(ctx), bonus: 0,
+        duration: duree,
+        enchantRef: { itemUid: item.uid, enchantId },
+      });
+      recomputeLoadout(target, cat); // replie l'enchant dans l'arme active (visible + appliqué)
+      appliquer(posee, duree, objetTenu(item));
     }
-    const enchantId = ctx.idNeuf('it');
-    item.enchants = [
-      ...(item.enchants ?? []),
-      {
-        id: enchantId,
-        ...(o.addQualities?.length ? { addQualities: o.addQualities } : {}),
-        ...(degats != null ? { damage: degats } : {}),
-        ...(dmg ? { damageBonus: dmg } : {}),
-        ...(severite ? { severiteDesCritiques: severite } : {}),
-        ...(o.bypass != null ? { bypass: o.bypass } : {}),
-        ...(o.onHitEffects?.length ? { onHitEffects: stampSource(o.onHitEffects, source) } : {}),
-        ...(o.removeQualities?.length ? { removeQualities: o.removeQualities } : {}),
-        ...(o.removeType != null ? { removeType: o.removeType } : {}),
-        ...(o.empirerLesDefauts ? { empirerLesDefauts: true } : {}),
-        ...(o.suppressEnchants ? { suppressEnchants: true } : {}),
-        ...(o.fragile ? { fragile: true } : {}),
-        ...(o.passive?.length ? { passive: o.passive } : {}),
-      },
-    ];
-    const duree = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
-      enchantRef: { itemUid: item.uid, enchantId },
-    });
-    recomputeLoadout(target, cat); // replie l'enchant dans l'arme active (visible + appliqué)
-    appliquer(posee, duree, objetTenu(item));
   },
   removeShipPoste: (o, { target, ctx, cat, emettre, lecteurDe }, rang) => {
     // MDG 13 l.763 ; la coque (`target`) porte les postes, l'équipage vient de `ctx.crew`.

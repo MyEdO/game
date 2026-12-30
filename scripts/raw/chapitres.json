@@ -3216,6 +3216,16 @@
       "catalogue": "creatures"
     },
     {
+      "book": "rat-cornu",
+      "ch": 8,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "rat-cornu",
+      "ch": 42,
+      "catalogue": "creatures"
+    },
+    {
       "book": "empire-en-ruine",
       "ch": 15,
       "catalogue": "creatures",

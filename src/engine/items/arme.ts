@@ -54,6 +54,8 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   passifDArme: true,
   removedQualities: true,
   minRangeBand: true,
+  minRangeM: true,
+  munitionOrdinaire: true,
   sizeFor: true,
   requiresMastery: true,
   manieAussi: true,

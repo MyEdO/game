@@ -2568,6 +2568,98 @@
     ]
   },
   {
+    "id": "rat",
+    "type": "creatures",
+    "label": "Rat",
+    "titre": null,
+    "folder": "Les bêtes du Reikland",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 20,
+      "capacite-de-tir": null,
+      "force": 5,
+      "endurance": 10,
+      "initiative": 35,
+      "agilite": 45,
+      "dexterite": null,
+      "intelligence": 10,
+      "force-mentale": 10,
+      "sociabilite": null,
+      "B": 1
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 0,
+        "natural": true
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "nerveux"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "minuscule"
+      }
+    ],
+    "optionals": [
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "maladie",
+        "arg": "fievre-du-rongeur"
+      },
+      {
+        "id": "maladie",
+        "arg": "peste-noire"
+      },
+      {
+        "id": "nuee"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 43,
+      "note": "LRCC 23 l.91"
+    },
+    "maison": "Le livre invoque un rat brun ordinaire sans en donner le profil : celui du Rat géant (LDB 78 l.75), ramené à la Taille Minuscule. Valeur maison révisable.",
+    "appearance": {
+      "species": "rat-geant"
+    },
+    "grantGroups": [
+      "bete",
+      "rats"
+    ],
+    "milieux": [
+      "ville",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 316,
+        "note": "LDB 78 l.75"
+      }
+    },
+    "harvest": {
+      "rarity": "commune",
+      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 13 l.331)."
+    }
+  },
+  {
     "id": "rat-geant",
     "type": "creatures",
     "label": "Rat géant",
@@ -11690,6 +11782,71 @@
     "variants": [
       {
         "when": {
+          "coeur": "4e",
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrc"
+        },
+        "skills": [
+          {
+            "id": "athletisme",
+            "value": 45
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "armes-d-hast",
+            "value": 35
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base",
+            "value": 35
+          },
+          {
+            "id": "discretion",
+            "spec": "urbaine",
+            "value": 45
+          },
+          {
+            "id": "esquive",
+            "value": 40
+          }
+        ],
+        "talents": [
+          {
+            "id": "rat-d-egout"
+          },
+          {
+            "id": "combattant-en-espace-clos"
+          }
+        ],
+        "trappings": [
+          {
+            "pick": 1,
+            "of": [
+              {
+                "id": "epee"
+              },
+              {
+                "id": "lance"
+              }
+            ]
+          },
+          {
+            "id": "veste-de-cuir"
+          },
+          {
+            "id": "jambieres-en-cuir"
+          }
+        ],
+        "optionals": [],
+        "source": {
+          "book": "rat-cornu",
+          "page": 7,
+          "note": "LRC 008 l.5, l.23-33"
+        }
+      },
+      {
+        "when": {
           "coeur": "5e"
         },
         "descRef": {
@@ -12153,6 +12310,74 @@
       }
     },
     "variants": [
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrc"
+        },
+        "traits": [
+          {
+            "id": "arme",
+            "value": 7,
+            "shape": {
+              "id": "hallebarde"
+            },
+            "matiere": "metal",
+            "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+          },
+          {
+            "id": "armure",
+            "value": 4
+          },
+          {
+            "id": "infecte"
+          },
+          {
+            "id": "vision-nocturne"
+          }
+        ],
+        "skills": [
+          {
+            "id": "athletisme",
+            "value": 60
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "armes-d-hast",
+            "value": 55
+          },
+          {
+            "id": "intimidation",
+            "value": 50
+          }
+        ],
+        "talents": [
+          {
+            "id": "rat-d-egout"
+          },
+          {
+            "id": "combattant-en-espace-clos"
+          }
+        ],
+        "trappings": [
+          {
+            "id": "plastron"
+          },
+          {
+            "id": "hallebarde"
+          },
+          {
+            "id": "cotte-de-mailles"
+          }
+        ],
+        "optionals": [],
+        "source": {
+          "book": "rat-cornu",
+          "page": 7,
+          "note": "LRC 008 l.5, l.35-49"
+        }
+      },
       {
         "when": {
           "coeur": "5e"
@@ -15344,7 +15569,98 @@
         "page": 336,
         "note": "LDB 84 l.69"
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrcc"
+        },
+        "char": {
+          "M": 5,
+          "capacite-de-combat": 35,
+          "capacite-de-tir": 30,
+          "force": 35,
+          "endurance": 35,
+          "initiative": 40,
+          "agilite": 40,
+          "dexterite": 35,
+          "intelligence": 35,
+          "force-mentale": 25,
+          "sociabilite": 25,
+          "B": 11
+        },
+        "skills": [
+          {
+            "id": "corps-a-corps",
+            "spec": "base",
+            "value": 45
+          },
+          {
+            "id": "emprise-sur-les-animaux",
+            "value": 45
+          },
+          {
+            "id": "projectiles",
+            "spec": "entraves",
+            "value": 50
+          },
+          {
+            "id": "savoir",
+            "spec": "torture",
+            "value": 45
+          },
+          {
+            "id": "soin-aux-animaux",
+            "value": 45
+          }
+        ],
+        "traits": [
+          {
+            "id": "a-distance",
+            "value": 5,
+            "arg": "fouet",
+            "range": 6
+          },
+          {
+            "id": "arme",
+            "value": 7,
+            "arg": "epee"
+          },
+          {
+            "id": "armure",
+            "value": 2
+          },
+          {
+            "id": "infecte"
+          },
+          {
+            "id": "vision-nocturne"
+          }
+        ],
+        "trappings": [
+          {
+            "id": "epee"
+          },
+          {
+            "id": "fouet"
+          },
+          {
+            "id": "veste-de-cuir"
+          },
+          {
+            "id": "jambieres-en-cuir"
+          }
+        ],
+        "optionals": [],
+        "source": {
+          "book": "rat-cornu-compagnon",
+          "page": 28,
+          "note": "LRCC 18 l.75-85"
+        }
+      }
+    ],
+    "maison": "Corps à corps (Entraves) 50 (LRCC 18 l.81) ne se joue pas : les Entraves sont un Groupe d’armes à distance (LDB 62 l.178), dont le fouet du profil emploie la Compétence."
   },
   {
     "id": "rat-ogre-briseur-d-os",
@@ -15480,7 +15796,114 @@
         "page": 337,
         "note": "LDB 84 l.93"
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrcc"
+        },
+        "char": {
+          "M": 6,
+          "capacite-de-combat": 45,
+          "capacite-de-tir": 10,
+          "force": 65,
+          "endurance": 55,
+          "initiative": 35,
+          "agilite": 45,
+          "dexterite": 25,
+          "intelligence": 10,
+          "force-mentale": 25,
+          "sociabilite": 15,
+          "B": 46
+        },
+        "skills": [
+          {
+            "id": "athletisme",
+            "value": 55
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base",
+            "value": 70
+          },
+          {
+            "id": "esquive",
+            "value": 55
+          }
+        ],
+        "talents": [
+          {
+            "id": "ambidextre",
+            "times": 2
+          },
+          {
+            "id": "dur-a-cuire",
+            "times": 2
+          },
+          {
+            "id": "maniement-de-deux-armes"
+          }
+        ],
+        "traits": [
+          {
+            "id": "arme",
+            "value": 11,
+            "arg": "Éclat de malepierre",
+            "natural": true,
+            "profilDArme": {
+              "qualities": [
+                {
+                  "id": "malepierre"
+                },
+                {
+                  "id": "perforante"
+                }
+              ]
+            }
+          },
+          {
+            "id": "arme",
+            "value": 10,
+            "arg": "Griffes aiguisées",
+            "natural": true
+          },
+          {
+            "id": "armure",
+            "value": 2
+          },
+          {
+            "id": "dresse-guerre"
+          },
+          {
+            "id": "dresse-monture"
+          },
+          {
+            "id": "insensible-a-la-douleur"
+          },
+          {
+            "id": "peur",
+            "value": 1
+          },
+          {
+            "id": "stupide"
+          },
+          {
+            "id": "taille",
+            "arg": "grande"
+          },
+          {
+            "id": "vision-nocturne"
+          }
+        ],
+        "optionals": [],
+        "source": {
+          "book": "rat-cornu-compagnon",
+          "page": 52,
+          "note": "LRCC 25 l.71-88"
+        }
+      }
+    ]
   },
   {
     "id": "rat-loup",
@@ -15611,7 +16034,90 @@
         "page": 336,
         "note": "LDB 84 l.69"
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrcc"
+        },
+        "char": {
+          "M": 6,
+          "capacite-de-combat": 45,
+          "capacite-de-tir": null,
+          "force": 35,
+          "endurance": 32,
+          "initiative": 35,
+          "agilite": 35,
+          "dexterite": null,
+          "intelligence": 15,
+          "force-mentale": 15,
+          "sociabilite": null,
+          "B": 10
+        },
+        "skills": [],
+        "traits": [
+          {
+            "id": "arme",
+            "value": 6,
+            "arg": "Griffes",
+            "natural": true
+          },
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "foulee"
+          },
+          {
+            "id": "infecte"
+          },
+          {
+            "id": "morsure",
+            "value": 6
+          },
+          {
+            "id": "nerveux"
+          },
+          {
+            "id": "pisteur"
+          },
+          {
+            "id": "vision-nocturne"
+          }
+        ],
+        "optionals": [
+          {
+            "id": "affame"
+          },
+          {
+            "id": "dresse-garde"
+          },
+          {
+            "id": "dresse-guerre"
+          },
+          {
+            "id": "frenesie"
+          },
+          {
+            "id": "maladie",
+            "arg": "fievre-du-rongeur"
+          },
+          {
+            "id": "maladie",
+            "arg": "peste-noire"
+          },
+          {
+            "id": "territorial"
+          }
+        ],
+        "source": {
+          "book": "rat-cornu-compagnon",
+          "page": 50,
+          "note": "LRCC 25 l.18-33"
+        }
+      }
+    ]
   },
   {
     "id": "experience-unique-du-clan-moulder",
@@ -25248,6 +25754,133 @@
     "grantGroups": [
       "cultiste",
       "humain"
+    ],
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrc"
+        },
+        "talents": [
+          {
+            "id": "affinite-avec-les-animaux"
+          },
+          {
+            "id": "attirant"
+          },
+          {
+            "id": "chanceux"
+          },
+          {
+            "id": "criminel"
+          },
+          {
+            "id": "detection-d-artefact"
+          },
+          {
+            "id": "diction-instinctive"
+          },
+          {
+            "id": "effrayant"
+          },
+          {
+            "id": "harmonisation-aethyrique"
+          },
+          {
+            "id": "magie-des-arcanes",
+            "spec": "demonologie"
+          },
+          {
+            "id": "magie-des-arcanes",
+            "spec": "necromancie"
+          },
+          {
+            "id": "magie-du-chaos",
+            "spec": "tzeentch"
+          },
+          {
+            "id": "magie-des-arcanes",
+            "spec": "sorcellerie"
+          },
+          {
+            "id": "magie-mineure"
+          },
+          {
+            "id": "mains-agiles"
+          },
+          {
+            "id": "menacant"
+          },
+          {
+            "id": "obstine"
+          },
+          {
+            "id": "perception-de-la-magie"
+          },
+          {
+            "id": "savant",
+            "spec": "necromancie"
+          },
+          {
+            "id": "savoir-vivre",
+            "spec": "criminels"
+          },
+          {
+            "id": "savoir-vivre",
+            "spec": "cultistes"
+          },
+          {
+            "id": "studieux"
+          },
+          {
+            "id": "sixieme-sens"
+          },
+          {
+            "id": "sorcier"
+          },
+          {
+            "id": "tour-des-souvenirs",
+            "times": 4
+          },
+          {
+            "id": "lire-ecrire"
+          },
+          {
+            "id": "seconde-vue"
+          }
+        ],
+        "spells": [
+          "drain",
+          "eblouissant",
+          "flamme-magique",
+          "flechette",
+          "putrefaction",
+          "serrure-ouverte",
+          "sommeil",
+          "armure-aethyrique",
+          "bouclier-magique",
+          "carreau",
+          "effrayant",
+          "protection",
+          "souffle",
+          "vision-dans-l-obscurite",
+          "destruction-de-demon-mineur",
+          "detection-de-demon",
+          "manifestation-de-demon-mineur",
+          "crane-hurlant",
+          "reanimation",
+          "relever-les-morts",
+          "degradation",
+          "malediction-de-malchance",
+          "mauvais-oeil",
+          "trahison-de-tzeentch"
+        ],
+        "source": {
+          "book": "rat-cornu",
+          "page": 56,
+          "note": "LRC 042 l.20-42"
+        }
+      }
     ]
   },
   {
@@ -25540,6 +26173,79 @@
     },
     "grantGroups": [
       "nain"
+    ],
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrc"
+        },
+        "char": {
+          "M": 3,
+          "capacite-de-combat": 42,
+          "capacite-de-tir": 32,
+          "force": 42,
+          "endurance": 44,
+          "initiative": 38,
+          "agilite": 30,
+          "dexterite": 46,
+          "intelligence": 49,
+          "force-mentale": 51,
+          "sociabilite": 38,
+          "B": 17
+        },
+        "skills": [
+          {
+            "id": "corps-a-corps",
+            "value": 50,
+            "spec": "base"
+          },
+          {
+            "id": "evaluation",
+            "value": 64
+          },
+          {
+            "id": "intuition",
+            "value": 44
+          },
+          {
+            "id": "langue",
+            "value": 58,
+            "spec": "khazalid"
+          },
+          {
+            "id": "marchandage",
+            "value": 45
+          },
+          {
+            "id": "metier",
+            "value": 48,
+            "spec": "macon"
+          },
+          {
+            "id": "perception",
+            "value": 55
+          },
+          {
+            "id": "ragot",
+            "value": 68
+          },
+          {
+            "id": "resistance-a-l-alcool",
+            "value": 51
+          },
+          {
+            "id": "signes-secrets",
+            "value": 52,
+            "spec": "voleur"
+          }
+        ],
+        "source": {
+          "book": "rat-cornu",
+          "page": 46,
+          "note": "LRC 036 l.79-91"
+        }
+      }
     ]
   },
   {
@@ -64102,7 +64808,8 @@
       "poussee",
       "explosion-de-corruption",
       "pouvoir-du-chaos",
-      "decharge-de-corruption"
+      "decharge-de-corruption",
+      "langue-bestiale-de-tzeentch"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -64297,7 +65004,8 @@
       "poussee",
       "explosion-de-corruption",
       "pouvoir-du-chaos",
-      "decharge-de-corruption"
+      "decharge-de-corruption",
+      "langue-bestiale-de-tzeentch"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -64517,7 +65225,8 @@
       "poussee",
       "explosion-de-corruption",
       "pouvoir-du-chaos",
-      "decharge-de-corruption"
+      "decharge-de-corruption",
+      "langue-bestiale-de-tzeentch"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -65770,7 +66479,8 @@
     "spells": [
       "drain",
       "murmures",
-      "choc"
+      "choc",
+      "langue-bestiale-de-tzeentch"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -65936,7 +66646,8 @@
       "cacophonie-scabreuse",
       "langue-aceree",
       "regard-lubrique",
-      "caresse-maudite"
+      "caresse-maudite",
+      "langue-bestiale-de-tzeentch"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -66111,7 +66822,8 @@
       "langue-aceree",
       "regard-lubrique",
       "caresse-maudite",
-      "engeance-du-chaos"
+      "engeance-du-chaos",
+      "langue-bestiale-de-tzeentch"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -66286,7 +66998,8 @@
       "langue-aceree",
       "regard-lubrique",
       "caresse-maudite",
-      "engeance-du-chaos"
+      "engeance-du-chaos",
+      "langue-bestiale-de-tzeentch"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -66767,7 +67480,8 @@
     "spells": [
       "drain",
       "putrefaction",
-      "choc"
+      "choc",
+      "langue-bestiale-de-tzeentch"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -66923,7 +67637,9 @@
       "pouvoir-du-chaos",
       "arme-souillee",
       "nuee-de-mouches",
-      "pustule-toxique"
+      "pustule-toxique",
+      "langue-bestiale-de-tzeentch",
+      "putrefaction-skaven"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -67091,7 +67807,9 @@
       "arme-souillee",
       "nuee-de-mouches",
       "haleine-fetide",
-      "pustule-toxique"
+      "pustule-toxique",
+      "langue-bestiale-de-tzeentch",
+      "putrefaction-skaven"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -67259,7 +67977,9 @@
       "arme-souillee",
       "nuee-de-mouches",
       "haleine-fetide",
-      "pustule-toxique"
+      "pustule-toxique",
+      "langue-bestiale-de-tzeentch",
+      "putrefaction-skaven"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -68000,7 +68720,8 @@
       "flamme-magique",
       "murmures",
       "bruits",
-      "feu-rose-de-tzeentch"
+      "feu-rose-de-tzeentch",
+      "langue-bestiale-de-tzeentch"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -68165,7 +68886,8 @@
       "pouvoir-du-chaos",
       "malediction-de-tzeentch",
       "maitre-du-destin",
-      "feu-rose-de-tzeentch"
+      "feu-rose-de-tzeentch",
+      "langue-bestiale-de-tzeentch"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -68327,7 +69049,8 @@
       "feu-rose-de-tzeentch",
       "percevoir-l-echeveau",
       "feu-bleu-de-tzeentch",
-      "tremblement"
+      "tremblement",
+      "langue-bestiale-de-tzeentch"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -68490,7 +69213,8 @@
       "feu-rose-de-tzeentch",
       "percevoir-l-echeveau",
       "feu-bleu-de-tzeentch",
-      "tremblement"
+      "tremblement",
+      "langue-bestiale-de-tzeentch"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -70052,7 +70776,116 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrc"
+        },
+        "titre": null,
+        "char": {
+          "M": 5,
+          "capacite-de-combat": 50,
+          "capacite-de-tir": 45,
+          "force": 45,
+          "endurance": 45,
+          "initiative": 60,
+          "agilite": 55,
+          "dexterite": 30,
+          "intelligence": 30,
+          "force-mentale": 40,
+          "sociabilite": 25,
+          "B": 16
+        },
+        "skills": [
+          {
+            "id": "athletisme",
+            "value": 65
+          },
+          {
+            "id": "commandement",
+            "value": 55
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base",
+            "value": 75
+          },
+          {
+            "id": "intimidation",
+            "value": 60
+          },
+          {
+            "id": "projectiles",
+            "spec": "poudre-noire",
+            "value": 60
+          },
+          {
+            "id": "savoir",
+            "spec": "guerre",
+            "value": 45
+          }
+        ],
+        "talents": [
+          {
+            "id": "rat-d-egout"
+          },
+          {
+            "id": "combattant-en-espace-clos"
+          }
+        ],
+        "traits": [
+          {
+            "id": "a-distance",
+            "value": 8,
+            "arg": "pistolet-a-malepierre",
+            "range": 30
+          },
+          {
+            "id": "arme",
+            "value": 8,
+            "arg": "epee"
+          },
+          {
+            "id": "armure",
+            "value": 4
+          },
+          {
+            "id": "infecte"
+          },
+          {
+            "id": "vision-nocturne"
+          }
+        ],
+        "trappings": [
+          {
+            "id": "plastron"
+          },
+          {
+            "id": "epee"
+          },
+          {
+            "id": "heaume"
+          },
+          {
+            "id": "cotte-de-mailles"
+          },
+          {
+            "id": "pistolet-a-malepierre"
+          },
+          {
+            "id": "poudre-et-balles-en-malepierre"
+          }
+        ],
+        "optionals": [],
+        "source": {
+          "book": "rat-cornu",
+          "page": 7,
+          "note": "LRC 008 l.5, l.77-87"
+        }
+      }
+    ]
   },
   {
     "id": "jeune-recrue-vermines-de-choc",
@@ -71289,7 +72122,101 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrc"
+        },
+        "titre": null,
+        "char": {
+          "M": 5,
+          "capacite-de-combat": 30,
+          "capacite-de-tir": 45,
+          "force": 30,
+          "endurance": 30,
+          "initiative": 45,
+          "agilite": 35,
+          "dexterite": 45,
+          "intelligence": 40,
+          "force-mentale": 30,
+          "sociabilite": 20,
+          "B": 12
+        },
+        "skills": [
+          {
+            "id": "athletisme",
+            "value": 45
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base",
+            "value": 35
+          },
+          {
+            "id": "discretion",
+            "spec": "souterrains",
+            "value": 45
+          },
+          {
+            "id": "esquive",
+            "value": 40
+          },
+          {
+            "id": "metier",
+            "spec": "ingenieur",
+            "value": 60
+          }
+        ],
+        "talents": [
+          {
+            "id": "rat-d-egout"
+          },
+          {
+            "id": "combattant-en-espace-clos"
+          }
+        ],
+        "spells": [],
+        "traits": [
+          {
+            "id": "arme",
+            "value": 7,
+            "arg": "epee"
+          },
+          {
+            "id": "armure",
+            "value": 3
+          },
+          {
+            "id": "infecte"
+          },
+          {
+            "id": "vision-nocturne"
+          }
+        ],
+        "trappings": [
+          {
+            "id": "outils-professionnels-ingenieur"
+          },
+          {
+            "id": "epee"
+          },
+          {
+            "id": "heaume"
+          },
+          {
+            "id": "armure-lourde"
+          }
+        ],
+        "optionals": [],
+        "source": {
+          "book": "rat-cornu",
+          "page": 7,
+          "note": "LRC 008 l.5, l.89-99"
+        }
+      }
+    ]
   },
   {
     "id": "technomage-experimente",
@@ -72175,7 +73102,8 @@
     "spells": [
       "rage-meurtriere-hcvm",
       "poudre-d-escampette",
-      "bond-sournois"
+      "bond-sournois",
+      "servitude-du-rat"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -72443,7 +73371,9 @@
       "armure-d-obscurite",
       "rage-meurtriere-hcvm",
       "poudre-d-escampette",
-      "bond-sournois"
+      "bond-sournois",
+      "passage-flottant",
+      "servitude-du-rat"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -72740,7 +73670,10 @@
       "rage-meurtriere-hcvm",
       "pattes-gluantes",
       "poudre-d-escampette",
-      "bond-sournois"
+      "bond-sournois",
+      "passage-flottant",
+      "servitude-du-rat",
+      "etoiles-impregnees-de-malepierre"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -73305,7 +74238,8 @@
       "hebetement",
       "immuno-deficience",
       "nuee-de-mouches",
-      "pustule-toxique"
+      "pustule-toxique",
+      "voile-de-contagion"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -73535,7 +74469,9 @@
       "hebetement",
       "immuno-deficience",
       "nuee-de-mouches",
-      "pustule-toxique"
+      "pustule-toxique",
+      "voile-de-contagion",
+      "pluie-toxique"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -75441,7 +76377,9 @@
       "appel-fissurant",
       "bond-sournois",
       "marque-du-rat-cornu",
-      "faveur-du-rat-cornu"
+      "faveur-du-rat-cornu",
+      "voile-de-contagion",
+      "servitude-du-rat"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -75733,7 +76671,9 @@
       "appel-fissurant",
       "bond-sournois",
       "marque-du-rat-cornu",
-      "faveur-du-rat-cornu"
+      "faveur-du-rat-cornu",
+      "voile-de-contagion",
+      "servitude-du-rat"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -86635,7 +87575,73 @@
     "harvest": {
       "rarity": "rare",
       "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.370)."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrcc"
+        },
+        "titre": null,
+        "char": {
+          "M": 4,
+          "capacite-de-combat": 43,
+          "capacite-de-tir": null,
+          "force": 30,
+          "endurance": 30,
+          "initiative": 40,
+          "agilite": 30,
+          "dexterite": null,
+          "intelligence": 10,
+          "force-mentale": 30,
+          "sociabilite": null,
+          "B": 24
+        },
+        "skills": [],
+        "talents": [],
+        "traits": [
+          {
+            "id": "arme",
+            "value": 9,
+            "arg": "Bec",
+            "natural": true
+          },
+          {
+            "id": "arme",
+            "value": 7,
+            "arg": "Griffes",
+            "natural": true
+          },
+          {
+            "id": "dresse-guerre"
+          },
+          {
+            "id": "mort-vivant"
+          },
+          {
+            "id": "peur",
+            "value": 3
+          },
+          {
+            "id": "taille",
+            "arg": "grande"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "vol",
+            "value": 100
+          }
+        ],
+        "optionals": [],
+        "source": {
+          "book": "rat-cornu-compagnon",
+          "page": 120,
+          "note": "LRCC 93 l.36-41"
+        }
+      }
+    ]
   },
   {
     "id": "colosse-necrofex",

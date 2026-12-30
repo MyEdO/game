@@ -16,6 +16,7 @@ import { hitLocationByShape } from '../localisationDuCoup';
 import { reverseRoll } from '../tests';
 import { entreeSansObjet, estUnDegat } from './sansObjet';
 import { paIgnoresParLaTouche } from '../items/armure';
+import { membrePerdu } from '../bras';
 import { woundsFromHit } from '../woundsCalc';
 import { type Applique, faitDeChute, faitDeMartyr, nomDeSource, sourceDuLot } from '../faits';
 import { bonus, effectiveArmourAt, effectiveChar } from '../characteristics';
@@ -58,7 +59,7 @@ import type { JoueursDOps } from './application';
 /** Les Blessures : prises, rendues, critiques, mort et retour. */
 export const OPS_DE_BLESSURES = {
   wounds: (o, { target, ctx, cat, sujets, auteur, perdre, sortie, emettre, sourceDesBlessures, blessuresNullifiees, absorber, lecteurDe, dejaJugee }, rang) => {
-    if (!viseLeGroupe(o, target, cat)) return;
+    if (!viseLeGroupe(o, target, cat) || (o.epargneLeMembrePerdu && membrePerdu(target, o.localisation!, cat))) return;
     const infligeur = sourceDesBlessures(o);
     if (blessuresNullifiees(infligeur)) {
       ctx.blessuresRecues = ctx.woundsDealt = 0;
