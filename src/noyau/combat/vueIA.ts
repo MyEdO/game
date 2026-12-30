@@ -34,6 +34,7 @@ import {
 import { evalCondition, spellOps, flowPorteUneOp } from '../../engine/flowCore';
 import { combatConditionCtx } from './flowEval';
 import { faitsDuLieu } from '../faitsDuLieu';
+import { prieresTenues } from '../effets/soins';
 import { opsDeLUsage } from '../verdictDeConsommation';
 import { effetsDeLaLecture, parcheminsDe } from '../../engine/lecture';
 import { sortsDisponibles } from '../../engine/sortsDuPnj';
@@ -418,7 +419,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   return {
     lieu: faitsDuLieu(get), echelleDeMarche: echelleDeMarche(battle, enemy, echelleDe(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, but: butDeLIA(get(), battle, scene, enemy, get().catalogue), ...(doitFuir(battle, enemy, get().catalogue) ? { doitFuir: true as const } : {}), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(scene, battle, geom, get().catalogue), movement, spells,
     ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), footprintN(geom, get().catalogue), get().catalogue), sautOuvert: (arrivee: Pt) => !prudent && !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
-    zones: zonesEnJeu(get()),
+    zones: zonesEnJeu(get()), prieresTenues: prieresTenues(get(), enemy.id),
     portes: portesMagiquesPour(battle.zones ?? [], enemy).map((p) => ({ ...p, arrivee: placeDArrivee(scene, battle, enemy, p.arrivee, get().catalogue) })),
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : auContact && movement > 0 ? zoneDuDesengagementAVenir(scene, battle, enemy, get().catalogue) : {}),
     // La case que le geste a refusée à une décision de ce tour, qui n'approche pas de la cible imposée, ou qui

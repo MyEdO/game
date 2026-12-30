@@ -431,7 +431,7 @@ const GESTE_DE_LA_DECISION: Record<EnemyAction['kind'], ActionId | null> = {
   incantation: 'incantation', incantationDeZone: 'incantation', focalisation: 'focalisation', tir: 'attaque', melee: 'attaque', deplacement: 'mouvement',
   rechargement: 'rechargement', saut: 'saut', depenseDeRessource: 'determination-etat', servirLePoste: 'service-poste', poussee: 'poussee', sortieDuCombat: 'sortie-du-combat',
   defensive: 'defensive', ramassage: 'ramassage', eteindreLaCoque: 'eteindre-la-coque',
-  franchir: null, ouvrirLaPorte: null, empoignade: null, manoeuvreSurSoi: null, gesteOffert: null, attaqueDeZone: null, survol: null, fin: null,
+  franchir: null, ouvrirLaPorte: null, empoignade: null, manoeuvreSurSoi: null, gesteOffert: null, attaqueDeZone: null, survol: null, prier: null, fin: null,
 };
 
 /** Les verbes que déclare la barre (`ActionDef.run`). */

@@ -12,6 +12,7 @@ import type { TrappingResolver } from '../../../data/schemas/trappings.types';
 import type { OpEvalCtx, SuitesDeLaTouche } from '../aiSpellValue';
 import { spellIsOffensive } from '../../../engine/polariteDesOps';
 import type { Flow } from '../../../engine/flowCore';
+import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { SpellData } from '../../../data';
 import type { SautDeLaScene } from '../jumpMove';
 import type { Dir8 } from '../../../geometry/dir8';
@@ -78,6 +79,8 @@ export const aUnSortOffensif = (spells: readonly Pick<CastableSpell, 'data' | 's
 export function gardeSaDistance(c: Pick<Combatant, 'weapons'>, spells: readonly Pick<CastableSpell, 'data' | 'supportUid'>[], banRanged = false, cat?: Catalogue): boolean {
   return aUnSortOffensif(spells, cat) || (!banRanged && c.weapons.some((w) => w.type === 'distance'));
 }
+/** Une prière en cours. LDB 43 l.97 */
+export interface PriereTenue { cibleId: string; ops: readonly GameOp[]; rounds: number }
 export type EnemyAction =
   | { kind: 'incantation'; targetId: string; spell: string; supportUid?: string } // incantation offensive sur la cible
   | { kind: 'incantationDeZone'; spell: string; supportUid?: string; center: PoseDeZone['centre'] } // sort de ZONE (ZdE) auto-posé sur un point couvrant ≥2 héros
@@ -101,6 +104,7 @@ export type EnemyAction =
   | { kind: 'attaqueDeZone'; attaqueId: string } // attaque immédiate qui prend l'Action (`attaqueImmediate`), jouée par le verbe `lancerLAttaqueDeZone`
   | { kind: 'survol'; to: Pt } // Mouvement au-dessus de ceux qu'une attaque `surLeTrajet` atteindra ; l'IA re-décide ensuite
   | { kind: 'sortieDuCombat' } // le fuyard acculé à une issue du plateau quitte la rencontre (`quitterLeCombat`)
+  | { kind: 'prier' } // tenir la prière commencée, son Action laissée à elle (`prieresTenues`). LDB 43 l.97
   | { kind: 'fin' }; // rien à faire, passe la main
 export interface EnemyTurnInput {
   /** Le monde et le lieu des acteurs, que lisent les Conditions d'un sort évalué ; absent d'une décision isolée. */
@@ -173,6 +177,9 @@ export interface EnemyTurnInput {
    *  des candidats `cast`/`castArea`/`focus` scorés par `spellActionValue`. Vide = aucun sort → aucun
    *  candidat de sort (comportement strictement inchangé pour les fixtures sans sort). */
   spells: CastableSpell[];
+  /** Les prières que tient l'acteur : ce qu'elles rendront à `cibleId`, dans combien de Rounds (`prieresTenues`). ABSENT = aucune.
+   *  LDB 43 l.97 */
+  prieresTenues?: readonly PriereTenue[];
   /** Vol (LDB 85 l.433) : le déplacement ignore terrains/obstacles/personnages traversés. */
   flying?: boolean;
   /** Ce qui voile la vue au combat (`voileDuLieu`). */

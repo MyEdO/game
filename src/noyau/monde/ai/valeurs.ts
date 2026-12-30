@@ -71,6 +71,8 @@ export const dangerAt = (ia: Marche, to: Pt, nue?: true): number => {
   ia.memo.dangers.set(k, v);
   return v;
 };
+/** La chance qu'a l'acteur de mener au bout une préparation de plusieurs Rounds : le danger de sa case contre ses Blessures. */
+export const survieSurPlace = (ia: Marche): number => Math.max(0.1, Math.min(1, 1 - dangerAt(ia, ia.pos, true) / Math.max(1, ia.enemy.wounds.current)));
 const dangerBrut = (ia: Marche, to: Pt, nue?: true): number => {
   const suite = nue ? '|nue' : '';
   let total = 0;
