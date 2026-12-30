@@ -274,6 +274,14 @@ const MAIN_VIDE = {
   pouce: 'M-3,-1.9C-2.2,-3.2 -.8,-4.3 .9,-4.6C2.5,-4.8 3,-3.5 1.8,-3.1C.8,-2.8 .3,-2 -.6,-1.1',
 } as const;
 
+/** Les os d'une main sans chair, du poignet au bout des doigts : ouverte, au repère de `MAIN_VIDE` ; serrée sur un manche, au repère
+ *  de `POING`, ses phalanges seules. */
+const MAIN_D_OS = {
+  vide: 'M-4,0L-.6,-1.9L4.6,-2.7M-4,0L-.2,-.6L5.8,-.9M-4,0L-.2,.7L5.4,1M-4,0L-.8,1.9L4.2,2.7M-3.4,-.6L-1.2,-3.6L1.4,-4.8',
+  phalanges: [[-1.4, -2.9, 3.3], [-1.8, -1, 4.1], [-1.8, .9, 4], [-1.4, 2.8, 3.1]],
+  pouce: 'M-1.4,-2.9L.6,-5',
+} as const;
+
 /** Le cadre de la figurine (son `viewBox`), le pied à l'origine : son bord gauche, son haut, sa largeur et sa hauteur. */
 const CADRE = { x: -50, y: -130, largeur: 100, hauteur: 150 };
 
@@ -717,7 +725,7 @@ interface PriseADeuxMains { milieu: readonly [number, number]; ecart: number; pe
 const A_DEUX_MAINS = {
   enTravers: { milieu: [0.6, 11.8], ecart: 13, pente: 45, coude: [3.6, 13] },
   haste: { milieu: [2.4, 11.4], ecart: 14, pente: 17, coude: [3.6, 13] },
-  hasteAuLarge: { milieu: [11.4, 15], ecart: 10, pente: 5, coude: [3.8, 9.8] },
+  hasteAuLarge: { milieu: [11.4, 15], ecart: 10, pente: 5, coude: [9.4, 7] },
   tir: { milieu: [0.6, 11.8], ecart: 12.4, pente: 44, coude: [3.6, 13] },
   tirAuLarge: { milieu: [2.6, 15.4], ecart: 12, pente: 66, coude: [1.6, 18.6] },
 } as const satisfies Record<string, PriseADeuxMains>;
@@ -727,7 +735,7 @@ const objetEnMain = (dessin: string, [x, y]: readonly [number, number]) => `<g t
 
 /** La main libre selon sa prise, le creux de la prise à l'origine : le contour de chaque partie d'elle, de la plus lointaine à la plus proche, ses
  *  plis, et ses griffes si elle en a. */
-const MAINS_LIBRES: Readonly<Record<Exclude<PriseEnMain, 'poing' | 'pouce'>, { formes: readonly string[]; plis: string; griffes: string }>> = {
+const MAINS_LIBRES: Readonly<Record<Exclude<PriseEnMain, 'poing' | 'pouce' | 'moignon'>, { formes: readonly string[]; plis: string; griffes: string }>> = {
   anse: {
     formes: [
       'M1.6,-3.6C3.6,-3.8 4.6,-2.4 4.5,-.6C4.4,.8 3.6,1.8 2.6,1.6Z',
@@ -779,6 +787,7 @@ function enArmes(g: Gabarit): [Bras, Bras] {
    *  elle, son poignet du côté du coude, vue de dos quand le bras croise le corps, côté paume quand il s'en écarte ; sur
    *  un objet, elle a la prise `prise` ; `derriere` : la part d'elle qu'il cache. */
   const mainEnPlace = ([x, y]: readonly [number, number], [cx, cy]: readonly [number, number], cote: Cote, pente?: number, prise: PriseEnMain = 'poing', derriere = false) => {
+    if (prise === 'moignon') return '';
     const k = 0.5 + 0.52 * Math.max(0.7, e), axe = (Math.atan2(y - cy, x - cx) * 180) / Math.PI;
     const [creux, pli] = [assombrir(gant, 0.7), assombrir(gant, 0.4)], contour = `stroke="${ENCRE}" stroke-width="${n(0.9 / k)}" stroke-linejoin="round" stroke-linecap="round"`;
     if (prise === 'pouce') return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(axe)}) scale(${n(k)},${n(cote * k)})">${derriere
@@ -788,6 +797,8 @@ function enArmes(g: Gabarit): [Bras, Bras] {
       const { formes, plis, griffes: ongles } = MAINS_LIBRES[prise];
       return `<g transform="translate(${n(x)},${n(y)}) scale(${n(-cote * k)},${n(k)})">${g.griffes ? griffes(ongles) : ''}${formes.map((d) => p(d, gant, contour)).join('')}${trait(plis, pli, 0.42)}</g>`;
     }
+    const osseuse = g.corps === 'os' && gant === g.peau && !g.griffes;
+    if (pente === undefined && osseuse) return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(axe)}) scale(${n(k)},${n(-cote * k)})">${cerne(MAIN_D_OS.vide, gant, 0.8)}</g>`;
     if (pente === undefined) return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(axe)}) scale(${n(k)},${n(-cote * k)})">${g.griffes ? GRIFFES_TENDUES : ''}${
       p(MAIN_VIDE.paume, gant, contour) + p(MAIN_VIDE.ombre, creux, 'opacity=".5"') + trait(MAIN_VIDE.plis, pli, 0.42) + p(MAIN_VIDE.pouce, gant, contour)}</g>`;
     /** Une arme pointée vers le bas par un bras qui croise le corps se tient le pouce au pommeau. */
@@ -796,6 +807,8 @@ function enArmes(g: Gabarit): [Bras, Bras] {
     /** D'où vient l'avant-bras, au repère de la main : à sa gauche, plus ou moins vers le bas ou le haut de l'arme. */
     const [vx, vy] = [-Math.abs(enTravers), ((cy - y) * Math.cos(r) - (cx - x) * Math.sin(r)) / long];
     const poignet = (bord: Cote) => `${n(4.6 * vx + 1.9 * bord * vy)},${n(4.6 * vy - 1.9 * bord * vx)}`;
+    if (osseuse) return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(auPouce)}) scale(${n((enTravers > 0 ? -1 : 1) * k)},${n(k)})">${
+      cerne(MAIN_D_OS.phalanges.map(([a, b, c]) => `M${n(4.6 * vx)},${n(4.6 * vy)}L${a},${b}H${c}`).join('') + MAIN_D_OS.pouce, gant, 0.8)}</g>`;
     const { dos, paume } = POING, devant = g.griffes ? GRIFFES_REPLIEES : '';
     return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(auPouce)}) scale(${n((enTravers > 0 ? -1 : 1) * k)},${n(k)})">${enTravers * cote < 0
       ? p(`M${poignet(-1)}Q-2.6,-3.4 .6,-3.6V3.6Q-2.4,3.4 ${poignet(1)}Z`, gant, contour) + p(paume.doigts, gant, contour) + trait(paume.joints, pli, 0.5) + p(paume.pouce, gant, contour) + trait(paume.plis, pli, 0.4) + devant
@@ -930,11 +943,11 @@ function corps(g: Gabarit): Couches {
     const dessin = dessins?.[nom];
     return posee(g, IDENTITE, dessin ?? unie);
   };
-  /** Sous une pièce qui cache les pieds, le corps s'arrête à la cheville : aucun orteil n'en sort. */
-  const chausse = g.pieces.some(({ cacheLesPieds }) => cacheLesPieds), jambesNues = peau('jambes', jambes(g));
+  /** Sous une pièce qui cache les pieds, le corps s'arrête à la cheville, au genou sous un pilon : rien n'en sort. */
+  const caches = [...new Set(g.pieces.flatMap(({ cacheDuCorps }) => cacheDuCorps ?? []))], jambesNues = peau('jambes', jambes(g));
   return {
     dos: peau('dos') + partie(g, 'dos') + auDos(g),
-    jambes: chausse ? `<g clip-path="url(#f-sans-pieds)">${jambesNues}</g>` + partie(g, 'jambes') : jambesNues + partie(g, 'jambes'),
+    jambes: caches.reduce((s, c) => `<g clip-path="url(#f-sans-${c})">${s}</g>`, jambesNues) + partie(g, 'jambes'),
     tenue: peau('torse', tronc(g)) + partie(g, 'torse') + ombreDeLaTete(g) + aLaCeinture(g),
   };
 }
@@ -1072,7 +1085,7 @@ export function buste(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): str
 }
 
 export const DEGRADES_DES_FIGURINES = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
-  + '<clipPath id="f-sans-pieds"><path d="M-60,-140H60V-4.4H-60Z"/></clipPath>'
+  + '<clipPath id="f-sans-pieds"><path d="M-60,-140H60V-4.4H-60Z"/></clipPath><clipPath id="f-sans-jambe-gauche"><path d="M-60,-140H60V-4.4H0V-15H-60Z"/></clipPath>'
   + '<linearGradient id="f-acier" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c0c4cc"/><stop offset=".55" stop-color="#4a4e56"/><stop offset="1" stop-color="#303338"/></linearGradient>'
   /* La lumière d'une figurine montrée en grand : une lampe devant sa tête, dont l'éclat tombe vers les pieds, et le
      contre-jour vert de la pierre sur ses bords. */

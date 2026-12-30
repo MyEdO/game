@@ -254,7 +254,9 @@ const NOMMES = [
   // `coupeDesManchesSchema`, `gesteEnMainSchema`, `priseEnMainSchema` (#6425) : la coupe des manches d'une pièce, le geste du bras et la prise de la main qui en tient une.
   'bouffantes|crevees|amples|retroussees',
   'leve|bas|hampe|appui',
-  'poing|anse|paume|pouce',
+  'poing|anse|paume|pouce|moignon',
+  // `cacheDuCorpsSchema` (#6425) : ce que le dessin d'une variante remplace du corps.
+  'pieds|jambe-gauche',
   'heroStart|personnage|prop',
   'hip|gable|shed|flat',
   // `lectureDeSortSchema.imparfaite` : la seule Incantation imparfaite d'un Sort lancé sans Test. VDM 12 l.61-67
