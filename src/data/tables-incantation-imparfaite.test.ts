@@ -13,7 +13,7 @@ const cataloguePour = (vdm: boolean) => {
   return catalogueDeTest({ ...livre, regles: { ...livre.regles, 'magie-vdm-incantation': vdm } });
 };
 
-describe('Tableaux des Incantations Imparfaites — `VDM 02 l.218-263`', () => {
+describe('Tableaux des Incantations Imparfaites — `VDM 10 l.218-267`', () => {
   it('20 rangées par table, fourchettes contiguës de 01 à 00', () => {
     const cat = cataloguePour(true);
     for (const tableId of ['miscast-mineure-vdm', 'miscast-majeure-vdm']) {
@@ -34,7 +34,7 @@ describe('Tableaux des Incantations Imparfaites — `VDM 02 l.218-263`', () => {
     expect(tirerAuDe('mineure', 88, cataloguePour(true), { domaine: 'feu' }).tirage.rangee).toEqual({ category: 'imparfaiteRows', id: 'mineure-vdm-marque-par-la-magie' });
   });
 
-  it('option ON, lanceur d’un Domaine de Couleur : la rangée tire sur la table de MARQUES de SON Vent (VDM 02 l.238)', () => {
+  it('option ON, lanceur d’un Domaine de Couleur : la rangée tire sur la table de MARQUES de SON Vent (VDM 10 l.239)', () => {
     const cat = cataloguePour(true);
     const domains = collectionDuCatalogue('domains', cat);
     for (const [d, arcaneMark] of domains.flatMap((x) => (x.tables?.arcaneMark ? [[x, x.tables.arcaneMark] as const] : []))) {
@@ -45,7 +45,7 @@ describe('Tableaux des Incantations Imparfaites — `VDM 02 l.218-263`', () => {
     }
   });
 
-  it('option ON, tradition sans table de Marques : nouveau lancer sur le Tableau Majeur (`VDM 02 l.238`)', () => {
+  it('option ON, tradition sans table de Marques : nouveau lancer sur le Tableau Majeur (`VDM 10 l.239`)', () => {
     const vdm = cataloguePour(true);
     const domains = collectionDuCatalogue('domains', vdm).map((d) => d.id === 'feu' ? { ...d, tables: undefined } : d);
     const cat = catalogueDeTest({ ...livreDe(vdm), 'domains.json': domains });

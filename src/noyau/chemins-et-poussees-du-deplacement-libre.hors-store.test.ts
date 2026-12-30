@@ -1,6 +1,6 @@
 /**
  * Au déplacement libre (#7456), l'atteinte, les chemins, les poussées et les places suivent l'espace de la ville, sur la
- * rue du n° 48. LDB 15 l.12, l.35-41, l.63-68, l.82 ; LDB 14 l.74 ; LDB 47 l.479 ; LDB 85 l.373-374
+ * rue du n° 48. LDB 15 l.12, l.35-41, l.63-68, l.82 ; LDB 14 l.74 ; LDB 47 l.477 ; LDB 85 l.373-374
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

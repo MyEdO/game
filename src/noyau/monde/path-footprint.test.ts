@@ -45,7 +45,7 @@ describe('reachable — l’empreinte doit RENTRER le long du trajet (LDB 15 l.1
     expect(r.has('2,2')).toBe(true); // ancre (2,2) ⇒ occupe 2..3 × 2..3, tient
   });
 
-  it('un corps qui se serre passe le goulet et reprend son empreinte entière au-delà (ADE II 02 l.608)', () => {
+  it('un corps qui se serre passe le goulet et reprend son empreinte entière au-delà (ADE II 11 l.29)', () => {
     const s = scene(6, 3, ['2,0', '2,2']), env = { blocked: new Set<string>(), foot: 2, footSerre: 1 };
     expect(reachable(s, { x: 0, y: 0 }, 8, env, CAT).has('3,0')).toBe(true);
     expect([{ x: 0, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }].map((p) => coteTenu(s, p, env, CAT))).toEqual([2, 1, 2]);

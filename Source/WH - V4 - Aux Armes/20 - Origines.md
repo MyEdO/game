@@ -1,0 +1,21 @@
+*Pages PDF 44-45*
+
+## <span id="page-43-0" data-folio="41"></span>**Origines**
+
+Les guerriers ont toujours vendu leurs services pour de l'argent ou d'autres récompenses, mais les mercenaires tels qu'ils sont communément connus dans le Vieux Monde sont nés en Tilée. Dès le début de l'histoire du pays, les marchands de Tilée embauchaient des soldats pour protéger leurs navires contre les pirates et escorter leurs marchandises sur les routes commerciales terrestres. Les entrepôts et les propriétés immobilières devaient également être gardés, c'est pourquoi les commerçants prirent l'habitude d'entretenir des troupes. Les familles marchandes utilisaient aussi leurs mercenaires pour faire avancer leurs ambitions politiques dans leur propre pays, soit en se proclamant dictateur de leur cité, soit en s'opposant à ce genre de tyran et en instaurant une république.
+
+Les premiers Tiléens avaient la chance de ne pas rencontrer beaucoup de monstres sur leurs terres, mais en 475 CI, une vaste horde d'orcs et de gobelins les envahit depuis l'est. Les marchands tiléens n'avaient pas l'habitude de combattre des envahisseurs (car ils se battaient surtout entre eux) et l'arrivée brutale d'orcs brûlant les récoltes, réduisant les fermes en cendres et dérobant des caravanes marchandes entières fut un choc pour eux.
+
+Les choses empirèrent encore quand certains princes tiléens se mirent à embaucher des orcs afin qu'ils sèment le chaos pour leur compte. Lorsque Monte Scorri, le Comte de Zeluco prit d'assaut Amato et récupéra la couronne de sa famille, les grandes cités-États craignirent que ce ne soit qu'un début. Elles cédèrent à la panique quand l'armée de Zeluco, renforcée par des gobelins venant des monts Appucini, écrasa une milice de Rémas. Seule l'arrivée de la saison des pluies empêcha le « Comte Noir » de marcher sur Rémas même.
+
+C'est à ce moment qu'intervint Rienzi, un prêtre de Myrmidia, qui fut plus tard surnommé « le Magnifique ». Rienzi avait étudié tous les textes sacrés du culte. Quand la nouvelle de la défaite de Rémas se répandit, ce fils cadet d'une famille marchande de Rémas y vit une occasion d'honorer sa déesse… et de faire du profit. Il proposa aux dirigeants de la cité de leur bâtir une armée invincible s'ils signaient un contrat contraignant pour eux et payaient le prix qu'il demandait. Désespérés et effrayés, les chefs acceptèrent. Au cours de l'hiver, Rienzi recruta et entraîna une armée, en lui faisant répéter encore et encore les préceptes myrmidéens de stratégie et de tactique, en payant bien ses hommes pour qu'ils puissent servir à plein temps.
+
+Au printemps, les « Aigles de Rémas » écrasèrent l'armée du Comte Noir à la bataille du Gué sanglant. La cavalerie lourde de Monte Scorri chargea les piquiers de Rienzi encore et encore, mais ne parvint pas à traverser leurs rangs. Pendant ce temps, les arbalétriers tiraient volée sur volée droit sur les gobelins, qui se débandèrent quand la cavalerie de Rienzi s'abattit sur leurs flancs. L'armée du Comte Noir se dispersa et il mourut en tentant de s'échapper en traversant la rivière. Rémas était sauvée.
+
+Mais au lieu de renvoyer ses hommes chez eux, Rienzi les garda à son service. Les offres affluaient depuis les autres cités-États et Rienzi savait reconnaître une activité rentable quand il s'en présentait une.
+
+<span id="page-44-0" data-folio="42"></span>L'armée de mercenaires partit à la rencontre des tribus d'orcs. Rienzi monta sa tente d'un côté d'une rivière puissante depuis lequel il pouvait observer les campements ennemis. Il remarqua que divers contingents d'orcs se battaient parfois entre eux, que d'ailleurs, toute l'armée était manifestement déchirée par des dissensions et que seule l'intervention personnelle du grand seigneur de guerre orc maintenait son unité.
+
+Rienzi décida que plutôt que de combattre les orcs, les Aigles allaient se contenter d'embaucher la moitié de cette armée pour combattre l'autre moitié. Ainsi, quel que soit le camp vainqueur, les Tiléens ne pouvaient pas perdre et le butin récolté par la moitié victorieuse paierait son coût d'embauche.
+
+Grâce à l'exemple de Rienzi, rapidement, d'autres entrepreneurs se mirent à lever leurs propres mercenaires, et les « chiens de guerre » de la Tilée devinrent l'un des produits d'exportation principaux de ce pays.

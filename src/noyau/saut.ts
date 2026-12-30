@@ -41,7 +41,7 @@ function elanDuSaut(battle: BattleState, c: Combatant, arrivee: Pt): number {
 }
 
 /** Les sauts de `c` depuis sa case, sur la géométrie de sa monture s'il est monté, chacun avec son refus ; un saut dont
- *  l'échec ne tomberait sur rien (`planJump`) n'en est pas un. LDB 14 l.179 ; LDB 15 l.76 ; CRB 034 l.17 ; CRB 036 l.239 */
+ *  l'échec ne tomberait sur rien (`planJump`) n'en est pas un. LDB 14 l.177 ; LDB 15 l.76 ; CRB 034 l.17 ; CRB 036 l.239 */
 export function sautsDuTour(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): SautDuTour[] {
   if (!scene || !c.pos) return [];
   const corps = mountOf(battle, c) ?? c;

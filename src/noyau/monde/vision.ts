@@ -58,7 +58,7 @@ export interface Viewer {
   darkTiles: number;
   extensionTiles?: number;
   seesInDark?: boolean;
-  /** L'obscurité magique à percer, où il ne voit rien (`tenebresAPercer`). VDM 04 l.434 */
+  /** L'obscurité magique à percer, où il ne voit rien (`tenebresAPercer`). VDM 27 l.183 */
   tenebres?: readonly PartDeZone[];
   /** Le voile de sa vue (`voileDuLieu`), aucun absent. */
   voile?: VoileDeVue;
@@ -81,7 +81,7 @@ export interface LightSource {
   carried?: boolean;
   /** La lumière est-elle dirigée loin de son porteur (op `light`) ? LSS 38 l.76 */
   dirigee?: true;
-  /** Dans son rayon, aucunes ténèbres (`sousLesTenebres`). VDM 07 l.341-354 */
+  /** Dans son rayon, aucunes ténèbres (`sousLesTenebres`). VDM 45 l.106-119 */
   perceLesTenebres?: true;
   /** TON de la source (#1245, L4) : id d'un `lightTones` — APPARENCE seule (couleur, part d'intensité,
    *  vacillement). Le champ de lumière mécanique l'IGNORE : il ne connaît que le rayon (LDB 74) ; seul
@@ -112,7 +112,7 @@ export interface LightField {
   at(x: number, y: number, z?: number): number;
   ambient: number;
   sourceLit?: Set<string>;
-  /** Les cases que des ténèbres noircissent, quelle que soit la lumière. VDM 08 l.365-374 */
+  /** Les cases que des ténèbres noircissent, quelle que soit la lumière. VDM 51 l.127-136 */
   tenebres?: ReadonlySet<string>;
 }
 
@@ -214,7 +214,7 @@ function placerLesLumieres(scene: SceneDuVolume, cat: Catalogue): readonly Light
     const type = prop?.light;
     const rM = inst?.radiusM ?? type?.radiusM;
     if (type?.feu && !leFeuBrule(scene, e.id)) continue;
-    if (rM && rM > 0) out.push({ pos: e.pos, z: e.z, radiusTiles: rayonEnCases(rM, mpt), srcId: e.id, tone: inst?.tone ?? type?.tone, ...foyerDe(scene, e, prop, mpt, cat) });
+    if (rM && rM > 0) out.push({ pos: e.pos, z: e.z, radiusTiles: rayonEnCases(rM, mpt), srcId: e.id, tone: (inst?.tone ?? type?.tone)?.id, ...foyerDe(scene, e, prop, mpt, cat) });
   }
   return out;
 }
@@ -314,7 +314,7 @@ export function combatantLights(c: {
  * ses sources étendues, `extensionTiles`) : `plein` dans le rayon d'une source (`sourceLit`) ou sous un ambiant au seuil, pour qui voit dans
  * l'obscurité, ou dans la portée claire de sa Vision nocturne sous une lumière non nulle ; `penombre` sous un ambiant non
  * nul ; `noir` sinon. Le rayon de vue n'y entre pas. PUR. `LDB 74 l.58` ; `LDB 11 l.176` ; `LDB 85 l.191` ;
- * `CRB 024 l.31` ; `CRB 036 l.160` ; `CRB 021 l.432` ; `ADE II 04 l.367`
+ * `CRB 024 l.31` ; `CRB 036 l.160` ; `CRB 021 l.432` ; `ADE II 21 l.365`
  */
 export function eclairageDeLaCase(c: Pt, light: LightField, spectateur: Viewer | null, cat: Catalogue, scene: Scene | null = null): 'plein' | 'penombre' | 'noir' {
   const z = c.z ?? 0;
@@ -392,13 +392,13 @@ function lumiereAuPoint(scene: Scene, ambient: number, sources: readonly LightSo
   return { at: (x, y, z = 0) => Math.max(ambient, eclat({ x, y, z })), ambient, sourceLit: new PointsJuges((p) => eclat(p) >= 0) };
 }
 
-/** Le point `p` est-il dans le rayon de l'une des `sources` qui perce les ténèbres ? VDM 07 l.341-354 */
+/** Le point `p` est-il dans le rayon de l'une des `sources` qui perce les ténèbres ? VDM 45 l.106-119 */
 const horsDesTenebres = (scene: Scene, sources: readonly LightSource[], p: Required<Pt>, cat: Catalogue): boolean => sources.some((s) =>
   s.perceLesTenebres && distanceEntre(echelleDe(scene), s.pos, p) <= s.radiusTiles
   && (scene.deplacement === 'libre' ? memeNiveau(scene, { ...s.pos, z: s.z }, p, cat) : (s.z ?? 0) === p.z));
 
 /** Le champ `light` de `scene` où les cases `tenebres` sont noires, quelle que soit la lumière, hors du rayon de celles des `sources`
- *  qui les percent. VDM 08 l.365-374 ; VDM 07 l.341-354 */
+ *  qui les percent. VDM 51 l.127-136 ; VDM 45 l.106-119 */
 export function sousLesTenebres(scene: Scene, light: LightField, tenebres: readonly PartDeZone[], sources: readonly LightSource[], cat: Catalogue): LightField {
   if (!tenebres.length) return light;
   const noires = new PointsJuges((p) => casesContiennent(tenebres, p, scene, cat) && !horsDesTenebres(scene, sources, p, cat));
@@ -435,7 +435,7 @@ function perceDe(part: Sommet[], trous: readonly (readonly Sommet[])[]): Sommet[
 }
 
 /** Le sol que voient les `viewers` d'une scène au déplacement libre (`vueAuPoint`), à l'étage `z` et sous lui là où il n'a
- *  pas de sol, part après part, percé des parts `tenebres` que chacun n'y voit pas (`sousLesTenebres`). VDM 08 l.365-374 */
+ *  pas de sol, part après part, percé des parts `tenebres` que chacun n'y voit pas (`sousLesTenebres`). VDM 51 l.127-136 */
 export function* solEnVue(
   scene: Scene, viewers: readonly Viewer[], { ambient, sources, tenebres }: { ambient: number; sources: readonly LightSource[]; tenebres: readonly PartDeZone[] }, fumee: readonly PartDeZone[], z: number, cat: Catalogue,
 ): Generator<PartVue, void> {

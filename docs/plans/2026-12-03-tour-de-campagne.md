@@ -534,7 +534,7 @@ fluviaux et autres. Chaque chose en son temps j imagine ». Design jugé en deux
   vivant de l'effectif, porté compris (valeur maison du tour) ; la cotisation de la compagnie paie (`payFromGroup`), un
   fait d'argent par porteur débité. Amendé le 2026-12-30 (#6406) : le billet d'auteur et l'issue de son Marchandage sont à
   la compagnie qui part, celle du groupe comprise (`Compagnie.billet`, `prendreLePassage`), et sa suite se parcourt tour
-  après tour sans payer. Une compagnie marchande au lieu où elle se tient (`marchanderLeBillet`, EDO 01 l.142) ; l'IA
+  après tour sans payer. Une compagnie marchande au lieu où elle se tient (`marchanderLeBillet`, EDO 09 l.67) ; l'IA
   prend le billet à son prix, comme elle achète à l'étal.
 - **Passage contre travail** (LDB 51 l.172), règle optionnelle maison `passage-contre-travail`, pour le groupe comme pour
   la compagnie : sur un bateau fluvial, le passager qui a augmenté Voile ou Ramer selon la propulsion du bateau

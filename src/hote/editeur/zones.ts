@@ -59,7 +59,7 @@ import type { Bouton, Choix, Formulaire, Ligne, Plan } from '../elements';
  * 'troupe', nombre }`, refusé en `validation` hors d'un entier de `BORNES_DE_LA_TROUPE` : `nombre` copies
  * (`poserUneTroupe`, `src/noyau/sceneEdit/copies.ts`), chacune d'un id neuf, sur la case la plus proche de l'original, sur sa
  * couche, où toute son empreinte tient debout, joignable à pied depuis lui (`tientDebout`), hors des cases d'une autre
- * entité ou d'une copie posée ; ses Caractéristiques tirées au hasard (`combat.randomChars`, LDB 77 l.109), seedées sur
+ * entité ou d'une copie posée ; ses Caractéristiques tirées au hasard (`combat.randomChars`, LDB 77 l.107), seedées sur
  * son id ; son inventaire, son parcours de carrière, son apparence et son embuscade hérités, et chaque rencontre de
  * l'original au même titre, sans la monture qu'il chevauche ; moins de copies quand la couche manque de cases, la
  * session telle quelle sans aucune ; l'original reste sélectionné, la troupe entière sur un seul cran de l'historique.
@@ -281,7 +281,7 @@ export interface ZonesDeLEditeur {
    * catalogue et du narratif (`objetsInstanciablesDuProjet`) qu'il n'a pas, à ajouter, non porté ;
    *
    * d'un personnage d'une fiche du bestiaire sans profil d'auteur ni préréglage, son parcours de carrière
-   * (EDO 11 l.17-21, `porterAuParcours`) : chaque carrière portée, la dernière l'actuelle, ses Niveaux en boutons
+   * (EDO 79 l.13-17, `porterAuParcours`) : chaque carrière portée, la dernière l'actuelle, ses Niveaux en boutons
    * `carriere/<carrière>/niveau/<n>`, l'atteint pressé, et « Retirer », la carrière actuelle retirée avec ses dotations
    * choisies ; pour chaque Niveau atteint, en liste, chaque Talent qu'il offre (`talentsDuParcours` : ses emplacements,
    * et ce qu'ajoute un Talent désigné à un Niveau antérieur), pressé s'il est désigné ; chaque emplacement de

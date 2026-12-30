@@ -1,12 +1,12 @@
 """Données du Temple de Verena et de son Annexe (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe convexe des
 primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 04 l.255-260 : le modeste temple de plain-pied (`portail-de-verena`, `autel-de-verena`, `chouette-de-verena`), la grande
+D'après BIU 13 l.54-56 : le modeste temple de plain-pied (`portail-de-verena`, `autel-de-verena`, `chouette-de-verena`), la grande
 salle de lecture (`table-de-lecture`), les caisses de livres et de parchemins (`caisse-de-livres`, `caisses-de-parchemins`), la salle des livres
 de valeur (`armoire-aux-livres-enchaines`)."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 04 l.255-260",)
+REFERENCES = ("BIU 13 l.54-56",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

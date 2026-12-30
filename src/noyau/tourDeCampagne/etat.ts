@@ -56,7 +56,7 @@ export type IssuesDuTour = readonly (IssueDuCamp | 'impasse')[];
  *  chaque camp a lu de son scénario (`introductions`, `introductionsDesCamps`) et l'issue de chacun (`issues`) ; une rencontre que plusieurs camps se
  *  disputent encore, les camps déjà vaincus (`vaincus`, `suivreLIssue`). MyEdO/game#5210
  *  `rixe` : née d'un bras de fer où nul n'a cédé, à coups retenus (`finirLaRixe`), LDB 18 l.30 ; MyEdO/game#7194. MyEdO/game#7467
- *  `surpris` : sur sa route, le premier camp tombe dans l'embuscade de l'autre (op `embuscadeDeRoute`), LDB 13 l.52 ; MyEdO/game#7134 */
+ *  `surpris` : sur sa route, le premier camp tombe dans l'embuscade de l'autre (op `embuscadeDeRoute`), LDB 13 l.53 ; MyEdO/game#7134 */
 export type RencontreDuTour = (({ lieu: RefDeLieu; rixe?: true; rase?: true } | { route: IdDeRoute; minute: number; surpris?: true }) & {
   camps: CampsDuTour; fait: number; enfuis?: readonly string[]; introductions?: readonly string[]; issues?: IssuesDuTour; vaincus?: readonly IdDeCompagnie[][];
 })
@@ -76,7 +76,7 @@ export interface TourDeCampagne {
   readonly trajets: Readonly<Partial<Record<IdDeCompagnie, TrajetDuTour>>>;
   rencontres: RencontreDuTour[];
   mainRendue?: true;
-  /** Les soldats sans maître que sa clôture met en bande (`formerLesBandes`), par lieu où ils se sont dispersés. AA 02 l.103 ; MyEdO/game#7713 */
+  /** Les soldats sans maître que sa clôture met en bande (`formerLesBandes`), par lieu où ils se sont dispersés. AA 09 l.11 ; MyEdO/game#7713 */
   readonly disperses?: readonly { readonly lieu: IdDeLieu; readonly hommes: EffectifDuLieu }[];
 }
 
@@ -91,7 +91,7 @@ export interface LeveeDeFaction { profil: IdDeProfil; label: string; rythme: Dur
 export interface ReponseAuGrief { profil: IdDeProfil; label: string }
 
 /** La bande des déserteurs : la faction qui les recueille, le profil et le libellé de la bande qu'ils forment, et les factions dont les soldats désertent (`de`).
- *  AA 02 l.103 ; MyEdO/game#7713 */
+ *  AA 09 l.11 ; MyEdO/game#7713 */
 export interface BandeDeDeserteurs { faction: Id<'faction'>; profil: IdDeProfil; label: string; de: readonly Id<'faction'>[] }
 
 /** Ce que le jeu déclare du tour : sa durée, en minutes ou en semaines du calendrier (`dureeDuTour`), l'id de la
@@ -113,7 +113,7 @@ export interface BandeDeDeserteurs { faction: Id<'faction'>; profil: IdDeProfil;
  *  jeu, tirés à chaque rencontre `jouees` (`scenarioDeLaRencontre`) et ignorés aux rencontres `resumees`, qui se jugent
  *  sans plateau ; absent, chaque rencontre garde l'objectif de sa scène. MyEdO/game#5215. `giteEtCouvert` : chaque compagnie paie de sa
  *  bourse, chaque jour que ses sacs ne tiennent pas (`joursSurLesSacs`), ceux de ses membres que rien ne loge (`CouvertDuJour`, `Combatant.gitePaye`) ; absent, ils mangent leur sac et campent. LDB 57 l.36.
- *  `trajets` : `locaux`, la carte tient dans la région de ses mercenaires, aucun ne quitte sa compagnie en route (`sedentairesParmi`). AA 09 l.461.
+ *  `trajets` : `locaux`, la carte tient dans la région de ses mercenaires, aucun ne quitte sa compagnie en route (`sedentairesParmi`). AA 74 l.197.
  *  `rendLaMain` : le tour s'arrête où le groupe arrive, avant sa fin, et lui rend la main (`TourDeCampagne.mainRendue`). MyEdO/game#7827.
  *  `croisement` : à la clôture, les bandes hostiles d'un même lieu choisissent de se battre ou non, celles de l'IA au tempérament du
  *  caractère de leur chef (`noyau/croisement.ts`) ; absent, elles se battent. `vue` : `voisins`, une bande ne voit des autres que

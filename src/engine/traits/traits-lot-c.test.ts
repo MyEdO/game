@@ -79,7 +79,7 @@ describe('dispatch — parsing et prédicats (LDB 85)', () => {
     expect(mutationsAtSpawn([{ id: 'mutation' }, { id: 'corruption-mentale' }])).toEqual([{ kind: 'physique', mutationId: undefined }, { kind: 'mentale', mutationId: undefined }]);
     // Mutation EXPLICITE (tell figé en donnée) : l'arg est l'id de la mutation.
     expect(mutationsAtSpawn([{ id: 'mutation', arg: 'cornes-asymetriques' }])).toEqual([{ kind: 'physique', mutationId: 'cornes-asymetriques' }]);
-    // Indice = NOMBRE d'instances ; l'arg fixe la première, les autres se tirent (ZI 04 l.118).
+    // Indice = NOMBRE d'instances ; l'arg fixe la première, les autres se tirent (ZI 18 l.33).
     expect(mutationsAtSpawn([{ id: 'corruption-mentale', value: 3, arg: 'totalement-desequilibre' }, { id: 'mutation', value: 2 }])).toEqual([
       { kind: 'mentale', mutationId: 'totalement-desequilibre' }, { kind: 'mentale' }, { kind: 'mentale' }, { kind: 'physique' }, { kind: 'physique' },
     ]);

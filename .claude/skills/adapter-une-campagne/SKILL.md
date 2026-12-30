@@ -71,7 +71,7 @@ ci-dessus gardent le verbatim. Elle ne se re-demande pas : une question qu'elle 
 3. **Dossier de chapitre** — la moitié LIVRE, en donnée commitée : la fiche `projets/jeu-de-role/dossiers/<ABBR>/<NN>.json`,
    au schéma unique `ficheDeDossier` (`src/data/schemas/source/dossier.ts`).
    - Lecture : workflow `dossier-de-chapitre`, args projetés par
-     `node scripts/raw/workflow-args.mjs dossier-de-chapitre <ABBR> <NN> --worktree <abs> --date <AAAA-MM-JJ> [--compagnons <ABBR>-<NN>,…]`
+     `node scripts/raw/workflow-args.mjs dossier-de-chapitre <ABBR> <NN> --fichiers <NN>[-<NN>] --worktree <abs> --date <AAAA-MM-JJ> [--compagnons <ABBR>-<NN>,…]`
      (fichiers du chapitre, tête de l'arbre lu, familles, formes et définitions d'entrée de la fiche).
      Tout agent lit par Read/Grep et exécute par `ctx_shell` (poste) ou Bash, chemins absolus sous l'arbre, une commande simple
      par appel, un seul appel par message, et n'écrit aucun fichier. Lentilles parallèles au `Source/` — impératifs, beats, points au MJ,
@@ -161,7 +161,7 @@ ci-dessus gardent le verbatim. Elle ne se re-demande pas : une question qu'elle 
 ## Règles de lecture
 
 - Un dossier se relit au `Source/`, jamais au grounding d'un agent. Cas réel : un agent a affirmé que le
-  sosie de Kastor n'était documenté qu'au Tome 2 ; il l'est au Tome 1, `EDO 02 l.40`.
+  sosie de Kastor n'était documenté qu'au Tome 2 ; il l'est au Tome 1, `EDO 14 l.29`.
 - Une intention de table devient un BESOIN si deux personas DE LA TABLE l'ont eue, ou si le livre la
   prévoit.
   L'improvisation du MJ est matière de conception, taguée `maison`.

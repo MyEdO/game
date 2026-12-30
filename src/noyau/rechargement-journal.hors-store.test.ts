@@ -1,6 +1,6 @@
 /**
  * Le rechargement au journal (#4574, #6921) : une entrée `etendu` dit le cumul de DR vers l'Indice de l'arme, rédigée par
- * l'hôte ; son jet n'y entre que quand aucune surface ne l'a montré. LDB 62 l.335
+ * l'hôte ; son jet n'y entre que quand aucune surface ne l'a montré. LDB 62 l.333
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -39,7 +39,7 @@ function recharger(b: Banc, H: Combatant, roll: number): EntreeDuJournal[] {
   return duRechargement(b, H.id, l0);
 }
 
-describe('Rechargement — l’entrée `etendu` dit le cumul vers l’Indice (LDB 62 l.335)', () => {
+describe('Rechargement — l’entrée `etendu` dit le cumul vers l’Indice (LDB 62 l.333)', () => {
   it('partiel puis complet : exactement une entrée `etendu` chacun, rédigée par l’hôte', () => {
     /** Une recharge au d100 11 (CT 30 : DR 2) d'une arbalète à Recharge 3, depuis le cumul `avant`. */
     const uneRecharge = (avant: number) => {

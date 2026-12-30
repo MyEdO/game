@@ -1,5 +1,5 @@
 /**
- * LE BILLET d'un passage payant — EDO 01 l.142 (billet d'auteur : forfait par place, payé une fois,
+ * LE BILLET d'un passage payant — EDO 09 l.67 (billet d'auteur : forfait par place, payé une fois,
  * d'avance, marchandable) et LDB 51 l.178 (billet IMPLICITE d'une route sans billet d'auteur : classe × km).
  *
  * UNE offre par départ (`offreDePassage`), lue par l'écran de départ (`WorldMapView`) ET par le débit
@@ -52,7 +52,7 @@ export type OffreDePassage =
       cle: string;
       /** PNJ vendeur d'un billet marchandable. */
       vendeurPresetId?: string;
-      /** Issue du Marchandage d'un billet d'AUTEUR (EDO 01 l.142). */
+      /** Issue du Marchandage d'un billet d'AUTEUR (EDO 09 l.67). */
       issue?: BargainOutcome;
     };
 
@@ -140,7 +140,7 @@ function offreDe(s: Jeu, id: IdDeCompagnie, routeId: string, vehicule: string): 
 
 /** Les `voyageurs` partent au passage `passage` de leur devis (`devisDeTrajet`) : leur billet présenté s'il couvre la route ; sinon
  *  le prix payé d'avance de leur cotisation (`payFromGroup`), un fait d'argent au journal par porteur débité ; leur compagnie
- *  garde en main ce qu'il en reste, ou rien. EDO 01 l.142 ; LDB 51 l.178 ; MyEdO/game#6406 */
+ *  garde en main ce qu'il en reste, ou rien. EDO 09 l.67 ; LDB 51 l.178 ; MyEdO/game#6406 */
 export function prendreLePassage(get: Get, set: Set, voyageurs: VoyageursDuTrajet, mode: TravelMode, passage: DevisDeTrajet['passage']): void {
   const groupe = voyageurs === 'groupe';
   const id = groupe ? get().compagnieDuGroupe : voyageurs.compagnie;
@@ -152,7 +152,7 @@ export function prendreLePassage(get: Get, set: Set, voyageurs: VoyageursDuTraje
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, ({ billet: _parti, ...c }) => (passage?.billet ? { ...c, billet: passage.billet } : c)) }));
 }
 
-/** « Marchander » le billet (EDO 01 l.142) d'une compagnie, par défaut celle du groupe, au lieu où elle se tient : Test opposé
+/** « Marchander » le billet (EDO 09 l.67) d'une compagnie, par défaut celle du groupe, au lieu où elle se tient : Test opposé
  *  de ses membres contre le vendeur du preset, UN par billet. MyEdO/game#6406 */
 export function marchanderLeBillet(get: Get, set: Set, routeId: string, vehicule: string, compagnie: IdDeCompagnie = get().compagnieDuGroupe): void {
   if (get().battle || get().pendingCascade) return;

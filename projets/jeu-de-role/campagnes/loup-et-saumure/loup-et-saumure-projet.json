@@ -3761,7 +3761,9 @@
      "id": "port"
     },
     "port": {
-     "ref": "salzenmund"
+     "navalPort": {
+      "id": "salzenmund"
+     }
     },
     "services": [
      {
@@ -3850,7 +3852,9 @@
      "id": "port"
     },
     "port": {
-     "ref": "erengrad"
+     "navalPort": {
+      "id": "erengrad"
+     }
     },
     "services": [
      {

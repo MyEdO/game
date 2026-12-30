@@ -286,7 +286,7 @@ function renduDeLaPriere(cat: Catalogue): { rendu: RenduDef; couleur: string } {
 }
 
 /** Le rendu du sort d'id `id` et sa teinte : la Prière a le sien ; un Sort, celui du Domaine où `lanceur` le lance
- *  (`domaineDuLancement`), ou `lance` quand l'appel le dit, de son Domaine sans lanceur connu. LDB 47 l.309 */
+ *  (`domaineDuLancement`), ou `lance` quand l'appel le dit, de son Domaine sans lanceur connu. LDB 47 l.307 */
 export function renduDuSort(id: string, lanceur: Combatant | undefined, cat: Catalogue, lance?: string): { rendu: RenduDef; couleur: string } {
   const sort = entreeDe('spells', id, cat);
   if (sort && castInfoIsPrayer(sort)) return renduDeLaPriere(cat);

@@ -12,7 +12,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 const GUNNERS = [1, 4];
 
 /**
- * Un poste de PIERRIER (canon léger de pont, MDG 12) monté à tribord de la barge, servi par le héros au rang `chef`,
+ * Un poste de PIERRIER (canon léger de pont, MDG 57) monté à tribord de la barge, servi par le héros au rang `chef`,
  * avec son STOCK DE MUNITIONS (l.410-424) : balles & poudre (Empaleuse/Perforante, Tir de zone 3) ET
  * petites munitions (Tir de zone 6) — le coffre appartient à la PIÈCE (sélecteur sur la fiche du navire),
  * plus à la besace du servant. La pièce appartient à la COQUE (source de vérité) ; au début du combat
@@ -31,7 +31,7 @@ function makeNavalParty(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const party = groupeVitrineDeScenario(idNeuf);
   for (const rang of GUNNERS) {
     const g = party[rang - 1];
-    // Valeur d'adaptation (#6968) : la Spé du servant, sans Augmentation. MDG 12 l.444
+    // Valeur d'adaptation (#6968) : la Spé du servant, sans Augmentation. MDG 58 l.7
     if (!g.skills.some((k) => k.id === 'projectiles' && k.spec === 'poudre-noire'))
       g.skills = [...g.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }];
     // Chargé d'emblée → tir dès le 1er Round. L'état de charge vit sur CHAQUE arme (arbitrage 2026-08-16).
@@ -46,8 +46,8 @@ const PONT = 1;
 const COGUE = 'cogue-pirate';
 const EQUIPAGE = ['pirate-1', 'pirate-2', 'jaego-roth'] as const;
 
-// Bataille navale (MDG 13-14) — vitrine jouable de la chaîne navale :
-//  - chaque canon est un POSTE de la coque, SERVI par un chef de pièce (MDG 12) : les 2 canonniers du
+// Bataille navale (MDG 59-77) — vitrine jouable de la chaîne navale :
+//  - chaque canon est un POSTE de la coque, SERVI par un chef de pièce (MDG 54-58) : les 2 canonniers du
 //    groupe servent les pierriers de LEUR barge (attaque « Servir le pierrier », arc de bordée) au lieu de
 //    porter le canon en inventaire ;
 //  - le NAVIRE ennemi (cogue, coque E45/B50) est un Combattant à PV : on le bombarde comme un ennemi ; un
@@ -67,7 +67,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
     'la voie d’eau ou y mettre le feu. Le reste, apprêtez les grappins, on aborde ! » Sur le pont adverse, les ' +
     'pirates restent exposés au feu et à l’abordage.' },
   entities: [
-    // Amélioration d'INSTANCE « Blindage (fer) » (MDG 12 l.238) → +2 PA de coque.
+    // Amélioration d'INSTANCE « Blindage (fer) » (MDG 56 l.43) → +2 PA de coque.
     { id: COGUE, kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 13, y: 6 }, label: 'Cogue pirate', upgrades: [{ id: 'blindage-fer' }], equipage: personnagesDeScene(...EQUIPAGE) },
     // Cap NORD : la cogue, plein EST, tombe dans l'arc de la bordée TRIBORD ; virer le cap l'en sort.
     { id: 'barge-du-groupe', kind: 'personnage', vehicule: { id: 'bateau-de-patrouille' }, pos: { x: 3, y: 6 }, facing: 'N', label: 'Barge des aventuriers',
@@ -95,7 +95,7 @@ export const scenario: TestScenario = {
   icon: 'scenario/naval',
   title: 'Combat naval',
   tests:
-    // MDG 12 ; MDG 13
+    // MDG 54-58 ; MDG 13
     'Postes d’artillerie SERVIS : 2 héros servent les pierriers de leur barge (« Servir un ' +
     'poste », arc de bordée) au lieu de les porter en inventaire ; navire-Combattant à PV avec Amélioration ' +
     'd’instance « Blindage (fer) » (+2 PA de coque) ; Coup Critique → tables de NAVIRE (Voie d’eau / En flammes) ; ' +

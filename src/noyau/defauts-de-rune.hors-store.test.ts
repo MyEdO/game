@@ -361,7 +361,7 @@ describe('ce que la partie garde et montre', () => {
     expect(dites(banc).filter((l) => l.startsWith('Défaut de rune ('))).toHaveLength(1);
     expect(runesALEveil(porte(banc, 'epee'), 'attaque', cat)).toEqual([]);
   });
-  it('la fiche tait le défaut caché et dit l’issue révélée ; le journal ne nomme pas la rune d’un objet non identifié (ADE II 04 l.154)', () => {
+  it('la fiche tait le défaut caché et dit l’issue révélée ; le journal ne nomme pas la rune d’un objet non identifié (ADE II 21 l.154)', () => {
     const lues = (banc: Banc) => ficheDuPorteur(banc.getState(), 'h')!.possessions[0].runes.map((r) => r.defaut);
     expect(lues(auCombat([combattant('h', [objet('epee', [latente(DECOUPE)])])]))).toEqual([null]);
     expect(lues(apresLAttaque(DISSIPEE))).toEqual(['dissipee', null]);

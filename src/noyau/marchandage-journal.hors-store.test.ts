@@ -1,7 +1,7 @@
 /**
  * Le Marchandage au journal (#4574) : sa validation écrit ce que son étape annonçait (`prixDuMarchandage`), le prix et la
- * méfiance du marchand ; un prix marchandé n'a qu'une voix, son fait. LDB 59 l.43 ; MSRC 13 l.127 ; MDG 15 l.334 ;
- * EDO 01 l.142
+ * méfiance du marchand ; un prix marchandé n'a qu'une voix, son fait. LDB 59 l.43 ; MSRC 40 l.124 ; MDG 81 l.29 ;
+ * EDO 09 l.67
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -126,7 +126,7 @@ describe('Marchandage raté de beaucoup — le marchand se méfie (LDB 59 l.43)'
 /** Les faits de prix de `entrees`. */
 const faitsDePrix = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'prix' ? [e.fait] : []));
 
-describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son fait (MDG 15 l.334, l.384)', () => {
+describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son fait (MDG 81 l.29, l.78)', () => {
   /** MUTATION : retirer l'argent de l'achat (`decisionDAchatAuPort`, portFlow.ts). I-L6.1 (#6869) */
   it('C10-a — achat au port : le chargement embarqué, l’argent de chaque héros débité, puis le fait de prix', () => {
     const H = marchandeur(45);
@@ -183,7 +183,7 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
   });
 });
 
-describe('Négoce de cargaison à la halle — la vente rend ses biens, puis son argent (MSRC 13 l.133-160)', () => {
+describe('Négoce de cargaison à la halle — la vente rend ses biens, puis son argent (MSRC 40 l.130-156)', () => {
   /** MUTATION : créditer sans allocation, aucun argent (`decisionDeVenteALaHalle`, landMarketFlow.ts). I-L6.1 (#6869) */
   it('C10-b — vente à la halle : le chargement sorti du convoi, puis l’argent de chaque héros crédité par tête', () => {
     const H = marchandeur(45);
@@ -225,7 +225,7 @@ const MARCHES = [
   },
 ] as const;
 
-describe('Négoce de cargaison — l’achat refusé faute de bourse dit le prix que le Marchandage a fait (MSRC 13 l.127 ; MDG 15 l.334)', () => {
+describe('Négoce de cargaison — l’achat refusé faute de bourse dit le prix que le Marchandage a fait (MSRC 40 l.124 ; MDG 81 l.29)', () => {
   for (const marche of MARCHES) {
     it(`${marche.nom} : Marchandage perdu, la bourse un écu sous le prix plein — exactement un fait de prix, +10 % à l’achat`, () => {
       marche.poser(marchandeur(45));
@@ -257,7 +257,7 @@ function auDepartDuBillet(groupe: Combatant[]): void {
   get().chargerLeProjet({ scenes: projet.scenes, entryId: depart.id, worldMap: projet.worldMap, projet });
 }
 
-describe('Billet marchandé — son prix n’a qu’une voix, le paiement du passage (EDO 01 l.142)', () => {
+describe('Billet marchandé — son prix n’a qu’une voix, le paiement du passage (EDO 09 l.67)', () => {
   it('la validation n’écrit aucun prix ; le départ paie le billet marchandé, dit une fois', () => {
     const H = marchandeur();
     auDepartDuBillet([H]);

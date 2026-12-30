@@ -1,4 +1,4 @@
-// AA 08 l.87
+// AA 49 l.11
 import { describe, it, expect } from 'vitest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -27,6 +27,13 @@ describe('Codex des qualités — aucun template d’instance n’atteint le jou
     expect(porteuses.length, 'aucune qualité ne porte d’effet déclenché : le test ne mesure plus rien.').toBeGreaterThan(0);
   });
 
+  it('le pli « Détail technique » ne paraît que s’il dit autre chose que la phrase du joueur', () => {
+    const sections = ['qualities', 'traits', 'talents'].flatMap((d) => collectionDuCatalogue(d as 'qualities', CAT).map((q) => effectsSection(q.effects, AUCUN_ETAT, undefined, CAT)));
+    const plis = sections.flatMap((s) => (s?.rows ?? []).flatMap((r, i, rows) => (r.t === 'fold' ? [{ pli: r.text, phrase: (rows[i - 1] as { text: string }).text }] : [])));
+    expect(plis.length, 'aucun pli : le test ne mesure plus rien.').toBeGreaterThan(0);
+    expect(plis.filter(({ pli, phrase }) => pli?.toLocaleLowerCase('fr') === phrase.toLocaleLowerCase('fr'))).toEqual([]);
+  });
+
   it('aucune phrase ni rangée de fiche ne contient un « $ » — le fautif est NOMMÉ', () => {
     const fuites: string[] = [];
     for (const q of porteuses) {
@@ -42,7 +49,7 @@ describe('Codex des qualités — aucun template d’instance n’atteint le jou
     ).toEqual([]);
   });
 
-  it('Taillade : le coût resté TEMPLATE se lit « X », comme le livre l’imprime (AA 08 l.87)', () => {
+  it('Taillade : le coût resté TEMPLATE se lit « X », comme le livre l’imprime (AA 49 l.11)', () => {
     const taillade = entreeDe('qualities', 'taillade', CAT)!;
     const phrase = humanizeFlowSentence(taillade.effects![0].flow, AUCUN_ETAT, CAT);
     expect(phrase).toContain('(X Avantage)');

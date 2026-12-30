@@ -1,6 +1,6 @@
 /**
  * Les manœuvres qu'un coup d'arme déclare une fois dans l'aventure, aux deux cœurs : le Tir parfait de Fanmaris
- * (AA 12 l.9-18) et la Défense de Leitdorf (AA 12 l.28-30). MyEdO/game#7696
+ * (AA 85 l.9-18) et la Défense de Leitdorf (AA 85 l.28-30). MyEdO/game#7696
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -76,7 +76,7 @@ const offerte = (banc: Banc): string | null => surLEcran(banc)?.[0] ?? null;
 beforeEach(() => { vi.restoreAllMocks(); });
 afterEach(() => { vi.restoreAllMocks(); });
 
-describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (coeur) => {
+describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 85 l.9-18)', (coeur) => {
   const VISE = { weapons: [ARC], aiming: coeur === '5e' ? { cible: 'e' } : true };
   /** Un tir à `dr` DR, sans double, déclaré ou non, d'une arme aux Atouts `qualites`. */
   function tirer(dr: number, { declare = true, qualites = [] as string[], unites = [4, 9, 8] } = {}) {
@@ -122,7 +122,7 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
     expect([apres.location, apres.attackerDetail!.sl, apres.attackerDetail!.target]).toEqual([autre, 1, res.attackerDetail!.target]);
   });
 
-  if (coeur === '4e') it('un tir dévié dans la mêlée frappe la Localisation que l’attaquant choisit, quelle que soit sa victime (LDB 14 l.116)', () => {
+  if (coeur === '4e') it('un tir dévié dans la mêlée frappe la Localisation que l’attaquant choisit, quelle que soit sa victime (LDB 14 l.114)', () => {
     const banc = face(coeur, FANMARIS, 6, VISE, { engagedWith: ['c', 'd'] }, 2);
     const battle = banc.getState().battle!;
     const engages = ['c', 'd'].map((id, i) => combattant('groupe', id, 11, { pos: { x: 11, y: 9 + 2 * i }, engagedWith: ['e'] }));
@@ -204,7 +204,7 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
   }
 });
 
-describe.each(COEURS)('La Défense de Leitdorf au cœur %s (AA 12 l.28-30)', (coeur) => {
+describe.each(COEURS)('La Défense de Leitdorf au cœur %s (AA 85 l.28-30)', (coeur) => {
   const AUX_PRISES = { engagedWith: ['e'], engagesDuRoundPasse: ['e'], characteristics: { ...CHARS, endurance: 5 } };
   const ESCRIMEUR = { engagedWith: ['h'], skills: [{ id: 'corps-a-corps', spec: 'base', characteristic: 'capacite-de-combat', advances: 30 }], talents: [{ talentId: 'riposte', times: 1 }] };
   const duel = (h: object = AUX_PRISES, e: object = ESCRIMEUR): Banc => { const banc = face(coeur, LEITDORF, 1, h, e); attaquer(banc); return banc; };

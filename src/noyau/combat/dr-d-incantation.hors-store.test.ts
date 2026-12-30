@@ -115,7 +115,7 @@ describe('DR d’Incantation dans la branche d’un Test de cible (LRCC 23 l.235
     expect(stacks(vivant(heros.id), 'sonne')).toBe(Math.max(0, m));
   });
 
-  it('INLINE : l’échelle sans `de` ignore le DR d’Incantation (Test raté : aucun État, LDB 48 l.363)', () => {
+  it('INLINE : l’échelle sans `de` ignore le DR d’Incantation (Test raté : aucun État, LDB 48 l.361)', () => {
     seedBattleRng(2);
     const { lanceur, ennemi } = setup(5);
     jouer(lanceur, ennemi, ECHELLE_DE_LA_CIBLE, 6);

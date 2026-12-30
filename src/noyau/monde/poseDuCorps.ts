@@ -20,7 +20,7 @@ export function positionPosee(scene: Scene | null | undefined, p: { x: number; y
 }
 
 /** Le côté où `c`, posé en `p`, se serre (`coteEn`) ; vide où il occupe son empreinte entière, sans scène et au
- *  déplacement libre. ADE II 02 l.608 */
+ *  déplacement libre. ADE II 11 l.29 */
 export function serreEn(scene: Scene | null | undefined, p: Pt, c: Combatant, cat: Catalogue): { cote?: number } {
   const foot = coteEntier(c, cat);
   if (!scene || scene.deplacement === 'libre' || foot === 1) return {};

@@ -1,6 +1,6 @@
 /**
  * Plusieurs Traits Armure chez un même être (#7378) : une couche par matière, la plus haute, les couches sommées ; l'usure
- * frappe l'extérieure avant la peau. LDB 63 l.74, l.97 ; LDB 85 l.39 ; CRB 087 l.26, l.89 ; CRB 106 l.107-111
+ * frappe l'extérieure avant la peau. LDB 63 l.72, l.95 ; LDB 85 l.39 ; CRB 087 l.26, l.89 ; CRB 106 l.107-111
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -26,7 +26,7 @@ const catalogue = (coeur: '4e' | '5e') => catalogueDeTest({
     bande('legere-de-fixture', 'cuir-de-fixture', ['cuir-de-fixture'], ['cuir-de-fixture']),
     bande('moyenne-de-fixture', 'maille-de-fixture', ['maille-de-fixture'], ['cuir-de-fixture', 'maille-de-fixture']),
   ],
-  'reglesOptionnelles.json': [{ id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Règle', group: 'Magie', ref: 'VDM 02 l.5-7', kind: 'flag', default: false }],
+  'reglesOptionnelles.json': [{ id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Règle', group: 'Magie', citation: 'VDM 10 l.5-7', kind: 'flag', default: false }],
   'regles.json': REGLES_DE_MAGIE, 'surincantation.json': TABLES_DE_SURINCANTATION,
   coeur,
 } as never);
@@ -72,7 +72,7 @@ describe.each(['4e', '5e'] as const)('les Traits Armure cumulés, au cœur %s', 
     expect(armourPhysiqueAt(c, 'tete', cat)).toBe(2);
   });
 
-  it('un Dégât au cuir use le cuir sous le casque, jamais le casque (LDB 47 l.238)', () => {
+  it('un Dégât au cuir use le cuir sous le casque, jamais le casque (LDB 47 l.236)', () => {
     const c = etre(CUIR, CASQUE);
     expect(userLArmure(c, { op: 'damageArmour', matiere: 'cuir' }, cat)).toMatchObject({ objet: { armure: 'tete' } });
     expect(sourcesDuTraitA(c, 'tete', cat)).toEqual([{ pa: 2, matiere: 'metal', portee: true }, { pa: 0, matiere: 'leather', portee: true }]);

@@ -173,7 +173,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       jeuBranche()!.set((s) => ({ compagnies: s.compagnies.map((c) => (c.id === groupe ? { ...c, reserve: [...c.reserve, { heros: heros('renfort', 40, []), lieu: null }] } : c)) }));
       changer('meneur', (h) => ({ ...h, corruption: 2 }));
       clore(o, groupe);
-      draineJusquALaCorruption(o.partie.etat); // LDB 09 l.554 : le camp du renfort
+      draineJusquALaCorruption(o.partie.etat); // LDB 09 l.552 : le camp du renfort
       const etat = () => o.partie.etat();
       expect(corruptionDue(etat())).toMatchObject({ heroId: 'renfort', niveau: 'majeure' });
       expect(expositionEnJeu(etat())?.origine, 'le lieu qui expose se nomme').toBe(etat().worldMap!.places.find((p) => p.id === B)!.label);

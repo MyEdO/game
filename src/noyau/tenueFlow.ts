@@ -103,7 +103,7 @@ export function jouerLOpDeLaTenue(get: Get, set: Set, o: OpDeLaTenue): [] {
 /** Pose les biens du héros `heros` sur la carte de l'état : chaque mention qui désigne une sorte d'établissement
  *  (`MentionDuPorteur.sorte`) tient, par bien qu'elle compte (`nombre`), un établissement de cette sorte que la carte réserve au bien d'un héros
  *  (`PlaceService.bienDeHeros`), le premier sans tenant (`tenantDe`) dans l'ordre des lieux ; ceux qu'il tient déjà
- *  comptent pour autant de ses mentions. Sans établissement libre, la mention reste une mention. LDB 05 l.572 ;
+ *  comptent pour autant de ses mentions. Sans établissement libre, la mention reste une mention. LDB 06 l.256 ;
  *  MyEdO/game#5484 */
 export function poserLesBiensDuHeros(get: Get, set: Set, heros: Pick<Combatant, 'id' | 'mentions'>): void {
   const { worldMap } = get();

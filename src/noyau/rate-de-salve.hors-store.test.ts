@@ -1,6 +1,6 @@
 /**
  * Le raté d'une pièce à Salve : après l'effet du raté, sa seconde table, les Dégâts à toute l'équipe ou les tirs perdus, et la
- * pièce détruite. Joué par les gestes du noyau, sur des pièces de fixture. AA 10 l.264-277 ; EW 19 l.97-106 ; #7491
+ * pièce détruite. Joué par les gestes du noyau, sur des pièces de fixture. AA 79 l.38-51 ; EW 19 l.97-106 ; #7491
  */
 import { emplacementsDuGroupe } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -92,13 +92,13 @@ const rangees = (b: Banc = banc): string[] => b.getState().battle!.log.flatMap((
 const touches = (id: string): { lieu: unknown; degats: unknown }[] => g().battle!.log.flatMap(({ entree: e }) => (e.sorte === 'coup' && 'chiffres' in e && e.issue.cible === lu(id).label ? [{ lieu: e.chiffres.lieu, degats: e.chiffres.degats }] : []));
 const EST = 5, NORD_OUEST = 1;
 
-describe('la seconde table (AA 10 l.270-277 ; EW 19 l.97-102)', () => {
+describe('la seconde table (AA 79 l.44-51 ; EW 19 l.97-102)', () => {
   it('1-4 : le bras principal de chacun, au dé des unités du tir ; la pièce est détruite', () => {
     lancer();
     tirer(88);
     jouer([4]);
     expect(rangees()).toEqual(['bras-principal']);
-    // Le raté lui-même, puis la rangée : 9 de Dégâts, 1 de la munition et 8 des unités. LDB 14 l.34 ; MDG 12 l.466
+    // Le raté lui-même, puis la rangée : 9 de Dégâts, 1 de la munition et 8 des unités. LDB 14 l.34 ; MDG 58 l.29
     for (const id of EQUIPE) expect(touches(id)).toEqual([{ lieu: 'brasD', degats: 18 }, { lieu: 'brasD', degats: 18 }]);
     expect(poste().item.destroyed).toBe(true);
   });
@@ -144,7 +144,7 @@ describe('la seconde table (AA 10 l.270-277 ; EW 19 l.97-102)', () => {
   });
 });
 
-describe('10 : les tirs perdus (AA 10 l.277 ; EW 19 l.102)', () => {
+describe('10 : les tirs perdus (AA 79 l.51 ; EW 19 l.102)', () => {
   const LIGNE: [string, number, number][] = [['premier', 14, 10], ['second', 20, 10], ['apres', 45, 10], ['a-cote', 14, 13]];
   it('trois points : trois directions, trois distances ; qui est entre deux esquive ou l’encaisse, l’équipe jamais', () => {
     lancer({ gens: LIGNE });

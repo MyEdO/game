@@ -341,7 +341,7 @@ describe('mener un appareil au combat', () => {
     expect(reglages()).toEqual([['jetRegler@cascade#virage', 0, null]]);
   });
 
-  it('un bateau garde sa règle : la manœuvre prend l’Action, laisse le Mouvement, avance de deux mètres par point. MDG 13 l.49', () => {
+  it('un bateau garde sa règle : la manœuvre prend l’Action, laisse le Mouvement, avance de deux mètres par point. MDG 61 l.13', () => {
     const id = pilote('cogue');
     aLui(id);
     const x = abscisse();
@@ -398,7 +398,7 @@ describe('mener un appareil au combat', () => {
     expect(combatOrder(combatants, false, g().catalogue)).not.toContain(COQUE);
   });
 
-  it('les pièces d’un seul bord déséquilibrent un bateau, non un appareil. MDG 12 l.434-435 ; DPG 29 l.34-40', () => {
+  it('les pièces d’un seul bord déséquilibrent un bateau, non un appareil. MDG 57 l.67-68 ; DPG 29 l.34-40', () => {
     const mouvement = (vehicule: string) => {
       const coque = spawnEnemy({ vehicule }, 'coque', { x: 5, y: 5 }, sourceDeLaGraine);
       const lire = () => { const p = shipManeuverParams(coque, premiereVoie(vehicule), g().catalogue); return [p.baseM, p.manoeuvre, p.extraDR]; };
@@ -466,7 +466,7 @@ describe('les distances d’une grande coque se prennent de bord à bord', () =>
     expect(g().facing[soi.id]).toBe('O');
   });
 
-  it('l’embuscade en mer arrête l’assaillant à 75 m du bord de sa cible (MDG 12 l.403)', () => {
+  it('l’embuscade en mer arrête l’assaillant à 75 m du bord de sa cible (MDG 57 l.37)', () => {
     const coque = (x: number, camp: AuthoredEnemy['camp']) => ({ vehicule: { id: 'dirigeable-grand' }, label: 'Coque', pos: { x, y: 8 }, facing: 'N', camp });
     const scene = avecRencontres(arena({ id: 'mer', label: 'Mer', w: 60, h: 20, heroStart: { x: 50, y: 18 } }), [{ id: 'e', surprise: 'groupe', enemies: [coque(40, 'ennemis'), coque(5, 'groupe')] as never }]);
     scene.metresPerTile = 10;
@@ -515,7 +515,7 @@ describe('la mêlée contre un appareil', () => {
     expect(frapper(heros().id, 94)).toMatchObject({ hit: true, attackerDetail: { success: false } });
   });
 
-  it.each(['charrette', 'cogue'])('%s garde sa règle : aucune ligne, l’attaque ratée touche d’office, à 0 DR (EDOC 07 l.314 ; MDG 13 l.610)', (vehicule) => {
+  it.each(['charrette', 'cogue'])('%s garde sa règle : aucune ligne, l’attaque ratée touche d’office, à 0 DR (EDOC 047 l.5 ; MDG 68 l.47)', (vehicule) => {
     auPied(vehicule);
     expect(frapper(heros().id, 11)!.attackerDetail!.modsDR ?? []).not.toContainEqual(immobile);
     auPied(vehicule);

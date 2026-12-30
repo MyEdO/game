@@ -1,4 +1,4 @@
-/** ADE II 08 l.233, l.251, l.253, l.256, l.258 */
+/** ADE II 29 l.124, l.142, l.144, l.147, l.149 */
 import type { Combatant, ShipPoste, Weapon } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -23,12 +23,12 @@ import { planifierTranslationFormation, posteDeLaBataille } from './monde/shipPo
 import { decalage } from './translationDeLaScene';
 import { campOf } from '../engine/relations';
 
-/** ADE II 08 l.233, l.256, l.258 */
+/** ADE II 29 l.124, l.147, l.149 */
 export function isPushableEngine(w: Pick<Weapon, 'subType' | 'qualities'>, cat: Catalogue = catalogueDuProcessus()): boolean {
   return groupeDeSiege(w.subType, cat) && warMachineCrewRequired(w, cat) > 0;
 }
 
-/** ADE II 08 l.233 ; #210 */
+/** ADE II 29 l.124 ; #210 */
 export function isMeleeWarMachine(w: Pick<Weapon, 'type' | 'qualities'>, cat: Catalogue = catalogueDuProcessus()): boolean {
   return w.type === 'melee' && warMachineCrewRequired(w, cat) > 0;
 }
@@ -49,7 +49,7 @@ export function meleeWarMachineHullOf(actor: Combatant, combatants: Combatant[],
   return posteDeLaBataille(poste.item.uid, combatants)?.porteur;
 }
 
-/** ADE II 08 l.233, l.258. */
+/** ADE II 29 l.124, l.149. */
 export function pushEligible(active: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   const poste = active.mannedPoste;
   if (!poste || poste.crewIds?.[0] !== active.id) return false;
@@ -57,7 +57,7 @@ export function pushEligible(active: Combatant, cat: Catalogue = catalogueDuProc
   return !!w && isPushableEngine(w, cat);
 }
 
-/** ADE II 08 l.233. */
+/** ADE II 29 l.124. */
 export function pushCrewOk(poste: ShipPoste, weapon: Weapon, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
   const required = warMachineCrewRequired(weapon, cat);
   if (required <= 0) return true;
@@ -65,7 +65,7 @@ export function pushCrewOk(poste: ShipPoste, weapon: Weapon, combatants: Combata
   return !warMachineCrewPenalty(exposedCrew(crew).length, required).unusable;
 }
 
-/** ADE II 08 l.256, l.258 ; #156 */
+/** ADE II 29 l.147, l.149 ; #156 */
 export function pushMovement(cat: Catalogue = catalogueDuProcessus()): number {
   return regle('engin-de-siege-vitesse-de-poussee', cat);
 }

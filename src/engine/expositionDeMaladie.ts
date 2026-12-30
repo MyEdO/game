@@ -1,4 +1,4 @@
-/** L'exposition à une maladie : ce qui la donne, ce qu'un porteur en retient, ce qui la rend sans objet. LDB 20 l.206 ; LRCC 65 l.59-66 */
+/** L'exposition à une maladie : ce qui la donne, ce qu'un porteur en retient, ce qui la rend sans objet. LDB 20 l.200 ; LRCC 65 l.59-66 */
 import type { Id } from '../data/schemas/grammaire/ref';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -8,8 +8,8 @@ import type { Combatant, DiseaseExposure, TransmetteurDeMaladie } from './types'
 
 /** Les minutes de vie commune qui valent un Test de Contraction à qui côtoie le porteur de `dz` : l'heure d'un symptôme
  *  contagieux, la règle `maladie-contact-heures` d'une maladie qui passe par contact ; `undefined` : elle ne se transmet pas
- *  ainsi entre porteurs, telle celle qui se teste en fin de jour (`exposeSesProches`). LDB 20 l.206 ; MSR 08 l.72 ;
- *  EDO 11 l.113 ; LRCC 65 l.59 */
+ *  ainsi entre porteurs, telle celle qui se teste en fin de jour (`exposeSesProches`). LDB 20 l.200 ; MSR 53 l.21 ;
+ *  EDO 81 l.13 ; LRCC 65 l.59 */
 export function cadenceDeContagion(dz: Disease, cat: Catalogue): number | undefined {
   if (sExposeAuJour(dz.id, cat)) return undefined;
   if (diseaseHasCapability(dz, 'contagious', cat)) return 60;
@@ -34,7 +34,7 @@ export function exposeeParSaSource(o: Extract<GameOp, { op: 'exposeDisease' }>, 
 
 /** Pourquoi une EXPOSITION à `diseaseName` le jour `jour` ne demanderait pas de Test à `c` : l'état du porteur
  *  (`contractionSansObjet`), ou une protection de ce jour (`protegerDeLaMaladie`). Un porteur d'`etatsDeSourceMagique` ne
- *  retient d'exposition que magique (op `exposeDisease`) : `retenue` le dit de celle que son Test a déjà ôtée de sa liste. CRB 039 l.29, l.201 ; LDB 09 l.265 ; VDM 13 l.518 */
+ *  retient d'exposition que magique (op `exposeDisease`) : `retenue` le dit de celle que son Test a déjà ôtée de sa liste. CRB 039 l.29, l.201 ; LDB 09 l.265 ; VDM 83 l.159 */
 export function expositionSansObjet(c: PorteurDeMaladies, diseaseName: string, jour: number, cat: Catalogue, retenue = false): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
   const enListe = 'diseaseExposure' in c && !!(c as Combatant).diseaseExposure?.some((e) => e.disease === diseaseName);
   const etat = contractionSansObjet(c, diseaseName, cat, retenue || enListe);
@@ -50,7 +50,7 @@ export const expositionDue = (c: PorteurDeMaladies, diseaseName: string, jour: n
 
 /** Les `expositions` après l'op `exposeDisease` `o` : entrée neuve, ou fusion avec celle de la même maladie
  *  qui garde la plus dure (cran le plus bas, `instant` si l'une l'impose) et ce que les deux sources ont en commun ;
- *  `transmetteur`, la créature qui expose. PUR. LDB 20 l.25/51 ; EDO App.2 l.228-230 ; MSRC 04 l.227 */
+ *  `transmetteur`, la créature qui expose. PUR. LDB 20 l.25/51 ; EDO 82 l.59-61 ; MSRC 10 l.127 */
 export function exposerALaMaladie(expositions: readonly DiseaseExposure[] | undefined, o: Extract<GameOp, { op: 'exposeDisease' }>, transmetteur?: TransmetteurDeMaladie): DiseaseExposure[] {
   const maladie = o.disease.id;
   const entry: DiseaseExposure = { disease: maladie, ...(o.difficultyShift ? { difficultyShift: o.difficultyShift } : {}), ...(o.incubation === 'instant' ? { instant: true } : {}), ...(transmetteur ? { transmetteur } : {}) };

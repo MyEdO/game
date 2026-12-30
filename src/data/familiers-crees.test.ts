@@ -1,6 +1,6 @@
 /**
  * Les familiers créés en donnée : ce que chaque Domaine sait créer, leur Talent d'empreinte, leurs deux carrières et
- * ce que leurs interdits laissent à compléter. VDM 13 l.203-210, l.290, l.440, l.461-485, l.557-625 ; #7465
+ * ce que leurs interdits laissent à compléter. VDM 82 l.23-30, l.110, VDM 83 l.81, l.102-126, l.198-266 ; #7465
  */
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -19,9 +19,9 @@ const COMBAT = 'familier-de-combat';
 const POUVOIR = 'familier-de-pouvoir';
 const SORTS = 'familier-de-sorts';
 
-/** Les huit Domaines de Collège et leur Vent. VDM 13 l.206, l.471-485 */
+/** Les huit Domaines de Collège et leur Vent. VDM 82 l.26, VDM 83 l.112-126 */
 const COLLEGES = { feu: 'Aqshy', cieux: 'Azyr', metal: 'Chamon', bete: 'Ghur', vie: 'Ghyran', lumiere: 'Hysh', mort: 'Shyish', ombres: 'Ulgu' };
-/** Le Tableau des Domaines et familiers. VDM 13 l.206-210 */
+/** Le Tableau des Domaines et familiers. VDM 82 l.26-30 */
 const TABLEAU: Record<string, string[]> = {
   ...tableTotale(Object.keys(COLLEGES), () => [COMBAT, POUVOIR, SORTS]),
   sorcellerie: [POUVOIR],
@@ -29,17 +29,17 @@ const TABLEAU: Record<string, string[]> = {
   necromancie: [COMBAT, POUVOIR],
   demonologie: [COMBAT, POUVOIR, SORTS],
 };
-/** La carrière de chaque familier créé. VDM 13 l.290, l.392 */
+/** La carrière de chaque familier créé. VDM 82 l.110, VDM 83 l.33 */
 const CARRIERES = { [COMBAT]: COMBAT, [SORTS]: SORTS, [POUVOIR]: SORTS };
 
 describe('ce que chaque Domaine sait créer', () => {
   const domaines = collectionDuCatalogue('domains', cat);
 
-  it('suit le Tableau ligne par ligne, et aucun autre Domaine n’en crée (VDM 13 l.203-210)', () => {
+  it('suit le Tableau ligne par ligne, et aucun autre Domaine n’en crée (VDM 82 l.23-30)', () => {
     expect(Object.fromEntries(domaines.flatMap((d) => (d.familiers ? [[d.id, d.familiers]] : [])))).toEqual(TABLEAU);
   });
 
-  it('empreint le familier du Vent de son Domaine, et d’aucun sans Vent parmi les huit (VDM 13 l.386, l.471-485)', () => {
+  it('empreint le familier du Vent de son Domaine, et d’aucun sans Vent parmi les huit (VDM 83 l.27, l.112-126)', () => {
     const empreints = domaines.flatMap((d) => (d.empreinte ? [[d.id, d.ventDeMagie, entreeDe('talents', d.empreinte.id, cat)!.label]] : []));
     expect(empreints.map(([id, vent]) => [id, vent]).sort()).toEqual(Object.entries(COLLEGES).sort());
     for (const [id, vent, label] of empreints) expect(label, id).toMatch(new RegExp(`^Empreint (de |d')${vent}$`));
@@ -90,7 +90,7 @@ function comble(refChar: keyof typeof CARRIERES, niveau: number) {
   return { competences: c.skills.length, talents: c.talents.length, complet: isCareerLevelComplete(c, niveau, opts, cat) };
 }
 
-describe('chaque Niveau se complète malgré les interdits (LDB 07 l.124 ; VDM 13 l.440, l.532 ; VDM 02 l.788)', () => {
+describe('chaque Niveau se complète malgré les interdits (LDB 07 l.124 ; VDM 83 l.81, l.173 ; VDM 13 l.24)', () => {
   /** Par Niveau : les Compétences offertes au cumul, puis les Talents du Niveau. */
   it.each([
     [COMBAT, [[10, 4], [15, 4], [19, 4], [21, 4]]],

@@ -369,7 +369,7 @@ function serreEnGoulet(scene: Scene, p: Pt, foot: number, footSerre: number, swi
 }
 
 /** Le côté des cases qu'occupe un corps ancré en `p` (coin NO) : son empreinte entière (`foot`) où le lieu la porte, sinon
- *  celle où il se serre (`footSerre`, `serreEnGoulet`) ; `null` où il ne tient pas. LDB 15 l.12 ; ADE II 02 l.608 */
+ *  celle où il se serre (`footSerre`, `serreEnGoulet`) ; `null` où il ne tient pas. LDB 15 l.12 ; ADE II 11 l.29 */
 export const coteTenu = (scene: Scene, p: Pt, { foot = 1, footSerre = foot, swim }: CorpsDuMover, cat: Catalogue): number | null =>
   (porte(scene, p, foot, swim, cat) ? foot : serreEnGoulet(scene, p, foot, footSerre, swim, cat) ? footSerre : null);
 
@@ -402,7 +402,7 @@ const admisSurLaCase = (scene: Scene, x: number, y: number, z: number, env: Move
 
 /** Le corps poussé de la case `de` heurte-t-il la colonne voisine `vers`, où aucune surface ne lui est reliée à pied ? Un mur
  *  ou un garde-corps à l'arête, le bord de la zone jouable, une masse qui le dépasse (`masseOcculte`), une dalle, un décor ou
- *  un terrain plein à sa hauteur, une falaise qui monte. Une eau ou un vide n'en est pas un. LDB 47 l.479 */
+ *  un terrain plein à sa hauteur, une falaise qui monte. Une eau ou un vide n'en est pas un. LDB 47 l.477 */
 function heurteLaColonne(scene: Scene, de: Pt, vers: Pt, cat: Catalogue): boolean {
   if (pasDansLeVide(scene, de, vers, cat).barrent.length || !dansLaZoneJouable(scene, vers.x, vers.y)) return true;
   const pied = heightAt(scene, de.x, de.y, pz(de));
@@ -666,7 +666,7 @@ function distancesLibresVers(scene: Scene, buts: readonly (Pt & { distance?: num
 }
 
 /** Les places d'où un corps `mobile` prendrait `cible` à sa `portee` de mêlée, que l'appelant juge : toute case de chaque
- *  couche autour d'elle ; au déplacement libre, seize points autour d'elle (`pointDeContact`). LDB 62 l.163-164 */
+ *  couche autour d'elle ; au déplacement libre, seize points autour d'elle (`pointDeContact`). LDB 62 l.161-162 */
 export function placesAPortee(scene: Scene, mobile: Pick<Combatant, 'size' | 'footprint'>, cible: Corps, portee: number, cat: Catalogue = catalogueDuProcessus()): Pt[] {
   const t = cible.pos;
   if (scene.deplacement === 'libre') {
@@ -801,7 +801,7 @@ interface Projection { dest: Pt; parcouru: number; heurte: 'obstacle' | 'occupan
 
 /** La PROJECTION d'un corps posé en `depart` sur `distance` cases du pas de grille `sens`, pas forcé après pas forcé
  *  (`pasForce`) ; au déplacement libre, sa glissade (`MarcheDansLEspace.glisser`) dans cette direction, à l'écart de tous les
- *  corps d'`env`. Seule projection de la poussée et de la traction. LDB 47 l.479 ; LDB 15 l.80 */
+ *  corps d'`env`. Seule projection de la poussée et de la traction. LDB 47 l.477 ; LDB 15 l.80 */
 function projeter(scene: Scene, depart: Pt, sens: { gx: number; gy: number }, distance: number, env: MoveEnv, cat: Catalogue): Projection {
   if ((!sens.gx && !sens.gy) || distance <= 0) return { dest: { ...depart }, parcouru: 0, heurte: null, chemin: [] };
   if (scene.deplacement === 'libre') {
@@ -823,7 +823,7 @@ function projeter(scene: Scene, depart: Pt, sens: { gx: number; gy: number }, di
 }
 
 /** POUSSÉE en ligne : la cible recule de `tiles` cases d'un pas de grille `sens` (`sensDepuis`, `DIR8_DELTA`), au
- *  déplacement libre du vecteur `sens` (`projeter`). LDB 47 l.479 */
+ *  déplacement libre du vecteur `sens` (`projeter`). LDB 47 l.477 */
 export function pushAway(
   scene: Scene, sens: { gx: number; gy: number }, target: Pt, tiles: number, env: MoveEnv, cat: Catalogue = catalogueDuProcessus(),
 ): Omit<Projection, 'parcouru'> & { pushed: number } {

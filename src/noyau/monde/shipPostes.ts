@@ -1,5 +1,5 @@
 /**
- * POSTES D'ARTILLERIE d'un navire, leur placement et leur répartition (MDG 12 l.358-366, l.430-437), et la
+ * POSTES D'ARTILLERIE d'un navire, leur placement et leur répartition (MDG 56 l.162-170, MDG 57 l.63-70), et la
  * translation de la formation à bord (`translaterFormation`, #6523), et la recharge d'une arme, pièce servie comprise
  * (`rechargeDuTour`, `armeDeLaRecharge`, `dechargerApresUsage`). Le côté de montage est un `FireArc` (`fireArc.ts`).
  */
@@ -84,7 +84,7 @@ export interface PlacementPenalty {
 }
 
 /**
- * Pénalité de PLACEMENT des pièces (MDG 12 l.434-435 / VO l.315-317). Si le poids (Enc) des pièces sur
+ * Pénalité de PLACEMENT des pièces (MDG 57 l.67-68 / VO l.315-317). Si le poids (Enc) des pièces sur
  * UN seul « facing » (proue/poupe/bâbord/tribord) dépasse 25 % de la Contenance → −1 M / −1 Man / −1 DR aux
  * Tests de Navigation ; >50 % → −2. Seuil STRICT ; la pénalité est le PIRE palier atteint par un seul bord
  * (non cumulatif entre les bords). PUR — `capacity` = `ship.capacity` (Contenance, déjà en donnée). */
@@ -111,9 +111,9 @@ type TranslationDeFormation = { mobile: Combatant; depart: NonNullable<Combatant
  *  libre, là où son corps ne tient pas à l'écart des autres (`MarcheDansLEspace.tient`). En vol, elle survole terrain, bâti
  *  et corps d'une autre altitude (LDB 85 l.437) ; sous la surface, elle passe sous eux là où il y a de l'eau (`eauxDeLaPlongee`). Chacun
  *  arrive au coin nord-ouest de ses cases portées, un cavalier sur sa monture (`mountId`) ; un corps que la scène
- *  porte (`porteParLaScene`) ne se porte pas. ADE II 08 l.258 ; MDG 13. */
+ *  porte (`porteParLaScene`) ne se porte pas. ADE II 29 l.149 ; MDG 59-70. */
 export function planifierTranslationFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>): (carte: CarteDeCases) => TranslationDeFormation[] | null {
-  // Les corps qu'un mobile emmène partent avec lui (`corpsEntraines`). LDB 14 l.179 ; VDM 04 l.316
+  // Les corps qu'un mobile emmène partent avec lui (`corpsEntraines`). LDB 14 l.177 ; VDM 27 l.65
   const corps = [...new Set(ids)].flatMap((id) => {
     const c = combatants.find((x) => x.id === id);
     return c ? corpsEntraines({ combatants }, c) : [];
@@ -189,7 +189,7 @@ export function poserLAltitude(combatants: readonly Combatant[], vehicule: Comba
 }
 
 /** Le contexte d'un Test de `de` envers `vers` : `contexte` quand la même coque de `combatants` les porte, sinon aucun.
- *  MDG 09 l.240, l.252 */
+ *  MDG 41 l.89, l.101 */
 export function contexteDeBord(combatants: Combatant[], de: string, vers: string, contexte: 'equipage' | 'apaiserLEquipage'): { contexte?: ContexteDeTest } {
   const coque = shipOfCrew(combatants, de);
   return coque?.crewIds?.includes(vers) ? { contexte } : {};
@@ -330,24 +330,24 @@ export function autourDuVehicule(
 }
 
 /** `c` est-il un PASSAGER au combat — un membre d'ÉQUIPAGE d'une coque présente, à l'échelle MER ? Le NAVIRE agit
- *  alors en UNITÉ : « la performance des Personnages représente celle de tout l'équipage » (MDG 14 l.39) →
+ *  alors en UNITÉ : « la performance des Personnages représente celle de tout l'équipage » (MDG 72 l.34) →
  *  l'équipage n'a pas de slot d'initiative. Le passager RESTE dans `battle.combatants` (cible d'Éclats / Critiques
  *  d'équipage, futur combattant de Pont à l'abordage) ; seul son SLOT d'`order` est retiré. Qui tire la coque
  *  (`tireLaCoque`) n'est pas à son bord : il garde le sien. TOS 24 l.9. PUR.
  *
- *  NE COUVRE PAS les MONTURES : RAW « Combat monté » (LDB 14 l.182) — « une monture sans le Trait Nerveux est un
+ *  NE COUVRE PAS les MONTURES : RAW « Combat monté » (LDB 14 l.180) — « une monture sans le Trait Nerveux est un
  *  autre combattant à part entière, et peut effectuer sa propre Action » → une monture GARDE son tour. (La désynchro
- *  monture/cavalier est un bug de SYNCHRO DE POSITION — le cavalier utilise le Mouvement de sa monture, l.179 —, pas
+ *  monture/cavalier est un bug de SYNCHRO DE POSITION — le cavalier utilise le Mouvement de sa monture, l.177 —, pas
  *  un bug de tour : à corriger côté mouvement, pas ici.) */
 export function isPassengerInBattle(c: Combatant, combatants: Combatant[], merScale: boolean, cat: Catalogue = catalogueDuProcessus()): boolean {
   return merScale && !tireLaCoque(c, cat) && !!shipOfCrew(combatants, c.id);
 }
 
 /** Nombre de servants EFFECTIFS qui tiennent le poste que `chef` sert, parmi `combatants` — entrée de
- *  `crewedFireWeapon` (sous-effectif d'une Arme d'équipe, AA 10 l.234-243). Comptent les servants à la fois APTES
+ *  `crewedFireWeapon` (sous-effectif d'une Arme d'équipe, AA 79 l.9-18). Comptent les servants à la fois APTES
  *  (vivants + conscients, via `exposedCrew`) ET possédant la Projectiles APPROPRIÉE au Groupe de l'engin
- *  (l.230 : « Compétence Projectiles appropriée » ; Ingénierie qualifie pour la Poudre noire, l.146 ; un
- *  servant à Arc ne compte PAS pour une baliste, Exemple 1 l.251). Le Groupe est porté EN DONNÉE par la pièce
+ *  (AA 79 l.5 : « Compétence Projectiles appropriée » ; Ingénierie qualifie pour la Poudre noire, AA 78 l.13 ; un
+ *  servant à Arc ne compte PAS pour une baliste, Exemple 1 AA 79 l.26). Le Groupe est porté EN DONNÉE par la pièce
  *  (`weaponGroup`) → réutilise `hasWeaponGroupSkill` (même source que la Spé de tir). Pièce SANS Groupe déclaré
  *  (stub/générique) → aucune exigence de compétence (tous les aptes comptent). Le chef est lui-même un `crewIds`
  *  du poste, donc compté s'il est qualifié. `undefined` si `chef` ne sert aucun poste (tir normal). PUR.
@@ -359,7 +359,7 @@ export function servingCrewPresent(chef: Combatant, combatants: Combatant[], cat
   return poste && serviceDeLaPiece(poste, chef, combatants, cat).qualifies;
 }
 
-/** Aucun des servants nommés de `poste` n'est en état de la servir : en mer, l'équipage abstrait du navire le fait, au complet. MDG 14 l.39. PUR. */
+/** Aucun des servants nommés de `poste` n'est en état de la servir : en mer, l'équipage abstrait du navire le fait, au complet. MDG 72 l.34. PUR. */
 const servieParLEquipage = (poste: ShipPoste, combatants: readonly Combatant[]): boolean =>
   !exposedCrew(combatants.filter((c) => poste.crewIds?.includes(c.id))).length;
 
@@ -368,8 +368,8 @@ export const equipeComplete = (poste: ShipPoste, combatants: readonly Combatant[
   exposedCrew(combatants.filter((c) => poste.crewIds?.includes(c.id))).length >= equipeDeLaPiece(poste.item, cat);
 
 /** Un combattant qui SERVIRAIT `poste` (en deviendrait chef) possède-t-il la Compétence Projectiles APPROPRIÉE
- *  au Groupe de l'engin (AA 10 l.230) — donc COMPTERAIT-il dans l'effectif (vs simple « aide » qui déplace/
- *  compense les pertes, l.232) ? Pièce SANS Groupe déclaré (générique/stub) ou arme non dérivable (ex. pièce à
+ *  au Groupe de l'engin (AA 79 l.5) — donc COMPTERAIT-il dans l'effectif (vs simple « aide » qui déplace/
+ *  compense les pertes, AA 79 l.7) ? Pièce SANS Groupe déclaré (générique/stub) ou arme non dérivable (ex. pièce à
  *  2 mains qu'il ne peut tenir) → aucune exigence (true). MÊME prédicat que `servingCrewPresent`, mais l'arme est
  *  dérivée de CE combattant (le futur chef qui la manie). Sert au FEEDBACK d'« Servir cette pièce ». PUR. */
 export function isCrewQualified(actor: Combatant, poste: ShipPoste, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -381,7 +381,7 @@ export function isCrewQualified(actor: Combatant, poste: ShipPoste, cat: Catalog
 /** Répartition de l'équipage APTE (vivant + conscient) d'un poste pour l'AFFICHAGE (tooltip d'équipe) :
  *  `qualified` = membres possédant la Projectiles du Groupe → COMPTENT dans l'effectif (longueur identique à
  *  `servingCrewPresent`) ; `aides` = présents mais non qualifiés → aident à déplacer/compenser les pertes
- *  mais NE comptent PAS (AA 10 l.232). Pièce sans Groupe → tous qualifiés. L'arme est dérivée du CHEF
+ *  mais NE comptent PAS (AA 79 l.7). Pièce sans Groupe → tous qualifiés. L'arme est dérivée du CHEF
  *  (`crewIds[0]`), exactement comme `servingCrewPresent`. PUR. */
 export function posteCrewSplit(poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): { qualified: Combatant[]; aides: Combatant[] } {
   const crew = (poste.crewIds ?? [])
@@ -556,7 +556,7 @@ function poserDevantLaProue(combatants: Combatant[], scene: Scene, hull: Combata
  * PROPRE authorée) est réparti en anneau (`assignCrewFormation`, formation d'interface #210) autour de l'empreinte
  * de la coque. Un servant à une position DISTINCTE de la coque (authorée à la main) n'est JAMAIS touché —
  * le placement d'AUTEUR prime toujours. Un servant qui tient une station à bord (`vehiculeDeBord`) y reste. Ne lit QUE `hull.postes[].crewIds` (postes terrestres, bélier/
- * baliste) — l'équipage de COQUE navale (`Combatant.crewIds`, MDG 14) est PASSAGER hors case propre,
+ * baliste) — l'équipage de COQUE navale (`Combatant.crewIds`, MDG 71-77) est PASSAGER hors case propre,
  * hors du champ de cette fonction, sauf les bêtes qui tirent un navire (`tireLaCoque`), posées devant sa proue
  * (`poserDevantLaProue`) aux mêmes conditions ; `suivantes` : le navire qui vient de bouger, dont les seules bêtes reprennent leur
  * place, où qu'elles soient. Mute en place ; rend les bêtes déplacées.
@@ -605,12 +605,12 @@ export function serveChef(chef: Combatant, poste: ShipPoste, cat: Catalogue = ca
   // Une pièce que l'on PREND est AMORCÉE (chargée à la mise en batterie) : le 1er coup part, la Recharge ne
   // joue qu'ENTRE les tirs. UNIQUEMENT si son cycle n'a jamais commencé (`loaded` absent) : une pièce qui a
   // TIRÉ (`loaded === false`, Test étendu en cours) garde son état — la reprendre ne remplace pas le Test
-  // étendu de rechargement (LDB 62 l.335), sinon changer de servant rechargerait gratis. Couture UNIQUE, sur
+  // étendu de rechargement (LDB 62 l.333), sinon changer de servant rechargerait gratis. Couture UNIQUE, sur
   // le registre de la PIÈCE — c'est LUI que lisent le gate de tir (`weaponLoaded`) et la munition tirée.
   if (poste.loaded === undefined) loadWeapon((id) => entreeDe('trappings', id, cat), chef, w, poste, cat);
 }
 
-/** `c` peut-il être le chef de `poste` : tirer avec sa pièce et la recharger (`tirInterdit`) ? MDG 12 l.375-377 */
+/** `c` peut-il être le chef de `poste` : tirer avec sa pièce et la recharger (`tirInterdit`) ? MDG 57 l.9-11 */
 const saitServir = (c: Combatant, poste: ShipPoste, cat: Catalogue): boolean => {
   const arme = mannedPosteWeapon(c, poste, cat);
   return !arme || !tirInterdit(c, arme, cat);
@@ -639,7 +639,7 @@ export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combat
   }
 }
 
-/** `actor` se joint en renfort à l'équipage de `poste`, sans arme en main. AA 10 l.232 */
+/** `actor` se joint en renfort à l'équipage de `poste`, sans arme en main. AA 79 l.7 */
 export function renforcerLaPiece(actor: Combatant, poste: ShipPoste): void {
   poste.crewIds = [...(poste.crewIds ?? []).filter((id) => id !== actor.id), actor.id];
   actor.mannedPoste = poste;
@@ -647,7 +647,7 @@ export function renforcerLaPiece(actor: Combatant, poste: ShipPoste): void {
 
 /** Un combattant, admis (`passe`), REJOINT l'équipage d'une pièce (runtime « Servir cette pièce »). Pièce NON servie → il en
  *  devient le CHEF (`crewIds[0]`), seul à TIRER : lien + arme dérivée via `serveChef`. Pièce DÉJÀ servie (chef
- *  vivant) → il REJOINT en SUPPORT (Arme d'équipe, AA 10 l.232), ou en prend la tête quand lui seul sait la servir (`saitServir`) — appendu en queue de `crewIds`, occupe la pièce
+ *  vivant) → il REJOINT en SUPPORT (Arme d'équipe, AA 79 l.7), ou en prend la tête quand lui seul sait la servir (`saitServir`) — appendu en queue de `crewIds`, occupe la pièce
  *  (`mannedPoste` posé, compte dans l'Indice pour compenser le sous-effectif) mais NE tire PAS (aucune arme).
  *  KIND-AGNOSTIQUE. Mute en place. */
 export function serveAtPoste(_passe: LaissezPasser, actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
@@ -722,7 +722,7 @@ export function crewPosteOf(id: string, combatants: readonly Combatant[]): { hul
 /** Couvert de `cible`, posée en `corps`, contre un tir de `tireur`, porté par `corpsDuTireur`, que voit `regard`
  *  (`lineOfSightCover`, à son `sansStructure`) : celui du terrain (`couvertDuTir`, aucun sur une Ligne de Vue bouchée), le plus protecteur avec celui de la coque (`couvertDuPoste`) dont elle sert un poste (`crewPosteOf`), occupe un pont
  *  (`provenanceDesNavires`) ou tient une station (`vehiculeDeBord`), celui d'un Sabord derrière ses volets ouverts (`derriereDesVolets`), avec celui de sa station (`stationTenue`) et celui de son bord (`couvertDuBord`). Au statut
- *  `sansCouvertDeStructure`, ni murs, ni planchers, ni coque ; inanimée, pas de coque. MDG 12 l.366 ; MSRC 12 l.85, l.111 ; AA 10 l.23 ; #248 */
+ *  `sansCouvertDeStructure`, ni murs, ni planchers, ni coque ; inanimée, pas de coque. MDG 56 l.170 ; MSRC 39 l.83, l.107 ; AA 76 l.15 ; #248 */
 export function couvertContreLeTir(scene: Scene, regard: (sansStructure: boolean) => VueDUnPoint, tireur: Combatant, corpsDuTireur: Corps, corps: Corps, cible: Combatant, combattants: readonly Combatant[], cat: Catalogue): CoverClass {
   const exposee = sansCouvertDeStructure(cible, cat);
   const { blocked, cover } = regard(exposee);
@@ -737,14 +737,14 @@ export function couvertContreLeTir(scene: Scene, regard: (sansStructure: boolean
 }
 /** Couvert de `cible`, posée en `corps`, contre un coup d'`attaquant`, porté par `corpsDeLAttaquant` : celui des arêtes
  *  (`couvertDuCoup`), ou celui de son bord (`couvertDuBord`). Au statut `sansCouvertDeStructure`, celui de la seule croisée que
- *  le coup traverse. AA 10 l.23 */
+ *  le coup traverse. AA 76 l.15 */
 export function couvertContreLeCoup(scene: Scene, attaquant: Combatant, corpsDeLAttaquant: Corps, corps: Corps, cible: Combatant, combattants: readonly Combatant[], cat: Catalogue): CoverClass {
   const exposee = sansCouvertDeStructure(cible, cat), duCoup = couvertDuCoup(scene, corpsDeLAttaquant, corps, exposee, cat);
   return exposee ? duCoup : couvertLePlusProtecteur(duCoup, couvertDuBord(combattants, attaquant, cible, cat));
 }
 
 /** La coque que sert `id`, combattant sans tour propre : son Action est son engagement du Round (`crewActed`), et son tour
- *  celui de la coque. MDG 14 l.37, l.53 */
+ *  celui de la coque. MDG 72 l.32, l.48 */
 export const coqueDuSansTour = (battle: Pick<BattleState, 'order' | 'combatants'>, id: string): Combatant | undefined =>
   (battle.order.includes(id) ? undefined : crewPosteOf(id, battle.combatants)?.hull ?? shipOfCrew(battle.combatants, id));
 
@@ -756,19 +756,19 @@ export function objetsUtilisables(c: Combatant, combatants: Combatant[]): ItemIn
 
 /** L'arme que recharge `porteur` : `arme` fusionnée avec la munition que la recharge charge (`selectedAmmo`), la pièce
  *  qu'elle est (`mannedPoste`) et l'effectif de `combatants` qui la sert (`servingCrewPresent`). Lue par l'étape du Test,
- *  le geste sans Test et `dechargerApresUsage`. LDB 62 l.335 ; AA 08 l.497 ; MDG 12 l.450-462 */
+ *  le geste sans Test et `dechargerApresUsage`. LDB 62 l.333 ; AA 62 l.65 ; MDG 58 l.13-25 */
 export function armeDeLaRecharge(
   resolveTrapping: TrappingResolver, porteur: Combatant, arme: Weapon, combatants: Combatant[] | undefined, cat: Catalogue,
-): { chargee: Weapon; piece: ShipPoste | undefined; present: number | undefined } {
+): { chargee: Weapon; munition: ItemInstance | undefined; piece: ShipPoste | undefined; present: number | undefined } {
   const piece = porteur.mannedPoste?.item.uid === arme.uid ? porteur.mannedPoste : undefined;
   const munition = selectedAmmo(resolveTrapping, porteur, arme, cat);
-  return { chargee: munition ? weaponWithAmmo(arme, munition, cat) : arme, piece, present: piece && combatants && !servieParLEquipage(piece, combatants) ? servingCrewPresent(porteur, combatants, cat) : undefined };
+  return { chargee: munition ? weaponWithAmmo(arme, munition, cat) : arme, munition, piece, present: piece && combatants && !servieParLEquipage(piece, combatants) ? servingCrewPresent(porteur, combatants, cat) : undefined };
 }
 
 /** Le seuil vers lequel `porteur` recharge `vers` (`armeDeLaRecharge`) sous la règle `rechargement` : l'indice du Test
  *  étendu (`indiceDeRecharge`) sous `rechargeParTestEtendu`, sinon ses Actions de recharge (`actionsDeRecharge`) ; les
  *  Actions de son dégagement après un Incident de Tir. Lu par `ouvrirLaRecharge` et la jauge de l'actif.
- *  LDB 62 l.335 ; CRB 086 l.296 ; DPG 27 l.16 */
+ *  LDB 62 l.333 ; CRB 086 l.296 ; DPG 27 l.16 */
 export function seuilDeRecharge(
   porteur: Combatant, { chargee, present }: { chargee: Weapon; present: number | undefined }, cat: Catalogue,
 ): { seuil: number; parTest: boolean } {
@@ -781,7 +781,7 @@ export function seuilDeRecharge(
 
 /** DÉCHARGE `arme` de `porteur` (ou la seule pièce `poste`) après usage, coup parti ou munition changée
  *  (`unloadWeapon`), et la recharge sur place (`loadWeapon`) quand elle ne coûte aucune Action (`actionsDeRecharge`).
- *  Lue par le tir, `approvisionnerLArme` et `approvisionnerLaPiece`. LDB 62 l.229, l.231, l.335 ; CRB 086 l.264-266,
+ *  Lue par le tir, `approvisionnerLArme` et `approvisionnerLaPiece`. LDB 62 l.227, l.229, l.333 ; CRB 086 l.264-266,
  *  l.294-296 ; CRB 021 l.498 */
 export function dechargerApresUsage(
   resolveTrapping: TrappingResolver, porteur: Combatant | undefined, arme: Weapon | undefined, poste: ShipPoste | undefined,
@@ -796,7 +796,7 @@ export function dechargerApresUsage(
 /** L'arme que recharge le Tour de `active` (`weaponUid`, à défaut la première à recharger dont la munition ne manque pas) et son PORTEUR, qui y dépense
  *  son Action : `active` lui-même, son Action du Tour (`acted`), la pièce qu'il aide à servir comprise ; le chef d'une pièce de `active` sans Tour propre
  *  (`order`), son engagement du Round (`crewActed`) ; en mer, un marin libre de `active` pour chacune des pièces que sert son équipage abstrait. Lu par le gate `arme-a-recharger`, `rechargerLArme` et l'IA.
- *  LDB 62 l.335 ; CRB 086 l.296 ; LDB 13 l.106 (arbitrage #3595, 2026-11-07) ; MDG 14 l.37-39 ;
+ *  LDB 62 l.333 ; CRB 086 l.296 ; LDB 13 l.106 (arbitrage #3595, 2026-11-07) ; MDG 72 l.32-34 ;
  *  EW 16 l.29 */
 export function rechargeDuTour(
   resolveTrapping: TrappingResolver,
@@ -825,7 +825,7 @@ export function rechargeDuTour(
       if (munitionQuiManque(resolveTrapping, porteur, w, cat) !== undefined) return false;
       if (aRecharger(porteur, w)) return true;
       const coups = weaponLoaded(porteur, w) ? loadRegister(porteur, w).chambered ?? 0 : 0;
-      return (!parTest || !!qualiteACapacite(w, 'salvo', cat)) && coups > 0 && coups < (magazineSize(w, cat) ?? 0); // AA 10 l.195
+      return (!parTest || !!qualiteACapacite(w, 'salvo', cat)) && coups > 0 && coups < (magazineSize(w, cat) ?? 0); // AA 78 l.61
     });
     if (arme) return { porteur, arme };
   }
@@ -837,7 +837,7 @@ export const DESAMORCAGE = { skill: { id: 'metier', spec: 'ingenieur' } } as con
 
 /** La pièce (`weaponUid`, à défaut la première) dont le coup coincé va éclater, et le SERVANT qui peut le désamorcer au Tour de
  *  `active` : `active` lui-même, à la pièce qu'il sert ; un servant d'une pièce de `active` sans Tour propre, ou quiconque
- *  de son équipage quand nul n'y est nommé. DPG 30 l.167 ; MDG 14 l.37 */
+ *  de son équipage quand nul n'y est nommé. DPG 30 l.167 ; MDG 72 l.32 */
 export function pieceADesamorcer(
   active: Combatant, battle: Parameters<typeof rechargeDuTour>[2], weaponUid: string | undefined, cat: Catalogue,
 ): { servant: Combatant; poste: ShipPoste } | undefined {

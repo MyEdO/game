@@ -23,7 +23,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * COMMANDANT D'ÉQUIPE (Talent, AA 13 l.29-35) — un Personnage doté du Talent peut, par un Test de
+ * COMMANDANT D'ÉQUIPE (Talent, AA 86 l.29-35) — un Personnage doté du Talent peut, par un Test de
  * Commandement Intermédiaire (+0), aider une équipe servant une Arme d'équipe « à portée de voix » :
  * l'équipe tire ensuite au score de Projectiles DU COMMANDANT. « Portée de voix » n'a aucune valeur RAW
  * → règle éditable `combat-portee-voix-m` (défaut 50 m ≈ 25 cases à 2 m/case), géométrie d'aura (Chebyshev).

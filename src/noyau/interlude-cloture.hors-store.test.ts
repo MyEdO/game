@@ -4,7 +4,7 @@
  * invité ne clôt pas, et les pertes d'argent des Événements frappent la bourse que l'Événement désigne. Sous la règle
  * `argent-a-gaspiller`, les bourses sont dépensées et le repos de clôture est nourri ; sans elle, la clôture ne dépense rien
  * d'autre que les intérêts d'Entreprise et chaque jour de son repos se paie au coût d'un jour du Statut tenu.
- * LDB 23 l.15-17, l.33, l.191 ; LDB 22 l.5, l.36, l.115 ; LDB 57 l.36 ; MyEdO/game#7129
+ * LDB 23 l.15-17, l.33, l.189 ; LDB 22 l.5, l.36, l.115 ; LDB 57 l.36 ; MyEdO/game#7129
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -208,7 +208,7 @@ describe('Clôture sous la règle `argent-a-gaspiller` — devis = geste = oracl
     const s0 = banc.getState();
     const vivants = s0.party.filter((h) => s0.interlude!.perHero[h.id] && !h.dead);
     const devis = devisDeCloture({ ...s0, interlude: s0.interlude! });
-    // Oracle (LDB 23 l.15, l.33, l.191), écrit sans le devis.
+    // Oracle (LDB 23 l.15, l.33, l.189), écrit sans le devis.
     expect({ gaspille: devis.gaspille, retro: devis.retrogradations.map((r) => r.heroId), reprise: devis.reprise, conserve: devis.conserve, lots: devis.lots.map((l) => l.heroId) }).toEqual({
       gaspille: s0.party.reduce((a, h) => a + toBrass(bourseOf(h)), 0),
       retro: vivants.filter((h) => (h.careerLevel ?? 1) >= 3 && !s0.interlude!.perHero[h.id].didRevenus).map((h) => h.id),

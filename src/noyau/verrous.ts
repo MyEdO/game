@@ -1,4 +1,4 @@
-/** Jouer un moyen d'ouverture (`moyensDOuverture`) sur une porte ou un contenant que ses verrous tiennent fermé. LDB 09 l.168-176 ; CRB 027 l.144-170 ; EDO 11 l.79-95 */
+/** Jouer un moyen d'ouverture (`moyensDOuverture`) sur une porte ou un contenant que ses verrous tiennent fermé. LDB 09 l.168-176 ; CRB 027 l.144-170 ; EDO 79 l.72, EDO 80 l.3-17 */
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
@@ -18,7 +18,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 const poser = (set: Set, scene: Scene): void => { set({ scene }); bus.emit(EVT.SCENE_DIRTY); };
 
-/** Ouvre ce qui cède à la force : l'arête abattue, la porte du bâti ouverte, le contenant déverrouillé. EDO 11 l.89-95 */
+/** Ouvre ce qui cède à la force : l'arête abattue, la porte du bâti ouverte, le contenant déverrouillé. EDO 80 l.11-17 */
 export function cederALaForce(get: Get, set: Set, cle: string): void {
   const { scene, catalogue } = get();
   const tenu = scene && fermetureDe(scene, cle, catalogue);
@@ -28,7 +28,7 @@ export function cederALaForce(get: Get, set: Set, cle: string): void {
     : 'batie' in tenu ? ouvrirLesPortesBaties(sans, [tenu.batie]) : sans);
 }
 
-/** La Structure qu'enfonce qui force `tenu` : celle de l'arête, sinon la plus solide de ses serrures. EDO 11 l.89-95 */
+/** La Structure qu'enfonce qui force `tenu` : celle de l'arête, sinon la plus solide de ses serrures. EDO 80 l.11-17 */
 function solidite(scene: Scene, ferme: Fermeture, cat: Catalogue): { BE: number; B: number } {
   const ids = 'arete' in ferme && ferme.arete.structure ? [ferme.arete.structure] : verrousMis(scene, ferme.p).map(({ verrou }) => garanti(serrureDe(verrou, cat).structure, ferme.p.cle, 'Structure de la serrure').id);
   return ids.map((id) => garanti(entreeDe('structures', id, cat), id, 'Structure enfoncée').char).reduce((a, b) => (b.BE + b.B > a.BE + a.B ? b : a));

@@ -37,7 +37,7 @@ import { manoeuvreEnCours, rangeeDe, totalDEquipage } from './equipageEnCombat.t
 
 /**
  * Branchement combat ↔ naval : `applyCriticalToTarget` ouvre, sur une COQUE (`bodyShape:'vehicule'`), la file des
- * Critiques de NAVIRE (MDG 13) au lieu des Traumatismes de PERSONNAGE (LDB 18). Preuve du seam unique :
+ * Critiques de NAVIRE (MDG 70) au lieu des Traumatismes de PERSONNAGE (LDB 18). Preuve du seam unique :
  * un véhicule encaisse un Coup Critique « comme un Combattant », mais sans Trauma humain — l'effet est un
  * État NAVAL data-driven (Voie d'eau / En flammes) posé par `applyOps`, ou un coup à l'Équipage.
  */
@@ -73,7 +73,7 @@ const critiquer = (banc: Banc, cible: Combatant, des: DesDuCritiqueDeNavire, aut
   return jouerLaFile(banc.getState, des);
 };
 
-describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma humain', () => {
+describe('applyCriticalToTarget — coque/navire (MDG 70) au lieu de Trauma humain', () => {
   beforeEach(() => seedBattleRng(1));
 
   it('le Critique d’une coque est REPORTÉ à la porte : rien n’est subi avant que ses dés tombent (#6389)', () => {
@@ -178,7 +178,7 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
   });
 });
 
-describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, et la file va à son terme (MDG 13 l.566-582, l.654-700)', () => {
+describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, et la file va à son terme (MDG 68 l.4-20, MDG 70 l.5-51)', () => {
   beforeEach(() => seedBattleRng(1));
   const auteur = () => sailor('auteur');
   const canons = (): ShipPoste[] => [{ ...hydratePoste({ engin: { id: 'canon-petit' } }, 'canon'), side: 'tribord', crewIds: [] }];
@@ -187,7 +187,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     return { s: { ...ship(), id: 'nav', crewIds: marins.map((m) => m.id), ...sur }, marins };
   };
 
-  it('Équipage : le premier marin exposé encaisse le coup, la coque ne prend rien (l.584)', () => {
+  it('Équipage : le premier marin exposé encaisse le coup, la coque ne prend rien (MDG 68 l.20)', () => {
     const { s, marins } = armee(2);
     const a = auteur();
     const banc = enBataille([a, s, ...marins]);
@@ -198,7 +198,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     expect(critiquesDits(banc)).toEqual([{ localisation: 'equipage', marin: 'm0' }]);
   });
 
-  it('Équipage sans marin exposé : le coup touche la Coque, et l’entrée le dit (l.584)', () => {
+  it('Équipage sans marin exposé : le coup touche la Coque, et l’entrée le dit (MDG 68 l.20)', () => {
     const { s } = armee(0);
     const a = auteur();
     const banc = enBataille([a, s]);
@@ -207,7 +207,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     expect(stacks(enJeu(banc, 'nav'), 'voie-d-eau')).toBe(1);
   });
 
-  it('Explosion du dépôt de munitions : 1d10 Critiques de Coque, chacun son dé et sa rangée (l.702)', () => {
+  it('Explosion du dépôt de munitions : 1d10 Critiques de Coque, chacun son dé et sa rangée (MDG 70 l.51)', () => {
     const s = { ...ship(), id: 'nav', postes: canons() };
     const banc = enBataille([s]);
     expect(critiquer(banc, s, { localisation: 90, critique: 10, rangee: 2 })).toEqual([
@@ -217,7 +217,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     expect(enJeu(banc, 'nav').criticalWounds).toBe(3);
   });
 
-  it('Canon détaché : le canon touché se tire quand il y en a plusieurs ; sans canon, personne n’est touché (l.763 ; #6709)', () => {
+  it('Canon détaché : le canon touché se tire quand il y en a plusieurs ; sans canon, personne n’est touché (MDG 70 l.109 ; #6709)', () => {
     const poste = (id: string, i: number, servant: string): ShipPoste => ({ ...hydratePoste({ engin: { id } }, `p${i}`), side: 'tribord', crewIds: [servant] });
     const bandeDe = (engins: string[]) => {
       const { s, marins } = armee(engins.length, { postes: engins.map((id, i) => poste(id, i, `m${i}`)) });
@@ -231,14 +231,14 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     expect(bandeDe(['pierrier', 'baliste'])).toEqual({ jouees: ['localisationDeNavire', 'critiqueDeNavire'], vises: undefined });
   });
 
-  it('Canon perdu : la pièce tirée passe par-dessus bord, au dé de la table (l.765)', () => {
+  it('Canon perdu : la pièce tirée passe par-dessus bord, au dé de la table (MDG 70 l.111)', () => {
     const s: Combatant = { ...ship(), id: 'nav', postes: ['canon-petit', 'canon-grand'].map((id, i) => ({ ...hydratePoste({ engin: { id } }, `p${i}`), side: 'tribord', crewIds: [] })) };
     const banc = enBataille([s]);
     expect(critiquer(banc, s, { localisation: 70, critique: 7, rangee: 2 })).toContain('deDuCritiqueDeNavire');
     expect(enJeu(banc, 'nav').postes!.map((p) => p.item.trappingId)).toEqual(['canon-petit']);
   });
 
-  it('équipage épargné : le Critique tombé sur l’Équipage s’écarte et se dit, la file continue (MDG 15 l.49-51)', () => {
+  it('équipage épargné : le Critique tombé sur l’Équipage s’écarte et se dit, la file continue (MDG 78 l.48-50)', () => {
     const { s, marins } = armee(1);
     const banc = enBataille([s, ...marins]);
     subirLesCritiques(banc, { coqueId: 'nav', file: ['aTirer', { id: 'coque' }], equipageEpargne: true }, { localisation: 5, critique: 8 });
@@ -247,7 +247,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     expect(banc.getState().battle!.log.map((l) => l.entree)).toContainEqual(expect.objectContaining({ sorte: 'sansObjet', nom: nomDe(s), raison: { motif: 'critiqueEcartee', cause: 'equipageEpargne' } }));
   });
 
-  it('Équipage sans marin exposé : les Critiques suivants de la file restent dus (l.584 ; MDG 15 l.142)', () => {
+  it('Équipage sans marin exposé : les Critiques suivants de la file restent dus (MDG 68 l.20 ; MDG 79 l.63)', () => {
     const { s } = armee(0);
     const banc = enBataille([s]);
     subirLesCritiques(banc, { coqueId: 'nav', file: ['aTirer', { id: 'coque' }] }, { localisation: 5, critique: 8 });
@@ -255,7 +255,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     expect(critiquesDits(banc)[1]).not.toHaveProperty('repliSansExpose');
   });
 
-  it('le gréement de la coque choisit sa colonne : à 30, un langskip est touché aux avirons, une cogue à la Coque (l.573-582)', () => {
+  it('le gréement de la coque choisit sa colonne : à 30, un langskip est touché aux avirons, une cogue à la Coque (MDG 68 l.11-20)', () => {
     const touchee = (vehicule: string) => {
       const s: Combatant = { ...vehicleCombatant(findVehicleById(vehicule)!)!, id: 'nav', camp: 'groupe' };
       const banc = enBataille([s]);
@@ -265,7 +265,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     expect([touchee('langskip'), touchee('cogue')]).toEqual(['avirons', 'coque']);
   });
 
-  it('Frappe blessante joue une fois : au Critique du coup, pas à ceux que sa rangée ajoute (LDB 10 l.488 ; l.703)', () => {
+  it('Frappe blessante joue une fois : au Critique du coup, pas à ceux que sa rangée ajoute (LDB 10 l.486 ; l.699)', () => {
     const s = { ...ship(), id: 'nav', postes: canons() };
     const a: Combatant = { ...auteur(), talents: [{ talentId: 'frappe-blessante', times: 1 }] };
     const banc = enBataille([a, s]);
@@ -275,7 +275,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     expect(enJeu(banc, 'nav').wounds.current).toBe(avant - 1);
   });
 
-  it('le Critique sans touche d’un Test ou d’un Sort ouvre la même file, sans Localisation de personnage (l.568-584, l.656)', () => {
+  it('le Critique sans touche d’un Test ou d’un Sort ouvre la même file, sans Localisation de personnage (MDG 68 l.6-22, MDG 70 l.5)', () => {
     const { s } = armee(0, { armour: { corps: 2 } as Combatant['armour'] });
     const a = auteur();
     const banc = enBataille([a, s]);
@@ -286,7 +286,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
   });
 });
 
-describe('un véhicule d’auteur tire sa table et ses Critiques, sans une ligne de code (EDOC 07 l.334 ; MDG 13 l.566-582)', () => {
+describe('un véhicule d’auteur tire sa table et ses Critiques, sans une ligne de code (EDOC 047 l.25 ; MDG 68 l.4-20)', () => {
   beforeEach(() => seedBattleRng(1));
   const SOURCE = { book: 'mer-des-griffes', page: 1 };
   const SOUFFLE = 'souffle-perdu-de-la-fixture';
@@ -348,7 +348,7 @@ describe('un Critique d’aéronef (EER 014 l.49-103)', () => {
 
   it('sans côté connu, une touche se lit à la colonne Côté, au dé inversé', () => {
     expect(toucheAuJetPose(sailor('tireur'), dirigeable(), hache, { ...jet, roll: 17 }, 2, { deFace: false }).emplacement).toEqual({ id: 'coque' });
-    expect(toucheAuJetPose(sailor('tireur'), ship(), hache, { ...jet, roll: 17 }, 2, { deFace: false }).emplacement, 'MDG 13 l.569 : un bateau garde son d100').toBeUndefined();
+    expect(toucheAuJetPose(sailor('tireur'), ship(), hache, { ...jet, roll: 17 }, 2, { deFace: false }).emplacement, 'MDG 68 l.7 : un bateau garde son d100').toBeUndefined();
   });
 
   it.each(['melee', 'distance'] as const)('une attaque (%s) venue de l’arrière naît au lieu de son dé inversé', (type) => {
@@ -419,7 +419,7 @@ describe('un Critique d’aéronef (EER 014 l.49-103)', () => {
   });
 });
 
-describe('un navire sans visée, à graine égale (MDG 13 l.569-582, l.654-662)', () => {
+describe('un navire sans visée, à graine égale (MDG 68 l.7-20, MDG 70 l.5-13)', () => {
   it('le d100 puis le d10 tombent dans l’ordre de la graine, et désignent les rangées que la table lit', () => {
     const banc = enBataille([ship()]);
     const rng = makeRNG(4);
@@ -436,7 +436,7 @@ describe('un navire sans visée, à graine égale (MDG 13 l.569-582, l.654-662)'
   });
 });
 
-describe('les Critiques qui réduisent la Manœuvrabilité (MDG 13 l.730-736)', () => {
+describe('les Critiques qui réduisent la Manœuvrabilité (MDG 70 l.79-85)', () => {
   it.each([[4, -1], [5, -1], [7, -3]] as const)('coque, %i : %i', (critique, dr) => {
     const banc = enBataille([ship()]);
     const man = () => shipManeuverParams(enJeu(banc, ship().id), 'maritime').manoeuvre;
@@ -472,7 +472,7 @@ describe('le siège d’une étape de Critique de coque (#7491)', () => {
   });
 });
 
-describe('l’incendie n’est pas une avarie (MDG 13 l.584-599, l.697)', () => {
+describe('l’incendie n’est pas une avarie (MDG 68 l.22-37, MDG 70 l.48)', () => {
   it('le navire ne le mémorise pas et ne repart pas en flammes', () => {
     const s: Combatant = { ...ship(), id: 'de-campagne' };
     const vessel = { uid: 'cogue-de-campagne', vehicleId: 'cogue', jauges: moralDeTest() };

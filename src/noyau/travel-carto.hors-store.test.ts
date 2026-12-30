@@ -1,5 +1,5 @@
 /**
- * Voyage — poste « Établir des cartes » (EDOC 8 l.161) : Test ÉTENDU inter-Étapes, UNE RANGÉE
+ * Voyage — poste « Établir des cartes » (EDOC 053 l.35) : Test ÉTENDU inter-Étapes, UNE RANGÉE
  * du pas BATCH des postes du jour (arbitrage user 2026-07-11). Gardes de non-régression :
  *  - le libellé de la rangée = la Compétence RÉELLEMENT utilisée, LABEL résolu AVEC sa spec
  *    (« Métier (Cartographe) »), jamais l'id brut (`metier`) ni `def.skills[0]` sans spec ;
@@ -95,7 +95,7 @@ describe('Voyage — poste Cartographie (Établir des cartes, test étendu)', ()
   });
 });
 
-/** L'Activité de fixture : un Test étendu de Métier (Cartographe) qui donne la carte de fixture à l'achèvement. EDOC 08 l.161 */
+/** L'Activité de fixture : un Test étendu de Métier (Cartographe) qui donne la carte de fixture à l'achèvement. EDOC 053 l.35 */
 const CARTES_DE_FIXTURE = 'cartes-de-fixture';
 
 /** Otto, le second cartographe. */
@@ -145,7 +145,7 @@ describe('le bilan d’Étape clôt le Test étendu à la cible de son Activité
   });
 });
 
-describe('l’achèvement d’un Test étendu d’Étape donne à l’auteur du jet qui clôt ce que son Activité déclare ; EDOC 08 l.161', () => {
+describe('l’achèvement d’un Test étendu d’Étape donne à l’auteur du jet qui clôt ce que son Activité déclare ; EDOC 053 l.35', () => {
   beforeEach(() => { poserLesCartographes({ drPerStage: 2 }); });
 
   it('rien avant la cible : 3 DR sur 4, aucune carte', () => {

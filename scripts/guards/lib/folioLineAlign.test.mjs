@@ -126,11 +126,11 @@ test('folioGoverning MESURE la ligne qui porte son ancre unique, même quand le 
 test('citedEntries ne retient que les entrées portant À LA FOIS `source` et une citation', () => {
   const data = [
     { id: 'avec-note', source: { book: 'livre-de-base', page: 1, note: 'LDB 12 l.28' } },
-    { id: 'avec-ref', ref: 'LDB 12 l.28', source: { book: 'livre-de-base', page: 1 } },
+    { id: 'avec-citation', citation: 'LDB 12 l.28', source: { book: 'livre-de-base', page: 1 } },
     { id: 'sans-citation', source: { book: 'livre-de-base', page: 1 } },
-    { id: 'sans-source', ref: 'LDB 12 l.28' },
+    { id: 'sans-source', citation: 'LDB 12 l.28' },
   ]
-  assert.deepEqual(citedEntries(data, 'fixture.json').map((e) => e.id), ['avec-note', 'avec-ref'])
+  assert.deepEqual(citedEntries(data, 'fixture.json').map((e) => e.id), ['avec-note', 'avec-citation'])
 })
 
 test('citedEntries nomme une sous-entrée sans id depuis l\'id de son ancêtre, jamais par un index (MyEdO/game#6550)', () => {

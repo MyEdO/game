@@ -1,4 +1,4 @@
-/** Les zones en vue qui font du mal à l'acteur : ce que lui coûte de les traverser et d'y finir son Round. LDB 48 l.147-149, l.286, l.749 */
+/** Les zones en vue qui font du mal à l'acteur : ce que lui coûte de les traverser et d'y finir son Round. LDB 48 l.147-149, l.284, l.745 */
 import { poseEn } from '../poseDuCorps';
 import { opIsDamage } from '../../../engine/polariteDesOps';
 import { spellOpsVisees } from '../../../engine/flowCore';

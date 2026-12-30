@@ -66,7 +66,7 @@ export function corpsDuPorteur(p: PorteurDeFiche): AuMoinsUnPorteurDeFiche {
 }
 
 /** La fiche de l'entité `ent` est-elle celle d'un individu nommé (`isNamed`) : son statbloc, sa créature
- *  ou celle de son preset (`profilDuPorteur`) ; ses Caractéristiques aléatoires y sont sans objet. LDB 77 l.85,
+ *  ou celle de son preset (`profilDuPorteur`) ; ses Caractéristiques aléatoires y sont sans objet. LDB 77 l.83,
  *  MyEdO/game#5883 */
 export function ficheNommee(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Catalogue = catalogueDuProcessus()): boolean {
   const profil = profilDuPorteur(porteurDeFiche(ent, presetDe, cat)?.porteur, cat);
@@ -137,10 +137,10 @@ function fiche(
   const c = spawnEnemy(p.porteur, ent.id, ent.z ? { ...ent.pos, z: ent.z } : { ...ent.pos }, desDe(ent, des), {
     appearance: p.appearance, inventaire: ent.inventaire, objetsLibres: ent.objetsLibres, resolveTrapping,
     optionals: ent.combat?.optionals, spells: ent.combat?.spells, randomChars: ent.combat?.randomChars, graineDuTirage: ent.combat?.graineDuTirage, // LDB 76/78
-    skills: ent.combat?.skills, // AA 10 l.142-146
-    talents: ent.combat?.talents, charAdvances: ent.combat?.charAdvances, // LDB 10 l.9 ; LDB 05 l.463
-    postes: ent.postes, // MDG 12-13
-    upgrades: ent.upgrades, // MDG 12
+    skills: ent.combat?.skills, // AA 78 l.9-13
+    talents: ent.combat?.talents, charAdvances: ent.combat?.charAdvances, // LDB 10 l.9 ; LDB 06 l.147
+    postes: ent.postes, // MDG 54-70
+    upgrades: ent.upgrades, // MDG 54-58
     mutations: ent.mutations, // #5704
   }, cat);
   const nom = nomDEntite(ent, presetDe, des, cat);
@@ -150,7 +150,7 @@ function fiche(
   if (ent.station) c.station = ent.station.id;
   if (ent.altitude) c.altitude = ent.altitude;
   if (ent.important || ent.nemesis) c.important = true; // LDB 18 l.46
-  if (ent.nemesis) c.nemesis = true; // LDB 14 l.207
+  if (ent.nemesis) c.nemesis = true; // LDB 14 l.205
   if (ent.combat?.barre) c.barre = structuredClone(ent.combat.barre);
   const individu = individuDeRace(ent, cat);
   if (individu && porteLesDetails(cat)) {
@@ -201,7 +201,7 @@ export function pnjAuPreset(
   return preset && spawnEnemy({ presetCreature: preset.creature, presetId }, id, { x: 0, y: 0 }, des, { appearance: preset.apparence, resolveTrapping }, cat);
 }
 
-/** Le vendeur de billets du preset `presetId` du narratif, sur sa fiche. EDO 01 l.142 */
+/** Le vendeur de billets du preset `presetId` du narratif, sur sa fiche. EDO 09 l.67 */
 export const vendeurAuPreset = (s: Pick<Jeu, 'campaignNarratif'> & CatalogueDeLaPartie, presetId: string): Combatant | undefined =>
   pnjAuPreset(presetId, `vendeur-${presetId}`, presetDuNarratif(s.campaignNarratif), sourceSansDe, objetDuNarratif(s.campaignNarratif, s.catalogue), s.catalogue);
 

@@ -28,7 +28,7 @@ const construireVillage = (cat: Catalogue): Scene => buildScene({
       id: 'medecin', kind: 'personnage', creature: { id: 'stefan-hochen' }, label: 'Médecin Holst',
       pos: { x: 8, y: 2 }, dialogueId: { id: 'dlg-medecin' },
     },
-    // Effet `petitePriere` (LDB 25 l.22-24, option `priere-petites`) : site sacré pour un non-Béni.
+    // Effet `petitePriere` (LDB 25 l.20-22, option `priere-petites`) : site sacré pour un non-Béni.
     {
       id: 'autel', kind: 'prop', decor: { id: 'autel' }, pos: { x: 8, y: 7 },
       usable: { actions: [{ id: 'fouiller', unique: true, consume: false,

@@ -1,4 +1,4 @@
-/** Le corps posé se serre où le lieu ne porte pas son empreinte entière (#5855). LDB 15 l.12 ; ADE II 02 l.608 ; LRCC 80 l.53 ; LSS 38 l.25 */
+/** Le corps posé se serre où le lieu ne porte pas son empreinte entière (#5855). LDB 15 l.12 ; ADE II 11 l.29 ; LRCC 80 l.53 ; LSS 38 l.25 */
 import { describe, expect, it } from 'vitest';
 import { COND, poserLEtat } from '../../engine/conditions';
 import type { SizeCategory } from '../../engine/size';

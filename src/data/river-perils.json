@@ -11,11 +11,10 @@
         "hullHits": 2,
         "damagePerHit": 10
       },
-      "ref": "MSRC 7 l.123-125",
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 30,
-        "note": "MSRC 07 l.123-125, « Navigation fluviale » — Débris"
+        "note": "MSRC 31 l.7-9, « Navigation fluviale » — Débris"
       }
     },
     {
@@ -53,11 +52,10 @@
         },
         "encPerHour": 100
       },
-      "ref": "MSRC 7 l.128",
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 31,
-        "note": "MSRC 07 l.128, « Navigation fluviale » — Débris, barrage à dégager"
+        "note": "MSRC 31 l.11, « Navigation fluviale » — Débris, barrage à dégager"
       }
     },
     {
@@ -69,11 +67,10 @@
         "holeChancePct": 50,
         "echouageChancePct": 20
       },
-      "ref": "MSRC 7 l.130-140",
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 31,
-        "note": "MSRC 07 l.130-140, « Navigation fluviale » — Rochers et eaux peu profondes, Rochers"
+        "note": "MSRC 31 l.13-23, « Navigation fluviale » — Rochers et eaux peu profondes, Rochers"
       }
     },
     {
@@ -84,11 +81,10 @@
         "hullDamage": 5,
         "echouageChancePct": 40
       },
-      "ref": "MSRC 7 l.142-144",
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 31,
-        "note": "MSRC 07 l.142-144, « Navigation fluviale » — Rochers et eaux peu profondes, Eaux peu profondes"
+        "note": "MSRC 31 l.25-27, « Navigation fluviale » — Rochers et eaux peu profondes, Eaux peu profondes"
       }
     },
     {
@@ -170,13 +166,12 @@
           }
         }
       },
-      "ref": "MSRC 06 l.69-85",
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 25,
-        "note": "MSRC 06 l.69-91, « Les fleuves de l’Empire » — Négocier les écluses"
+        "note": "MSRC 24 l.21-36, MSRC 25 l.3-7, « Les fleuves de l’Empire » — Négocier les écluses"
       },
-      "maison": "MyEdO/game#7624 : le livre ne chiffre pas le charpentier de l’écluse (MSRC 06 l.73) : 50, la valeur du constructeur d’un port (MDG 13 l.641) ; le groupe paie les travaux et l’amende à hauteur de ses bourses ; la Sociabilité auprès de l’éclusier et des voyageurs retardés (l.75) n’a pas d’objet, le trajet n’ouvrant aucun dialogue avec eux."
+      "maison": "MyEdO/game#7624 : le livre ne chiffre pas le charpentier de l’écluse (MSRC 24 l.25) : 50, la valeur du constructeur d’un port (MDG 69 l.7) ; le groupe paie les travaux et l’amende à hauteur de ses bourses ; la Sociabilité auprès de l’éclusier et des voyageurs retardés (MDG 61 l.39) n’a pas d’objet, le trajet n’ouvrant aucun dialogue avec eux."
     },
     {
       "id": "encrassement",
@@ -185,7 +180,6 @@
       "etat": {
         "id": "encrasse"
       },
-      "ref": "SYL 09 l.137",
       "source": {
         "book": "sylvania",
         "page": 23,
@@ -204,7 +198,6 @@
         "plusDR": true,
         "echouageChancePct": 20
       },
-      "ref": "SYL 09 l.138",
       "source": {
         "book": "sylvania",
         "page": 23,
@@ -216,7 +209,6 @@
       "label": "Échouage",
       "kind": "certain",
       "echouage": true,
-      "ref": "SYL 09 l.139",
       "source": {
         "book": "sylvania",
         "page": 23,

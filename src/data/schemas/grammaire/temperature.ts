@@ -2,8 +2,6 @@
  * Une TEMPÉRATURE de la météo (`weather.json › temperatures[]`), commune à la terre et à la mer : l'exigence de son
  * Test d'Exposition, sa porte optionnelle et la suite d'un échec (`consequence`), un Flow joué une fois sur le héros qui l'a raté
  * (`REGIMES_DES_HEROS_VISES`).
- *
- * Structure du domaine (`structureDuDomaine`) : la température, que seul `weather.json` compose.
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
@@ -14,12 +12,11 @@ import { sourceRefSchema } from './valeurs/source';
 import { ref } from './ref';
 import { mecaniqueDe } from './mecanique/opsRecursives';
 import { REGIMES_DES_HEROS_VISES } from './mecanique/regimes';
-import { structureDuDomaine } from './interne/domaine';
 
 /** L'équipement qui protège d'une température, à l'Étape : les capacités d'objet que porte le héros (`capabilities`), l'abri
  *  que la route fournit (`abri`), la dispense quand rien ne manque et les crans de Difficulté qu'ajoute chaque pièce
- *  manquante. EDOC 08 l.90 ; LDB 65 l.44 */
-const equipementSchema = structureDuDomaine(nommerChamps(z.strictObject({
+ *  manquante. EDOC 052 l.43 ; LDB 65 l.44 */
+const equipementSchema = nommerChamps(z.strictObject({
   capabilities: z.array(capaciteDObjetSchema),
   abri: z.boolean(),
   dispenseSiComplet: z.boolean(),
@@ -34,13 +31,10 @@ const equipementSchema = structureDuDomaine(nommerChamps(z.strictObject({
   abri: { label: 'Abri' },
   dispenseSiComplet: { label: 'Aucun Test si rien ne manque' },
   cransParPieceManquante: { label: 'Crans de Difficulté par pièce manquante' },
-}), {
-  raison: 'l’équipement qui protège d’une température, que seule la température compose : lu par la fabrique du Test d’Exposition à l’Étape (#6655)',
-  ticket: 6498,
 });
 
-/** MDG 13 l.202-224 ; EDOC 08 l.90, l.92, l.122 ; LDB 18 l.328 ; LDB 65 l.44 */
-export const temperatureSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** MDG 63 l.43-65 ; EDOC 052 l.43, l.45, l.75 ; LDB 18 l.326 ; LDB 65 l.44 */
+export const temperatureSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
   testEveryHours: z.number().min(1 / 60).optional(), // L’horloge avance à la minute. CRB 037 l.55
@@ -70,7 +64,4 @@ export const temperatureSchema = structureDuDomaine(nommerChamps(z.strictObject(
   gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : le Test d’Exposition de l’Étape et la suite d’un échec ne se jouent que si cette règle optionnelle est active' },
   consequence: { label: 'Suite d’un échec', hint: 'Ce qu’un Test d’Exposition raté à cette température déclenche en plus de son escalade, joué sur le héros qui l’a raté' },
   source: { label: 'Source' },
-}), {
-  raison: 'une température de la météo, une seule collection pour la terre et la mer : référencée par les conditions de météo et par la table marine (#6655)',
-  ticket: 6498,
 });

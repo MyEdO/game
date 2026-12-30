@@ -1,4 +1,4 @@
-import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, libelleDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../../data/schemas/catalogue/libelles';
 import { carriereOuverteA } from '../../data/schemas/catalogue/carrieresAleatoires';
@@ -126,7 +126,7 @@ function lumiere(ent: Scene['entities'][number], cat: Catalogue): (Choix | Ligne
     boutonDEdition('lumiere/plus', t('ecran.editeur.lumiere.plus'), rayon(l.radiusM + PAS_DE_RAYON)),
     choix('lumiere/ton', t('ecran.editeur.lumiere.ton'), [
       boutonDEdition('lumiere/ton/herite', t('ecran.editeur.lumiere.ton.herite'), { geste: 'entite', patch: { light: heritee } }, l.tone === undefined),
-      ...lightTones.map((ton) => boutonDEdition(`lumiere/ton/${ton.id}`, ton.label, { geste: 'entite', patch: { light: { ...ent.light, tone: ton.id } } }, l.tone === ton.id)),
+      ...lightTones.map((ton) => boutonDEdition(`lumiere/ton/${ton.id}`, ton.label, { geste: 'entite', patch: { light: { ...ent.light, tone: { id: ton.id } } } }, l.tone?.id === ton.id)),
     ], 'liste'),
   ];
 }
@@ -222,7 +222,7 @@ function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix 
 }
 
 /** Le parcours de carrière du personnage `ent`, s'il part d'une fiche du catalogue de la session `s`
- *  (`ficheDePersonnage`, EDO 11 l.19), au porteur de son profil : chaque carrière, la dernière actuelle, à son Niveau
+ *  (`ficheDePersonnage`, EDO 79 l.15), au porteur de son profil : chaque carrière, la dernière actuelle, à son Niveau
  *  ou à retirer ; les Talents choisis de chacun de ses Niveaux atteints ; la Compétence de chacun de ses emplacements à
  *  choix ; une carrière à ajouter, qui devient l'actuelle, parmi celles qu'ouvre l'espèce de naissance de la fiche quand elle
  *  en a une (`carriereOuverteA`, ADE3 68 l.5), qui n'offre ni Compétence ni Talent interdit à cette espèce (`interditALEspece`) ; chaque emplacement de dotation de l'actuelle, l'emplacement
@@ -244,7 +244,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
   const parTalents = talentsDuParcours(p, cat).niveaux;
   const refusDuRang = (carrieres: ParcoursDeCarriere['carrieres']): string | null => {
     const faute = refusDuParcours({ carrieres }, porteur, cat);
-    const nom = (id: string) => entreeDe('careers', id, cat)?.label ?? id;
+    const nom = (id: string) => libelleDe('careers', id, cat);
     return faute?.motif === 'parcoursCarriereAProlonger' ? texteDeLaFaute({ ...faute, carriere: nom(faute.carriere), prolongee: nom(faute.prolongee) }) : null;
   };
   const etapes = Object.entries(p.carrieres).flatMap(([id, niveau]) => {
@@ -334,7 +334,7 @@ function profilDeLEntite(s: SessionDEdition, ent: Scene['entities'][number]): Li
 function sorts(s: SessionDEdition, ent: Scene['entities'][number]): Ligne[] {
   const fiche = ficheEditee(ent, projetEdite(s).narratif, s.catalogue);
   if (!fiche) return [];
-  const liste = (ids: readonly string[]) => ids.map((id) => entreeDe('spells', id, s.catalogue)?.label ?? id).join(', ') || t('ecran.editeur.profil.aucun');
+  const liste = (ids: readonly string[]) => ids.map((id) => libelleDe('spells', id, s.catalogue)).join(', ') || t('ecran.editeur.profil.aucun');
   const imprimes = sortsImprimes(fiche.porteurDeFiche, s.catalogue);
   if (imprimes) return [ligne('sorts/imprimes', t('ecran.editeur.sorts.imprimes', { liste: liste(imprimes) }))];
   return listesDeSorts(fiche, s.catalogue).length ? [ligne('sorts/connus', t('ecran.editeur.sorts.connus', { liste: liste(fiche.spells ?? []) }))] : [];

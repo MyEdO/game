@@ -1,6 +1,6 @@
 /**
- * Les dés d'une maladie à la porte : leur fenêtre, leur siège et la suite qui les attend. LDB 20 l.10-14, l.200 ;
- * EDOC 08 l.92 ; EDOC 09 l.21 ; #6539
+ * Les dés d'une maladie à la porte : leur fenêtre, leur siège et la suite qui les attend. LDB 20 l.10-14, l.194 ;
+ * EDOC 052 l.45 ; EDOC 055 l.13 ; #6539
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -111,7 +111,7 @@ describe('la maladie que pose une op', () => {
 });
 
 describe('le temps que la maladie attend', () => {
-  it('déclarée avant son dé d’incubation, elle n’attend plus que sa Durée (EDOC 09 l.21)', () => {
+  it('déclarée avant son dé d’incubation, elle n’attend plus que sa Durée (EDOC 055 l.13)', () => {
     const h = heros('h1');
     h.diseases = [contractDisease(MALADIE, undefined, CATALOGUE)!];
     declareDisease(h, h.diseases[0]);

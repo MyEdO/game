@@ -29,9 +29,9 @@ const CAT = catalogueDeTest({
     { id, type: 'stakes', label: id, cascade: 'combat', template: 'L’ordre du combat.', form: 'descripteur', source: { book: 'livre-de-base', page: 156 } })),
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
-    { id: 'combat-methode-initiative', type: 'reglesOptionnelles', label: 'Initiative', ref: 'LDB 13 l.29',
+    { id: 'combat-methode-initiative', type: 'reglesOptionnelles', label: 'Initiative', citation: 'LDB 13 l.29',
       group: 'Combat', kind: 'mode', default: 'fixed-i', options: ['fixed-i', 'roll-i', 'roll-bi'] },
-    { id: 'vents-tourbillonnants', type: 'reglesOptionnelles', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-189',
+    { id: 'vents-tourbillonnants', type: 'reglesOptionnelles', label: 'Vents Tourbillonnants', citation: 'LDB 46 l.182-192',
       group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'] },
   ],
 });

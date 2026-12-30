@@ -1,7 +1,7 @@
 /**
  * La magie du lieu dans tout Test de magie du noyau (`magieDuLieu`) : chaque voie du jet d'Incantation, la Focalisation, le
- * Contre-sort, la Dissipation étendue, le NI et les chances que lit l'IA. EER 040 l.15 ; EER 084 l.7-423 ; VDM 14 l.353 ;
- * LDB 46 l.22-24, l.130-132, l.156-162 ; LDB 17 l.23-24, l.68
+ * Contre-sort, la Dissipation étendue, le NI et les chances que lit l'IA. EER 040 l.15 ; EER 084 l.7-423 ; VDM 89 l.29 ;
+ * LDB 46 l.22-24, l.133-135, l.159-165 ; LDB 17 l.23-24, l.68
  */
 import { canauxDuDomaine } from '../engine/items/gabarit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -251,7 +251,7 @@ describe('les DR propres au Test se lisent à l’écran', () => {
     expect(jetEnVue().modsDR).toBeUndefined();
   });
 
-  it('en mer, la ligne de la mer nomme le Vent du Domaine (MDG 02 l.183)', () => {
+  it('en mer, la ligne de la mer nomme le Vent du Domaine (MDG 11 l.13)', () => {
     entrer(NUE, mage('m', 'groupe', 'cieux'));
     banc.setState({ travelPlan: { mode: 'mer', sea: { weather: { vent: 'violente-tempete' } } } as never });
     g().incanterLeSort('m', CIEUX.id);
@@ -273,7 +273,7 @@ describe('les DR propres au Test se lisent à l’écran', () => {
   });
 });
 
-describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
+describe('le NI du lieu est le même partout (VDM 89 l.29)', () => {
   it('à la fenêtre, à la ligne de jet, sur chaque voie du jet, après « +1 DR » et comme cible de Focalisation', () => {
     const ni = (BETE.cn ?? 0) + HAUSSE;
     entrer(PUITS, mage('m'));
@@ -293,7 +293,7 @@ describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
     expect(courante()).toMatchObject({ kind: 'focalisation', extendedDrTarget: ni });
   });
 
-  it('la réserve de Focalisation qui atteint ce NI sert le lancement et se consume (LDB 46 l.132)', () => {
+  it('la réserve de Focalisation qui atteint ce NI sert le lancement et se consume (LDB 46 l.135)', () => {
     entrer(SOURCE_VIVE, { ...mage('m'), focus: { spell: BETE.id, dr: (BETE.cn ?? 0) - 1 } });
     g().incanterLeSort('m', BETE.id);
     imposerLesD100(DE);
@@ -303,7 +303,7 @@ describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
     expect(vivant('m').focus).toBeUndefined();
   });
 
-  it('le Sort garanti part à ce DR, et le Sort durable garde ce NI à dissiper (LDB 46 l.158)', () => {
+  it('le Sort garanti part à ce DR, et le Sort durable garde ce NI à dissiper (LDB 46 l.161)', () => {
     const ni = (BETE.cn ?? 0) + HAUSSE;
     entrer(PUITS, mage('m'));
     const dits: unknown[] = [];
@@ -316,7 +316,7 @@ describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
 });
 
 describe('Focalisation', () => {
-  it.each(['4e', '5e'] as const)('%s : ses lignes de tout jet s’affichent et comptent une fois, à chaque dé (LDB 46 l.150 ; EER 040 l.15)', (coeur) => {
+  it.each(['4e', '5e'] as const)('%s : ses lignes de tout jet s’affichent et comptent une fois, à chaque dé (LDB 46 l.153 ; EER 040 l.15)', (coeur) => {
     const focaliser = (magie: MagicEnvironment, m: Combatant, de: number) => {
       entrerAuCoeur(coeur, magie, m);
       g().focaliserLeSort('m', BETE.id);
@@ -351,7 +351,7 @@ describe('Focalisation', () => {
   });
 });
 
-describe('Contre-sort (LDB 46 l.156)', () => {
+describe('Contre-sort (LDB 46 l.159)', () => {
   /** Le Contre-sort du mage au dé `de`, contre l'incantation figée d'un ennemi : sa rangée jetée. */
   function contrer(magie: MagicEnvironment, de: number) {
     const m = mage('m');
@@ -386,7 +386,7 @@ describe('Contre-sort (LDB 46 l.156)', () => {
   });
 });
 
-describe('Dissipation étendue (LDB 46 l.158-162)', () => {
+describe('Dissipation étendue (LDB 46 l.161-165)', () => {
   it('au château, le jeteur perd 3 DR et sa ligne nomme le lieu', () => {
     const dissiper = (magie: MagicEnvironment) => {
       const cible = combattantDeTest({ id: 'c', label: 'c', camp: 'neutre', activeEffects: [{ label: 'Maléfice', bonus: 0, duration: { scale: 'permanent' }, spell: { spellId: BETE.id, ni: 9, casterId: 'x', label: 'Maléfice' } }] });

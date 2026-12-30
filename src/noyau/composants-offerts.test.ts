@@ -1,6 +1,6 @@
 /**
  * Composants d'incantation offerts par la fiche (`composantsOfferts`) : un Sort offert est EXACTEMENT un
- * Sort connu que `refusAchatDeComposant` ne refuse pas, la bourse couvrant tout. LDB 46 l.107-113
+ * Sort connu que `refusAchatDeComposant` ne refuse pas, la bourse couvrant tout. LDB 46 l.110-116
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -17,7 +17,7 @@ function mageRiche() {
   return { ...withBourseMoney(hero, toMoney({ gold: 100 }), idsDeTest), spells: CONNUS };
 }
 
-describe('composantsOfferts — l’offre de la fiche est le verdict du geste (LDB 46 l.107-113)', () => {
+describe('composantsOfferts — l’offre de la fiche est le verdict du geste (LDB 46 l.110-116)', () => {
   it('offre exactement les Sorts connus que le refus ne refuse pas', () => {
     const hero = mageRiche();
     const offerts = composantsOfferts(hero).filter((o) => o.refus === null).map((o) => o.id);

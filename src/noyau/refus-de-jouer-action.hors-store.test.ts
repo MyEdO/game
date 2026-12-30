@@ -81,7 +81,7 @@ const PATIENTS: Record<ActePayant, () => Combatant> = {
   infection: () => heros({ infectionsDePlaie: 1 }), // CRB 038 l.31
   maladie: () => heros({ diseases: [maladieDeclareeDeTest(PLAIE_DE_TEST, banc.getState().catalogue)] }), // CRB 039 l.67
   incision: () => heros({ diseases: [maladieDeclareeDeTest(PESTE_DE_TEST, banc.getState().catalogue)] }), // CRB 039 l.153
-  aideMedicale: () => heros({ traumas: [{ uid: 'luxation', id: 'epaule-luxee', label: 'Épaule luxée', location: 'brasG', drCible: 6, awaitingMedicalAid: true } as never] }), // LDB 18 l.306-311
+  aideMedicale: () => heros({ traumas: [{ uid: 'luxation', id: 'epaule-luxee', label: 'Épaule luxée', location: 'brasG', drCible: 6, awaitingMedicalAid: true } as never] }), // LDB 18 l.304-309
   blessures: () => heros({ wounds: blessuresDeBase(12, 6) }),
   hemorragique: () => heros({ conditions: [{ id: 'hemorragique', value: 1 }] }),
   traumatisme: () => heros({ traumas: avecSequelles([], [traumaAuxDes(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 3, d10: 5 }, 'brasG', banc.getState().catalogue)]) }),
@@ -121,7 +121,7 @@ describe('chaque soin `medicalAid` offert : le refus de l’offre est celui que 
   });
 });
 
-describe('le Talent Chirurgie d’un PNJ (LDB 10 l.184)', () => {
+describe('le Talent Chirurgie d’un PNJ (LDB 10 l.182)', () => {
   it('sans le Talent, la sœur ne propose pas l’acte `chirurgie`, à l’offre comme aux `refs`', () => {
     const flow = effet({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'chirurgie' }] });
     poser(flow, [PATIENTS.chirurgie()], soeur(false));
@@ -260,7 +260,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['ambitionLost (héros absent)', { type: 'ambitionLost', heroId: 'absent' }, () => { banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': true })); return {}; }, null, { motif: 'aucuneCible' }],
     ['inflictTrauma', { type: 'inflictTrauma', trauma: { id: 'fracture-bras-mineure' }, localisation: 'brasD', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['giveSin', { type: 'giveSin', amount: 1, heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
-    ['givePossession', { type: 'givePossession', nature: 'bete', ref: { id: 'cheval', type: 'creature' }, heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
+    ['givePossession', { type: 'givePossession', nature: 'bete', possession: { id: 'cheval', type: 'creature' }, heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['inflictNightmares', { type: 'inflictNightmares', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['giveTrapping', { type: 'giveTrapping', custom: 'Fiole', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['poserAmbition', { type: 'poserAmbition', ambitionId: 'inconnue', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],

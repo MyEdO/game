@@ -746,7 +746,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
       combattants: () => { const c = adversaire(1, 4, 5); poserLElan(c, 5); const moi = expert(); poserLElan(moi, 0); return auContact(moi, c); },
       preparer: () => banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { groupe: 5, ennemis: 0 } } })),
     },
-    // La réserve du camp, sous l'option qui l'ouvre. AA 11 l.30-40
+    // La réserve du camp, sous l'option qui l'ouvre. AA 84 l.29-39
     aLaReserve: {
       combattants: () => auContact(ordinaire(), adversaire(1, 4, 5)),
       preparer: () => { reglerLaPartie('combat-aa-avantage-groupe', true); verserLesReserves(banc, 0, 6); },

@@ -1,4 +1,4 @@
-/** L'issue d'un Test résolu sans fenêtre se joue une fois, sur les Crampes abdominales : MSRC 16 l.146-152. #7606 */
+/** L'issue d'un Test résolu sans fenêtre se joue une fois, sur les Crampes abdominales : MSRC 56 l.9-15. #7606 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { deDeLaPartie, deFixe, deMax } from '../engine/dice.testkit';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';

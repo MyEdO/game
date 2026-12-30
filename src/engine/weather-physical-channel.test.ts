@@ -7,7 +7,7 @@ import { Combatant, Weapon, type ModLine } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 /**
- * CONFORMANCE TRANSVERSALE du canal météo « Tests physiques » (EDOC 8 l.82, #341). LE test qui aurait
+ * CONFORMANCE TRANSVERSALE du canal météo « Tests physiques » (EDOC 052 l.35, #341). LE test qui aurait
  * attrapé le trou de la DÉFENSE (et de l'Empoignade) AVANT l'audit : il déroule LA MÊME condition (pluie
  * diluvienne) sur les QUATRE familles de Test physique — ATTAQUE (CC/CT), DÉFENSE (Parade→CC / Esquive→Ag),
  * ACTIVITÉ de voyage (carac de la compétence), FORCE brute (Empoignade) — et exige que le −10 arrive dans

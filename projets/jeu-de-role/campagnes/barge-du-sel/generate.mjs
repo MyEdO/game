@@ -20,7 +20,7 @@ import { effetDArgentDuGroupe, emptyNarratif } from '../../../../src/noyau/index
  *  (`projets/jeu-de-role/campagnes/barge-du-sel/barge-du-sel-projet.json`), le CLI ci-dessous n'en est que la voie d'écriture.
  *  Rejouable à volonté dans un même process — garde `projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`. */
 export function build() {
-/** Compétences NAVALES d'un marin représentant (MDG 14 l.39) — barreur (Voile) / canonnier (Poudre noire) : de
+/** Compétences NAVALES d'un marin représentant (MDG 72 l.34) — barreur (Voile) / canonnier (Poudre noire) : de
  *  quoi que la coque MANŒUVRE et FASSE FEU à la couche Mer. Témoin cohérent avec `loup-et-saumure`. */
 const HELM_SKILLS = [{ id: 'voile', value: 55 }, { id: 'ramer', value: 45 }];
 const GUN_SKILLS = [{ id: 'projectiles', spec: 'poudre-noire', value: 55 }];
@@ -128,7 +128,7 @@ scenes.push(scene({
   meteo: { visibilite: { id: 'brouillard' } },
   base: 'eau',
   legend: { '=': 'planches' },
-  // COUCHE MER (10 m/case, MDG 13 l.361 : 1 point de Distance = 10 m → 1 case). Duel de coques NAVIRE-UNITÉ, témoin
+  // COUCHE MER (10 m/case, MDG 65 l.11 : 1 point de Distance = 10 m → 1 case). Duel de coques NAVIRE-UNITÉ, témoin
   // du modèle : l'IA de coque (`runShipAI`) manœuvre la cogue pirate pour aligner sa bordée puis fait feu ; le
   // joueur joue le tour de la Louve grise. Coques ouvertes à ~150 m (15 cases) → l'approche se JOUE. Cf. loup-et-saumure.
   metresPerTile: 10,
@@ -142,7 +142,7 @@ scenes.push(scene({
     marine('louve-helm', 3, 6, 'Timonier de la Louve grise', HELM_SKILLS, 'marin'),
     marine('louve-gun', 3, 8, 'Canonnier de la Louve grise', GUN_SKILLS, 'artilleur-de-navire'),
     // Trait naval du catalogue (`naval-traits.json`, kind:'trait') posé en amélioration d'INSTANCE sur la
-    // coque pirate — « Renforcé » (MDG 12 l.179), thématiquement une coque de pirates
+    // coque pirate — « Renforcé » (MDG 55 l.71), thématiquement une coque de pirates
     // renforcée pour l'abordage. Passagers : les pirates + le chef, + un barreur/canonnier compétents.
     hull('cogue-pirate', 'cogue', 18, 7, 'O', 'La cogue pirate', ['pirate-1', 'pirate-2', 'chef-pirate-1', 'cogue-helm', 'cogue-gun'],
       [armedPoste('canon-moyen', 'tribord', { 'boulet-et-poudre': 12 }),

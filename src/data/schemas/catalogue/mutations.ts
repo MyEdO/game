@@ -70,12 +70,12 @@ export function mutationAt(table: string, roll: number, cat: Catalogue): Mutatio
   return mutationOfRow(findTableEntry(tableOf(table, cat).entries, roll).id, roll, cat);
 }
 
-/** La sous-table que tire la rangée de la mutation `m` dans la table `table`, `null` si elle n'en tire aucune. EDOC 12 l.152 */
+/** La sous-table que tire la rangée de la mutation `m` dans la table `table`, `null` si elle n'en tire aucune. EDOC 084 l.101 */
 export const mutationSubTableFor = (table: string, m: Pick<Mutation, 'id'>, cat: Catalogue): string | null =>
   tableOf(table, cat).entries.find((r) => r.id === m.id)?.sousTable?.id ?? null;
 
 /** Les mutations FEUILLES de la table `table`, dans l'ordre de ses lignes : une ligne à sous-table (`mutationSubTableFor`)
- *  y est remplacée par les feuilles de sa sous-table, comme `tirerLaMutation` la suit. EDOC 12 l.70 ; EDOC 12 l.152 */
+ *  y est remplacée par les feuilles de sa sous-table, comme `tirerLaMutation` la suit. EDOC 084 l.19 ; EDOC 084 l.101 */
 export function mutationsFeuillesDeLaTable(table: string, cat: Catalogue): string[] {
   return mutationTableRows(table, cat).flatMap((r) => {
     const sub = mutationSubTableFor(table, garanti(entreeDe('mutations', r.id, cat), r.id, 'mutation de la ligne'), cat);

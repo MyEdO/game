@@ -1317,7 +1317,7 @@ describe('l’éditeur de carte au poste, le combat et l’ameublement', () => {
     expect(annulee.surcouche.reperes.map((r) => r.id), 'un seul cran : l’annulation retire les quatre').toEqual(avant.map((r) => r.id));
   });
 
-  it('un personnage de carrière : un Talent qu’ajoute un Talent choisi est offert aux Niveaux suivants (LDB 10 l.467 ; #773)', () => {
+  it('un personnage de carrière : un Talent qu’ajoute un Talent choisi est offert aux Niveaux suivants (LDB 10 l.465 ; #773)', () => {
     const { editer } = auPoste(contenuDeLEditeur);
     const jouer = (edition: unknown) => editer({ edition });
     const presser = (b: Bouton) => editer(b.jeu);

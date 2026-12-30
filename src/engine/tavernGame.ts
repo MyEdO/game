@@ -1,4 +1,4 @@
-/** NADJ 16 l.9-11 */
+/** NADJ 54 l.9-11 */
 import { resolveOpposed, easeDifficulty, bumpSL, TestResult } from './tests';
 import { Difficulty, type Combatant } from './types';
 import { hasTalent } from './magic';
@@ -9,17 +9,17 @@ import { pluriel, t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 
 export type TavernGame = EntreeDuDataset<'tavernGames'>;
-/** NADJ 16 l.82 */
+/** NADJ 60 l.19 */
 export type TavernSpecial = NonNullable<TavernGame['specials']>[number];
 
-/** NADJ 16 l.9-11 */
+/** NADJ 54 l.9-11 */
 export const TAVERN_FAST_RULE = 'jeux-de-taverne-rapides';
 
 export function tavernFastRegime(cat: Catalogue = catalogueDuProcessus()): boolean {
   return regle(TAVERN_FAST_RULE, cat) === true;
 }
 
-/** NADJ 16 l.11 */
+/** NADJ 54 l.11 */
 export function fastTavernGame(g: TavernGame): TavernGame {
   const test: Pick<TavernGame, 'skill' | 'characteristic'> = g.fastSkill ?? { skill: g.skill ?? { id: 'pari' } };
   return {
@@ -40,7 +40,7 @@ export function findTavernGameById(id: string, cat: Catalogue = catalogueDuProce
 }
 
 /** L'unité de score d'un jeu accordée à un compte `n` (`scoreUnit`/`scoreUnitSingular`) ; des DR sans unité déclarée.
- *  NADJ 16 l.11 */
+ *  NADJ 54 l.11 */
 export function uniteDeScore(game: Pick<TavernGame, 'scoreUnit' | 'scoreUnitSingular'>, n: number): PlayerText {
   if (!game.scoreUnit) return t('jet.uniteDR');
   return dataLabel(pluriel(n) ? game.scoreUnit : (game.scoreUnitSingular ?? game.scoreUnit));
@@ -59,7 +59,7 @@ export interface TavernGameResult {
   rounds: number;
 }
 
-/** Difficulté du Test de jeu de taverne (variante rapide, l.9-11 / Bras de fer l.34) — Intermédiaire (+0). */
+/** Difficulté du Test de jeu de taverne (variante rapide, NADJ 54 l.9-11 / Bras de fer NADJ 57 l.7) — Intermédiaire (+0). */
 export const TAVERN_TEST_DIFFICULTY: Difficulty = 'intermediaire';
 
 /** DR d'une manche, plafonné par `drCap` sur une réussite (Boules : « Le DR maximal est de 6 DR »). */
@@ -75,7 +75,7 @@ export interface TavernRoundOutcome {
 }
 
 /**
- * NADJ 16 l.34/57
+ * NADJ 57 l.7, NADJ 59 l.7
  *
  * Décide UNE manche depuis deux `TestResult` DÉJÀ roulés par l'appelant (#370) : elle ne roule RIEN —
  * rouler ET décider ici contournerait le seam de jet côté joueur. Elle ne fait QUE décider, comme
@@ -89,26 +89,26 @@ export function resolveTavernRound(
   const ps = roundSL(playerTR, game.drCap) + (drBonus.joueur ?? 0);
   const os = roundSL(opponentTR, game.drCap) + (drBonus.adversaire ?? 0);
   const opp = resolveOpposed(bumpSL(playerTR, ps - playerTR.sl), bumpSL(opponentTR, os - opponentTR.sl));
-  // NADJ 16 l.105 ; #1921 c.6233078802.
+  // NADJ 63 l.7 ; #1921 c.6233078802.
   const departageGeneral = game.tieBreak === undefined || opp.decidedBy === 'dr';
   const winner = !departageGeneral || opp.winner === 'egalite' ? 'egalite' : opp.winner === 'attaquant' ? 'joueur' : 'adversaire';
   return { winner, dr: { joueur: ps, adversaire: os } };
 }
 
-/** NADJ 16 l.82 */
+/** NADJ 60 l.19 */
 export function specialsApplicables(game: TavernGame, actor: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): TavernSpecial[] {
   if (!actor) return [];
   return (game.specials ?? []).filter((s) => hasTalent(actor, s.hasTalent, cat));
 }
 
 /** La Difficulté DE BASE d'un Test du jeu : celle de l'option retenue, sinon celle du jeu
- *  (NADJ 16 l.90, l.105, l.125, l.145), sinon Intermédiaire (LDB 12 l.166). PUR. */
+ *  (NADJ 61 l.9, NADJ 63 l.7, NADJ 66 l.7, NADJ 69 l.7), sinon Intermédiaire (LDB 12 l.166). PUR. */
 export function difficulteDeBase(game: TavernGame, choix?: number): Difficulty {
   return game.options?.[choix ?? 0]?.test.difficulty ?? game.difficulty ?? TAVERN_TEST_DIFFICULTY;
 }
 
 /** La Difficulté d'un Test du jeu POUR UN JOUEUR : la Difficulté de base, transformée par SES
- *  Spéciaux dans leur ordre de déclaration (NADJ 16 l.82). PUR. */
+ *  Spéciaux dans leur ordre de déclaration (NADJ 60 l.19). PUR. */
 export function difficulteDuJoueur(base: Difficulty, specials: readonly TavernSpecial[]): Difficulty {
   return specials.reduce<Difficulty>(
     (d, s) => (s.effet === 'cran' ? easeDifficulty(d, s.steps) : s.difficulty),

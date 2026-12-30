@@ -66,10 +66,10 @@ Si un combat éclate, reportez-vous aux profils de la page 9 pour les coupe-jarr
 
 Les Joueurs qui ont l'habitude de traiter avec les hommes de main chargés des extorsions et autres chantages trouvent Hannes plutôt inhabituel. En effet, il apparaît comme un personnage prévenant, voire respectueux, lorsqu'il explique à regret pourquoi il serait préférable pour toutes les parties concernées de passer à autre chose, afin que chacun puisse terminer la journée avec toutes ses dents. Mais il ne faut pas prendre sa politesse pour de la faiblesse : au besoin, Hannes n'hésite pas à administrer une sérieuse raclée « regrettable » à ses opposants.
 
-|                                                               | HANNES |    |    |    |    |    |    |    |    |    |    |
-|---------------------------------------------------------------|--------|----|----|----|----|----|----|----|----|----|----|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |        |    |    |    |    |    |    |    |    |    | B  |
-| 4                                                             | 55     | 50 | 45 | 35 | 30 | 30 | 30 | 30 | 65 | 45 | 16 |
+| HANNES |     |     |     |     |     |     |     |     |     |     |     |
+|--------|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
+| M      | CC  | CT  | F   | E   | I   | Ag  | Dex | Int | FM  | Soc | B   |
+| 4      | 55  | 50  | 45  | 35  | 30  | 30  | 30  | 30  | 65  | 45  | 16  |
 
 **Compétences :** Commandement 55, Corps à corps (Base) 65, Esquive 45
 
@@ -130,10 +130,10 @@ L'entrepôt, qui abrite également un bureau, est une structure de 18 mètres su
 
 L'intérieur est un dédale de caisses et de barils étiquetés à destination des quatre coins de l'Empire. La plupart sont des faux, attendant d'accueillir des marchandises de contrebande. Dans une zone dégagée à l'arrière de l'entrepôt se trouve une trappe en bois fermée mais non verrouillée, qui mène au repaire du vizir Bhar au sous-sol. Près du mur du fond, partiellement cachée derrière des caisses, une corde relie le bureau, situé dans les combles, au sous-sol. Theodor s'en sert pour alerter Bhar.
 
-|                                                               | ZOMBIES AMÉLIORÉS DE BHAR |    |   |    |    |   |    |    |   |   |   |    |
-|---------------------------------------------------------------|---------------------------|----|---|----|----|---|----|----|---|---|---|----|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                           |    |   |    |    |   |    |    |   |   |   | B  |
-|                                                               | 3                         | 40 | – | 40 | 40 | 5 | 10 | 15 | – | – | – | 16 |
+| ZOMBIES AMÉLIORÉS DE BHAR |     |     |     |     |     |     |     |     |     |     |     |
+|---------------------------|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
+| M                         | CC  | CT  | F   | E   | I   | Ag  | Dex | Int | FM  | Soc | B   |
+| 3                         | 40  | –   | 40  | 40  | 5   | 10  | 15  | –   | –   | –   | 16  |
 
 **Traits :** Arme (Gourdin) +8, Brutal, Fabriqué, Infravision, Insensible à la douleur, Instable, Mort-vivant, Perturbant, Peur 2, Territorial
 

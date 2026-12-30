@@ -5,12 +5,12 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { ref, refs } from './ref';
-import { structureDuDomaine } from './interne/domaine';
 
-export const seuleGuerisonSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** La seule guérison d’un porteur. */
+export const seuleGuerisonSchema = nommerChamps(z.strictObject({
   manoeuvre: ref('maneuver'),
   saufDe: refs('trait').optional(),
 }), {
   manoeuvre: { label: 'par l’attaque' },
   saufDe: { label: 'et par les Traits' },
-}), { raison: 'la seule guérison d’un porteur, que seul un Trait compose', ticket: 7378 });
+});

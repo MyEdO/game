@@ -1,6 +1,6 @@
 /**
  * PERSUADER (MyEdO/game#7791) : ce que coûte un pot-de-vin à qui l'on corrompt, et combien écoutent un discours. PUR.
- * LDB 09 l.91-93, l.541-548 ; DSLF 096 l.5-28
+ * LDB 09 l.91-93, l.539-546 ; DSLF 096 l.5-28
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -24,6 +24,6 @@ export const foisLeRevenu = (rangee: string, gravite: Gravite, cat: Catalogue): 
 /** Le pot-de-vin `brass` tel que `c` le négocie. LDB 11 l.63 */
 export const potDeVinNegocie = (brass: number, c: Combatant, cat: Catalogue): number => Math.ceil(brass * partDuPotDeVin(c, cat) / 100);
 
-/** Combien de personnes le discours de `c`, réussi de `dr` DR, gagne au plus. LDB 09 l.91-93 ; LDB 10 l.866-884 */
+/** Combien de personnes le discours de `c`, réussi de `dr` DR, gagne au plus. LDB 09 l.91-93 ; LDB 10 l.862-880 */
 export const auditoireGagne = (c: Combatant, dr: number, cat: Catalogue): number =>
   (bonusDe(c, 'sociabilite', undefined, cat) + Math.max(0, dr)) * multiplicateurDAuditoire(c, 'charme', cat);

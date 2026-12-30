@@ -305,7 +305,7 @@ describe('la moitié des PX du patron (lot C)', () => {
   it('dans la branche d’un Test de scène : ses participants et leurs Hommes de main', () => {
     const banc = lie();
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' } }, flowFromEffects([pxA(20, { on: 'participants' })]), EMPTY_FLOW), 'Test', { heroId: 'a' });
-    // LDB 12 l.189, l.199
+    // LDB 12 l.189, l.200
     expect(participantsDuJet(testOuvert(banc.getState())!)).toEqual(['a', 'b', 'c']);
     expect(gains(banc, () => lesDesA(1, 1, () => { banc.getState().jetLancer('cascade', idDuTest(banc.getState())); banc.getState().jetValider('cascade'); }))).toEqual({ a: 20, b: 10, c: 20, r: 0 });
   });

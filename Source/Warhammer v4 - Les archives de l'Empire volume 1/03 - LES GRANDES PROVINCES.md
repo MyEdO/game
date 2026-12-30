@@ -1,0 +1,11 @@
+*Pages PDF 7*
+
+# <span id="page-6-0" data-folio="6"></span>• LES GRANDES PROVINCES •
+
+## **L'EMPIRE EN L'AN 2512 CI**
+
+Ce chapitre offre une brève présentation des Grandes Provinces de l'Empire et de certaines de ses provinces ordinaires les plus vastes, telles qu'elles étaient avant le début de *L'Ennemi Intérieur*. Pour en savoir plus sur l'état de l'Empire après cette campagne, veuillez vous reporter à **L'Empire en Ruines**, le cinquième volet de la campagne.
+
+Bien que certaines aient disparu et que d'autres soient apparues depuis la fondation de l'Empire, les Grandes Provinces sont les héritières des royaumes tribaux qui ont précédé l'Empire, rassemblés en une confédération par Sigmar. Leurs dirigeants sont à la tête des familles nobles les plus puissantes, parfois même les descendants directs des fondateurs. Bien que les titres spécifiques varient, le statut de chaque dirigeant est indiqué en ajoutant « grand » à son titre : « Grand Comte », « Grand Prince » et ainsi de suite. Ils portent également le titre de « Comte Électeur », indiquant leur droit de voter pour les nouveaux Empereurs, et portent un Croc runique comme symbole de leur fonction. À l'échelon inférieur se trouvent les dirigeants nobles des autres provinces, qui sont placés sous leurs ordres. Les « freiburgs » sont des villes et cités autonomes qui se sont vues accorder une charte par le grand dirigeant de la province, ou même par l'Empereur en personne. Cela les libère de leurs obligations envers la petite noblesse et leur octroie une autorité sur un petit territoire ainsi que le droit de lever des troupes et d'imposer des taxes.
+
+Bien que l'Empereur soit leur « seigneur », il ne dirige pas les Grandes Provinces. Les Comtes Électeurs considèrent l'Empereur comme le premier parmi leurs pairs. En effet, selon l'adage, chaque électeur qui se regarde dans le miroir voit l'Empereur le contempler en retour. Si un empereur fort peut exercer une influence considérable, un empereur faible se retrouve comme un berger dirigeant un troupeau de chats. Les électeurs s'efforcent constamment de protéger leurs provinces des interférences extérieures, tout en essayant d'accroître leur propre pouvoir. Bien que cette concurrence soit contenue au plus fort de l'Empire, elle a pu entraîner des conflits entre provinces et des guerres civiles à d'autres périodes.

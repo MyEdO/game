@@ -26,7 +26,7 @@ const DIT_DE_L_APPUI: Readonly<Record<FauteDAppui['faute'], (support: string) =>
 
 const cases = (tuiles: readonly { x: number; y: number }[]): string => tuiles.map((t) => `(${t.x},${t.y})`).join(' ');
 
-/** Une Cible psy désigne un personnage de sa scène. EDOC 11 l.646 ; #3045 */
+/** Une Cible psy désigne un personnage de sa scène. EDOC 078 l.31 ; #3045 */
 export function validerLesCibles({ p, s, refs, signaler }: SceneValidee): void {
   const absents = (de: Parameters<typeof individusNommes>[0]) => individusNommes(de, p.cat).filter((id) => !refs.entityIds.has(id));
   for (const e of s.entities) for (const id of absents(e))

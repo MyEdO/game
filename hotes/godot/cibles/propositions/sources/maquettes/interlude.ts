@@ -1,7 +1,7 @@
 /**
  * L'interlude en ville (#4411) : entre deux aventures, chaque héros envoie ses Activités dans un lieu de Bögenhafen ;
  * avant une bataille de masse, le camp de l'armée hors les murs offre celles de la préparation (LDB 22 l.5,
- * LDB 23 l.5-15, l.132-240 ; ADE II 08 l.60-108) (`../../lieux-et-nuit.md`, section `interlude`, et `../../combat-suite.md`,
+ * LDB 23 l.5-15, l.130-238 ; ADE II 28 l.4-52) (`../../lieux-et-nuit.md`, section `interlude`, et `../../combat-suite.md`,
  * section `bataille-de-masse-preparation`).
  */
 import type { Bouton, Element, Entite, LieuDuGeste } from '../../../../../../src/hote/elements.ts';

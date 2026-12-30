@@ -23,7 +23,7 @@ const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 const GRAINE = 2;
 const ROUNDS_MAX = 3;
 
-/** Effectif d'Équipe de la pièce `trappingId` (Qualité `arme-d-equipe`, AA 10 l.236-241). */
+/** Effectif d'Équipe de la pièce `trappingId` (Qualité `arme-d-equipe`, AA 79 l.11-16). */
 const equipeDe = (trappingId: string): number =>
   crewedTeamIndice({ qualities: findSiegeEngineById(trappingId)!.qualities.map(qualityInstance) });
 
@@ -68,7 +68,7 @@ describe('Brèche au canon (breche-au-canon)', () => {
       .toEqual(Array.from({ length: s.dimensions.w }, (_, x) => x).filter((x) => x !== 7).map((x) => [x, 9, 'N', 1]));
   });
 
-  it('ÉQUIPES COMPLÈTES : chaque pièce a l’effectif de sa Qualité, tous servants qualifiés (AA 10 l.230, AA 10 l.236-241)', () => {
+  it('ÉQUIPES COMPLÈTES : chaque pièce a l’effectif de sa Qualité, tous servants qualifiés (AA 79 l.5, AA 79 l.11-16)', () => {
     const affuts = scenarioConstruit.scene.entities.filter((e) => e.postes?.length);
     expect(affuts.length).toBeGreaterThan(0);
     const banc = ouvrirLeBanc();

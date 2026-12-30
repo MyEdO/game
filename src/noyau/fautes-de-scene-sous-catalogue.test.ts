@@ -181,7 +181,7 @@ describe('la Cible d’individu d’une scène (`individusNommes`) se lit dans l
   const parLaScene = (arg: string): Scene => ({
     ...emptyScene('s', 6, 6),
     entities: [nomme],
-    triggers: [{ id: 'don', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: flowFromEffects([{ type: 'givePossession', nature: 'bete', ref: { custom: statbloc('Chien', arg) } }]) }],
+    triggers: [{ id: 'don', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: flowFromEffects([{ type: 'givePossession', nature: 'bete', possession: { custom: statbloc('Chien', arg) } }]) }],
   });
   const individus = (s: Scene, cat: Catalogue) => validateScene([s], undefined, undefined, cat)
     .filter((w) => w.level === 'error' && w.message.includes('aucun personnage de la scène ne porte cet id'))

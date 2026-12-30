@@ -41,7 +41,7 @@ describe('tables.json — tables d’effets référençables', () => {
     }
   });
 
-  it('les 4 colonnes du Tableau des aspects démoniaques (EDOC 13) existent, une rangée par face de leur dé', () => {
+  it('les 4 colonnes du Tableau des aspects démoniaques (EDOC 103) existent, une rangée par face de leur dé', () => {
     for (const dom of ['nurgle', 'slaanesh', 'tzeentch', 'indivisible']) {
       const t = findEffectTableById(`allure-demoniaque-${dom}`);
       expect(t.die).toEqual({ n: 1, sides: 10 });

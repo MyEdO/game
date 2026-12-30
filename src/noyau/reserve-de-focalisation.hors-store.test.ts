@@ -1,5 +1,5 @@
 /**
- * Câblage noyau de la réserve de Focalisation : VDM 02 l.131-135, l.178 ; LDB 46 l.130-132, l.144 ; LDB 47 l.21.
+ * Câblage noyau de la réserve de Focalisation : VDM 10 l.131-135, l.178 ; LDB 46 l.133-135, l.147 ; LDB 47 l.21.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -68,7 +68,7 @@ function sorciere(): Combatant {
   });
 }
 
-describe('réserve de Focalisation — focaliser puis lancer un autre sort du même Vent (VDM 02 l.131)', () => {
+describe('réserve de Focalisation — focaliser puis lancer un autre sort du même Vent (VDM 10 l.131)', () => {
   it('2 DR focalisés sur petit sort : grand sort (NI 8) se lance au NI 6', () => {
     const w = sorciere();
     banc.setState({ party: [w] });
@@ -93,7 +93,7 @@ describe('DR de réussite borné à un Domaine, à l’étape de Focalisation (L
   });
 });
 
-describe('IA : la Focalisation est prête au NI sans réserve (LDB 46 l.128, l.132)', () => {
+describe('IA : la Focalisation est prête au NI sans réserve (LDB 46 l.131, l.135)', () => {
   function pretPour(dr: number, option = false): CastableSpell['focusState'] | undefined {
     regler(option);
     const w: Combatant = { ...sorciere(), camp: 'ennemis', pos: { x: 5, y: 5 }, focus: { spell: GRAND.id, dr } };
@@ -111,12 +111,12 @@ describe('IA : la Focalisation est prête au NI sans réserve (LDB 46 l.128, l.1
     expect(pretPour(GRAND.cn - 1)).not.toBe('ready');
   });
 
-  it('option active : DR sous le NI imprimé → pas prêt, même au-dessus du NI réduit (VDM 02 l.131-133)', () => {
+  it('option active : DR sous le NI imprimé → pas prêt, même au-dessus du NI réduit (VDM 10 l.131-133)', () => {
     expect(pretPour(5, true)).not.toBe('ready');
   });
 });
 
-describe('IA : Rounds de Focalisation espérés jusqu’au NI 0 (LDB 46 l.130, l.132 ; VDM 02 l.131, l.133)', () => {
+describe('IA : Rounds de Focalisation espérés jusqu’au NI 0 (LDB 46 l.133, l.135 ; VDM 10 l.131, l.133)', () => {
   /** Le plan de l'IA pour grand sort depuis la réserve focalisée `focus`, et les Rounds attendus depuis `dr` sur grand sort. */
   function plan(focus: { spellId: string; dr: number }, option: boolean) {
     regler(option);
@@ -162,7 +162,7 @@ function incanterAvec(de: number): void {
 
 const kindsDeLaCascade = () => (banc.getState().pendingCascade?.participants ?? []).map((p) => p.kind);
 
-describe('Dissipation d’un lancement focalisé (VDM 02 l.133, l.135, l.178)', () => {
+describe('Dissipation d’un lancement focalisé (VDM 10 l.133, l.135, l.178)', () => {
   it('Contre-sort gagné : Sort dissipé, réserve perdue, aucune Incantation Imparfaite', () => {
     const { lanceur, e } = auCombat({ spellId: PETIT.id, dr: 2 }, true);
     castSpell(banc.getState, banc.setState, lanceur, e, PROJECTILE.id, null);
@@ -184,7 +184,7 @@ describe('Dissipation d’un lancement focalisé (VDM 02 l.133, l.135, l.178)', 
   });
 });
 
-describe('Maladresse de Focalisation au journal du noyau (LDB 46 l.140 ; VDM 02 l.149)', () => {
+describe('Maladresse de Focalisation au journal du noyau (LDB 46 l.143 ; VDM 10 l.149)', () => {
   /** Les sévérités d'Incantation Imparfaite qu'un Round de Focalisation de petit sort au dé `de` raté fait naître, le dé
    *  tiré (`imposerLesD100`) ou saisi (option « Dés fixés », `jetImposerLeResultat('cascade')`). */
   function maladresse(option: boolean, de: number, voie: 'tire' | 'saisi' = 'tire'): string[] {
@@ -219,7 +219,7 @@ describe('Maladresse de Focalisation au journal du noyau (LDB 46 l.140 ; VDM 02 
   });
 });
 
-describe('Projectile magique sur soi avec une réserve (LDB 46 l.132 ; VDM 02 l.133)', () => {
+describe('Projectile magique sur soi avec une réserve (LDB 46 l.135 ; VDM 10 l.133)', () => {
   it('la réserve est dépensée avant la touche : aucun Test de Focalisation interrompue', () => {
     const { lanceur } = auCombat({ spellId: PETIT.id, dr: 2 });
     const avant = lanceur.wounds.current;
@@ -234,7 +234,7 @@ describe('Projectile magique sur soi avec une réserve (LDB 46 l.132 ; VDM 02 l.
   });
 });
 
-describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.648)', () => {
+describe('Sort lu au grimoire (LDB 46 l.135 ; LDB 47 l.21 ; VDM 76 l.26)', () => {
   function lectrice(): Combatant {
     const w = sorciere();
     w.talents = [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id as never, times: 1 }];
@@ -262,7 +262,7 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.648)', () =
     expect(incantationEnCours(banc.getState())!.result!.niRequired).toBe(0);
   });
 
-  it('option active : la réserve s’applique après le doublement (VDM 02 l.133)', () => {
+  it('option active : la réserve s’applique après le doublement (VDM 10 l.133)', () => {
     const w = focaliserPuisLire(lectrice(), PETIT.id, 3);
     banc.getState().incanterLeSort(w.id, GRAND.id, w.id);
     jeterLIncantation(banc.getState());
@@ -343,7 +343,7 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.648)', () =
     expect(incantationEnCours(banc.getState())).toMatchObject({ support: { uid: 'g1', grimoire: true }, result: { niRequired: 0 } });
   });
 
-  it('une main perdue ferme la lecture hors combat aussi, armes rangées ou non (LDB 18 l.263)', () => {
+  it('une main perdue ferme la lecture hors combat aussi, armes rangées ou non (LDB 18 l.261)', () => {
     const w = lectrice();
     banc.setState({ battle: null, party: [w] });
     expect(gesteDIncantation(banc.getState(), w.id, GRAND.id)!.refus, 'prémisse : une arme en main ne ferme rien hors combat').toBeNull();
@@ -365,7 +365,7 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.648)', () =
   });
 });
 
-describe('Réserve aboutie bornée au prochain Round (LDB 46 l.130, l.136, l.144)', () => {
+describe('Réserve aboutie bornée au prochain Round (LDB 46 l.133, l.139, l.147)', () => {
   const aboutie = () => { regler(false); return auCombat({ spellId: GRAND.id, dr: GRAND.cn }); };
   const reserveDe = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!.focus;
   const perteAuJournal = (entrees: readonly EntreeDuJournal[]) => entrees.some((e) => e.sorte === 'focalisation' && e.issue.genre === 'perdue' && e.issue.dr === GRAND.cn);
@@ -411,7 +411,7 @@ describe('Réserve aboutie bornée au prochain Round (LDB 46 l.130, l.136, l.144
     };
     const reserveHorsCombat = (id: string) => banc.getState().party.find((h) => h.id === id)!.focus;
 
-    it('sous l’option, la réserve vit le Round où elle se focalise, puis chaque Round passé à autre chose joue l’Interruption (VDM 02 l.139, l.153)', () => {
+    it('sous l’option, la réserve vit le Round où elle se focalise, puis chaque Round passé à autre chose joue l’Interruption (VDM 10 l.139, l.153)', () => {
       const id = aboutieHorsCombat(true);
       const passer = (rounds: number) => jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, rounds * TIME_COST.combatRound, banc.getState().gameTime + rounds * TIME_COST.combatRound);
       passer(1);

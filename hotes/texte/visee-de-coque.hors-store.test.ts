@@ -1,5 +1,5 @@
 /** La visée d'une coque choisie par l'hôte texte (#7491) : la charrette du livre visée aux roues se renverse, ses occupants
- *  à terre ; un emplacement qu'elle n'a pas se refuse et rien ne s'écrit. EDOC 07 l.314, l.334-343 */
+ *  à terre ; un emplacement qu'elle n'a pas se refuse et rien ne s'écrit. EDOC 047 l.5, l.25-34 */
 import { personnagesDeScene } from '../../src/noyau/monde/acteurDeScene';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fermerLaTable, table, verbe } from './hote.testkit';

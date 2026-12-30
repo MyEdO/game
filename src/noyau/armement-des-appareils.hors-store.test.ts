@@ -257,7 +257,7 @@ describe('la peinture du ballon de guerre (DPG 29 l.66)', () => {
   });
 });
 
-describe('l’armement d’une bataille à l’autre (MDG 12 l.412-426 ; AA 10 l.270-277)', () => {
+describe('l’armement d’une bataille à l’autre (MDG 57 l.45-59 ; AA 79 l.44-51)', () => {
   /** L'engin et le coffre de chaque pièce ; `null`, perdue. */
   const etatDe = (postes: readonly Pick<ShipPoste, 'item' | 'ammo'>[]) => postes.map(({ item, ammo }) => (item.destroyed ? null : [item.trappingId, ...(ammo ?? []).map((m) => m.qty)]));
   /** Une bataille du navire `vessel`, où l'on joue `geste` : ses pièces à l'entrée, et à la sortie. */
@@ -313,7 +313,7 @@ describe('l’armement d’une bataille à l’autre (MDG 12 l.412-426 ; AA 10 l
   });
 });
 
-describe('la bordée (MDG 14 l.128)', () => {
+describe('la bordée (MDG 73 l.73)', () => {
   const enVol = refDeRegle('tir-en-vol');
   /** Les pièces `engin`, toutes en proue, `servants` d'entre l'équipage à chacune, devant la cible. */
   const ranger = (engin: string, servants: string[], mise: Mise = {}, combien = 1) => commencer({
@@ -350,7 +350,7 @@ describe('la bordée (MDG 14 l.128)', () => {
     expect([dr([PILOTE]), dr([PILOTE, SERVANT]), dr([PILOTE, SERVANT], { competents: [true, false, true, true] })].map((x) => x - plein)).toEqual([-3, -1, -3]);
   });
 
-  it('un servant de deux pièces du même bord : chacune perd sa munition et se décharge (MDG 12 l.412-426)', () => {
+  it('un servant de deux pièces du même bord : chacune perd sa munition et se décharge (MDG 57 l.45-59)', () => {
     ranger(BRISEUR, [PILOTE], {}, 2);
     lesDesA(1, 21, () => { bordeeDeLIA(banc, lu(COQUE), CIBLE); draineCascade(banc.getState); });
     expect([coffres(), lu(COQUE).postes!.map((p) => p.loaded)]).toEqual([[[9], [9]], [false, false]]);

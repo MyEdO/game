@@ -31,7 +31,7 @@ export interface CascadeRoll extends JetPose {
  *  (`worldSeat`). Vit ICI (neutre) pour que `modalArbiter.ts` et `sieges.ts` le lisent sans cycle. */
 export const WORLD_STEP_OWNER = '__world-step__';
 
-/** Le porteur sans fiche en jeu qui tient pour l'équipage le rôle `roleId` : l'un des inscrits du bord. MDG 14 l.39-41 */
+/** Le porteur sans fiche en jeu qui tient pour l'équipage le rôle `roleId` : l'un des inscrits du bord. MDG 72 l.34-36 */
 export const inscritAuRole = (roleId: string, rang = 0): string => `${WORLD_STEP_OWNER}${roleId}${rang ? `/${rang}` : ''}`;
 
 /** Le porteur `id` est-il au monde : sa sentinelle, ou un inscrit à son rôle (`inscritAuRole`) ? */
@@ -44,7 +44,7 @@ export const estAuMonde = (id: string | undefined): boolean => !!id?.startsWith(
  *  chaque `part.result` porte SEULE sa conséquence (patron `etapePosteEnBande`, arbitrage
  *  user 2026-07-11 : « jets INDÉPENDANTS, un par héros posté »). Sans cette valeur, `summed-dr` (le défaut)
  *  se calcule quand même — un calcul MORT, jamais lu par l'applier ni affiché (aucun `step.outcome`).
- *  `'tous'` : le Test que chaque participant fait, réussi si chacun réussit (EDOC 08 l.227) ; `'compter'` : de même, au nombre de réussites (LSS 35 l.77) ; `'unSuffit'` : réussi si l'un
+ *  `'tous'` : le Test que chaque participant fait, réussi si chacun réussit (EDOC 054 l.48) ; `'compter'` : de même, au nombre de réussites (LSS 35 l.77) ; `'unSuffit'` : réussi si l'un
  *  d'eux réussit (Lustria 83 l.127). */
 export type CascadeAggregate = 'best' | 'opposed' | 'summed-dr' | 'tous' | 'compter' | 'unSuffit' | 'none';
 
@@ -56,7 +56,7 @@ export type CascadeAggregate = 'best' | 'opposed' | 'summed-dr' | 'tous' | 'comp
  * `result` — l'issue est celle que le dé a mesurée (`secondReadOf`, `noyau/cascade.ts`).
  *
  * GÉNÉRIQUE : toute étape/rangée dont un dé unique tranche deux valeurs (le Cerevis en hérite,
- * `NADJ 16 l.90`). La CIBLE est EFFECTIVE (Difficulté déjà appliquée, comme `target`) — la
+ * `NADJ 61 l.9`). La CIBLE est EFFECTIVE (Difficulté déjà appliquée, comme `target`) — la
  * Difficulté déclarée n'est là que pour se LIRE sur la ligne.
  */
 export interface CascadeSecondRead extends Omit<CibleMesuree, 'forcee' | 'drDAvantage' | 'secondeLecture'> {
@@ -99,9 +99,9 @@ export interface BatchParticipant extends RollParticipant {
   support?: SupportDetail;
   /** RÔLE tenu (id stable de `crew-roles`) — PROVENANCE de la rangée, jamais son libellé de ligne. */
   roleId?: string;
-  /** Contribue DOUBLE à l'agrégat sommé (rôle essentiel MDG 14 l.19 — « compte double », générique). */
+  /** Contribue DOUBLE à l'agrégat sommé (rôle essentiel MDG 72 l.15 — « compte double », générique). */
   essential?: boolean;
-  /** Le cumul est COMMUN aux rangées de la bande qui le déclarent (cartographie de groupe, EDOC 8 l.161) :
+  /** Le cumul est COMMUN aux rangées de la bande qui le déclarent (cartographie de groupe, EDOC 053 l.35) :
    *  leurs jets s'enchaînent dans l'ordre des rangées. Absent : le cumul est propre à la rangée (Peur). */
   extendedDrPartage?: boolean;
   /** Conséquence appliquée à CETTE rangée (dérivée des ops, #295 ; ligne STRUCTURÉE #349) — rendue
@@ -148,7 +148,7 @@ export interface BatchParticipant extends RollParticipant {
  */
 export interface CascadeDeTirage {
   mod?: number;
-  /** Le dé tombé se divise par lui, arrondi au supérieur, avant `mod` (`deDivise`). ADE II 04 l.293 */
+  /** Le dé tombé se divise par lui, arrondi au supérieur, avant `mod` (`deDivise`). ADE II 21 l.291 */
   diviseur?: number;
   forcedRoll?: number;
   /** UNITÉ du total, pour la rangée qui le montre (« m », « jours », « Blessures ») — AFFICHAGE pur :
@@ -172,7 +172,7 @@ export interface CascadeDeDecl extends CascadeDeTirage {
    *  la conséquence) et de la table : le total est comparé à un INDICE. Déclaré SUR l'étape, comme
    *  `tableId` l'est pour une table, pour que la rangée MONTRE contre quoi le dé est tombé. */
   seuil?: SeuilDeSauvegarde;
-  /** LECTURE DÉ PAR DÉ d'un lot (« lancez 1d100 pour chaque membre d'équipage », MDG 14 l.187-202) : chaque dé de `spec`
+  /** LECTURE DÉ PAR DÉ d'un lot (« lancez 1d100 pour chaque membre d'équipage », MDG 74 l.56-71) : chaque dé de `spec`
    *  se compare à ce nombre, et le total compte ceux qui ne le dépassent pas (`CascadeDeResult.rangs`). */
   chacunSous?: number;
 }
@@ -285,13 +285,13 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  fermeture simple, pas de reprise), 'sequence' (manche d'une SÉQUENCE — poursuite terrestre, jeu de
    *  taverne opposé… : à la clôture le store passe la manche au réducteur du socle, qui rouvre ou dénoue,
    *  cf. noyau/sequenceCore) ; 'seaScorbut'/
-   *  'seaExhaustion' : les BANDES de l'entretien-survie maritime (Scorbut MDG 14 l.230, Épuisement
-   *  MDG 13 l.109-111) — une rangée par héros appelé, surfacée dès qu'un siège humain tient l'un d'eux
+   *  'seaExhaustion' : les BANDES de l'entretien-survie maritime (Scorbut MDG 75 l.29, Épuisement
+   *  MDG 61 l.70-72) — une rangée par héros appelé, surfacée dès qu'un siège humain tient l'un d'eux
    *  (`rollSeam.surfaceDesEtapes`, #1479) ; à la clôture, le store enchaîne la phase suivante de la
    *  journée (`continueSeaDayAfterScorbut`/`continueSeaDayAfterExhaustion`) ;
-   *  'seaActivities' (MDG 15 l.267) — `continueSeaActivitiesAfterCascade` enchaîne les Activités.
+   *  'seaActivities' (MDG 80 l.5) — `continueSeaActivitiesAfterCascade` enchaîne les Activités.
    *  En mer, la halte de nuit reprend après la dernière. Au port, la fenêtre se ferme.
-   *  'riverExposure' (MSRC 16 : le dé d'Exposition hydrique de
+   *  'riverExposure' (MSRC 54 : le dé d'Exposition hydrique de
    *  la descente fluviale et ses Tests, puis les Tests de Contraction, joués APRÈS le jour, avant la halte — la
    *  clôture enchaîne `continueRiverDayAfterExposure`, `riverVoyageFlow.ts`, pour DIFFÉRER la halte de nuit le
    *  temps de ces Tests, cf. #344) ; 'airHealth' : les Tests de santé d'un jour de vol, avant sa halte
@@ -337,7 +337,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  `cascade.resumeSuspendedCascade`), jamais en fenêtre, avec le CONTEXTE de son lancement
    *  (`ReprisePilote`). */
   piloteImmediat?: ReprisePilote;
-  /** ACCOSTAGE à finaliser À LA CLÔTURE (MDG 15 l.244) : une cascade dont la fermeture doit résoudre
+  /** ACCOSTAGE à finaliser À LA CLÔTURE (MDG 79 l.164) : une cascade dont la fermeture doit résoudre
    *  l'événement de port puis transitionner vers la scène du lieu — porté par la désertion à la relâche
    *  (choix `relacheATerre.accorder`), surfacée au siège MJ (`travelPlan` déjà nul à l'accostage, hors de la branche
    *  générique `purpose:'test' && travelPlan.sea`). La clôture (`dispatchCascadeDone`) enchaîne

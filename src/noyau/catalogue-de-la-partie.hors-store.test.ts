@@ -30,7 +30,7 @@ import { moralDeTest } from '../engine/moralDeTest.testkit';
 /** Une règle booléenne de fixture, déclarée par la suite. */
 const REGLE_DE_FIXTURE: NonNullable<LivreDeTest['reglesOptionnelles.json']>[number] = {
   id: idDeFixture('regleOptionnelle', 'regle-de-fixture-du-catalogue'), type: 'reglesOptionnelles', label: 'Règle de fixture',
-  ref: 'LDB 12 l.127', source: { book: idDeFixture('book', 'livre-de-test'), page: 1 }, group: 'Test', kind: 'flag', default: false,
+  citation: 'LDB 12 l.127', source: { book: idDeFixture('book', 'livre-de-test'), page: 1 }, group: 'Test', kind: 'flag', default: false,
 };
 
 afterEach(() => resetData());
@@ -73,7 +73,7 @@ describe('le catalogue de la partie', () => {
     }
   });
 
-  it('recrute sous l’Équipage du catalogue reçu, et charge les registres du bord entiers sous un Équipage moindre (MDG 12 l.21 ; MDG 14 l.293-302)', () => {
+  it('recrute sous l’Équipage du catalogue reçu, et charge les registres du bord entiers sous un Équipage moindre (MDG 54 l.21 ; MDG 77 l.11-20)', () => {
     const banc = ouvrirLeBanc();
     const { catalogue: base } = banc.getState();
     const profil = entreeDe('vehicles', 'cogue', base)!;

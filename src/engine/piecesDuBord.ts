@@ -21,7 +21,7 @@ function ecartsDesPieces(navire: Pick<CorpsDuNavire, 'vehicleId' | 'pieces'> & {
   });
 }
 
-/** L'Encombrement que les pièces échangées de `navire` prennent sur sa Contenance. MDG 12 l.21-37 */
+/** L'Encombrement que les pièces échangées de `navire` prennent sur sa Contenance. MDG 54 l.21-37 */
 export const surpoidsDesPieces = (navire: Parameters<typeof ecartsDesPieces>[0], cat: Catalogue): number =>
   Math.max(0, ecartsDesPieces(navire, cat).reduce((n, enc) => n + enc, 0));
 

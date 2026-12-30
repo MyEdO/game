@@ -1,6 +1,6 @@
 /**
  * Une coque suit l'horloge : son air baisse sous l'eau et remonte à l'air libre, ses gens suffoquent quand il est épuisé, sa
- * pression l'éprouve. DPG 30 l.115-119 ; LDB 18 l.344-346
+ * pression l'éprouve. DPG 30 l.115-119 ; LDB 18 l.342-344
  */
 import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -207,7 +207,7 @@ describe('en bataille, le Round compte sa minute, une fois', () => {
   });
 });
 
-describe('l’équipage que nul combattant ne porte suffoque avec le bord (DPG 30 l.117 ; LDB 18 l.344-346)', () => {
+describe('l’équipage que nul combattant ne porte suffoque avec le bord (DPG 30 l.117 ; LDB 18 l.342-344)', () => {
   const inscrits = () => get().vessel!.crew ?? [];
   const enroler = (): void => set({ vessel: { ...get().vessel!, crew: [{ role: 'timonier', count: 3 }] } });
 

@@ -15,7 +15,7 @@ describe('hashSeed', () => {
   });
 });
 
-describe('DiceSpec — multiplicateur `fois` (NADJ 15 l.112)', () => {
+describe('DiceSpec — multiplicateur `fois` (NADJ 51 l.112)', () => {
   const taille: DiceSpec = { n: 1, sides: 10, fois: 2.5, plus: 100 };
   it('le total multiplie les dés avant le `plus`, et un dé sans `fois` est inchangé', () => {
     expect(totalDuDe(taille, 1)).toBe(102.5);

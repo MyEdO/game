@@ -1,6 +1,6 @@
 /**
  * Les armes des Skavens, jouées telles que la donnée les livre : les profils des trois livres, leurs tableaux de ratés, les
- * nuages de gaz, la mitrailleuse et sa cartouchière, la foreuse. ZI 13 ; LRCC 21 ; LRC 008, 073
+ * nuages de gaz, la mitrailleuse et sa cartouchière, la foreuse. ZI 43 ; LRCC 21 ; LRC 008, 073
  */
 import { describe, expect, it } from 'vitest';
 import { fixtureText } from '../i18n/fixtureText';
@@ -238,7 +238,7 @@ describe('Ce qui touche', () => {
     };
     expect([malus(tireur, 'distance'), malus(camarade, 'distance'), malus(camarade, 'distance', true), malus(tireur, 'melee')]).toEqual([-20, -20, 0, 0]);
   });
-  it('la ferraille, au Défaut Infecté, n’expose qu’un adversaire vivant (LDB 85 l.187 ; AA 08 l.532)', () => {
+  it('la ferraille, au Défaut Infecté, n’expose qu’un adversaire vivant (LDB 85 l.187 ; AA 64 l.19)', () => {
     const exposes = (traits: Combatant['traits']) => {
       const { relu, cible } = tirer('tromblon', { munition: 'ferraille-et-poudre', jet: 11, distance: 4, prepare: ({ E }) => { E[0].traits = traits; } });
       return [pertes(relu(cible)) > 0, JSON.stringify(relu(cible)).includes('blessure-purulente')];

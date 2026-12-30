@@ -1,0 +1,7 @@
+*Pages PDF 2*
+
+# <span id="page-1-0" data-folio="2"></span>CRÉDITS
+
+**Conception et écriture originelles :** Jim Bambra, Graeme Davis, Claus Thorn Ekström, Phil Gallagher, Andy Law **Director's Cut:** Graeme Davis **Conception et écriture originelles :** Graeme Davis **Textes additionnels :** Andy Leask **Illustrations :** Dave Allsop, Andrew Hepworth, Ralph Horsley, Josef Kucera, Safary Levente, Sam Manley, Ruxandra Onita, Jonathan O'Donoghue, Scott Purdy, Erin Rea, Alexandru Sabo, Matteo Spirito, Giacomo Tappainer, Tom Ventre **Cartographie :** Dániel Kovacs **Couverture :** Jonathan O'Donoghue **Charte graphique :** Michael Fitzpatrick **Maquette :** Rachael Macken **Corrections :** Eoin Burke, Alexander Hafner, Charlotte Hamilton, Jay Rodrigo Peralta, Jacob Rodgers **Productions :** Dave Allen, Anthony Burke, Emmet Byrne, Walt Ciechanowski, Elaine Connolly, Zak Dale-Cutterbuck, Donna King, Dániel Kovacs, Tim Korklewski, Andy Law, T.S. Luikart, Rachael Macken, Sam Manley, Rory McCormack Dominic McDowell, Pádraig Murphy, Kieran Murphy, Eileen Murphy, Ceíre O'Donoghue, Jonathan O'Donoghue, Síne Quinn, Jacob Rodgers, Christopher Walz **Éditeur :** Dominic McDowall
+
+**Traduction VF :** Jessica Boivin, Louise Buret, Eva Debaecker **Relecture :** Thomas Coquery, Florent 'Loye' Lacour, Aline et Denis Méric, Jérôme Regad, T. Nym Robillard et André-Pierre Tayot **Maquette :** Florrent

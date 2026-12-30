@@ -175,7 +175,7 @@ export interface RollRequest {
    *  un call-site n'injecte aucun texte en position de compétence. */
   test: SujetDuJet & { sense?: PairedSense; menace?: MenaceId; contexte?: ContexteDeTest };
   difficulty: Difficulty;
-  /** Requis pour un côté `participants` ; défaut `summed-dr` (Test d'équipage, MDG 14). */
+  /** Requis pour un côté `participants` ; défaut `summed-dr` (Test d'équipage, MDG 71-77). */
   aggregate?: RollAggregate;
   /** ENJEU du jet (#1117) — RÉFÉRENCE de donnée produite par une porte d'enjeu (`combatStakeRef`,
    *  `nightStakeRef`, `voyageStakeRef`…), jamais un texte : la porte du seam la POSE telle quelle sur
@@ -217,7 +217,7 @@ export function opposedAttackerLabel(opp: { test?: RollRequest['test'] | CeQueTe
 type EntreeDOpposition = Extract<EntreeDuJournal, { sorte: 'opposition' }>;
 
 /** L'entrée d'un Test OPPOSÉ à jet FIGÉ, que l'hôte rédige : l'attaquant figé, nommé comme la fenêtre le nomme
- *  (`opposedAttackerLabel`), contre le jet du `defenseur`, son DR accordé compris (`bonusSL`). LDB 12 l.160 ; LDB 62 l.280 */
+ *  (`opposedAttackerLabel`), contre le jet du `defenseur`, son DR accordé compris (`bonusSL`). LDB 12 l.160 ; LDB 62 l.278 */
 export function entreeDOppositionFigee(
   opp: Pick<OpposedFreeze, 'aT' | 'attackerName' | 'test' | 'attackerLabel' | 'bonusSL' | 'auMJ'>,
   defenseur: Omit<EntreeDOpposition['defenseur'], 'drAccorde'>, vainqueur: VainqueurOppose, cat: Catalogue = catalogueDuProcessus(),
@@ -287,7 +287,7 @@ export function stepPsych(kind: string, indice: number | string): PlayerText {
   return t('step.psychIndice', { kind: t(kind === PSY.terreur ? 'step.terreur' : 'step.peur'), indice });
 }
 
-/** « {compétence} · Sans Peur » : la RANGÉE dont le Test est allégé par Sans Peur (Ennemi). LDB 10 l.1051 */
+/** « {compétence} · Sans Peur » : la RANGÉE dont le Test est allégé par Sans Peur (Ennemi). LDB 10 l.1047 */
 export function stepSansPeur(skill: PlayerText, cat: Catalogue = catalogueDuProcessus()): PlayerText {
   return t('step.sansPeur', { skill, talent: sansPeurLabel(cat) });
 }
@@ -399,7 +399,7 @@ export function surfaceDuChoix(get: Get<Jeu>, porteurId: string | undefined): bo
 }
 
 /** Un JET de `porteurId` se surface aussi quand un siège humain peut le faire relancer (`payeurHumain`) : il s'ouvre à sa fenêtre.
- *  LDB 48 l.197 */
+ *  LDB 48 l.195 */
 export const surfaceDuJet = (get: Get<Jeu>, porteurId: string | undefined): boolean => surfaceOf(get, porteurId) || !!payeurHumain(get(), porteurId);
 
 /** Le jeu `s` jette-t-il sans fenêtre les dés qui ne sont à aucun personnage (`ReglageDuTour.desDuMondeDOffice`), sans meneur pour les
@@ -661,13 +661,13 @@ export function pousseSi(out: BuiltCascadeStep[], st: BuiltCascadeStep | undefin
  *  ligne déjà montée entre dans un mint (`MonoSpec.montee`). Type STRUCTUREL : il dit la FORME, pas la
  *  provenance — ce qu'elle vaut est tenu par le cliquet, cf. le JSDoc de `MonoSpec`. */
 export type LigneMontee = { base: number; mods?: ModLine[]; modsDR?: LigneDeDR[]; refus?: RefusNonTentable; result?: EchecSansJet} & ContexteDuJet & Partial<Pick<RollLineParts, 'difficulty' | 'difficultyCombined' | 'difficultyParts'>> & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
-/** La Difficulté d'une ligne montée en mode plafonné, telle que ses circonstances la composent. LDB 14 l.91-96 */
+/** La Difficulté d'une ligne montée en mode plafonné, telle que ses circonstances la composent. LDB 14 l.89-94 */
 const difficulteComposee = ({ difficulty, difficultyCombined, difficultyParts }: Pick<RollLineParts, 'difficulty' | 'difficultyCombined' | 'difficultyParts'>) =>
   ({ difficulty, ...(difficultyCombined != null ? { difficultyCombined } : {}), ...(difficultyParts ? { difficultyParts } : {}) });
 
 /** Étale une ligne montée en CHAMPS d'étape (`CascadeStep`/`BatchParticipant`) : `mods` et `clamped`
  *  ne sont posés que s'ils existent — un monteur local ne réécrit jamais cet étalement à la main.
- *  Le mode plafonné étale aussi la Difficulté que les circonstances composent. LDB 14 l.91-96 */
+ *  Le mode plafonné étale aussi la Difficulté que les circonstances composent. LDB 14 l.89-94 */
 export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcessus()): LigneMontee {
   const line = rollLine(spec, cat);
   return {
@@ -689,7 +689,7 @@ export interface GroupeDuTest extends Omit<OptionsDuGroupe, 'extraMod' | 'sense'
   /** Test étendu : au `5e`, les aidants jettent chacun leur Test au lieu de soutenir (`soutienDuMeneurEtendu`). */
   etendu?: true;
   /** Le Test coûte à chaque participant : le jet proposé est l'acteur seul, les aidants s'ajoutent par le réglage
-   *  `participants`. LDB 46 l.160, l.162 ; LDB 12 l.187 */
+   *  `participants`. LDB 46 l.163, l.165 ; LDB 12 l.187 */
   sansAidantPropose?: true;
 }
 
@@ -729,7 +729,7 @@ export interface LigneDuGroupe {
  *  (`voie`), la plus sûre pour son proposé (`probabiliteDeReussite`, chaque voie à sa Difficulté), puis celle de plus
  *  forte chance, dont sont le proposé et les candidats ; l'imposé qui n'en peut tenter
  *  aucune subit le Test sur la seule voie retenue.
- *  LDB 12 l.187-200 ; LDB 12 l.195 ; EDOC 08 l.27 */
+ *  LDB 12 l.187-200 ; LDB 12 l.195 ; EDOC 050 l.9 */
 export function candidatsDuTest(
   groupe: GroupeDuTest, voies: SujetDuJet | readonly VoieDuTest[] | ((actor: Combatant) => SujetDuJet | readonly VoieDuTest[]), ligne: LigneDuGroupe,
   cat: Catalogue = catalogueDuProcessus(),
@@ -801,7 +801,7 @@ export function candidatsDuTest(
     // LDB 12 l.189
     const retenables = eligibles.filter((a) => a.valeur <= valeur).map((a) => a.id);
     const crans: LigneDuCran[] = [];
-    // MDG 12 l.464
+    // MDG 58 l.27
     for (let k = 0; k <= Math.min(retenables.length, options.aidantsMax ?? Infinity); k++) {
       const s = support && soutienDe(actor, test, retenables.slice(0, k), cat);
       // LDB 12 l.198
@@ -851,7 +851,7 @@ export function composerLeJet(
   if (plusFort) return { refus: { motif: 'aidantPlusFort', qui: nom(plusFort.id), jeteur: nom(jeteur.id) } };
   const { lignes, eligibles: _eligibles, chance: _chance, valeur: _valeur, aidants: etendus, aidantsMax, ...fiche } = jeteur;
   const ids = aidants.map((a) => a.id);
-  // MDG 12 l.464
+  // MDG 58 l.27
   if (aidantsMax !== undefined && ids.length > aidantsMax) return { refus: { motif: 'tropDAidants', jeteur: nom(jeteur.id), n: aidantsMax } };
   // CRB 024 l.144 ; CRB 076 l.115
   const aideParAvantage = !!etendus || !!lignes[1]?.support?.avantage;
@@ -1174,7 +1174,7 @@ export type BandPorteur = BandPorteurBase & (
 );
 
 /** Le porteur d'une rangée qui jette sur la voie de son Test que son joueur retient (réglage `voie` de `cascadeEnBande`), la
- *  plus sûre présélectionnée ; `groupe` : qui l'aide, personne par défaut. LDB 12 l.195 ; EDOC 08 l.27 */
+ *  plus sûre présélectionnée ; `groupe` : qui l'aide, personne par défaut. LDB 12 l.195 ; EDOC 050 l.9 */
 export interface PorteurAVoies {
   actor: Combatant;
   monde?: never;
@@ -1191,7 +1191,7 @@ interface BandPorteurBase {
   label?: string;
   /** Tag de DONNÉE `menace` — la rangée offre l'auto-succès du talent Résistance (Menace), LDB 10. */
   menace?: MenaceId;
-  /** Contribue DOUBLE à l'agrégat sommé (MDG 14 l.19). */
+  /** Contribue DOUBLE à l'agrégat sommé (MDG 72 l.15). */
   essential?: boolean;
   /** Le cadre du Test de CETTE rangée (`RollParticipant.cadreDuTest`). */
   cadreDuTest?: CadreDuTest;
@@ -1374,7 +1374,7 @@ export interface ChoiceSpec {
   piegeLame?: PendingBladeTrap;
   /** CHARGE de l'applier de garde (`gardeDeDeuxJets`) : l'étape doublée et ses deux jets. */
   deuxJets?: PendingDeuxJets;
-  /** CHARGE de l'applier `imparfaiteAIgnorer` : l'Imparfaite qui se tire si elle est subie. ADE II 04 l.450 */
+  /** CHARGE de l'applier `imparfaiteAIgnorer` : l'Imparfaite qui se tire si elle est subie. ADE II 21 l.448 */
   incantationImparfaite?: PendingMiscastStep;
   meta?: CascadeStepMeta;
   /** L'étape s'annule sans choix (`annulerLEtapeCourante`), ses étapes de `remplacement` posées derrière elle. */
@@ -1575,7 +1575,7 @@ export type MonoSpec = (MonoBase & (
   ))
   | ({ monde: PorteurDuMonde; actor?: never; montee?: never } & (
     | { ligne: LigneMonde; teste?: never }
-    /** `teste` : la Puissance d'une armée, qu'aucun sujet de donnée ne nomme, à sa valeur POSÉE (ADE II 08 l.120). */
+    /** `teste` : la Puissance d'une armée, qu'aucun sujet de donnée ne nomme, à sa valeur POSÉE (ADE II 29 l.11). */
     | { ligne: Omit<LigneMonde, 'test'>; teste: { puissance: true } }
   ))
 ))
@@ -1599,7 +1599,7 @@ type LigneMonde = Omit<Extract<BandLigne, { valeur: number }>, 'valeurEtrangere'
 
 /**
  * CONSTRUCTEUR d'étape MONO (#1262) — un porteur, un jet, UNE fenêtre : la possession est posée ICI
- * (`actorId` du jeteur, ou `worldOwner` pour le porteur MONDE — le Test d'un navire, MDG 12 l.60),
+ * (`actorId` du jeteur, ou `worldOwner` pour le porteur MONDE — le Test d'un navire, MDG 54 l.59),
  * la ligne par le monteur canonique (`rollStep`).
  *
  * La CIBLE est le garde-fou : une étape sans `target` est classée `'affichage'` par `stepInteraction`
@@ -1655,7 +1655,7 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
   } as BuiltCascadeStep;
 }
 
-/** Le libellé de la ligne de jet d'un Test : ce qu'il teste, Compétence, Caractéristique ou Puissance (ADE II 08 l.120). */
+/** Le libellé de la ligne de jet d'un Test : ce qu'il teste, Compétence, Caractéristique ou Puissance (ADE II 29 l.11). */
 export const libelleDuTeste = (teste: CeQueTeste, cat: Catalogue): string =>
   'puissance' in teste ? t('ecran.bataille.puissance') : garanti(testSkillLabel(teste, cat), teste.skill?.id ?? teste.characteristic, 'libellé du Test');
 
@@ -1720,7 +1720,7 @@ export interface TableSpec {
    *  nature déjà tirée et la table en cours — ce que l'applier LIT pour chaîner le tirage suivant. */
   mutation?: PendingMutationStep;
   /** CHARGE d'une étape de la grappe de dés d'une CASSE D'ARME (#1508 T3b-4) : la table des Incidents
-   *  par Salve (`AA 10 l.270-277`) est une étape de cette grappe — même charge que ses dés en seuil. */
+   *  par Salve (`AA 79 l.44-51`) est une étape de cette grappe — même charge que ses dés en seuil. */
   casse?: PendingCasseDArme;
   meta?: CascadeStepMeta;
 }
@@ -1779,7 +1779,7 @@ export function tableStepDone(spec: TableSpec, result: CascadeTableResult, cat: 
   return step && tableStepPosee(step, spec.table, result, cat) as BuiltCascadeStep;
 }
 
-/** Le genre de l'étape de GARDE « deux jets, en garder un » (`gardeDeDeuxJets`). MSRC 17 l.307 */
+/** Le genre de l'étape de GARDE « deux jets, en garder un » (`gardeDeDeuxJets`). MSRC 61 l.181 */
 export const DEUX_JETS = 'deuxJets';
 
 /** Les deux jets d'une garde à table, tirés au montage par la porte. */
@@ -1811,7 +1811,7 @@ export function plusBas(_get: Get, _etape: unknown, [a, b]: readonly [{ roll: nu
  * `cascade.ts`), puis offerts en `choix` à `choisit` ; la politique du `kind` doublé pose le `defaultChoice` (à dé nu :
  * `plusHaut`). `inverse` : le second jet d'une table est le premier, chiffres inversés. `impose` : la garde que la règle impose au lieu du choix, l'étape née tranchée à son jet (`chosen`). L'applicateur
  * (`TABLES.appliers`) insère l'étape doublée déjà tirée au jet gardé. Un `forcedRoll` déjà présent au montage : pas de
- * garde, l'étape doublée telle quelle. MSRC 17 l.307 ; CRB 021 l.141 ; CRB 086 l.304 ; ADE II 04 l.248
+ * garde, l'étape doublée telle quelle. MSRC 61 l.181 ; CRB 021 l.141 ; CRB 086 l.304 ; ADE II 21 l.246
  */
 export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisit: string, { impose, inverse = false }: { impose?: GardeImposee; inverse?: boolean } = {}): BuiltCascadeStep | undefined {
   if ('spec' in etape) {
@@ -1857,7 +1857,7 @@ export const GENRES_D_ETAPE = [DEUX_JETS] as const;
 export const TABLES = {
   appliers: {
     /** Trace les deux jets, le gardé et l'écarté, puis insère l'étape doublée DÉJÀ tirée au jet gardé, posée par le site
-     *  unique de pose (`tableStepResolved`, pli post-dé compris), avec la suite qu'elle fait attendre (`differeLaSuite`). MSRC 17 l.307 */
+     *  unique de pose (`tableStepResolved`, pli post-dé compris), avec la suite qu'elle fait attendre (`differeLaSuite`). MSRC 61 l.181 */
     [DEUX_JETS]: (get, _set, step, porteur) => {
       const charge = step.deuxJets;
       const gardeAt = Number(step.chosen);
@@ -2043,14 +2043,14 @@ export interface DieStepSpec {
   /** LECTURE EN SEUIL du tirage (#1508, `seuilAtteint`) : l'Indice contre lequel le total se lit.
    *  Déclaré à l'étape — c'est lui que la rangée MONTRE (« 1d10 : 8 ≥ Protection (6+) »). */
   seuil?: SeuilDeSauvegarde;
-  /** LECTURE DÉ PAR DÉ d'un lot (`CascadeDeDecl.chacunSous`). MDG 14 l.187-202 */
+  /** LECTURE DÉ PAR DÉ d'un lot (`CascadeDeDecl.chacunSous`). MDG 74 l.56-71 */
   chacunSous?: number;
   /** Tirage que seul le siège MJ lit (`CascadeDeTirage.auMJ`). MyEdO/game#7472 */
   auMJ?: true;
   /** CHARGE de l'étape de sauvegarde (#1508) : les seuils restants + la suite du coup suspendu, que
    *  l'applier ré-entre : la donnée vit SUR l'étape. */
   wardSave?: PendingWardSave;
-  /** CHARGE de l'étape d'absorption : l'objet qui retranche le dé, et la suite du coup suspendu. ADE II 04 l.481 */
+  /** CHARGE de l'étape d'absorption : l'objet qui retranche le dé, et la suite du coup suspendu. ADE II 21 l.479 */
   absorption?: PendingAbsorption;
   /** CHARGE d'une étape de la grappe de dés d'une CASSE D'ARME (#1508 T3b-4) : les dés déjà tombés +
    *  le point d'application qui les consommera (`applyOups`/`applyBladeTrap`). */

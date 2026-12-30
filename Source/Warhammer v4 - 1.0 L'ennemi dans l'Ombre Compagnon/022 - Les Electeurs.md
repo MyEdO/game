@@ -1,0 +1,9 @@
+*Pages PDF 14*
+
+## <span id="page-13-0" data-folio="13"></span>**LES ÉLECTEURS**
+
+Le véritable pouvoir de l'Empire est entre les mains des Électeurs. Pour compliquer les choses, l'Empereur en est un à part entière. Les Électeurs sont les dirigeants de puissants royaumes ou de religions au sein de l'Empire. Néanmoins, leur pouvoir le plus jalousement gardé est leur droit à choisir un successeur à la mort de l'Empereur. Une élection est une affaire épineuse, car chaque Électeur présente un candidat qui servira ses intérêts personnels, et qui, dans certains cas, n'est guère plus qu'une marionnette. Malgré cette « politique politicienne », de grands Empereurs ont été élus. Il faut aussi reconnaître que certains n'ont été que des compromis, des personnes aux capacités modestes dont la principale qualité était d'être inoffensifs.
+
+Comme le montre l'histoire, il existe une grande rivalité entre les Comtes électeurs des grandes provinces. De même, il existe des conflits entre les deux cultes religieux disposant de votes électoraux : le Culte de Sigmar et celui d'Ulric. Le Culte de Sigmar, basé à Altdorf, est très puissant dans le Sud. Le Culte d'Ulric, basé à Middenheim, est populaire dans le Nord. On peut dire que le Grand Théogoniste Yorri XV, du Culte de Sigmar, a fait pencher la balance en sa faveur en faisant nommer deux de ses subordonnés comme Électeurs, tandis que le Culte d'Ulric n'est représenté que par Ar-Ulric, un titre qui signifie « Fils d'Ulric ».
+
+Bien que les Électeurs passent une grande partie de leur temps à se disputer les places disponibles, ils montrent souvent un front uni à l'Empereur, aux villes indépendantes et aux guildes, qu'ils souhaitent tous contrôler, autant que possible. Comme le pouvoir d'un Électeur découle de la Seigneurie d'une grande province, le titre est héréditaire.

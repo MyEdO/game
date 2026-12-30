@@ -1,5 +1,5 @@
 /**
- * Schéma de `sea-shanties.json` — Chansons de marin (MDG 9), `SeaShantyData`
+ * Schéma de `sea-shanties.json` — Chansons de marin (MDG 39-47), `SeaShantyData`
  * (`src/data/index.ts`). `crewOps`/`captainOps` = `GameOp[]` (même vocabulaire que
  * traits/qualités).
  */

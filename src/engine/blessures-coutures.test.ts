@@ -12,7 +12,7 @@ import { blessuresPosees, blessuresReconciliees } from './characteristics';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 /**
- * Le maximum des Blessures suit ses porteurs (LDB 05 l.1000, LDB 48 l.23) aux coutures du moteur : fin
+ * Le maximum des Blessures suit ses porteurs (LDB 06 l.682, LDB 48 l.23) aux coutures du moteur : fin
  * d'`applyOps`, `applyActiveEffect`, `removeActiveEffects`, toutes par `reconcilierLesBlessures` ; les
  * Points perdus demeurent, plancher 0 (LDB 48 l.27).
  */
@@ -101,7 +101,7 @@ describe('`applyActiveEffect` et `removeActiveEffects`', () => {
   });
 });
 
-describe('le maximum suit le profil courant : Talent, Caractéristique, Trait (LDB 05 l.1000, LDB 85)', () => {
+describe('le maximum suit le profil courant : Talent, Caractéristique, Trait (LDB 06 l.682, LDB 85)', () => {
   /** E 35 (BE 3) : B = 3 + 2×3 + 3 = 12, à 12/12. */
   const heros = (): Combatant => combattantDeTest({ camp: 'groupe', characteristics: { endurance: 35 } });
 

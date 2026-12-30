@@ -1,4 +1,4 @@
-/** Les coups payés à la réserve d'Avantage du camp : Battre et Coup tordu. AA 11 l.34-35 */
+/** Les coups payés à la réserve d'Avantage du camp : Battre et Coup tordu. AA 84 l.33-34 */
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { BattleState } from '../etat';
 import type { ActionId } from '../../data';
@@ -44,7 +44,7 @@ interface CoupDAvantage {
   gagner: (get: Get, battle: BattleState, mover: Combatant, foe: Combatant) => { applique: Applique; insert?: BuiltCascadeStep[] };
 }
 
-/** Les coups payés à la réserve, par leur id d'action. AA 11 l.34-35 */
+/** Les coups payés à la réserve, par leur id d'action. AA 84 l.33-34 */
 const COUPS: Readonly<Partial<Record<ActionId, CoupDAvantage>>> = {
   battre: {
     test: { characteristic: 'force' }, enjeu: 'battre-test',
@@ -73,19 +73,19 @@ const coupDe = (id: ActionId): CoupDAvantage => garanti(COUPS[id], id, 'coup pay
 const coutDe = (def: EntreeDuDataset<'actions'>): number => garanti(def.coutEnAvantage, def.id, 'coût en Avantage');
 
 /** Les adversaires que `mover` peut viser du coup `id` : au contact, et à même de tenter le Test qui s'y oppose. SOURCE UNIQUE du
- *  préalable `adversaire-au-contact`, des candidats de `tenterUnCoup` et de l'IA. AA 11 l.34-35. PUR. */
+ *  préalable `adversaire-au-contact`, des candidats de `tenterUnCoup` et de l'IA. AA 84 l.33-34. PUR. */
 export function adversairesDuCoup(id: ActionId, mover: Combatant, combatants: readonly Combatant[], cat: Catalogue): Combatant[] {
   const { test } = coupDe(id);
   return peutTenter(mover, test, cat) ? engagesDe(mover, combatants, cat).filter((f) => campOf(f) !== campOf(mover) && peutTenter(f, test, cat)) : [];
 }
 
-/** Le Test qu'opposent les deux adversaires du coup `id`. AA 11 l.34-35 */
+/** Le Test qu'opposent les deux adversaires du coup `id`. AA 84 l.33-34 */
 export const testDuCoup = (id: ActionId): TestDesigne => coupDe(id).test;
 
 /** La clé des États que `mover` a infligés à `foe` par Coup tordu ce combat (`BattleState.coupsTordus`). */
 const cleDesCoupsTordus = (mover: Combatant, foe: Combatant): string => `${mover.id}>${foe.id}`;
 
-/** Les États que Coup tordu laisse à `mover` infliger à `foe` : l'un de leurs objets porté, et jamais deux fois au même. AA 11 l.35 (maison
+/** Les États que Coup tordu laisse à `mover` infliger à `foe` : l'un de leurs objets porté, et jamais deux fois au même. AA 84 l.34 (maison
  *  de l'action). PUR. */
 export function etatsDuCoupTordu(battle: Pick<BattleState, 'coupsTordus'>, mover: Combatant, foe: Combatant, cat: Catalogue): string[] {
   const deja = battle.coupsTordus?.[cleDesCoupsTordus(mover, foe)] ?? [];
@@ -106,7 +106,7 @@ export function meilleurEtat(mover: Combatant, foe: Combatant, etats: readonly s
 
 const AUCUN_ETAT = 'aucun';
 
-/** Le choix de l'État que le Coup tordu gagné inflige, celui qui coûte le plus à `foe` par défaut. AA 11 l.35 */
+/** Le choix de l'État que le Coup tordu gagné inflige, celui qui coûte le plus à `foe` par défaut. AA 84 l.34 */
 function choixDeLEtat(get: Get, battle: BattleState, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const etats = etatsDuCoupTordu(battle, mover, foe, cat);
@@ -122,7 +122,7 @@ function choixDeLEtat(get: Get, battle: BattleState, mover: Combatant, foe: Comb
 /** Le titre des fenêtres du coup `id` : le libellé de son action. */
 const titreDuCoup = (id: ActionId, cat: Catalogue) => dataLabel(garanti(entreeDe('actions', id, cat), id, 'coup payé en Avantage').label);
 
-/** L'étape du Test opposé du coup `id` de `mover` contre `foe`, dont le jet est figé à la construction. AA 11 l.34-35 */
+/** L'étape du Test opposé du coup `id` de `mover` contre `foe`, dont le jet est figé à la construction. AA 84 l.33-34 */
 function etapeDuCoup(get: Get, id: ActionId, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const { test, enjeu } = coupDe(id);
@@ -136,7 +136,7 @@ function etapeDuCoup(get: Get, id: ActionId, mover: Combatant, foe: Combatant): 
 }
 
 /** Ouvre le coup `id` de `mover` parmi les adversaires `candidats` (`adversairesDuCoup`) : l'étape de son Test contre le seul,
- *  sinon celle du choix de l'adversaire, le premier par défaut. AA 11 l.34-35 */
+ *  sinon celle du choix de l'adversaire, le premier par défaut. AA 84 l.33-34 */
 export function ouvrirLeCoup(get: Get, set: SetFn, id: ActionId, mover: Combatant, candidats: readonly Combatant[]): void {
   const [premier] = candidats;
   if (!premier) return;
@@ -167,7 +167,7 @@ export const TABLES = {
       const test = mover && foe && etapeDuCoup(get, actionDeLEtape(step, get().catalogue).id, mover, foe);
       if (test) return { insert: [test] };
     },
-    // Le prix payé à la réserve, puis l'Action ; l'égalité ne change rien, l'adversaire qui l'emporte gagne l'Avantage. LDB 12 l.160 ; AA 11 l.34-35
+    // Le prix payé à la réserve, puis l'Action ; l'égalité ne change rien, l'adversaire qui l'emporte gagne l'Avantage. LDB 12 l.160 ; AA 84 l.33-34
     coupDAvantage: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const battle = garanti(get().battle, step.id, 'combat du coup');
@@ -188,7 +188,7 @@ export const TABLES = {
       bus.emit(EVT.SCENE_DIRTY);
       return { applique: [...paye, ...issue.applique], ...(issue.insert ? { insert: issue.insert } : {}) };
     },
-    // AA 11 l.35
+    // AA 84 l.34
     etatDuCoupTordu: (get, set, step, mover) => {
       const battle = garanti(get().battle, step.id, 'combat du Coup tordu');
       const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'adversaire du Coup tordu');

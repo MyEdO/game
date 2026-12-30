@@ -63,7 +63,7 @@ import { mesureDesFiches } from '../../engine/fichesFigees';
 
 /** DR moyen prudent injecté dans l'espérance d'une touche (l'espérance d'un DR ≥ 0 sur une réussite). */
 export const AVG_DR = 1;
-/** Le dé moyen des unités du jet de toucher. LDB 62 l.244, l.266 */
+/** Le dé moyen des unités du jet de toucher. LDB 62 l.242, l.264 */
 const UNITES_MOYENNES = 4.5;
 
 /** `mesurer`, une fois pour la fiche `c` tant qu'elle est figée (`surFichesFigees`), sous ce que `lu` nomme. */
@@ -116,7 +116,7 @@ type PartDuDe = { issue: TestResult; part: number };
 const memoDesIssues = memoParIdentite((_cat: Catalogue) => new Map<string, readonly PartDuDe[]>());
 
 /** Les issues distinctes, DR et verdict, d'un jet contre `cible` modulé par `modulation`, et leur part des cent dés ; de deux
- *  jets, le meilleur. CRB 024 l.50-54 ; VDM 07 l.422 */
+ *  jets, le meilleur. CRB 024 l.50-54 ; VDM 45 l.187 */
 function issuesDuDe(cible: Cible, modulation: ModulationDuJet, cat: Catalogue): readonly PartDuDe[] {
   const memo = memoDesIssues(cat);
   const cle = JSON.stringify([cible, modulation]);

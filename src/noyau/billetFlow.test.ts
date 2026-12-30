@@ -1,5 +1,5 @@
 /**
- * #2534 — l'issue d'un Marchandage de billet ne vaut que pour CE billet d'auteur (EDO 01 l.142) : la clé
+ * #2534 — l'issue d'un Marchandage de billet ne vaut que pour CE billet d'auteur (EDO 09 l.67) : la clé
  * `cleDeBillet` porte le lieu de départ, et l'offre ne joint une issue qu'à un billet d'auteur.
  */
 import { describe, it, expect } from 'vitest';
@@ -30,7 +30,7 @@ describe('#2534 M1 — route à double sens, billet d’auteur au départ de A, 
   it('au départ de A : le billet d’auteur porte l’issue (palier marchandé)', () => {
     const offre = offreDePassage(carte, route, 'diligence', lieuDeTest('A'), gagneDepuisA);
     if (!offre || offre.couvert) throw new Error('aucune offre au départ de A');
-    expect(toBrass(transportCost(offre.tarif, 'exterieur', [100], offre.issue)), 'palier 3/- × 0,9 (Négociateur, LDB 10 l.818)').toBe(33);
+    expect(toBrass(transportCost(offre.tarif, 'exterieur', [100], offre.issue)), 'palier 3/- × 0,9 (Négociateur, LDB 10 l.814)').toBe(33);
   });
   it('au départ de B : billet implicite au km, prix PLEIN — l’issue de A ne s’y applique pas', () => {
     const offre = offreDePassage(carte, route, 'diligence', lieuDeTest('B'), gagneDepuisA);

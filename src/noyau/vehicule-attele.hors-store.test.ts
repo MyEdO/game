@@ -1200,7 +1200,7 @@ describe('un véhicule brisé en marche', () => {
 const posseder = (plus: object = {}): void =>
   banc.setState({ possessions: [{ uid: 'char', ownerId: hero(), nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [], cargo: [], ...plus }] as never });
 
-describe('après le combat, la voiture possédée (EDOC 07 l.343)', () => {
+describe('après le combat, la voiture possédée (EDOC 047 l.34)', () => {
   it('garde le Critique qui l’arrête et ses Blessures', () => {
     rouler(4, FRAPPEE);
     formerLeConducteur();
@@ -1218,7 +1218,7 @@ describe('après le combat, la voiture possédée (EDOC 07 l.343)', () => {
   });
 });
 
-describe('un coup au chargement (EDOC 07 l.347)', () => {
+describe('un coup au chargement (EDOC 047 l.38)', () => {
   const LOT = { uid: 'lot', cargoId: 'charbon', enc: 20, basePriceGold: 1 };
   /** La voiture possédée, qui porte `plus`, frappée au chargement ; le dé de ce qui est touché tombe à `rang`, à sa dernière face au-delà.
    *  Rend les Dégâts du coup et les faces du dé. */
@@ -1470,7 +1470,7 @@ describe('un véhicule endommagé', () => {
     expect([horsDUsage(), allure(), avant.char - lu('char').wounds.current > 0]).toEqual([true, 0, true]);
     expect(avant[hero()] - lu(hero()).wounds.current, 'la Blessure de Cassé et la chute').toBeGreaterThan(1);
   });
-  it('encore au trot à l’échéance, Cassé est un Accident (EDOC 07 l.276)', () => {
+  it('encore au trot à l’échéance, Cassé est un Accident (EDOC 044 l.95)', () => {
     forcer(8);
     franchirLeRound(banc, [hero()]);
     expect([subir(95), horsDUsage()]).toEqual([[], true]);

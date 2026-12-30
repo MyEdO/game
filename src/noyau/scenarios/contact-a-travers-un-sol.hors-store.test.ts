@@ -176,7 +176,7 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
   });
 });
 
-describe('#4090 — embuscade-fluviale : le Surnombre ne compte que des Personnages (LDB 14 l.110)', () => {
+describe('#4090 — embuscade-fluviale : le Surnombre ne compte que des Personnages (LDB 14 l.108)', () => {
   /** Les coques rendues à la bataille (la barge des pirates, camp ennemi, et celle des héros), réunies par leurs
    *  grappins, un héros H au contact de la barge des pirates et d’un Pirate E, déjà sous la Peur de E, qui n'a donc rien à
    *  gagner à l'intimider, et, sur demande, un second Pirate D au contact de H ; c'est au tour de E, piloté par l'IA. La morale est celle du banc (`SANS_DEROUTE`), pas celle de la

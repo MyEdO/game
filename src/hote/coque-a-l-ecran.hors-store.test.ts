@@ -1,6 +1,6 @@
 /**
  * L'état d'une coque au combat, à l'écran et chez l'hôte texte : sa hauteur, ses États, ses Critiques par emplacement, sa
- * marque de vol. EER 014 l.45-103 ; MDG 13 l.654-700 ; EDOC 07 l.332-347 ; #7421
+ * marque de vol. EER 014 l.45-103 ; MDG 70 l.5-51 ; EDOC 047 l.23-38 ; #7421
  */
 import { personnagesDeScene } from '../noyau/monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';

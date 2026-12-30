@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** AA 10 l.13/116 */
+/** AA 76 l.7, AA 77 l.24 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { coupAuxOccupantsSchema } from '../../grammaire/coupAuxOccupants';
@@ -19,9 +19,9 @@ export const rangee = nommerChamps(z.strictObject({
   trivial: z.boolean().optional(),
   destroyed: z.boolean().optional(),
   victimes: z.array(coupAuxOccupantsSchema).min(1).optional(),
-  /** AA 10 l.122, l.126 */
+  /** AA 77 l.30, l.34 */
   couvertPerdu: enumNomme({ unCran: 'Un cran', tout: 'Tout' }).optional(),
-  /** La Limite d'Encombrement tombe de moitié : la pièce qui la dépasse chute, hors service. AA 10 l.125 */
+  /** La Limite d'Encombrement tombe de moitié : la pièce qui la dépasse chute, hors service. AA 77 l.33 */
   limiteReduite: z.literal(true).optional(),
   note: z.string(),
 }), {
@@ -48,7 +48,7 @@ const doc = document(
   {
     rangee,
     deDeTirage: true,
-    // AA 10 l.116-127.
+    // AA 77 l.24-35.
     affinerEntree: couvertureDeclareeDuDe(file, () => 'ouverte'),
   },
 );

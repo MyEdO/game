@@ -73,7 +73,7 @@ describe('transmettreLesIntentions — l’invité demande, l’hôte joue', () 
     expect(banc.getState().clues['ind-lettre'].vuParSiège, 'le marquage s’est joué chez l’invité').toBeUndefined();
   });
 
-  it('b. l’élection locale (Dissiper, porteur à 2 Sorts) joue chez l’invité et ne part pas (LDB 46 l.158-162)', () => {
+  it('b. l’élection locale (Dissiper, porteur à 2 Sorts) joue chez l’invité et ne part pas (LDB 46 l.161-165)', () => {
     const { banc, espion } = invite({ e1: 2 });
     banc.getState().cliquerLaCase(caseDe(banc, 'e1'), 'e1');
     expect(banc.getState().dispelCarrierId, 'l’élection n’a pas eu lieu chez l’invité').toBe('e1');
@@ -197,7 +197,7 @@ describe('emettreIntentInvite — l’action d’un invité part en intention, s
   let banc: Banc;
   beforeEach(() => { banc = ouvrirLeBanc(); });
 
-  it('Dissiper, porteur à 2 Sorts : l’élection se joue chez l’émetteur, rien ne part (LDB 46 l.158-162)', () => {
+  it('Dissiper, porteur à 2 Sorts : l’élection se joue chez l’émetteur, rien ne part (LDB 46 l.161-165)', () => {
     banc.setState(tableDeDissipation('invite', { e1: 2 }));
     const envoyer = vi.fn();
     emettreIntentInvite(banc.getState, 'cliquerLaCase', banc.getState().cliquerLaCase as never, envoyer, [caseDe(banc, 'e1'), 'e1']);

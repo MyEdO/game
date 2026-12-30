@@ -1,5 +1,5 @@
 /** Les commandements d'un dieu en jeu : le prêtre averti renonce ou persiste, et son Péché tombe à l'acte accompli.
- *  LDB 40 l.25-31 ; LDB 26-35 ; MDG 11 l.72-74 ; MyEdO/game#7680 */
+ *  LDB 40 l.25-31 ; LDB 26-35 ; MDG 51 l.71-73 ; MyEdO/game#7680 */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
@@ -338,7 +338,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     expect([vif('a').wounds.current < 20, vif().sinPoints]).toEqual([true, 2]);
   });
 
-  it('« Dans le tas » : tous ceux du tas passent la porte (LDB 14 l.106)', () => {
+  it('« Dans le tas » : tous ceux du tas passent la porte (LDB 14 l.104)', () => {
     const tas = ['n1', 'n2', 'n3'].map((id, i) => ennemi({ id, pos: { x: 8 + i, y: 3 }, conditions: i ? [] : SURPRIS }));
     melee(pretre('shallya', { weapons: arme(), characteristics: TIREUR }), ennemi({ pos: { x: 8, y: 2 } }), ...tas);
     g().basculerLaPosture('dansLeTas');
@@ -375,7 +375,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     g().armerLAttaque('poste');
   }
 
-  it('le pilonnage d’une case : renoncer garde le placeur, persister pèse l’allié sous la bombe (AA 10 l.169)', () => {
+  it('le pilonnage d’une case : renoncer garde le placeur, persister pèse l’allié sous la bombe (AA 78 l.35)', () => {
     auMortier();
     g().poserLePointDImpact({ x: 10, y: 0 });
     expect([infractions(), consentis()]).toEqual([1, violence('a')]);
@@ -436,7 +436,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     expect([vues, partis(), vif().sinPoints ?? 0]).toEqual([1, tirs, peche]);
   });
 
-  it('un tir dévié sur l’allié en mêlée n’est voulu de personne : aucun Péché ; il vaut celui de sa visée (LDB 14 l.116)', () => {
+  it('un tir dévié sur l’allié en mêlée n’est voulu de personne : aucun Péché ; il vaut celui de sa visée (LDB 14 l.114)', () => {
     const tirer = (visee: Partial<Combatant>, de: number) => {
       banc = ouvrirLeBanc({ catalogue: CAT });
       melee(pretre('shallya', { weapons: arme(), characteristics: TIREUR }), ennemi({ pos: { x: 8, y: 2 }, ...visee }), allie({ pos: { x: 9, y: 2 } }));
@@ -449,7 +449,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
       return [averti, vif('a').wounds.current < 20, vif('e').wounds.current, vif().sinPoints ?? 0];
     };
     expect(tirer({}, 55)).toEqual([0, true, 20, 0]);
-    expect(tirer({ conditions: SURPRIS }, 65), 'le seuil prend l’Avantage de la Surprise (LDB 14 l.204)').toEqual([1, true, 20, 2]);
+    expect(tirer({ conditions: SURPRIS }, 65), 'le seuil prend l’Avantage de la Surprise (LDB 14 l.202)').toEqual([1, true, 20, 2]);
   });
 
   /** Le navire dont `h`, prêtre de Shallya, sert le canon, face à `e` surpris. */
@@ -462,7 +462,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     banc.setState({ facing: { ship: 'N' } });
   }
 
-  it('l’IA de coque ne lâche pas la bordée d’un servant que son dieu retient (MDG 14 l.128 ; LDB 40 l.25-31)', () => {
+  it('l’IA de coque ne lâche pas la bordée d’un servant que son dieu retient (MDG 73 l.73 ; LDB 40 l.25-31)', () => {
     const tirer = (conditions: Combatant['conditions']) => {
       batterie(conditions);
       return [bordeeDeLIA(banc, vif('ship'), 'e'), vif('ship').postes![0].loaded ?? true, vif().sinPoints ?? 0];
@@ -470,7 +470,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     expect([tirer([]), tirer(SURPRIS)]).toEqual([[true, false, 0], [false, true, 0]]);
   });
 
-  it('la bordée du joueur : renoncer garde la pièce chargée ; persister pèse une fois, les tirs partis (MDG 14 l.128)', () => {
+  it('la bordée du joueur : renoncer garde la pièce chargée ; persister pèse une fois, les tirs partis (MDG 73 l.73)', () => {
     batterie();
     const charge = () => vif('ship').postes![0].loaded ?? true;
     for (const cle of ['renoncer', 'persister'] as const) {
@@ -494,7 +494,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     expect([infractions(), consentis()]).toEqual([1, ['gods/shallya/armes']]);
   });
 
-  it('en coop, la bordée se rejoue sous le siège du tireur (MDG 14 l.39)', () => {
+  it('en coop, la bordée se rejoue sous le siège du tireur (MDG 72 l.34)', () => {
     batterie();
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, slots: [0, 1, 0, 0], ownership: { h: 1 }, seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
     withActingSeat(1, () => g().ouvrirLaBordee('ship', 'e'));
@@ -592,7 +592,7 @@ describe('hors combat', () => {
     return carriere.characteristics!.find((c) => c !== 'force')!;
   };
 
-  it('Stromfels : augmenter une autre Caractéristique avant la Force, 1 Péché ; la Force, rien (MDG 11 l.72-74)', () => {
+  it('Stromfels : augmenter une autre Caractéristique avant la Force, 1 Péché ; la Force, rien (MDG 51 l.71-73)', () => {
     const autre = auNiveauDeForce();
     g().acheterLaCaracteristique(heros().id, 'force');
     expect([g().pendingCascade, heros().sinPoints]).toEqual([null, 0]);

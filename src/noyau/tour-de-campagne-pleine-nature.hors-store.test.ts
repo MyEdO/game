@@ -190,7 +190,7 @@ describe('la bande qui attaque au tour', () => {
       const [assaillants] = s.compagnies.filter((c) => c.garde);
       expect([assaillants.position, assaillants.reserve.map(({ heros }) => [heros.creatureId, !!heros.traits?.some((x) => x.id === 'territorial')])]).toEqual([null, [[DESTRIER, true], [DESTRIER, false]]]);
       expect(s.tourDeCampagne!.rencontres).toEqual([expect.objectContaining({ route: XY, camps: [[id], [assaillants.id]], surpris: true })]);
-      expect(surpriseDuCombat(r), 'la compagnie tombe dans l’embuscade (LDB 13 l.52)').toBe('groupe');
+      expect(surpriseDuCombat(r), 'la compagnie tombe dans l’embuscade (LDB 13 l.53)').toBe('groupe');
       const save = snapshotSave(s, '2026-12-03T00:00:00.000Z');
       expect(typeof lireSave(JSON.stringify(save), null, s.catalogue), 'la sauvegarde se relit').toBe('object');
       expect(partieDeLaRencontre(save).tirage).toBeDefined();

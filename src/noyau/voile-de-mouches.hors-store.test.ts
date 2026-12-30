@@ -56,7 +56,7 @@ const lignesDeTirSur = (cible: string, tireur: string) => () => {
   return attackModifiers(t, lire(cible), t.weapons[0]!, { kind: 'distance' }).mods.filter((l) => l.label === 'Voile de mouches');
 };
 
-/** Fins de Round réelles jusqu'à l'échéance de la durée « + » (LDB 47 l.311) : le sort de `W` attend son offre. */
+/** Fins de Round réelles jusqu'à l'échéance de la durée « + » (LDB 47 l.309) : le sort de `W` attend son offre. */
 function jusquAuGel(W: string) {
   for (let round = 0; round < 4 && !banc.getState().pendingCascade; round++) {
     const b = banc.getState().battle!;
