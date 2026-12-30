@@ -736,7 +736,7 @@ function enArmes(g: Gabarit): [Bras, Bras] {
     const auLarge = g.corps === 'voute' || g.corps === 'brute';
     if (g.prise === 'deux-mains' && a.arme !== 'arc' && !estUnBatonDArcane(a.modele)) return saisie(a, A_DEUX_MAINS[HASTES.has(a.arme) ? (auLarge ? 'hasteAuLarge' : 'haste') : a.arme === 'arbalete' || a.arme === 'fusil' ? (auLarge ? 'tirAuLarge' : 'tir') : 'enTravers']);
     if (HASTES.has(a.arme)) return [brasAuBouclier(), bras(1, haste, a)];
-    if (a.arme === 'arc') return [brasLibre(), bras(1, DE_FACE.arc, a)];
+    if (a.arme === 'arc') return [brasLibre(), bras(1, DE_FACE[g.monture ? 'arcEnSelle' : 'arc'], a)];
     if (a.arme === 'arbalete' || a.arme === 'fusil') return [brasLibre(), bras(1, DE_FACE[auLarge ? 'offerte' : 'dressee'], a)];
     /** Plantée, une arme se tient au bout de son manche, qui ne dépasse pas des deux mains. */
     const glisse = mancheSousLaMain(a.arme) * echelleDesArmes, sol = auSol(1) - glisse / ampleur, appui = Math.min(16.6, sol);

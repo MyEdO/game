@@ -57,6 +57,7 @@ export const DE_FACE = {
   renesDeSquelette: { coude: [5.4, 13], poing: [-5.6, 14.6], pente: -60 },
   brandieEnSelle: { coude: [8.4, 7], poing: [15.4, 0], pente: 12 },
   arc: { coude: [3.8, 10.6], poing: [14.6, 6.4], pente: 8 },
+  arcEnSelle: { coude: [7.6, 8.4], poing: [16, 2.6], pente: -16 },
   griffe: { coude: [6.4, 8.4], poing: [11.6, 13.4], pente: 0 },
 } as const satisfies Record<string, Geste>;
 /** Les armes dont tout le poids est au bout : campé de face, on n'en lève jamais la tête à bout de bras. */
