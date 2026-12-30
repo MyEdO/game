@@ -30,8 +30,6 @@ export const CADRES = {
   'progression-gauche': [384, 136, 470, 420], 'progression-droite': [872, 136, 384, 420],
   etapes: [26, 12, 1228, 74], choix: [26, 96, 484, 532], detail: [527, 96, 370, 532], 'registre-des-etapes': [914, 96, 340, 472],
   'groupe-en-bande': [26, 640, 871, 68], 'pas-du-parcours': [914, 580, 272, 128],
-  /* la gestion et l'ouverture */
-  'colonne-gestion': [24, 136, 372, 560], affaire: [420, 76, 836, 620],
   /* l'outil d'édition */
   'barre-d-outils': [12, 10, 1256, 66], volets: [12, 92, 240, 616], plan: [264, 84, 692, 576], pied: [264, 672, 692, 36], inspecteur: [968, 84, 300, 624],
 } satisfies Record<string, Rect>;

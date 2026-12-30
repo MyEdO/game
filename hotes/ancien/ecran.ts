@@ -94,8 +94,6 @@ export const PLACES: Readonly<Record<string, Rect>> = {
      le panneau n'en a pas (`plein`), sur celle du geste quand rien ne s'y décide (`corps-sans-geste`), le geste au pied */
   'colonne-droite/tete': [14, 20, 314, 48], 'colonne-droite/corps': [14, 74, 314, 262], 'colonne-droite/corps-sans-geste': [14, 74, 314, 312], 'colonne-droite/geste': [14, 346, 314, 40],
   'colonne-gauche/tete': [15, 20, 324, 50], 'colonne-gauche/corps': [15, 76, 324, 204], 'colonne-gauche/plein': [15, 20, 324, 232],
-  /* le geste qui commet un feuillet de la gestion, au pied fixe de son cadre */
-  'colonne-gestion/geste': [12, 490, 330, 40],
   /* la barre de l'actif (`tourDeCombat`) : ses onglets, une place par onglet, la rangée de l'onglet ouvert, ses plaques, trois
      par rang, ou ses gestes, cinq par rang, l'un sous l'autre, ce qu'elle ne tient pas défilant (`tourDeCombat`) ; autant de places que la plus grande
      surface d'`actions.json` en offre (`situation`, 27 ; `gestes`, 12) */

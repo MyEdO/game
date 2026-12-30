@@ -159,7 +159,6 @@ export const rendre = (seance: Seance) => {
     return seance.afficher(sequence && !seance.calculDu ? fenetre : { type: 'repos', refus: null });
   }
   const enCampagne = commencee(seance), faction = enCampagne ? undefined : seance.joueur.faction();
-  const aide = seance.garde.enMemoire() ? EN_MEMOIRE : 'Sauvegarde automatique.';
   if (faction !== undefined && !seance.panneau) {
     const zones = seance.joueur.fondation(), quitter = { id: 'titre', libelle: seance.sortie.libelle, refus: null };
     const dits = [seance.refus, seance.garde.enMemoire() ? EN_MEMOIRE : null, ...seance.retirees.map((l) => l.texte)].filter(Boolean).join(' ') || null;
@@ -184,7 +183,7 @@ export const rendre = (seance: Seance) => {
   const recu = auLieu ? gainsDuGroupe(s, seance.recus.flatMap((r) => r.journal)).map((e) => ({ arrive: 'Reçu', dit: [e.nom, textesDe(e.elements)].filter(Boolean).join(' · ') })) : [];
   seance.recusDits ||= auLieu || !sequence;
   const quitter = observer(seance);
-  seance.afficher({ type: 'panneau', zones, disposition, refus: seance.refus, monde, commerce, comptoir, depart, duJet, auLieu: { ...(seance.lecture || quitter.fermee ? {} : { sortie: { nom: quitter.libelle, attrs: quitter.attrs } }), appel, nouvelles: [...recu, ...(seance.garde.enMemoire() ? [{ arrive: aide, dit: '' }] : [])] } });
+  seance.afficher({ type: 'panneau', zones, disposition, refus: seance.refus, monde, commerce, comptoir, depart, duJet, auLieu: { ...(seance.lecture || quitter.fermee ? {} : { sortie: { nom: quitter.libelle, attrs: quitter.attrs } }), appel, nouvelles: [...recu, ...(seance.garde.enMemoire() ? [{ arrive: EN_MEMOIRE, dit: '' }] : [])] } });
 };
 /** L'écran de l'histoire du groupe : le choix de son origine puis de qui la vit, sa scène, puis la carte ou le carnet qu'il ouvre d'elle ;
  *  `false` : ce qui tient la main a son propre écran. MyEdO/game#7827 */

@@ -12,6 +12,7 @@ export const MOTS = {
   objectifs: 'Objectifs',
   finis: 'Terminés',
   ambitions: 'Ambitions',
+  jauges: 'Compagnie',
   rumeurs: 'Rumeurs',
   change: 'Ce que cela change',
   leviers: 'Leviers',
