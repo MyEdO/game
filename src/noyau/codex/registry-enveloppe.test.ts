@@ -185,7 +185,7 @@ const CLES: Record<string, string> = {
   "localisationsDeCoque": 'c36032d40e3c6576',
   "rangeesDeCritiqueDeCoque": '5dfb90ebe01e267e',
   "tablesDeCoque": 'd1af6a0d9745d934',
-  "jauges": 'fb222087b22be32a',
+  "jauges": 'de1aa7f76f613e28',
   "seaBoardEvents": 'a7ad957d8671f158',
   "seaPortEvents": 'a7ad957d8671f158',
   "waterExposure": '787b0cd98af7f936',

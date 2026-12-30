@@ -1288,7 +1288,20 @@
     "group": "Marché",
     "kind": "flag",
     "default": false,
-    "hint": "Un objet dont le prix ne dépasse pas votre niveau de Statut s’achète sans décompter les pièces. Bronze compte en sous, Argent en pistoles et Or en couronnes. Au-delà de ce seuil, un seul achat par jour est possible, avec un Test de Marchandage. Par défaut, chaque pièce est comptée."
+    "hint": "Un objet dont le prix ne dépasse pas votre niveau de Statut s’achète sans décompter les pièces. C’est le Statut du payeur, ou le plus haut de ceux dont la bourse paie quand le groupe cotise. Bronze compte en sous, Argent en pistoles et Or en couronnes. Au-delà de ce seuil, on paie le prix : un seul objet par jour, après avoir gagné un Marchandage, plus difficile si l’objet est très cher. Par défaut, chaque pièce est comptée."
+  },
+  {
+    "id": "marche-tenir-comptes-cran",
+    "type": "reglesOptionnelles",
+    "label": "Tenir les comptes : prix qui durcit le Marchandage",
+    "ref": "LDB 59 l.11",
+    "maison": "LDB 59 l.11 laisse au MJ la Difficulté du Marchandage d’un objet au-dessus du Statut, « en fonction du prix de l’objet et des marchés locaux ». Le marché local est le Marchandage du marchand, qui s’y oppose ; le prix durcit le Test d’un cran à chaque multiple du Statut, jusqu’à Très difficile (#8017). Valeur maison révisable.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 2,
+    "min": 2,
+    "max": 10,
+    "hint": "Sous « Tenir les comptes », le Marchandage d’un objet plus cher que votre Statut est Intermédiaire jusqu’à ce multiple du seuil, puis un cran plus difficile à chaque nouveau multiple, jusqu’à Très difficile. À 2 : Intermédiaire jusqu’au double, Complexe jusqu’au quadruple, Difficile jusqu’à huit fois."
   },
   {
     "id": "marche-guildes",
@@ -2572,7 +2585,133 @@
     "group": "Voyage",
     "kind": "flag",
     "default": false,
-    "hint": "Cette option du Compagnon tome 1 découpe le trajet en Étapes avec un jet de Météo et des activités à chaque Étape. Si elle est désactivée, le voyage se joue au jour le jour selon le Livre de base, sans les options qui dépendent des Étapes."
+    "hint": "Cette option du Compagnon tome 1 découpe le trajet en Étapes avec un jet de Météo et des activités à chaque Étape. Si elle est désactivée, le voyage se joue au jour le jour selon le Livre de base, sans les options qui dépendent des Étapes. À l’arrivée dans une agglomération, un héros Exténué d’Échelon Argent ou Or se rend présentable ou porte -10 ou -20 aux Tests de Sociabilité ; le prix de 8 sous et la durée d’un jour sont des valeurs maison.",
+    "effects": [
+      {
+        "trigger": "onFinDuVoyage",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "etat": "extenue"
+                },
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "kind": "agglomeration"
+              }
+            ]
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "status",
+              "atLeast": {
+                "tier": "or",
+                "standing": 1
+              }
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Vous arrivez exténué et crasseux. Vous rendre présentable, pour 8 sous ?",
+              "options": [
+                {
+                  "id": "oui",
+                  "label": "Se rendre présentable",
+                  "price": {
+                    "montant": {
+                      "brass": 8
+                    },
+                    "payeur": "heros"
+                  }
+                },
+                {
+                  "id": "non",
+                  "label": "Se montrer tel quel",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "testMod",
+                          "amount": -20,
+                          "characteristic": "sociabilite",
+                          "effet": "souille",
+                          "durationDays": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "status",
+                "atLeast": {
+                  "tier": "argent",
+                  "standing": 1
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Vous arrivez exténué et crasseux. Vous rendre présentable, pour 8 sous ?",
+                "options": [
+                  {
+                    "id": "oui",
+                    "label": "Se rendre présentable",
+                    "price": {
+                      "montant": {
+                        "brass": 8
+                      },
+                      "payeur": "heros"
+                    }
+                  },
+                  {
+                    "id": "non",
+                    "label": "Se montrer tel quel",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "testMod",
+                            "amount": -10,
+                            "characteristic": "sociabilite",
+                            "effet": "souille",
+                            "durationDays": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "sinon": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ]
   },
   {
     "id": "voyage-rencontres-du-jour",

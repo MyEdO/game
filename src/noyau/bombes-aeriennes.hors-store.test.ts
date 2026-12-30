@@ -40,17 +40,17 @@ const g = () => banc.getState();
 const lu = (id: string): Combatant => g().battle!.combatants.find((c) => c.id === id)!;
 const perdues = (id: string): number => lu(id).wounds.max - lu(id).wounds.current;
 
-interface Mise { vehicule?: string; altitude?: number; side?: 'allie' | 'ennemi'; postes?: object[]; bord?: number; cibles?: Pt[]; siens?: Pt[]; dehors?: Pt }
+interface Mise { vehicule?: string; altitude?: number; camp?: 'groupe' | 'ennemis'; postes?: object[]; bord?: number; cibles?: Pt[]; siens?: Pt[]; dehors?: Pt }
 let CIBLES: string[], SIENS: string[];
 /** L'appareil ancré en (40, 10), cap E, son pilote et `bord` passagers, tous capables de servir une pièce ; l'autre camp en
  *  `cibles`, des alliés de l'appareil au sol en `siens`. */
-function lancer({ vehicule = 'gyrocoptere', altitude = 60, side = 'allie', postes, bord = 0, cibles = [SOUS, AU_LOIN], siens = [], dehors = { x: 78, y: 28 } }: Mise = {}): void {
+function lancer({ vehicule = 'gyrocoptere', altitude = 60, camp = 'groupe', postes, bord = 0, cibles = [SOUS, AU_LOIN], siens = [], dehors = { x: 78, y: 28 } }: Mise = {}): void {
   banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
-  const autre = side === 'allie' ? 'ennemi' : 'allie';
+  const autre = camp === 'groupe' ? 'ennemis' : 'groupe';
   const corps = (pos: Pt, camp: string, plus: object = {}) => ({
     statblock: { type: 'statblock', label: 'Soldat', char: { initiative: 30, endurance: 30, force: 30, agilite: 30, 'capacite-de-tir': 40, 'capacite-de-combat': 40, perception: 30, intelligence: 40, mouvement: 4, blessures: 60 },
       skills: ['explosifs', 'ingenierie', 'poudre-noire'].map((spec) => ({ id: 'projectiles', spec, value: 60 })).concat([{ id: 'voile', spec: 'aeronef', value: 60 }, { id: 'savoir', spec: 'ingenierie', value: 40 }]) },
-    pos, side: camp, ...plus,
+    pos, camp, ...plus,
   });
   const equipage = Array.from({ length: 1 + bord }, (_, i) => `enemy-e-${1 + i}`);
   const premier = 2 + bord;
@@ -58,9 +58,9 @@ function lancer({ vehicule = 'gyrocoptere', altitude = 60, side = 'allie', poste
   SIENS = siens.map((_, i) => `enemy-e-${premier + cibles.length + i}`);
   const scene = avecRencontres(arena({ id: 'champ', label: 'Champ', w: 80, h: 30, heroStart: dehors }), [{
     id: 'e', enemies: [
-      { vehicule: { id: vehicule }, label: 'Appareil', pos: { x: 40, y: 10 }, facing: 'E', side, crewIds: equipage, ...(altitude ? { altitude } : {}), ...(postes ? { postes } : {}) },
-      ...equipage.map(() => corps({ x: 40, y: 10 }, side, { station: { id: 'pont' } })),
-      ...cibles.map((p) => corps(p, autre)), ...siens.map((p) => corps(p, side)),
+      { vehicule: { id: vehicule }, label: 'Appareil', pos: { x: 40, y: 10 }, facing: 'E', camp, crewIds: equipage, ...(altitude ? { altitude } : {}), ...(postes ? { postes } : {}) },
+      ...equipage.map(() => corps({ x: 40, y: 10 }, camp, { station: { id: 'pont' } })),
+      ...cibles.map((p) => corps(p, autre)), ...siens.map((p) => corps(p, camp)),
     ] as never,
   }]);
   banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
@@ -277,14 +277,14 @@ describe('l’IA largue (DPG 27 l.115 ; DPG 29 l.56)', () => {
   const GROUPE = [{ x: 50, y: 10 }, { x: 51, y: 10 }, { x: 50, y: 11 }];
 
   it('elle passe au-dessus du plus grand groupe et l’y bombarde', () => {
-    lancer({ side: 'ennemi', cibles: [{ x: 36, y: 10 }, ...GROUPE] });
+    lancer({ camp: 'ennemis', cibles: [{ x: 36, y: 10 }, ...GROUPE] });
     aLui(PILOTE);
     tour();
     expect([CIBLES.map((id) => perdues(id) > 0), stock()]).toEqual([[false, true, true, true], 3]);
   });
 
   it('elle vire et s’arrête au-dessus du groupe hors de son axe, où la direction du groupe la ferait passer à côté', () => {
-    lancer({ side: 'ennemi', cibles: [{ x: 43, y: 10 }, { x: 41, y: 17 }, { x: 41, y: 18 }, { x: 41, y: 19 }] });
+    lancer({ camp: 'ennemis', cibles: [{ x: 43, y: 10 }, { x: 41, y: 17 }, { x: 41, y: 18 }, { x: 41, y: 19 }] });
     aLui(PILOTE);
     const visees: Pt[] = [];
     const cesser = banc.subscribe((s) => { const centre = attaqueEnCours(s)?.center; if (centre) visees.push(centre); });
@@ -295,21 +295,21 @@ describe('l’IA largue (DPG 27 l.115 ; DPG 29 l.56)', () => {
   });
 
   it('aucun largage à portée de son Mouvement : elle avance vers le plus grand groupe, non vers le plus proche', () => {
-    lancer({ side: 'ennemi', cibles: [{ x: 28, y: 10 }, { x: 58, y: 10 }, { x: 59, y: 10 }] });
+    lancer({ camp: 'ennemis', cibles: [{ x: 28, y: 10 }, { x: 58, y: 10 }, { x: 59, y: 10 }] });
     aLui(PILOTE);
     lesDesA(1, 11, () => { runEnemyAI(banc.getState, banc.setState, PILOTE); draineCascade(banc.getState); });
     expect([lu(COQUE).pos!.x, stock()]).toEqual([50, 4]);
   });
 
   it('un des siens sous le souffle la retient', () => {
-    lancer({ side: 'ennemi', altitude: 60, cibles: [GROUPE[0]], siens: [{ x: 49, y: 10 }, { x: 51, y: 10 }] });
+    lancer({ camp: 'ennemis', altitude: 60, cibles: [GROUPE[0]], siens: [{ x: 49, y: 10 }, { x: 51, y: 10 }] });
     aLui(PILOTE);
     tour();
     expect([perdues(SIENS[0]), stock()]).toEqual([0, 4]);
   });
 
   it('les bombes épuisées, elle revient à sa pièce', () => {
-    lancer({ side: 'ennemi', altitude: 15, postes: [...seul(AERIENNES, {}), { engin: { id: 'crepiteuse' }, crewIds: [PILOTE] }], cibles: [{ x: 50, y: 10 }] });
+    lancer({ camp: 'ennemis', altitude: 15, postes: [...seul(AERIENNES, {}), { engin: { id: 'crepiteuse' }, crewIds: [PILOTE] }], cibles: [{ x: 50, y: 10 }] });
     aLui(PILOTE);
     tour();
     expect([stock(), lu(COQUE).postes![1].loaded]).toEqual([0, false]);
@@ -366,7 +366,7 @@ describe('les commandements d’un dieu à bord (LDB 40 l.25-31)', () => {
   const NAINS = [{ x: 46, y: 10 }, { x: 46, y: 11 }], AUTRE = { x: 50, y: 10 };
 
   it.each([['taal', [true, true, false]], ['sigmar', [false, false, true]]])('l’IA d’un prêtre de %s largue sur qui son dieu ne protège pas', (dieu, blesses) => {
-    lancer({ side: 'ennemi', postes: seul(AERIENNES, { 'bombe-aerienne': 4 }), cibles: [...NAINS, AUTRE] });
+    lancer({ camp: 'ennemis', postes: seul(AERIENNES, { 'bombe-aerienne': 4 }), cibles: [...NAINS, AUTRE] });
     consacrer(PILOTE, dieu);
     CIBLES.slice(0, 2).forEach(unNain);
     aLui(PILOTE);
@@ -375,7 +375,7 @@ describe('les commandements d’un dieu à bord (LDB 40 l.25-31)', () => {
   });
 
   it.each([['sigmar', 'crepiteuse'], ['shallya', AERIENNES]])('l’IA d’un prêtre de %s, ses bombes épuisées, tient : %s', (dieu, piece) => {
-    lancer({ side: 'ennemi', altitude: 15, postes: [{ engin: { id: 'crepiteuse' }, crewIds: [PILOTE] }, ...seul(AERIENNES, {})], cibles: [{ x: 50, y: 10 }] });
+    lancer({ camp: 'ennemis', altitude: 15, postes: [{ engin: { id: 'crepiteuse' }, crewIds: [PILOTE] }, ...seul(AERIENNES, {})], cibles: [{ x: 50, y: 10 }] });
     consacrer(PILOTE, dieu);
     aLui(PILOTE);
     tourDeLIA();

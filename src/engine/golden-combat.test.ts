@@ -12,7 +12,7 @@ import { desDe } from './dice.testkit';
 function mk(name: string, chars: Partial<Characteristics>, weapon: Weapon, armourCorps = 0): Combatant {
   const base: Characteristics = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
   return blessuresSurLeProfil({
-    id: name, name, kind: 'ennemi',
+    id: name, name, camp: 'ennemis',
     characteristics: { ...base, ...chars },
     wounds: blessuresDeBase(25),
     advantage: ELAN_NUL, conditions: [],

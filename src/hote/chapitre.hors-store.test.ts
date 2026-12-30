@@ -41,13 +41,14 @@ it('ne révèle que l’invite de désignation, même quand une ouverture attend
 it('rend les PX, les objectifs, chaque tombé une seule fois et les lieux du récapitulatif', () => {
   const { lignes, gestes } = fenetre({ pendingChapterRecap: {
     titre: 'À quai', px: 12, lieux: [], tombes: [{ id: 'mort', label: fixtureText('Reiner') }],
-    objectifs: [fixtureText('Passe franchie (fixture)')],
+    objectifs: [{ texte: fixtureText('Passe franchie (fixture)') }, { texte: fixtureText('Une dette payée (fixture)'), porteur: fixtureText('Molli') }],
   } });
   expect(lignes).toEqual([
     ligne('chapitre/titre', 'À quai'),
     { ...ligne('chapitre/px', t('ecran.px', { px: 12 })), gain: '+12' },
     ligne('chapitre/chronique', t('chap.chronique')),
     ligne('chapitre/objectif/0', 'Passe franchie (fixture)', 'reussite'),
+    ligne('chapitre/objectif/1', t('chap.objectifDe', { porteur: 'Molli', texte: 'Une dette payée (fixture)' }), 'reussite'),
     ligne('chapitre/tombes', t('chap.tombes')),
     ligne('chapitre/tombe/0', 'Reiner', 'echec'),
     ligne('chapitre/lieux', t('chap.lieux')),

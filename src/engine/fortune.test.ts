@@ -106,7 +106,7 @@ describe('rederiveCastSL — +1 DR sur une incantation figée', () => {
 
 describe('survivreParLeDestin — « Meurs un autre jour » émet chaque mutation en fait (LDB 17 l.31 ; LDB 16 l.105 ; #4574)', () => {
   const heros = (restantes: number, conditions: Combatant['conditions']) =>
-    combattantDeTest({ id: 'h', kind: 'heros', fate: 2, wounds: blessuresDeBase(10, restantes), conditions });
+    combattantDeTest({ id: 'h', camp: 'groupe', fate: 2, wounds: blessuresDeBase(10, restantes), conditions });
   const survivre = (c: Combatant, enRencontre: boolean) => {
     const a: Applique = [];
     expect(survivreParLeDestin(c, { genre: 'agonie' }, null, enRencontre, a)).toBe(true);
@@ -145,7 +145,7 @@ describe('survivreParLeDestin — « Meurs un autre jour » émet chaque mutatio
 });
 
 describe('varierLIndice : un Indice réduit réduit la taille de sa réserve (LDB 17 l.7 ; CRB 116 l.35)', () => {
-  const heros = (plus: Partial<Combatant> = {}) => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [], fate: 3, fortune: 3, resilience: 2, resolve: 2, ...plus });
+  const heros = (plus: Partial<Combatant> = {}) => combattantDeTest({ id: 'h', label: 'Cobaye', camp: 'groupe', items: [], fate: 3, fortune: 3, resilience: 2, resolve: 2, ...plus });
   const reserves = (h: Combatant) => [h.fate, h.fortune, h.resilience, h.resolve];
 
   it.each([

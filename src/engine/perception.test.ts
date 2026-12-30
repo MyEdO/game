@@ -14,8 +14,8 @@ const sous = (c: Combatant, ...ops: GameOp[]): Combatant => {
   applyOps(c, ops, { idNeuf: idsDeTest, auteurId: null, label: 'effet de fixture', source: { kind: 'sort', id: 'alerte' }, defaultDurationRounds: 5, drDIncantation: 2 });
   return c;
 };
-const heros = (id = 'h') => combattantDeTest({ id, kind: 'heros' });
-const ennemi = (id = 'e', champs: Partial<Combatant> = {}) => combattantDeTest({ id, kind: 'ennemi', ...champs });
+const heros = (id = 'h') => combattantDeTest({ id, camp: 'groupe' });
+const ennemi = (id = 'e', champs: Partial<Combatant> = {}) => combattantDeTest({ id, camp: 'ennemis', ...champs });
 const INVISIBLE: GameOp = { op: 'inapercu', forme: 'invisible' };
 const LEURRE: GameOp = { op: 'inapercu', forme: 'leurre' };
 const REPERAGE = { characteristic: 'intelligence', difficulty: 'complexe' } as const;

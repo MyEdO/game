@@ -6,7 +6,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BUFFER_MAX, GRACE_MS, cleDuJeton, creerLeSalon, type AppliquerLIntention, type PortsDuSalon, type ReponseDuRelais, type Salon } from './salon';
-import { FakeSocket, instantanesAuSiege1, portsDuTest, roomOuverte, stockageEnMap } from './relay.testkit';
+import { FakeSocket, instantanesAuSiege, portsDuTest, roomOuverte, stockageEnMap } from './relay.testkit';
 import { PROTOCOL_VERSION, parseMessage, serializeMessage } from './protocol';
 import { ouvrirLeBanc, type Banc } from '../../noyau/banc.testkit';
 import { appliquerLInstantane, buildDeLaCoop, instantaneDeLaCoop } from '../../noyau/coop';
@@ -138,14 +138,14 @@ describe('salon — l’hôte', () => {
 
   it('diffusion : une rafale d’écritures = un instantané ; envoi saturé, il attend que le tampon se vide', async () => {
     const ws = await hoteAvecUnInvite();
-    const auJoin = instantanesAuSiege1(ws).length;
+    const auJoin = instantanesAuSiege(ws, 1).length;
     ws.bufferedAmount = BUFFER_MAX + 1;
     for (let i = 0; i < 3; i++) banc.setState({ clues: {} });
     await vi.advanceTimersByTimeAsync(1_000);
-    expect(instantanesAuSiege1(ws).length, 'parti malgré l’envoi saturé').toBe(auJoin);
+    expect(instantanesAuSiege(ws, 1).length, 'parti malgré l’envoi saturé').toBe(auJoin);
     ws.bufferedAmount = 0;
     await vi.advanceTimersByTimeAsync(1_000);
-    expect(instantanesAuSiege1(ws).length - auJoin).toBe(1);
+    expect(instantanesAuSiege(ws, 1).length - auJoin).toBe(1);
   });
 
   it('le rappel reçoit les arguments à leur forme et le siège du transport', async () => {

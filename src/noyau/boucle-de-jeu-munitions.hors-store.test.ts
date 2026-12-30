@@ -40,7 +40,7 @@ describe('Utiliser un consommable en combat (store) — Action gratuite, LDB 13 
     combattantDeTest({
       id: 'h',
       label: 'H',
-      kind: 'heros',
+      camp: 'groupe',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, // BE = 3
       wounds: blessuresDeBase(12, 5),
       advantage: elanFixe(0),
@@ -143,7 +143,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const E: Combatant = JSON.parse(JSON.stringify(H));
     E.id = 'enemy-0';
     E.label = 'Cible';
-    E.kind = 'ennemi';
+    E.camp = 'ennemis';
     E.pos = { x: 4, y: 0 };
     E.items = [];
     E.weapons = [{ label: 'Mains nues', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }];

@@ -135,7 +135,8 @@ import { battleRng } from './battleRng';
 import { laisserPartirLesSortants, piloteInterrompu } from './partyWipe';
 import { type AuteurDuGeste, journaliser } from './combatLog';
 import { tablesPosees } from './tablesPosees';
-import { cloturer, comptePorteursDeSuite, confierAuGeste, confierLaSuite, gesteOuvert } from './effets/suites';
+import { cloturer, comptePorteursDeSuite, confierAuGeste, confierLaSuite } from './effets/suites';
+import { gesteOuvert } from './effets/gesteHorsCascade';
 import { MAIN_RENDUE, type SignalDeSuite } from './effets/marche';
 import { rendreALEquipage } from './effets/equipage';
 import { siegeDe, tenuParUnHumain } from './sieges';
@@ -1244,12 +1245,12 @@ function collecterSousFenetre(f: NonNullable<typeof fenetreInsertion>, steps: re
 }
 
 /**
- * LA BORNE QUI ATTEND LA SÉQUENCE QUI TIENT LA MAIN (#5167, #7587) : une halte de voyage (`travelHalt`) ou la reprise du
- * Round (`repriseDuRound`) ou de la phase d'Initiative (`ouvertureDuCombat`, `relanceDInitiative`) rejoint la séquence en cours de validation (la fenêtre d'insertion), sinon celle du slot, et se
+ * LA BORNE QUI ATTEND LA SÉQUENCE QUI TIENT LA MAIN (#5167, #7587) : une halte de voyage (`travelHalt`), une borne de combat ou
+ * la suite de l'appelant (`apresSequence`) rejoint la séquence en cours de validation (la fenêtre d'insertion), sinon celle du slot, et se
  * joue à sa clôture (`dispatchCascadeDone`). Rend `false` quand aucune séquence ne tient la main : l'appelant poursuit sur
  * place.
  */
-export function confierLaBorne(get: Get, set: Set, borne: Pick<BornesDuFragment, 'travelHalt' | 'repriseDuRound' | 'ouvertureDuCombat' | 'relanceDInitiative'>): boolean {
+export function confierLaBorne(get: Get, set: Set, borne: Omit<BornesDuFragment, 'restNights'>): boolean {
   if (fenetreInsertion) {
     fenetreInsertion.bornes = fusionnerLesBornes(fenetreInsertion.bornes ?? {}, borne);
     return true;
@@ -2558,12 +2559,14 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
       steps = steps.map((x, k) => (k === i ? deStepResolved(x, de, deNuJete(de)) : x));
     }
     if (stepInteraction(steps[i]) === 'batch') {
-      steps = steps.map((x, k) => (k === i ? { ...x, participants: rollBatchParticipants(steps[i], false, (id) => resoutLaRangeeIci(get(), id)) } : x));
+      const attendues = steps[i].participants!;
+      const jetees = rollBatchParticipants(steps[i], false, (id) => resoutLaRangeeIci(get(), id));
+      if (jetees.some((r, k) => r !== attendues[k])) steps = steps.map((x, k) => (k === i ? { ...x, participants: jetees } : x));
     }
     if (!stepReady(steps[i], get())) {
       // « Tout résoudre » ne TRANCHE pas un CHOIX du joueur (dévier/subir, piéger…) et ne joue pas une
-      // jet que son geste seul joue (#1765) : on s'arrête dessus.
-      set({ pendingCascade: { ...fondu, participants: steps, seq, cursor: i } });
+      // jet que son geste seul joue (#1765) : on s'arrête dessus, sans rien écrire quand rien n'a changé.
+      if (steps !== p.participants || i !== p.cursor) set({ pendingCascade: { ...fondu, participants: steps, seq, cursor: i } });
       return null;
     }
     // Le slot EN PHASE avec ce pilote, curseur sur l'étape validée : une suite ou une étape que l'applier confie à la
@@ -2824,7 +2827,7 @@ function piloteImmediat(
       return undefined;
     }
   }
-  return { steps: cur, seq, collectees, clos: !piloteInterrompu(get, set, slotALEntree) };
+  return { steps: cur, seq, collectees, clos: !piloteInterrompu(get, set, slotALEntree, aneantiALEntree) };
 }
 
 /**

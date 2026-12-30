@@ -55,7 +55,7 @@ function siege() {
   lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((s) => s.id === 'siege-enceinte')!, idsDeTest, banc.getState().catalogue));
   draineEtapes(banc.getState);
   const etat = banc.getState() as unknown as Jeu;
-  const ennemis = etat.battle!.combatants.filter((c) => c.kind === 'ennemi');
+  const ennemis = etat.battle!.combatants.filter((c) => c.camp === 'ennemis');
   const cache = ennemis.find((c) => !combattantEnVue(etat, c));
   const vu = ennemis.find((c) => combattantEnVue(etat, c));
   expect(cache, 'un assaillant hors de vue').toBeDefined();
@@ -102,7 +102,7 @@ describe('OpposedFreeze.attackerName — la ligne du jet figé d’un Test oppos
   function lignesDeLaFenetre(attaquant: 'cache' | 'vu'): { tests: string[]; nom: string } {
     const s = siege();
     const etat = s.banc.getState() as unknown as Jeu;
-    const heros = etat.battle!.combatants.find((c) => c.kind === 'heros')!;
+    const heros = etat.battle!.combatants.find((c) => c.camp === 'groupe')!;
     const noeud = { kind: 'test', test: { characteristic: 'force', opposed: { attacker: 'force' }, stake: { key: { dataset: 'combat', kind: 'mutation' } } }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } as Extract<Flow, { kind: 'test' }>;
     resolveFlowTest({ get: s.banc.getState, set: s.banc.setState, target: heros, caster: s[attaquant], label: 'Test opposé' }, noeud, EMPTY_FLOW);
     const tests = jetsEnVue(s.banc.getState() as unknown as Jeu).flatMap((j) => j.lignes).flatMap((l) => (l.genre === 'test' ? [l.test] : []));
@@ -126,7 +126,7 @@ describe('Approche — le geste refusé après une Approche ratée nomme sa sour
   function refusApresLApproche(source: 'cache' | 'vu'): { refus: RaisonDuRefus | undefined; heros: Combatant; nom: string } {
     const s = siege();
     const etat = s.banc.getState() as unknown as Jeu;
-    const heros = etat.battle!.combatants.find((c) => c.kind === 'heros')!;
+    const heros = etat.battle!.combatants.find((c) => c.camp === 'groupe')!;
     heros.psychState = [{ type: 'peur', sourceId: s[source].id, indice: 1, calmeDR: 0 }];
     const [h, src] = [heros.pos!, s[source].pos!];
     const pas = { x: h.x + Math.sign(src.x - h.x), y: h.y + Math.sign(src.y - h.y) };
@@ -178,7 +178,7 @@ describe('sourceName de la psychologie — la Peur surmontée nomme sa source pa
   function ligneDeLaPeur(source: 'cache' | 'vu'): { lignes: string[]; nom: string } {
     const s = siege();
     const etat = s.banc.getState() as unknown as Jeu;
-    const heros = etat.battle!.combatants.find((c) => c.kind === 'heros')!;
+    const heros = etat.battle!.combatants.find((c) => c.camp === 'groupe')!;
     heros.characteristics['force-mentale'] = 200; // le Test de Calme réussit, la Peur d'Indice 1 tombe
     heros.psychState = [{ type: 'peur', sourceId: s[source].id, indice: 1, calmeDR: 0 }];
     s.banc.setState({ battle: { ...etat.battle!, round: etat.battle!.round + 1 }, pendingCascade: null });
@@ -219,7 +219,7 @@ describe('fenetreDAttaque.attente — l’attente de la Défense nomme sa cible 
     draineCascade(s.banc.getState);
     const etat = s.banc.getState() as unknown as Jeu;
     const b = etat.battle!;
-    const armes = b.combatants.filter((c) => c.kind === 'ennemi' && !isStructure(c) && c.weapons.some((w) => w.type === 'melee'));
+    const armes = b.combatants.filter((c) => c.camp === 'ennemis' && !isStructure(c) && c.weapons.some((w) => w.type === 'melee'));
     const cible = armes.find((c) => combattantEnVue(etat, c) === enVue)!;
     const frappeur = armes.find((c) => c.id !== cible.id)!;
     const arme = frappeur.weapons.find((w) => w.type === 'melee')!;
@@ -325,7 +325,7 @@ describe('enTeteDuPorteur et ficheDuPorteur — l’en-tête de la fiche qu’un
   it('en vue : son nom', () => {
     const { banc } = siege();
     const etat = banc.getState() as unknown as Jeu;
-    const vu = etat.battle!.combatants.find((c) => c.kind === 'ennemi' && combattantEnVue(etat, c) && enTeteDuPorteur(etat, c.id));
+    const vu = etat.battle!.combatants.find((c) => c.camp === 'ennemis' && combattantEnVue(etat, c) && enTeteDuPorteur(etat, c.id));
     expect(vu, 'un assaillant en vue qui a une fiche').toBeDefined();
     expect(enTeteDuPorteur(etat, vu!.id)?.nom).toBe(vu!.label);
     expect(ficheDuPorteur(etat, vu!.id)?.nom).toBe(vu!.label);
@@ -344,7 +344,7 @@ describe('designerLaPersonne — en combat, le décideur surfacé désigne parmi
   function fenetreDuChoix() {
     const s = siege();
     const etat = s.banc.getState() as unknown as Jeu;
-    const heros = etat.battle!.combatants.find((c) => c.kind === 'heros')!;
+    const heros = etat.battle!.combatants.find((c) => c.camp === 'groupe')!;
     runCombatFlow({ get: s.banc.getState, set: s.banc.setState, target: s.vu, caster: heros, label: 'Colérique' }, PREJUGE_ENVERS);
     const etape = s.banc.getState().pendingCascade?.participants.find((e) => e.kind === 'personneChoisie');
     expect(etape, 'la fenêtre du choix d’une personne').toBeDefined();
@@ -372,7 +372,7 @@ describe('designerLaPersonne — le décideur surfacé sans personne connue ne d
   it('aucune fenêtre, aucun Trait envers une personne, et le journal le dit', () => {
     const { banc, cache } = siege();
     const b = banc.getState().battle!;
-    const heros = b.combatants.find((c) => c.kind === 'heros')!;
+    const heros = b.combatants.find((c) => c.camp === 'groupe')!;
     const etat = banc.getState() as unknown as Jeu;
     banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id !== cache.id && combattantEnVue(etat, c) ? { ...c, outOfRencontre: true } : c)) } });
     const apres = banc.getState() as unknown as Jeu;
@@ -389,7 +389,7 @@ describe('designerLaPersonne — la désignation d’office lit toutes les perso
     const { banc, vu } = siege();
     const etat = banc.getState() as unknown as Jeu;
     const cas = etat.battle!.combatants
-      .filter((c) => c.kind === 'ennemi' && c.id !== vu.id)
+      .filter((c) => c.camp === 'ennemis' && c.id !== vu.id)
       .map((cible) => ({ cible, attendue: personneDuDecideurAuto(null, cible, personnesCandidates(etat, cible)) }))
       .find(({ attendue }) => attendue && !combattantEnVue(etat, actorIn(etat, attendue.id)!));
     expect(cas, 'une cible dont l’allié le plus proche est hors de vue').toBeDefined();

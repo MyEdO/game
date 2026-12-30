@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import * as tests from './tests';
 import {
-  mightFromRelation, normalizeMights, puissancesDeDepart,
+  normalizeMights, puissancesDeDepart,
   mightReduction,
   battleOutcome, isDestroyed, gapDifficulty, roundToStep,
   battleHazard, clampMight, deDAleaDeBataille,
-  rallyHealAmount, initHoldState, resolveHoldRound, holdEnemyBonus, INSPIRE_BONUS,
+  rallyHealAmount, initHoldState, resolveHoldRound, holdEnemyBonus,
 } from './massBattle';
 import { facesDuDe } from './tables';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -59,24 +59,7 @@ const cat = catalogueDeTest({
   },
 });
 
-describe('Puissance de Bataille — estimation (ADE II 08 l.24-47)', () => {
-  it('table de force relative (l.28-32) : couple {allié, ennemi}', () => {
-    expect(mightFromRelation('egale', cat)).toEqual({ allie: 50, ennemi: 50 });
-    expect(mightFromRelation('insignifiante', cat)).toEqual({ allie: 30, ennemi: 70 });
-    expect(mightFromRelation('ecrasante', cat)).toEqual({ allie: 70, ennemi: 30 });
-    expect(collectionDuCatalogue('massBattlePowerEstimate', cat)).toHaveLength(5);
-  });
-
-  it('lit les forces dans le catalogue reçu et retrouve la force égale par id', () => {
-    const table = livreDe(cat)['mass-battle.json']!;
-    const egale = entreeDe('massBattlePowerEstimate', 'egale', cat)!;
-    const variante = catalogueDeTest({ 'mass-battle.json': {
-      ...table,
-      powerEstimate: [{ ...egale, allie: 52, ennemi: 48 }, ...table.powerEstimate.filter((r) => r.id !== egale.id)],
-    } });
-    expect(mightFromRelation('inconnue', variante)).toEqual({ allie: 52, ennemi: 48 });
-  });
-
+describe('Puissance de Bataille — estimation (ADE II 08 l.34)', () => {
   it('normalisation (l.34) : retirer 10 aux deux jusqu\'à ≤ 100 ; décidé si écart brut > 100', () => {
     expect(normalizeMights(50, 50)).toEqual({ allie: 50, ennemi: 50, decided: false });
     expect(normalizeMights(120, 40)).toEqual({ allie: 100, ennemi: 20, decided: false }); // −20 des deux
@@ -182,10 +165,6 @@ describe('Discours inspirant (l.71)', () => {
     expect(tests.difficultyFromModifier(0)).toBe('intermediaire');
     expect(tests.difficultyFromModifier(40)).toBe('facile');
     expect(tests.difficultyFromModifier(-20)).toBe('difficile');
-  });
-
-  it('bonus +10 au premier Round sur Succès (l.71)', () => {
-    expect(INSPIRE_BONUS).toBe(10);
   });
 });
 

@@ -29,7 +29,7 @@ const state = (lanceur: string, over: Partial<Jeu> = {}): Jeu =>
     compagnieDuGroupe, detenus,
     possessions: [],
     battle: { order: [H_HOST, H_GUEST, ENEMY], turn: 0, combatants: [
-      { id: H_HOST, kind: 'heros' }, { id: H_GUEST, kind: 'heros' }, { id: ENEMY, kind: 'ennemi' },
+      { id: H_HOST, camp: 'groupe' }, { id: H_GUEST, camp: 'groupe' }, { id: ENEMY, camp: 'ennemis' },
     ] },
     pendingCascade: cascadeDeTest([{ ...etapeDIncantation({ casterId: lanceur, targetId: H_HOST, spellId: 'drain', missile: false, result: null }, PID), groupOwner: true }]),
     ...over,

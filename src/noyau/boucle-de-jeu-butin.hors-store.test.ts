@@ -28,7 +28,7 @@ import { fixtureText } from '../i18n/fixtureText';
 poserLeBancDeJeu();
 
 describe('Fouille / butin par objet cherchable (store)', () => {
-  const looter = (): Combatant => combattantDeTest({ id: 'a', label: 'A', kind: 'heros', xp: 0, wounds: blessuresDeBase(12), conditions: [] });
+  const looter = (): Combatant => combattantDeTest({ id: 'a', label: 'A', camp: 'groupe', xp: 0, wounds: blessuresDeBase(12), conditions: [] });
 
   it('fouiller un prop interactif applique les Effets, laisse le corps en place, et ne se refait pas', () => {
     const scene = emptyScene('scene-test', 6, 6);
@@ -73,7 +73,7 @@ describe('Fouille / butin par objet cherchable (store)', () => {
     scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
     scene.entities.push({ id: 'bourse', kind: 'prop', pos: { x: 1, y: 0 }, label: 'Bourse oubliée',
       usable: { actions: [{ id: 'fouiller', unique: true, flow: flowFromEffects([effetDArgentDuGroupe({ gold: 3 })]) }] } });
-    banc.setState({ party: [looter(), combattantDeTest({ id: 'b', label: 'B', kind: 'heros', xp: 0, wounds: blessuresDeBase(12), conditions: [] })] });
+    banc.setState({ party: [looter(), combattantDeTest({ id: 'b', label: 'B', camp: 'groupe', xp: 0, wounds: blessuresDeBase(12), conditions: [] })] });
     banc.getState().lancerLaScene(scene);
     banc.setState({ partyPos: { x: 0, y: 0 }, journal: [] });
 
@@ -133,7 +133,7 @@ describe('Fouille / butin par objet cherchable (store)', () => {
       combattantDeTest({
         id: 'a',
         label: 'A',
-        kind: 'heros',
+        camp: 'groupe',
         characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
         wounds: blessuresDeBase(12),
         advantage: elanFixe(0),
@@ -369,7 +369,7 @@ describe('Déplacement-puis-fouille (move-to-interact, P5)', () => {
 
 describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation', () => {
   const looter = (over: Partial<Combatant> = {}): Combatant =>
-    combattantDeTest({ id: 'a', label: 'A', kind: 'heros', xp: 0, wounds: blessuresDeBase(12), conditions: [],
+    combattantDeTest({ id: 'a', label: 'A', camp: 'groupe', xp: 0, wounds: blessuresDeBase(12), conditions: [],
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 40, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
       weapons: [], items: [], skills: [{ id: 'evaluation', characteristic: 'intelligence', advances: 5 }], talents: [], movement: 4, ...over });
 

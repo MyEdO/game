@@ -1,0 +1,144 @@
+/**
+ * LES BATAILLES QUE PERSONNE NE VOIT, JOUÉES EN FOND (MyEdO/game#7989) : une rencontre aux dés du monde (`BatailleAuLoin`) ne dépend que
+ * d'elle-même. Son rapport se calcule donc hors du fil de la page, en même temps que les autres, et dès que le joueur prépare sa
+ * semaine : le tour que le monde jouerait s'il tenait sa position (`bataillesAVenir`) annonce celles qui viennent. Une bataille annoncée
+ * que le vrai tour ne révèle pas à l'identique ne sert pas ; un fil qui casse laisse la page jouer les siennes elle-même.
+ */
+import { auxObjets, sansLeCompteurDesObjets, type SaveGame } from '../noyau/index';
+import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import { jusquAuBout } from '../lib/jusquAuBout';
+import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
+import type { PartieDeCampagne } from './partieDeCampagne';
+import { bataillesAuLoin, jouerAuLoin, type BatailleAuLoin, type RencontreJouee } from './tour';
+
+type Rapport = RencontreJouee['rapport'];
+
+/** Ce que cède un travail long : rien, il reprend au prochain à-coup, ou ce qu'il attend. */
+export type TravailCede = void | Promise<void>;
+
+/** Ce que la page demande à un fil de fond : la bataille `bataille`, ou celles du tour que va jouer la sauvegarde `devancer`. */
+export type DemandeEnFond = { bataille: BatailleAuLoin } | { devancer: SaveGame };
+/** Ce qu'il en rend. */
+export type ReponseDuFond = { rapport: Rapport } | { batailles: BatailleAuLoin[] };
+
+/** Un fil de fond : une demande à la fois. */
+export interface FilDeFond {
+  demander(demande: DemandeEnFond): Promise<ReponseDuFond>;
+  couper(): void;
+}
+
+/** Les batailles que jouerait le tour de la sauvegarde `save` de `campagne`, les bandes du joueur tenant leur position, celle qui se fonde entrée
+ *  dans la campagne telle quelle ; aucune si le tour ne se résout pas. */
+function bataillesAVenir(campagne: PartieDeCampagne, save: SaveGame): BatailleAuLoin[] {
+  const joueur = ouvrirLaPartieJoueur(campagne, { reprise: save });
+  try {
+    if (joueur.avancement() !== 'enCampagne') joueur.commencer(() => {});
+    joueur.ouvrirLeLieu(null);
+    joueur.tenirLesAutres(null);
+    if (joueur.refusDOrdonner() !== null) return [];
+    jusquAuBout(joueur.tourSuivant(null));
+    joueur.sansJoueur(null);
+    return bataillesAuLoin(joueur.o.partie.etat());
+  } finally {
+    joueur.o.partie.fermer();
+  }
+}
+
+/** Répond à la demande `demande` de la campagne `campagne`, dans un fil de fond. */
+export const repondreEnFond = (campagne: PartieDeCampagne, demande: DemandeEnFond): ReponseDuFond => ('bataille' in demande
+  ? { rapport: jusquAuBout(jouerAuLoin(campagne.contenu, demande.bataille)) } : { batailles: bataillesAVenir(campagne, demande.devancer) });
+
+/** Une demande, qui l'attend, et le nombre de ses combattants : la plus longue part la première. */
+interface Travail { cle: string; demande: DemandeEnFond; taille: number; finir(reponse: ReponseDuFond | null): void }
+
+/** Ce qui distingue une bataille d'une autre, et ses objets : le joueur qui en acquiert un décale les ids de ceux que les bandes achètent. */
+const identiteDe = (bataille: BatailleAuLoin) => sansLeCompteurDesObjets(jsonCanonique(bataille));
+const combattants = ({ partie: { data } }: BatailleAuLoin): number => data.compagnies.reduce((n, c) => n + c.reserve.length, 0);
+
+/** Les batailles jouées en fond par au plus `nombre` fils, chacun ouvert par `ouvrir` au premier travail, ou d'avance (`preparer`) ; un hôte qui refuse d'en ouvrir laisse tout à la page. */
+export function bataillesEnFond(ouvrir: () => FilDeFond, nombre: number) {
+  const rapports = new Map<string, { objets: readonly string[]; rendu: Promise<Rapport | null> }>();
+  let attente: Travail[] = [];
+  let fils: { fil: FilDeFond; travail: Travail | null }[] = [];
+  let casse = false;
+  let devance: string | null = null;
+  /** Le rang de la dernière annonce de batailles : celles d'une annonce dépassée ne se jouent pas. */
+  let annonce = 0;
+
+  const casser = (): void => {
+    casse = true;
+    const abandonnes = [...attente, ...fils.flatMap((f) => f.travail ?? [])];
+    fils.forEach((f) => f.fil.couper());
+    attente = [];
+    fils = [];
+    abandonnes.forEach((t) => t.finir(null));
+  };
+  /** Un fil de plus, sans travail ; `null` : l'hôte en refuse, et tout revient à la page. */
+  const ouvrirUnFil = (): typeof fils[number] | null => {
+    try {
+      const neuf = { fil: ouvrir(), travail: null };
+      fils.push(neuf);
+      return neuf;
+    } catch {
+      casser();
+      return null;
+    }
+  };
+  const lancer = (): void => {
+    while (attente.length && !casse) {
+      const poste = fils.find((f) => !f.travail) ?? (fils.length < nombre ? ouvrirUnFil() : null);
+      if (!poste) return;
+      const travail = attente.shift()!;
+      poste.travail = travail;
+      poste.fil.demander(travail.demande).then((reponse) => {
+        if (poste.travail !== travail) return;
+        poste.travail = null;
+        travail.finir(reponse);
+        lancer();
+      }, () => { if (poste.travail === travail) casser(); });
+    }
+  };
+  const placer = (bataille: BatailleAuLoin): void => {
+    const { json: cle, objets } = identiteDe(bataille);
+    if (rapports.has(cle)) return;
+    rapports.set(cle, { objets, rendu: new Promise((finir) => {
+      attente.push({ cle, demande: { bataille }, taille: combattants(bataille), finir: (r) => finir(r && 'rapport' in r ? r.rapport : null) });
+    }) });
+    attente.sort((a, b) => b.taille - a.taille);
+  };
+  const jouer = (batailles: readonly BatailleAuLoin[]): void => {
+    if (casse) return;
+    annonce++;
+    const cles = new Set(batailles.map((b) => identiteDe(b).json));
+    const abandonnes = attente.filter((t) => !cles.has(t.cle));
+    attente = attente.filter((t) => cles.has(t.cle));
+    for (const cle of rapports.keys()) if (!cles.has(cle)) rapports.delete(cle);
+    abandonnes.forEach((t) => t.finir(null));
+    batailles.forEach(placer);
+    lancer();
+  };
+  return {
+    /** Ouvre les fils avant le premier travail : charger le jeu y prend autant de temps qu'une bataille. */
+    preparer(): void { while (!casse && fils.length < nombre) ouvrirUnFil(); },
+    /** Joue les batailles `batailles`, et n'en commence plus aucune autre ; celles déjà jouées ou en cours ne recommencent pas. Un fil occupé à une
+     *  autre la finit : en ouvrir un neuf coûte plus que ce qu'il lui reste. */
+    jouer,
+    /** Le rapport de la bataille `bataille`, dès que son fil l'a jouée ; `null` : à la page de la jouer. */
+    async rapportDe(bataille: BatailleAuLoin): Promise<Rapport | null> {
+      const { json, objets } = identiteDe(bataille);
+      const joue = rapports.get(json), rapport = await joue?.rendu;
+      return joue && rapport ? auxObjets(rapport, joue.objets, objets) : null;
+    },
+    /** Joue d'avance les batailles du tour que va jouer la sauvegarde `save`, une fois par instant du monde et par faction du groupe. */
+    devancer(save: SaveGame): void {
+      const { tourDeCampagne, compagnies, compagnieDuGroupe } = save.data;
+      const instant = `${tourDeCampagne?.numero}/${save.gameTime}/${compagnies.find((c) => c.id === compagnieDuGroupe)?.faction}`;
+      if (casse || instant === devance) return;
+      devance = instant;
+      const sienne = ++annonce;
+      attente.unshift({ cle: instant, demande: { devancer: save }, taille: Infinity, finir: (r) => { if (sienne === annonce && r && 'batailles' in r) jouer(r.batailles); } });
+      lancer();
+    },
+  };
+}
+export type BataillesEnFond = ReturnType<typeof bataillesEnFond>;

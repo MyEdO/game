@@ -38,7 +38,7 @@ const objet = (o: Partial<ItemInstance> & Pick<ItemInstance, 'uid' | 'label'>): 
   ({ kind: 'misc', qualities: [], enc: 0, equipped: false, ...o }) as ItemInstance;
 /** Un héros qui porte un sac d'1 Enc de contenance et une enclume de 5 Enc. */
 const porteur = () => combattantDeTest({
-  id: 'h', label: 'Hilda', kind: 'heros',
+  id: 'h', label: 'Hilda', camp: 'groupe',
   items: [objet({ uid: 'sac', label: 'Sac', enc: 1, container: { capacity: 1 } } as Partial<ItemInstance> & Pick<ItemInstance, 'uid' | 'label'>), objet({ uid: 'enclume', label: 'Enclume', enc: 5 })],
 });
 const TROP_GRAND: RaisonDuRefus = { motif: 'stowTooBig', qui: nomDe(porteur()), objet: dataLabel(porteur().items![1].label) };
@@ -74,8 +74,8 @@ describe('hors combat, le refus d’un geste local se dit à l’écran, hors du
  *  à distance bannies de la rencontre, ou, sous `blizzard`, permises sous un temps qui les rend inutiles (EDOC 08 l.127). */
 function combat({ blizzard = false }: { blizzard?: boolean } = {}) {
   const arbalete: Weapon = { label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], uid: 'arb' } as unknown as Weapon;
-  const h = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [arbalete] });
-  const e = combattantDeTest({ id: 'e', label: 'Gobelin', kind: 'ennemi', pos: { x: 3, y: 0 } });
+  const h = combattantDeTest({ id: 'h', label: 'Hilda', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [arbalete] });
+  const e = combattantDeTest({ id: 'e', label: 'Gobelin', camp: 'ennemis', pos: { x: 3, y: 0 } });
   const battle = {
     combatants: [h, e], order: [h.id, e.id], baseOrder: [h.id, e.id], turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, banRanged: !blizzard,
@@ -150,7 +150,7 @@ describe('la vente d’un panier dont une ligne est refusée ne dit au journal q
     const cat = catalogueDuBanc();
     const lame = objetDeCampagne({ id: 'lame-du-relais', label: 'Lame du relais', availability: 'commune', price: fromBrass(480) }, cat);
     const relique = objetDeCampagne({ ...lame, id: 'relique-du-relais', label: 'Relique du relais', availability: null }, cat);
-    const hero = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [] });
+    const hero = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', items: [] });
     const { get, set, ouvrir } = armurierDuRelais(hero, { ...emptyNarratif(), objets: [lame, relique] });
     applyEffects(get, set, [lame, relique].map(({ id }) => ({ type: 'giveTrapping', objet: { id }, heroId: hero.id })));
     ouvrir();

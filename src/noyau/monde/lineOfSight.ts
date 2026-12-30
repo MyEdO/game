@@ -51,7 +51,7 @@ import {
   ecartDesCorps,
   footprintChebyshev,
 } from './footprint';
-import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
+import { coteDuPied, coteDuSol, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
 import { ancreDePart, casesCouvrent, partsOpaquesA, voilesDe, type PartDeZone } from './zones';
 import { pointDeCase, type Pt } from './path';
 import { METRES_PER_LEVEL, RAYON_DE_L_OEIL_M, verticalTiles } from './relief';
@@ -66,7 +66,7 @@ import {
 } from '../../engine/grid';
 import { isStructure, structureAimCell } from '../../engine/structures';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 const worst = couvertLePlusProtecteur;
 
@@ -76,7 +76,7 @@ const PIEDS_VISES_M = 0.05;
 /** Les hauteurs (m) visées en `to` : son œil (`oeilDeLaCase`), leur milieu, ses pieds (`PIEDS_VISES_M`), au-dessus de son
  *  sol. Le regard ne perd la case que s'il les perd toutes (`regardSurLaGrille`). */
 export function hauteursVisees(scene: Scene, to: PiedPose, cat: Catalogue = catalogueDuProcessus()): readonly [oeil: number, milieu: number, pieds: number] {
-  const sol = scene.deplacement === 'libre' ? coteDuPied(scene, to, cat) : hauteurDe(scene, to);
+  const sol = coteDuSol(scene, to, cat);
   const oeil = sol + oeilDeLaCase(scene, to, cat), pieds = sol + PIEDS_VISES_M;
   return [oeil, (oeil + pieds) / 2, pieds];
 }
@@ -257,13 +257,15 @@ function couvertDesAretes(scene: Scene, de: Corps, vers: Corps, valeur: (seg: Wa
 }
 
 /** Couvert de la cible d'un coup de corps à corps : celui des arêtes qui l'abritent (`couvertDArete`), et celui de
- *  toute croisée ouverte par laquelle passe le coup, du côté de l'attaquant compris (arbitrage #4291 du 2026-11-15). Au
- *  déplacement libre, celui du regard d'un corps à l'autre. */
-export function couvertDuCoup(scene: Scene, attaquant: Corps, cible: Corps, croisee: (mur: CoverClass) => CoverClass, cat: Catalogue = catalogueDuProcessus()): CoverClass {
+ *  toute croisée ouverte par laquelle passe le coup, du côté de l'attaquant compris, au cran de la règle
+ *  `combat-croisee-melee-difficulte` (arbitrages #4105 du 2026-11-13 et #4291 du 2026-11-15). Au déplacement libre, celui
+ *  du regard d'un corps à l'autre. */
+export function couvertDuCoup(scene: Scene, attaquant: Corps, cible: Corps, cat: Catalogue = catalogueDuProcessus()): CoverClass {
   if (scene.deplacement === 'libre') return lineOfSightCover(scene, attaquant.pos, pointDeVueDe(cible, cible.pos), [], SANS_VOILE, cat).cover;
+  const croisee = () => couvertDepuisDifficulte(regle('combat-croisee-melee-difficulte', cat));
   return worst(
     couvertDArete(scene, attaquant, cible, croisee, cat),
-    couvertDesAretes(scene, cible, attaquant, (seg, mur) => (croiseeOuverte(scene, seg) ? croisee(mur) : 'none'), cat),
+    couvertDesAretes(scene, cible, attaquant, (seg) => (croiseeOuverte(scene, seg) ? croisee() : 'none'), cat),
   );
 }
 

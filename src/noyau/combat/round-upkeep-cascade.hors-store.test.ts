@@ -81,8 +81,8 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); });
 
 describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () => {
   function setup() {
-    const H = combattantDeTest({ id: 'h', label: 'Héros', kind: 'heros', pos: { x: 10, y: 10 } });
-    const E = combattantDeTest({ id: 'e', label: 'Ennemi', kind: 'ennemi', pos: { x: 20, y: 14 } });
+    const H = combattantDeTest({ id: 'h', label: 'Héros', camp: 'groupe', pos: { x: 10, y: 10 } });
+    const E = combattantDeTest({ id: 'e', label: 'Ennemi', camp: 'ennemis', pos: { x: 20, y: 14 } });
     const order = [H.id, E.id];
     const battle: BattleState = {
       combatants: [H, E], order, baseOrder: order, turn: 0, round: 1,

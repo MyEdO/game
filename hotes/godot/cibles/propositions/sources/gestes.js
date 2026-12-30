@@ -63,9 +63,9 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   const dessin = (nom) => Kit.ICON_DEFS[ICONE[nom]];
 
   /* le camp d'un buste du kit (`Kit.BUSTES`) quand l'appel n'en passe pas : `heros` hors de cette table */
-  const CAMP = { hote: 'pnj', docteur: 'pnj', brasseur: 'pnj', batelier: 'pnj', cocher: 'pnj', drapier: 'pnj', gustav: 'pnj', esquisse: 'esquisse' };
+  const CAMP = { hote: 'neutre', docteur: 'neutre', brasseur: 'neutre', batelier: 'neutre', cocher: 'neutre', drapier: 'neutre', gustav: 'neutre', esquisse: 'esquisse' };
   /* `Kit.portrait` du buste nommé `nom`, à son camp ; sans `nom`, la place libre (`taille`, `choisi`, `classe` : ceux de `Kit.portrait`) */
-  const portraitDuBuste = (nom, { camp = CAMP[nom] ?? 'heros', ...options } = {}) => (nom ? Kit.portrait(Kit.BUSTES[nom], camp, options) : Kit.portrait(Kit.picto(dessin('plus'), 26, '', 1.4), 'libre', options));
+  const portraitDuBuste = (nom, { camp = CAMP[nom] ?? 'groupe', ...options } = {}) => (nom ? Kit.portrait(Kit.BUSTES[nom], camp, options) : Kit.portrait(Kit.picto(dessin('plus'), 26, '', 1.4), 'libre', options));
 
   /* une rangée de cartes se lit en liste à partir de quatre, paginée, ou quand ses cartes n'y tiennent pas à 200 de large */
   const ranger = () => document.querySelectorAll('.cartes').forEach((r) => {

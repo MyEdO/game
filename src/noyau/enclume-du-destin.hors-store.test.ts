@@ -32,7 +32,7 @@ const MAITRE = { talentId: 'magie-des-runes-maitresses', spec: 'rune-maitresse-d
 const objet = (id: string, reste: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...reste });
 const corps = (id: string, x: number, group = 'nain', reste: Partial<Combatant> = {}): Combatant => {
   const c = combattantDeTest({
-    id, kind: id.startsWith('e') ? 'ennemi' : 'heros', pos: { x, y: 0 }, groups: [group], wounds: blessuresDeBase(30),
+    id, camp: id.startsWith('e') ? 'ennemis' : 'groupe', pos: { x, y: 0 }, groups: [group], wounds: blessuresDeBase(30),
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 60, endurance: 30, dexterite: 50, intelligence: 40, 'force-mentale': 40 }, ...reste,
   });
   recomputeLoadout(c);
@@ -46,7 +46,7 @@ function auCombat(combatants: Combatant[], banc = ouvrirLeBanc()): Banc {
   const order = combatants.map((c) => c.id);
   const scene: Scene = { ...emptyScene('forge', 60, 4), metresPerTile: 1, entities: [{ id: 'enclume-1', kind: 'prop', decor: { id: 'enclume-du-destin' }, pos: { x: 1, y: 0 } } as unknown as Scene['entities'][number]] };
   banc.setState({
-    mode: 'battle', scene, party: combatants.filter((c) => c.kind === 'heros'), journal: [], pendingCascade: null, suspendedCascades: [],
+    mode: 'battle', scene, party: combatants.filter((c) => c.camp === 'groupe'), journal: [], pendingCascade: null, suspendedCascades: [],
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
   });
   return banc;

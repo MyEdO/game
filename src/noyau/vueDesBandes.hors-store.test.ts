@@ -10,6 +10,7 @@ import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/
 import { mondeEnVue } from './carteEnVue';
 import { compagnieParId } from './compagnies';
 import { engage } from './creation/engagement.testkit';
+import { refusDEclairer } from './eclaireurs';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { fenetreDeLaBande } from './partieDeLaBande';
@@ -73,6 +74,20 @@ describe('la carte d’une bande (MyEdO/game#7875)', () => {
     expect(auPlan(claire)).toMatchObject({ effectif: 1, membres: [{ id: 'l1' }] });
   });
 
+  it('sur place, ne voit que celle de son lieu ; un éclaireur part au lieu voisin, pas au-delà (MyEdO/game#7801)', () => {
+    const g = groupeEn(A, { ...REGLAGE, vue: 'sur-place', eclaireurs: true });
+    etat().recruterLeHeros(engage('second'));
+    const [ici, voisine] = [A, B].map((l, k) => poserSous(ouverte!, `Bande ${l}`, [`x${k}`], l, GUILDE, 'teneurs'));
+    expect([auPlan(ici), auPlan(voisine)]).toMatchObject([{ effectif: 1, ou: { lieu: A } }, undefined]);
+    expect([A, B, C].map((l) => refusDEclairer(etat(), g, l)?.motif ?? null)).toEqual(['lieuEnVue', null, 'ordreNonOffert']);
+  });
+
+  it('sans un héros au groupe, qui observe voit toutes les bandes (MyEdO/game#7801)', () => {
+    groupeEn(A, { ...REGLAGE, vue: 'sur-place' });
+    const loin = poserSous(ouverte!, 'Lointaine', ['l1'], C, GUILDE, 'teneurs');
+    expect(mondeEnVue({ ...etat(), party: [] })!.compagnies.find((c) => c.id === loin)).toMatchObject({ effectif: 1, membres: [{ id: 'l1' }], ou: { lieu: C } });
+  });
+
   it('voit toujours celles de son joueur, où qu’elles soient', () => {
     groupeEn(A);
     const sienne = poserSous(ouverte!, 'Seconde', ['s1'], E, LIGUE, undefined);
@@ -110,6 +125,13 @@ describe('l’IA sous le même regard (MyEdO/game#7875)', () => {
     groupeEn(A);
     chasseur = poserSous(ouverte!, 'Chasseurs', ['h1'], C, GUILDE, 'chasseurs');
     expect(vise(chasseur)).toBeUndefined();
+  });
+
+  it('sur place, elle voit tout, comme sans le réglage (MyEdO/game#7801)', () => {
+    groupeEn(A, { ...REGLAGE, vue: 'sur-place' });
+    const chasseur = poserSous(ouverte!, 'Chasseurs', ['h1'], C, GUILDE, 'chasseurs');
+    expect(auPlan(chasseur), 'prémisse : le groupe ne la voit pas').toBeUndefined();
+    expect(vise(chasseur)).toMatchObject({ but: 'chasser', cible: { lieu: A } });
   });
 
   it('vise celle qu’elle a vue où elle l’a vue ; le lieu revu vide, elle l’oublie', () => {

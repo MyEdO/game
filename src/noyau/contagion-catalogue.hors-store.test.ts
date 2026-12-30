@@ -43,8 +43,8 @@ it.each([
   const { setState: set } = banc;
   const get: typeof banc.getState = () => ({ ...banc.getState(), catalogue });
   const dz = contractDisease(maladie, { incubation: 'instant', duration: enJours(1) }, catalogue)!;
-  const source = combattantDeTest({ id: 'source', kind: 'heros', diseases: [dz] });
-  const temoin = combattantDeTest({ id: 'temoin', kind: 'heros', characteristics: { endurance: 40, intelligence: 53 } });
+  const source = combattantDeTest({ id: 'source', camp: 'groupe', diseases: [dz] });
+  const temoin = combattantDeTest({ id: 'temoin', camp: 'groupe', characteristics: { endurance: 40, intelligence: 53 } });
   set({ party: [source, temoin], mode: 'exploration' });
   const processus = catalogueDu({});
   expect(entreeDe('maladies', maladie, processus)?.label).toBe(fiche.label);

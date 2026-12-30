@@ -4,7 +4,7 @@ import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCata
 import {
   type CodexCategorySpec,
   type CodexFact,
-  type CodexItem,
+  type FicheDeSpec,
   type CodexRow,
   type CodexSection,
   ETATS_DU_CODEX,
@@ -23,7 +23,8 @@ import { type RangeeDe, deDeTirageDe, rangeesDe } from '../../../data/schemas/ra
 import type * as miscastDef from '../../../data/schemas/defs/magie/miscast';
 import { type DiceSpec, formatDice } from '../../../engine/dice';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
-import { LIBELLE_DE_GRAVITE, type OpAuPeche } from '../../../engine/miscast';
+import { LIBELLE_DE_GRAVITE, type OpAuPeche, contrecoupALier } from '../../../engine/miscast';
+import { lierLesTirages } from '../../../engine/flowCore';
 import { effetDeContrecoup, humanizeCastBonus, humanizeNiMod, humanizeScopeDeMagie } from '../mots/flux';
 import { humanizeCondition } from '../mots/conditions';
 import { humanizeFormula, humanizePerSL } from '../mots/nombres';
@@ -99,7 +100,6 @@ function miscastAmountLabel(a: unknown): string {
     if ('sinPoints' in a) return tr('codex.miscast.sinPoints');
     if ('sum' in a) return (a as { sum: unknown[] }).sum.map(miscastAmountLabel).join(' + ');
     if ('dice' in a) return formatDice((a as { dice: DiceSpec }).dice);
-    if ('tire' in a && 'de' in a) return miscastAmountLabel(a.de);
   }
   return String(a);
 }
@@ -176,14 +176,15 @@ function dureeDeRangee(d: NonNullable<MiscastRowEntry['duration']>): string {
 /** Item Codex d'une entrée de table miscast (Incantation Imparfaite / Colère des dieux) — plage d100 →
  *  nom, effet immédiat (`ops`, dialecte) + Test imbriqué éventuel + relance : ses jets sur la table de sa gravité, celle
  *  de la table à défaut (`gravite`) ; celle d'une rangée à table du Domaine ne se joue qu'à défaut de cette table. */
-function miscastRowItem(e: MiscastRowEntry, table: EntreeDuDataset<'imparfaites'>, cat: Catalogue): CodexItem {
+function miscastRowItem(rangee: MiscastRowEntry, table: EntreeDuDataset<'imparfaites'>, cat: Catalogue): FicheDeSpec {
+  const e = lierLesTirages(contrecoupALier(rangee), (de) => de);
   const relance = e.domainTable ? undefined : e.relance;
   const visee = relance?.gravite ?? table.gravite;
   return depuisEnveloppe(e, {
     group: libelleDAuteur(table, cat),
     sub: bandeAuDe(deDeLaTableTiree(table), e.min, e.max),
     meta: facts(relance ? fact(tr('codex.fiche.relance'), `${relance.fois ?? 1} × ${tr(visee ? LIBELLE_DE_GRAVITE[visee] : 'step.incantationImparfaite')}`) : null),
-    sections: sections(
+    sections: () => sections(
       e.autour ? { title: tr('codex.fiche.autourDuLanceur'), layout: 'list', rows: [
         { t: 'text', text: tr(e.autour.centreCompris ? 'codex.fiche.rayonAutourCompris' : 'codex.fiche.rayonAutour', { m: humanizeFormula(e.autour.radiusM as Formula, cat) }) },
         ...(e.autour.onlyGroups?.length ? [{ t: 'kv', k: tr('codex.fiche.groupesConcernes'), v: e.autour.onlyGroups.map((id) => refLabelAuCatalogue('groups', { id }, undefined, cat)).join(', ') } as CodexRow] : []),
@@ -295,12 +296,12 @@ export const CATEGORIES_MAGIE = {
             fact(tr('codex.fiche.peutSeCorrompre'), l.corrupts ? 'oui (Geheimnisnacht/Hexensnacht)' : null),
             l.gatedByRule ? { label: tr('codex.fiche.regleRequise'), value: refLabelAuCatalogue('reglesOptionnelles', l.gatedByRule, undefined, cat), kref: { category: 'reglesOptionnelles', id: l.gatedByRule.id, label: refLabelAuCatalogue('reglesOptionnelles', l.gatedByRule, undefined, cat) } } : null,
           ),
-          sections: l.testMods?.length ? sections({ title: tr('codex.fiche.modificateursDeTest'), layout: 'list', rows: l.testMods.map((m) => testModRow(m, cat)) }) : undefined,
+          sections: () => sections({ title: tr('codex.fiche.modificateursDeTest'), layout: 'list', rows: (l.testMods ?? []).map((m) => testModRow(m, cat)) }),
         }, cat)),
         ...d.windSaturationEffects.map((w) => depuisEnveloppe({ ...w, label: `${w.ventDeMagie} — ${refLabelAuCatalogue('domains', w.domain, undefined, cat)}` }, {
           group: tr('codex.fiche.effetsDeSaturationParVent'),
           sub: w.environments.join(', '),
-          sections: sections(
+          sections: () => sections(
             { title: tr('codex.fiche.effetsDeSaturation'), layout: 'list', rows: w.effects.map((e) => ({ t: 'kv', k: libelleDeValeur(saturationTierSchema, e.tier), v: e.label } as CodexRow)) },
             // Surnoms : des ÉTIQUETTES (un surnom par rangée), aucune entité désignée → pastille nue.
             w.surnoms.length ? { title: tr('codex.fiche.surnoms'), layout: 'chips', rows: w.surnoms.map((s) => ({ t: 'chip', label: s } as CodexRow)) } : null,
@@ -321,7 +322,7 @@ export const CATEGORIES_MAGIE = {
             p.draws ? fact(tr('codex.fiche.tirages'), String(p.draws)) : null,
             p.gatedByRule ? { label: tr('codex.fiche.regleRequise'), value: refLabelAuCatalogue('reglesOptionnelles', p.gatedByRule, undefined, cat), kref: { category: 'reglesOptionnelles', id: p.gatedByRule.id, label: refLabelAuCatalogue('reglesOptionnelles', p.gatedByRule, undefined, cat) } } : null,
           ),
-          sections: sections(
+          sections: () => sections(
             p.testMods?.length ? { title: tr('codex.fiche.modificateursDeTest'), layout: 'list', rows: p.testMods.map((m) => testModRow(m, cat)) } : null,
             niModsSection(p.niMods, cat),
             ...sectionsDesFlows(fichierPhenomenes, p, ['offres'], cat, ['phenomena']),
@@ -338,7 +339,7 @@ export const CATEGORIES_MAGIE = {
         }, cat)),
         ...d.tables.map((t) => depuisEnveloppe(t, {
           group: tr('codex.fiche.rubriqueTables'), sub: tr('codex.fiche.rangeeS', { length: t.entries.length, die: formatDice(t.die) }),
-          sections: sections({ title: tr('codex.fiche.tirage', { die: formatDice(t.die) }), layout: 'list', rows: arcaneTableRows(t, cat) }),
+          sections: () => sections({ title: tr('codex.fiche.tirage', { die: formatDice(t.die) }), layout: 'list', rows: arcaneTableRows(t, cat) }),
         }, cat)),
       ];
     },
@@ -350,7 +351,7 @@ export const CATEGORIES_MAGIE = {
       return {
         ...fiche,
         meta: facts(fact(tr('codex.fiche.graviteDeLaTable'), table.gravite && libelleDeValeur(graviteDuTirageSchema, table.gravite))),
-        sections: sections(
+        sections: () => sections(
           table.remplace ? {
             title: tr('codex.fiche.tablesRemplacees'), layout: 'list',
             rows: [
@@ -361,7 +362,7 @@ export const CATEGORIES_MAGIE = {
               { t: 'kv', k: tr('codex.fiche.quand'), v: humanizeCondition(table.remplace.when, ETATS_DU_CODEX, false, cat) },
             ],
           } : null,
-          ...(fiche.sections ?? []),
+          ...(fiche.sections?.() ?? []),
         ),
       };
     }),
@@ -382,7 +383,7 @@ export const CATEGORIES_MAGIE = {
         fact(tr('codex.fiche.bonusDIncantation'), d.castBonus ? humanizeCastBonus(d.castBonus, cat) : null),
         fact(tr('codex.fiche.postIncantation'), d.casterOps?.length ? tr('codex.fiche.opSAuLanceur', { length: d.casterOps.length }) : null),
       ),
-      sections: sections(
+      sections: () => sections(
         chips(tr('codex.fiche.tableDesImparfaites'), d.contrecoup?.imparfaites ? [idRefRow('imparfaites', d.contrecoup.imparfaites.table.id, undefined, undefined, cat)] : []),
         effectsSection(d.effects, ETATS_DU_CODEX, tr('codex.fiche.ridersALaTouche'), cat),
         surincantationSection(d.surincantation, ETATS_DU_CODEX, cat),
@@ -411,7 +412,7 @@ export const CATEGORIES_MAGIE = {
         fact(tr('codex.fiche.projectile'), s.missile ? tr('codex.fiche.degatsDrBfm', { v: s.damage ? `${humanizeFormula(s.damage, cat)} + ` : '', v2: mentionDesPAIgnores(s.bypass), v3: `${s.bonusFromBypass ? tr('codex.fiche.paAjoutes') : ''}${s.ignoreBE ? tr('codex.fiche.ignoreBe') : ''}${s.damageParDR ? ` · ${humanizePerSL(s.damageParDR)}` : ''}${s.severiteDesCritiques ? ` · ${tr('codex.op.armeAugmentee.severite', { n: s.severiteDesCritiques })}` : ''}` }) : null),
         ...faitsDeLaTouche(s, cat),
       ),
-      sections: sections(
+      sections: () => sections(
         // VDM 02 l.377-393
         ritualSection(s.ritual),
         spellFlowSection(s.effects, ETATS_DU_CODEX, undefined, cat),
@@ -433,7 +434,7 @@ export const CATEGORIES_MAGIE = {
         fact(tr('codex.fiche.commandements'), commandementsDe(c.id, cat).map((k) => `${k.label} (${tr('codex.fiche.peche', { n: k.peche, s: pluriel(k.peche) })})`).join(' ; ')),
         fact(tr('codex.fiche.penitences'), penitencesDe(c.id, cat).map((p) => p.label).join(' ; ')),
       ),
-      sections: sections(
+      sections: () => sections(
         chips(tr('codex.fiche.aspectDe'), c.aspectDe ? [idRefRow('gods', c.aspectDe.id, undefined, undefined, cat)] : []),
         chips(tr('codex.fiche.serviteurDivin'), c.serviteur ? [idRefRow('creatures', c.serviteur.id, undefined, undefined, cat)] : []),
         chips(tr('codex.fiche.cadenceDesActesDeFoi'), commandementsDe(c.id, cat).length || penitencesDe(c.id, cat).length ? [idRefRow('regles', 'actes-de-foi', undefined, undefined, cat)] : []),

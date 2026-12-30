@@ -85,8 +85,8 @@ const allerRetour = [temoins[0], temoins[1], temoins[0]];
 
 function groupe() {
   return [
-    blesseDeTest(1, { id: 'blesse', kind: 'heros', characteristics: { endurance: 48, intelligence: 67 } }),
-    combattantDeTest({ id: 'sain', kind: 'heros', characteristics: { endurance: 56, intelligence: 71 } }),
+    blesseDeTest(1, { id: 'blesse', camp: 'groupe', characteristics: { endurance: 48, intelligence: 67 } }),
+    combattantDeTest({ id: 'sain', camp: 'groupe', characteristics: { endurance: 56, intelligence: 71 } }),
   ];
 }
 

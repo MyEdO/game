@@ -11,10 +11,10 @@
  */
 import {
   humanizeRefus,
-  desFixes, fermerLeSiege, gesteDeResoudreLeTour, membresDebout, ouDeLaRencontre, partieDeLAffaire, plateauDeLaRencontre, poseDuScenario, rapportDeLaRencontre, refusDeLaRencontreDistante,
+  desFixes, fermerLeSiege, gesteDeResoudreLeTour, initialNet, membresDebout, ouDeLaRencontre, partieDeLAffaire, plateauDeLaRencontre, poseDuScenario, rapportDeLaRencontre, refusDeLaRencontreDistante, sansSesTenanciers,
   rencontreAuxDesDuMonde, sceneAuteurDuRegistre, sceneDuScenario, scenarioDeLaRencontre,
   surfaceTientLaMain,
-  type AdversaireDuCombat, type EntreeDuJournal, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type RencontreDuTour, type ResultatDeLAppel,
+  type AdversaireDuCombat, type EntreeDuJournal, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type RencontreDuTour, type ResultatDeLAppel, type SaveGame,
 } from '../noyau/index';
 import { combatParReprise, type IssueDuCombat } from './combat';
 import { t } from '../i18n';
@@ -23,7 +23,7 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 import { garanti } from '../lib/garanti';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import { ErreurDeGeste, rouvrirLaSauvegarde, valider, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from './partie';
-import { jouerLesGestesAttendus, type EcouteDeLaRencontre } from './rencontre';
+import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, type EcouteDeLaRencontre } from './rencontre';
 import { intentionDuGeste } from './geste';
 
 /** Une rencontre du tour jouée dans sa partie dérivée : où elle se tient, ses deux camps, le combat tel que
@@ -32,11 +32,11 @@ import { intentionDuGeste } from './geste';
 export type RencontreJouee = OuDeLaRencontre & {
   camps: Extract<RencontreDuTour, { camps: unknown }>['camps'];
   combat: IssueDuCombat;
-  rapport: Extract<RapportDeRencontre, { issue: unknown }>;
+  rapport: Extract<RapportDeRencontre, { issues: unknown }>;
 };
 
 /** L'issue d'une rencontre, que son rapport porte. */
-type IssueDuRapport = RencontreJouee['rapport']['issue'];
+type IssueDuRapport = RencontreJouee['rapport']['issues'][number];
 
 /** Un tour de campagne joué : ses rencontres, dans l'ordre, et les entrées du journal que chaque appel du monde a
  *  écrites (`ResultatDeLAppel.journal`), dans l'ordre des appels. */
@@ -75,10 +75,39 @@ export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): Par
   const monde = o.partie.etat();
   const refus = refusDeLaRencontreDistante(monde);
   if (refus) throw new ErreurDeGeste('regle', humanizeRefus(refus, monde.catalogue));
-  const pilotage = rencontreAuxDesDuMonde(monde) ? { cadence: 'auto', desFixes: desFixes() } as const : undefined;
-  const derivee = rouvrirLaSauvegarde(partieDeLAffaire(monde), jeu, () => {}, o.jetons.suivant(), pilotage);
+  return rencontreAuxDesDuMonde(monde) ? entrerDansLAffaire(jeu, batailleAuLoin(monde), o.jetons.suivant(), { cadence: 'auto', desFixes: desFixes() })
+    : entrerDansLAffaire(jeu, { partie: partieDeLAffaire(monde), net: monde.net }, o.jetons.suivant());
+}
+
+/** Une rencontre aux dés du monde, prête à se jouer hors de lui : sa partie dérivée et le réseau où elle se joue. Tout ce dont son
+ *  issue dépend : deux batailles égales ont le même rapport. MyEdO/game#7989 */
+export interface BatailleAuLoin { partie: SaveGame; net: Jeu['net'] }
+
+type Monde = Parameters<typeof partieDeLAffaire>[0];
+/** La première affaire du monde `monde`, une rencontre à ses dés ; hors d'une table à plusieurs, sous un réseau neuf, où tout est au monde. PUR. */
+const batailleAuLoin = (monde: Monde): BatailleAuLoin => ({ partie: partieDeLAffaire(monde), net: monde.net.mode === 'local' ? initialNet() : sansLesAbsents(monde.net) });
+
+/** Les rencontres aux dés du monde en attente au monde `monde` (`rencontreAuxDesDuMonde`), dans leur ordre, chacune telle qu'elle se jouerait la première. PUR. MyEdO/game#7989 */
+export const bataillesAuLoin = (monde: Monde): BatailleAuLoin[] => (monde.tourDeCampagne?.rencontres ?? []).flatMap((r) =>
+  ('camps' in r && rencontreAuxDesDuMonde(monde, r.camps.flat()) ? [batailleAuLoin({ ...monde, tourDeCampagne: { ...monde.tourDeCampagne!, rencontres: [r] } })] : []));
+
+/** Joue la bataille `bataille` du jeu `jeu` sans joueur, ses pas non relevés, et en rend le rapport ; cède à chaque reprise de
+ *  l'horloge. MyEdO/game#7989 */
+export function* jouerAuLoin(jeu: JeuOuvert<Livre>, bataille: BatailleAuLoin): Generator<void, RencontreJouee['rapport']> {
+  const derivee = entrerDansLAffaire(jeu, bataille, 0, { cadence: 'auto', desFixes: desFixes() });
   try {
-    derivee.partie.etat().poserLeReseau(pilotage ? sansLesAbsents(monde.net) : monde.net);
+    const { issue } = yield* rencontreParReprise(derivee, [derivee.lancement], { choisir: choisirSansJoueur });
+    return rapportDeLaRencontre(derivee.partie.etat(), issue);
+  } finally {
+    derivee.partie.fermer();
+  }
+}
+
+/** Ouvre la partie dérivée `partie` sous le réseau `net`, ses jetons à partir de `premierJeton`, et la fait entrer dans son affaire. */
+function entrerDansLAffaire(jeu: JeuOuvert<Livre>, { partie, net }: BatailleAuLoin, premierJeton: number, pilotage?: Parameters<typeof rouvrirLaSauvegarde>[4]): PartieOuverte {
+  const derivee = rouvrirLaSauvegarde(partie, jeu, () => {}, premierJeton, pilotage);
+  try {
+    derivee.partie.etat().poserLeReseau(net);
     const s = derivee.partie.etat();
     const rencontre = s.tourDeCampagne!.rencontres[0];
     const plateau = plateauDeLaRencontre(s, rencontre);
@@ -86,8 +115,8 @@ export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): Par
     valider(scene, `aucune scène ${plateau.scene}`);
     const tire = 'visite' in rencontre ? null : scenarioDeLaRencontre(s, rencontre, scene!);
     const lancement = derivee.partie.entrer('visite' in rencontre ? { scene: scene! } : {
-      scene: tire ? sceneDuScenario(scene!, plateau.rencontre!, tire) : scene!,
-      combat: { rencontre: garanti(plateau.rencontre, plateau.scene, 'rencontre du plateau'), camps: { groupe: engagees(s, rencontre.camps[0]), adverses: engagees(s, rencontre.camps[1]) }, ...(tire ? { scenario: poseDuScenario(tire) } : {}) },
+      scene: sansSesTenanciers(tire ? sceneDuScenario(scene!, plateau.rencontre!, tire) : scene!),
+      combat: { rencontre: garanti(plateau.rencontre, plateau.scene, 'rencontre du plateau'), camps: { groupe: engagees(s, rencontre.camps[0]), adverses: rencontre.camps.slice(1).map((camp) => engagees(s, camp)) }, ...(tire ? { scenario: poseDuScenario(tire) } : {}) },
     });
     return { ...derivee, lancement };
   } catch (erreur) {
@@ -117,7 +146,7 @@ export const refusDeRendreLaVisite = (s: Jeu, lieu: IdDeLieu): string | null =>
  *  rapport rendu et le résultat de l'appel du monde (`Partie.rendreLaRencontre`), dont les fenêtres restent à l'appelant
  *  (MyEdO/game#7230). Lève une erreur de règle si le monde refuse le rapport. MyEdO/game#5221, plan du lot B § « Hôte du
  *  tour » */
-export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: IssueDuRapport): { rapport: Extract<RapportDeRencontre, { issue: unknown }>; resultat: ResultatDeLAppel };
+export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: IssueDuRapport): { rapport: Extract<RapportDeRencontre, { issues: unknown }>; resultat: ResultatDeLAppel };
 export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe): { rapport: RapportDeRencontre; resultat: ResultatDeLAppel };
 export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe, issue?: IssueDuRapport): { rapport: RapportDeRencontre; resultat: ResultatDeLAppel } {
   let rapport: RapportDeRencontre;
@@ -126,14 +155,19 @@ export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe, issu
   } finally {
     derivee.partie.fermer();
   }
+  return { rapport, resultat: remettreLeRapport(o, rapport) };
+}
+
+/** Rend au monde `o` le rapport `rapport` de sa première affaire ; lève une erreur de règle s'il le refuse. */
+export function remettreLeRapport(o: PartieAuGroupe, rapport: RapportDeRencontre): ResultatDeLAppel {
   const resultat = o.partie.rendreLaRencontre(rapport);
   if (resultat.refus !== undefined) throw new ErreurDeGeste('regle', `rapport refusé : ${humanizeRefus(resultat.refus, o.partie.etat().catalogue)}`);
-  return { rapport, resultat };
+  return resultat;
 }
 
 /** Rend au monde `o` le rapport de l'affaire jouée dans la partie dérivée `derivee` (`rendreLeRapport`), puis joue les
  *  fenêtres du monde jusqu'au repos : le rapport rendu et les entrées du journal de ces appels au monde. */
-export function rendreLaRencontreJouee(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: IssueDuRapport): { rapport: Extract<RapportDeRencontre, { issue: unknown }>; journal: EntreeDuJournal[] };
+export function rendreLaRencontreJouee(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: IssueDuRapport): { rapport: Extract<RapportDeRencontre, { issues: unknown }>; journal: EntreeDuJournal[] };
 export function rendreLaRencontreJouee(o: PartieAuGroupe, derivee: PartieAuGroupe): { rapport: RapportDeRencontre; journal: EntreeDuJournal[] };
 export function rendreLaRencontreJouee(o: PartieAuGroupe, derivee: PartieAuGroupe, issue?: IssueDuRapport): { rapport: RapportDeRencontre; journal: EntreeDuJournal[] } {
   const { rapport, resultat } = issue === undefined ? rendreLeRapport(o, derivee) : rendreLeRapport(o, derivee, issue);

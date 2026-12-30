@@ -234,9 +234,9 @@ export function subirLeCritiqueSec(
   // LDB 60 l.50
   const casserLaBaclee = (): void => { if (estUnCoupCritique(origine)) breakBacleArmour(victim, loc, log, cat); };
   // LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304
-  const heroConcerned = victim.kind === 'heros' || auteur?.kind === 'heros';
+  const heroConcerned = victim.camp === 'groupe' || auteur?.camp === 'groupe';
   const garde = mode ? undefined : gardeDuCritique(auteur, ctx.weaponObj, victim, loc, cat);
-  const c2: DeviationCtx = { ...ctx, attackerKind: auteur?.kind, critTwice: garde, severite: severiteDuCritique(auteur, undefined, ctx.weaponObj, origine, loc, cat) };
+  const c2: DeviationCtx = { ...ctx, attackerKind: auteur?.camp, critTwice: garde, severite: severiteDuCritique(auteur, undefined, ctx.weaponObj, origine, loc, cat) };
   const duMode = mode && critiqueDesigne(victim, loc, { modeDeTouche: mode }, cat);
   const deviable = regimeDePorteur(victim, cat).fenetre && regleActive('combat-deviation-critique', cat) && deviatableArmourAt(victim, loc, cat);
   if (deviable && !tenuParUnHumain(get(), victim.id)) {
@@ -394,7 +394,7 @@ export function appliquerLesCritiques(a: ApplicationDesCritiques): { lancerDuTab
   const { target, log, ctx } = a;
   const cat = a.get().catalogue;
   const { compte, lieu: touche, lieuDuDouble, coupCritique } = a.compte;
-  const heroConcerne = target.kind === 'heros' || ctx.attackerKind === 'heros';
+  const heroConcerne = target.camp === 'groupe' || ctx.attackerKind === 'groupe';
   retenirLesEffets(a.avantLeCoup, cat);
   const suspendreSesEtapes = releverLesEtapesDuCoup(a.get, a.set, target.id, a.avantLeCoup);
   const porteurs = comptePorteursDeSuite(a.get());
@@ -482,7 +482,7 @@ export function perdreDesBlessures(
   retenirLesEffets(avantLeCoup, cat);
   const perdues = sousLeCoup(avantLeCoup, () => loseWounds(porteur, blessures, perte.auteur, log, perte.mitigation, cat, undefined, perte.source, perte.types));
   appliquerLesCritiques({
-    get, set, target: porteur, compte: { compte, lieu, coupCritique: false }, plan: compte.critiques.map(() => ({})), log, ctx: { source: perte.source?.entite, ...(auteur ? { attackerId: auteur.id, attackerKind: auteur.kind } : {}), ...(perte.types?.length ? { typesDesDegats: perte.types } : {}), ...(perte.emplacement ? { emplacement: perte.emplacement } : {}) },
+    get, set, target: porteur, compte: { compte, lieu, coupCritique: false }, plan: compte.critiques.map(() => ({})), log, ctx: { source: perte.source?.entite, ...(auteur ? { attackerId: auteur.id, attackerKind: auteur.camp } : {}), ...(perte.types?.length ? { typesDesDegats: perte.types } : {}), ...(perte.emplacement ? { emplacement: perte.emplacement } : {}) },
     auteur, avantLeCoup, roll: 0, // `roll` : lu par la seule Déviation, qu'aucune décision ne porte
   });
   return perdues;

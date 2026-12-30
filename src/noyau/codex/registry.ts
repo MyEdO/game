@@ -10,7 +10,7 @@
  * sections (data), pas un composant.
  */
 import { type MsgKey, t as tr } from '../../i18n';
-import { type CodexCategorySpec, type CodexGroup, type CodexItem, type CodexRow, type CodexSection, chips, idRefRow, sections } from './fiche';
+import { type CodexCategorySpec, type CodexGroup, type CodexItem, type CodexRow, type CodexSection, aLaLecture, chips, idRefRow, sections } from './fiche';
 import type { CleCodex } from '../../data/schemas/_cles-de-dataset.generated';
 import { type BibliothequeDuCodex, type ContexteDuCodex, type PaireDuCodex, memoDuCodex, paireDuCodex } from './relations';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -108,7 +108,7 @@ function projectionDeCategorie(key: CleCodex, bibliotheque: BibliothequeDuCodex,
   const projections = projectionsDuCouple(bibliotheque, cat);
   let projection = projections.get(key);
   if (!projection) {
-    const items = specsDuCodex[key].build(bibliotheque, cat, libelleDeCategorie);
+    const items = specsDuCodex[key].build(bibliotheque, cat, libelleDeCategorie).map(aLaLecture);
     projection = { items, facets: deriveFacets(key, items) };
     projections.set(key, projection);
   }

@@ -55,7 +55,7 @@ const catalogue = (coeur: Coeur): Catalogue => catalogueAvec({ 'talents.json': [
 const banc = (coeur: Coeur = '4e', talents: Combatant['talents'] = [VOISIN, DECIDEUR, MARIN].map((talentId) => ({ talentId, times: 1 }))): Banc => {
   const cat = catalogue(coeur);
   const b = ouvrirLeBanc({ catalogue: cat });
-  const h = combattantDeTest({ id: 'H', kind: 'heros', fortune: 2, fate: 2, resilience: 2, talents });
+  const h = combattantDeTest({ id: 'H', camp: 'groupe', fortune: 2, fate: 2, resilience: 2, talents });
   h.characteristics.force = 40;
   b.setState({ party: [h], battle: null, mode: 'exploration', journal: [], pendingCascade: null });
   return b;
@@ -281,7 +281,7 @@ describe('ce que l’usage déclenche à la clôture du Test (HEPG 17 l.21)', ()
     const b = banc('4e', [{ talentId: VOISIN, times: 1 }, { talentId: GARDIEN, spec: 'magie', times: 1 }]);
     const jet = { roll: 90, target: 45, base: 45, sl: drFixe(-5) };
     b.setState({
-      battle: { combatants: [lui(b), combattantDeTest({ id: 'B', kind: 'ennemi' })], order: ['H', 'B'], turn: 0, round: 1, log: [], over: null },
+      battle: { combatants: [lui(b), combattantDeTest({ id: 'B', camp: 'ennemis' })], order: ['H', 'B'], turn: 0, round: 1, log: [], over: null },
     } as never);
     validerLeSortOppose(b, 'B', 'H', { cast: true, ...jet, isCritical: false, isFumble: false }, SORT);
     b.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', 'H');

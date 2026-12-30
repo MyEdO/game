@@ -105,7 +105,7 @@ const FORGERON = su('metier', 'forgeron', 'dexterite');
 const INGENIEUR = su('metier', 'ingenieur', 'dexterite');
 const GEOLOGUE = su('savoir', 'geologie', 'intelligence');
 const heros = (id: string, ...skills: SkillInstance[]): Combatant =>
-  withBourseMoney(outiller(combattantDeTest({ id, label: id, kind: 'heros', skills })), { gold: 50, silver: 0, brass: 0 }, idsDeTest, CAT);
+  withBourseMoney(outiller(combattantDeTest({ id, label: id, camp: 'groupe', skills })), { gold: 50, silver: 0, brass: 0 }, idsDeTest, CAT);
 
 /** Un interlude de quatre semaines ouvert sur `party`, ses Événements sans effet, au lieu `ICI`, loin de `LOIN`. */
 function monter(party: Combatant[], services: MapPlace['services'] = []): Banc {

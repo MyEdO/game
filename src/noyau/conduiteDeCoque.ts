@@ -136,7 +136,7 @@ export const prixDeLAllure = (coque: Combatant, cat: Catalogue) =>
     (effects ?? []).flatMap(({ trigger, flow }) => (trigger === 'onAllureForcee' ? [{ etat: dataLabel(label), flow }] : [])));
 
 /** L'allure `quoi`, plus vive que le pas, dite avec son prix (`prixDeLAllure`). EDOC 07 l.280 */
-const allurePayee = (coque: Combatant, quoi: PlayerText, cat: Catalogue): PlayerText =>
+export const allurePayee = (coque: Combatant, quoi: PlayerText, cat: Catalogue): PlayerText =>
   prixDeLAllure(coque, cat).reduce((dit, { etat, flow }) => t('opt.conduite.forcee', { allure: dit, etat, effet: humanizeFlow(flow, [], cat) }), quoi);
 
 /** Les États de `coque` qui ferment sa conduite (`gating.action`). EDOC 07 l.284 */

@@ -55,7 +55,7 @@ const LAME = [{ id: 'corps-a-corps', spec: 'base', advances: 5 }] as Combatant['
 const corps = (id: string, x: number, items: ItemInstance[], reste: Partial<Combatant> = {}): Combatant => {
   const [main, autre] = items.filter((i) => i.kind === 'melee');
   const c = combattantDeTest({
-    id, kind: id.startsWith('e') ? 'ennemi' : 'heros', pos: { x, y: 0 }, characteristics: CARACS, wounds: blessuresDeBase(60), items, skills: LAME,
+    id, camp: id.startsWith('e') ? 'ennemis' : 'groupe', pos: { x, y: 0 }, characteristics: CARACS, wounds: blessuresDeBase(60), items, skills: LAME,
     loadouts: [{ id: 'main', main: main?.uid, secondaire: autre?.uid }] as Combatant['loadouts'], activeLoadoutId: 'main', ...reste,
   });
   recomputeLoadout(c);
@@ -67,7 +67,7 @@ function auCombat(combatants: Combatant[], ...faces: number[]): Banc {
 function engager(banc: Banc, combatants: Combatant[], ...faces: number[]): Banc {
   const order = combatants.map((c) => c.id);
   banc.setState({
-    mode: 'battle', scene: { ...emptyScene('forge', 60, 4), metresPerTile: 1 }, party: combatants.filter((c) => c.kind === 'heros'), journal: [], pendingCascade: null, suspendedCascades: [], gameTime: 12 * 60,
+    mode: 'battle', scene: { ...emptyScene('forge', 60, 4), metresPerTile: 1 }, party: combatants.filter((c) => c.camp === 'groupe'), journal: [], pendingCascade: null, suspendedCascades: [], gameTime: 12 * 60,
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
   });
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
@@ -267,7 +267,7 @@ describe('les runes d’ingénierie', () => {
   const batterie = (runes: string[], servants: Partial<Combatant> = NAIN, qualites: ItemInstance['qualities'] = []) => {
     const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h', 'h2'] }, 'piece', catalogueDuBanc());
     poste.item = { ...poste.item, qualities: [...poste.item.qualities, ...qualites, ...runes.map((id) => ({ id }))] };
-    const affut = combattantDeTest({ id: 'affut', kind: 'pnj', pos: { x: 10, y: 0 }, inert: true, wounds: blessuresDeBase(0), postes: [poste] });
+    const affut = combattantDeTest({ id: 'affut', camp: 'neutre', pos: { x: 10, y: 0 }, inert: true, wounds: blessuresDeBase(0), postes: [poste] });
     const chef = corps('h', 9, [], { ...servants, mannedPoste: poste });
     return [chef, corps('h2', 11, [], servants), affut];
   };

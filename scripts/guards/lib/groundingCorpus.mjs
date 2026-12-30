@@ -1,6 +1,6 @@
 // CORPUS de cas de grounding (#903) — chaque cas décrit un échec de grounding RÉEL, vécu (un agent
 // sans contexte a cherché et n'a PAS trouvé, ou a trouvé un motif faux), jamais un cas inventé pour
-// remplir le corpus. La garde qui le relit vit dans `src/data/grounding-corpus.test.ts`.
+// remplir le corpus. La garde qui le relit vit dans `scripts/corpus/docs/grounding-corpus.test.mjs`.
 //
 // CE QUE CE BANC MESURE — et ce qu'il NE mesure PAS. Il vérifie qu'un MOTIF reste trouvable par les
 // MOTS-CLEFS d'un agent dans la SURFACE désignée (grep déterministe, quelques ms, aucun agent réel
@@ -14,8 +14,8 @@
 // de recherche), `surface` (chemin relatif au repo où le motif doit remonter), `status`
 // (`'resolu'` | `'attente'`), `incident` (le fait vécu qui a motivé le cas). Un cas résolu porte EN
 // PLUS `resolves(text)` (prédicat pur) ET `sabotage(text)` (mutation pure qui retire EXACTEMENT ce
-// que le cas prétend vérifier) — les deux sont OBLIGATOIRES (typées non-optionnelles dans
-// `groundingCorpus.d.mts`) : sans `sabotage`, rien ne prouve que `resolves` teste la bonne chose au
+// que le cas prétend vérifier) — les deux sont OBLIGATOIRES :
+// sans `sabotage`, rien ne prouve que `resolves` teste la bonne chose au
 // lieu d'être vert par accident (« vert à vide », incident du 2026-07-27 — cf. cas 1 ci-dessous). Un
 // cas EN ATTENTE n'a ni `surface`/`resolves`/`sabotage` : la surface qui y répondrait n'existe pas
 // encore, et il porte à la place `surfaceManquante` (ce qui manque, nommé) — jamais un faux vert.

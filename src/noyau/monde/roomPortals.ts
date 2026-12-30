@@ -57,6 +57,9 @@ export interface VoletsAuContact {
   id: string;
   kind: 'volets-ouverts' | 'volets-clos';
   verrous?: undefined;
+  /** La case qui les touche, et celle d'en face. */
+  from: Pt;
+  to: Pt;
   volets: WallSeg;
 }
 
@@ -216,7 +219,7 @@ export function voletsAuContact(scene: Scene, { x, y, z = 0 }: Pt): VoletsAuCont
   return ([[1, 0], [0, 1], [-1, 0], [0, -1]] as const).flatMap(([dx, dy]) => {
     const arete = edgeOf(x, y, x + dx, y + dy);
     const seg = arete && aretesA(scene, arete.x, arete.y, arete.side, z).find((w) => aDesVolets(w) && !structureIsDown(scene, w));
-    return seg ? [{ id: `${edgeKey(arete.x, arete.y, arete.side, z)}:volets`, kind: croiseeOuverte(scene, seg) ? 'volets-ouverts' : 'volets-clos', volets: seg }] : [];
+    return seg ? [{ id: `${edgeKey(arete.x, arete.y, arete.side, z)}:volets`, kind: croiseeOuverte(scene, seg) ? 'volets-ouverts' : 'volets-clos', from: { x, y, z }, to: { x: x + dx, y: y + dy, z }, volets: seg }] : [];
   });
 }
 

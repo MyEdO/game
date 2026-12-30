@@ -136,13 +136,14 @@ export function determinationDe(hero: Combatant): number {
 }
 
 /** La réserve de `c` est-elle à l'IA : celle d'un héros est à son joueur, sa cadence automatique comprise. */
-export const reserveALIA = (c: Combatant): boolean => c.kind !== 'heros' || !!c.aiControlled;
+export const reserveALIA = (c: Combatant): boolean => c.camp !== 'groupe' || !!c.aiControlled;
 
 /** La notion qu'un producteur fait varier (`reserveVarieeSchema`). CRB 116 l.35 */
 export type ReserveVariee = z.output<typeof reserveVarieeSchema>;
 
 /** Les Indices permanents, dont la perte réduit la réserve qu'ils bornent (`varierLIndice`). LDB 17 l.7 ; CRB 116 l.35 */
 const INDICES = ['fate', 'resilience', 'perteDeResilience'] as const satisfies readonly ReserveVariee[];
+/** Un indice du héros (Destin, Résilience) que fait varier `varierLIndice`. */
 export type IndiceVarie = (typeof INDICES)[number];
 /** Les réserves de Points qui fluctuent en jeu (`varierLaReserve`). LDB 17 l.17, l.53 */
 export type ReserveCourante = Exclude<ReserveVariee, IndiceVarie>;

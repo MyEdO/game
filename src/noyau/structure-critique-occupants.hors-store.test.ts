@@ -36,8 +36,8 @@ function siege(structure = 'mur-de-chateau', pieces: string[] = []) {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = garanti(banc.getState().battle, 'siege', 'combat');
-  const [dessus, derriere] = b.combatants.filter((c) => c.kind === 'heros');
-  const [assaillant, ...loin] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const [dessus, derriere] = b.combatants.filter((c) => c.camp === 'groupe');
+  const [assaillant, ...loin] = b.combatants.filter((c) => c.camp === 'ennemis');
   Object.assign(dessus, { pos: { ...DESSUS } });
   Object.assign(derriere, { pos: { ...DERRIERE } });
   Object.assign(assaillant, { pos: { ...EN_FACE } });

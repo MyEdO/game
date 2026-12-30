@@ -428,7 +428,7 @@ describe('un héros hors d’état d’agir n’accomplit aucun geste hors comba
       expect(refusDuVerbe(partie, 'focaliserLeSort', 'p', ARCANE)).toEqual(motif);
       expect(refusDuVerbe(partie, 'quitterLaFocalisation', 'p')).toEqual(motif);
       expect(refusDuVerbe(partie, 'dissiperLeSort', 'p', ARCANE, 'c')).toEqual(motif);
-      expect(refusDuVerbe(partie, 'jouerALaTaverne', 'p', { gameId: 'dominos', opponent: { kind: 'heros', id: 'c' } })).toMatchObject({ motif: 'nonTentable', qui: nomDe(partie.etat().party[0]) });
+      expect(refusDuVerbe(partie, 'jouerALaTaverne', 'p', { gameId: 'dominos', opponent: { nature: 'heros', id: 'c' } })).toMatchObject({ motif: 'nonTentable', qui: nomDe(partie.etat().party[0]) });
       expect(gestes.donner!.refus, 'sa potion se prend encore dans son sac').toBeNull();
       jouer(partie, gestes.donner!.choix[0].geste);
       expect(partie.etat().party[1].items!.map((x) => x.uid)).toContain('potion');

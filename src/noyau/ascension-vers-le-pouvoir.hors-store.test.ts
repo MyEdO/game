@@ -49,7 +49,7 @@ const sousLesRegles = (regles: Composition['regles']): Catalogue =>
 
 /** Un héros `id` de la carrière `career` au Niveau 1 complété (LDB 07 l.124), 1000 PX. */
 const porteur = (id: string, career = ELU): Combatant => combattantDeTest({
-  id, kind: 'heros', species: HUMAIN, career, careerLevel: 1, xp: 1000,
+  id, camp: 'groupe', species: HUMAIN, career, careerLevel: 1, xp: 1000,
   charAdvances: tableTotale(CARACTERISTIQUES_DU_N1, () => 5),
   skills: COMPETENCES.map(({ id: skill }) => ({ id: skill, characteristic: skillCharacteristicById(skill, CATALOGUE), advances: 5 })),
   talents: [{ talentId: 'infatigable', times: 1 }],

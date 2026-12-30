@@ -34,7 +34,7 @@ const MAREE: IndiceMod = { op: 'indiceMod', trait: DEMONIAQUE, amount: -1, durat
 const RECUL: IndiceMod = { op: 'indiceMod', trait: DEMONIAQUE, amount: { dice: { n: 1, sides: 10 } }, max: 10, durationRounds: 1 };
 
 const demon = (over: SurchargeDeCombattant = {}) =>
-  combattantDeTest({ id: 'demon', kind: 'ennemi', wounds: blessuresDeBase(20), traits: [{ ...DEMONIAQUE, value: 8 }], ...over });
+  combattantDeTest({ id: 'demon', camp: 'ennemis', wounds: blessuresDeBase(20), traits: [{ ...DEMONIAQUE, value: 8 }], ...over });
 /** Pose `ops` sur `c` comme le Sort `sort`, dissipable. */
 const poser = (c: Combatant, ops: GameOp[], sort = 'sort', de = 5) =>
   opsAuxDes(c, ops, { auteurId: null, idNeuf: idsDeTest, label: sort, defaultDurationRounds: 3, source: { kind: 'sort', id: sort }, sourceSpell: { spellId: sort, ni: 0, casterId: 'mage', label: sort } }, deFixe(de));
@@ -46,7 +46,7 @@ describe('le coup ignoré se lit à l’Indice changé (LDB 85 l.98)', () => {
   function pertesDuCoup(cible: Combatant, de: number): number {
     const banc = ouvrirLeBanc();
     const griffes = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
-    const heros = combattantDeTest({ id: 'heros', kind: 'heros', weapons: [griffes] });
+    const heros = combattantDeTest({ id: 'heros', camp: 'groupe', weapons: [griffes] });
     const combatants = [heros, structuredClone(cible)];
     banc.setState({
       battle: { combatants, order: ['heros', 'demon'], baseOrder: ['heros', 'demon'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,

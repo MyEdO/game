@@ -39,7 +39,7 @@ const ESCALADE = { skill: { id: 'escalade' as const } };
 const CAUSE = 'talents/aux-unites';
 
 const heros = (talentId = 'aux-unites'): Combatant => combattantDeTest({
-  id: 'h', label: 'H', kind: 'heros', talents: [{ talentId, times: 1 }],
+  id: 'h', label: 'H', camp: 'groupe', talents: [{ talentId, times: 1 }],
   characteristics: { force: 63, intelligence: 40 }, skills: [{ id: 'guerison', advances: 23, characteristic: 'intelligence' }],
   items: [{ uid: 'b', label: 'Bandage de test', trappingId: 'bandages', kind: 'misc', enc: 0, equipped: false, qualities: [] }],
 });
@@ -82,7 +82,7 @@ const FLUX: Record<string, (h: Combatant, de: number) => number | null> = {
 function infirmerie(h: Combatant, cat: Catalogue = CAT) {
   const banc = banque(h, cat);
   const patient = combattantDeTest({
-    kind: 'heros', id: 'patient', wounds: blessuresDeBase(24, 2),
+    camp: 'groupe', id: 'patient', wounds: blessuresDeBase(24, 2),
     traumas: [{ uid: 'epaule', location: 'brasD', label: 'Épaule de test', drCible: 6 }],
   });
   banc.setState({ party: [h, patient], medic: null });

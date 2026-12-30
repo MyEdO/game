@@ -89,6 +89,8 @@ import {
   type RefusDePose,
 } from './planDeNavire';
 import { nomDe } from '../engine/nom';
+import { jouerLesDeclencheursDuCombat } from './effets/declencheurs';
+import { trajetDroit } from './monde/lineOfSight';
 import { openPartyTest, type GroupeDuTest } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
@@ -504,6 +506,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
       }
       const dir = aReculons ? rotateDir8(cap, 4) : cap;
       const d = DIR8_DELTA[dir];
+      const origine: Pt = { ...hull.pos };
       let moved = 0;
       let victim: Combatant | undefined;
       let struck: CollisionShip['struck'];
@@ -571,6 +574,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
       if (moved > 0) journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: hull.id, nom: nomDe(hull) }, { verbe: aReculons ? 'reculer' : 'avancer', cases: moved, ...echelleDuFait(scene), cap: dir })] });
       if (victim) percuter(get, set, hull, victim, dir, struck);
       if (moved > 0 || victim) { set({ battle: { ...get().battle! } }); bus.emit(EVT.SCENE_DIRTY); }
+      if (moved > 0 && scene) jouerLesDeclencheursDuCombat(get, set, hull, hull, trajetDroit(scene, origine, hull.pos));
       return moved;
     },
   } satisfies FabriqueDuNoyau;

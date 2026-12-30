@@ -96,7 +96,7 @@ const sous = (coeur: Coeur) => catalogueDeTest({ ...livre, coeur });
 
 /** Le héros `id` du banc, Caractéristiques à 10 : un d100 de 19 ou de 50 rate tout Test Intermédiaire. */
 const heros = (id: string, intelligence = 10, guerison: Combatant['skills'] = []): Combatant => combattantDeTest({
-  id, label: id, kind: 'heros',
+  id, label: id, camp: 'groupe',
   characteristics: { endurance: 10, 'force-mentale': 10, intelligence, sociabilite: 30 },
   skills: [{ id: 'resistance', advances: 0, characteristic: 'endurance' }, { id: 'calme', advances: 0, characteristic: 'force-mentale' }, ...guerison],
 });

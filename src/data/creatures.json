@@ -107437,12 +107437,14 @@
         "id": "bottes"
       },
       {
-        "label": "Cheval de guerre léger « Fiend »",
-        "nature": "bete"
+        "id": "cheval-de-guerre-leger",
+        "type": "creature",
+        "label": "Cheval de guerre léger « Fiend »"
       },
       {
-        "label": "Cheval de trait « Paychest »",
-        "nature": "bete"
+        "id": "cheval-de-trait",
+        "type": "creature",
+        "label": "Cheval de trait « Paychest »"
       },
       {
         "id": "sac-de-couchage"

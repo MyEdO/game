@@ -12,7 +12,7 @@ import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persista
 import { refusDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
 import { ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../hote/partie';
 import { formulaSchema } from '../data/schemas/grammaire/valeurs/formules';
-import { catalogueDeTest, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jeuBranche } from './branchement';
 import type { EtatDeJeu } from './etat';
 import type { RuleValue } from '../engine/policy';
@@ -75,6 +75,11 @@ const budgetRefuse = (px: number, or: number, argent: number, cuivre: number): R
 describe('la frontière du profil de compagnie', () => {
   it('admet un profil dont recrues, période et récompense tiennent', () => {
     expect(refusDuProfil(PROFIL, CATALOGUE, null)).toBeNull();
+    const aNiveaux = catalogueDeTest({ ...livreDe(CATALOGUE), 'careerLevels.json': [{
+      id: 'chasseur-2', type: 'careerLevels', label: 'Chasseur', source: SOURCE, carriere: { id: 'chasseur' }, niveau: 2,
+      skills: [], talents: [], characteristics: [], statut: { tier: 'argent', standing: 1 }, trappings: [],
+    }] });
+    expect(refusDuProfil({ ...PROFIL, recrues: [{ carriere: 'chasseur', niveau: 2 }] }, aNiveaux, null), 'au niveau où elle entre').toBeNull();
   });
 
   it.each([
@@ -83,6 +88,7 @@ describe('la frontière du profil de compagnie', () => {
     ['carrière hors de la colonne privée', avec({ carriere: 'alchimiste', plan: undefined }), { motif: 'especeSansCarriere', espece: { id: 'humains-reiklander' }, carriere: { id: 'alchimiste' } }],
     ['plan inconnu', avec({ plan: 'chamane' }), { motif: 'planInconnu' }],
     ['plan d’une autre carrière', avec({ plan: 'alchimiste' }), { motif: 'planHorsCarriere', plan: { id: 'alchimiste' }, carriere: { id: 'chasseur' } }],
+    ['niveau absent de sa carrière', { ...PROFIL, recrues: [{ carriere: 'chasseur', niveau: 9 }] }, { motif: 'niveauHorsCarriere', carriere: { id: 'chasseur' }, niveau: 9 }],
     ['PX négatifs', avec({ budget: { px: -1, argent: { gold: 0, silver: 0, brass: 0 } } }), budgetRefuse(-1, 0, 0, 0)],
     ['argent négatif', avec({ budget: { px: 0, argent: { gold: 0, silver: 0, brass: -1 } } }), budgetRefuse(0, 0, 0, -1)],
     ['PX fractionnaires', avec({ budget: { px: 300.5, argent: { gold: 0, silver: 0, brass: 0 } } }), budgetRefuse(300.5, 0, 0, 0)],

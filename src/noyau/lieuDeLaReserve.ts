@@ -32,6 +32,7 @@ import {
   compagnieParId,
   effectifDeLaCompagnie,
   estUnePlaceDeLaCompagnie,
+  logesQuiRestent,
   placeDuHeros,
   reserveDuHeros,
   type EtatDesCompagniesEtPlaces,
@@ -42,6 +43,7 @@ import {
 import { lieuAffame } from './etatsDesLieux';
 import { estPose } from './etatsPosesDesLieux';
 import { tenantDe } from '../engine/factions';
+import { tenuParUnHostile } from './tourDeCampagne/presence';
 import { refuserGeste } from './refusVisible';
 import { refusDuMontant } from './bourseFlow';
 import { fromBrass, toBrass, type Money } from '../engine/money';
@@ -321,27 +323,38 @@ export function installerLeReserviste(get: Get, set: Set, membreIds: readonly st
 }
 
 /** Le logement de la compagnie `id` au lieu `lieu` : le premier établissement qui la nourrit
- *  (`nourritLaCompagnie`), sinon le premier établissement d'hébergement déclaré du lieu
+ *  (`nourritLaCompagnie`), sinon, hors d'un lieu que tient un hostile (`tenuParUnHostile`, MyEdO/game#6364), le premier établissement d'hébergement déclaré du lieu
  *  (`placeServices`, sans la scène du lieu) ouvert à elle (`refusDuService`), sinon, à un lieu habité (`estHabite`), le
  *  lieu lui-même, son gîte et son couvert (`nuitDuLogement`), hors de qui l'assiège (`Compagnie.assiege`) et d'un lieu affamé (`lieuAffame`) ; `undefined` : aucun. LDB 57 l.36 ; MyEdO/game#6083 */
 export function logementDuLieu(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, id: IdDeCompagnie): RefDeLieu | undefined {
   const compagnie = garanti(compagnieParId(s, id), id, 'compagnie à loger');
   const desSiens = (lieu.services ?? []).find((svc) => nourritLaCompagnie(s, compagnie, { lieu: lieu.id, etablissement: svc.id }, svc));
   if (desSiens) return { lieu: lieu.id, etablissement: desSiens.id };
+  if (tenuParUnHostile(s, compagnie.faction, lieu.id)) return undefined;
   const hebergement = placeServices(lieu, undefined, s.catalogue)
     .find((svc): svc is ServiceDHebergement & { id: IdDEtablissement } => svc.category === 'auberge' && refusDuService(s, svc, id) === null);
   if (hebergement) return { lieu: lieu.id, etablissement: hebergement.id };
   return estHabite(s.worldMap, lieu, s.catalogue) && compagnie.assiege === undefined && !lieuAffame(s, lieu.id) ? { lieu: lieu.id } : undefined;
 }
 
+/** Chaque membre logé de la compagnie `id` quitte son logement, sauf qui y reste (`logesQuiRestent`). MyEdO/game#5906 */
+export function quitterLeLogement(get: Get, set: Set, id: IdDeCompagnie): void {
+  const c = compagnieParId(get(), id);
+  if (!c) return;
+  const restent = logesQuiRestent(c);
+  const partent = c.reserve.filter((m) => m.lieu && !restent.has(m.heros.id)).map((m) => m.heros.id);
+  if (partent.length) installerLeReserviste(get, set, partent, undefined, 'toutes');
+}
+
 /** La compagnie pilotée `id` loge chacun de ses membres vivants nommés par `membres` (absent : tous) au logement du lieu
- *  où elle se tient (`logementDuLieu`, `installerLeReserviste`) ; sans logement, il se tient où elle se tient.
+ *  où elle se tient (`logementDuLieu`, `installerLeReserviste`) ; sans logement, ses membres quittent le leur (`quitterLeLogement`).
  *  MyEdO/game#5906 ; MyEdO/game#6083 */
 export function logerLaCompagnieASonLieu(get: Get, set: Set, id: IdDeCompagnie, membres?: readonly string[]): void {
   const s = get();
   const lieu = compagnieParId(s, id)?.pilotage && lieuDuGroupe(s, id);
-  const logement = lieu && logementDuLieu(s, lieu, id);
-  if (!logement) return;
+  if (!lieu) return;
+  const logement = logementDuLieu(s, lieu, id);
+  if (!logement) return quitterLeLogement(get, set, id);
   const loges = effectifDeLaCompagnie(s, id).filter((h) => !h.dead && (!membres || membres.includes(h.id))).map((h) => h.id);
   installerLeReserviste(get, set, loges, logement, 'toutes');
 }

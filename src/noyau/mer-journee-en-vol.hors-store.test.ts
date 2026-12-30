@@ -370,7 +370,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       jouerLInitiative(get);
       expect(pile(), `le jour sous la carte d’abordage (${cadence})`).toEqual(['travelDay', 'affichage']);
       const battle = get().battle!;
-      for (const c of battle.combatants) if (c.kind === 'ennemi') c.dead = true;
+      for (const c of battle.combatants) if (c.camp === 'ennemis') c.dead = true;
       set({ battle: { ...battle } });
       checkBattleOver(get, set);
       get().fenetreFermer('victoire');
@@ -634,13 +634,13 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       expect(get().pendingCascade, `prémisse (${cadence}) : les dés du début de round sont joués`).toBeNull();
       const avant = { meteo: lignesDeMeteo(), jours: get().travelPlan!.sea!.daysAtSea, pile: pile() };
       const b = get().battle!;
-      set({ battle: { ...b, combatants: b.combatants.map((c) => (c.kind === 'heros' ? c : { ...c, dead: true })) } } as never);
+      set({ battle: { ...b, combatants: b.combatants.map((c) => (c.camp === 'groupe' ? c : { ...c, dead: true })) } } as never);
       jouerFlowEntier(runFlow(get, set, choix, 'Décision'));
       expect([get().pendingCascade?.purpose, etapeAuSlot()], `prémisse (${cadence}) : le choix ouvre sa séquence \`test\``).toEqual(['test', 'choixDeFlux']);
       unPas(undefined, (e) => (e.kind === 'choixDeFlux' ? 'oui' : undefined));
       expect(get().flags.oui, `prémisse (${cadence}) : la branche est jouée`).toBe(true);
       for (let i = 0; i < 10 && get().pendingCascade; i++) unPas();
-      expect(get().battle?.over, `le combat se conclut (${cadence})`).toBe('victoire');
+      expect(get().battle?.over?.groupe, `le combat se conclut (${cadence})`).toBe('victoire');
       expect(get().pendingCascade, `aucune journée au slot (${cadence})`).toBeNull();
       expect({ meteo: lignesDeMeteo(), jours: get().travelPlan!.sea!.daysAtSea, pile: pile() }, `ni météo annoncée, ni journée comptée, le jour toujours en pile (${cadence})`).toEqual(avant);
     }
@@ -746,7 +746,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       if (get().battle) {
         combats += 1;
         const battle = get().battle!;
-        for (const c of battle.combatants) if (c.kind === 'ennemi') c.dead = true;
+        for (const c of battle.combatants) if (c.camp === 'ennemis') c.dead = true;
         set({ battle: { ...battle } });
         checkBattleOver(get, set);
         get().fenetreFermer('victoire');
@@ -831,7 +831,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     expect(get().travelPlan!.sea!.daysAtSea, 'aucune journée comptée sous le combat').toBe(0);
     expect(get().pendingRest, 'aucune halte sous le combat').toBeNull();
     const battle = get().battle!;
-    for (const c of battle.combatants) if (c.kind === 'ennemi') c.dead = true;
+    for (const c of battle.combatants) if (c.camp === 'ennemis') c.dead = true;
     set({ battle: { ...battle } });
     checkBattleOver(get, set);
     get().fenetreFermer('victoire');

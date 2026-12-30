@@ -24,7 +24,7 @@ const ADVERSAIRES = { aDistance: [[9, 5], [9, 6]], cerne: [[5, 5], [5, 6], [3, 7
 function coqueServie(engin: EntreeDuDataset<'vehicles'>, reserve: number, servant: string, cat: Catalogue): Combatant {
   const c = garanti(vehicleCombatant(engin, ENGIN, 'terrestre', cat), engin.id, 'coque');
   const [jauge] = jaugesTenues(c, cat);
-  return { ...c, kind: 'ennemi', pos: { ...PLACE }, crewIds: [servant], wounds: { ...c.wounds, current: Math.ceil(c.wounds.max / 4) }, jauges: { [jauge.id]: { score: reserve } } };
+  return { ...c, camp: 'ennemis', pos: { ...PLACE }, crewIds: [servant], wounds: { ...c.wounds, current: Math.ceil(c.wounds.max / 4) }, jauges: { [jauge.id]: { score: reserve } } };
 }
 
 /** Les situations d'un engin à réserve dont une station, ou l'Amélioration qui en arme les servants, donne le Trait `trait` : à distance et
@@ -41,11 +41,11 @@ export function servantsDUnEngin(trait: string, cat: Catalogue) {
   })));
 }
 
-export type PoseDeCoque = [id: string, kind: 'heros' | 'ennemi', x: number, y: number, crewIds: string[], modele?: string];
+export type PoseDeCoque = [id: string, camp: 'groupe' | 'ennemis', x: number, y: number, crewIds: string[], modele?: string];
 /** La coque d'un navire qui prend l'eau, que son équipage monte. */
-export function coqueQuiPrendLEau(cat: Catalogue, ...[id, kind, x, y, crewIds, modele = 'cogue']: PoseDeCoque): Combatant {
+export function coqueQuiPrendLEau(cat: Catalogue, ...[id, camp, x, y, crewIds, modele = 'cogue']: PoseDeCoque): Combatant {
   const fiche = garanti(entreeDe('vehicles', modele, cat), modele, 'véhicule');
-  const c = { ...garanti(vehicleCombatant(fiche, id, 'maritime', cat), modele, 'coque'), kind, pos: { x, y }, crewIds, postes: hydraterLesPostes(postesDeLaCoque(undefined, fiche) ?? [], id, cat) };
+  const c = { ...garanti(vehicleCombatant(fiche, id, 'maritime', cat), modele, 'coque'), camp, pos: { x, y }, crewIds, postes: hydraterLesPostes(postesDeLaCoque(undefined, fiche) ?? [], id, cat) };
   poserLEtat(c, VOIE_D_EAU, 1, cat, { auteur: null });
   return c;
 }

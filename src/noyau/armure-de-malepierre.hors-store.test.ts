@@ -22,7 +22,7 @@ function installerLeCombat(ref: string, inventaire?: Record<string, boolean>, ad
   const party = groupeDeScenario(idsDeTest, 'soldat', 'tueur', 'chasseur', 'pretre');
   const decor = testScene();
   const enemies: AuthoredEnemy[] = [{
-    creature: { id: ref }, pos: { x: 7, y: 10 }, inventaire, side: adversairePnj ? 'allie' : 'ennemi',
+    creature: { id: ref }, pos: { x: 7, y: 10 }, inventaire, camp: adversairePnj ? 'groupe' : 'ennemis',
   }];
   if (adversairePnj) enemies.push({ creature: { id: adversairePnj }, pos: { x: 7, y: 11 } });
   const scene = avecRencontres({ ...decor, entities: [decor.entities[0]] }, [{ id: 'enc-armure', enemies }]);
@@ -109,7 +109,7 @@ describe('Armure de malepierre — MDG 16 l.508, arbitrage du 2026-11-16 (#4372)
   it('un adversaire PNJ soumis aux règles de personnage joue un seul Test en ligne', () => {
     const { banc, porteur, combattant } = installerLeCombat('vrisk-gratte-le-fer', undefined, 'marta-gerbenshreiber');
     const cible = combattant('enemy-enc-armure-1');
-    expect(cible).toMatchObject({ kind: 'ennemi', followsCharacterRules: true });
+    expect(cible).toMatchObject({ camp: 'ennemis', followsCharacterRules: true });
     banc.getState().fenetreValider('debutDuRound');
     engage(cible, porteur());
     finDuDernierTour(banc);

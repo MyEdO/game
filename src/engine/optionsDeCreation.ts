@@ -39,7 +39,7 @@ export interface ReferenceDOption { id: string; rangee: string; mutation?: strin
 /** Ce que `when` d'une option de création lit avant l'assemblage du héros : son espèce et sa carrière. */
 export function sujetDesOptions({ speciesId, careerId }: { speciesId: string; careerId: string }, cat: Catalogue): Combatant {
   const sujet = {
-    id: speciesId, label: '', kind: 'heros', species: speciesId, groups: groupsFor({ speciesId }, cat),
+    id: speciesId, label: '', camp: 'groupe', species: speciesId, groups: groupsFor({ speciesId }, cat),
     ...(careerId ? { career: careerId, careerLevel: 1 } : {}),
     characteristics: tableTotale(CHAR_KEYS, () => 0), advantage: ELAN_NUL,
     conditions: [], weapons: [], armour: emptyArmour(), skills: [], talents: [], movement: 0,

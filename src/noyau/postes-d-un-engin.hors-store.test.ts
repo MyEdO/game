@@ -86,14 +86,14 @@ const homme = (id: string, x: number, y: number, station?: string, plus: object 
 interface Piece { engin?: string; prix?: number; en?: string; station?: string | null; unParRound?: true }
 const arme = ({ engin = 'canon-de-test', prix, en = VAPEUR, station = 'tir', unParRound }: Piece) =>
   ({ engin: { id: engin }, loaded: true, munitions: { [MUNITION]: 9 }, ...(prix ? { cout: { en: { id: en }, points: prix } } : {}), ...(station ? { station: { id: station } } : {}), ...(unParRound ? { unParRound } : {}) });
-interface Mise { heros?: (string | undefined)[]; pieces?: Piece[]; type?: string; camp?: 'allie' | 'ennemi'; gens?: SceneEntity[]; adversaire?: [number, number] }
+interface Mise { heros?: (string | undefined)[]; pieces?: Piece[]; type?: string; camp?: 'groupe' | 'ennemis'; gens?: SceneEntity[]; adversaire?: [number, number] }
 /** Le combat, l'engin en (5, 10) et ses gens à bord ; chaque héros à sa station, l'adversaire dehors. */
-function lancer(n: number, { heros = [undefined], pieces = [{ prix: 4 }], type = 'blinde-de-test', camp = 'allie', gens = [], adversaire = [16, 10] }: Mise = {}): void {
+function lancer(n: number, { heros = [undefined], pieces = [{ prix: 4 }], type = 'blinde-de-test', camp = 'groupe', gens = [], adversaire = [16, 10] }: Mise = {}): void {
   const party = heros.map((station, i) => ({ ...heroDuDuel(), id: `h${i}` as never, label: `H${i}`, skills: [...heroDuDuel().skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 20 }], ...(station ? { station } : {}) })) as Combatant[];
   banc.setState({ party });
-  const aBord = [...(camp === 'allie' ? party.filter((h) => h.station).map((h) => h.id as string) : []), ...gens.filter((x) => 'station' in x).map((x) => x.id)];
+  const aBord = [...(camp === 'groupe' ? party.filter((h) => h.station).map((h) => h.id as string) : []), ...gens.filter((x) => 'station' in x).map((x) => x.id)];
   const char = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: aBord, postes: pieces.map(arme) } as unknown as SceneEntity;
-  const cote = camp === 'allie' ? { side: 'allie' as const } : {};
+  const cote = camp === 'groupe' ? { camp: 'groupe' as const } : {};
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', heroStart: { x: 3, y: 10 }, entities: [char, homme('adversaire', ...adversaire), ...gens],
     encounters: [{ id: 'e', members: [{ entityId: { id: 'char' }, ...cote }, { entityId: { id: 'adversaire' } }, ...gens.map((x) => ({ entityId: { id: x.id }, ...cote }))] }],
@@ -295,7 +295,7 @@ describe('la machine prend une place utile et tient sa réserve (EW 16 l.29-31)'
     lu('h0').pos = { x: 14, y: 14 };
     lesDesA(5, 35, () => { jouerLeTourDeLIA(banc, 'h0', id); finir(); });
   };
-  const PASSAGER = () => ({ camp: 'ennemi' as const, gens: [homme('servant', 5, 10, 'banc-de-test')], heros: [undefined] });
+  const PASSAGER = () => ({ camp: 'ennemis' as const, gens: [homme('servant', 5, 10, 'banc-de-test')], heros: [undefined] });
   it('elle sert la pièce libre qu’elle peut payer, puis tire ; sans le prix, elle va à la chaudière', () => {
     lancer(4, { ...PASSAGER(), pieces: [{ prix: 4, unParRound: true }] });
     machine('servant');
@@ -312,7 +312,7 @@ describe('la machine prend une place utile et tient sa réserve (EW 16 l.29-31)'
     expect(chooseEnemyAction(buildAiInput(lu('servant'), g))).toMatchObject({ kind: 'tir', targetId: 'h0' });
   });
   it.each([[5, []], [7, ['depenser-de-test']]])('une pièce prête à 4, un geste à 3, réserve %i : elle garde de quoi tirer, et n’ouvre que %j', (depart, ouverts) => {
-    lancer(depart, { camp: 'ennemi', gens: [homme('servant', 5, 10, 'tir'), homme('second', 5, 10, 'vanne-de-test')], pieces: [{ prix: 4 }], heros: [undefined] });
+    lancer(depart, { camp: 'ennemis', gens: [homme('servant', 5, 10, 'tir'), homme('second', 5, 10, 'vanne-de-test')], pieces: [{ prix: 4 }], heros: [undefined] });
     serveAtPoste(PASSE, lu('servant'), piece(), g().battle!.combatants, cat());
     auTour('second');
     expect(buildAiInput(lu('second'), g).manoeuvresSurSoiOffertes).toEqual(ouverts);

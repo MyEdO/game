@@ -80,8 +80,8 @@ const entites = (id: string) => (marquesEnVue(g(), [{ id }])[id] ?? []).map((m) 
 function duel(): { H: Combatant; E: Combatant } {
   ouvrirLeCombat(banc, testScene(), [heroDuDuel()], 'enc-mutants');
   const b = g().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const [E, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
   for (const m of autres) m.dead = true;
   H.pos = { x: 1, y: 1 };
   E.pos = { x: 9, y: 9 };
@@ -153,7 +153,7 @@ describe('#5876 — les marques durables d’un combattant, sur ses cas canoniqu
 
   it('le sorcier qui focalise porte sa Focalisation à la teinte du Domaine de son sort', () => {
     const mage = combattantDeTest({
-      id: 'mage', kind: 'heros', label: 'Mage', wounds: blessuresDeBase(12), spells: [SORT], characteristics: { 'force-mentale': 80 },
+      id: 'mage', camp: 'groupe', label: 'Mage', wounds: blessuresDeBase(12), spells: [SORT], characteristics: { 'force-mentale': 80 },
       skills: [{ id: 'focalisation', advances: 20, characteristic: 'force-mentale' }] as never,
     });
     banc.setState({ party: [mage] });

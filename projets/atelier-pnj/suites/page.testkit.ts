@@ -9,8 +9,8 @@ import { valeurOuTiret } from '../../../src/lib/valeurOuTiret';
 import { emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur, type SceneEntity } from '../../../src/noyau';
 import type { ListeDAtelier as Branche } from '../../../hotes/pions/pageDAtelier';
 import { jouerDansLEdition } from '../../../src/hote/editeur/gestes';
-import { catalogue, editionDeLaRencontre, personnageDuProfil, profilsDuBestiaire, sceneEditee, type Equipe } from '../atelier';
-import { CLE_DU_STOCKAGE, chargerLePnjEnCours, garderLePnjEnCours, rencontreNeuve, type PnjGarde, type RencontreGardee } from '../mesPnj';
+import { catalogue, editionDeLaRencontre, personnageDuProfil, profilsDuBestiaire, sceneEditee } from '../atelier';
+import { CLE_DU_STOCKAGE, chargerLePnjEnCours, garderLePnjEnCours, rencontreNeuve, type PnjGarde, type RencontreGardee, type CampDeLAtelier } from '../mesPnj';
 import { demarrer } from '../page';
 
 /** Le catalogue de l'atelier, celui que lit sa page. */
@@ -151,19 +151,19 @@ export const rencontresGardees = (): RencontreGardee[] => JSON.parse(stockage().
 /** La rencontre neuve `nom` (`rencontreNeuve`) composée par la porte de l'édition (`jouerDansLEdition`) : chacune des
  *  `poses` collée sur sa case de l'arène, les ennemis sur la rangée du nord, les alliés sur la rangée du sud,
  *  et enrôlée à son camp (`membre`). MyEdO/game#6549 */
-export function rencontreComposee(nom: string, poses: readonly (readonly [SceneEntity, Equipe])[]): RencontreGardee {
+export function rencontreComposee(nom: string, poses: readonly (readonly [SceneEntity, CampDeLAtelier])[]): RencontreGardee {
   const r = rencontreNeuve(nom);
   let s = editionDeLaRencontre(nom, r.scene);
   const jouer = (edition: object) => { s = jouerDansLEdition(s, { edition }); };
-  const rangs: Record<Equipe, number> = { ennemi: 0, allie: 0 };
+  const rangs: Record<CampDeLAtelier, number> = { ennemis: 0, groupe: 0 };
   poses.forEach(([entite, camp]) => {
-    const c = { x: rangs[camp]++, y: camp === 'ennemi' ? 0 : r.scene.dimensions.h - 1 };
+    const c = { x: rangs[camp]++, y: camp === 'ennemis' ? 0 : r.scene.dimensions.h - 1 };
     const point = { case: c, f: c };
     jouer({ geste: 'appui', point });
     jouer({ geste: 'relache', point });
     jouer({ geste: 'coller', entite });
     jouer({ geste: 'membre', patch: { rencontre: r.combat, enrole: true } });
-    if (camp === 'allie') jouer({ geste: 'membre', patch: { rencontre: r.combat, camp: 'allie' } });
+    if (camp === 'groupe') jouer({ geste: 'membre', patch: { rencontre: r.combat, camp: 'groupe' } });
   });
   return { ...r, scene: sceneEditee(s) };
 }

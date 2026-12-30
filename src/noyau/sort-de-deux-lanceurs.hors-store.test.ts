@@ -10,7 +10,7 @@ import { effectiveSpellOf } from './combat/surincantation';
 import { cat, finDuRound, lancer, loin, lu, ouvrir, pion } from './sortsJoues.testkit';
 
 const SORT = 'peau-d-ecorce-et-d-os';
-const magister = (id: string, domaine: string, fm: number, x: number): Combatant => pion(id, 'heros', x, {
+const magister = (id: string, domaine: string, fm: number, x: number): Combatant => pion(id, 'groupe', x, {
   spells: [SORT], talents: [{ talentId: 'magie-des-arcanes', times: 1, spec: domaine }] as never,
   characteristics: { 'force-mentale': fm, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 } as never,
 });

@@ -15,7 +15,7 @@ import { formatMoney, type Money } from '../engine/money';
 import { avecSource, cibleDuTest, estJete, jeterLeDe, relireContre, type Cible, type TestResult, type VainqueurOppose } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { DE_CENT } from '../engine/dice';
-import { sommeDesModificateursDR, type Combatant, type ModificateursDuTest } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type Combatant, type Difficulty, type ModificateursDuTest } from '../engine/types';
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -62,12 +62,12 @@ export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, car
 export interface TermesDeBradage { pct: number | null; facteur: number; refus: RaisonDuRefus | null }
 
 /** L'étape de Marchandage du genre `kind` : le marchandeur que les `marchandeurs` désignent, soutenu par les
- *  `soutiens`, le groupe par défaut, contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. Ses issues après le dé :
+ *  `soutiens`, le groupe par défaut, face à l'`adversaire` à fiche, s'il en est un, contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. Ses issues après le dé :
  *  « Conclure », son défaut, ou « Refuser le marché » (`step.chosen`) ; avant le dé, elle s'annule (`annulable`).
  *  MSRC 13 l.127, l.158 ; MDG 15 l.334, l.384 ; LDB 12 l.187-200 ; CRB 028 l.182 */
 export function etapeDeMarchandage(
   s: Jeu, marchandeurs: readonly Combatant[], kind: GenreDEtape, actionLabel: PlayerText, stake: StakeRef, meta: CascadeStepMeta,
-  annulable: NonNullable<CascadeStep['annulable']>, cat: Catalogue = catalogueDuProcessus(), soutiens: readonly Combatant[] = s.party,
+  annulable: NonNullable<CascadeStep['annulable']>, cat: Catalogue = catalogueDuProcessus(), soutiens: readonly Combatant[] = s.party, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, adversaire?: Combatant,
 ): BuiltCascadeStep {
   return garanti(monoStep({
     id: `${kind}-${compteurDeSequence(s, 'test')}`,
@@ -75,9 +75,10 @@ export function etapeDeMarchandage(
     label: composeRollLabel(undefined, actionLabel, MARCHANDAGE, cat),
     groupe: { membres: marchandeurs, soutiens: () => soutiens },
     test: MARCHANDAGE,
-    difficulty: 'intermediaire',
+    difficulty,
     stake,
     meta,
+    ligne: { adversaire },
     issues: [{ key: 'conclure', label: t('cargo.conclureLeMarche') }, { key: 'refuser', label: t('cargo.refuserLeMarche') }],
     annulable,
   }, cat), kind, 'étape de Marchandage');

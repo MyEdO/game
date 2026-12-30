@@ -28,7 +28,7 @@ const catalogue = catalogueDeTest({
   ...LIVRE_DU_PERSONNAGE,
   coeur: '5e',
   'reglesOptionnelles.json': REGLES_DES_FLUX,
-  'skills.json': [...['athletisme', 'chevaucher', 'natation', 'escalade'].map((id) => competence(id, 'agilite')), ...['esquive', 'discretion', 'pistage'].map((id) => competence(id, 'force'))],
+  'skills.json': [...['athletisme', 'chevaucher', 'natation', 'escalade'].map((id) => competence(id, 'agilite')), ...['esquive', 'discretion', 'pistage'].map((id) => competence(id, 'force')), { ...competence('vol', 'agilite'), acces: 'avancee' as const }],
   'talents.json': [
     coureurAPied('fuyard-ne', { role: 'fleeing', dr: 1 }), coureurAPied('traqueur-ne', { role: 'pursuing', dr: 1 }),
     coureurAPied('nageur-ne', { mouvementPar: { id: 'natation' }, dr: 2 }), coureurAPied('cavalier-ne', { mouvementPar: { id: 'chevaucher' }, movement: 1 }),
@@ -72,7 +72,7 @@ beforeEach(() => {
 afterEach(() => { expect(banc.getState().sequence).toBeNull(); });
 
 const caracteristiques = (over: Partial<Combatant['characteristics']>): Combatant['characteristics'] => ({ ...combattantDeTest({ id: 'x' }).characteristics, ...over });
-const heros = (id: string, over: Partial<Combatant> = {}) => combattantDeTest({ id, label: id, kind: 'heros', movement: 4, characteristics: caracteristiques({ agilite: 45, force: 45 }), ...over });
+const heros = (id: string, over: Partial<Combatant> = {}) => combattantDeTest({ id, label: id, camp: 'groupe', movement: 4, characteristics: caracteristiques({ agilite: 45, force: 45 }), ...over });
 const adversaireDe = (id: string, movement = 4, agilite = 45) => adversaireDeCourse(id, id, movement, agilite);
 
 interface Joue { etapes: CascadeStep[]; facteurs?: readonly FacteurDePoursuite[]; requis?: number; franchis?: number; issue?: string }
@@ -153,6 +153,12 @@ describe('le Test opposé et la vitesse (CRB 032 l.81-87)', () => {
     const adverse = garanti(rangeeDe(courir('fleeing', agile(), { adversaire: adversaireDe('x', 4, 15) }), 'x').result, 'x', 'jet de l’adversaire').sl;
     const j = courir('fleeing', agile(), { adversaire: adversaireDe('x', 4, 15), dr: auxDR(adverse + ecart) });
     expect(parGenre(j, 'poursuiteObstacle')).toHaveLength(obstacles);
+  });
+
+  it.each([['a', 'escaped'], ['x', 'caught'], [undefined, 'escaped']] as const)('qui ne peut tenter le Test opposé le perd ; seul « %s » le peut : %s (LDB 09 l.30)', (forme, issue) => {
+    const forma = (h: Combatant): Combatant => (h.id === forme ? { ...h, skills: [{ id: 'vol', characteristic: 'agilite', advances: 5 }] } : h);
+    const j = courir('fleeing', [forma(heros('a'))], { adversaire: forma(adversaireDe('x')), skill: 'vol' });
+    expect([j.issue, parGenre(j, 'poursuiteObstacle')]).toEqual([issue, []]);
   });
 
   it.each([['fleeing', 8, 4, 'escaped'], ['fleeing', 4, 10, 'caught'], ['pursuing', 8, 4, 'caught']] as const)(

@@ -43,6 +43,8 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/sche
 import { careerLabelFor, displayLabelForSex, refLabel, sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
 import { entreesDeNiveau, niveauDuPorteur, premierNiveau, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
 import { careersForSpecies } from '../../data/schemas/catalogue/carrieresAleatoires';
+import { carriereDeLaFaction } from '../../engine/factions';
+import { factionDe } from '../../engine/groups';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import {
@@ -427,10 +429,10 @@ export function changementVers(s: EtatDAvancement, hero: Combatant, vue: Advance
   };
 }
 
-/** Les autres carrières offertes à l'espèce du héros (`careersForSpecies`), rangées par Classe, au rang (`rangDEntree`) et au coût de leur premier niveau. */
+/** Les autres carrières offertes à l'espèce du héros (`careersForSpecies`) et à sa faction (`carriereDeLaFaction`), rangées par Classe, au rang (`rangDEntree`) et au coût de leur premier niveau. */
 export function autresCarrieres(s: EtatDAvancement, hero: Combatant, vue: AdvancementView) {
   const cat = catalogueDu(s);
-  const carrieres = careersForSpecies(entreeDe('species', hero.species, cat), true, cat);
+  const carrieres = careersForSpecies(entreeDe('species', hero.species, cat), true, cat).filter((c) => carriereDeLaFaction(c, factionDe(hero)));
   if (!vue.career) return [];
   return collectionDuCatalogue('classes', cat).flatMap((classe) => {
     const offres = carrieres.filter((c) => c.id !== vue.career && c.class.id === classe.id).map((c) => ({

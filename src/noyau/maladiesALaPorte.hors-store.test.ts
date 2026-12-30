@@ -42,7 +42,7 @@ const CATALOGUE = catalogueDeTest({
   ],
 });
 
-const heros = (id: string): Combatant => combattantDeTest({ id, kind: 'heros', label: id });
+const heros = (id: string): Combatant => combattantDeTest({ id, camp: 'groupe', label: id });
 let banc: Banc;
 const get = () => banc.getState();
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { party: [heros('h1'), heros('h2')] } }); });
@@ -94,7 +94,7 @@ describe('la maladie que pose une op', () => {
 
   it('en bataille : les dés du combattant se jouent dans la fenêtre du combat, sur sa fiche de combat', () => {
     const h = { ...heros('h1'), pos: { x: 1, y: 1 } };
-    const ennemi = combattantDeTest({ id: 'e1', kind: 'ennemi', label: 'e1', pos: { x: 5, y: 5 } });
+    const ennemi = combattantDeTest({ id: 'e1', camp: 'ennemis', label: 'e1', pos: { x: 5, y: 5 } });
     banc.setState({ battle: { combatants: [h, ennemi], order: ['h1', 'e1'], turn: 0, round: 1, log: [], over: null } as never });
     infliger(h);
     expect(get().pendingCascade?.participants.map((e) => e.actorId)).toEqual(['h1']);

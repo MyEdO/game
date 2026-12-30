@@ -30,7 +30,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 /** Ennemi GÉNÉRIQUE (ne suit PAS les règles de Personnage) : sa mort n'ouvre AUCUNE cascade de fin de
  *  combat — on isole ainsi la SEULE cascade de Surprise. Vivant (embusqueur) au moment d'`applySurprise`. */
 const ambusher = (over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id: 'e', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, label: 'Bandit',
+  combattantDeTest({ id: 'e', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, label: 'Bandit',
     characteristics: { agilite: 40, perception: 30, endurance: 30, initiative: 30 } as never,
     wounds: blessuresDeBase(10), dead: false, conditions: [], skills: [], items: [], weapons: [],
     movement: 4, advantage: elanFixe(0), traits: [], ...over });
@@ -38,13 +38,13 @@ const ambusher = (over: Partial<Combatant> = {}): Combatant =>
 /** Marque tous les ennemis debout comme MORTS (état d'ENTITÉ, dégâts encaissés — PAS l'état interne d'une
  *  cascade) : simule le dernier coup létal APRÈS l'établissement de la Surprise. */
 const slayEnemies = () =>
-  set({ battle: { ...get().battle!, combatants: get().battle!.combatants.map((c) => (c.kind === 'ennemi' && !c.dead ? blessuresSurLeProfil({ ...c, dead: true, wounds: { ...c.wounds, current: 0 } }) : c)) } });
+  set({ battle: { ...get().battle!, combatants: get().battle!.combatants.map((c) => (c.camp === 'ennemis' && !c.dead ? blessuresSurLeProfil({ ...c, dead: true, wounds: { ...c.wounds, current: 0 } }) : c)) } });
 
 describe('F3 — Surprise (cascade de setup) vs Victoire : ordonnancement de checkBattleOver', () => {
   it('mort du dernier ennemi avec une Surprise PENDANTE → Victoire DIFFÉRÉE (cascade seule à l\'écran)', () => {
     seedBattleRng(7);
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    const heroClone = { ...hero, kind: 'heros' as const };
+    const heroClone = { ...hero, camp: 'groupe' as const };
     banc.setState({
       party: [hero],
       battle: { combatants: [heroClone, ambusher()], order: [hero.id, 'e'], turn: -1, round: 1, log: [], over: null } as never,
@@ -76,7 +76,7 @@ describe('F3 — Surprise (cascade de setup) vs Victoire : ordonnancement de che
   it('FIX #345 — Surprise résolue PAR LES ACTIONS → la cascade de FIN de combat s\'ouvre D\'ELLE-MÊME, la victoire suit (dispatchCascadeDone, aucun set manuel)', () => {
     seedBattleRng(11);
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 2 });
-    const heroClone = { ...hero, kind: 'heros' as const };
+    const heroClone = { ...hero, camp: 'groupe' as const };
     // Ennemi CORROMPU (Trait `corruption`) → `worstCorruptionExposure` != null → le héros (manuel, piloté-humain)
     // DOIT un Test d'Exposition de fin de combat. Vivant = embusqueur légitime au moment d'`applySurprise`.
     const enemy = ambusher({ traits: [{ id: 'corruption', arg: 'mineure' }] as never });
@@ -104,7 +104,7 @@ describe('F3 — Surprise (cascade de setup) vs Victoire : ordonnancement de che
     get().fenetreFermer('cascade');
     const fin = get().pendingCascade;
     expect(fin).toBeTruthy();
-    expect(fin!.combatEndBoundary).toBe('victoire');
+    expect(fin!.combatEndBoundary?.groupe).toBe('victoire');
     expect(fin!.participants.some((s) => s.kind === 'expositionALaCorruption')).toBe(true);
     expect(get().battle!.over).toBeNull(); // victoire ENCORE différée (derrière la cascade de fin)
     expect(get().pendingVictory).toBeNull();
@@ -112,7 +112,7 @@ describe('F3 — Surprise (cascade de setup) vs Victoire : ordonnancement de che
     // 3) On résout la cascade de FIN par les ACTIONS → la Victoire s'enchaîne (finishCombatEnd → finishVictory).
     get().jetLancer('cascade');
     get().fenetreFermer('cascade');
-    expect(get().battle!.over).toBe('victoire');
+    expect(get().battle!.over?.groupe).toBe('victoire');
     expect(get().pendingVictory).toBeTruthy();
   });
 });

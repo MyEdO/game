@@ -48,7 +48,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { designeDuSujet, designeGaranti, rollLine, type RollLineCombat, type RollLineDecl, type RollLineParts, type RollLineSpec } from './ligneDeJet';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
-import type { IssueDuGroupe, ModLine } from '../engine/combat';
+import type { IssuesDesCamps, ModLine } from '../engine/combat';
 import {
   startCascade,
   runCascadeImmediate,
@@ -98,6 +98,7 @@ import {
   type SupportDetail,
   type TestDesigne,
   type VoieDuTest,
+  contexteDuSujet,
 } from '../engine/skills';
 import { candidatsDuGroupe } from '../engine/testDeGroupe';
 import { maxBy } from '../engine/pick';
@@ -656,7 +657,6 @@ export function pousseSi(out: BuiltCascadeStep[], st: BuiltCascadeStep | undefin
   if (st) out.push(st);
 }
 
-
 /** Ligne de jet ÉTALÉE en champs d'étape — la forme que rend `rollStep`, et la seule par laquelle une
  *  ligne déjà montée entre dans un mint (`MonoSpec.montee`). Type STRUCTUREL : il dit la FORME, pas la
  *  provenance — ce qu'elle vaut est tenu par le cliquet, cf. le JSDoc de `MonoSpec`. */
@@ -677,7 +677,7 @@ export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
     ...cibleMesuree(line),
     ...(spec.plafond ? difficulteComposee(line) : {}),
     ...(spec.refus != null ? ligneSansJet(spec.refus) : {}),
-    ...(spec.test ? contexteDuJet(spec.test) : {}),
+    ...(spec.test ? contexteDuSujet(spec.test, cat) : {}),
   };
 }
 
@@ -749,7 +749,7 @@ export function candidatsDuTest(
       garanti(jeu.candidats.find((c) => c.id === jeu.acteur.id), jeu.acteur.id, 'proposé du Test').chance;
     const reussiteDuPropose = ({ propose, acteur }: NonNullable<ReturnType<typeof candidatsDuTest>>): number => {
       const cible = cibleDe(propose);
-      const jet = { teste: garanti(propose.teste, 'voie', 'sujet de la voie du Test'), ...contexteDuJet(ligne) };
+      const jet = { teste: garanti(propose.teste, 'voie', 'sujet de la voie du Test'), ...contexteDuSujet(ligne, cat) };
       const modulation = modulationDeLaFiche(acteur, jet, cible, cat, { whenHolds: ligne.whenHolds });
       return modulation ? probabiliteDeReussite(cible, undefined, cat, modulation) : 0;
     };
@@ -1211,14 +1211,14 @@ function ligneAVoies({ actor, voies, ligne = {}, groupe = { sansSoutien: true } 
     const propre = typeof premiere.difficulty === 'function' ? premiere.difficulty(actor) : premiere.difficulty ?? difficulty;
     const teste = designeGaranti(premiere.test, actor.id);
     return {
-      teste, difficulty: propre, ...contexteDuJet(ligne),
+      teste, difficulty: propre, ...contexteDuSujet(ligne, cat),
       ...rollStep({ actor, test: { ...premiere.test, contexte: ligne.contexte }, difficulty: propre, refus: refusNePeutTenter(actor, teste) }, cat),
     };
   }
   const jeu = garanti(candidatsDuTest({ ...groupe, membres: [actor], impose: actor }, voies, { ...ligne, difficulty }, cat), actor.id, 'jet de la rangée');
   const { propose } = jeu;
   return {
-    teste: garanti(propose.teste, actor.id, 'sujet de la rangée'), difficulty: propose.difficulty, ...contexteDuJet(ligne),
+    teste: garanti(propose.teste, actor.id, 'sujet de la rangée'), difficulty: propose.difficulty, ...contexteDuSujet(ligne, cat),
     ...ligneReportee(propose), ...(propose.support ? { support: propose.support } : {}), ...(jeu.voies ? { voie: jeu.voie, voies: jeu.voies } : {}),
   };
 }
@@ -1664,8 +1664,9 @@ export const libelleDuTeste = (teste: CeQueTeste, cat: Catalogue): string =>
 /** L'étape d'un Test de groupe : le proposé jette, par la porte mono (`monoStep`), et les candidats suivent l'étape.
  *  `undefined` : personne ne peut tenter. */
 function etapeDuGroupe(spec: Extract<MonoSpec, { groupe: GroupeDuTest }>, cat: Catalogue): BuiltCascadeStep | undefined {
-  const { groupe, test, ligne, ...base } = spec;
-  const jeu = candidatsDuTest(groupe, test, { ...ligne, ...contexteDuJet(spec), difficulty: spec.difficulty }, cat);
+  const { groupe, test, ligne, ...reste } = spec;
+  const base = { ...reste, ...contexteDuSujet({ ...reste, adversaire: ligne?.adversaire }, cat) };
+  const jeu = candidatsDuTest(groupe, test, { ...ligne, ...contexteDuJet(base), difficulty: spec.difficulty }, cat);
   return jeu ? etapeDuJeuDeGroupe(base, jeu, cat) : undefined;
 }
 
@@ -2178,7 +2179,7 @@ export function openSequence(get: Get, set: Set, opts: {
   icon?: IconId;
   purpose: PendingCascade['purpose'];
   steps: readonly BuiltCascadeStep[];
-  borne?: 'turnBoundary' | 'roundBoundary' | { combatEndBoundary: IssueDuGroupe }
+  borne?: 'turnBoundary' | 'roundBoundary' | { combatEndBoundary: IssuesDesCamps }
     | { ouvertureDuCombat: NonNullable<PendingCascade['ouvertureDuCombat']> };
   repriseDuRound?: never;
   ouvertureDuCombat?: never;

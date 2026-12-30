@@ -6,6 +6,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { runSeaDay, continueSeaDayAfterCascade } from './voyageEnMer/journee';
 import type { SeaVoyageState } from './voyageEnMer/etat';
+import { hasCondition } from '../engine/conditions';
+import { poserLArrivee, reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { seedBattleRng } from './battleRng';
 import { modificateurDeDifficulte, type Combatant } from '../engine/types';
 import { testValue } from '../engine/skills';
@@ -76,6 +78,24 @@ describe('Contagion de proximité en mer (LDB 20 l.206 ; MDG 14 l.208)', () => {
     expect(get().gameTime - debut).toBe(MINUTES_PER_DAY);
     expect(get().pendingShoreLeave).toBeTruthy();
     expect(get().vessel?.porteurDeLEquipage?.diseases).toMatchObject([{ id: verole.id, phase: 'active' }]);
+  });
+
+  it.each([true, false])('au port, la maladie prise en mer se déclare par Étapes (%s), celle du départ non, puis l’escale close joue la Phase d’arrivée ; EDOC 09 l.21, l.23', (etapes) => {
+    reglerLaPartie('voyage-etapes', etapes);
+    poserLArrivee({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'assourdi' }, value: 1 }] } });
+    const verole = () => contractDisease('verole-urticante', { incubation: enJours(300), duration: enJours(5) })!;
+    const [ancien, nouveau, ...autres] = get().party;
+    const tous = (fn: (h: Combatant) => Combatant) => set({ party: get().party.map(fn) });
+    set({ party: [{ ...ancien, diseases: [verole()] }, { ...nouveau, diseases: [] }, ...autres], worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], km: 1 }] } });
+    get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
+    tous((h) => (h.id === nouveau.id ? { ...h, diseases: [verole()] } : h));
+    draineEtapes(get, 100, (etape) => (etape.kind === 'equipage-progression' || etape.kind === 'equipage-orientation' ? 1 : undefined));
+    expect(get().pendingShoreLeave, 'prémisse : l’escale est ouverte').toBeTruthy();
+    const phase = (id: string) => get().party.find((h) => h.id === id)!.diseases!.find((d) => d.id === 'verole-urticante')?.phase;
+    expect([phase(ancien.id), phase(nouveau.id)]).toEqual(['incubation', etapes ? 'active' : 'incubation']);
+    get().fenetreChoisir('relacheATerre', 'accorder', true);
+    draineEtapes(get);
+    expect(get().party.filter((h) => hasCondition(h, 'assourdi'))).toHaveLength(etapes ? 1 : 0);
   });
 
   it('l’échéance du rapide attend ses deux Tests de scène à la première heure, avant l’escale', () => {

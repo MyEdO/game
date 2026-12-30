@@ -49,7 +49,7 @@ describe('la cité vue du camp (MyEdO/game#7875)', () => {
     const { type, args } = eclairer.jeu as Extract<typeof eclairer.jeu, { type: unknown }>;
     auSiege(o, type, [...args] as never);
     expect([cite(o, 'executions').choisi.gestes, cite(o, 'palais').choisi.gestes.map((g) => [g.id, g.refus])]).toEqual([[], [['eclairer', t('refus.eclaireurEnRoute')]]]);
-    expect(cite(o, 'executions').choisi.phrases.join('\n')).toMatch(/est parti en éclaireur/);
+    expect(cite(o, 'executions').choisi.atouts[0]).toEqual({ titre: t('ecran.cite.gens'), liste: expect.arrayContaining([{ icone: 'interface/oeil', nom: expect.any(String), valeur: t('ecran.cite.eclaireur') }]) });
   });
 
   it('la forge du terrier achète la malepierre du clan', () => {
@@ -66,15 +66,15 @@ describe('la cité vue du camp (MyEdO/game#7875)', () => {
 
   it('chaque quartier dit ce qu’il rapporte et ce qu’il ouvre à qui le tient : argent, malepierre et son risque, matériel, rations, recrues', () => {
     const o = campagneDe('clan-eshin');
-    const dit = (id: string) => cite(o, id).choisi.phrases.join('\n');
-    const signes = (id: string) => cite(o).lieux.find((l) => l.id === id)!.signes;
-    expect(dit('amphitheatre')).toMatch(/rapporte chaque semaine 2 couronnes/);
-    expect(dit('amphitheatre')).toContain(t('ecran.cite.recrute', { lieu: 'l’arène' }));
-    expect(signes('amphitheatre')).toEqual(['ressource/bourse', 'outil-de-carte/personnage']);
+    const dit = (id: string) => { const { atouts, phrases } = cite(o, id).choisi; return [...atouts.flatMap((a) => a.liste.map((x) => [x.nom, x.valeur].filter(Boolean).join(' : '))), ...phrases].join('\n'); };
+    const signes = (id: string) => cite(o).lieux.find((l) => l.id === id)!.signes.map((x) => x.icone);
+    expect(dit('amphitheatre')).toMatch(/Argent : 2 couronnes par semaine/);
+    expect(dit('amphitheatre')).toContain('L’arène : recrues');
+    expect(signes('amphitheatre')).toEqual(['ressource/bourse', 'interface/etoile', 'outil-de-carte/personnage', 'magie/puissance']);
     expect(dit('horloge')).toMatch(/malepierre/i);
-    expect(dit('horloge')).toContain(t('ecran.cite.risque.moderee'));
-    expect(dit('petit-moot')).toMatch(/40 × Vivres/);
-    expect(dit('baraquements')).toMatch(/au hasard : .*, et 6 autres/);
+    expect(dit('horloge')).toContain('Corruption : chaque semaine tenue');
+    expect(dit('petit-moot')).toMatch(/Vivres, 1 jour : 40 par semaine/);
+    expect(dit('baraquements')).toMatch(/Un objet au hasard : .*, et 6 autres/);
     expect(dit('quartier-riche'), 'trop loin').toContain(t('ecran.cite.loin'));
     for (const { id } of cite(o).lieux) expect(dit(id), id).not.toMatch(/undefined|\{|\[/);
   });

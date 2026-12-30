@@ -27,7 +27,7 @@ const DU_HEROS = (id = 'du-heros') => { const { kind, label } = DU_MONDE(); retu
 
 /** Les étapes qui attendent une fenêtre une fois `etape` ouverte sous le réglage `reglage`. */
 function ouvertes(etape: ReturnType<typeof DU_MONDE>, reglage: Partial<ReglageDuTour>, gmSeat?: number) {
-  banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros' })], battle: null, pendingCascade: null, reglageDuTour: { ...REGLAGE, ...reglage }, net: { ...banc.getState().net, gmSeat } });
+  banc.setState({ party: [combattantDeTest({ id: 'h', camp: 'groupe' })], battle: null, pendingCascade: null, reglageDuTour: { ...REGLAGE, ...reglage }, net: { ...banc.getState().net, gmSeat } });
   openSequence(banc.getState, banc.setState, { title: fixtureText('Vent'), purpose: 'sequence', steps: [etape] });
   return (banc.getState().pendingCascade?.participants ?? []).map((e) => e.kind);
 }
@@ -45,7 +45,7 @@ it('le dé d’un héros reste à son joueur', () => {
 });
 
 it.each([[1, true], [0, false]])('hors combat, le Test d’un meneur se jette sans lui ; raté, il ne l’arrête qu’avec de quoi le relancer (Chance : %i)', (fortune, arrete) => {
-  banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros', fortune })], battle: null, pendingCascade: null });
+  banc.setState({ party: [combattantDeTest({ id: 'h', camp: 'groupe', fortune })], battle: null, pendingCascade: null });
   openPartyTest(banc.getState, banc.setState, { skill: { id: 'ragot' }, actionLabel: fixtureText('Se renseigner'), difficulty: 'intermediaire', stake: combatStakeRef('marchand-ragot', undefined, banc.getState().catalogue) }, 'marchand-ragot');
   const fenetre = () => fenetreDuJeu(banc.getState())!;
   expect(demandeLeJoueur(banc.getState(), fenetre()), 'le dé pas encore jeté').toBe(false);
@@ -58,8 +58,8 @@ it.each([[1, true], [0, false]])('hors combat, le Test d’un meneur se jette sa
 describe('en bataille, une table ou un dé nu', () => {
   /** A et B au contact, le jeu réglé par `reglage`. */
   function enBataille(reglage: Partial<ReglageDuTour>) {
-    const mk = (id: string, x: number, kind: 'heros' | 'ennemi') => combattantDeTest({ id, kind, pos: { x, y: 0 }, weapons: [{ ...MELEE, uid: `epee-${id}` }] });
-    poser(banc, [mk('h', 0, 'heros'), mk('e', 1, 'ennemi')], 'h');
+    const mk = (id: string, x: number, camp: 'groupe' | 'ennemis') => combattantDeTest({ id, camp, pos: { x, y: 0 }, weapons: [{ ...MELEE, uid: `epee-${id}` }] });
+    poser(banc, [mk('h', 0, 'groupe'), mk('e', 1, 'ennemis')], 'h');
     banc.setState({ reglageDuTour: { ...REGLAGE, ...reglage } });
   }
   const courante = () => { const pc = banc.getState().pendingCascade; return pc?.participants[pc.cursor]; };

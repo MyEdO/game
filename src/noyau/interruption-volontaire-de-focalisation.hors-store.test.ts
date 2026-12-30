@@ -48,14 +48,14 @@ const focalisation = (spec: string) => ({ id: 'focalisation', spec, characterist
 /** Lanceur des deux Vents de fixture (Focalisation de chaque Domaine, Langue (Magick)). */
 function sorciere(): Combatant {
   return combattantDeTest({
-    id: 'w', label: 'W', kind: 'heros', characteristics: { 'force-mentale': 60, intelligence: 50 },
+    id: 'w', label: 'W', camp: 'groupe', characteristics: { 'force-mentale': 60, intelligence: 50 },
     skills: [focalisation(DOMAINE_A.id), focalisation(DOMAINE_B.id), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 } as never],
     spells: [SORT_A.id, SORT_COMMUN.id, SORT_B.id], weapons: [MELEE],
   });
 }
 
 const ennemi = (id: string, pos: { x: number; y: number }): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos, weapons: [MELEE], wounds: blessuresDeBase(300) });
+  combattantDeTest({ id, label: id, camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, pos, weapons: [MELEE], wounds: blessuresDeBase(300) });
 
 /** La sorcière à son tour, au contact de l'ennemi E, l'ennemi F à l'écart. */
 function auCombat(): { H: Combatant; E: Combatant; F: Combatant } {

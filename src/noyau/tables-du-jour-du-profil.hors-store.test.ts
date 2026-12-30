@@ -60,7 +60,7 @@ function poser(r: MapRoute, mode: TravelPlan['mode'] = 'pied', cadence = false):
     places: ['pa', 'pb'].map((id, i) => ({ id: lieuDeTest(id), label: id, pos: { x: 20 + 40 * i, y: 40 }, scene: { id } })),
     routes: [r],
   };
-  banc.setState({ party: [combattantDeTest({ id: 'h', label: 'h', kind: 'heros' })], worldMap, travelPlan: { mode } as TravelPlan });
+  banc.setState({ party: [combattantDeTest({ id: 'h', label: 'h', camp: 'groupe' })], worldMap, travelPlan: { mode } as TravelPlan });
   return r;
 }
 const tablesTirees = (r: MapRoute) => rencontresDuJour(get, r, 'jour').map((e) => e.table?.tableId);

@@ -93,7 +93,7 @@ const CAT = catalogueDeTest(LIVRE);
 /** Alma, qui sait Savoir (Magie), Recherche, Évaluation et Intuition à 10 avances, Intelligence et Initiative 40 sauf
  *  surcharge, et porte `items`. */
 const alma = (items: ItemInstance[] = [], intelligence = 40): Combatant => combattantDeTest({
-  id: 'a', label: 'Alma', kind: 'heros', characteristics: { intelligence, initiative: 40 }, items,
+  id: 'a', label: 'Alma', camp: 'groupe', characteristics: { intelligence, initiative: 40 }, items,
   skills: [
     { id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 10 },
     { id: 'recherche', characteristic: 'intelligence', advances: 10 },
@@ -286,7 +286,7 @@ describe('la recherche sur un artefact, Recherche Complexe (ACE 12 l.29-42)', ()
 function marche(itemsDeA: ItemInstance[], itemsDeB: ItemInstance[] = []): { banc: Banc; a: Combatant } {
   const banc = ouvrirLeBanc({ desFixes: true, catalogue: CAT });
   const a = { ...alma(itemsDeA), talents: [{ talentId: 'detection-d-artefact', times: 1 }] };
-  const b = combattantDeTest({ id: 'b', label: 'Bruno', kind: 'heros', items: itemsDeB });
+  const b = combattantDeTest({ id: 'b', label: 'Bruno', camp: 'groupe', items: itemsDeB });
   banc.setState({ party: [a, b], battle: null });
   return { banc, a };
 }

@@ -53,7 +53,7 @@ const cat = () => banc.getState().catalogue;
 const HUMAIN = 'humains-reiklander';
 
 function heroSolo(speciesId = HUMAIN): Combatant {
-  const h = combattantDeTest({ id: 'heros', kind: 'heros', species: speciesId, label: 'H' });
+  const h = combattantDeTest({ id: 'heros', camp: 'groupe', species: speciesId, label: 'H' });
   h.corruption = 6;
   banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [] });
   return banc.getState().party[0];
@@ -319,7 +319,7 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
   it('victime sans siège : la table propre au catalogue de la partie est tirée et appliquée d’office', () => {
     const hero = heroSolo();
     setDesFixes(true);
-    const npc = { ...structuredClone(hero), id: 'npc-1', kind: 'ennemi', followsCharacterRules: true } as Combatant;
+    const npc = { ...structuredClone(hero), id: 'npc-1', camp: 'ennemis', followsCharacterRules: true } as Combatant;
     npc.mutations = [];
     // Le PNJ est ATTEIGNABLE par `actorIn` (sinon la fenêtre se fermerait pour une simple cible
     // introuvable, pas pour la bonne raison) : sans siège MJ pris, il n'est contrôlé par personne.
@@ -363,7 +363,7 @@ describe('la mutation tombée se dit par son fait, la note lue à l’entrée (#
   const TEXTE = 'Siège zéro mute : Œil (fixture). Note (fixture).';
 
   it('au dernier dé de la séquence de Corruption', () => {
-    const h = combattantDeTest({ id: 's0', kind: 'heros', species: HUMAIN, label: 'Siège zéro' });
+    const h = combattantDeTest({ id: 's0', camp: 'groupe', species: HUMAIN, label: 'Siège zéro' });
     h.corruption = 6;
     banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [], catalogue: catalogueDeLOeil() });
     const ambiant = catalogueBranche();
@@ -380,7 +380,7 @@ describe('la mutation tombée se dit par son fait, la note lue à l’entrée (#
   });
 
   it('par l’op `rollMutation`', () => {
-    const h = combattantDeTest({ id: 's0', kind: 'heros', species: HUMAIN, label: 'Siège zéro' });
+    const h = combattantDeTest({ id: 's0', camp: 'groupe', species: HUMAIN, label: 'Siège zéro' });
     const catalogue = catalogueDeLOeil();
     const ambiant = catalogueBranche();
     brancherLeCatalogue(() => catalogue);

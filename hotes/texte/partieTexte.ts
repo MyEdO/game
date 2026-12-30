@@ -12,7 +12,7 @@
 import {
   horlogeVirtuelle,
   type BuiltinCampaign,
-  type IssueDuGroupe,
+  type IssueDuCamp,
   type Jeu,
   type LigneDuJournal,
   type Livre,
@@ -136,7 +136,7 @@ function absorber(r: PartieRejouee, resultat: ResultatDeLAppel, pas: number): vo
 
 /** Rend au monde l'affaire en cours, close sur l'issue `issue` d'une rencontre, sans issue pour une visite
  *  (`rendreLeRapport`) : le monde redevient la partie des gestes, ce qu'il en dit absorbé au pas `pas`. */
-function rendreLAffaire(r: PartieRejouee, { monde }: AffaireEnCours, pas: number, issue?: IssueDuGroupe): void {
+function rendreLAffaire(r: PartieRejouee, { monde }: AffaireEnCours, pas: number, issue?: IssueDuCamp): void {
   const derivee = { partie: r.partie, jetons: r.jetons };
   Object.assign(r, { ...monde, affaire: null });
   absorber(r, (issue === undefined ? rendreLeRapport(monde, derivee) : rendreLeRapport(monde, derivee, issue)).resultat, pas);

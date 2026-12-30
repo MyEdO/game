@@ -30,6 +30,7 @@ import {
   fenetreDIncantation,
   fenetreDuJeu,
   tenueDuLieu,
+  type CatalogueDeLaPartie,
   type ConsequenceEnVue,
   type TenantEnVue,
   type GesteDExploration,
@@ -49,6 +50,7 @@ import {
   montantAffiche,
   uniteDElan,
   carnetEnVue,
+  humanizeOp,
   formatMoney,
   fromBrass,
   humanizeRefus,
@@ -206,7 +208,7 @@ const enPlus = (n: number, suite: string): string[] => (n > 0 ? [`+${n} ${suite}
 
 /** Une ligne de combattant : id, nom, camp, PB, position, distance, engagement, ce qui le cache, hauteur de vol, États, Critiques de coque. */
 export function ligneDeCombattant(c: CombattantProjete): string {
-  const parts = [`${c.id} ${c.nom}`, c.camp, `PB ${c.pb[0]}/${c.pb[1]}`, pos(c.pos)];
+  const parts = [`${c.id} ${c.nom}`, c.banniere ? `${c.camp} (${c.banniere.nom})` : c.camp, `PB ${c.pb[0]}/${c.pb[1]}`, pos(c.pos)];
   if (c.distance !== null) parts.push(`d${c.distance}`);
   if (c.engage) parts.push('engagé');
   if (c.horsCombat) parts.push('hors combat');
@@ -592,7 +594,7 @@ export function rendreLaFiche(etat: EtatPourLaProjection, id: string): string[] 
   const foi = foiDe(c, etat.gameTime, cat);
   const ch = CHAR_KEYS.map((k) => `${k} ${effectiveChar(c, k, cat)}`).join(' · ');
   return borner([
-    `${c.id} ${c.label} · ${c.kind}${c.species ? ` · ${c.species}` : ''}${c.career ? ` · ${c.career}` : ''}`,
+    `${c.id} ${c.label} · ${c.camp}${c.species ? ` · ${c.species}` : ''}${c.career ? ` · ${c.career}` : ''}`,
     `PB ${c.wounds.current}/${c.wounds.max} · ${libelleDeLUnite('nom', undefined, uniteDElan(cat))} ${elanDe(c)} · Mvt ${effectiveMovement(c, cat)} · Destin ${c.fate ?? 0} · Fortune ${c.fortune ?? 0}${resilience === null ? '' : ` · Résilience ${resilience}`}${determination === null ? '' : ` · Détermination ${determination}`}`,
     `carac : ${ch}`,
     `armes : ${c.weapons.map((w) => w.label).join(' · ') || 'aucune'}`,
@@ -656,7 +658,7 @@ export function rendreLaCarte(etat: EtatPourLaProjection, p: Projection, depuis?
   if (!p.combat) {
     const entites = (etat.scene?.entities ?? []).filter((e) => entiteConnue(etat, e));
     const tete = p.exploration
-      ? [`groupe ${pos(p.exploration.groupe)} · ${etat.party.length} héros · ${entites.length} entité(s)`, ...etat.party.map((h) => `  ${h.id} · ${h.kind} · ${h.label}`)]
+      ? [`groupe ${pos(p.exploration.groupe)} · ${etat.party.length} héros · ${entites.length} entité(s)`, ...etat.party.map((h) => `  ${h.id} · ${h.camp} · ${h.label}`)]
       : ['aucune scène'];
     tete.push(...presences);
     const scene = entites.map((e) => `  ${e.id} · ${e.kind}${e.label ? ` · ${e.label}` : ''} · ${pos([e.pos.x, e.pos.y])}`);
@@ -693,18 +695,19 @@ function lignesDeLIntrigue(i: IntrigueEnVue): string[] {
   ];
 }
 
-/** `carnet` (`BORNES.lignes.carnet`) : les trois parts de `carnetEnVue`, par page de `BORNES.page` lignes (`depuis`) ;
+/** `carnet` (`BORNES.lignes.carnet`) : les parts de `carnetEnVue`, par page de `BORNES.page` lignes (`depuis`) ;
  *  chaque affaire et ses indices, chaque rumeur, chaque objectif du groupe (son poseur, son échéance, son montant, son
- *  état) et chaque Ambition, accomplie ou non, ses étapes franchies ou à faire et le verbe qui en déclare une, puis
- *  chaque Ambition offerte et le verbe qui la choisit, à sa sorte ou comme une autre. Les noms sont ceux que le noyau désigne. MyEdO/game#7231 */
-export function rendreLeCarnet(etat: Jeu, depuis?: number): string[] {
-  const { affaires, rumeurs, objectifs, choix } = carnetEnVue(etat);
+ *  état) et chaque Ambition, accomplie ou non, ses étapes franchies ou à faire et le verbe qui en déclare une,
+ *  chaque jauge de campagne, son palier et ses effets, puis chaque Ambition offerte et le verbe qui la choisit, à sa sorte ou comme une autre. Les noms sont ceux que le noyau désigne. MyEdO/game#7231 */
+export function rendreLeCarnet(etat: Jeu & Partial<CatalogueDeLaPartie>, depuis?: number): string[] {
+  const { affaires, rumeurs, objectifs, choix, jauges } = carnetEnVue(etat);
   const lignes = [
     ...affaires.flatMap((a) => [`affaire ${a.titre} (${a.id})`, ...a.indices.map((i) => `  indice ${i.titre} (${i.id})${i.epingle ? ' · épinglé' : ''}${i.ecarte ? ' · écarté' : ''}`)]),
     ...rumeurs.map((r) => r.genre !== 'prix' ? `rumeur · jour ${r.jour}${r.neeA ? ` · ${r.neeA.nom}` : ''} : ${texteDuSujetDeRumeur(r.sujet)}` : `rumeur ${r.lieu.nom} · jour ${r.jour}${r.biens.length ? ` · ${r.biens.map((b) => b.nom).join(', ')}` : ''} : ${r.texte}`),
     ...objectifs.flatMap((o) => o.nature === 'objectif'
-      ? [`objectif ${o.objectif.nom} (${o.objectif.id})${o.poseur ? ` · poseur ${o.poseur.nom}` : ''}${o.echeance === undefined ? '' : ` · échéance jour ${o.echeance}`}${o.montantAuSolde === undefined ? '' : ` · ${formatMoney(fromBrass(o.montantAuSolde))}`} · ${o.etat}`, ...(o.intrigue ? lignesDeLIntrigue(o.intrigue) : [])]
+      ? [`objectif ${o.objectif.nom} (${o.objectif.id})${o.porteur ? ` · ${o.porteur.nom}` : ''}${o.secret ? ' · secret' : ''}${o.poseur ? ` · poseur ${o.poseur.nom}` : ''}${o.echeance === undefined ? '' : ` · échéance jour ${o.echeance}`}${o.montantAuSolde === undefined ? '' : ` · ${formatMoney(fromBrass(o.montantAuSolde))}`} · ${o.etat}`, ...(o.intrigue ? lignesDeLIntrigue(o.intrigue) : [])]
       : [`ambition ${o.ambition.nom} (${o.ambition.id})${o.porteur ? ` · ${o.porteur.nom}` : ''}${o.comme ? ` · prise comme ${o.comme.nom}` : ''}${o.accomplie ? ' · accomplie' : ''}`, ...o.etapes.map((e) => `  étape ${e.etape.nom} (${e.etape.id}) · ${e.franchie ? 'franchie' : 'à faire'}${e.declarer ? ` · ${e.declarer.verbe}(${e.declarer.args.join(', ')})` : ''}`)]),
+    ...jauges.flatMap((j) => [`jauge ${j.jauge.nom} (${j.jauge.id}) · ${j.palier.nom}`, ...j.effets.map((op) => `  ${humanizeOp(op, catalogueDu(etat))}`)]),
     ...choix.flatMap((c) => [`choix d’Ambition · ${c.heros?.nom ?? 'groupe'} · ${c.place.nom}${c.tenue ? ` · à la place de ${c.tenue}` : ''}${c.prochaine ? ` · coûte ${c.prochaine} Chance à la séance suivante` : ''}${c.refus ? ` · ${humanizeRefus(c.refus)}` : ''}`,
       ...c.offertes.map((o) => `  ${o.ambition.nom} : ${o.etapes.map((e) => e.nom).join(' ')} · ${[o, ...o.comme].map(({ choisir }) => `${choisir.verbe}(${choisir.args.join(', ')})`).join(' · ')}`)]),
   ].flatMap((ligne) => ligne.length > BORNES.largeur ? replier(ligne) : [ligne]);

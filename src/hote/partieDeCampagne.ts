@@ -19,10 +19,12 @@ import {
   type SaveGame,
   endroitAuPlan,
   type PlanMisEnPage,
+  premierTour,
 } from '../noyau/index';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { garanti } from '../lib/garanti';
 import type { ContenuDUnJeu } from './contenu';
+import type { Guide } from './guide';
 import type { HerosPret } from './herosPrets';
 import { refusDesResultats } from './jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe } from './partie';
@@ -41,8 +43,10 @@ export interface OffreDuRepaire { etablissement: string; offre: string }
  *  (`offrirDesRecrues`). MyEdO/game#5215 */
 export interface OuvertureDuJeu {
   date: number;
-  flow: () => FlowDeScene;
-  recrues: OffreDuRepaire;
+  flow?: () => FlowDeScene;
+  recrues?: OffreDuRepaire;
+  /** Le numéro de son premier tour ; absent : 1. */
+  tour?: number;
 }
 
 /** La partie d'un jeu de campagne, telle que sa page la joue. */
@@ -54,15 +58,17 @@ export interface PartieDeCampagne {
   /** Les Activités que la semaine d'une bande préfère pour chacun, la première qui lui est offerte l'emportant (`preparerLaSemaine`). MyEdO/game#7875 */
   semaine: readonly string[];
   /** Une partie neuve aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu), sur la carte
-   *  du paquet, ses scènes et ses compagnies de départ, celles des factions `humaines` à des joueurs, ouverte à l'écran de
-   *  campagne au tour 1 ; `persisterLeHeros` garde ses héros hors de sa sauvegarde (absent : aucun). */
-  ouvrir(graine: number, coeur?: Coeur, humaines?: readonly string[], persisterLeHeros?: EntreesDeLaPartie['persisterLeHeros']): PartieAuGroupe;
+   *  du paquet, ses scènes et ses compagnies de départ, celles des factions `humaines` à des joueurs, au niveau `niveau` (`JeuOuvert.niveaux`),
+   *  ouverte à l'écran de campagne au tour 1 ; `persisterLeHeros` garde ses héros hors de sa sauvegarde (absent : aucun). */
+  ouvrir(graine: number, coeur?: Coeur, humaines?: readonly string[], niveau?: string, persisterLeHeros?: EntreesDeLaPartie['persisterLeHeros']): PartieAuGroupe;
   /** Joue l'ouverture du jeu dans la partie neuve `o`, les jets de ses compagnies de départ soldés, dans la scène où elle
    *  se tient, celle du lieu du groupe si elle n'en a aucune : le même début à qui la joue et à qui l'observe ; lève son
    *  refus. MyEdO/game#5215 */
   jouerLOuverture(o: PartieAuGroupe): void;
   /** L'offre qui présente ses recrues à la compagnie qui se fonde ; `undefined` : le jeu n'en a pas. */
   recrues: OffreDuRepaire | undefined;
+  /** Ce qui guide le joueur (`Guide`) : sa semaine 0, ses niveaux, ses bulles ; `undefined` : le jeu commence par la fondation. MyEdO/game#5215 */
+  guide: Guide | undefined;
   /** La sauvegarde de la partie `o`, datée de `date`. */
   sauver(o: PartieAuGroupe, date: string): SaveGame;
   /** La partie de la sauvegarde `save`, rouverte aux dés et sur la carte que la sauvegarde a gardés. */
@@ -82,19 +88,20 @@ const sansPersistance = (): void => {};
  *  calendrier) (`ouvrirAuGroupe`, héros persistés par `persisterLeHeros`, jetons numérotés à partir de `premierJeton`).
  *  MyEdO/game#7230 ; MyEdO/game#5215 */
 export function ouvrirLaCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: JeuOuvert<L>, entrees: EntreesDeLEntete, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton: number, ouverture?: OuvertureDuJeu, humaines?: readonly string[]): PartieAuGroupe {
-  return ouvrirAuGroupe({ ...entrees, regles: { ...contenu.composition.regles, ...entrees.regles } }, contenu, persisterLeHeros, premierJeton, { ...campagneEnPartie(campagne), screen: 'campaign', ...(ouverture ? { gameTime: ouverture.date } : {}) }, humaines);
+  return ouvrirAuGroupe({ ...entrees, regles: { ...contenu.composition.regles, ...entrees.regles } }, contenu, persisterLeHeros, premierJeton, { ...campagneEnPartie(campagne), screen: 'campaign', ...(ouverture ? { gameTime: ouverture.date } : {}), ...(ouverture?.tour === undefined ? {} : { tourDeCampagne: premierTour(ouverture.date, entrees.graine, ouverture.tour) }) }, humaines);
 }
 
-/** La partie du jeu `contenu` sur la carte de sa campagne `campagne`, qui commence à son `ouverture`, ses héros prêts `prets`, les Activités préférées de ses semaines `semaine`. */
-export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>, { ouverture, prets = [], semaine = [] }: { ouverture?: OuvertureDuJeu; prets?: readonly HerosPret[]; semaine?: readonly string[] } = {}): PartieDeCampagne {
+/** La partie du jeu `contenu` sur la carte de sa campagne `campagne`, qui commence à son `ouverture`, ses héros prêts `prets`, les Activités préférées de ses semaines `semaine`, son joueur guidé par `guide`. */
+export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>, { ouverture, prets = [], semaine = [], guide }: { ouverture?: OuvertureDuJeu; prets?: readonly HerosPret[]; semaine?: readonly string[]; guide?: Guide } = {}): PartieDeCampagne {
   return {
     contenu,
     prets,
     semaine,
     recrues: ouverture?.recrues,
-    ouvrir: (graine, coeur, humaines, persisterLeHeros = sansPersistance) => ouvrirLaCampagne(campagne, contenu, entreesDuJeu(graine, {}, coeur), persisterLeHeros, 0, ouverture, humaines),
+    guide,
+    ouvrir: (graine, coeur, humaines, niveau, persisterLeHeros = sansPersistance) => ouvrirLaCampagne(campagne, contenu, { ...entreesDuJeu(graine, {}, coeur), niveau }, persisterLeHeros, 0, ouverture, humaines),
     jouerLOuverture(o) {
-      if (!ouverture) return;
+      if (!ouverture?.flow) return;
       jouerLesGestesAttendus(o, [], {}, () => null);
       const { scene, campaignDoc } = o.partie.etat(), lieu = lieuDuGroupe(o.partie.etat());
       if (!scene) o.partie.entrer({ scene: garanti(campaignDoc?.scenes.find((x) => x.id === lieu?.scene.id), lieu?.scene.id ?? 'groupe', 'scène du départ') });
@@ -128,22 +135,25 @@ export function rencontresDuPlan<R extends { ou: EndroitDeLaCarte }>(o: PartieAu
   });
 }
 
-/** Les rencontres du tour joué `tour`, dans l'ordre où son journal les révèle (`poserLesRencontres`), jouées ou résumées,
+/** Les rencontres du tour joué `tour`, dans l'ordre où son journal les révèle (`poserLesRencontres`), et celles que plusieurs camps se disputent encore (`suivreLIssue`), jouées ou résumées,
  *  chacune sous les noms que son fait garde : une compagnie dissoute depuis n'est plus à l'état. MyEdO/game#5959,
  *  MyEdO/game#6081, MyEdO/game#5982 */
 export function rencontresDuTour({ rencontres, journal }: TourJoue): RencontreDite[] {
   const jouees = [...rencontres];
-  return journal.flatMap((e): RencontreDite[] => {
-    if (e.sorte !== 'tour' || e.fait.genre !== 'rencontre') return [];
-    const { fait } = e;
-    const camps = JSON.stringify(fait.camps.map((camp) => camp.map((c) => c.id)));
+  return journal.flatMap((e, rang): RencontreDite[] => {
+    if (e.sorte !== 'tour') return [];
+    const enLice = e.fait.genre === 'issue' && e.fait.vaincus ? new Set(e.fait.vainqueurs?.map((c) => c.id)) : undefined;
+    const fait = enLice ? journal.slice(0, rang).flatMap((x) => (x.sorte === 'tour' && x.fait.genre === 'rencontre' && x.fait.camps.flat().some((c) => enLice.has(c.id)) ? [x.fait] : [])).pop() : e.fait;
+    if (fait?.genre !== 'rencontre') return [];
+    const enPresence = enLice ? fait.camps.filter((camp) => camp.some((c) => enLice.has(c.id))) : fait.camps;
+    const camps = JSON.stringify(enPresence.map((camp) => camp.map((c) => c.id)));
     const i = jouees.findIndex((r) => JSON.stringify(r.camps) === camps);
     const [jouee] = i < 0 ? [] : jouees.splice(i, 1);
     return [{
       ...('lieu' in fait
         ? { ou: { lieu: fait.lieu.id }, nom: fait.lieu.nom }
         : { ou: { entre: [fait.route[0].id, fait.route[1].id], route: fait.idDeRoute }, nom: t('carte.route', { depart: fait.route[0].nom, arrivee: fait.route[1].nom }) }),
-      camps: fait.camps.map((camp) => enListe(camp.map((c) => c.nom))).join(' contre '),
+      camps: enPresence.map((camp) => enListe(camp.map((c) => c.nom))).join(' contre '),
       combat: jouee?.combat ?? null,
     }];
   });

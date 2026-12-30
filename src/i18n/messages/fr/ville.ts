@@ -7,6 +7,7 @@ export const ville = {
   'relache.desertion': 'chaque marin déserte sur {seuil} ou moins au d100',
   // L'écran d'un hôte qui dessine la partie (`src/hote/ecran/`) : le panneau du combat.
   'recrutement.propose': '{compagnie} {compagnie:cherche|cherchent} {metier} à {lieu} et {compagnie:propose|proposent} au groupe de partir avec {compagnie:elle|eux}.',
+  'recrutement.caractere': 'Caractère du chef',
   'recrutement.metier': 'Métier du candidat',
   'recrutement.present': 'Un candidat se présente',
   'recrutement.lien': '{un} et {autre} se connaissent déjà. {lien}.',
@@ -321,6 +322,7 @@ export const ville = {
   'lieu.but.replier': 'Se replie',
   'lieu.but.sevir': 'Vit de ses délits',
   'lieu.but.detrousser': 'Guette les voyageurs',
+  'lieu.but.patrouiller': 'Patrouille entre ses places',
   'porteParole.capitaine': 'Le capitaine',
   'porteParole.garnison': 'Garnison de {lieu}',
   'porteParole.envoye': 'Un envoyé',
@@ -388,6 +390,7 @@ export const ville = {
   'chap.ajourner': 'Plus tard',
   'chap.masquer': 'Masquer',
   'chap.chronique': 'Ce que la route retiendra',
+  'chap.objectifDe': '{porteur} : {texte}',
   'chap.chroniqueVide': 'Le chapitre se ferme sans qu’aucun objectif n’ait été soldé.',
   'chap.lieux': 'Lieux révélés',
   'chap.lieuxVide': 'Aucun lieu connu au-delà de la route parcourue.',

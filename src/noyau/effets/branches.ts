@@ -4,18 +4,16 @@ import type { EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { PorteurDuFlow } from '../pendings/dialogue';
-import { entiteInterlocutrice } from '../dialogue';
-import { accueilDuGroupe, haisDeLInterlocuteur } from '../accueil';
+import { haisDeLInterlocuteur } from '../accueil';
 import type { Combatant, Difficulty, ModificateursDuTest, ModLine } from '../../engine/types';
 import type { FacesDeNaissance, DiceSpec } from '../../engine/dice';
 import type { PorteurDeFiche } from '../../engine/statblock';
 import { incomingTestLines } from '../../engine/ops/passifs';
 import { valeurSansTirage } from '../../engine/formule';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { ficheDuPnjDeScene } from '../monde/sceneNpc';
-import { isSocialTest, modificateursSociauxPsy } from '../../engine/skills';
+import { contexteDuSujet, isSocialTest, modificateursSociauxPsy } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
-import { cibleDe, cibleMesuree, contexteDuJet } from '../../engine/tests';
+import { cibleDe, cibleMesuree } from '../../engine/tests';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { contexteDeQuiSOppose, resoudreFlowTest } from '../../engine/decisionDuTest';
 import { sourceCombattant } from '../../engine/psychology';
@@ -23,7 +21,7 @@ import { objetsAPerdre } from '../../engine/items/inventaire';
 import { activeSeaPrecipitation } from '../voyageEnMer/journal';
 import { tempsSubiPar } from '../meteoDuLieu';
 import { maxBy } from '../../engine/pick';
-import { groupesDe } from '../../engine/groups';
+import { groupesDe, groupMatch } from '../../engine/groups';
 import {
   opposedAttackerFreeze,
   rollFrozenOpposedAttacker,
@@ -67,6 +65,7 @@ import {
   preparerLeTestDuPorteur,
   DE_DU_TEST_SOCIAL,
   voiesDuTestDeFlux,
+  ficheDeLInterlocuteur,
 } from './testDuFlux';
 import type { DesDuTestSocial } from './testDuFlux';
 import { demanderLesVolontaires } from './flux';
@@ -88,7 +87,7 @@ export function previsualiserLeTest(
   const { base, mods, difficulty, teste } = candidat;
   if (!teste) return undefined;
   const ligne = { ...cibleMesuree(candidat), base, mods, difficulty };
-  const jet = { porteur: candidat.id, teste, ...contexteDuJet(test) };
+  const jet = { porteur: candidat.id, teste, ...contexteDuSujet({ ...test, adversaire: ficheDeLInterlocuteur(s) }, cat) };
   return { ligne, seuil: seuilDuJet(s, jet, cibleDe(ligne)), chances: chancesDuJet(s, jet, cibleDe(ligne)), teste };
 }
 
@@ -209,8 +208,8 @@ export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, choix: Extract<Flow, {
   }
   if (node.chacunParmi) {
     const { catalogue: cat } = get();
-    const groupes: readonly string[] = node.chacunParmi;
-    const votants = makeEffectEnv(get, set, issue, label, porteur).targets('groupe').filter((h) => groupesDe(h, cat).some((g) => groupes.includes(g)));
+    const { chacunParmi } = node;
+    const votants = makeEffectEnv(get, set, issue, label, porteur).targets('groupe').filter((h) => chacunParmi.some((g) => groupMatch(g, groupesDe(h, cat), cat)));
     return demanderLesVolontaires(get, set, votants, node.invite, {
       flowDeChacun: true,
       ...(porteur !== undefined ? { flowPorteur: porteur } : {}),
@@ -237,23 +236,21 @@ export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, choix: Extract<Flow, {
  * `groupe` du Flow qu'admet le `when`, sous le contexte `cc` du Flow, chacune à la Difficulté que sa décision lui donne,
  * sur la voie que son joueur retient (`PorteurAVoies`) ; son applier `testDeChacun` joue la branche du verdict commun (`tous`,
  * `unSuffit`, ou `compter`, au DR du nombre de réussites) sous le `porteur` du Flow, ou celle de chacun sous lui (`pourSoi`), porteuse de la suite (`differeLaSuite`).
- * `subis` : ce que l'autre camp leur impose. `false` : personne ne peut tenter. EDOC 08 l.227 ;
+ * `subis` : ce que l'autre camp leur impose, et qui leur fait face (`enFace`), l'interlocuteur du dialogue par défaut. `false` : personne ne peut tenter. EDOC 08 l.227 ;
  * Lustria 83 l.114-127 ; MyEdO/game#7105
  */
-export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur?: PorteurDuFlow, subis: ModificateursDuTest = { mods: [], modsDR: [], sources: [] }): boolean {
+export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur?: PorteurDuFlow, { enFace, ...subis }: ModificateursDuTest & { enFace?: Combatant } = { mods: [], modsDR: [], sources: [], enFace: ficheDeLInterlocuteur(get()) }): boolean {
   const cat = get().catalogue;
   const parmi = testeursAdmis(groupe, node.test, cc, cat);
   const pont = activeSeaPrecipitation(get);
   const s = get();
   const whenHolds = conditionsTenues(s);
-  const voies = voiesDuTestDeFlux(node.test, cc.monde?.trajet?.savoirs ?? []);
-  const parle = entiteInterlocutrice(s);
-  const enFace = parle && ficheDuPnjDeScene(s, parle.id, accueilDuGroupe(s));
+  const voies = voiesDuTestDeFlux(node.test, cc.monde?.savoirs() ?? []);
   const porteurs = groupe.filter((h) => !parmi || parmi.includes(h.id)).flatMap((actor) => {
     const decision = resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, catalogue: cat });
     if (!decision.joue) return [];
     const apports = lignesDuJeteur(node.test, actor, cc, cat, s.battle);
-    const { skill, characteristic, value, ...situation } = testEnSituation(node.test, decision.sujet, cc, enFace && enFace.id !== actor.id ? enFace : undefined);
+    const { skill, characteristic, value, ...situation } = testEnSituation(node.test, decision.sujet, cc, enFace);
     const temps = tempsSubiPar(s, actor.id);
     const surLeDR = [...subis.modsDR, ...apports.surLeDR];
     const commun = { whenHolds, pont, surLaCible: [...subis.mods, ...apports.surLaCible] };
@@ -289,25 +286,24 @@ const testEnSituation = (test: FlowTest, sujet: ReturnType<typeof resoudreFlowTe
  *  (`modificateursSociauxPsy`) le membre du `groupe` face à qui il a le moins de chances, hors de ceux avec qui il refuse
  *  d'interagir. `false` : aucun interlocuteur à fiche. ADE II 04 l.498 ; LDB 21 l.19, l.39, l.45 */
 export function ouvrirLeTestDeLInterlocuteur(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur?: PorteurDuFlow): boolean {
-  const entite = entiteInterlocutrice(get());
   const s = get();
   const cat = s.catalogue;
-  const pnj = entite && ficheDuPnjDeScene(s, entite.id, accueilDuGroupe(s));
+  const pnj = ficheDeLInterlocuteur(s);
   if (!pnj) return false;
   const { test } = node;
   const social = isSocialTest(test, cat);
   const { difficulty } = resoudreFlowTest(test, { cc, catalogue: cat });
   const hais = haisDeLInterlocuteur(s);
-  const subis = groupe.filter((h) => !h.dead && !hais.has(h.id)).map((h): ModificateursDuTest => {
+  const subis = groupe.filter((h) => !h.dead && !hais.has(h.id)).map((h) => {
     const psy = social ? modificateursSociauxPsy(pnj, sourceCombattant(h), cat) : { mods: [], modsDR: [], sources: [] };
     const subi = incomingTestLines(h, test, s.scene?.environment, cat);
-    return { ...psy, mods: [...subi.surLaCible, ...psy.mods], modsDR: [...subi.surLeDR, ...psy.modsDR] };
+    return { ...psy, mods: [...subi.surLaCible, ...psy.mods], modsDR: [...subi.surLeDR, ...psy.modsDR], enFace: h };
   });
-  const chances = ({ mods, modsDR, sources }: ModificateursDuTest) => chancesDuJet(
-    s, { porteur: pnj.id, teste: designeGaranti(test, 'Test de l’interlocuteur'), ...contexteDuJet(test) },
-    cibleDe(rollStep({ actor: pnj, test, difficulty, surLaCible: mods, surLeDR: modsDR, sources }, cat)),
+  const chances = ({ mods, modsDR, sources, enFace }: (typeof subis)[number]) => chancesDuJet(
+    s, { porteur: pnj.id, teste: designeGaranti(test, 'Test de l’interlocuteur'), ...contexteDuSujet({ ...test, adversaire: enFace }, cat) },
+    cibleDe(rollStep({ actor: pnj, test: { ...test, adversaire: enFace }, difficulty, surLaCible: mods, surLeDR: modsDR, sources }, cat)),
   );
-  return ouvrirLeTestDeChacun(get, set, node, label, cc, [pnj], porteur, maxBy(subis, (m) => -chances(m))?.item);
+  return ouvrirLeTestDeChacun(get, set, node, label, cc, [pnj], porteur, maxBy(subis, (m) => -chances(m))?.item ?? { mods: [], modsDR: [], sources: [] });
 }
 
 /**

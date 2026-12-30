@@ -21,7 +21,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** Un héros aux cinq champs de réserve posés, de l'édition `progression` ; sous un Test de Dextérité. */
 function sousUnTest(progression?: '5e') {
-  const h = combattantDeTest({ id: 'h', label: 'h', kind: 'heros', fate: 3, fortune: 2, resilience: 4, resolve: 1, fortuneDeBase: 3, ...(progression ? { progression } : {}) });
+  const h = combattantDeTest({ id: 'h', label: 'h', camp: 'groupe', fate: 3, fortune: 2, resilience: 4, resolve: 1, fortuneDeBase: 3, ...(progression ? { progression } : {}) });
   banc.setState({ battle: null, pendingCascade: null, party: [h] });
   runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
   const etat = banc.getState();

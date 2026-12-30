@@ -186,14 +186,14 @@ export const CATEGORIES_PERSONNAGE = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('species', cat).map((s) => depuisEnveloppe(s, {
       group: s.horsDeLaCreation ? collectionDuCatalogue('creatures', cat).find((c) => c.especeDeNaissance?.id === s.id)?.folder ?? undefined : documentDeRace(s.refChar.id, cat).groupe,
       meta: facts(fact(tr('codex.fiche.mouvement'), s.movement), fact(tr('codex.fiche.destin'), s.fate?.fate), fact(tr('codex.fiche.resilience'), s.fate?.resilience)),
-      tabs: raceFicheTabs(s, cat),
+      tabs: () => raceFicheTabs(s, cat),
     }, cat)),
   },
   especesCrb: {
     label: 'codex.fiche.especesCrb', genre: 'codex.genre.especesCrb', group: 'personnage',
     build: (_bibliotheque, cat) => collectionDuCatalogue('especesCrb', cat).map((e) => depuisEnveloppe(e, {
       meta: facts(fact(tr('codex.fiche.mouvement'), e.movement), fact(tr('codex.fiche.destin'), e.fate), fact(tr('codex.fiche.fortune'), e.fortune)),
-      sections: sections(
+      sections: () => sections(
         raceCharSection(e, cat),
         { title: tr('codex.fiche.languesCourantes'), layout: 'chips', rows: e.langues.map((a) => advancementRow('skills', a, cat)) },
         raceSkillSection(e, cat),
@@ -227,7 +227,7 @@ export const CATEGORIES_PERSONNAGE = {
         sub: className, group: className,
         // Faits-clés en en-tête (comme les Races portent M/Destin/Résilience) : Classe + fourchette de Statut social.
         meta: facts(fact(tr('codex.fiche.classe'), className), fact(tr('codex.fiche.statut'), careerStatusRange(levels))),
-        tabs: [
+        tabs: () => [
           ...(levelSections.length ? [{ title: tr('codex.fiche.progression'), sections: levelSections }] : []),
           ...sections(...sectionsDesFlows(fichierCarrieres, c, ['avantLesRevenus', 'suiteDesRevenus'], cat)).map((s) => ({ title: s.title, sections: [s] })),
           ...reverseSections('careers', c.id, bibliotheque, cat).map((s) => ({ title: s.title, sections: [s] })), // Races y accédant
@@ -241,7 +241,7 @@ export const CATEGORIES_PERSONNAGE = {
       sub: c.nature === 'roll' || c.nature === 'mv' ? tr('codex.fiche.caracteristique') : undefined,
       // LDB 05 l.406
       meta: c.nature === 'roll' ? facts(fact(tr('codex.fiche.bonus'), tr('codex.fiche.chiffreDesDizaines'))) : undefined,
-      sections: sections(
+      sections: () => sections(
         c.options?.length
           ? {
             title: tr('codex.fiche.depenses'), layout: 'list' as const,
@@ -257,7 +257,7 @@ export const CATEGORIES_PERSONNAGE = {
   classes: {
     label: 'codex.fiche.classes', genre: 'codex.genre.classes', group: 'personnage',
     build: (bibliotheque, cat) => collectionDuCatalogue('classes', cat).map((c) => depuisEnveloppe(c, {
-      sections: sections(trappingChips(tr('codex.fiche.possessionsDeDepart'), c.trappings, cat), ...reverseSections('classes', c.id, bibliotheque, cat)),
+      sections: () => sections(trappingChips(tr('codex.fiche.possessionsDeDepart'), c.trappings, cat), ...reverseSections('classes', c.id, bibliotheque, cat)),
     }, cat)),
   },
   stars: {
@@ -267,7 +267,7 @@ export const CATEGORIES_PERSONNAGE = {
       return depuisEnveloppe({ ...s, desc: r.desc }, {
         sub: r.signe,
         meta: facts(fact(tr('codex.fiche.dates'), r.dates), fact(tr('codex.fiche.dieu'), r.dieux), fact(tr('codex.fiche.ascendant'), r.ascendant)),
-        sections: sections(passiveSection(s.ops, tr('codex.fiche.effetDuSigne'), cat)),
+        sections: () => sections(passiveSection(s.ops, tr('codex.fiche.effetDuSigne'), cat)),
       }, cat);
     }),
   },
@@ -283,7 +283,7 @@ export const CATEGORIES_PERSONNAGE = {
           fact(tr('codex.fiche.augmentationsParRangee'), augmentations ? tr('codex.fiche.augmentationsParRangee.v', augmentations) : null),
           fact(tr('codex.fiche.priseEnJeu'), o.enJeu ? tr('codex.fiche.priseEnJeu.v') : null),
         ),
-        sections: sections(
+        sections: () => sections(
           acces && {
             title: tr('codex.fiche.jetDAcces'), layout: 'list',
             rows: [
@@ -312,7 +312,7 @@ export const CATEGORIES_PERSONNAGE = {
     build: (bibliotheque, cat) => {
       const regle = entreeDe('regles', 'motivation', cat)?.acteReconnu;
       return collectionDuCatalogue('motivations', cat).map((m) => depuisEnveloppe(m, {
-        sections: sections({
+        sections: () => sections({
           title: tr('codex.fiche.actesReconnus'),
           rows: regle ? [
             ...m.reconnue.map((acte) => ({ t: 'kv' as const, k: acte.label, v: tr(acte.parLieu ? 'codex.fiche.acteReconnuParLieu' : 'codex.fiche.acteReconnu', { n: regle.determination }) })),
@@ -340,7 +340,7 @@ export const CATEGORIES_PERSONNAGE = {
           fact(tr('codex.fiche.ambition.commune'), c?.commune && tr('codex.fiche.ambition.commune.valeur')),
           fact(tr('codex.fiche.ambition.reprise'), c?.repriseParUnParent && tr('codex.fiche.ambition.reprise.valeur')),
         ),
-        sections: sections({
+        sections: () => sections({
           title: tr('codex.fiche.rapporte'),
           rows: c ? [
             ...(c.auProgres ? [{ t: 'sub' as const, label: tr('carnet.progres') }, ...opRows(c.auProgres, undefined, cat)] : []),
@@ -368,14 +368,14 @@ export const CATEGORIES_PERSONNAGE = {
     build: (bibliotheque, cat) => collectionDuCatalogue('skills', cat).map((s) => depuisEnveloppe(s, {
       sub: join(CHAR_LABELS[s.characteristic], valeurFR(fichierCompetences, 'acces', s.acces)),
       meta: facts(fact(tr('codex.fiche.caracteristique'), CHAR_LABELS[s.characteristic]), fact(tr('codex.fiche.acces'), valeurFR(fichierCompetences, 'acces', s.acces)), fact(tr('codex.fiche.specialisations'), specsFact('skills', s, cat))),
-      sections: sections(...reverseSections('skills', s.id, bibliotheque, cat)),
+      sections: () => sections(...reverseSections('skills', s.id, bibliotheque, cat)),
     }, cat)),
   },
   talents: {
     label: 'codex.fiche.talents', genre: 'codex.genre.talents', group: 'competences',
     build: (bibliotheque, cat) => collectionDuCatalogue('talents', cat).map((e) => depuisEnveloppe(e, {
       meta: facts(fact(tr('codex.fiche.max'), talentMaxLabel(e.max)), testDuTalent(ligneTestsEnVigueur(e, cat), cat), fact(tr('codex.fiche.specialisations'), specsFact('talents', e, cat))),
-      sections: sections(
+      sections: () => sections(
         careerGrantSection(e.passive, undefined, cat),
         // `talentPassiveMods` répète les ops par niveau ; celle qui n'a aucun paramètre n'a rien à cumuler.
         passiveSection(e.passive, e.max !== 1 && e.passive?.some((o) => Object.keys(o).length > 1) ? tr('codex.describe.modificateursPassifsParNiveau') : undefined, cat),
@@ -392,7 +392,7 @@ export const CATEGORIES_PERSONNAGE = {
     label: 'codex.fiche.axesDeForces', genre: 'codex.genre.axesDeForces', group: 'competences',
     build: (_bibliotheque, cat) => collectionDuCatalogue('axes', cat).map((a) => depuisEnveloppe(a, {
       meta: facts(fact(tr('codex.fiche.portee'), a.core ? tr('codex.fiche.socleDeBase') : tr('codex.fiche.axeDeScenario'))),
-      sections: sections(
+      sections: () => sections(
         a.skills?.length ? { title: tr('codex.fiche.competences'), layout: 'chips', rows: a.skills.map((r) => idRefRow('skills', r.id, r.spec, undefined, cat)) } : null,
         a.talents?.length ? { title: tr('codex.fiche.talents'), layout: 'chips', rows: a.talents.map((r) => idRefRow('talents', r.id, r.spec, undefined, cat)) } : null,
       ),
@@ -424,8 +424,8 @@ export const CATEGORIES_PERSONNAGE = {
         ]);
       }
       return depuisEnveloppe(p, {
-        meta: facts(fact(tr('codex.fiche.carriere'), entreeDe('careers', p.carriere.id, cat)?.label)),
-        sections: sections(...[...rangees].sort(([a], [b]) => a - b).map(([niveau, rows]) => ({ title: tr('codex.plan.niveau', { niveau: String(niveau) }), rows }))),
+        meta: facts(fact(tr('codex.fiche.carriere'), entreeDe('careers', p.carriere.id, cat)?.label), fact(tr('codex.plan.titre'), p.titre)),
+        sections: () => sections(p.aLEngagement ? { title: tr('codex.plan.aLEngagement'), rows: opRows(p.aLEngagement, undefined, cat) } : null, ...[...rangees].sort(([a], [b]) => a - b).map(([niveau, rows]) => ({ title: tr('codex.plan.niveau', { niveau: String(niveau) }), rows }))),
       }, cat);
     }),
   },

@@ -26,7 +26,7 @@ function setup() {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
   H.engagedWith = [];
   banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, acted: false }, pendingCascade: null });
   return { H };
@@ -34,7 +34,7 @@ function setup() {
 
 const ctxDe = (def?: ActionDef): ActionCtx => {
   const battle = banc.getState().battle!;
-  return { scene: banc.getState().scene, active: battle.combatants.find((c) => c.kind === 'heros')!, battle, def, gameTime: banc.getState().gameTime };
+  return { scene: banc.getState().scene, active: battle.combatants.find((c) => c.camp === 'groupe')!, battle, def, gameTime: banc.getState().gameTime };
 };
 
 describe('remède d’État — un État VERROUILLÉ refuse le Test, et le dit', () => {

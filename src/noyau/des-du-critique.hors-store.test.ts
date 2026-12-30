@@ -15,7 +15,7 @@ import { critiqueAuDe } from '../engine/critical.testkit';
 
 function situation(coeur: Coeur = '4e', over: Partial<Combatant> = {}) {
   const banc = ouvrirLeBanc({ ...(coeur === '5e' ? { catalogue: catalogueDuJeu5e() } : {}), desFixes: true, cadence: 'manuel' });
-  const hero = blesseDeTest(12, { id: 'h', kind: 'heros', ...over });
+  const hero = blesseDeTest(12, { id: 'h', camp: 'groupe', ...over });
   banc.setState({ party: [hero], scene: testScene() });
   return { banc, get: banc.getState, lu: () => banc.getState().party[0] };
 }

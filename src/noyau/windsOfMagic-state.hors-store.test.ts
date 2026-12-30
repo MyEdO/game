@@ -69,7 +69,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
 
   it('le Test de Perception des Vents joue son issue : réussi, il reconnaît la Motivation du héros, à l’ouverture comme au Round (LDB 46 l.179-189 ; LDB 17 l.81)', () => {
     const reperes: PoseDe = (e) => (e.kind === 'ventsReperes' ? 1 : undefined);
-    const determination = (): number | undefined => banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!.resolve;
+    const determination = (): number | undefined => banc.getState().battle!.combatants.find((c) => c.camp === 'groupe')!.resolve;
     reglerLaPartie('vents-tourbillonnants', 'round');
     banc.setState({ party: [Object.assign(wizardWithSecondeVue(), { motivation: 'curieux', resilience: 3, resolve: 0 })] });
     banc.getState().lancerLaScene(testScene());
@@ -139,7 +139,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     ouvrirLeCombat();
     const battle = banc.getState().battle!;
     banc.setState({ battle: { ...battle, windsOfMagic: { roll: 5, mod, connusDe: [] } } });
-    const w = battle.combatants.find((c) => c.kind === 'heros')!;
+    const w = battle.combatants.find((c) => c.camp === 'groupe')!;
     banc.setState({ ...incantationPosee({ casterId: w.id, targetId: w.id, spellId: 'arc-de-t-essla', missile: false, result: null }) });
     jeterLIncantation(banc.getState());
     return incantationEnCours(banc.getState())!.result!.target;
@@ -158,7 +158,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     ouvrirLeCombat();
     banc.getState().fenetreValider('debutDuRound');
     const battle = banc.getState().battle!;
-    const w = battle.combatants.find((c) => c.kind === 'heros')!;
+    const w = battle.combatants.find((c) => c.camp === 'groupe')!;
     w.spells = ['arc-de-t-essla'];
     banc.setState({ battle: { ...battle, turn: battle.order.indexOf(w.id), acted: false, windsOfMagic: { roll: 5, mod, connusDe: [] } } });
     banc.getState().focaliserLeSort(w.id, 'arc-de-t-essla');

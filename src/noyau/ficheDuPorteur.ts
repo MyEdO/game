@@ -100,8 +100,8 @@ import type { Money } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { sortDesigne } from '../engine/grimoire';
 import {
-  careerLabelFor,
   charAbr,
+  metierDe,
   qualityRefLabel,
   cibleEnVue,
   libelleDeLaCible,
@@ -326,7 +326,7 @@ const aUneFiche = (c: Combatant | undefined): c is Combatant => !!c && !isEngin(
 const enTeteDuCombattant = (c: Combatant, nom: PlayerText, cat: Catalogue): EnTeteDeFiche => ({
   id: c.id,
   nom,
-  carriere: c.career ? instance('careers', c.career, careerLabelFor(c, cat), cat) : null,
+  carriere: c.career ? instance('careers', c.career, metierDe(c, cat)!, cat) : null,
   blessures: [c.wounds.current, c.wounds.max],
   etats: c.conditions.map((e) => ({ id: e.id, valeur: e.value })),
 });

@@ -521,6 +521,17 @@ export function identiteFigee(liste: unknown, element: unknown = undefined, cat:
   return cle !== undefined && choixDuNoeud(cle[1], cat) !== undefined;
 }
 
+/** Les éléments à ajouter à la liste `liste` de nœud `noeud` dont la clé d'identité est figée par le code sur plusieurs valeurs
+ *  (`identiteFigee`) : l'élément neuf `neuf`, une fois à chaque valeur de clé qu'aucun élément ne tient ; `undefined` de toute
+ *  autre liste. MyEdO/game#5210 */
+export function elementsACleLibre(noeud: unknown, liste: readonly unknown[], neuf: unknown, cat: Catalogue = catalogueDuProcessus()): { valeur: unknown; libelle: string }[] | undefined {
+  const cle = cleTenue(noeud, neuf);
+  const valeurs = cle && choixDuNoeud(cle[1], cat);
+  if (!valeurs || valeurs.length < 2 || !estObjet(neuf)) return undefined;
+  const tenues = new Set(liste.map((e) => (estObjet(e) ? e[cle[0]] : undefined)));
+  return valeurs.filter((o) => !tenues.has(o.valeur)).map((o) => ({ valeur: { ...neuf, [cle[0]]: o.valeur }, libelle: o.libelle }));
+}
+
 /** La fermeture `ouverts` du nœud offre-t-elle une forme OBJET à clés déclarées qui porte toutes les
  *  clés de l'échantillon (pour une union, la variante objet que l'échantillon satisfait) ? */
 function admetUnObjetDeclare(noeud: unknown, echantillon: unknown): boolean {

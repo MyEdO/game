@@ -39,10 +39,10 @@ type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
 const FM = 40;
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
-const pion = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40 }, ...plus,
+const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40 }, ...plus,
 } as Partial<Combatant>);
-const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'heros', 5, plus);
+const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, plus);
 const objet = (id: string): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id });
 const TRAIT = (...ids: string[]) => ({ traits: ids.map((id) => ({ id })) }) as Partial<Combatant>;
 const TALENT = (talentId: string, spec?: string) => ({ talents: [{ talentId, ...(spec ? { spec } : {}), times: 1 }] }) as never as Partial<Combatant>;
@@ -54,7 +54,7 @@ function ouvrir(coeur: Coeur, tous: Combatant[], scene: Partial<Scene> = {}, enC
   const order = tous.map((c) => c.id);
   banc.setState({
     mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1, ...scene }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 },
-    party: tous.filter((c) => c.kind === 'heros'),
+    party: tous.filter((c) => c.camp === 'groupe'),
     battle: enCombat ? { ...etatDeTourNeuf(), combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } : null,
   });
   return banc;
@@ -108,7 +108,7 @@ function marcher(b: Banc, id: string, vers: { x: number; y: number }, de: number
 
 describe('la Lumière', () => {
   it('Filet d’Amyntok retient l’État Sonné le Bonus d’Intelligence de la cible, jamais une bête', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 8, { characteristics: { intelligence: 20 } } as never), pion('ours', 'ennemi', 9, TRAIT('bestial'))]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 8, { characteristics: { intelligence: 20 } } as never), pion('ours', 'ennemis', 9, TRAIT('bestial'))]);
     for (const x of ['e', 'ours']) lancer(b, 'filet-d-amyntok', { sur: [x] });
     const tenu = () => raisonVerrouDe(lu(b, 'e'), 'sonne', cat(b))?.motif;
     expect([tenu(), etats(b, 'ours').some((x) => x.startsWith('sonne'))]).toEqual(['etatVerrouille', false]);
@@ -119,7 +119,7 @@ describe('la Lumière', () => {
   });
 
   it.each(COEURS)('Lumière aveuglante n’éblouit que qui regarde le lanceur (%s)', (c) => {
-    const b = ouvrir(c, [mage({ skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 45 }], spells: ['lumiere-aveuglante'] } as never), pion('face', 'ennemi', 6), pion('dos', 'ennemi', 4), pion('hysh', 'ennemi', 7, TALENT('magie-des-arcanes', 'lumiere'))]);
+    const b = ouvrir(c, [mage({ skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 45 }], spells: ['lumiere-aveuglante'] } as never), pion('face', 'ennemis', 6), pion('dos', 'ennemis', 4), pion('hysh', 'ennemis', 7, TALENT('magie-des-arcanes', 'lumiere'))]);
     regard(b, { face: 'O', dos: 'O', hysh: 'O' });
     incanter({ banc: b, qui: (id) => lu(b, id) }, 'lumiere-aveuglante', 'face', undefined, 13, 'mage');
     valider(b);
@@ -129,7 +129,7 @@ describe('la Lumière', () => {
 
   it.each(COEURS)('Lumière de guérison n’efface que la Corruption gagnée depuis une heure (%s)', (c) => {
     const reste = (derniereCorruption?: number) => {
-      const b = ouvrir(c, [mage(), pion('a', 'heros', 6, { corruption: 3, derniereCorruption } as never)]);
+      const b = ouvrir(c, [mage(), pion('a', 'groupe', 6, { corruption: 3, derniereCorruption } as never)]);
       lancer(b, 'lumiere-de-guerison', { sur: ['a'], de: 1 });
       return lu(b, 'a').corruption;
     };
@@ -139,12 +139,12 @@ describe('la Lumière', () => {
 
 describe('le Métal', () => {
   it('Transmutation de Chamon et Crâne hurlant ajoutent le Bonus de Force Mentale à leurs Dégâts', () => {
-    const subies = (id: string) => { const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7)]); lancer(b, id, { sur: ['e'], dr: 2, de: 1 }); return perdues(b, 'e'); };
+    const subies = (id: string) => { const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 7)]); lancer(b, id, { sur: ['e'], dr: 2, de: 1 }); return perdues(b, 'e'); };
     expect([subies('transmutation-de-chamon'), subies('crane-hurlant')]).toEqual([4 + 4 + 2, 4 + 4 + 2 - 3]);
   });
 
   it('Creuset de Chamon fond l’objet tenu, dont le métal tombe au sol ; Crâne hurlant brise ceux qu’il blesse', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7, { items: [{ ...objet('dague'), equipped: true }, { ...objet('heaume'), equipped: true }] })]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 7, { items: [{ ...objet('dague'), equipped: true }, { ...objet('heaume'), equipped: true }] })]);
     lancer(b, 'creuset-de-chamon', { sur: ['e'], objet: 'dague' });
     expect([lu(b, 'e').items!.map((i) => i.uid), Object.values(b.getState().objetsAuSol).flat().map((i) => i.trappingId), perdues(b, 'e')]).toEqual([['heaume'], ['metal-fondu'], 0]);
     deDeCombat(99);
@@ -175,12 +175,12 @@ describe('le Métal', () => {
 
 describe('la Mort', () => {
   it.each([['4e', 0, 2, true], ['4e', 0, 1, false], ['4e', 1, 2, false], ['5e', 0, 0, true], ['5e', 1, 2, false]] as const)('Mort rapide (%s) : à %i Blessure et %i Blessures Critiques, la cible touchée meurt : %s (LDB 48 l.546 ; CRB 071 l.135)', (c, current, criticalWounds, meurt) => {
-    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 6, { wounds: { ...blessuresDeBase(12), current }, criticalWounds }), pion('loin', 'ennemi', 29)]);
+    const b = ouvrir(c, [mage(), pion('e', 'ennemis', 6, { wounds: { ...blessuresDeBase(12), current }, criticalWounds }), pion('loin', 'ennemis', 29)]);
     lancer(b, 'mort-rapide', { sur: ['e'] });
     expect(!!lu(b, 'e').dead).toBe(meurt);
   });
   it.each(COEURS)('Dernières paroles dit de quoi et quand le mort a péri (%s)', (c) => {
-    const b = ouvrir(c, [mage(), pion('m', 'ennemi', 6, { dead: true, species: 'nain', deces: { genre: 'coup', a: 700 } } as never)]);
+    const b = ouvrir(c, [mage(), pion('m', 'ennemis', 6, { dead: true, species: 'nain', deces: { genre: 'coup', a: 700 } } as never)]);
     expect(refus(b, 'dernieres-paroles', 'm')).toBeUndefined();
     lancer(b, 'dernieres-paroles', { sur: ['m'] });
     expect(dites(b)).toContain('La mort de m : nain, cause : Coup mortel');
@@ -188,14 +188,14 @@ describe('la Mort', () => {
 
   it('La faux de Shyish prive d’Avantage les seuls Morts-vivants Engagés avec le porteur', () => {
     const contre = { engagedWith: ['mage'] } as Partial<Combatant>;
-    const b = ouvrir('4e', [mage({ engagedWith: ['z', 'v'] }), pion('z', 'ennemi', 6, { ...TRAIT('mort-vivant'), ...contre }), pion('loin', 'ennemi', 12, TRAIT('mort-vivant')), pion('v', 'ennemi', 4, contre)]);
+    const b = ouvrir('4e', [mage({ engagedWith: ['z', 'v'] }), pion('z', 'ennemis', 6, { ...TRAIT('mort-vivant'), ...contre }), pion('loin', 'ennemis', 12, TRAIT('mort-vivant')), pion('v', 'ennemis', 4, contre)]);
     lancer(b, 'la-faux-de-shyish');
     b.setState((s) => ({ battle: { ...s.battle! } }));
     expect(['z', 'loin', 'v'].map((x) => peutGagnerLElan(lu(b, x), cat(b)))).toEqual([false, true, true]);
   });
 
   it('Sanctifier ferme le cercle aux Morts-vivants, dedans comme dehors ; Octogramme aux Démons de moins du double de Force Mentale', () => {
-    const b = ouvrir('4e', [mage(), pion('z', 'ennemi', 15, TRAIT('mort-vivant')), pion('d', 'ennemi', 16, TRAIT('demoniaque')), pion('grand', 'ennemi', 17, { ...TRAIT('demoniaque'), characteristics: { 'force-mentale': 2 * FM } } as never), pion('v', 'ennemi', 18), pion('pris', 'ennemi', 10, TRAIT('mort-vivant'))]);
+    const b = ouvrir('4e', [mage(), pion('z', 'ennemis', 15, TRAIT('mort-vivant')), pion('d', 'ennemis', 16, TRAIT('demoniaque')), pion('grand', 'ennemis', 17, { ...TRAIT('demoniaque'), characteristics: { 'force-mentale': 2 * FM } } as never), pion('v', 'ennemis', 18), pion('pris', 'ennemis', 10, TRAIT('mort-vivant'))]);
     const cercle = (id: string) => { b.setState((s) => ({ battle: { ...s.battle!, zones: [] } })); lancer(b, id, { centre: { x: 10, y: 5 } }); return ['z', 'd', 'grand', 'v'].map((x) => ferme(b, x)); };
     expect([cercle('sanctifier'), ferme(b, 'pris', '20,5')]).toEqual([[true, false, false, false], true]);
     expect(cercle('octogramme')).toEqual([false, true, false, false]);
@@ -205,7 +205,7 @@ describe('la Mort', () => {
 describe('l’Ombre', () => {
   const NOCTURNES = ['ethere', 'infravision', 'magique', 'insensible-a-la-douleur', 'furtif', 'foulee', 'peur', 'protection'];
   it.each([[1380, true], [720, false]])('Destrier d’Ombre porte ses Traits hors du soleil, et laisse choir son cavalier en se dissipant (minute %i)', (heure, nuit) => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 20)], { ambiance: 'exterieur' } as never);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 20)], { ambiance: 'exterieur' } as never);
     b.setState({ gameTime: heure });
     lancer(b, 'destrier-d-ombre');
     const destrier = () => b.getState().battle!.combatants.find((c) => c.summon)!;
@@ -221,7 +221,7 @@ describe('l’Ombre', () => {
   });
 
   it.each(COEURS)('Illusion barre qui n’a pas la Seconde vue, puis se déplace d’un Test de Focalisation (%s)', (c) => {
-    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 15), pion('v', 'ennemi', 16, TALENT('seconde-vue')), pion('ami', 'heros', 4)]);
+    const b = ouvrir(c, [mage(), pion('e', 'ennemis', 15), pion('v', 'ennemis', 16, TALENT('seconde-vue')), pion('ami', 'groupe', 4)]);
     lancer(b, 'illusion', { centre: { x: 10, y: 8 }, rayon: 1 });
     expect([b.getState().battle!.zones!.some((z) => z.blocksLoS), ...['e', 'v', 'ami'].map((x) => ferme(b, x, '10,8'))]).toEqual([true, true, false, false]);
     donnerUnTourNeuf(b, 'mage');
@@ -232,7 +232,7 @@ describe('l’Ombre', () => {
   });
 
   it.each(COEURS)('Jumeau maléfique trompe qui le vise ; la seule Seconde vue le perce (%s)', (c) => {
-    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 8), pion('v', 'ennemi', 9, TALENT('seconde-vue'))]);
+    const b = ouvrir(c, [mage(), pion('e', 'ennemis', 8), pion('v', 'ennemis', 9, TALENT('seconde-vue'))]);
     lancer(b, 'jumeau-malefique');
     const visent = () => ['e', 'v'].map((x) => apercoit(lu(b, x), lu(b, 'mage'), cat(b), 'adversaire'));
     expect(visent()).toEqual([false, false]);
@@ -242,7 +242,7 @@ describe('l’Ombre', () => {
   });
 
   it.each(COEURS.flatMap((c) => (['onAttackResolved', 'onBruit'] as const).map((geste) => [c, geste] as const)))('Linceul d’Invisibilité cache sa cible (%s), jusqu’à ce qu’elle attaque ou fasse du bruit : %s', (c, geste) => {
-    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 6), pion('v', 'ennemi', 9, TALENT('seconde-vue'))]);
+    const b = ouvrir(c, [mage(), pion('e', 'ennemis', 6), pion('v', 'ennemis', 9, TALENT('seconde-vue'))]);
     lancer(b, 'linceul-d-invisibilite');
     const voient = () => ['e', 'v'].map((x) => apercoit(lu(b, x), lu(b, 'mage'), cat(b)));
     expect(voient()).toEqual([false, false]);
@@ -252,7 +252,7 @@ describe('l’Ombre', () => {
   });
 
   it('Miasme mystifiant fait choir qui s’y déplace, et sonne à sa dissipation', () => {
-    const b = ouvrir('4e', [mage(), pion('a', 'heros', 8, { movement: 4 }), pion('e', 'ennemi', 25)]);
+    const b = ouvrir('4e', [mage(), pion('a', 'groupe', 8, { movement: 4 }), pion('e', 'ennemis', 25)]);
     lancer(b, 'miasme-mystifiant', { sur: ['a'] });
     marcher(b, 'a', { x: 9, y: 5 }, 99);
     expect(etats(b, 'a')).toEqual(['aveugle:1', 'assourdi:1', 'extenue:1', 'a-terre:1']);
@@ -264,7 +264,7 @@ describe('l’Ombre', () => {
 describe('la Vie', () => {
   const DOMESTIQUE = { ...MALADE, groups: ['animaux-domestiques'] } as Partial<Combatant>;
   it.each(COEURS)('Don de Vie guérit l’animal domestique, et lui seul ; Dégradation le tue en quelques jours (%s)', (c) => {
-    const b = ouvrir(c, [mage(), pion('boeuf', 'heros', 6, DOMESTIQUE), pion('a', 'heros', 7, MALADE)], {}, false);
+    const b = ouvrir(c, [mage(), pion('boeuf', 'groupe', 6, DOMESTIQUE), pion('a', 'groupe', 7, MALADE)], {}, false);
     for (const x of ['boeuf', 'a']) lancer(b, 'don-de-vie', { sur: [x], choix: ['animal'] });
     expect(['boeuf', 'a'].map((x) => lu(b, x).diseases?.length ?? 0)).toEqual([0, 1]);
     for (const x of ['boeuf', 'a']) lancer(b, 'degradation', { sur: [x], choix: ['animal'], dr: 3 });
@@ -278,7 +278,7 @@ describe('la Vie', () => {
   it('Sang de la terre se lance de la terre nue, et soigne tous ceux qui la touchent', () => {
     const [vide, BLESSE] = [emptyScene('scene-test', 30, 11), { wounds: { ...blessuresDeBase(60), current: 10 } } as Partial<Combatant>];
     const sur = (sol: string) => {
-      const b = ouvrir('4e', [mage(BLESSE), pion('e', 'ennemi', 7, BLESSE)], { layers: [{ ...vide.layers[0], tiles: vide.layers[0].tiles.map(() => sol) }] } as never);
+      const b = ouvrir('4e', [mage(BLESSE), pion('e', 'ennemis', 7, BLESSE)], { layers: [{ ...vide.layers[0], tiles: vide.layers[0].tiles.map(() => sol) }] } as never);
       const ouvert = refus(b, 'sang-de-la-terre', 'mage');
       lancer(b, 'sang-de-la-terre', { centre: { x: 5, y: 5 }, rayon: 3 });
       finDuRound(b);
@@ -287,14 +287,14 @@ describe('la Vie', () => {
     expect([sur('herbe'), sur('pave')]).toEqual([[undefined, 14, 14], ['conditionDeLancement', 10, 10]]);
   });
   it.each([['4e', 'conditionDeLancement'], ['5e', undefined]] as const)('Sang de la terre, À Terre, au cœur %s : %s (LDB 48 l.786 ; CRB 071 l.313)', (coeur, motif) => {
-    const depuis = (conditions: object[]) => refus(ouvrir(coeur, [mage({ conditions } as never), pion('e', 'ennemi', 20)], { layers: emptyScene('s', 30, 11).layers.map((l) => ({ ...l, tiles: l.tiles.map(() => 'herbe') })) } as never), 'sang-de-la-terre', 'mage');
+    const depuis = (conditions: object[]) => refus(ouvrir(coeur, [mage({ conditions } as never), pion('e', 'ennemis', 20)], { layers: emptyScene('s', 30, 11).layers.map((l) => ({ ...l, tiles: l.tiles.map(() => 'herbe') })) } as never), 'sang-de-la-terre', 'mage');
     expect([depuis([]), depuis([{ id: 'a-terre', value: 1 }])]).toEqual([undefined, motif]);
   });
 });
 
 describe('la Magie de village et la Sorcellerie', () => {
   it('Bonne volonté aide les Tests de Sociabilité dans la zone, et y éteint Animosité et Haine', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), pion('loin', 'ennemi', 20)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 6), pion('loin', 'ennemis', 20)]);
     lancer(b, 'bonne-volonte', { centre: { x: 5, y: 5 } });
     const recus = (id: string) => (lu(b, id).passifsProjetes ?? []).flatMap(({ op }) => (op.op === 'tantQue' ? op.passive : [op]));
     expect(recus('e')).toEqual([{ op: 'testMod', amount: 10, characteristic: 'sociabilite' }, { op: 'immunitePsy', psychTypes: ['animosite', 'haine'] }]);
@@ -302,7 +302,7 @@ describe('la Magie de village et la Sorcellerie', () => {
   });
 
   it('Séparer les branches montre l’invisible au lanceur', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 8)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 8)]);
     applyOps(lu(b, 'e'), [{ op: 'inapercu', forme: 'invisible' }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat(b), label: 'cache', defaultDurationRounds: 9 });
     const voit = () => apercoit(lu(b, 'mage'), lu(b, 'e'), cat(b));
     expect(voit()).toBe(false);
@@ -311,7 +311,7 @@ describe('la Magie de village et la Sorcellerie', () => {
   });
 
   it('Horreur obsédante épuise qui entre, brise qui rate son Calme tant qu’il y reste, jamais un Sorcier', () => {
-    const b = ouvrir('4e', [mage(), pion('a', 'heros', 13, { movement: 4 }), pion('s', 'heros', 13, { movement: 4, pos: { x: 13, y: 8 }, ...TALENT('magie-des-arcanes', 'sorcellerie') }), pion('e', 'ennemi', 25)]);
+    const b = ouvrir('4e', [mage(), pion('a', 'groupe', 13, { movement: 4 }), pion('s', 'groupe', 13, { movement: 4, pos: { x: 13, y: 8 }, ...TALENT('magie-des-arcanes', 'sorcellerie') }), pion('e', 'ennemis', 25)]);
     lancer(b, 'horreur-obsedante', { centre: { x: 10, y: 5 }, rayon: 1 });
     marcher(b, 'a', { x: 11, y: 5 }, 99);
     marcher(b, 's', { x: 11, y: 6 }, 99);
@@ -322,7 +322,7 @@ describe('la Magie de village et la Sorcellerie', () => {
   });
 
   it('Malédiction de douleur paralysante frappe une nouvelle Localisation d’un Test de Focalisation, le temps du Sort', () => {
-    const b = ouvrir('4e', [FOCALISATEUR(FM), pion('e', 'ennemi', 8)]);
+    const b = ouvrir('4e', [FOCALISATEUR(FM), pion('e', 'ennemis', 8)]);
     lancer(b, 'malediction-de-douleur-paralysante', { sur: ['e'], choix: ['corps'] });
     expect(etats(b, 'e').filter((x) => x.startsWith('sonne'))).toEqual([]);
     deDeCombat(1);
@@ -336,7 +336,7 @@ describe('la Magie de village et la Sorcellerie', () => {
 
   it('Mauvais œil exige le regard de la cible, et l’épuise d’un État par 2 DR d’écart', () => {
     const joue = (dr: number) => {
-      const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 8, { characteristics: { 'force-mentale': 40 } } as never), pion('dos', 'ennemi', 9)]);
+      const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 8, { characteristics: { 'force-mentale': 40 } } as never), pion('dos', 'ennemis', 9)]);
       lu(b, 'mage').characteristics.force = 40;
       regard(b, { e: 'O', dos: 'E' });
       deDeCombat(35);
@@ -351,7 +351,7 @@ describe('la Magie de village et la Sorcellerie', () => {
 
 describe('la Magie noire', () => {
   it('Menace rampante lâche ses nuées sur la cible', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 12)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 12)]);
     lancer(b, 'menace-rampante', { sur: ['e'], choix: ['rats', 'serpents'] });
     const nuees = b.getState().battle!.combatants.filter((c) => c.summon);
     expect(nuees.length).toBeGreaterThan(0);
@@ -359,13 +359,13 @@ describe('la Magie noire', () => {
   });
 
   it('Détection de démon nomme le Démon à portée, et lui seul', () => {
-    const b = ouvrir('4e', [mage(), pion('diablotin', 'ennemi', 20, TRAIT('demoniaque')), pion('brigand', 'ennemi', 21)]);
+    const b = ouvrir('4e', [mage(), pion('diablotin', 'ennemis', 20, TRAIT('demoniaque')), pion('brigand', 'ennemis', 21)]);
     lancer(b, 'detection-de-demon');
     expect(dites(b)).toMatch(/Présences à 40 m au plus : diablotin\./);
   });
 
-  it.each([['4e', 90, 'groupe'], ['4e', 10, 'hostile'], ['5e', 90, 'groupe'], ['5e', 10, 'hostile']] as const)('Manifestation de Démon mineur (%s) : à %i en Force Mentale, le Démon est du camp %s', (coeur, fm, camp) => {
-    const b = ouvrir(coeur, [FOCALISATEUR(fm), pion('e', 'ennemi', 20)]);
+  it.each([['4e', 90, 'groupe'], ['4e', 10, 'ennemis'], ['5e', 90, 'groupe'], ['5e', 10, 'ennemis']] as const)('Manifestation de Démon mineur (%s) : à %i en Force Mentale, le Démon est du camp %s', (coeur, fm, camp) => {
+    const b = ouvrir(coeur, [FOCALISATEUR(fm), pion('e', 'ennemis', 20)]);
     deDeCombat(35);
     lancer(b, 'manifestation-de-demon-mineur', { de: 35 });
     expect(campOf(b.getState().battle!.combatants.find((c) => c.summon)!)).toBe(camp);

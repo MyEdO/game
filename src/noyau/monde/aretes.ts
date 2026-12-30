@@ -76,8 +76,8 @@ export type PositionDansLOuverture = (typeof POSITIONS_DANS_L_OUVERTURE)[number]
  *  `sensDeLArete`, celui de son ouverture), la hauteur (m) d'où elle se dresse (`piedDeLArete`), sa pièce, sa place
  *  dans son ouverture, la famille du kit de son apparence, celle du mur qui porte son ouverture pour une porte
  *  (`null` pour une apparence hors du catalogue), sa palette (`paletteDeLApparence`), sa hauteur en mètres
- *  (`hauteurDeLApparence` ; le dénivelé de ses cases pour une échelle), et le bloc de la case du segment à sa
- *  couche (`blocDeLaCase`). L'arête d'un pan libre d'emprise (`aretesDesEmprises`) porte la clé
+ *  (`hauteurDeLApparence` ; le dénivelé de son escalade, `escaladee`, dressée de son pied), et le bloc de la case du
+ *  segment à sa couche (`blocDeLaCase`). L'arête d'un pan libre d'emprise (`aretesDesEmprises`) porte la clé
  *  `emprise|<id>|<côté>|<travée>|<étage>`, les cases de la carte à un demi-mètre de part et d'autre de son milieu (au
  *  plus deux), son milieu et son sens en cases continues, le pied et la hauteur de son étage, le bloc de la case de
  *  son dehors, et sa pose sur la face de masse de son emprise (`surLaMasse`) : l'hôte ne pose de sa pièce que les
@@ -95,6 +95,7 @@ export interface AreteDessinee {
   palette: Record<string, string>;
   hauteurM: number;
   bloc: string;
+  escaladee?: true;
   surLaMasse?: { readonly emplacements: readonly Slot[]; readonly aLaHauteurDuModele: boolean };
 }
 
@@ -131,12 +132,12 @@ function pieceDArete(scene: Scene, seg: WallSeg): PieceDArete {
   return 'mur';
 }
 
-/** L'escalade la plus haute que porte l'échelle `seg` de `scene` : parmi les pas qui s'escaladent par elle
+/** L'escalade la plus haute que porte l'arête grimpable `seg` (`climb`) de `scene` : parmi les pas qui s'escaladent par elle
  *  (`escaladeDuPas`), d'une case qu'elle sépare à sa couche, où l'on se tient (`solPraticable`), jusqu'à leur arrivée où
  *  l'on se tient, celui de plus de mètres (`metresDEscalade`), son pied la plus basse de ses deux cases ; aucune hors
- *  d'une échelle ou sans pas qui monte. */
-function escaladeDeLEchelle(scene: Scene, seg: WallSeg, cat: Catalogue): { pied: Pt; arrivee: Pt; metres: number } | null {
-  if (!estUneEchelle(seg)) return null;
+ *  d'une arête grimpable ou sans pas qui monte. */
+function escaladeDeLArete(scene: Scene, seg: WallSeg, cat: Catalogue): { pied: Pt; arrivee: Pt; metres: number } | null {
+  if (!seg.climb) return null;
   const z = seg.z ?? 0;
   const [a, b] = casesDeFace(seg, 'les-deux');
   const tient = (c: Pt) => inMapBounds(scene.dimensions, c) && solPraticable(scene, c.x, c.y, c.z, undefined, cat);
@@ -152,10 +153,10 @@ function escaladeDeLEchelle(scene: Scene, seg: WallSeg, cat: Catalogue): { pied:
   return plusHaute && plusHaute.metres > 0 ? plusHaute : null;
 }
 
-/** Le dehors du segment `seg` de `scene`, en pas de grille : pour une échelle, vers le pied de son escalade la plus
- *  haute (`escaladeDeLEchelle`), d'où on la monte ; sinon son dehors (`outwardSide`), s'il en a un. */
+/** Le dehors du segment `seg` de `scene`, en pas de grille : pour une arête qui s'escalade, vers le pied de son
+ *  escalade la plus haute (`escaladeDeLArete`), d'où on la monte ; sinon son dehors (`outwardSide`), s'il en a un. */
 function dehorsDuSegment(scene: Scene, seg: WallSeg, cat: Catalogue): { gx: number; gy: number } | null {
-  const escalade = escaladeDeLEchelle(scene, seg, cat);
+  const escalade = escaladeDeLArete(scene, seg, cat);
   if (escalade) return { gx: escalade.pied.x - escalade.arrivee.x, gy: escalade.pied.y - escalade.arrivee.y };
   const dehors = outwardSide(scene, seg, cat);
   return dehors ? DIR8_DELTA[dehors] : null;
@@ -280,14 +281,16 @@ export function paletteDeLApparence(apparence: Apparence | undefined, porteur = 
   return { ...teintes(porteur, PARTIES_DU_MUR, cat), ...teintes(apparence, PARTIES_DE_LA_MENUISERIE, cat) };
 }
 
-/** D'où l'arête du segment `seg` de `scene` se dresse (`piedDeLArete`) et sur combien de mètres : le dénivelé de son
- *  escalade pour une échelle, sinon la hauteur de l'apparence du mur qui porte son ouverture, ou de la sienne
- *  (`hauteurDeLApparence`). */
-export function etendueDeLArete(scene: Scene, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): Pick<AreteDessinee, 'pied' | 'hauteurM'> {
+/** D'où l'arête du segment `seg` de `scene` se dresse et sur combien de mètres : du pied de son escalade la plus haute
+ *  jusqu'à son arrivée (`escaladeDeLArete`), `escaladee` ; sans elle, de son sol (`piedDeLArete`) sur la hauteur de
+ *  l'apparence du mur qui porte son ouverture, ou de la sienne (`hauteurDeLApparence`), nulle pour une échelle. */
+export function etendueDeLArete(scene: Scene, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): Pick<AreteDessinee, 'pied' | 'hauteurM' | 'escaladee'> {
+  const escalade = escaladeDeLArete(scene, seg, cat);
+  if (escalade) return { pied: piedDe(scene, escalade.pied), hauteurM: escalade.metres, escaladee: true };
   const porteur = ouverturesDeLaScene(scene, cat).get(edgeKey(seg))?.porteur ?? apparenceDe(apparenceDeLArete(scene, seg, cat), cat);
   return {
     pied: piedDeLArete(scene, seg, cat),
-    hauteurM: pieceDArete(scene, seg) === 'echelle' ? escaladeDeLEchelle(scene, seg, cat)?.metres ?? 0 : hauteurDeLApparence(porteur),
+    hauteurM: pieceDArete(scene, seg) === 'echelle' ? 0 : hauteurDeLApparence(porteur),
   };
 }
 
@@ -298,18 +301,17 @@ export function areteDessinee(scene: Scene, seg: WallSeg, cat: Catalogue = catal
   const [a, b] = ouverture?.bouts ?? sensDeLArete(scene, seg, cat);
   const apparence = apparenceDe(apparenceDeLArete(scene, seg, cat), cat);
   const z = seg.z ?? 0;
-  const { pied, hauteurM } = etendueDeLArete(scene, seg, cat);
+  const etendue = etendueDeLArete(scene, seg, cat);
   return {
     cle: edgeKey(seg),
     cases: casesDeFace(seg, 'les-deux').filter((c) => inMapBounds(scene.dimensions, c)).map((c) => ({ ...c, z })),
     milieu: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
     sens: { x: b.x - a.x, y: b.y - a.y },
-    pied,
+    ...etendue,
     piece: pieceDArete(scene, seg),
     position: ouverture?.position ?? 'seule',
     famille: (ouverture?.porteur ?? apparence)?.kit ?? null,
     palette: paletteDeLApparence(apparence, ouverture?.porteur, cat),
-    hauteurM,
     bloc: blocDeLaCase({ x: seg.x, y: seg.y, z }),
   };
 }
@@ -323,8 +325,8 @@ const PLACE_OPPOSEE = { seule: 'seule', gauche: 'droite', milieu: 'milieu', droi
 /** Par clé d'arête (`edgeKey`), les dessins que porte chaque arête de `scene`, ponts de ses navires compris
  *  (`toutesLesAretesDeLaScene`), pris aux `dessins` de son apparence (`apparenceDeLArete`) : celui de sa pièce
  *  (`pieceDArete`) à sa place dans son ouverture (`ouverturesDeLaScene`), sinon celui de sa pièce ; et celui du mur qui
- *  la porte (`mur` du porteur de son ouverture, sinon de son apparence), qui monte au-dessus d'elle, `null` sans
- *  l'un ni l'autre : la pièce emplit alors seule toute la hauteur de son arête (#6529) ; aucune entrée pour une arête sans dessin. Un dessin se trace le long des coordonnées croissantes de la
+ *  la porte (`mur` du porteur de son ouverture, sinon de son apparence), qui monte au-dessus d'elle, `null` pour une
+ *  échelle ou sans l'un ni l'autre : la pièce emplit alors seule toute la hauteur de son arête (#6529) ; aucune entrée pour une arête sans dessin. Un dessin se trace le long des coordonnées croissantes de la
  *  grille, sa gauche au bout le plus bas : la place d'une ouverture dont le sens les descend se lit à l'autre bout. */
 export function dessinsDesAretes(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Map<string, { piece: string; mur: string | null }> {
   const ouvertures = ouverturesDeLaScene(scene, cat);
@@ -334,7 +336,7 @@ export function dessinsDesAretes(scene: Scene, cat: Catalogue = catalogueDuProce
     const ouverture = ouvertures.get(edgeKey(seg));
     const place = ouverture === undefined ? 'seule' : descend(ouverture.bouts) ? PLACE_OPPOSEE[ouverture.position] : ouverture.position;
     const dessin = (place === 'seule' ? undefined : dessins?.[`${piece}--${place}`]) ?? dessins?.[piece];
-    return dessin ? [[edgeKey(seg), { piece: dessin, mur: ouverture?.porteur?.dessins?.mur ?? dessins?.mur ?? null }] as const] : [];
+    return dessin ? [[edgeKey(seg), { piece: dessin, mur: piece === 'echelle' ? null : ouverture?.porteur?.dessins?.mur ?? dessins?.mur ?? null }] as const] : [];
   }));
 }
 

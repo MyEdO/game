@@ -38,7 +38,7 @@ const g = () => banc.getState();
 
 /** Un héros à Endurance 43 (Bonus d'Endurance 4), porteur de `over`. */
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  Object.assign(combattantDeTest({ id, label: id, kind: 'heros', characteristics: { endurance: 43 } }), over);
+  Object.assign(combattantDeTest({ id, label: id, camp: 'groupe', characteristics: { endurance: 43 } }), over);
 
 /** Un effet qui ajoute 2 DR aux Tests réussis de la Caractéristique de fixture (`TESTE_DE_TEST`). */
 const DEUX_DR: Partial<Combatant> = { activeEffects: [{ label: 'Œil vif', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ characteristic: 'capacite-de-combat', bonus: 2, surReussite: true }] }] as never };
@@ -76,7 +76,7 @@ describe('étape mono opposée roulée au curseur', () => {
   it('le dé du curseur se ré-oppose au jet figé, comme celui de la fenêtre', () => {
     banc.setState({ party: [] });
     imposerLesD100(30);
-    startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [mono(combattantDeTest({ id: 'pnj', label: 'pnj', kind: 'ennemi' }), fige(5, true))] });
+    startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [mono(combattantDeTest({ id: 'pnj', label: 'pnj', camp: 'ennemis' }), fige(5, true))] });
     const jet = etape().result as CascadeRoll;
     expect(jet.roll, 'prémisse : le curseur a roulé le dé imposé').toBe(30);
     expect(jet.sl, 'prémisse : le DR propre du défenseur').toBe(2);
