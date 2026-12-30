@@ -120,7 +120,7 @@ import {
   niveauPour,
   ravitaillementDuLieu,
   structuresVacantes,
-  estUneAgglomeration,
+  tailleEcrite,
 } from './croissances';
 import { faveursDe } from './favor';
 import { intrigueRepond } from './intrigues';
@@ -239,6 +239,8 @@ export interface ActorView {
   armes?: string[];
   /** Les objets de l'acteur (`Combatant.items`), lus par `has what:'possession'` et par `hasItem` sous `provenance`. HEPG 40 l.5 ; EDOC 13 l.493 */
   objets?: Combatant['items'];
+  /** Ceux qu'il porte ou tient (`isHeld`), lus par `has what:'possession'` sous `porte`. VDM 06 l.146 */
+  objetsPortes?: Combatant['items'];
   /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 13 l.674 */
   objetsAgissants?: string[];
   /** Les Sorts connus (`sortsConnus`), lus par `has`. VDM 06 l.391 ; EDOC 13 l.493 */
@@ -379,6 +381,8 @@ export interface FaitsDuLieu {
   readonly eclairagesDuDecor: (id: string) => readonly NonNullable<FaitsDuLieu['eclairage']>[];
   /** Aucun intérieur ne l'abrite du ciel. */
   readonly pleinAir: boolean;
+  /** Une vapeur baigne sa case, ou la brume le lieu. VDM 08 l.141 */
+  readonly dansLaBrume: boolean;
   /** Le navire de campagne calcule l'Humeur de Manann. MDG 10 l.284 */
   readonly calculDHumeur: boolean;
   /** Les milieux du site (`milieux.json`). */
@@ -626,7 +630,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'always': return true;
     case 'flag':
       return flagTerms(cond.expr).every((t) => (t.negated ? !ctx.flags[t.flag] : !!ctx.flags[t.flag]));
-    case 'time': return dansLeCreneau(ctx.gameTime, cond.window);
+    case 'time': return dansLeCreneau(ctx.gameTime, cond.window, cat);
     case 'hasItem': {
       const need = Math.max(1, cond.count ?? 1);
       const id = cond.objet?.id;
@@ -756,7 +760,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'agglomeration': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
-      return !!lieu && estUneAgglomeration(lieu);
+      return !!lieu && (tailleEcrite(lieu) ?? 0) >= (cond.tailleMin ?? 1) && !cond.saufLieux?.includes(lieu.id);
     }
     case 'grief': {
       const detenteurs = ctx.monde?.detenteursDuGrief(cond.lese.id) ?? [];
@@ -787,7 +791,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (lhs == null || rhs == null) return false; // acteur absent → false
       return applyCompareOp(lhs, cond.op, rhs);
     }
-    case 'interlocuteur': return cond.cibleDuSort !== undefined ? cond.cibleDuSort === ctx.interlocuteur?.id : (cond.groupes ?? []).some((g) => groupMatch(g, ctx.interlocuteur?.groups ?? [], cat));
+    case 'interlocuteur': return cond.echelon !== undefined ? cond.echelon === ctx.interlocuteur?.statut?.tier : cond.cibleDuSort !== undefined ? cond.cibleDuSort === ctx.interlocuteur?.id : (cond.groupes ?? []).some((g) => groupMatch(g, ctx.interlocuteur?.groups ?? [], cat));
     case 'ecartAvecLInterlocuteur': {
       const testeur = ctx.target?.statut;
       const autre = ctx.interlocuteur?.statut;
@@ -805,6 +809,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return seuil != null && applyCompareOp(dr, cond.op, seuil);
     }
     case 'maladresse': return ctx.issue?.maladresse === true;
+    case 'double': return ctx.issue?.double === true;
     case 'incantationCritique': return ctx.incantationCritique === true;
     case 'touches': return applyCompareOp(ctx.touches ?? 0, cond.op, cond.value);
     case 'location': return ctx.location != null && ctx.location === cond.is;
@@ -835,6 +840,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return cond.est.some((t) => t === terrain);
     }
     case 'pleinAir': return !!faitLu(ctx, cond.kind, 'pleinAir');
+    case 'dansLaBrume': return !!faitLu(ctx, cond.kind, 'dansLaBrume');
     case 'calculDHumeur': return !!faitLu(ctx, cond.kind, 'calculDHumeur');
     case 'milieu': return trouveDans(faitLu(ctx, cond.kind, 'milieux') ?? [], cond.est, cat);
     case 'phenomene': {
@@ -897,7 +903,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (cond.what === 'talent') return a.talents.some((t) => refCouvre(cond.ref, t));
       if (cond.what === 'psych') return (a.psych ?? []).includes(cond.ref.id);
       if (cond.what === 'immunity') return (a.immunities ?? []).includes(cond.ref.id);
-      if (cond.what === 'possession') return (a.objets ?? []).some((i) => i.trappingId === cond.ref.id && !i.destroyed);
+      if (cond.what === 'possession') return ((cond.porte ? a.objetsPortes : a.objets) ?? []).some((i) => i.trappingId === cond.ref.id && !i.destroyed);
       if (cond.what === 'arme') return (a.armes ?? []).includes(cond.ref.id);
       if (cond.what === 'skill') return a.possede?.(cond.ref) === true;
       if (cond.what === 'sort') return (a.sorts ?? []).includes(cond.ref.id);

@@ -5,7 +5,7 @@ import type { MetaDesChamps } from '../meta';
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { familleDEnginSchema, tablesDeCiblesSchema, chaosAlignSchema, issueDuTestSchema, enumNomme } from '../valeurs/enums';
-import { armourBypassCategorieSchema, matiereViseeSchema } from '../valeurs/armure';
+import { armourBypassCategorieSchema, matiereDObjetSchema, matiereViseeSchema } from '../valeurs/armure';
 import { objetDonneSchema } from '../valeurs/objets';
 import { sexeSchema } from '../valeurs/apparence';
 import { charKeySchema } from '../valeurs/profil';
@@ -588,15 +588,16 @@ export const metaDuDebutDAventure = { pourLaProchaineAventure: { label: 'pour la
 export const champsDeLAttenuation = { op: z.literal('mitigateIncoming') };
 export const metaDeLAttenuation = { op: { label: 'opération' }, mode: { label: 'mode' } } as const;
 /** Ce contre quoi une atténuation joue : l'un de ces Types, aucun de ceux-là, le magique ou le reste, et d'où vient le coup.
- *  LDB 85 l.134 ; DPG 34 l.149, l.201 ; VDM 04 l.495 ; VDM 06 l.315, l.484 */
+ *  LDB 85 l.134 ; DPG 34 l.149, l.201 ; VDM 05 l.142 ; VDM 04 l.495 ; VDM 06 l.315, l.484 */
 export const porteeDeLAttenuationSchema = nommerChamps(z.strictObject({
   types: refs('damageType', { min: 1 }).optional(),
   saufTypes: refs('damageType', { min: 1 }).optional(),
   magique: z.boolean().optional(),
   provenance: enumNomme({ coup: 'porté par une arme', distanceOuSort: 'à distance ou par un Sort', autre: 'ni attaque d’arme ni Sort' }).optional(),
+  matiere: matiereDObjetSchema.optional(),
 }).refine((v) => Object.values(v).some((x) => x !== undefined), 'une portée nomme au moins un critère'), {
   types: { label: 'Types de Dégâts', hint: 'Absents : tout Type', texte: { regime: 'technique' } }, saufTypes: { label: 'sauf ces Types', texte: { regime: 'technique' } },
-  magique: { label: 'Dégâts magiques', hint: 'Absent : magiques ou non' }, provenance: { label: 'provenance', hint: 'Absente : toute provenance' },
+  magique: { label: 'Dégâts magiques', hint: 'Absent : magiques ou non' }, provenance: { label: 'provenance', hint: 'Absente : toute provenance' }, matiere: { label: 'matière de l’arme', hint: 'Absente : toute matière' },
 });
 /** Le JET : ce qu'il teste et sa Difficulté (LDB 12 l.7, l.137) — forme partagée, sans refine. */
 export const jetSchema = nommerChamps(z.strictObject({

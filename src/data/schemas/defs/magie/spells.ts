@@ -46,7 +46,7 @@ export const famille = 'entite';
  *  cible et l'heure (`refusSelonLaCible`, `noyau/combat/incantation.ts`). LDB 43 l.115 ; DSLF 024 l.13 */
 const KINDS_DU_LANCEMENT: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'all', 'any', 'not', 'time', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'ouvrage', 'personnageJoueur', 'immunitePsychologique', 'profane',
-  'eclairage', 'terrain', 'pleinAir', 'calculDHumeur', 'milieu', 'phenomene', 'astreVisible', 'environnement', 'engaged', 'regarde', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable', 'interlude',
+  'eclairage', 'terrain', 'pleinAir', 'dansLaBrume', 'calculDHumeur', 'milieu', 'phenomene', 'astreVisible', 'environnement', 'engaged', 'regarde', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable', 'interlude',
 ]);
 
 /** La Condition que juge le lancement d'un sort. LDB 43 l.115 */

@@ -74,7 +74,8 @@ export function woundsFromHit(
   // LDB 62 l.327 ; CRB 086 l.304
   const passifs = weaponPassiveOps(weapon, cat, { attaquant, cible: target });
   const dommages = passifs.filter((op): op is Extract<GameOp, { op: 'weaponDamageMod' }> => op.op === 'weaponDamageMod');
-  if (dommages.some((op) => op.sansMinimumDeBlessure)) minWounds = 0;
+  if (dommages.some((op) => op.sansMinimumDeBlessure)
+    || attenuationsSubies(target, 'sansPlancher', cat).some(({ op }) => joueContre(op.contre, source, cat))) minWounds = 0; // VDM 05 l.142
   const { types } = source;
   if (location) totalDamage = degatsAttenues(target, location, types, totalDamage, cat);
   const { degats, sansBlessure } = degatsReduits(target, totalDamage, source, cat);

@@ -2033,6 +2033,16 @@
           {
             "op": "narrative",
             "texte": "**Souvenir instantané :** Lorsque vous dépensez un Point de Chance pour relancer un Test afin de vous souvenir d'informations (en utilisant une Compétence de Savoir par exemple), vous le réussissez automatiquement. Si ce Test est Spectaculaire, considérez tout résultat inférieur à +1 DR comme étant égal à +1 DR."
+          },
+          {
+            "op": "issueDuTest",
+            "skills": [
+              {
+                "id": "savoir"
+              }
+            ],
+            "plancher": 1,
+            "relanceDeChance": true
           }
         ]
       },
@@ -2131,11 +2141,15 @@
             "texte": "**Lueur de la forge :** Vous luisez de l'éclat faible du métal chauffé. Vous n'émettez pas de chaleur, mais vous subissez un malus de −1 DR aux Tests de Discrétion basés sur la vue."
           },
           {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "discretion"
-            },
-            "bonus": -1
+            "op": "testMod",
+            "amount": -1,
+            "unite": "dr",
+            "skills": [
+              {
+                "id": "discretion"
+              }
+            ],
+            "saufContexte": "aLOuie"
           }
         ]
       },
@@ -2301,6 +2315,13 @@
           {
             "op": "narrative",
             "texte": "**Solidité :** Si vous subissez des Dégâts provenant d'armes en métal, la règle selon laquelle perdez au minimum 1 Point de Blessure ne s'applique pas."
+          },
+          {
+            "op": "mitigateIncoming",
+            "mode": "sansPlancher",
+            "contre": {
+              "matiere": "metal"
+            }
           }
         ]
       },
@@ -2399,8 +2420,56 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Nu-pieds : Vous ne supportez pas de porter des chaussures et lorsque vous y êtes obligé, tous les Tests d'Agilité subissent un malus de −2 DR."
+            "op": "tantQue",
+            "when": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "possession",
+                  "ref": {
+                    "id": "bottes"
+                  },
+                  "porte": true
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "possession",
+                  "ref": {
+                    "id": "chaussures"
+                  },
+                  "porte": true
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "possession",
+                  "ref": {
+                    "id": "bottes-du-remords-soudain"
+                  },
+                  "porte": true
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "possession",
+                  "ref": {
+                    "id": "bottes-d-anti-pistage"
+                  },
+                  "porte": true
+                }
+              ]
+            },
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -2,
+                "unite": "dr",
+                "characteristic": "agilite"
+              }
+            ]
           }
         ]
       },
@@ -2425,8 +2494,51 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Au cœur de l'hiver : Pendant les mois d'Ulriczeit et de Vorhexen, vous devez effectuer chaque matin un Test de Résistance Facile (+60). En cas d'échec, vous subissez un État Exténué."
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onWake",
+                "on": "soi",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "tresFacile",
+                    "label": "Au cœur de l’hiver",
+                    "when": {
+                      "kind": "time",
+                      "window": {
+                        "mois": [
+                          "ulriczeit",
+                          "vorhexen"
+                        ]
+                      }
+                    }
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
           }
         ]
       },
@@ -2686,6 +2798,39 @@
           {
             "op": "narrative",
             "texte": "**Prévision troublante :** Lorsque vous êtes sous pression, des visions spontanées du futur vous assaillent. Si vous échouez à n'importe quel Test basé sur la Force Mentale de 3 DR ou plus, vous tombez *À Terre* et voyez de futurs désastres perturbants."
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onOwnTestFailed",
+                "on": "soi",
+                "characteristic": "force-mentale",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": "<=",
+                    "value": -3
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "a-terre"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
           }
         ]
       },
@@ -2921,8 +3066,22 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Manteau de brume : La brume, le brouillard, la fumée et d'autres vapeurs semblent être attirés par vous. Dans des endroits embrumés ou vaporeux vos Tests de Discrétion bénéficient de +1 DR. Lorsqu'ils ont lieu dans des endroits bien éclairés, ils subissent un malus de −1 DR."
+            "op": "tantQue",
+            "when": {
+              "kind": "dansLaBrume"
+            },
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "discretion"
+                  }
+                ]
+              }
+            ]
           },
           {
             "op": "tantQue",
@@ -3187,8 +3346,56 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Fantasmatique : Lorsque vous vous servez de la Compétence Langue (Magick) ou Esquive pour éviter une attaque, une réussite sur un double vous rend inconsistant et vous octroie les Traits Protection (9+) et Instable pendant (Bonus de Force Mentale) Rounds."
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onOwnTestPassed",
+                "on": "soi",
+                "skills": [
+                  {
+                    "id": "langue"
+                  },
+                  {
+                    "id": "esquive"
+                  }
+                ],
+                "enDefense": true,
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "double"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantTrait",
+                          "trait": {
+                            "id": "protection",
+                            "value": 9
+                          },
+                          "durationRounds": {
+                            "bonusOf": "force-mentale"
+                          }
+                        },
+                        {
+                          "op": "grantTrait",
+                          "trait": {
+                            "id": "instable"
+                          },
+                          "durationRounds": {
+                            "bonusOf": "force-mentale"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
           }
         ]
       },
@@ -3312,8 +3519,11 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Mains glaciales : Votre toucher est repoussant pour ceux qui ne sont pas de l'Ordre d'Améthyste. Vous subissez −1 DR à tous les Tests basés sur la Sociabilité pour lesquels un contact tactile est nécessaire."
+            "op": "testMod",
+            "amount": -1,
+            "unite": "dr",
+            "characteristic": "sociabilite",
+            "contexte": "auToucher"
           }
         ]
       },
@@ -3398,6 +3608,12 @@
           {
             "op": "narrative",
             "texte": "Puanteur de la tombe : Vous empestez l'odeur des tombeaux et attirez des charognards comme les oiseaux nécrophages. Les Échecs Impressionnants et les Maladresses commis par votre groupe en pleine nature et lorsque vous êtes dans les parages peuvent attirer des charognards plus agressifs et plus grands. Vous subissez −1 DR à tous les Tests basés sur la Sociabilité avec les personnes qui peuvent vous sentir."
+          },
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "dr",
+            "characteristic": "sociabilite"
           }
         ]
       },
@@ -3689,6 +3905,22 @@
           {
             "op": "narrative",
             "texte": "**Vulnérabilité au froid :** Vous êtes incommodé par le froid. Tous les Tests que vous effectuez tant que vous subissez l'Exposition au Froid (**WFJDR**, page 181) un cran plus difficile."
+          },
+          {
+            "op": "tantQue",
+            "when": {
+              "kind": "has",
+              "who": "target",
+              "what": "effet",
+              "effet": "exposition-froid"
+            },
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "cran"
+              }
+            ]
           }
         ]
       },
@@ -3727,11 +3959,15 @@
             "texte": "**Peau luisante :** Des symboles ressemblant à des tatouages brillent sous votre peau. Cet éclat s'intensifie lorsque vous éprouvez une émotion. Vous subissez −1 DR aux Tests de Discrétion basés sur la vue."
           },
           {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "discretion"
-            },
-            "bonus": -1
+            "op": "testMod",
+            "amount": -1,
+            "unite": "dr",
+            "skills": [
+              {
+                "id": "discretion"
+              }
+            ],
+            "saufContexte": "aLOuie"
           }
         ]
       },
@@ -3899,8 +4135,22 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Agité : Vous avec tendance à ne pas vouloir rester au même endroit pendant longtemps et avez toujours besoin de vous déplacer. Cela s'aggrave lorsque vous êtes dans des espaces clos. Vous ne pouvez pas perdre d'État Exténué dans l'enceinte d'une grande cité (à l'exception de Middenheim)."
+            "op": "tantQue",
+            "when": {
+              "kind": "agglomeration",
+              "tailleMin": 4,
+              "saufLieux": [
+                "middenheim"
+              ]
+            },
+            "passive": [
+              {
+                "op": "etatTenace",
+                "etat": {
+                  "id": "extenue"
+                }
+              }
+            ]
           }
         ]
       },
@@ -3946,8 +4196,9 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Poilu : Les poils de votre corps poussent dru et lorsque vous les rasez, ils repoussent rapidement. Si vous n'êtes pas correctement vêtu pour résister à l'Exposition au Froid (WFJDR, page 181), vous ne subissez pas de pénalité aux Tests de Résistance, mais vous êtes assez laid à regarder."
+            "op": "weatherWard",
+            "volet": "froid",
+            "tenue": true
           }
         ]
       },
@@ -3999,8 +4250,14 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Musc : Vous exsudez un puissant musc naturel. Lorsque vous vous trouvez à 5 mètres ou moins de personnes avec un Échelon Or, les Tests de Sociabilité que vous effectuez avec eux subissent un malus de −1 DR."
+            "op": "testMod",
+            "amount": -1,
+            "unite": "dr",
+            "characteristic": "sociabilite",
+            "when": {
+              "kind": "interlocuteur",
+              "echelon": "or"
+            }
           }
         ]
       },

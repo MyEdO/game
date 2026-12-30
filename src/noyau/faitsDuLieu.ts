@@ -24,13 +24,14 @@ import {
   lieuxAuPhenomene,
   phenomenesALaRonde,
 } from './magieDuLieu';
-import { circonstancesDuGroupe, voileDuLieu } from './meteoDuLieu';
+import { circonstancesDuGroupe, dansLaBrumeDuTemps, voileDuLieu } from './meteoDuLieu';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { isFlankOrRear } from './monde/combatGeometry';
 import { cibleDegagee, distanceDeCombat, makeLosMemo, pointDeVueDe, tileSeenByFoe } from './monde/lineOfSight';
 import { estUnEspaceClos, type Pt } from './monde/path';
 import { sourcesEnVue } from './monde/porteurs';
+import { zoneCovers, zonesEnJeu } from './monde/zones';
 import { shipOfCrew } from './monde/shipPostes';
 import { terrainSousLeCorps } from './monde/spawn';
 import { eclairageDeLaCase, porteUneFlamme } from './monde/vision';
@@ -110,6 +111,11 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         return s.scene && pos ? terrainSousLeCorps(s.scene, pos, catalogueDu(s)) : undefined;
       },
       get pleinAir() { return circonstancesDuGroupe(get()).pleinAir; },
+      get dansLaBrume() {
+        const s = get(), pos = caseDuCorps(s, c);
+        if (pos && zonesEnJeu(s).some((z) => z.vapeur && zoneCovers(z, { ...c, pos }, s.scene, catalogueDu(s)))) return true;
+        return dansLaBrumeDuTemps(s, { ...c, ...(pos ? { pos } : {}) }, porteurDuFlow(s, c.id)?.compagnie);
+      },
       get calculDHumeur() { return get().vessel?.humeurACalculer === true; },
       get milieux() {
         const s = get();

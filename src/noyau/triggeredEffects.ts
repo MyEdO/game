@@ -128,6 +128,7 @@ import { touchActors } from './combatOrParty';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, resteEngageAuRoundSuivant } from '../engine/engagement';
 import { cranDeTaille } from '../engine/size';
+import { effectiveSkillCharKey } from '../engine/skills';
 import { porteeEnCases } from '../engine/grid';
 import { effetsDesAttributs } from '../engine/domainAttributes';
 import { distanceDeCombat } from './monde/lineOfSight';
@@ -846,6 +847,8 @@ export function ciblesDeLEffet(
   if (eff.etat && eff.etat !== ctx.conditionName) return aucune;
   if (eff.psychType && eff.psychType !== ctx.etatPsychologique) return aucune;
   if (eff.skills && !eff.skills.some((s) => s.id === ctx.test?.teste.skill?.id)) return aucune;
+  if (eff.characteristic && (!ctx.test || effectiveSkillCharKey(actor, ctx.test.teste, undefined, get().catalogue) !== eff.characteristic)) return aucune;
+  if (eff.enDefense && !ctx.test?.enDefense && ctx.test?.contexte !== 'dissipation') return aucune;
   // Filtre par TYPE d'attaque : un effet `attackType` ne réagit qu'à ce type.
   if (eff.attackType && eff.attackType !== ctx.attackType) return aucune;
   if (eff.domains && (!ctx.sortLance || (eff.source?.kind === 'sort' && eff.source.id === ctx.sortLance.id) || !eff.domains.some((id) => id === ctx.sortLance!.domain?.id))) return aucune;

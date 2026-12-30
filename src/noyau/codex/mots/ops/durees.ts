@@ -186,7 +186,7 @@ export const MOTS_DE_LA_DUREE = {
       : o.mode === 'plafond' ? t('codex.op.attenuationSubie.plafond', { n: o.blessures })
       : o.mode === 'diviser' ? t('codex.op.attenuationSubie.creature', { n: o.par, nom: refLabel('groups', { id: o.groupe.id }, undefined, cat) })
       : o.mode === 'sauvegarde' ? t('codex.op.attenuationSubie.sauvegarde', { trait: formatWardSave({ ...D10_AU_MOINS, source: { kind: 'trait', id: o.trait.id }, indice: o.trait.value === undefined ? '?' : humanizeFormula(o.trait.value, cat) }, cat), contre })
-      : t(o.mode === 'drSeul' ? 'codex.op.attenuationSubie.drSeul' : 'codex.op.attenuationSubie', { contre });
+      : t(o.mode === 'drSeul' ? 'codex.op.attenuationSubie.drSeul' : o.mode === 'sansPlancher' ? 'codex.op.attenuationSubie.sansPlancher' : 'codex.op.attenuationSubie', { contre });
   },
   immunitePsy: (o, cat) => t('codex.op.immunitePsy', { noms: o.psychTypes.map((id) => refLabel('psychology', { id }, undefined, cat)).join(', ') }) + (o.groupe ? t('codex.op.immunitePsy.groupe', { groupe: refLabel('groups', o.groupe, undefined, cat) }) : ''),
   porteeDeVoix: (o) => t('codex.op.porteeDeVoix', { n: o.facteur }),
@@ -216,6 +216,7 @@ export const MOTS_DE_LA_DUREE = {
     ...(o.reussite ? [t('codex.op.issueDuTest.reussite', { palier: libelleDeValeur(palierDuJetSchema, o.reussite) })] : []),
     ...(o.echec ? [t('codex.op.issueDuTest.echec', { palier: libelleDeValeur(palierDuJetSchema, o.echec) })] : []),
   ].join(', ') + porteeDuPassif(o, o.attaque ? [t('codex.op.issueDuTest.attaque', { portee: libelleDeValeur(attaqueAIssueSchema, o.attaque) })] : [], cat)
+    + (o.relanceDeChance ? t('codex.op.issueDuTest.relanceDeChance') : '')
     + (o.diseases ? t('codex.op.modificateurDeTest.contre', { traits: o.diseases.map((id) => refLabel('maladies', { id }, undefined, cat)).join(', ') }) : '') + (o.saufContexte ? t('codex.op.modificateurDeTest.exclusion', { contexte: libelleDeValeur(contexteDeTestSchema, o.saufContexte) }) : '') + echeance(o, cat) + usageDit(o),
   deuxJets: (o, cat) => t('codex.op.deuxJets') + porteeDuPassif(o, [], cat),
   severiteSubie: (o) => t('codex.op.severiteSubie', { mod: avecSigne(o.amount) }),

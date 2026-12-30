@@ -47,7 +47,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'etat': return cond.kind === 'etat' ? cond : { kind: 'etat', etat: '' };
     case 'compare': return cond.kind === 'compare' ? cond : { kind: 'compare', subject: { who: ACTEUR, field: 'woundsCurrent' }, op: '>=', value: 1 };
     case 'slThreshold': return cond.kind === 'slThreshold' ? cond : { kind: 'slThreshold', op: '>=', value: 6 };
-    case 'maladresse': return { kind: 'maladresse' };
+    case 'maladresse': case 'double': return { kind };
     case 'incantationCritique': return { kind: 'incantationCritique' };
     case 'touches': return cond.kind === 'touches' ? cond : { kind: 'touches', op: '>=', value: 1 };
     case 'location': return { kind: 'location', is: cond.kind === 'location' ? cond.is : hitLocationSchema.options[0] };
@@ -85,7 +85,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       const [terrain] = collectionDuCatalogue('terrains', cat);
       return terrain && { kind, who: ACTEUR, est: [terrain.id] };
     }
-    case 'pleinAir': case 'calculDHumeur': return { kind };
+    case 'pleinAir': case 'dansLaBrume': case 'calculDHumeur': return { kind };
     case 'milieu': {
       if (cond.kind === kind) return cond;
       const [milieu] = collectionDuCatalogue('milieux', cat);

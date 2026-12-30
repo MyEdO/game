@@ -22,7 +22,8 @@ import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { decelableEnEmbuscade } from '../../engine/perception';
 import { campOf } from '../../engine/relations';
-import { isOutOfAction, COND } from '../../engine/conditions';
+import { hasCondition, isOutOfAction, COND } from '../../engine/conditions';
+import { atteinteDuSens } from '../../engine/sequellesDuTest';
 import { idsDuNoeud } from '../../engine/disease';
 import { combatStakeRef, enjeuDAgirMalgre, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { pushCombatStep, drainPendingLog, enfilerAuJournal } from '../effets/journal';
@@ -150,7 +151,9 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   const branches = { onSuccess: EMPTY_FLOW, onFail: onLose }; // le guetteur résiste → pas de Surprise
   // UN SEUL jet d'embusqueur pour toute l'embuscade (l.77) : tiré ici, partagé par la bande et les inlines.
   const whenHolds = conditionsTenues(get());
-  const aT = rollFrozenOpposedAttacker(sneak, sujetDeLOpposition(opposition), difficulty, whenHolds, cat);
+  // VDM 05 l.142
+  const aLOuie = surprised.every((c) => hasCondition(c, COND.aveugle) || atteinteDuSens(c, undefined, 'vue', cat).length > 0);
+  const aT = rollFrozenOpposedAttacker(sneak, { ...sujetDeLOpposition(opposition), ...(aLOuie ? { contexte: 'aLOuie' as const } : {}) }, difficulty, whenHolds, cat);
   const veille = sentinelleQuiAlerte(get, surprised.filter(flaire), sneak, { aT, test: { skill: { id: 'discretion' } } }, difficulty, cat);
   enfilerAuJournal(get, set, veille.entrees, sneak.id);
   const aSurprendre = veille.alerte ? [] : surprised.filter((c) => !voyants.some((v) => v.garde === c));

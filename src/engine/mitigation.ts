@@ -47,8 +47,8 @@ export function attackHasKeyword(c: Combatant, keyword: 'magic', cat: Catalogue 
   return false;
 }
 
-/** Ce que l'atténuation juge de ce qui blesse : les Types de ses Dégâts, s'il est magique, d'où il vient, et qui frappe. */
-export interface SourceDeDegats { types: readonly string[]; magique: boolean; provenance: Weapon['type'] | 'sort' | 'priere' | 'autre'; attaquant?: Combatant }
+/** Ce que l'atténuation juge de ce qui blesse : les Types de ses Dégâts, s'il est magique, d'où il vient, la matière de l'arme, et qui frappe. */
+export interface SourceDeDegats { types: readonly string[]; magique: boolean; provenance: Weapon['type'] | 'sort' | 'priere' | 'autre'; matiere?: Weapon['matiere']; attaquant?: Combatant }
 
 type Portee = NonNullable<Extract<OpDAttenuation, { mode: 'degats' }>['contre']>;
 
@@ -64,6 +64,7 @@ export function joueContre(contre: Portee | undefined, source: SourceDeDegats | 
   const magique = source.magique || (!!source.attaquant && attackHasKeyword(source.attaquant, 'magic', cat));
   return (!contre.types || contre.types.some((t) => source.types.includes(t)))
     && !contre.saufTypes?.some((t) => source.types.includes(t))
+    && (!contre.matiere || contre.matiere === source.matiere)
     && (contre.magique === undefined || contre.magique === magique)
     && (!contre.provenance || PROVENANCES[contre.provenance].includes(source.provenance));
 }

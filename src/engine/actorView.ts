@@ -39,6 +39,7 @@ import { LOCALISATIONS_DE_COUP } from './localisations';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { armeAPoudre } from './oups';
 import { weaponIdentity } from './items/arme';
+import { isHeld } from './weaponLoad';
 import { sortsConnus } from './sortsDuPnj';
 import { effetsAgissants } from './suspension';
 import { champParesseux } from '../lib/paresseux';
@@ -80,6 +81,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     ...(c.bodyShape ? { forme: c.bodyShape } : {}),
     ...(c.dosesDuJour ? { dosesDuJour: c.dosesDuJour } : {}),
   };
+  champParesseux(vue, 'objetsPortes', () => (c.items ?? []).filter((it) => isHeld(c, it)));
   champParesseux(vue, 'sorts', () => sortsConnus(c, cat));
   champParesseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));
   champParesseux(vue, 'effetsDurables', () => effetsAgissants(c).flatMap((e) => (e.effectId ? [{ effet: e.effectId, surLeSort: e.surLeSort, localisation: e.localisation }] : [])));

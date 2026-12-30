@@ -188,7 +188,7 @@ export function issueDeLaDefense(get: Get, set: SetFn, target: Combatant, res: A
   const { defenderDetail: parade } = res;
   const cat = get().catalogue;
   const jet = hasActiveFlag(target, 'maladresseIgnoree') ? ECHEC_SANS_JET : parade;
-  return jet && parade?.mode ? jouerLIssueDuTest(get, target, { issue: issueDeTest(jet, { gagne: parade.success, net: parade.sl }, cat), de: parade.roll, jet: { porteur: target.id, teste: designeGaranti(defenseTestOf(target, parade.mode, res.parryWeapon, parade.competenceSubstituee, cat), target.id) }, set }) : [];
+  return jet && parade?.mode ? jouerLIssueDuTest(get, target, { issue: issueDeTest(jet, { gagne: parade.success, net: parade.sl }, cat), de: parade.roll, jet: { porteur: target.id, teste: designeGaranti(defenseTestOf(target, parade.mode, res.parryWeapon, parade.competenceSubstituee, cat), target.id), enDefense: true }, set }) : [];
 }
 
 /** L'échange contre la cible visée d'un tir qui a dévié dans la mêlée ; absent pour tout autre coup. LDB 14 l.116 */
