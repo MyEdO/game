@@ -838,12 +838,9 @@ export const mutationTables = datasetDe<typeof tablesDeCorruption>(mutationTable
  *  chargement et recherche par id dans `data/effectTables.ts`, depuis le schéma du dataset. */
 export { effectTables, findEffectTableById, rangeesNommees } from './effectTables';
 import { rangeesNommees } from './effectTables';
-const mutationParId = indexParId('mutations', mutations);
 /** Résout une Mutation (entité) par son `id` STABLE — lookup DONNÉE sans cycle (le résolveur de tirage
  *  `mutationById` de `data/mutations` importe le moteur → réservé au runtime de corruption). */
-export function findMutationById(id: string | null | undefined): MutationData | undefined {
-  return mutationParId(id);
-}
+export const findMutationById = (id: string): MutationData | undefined => entreeDe('mutations', id, catalogueDuProcessus());
 /** AA 10 l.175-193 ; ADE II 08 l.235-247. */
 export const siegeEngines = () => catalogueDesEngins;
 

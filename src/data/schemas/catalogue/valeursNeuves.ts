@@ -88,7 +88,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       const [terrain] = collectionDuCatalogue('terrains', cat);
       return terrain && { kind, who: ACTEUR, est: [terrain.id] };
     }
-    case 'pleinAir': case 'calculDHumeur': return { kind };
+    case 'pleinAir': case 'calculDHumeur': case 'seul': return { kind };
     case 'saison': return cond.kind === kind ? cond : { kind, parmi: [saisonSchema.options[0]] };
     case 'milieu': {
       if (cond.kind === kind) return cond;

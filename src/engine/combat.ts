@@ -107,7 +107,7 @@ import {
   type ModLine,
   type Main,
 } from './types';
-import { hitLocationByShape } from './localisationDuCoup';
+import { hitLocationByShape, localisationTouchee } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { passifsDesObjetsPortes } from './passifsDObjet';
 import {
@@ -1535,7 +1535,7 @@ function resultatChoisi(jet: JetDeTest, cible: Cible, defender: Combatant, visee
   const absentes = localisationsAbsentes(defender, cat);
   const rang = (r: number): [number, number, number, number] => {
     const e = evaluerLeDeChoisi(jet, r, cible, undefined, undefined, cat);
-    const lieu = visee ?? hitLocationByShape(reverseRoll(r), defender.bodyShape, cat);
+    const lieu = visee ?? localisationTouchee(reverseRoll(r), defender, cat);
     return [e.success ? 1 : 0, absentes.has(lieu) ? 0 : 1, e.isDouble ? 1 : 0, e.sl];
   };
   let choisi = 1;
@@ -1612,21 +1612,21 @@ export function armeDeMainPrincipale(c: Combatant, cat: Catalogue = catalogueDuP
 const objetTenu = (w: Weapon): boolean => estUneVraieArme(w) && w.derivedFromItem == null;
 
 /** ADE II 02 l.735 */
-const peutTomber = (cible: Combatant, w: Weapon, resolveTrapping: TrappingResolver): boolean => objetTenu(w) && !fixeeALaMain(cible, w, resolveTrapping);
+const peutTomber = (cible: Combatant, w: Weapon, resolveTrapping: TrappingResolver, cat: Catalogue): boolean => objetTenu(w) && !fixeeALaMain(cible, w, resolveTrapping, cat);
 
 /** L'arme tenue que `cible` perd au mode de touche `desarmement` : celle de la parade, sinon celle de la main, même
  *  Défensive ou à distance ; une arme de profil peut ne pas préciser sa main. CRB 021 l.195 */
-export function armeDeLaParadeOuDeLaMain(cible: Combatant, parade: Weapon | undefined, resolveTrapping: TrappingResolver): Weapon | undefined {
+export function armeDeLaParadeOuDeLaMain(cible: Combatant, parade: Weapon | undefined, resolveTrapping: TrappingResolver, cat: Catalogue): Weapon | undefined {
   const tenues = cible.weapons.filter((w) => w.mountSide === undefined && objetTenu(w));
   const arme = parade ? armeTenueDe(parade, cible.weapons) : tenues.find((w) => w.hand === 'main') ?? tenues.find((w) => w.hand === undefined);
-  return arme && arme.mountSide === undefined && peutTomber(cible, arme, resolveTrapping) ? arme : undefined;
+  return arme && arme.mountSide === undefined && peutTomber(cible, arme, resolveTrapping, cat) ? arme : undefined;
 }
 
 /** L'arme tenue que `cible` perd à l'action `desarmer` : la principale, sinon une autre arme tenue. LDB 10 l.308 */
 export function armeADesarmer(cible: Combatant, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
   const arme = armeTenueDe(armeDeMainPrincipale(cible, cat), cible.weapons);
-  if (peutTomber(cible, arme, resolveTrapping)) return arme;
-  return cible.weapons.find((w) => w.mountSide === undefined && peutTomber(cible, w, resolveTrapping));
+  if (peutTomber(cible, arme, resolveTrapping, cat)) return arme;
+  return cible.weapons.find((w) => w.mountSide === undefined && peutTomber(cible, w, resolveTrapping, cat));
 }
 
 /** Arme d'une attaque gratuite, construite depuis sa manœuvre : libellé (`def.label`), NOM unique de la
@@ -2558,7 +2558,7 @@ function applyHit(
   weapon = profilDuCoup(weapon, withholding, cat);
   // Un OBJET INANIMÉ (structure/véhicule/affût) n'a PAS de Tableau de Localisation → aucune localisation
   // (l'affichage omet alors le membre, et le résolveur de Blessures l'ignore déjà : armure 0 partout).
-  const loc = isInanimate(defender) ? undefined : (forcedLoc ?? hitLocationByShape(reverseRoll(atkBd.roll), defender.bodyShape, cat));
+  const loc = isInanimate(defender) ? undefined : (forcedLoc ?? localisationTouchee(reverseRoll(atkBd.roll), defender, cat));
   const tiree = localisationDeLaCoque(defender, atkBd.roll, derivation.cote, cat);
   const imposee = isVehicle(defender) ? entreeDe('trappings', weapon.munition, cat)?.sousLaFlottaison : undefined; // DPG 30 l.151
   const emplacement = imposee ? { id: imposee.id } : derivation.emplacement ?? (tiree && { id: tiree });

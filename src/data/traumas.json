@@ -1094,6 +1094,64 @@
     }
   },
   {
+    "id": "cicatrice-de-demangeaisons",
+    "type": "traumas",
+    "label": "Cicatrice de démangeaisons",
+    "cosmetic": true,
+    "passiveKind": "intrinseque",
+    "ops": [],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "demangeaisons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0b09971a6d7e8edd"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 188
+    }
+  },
+  {
+    "id": "cicatrice-de-demangeaisons-a-la-tete",
+    "type": "traumas",
+    "label": "Cicatrice de démangeaisons à la tête",
+    "cosmetic": true,
+    "passiveKind": "intrinseque",
+    "ops": [
+      {
+        "op": "charMod",
+        "characteristic": "sociabilite",
+        "mod": -1
+      }
+    ],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "demangeaisons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0b09971a6d7e8edd"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 188
+    }
+  },
+  {
     "id": "balle-anti-magie-logee",
     "type": "traumas",
     "label": "Balle anti-magie logée",

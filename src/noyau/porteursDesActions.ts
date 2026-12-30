@@ -15,6 +15,7 @@ import type { StationAPrendre } from './stationABord';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { itemLabel } from '../engine/items/don';
 import { nomDe } from '../engine/nom';
+import { SANS_TEST } from '../engine/sortsDuPnj';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { offreDeDefense } from './combat/choixDeDefense';
@@ -118,6 +119,8 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
    *  l'alvéole du sort, et lui que le geste secondaire de Focalisation paramètre. */
   'sorts-du-heros': porteurDeSort,
   'sorts-en-action-gratuite': porteurDeSort,
+  /** Un Sort que le porteur lance sans Test (`incanterLeSort`). EDOC 12 l.87 */
+  'sorts-sans-test': declarerPorteur(['spellId', 'itemUid'], (c) => { const { id, label } = c as { id: string; label: string }; return { porteurId: id, args: { spellId: id, itemUid: SANS_TEST }, label }; }),
   /** Un parchemin du porteur et le Sort qu'il porte (`incanterLeSort`). ADE II 04 l.420 */
   parchemins: declarerPorteur(['spellId', 'itemUid'], (c, cat) => {
     const { item, sort } = c as ParcheminPorte;

@@ -414,6 +414,16 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
     expect(ligne('marchand', 'mensonge') - ligne('mendiant', 'mensonge')).toBe(10);
   });
 
+  it('la salle démasque moins bien un visage difforme, qui ne change rien à un discours (EDOC 12 l.116)', () => {
+    const contre = (facon: 'mensonge' | 'discours', mutations: unknown[]) => {
+      const o = ville(ELU, { affaires }, { heros: { career: 'marchand', careerLevel: 2 } });
+      Object.assign(etat(o).party[0], { mutations });
+      return fermer(o, () => oppositionAuConseil(etat(o), A, ELU, etat(o).party[0], { deliberation: IMPOT, voix: facon === 'discours' ? null : 'temple', issue: 'impot-bas', facon } as never)?.valeur ?? 0);
+    };
+    const DIFFORME = { id: 'visage-de-test', label: 'Visage', kind: 'physique', passive: [{ op: 'incomingTestMod', skills: [{ id: 'intuition' }], amount: -20, contexte: 'mensonge' }] };
+    expect((['mensonge', 'discours'] as const).map((f) => contre(f, [DIFFORME]) - contre(f, []))).toEqual([-20, 0]);
+  });
+
   it('un mensonge gagne la voix ; démasqué, la rend hostile ; le Menteur n’a personne contre lui (CRB 028 l.38 ; LDB 10 l.796)', () => {
     const essai = (de: number, talents: { talentId: string; times: number }[] = [], adverse = 96) => {
       const o = beauParleur({ affaires }, { talents });

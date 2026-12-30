@@ -402,7 +402,7 @@ export const DR_DU_DESARMEMENT = 4;
  *  ses Dégâts. CRB 021 l.195 ; CRB 115 l.204-215 */
 function desarmement({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
   if (res.netSL < DR_DU_DESARMEMENT || sizeGap(target.size, attacker.size, catalogueDu(etat)) > 0) return null;
-  if (!armeDeLaParadeOuDeLaMain(target, res.parryWeapon, objetDuNarratif(etat.campaignNarratif, catalogueDu(etat)))) return null;
+  if (!armeDeLaParadeOuDeLaMain(target, res.parryWeapon, objetDuNarratif(etat.campaignNarratif, catalogueDu(etat)), catalogueDu(etat))) return null;
   return { issue: { genre: 'desarmement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'desarmement' };
 }
 

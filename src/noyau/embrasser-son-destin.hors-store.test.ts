@@ -96,7 +96,7 @@ function lancerSurLesEnnemis(combat: ReturnType<typeof ouvrirLeCombat>): void {
 }
 
 function effetDeFuite(banc: Banc, acteur: Combatant) {
-  return banc.getState().battle!.combatants.find((c) => c.id === acteur.id)?.activeEffects?.find((effet) => effet.fleeForbidden);
+  return banc.getState().battle!.combatants.find((c) => c.id === acteur.id)?.activeEffects?.find((effet) => effet.passive?.some((o) => o.op === 'forbidFlee'));
 }
 
 function passerAuTourSuivant(banc: Banc): void {

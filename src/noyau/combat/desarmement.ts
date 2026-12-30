@@ -147,7 +147,7 @@ export function jouerLeDesarmer(get: Get, set: SetFn, attaquant: Combatant, port
  */
 export function jouerLeDesarmement(get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup, suivant: QueueDuCoup): boolean {
   const cat = get().catalogue;
-  const arme = armeDeLaParadeOuDeLaMain(target, q.res.parryWeapon, objetDuNarratif(get().campaignNarratif, cat));
+  const arme = armeDeLaParadeOuDeLaMain(target, q.res.parryWeapon, objetDuNarratif(get().campaignNarratif, cat), cat);
   if (!arme) return false;
   const faits = faitsDeLaSaisie(attacker, target, arme, cat);
   const humain = tenuParUnHumain(get(), attacker.id);

@@ -5,7 +5,7 @@ import type { CascadeStep } from '../pendings/cascade';
 import type { ReactionDeBouclier } from '../pendings/test';
 import type { PendingCasseDArme, QueueDuCoup } from '../pendings/suiteDuCoup';
 import type { Combatant, HitLocation, ItemInstance, Weapon } from '../../engine/types';
-import { hitLocationByShape } from '../../engine/localisationDuCoup';
+import { localisationTouchee } from '../../engine/localisationDuCoup';
 import { brasDeLaMain } from '../../engine/localisations';
 import { evDuGeste, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
@@ -517,7 +517,7 @@ const degatsDeLOups = (c: Combatant, weapon: Weapon, r: OupsResolved, cat: Catal
   effectiveWeaponDamage(armeALaBandeDuTir(weapon, null, cat), forceDuPorteur(c, cat), cat) + (jetDuTest(r) % 10);
 
 /** La Localisation de `cible` que donne le Test de l'Oups `r`. LDB 13 l.159 */
-const localisationDeLOups = (r: OupsResolved, cible: Combatant, cat: Catalogue): HitLocation => hitLocationByShape(reverseRoll(jetDuTest(r)), cible.bodyShape, cat);
+const localisationDeLOups = (r: OupsResolved, cible: Combatant, cat: Catalogue): HitLocation => localisationTouchee(reverseRoll(jetDuTest(r)), cible, cat);
 
 /** Le jet pour toucher d'un Oups : le Test qui l'a causé, un échec, et le numéro de sa Localisation (`JetPourToucher`).
  *  LDB 14 l.30, l.34 ; CRB 036 l.92 */
@@ -595,7 +595,7 @@ function jouerLeRate(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r: Oups
   if (!cible || !vers || !c.pos) return [];
   if (toucheAffaiblie !== undefined) {
     const sansExplosion: Weapon = { ...weapon, qualities: weapon.qualities.filter((q) => !qualiteACapacite({ ...weapon, qualities: [q] }, 'explosion', cat)) };
-    const lieu = hitLocationByShape(reverseRoll(jetDuTest(r)), cible.bodyShape, cat);
+    const lieu = localisationTouchee(reverseRoll(jetDuTest(r)), cible, cat);
     return toucherDeLOups(c, sansExplosion, cible, lieu, toucheAffaiblie + (jetDuTest(r) % 10), jetDeLOups(r), cat, crochetsDeBlessure(get, set).onPerteHorsCoup);
   }
   if (!chute) return [];
@@ -670,7 +670,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
       const critiqueId = r.ops && ouvrirLeCritique(c, r.id, jeuDeCritique(false, catalogue)); // CRB 036 l.91
       if (!critiqueId) c.criticalWounds = (c.criticalWounds ?? 0) + 1; // LDB 14 l.29
       if (r.ops) log.push(...applyOps(c, r.ops, { ...contexteDeLOups(get().forgerUnId, catalogue), location: leg, des, critiqueId }), ...cloreLeCritique(c, critiqueId, catalogue));
-      else log.push(...poserLesSequelles(c, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), bonusDe(c, 'endurance', undefined, catalogue), leg, catalogue)]));
+      else log.push(...poserLesSequelles(c, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), bonusDe(c, 'endurance', undefined, catalogue), leg, catalogue)], catalogue));
       break;
     }
     case 'hitAlly': {

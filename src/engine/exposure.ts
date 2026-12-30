@@ -40,7 +40,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import { effetsAgissants, leverLaSuspension, suspendSource } from './suspension';
-import { passiveMods } from './trauma';
+import { opsDuPorteur, passiveMods } from './trauma';
 import { renvoiDeLObjet } from './items/connaissance';
 
 export type ExposureSeverity = 'clement' | 'difficile' | 'extreme';
@@ -218,6 +218,7 @@ export function applyExposureFailure(
   const desavantage = penaliteDEchec('exposition', cat) === 'desavantage';
   const sansCritique = chuteSansCritique('exposition', cat);
   const source = { kind: 'regle', id: 'exposition' } as const;
+  const facteur = opsDuPorteur(c, 'gainMultiplie', cat).reduce((n, o) => (o.exposition === kind ? n * o.facteur : n), 1); // EDOC 12 l.93
   let wounds = 0;
   if (failures <= 2) {
     const pertes: Applique = [];
@@ -225,16 +226,16 @@ export function applyExposureFailure(
       // CRB 037 l.57-59
       applyActiveEffect(c, { label, effectId, source, bonus: 0, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
     } else for (const k of (failures === 1 ? PREMIER_ECHEC : SECOND_FAIL)[kind]) {
-      applyActiveEffect(c, { label, effectId, source, characteristic: k, bonus: -10, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
+      applyActiveEffect(c, { label, effectId, source, characteristic: k, bonus: -10 * facteur, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
     }
-    const extenue = kind === 'chaleur' ? poserLEtat(c, 'extenue', 1, cat, { source: { entite: source, libelle: label } }) : []; // LDB 18 l.330
+    const extenue = kind === 'chaleur' ? poserLEtat(c, 'extenue', facteur, cat, { source: { entite: source, libelle: label } }) : []; // LDB 18 l.330
     const penalite = entreeDeFait(c, {
       genre: 'privation', cible: c.id, camp: campOf(c), besoin: kind, valeur: 1,
       ...(failures === 2 ? { aggrave: true } : {}), ...(desavantage ? { desavantage: true } : {}),
     });
     log.push(penalite, ...pertes, ...extenue);
   } else {
-    wounds = degatsDePrivation(bonusDe(martyr?.pretre ?? c, 'endurance', undefined, cat) + (martyr?.ajoutAuBE ?? 0), garanti(jet, c.id, 'dé de l’Exposition')); // LDB 18 l.330, l.334
+    wounds = degatsDePrivation(bonusDe(martyr?.pretre ?? c, 'endurance', undefined, cat) + (martyr?.ajoutAuBE ?? 0), garanti(jet, c.id, 'dé de l’Exposition')) * facteur; // LDB 18 l.330, l.334
     const consequences: Applique = martyr ? [entreeDeFait(c, faitDeMartyr(c, martyr.pretre), { entite: source, libelle: label })] : [];
     const dues = blessuresDExposition(c, kind);
     const perdues = (sansCritique ? perteSansCritique(cat) : perdre)(martyr?.pretre ?? c, { blessures: wounds, lieu: 'corps', auteur: null, mitigation: { pa: 'ignores', be: 'deduit' }, source: { entite: source, libelle: label } }, consequences);
