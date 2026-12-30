@@ -70,6 +70,10 @@ export function dessinDuCorps({ id }: { id: CorpsId }, cat: Catalogue = catalogu
   return { svg, pointDeTete, sommet };
 }
 
+/** L'humeur que la tenue `id` donne au visage de qui la porte. MyEdO/game#6425 */
+export const humeurDeLaTenue = (id: string, cat: Catalogue = catalogueDuProcessus()) => ligneDeGardeRobe('tenue', id, cat)?.humeur;
+export type Humeur = NonNullable<ReturnType<typeof humeurDeLaTenue>>;
+
 /** Le dessin d'une tête : son document SVG, au repère de la tête, ses dessins de face s'il en a
  *  d'autres, et le haut de son dessin. */
 export type DessinDeLaTete = Pick<LigneDeGardeRobe<'tete'>, 'svg' | 'visages' | 'visagesDeFace' | 'sommet'>;

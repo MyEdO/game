@@ -36,6 +36,8 @@ export type Sexe = z.infer<typeof sexeSchema>;
 
 /** La corpulence d'un personnage, de maigre à gros (`src/lib/corpulence.ts`). */
 export const corpulenceSchema = z.number().min(0).max(1);
+/** La taille d'un personnage, rapportée à celle de son peuple. */
+const statureSchema = z.number().min(0.8).max(1.2);
 
 /** Palette d'un personnage ou d'un élément 3D : une couleur du nuancier (`materials.json`, domaine `couleur`) par
  *  emplacement de palette. */
@@ -46,6 +48,7 @@ export const couleursSchema = z.partialRecord(slotSchema, ref('material', undefi
 export const entityAppearanceSchema = nommerChamps(z.strictObject({
   sex: sexeSchema.optional(),
   build: corpulenceSchema.optional(),
+  stature: statureSchema.optional(),
   species: especeDApparenceSchema.optional(),
   rendu: ref('raceAppearance').optional(),
   tenue: tenueFermeeSchema.optional(),
@@ -56,11 +59,11 @@ export const entityAppearanceSchema = nommerChamps(z.strictObject({
   apparencesObjets: apparencesDObjetsSchema.optional(),
   embleme: emblemeSchema.optional(),
   couleurs: couleursSchema.optional(),
-}), { habit: { label: 'habit', hint: 'Tenue de la garde-robe portée hors de toute carrière' }, embleme: { label: 'emblème' }, couleurs: { label: 'couleurs', hint: 'Couleur du nuancier par emplacement de palette ; absente, celle de la créature ou de la race de rendu, sinon la matière du modèle ; la teinte d’un objet passe devant' }, sex: { label: "sexe" }, build: { label: 'corpulence', hint: 'De 0, maigre, à 1, gros ; absente, moyenne' }, species: { label: "espèce" }, rendu: { label: 'race de rendu', hint: 'Corps et tête dessinés ; absente, ceux de l’espèce' }, tenue: { label: "tenue" }, armurePortee: { label: "armure portée", hint: "Armure de statbloc dessinée ; absente : dessinée si la matière lue du Trait Armure n’est pas la peau ; non : jamais" }, apparencesObjets: { label: "apparences d’objets", texte: { regime: "technique" } } });
+}), { stature: { label: 'taille', hint: 'De 0,8, petit, à 1,2, grand, pour son peuple' }, habit: { label: 'habit', hint: 'Tenue de la garde-robe portée hors de toute carrière' }, embleme: { label: 'emblème' }, couleurs: { label: 'couleurs', hint: 'Couleur du nuancier par emplacement de palette ; absente, celle de la créature ou de la race de rendu, sinon la matière du modèle ; la teinte d’un objet passe devant' }, sex: { label: "sexe" }, build: { label: 'corpulence', hint: 'De 0, maigre, à 1, gros ; absente, moyenne' }, species: { label: "espèce" }, rendu: { label: 'race de rendu', hint: 'Corps et tête dessinés ; absente, ceux de l’espèce' }, tenue: { label: "tenue" }, armurePortee: { label: "armure portée", hint: "Armure de statbloc dessinée ; absente : dessinée si la matière lue du Trait Armure n’est pas la peau ; non : jamais" }, apparencesObjets: { label: "apparences d’objets", texte: { regime: "technique" } } });
 
-/** Le porteur d'une tenue sur l'illustration de sa carrière : son peuple, son sexe, sa corpulence et ses couleurs, que prennent la galerie et les
+/** Le porteur d'une tenue sur l'illustration de sa carrière : son peuple, son sexe, sa corpulence, sa taille et ses couleurs, que prennent la galerie et les
  *  figurants anonymes (`pionDeCarriere`, `src/hote/galerieDesPions.ts`). */
 export const porteurSchema = structureDuDomaine(nommerChamps(
-  z.strictObject({ species: especeDApparenceSchema.optional(), sex: sexeSchema.optional(), build: corpulenceSchema.optional(), couleurs: couleursSchema.optional() }),
-  { species: { label: 'peuple' }, sex: { label: 'sexe' }, build: { label: 'corpulence', hint: 'De 0, maigre, à 1, gros ; absente, moyenne' }, couleurs: { label: 'couleurs', hint: 'Cheveux, peau et yeux du nuancier' } },
+  z.strictObject({ species: especeDApparenceSchema.optional(), sex: sexeSchema.optional(), build: corpulenceSchema.optional(), stature: statureSchema.optional(), couleurs: couleursSchema.optional() }),
+  { species: { label: 'peuple' }, sex: { label: 'sexe' }, build: { label: 'corpulence', hint: 'De 0, maigre, à 1, gros ; absente, moyenne' }, stature: { label: 'taille', hint: 'De 0,8, petit, à 1,2, grand, pour son peuple ; absente, elle varie d’une personne à l’autre' }, couleurs: { label: 'couleurs', hint: 'Cheveux, peau et yeux du nuancier' } },
 ), { raison: 'le porteur d’une tenue sur l’illustration de sa carrière : seule la garde-robe le compose', ticket: 6425 });

@@ -39,6 +39,24 @@ const armePortee = (svg: string, dessin: string) => {
 const poseDuTemoin = (svg: string, temoin: string) => new RegExp(`<path d="([^"]*)" data-temoin="${temoin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`).exec(svg)?.[1];
 
 describe('figurines depuis l’apparence de l’hôte', () => {
+  it('élargit un corps gros et amincit un corps décharné, à la même hauteur', () => {
+    const largeur = (build: number) => {
+      const svg = figurine(humain([], { build }), 'heros'), i = svg.indexOf('data-piece="torse"');
+      return Math.max(...[...svg.slice(i < 0 ? 0 : i).matchAll(/[ MCQL](-?[\d.]+),(-?[\d.]+)/g)].filter(([, , y]) => +y! < -34 && +y! > -42).map(([, x]) => Math.abs(+x!)));
+    };
+    expect(largeur(1)).toBeGreaterThan(largeur(0.5));
+    expect(largeur(0)).toBeLessThan(largeur(0.5));
+    const taille = (build: number) => hauteurDeLaFigurine(humain([], { build }));
+    expect(taille(1)).toBeCloseTo(taille(0), 0);
+  });
+
+  it('grandit un porteur de haute taille par les jambes plus que par la tête', () => {
+    const [grand, petit] = [1.15, 0.85].map((stature) => humain([{ cle: { champ: 'tete', id: 'humain' }, label: 'Tête' }], { stature }));
+    expect(hauteurDeLaFigurine(grand)).toBeGreaterThan(hauteurDeLaFigurine(petit));
+    const part = (a: Apparence) => -teteDeLaFigurine(a, 'heros')[1] / hauteurDeLaFigurine(a);
+    expect(part(grand)).toBeGreaterThan(part(petit));
+  });
+
   it('serre une arme à deux mains de ses deux poings, chacun sur elle, une arme à une main d’un seul', () => {
     const lance = (mains: 1 | 2): Element => ({ cle: { champ: 'apparence', id: 'hache_naine', racine: 'hache' }, label: 'Hache', point: 'main', mains });
     /** De combien chaque poing s'écarte de l'axe de l'arme. */
@@ -136,7 +154,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
 
     it('une coiffure rase ôte la couleur des cheveux de la tête, et d’elle seule', () => {
       const palette = { cheveux: '#aa5511' };
-      const rasee = '<g style="--cheveux:initial;--cheveux-ombre:initial">';
+      const rasee = '<g style="--cheveux:initial;--cheveux-ombre:initial;--cheveux-contour:initial">';
       const tueur = figurine(humain([tete('humain'), coiffure('crete')], { palette }), 'heros');
       expect(tueur).toContain(`${rasee}${deTroisQuarts(dessinDeLaTete({ id: 'humain' }).svg)}</g>`);
       expect(tueur).toContain('--cheveux:#aa5511');
@@ -173,7 +191,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       const pion = figurine(petit, 'heros');
       expect(pion).toContain('scale(0.5)');
       expect(pion).toContain('<g transform="scale(1,0.5)">');
-      expect(pion).toContain('scale(1.88)');
+      expect(pion).toContain('scale(1.88,1.88)');
     });
 
     it('allonge les bras depuis l’épaule, l’arme suivant le poing à sa taille', () => {

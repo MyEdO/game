@@ -64,6 +64,7 @@ import {
   nomDePointSchema,
   pointsSchema,
   cacheDuCorpsSchema,
+  humeurSchema,
   priseEnMainSchema,
   surLEcuSchema,
 } from '../../grammaire/figurine';
@@ -107,7 +108,7 @@ export type CategorieDePiece = keyof typeof LIBELLES_DE_CATEGORIE;
 const chargeParDiscriminant = {
   tete: ['svg', 'visages', 'svgFeminin', 'visagesFeminins', 'visagesDeFace', 'sommet'],
   coiffure: ['svg', 'rase', 'auVisage', 'sommet'],
-  tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'barbe', 'variantesPieces', 'masque', 'arme', 'embleme', 'porteur', 'parDefaut'],
+  tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'barbe', 'humeur', 'variantesPieces', 'masque', 'arme', 'embleme', 'porteur', 'parDefaut'],
   emplacement: ['couvreChef'],
   piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'allures', 'sommet', 'couvreLeTorse', 'chausse', 'facultative', 'manches', 'coupeDesManches', 'mains', 'points', 'tailleDeLEmbleme', 'pose', 'geste', 'prise'],
   variante: ['piece', 'dessins', 'allures', 'sommet', 'cacheDuCorps', 'manches', 'coupeDesManches', 'points', 'tailleDeLEmbleme'],
@@ -207,6 +208,7 @@ const doc = document(
     couleurs: couleursSchema.optional(),
     coiffure: ref('gardeRobe', undefined, 'coiffure').optional(),
     barbe: ref('gardeRobe', undefined, 'coiffure').optional(),
+    humeur: humeurSchema.optional(),
     habille: habilleSchema.optional(),
     pieces: refs('gardeRobe', { min: 1, sousListe: 'piece' }).optional(),
     variantesPieces: variantesPiecesSchema.optional(),
@@ -256,6 +258,7 @@ const doc = document(
     couleurs: { label: 'Couleurs', hint: 'Couleurs de la tenue par emplacement de palette' },
     coiffure: { label: 'Coiffure', hint: 'Coiffure portée avec la tenue' },
     barbe: { label: 'Barbe portée', hint: 'Barbe ou moustache portée avec la tenue, en plus de la coiffure' },
+    humeur: { label: 'Humeur du visage', hint: 'L’air que prend le visage de qui porte la tenue : ses yeux, ses sourcils et sa bouche ; absente, les traits de sa tête' },
     habille: { label: 'Habille', hint: 'L’objet ou la tenue que l’ensemble revêt' },
     pieces: { label: 'Pièces', hint: 'Pièces de l’ensemble, dans l’ordre' },
     variantesPieces: { label: 'Variantes des pièces', hint: 'Apparence d’une pièce portée, de l’ensemble de la tenue ou d’une armure ; absente, la pièce elle-même' },
