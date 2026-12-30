@@ -25,9 +25,15 @@ export function partageDuDossier(dossier: string): PartageSurDisque {
   };
 }
 
+/** Le dossier que le lanceur de la suite ouvre à ses workers, hors de l'arbre ; absent hors de lui. */
+const dossierDuLancement = (): string | undefined => process.env.WFRP_TESTS_PARTAGE;
+export const CONTRATS_DE_DERIVATION = [{ fonction: dossierDuLancement, namespace: '/tmp' }];
+
 /** Le partage de la sorte `sorte` du lancement ; `null` hors du lanceur de la suite. */
-export const partageSurDisque = (sorte: string): PartageSurDisque | null =>
-  (process.env.WFRP_TESTS_PARTAGE ? partageDuDossier(join(process.env.WFRP_TESTS_PARTAGE, sorte)) : null);
+export function partageSurDisque(sorte: string): PartageSurDisque | null {
+  const dossier = dossierDuLancement();
+  return dossier ? partageDuDossier(join(dossier, sorte)) : null;
+}
 
 /** Les jugements de composition (`partagerLesJugements`) que tient le partage `p`, un texte vide par composition jugée. */
 export const jugementsDuPartage = (p: PartageSurDisque): JugementsPartages => ({ deja: (cle) => p.lire(cle) !== undefined, retenir: (cle) => p.poser(cle, '') });
