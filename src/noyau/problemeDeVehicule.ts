@@ -8,9 +8,9 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { etatAZeroTenu } from '../engine/shipBuild';
-import { hasCondition, isOutOfAction, retirerLEtat } from '../engine/conditions';
+import { hasCondition, isOutOfAction, retirerLEtat, tickDurations } from '../engine/conditions';
 import { isVehicle, seDeplace } from '../engine/coque';
-import type { FlowTestNode } from '../engine/flowCore';
+import { spellOps, type FlowTestNode } from '../engine/flowCore';
 import { entreeDeConsequencePerdue, entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -58,6 +58,12 @@ export const vehiculeForce = (plan: TravelPlan, cat: Catalogue): boolean =>
 /** `vehicule` ne se conduit plus : hors d'usage, ou une épave. EDOC 07 l.268, l.274 ; SWC 05 l.95 ; EW 19 l.122 */
 export const vehiculeHorsDUsage = (vehicule: Combatant | undefined, cat: Catalogue): boolean =>
   !!vehicule && (hasCondition(vehicule, VEHICULE_HORS_D_USAGE, cat) || !!etatAZeroTenu(vehicule, cat));
+
+/** Un Round de plus pour les délais de `vehicule` : ce qu'ils en disent, et le problème que leur fin lui fait subir. EDOC 07 l.280 */
+export function userLesDelais(vehicule: Combatant, cat: Catalogue): { journal: EntreeDuJournal[]; probleme?: string } {
+  const { journal, echus } = tickDurations(vehicule, cat);
+  return { journal, probleme: echus.flatMap(({ flowAtExpiry }) => spellOps(flowAtExpiry, 'target')).flatMap((o) => (o.op === 'subirUnProbleme' && o.id ? [o.id.id] : []))[0] };
+}
 
 /** L'id de la table des Problèmes de véhicule. EDOC 07 l.259-264 */
 export const PROBLEMES_DE_VEHICULE = 'problemes-vehicule';

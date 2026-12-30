@@ -14,7 +14,7 @@ import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/pour
 import { catalogueDu } from '../engine/catalogueDu';
 import { carryOverState, sortieDeRencontre } from '../engine/persistence';
 import { comparerEn4e } from '../engine/combat';
-import { COND, conditionGating, isConditionLocked, estTerrasse, resserrerLEtreinte, retirerLEtat, tickDurations } from '../engine/conditions';
+import { COND, conditionGating, isConditionLocked, estTerrasse, resserrerLEtreinte, retirerLEtat } from '../engine/conditions';
 import {
   avanceDeRuptureComplexe, avancerLesCoureurs, DR_DU_COUP_RECU, drDeProgression, environnementDe, epreuveDEpuisement, obstacleDevant, obstaclesPossibles,
   pointsDeDepart, pointsDeLaRangee, pointsParRound, rangeeDeProgression, type ObstaclePose, type PositionsDeCourse,
@@ -59,6 +59,7 @@ import {
   PROBLEMES_DE_VEHICULE,
   suiteDuProbleme,
   finirAPied,
+  userLesDelais,
   vehiculeAuPas,
   vehiculeForce,
   vehiculeHorsDUsage,
@@ -751,15 +752,6 @@ function subirLeProbleme(get: Get, set: Set, step: CascadeStep, id: string, tire
   return reprise ? { applique: [...avant, ...dites], insert: [reprise] } : briserLeVehicule(get, set, id, subie, [...avant, ...dites], step.meta?.apresSuite ?? []);
 }
 
-/** Un Round de plus pour les délais du véhicule de la course : ce qu'ils en disent, et le problème que leur fin lui fait
- *  subir, celui de l'allure forcée. EDOC 07 l.280 */
-function userLeVehicule(get: Get): { journal: EntreeDuJournal[]; probleme?: string } {
-  const s = get();
-  if (!laCourse(get).attelage || !s.travelPlan?.vehicle) return { journal: [] };
-  const { journal, echus } = tickDurations(s.travelPlan.vehicle, catalogueDu(s));
-  return { journal, probleme: echus.flatMap(({ flowAtExpiry }) => spellOps(flowAtExpiry, 'target')).flatMap((o) => (o.op === 'subirUnProbleme' && o.id ? [o.id.id] : []))[0] };
-}
-
 /** Le véhicule de `cocher`, brisé, laisse ses occupants à pied. EDOC 07 l.266-286 */
 function suivreLAttelage(get: Get, set: Set, { cocher: id }: Extract<Cloture, { verbe: 'suivreLAttelage' }>): void {
   const { passagers = [] } = laCourse(get).attelage ?? {};
@@ -881,7 +873,8 @@ export const TABLES = {
       }
       const cocher = laCourse(get).attelage?.cocher;
       const lent = cocher !== undefined && auPas(get(), laCourse(get), cocher);
-      const { journal, probleme } = userLeVehicule(get);
+      const vehicule = cocher === undefined ? undefined : get().travelPlan?.vehicle;
+      const { journal = [], probleme } = vehicule ? userLesDelais(vehicule, catalogueDu(get())) : {};
       if (cocher === undefined || !probleme) return { applique: [...applique, ...journal], insert };
       // Le véhicule que son allure forcée brise n'a plus rien à tirer. EDOC 07 l.280
       const brise = subirLeProbleme(get, set, step, cocher, probleme, lent, [...applique, ...journal]);
