@@ -577,8 +577,8 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             ne lisent ni ne posent d'état de combat ni de flux : IA (`ai.ts`), apparition
                             (`spawn.ts`), navires (`ship*.ts`), narratif de
                             campagne, pièces, vision, authoring ASCII (`asciiMap.ts`, et son export inverse `sceneToAscii.ts`).
-  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 42 types exportés,
-                            dont 25 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 17
+  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 41 types exportés,
+                            dont 24 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 17
                             MANUSCRITS : `Scene`, `SceneDeLaPartie` (la scène et ce que la partie y change),
                             `SolPose`, `BatimentDeplace`, `PorteurDeVerrous`, `SceneEntity`, `SceneDuVolume` (la scène vue par son
                             volume, tirée de `CHAMPS_DU_VOLUME`), `SceneDesToits`, `SceneDuBati` et

@@ -31,7 +31,7 @@ const TOUT_POSITIONNE: Scene = {
   ],
   entities: [
     { id: 'depart', kind: 'heroStart', pos: { x: 1, y: 1 } },
-    { id: 'pnj', kind: 'personnage', vehicule: { id: 'caraque' }, pos: { x: 4, y: 5 }, postes: [{ engin: { id: 'canon' }, anchor: { x: 5, y: 5 } }] },
+    { id: 'pnj', kind: 'personnage', vehicule: { id: 'caraque' }, pos: { x: 4, y: 5 }, postes: [{ engin: { id: 'canon' } }] },
     { id: 'tonneau', kind: 'prop', pos: { x: 6, y: 2 }, calage: { x: 0.5, y: -0.5 } },
   ],
   triggers: [{
@@ -83,7 +83,6 @@ const DECALES: readonly (readonly [string, string])[] = [
   ['.effectZones.1.area.cx', '.effectZones.1.area.cy'],
   ['.entities.0.pos.x', '.entities.0.pos.y'],
   ['.entities.1.pos.x', '.entities.1.pos.y'],
-  ['.entities.1.postes.0.anchor.x', '.entities.1.postes.0.anchor.y'],
   ['.entities.2.pos.x', '.entities.2.pos.y'],
   ['.triggers.0.rect.x', '.triggers.0.rect.y'],
   ['.triggers.0.flow.etapes.0.effet.x', '.triggers.0.flow.etapes.0.effet.y'],

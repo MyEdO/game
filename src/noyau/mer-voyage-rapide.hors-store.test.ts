@@ -193,11 +193,11 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(get().vessel!.waterLitres).toBe(1000 - 18 * 3 * 7);
   });
 
-  it('#245 — une cogue sans inscrit abreuve ses seuls héros, pas sa Caractéristique Équipage (MDG 12 l.21 ; MDG 14 l.287)', () => {
+  it('#245 — une cogue sans inscrit abreuve ses seuls héros, pas sa Caractéristique Équipage, et ne vogue que de jour (MDG 12 l.21 ; MDG 14 l.287 ; MDG 15 l.76)', () => {
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, crew: [] } }); // 3 héros, 0 inscrit
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
-    expect(get().vessel!.waterLitres).toBe(1000 - 3 * 3 * 7);
+    expect(get().vessel!.waterLitres).toBe(1000 - 3 * 3 * 13);
   });
 
   const FRAIS = 'nourriture-courses-journee', PRESERVEE = 'ration-nourriture-preservee', BISCUITS = 'ration-biscuits-de-mer';

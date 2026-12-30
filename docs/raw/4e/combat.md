@@ -6216,8 +6216,6 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 - **Canon à répétition :** à chaque tir, Test de Résistance Accessible (+20), ou 1 Blessure par DR négatif. Sur un Échec Stupéfiant, un Coup Critique à l'épaule, tiré sur la table du bras. (AA 10 l.163)
 - **Un boulet de canon** rebondit : si les cibles sont en ligne, le MJ peut lui en faire toucher plusieurs. (AA 10 l.156)
 
-- **Briser une pièce posée au sol** (règle maison) : aucun livre ne donne d'Endurance ni de Blessures à une arme de siège. Chacune prend celles du véhicule de bois de son Encombrement, que nomme sa fiche ; les plus petites, celles d'une Charrette à bras. On la frappe comme un véhicule à l'arrêt, sans Blessure Critique. À 0 Blessure, elle est détruite et ses servants la lâchent ; abîmée sans être détruite, elle se remet en état après le combat. (AA 10 l.31-34)
-
 #### Armes de siège › Munitions de siège
 
 | Munition | Prix et Disponibilité | Effet |
@@ -6425,6 +6423,8 @@ Catégorie d'armes vaste et diverse, conçue contre des **formations de troupes 
 **Munitions :** les armes de siège doivent utiliser des **munitions spéciales** dédiées — un canon ne tire pas de balle d'arquebuse, une baliste ne tire pas de carreau d'arbalète. `AA 10 l.150`
 
 **Canon à répétition (recul) :** chaque tir, le tireur fait un Test de **Résistance Accessible (+20)** et subit **1 Blessure par Degré d'échec** (l'arme s'enfonce dans son épaule) ; sur un **Échec Stupéfiant**, il subit un Coup Critique à l'épaule (table Blessures Critiques au bras, ajustée). Une balle + sa charge de poudre est consommée à chaque tir d'une salve. `AA 10 l.163` `AA 10 l.165`
+
+- **Briser une pièce posée au sol** (règle maison) : aucun livre ne donne d'Endurance ni de Blessures à une arme de siège. Chacune prend celles du véhicule de bois de son Encombrement, que nomme sa fiche ; les plus petites, celles d'une Charrette à bras. On la frappe comme un véhicule à l'arrêt, sans Blessure Critique. À 0 Blessure, elle est détruite et ses servants la lâchent ; abîmée sans être détruite, elle se remet en état après le combat. (AA 10 l.31-34)
 
 #### Tableau des Armes de Siège
 

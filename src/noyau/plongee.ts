@@ -37,8 +37,9 @@ import { eauxDeLaPlongee, motifDeSeparation, poserLAltitude, shipOfCrew, transla
 import type { CascadeStep } from './pendings/cascade';
 import { choiceStep, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
 import { coqueDuNavireDeCampagne, persistHullWounds } from './voyageEnMer/coque';
+import { vogueDeNuit } from './voyageEnMer/croisiere';
 import { millesDeCroisiere } from './voyageEnMer/traversee';
-import { navigationDuNavire, propulsionEnJeu, vogueDeNuit } from './shipCrew';
+import { navigationDuNavire, propulsionEnJeu } from './shipCrew';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { avancerLeTrajet } from './travelFlow';

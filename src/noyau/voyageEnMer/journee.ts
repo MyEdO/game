@@ -50,7 +50,6 @@ import {
   shipboardSouls,
   porteursABord,
   propulsionEnJeu,
-  vogueDeNuit,
 } from '../shipCrew';
 import { buildAuthorPerilSteps } from '../authorPerils';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
@@ -116,7 +115,7 @@ import {
   finalizeFastVoyage,
   joursDeMer,
 } from './traversee';
-import { mDeCroisiere } from './croisiere';
+import { mDeCroisiere, vogueDeNuit } from './croisiere';
 import { beginShipwreck } from '../shipwreck';
 import { navireDeLaCoque, consumeCrewProvisions, aCoule } from './coque';
 import { reglerLesFacteursDuBord, etapesDeLaMeteo, seaDayAllRoutine } from './meteo';
