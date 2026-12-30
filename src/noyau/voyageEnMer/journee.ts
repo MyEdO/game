@@ -96,7 +96,7 @@ import { entreeDeDonnee, entreeDeGeste, entreeDeJalon, entreeDeRefus } from '../
 import type { EntreeDuJournal } from '../../engine/journal';
 import { entreeDeFait, faitDeChargement } from '../../engine/faits';
 import { recapDe } from '../recapLine';
-import { SEA_PERIL_INTERRUPT } from './etat';
+import { SEA_PERIL_INTERRUPT, estUneJourneeDeMer } from './etat';
 import { phaseDeProgressionDuJour, buildPostProgressionSteps, millesDuJour } from './jour';
 import { perilDeLEtat, ECHOUE, effectiveSeaM } from './perils';
 import { patchSea, noteSeaLine, log, meteoDuJour, tell, activeSeaPrecipitation } from './journal';
@@ -419,8 +419,7 @@ export const TIRAGES_SOUS_HUMEUR = {
 } satisfies Record<string, (get: Get, meta: CascadeStepMeta) => BuiltCascadeStep>;
 
 /** Séquence maritime parquée derrière une interruption, reprise par la pile des cascades. */
-const sequenceDeMerParquee = (s: Jeu): boolean => s.suspendedCascades
-  .some(({ purpose }) => purpose === 'travelDay' || purpose === 'seaHealth');
+const sequenceDeMerParquee = (s: Jeu): boolean => s.suspendedCascades.some(estUneJourneeDeMer);
 
 /**
  * Boucle maritime — appelée par `runTravelDays`/`reprendreLeVoyage` (plan `sea`) et la reprise de nuit.

@@ -53,7 +53,9 @@ const STATE_FIELDS = {
   // Tests d'entretien du franchissement de jour mis en file pendant un combat (#253) — consommés par
   // `openCombatEndCascade`. Réinitialisés à chaque nouveau combat/scène (per-combat, jamais reportés).
   deferredUpkeepQueue: { init: [], resetOn: ['scene', 'combatStart'] },
-  sequence: { init: null, resetOn: ['scene', 'combatStart'] },
+  dissipationsDHorloge: { init: [], resetOn: [] },
+  // L'état d'une situation en manches vit autant que sa séquence, au slot ou en pile. #4123
+  sequence: { init: null, resetOn: [] },
   medic: { init: null, resetOn: [] },
   pendingRest: { init: null, resetOn: [] },
   pendingCouncil: { init: null, resetOn: [] },
@@ -62,7 +64,7 @@ const STATE_FIELDS = {
   pendingLogQueue: { init: [], resetOn: ['scene', 'combatStart'] },
   scheduledEffects: { init: [], resetOn: [] },
   detenus: { init: [], resetOn: [] },
-  pendingRoundStart: { init: null, resetOn: [] },
+  pendingRoundStart: { init: null, resetOn: ['scene', 'combatStart'] },
   preemptAiming: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingFateSave: { init: null, resetOn: [] },
   fateSaveQueue: { init: [], resetOn: [] },
