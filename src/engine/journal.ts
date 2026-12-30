@@ -1,3 +1,5 @@
+import type { CielDeMer } from './ciel';
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { IssueDuRisque } from '../data/schemas/grammaire/integrite';
 import type { MetalOuGemme } from '../data/schemas/grammaire/valeurs/armure';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
@@ -38,7 +40,6 @@ import type { FavorLevel } from './favor';
 import type { ConditionDeReddition } from './siegeDUnePlace';
 import type { Money, Status } from './money';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import type { Id } from '../data/schemas/grammaire/ref';
 import type { RaisonSansObjet } from './ops/sansObjet';
 import type { PeriodeDeDose } from './consumables';
 import type { Distance, TravelMode } from './travel';
@@ -54,7 +55,7 @@ import type { MotifDuVote } from './gouvernement';
 import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool, PrerequisDeBataille } from './activities';
 import type { Equipe } from './relations';
 import type { CampDeTaverne, TavernGameResult, TavernRoundOutcome } from './tavernGame';
-import type { SeaWeather, WindDirection } from './seaWeather';
+import type { WindDirection } from './navigationAuVent';
 import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import type { SignalDuPort } from '../data/schemas/defs/mer/naval-ports';
 import type { SequencePotOutcome } from './sequenceVocab';
@@ -105,9 +106,9 @@ export type FaitRevele =
   | { quoi: 'mort'; nom: PlayerText; mort?: MortRevelee }
   | { quoi: 'morts'; morts: readonly MortRevelee[]; metres: number }
   /** Le temps prévu : l'Étape de rang `etape` (1 la première à venir) et son temps (`weather.json`). */
-  | { quoi: 'meteo'; etape: number; temps: string }
-  /** La tempête du lieu : son temps à terre (`weather.json`) ou son vent en mer (`sea-weather.json`), la minute où elle change et comment, si un Sort la tient. HEPG 46 l.111 */
-  | { quoi: 'tempete'; temps?: string; vent?: string; jusquA: number; evolution?: 'forcit' | 'faiblit'; magique?: true }
+  | { quoi: 'meteo'; etape: number; temps: Id<'weatherCondition'> }
+  /** La tempête du lieu : son temps à terre (`weather.json`) ou son vent en mer, la minute où elle change et comment, si un Sort la tient. HEPG 46 l.111 */
+  | { quoi: 'tempete'; temps?: Id<'weatherCondition'>; vent?: Id<'forceDeVent'>; jusquA: number; evolution?: 'forcit' | 'faiblit'; magique?: true }
   | { quoi: 'ambitions'; nom: PlayerText; ambitions: readonly { sorte: string; titre: PlayerText }[] }
   | { quoi: 'sante'; nom: PlayerText; blessures: number; max: number; etats: readonly string[]; critiques: number; maladies: readonly string[] }
   | { quoi: 'attributPhysique'; nom: PlayerText; attribut: CharKey }
@@ -299,8 +300,8 @@ export type DetailDeDonnee =
   | { nature: 'modDeLaPeriode'; sur: 'revenus' | 'depots'; meilleurDeDeux: true; pct?: undefined; rangee?: CodexTarget }
   /** Le dé de rencontre du jour, `survenue` quand il tombe sur la face de la route. LDB 51 l.208 */
   | { nature: 'rencontreDuJour'; survenue: boolean }
-  /** La météo du jour en mer (`cible` : seaWeather), le vent `ventDe`, le `cap`. MDG 13 l.164 */
-  | { nature: 'meteoEnMer'; meteo: SeaWeather; ventDe: WindDirection; cap: WindDirection }
+  /** La météo du jour en mer (`cible` : sa table), le vent `ventDe`, le `cap`. MDG 13 l.164 */
+  | { nature: 'meteoEnMer'; meteo: CielDeMer; ventDe: WindDirection; cap: WindDirection }
   /** Le vent du jour sur le fleuve (`cible` : riverNavigation), sa `force` (id de `windForces`) et sa `direction`. MSRC 07 l.21-33 */
   | { nature: 'ventDuFleuve'; force: string; direction: RiverWindDirId }
   /** La rangée de Repères (`cible` : seaNavigation) au DR `dr` du Test, signal du port compris (`phare`). MDG 13 l.306-330 */

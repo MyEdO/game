@@ -33,7 +33,7 @@ describe('la rencontre ouverte à l’écran de combat en panneaux', () => {
   it('les ronds du zoom se posent sur une scène fixe du kit, hors de tout rect du chrome du combat', () => {
     const { ecran, fermer } = ouvrirEnPanneaux('manuel');
     const [x, y, l, h] = ecran.querySelector<HTMLElement>('.zoom-du-combat > .scene-fixe > [data-rect]:has(> .ronds-du-zoom)')!.dataset.rect!.split(' ').map(Number);
-    const chrome = (['round', 'ordre', 'journal', 'journal-entier', 'fin-du-tour', 'socle', 'systeme'] as const).filter((r) => {
+    const chrome = (['round', 'ordre', 'journal', 'journal-entier', 'fin-du-tour', 'socle'] as const).filter((r) => {
       const [cx, cy, cl, ch] = CADRES[r];
       return x < cx + cl && cx < x + l && y < cy + ch && cy < y + h;
     });

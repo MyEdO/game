@@ -9,9 +9,9 @@
 .gs-combat button:focus-visible { outline: 2px solid var(--gs-or); outline-offset: 1px; }
 
 /* le menu, son rouage peint, au rang de la chronique */
-[data-theme-du-kit] .en-scene .combat-ecran .coin-de-partie > .bouton-rond:not(:hover) { background: none; }
-[data-theme-du-kit] .en-scene .combat-ecran .coin-de-partie > .bouton-rond { box-shadow: none; }
-.en-scene .combat-ecran .coin-de-partie svg[data-primitive="picto"] { width: 34px; height: 34px; }
+[data-theme-du-kit] .en-scene :is(.combat-ecran, .gs-du-trajet) .coin-de-partie > .bouton-rond:not(:hover) { background: none; }
+[data-theme-du-kit] .en-scene :is(.combat-ecran, .gs-du-trajet) .coin-de-partie > .bouton-rond { box-shadow: none; }
+.en-scene :is(.combat-ecran, .gs-du-trajet) .coin-de-partie svg[data-primitive="picto"] { width: 34px; height: 34px; }
 
 /* en tête : le round, puis qui joue, dans l'ordre */
 .gs-tete-du-combat { position: absolute; left: 16px; top: 12px; right: 172px; display: flex; align-items: flex-start; gap: 14px; }

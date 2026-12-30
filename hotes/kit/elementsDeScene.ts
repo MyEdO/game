@@ -16,7 +16,7 @@ export const gesteDe = (b: Bouton, touche?: string): GesteDeScene =>
   ({ nom: b.libelle, touche, designe: `${designe('bouton', b.id, null, b.refus === null ? b.detail : null)}${b.presse ? ' aria-pressed="true"' : ''}`, attrs: joue(b.jeu), fermee: b.refus });
 export const puceDe = (p: Puce): PuceDeScene =>
   ({ nom: p.libelle, valeur: p.valeur, tenue: p.ton === 'reussite', mal: p.ton === 'alerte' || p.ton === 'echec', pale: p.ton === 'ferme', ...(p.jeu ? { attrs: gesteDeLaPuce(p) } : {}) });
-export const ligneDuBouton = (b: Bouton, marques?: string): string => ligneDeScene({ nom: b.libelle, marques, precision: b.detail, tenue: b.presse, designe: designe('bouton', b.id), attrs: joue(b.jeu), fermee: b.refus });
+export const ligneDuBouton = (b: Bouton, marques?: string): string => ligneDeScene({ nom: b.libelle, marques, precision: b.detail?.replace(/\*/g, ''), tenue: b.presse, designe: designe('bouton', b.id), attrs: joue(b.jeu), fermee: b.refus });
 
 /** Une mesure et sa barre : les Blessures (`attrs`) à leurs couleurs, une charge dépassée à celle de ce qui dessert. */
 export const mesure = (nom: string, courant: number, max: number, texte = `${courant} sur ${max}`, attrs?: string): string =>

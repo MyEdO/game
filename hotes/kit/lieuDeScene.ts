@@ -61,7 +61,7 @@ const marcheurs = (ms: readonly Entite[]): string => ms.map((m) => {
 export function lieuDeScene({ zones: z, sortie, appel, nouvelles, volet, nom = '', surface, refus }: VueDuLieu, d: DessinsDeLHote): string {
   const corps = z['fenetre.corps'] ?? [], fenetre = z['fenetre.titre'] ?? [], journal = z['journal.lignes'] ?? [];
   const famille = (prefixe: string): Entite[] => de(corps, 'entite').filter((e) => e.id.startsWith(prefixe)), un = (id: string): Element | undefined => corps.find((e) => e.id === id);
-  const date = un('lieu/date'), recit = un('lieu/description'), site = un('site'), carte = sortie ? undefined : un('lieu/carte');
+  const date = un('lieu/date'), recit = un('lieu/description'), site = un('site'), carte = un('lieu/carte');
   const boutons = [...de(corps, 'bouton').filter((b) => b !== carte), ...(fenetre.length ? [] : [...(z['exploration.gestes'] ?? []), ...(z['groupe.gestes'] ?? [])])].filter((e): e is Bouton => e.type === 'bouton');
   const parlent = famille('porteParole/').sort((a, b) => Number(b.ton === 'alerte') - Number(a.ton === 'alerte')), compagnies = famille('compagnie/'), trajets = famille('trajet/'), roles = famille('marche/');
   const volets = ([['surPlace', MOTS.surPlace, true], ['recit', MOTS.recit, !!recit], ['journal', MOTS.journal, journal.length > 0]] as const).filter(([, , y]) => y);
@@ -70,15 +70,16 @@ export function lieuDeScene({ zones: z, sortie, appel, nouvelles, volet, nom = '
   const surPlace = (parlent.length ? h3(MOTS.parler) + parlent.map((e) => service(e, d)).join('') : '') + offert + (compagnies.length ? h3(MOTS.compagnies) + compagnies.map((e) => service(e, d)).join('') : '') + boutons.map((b) => ligneDuBouton(b)).join('');
   const partir = (trajets.length ? departs(trajets) : '') + (roles.length ? h3(MOTS.roles) + marcheurs(roles) : '');
   const dits = nouvelles.map((n) => h3(n.arrive) + (n.dit ? `<p>${esc(n.dit)}</p>` : '') + outilsDeScene(n.geste ? [n.geste] : [])).join('');
-  const lu = montre === 'recit' ? paragraphes([textesDe(recit ? [recit] : [])]) : montre === 'journal' ? aLaSuite(journal, d) : surPlace || `<p>${MOTS.rien}</p>`;
+  const lu = montre === 'recit' ? paragraphes([textesDe(recit ? [recit] : [])]) : montre === 'journal' ? aLaSuite(journal, d) : surPlace || (fenetre.length ? `<p>${MOTS.rien}</p>` : '');
+  const titre = fenetre.map((l) => l.texte).join(' · ') || nom;
   return pleinEcranDeScene({
-    classe: 'gs-au-lieu', fond: `<div class="gs-surface">${surface}</div>`, titre: fenetre.map((l) => l.texte).join(' · ') || nom, sous: date?.type === 'ligne' ? `<p><span${apercuDe(date.apercu)}>${esc(date.texte)}</span></p>` : '',
+    classe: 'gs-au-lieu', fond: `<div class="gs-surface">${surface}</div>`, titre, sous: date?.type === 'ligne' ? `<p><span${apercuDe(date.apercu)}>${esc(date.texte)}</span></p>` : '',
     milieu: volets.length > 1 ? modesDeScene(volets.map(([id, mot]) => ({ nom: mot, attrs: `data-volet="${id}"`, tenue: id === montre }))) : '',
     droite: outilsDeScene([
-      ...(carte?.type === 'bouton' ? [gesteDe(carte)] : []), ...(z['carnet.titre'] ?? []).map((c) => ({ nom: c.nom, attrs: 'data-a="carnet"' })),
+      ...(carte?.type === 'bouton' && !sortie ? [gesteDe(carte)] : []), ...(z['carnet.titre'] ?? []).map((c) => ({ nom: c.nom, attrs: 'data-a="carnet"' })),
       ...de(z['fenetre.gestes'] ?? [], 'bouton').map((b) => gesteDe(b, b.id.startsWith('fenetreFermer') ? 'Échap' : undefined)), ...(sortie ? [sortie] : []),
     ]),
-    pied: aDeux(panneauDeScene({ titre: volets.find(([id]) => id === montre)![1], cle: `${nom}/${montre}`, corps: refusDeScene(refus) + lu }, d),
+    pied: aDeux(refus || lu ? panneauDeScene({ titre: volets.find(([id]) => id === montre)![1], cle: `${titre}/${montre}`, corps: refusDeScene(refus) + lu }, d) : '',
       dits || partir || appel ? panneauDeScene({ titre: partir ? MOTS.partir : undefined, cle: 'partir', corps: dits + partir, pied: appel ? appelDeScene(appel) : '' }, d) : ''),
   });
 }

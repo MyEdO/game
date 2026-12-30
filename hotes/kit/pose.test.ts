@@ -217,10 +217,19 @@ describe('la pose d’un écran', () => {
     expect(racine.querySelector('.fond')!.scrollTop).toBe(25);
   });
 
+  it('le paysage d’un écran en scène s’ouvre une fois : d’un geste à l’autre il tient, même quand son ciel change', () => {
+    const route = (ciel: string, classe = 'gs-route') => monte(`<div class="${classe} en-scene"><div class="gs-gravure"><svg data-ciel="${ciel}"></svg></div></div>`);
+    const ouvert = () => racine.querySelector<HTMLElement>('.gs-gravure')!.style.animation;
+    const vus = [route('aube'), route('aube'), route('nuit'), route('quai', 'gs-commerce')].map((e) => { poserLEcran(racine, e, { forcer: true }); return ouvert(); });
+    expect(vus).toEqual(['', 'none', 'none', '']);
+  });
+
   it('pose les ronds de la page au coin de la scène, à la suite de ceux qu’elle a', () => {
     const rond = '<button data-geste="menu"></button>';
     poserLEcran(racine, annonce('Kurt'), { coin: rond });
     expect(racine.querySelectorAll('.scene-fixe > [data-primitive="coins"] > [data-geste="menu"]')).toHaveLength(1);
+    poserLEcran(racine, monterLeGabarit('lieuDeScene', { zones: {}, nouvelles: [], volet: 'surPlace', surface: '', refus: null }, DESSINS), { coin: rond });
+    expect(racine.querySelectorAll('.gs-en-route > header > .gs-du-trajet > [data-geste="menu"]'), 'en scène, à droite de l’en-tête').toHaveLength(1);
     const seule = monterLeGabarit('visite', { retour: 'En route', dit: null }, { ...DESSINS, fond: () => '', paysage: () => '', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 } });
     poserLEcran(racine, seule, { coin: rond });
     expect([racine.textContent, racine.querySelector('[data-geste]')], 'sans scène, aucun coin').toEqual(['En route', null]);

@@ -10,12 +10,10 @@ import { type DessinDIcone, bulle, rond, esc } from '../kit/kit';
 
 /** Les places d'un écran à surface (`.ecran-a-surface`), où une carte prend tout l'écran sous ses pièces : à côté du
  *  cartouche et du socle de `CADRES`, les ronds qui ouvrent, le panneau à droite, l'appel au-dessus du coin du socle, la
- *  mini-carte, son zoom, et la colonne de gauche ; `titre` et `appelLong`, le cartouche et l'appel au texte long ;
- *  `preparatifs`, le départ que le groupe prépare. */
+ *  mini-carte, son zoom, et la colonne de gauche. */
 export const PLACES_SUR_LA_SURFACE = {
   ronds: [980, 18, 276, 56], panneau: [896, 98, 360, 380], appel: [1040, 492, 216, 56], miniCarte: [24, 396, 250, 154],
   zoom: [282, 442, 48, 108], vues: [338, 442, 48, 108], gauche: [24, 124, 306, 262],
-  titre: [24, 20, 640, 96], appelLong: [980, 492, 276, 56], preparatifs: [150, 92, 980, 450],
 } satisfies Record<string, Rect>;
 
 /** Les places du camp d'un testeur dans la place `gauche` de la fenêtre, en miroir dans `droite` : le portrait,
@@ -66,9 +64,8 @@ const PLAQUES_PAR_RANG = 6;
  *  bascules au pied de la troisième, la rangée haute des deuxième et troisième, ou ses deux colonnes ; le corps, la liste et son pied ; une place en couvre
  *  d'autres seulement quand aucune page ne les porte ensemble.
  *  L'issue (`issueAuxPlaces`) : sous la bannière, ce que l'issue laisse, sur sa largeur ; la sortie.
- *  Le carton d'un arrêt : la vignette, le titre, le texte jusqu'au geste (de toute la largeur du titre sans sceau à
- *  droite : `texte-plein`), les cartes du choix (ou les paies et les parts qui les règlent) sous le texte
- *  (`texte-du-choix`) quand l'arrêt en ouvre un, le geste qui commet, ou les gestes centrés sur toute la largeur du carton (`fondDeCarton`). */
+ *  Le carton d'un arrêt : la vignette, le titre, le texte jusqu'aux gestes, centrés sur toute la
+ *  largeur du carton (`fondDeCarton`). */
 export const PLACES: Readonly<Record<string, Rect>> = {
   ...prefixees('fenetre/reglage-', PLACES_DU_REGLAGE),
   ...prefixees('fenetre/issue-', PLACES_DE_L_ISSUE),
@@ -85,24 +82,18 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'fenetre/gestes': [20, 141, 902, 40], 'fenetre/reserve': [20, 140, 214, 42], 'fenetre/testeurs': [702, 141, 219, 40], 'fenetre/saisie': [702, 141, 219, 40],
   ...Object.fromEntries(Array.from({ length: 12 }, (_, k) => [`fenetre/plaque-${k + 1}`, [246 + 114 * (k % PLAQUES_PAR_RANG), 141 + 46 * Math.floor(k / PLAQUES_PAR_RANG), 105, 40] as Rect])),
   'issue/suite': [0, 168, 560, 26], 'issue/geste': [153, 214, 254, 52],
-  'carton/vignette': [20, 24, 140, 140], 'carton/tete': [184, 22, 734, 34], 'carton/texte': [184, 60, 654, 154], 'carton/texte-plein': [184, 60, 734, 154], 'carton/texte-du-choix': [184, 60, 654, 70],
+  'carton/vignette': [20, 24, 140, 140], 'carton/tete': [184, 22, 734, 34], 'carton/texte': [184, 60, 734, 154],
   'identite-du-heros/portrait': [19, 15, 136, 168], 'identite-du-heros/reserves': [165, 15, 98, 168], 'identite-du-heros/nom': [19, 189, 244, 76],
   'identite-du-heros/mesures': [19, 269, 244, 44], 'identite-du-heros/etats': [19, 321, 244, 58], 'identite-du-heros/profil': [19, 385, 244, 119],
   ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`sections-du-heros/onglet-${k + 1}`, [8 + 164 * k, -18, 160, 32] as Rect])),
   'choix/rangee-1': [19, 15, 428, 104], 'choix/rangee-2': [19, 119, 428, 56], 'choix/rangee-3': [19, 175, 428, 201], 'choix/rangee-4': [19, 376, 428, 124],
   'choix/rangees-2-3': [19, 119, 428, 257], 'choix/colonne-1': [19, 119, 170, 257], 'choix/colonne-2': [201, 119, 246, 257],
   'choix/bascules': [19, 344, 428, 32], 'choix/corps': [19, 15, 428, 424], 'choix/pied': [19, 447, 428, 53],
-  'carton/choix': [184, 130, 734, 84], 'carton/paies': [184, 130, 354, 84], 'carton/parts': [552, 130, 366, 128], 'carton/geste': [211, 218, 300, 40], 'carton/geste-centre': [321, 218, 300, 40],
   'carton/gestes': [20, 218, 902, 40],
-  /* la grille des colonnes d'un lieu ou d'une route, et de la page d'un service (`colonneAuxPlaces`) : la tête, le corps,
-     ou le corps sur la bande de la tête quand le panneau n'en a pas (`plein`), sur celle du geste quand rien ne s'y décide
-     (`corps-sans-geste`, `plein-sans-geste`), ce qui décide au pied du corps (`pied`, que le corps laisse dans tous les états, sauf où rien
-     n'y viendra : `corps-sans-pied`), le geste au pied, la note sous lui ; à gauche, le corps prend la hauteur que la note laisse au plein */
-  'colonne-droite/tete': [14, 20, 314, 48], 'colonne-droite/corps': [14, 74, 314, 262], 'colonne-droite/corps-sans-geste': [14, 74, 314, 312], 'colonne-droite/plein': [14, 20, 314, 316], 'colonne-droite/geste': [14, 346, 314, 40],
-  'colonne-droite/onglet-1': [8, -18, 160, 32], 'colonne-droite/onglet-2': [174, -18, 160, 32],
-  'colonne-droite-basse/plein': [14, 16, 314, 120], 'colonne-droite-basse/plein-sans-geste': [14, 16, 314, 180], 'colonne-droite-basse/geste': [14, 140, 314, 56],
-  'colonne-gauche/tete': [15, 20, 324, 50], 'colonne-gauche/corps': [15, 76, 324, 204], 'colonne-gauche/plein': [15, 20, 324, 232], 'colonne-gauche/note': [15, 258, 324, 17],
-  'page/tete': [20, 16, 422, 44], 'page/corps': [20, 66, 422, 256], 'page/corps-sans-pied': [20, 66, 422, 306], 'page/pied': [20, 328, 422, 50], 'page/geste': [20, 382, 422, 44], 'page/note': [20, 432, 422, 22],
+  /* la grille des colonnes d'un lieu (`colonneAuxPlaces`) : la tête, le corps, ou le corps sur la bande de la tête quand
+     le panneau n'en a pas (`plein`), sur celle du geste quand rien ne s'y décide (`corps-sans-geste`), le geste au pied */
+  'colonne-droite/tete': [14, 20, 314, 48], 'colonne-droite/corps': [14, 74, 314, 262], 'colonne-droite/corps-sans-geste': [14, 74, 314, 312], 'colonne-droite/geste': [14, 346, 314, 40],
+  'colonne-gauche/tete': [15, 20, 324, 50], 'colonne-gauche/corps': [15, 76, 324, 204], 'colonne-gauche/plein': [15, 20, 324, 232],
   /* le geste qui commet un feuillet de la gestion, au pied fixe de son cadre */
   'colonne-gestion/geste': [12, 490, 330, 40],
   /* la barre de l'actif (`tourDeCombat`) : ses onglets, une place par onglet, la rangée de l'onglet ouvert, ses plaques, trois
@@ -120,10 +111,6 @@ export const PLACES: Readonly<Record<string, Rect>> = {
      ses sections, une section absente laissant le sien vide */
   'identite/tete': [19, 15, 284, 168], 'identite/mesures': [19, 183, 284, 100], 'identite/reserves': [19, 283, 284, 221],
   ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`sections/onglet-${k + 1}`, [8 + 128 * k, -18, 124, 32] as Rect])),
-  /* le grand titre libre du chapitre (`titreLibre`, `chapitre.ts`) : le sur-titre, le nom, le filet, ce qui le suit ;
-     sous le cadre, le chapitre sur sa toile et le corps */
-  'titre-libre/sur': [4, 0, 976, 20], 'titre-libre/nom': [0, 20, 980, 92], 'titre-libre/filet': [4, 118, 560, 7], 'titre-libre/suite': [4, 130, 760, 42],
-  'titre-libre/toile': [-6, 176, 612, 58], 'titre-libre/corps': [4, 242, 976, 240],
 };
 
 /** Ce que les places d'un cadre étiré prennent de sa hauteur gagnée (`--gain-de-hauteur`) : la part dont leur haut descend, la
@@ -178,14 +165,12 @@ export const avisDeLaScene = (texte: string, { consigne = false }: { consigne?: 
 export const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string, origine: readonly number[] = [0, 0], inertes: readonly string[] = []): string =>
   Object.entries(contenus).flatMap(([nom, html]) => (html ? [`<div class="place" ${aLaPlace(cadre, nom, primitive, origine)}${inertes.includes(nom) ? ' inert' : ''}>${html}</div>`] : [])).join('');
 
-/** La colonne `parts` (`colonne`) d'un panneau au rôle `cadre` : chaque part à sa place (`<cadre>/tete`, `corps`, `pied`,
- *  `geste`, `note`) ; sans tête, le corps prend aussi sa bande (`<cadre>/plein`), et sans geste, la sienne là où le cadre
- *  la prévoit (`<cadre>/corps-sans-geste`, `plein-sans-geste`) ; un `pied` absent, et non vide, lui laisse aussi la sienne
- *  (`<cadre>/corps-sans-pied`). */
+/** La colonne `parts` (`colonne`) d'un panneau au rôle `cadre` : chaque part à sa place (`<cadre>/tete`, `corps`,
+ *  `geste`) ; sans tête, le corps prend aussi sa bande (`<cadre>/plein`), et sans geste, la sienne là où le cadre la
+ *  prévoit (`<cadre>/corps-sans-geste`). */
 export function colonneAuxPlaces(cadre: string, parts: PartsDeLaColonne): string {
-  const seul = (corps: string): string =>
-    [...(parts.geste ? [] : ['geste']), ...(parts.pied === undefined ? ['pied'] : [])].map((part) => `${corps}-sans-${part}`).find((nom) => PLACES[`${cadre}/${nom}`]) ?? corps;
-  return colonne({ ...parts, place: (nom) => aLaPlace(cadre, nom !== 'corps' ? nom : seul(parts.tete ? 'corps' : 'plein'), 'colonneAuxPlaces') });
+  const corps = !parts.tete ? 'plein' : !parts.geste && PLACES[`${cadre}/corps-sans-geste`] ? 'corps-sans-geste' : 'corps';
+  return colonne({ ...parts, place: (nom) => aLaPlace(cadre, nom === 'corps' ? corps : nom, 'colonneAuxPlaces') });
 }
 
 /** La fenêtre du bas, posée au rôle `fenetre` à la place du socle : son `ruban`, ses `places` (`fenetre/<nom>`), puis la
@@ -234,14 +219,13 @@ export const rondDeFin = (trace: DessinDIcone, texte: string, { ferme = false, a
   `<div id="fin" class="${ferme ? 'ferme' : ''}" data-piece="fin-du-tour" ${place(CADRES['fin-du-tour'])} data-primitive="rondDeFin">${rond(trace, texte, attrs, 'maitre', { ferme, bulle })}<span class="rubrique ombre">${texte}</span>${avis}</div>`;
 
 /** Le fond d'un carton (récit, confirmation) : sa `vignette` (HTML déjà rendu), son titre et son sur-titre ; `texte`
- *  défile entre le titre et les gestes, qui restent au pied. Sans sceau à droite, le texte prend la largeur du titre
- *  (`carton/texte-plein`) ; les gestes se centrent sur toute la largeur du carton (`carton/gestes`). Le cadre qui le
+ *  défile entre le titre et les gestes, qui restent au pied, centrés sur toute la largeur du carton. Le cadre qui le
  *  porte a la classe `carton`. */
 export interface FondDeCarton { vignette: string; titre: string; surTitre: string; texte: string; gestes: string }
 
 export function fondDeCarton(o: FondDeCarton): string {
   const ici = (nom: 'vignette' | 'tete' | 'texte' | 'gestes', contenu: string) => {
-    const [x, y, l, h] = rectDeLaPlace(`carton/${nom === 'texte' ? 'texte-plein' : nom}`);
+    const [x, y, l, h] = rectDeLaPlace(`carton/${nom}`);
     return `<div class="place-carton" data-place="${nom}" data-primitive="fondDeCarton" style="left:${x}px;top:${y}px;width:${l}px;height:${h}px">${contenu}</div>`;
   };
   return ici('vignette', o.vignette)

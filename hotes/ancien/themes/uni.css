@@ -2,7 +2,7 @@
    Quatre palettes l'habillent, `clair`, `sombre`, `nuit` et `malepierre` (`hotes/kit/themes.ts`), posées à la racine du document ;
    elle ne place rien. Les jetons du kit changent dans chaque matière, jamais à la racine : ce qui s'écrit sur la scène garde ses teintes. */
 @media screen {
-  [data-theme-du-kit] :is(.cadre > .fond, .enseigne, .recit-lieu, .ecran-plein:not(.lieu, .sur-le-jeu, :has(.titre-libre, .decor-d-ecran))) {
+  [data-theme-du-kit] :is(.cadre > .fond, .enseigne, .recit-lieu, .ecran-plein:not(.lieu, .sur-le-jeu, :has(.decor-d-ecran))) {
     --encre: var(--encre-vive); --encre-2: var(--encre-pale); --encre-3: var(--encre-pale); --sepia: var(--encre-vive); --rouille: var(--encre-pale);
     --ivoire: var(--encre-vive); --ivoire-doux: var(--encre-vive); --creme: var(--encre-vive); --creme-2: var(--encre-pale); --creme-3: var(--encre-vive); --creme-4: var(--encre-vive); --creme-5: var(--encre-vive); --creme-6: var(--encre-pale); --creme-7: var(--encre-pale); --creme-8: var(--encre-pale); --creme-9: var(--encre-pale); --creme-voile: var(--encre-pale); --encre-voile: var(--encre-pale); --encre-4: var(--encre-pale);
     --encre-5: var(--encre-vive); --encre-6: var(--encre-pale); --encre-7: var(--encre-pale); --encre-8: var(--encre-pale); --encre-9: var(--encre-vive); --encre-voile-2: var(--encre-pale); --encre-voile-3: var(--encre-pale); --rouille-voile: var(--encre-pale);
@@ -24,8 +24,8 @@
   [data-theme-du-kit] :is(.ferrure, .clou:not(.etape > .clou)) { display: none; }
   [data-theme-du-kit] .menu-de-gestes > .cadre { box-shadow: inset 0 0 0 1px var(--trait-flottant), 0 8px 24px rgba(36, 33, 29, .18); }
   /* derrière les cadres d'un écran plein, la page et son encre */
-  [data-theme-du-kit] .ecran-plein:not(.lieu, .sur-le-jeu, :has(.titre-libre, .decor-d-ecran)) { background: var(--page-unie); }
-  [data-theme-du-kit] .ecran-plein:not(.lieu, .sur-le-jeu, :has(.titre-libre, .decor-d-ecran)) .ombre { text-shadow: none; }
+  [data-theme-du-kit] .ecran-plein:not(.lieu, .sur-le-jeu, :has(.decor-d-ecran)) { background: var(--page-unie); }
+  [data-theme-du-kit] .ecran-plein:not(.lieu, .sur-le-jeu, :has(.decor-d-ecran)) .ombre { text-shadow: none; }
   [data-theme-du-kit] div#mur { display: none; }
   [data-theme-du-kit] .ecran-a-surface { background: var(--page-unie); }
   /* les écritures */
@@ -129,7 +129,6 @@
   [data-theme-du-kit] .interlude .habitant .pas > i.vide { background: none; box-shadow: 0 0 0 1px var(--ligne-vive); }
   [data-theme-du-kit] .enseigne { box-shadow: 0 0 0 1px var(--ligne-vive), 0 3px 8px rgba(36, 33, 29, .25); }
   [data-theme-du-kit] .enseigne:is(:hover, .ouverte, [aria-pressed="true"]) { box-shadow: 0 0 0 2px var(--accent-ecrit); }
-  [data-theme-du-kit] #scene-du-commerce .hote.choisie { box-shadow: inset 0 0 0 1px var(--accent-ecrit), 0 0 0 1px var(--accent-ecrit); }
   /* les services, les épreuves et la route d'une aventure : des feuilles blanches */
   [data-theme-du-kit] .enseigne :is(.nom, .sous) { font-family: var(--police-unie); letter-spacing: normal; text-shadow: none; color: var(--encre-vive); }
   [data-theme-du-kit] .enseigne .nom { font-weight: 700; }

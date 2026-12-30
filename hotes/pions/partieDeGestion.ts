@@ -17,7 +17,7 @@ import { fenetreDuCombat } from '../../src/hote/fenetreDeCombat';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
 import { rosterAMontrer } from '../../src/hote/roster';
 import type { VueDuDepart } from '../kit/departDeScene';
-import { dansLaCarte } from '../kit/elements';
+import { dansLaCarte, elementDe } from '../kit/elements';
 import type { VueDuRecrutement } from '../kit/recrutementDeScene';
 
 type Partie = PartieDeLHote;
@@ -32,7 +32,7 @@ export type DepartDuGroupe = { depart: Omit<VueDuDepart, 'refus' | 'outils'> } |
 /** Le poste que la fenêtre `corps` recrute, ou la route qu'elle prépare et ses gestes. */
 function departDuGroupe(etat: Etat, { 'fenetre.corps': corps, 'fenetre.gestes': gestes }: Pick<ZonesDeLEcran, 'fenetre.corps' | 'fenetre.gestes'>): DepartDuGroupe | null {
   const offre = corps.filter((e) => /^(recrutement|candidat)\/|^(affiche|retour)$/.test(e.id));
-  if (offre.some((e) => e.id === 'recrutement/poste')) {
+  if (elementDe(offre, 'ligne', 'recrutement/poste')) {
     const { membres, bourse, places } = groupeEnScene(etat);
     return { recrutement: { offre, membres, bagages: [bourse, places] } };
   }

@@ -23,7 +23,6 @@ import {
   porteBilan,
   refusDePartie,
   trancher,
-  VARIABLE_PARTAGE,
   VARIABLE_PARTIE,
   VARIABLE_ECARTES,
   VARIABLE_ZONE,
@@ -38,6 +37,7 @@ import {
   ateliersMorts,
   nomDAtelier,
 } from './partition.mjs'
+import { VARIABLE_PARTAGE } from './partage.mjs'
 import { refusOutillageLocal } from '../outillage-local.mjs'
 import { IDENTITE_MESUREE } from './identiteMesuree.mjs'
 import { prendreVerrouAsync, tenantEnUneLigne } from './verrou.mjs'
@@ -59,7 +59,9 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
   }
   // Atelier isolé de la configuration de tranche, ignoré par Git.
   const ATELIERS = path.join(RACINE, 'node_modules/.vitest-split')
-  const ATELIER = path.join(ATELIERS, nomDAtelier(process.pid, performance.timeOrigin))
+  // Le partage des workers vit hors de l'arbre, que la garde d'écriture des essais leur ferme.
+  const PARTAGES = path.join(os.tmpdir(), 'wfrp-vitest-partage')
+  const [ATELIER, PARTAGE] = [ATELIERS, PARTAGES].map((d) => path.join(d, nomDAtelier(process.pid, performance.timeOrigin)))
   const CACHE = path.join(RACINE, 'node_modules/.cache')
   // Un fichier PAR PID : deux sessions concurrentes ne s'écrasent pas.
   const CAPTURE = path.join(CACHE, `vitest-run-${process.pid}.txt`)
@@ -77,8 +79,10 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
   /** Ateliers des lanceurs morts (suppression refusée sur le coup, machine éteinte en plein run) :
    *  le lanceur suivant les balaie, ceux des lanceurs vivants restent intacts. */
   const balayerAteliersMorts = () => {
-    const noms = fs.existsSync(ATELIERS) ? fs.readdirSync(ATELIERS) : []
-    for (const nom of ateliersMorts(noms, { pid: process.pid, identite: IDENTITE_MESUREE })) supprimer(path.join(ATELIERS, nom))
+    for (const dossier of [ATELIERS, PARTAGES]) {
+      const noms = fs.existsSync(dossier) ? fs.readdirSync(dossier) : []
+      for (const nom of ateliersMorts(noms, { pid: process.pid, identite: IDENTITE_MESUREE })) supprimer(path.join(dossier, nom))
+    }
   }
 
   const posix = (p) => p.split(path.sep).join('/')
@@ -110,7 +114,7 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
     attente: { ...configuration.attente, annoncer: (tenant) => console.error('[verrou] ' + tenantEnUneLigne(tenant)) },
   })
   if (verrou.etat !== 'pris') { console.error(verrou.message); return CODE_DIFFERE }
-  const ENV = envEnfant({ ...env, ...verrou.env, [VARIABLE_PARTAGE]: path.join(ATELIER, 'partage') })
+  const ENV = envEnfant({ ...env, ...verrou.env, [VARIABLE_PARTAGE]: PARTAGE })
   // Mémoire DISPONIBLE, pas totale : ce que ce processus peut encore obtenir au lancement, limite de
   // cgroup et autres processus déjà servis — c'est elle que les workers se partagent (#1801).
   const CAPACITE = capaciteDuLanceur(env, REGIME.regime, fichiersNommes(filtres, (f) => fs.statSync(path.resolve(RACINE, f)).isFile()))
@@ -372,6 +376,7 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
     clearInterval(minuterieMemoire)
     clearInterval(minuterieSilence)
     supprimer(ATELIER)
+    supprimer(PARTAGE)
     verrou.liberer()
   }
   echantillonnerMemoire()

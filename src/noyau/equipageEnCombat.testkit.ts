@@ -52,7 +52,7 @@ const COGUE = combattantDeTest({ id: 'cogue', label: 'Cogue', camp: 'neutre', bo
  *  du Round. MDG 14 l.13, l.53 */
 export function rangeeDuRole(get: Get, marin: Combatant, roleId: string, { cumul = false, coque = COGUE }: { cumul?: boolean; coque?: Combatant } = {}): BatchParticipant {
   const { rows: [rangee] } = rangeesDEquipage(get, coque, {
-    type: 'manoeuvre', titulaires: [{ crew: marin, roleId }], aBord: [marin], avaries: coque, pont: ({ envPrecipitation }) => envPrecipitation, difficulte: () => difficulteDuRole(cumul),
+    type: 'manoeuvre', titulaires: [{ crew: marin, roleId }], aBord: [marin], avaries: coque, ciel: ({ ciel }) => ciel, difficulte: () => difficulteDuRole(cumul),
   });
   return { ...rangee, interactive: true };
 }

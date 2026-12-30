@@ -6,6 +6,7 @@
  *          3) Dégâts = Dégâts d'arme + DR
  *          4) Application = Dégâts − (Bonus d'Endurance + PA de la localisation)
  */
+import { lignesDuCiel } from './ciel';
 import { groupAdvantage } from './advantagePool';
 import { elanApresGain, elanDe, plafondDElan, type UniteDElan } from './elan';
 import { DE_CENT, type DiceSpec } from './dice';
@@ -105,8 +106,6 @@ import {
   type ModLine,
   type Main,
 } from './types';
-import { weatherTestMods } from './weatherTestMod';
-import { precipitationTestMods } from './seaWeather';
 import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { passifsDesObjetsPortes } from './passifsDObjet';
@@ -1184,12 +1183,8 @@ export function attackModifiers(
   if (weapon.hand === 'secondaire') verser(out, penaliteDeMainSecondaire(attacker, cat, opts.kind));
   // AA 08 l.236 : la retenue du gantelet compte au DR quand sa rangée en vigueur est de DR.
   if (!weapon.resolveChar) out.modsDR.push(...activeCharTestDRParts(attacker, opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', { weaponHand: weapon.hand, deuxMains: weapon.hands === 2 }, cat));
-  // Météo « Tests physiques » (EDOC 8 l.82, #341) : CANAL UNIQUE — le Test d'attaque est physique
-  // (Corps à corps = CC, Projectiles = CT). Lu depuis `attacker.envWeather` (posé à l'ouverture du combat).
-  out.mods.push(...weatherTestMods(attacker.envWeather, opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', cat));
-  // Précipitations sur le pont (MDG 13 l.185, #1936) : canal `precipitationTestMods`, lu depuis `attacker.envPrecipitation`.
   const tested = combatSkillPick(attacker, opts.kind, weapon, { cat }); // LDB 62 l.180
-  out.mods.push(...precipitationTestMods(attacker.envPrecipitation, tested.skill, cat));
+  out.mods.push(...lignesDuCiel(attacker.ciel, { ck: opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', skill: tested.skill }, cat)); // EDOC 08 l.82 ; MDG 13 l.185
   // DR du maniement hors de la Spé du Groupe. CRB 086 l.114 ; CRB 086 l.118
   const groupe = groupeDeLArme(weapon, cat);
   if (tested.consequence?.dr && groupe) out.modsDR.push({ label: entreeDe('weaponGroups', groupe, cat)?.label ?? groupe, dr: tested.consequence.dr, famille: 'jet', ref: { category: 'weaponGroups', id: groupe } });
@@ -1342,8 +1337,7 @@ export function defenseModifiers(
     if (!parante.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante.hand, deuxMains: parante.hands === 2 }, cat));
   }
   if (mode !== 'substituee' && defender.dualStrikeDefensePenalty) out.mods.push({ label: 'Maniement deux armes', value: defender.dualStrikeDefensePenalty, famille: 'jet', ref: RULE_REF['combat-deux-armes'] }); // LDB 10 l.773
-  out.mods.push(...weatherTestMods(defender.envWeather, defenseTestChar(mode), cat)); // EDOC 8 l.82
-  out.mods.push(...precipitationTestMods(defender.envPrecipitation, defenseTestSkill(mode), cat)); // MDG 13 l.185
+  out.mods.push(...lignesDuCiel(defender.ciel, { ck: defenseTestChar(mode), skill: defenseTestSkill(mode) }, cat)); // EDOC 08 l.82 ; MDG 13 l.185
   return out;
 }
 
@@ -1399,8 +1393,7 @@ export function elanDuTestDeCombat(c: Combatant, { skill, characteristic }: Pick
 }
 
 /** Modificateurs de BASE d'un Test de combat « brut » (hors Atouts d'arme et bonus de cible), en lignes
- *  NOMMÉES : Avantage ×10 + pénalité d'États + météo « Tests physiques » (canal `weatherTestMods`, #341)
- *  + Précipitations sur le pont (canal `precipitationTestMods`, MDG 13 l.185).
+ *  NOMMÉES : Avantage ×10, pénalité d'États, ciel subi (`lignesDuCiel`).
  *  MÊME nomenclature que `attackModifiers`/`defenseModifiers` — une modale de Test opposé « brut »
  *  (Empoignade, Au Contact, Désengagement) affiche ainsi ses modificateurs au lieu d'un +N anonyme.
  *  `ck` = la Caractéristique RÉELLE du Test brut (Empoignade → Force, Désengagement/coup dans le dos →
@@ -1416,7 +1409,7 @@ export function baseTestModLines(c: Combatant, ck: CharKey | undefined = undefin
  *  porte pas : Avantage, météo, Précipitations. LDB 14 l.215 ; EDOC 8 l.82 ; MDG 13 l.185 */
 export function lignesDuRound(c: Combatant, ck: CharKey | undefined, skill: RefDesignee | undefined, cat: Catalogue): ModLine[] {
   const elan = advantageModLine(c, cat, avantageCompteAuTest(c, { skill: skill?.id }, cat));
-  return [...(elan ? [elan] : []), ...weatherTestMods(c.envWeather, ck ?? null, cat), ...precipitationTestMods(c.envPrecipitation, skill, cat)];
+  return [...(elan ? [elan] : []), ...lignesDuCiel(c.ciel, { ck, skill }, cat)];
 }
 
 /** Somme des modificateurs de base d'un Test de combat « brut » — la VALEUR que roule le résolveur.

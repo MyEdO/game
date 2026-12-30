@@ -14,18 +14,13 @@ export const CADRES = {
   batiment: [24, 20, 1232, 524], 'coins-du-hameau': [1150, 18, 108, 52], 'carnet-du-hameau': [30, 124, 360, 112],
   /* le bas : le socle (bandeau, barre de l'actif), la fenêtre qui le remplace, le carton et l'issue au-dessus ; les coins */
   socle: [160, 560, 960, 152], fenetre: [160, 500, 960, 212], carton: [160, 222, 960, 278], issue: [360, 190, 560, 150],
-  /* la fenêtre d'un signalement, au milieu de la vue */
-  signalement: [240, 110, 800, 460],
   retour: [30, 592, 124, 94], coins: [1198, 579, 52, 118], 'action-de-coin': [1120, 603, 136, 89],
-  /* le lieu et la route : le cartouche, le récit, les colonnes, la page, les écrans à ouvrir, le journal */
-  cartouche: [24, 20, 372, 96], recit: [32, 136, 340, 112], 'colonne-gauche': [24, 136, 372, 304], note: [24, 456, 372, 100],
-  hotes: [412, 20, 340, 480], praticien: [400, 236, 340, 129], 'hotes-en-deux': [412, 20, 468, 480], page: [776, 20, 480, 480],
-  'colonne-droite': [896, 20, 360, 420], vignette: [896, 20, 360, 180], 'colonne-droite-basse': [896, 220, 360, 220],
-  'ouvrir-1': [1120, 460, 136, 44], 'ouvrir-2': [1120, 512, 136, 44], journal: [956, 316, 300, 132],
-  regard: [823, 20, 433, 58], 'gestes-du-groupe': [30, 376, 188, 180], frise: [180, 508, 920, 44],
-  'carte-du-monde': [24, 136, 852, 364], 'carte-de-la-ville': [412, 20, 468, 420],
+  /* le lieu et la route : le cartouche, les colonnes, la page, le journal */
+  cartouche: [24, 20, 372, 96], 'colonne-gauche': [24, 136, 372, 304], note: [24, 456, 372, 100],
+  page: [776, 20, 480, 480], 'colonne-droite': [896, 20, 360, 420], journal: [956, 316, 300, 132],
+  'gestes-du-groupe': [30, 376, 188, 180], frise: [180, 508, 920, 44], 'carte-de-la-ville': [412, 20, 468, 420],
   /* le combat */
-  round: [22, 16, 214, 66], objectif: [250, 16, 420, 66], ordre: [22, 96, 134, 616], systeme: [1214, 18, 44, 44], 'fin-du-tour': [1133, 582, 104, 116],
+  round: [22, 16, 214, 66], objectif: [250, 16, 420, 66], ordre: [22, 96, 134, 616], 'fin-du-tour': [1133, 582, 104, 116],
   'journal-entier': [856, 70, 400, 236],
   /* la fiche : l'identité, le profil, ses panneaux ; celle du héros, son identité et ses sections sous leurs onglets,
      que la croix borde ; le parcours par étapes : sa frise, le choix de l'étape ouverte, son détail, le registre des
@@ -36,9 +31,7 @@ export const CADRES = {
   etapes: [26, 12, 1228, 74], choix: [26, 96, 484, 532], detail: [527, 96, 370, 532], 'registre-des-etapes': [914, 96, 340, 472],
   'groupe-en-bande': [26, 640, 871, 68], 'pas-du-parcours': [914, 580, 272, 128],
   /* la gestion et l'ouverture */
-  fermer: [1214, 18, 44, 44], 'colonne-gestion': [24, 136, 372, 560], affaire: [420, 76, 836, 620],
-  'titre-libre': [84, 32, 980, 182],
-  /* la consultation : la barre, la liste, la fiche ; l'Index posé par-dessus la liste et la fiche */
+  'colonne-gestion': [24, 136, 372, 560], affaire: [420, 76, 836, 620],
   /* l'outil d'édition */
   'barre-d-outils': [12, 10, 1256, 66], volets: [12, 92, 240, 616], plan: [264, 84, 692, 576], pied: [264, 672, 692, 36], inspecteur: [968, 84, 300, 624],
 } satisfies Record<string, Rect>;

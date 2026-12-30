@@ -47,8 +47,8 @@ function validation([question, ...autres]: readonly Question[], gestes: readonly
   return question.valeurs.every((b) => b.id.startsWith(CHOIX_DE_L_ETAPE)) ? { type: VALIDER_LE_JET, args: ['cascade'] } : null;
 }
 
-/** Le choix que joue Entrée à la question seule `q` que son clic valide : celui déjà pris, sinon le premier ouvert. */
-const mene = ({ valeurs }: Question): Bouton | undefined => valeurs.find((b) => b.presse) ?? valeurs.find((b) => b.refus === null);
+/** Le choix que joue Entrée à la question seule `q` que son clic valide : celui déjà pris, sinon celui que le jeu recommande, sinon le premier ouvert. */
+const mene = ({ valeurs }: Question): Bouton | undefined => valeurs.find((b) => b.presse) ?? valeurs.find((b) => b.focus && b.refus === null) ?? valeurs.find((b) => b.refus === null);
 
 /** Ce qu'entraîne la valeur `b` : son détail, sinon ce que dit sa page. */
 const precisionDe = (b: Bouton): string | null => b.detail ?? (b.page?.elements.flatMap((e) => (e.type === 'ligne' ? [e.texte] : e.type === 'puce' && e.id === 'marque' ? [[e.valeur, e.libelle].filter(Boolean).join(' ')] : [])).join(' · ') || null);
@@ -115,7 +115,7 @@ export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE
   const choix = lignes + (lance ? enPuces(autres) || autres.map((b) => ligneDuChoix(b, rang++, null, false)).join('') : outilsDeScene(autres.map((b) => ({ nom: b.libelle, attrs: joue(b.jeu), designe: designe('bouton', b.id), fermee: b.refus }))));
   const suite = reponse ? appelDeScene({ nom: reponse.libelle, precision: precisionDe(reponse) ?? undefined, touche: 'Entrée', designe: designe('bouton', reponse.id), attrs: joue(jeuDuChoix(reponse, valider)) })
     : premier ? appelDeScene({ nom: lance && appelDe(premier)?.type === VALIDER_LE_JET ? MOTS.suite : premier.libelle, precision: premier.detail ?? undefined, touche: 'Entrée', designe: designe('bouton', premier.id), attrs: joue(premier.jeu), fermee: premier.refus }) : '';
-  const pied = enLignes ? boutons.map((b, k) => ligneDuChoix(b, k, null, k === 0)).join('') : lignes && suite ? `<div class="gs-choix">${choix}</div>${suite}` : choix + suite;
+  const pied = enLignes ? boutons.map((b, k) => ligneDuChoix(b, k, null, b === premier)).join('') : lignes && suite ? `<div class="gs-choix">${choix}</div>${suite}` : choix + suite;
   // Une pause que rien n'occupe : ce qu'elle annonce et le geste qui la passe, ou le dé que rien ne décide.
   const auGeste = (type: string) => sansAttendre && (lance || bande.length > 0) && !questions.length && !auxRangees.length && boutons.length > 0 && boutons.every((b) => appelDe(b)?.type === type && b.refus === null)
     && joues.every((b) => !deLaRangee(b, bande) || b.refus !== null || appelDe(b)?.type === type);

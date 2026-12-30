@@ -9,7 +9,7 @@ import { de, ligneDe, texteDe, textesDe } from './epreuve';
 import { paragraphes } from './jetDeScene';
 import { esc } from './kit';
 import { PAYSAGE_DU_SOIR } from './paysage';
-import { appelDeScene, gravureDeScene, listeDeScene, outilsDeScene, panneauDeScene } from './piecesDeScene';
+import { appelDeScene, gravureDeScene, outilsDeScene, panneauDeScene, pucesDeScene } from './piecesDeScene';
 import { aDeux, pleinEcranDeScene, refusDeScene } from './pleinEcranDeScene';
 
 export interface VueDuChapitre { zones: Partial<Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.corps' | 'fenetre.gestes' | 'chapitre.campagne'>>; refus: string | null }
@@ -23,13 +23,13 @@ export function chapitreDeScene({ zones: z, refus }: VueDuChapitre, d: DessinsDe
   const pied = suite ? outilsDeScene(gestes.filter((b) => b !== suite).map((b) => gesteDe(b))) + appelDeScene({ ...gesteDe(suite), touche: 'Entrée' }) : '';
   const fond = gravureDeScene(PAYSAGE_DU_SOIR, d), px = ligneDe(corps, 'chapitre/px'), fenetre = z['fenetre.titre']?.[0]?.texte ?? '';
   if (!px) {
-    return pleinEcranDeScene({ classe: 'gs-chapitre', fond, titre: dit('surtitre') || fenetre, pied: `<div class="gs-devant gs-chrome">${panneauDeScene({
+    return pleinEcranDeScene({ classe: 'gs-au-chapitre', fond, titre: dit('surtitre') || fenetre, pied: `<div class="gs-devant gs-chrome gs-fenetre">${panneauDeScene({
       titre, sousTitre: [dit('numero'), dit('sousTitre')].filter(Boolean).join(' · ') || null, corps: refusDeScene(refus) + paragraphes([dit('recit')]), pied,
     }, d)}</div>` });
   }
-  const [campagne] = z['chapitre.campagne'] ?? [], rubrique = (cle: string, membre: string, vide: string) => `<h3>${esc(dit(cle))}</h3>${listeDeScene({ lignes: famille(membre) }, d) || `<p>${esc(dit(vide))}</p>`}`;
+  const [campagne] = z['chapitre.campagne'] ?? [], rubrique = (cle: string, membre: string, vide: string) => `<h3>${esc(dit(cle))}</h3>${pucesDeScene(famille(membre)) || `<p>${esc(dit(vide))}</p>`}`;
   return pleinEcranDeScene({
-    classe: 'gs-chapitre', fond, titre: campagne?.nom ?? fenetre, sous: campagne?.elements.length ? `<p>${esc(textesDe(campagne.elements))}</p>` : '',
+    classe: 'gs-au-chapitre', fond, titre: campagne?.nom ?? fenetre, sous: campagne?.elements.length ? `<p>${esc(textesDe(campagne.elements))}</p>` : '',
     pied: aDeux(panneauDeScene({ titre, sousTitre: dit('sousTitre') || null, cle: 'chronique', corps: refusDeScene(refus) + rubrique('chronique', 'objectif', 'sansObjectif'), pied }, d),
       panneauDeScene({ titre: px.texte, cle: 'bilan', corps: rubrique('lieux', 'lieu', 'sansLieu') + rubrique('tombes', 'tombe', 'sansPerte') }, d)),
   });

@@ -509,22 +509,21 @@ const annonce = (e: Entite): string =>
 
 /** L'autre camp, en miroir (`camp`), dans l'ordre de ses éléments : son portrait, son nom, sa première ligne dessous ;
  *  puis la silhouette de la puce dont l'id est une localisation (`LOCALISATIONS`), le sceau de chaque autre puce, les
- *  lignes suivantes en issue, ou sa `replique`, qui défile. Atteint (`alerte`), il se lit touché ; visé, sa vie en jauge et sur son maximum ; `cote`,
+ *  lignes suivantes en issue. Atteint (`alerte`), il se lit touché ; visé, sa vie en jauge et sur son maximum ; `cote`,
  *  à droite, ou à la place de ce qu'un choix vise. */
 export function autre(e: Entite, d: DessinsDeLHote, cote: CoteDuCamp = 'droite'): string {
   const visage = e.elements.find((x) => x.type === 'portrait');
   const lignes = e.elements.filter((x) => x.type === 'ligne');
   const vie = e.elements.find((x) => x.type === 'jauge');
-  const replique = lignes.find((x) => x.id === 'replique');
   const marques = e.elements.map((x) => {
     if (x.type !== 'puce') return '';
     const partie = LOCALISATIONS.find((p) => p === x.id);
     return partie ? silhouette(50, { [partie]: 'touchee' }) : sceau(esc(x.valeur ?? ''), 'grand');
   }).join('');
   return camp({
-    cote, classe: replique ? 'parle' : e.ton === 'alerte' ? 'touche' : vie ? 'visee' : '', portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'grand') : '',
+    cote, classe: e.ton === 'alerte' ? 'touche' : vie ? 'visee' : '', portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'grand') : '',
     nom: esc(e.nom), ligne: esc(lignes[0]?.texte ?? ''),
-    rangee: replique ? `<p class="defile" data-defile data-texte="réplique">${esc(replique.texte)}</p>` : vie?.type === 'jauge'
+    rangee: vie?.type === 'jauge'
       ? `<div class="pv">${jauge(vie.courant / vie.max, { taille: 'forte' })}<b class="rubrique">${vie.courant} / ${vie.max}</b></div>`
       : `<div class="des">${marques}${issueDeLaRangee(lignes.slice(1))}</div>`,
   });

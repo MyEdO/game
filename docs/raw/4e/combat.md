@@ -2176,6 +2176,8 @@ Le livre ne dit pas ce que devient un grimpeur entre deux Tours, ni quels États
   - **Intermédiaire (+0)** sinon (sans élan suffisant).
   - Sur un **succès** : chaque DR ajoute **30 cm** à la longueur du saut. Avec **DR 0**, on ne gagne que **15 cm** de plus.
 
+**Lecture maison révisable** (#6021) : le livre ne borne pas la distance qu'on tente ; le jeu offre un saut jusqu'à 2 m au-delà du saut libre, soit 7 DR au plus. Un saut trop court pour ses DR tombe dans le gouffre, comme un échec.
+
 Note (LDB 15 l.72) : dans la plupart des cas un simple Test d'**Athlétisme** (ou **Représentation (Acrobatie)**) suffit ; le calcul précis n'est utile que pour mesurer la hauteur/distance ou les conséquences d'une chute.
 
 ### Chute

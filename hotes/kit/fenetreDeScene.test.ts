@@ -51,6 +51,12 @@ describe('la fenêtre d’un seul choix', () => {
     appuyer('Enter');
     expect(presses).toEqual([{ suite: [libre.jeu, VALIDER.jeu] }]);
   });
+  it('sans choix déjà pris, Entrée joue celui que le jeu recommande', () => {
+    const recommande = { ...passer, presse: false, focus: true };
+    poser({ zones: zones({ 'fenetre.reglages': [choix(attaquer, recommande)] }) });
+    appuyer('Enter');
+    expect([lignes().map((l) => l.getAttribute('aria-pressed')), presses]).toEqual([['false', 'true'], [{ suite: [recommande.jeu, VALIDER.jeu] }]]);
+  });
   it('une valeur fermée dit sa raison au survol et ne se joue pas', () => {
     poser({ zones: zones({ 'fenetre.reglages': [choix({ ...attaquer, refus: 'Personne n’est en état.' }, passer)] }) });
     expect([lignes()[0].dataset.bulle, lignes()[0].dataset.jeu, appuyer('1', 'Digit1')]).toEqual(['Personne n’est en état.', undefined, false]);

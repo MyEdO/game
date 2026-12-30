@@ -17,7 +17,6 @@
 .gs-etiquette.ici { color: var(--gs-or-vif); }
 .gs-etiquette:is(:hover, [aria-pressed="true"]) { z-index: 1; border-color: var(--gs-or-vif); }
 @media (max-width: 899px) and (orientation: portrait) {
-  .gs-route > .gs-sur-la-carte { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 5fr) minmax(0, 6fr); gap: calc(14 * var(--u)); padding: 0 0 env(safe-area-inset-bottom); }
-  .gs-defile { height: 100%; overflow: auto; }
-  .gs-sur-la-carte > .gs-panneau { align-self: end; }
+  .gs-route > .gs-sur-la-carte { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: calc(14 * var(--u)); padding: 0 0 env(safe-area-inset-bottom); }
+  .gs-defile { overflow: auto; }
 }

@@ -47,6 +47,8 @@ export function monterLEditeurDuPlateau(racine: HTMLElement, depart: Session, o:
   const filtres = new Map<string, string>();
   const voletParDocument = new Map<Session['document'], string>();
   const ajuster = () => {
+    // Retiré, l'éditeur laisse son échelle à l'écran qui le remplace.
+    if (!racine.isConnected) return;
     ajusterLaScene(720);
     const plan = hud.querySelector<HTMLElement>('.tour-du-plan > .fond');
     if (!plan || window.innerWidth < 900) {

@@ -1,7 +1,7 @@
 /**
  * LES OPTIONS EN SCÈNE (MyEdO/game#7875) : à gauche les familles, son et confort puis les règles de la partie ; au milieu tout ce qui se
- * règle, famille après famille ; à droite la règle choisie, son texte entier et ses valeurs. Une recherche ne laisse que les règles dont le
- * nom ou le texte la porte. Chaînes HTML que dessinent `piecesDeScene.css` et `pauseDeScene.css`.
+ * règle, famille après famille ; à droite la règle choisie, son texte entier, et ses valeurs quand sa tuile ne les offre pas. Une
+ * recherche ne laisse que les règles dont le nom ou le texte la porte. Chaînes HTML que dessinent `piecesDeScene.css` et `pauseDeScene.css`.
  */
 import type { Choix } from '../../src/hote/elements';
 import type { PreferenceEnScene, ReglagesEnScene, RegleEnScene } from '../../src/hote/reglages';
@@ -33,7 +33,7 @@ export interface VueDesOptionsDeScene {
 
 const MOTS = {
   titre: 'Options', sous: 'La partie attend', chercher: 'Chercher une règle', confort: 'Confort', regles: 'Règles de la partie', son: 'Son', affichage: 'Affichage et thème', combat: 'Combat et dés',
-  livre: 'Ce que dit le livre', depart: 'Le réglage de départ', selonLeLivre: 'selon le livre', commeAuDepart: 'comme au départ', valeurs: 'Dans cette partie', aPortee: 'À portée de main', remettre: 'Remettre les règles de départ',
+  livre: 'Ce que dit le livre', depart: 'Le réglage de départ', selonLeLivre: 'selon le livre', commeAuDepart: 'comme au départ', valeurs: 'Dans cette partie', revenir: 'Revenir à', remettre: 'Remettre les règles de départ',
 };
 /** Ce que des valeurs côte à côte comptent de lettres au plus dans une tuile. */
 const LETTRES_EN_SEGMENTS = 26;
@@ -49,10 +49,14 @@ const valeurDite = (c: Choix): string => `<em>${esc(c.valeurs.find((v) => v.pres
 /** Une préférence : son réglage, puis ce que fait sa valeur. */
 const tuileDePreference = ({ controle: c, aide, autres }: PreferenceEnScene): string => reglageDeScene({ nom: c.libelle, precision: aide, autres, reglage: c.type === 'curseur' ? curseurDe(c) : segments(c) });
 
-/** Une règle : son réglage à portée quand il tient dans la tuile, sinon la valeur qu'elle a. */
+/** Si la tuile de la règle `r` offre elle-même ses valeurs. */
+const seRegleDansSaTuile = ({ controle: c }: RegleEnScene): boolean =>
+  c.type === 'curseur' || (c.type === 'choix' && c.refus === null && c.valeurs.map((v) => v.libelle).join('').length <= LETTRES_EN_SEGMENTS);
+
+/** Une règle : son réglage quand il tient dans la tuile, sinon la valeur qu'elle a. */
 function tuileDeRegle(r: RegleEnScene, tenue: boolean): string {
   const c = r.controle;
-  const reglage = c.type === 'curseur' ? curseurDe(c, r.lecture!) : c.valeurs.map((v) => v.libelle).join('').length <= LETTRES_EN_SEGMENTS && c.type === 'choix' ? segments(c) : valeurDite(c);
+  const reglage = c.type === 'curseur' ? curseurDe(c, r.lecture!) : seRegleDansSaTuile(r) ? segments(c) : valeurDite(c);
   return reglageDeScene({ nom: r.nom, reglage, tenue, attrs: `data-geste="regle/${esc(r.id)}" data-regle="${esc(r.id)}"` });
 }
 
@@ -64,26 +68,25 @@ function changees(regles: readonly RegleEnScene[]): string {
   return n === 0 ? (regles.every((r) => r.depart.duLivre) ? MOTS.selonLeLivre : MOTS.commeAuDepart) : n === 1 ? 'une changée' : `${enLettres(n)} changées`;
 }
 
-/** Les valeurs que peut prendre la règle `r`, celle du départ marquée. */
+/** Ce que le panneau règle de la règle `r` : le retour au départ si sa tuile offre le reste, sinon ses valeurs, celle du départ marquée. */
 function valeursDe(r: RegleEnScene): string {
   const c = r.controle, duDepart = r.maison || !r.depart.duLivre ? MOTS.depart : MOTS.livre;
-  if (c.type === 'curseur') {
-    return `<div class="gs-mesure">${curseurDe(c, r.lecture!)}</div>${ligneDeScene({ nom: r.depart.lecture, precision: duDepart, tenue: !r.changee, ...(r.changee ? { attrs: joue(r.depart.remettre), fermee: c.refus } : {}) })}`;
+  if (c.type === 'curseur' || seRegleDansSaTuile(r)) {
+    return r.changee ? ligneDeScene({ nom: `${MOTS.revenir} « ${r.depart.lecture} »`, precision: duDepart, attrs: `data-geste="depart/${esc(r.id)}" ${joue(r.depart.remettre)}`, fermee: c.refus }) : '';
   }
-  return c.valeurs.map((v) => {
+  return `<h3>${MOTS.valeurs}</h3>${c.valeurs.map((v) => {
     const depart = v.libelle === r.depart.lecture;
     return ligneDeScene({ nom: v.libelle, precision: depart ? duDepart : null, tenue: v.presse, attrs: `data-geste="valeur/${esc(v.id)}" ${joue(depart ? r.depart.remettre : v.jeu)}`, fermee: v.refus });
-  }).join('');
+  }).join('')}`;
 }
 
-/** Le panneau de la règle choisie `r` de la famille `famille`, et ce qui se règle le plus en jouant. */
+/** Le panneau de la règle choisie `r` de la famille `famille`. */
 function panneauDeLaRegle(r: RegleEnScene | undefined, famille: string, v: VueDesOptionsDeScene, d: DessinsDeLHote): string {
-  const { familles, aPortee, verrou } = v.reglages;
+  const { familles, verrou } = v.reglages;
   const aRemettre = verrou === null && familles.some((f) => f.regles.some((x) => x.changee));
   return panneauDeScene({
     ...(r ? { titre: r.nom, sousTitre: `${famille}, ${r.maison ? 'règle maison' : 'règle du livre'}` } : {}), cle: r?.id ?? '',
-    corps: (r ? `${r.aide ? `<p>${esc(r.aide)}</p>` : ''}<h3>${MOTS.valeurs}</h3>${valeursDe(r)}${r.action ? ligneDeScene({ nom: r.action.libelle, attrs: joue(r.action.jeu), fermee: r.action.refus }) : ''}` : '')
-      + `<div class="gs-a-portee"><h3>${MOTS.aPortee}</h3>${aPortee.map(({ nom, controle: c }) => reglageDeScene({ nom, reglage: c.type === 'curseur' ? curseurDe(c, String(c.valeur)) : segments(c) })).join('')}</div>`,
+    corps: r ? `${r.aide ? `<p>${esc(r.aide)}</p>` : ''}${valeursDe(r)}${r.action ? ligneDeScene({ nom: r.action.libelle, attrs: joue(r.action.jeu), fermee: r.action.refus }) : ''}` : '',
     pied: v.remettre ? demandeDeScene({
       question: 'Toutes les règles que vous avez changées reprendront leur réglage de départ.', oui: { nom: 'Les remettre', touche: 'Entrée', attrs: 'data-pause="oui"' }, non: { nom: 'Garder mes règles', touche: 'Échap', attrs: 'data-pause="annuler"' },
     }) : (aRemettre ? outilsDeScene([{ nom: MOTS.remettre, touche: 'X', attrs: 'data-pause="remettre"' }]) : '') + appelDeScene(v.revenir),
