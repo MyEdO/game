@@ -22,6 +22,7 @@ import { effectiveSpellOf } from './combat/surincantation';
 import { resoudreLeSortDeZone } from './combat/lancement';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';
+import { domainesEnAttente } from './reglagesDIncantation';
 import { refusDeLaValidation } from './validationDeFenetre';
 import { PASSE } from './laissezPasser.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
@@ -54,7 +55,12 @@ import {
   focaliserEnPerdantLesMots,
   offre,
   sortDe,
+  relire,
 } from './rituel.testkit';
+
+/** Le même Rituel sans composant : rien n'y absorbe une Incantation Imparfaite. VDM 02 l.385 */
+const NU = 'baton-sans-composant';
+poserLeDataset('spells', (livre) => { const s = livre.find((x) => x.id === RITUEL)!, { composants: _paye, ...ritual } = s.ritual!; return [...livre, { ...s, id: NU, ritual }]; });
 
 describe.each([false, true])('Imprégner un bâton en Activité, sous `magie-vdm-incantation` à %s (VDM 02 l.608-614, l.777)', (vdm) => {
   it('dépense l’Activité, le bâton de combat et la Chance, focalise la moitié du NI, incante, et reçoit le bâton enchanté', () => {
@@ -130,13 +136,13 @@ describe('la période module le Rituel accompli comme Activité (DSLF 060 l.35)'
 describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02 l.129-141, l.391)', () => {
   const commencer = (o: Parameters<typeof ouvrir>[0] = {}) => {
     const ouvert = ouvrir(o);
-    pratiquer(ouvert.banc.getState, ouvert.id, ACTIVITE, { spellId: RITUEL });
+    pratiquer(ouvert.banc.getState, ouvert.id, ACTIVITE, { spellId: o.sorts?.[0] ?? RITUEL });
     payer(ouvert.banc);
     return ouvert;
   };
 
   it.each([[false, 33], [true, 28]])('sous la règle à %s, il s’ouvre après toutes les tables de l’Imparfaite, « Incanter » fermé par celle-ci, puis rouvert quand ses Rounds sont passés', (vdm, majeure) => {
-    const { banc } = commencer({ vdm });
+    const { banc } = commencer({ vdm, sorts: [NU] });
     expect(focaliserEnPerdantLesMots(banc, 98, majeure)).toEqual(['tableDIncantationImparfaite', 'tableDIncantationImparfaite', 'incantationImparfaite', 'operationsDe']);
     expect(offre(banc, 'incanter').refus).toMatchObject({ motif: 'incantationBloquee' });
     expect(banc.getState().pendingCascade!.participants.filter((e) => e.kind === 'tourDuRituel')).toHaveLength(2);
@@ -153,7 +159,7 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02
   });
 
   it('une Imparfaite à deux lancers ne le rouvre qu’après le second (LDB 46 l.54)', () => {
-    const { banc } = commencer();
+    const { banc } = commencer({ sorts: [NU] });
     focaliser(banc, 11);
     const suite: string[] = [];
     while (etape(banc)!.kind !== 'tourDuRituel') {
@@ -202,9 +208,9 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02
   });
 
   it('l’échec d’une Incantation manquée vient après son Imparfaite', () => {
-    const { banc } = commencer();
+    const { banc } = commencer({ sorts: [NU] });
     focaliserN(banc, ROUNDS_ACTIVITE);
-    incanter(banc, MANQUE);
+    incanter(banc, MANQUE, NU);
     expect([etape(banc)?.kind, rituelAuJournal(banc)]).toEqual(['tableDIncantationImparfaite', 0]);
     draineCascade(banc.getState, 200, () => 5);
     expect(rituelAuJournal(banc)).toBe(1);
@@ -246,7 +252,7 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02
 describe('La boucle du Rituel (VDM 02 l.129-141, l.361-393)', () => {
   const commencer = (o: Parameters<typeof ouvrir>[0] = {}) => {
     const ouvert = ouvrir(o);
-    pratiquer(ouvert.banc.getState, ouvert.id, ACTIVITE, { spellId: RITUEL });
+    pratiquer(ouvert.banc.getState, ouvert.id, ACTIVITE, { spellId: o.sorts?.[0] ?? RITUEL });
     return ouvert;
   };
 
@@ -267,7 +273,7 @@ describe('La boucle du Rituel (VDM 02 l.129-141, l.361-393)', () => {
   });
 
   it('un « Incanter » devenu refusé n’en sort pas non plus', () => {
-    const { banc } = commencer();
+    const { banc } = commencer({ sorts: [NU] });
     payer(banc);
     focaliserEnPerdantLesMots(banc, 98, 33);
     const tour = etape(banc)!.id;
@@ -337,10 +343,10 @@ describe('La boucle du Rituel (VDM 02 l.129-141, l.361-393)', () => {
   });
 
   it.each([[ROUNDS_ACTIVITE - 1, false], [ROUNDS_ACTIVITE, true]])('manquer l’Incantation après %i Rounds de Focalisation est une Incantation imparfaite : %s, la réserve aboutie se jugeant à la moitié du NI (LDB 46 l.132)', (rounds, imparfaite) => {
-    const { banc } = commencer();
+    const { banc } = commencer({ sorts: [NU] });
     payer(banc);
     focaliserN(banc, rounds);
-    incanter(banc, MANQUE);
+    incanter(banc, MANQUE, NU);
     expect(draineCascade(banc.getState).includes('incantationImparfaite')).toBe(imparfaite);
     expect(rituelAuJournal(banc)).toBe(1);
   });
@@ -360,6 +366,71 @@ describe('La boucle du Rituel (VDM 02 l.129-141, l.361-393)', () => {
     incanter(repris);
     draineCascade(repris.getState);
     expect(objets(repris, 'baton-enchante')).toHaveLength(1);
+  });
+
+  it.each([['Focalisation', 11, REUSSI], ['Incantation', REUSSI, MANQUE]])('ses composants payés absorbent l’Imparfaite mineure de sa %s, sans en consumer un autre (VDM 02 l.385 ; LDB 46 l.111)', (_test, deFocalisation, dIncantation) => {
+    const imparfaites = (sort: string) => {
+      const { banc } = commencer({ sorts: [sort], objets: ['baton-de-combat', 'baton-de-combat'] });
+      payer(banc);
+      const vues: string[] = [];
+      const passer = () => { while (etape(banc) && etape(banc)!.kind !== 'tourDuRituel') { vues.push(etape(banc)!.kind); avanceEtapeCascade(banc.getState, () => 5); } };
+      for (let n = 0; n < ROUNDS_ACTIVITE; n++) { focaliser(banc, n ? REUSSI : deFocalisation); passer(); }
+      incanter(banc, dIncantation, sort);
+      passer();
+      return [vues.filter((k) => k === 'tableDIncantationImparfaite').length > 0, objets(banc, 'baton-de-combat').length];
+    };
+    expect([imparfaites(RITUEL), imparfaites(NU)]).toEqual([[false, 1], [true, 2]]);
+  });
+
+  it.each([true, false])('sauvegardé et relu à chacune de ses étapes, il va à son terme, en Activité à %s', (activite) => {
+    const ouvert = ouvrir({ interlude: activite });
+    if (activite) pratiquer(ouvert.banc.getState, ouvert.id, ACTIVITE, { spellId: RITUEL });
+    else ouvert.banc.actions.incanterLeSort(ouvert.id, RITUEL);
+    let banc = relire(ouvert.banc);
+    const ni = activite ? NI_ACTIVITE : NI_PLEIN, vues: string[] = [];
+    payer(banc);
+    for (let n = 0; n < 40 && etape(banc); n++) {
+      const avant = etape(banc)!, dr = heros(banc).focus?.dr ?? 0;
+      banc = relire(banc);
+      expect(etape(banc)).toEqual(avant);
+      vues.push(avant.kind);
+      if (avant.kind === 'tourDuRituel' && dr < ni) jouer(banc, 'focaliser');
+      else if (avant.kind === 'tourDuRituel') { incanter(banc); draineCascade(banc.getState); }
+      else jouer(banc);
+    }
+    expect([new Set(vues), objets(banc, 'baton-enchante').length, objets(banc, 'baton-de-combat').length]).toEqual([new Set(['tourDuRituel', 'focalisation']), 1, 0]);
+  });
+
+  it('focalisé par un autre Vent qu’un effet ouvre, il garde son NI d’Activité et reprend à son tour (EDOC 13 l.416)', () => {
+    const { banc } = commencer({ domaines: ['feu', 'cieux'] });
+    jouer(banc, 'feu');
+    payer(banc);
+    const { catalogue, forgerUnId } = banc.getState();
+    applyOps(heros(banc), ['feu', 'cieux'].map((id) => ({ op: 'sortOuvert', spell: { id: RITUEL }, canal: { id }, durationRounds: 9 })) as never, { catalogue, auteurId: null, idNeuf: forgerUnId, label: 'Vent ouvert' });
+    jouer(banc, 'focaliser');
+    const { id } = etape(banc)!;
+    expect(domainesEnAttente(banc.getState()).map((d) => d.id)).toEqual(['feu', 'cieux']);
+    banc.actions.jetRegler('cascade', 'domaine', 'cieux', id);
+    expect(etape(banc)).toMatchObject({ id, extendedDrTarget: NI_ACTIVITE, meta: { canal: 'cieux' } });
+    jouer(banc);
+    surLeTour(banc);
+  });
+
+  it('relu sur son Incantation ouverte, dés jetés ou non, il se conclut', () => {
+    for (const jete of [false, true]) {
+      const { banc: premier } = commencer();
+      payer(premier);
+      focaliserN(premier, ROUNDS_ACTIVITE);
+      jouer(premier, 'incanter');
+      if (jete) jeterLIncantation(premier.getState());
+      const banc = relire(premier);
+      expect(incantationEnCours(banc.getState())?.spellId).toBe(RITUEL);
+      if (!jete) jeterLIncantation(banc.getState());
+      banc.actions.jetImposerLeResultat('cascade', REUSSI, idDeLIncantation(banc.getState()));
+      banc.actions.jetValider('cascade');
+      draineCascade(banc.getState);
+      expect([objets(banc, 'baton-enchante').length, rituelAuJournal(banc), heros(banc).focus]).toEqual([1, 0, undefined]);
+    }
   });
 
   it('à deux sièges, seul celui du lanceur tranche son sacrifice et son tour', () => {
@@ -426,6 +497,20 @@ describe('Le Rituel lu d’un grimoire (LDB 47 l.21 ; VDM 12 l.644-645)', () => 
       return refusDuRituel(banc.getState(), heros(banc), sortDe(banc, RITUEL))?.motif ?? null;
     };
     expect([refus([]), refus([RITUEL])]).toEqual(['grimoireMainsPrises', null]);
+  });
+
+  it('focalisé par un autre Vent qu’un effet ouvre, il garde le NI de sa lecture (VDM 02 l.369 ; EDOC 13 l.416)', () => {
+    const { banc, id } = ouvrir({ sorts: [], objets: ['baton-de-combat', 'grimoire'], domaines: ['feu', 'cieux'] });
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
+    jouer(banc, 'feu');
+    payer(banc);
+    const { catalogue, forgerUnId } = banc.getState();
+    applyOps(heros(banc), ['feu', 'cieux'].map((vent) => ({ op: 'sortOuvert', spell: { id: RITUEL }, canal: { id: vent }, durationRounds: 9 })) as never, { catalogue, auteurId: null, idNeuf: forgerUnId, label: 'Vent ouvert' });
+    jouer(banc, 'focaliser');
+    const avant = etape(banc)!;
+    expect(avant.extendedDrTarget).toBe((NI_PLEIN * 4) / 2);
+    banc.actions.jetRegler('cascade', 'domaine', 'cieux', avant.id);
+    expect(etape(banc)).toMatchObject({ id: avant.id, extendedDrTarget: (NI_PLEIN * 4) / 2, meta: { canal: 'cieux' } });
   });
 });
 

@@ -13,7 +13,7 @@ import { avecLArgument, spellOps, reecrireLesOps, type Flow as FlowDe } from '..
 import type { faitsDuLieu } from '../faitsDuLieu';
 import type { Formula, FormuleSansTirage } from '../../engine/ops/formules';
 import { formesAuChoix } from '../../engine/formesAuChoix';
-import { auDomaineDuLancement } from '../../engine/grimoire';
+import { auDomaineDuLancement, carriedGrimoire } from '../../engine/grimoire';
 import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
 import { effectiveCastingNumber } from '../../engine/castingNumber';
 import { sortInscrit } from '../reglagesDIncantation';
@@ -77,13 +77,13 @@ export function formeDuMoteur(caster: Combatant, spell: SpellData, cat: Catalogu
 export const sorteDuRituel = (spell: Pick<SpellData, 'ritual'>, rituel: Pick<RituelEnCours, 'sorte'> | undefined) =>
   (rituel?.sorte === undefined ? undefined : spell.ritual?.sortes?.find((x) => x.id === rituel.sorte));
 
-/** Le Rituel `spell` sous les choix de `rituel` : au NI que lui donne sa créature, quand il n'en imprime pas, à la durée et aux effets
- *  de sa sorte. VDM 02 l.446-464, l.567, l.620, l.718 */
+/** Le Rituel `spell` sous les choix de `rituel` : au NI que lui donne sa créature, quand il n'en imprime pas, à la durée, aux effets et aux
+ *  composants de sa sorte. VDM 02 l.434-464, l.567, l.620, l.718 */
 export function rituelAuxChoix<S extends SpellData>(spell: S, rituel: Pick<RituelEnCours, 'cn' | 'sorte'> | undefined): S {
-  const { duration, effects } = sorteDuRituel(spell, rituel) ?? {};
+  const { duration, effects, composants } = sorteDuRituel(spell, rituel) ?? {};
   const cn = spell.cn === null ? rituel?.cn : undefined;
-  return duration === undefined && effects === undefined && cn === undefined ? spell
-    : { ...spell, ...(cn === undefined ? {} : { cn }), ...(duration === undefined ? {} : { duration }), ...(effects === undefined ? {} : { effects }) };
+  return duration === undefined && effects === undefined && composants === undefined && cn === undefined ? spell
+    : { ...spell, ...(cn === undefined ? {} : { cn }), ...(duration === undefined ? {} : { duration }), ...(effects === undefined ? {} : { effects }), ...(composants && spell.ritual ? { ritual: { ...spell.ritual, composants } } : {}) };
 }
 
 /** Le Flow `flow` d'un Rituel, son Domaine et la créature qu'il nomme pour arguments. VDM 12 l.48 ; VDM 02 l.620 */
@@ -162,6 +162,10 @@ export function effectiveSpellOf(
   const reduit = spell.ritual?.reduced;
   return { ...spell, cn: auGrimoire(spell.cn), ...(spell.ritual && reduit ? { ritual: { ...spell.ritual, reduced: { ...reduit, cn: auGrimoire(reduit.cn) } } } : {}) };
 }
+
+/** Le Rituel `sort` tel que le lit `lanceur` : à son grimoire, au NI de sa créature. VDM 02 l.369, l.567 */
+export const sortLu = (lanceur: Combatant, sort: SpellData, rituel: RituelEnCours, cat: Catalogue) =>
+  garanti(effectiveSpellOf({ spellId: sort.id, rituel, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur, sort.id)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, cat), sort.id, 'Rituel');
 
 /** L'option `o` une fois son Test tranché : les valeurs et les effets de sa réussite, ou ceux de son échec. HEPG 42 l.247 ; TOS 28 l.97 */
 const sousSonEpreuve = (o: OptionDuLancement, reussie: boolean | undefined): OptionDuLancement & { dAbord?: SpellData['effects'] } => (!o.epreuve || reussie === undefined ? o

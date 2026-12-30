@@ -11,7 +11,7 @@ import { refusDuRituel } from './rituelFlow';
 import { jouerLeRound } from './testEtendu.testkit';
 import { jetNaturelDeFocalisation } from './combat/etapes';
 import { imposerLesD100 } from './battleRng.testkit';
-import { jouerLesAppelsEnAttente, tenirLaZone } from './summonFlow';
+import { applySummon, jouerLesAppelsEnAttente, tenirLaZone } from './summonFlow';
 import { hebergerLePnjGarde } from './combatPlacement';
 import { libererLesPnjsHeberges } from './cascade';
 import { runCombatFlow } from './combat/triggeredTest';
@@ -20,6 +20,7 @@ import { campOf } from '../engine/relations';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { testScene } from '../scenes/test-fixture';
 import { garanti } from '../lib/garanti';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import {
   ACTIVITE,
   REUSSI,
@@ -122,6 +123,18 @@ describe('« Invocation de démon » (VDM 02 l.616-638)', () => {
     expect([invoquees(banc), zones(banc)]).toEqual([[], []]);
   });
 
+  it.each([['faille-du-warp', 2], ['portail-magique', 2], ['jonction-saturee', 1]])('au lieu d’un phénomène « %s », il en vient %i (VDM 14 l.266, l.272)', (phenomene, nombre) => {
+    const { banc, id } = pret({ vies: 9 });
+    reglerLaPartie('magie-vdm-environnementale', true);
+    banc.setState((s) => ({ scene: { ...s.scene!, magie: { phenomena: [{ id: phenomene }] } } }) as never);
+    banc.actions.focaliserLeSort(id, DEMON);
+    commencer(banc, 'sanguinaire-de-khorne');
+    mener(banc);
+    incanter(banc, REUSSI, DEMON);
+    draineCascade(banc.getState);
+    expect(invoquees(banc).map((c) => c.creatureId)).toEqual(Array(nombre).fill('sanguinaire-de-khorne'));
+  });
+
   it('le pacte : un sacrifice choisi, il sert, et l’Octogramme s’efface ; le geste ne s’offre plus', () => {
     const { banc, id } = pret({ vies: 9 });
     banc.actions.focaliserLeSort(id, DEMON);
@@ -166,6 +179,17 @@ describe('« Invocation de démon » (VDM 02 l.616-638)', () => {
     jouerLesAppelsEnAttente(banc.getState, banc.setState);
     draineCascade(banc.getState);
     expect([invoquees(banc).map(campOf), zones(banc).length]).toEqual([['neutre'], 1]);
+  });
+});
+
+describe('la faille du Warp ne double que les démons, et que d’un Sort (VDM 14 l.266)', () => {
+  it.each([['sanguinaire-de-khorne', 'dechirer-l-aethyr', 2], ['loup', 'roi-de-la-nature', 1], ['sanguinaire-de-khorne', undefined, 1]])('%s, du Sort %s : %i', (creature, spellId, nombre) => {
+    const { banc } = ouvrir({ interlude: false });
+    reglerLaPartie('magie-vdm-environnementale', true);
+    banc.setState((s) => ({ scene: { ...s.scene!, magie: { phenomena: [{ id: 'faille-du-warp' }] } } }) as never);
+    applySummon(banc.getState, banc.setState as never, heros(banc), { op: 'summon', creature: { id: creature }, count: 1, camp: 'neutre' } as never, { ...(spellId ? { spellId } : {}), jusqua: banc.getState().gameTime + 60 } as never);
+    draineCascade(banc.getState);
+    expect(invoquees(banc).map((c) => c.creatureId)).toEqual(Array(nombre).fill(creature));
   });
 });
 

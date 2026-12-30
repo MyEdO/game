@@ -606,10 +606,13 @@
       ],
       "saturation": {
         "levelsPerYear": 1,
+        "saufEnPresenceDe": [
+          "pierre-gardienne-attenuation"
+        ],
         "source": {
           "book": "vents-de-la-magie",
           "page": 193,
-          "note": "VDM 14 l.137"
+          "note": "VDM 14 l.137, l.197"
         }
       }
     },
@@ -901,7 +904,9 @@
       ],
       "saturation": {
         "levelsPerYear": 1,
-        "whenOffLine": true,
+        "saufEnPresenceDe": [
+          "ligne-de-force"
+        ],
         "source": {
           "book": "vents-de-la-magie",
           "page": 194,
@@ -1196,10 +1201,13 @@
       "critOnTens": true,
       "saturation": {
         "levelsPerMonth": 1,
+        "saufEnPresenceDe": [
+          "pierre-gardienne-attenuation"
+        ],
         "source": {
           "book": "vents-de-la-magie",
           "page": 198,
-          "note": "VDM 14 l.260"
+          "note": "VDM 14 l.204, l.260"
         }
       }
     },
@@ -1251,6 +1259,10 @@
       "daemonsDoubled": true,
       "saturation": {
         "levelsPerMonth": 1,
+        "saufEnPresenceDe": [
+          "pierre-gardienne",
+          "ligne-de-force-artificielle"
+        ],
         "source": {
           "book": "vents-de-la-magie",
           "page": 198,
@@ -1304,8 +1316,13 @@
         }
       ],
       "singleWind": true,
+      "daemonsDoubled": true,
       "saturation": {
         "levelsPerMonth": 1,
+        "saufEnPresenceDe": [
+          "pierre-gardienne",
+          "ligne-de-force-artificielle"
+        ],
         "source": {
           "book": "vents-de-la-magie",
           "page": 198,
