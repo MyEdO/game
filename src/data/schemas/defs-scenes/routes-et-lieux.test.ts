@@ -201,3 +201,25 @@ describe('le nombre d’Étapes d’une route est une valeur de scénario tracé
     expect(parserSousCatalogue(worldMapSchema, avecEtapes({ km: { maison: 'fixture de test' }, etapes: { maison: 'fixture de test' } }), catalogueDuProcessus()).success).toBe(true);
   });
 });
+
+describe('le courant d’une route fluviale (`aval`, `sansCourant`) : LDB 51 l.197, CRB 076 l.175', () => {
+  const surLaLibre = (champs: object, provenances: object = { courant: { maison: 'fixture de test' } }) =>
+    carte((c) => Object.assign(c.routes[LIBRE], champs, { provenances: { ...c.routes[LIBRE].provenances, ...provenances } }));
+  const fleuve = (champs: object, provenances?: object) => surLaLibre({ voie: { id: 'fluvial' }, ...champs }, provenances);
+  const [bout, ailleurs] = [{ id: 'lieu-a' }, { id: 'lieu-b' }];
+
+  it('dit le bout où l’eau descend, ou qu’elle est sans courant', () => {
+    for (const juste of [fleuve({ aval: bout }), fleuve({ sansCourant: true })])
+      expect(parserSousCatalogue(worldMapSchema, juste, catalogueDuProcessus()).error?.issues ?? []).toEqual([]);
+  });
+  it.each([
+    ['sans l’un ni l’autre', fleuve({}, {}), ['aval']],
+    ['avec les deux', fleuve({ aval: bout, sansCourant: true }), ['aval']],
+    ['dont l’aval n’est pas un bout', fleuve({ aval: ailleurs }), ['aval']],
+    ['sans la provenance de son sens', fleuve({ aval: bout }, {}), ['provenances.courant']],
+    ['de terre, avec un aval', surLaLibre({ aval: bout }), ['aval']],
+    ['de terre, sans courant', surLaLibre({ sansCourant: true }), ['aval']],
+  ])('refuse une route %s', (_nom, fausse, champs) => {
+    expect(messages(fausse).map((m) => m.split(' ')[0])).toEqual(champs.map((c) => `routes.${LIBRE}.${c}`));
+  });
+});

@@ -2066,6 +2066,8 @@ export interface Combatant {
    *  lu par les consommateurs purs `offTerrainMoveCap`/`offTerrainTestDRLines` (`ops/passifs.ts`). Re-dérivé au
    *  placement suivant (jamais une vérité à maintenir à la main). */
   offTerrain?: boolean;
+  /** Dans une eau profonde où il nage ou se noie (`estEauProfonde`), re-dérivé à chaque pose, comme `offTerrain`. CRB 032 l.47 */
+  dansLEau?: true;
   /** Drapeau POSITIONNEL dérivé « navire dont la scène pose les ponts » (#3686) : ses ponts portent son corps, il ne
    *  tient donc aucune case de son empreinte (`casesTenues`, `combatantAtTile`). Posé par `placeCombatant` à CHAQUE
    *  placement, comme `offTerrain`. */
@@ -2588,7 +2590,8 @@ export interface Combatant {
    *  verticale métrique) et le −10 « en contrebas » restent justes après tout mouvement. Absent = 0 m. */
   pos?: { x: number; y: number; z?: number; h?: number };
   /** Hauteur de vol du corps au-dessus du sol, en PIEDS ; absente ou 0 = au sol. Portée par un véhicule et par chacun de
-   *  ses occupants, écrite par `poserLAltitude`, jamais versée dans `pos.h`. LDB 85 l.437 */
+   *  ses occupants (`poserLAltitude`), et par qui vole de ses ailes entre deux tours, son couple avec lui (`poserLeVol`) ; jamais versée
+   *  dans `pos.h`. LDB 85 l.433-437 ; CRB 115 l.108 */
   altitude?: number;
   /** D'un véhicule : les usages pris de son matériel de bord, par objet (`materielDeBord`). EER 014 l.79 */
   materielUse?: Readonly<Record<string, number>>;

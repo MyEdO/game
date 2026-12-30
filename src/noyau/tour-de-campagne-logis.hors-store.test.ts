@@ -42,7 +42,7 @@ const carteAAuberge = (ou: string, depart: boolean): WorldMap => {
 };
 
 /** La carte `carte`, chacune de ses routes au fil d'un fleuve, en bateau de fixture seulement. */
-const enBarge = (carte: WorldMap): WorldMap => ({ ...carte, routes: carte.routes.map((r) => ({ ...r, modes: [BATEAU], voie: { id: 'fluvial' } })) });
+const enBarge = (carte: WorldMap): WorldMap => ({ ...carte, routes: carte.routes.map((r) => ({ ...r, modes: [BATEAU], voie: { id: 'fluvial' }, sansCourant: true, provenances: { ...r.provenances, courant: { maison: 'Eau morte de fixture.' } } })) });
 
 /** Le premier membre de la compagnie `c` de la partie `o`. */
 const premierMembre = (o: PartieAuGroupe, c: string): string => effectifDeLaCompagnie(o.partie.etat(), c)[0].id;

@@ -194,6 +194,7 @@ import { cloturer } from './effets/suites';
 import { zoneDuTrajet } from './voyageEnMer/meteo';
 import { syncHullWoundsFromVessel, synchroniserAvariesDuNavire, coqueDuNavireDeCampagne } from './voyageEnMer/coque';
 import { aAugmente, buildRiverPlan, coqueDeDescente, competencesDuPilote, runRiverDays, vitesseDeDescente, type RiverVoyageState } from './riverVoyageFlow';
+import { auCourant } from './courantDeRiviere';
 import { estUnAeronef } from '../engine/airNavigation';
 import { buildAirPlan, devisDeVol, refusDePrendreLAir, runAirDays, volDeNuit } from './airVoyageFlow';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -431,17 +432,18 @@ function solDeLaRoute(map: WorldMap | null, route: MapRoute, contourne: boolean 
 }
 
 /** Vitesse terrestre (km/h) du groupe sur `route`, et de ce qui l'y tire (`traction`) : `travelSpeed` (LDB 51 l.193), multipliée hors-piste par celle de son
- *  terrain (`vitesseDuTerrain`), sinon par le facteur de la carte (`offRoadSpeedFactor`, défaut maison `TRAVEL_DEFAULTS`). Un trajet dont l'Étape a une durée (`joursParEtapeDe`) va
+ *  terrain (`vitesseDuTerrain`), sinon par le facteur de la carte (`offRoadSpeedFactor`, défaut maison `TRAVEL_DEFAULTS`), et au courant pour un passage payé sur l'eau, parti de `depuis` (`auCourant`). Un trajet dont l'Étape a une durée (`joursParEtapeDe`) va
  *  à la vitesse qui couvre ses km dans la durée de ses Étapes `etapes` à `heures` de marche par jour ; une marche
  *  impossible le reste. EDOC 08 l.9 */
 function vitesseSurLaRoute(
-  map: WorldMap | null, route: MapRoute, party: Combatant[], possessions: Possession[], mode: TravelMode, allure: Allure | undefined, cat: Catalogue,
+  map: WorldMap | null, route: MapRoute, depuis: IdDeLieu, party: Combatant[], possessions: Possession[], mode: TravelMode, allure: Allure | undefined, cat: Catalogue,
   { attelage, marche }: Pick<Traction, 'attelage'> & Partial<Traction>, etapes?: { nombre: number; heures: number }, aPied?: number,
 ): number {
   const kmh = travelSpeed(party, possessions, mode, marche ?? route.speed?.[mode] ?? (mode === 'pied' ? aPied : undefined), allure, cat, attelage);
   const jours = joursParEtapeDe(map, route, cat);
   if (kmh > 0 && etapes && etapes.nombre > 0 && jours !== undefined) return route.km / (etapes.nombre * jours * etapes.heures);
-  return route.horsPiste ? kmh * vitesseDuTerrain(map, route.id, map?.params?.offRoadSpeedFactor ?? TRAVEL_DEFAULTS.offRoadSpeedFactor, cat) : kmh;
+  const auSol = route.horsPiste ? kmh * vitesseDuTerrain(map, route.id, map?.params?.offRoadSpeedFactor ?? TRAVEL_DEFAULTS.offRoadSpeedFactor, cat) : kmh;
+  return mode === 'pied' || mode === 'monture' ? auSol : auCourant(auSol, route, depuis, cat);
 }
 
 /** Plafond de marche forcée (heures/jour) — LDB 51 l.195 : silence, valeur maison (défaut 10),
@@ -535,7 +537,7 @@ function differerALAube(get: Get, set: Set, depart: Omit<NonNullable<Jeu['pendin
 }
 
 /** Réglages d'un départ choisis à la carte du monde : classe du billet, heures de route par jour, allure,
- *  rythme forcé en mer ou à la machine (`propulsions.json › forcerLeRythme`), cadence du trajet, traversée rapide. */
+ *  rythme forcé en mer, à la machine (`propulsions.json › forcerLeRythme`) ou à la rame (`rameAForcer`), cadence du trajet, traversée rapide. */
 export interface OptionsDeDepart {
   classeId?: IdDeClasseDePassage; hoursPerDay?: number; allure?: Allure; rythme?: number; fast?: boolean;
   cadence?: import('./voyageCadence').VoyageCadence;
@@ -654,8 +656,8 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const aSec = !passagePayant && !coqueFluviale && refusDuMontant(s, fromBrass(dus.postes + dus.octrois), cotisation) !== null;
   const attele = aSec && partyLandPossessions(groupe ? s : vueDeLaCompagnie(s, voyageurs.compagnie)).some((p) => p.nature === 'vehicule'); // EDOC 10 l.30
   const contourne = aSec && !attele && dus.postes > 0;
-  const kmh = vol ? vol.kmh : enPassager ? millesDeCroisiere(enPassager.movement, cat) / hours : coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
-    : vitesseSurLaRoute(map, solDeLaRoute(map, route, contourne, possede, cat), marcheurs, s.possessions, mode, allure, cat, mene, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied);
+  const kmh = vol ? vol.kmh : enPassager ? millesDeCroisiere(enPassager.movement, cat) / hours : coqueFluviale ? auCourant(vitesseDeDescente(route, mode, coqueFluviale, cat), route, fromId, cat)
+    : vitesseSurLaRoute(map, solDeLaRoute(map, route, contourne, possede, cat), fromId, marcheurs, s.possessions, mode, allure, cat, mene, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied);
   const premierJour = enPassager ? hours : travelDayBudget(hours, prior);
   const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
   const offre = !passagePayant ? undefined
@@ -816,7 +818,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   // EER 014 l.7-45 : un vol part de même, sans passage à payer.
   if (devis.coqueFluviale || devis.coqueAerienne) {
     const eaux = devis.coqueAerienne ? 'air' : 'fleuve';
-    const navirePlan = garanti((eaux === 'air' ? buildAirPlan : buildRiverPlan)(get, routeId, from.id, to.id, route, mode, { cadence: opts.cadence }),
+    const navirePlan = garanti((eaux === 'air' ? buildAirPlan : buildRiverPlan)(get, routeId, from.id, to.id, route, mode, { cadence: opts.cadence, rythme: opts.rythme }),
       routeId, 'plan de descente ou de vol');
     const { vessel, billetEnMain } = get();
     const appareillage: Partial<Pick<Jeu, 'vessel'>> = {};
@@ -961,7 +963,7 @@ export function vitesseDuTrajet(s: Jeu & CatalogueDeLaPartie): number {
   const route = garanti(worldMap?.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
   const possede = vehiculeDuGroupeEnRoute(s);
   const mene = possede ? tractionDe(s, possede, cat, rythmeDuTrajet(s, cat)?.bonusM) : { attelage: attelageDuTrajet(s, cat) };
-  return vitesseSurLaRoute(worldMap, solDeLaRoute(worldMap, route, plan.contourne, possede, cat), party, possessions, plan.mode, vehiculeAuPas(plan, cat) ? (possede && plan.allure && 'pas') : plan.allure, cat, mene,
+  return vitesseSurLaRoute(worldMap, solDeLaRoute(worldMap, route, plan.contourne, possede, cat), plan.fromPlaceId, party, possessions, plan.mode, vehiculeAuPas(plan, cat) ? (possede && plan.allure && 'pas') : plan.allure, cat, mene,
     plan.etapes === undefined ? undefined : { nombre: plan.etapes, heures: plan.hoursPerDay });
 }
 

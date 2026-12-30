@@ -156,7 +156,7 @@ export function planifierTranslationFormation(combatants: Combatant[], scene: Sc
 export function translaterFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>, carte: CarteDeCases): { mobile: Combatant; depart: NonNullable<Combatant['pos']> }[] | null {
   const translation = planifierTranslationFormation(combatants, scene, ids)(carte);
   return translation?.map(({ mobile, depart, arrivee }) => {
-    placeCombatant(mobile, scene, arrivee);
+    placeCombatant(mobile, scene, arrivee, undefined, { combatants });
     return { mobile, depart };
   }) ?? null;
 }

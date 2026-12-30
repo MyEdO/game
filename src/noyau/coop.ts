@@ -11,11 +11,11 @@ import { tableTotale } from '../lib/tableTotale';
 import { etatInitialDuJeu, type BattleState, type EtatDeJeu } from './etat';
 import { activeCombatant } from './combat/arme';
 import { teleportationEnTete } from './combat/crochets';
-import { mountOf } from './mount';
+import { laFuiteCourt, mountOf, tourDeCourse } from './mount';
 import { preparerPoussee } from './pousseeDeCombat';
 import { moveEnv } from './monde/combatGeometry';
 import { servantsALeurPiece } from './monde/shipPostes';
-import { fleeReachable, moveReachFor, PorteeLibre, type Pt } from './monde/path';
+import { enCourant, reachable, fleeReachable, PorteeLibre, type Pt } from './monde/path';
 import type { Scene } from './monde/scene';
 import { reposerPaquetDeCampagne } from './monde/registreDesScenes';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -68,8 +68,9 @@ function porteeRecue(battle: BattleState, { entrees, range, fuiDevant }: PorteeE
   if (battle.action === 'teleportation') return teleportationEnTete(scene, battle, cat).reachable;
   if (battle.action === 'poussee') return preparerPoussee(battle, scene, actif, cat)?.reachable ?? new Map();
   if (range === undefined) return new Map(entrees);
-  const corps = mountOf(battle, actif) ?? actif, env = moveEnv(scene, battle, corps, cat);
-  return fuiDevant ? fleeReachable(scene, actif.pos, fuiDevant, range, env, cat) : moveReachFor(corps, scene, actif.pos, range, env, cat);
+  const corps = mountOf(battle, actif) ?? actif, milieu = moveEnv(scene, battle, corps, cat);
+  const env = (fuiDevant ? laFuiteCourt(cat) : tourDeCourse(battle)) ? enCourant(milieu) : milieu;
+  return fuiDevant ? fleeReachable(scene, actif.pos, fuiDevant, range, env, cat) : reachable(scene, actif.pos, range, env, cat);
 }
 
 /** Un instantané appliqué : l'état de jeu de l'invité, et ce que sa couture en tire pour son interface. */

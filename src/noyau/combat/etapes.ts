@@ -53,7 +53,7 @@ import { PSY, difficulteDEntreeEnFrenesie } from '../../engine/psychology';
 import { opPsy } from '../../engine/psych/opsPsy';
 import { voileDuLieu } from '../meteoDuLieu';
 import { magieDuLieu, sceneDuLieu } from '../magieDuLieu';
-import { moveReachFor, enCourant, tileKey, tileFromKey, arretSurLeChemin } from '../monde/path';
+import { reachable, enCourant, tileKey, tileFromKey, arretSurLeChemin } from '../monde/path';
 import type { Pt } from '../monde/path';
 import { bus, EVT } from '../bus';
 import { risquerLeLieu } from '../integrite';
@@ -374,7 +374,7 @@ export function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { re
     : { runBudget: budgetDuTourDeCourse(battle, c, step.result.sl, echelle, cat) };
   const range = movementRemaining({ ...battle, ...budget }, c, echelle, cat);
   const env = enCourant(moveEnv(scene, battle, geom, cat));
-  const arret = arretSurLeChemin(scene, chemin, moveReachFor(geom, scene, from, range, env, cat), range, env, cat);
+  const arret = arretSurLeChemin(scene, chemin, reachable(scene, from, range, env, cat), range, env, cat);
   const stop = arret?.chemin[arret.chemin.length - 1];
   let cost = 0;
   let court = false;

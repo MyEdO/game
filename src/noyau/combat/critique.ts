@@ -691,7 +691,7 @@ export function collapseStructure(get: Get, set: SetFn, target: Combatant): void
       const tb = tombants.find((x) => x.id === c.id);
       if (!tb) return c;
       const fallen = { ...c, wounds: { ...c.wounds }, conditions: c.conditions.map((x) => ({ ...x })) };
-      placeCombatant(fallen, sceneApres, tb.to, get().catalogue); // atterrit sur la surface d'en dessous + hauteur rafraîchie
+      placeCombatant(fallen, sceneApres, tb.to, get().catalogue, s.battle); // atterrit sur la surface d'en dessous + hauteur rafraîchie
       chutes.push(ev(tb.enVol ? 'detail' : 'degats', { sorte: 'chuteDeLaPasserelle', nom: nomDe(c), sansSurface: tb.sansSurface, enVol: tb.enVol }, c.id));
       return fallen;
     });

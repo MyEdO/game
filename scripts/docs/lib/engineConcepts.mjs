@@ -184,6 +184,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/bourse.ts', 'Argent, monnaie'],
   ['src/engine/mountTravel.ts', 'Voyage monté'],
   ['src/engine/movement.ts', 'Mouvement, terrain'],
+  ['src/engine/nage.ts', 'Nage : tenir à flot, se noyer'],
   ['src/engine/names.ts', 'Génération de noms'],
   ['src/engine/nom.ts', "Nom d'un combattant dans un texte du moteur (nommeur)"],
   ['src/engine/nomDeLieu.ts', "Nom d'un lieu de la carte du monde dans un texte du moteur (nommeur)"],

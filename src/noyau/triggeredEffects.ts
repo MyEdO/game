@@ -9,6 +9,7 @@
  * place et renvoie le journal. Le référent des formules « (X) » est le PORTEUR (`caster` = la créature
  * qui frappe) — donc « Force de la source » = sa Force.
  */
+import { typesDeLArme } from '../engine/typesDeDegats';
 import { posteDeLaBataille } from './monde/shipPostes';
 import { voileDuLieu } from './meteoDuLieu';
 import { campOf, effectivelyHostile, estPersonnageJoueur } from '../engine/relations';
@@ -742,8 +743,8 @@ export interface TriggerCtx {
 
 /** Les faits à plat de l'arme qui touche ou attaque, pour le contexte d'`onHitTaken` et d'`onAttacked` du visé et d'`onCrit` de
  *  l'auteur. LRCC 23 l.245 ; LDB 48 l.134 ; LDB 62 l.28 ; CRB 086 l.232-234 */
-export function faitsDeLArmeAdverse(weapon: Weapon, cat: Catalogue): Pick<TriggerCtx, 'matiereAdverse' | 'contactDuCorps' | 'mainAdverse' | 'groupeAdverse' | 'attackKind' | 'attackType'> {
-  return { matiereAdverse: weapon.matiere, contactDuCorps: weapon.natural === true || isUnarmed(weapon), mainAdverse: weapon.hand, groupeAdverse: groupeDeLArme(weapon, cat), attackKind: weapon.attackKind, attackType: weapon.type };
+export function faitsDeLArmeAdverse(weapon: Weapon, cat: Catalogue): Pick<TriggerCtx, 'matiereAdverse' | 'contactDuCorps' | 'mainAdverse' | 'groupeAdverse' | 'attackKind' | 'attackType' | 'typesDesDegats'> {
+  return { typesDesDegats: typesDeLArme(weapon, cat), matiereAdverse: weapon.matiere, contactDuCorps: weapon.natural === true || isUnarmed(weapon), mainAdverse: weapon.hand, groupeAdverse: groupeDeLArme(weapon, cat), attackKind: weapon.attackKind, attackType: weapon.type };
 }
 
 /** Flow INTERACTIF (`flowHasTest`) atteint SANS `set` (la voie cadence-aware `routeTriggeredTest` en exige un) : un `test` TOP-LEVEL se joue

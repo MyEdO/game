@@ -56,7 +56,7 @@ export interface GesteDExploration {
 function marcheVers(s: Jeu & Partial<CatalogueDeLaPartie>, chemins: CheminsDepuis, vers: Pt): { gestes: GesteDuNoyau[]; pas: number } | null {
   const plan = marcheOuverte(s) && s.scene ? exploreMovePlan(s.scene, vers, chemins, (e) => entiteConnue(s, e), catalogueDu(s)) : null;
   const fin = plan?.path[plan.path.length - 1];
-  return plan && fin && plan.path.length > 1 && memeCase(fin, vers) && cheminMarchable(s.scene!, plan.path, catalogueDu(s), solsDuGroupe(s.scene!, s.party, catalogueDu(s))) ? { gestes: [{ verbe: 'cliquerLaCase', args: [vers] }], pas: plan.path.length - 1 } : null;
+  return plan && fin && plan.path.length > 1 && memeCase(fin, vers) && cheminMarchable(s.scene!, plan.path, catalogueDu(s), solsDuGroupe(s.scene!, s.partyPos, s.party, catalogueDu(s))) ? { gestes: [{ verbe: 'cliquerLaCase', args: [vers] }], pas: plan.path.length - 1 } : null;
 }
 
 /** Les dénivelés que borde le contrôleur de `ctx`, chacun avec son geste (`gesteDeDenivele`). */
@@ -151,7 +151,7 @@ export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): Geste
     if (marche) out.push({ libelle: arete.libelle, gestes: marche.gestes });
   }
   if (!s.dialogue && !porteFermee) for (const p of portesDuMobile(s)) if (!('edge' in p) && p.verrous) out.push(...gestesDuVerrou(s, p).map((g) => ({ ...g, porte: p.porte })));
-  for (const a of marcheOuverte(s) ? atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(scene, s.party, cat), cat) : []) {
+  for (const a of marcheOuverte(s) ? atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(scene, partyPos, s.party, cat), cat) : []) {
     if (chemins.vers(a)?.length !== 2) continue;
     out.push({ libelle: t('exploration.saut', { x: a.x, y: a.y }), gestes: [{ verbe: 'cliquerLaCase', args: [a] }] });
   }

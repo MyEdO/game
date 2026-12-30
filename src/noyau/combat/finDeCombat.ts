@@ -106,7 +106,7 @@ import { estNavire } from '../../engine/coque';
 import { ETATS_HORS_DE_COMBAT } from '../../engine/etatsHorsDeCombat';
 import { refreshAllDefendedPsych, clearPsychOf } from '../../engine/psychology';
 import { meteoDuLieu, tempsSubiPar } from '../meteoDuLieu';
-import { distancesDeMarcheVers, placesAPortee, moveReachFor, pushAway, tileKey, tileFromKey, arretSurLeChemin } from '../monde/path';
+import { reachable, distancesDeMarcheVers, placesAPortee, pushAway, tileKey, tileFromKey, arretSurLeChemin } from '../monde/path';
 import type { Pt } from '../monde/path';
 import { casesDansLaPortee } from '../../engine/grid';
 import { bus, EVT } from '../bus';
@@ -234,7 +234,7 @@ export function faireErrer(get: Get, set: SetFn, c: Combatant, direction: number
   const env = moveEnv(scene, battle, geom, cat);
   const { dx, dy } = rangeeDeDispersion(direction, cat);
   const cases = casesDansLaPortee(metres, echelleDe(scene));
-  const portee = moveReachFor(geom, scene, c.pos, cases, env, cat);
+  const portee = reachable(scene, c.pos, cases, env, cat);
   const { chemin, chute } = pushAway(scene, { gx: dx, gy: dy }, c.pos, cases, env, cat);
   const { x, y } = c.pos;
   const pas = (chute === undefined ? chemin : chemin.slice(0, -1)).filter((p) => p.x !== x || p.y !== y);

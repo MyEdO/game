@@ -273,20 +273,6 @@ export const terrainDeLArgument = structureDuDomaine(nommerChamps(z.strictObject
   choix: { label: 'terrain de l’argument' },
 }), { raison: 'le terrain d’un Trait se lit à son argument, que seul le passif d’un Trait porte', ticket: 5977 });
 
-/** La distance d'un saut au Mouvement : le Mouvement en mètres à la réussite, `parDR` au-delà, jusqu'à `plafond` fois le
- *  Mouvement ; et les Mouvements qui changent sa Difficulté d'un cran. CRB 032 l.23, l.39 */
-export const sautAuMouvementSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  parDR: perSLSchema,
-  plafond: z.number().int().min(1),
-  plusDurJusqua: z.number().int().nonnegative(),
-  plusFacileDes: z.number().int().positive(),
-}), {
-  parDR: { label: 'Par DR', hint: 'Les mètres que chaque DR ajoute au Mouvement' },
-  plafond: { label: 'Plafond', hint: 'La plus longue distance, en Mouvements' },
-  plusDurJusqua: { label: 'Plus difficile jusqu’à', hint: 'Le Mouvement jusqu’auquel le Test est plus difficile d’un cran' },
-  plusFacileDes: { label: 'Plus facile dès', hint: 'Le Mouvement à partir duquel le Test est plus facile d’un cran' },
-}), { raison: 'la distance et la Difficulté du saut selon le Mouvement : seul le def des règles le compose', ticket: 6790 });
-
 /** Le retrait de l'État par un Test de soin, de soi ou d'autrui. LDB 09 l.261 ; LDB 16 l.76, l.107 ; LDB 62 l.250 ; LDB 74 l.41 ;
  *  AA 07 l.9 ; CRB 042 l.57, l.105 ; TOS 19 l.60 */
 export const retireParSoinsSchema = structureDuDomaine(nommerChamps(z.strictObject({

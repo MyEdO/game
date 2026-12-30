@@ -127,13 +127,18 @@ import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
 import { nomDuSort, refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills, elanAuPlafond } from '../engine/skillCombatApps';
 import { activeCombatant } from './combat/arme';
+import { refusDeChangerDeVol } from './combat/vol';
+import { noyesASecourir } from './nage';
 import { placingZoneOf, runesAPortee, sortsDissipables } from './combat/incantation';
 import { STANCE_BLOCK } from './combat/defense';
 import { voileDuLieu } from './meteoDuLieu';
 import type { VoileDeVue } from './monde/lineOfSight';
 import { placeAPrendre, sautEnMarche, stationsAPrendre, type StationAPrendre } from './stationABord';
 import {
+  casesParcourues,
   corpsQuiPorte,
+  enLAir,
+  refusEnVol,
   mountablesNear,
   segmentJoue,
   ciblesDirigees,
@@ -415,6 +420,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'sortie-possible': (ctx) => verdict(refusDeQuitterLeCombat(ctx, catalogueDu(ctx))),
   /** Se mettre à terre pour ramper (`passageARamper`). LSS 38 l.15, l.25 */
   'passage-a-ramper': (ctx) => (ctx.scene && passageARamper(ctx.scene, ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'aucunPassageBas' })),
+  /** Finir son Mouvement en l'air, ou posé (`refusDeChangerDeVol`). LDB 85 l.433 ; CRB 115 l.108 */
+  'vol-a-tenir': (ctx) => verdict(refusDeChangerDeVol(ctx.battle, ctx.active, true, catalogueDu(ctx))),
+  'vol-a-finir': (ctx) => verdict(refusDeChangerDeVol(ctx.battle, ctx.active, false, catalogueDu(ctx))),
+  /** Ni en l'air, ni encore à la case d'où il a ouvert son tour en vol. LDB 85 l.435 ; CRB 115 l.108 */
+  'au-sol': ({ active, battle }) => verdict(enLAir(battle, active) || !casesParcourues(battle) ? refusEnVol(battle, active) : null),
   'plateau-a-quitter': ({ scene }) => (plateauAQuitter(scene) ? ok : no({ motif: 'horsDIssue' })),
   /** Course — verdict `refusDeCourse` (`refusDuTour.ts`, LDB 15 l.41), que lisent aussi `ouvrirLaCourse` et `computeRunReach`. */
   'course-possible': (ctx) => verdict(refusDeCourse(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx))),
@@ -749,7 +759,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'avantage-de-groupe', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'poste-a-bord-servi', 'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'coque-qui-plonge', 'coque-en-plongee', 'altitude-a-prendre', 'altitude-a-perdre', 'bord-en-flammes', 'piece-a-desamorcer', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
+  'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'poste-a-bord-servi', 'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'coque-qui-plonge', 'coque-en-plongee', 'altitude-a-prendre', 'altitude-a-perdre', 'bord-en-flammes', 'piece-a-desamorcer', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter', 'vol-a-tenir', 'vol-a-finir',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -889,6 +899,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     const s = { ...ctx.state, battle: ctx.battle, catalogue: catalogueDuSelecteur(ctx) };
     return campAuContact(ctx.scene, ctx.battle, ctx.active).filter((c) => estUneOuverture(ouvertureDuSoin(s, ctx.active, c)));
   },
+  'cibles-noyees': (ctx) => noyesASecourir(ctx.scene, ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
   'cibles-aspersion': (ctx) =>
     ciblesAAsperger(ctx, catalogueDuSelecteur(ctx)),
   'allies-a-portee-de-voix': ({ active, battle, scene }) => alliesAPorteeDeVoix(scene, active, battle.combatants),
@@ -1044,6 +1055,9 @@ const porteurDeGesteOffert = declarerPorteur(['gesteOffertId', 'targetId'], (c) 
     : { porteurId: id, args: { gesteOffertId: id }, label: effet.label };
 });
 
+/** Un corps du champ de bataille, que le geste désigne par son id. */
+const porteurDuCorps = declarerPorteur(['targetId'], (c) => ({ porteurId: (c as Combatant).id, args: { targetId: (c as Combatant).id } }));
+
 /** Les PORTEURS, par id de SÉLECTEUR (`candidates`) : une enveloppe NOMMÉE par sélecteur, qui traduit
  *  SON candidat en identité + arguments de son geste. Même patron qu'`ENTREES_PAR_RUN` (une entrée = une
  *  forme, jamais un aiguillage par type de candidat écrit dans une surface). Aucune
@@ -1051,10 +1065,7 @@ const porteurDeGesteOffert = declarerPorteur(['gesteOffertId', 'targetId'], (c) 
  *  des candidats (pastilles du champ, gestes secondaires de la console) la LISENT. Toute action dont
  *  la surface offre par candidat doit avoir la sienne — garde `action-atteignabilite`. */
 export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> = {
-  'montures-adjacentes': declarerPorteur(['targetId'], (c) => {
-    const m = c as Combatant;
-    return { porteurId: m.id, args: { targetId: m.id } };
-  }),
+  'montures-adjacentes': porteurDuCorps,
   'stations-a-prendre': declarerPorteur(['shipId', 'stationId'], (c) => {
     const { vehicule, station } = c as StationAPrendre;
     return { porteurId: vehicule.id, args: { shipId: vehicule.id, stationId: station.id }, label: station.label };
@@ -1102,26 +1113,16 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     const { arme, munition } = c as { arme: Weapon; munition: ItemInstance };
     return { porteurId: munition.uid, args: { ammoUid: munition.uid, weaponUid: arme.uid }, label: munition.label };
   }),
+  /** Un allié qui se noie (`secourirUnNoye`). CRB 032 l.49 */
+  'cibles-noyees': porteurDuCorps,
   /** Un allié à asperger (`aspergerDEau`) : une entité du champ. */
-  'cibles-aspersion': declarerPorteur(['targetId'], (c) => {
-    const cible = c as Combatant;
-    return { porteurId: cible.id, args: { targetId: cible.id } };
-  }),
+  'cibles-aspersion': porteurDuCorps,
   /** Un allié à qui transmettre le Momentum (`transmettreLeMomentum`). CRB 037 l.29 */
-  'allies-a-portee-de-voix': declarerPorteur(['targetId'], (c) => {
-    const allie = c as Combatant;
-    return { porteurId: allie.id, args: { targetId: allie.id } };
-  }),
+  'allies-a-portee-de-voix': porteurDuCorps,
   /** Un allié adjacent sans bouclier à qui prêter les PA du sien (`transmettreLaProtection`). CRB 021 l.592 */
-  'allies-sans-bouclier-adjacents': declarerPorteur(['targetId'], (c) => {
-    const allie = c as Combatant;
-    return { porteurId: allie.id, args: { targetId: allie.id } };
-  }),
+  'allies-sans-bouclier-adjacents': porteurDuCorps,
   /** L'adversaire que la monture attaque (`dirigerLaMonture`). AA 09 l.48-53 */
-  'cibles-de-la-monture': declarerPorteur(['targetId'], (c) => {
-    const cible = c as Combatant;
-    return { porteurId: cible.id, args: { targetId: cible.id } };
-  }),
+  'cibles-de-la-monture': porteurDuCorps,
   /** Une méthode d'Avantage : sa Compétence (`gagnerLAvantage`). */
   'competences-avantage': declarerPorteur(['skillId'], (c, cat) => {
     const { skillId } = c as { skillId: IdDeCompetence };
@@ -1323,7 +1324,9 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   quitterLeCombat: {},
   gagnerLAvantage: { args: [{ cle: 'skillId' }], requis: ['skillId'] },
   seRelever: {},
+  secourirUnNoye: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
   seMettreATerre: {},
+  basculerLeVol: {},
   faireUnBattement: { args: [{ cle: 'targetId', omissible: true }] },
   tenterDeDistraire: { args: [{ cle: 'targetId', omissible: true }] },
   tenterDeDesarmer: { args: [{ cle: 'targetId', omissible: true }] },

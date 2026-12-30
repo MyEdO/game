@@ -67,7 +67,7 @@ export function creerActionsDuDeploiement(get: Get, set: SetFn) {
       set({ battle: { ...battle, combatants: battle.combatants.map((x) => {
         if (x.id !== aPlacerId) return x;
         const place = { ...x };
-        placeCombatant(place, s.scene, vers, catalogueDu(s));
+        placeCombatant(place, s.scene, vers, catalogueDu(s), battle);
         return place;
       }) } });
       get().orienterLesCombattants();

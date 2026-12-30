@@ -654,6 +654,23 @@
     }
   },
   {
+    "id": "fleuve-forcer-la-rame",
+    "type": "stakes",
+    "label": "Forcer la rame",
+    "cascade": "voyage",
+    "template": "Réussi : +{reussite} M aujourd’hui, +{stupefiante} M sur une Réussite Stupéfiante. Le rameur gagne 1 État {condition} dans tous les cas.",
+    "form": "descripteur",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 158,
+      "note": "CRB 032 l.69"
+    },
+    "rule": {
+      "id": "forcer-la-rame",
+      "type": "regle"
+    }
+  },
+  {
     "id": "fleuve-navigation",
     "type": "stakes",
     "label": "Navigation de l’étape",
@@ -4900,6 +4917,40 @@
     }
   },
   {
+    "id": "echelle-du-tour",
+    "type": "stakes",
+    "label": "Grimper plus vite à une échelle",
+    "cascade": "combat",
+    "template": "Réussi ou non, vous gagnez {gain} m, plus 1 m par DR ou moins 1 m par DR négatif, sur les {reste} m qui restent. Un échec à −4 DR ou moins ou une Maladresse entraîne {metres} m de chute.",
+    "form": "descripteur",
+    "rule": {
+      "id": "escalade",
+      "type": "skill"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 165,
+      "note": "LDB 15 l.53-57 (Escalade) · CRB 032 l.13-15 · LDB 15 l.80-84 (dégâts de chute) · arbitrage #4188 du 2026-11-22 (règle maison)"
+    }
+  },
+  {
+    "id": "echelle-du-tour-sans-chute",
+    "type": "stakes",
+    "label": "Grimper plus vite à une échelle",
+    "cascade": "combat",
+    "template": "Réussi ou non, vous gagnez {gain} m, plus 1 m par DR ou moins 1 m par DR négatif, sur les {reste} m qui restent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "escalade",
+      "type": "skill"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 165,
+      "note": "LDB 15 l.53-57 (Escalade) · CRB 032 l.13-15 · LDB 15 l.80-84 (dégâts de chute) · arbitrage #4188 du 2026-11-22 (règle maison)"
+    }
+  },
+  {
     "id": "saut-test",
     "type": "stakes",
     "label": "Saut au-delà de la portée libre",
@@ -4930,6 +4981,57 @@
         }
       }
     ]
+  },
+  {
+    "id": "saut-rattrapage",
+    "type": "stakes",
+    "label": "Rattraper le sauteur",
+    "cascade": "combat",
+    "template": "Réussite : vous retenez le sauteur au bord du vide. Échec : il tombe de {metres} m.",
+    "form": "descripteur",
+    "rule": {
+      "id": "saut",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 156,
+      "note": "CRB 032 l.21"
+    }
+  },
+  {
+    "id": "noyade-calme",
+    "type": "stakes",
+    "label": "Se laisser secourir",
+    "cascade": "combat",
+    "template": "Réussite : vous vous laissez porter. Échec : vous vous débattez, et votre sauveteur doit vaincre votre Force.",
+    "form": "descripteur",
+    "rule": {
+      "id": "nage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 157,
+      "note": "CRB 032 l.49"
+    }
+  },
+  {
+    "id": "noyade-sauvetage",
+    "type": "stakes",
+    "label": "Secourir un noyé",
+    "cascade": "combat",
+    "template": "Réussite : la victime reprend son souffle, et gagne la rive si vous la touchez. Échec : elle continue de se noyer.",
+    "form": "descripteur",
+    "rule": {
+      "id": "nage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 157,
+      "note": "CRB 032 l.49"
+    }
   },
   {
     "id": "embuscade-reperer",

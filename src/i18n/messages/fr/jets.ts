@@ -240,6 +240,7 @@ export const jets = {
   'offre.colere': 'Avec {n} Point{s} de Péché, un dé des unités à {n} ou moins appelle la Colère des dieux.',
   'offre.acte.oui': 'Réussi ou raté, la pénitence de la semaine est dépensée.',
   'offre.acte.non': 'La pénitence de la semaine n’est pas dépensée.',
+  'fenetre.sauvetageDuNoye': 'Secourir un noyé',
   'fenetre.course': 'Course',
   'fenetre.manoeuvreDuNavire': 'Manœuvre du navire',
   'fenetre.tirDeBatterie': 'Tir de batterie',

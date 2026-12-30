@@ -71,7 +71,8 @@ persistance — chaque combat spawn une coque fraîche.
   de la route ou dans ceux que ce profil donne à toute route (`milieuxDesRoutes`), d'un même peuple, sous la `valeurDesRencontres` de la région (`src/noyau/bandeDeRencontre.ts`, #7502).
 - `voie: { id: 'maritime' }` (`voies-de-deplacement.json`) → voyage joué sur le navire de campagne (`src/noyau/voyageEnMer/`, cap `seaHeading`) ;
   `voie: { id: 'fluvial' }` → descente jouée jour par jour (`src/noyau/riverVoyageFlow.ts`, `riverPerils`/
-  `riverExposure`). Terrestre = table de péripéties + `inns` (relais d'auberge).
+  `riverExposure`), et la route dit où va son eau : `aval: { id }`, celle de ses extrémités où elle descend, ou `sansCourant: true`
+  (canal, lac, cours trop lent), avec `provenances.courant`. Terrestre = table de péripéties + `inns` (relais d'auberge).
 - `region: { id }` d'une route désigne la région la plus interne qu'elle traverse, déclarée dans `worldMap.regions`
   (voir « Régions » plus bas) : ses haltes s'y tiennent (tarif d'un repas au relais, `src/noyau/opsDIntermede.ts`) et
   son jet de météo d'étape prend le décalage de cette région. Sans région, la halte n'en a pas.

@@ -101,6 +101,7 @@ import { entreeDeDonnee, entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { reactionDeBouclierDeclaree, riposteDeclaree, poserLeRecul } from './coup';
 import { etatDeTourNeuf, ecoulerLeTour } from './tour';
+import { ouvrirEnVol, tomberDuCiel } from './vol';
 import { checkBattleOver, jouerLeMouvementImpose } from './finDeCombat';
 import { fuiteDeLaMontureNonDressee } from './gratuites';
 
@@ -163,13 +164,13 @@ export function payerLeTirRapide(get: Get, set: SetFn, tireur: Combatant): void 
  *  compteur ou le budget du Tour et s'applique à la bataille courante après les effets. */
 export function publierLaTransition(set: SetFn, suite:
   | { kind: 'round'; round: number }
-  | ({ kind: 'tour' } & Pick<BattleState, 'turn' | 'movementUsed' | 'acted' | 'reserveTenue' | 'engageAuDebutDuTour'>),
+  | ({ kind: 'tour' } & Pick<BattleState, 'turn' | 'movementUsed' | 'acted' | 'reserveTenue' | 'engageAuDebutDuTour' | 'partiEnVol'>),
 ): void {
   set(({ battle }) => {
     if (!battle) return {};
     if (suite.kind === 'round') return { battle: { ...battle, turn: 0, round: suite.round } };
-    const { turn, movementUsed, acted, reserveTenue, engageAuDebutDuTour } = suite;
-    return { battle: { ...battle, ...etatDeTourNeuf(), turn, movementUsed, acted, reserveTenue, engageAuDebutDuTour } };
+    const { turn, movementUsed, acted, reserveTenue, engageAuDebutDuTour, partiEnVol } = suite;
+    return { battle: { ...battle, ...etatDeTourNeuf(), turn, movementUsed, acted, reserveTenue, engageAuDebutDuTour, partiEnVol } };
   });
 }
 
@@ -189,6 +190,7 @@ export function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
   let movementUsed = 0;
   let acted = false;
   let reserveTenue: BattleState['reserveTenue'];
+  let partiEnVol: BattleState['partiEnVol'];
   const engageAuDebutDuTour = actif && isEngaged(actif, battle.combatants, get().catalogue) ? actif.id : undefined; // CRB 115 l.374
   if (actif) {
     actif.defensiveStance = false;
@@ -200,14 +202,17 @@ export function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
     fireTurnStartTriggers(get, set, actif);
     const courant = get().battle;
     if (!courant || courant.over) return false;
+    partiEnVol = ouvrirEnVol(get, actif);
+    if (partiEnVol) courant.partiEnVol = partiEnVol;
     ({ movementUsed = 0, acted = false, reserveTenue } = prendreLesPertes(get(), courant, actif));
     if (actionDeLaMonturePrise(actif)) acted = true; // AA 09 l.27
   }
-  publierLaTransition(set, { kind: 'tour', turn, movementUsed, acted, reserveTenue, engageAuDebutDuTour });
+  publierLaTransition(set, { kind: 'tour', turn, movementUsed, acted, reserveTenue, engageAuDebutDuTour, partiEnVol });
   if (actif) resolveActGates(get, set, actif);
   if (actif) ouvrirLesReperages(get, set, actif);
   if (checkBattleOver(get, set)) return false;
   bus.emit(EVT.SCENE_DIRTY);
+  if (actif) tomberDuCiel(get, set, actif);
   if (actif) fuiteDeLaMontureNonDressee(get, set, actif);
   if (actif) jouerLeMouvementImpose(get, set, actif);
   return true;

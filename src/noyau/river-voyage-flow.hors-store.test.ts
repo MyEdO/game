@@ -1539,8 +1539,14 @@ describe('renvoi Codex au niveau ÉTAPE (#1117)', () => {
     const ids = new Set(enjeuxDeVoyage().filter((s) => s.id.startsWith('fleuve-')).flatMap((s) => (s.rule?.type === 'regle' ? [s.rule.id] : [])));
     expect(ids.size, 'des étapes fluviales portent bien une fiche').toBeGreaterThan(0);
     for (const f of get().catalogue['regles.json'].filter((r) => ids.has(r.id))) {
-      expect(f.source.book).toBe('mort-sur-le-reik-compagnon');
+      const duCrb = f.id === 'forcer-la-rame';
+      expect(f.source.book).toBe(duCrb ? 'core-rulebook-5e' : 'mort-sur-le-reik-compagnon');
       expect(f.source.page).toBeGreaterThan(0);
+      if (f.id === 'forcer-la-rame') {
+        expect(f.source.note).toMatch(/^CRB 032 l\.\d+$/);
+        expect(f.descRef).toMatchObject({ book: 'core-rulebook-5e', ch: '032' });
+        continue;
+      }
       const chapitre = /^MSRC 0?(\d) l\.\d+(?:-\d+)?$/.exec(f.source.note ?? '')?.[1];
       expect(['6', '7'], 'le chapitre du voyage ou des écluses').toContain(chapitre);
       expect(f.descRef).toMatchObject({ book: f.source.book, ch: `0${chapitre}` });

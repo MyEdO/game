@@ -6,7 +6,7 @@
 >
 > Rédigé pour #6551 ; chaque citation est recopiée de `Source/`.
 
-Cette fiche couvre la section **The Dangerous Business of Getting from Here to There** du chapitre *Running the Game* du CRB (`CRB 076 l.142-228`) : routes et rivières, durées de trajet, et les quatre tables d10 de rencontres (**Travelling by Road**, **Travelling by River**, **Fellow Travellers**, **City Life**). Elle couvre aussi le saut, **Leaping** et **How Far, Though?** (`CRB 032 l.21-23`, `l.39`), **Jumping Down** (`CRB 032 l.41-43`) la vitesse d'escalade d'une échelle (`CRB 032 l.13`) et **Pursuits** (`CRB 032 l.79-141`) ; le reste de *Getting Around* (escalade, nage, rame, voile, `CRB 032`) est porté par #6977. **Riding** et **Drive** (`CRB 032 l.53-65`), **Navigation** (`CRB 030 l.9-21`), **Camping** (`CRB 030 l.31`), **Foraging** (`CRB 030 l.23-27`) et les deux Talents qui le complètent ferment la fiche.
+Cette fiche couvre la section **The Dangerous Business of Getting from Here to There** du chapitre *Running the Game* du CRB (`CRB 076 l.142-228`) : routes et rivières, durées de trajet, et les quatre tables d10 de rencontres (**Travelling by Road**, **Travelling by River**, **Fellow Travellers**, **City Life**). Elle couvre aussi le saut, **Leaping** et **How Far, Though?** (`CRB 032 l.21-23`, `l.39`), **Jumping Down** (`CRB 032 l.41-43`) la vitesse d'escalade d'une échelle (`CRB 032 l.13`) et **Pursuits** (`CRB 032 l.79-141`). Le reste de *Getting Around* (`CRB 032`) y est aussi : **Climbing** (`l.13-17`), **Swimming** (`l.47-49`), **Row** et **Sail** (`l.69-77`). **Riding** et **Drive** (`CRB 032 l.53-65`), **Navigation** (`CRB 030 l.9-21`), **Camping** (`CRB 030 l.31`), **Foraging** (`CRB 030 l.23-27`) et les deux Talents qui le complètent ferment la fiche.
 
 Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en remet au GM est marqué **[au MJ]** et reçoit un arbitrage.
 
@@ -96,6 +96,10 @@ Description du réseau (`CRB 076 l.150-156`), sans mécanique chiffrée : routes
 | Coche express (relais) | ~60 miles | `CRB 076 l.175` |
 | Barge, à la descente | ~40 miles | `CRB 076 l.175` |
 | Barge, à la remontée | 15 miles au plus | `CRB 076 l.175` |
+
+**Arbitrage maison** (révisable, #6977) : le courant donne 35 % vers l'aval et prend 48 % vers l'amont, ce qui mène la barge, 48 km
+par jour en eau morte, à 65 et 25 km (`CRB 076 l.175`), sous le « as much as half » de la barque (`CRB 032 l.69`). Rien sur un canal,
+ni sur la Bögen (`CRB 078 l.137`). Donnée : `src/data/regles.json › courant-des-rivieres`, variante du cœur 5e.
 
 Ces valeurs supposent de bonnes routes ; leur réduction (route, météo, terrain) est laissée à l'appréciation (`CRB 076 l.177`) **[au MJ]**.
 
@@ -316,7 +320,7 @@ Prix des animaux et des véhicules : `CRB 094 l.7-43`.
 
 **Lectures maison révisables** (#6790) : le livre ne chiffre ni la Difficulté de base ni l'ampleur de son changement, la base est **Challenging (+0 SL)** et le changement d'un cran ; il ne chiffre que le saut pris avec élan, le saut sans élan suit les mêmes valeurs ; « up to twice that distance » s'ajoute au Movement, soit trois fois le Movement au plus. Une distance qui demande des SL les exige du Test : en deçà, le personnage manque le bord.
 
-**Hors du code** : la Marginal Failure (-0 SL), qui laisse à quelqu'un une chance de rattraper le sauteur (`CRB 032 l.21`), tombe comme tout échec.
+La Marginal Failure (-0 SL) laisse à un allié au contact du départ ou de l'arrivée une chance de rattraper le sauteur (`CRB 032 l.21`). **[au MJ]** : le livre ne nomme pas le Test, valeur maison au champ `rattrapage` de la règle.
 
 Donnée : `src/data/regles.json › saut`, variante du cœur 5e (Tests `avec-elan` et `sans-elan`, champ `sautAuMouvement`) ; `src/data/actions.json › saut`.
 
@@ -366,6 +370,8 @@ La chute réduite se résout ensuite par **Falling** ([combat.md](combat.md#fall
 
 **[au MJ]** La Difficulté d'une paroi est celle que sa scène lui donne, et certaines exigent le Talent *Scale Sheer Surface* (`CRB 032 l.17`).
 
+**Lecture maison révisable** (#6977) : le Test de l'échelle donne sa distance réussi ou raté, un SL négatif la raccourcit jusqu'à 0.
+
 **Implémente :** [État calculé](../implemente.generated.md#5edeplacementclimbing-la-vitesse-sur-une-echelle)
 
 ## Swimming — nager
@@ -387,6 +393,10 @@ La chute réduite se résout ensuite par **Falling** ([combat.md](combat.md#fall
 > « A single Advance in Swim is enough to tread water without making a Test — without it, you immediately begin Drowning (page 169) in deep water. You can swim at half your Movement Speed, and a Swim Test can increase the distance covered in the same way as Athletics can when Running (page 163), and generally is used in place of Athletics and Dodge when submerged in water. » — `CRB 032 l.47`
 
 > « Rescuing someone who is drowning requires a **Difficult (-1 SL) Swim** Test, so long as the victim passes a Cool Test. If they don't, your Swim Test is Opposed by their Strength, regardless of their wishes. » — `CRB 032 l.49`
+
+**Lectures maison révisables** (#6977) : le livre ne chiffre ni le Cool Test de la victime ni sa résistance, tous deux **Challenging (+0 SL)** ; une victime inconsciente ne se débat pas. Secourue, elle gagne la rive que touche son sauveteur, sinon elle reprend son souffle pour le Round. En selle, le sauveteur prend la plus basse de Swim et de Ride, et son échec le fait tomber (`CRB 032 l.53`). En voyage, le groupe entre dans l'eau quand chacun de ses membres valides sait nager.
+
+Donnée : `src/data/regles.json › nage`, dont le sauvetage est dans la variante du cœur 5e ; `src/data/actions.json › sauvetage-d-un-noye`.
 
 ---
 
@@ -417,6 +427,10 @@ La chute réduite se résout ensuite par **Falling** ([combat.md](combat.md#fall
 > « The speed of sailing vessels depends largely on the wind, but in even moderate conditions they can easily outrun a simple rowboat, even if tacking into the wind, automatically winning any Pursuit. » — `CRB 032 l.75`
 
 > « Sail can also be used to tie various knots that can restrain others, come free with the right tug, and other inventive uses. » — `CRB 032 l.77`
+
+**Lecture maison révisable** (#6977) : forcer la rame se commande au départ d'une descente à l'aviron ; le Test se joue chaque jour où le bateau ne dérive pas, avant la Navigation, et le Mouvement gagné vaut pour les heures de route du jour.
+
+Donnée : `src/data/regles.json › forcer-la-rame`.
 
 ---
 

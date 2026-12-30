@@ -119,7 +119,7 @@ import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { choisirLaMunition } from '../engine/items/munitions';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
-import { pnjSansCase, spawnEnemy } from './monde/spawn';
+import { placeCombatant, pnjSansCase, spawnEnemy } from './monde/spawn';
 import { dechargerApresUsage, posteDeLaBataille, poserLAltitude } from './monde/shipPostes';
 import { freeTilesNear, inscrireEnBataille } from './summonFlow';
 import { faireEntrerLaReserve } from './entreeDesHeros';
@@ -736,6 +736,7 @@ function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogue): Ent
     for (const c of montes) inscrireEnBataille(battle, c, hull.id);
     hull.crewIds = [...hull.crewIds, ...montes.map((c) => c.id)];
     poserLAltitude(battle.combatants, hull, hull.altitude ?? 0);
+    for (const c of montes) placeCombatant(c, scene, c.pos!, cat, battle);
     hull.reserveDAbordage = { ...r, restant: r.restant - montes.length };
     const navire = nomDe(hull);
     lines.push(

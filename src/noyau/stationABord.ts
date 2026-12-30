@@ -202,7 +202,7 @@ export function prendreStation(battle: BattleState, scene: Scene | null, c: Comb
   vehicule.crewIds = [...new Set([...(vehicule.crewIds ?? []), c.id])];
   c.station = station.id;
   poserLAltitude(battle.combatants, vehicule, vehicule.altitude ?? 0);
-  if (vehicule.pos && vehiculeDeBord(battle.combatants, c, ctx.catalogue)) placeCombatant(c, scene, vehicule.pos, ctx.catalogue);
+  if (vehicule.pos && vehiculeDeBord(battle.combatants, c, ctx.catalogue)) placeCombatant(c, scene, vehicule.pos, ctx.catalogue, battle);
   for (const x of avec ? [c, avec] : [c]) a.push(...accorderLaStation(combatants, x, ctx));
   return a;
 }
@@ -242,7 +242,7 @@ export function descendreDuBord(battle: BattleState, scene: Scene, c: Combatant,
   const libre = vehicule && !vehicule.altitude && nearestFreeFoot(battle, scene, vehicule, c);
   if (!libre) return null;
   const a = quitterLeBord(battle, c, ctx);
-  placeCombatant(c, scene, libre, ctx.catalogue);
+  placeCombatant(c, scene, libre, ctx.catalogue, battle);
   return a;
 }
 
