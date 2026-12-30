@@ -27,16 +27,16 @@ describe('la page du jeu de rôle jouée au clic (MyEdO/game#5004)', () => {
   afterEach(() => { localStorage.clear(); vi.unstubAllGlobals(); });
   it('offre chaque campagne, puis en ouvre une : son titre, sans monde à observer', () => {
     const { page, $, clic } = ouvrir();
-    expect([...page.querySelectorAll<HTMLElement>('[data-campagne]')].map((b) => b.dataset.campagne)).toEqual(JEUX.map((j) => j.id));
-    clic('[data-campagne="barge-du-sel"]');
-    expect($('[data-campagne]'), 'le choix fait').toBeNull();
+    expect([...page.querySelectorAll<HTMLElement>('[data-geste]')].map((b) => b.dataset.geste)).toEqual(JEUX.map((j) => j.id));
+    clic('[data-geste="barge-du-sel"]');
+    expect($('[data-geste]'), 'le choix fait').toBeNull();
     expect(page.textContent).toContain(JEUX.find((j) => j.id === 'barge-du-sel')!.titre);
     expect($('[data-id="observer"]')).toBeNull();
   }, 60_000);
 
   it('un héros recruté, le groupe commence au premier lieu de sa campagne, en scène', () => {
     const { $, clic } = ouvrir();
-    clic('[data-campagne="barge-du-sel"]');
+    clic('[data-geste="barge-du-sel"]');
     clic('[data-id="jouer"]');
     clic('[data-id^="recruter/"]');
     for (const geste of ['jetLancer', 'fenetreFermer']) if ($(`[data-jeu*='"${geste}","args":["cascade"]']:enabled`)) clic(`[data-jeu*='"${geste}","args":["cascade"]']:enabled`);
@@ -50,7 +50,7 @@ describe('la page du jeu de rôle jouée au clic (MyEdO/game#5004)', () => {
     const heros = engagement(brouillonComplet('Magda', cat), ids, ids('hero'), cat);
     const mesPersonnages = (campagne: string) => {
       const vue = ouvrir();
-      vue.clic(`[data-campagne="${campagne}"]`);
+      vue.clic(`[data-geste="${campagne}"]`);
       vue.clic('[data-id="jouer"]');
       return vue;
     };
